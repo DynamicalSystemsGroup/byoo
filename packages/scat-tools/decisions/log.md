@@ -4017,3 +4017,20 @@ test pins every view's output on five vaults. The provenance is in `docs/referen
 PM's deviation: where an `authored` value cited a decision, a requirement or a work package, the docs page keeps the
 rest of the text and drops the citation, because public pages carry no decision talk (D-247); the originals stay in
 git history and in a test fixture. The ACE accepts WP42 (`check_metrics.py --accept WP42` passes, iteration 69).
+
+## D-262 | 2026-11-28 | WP43 accepted (the ACE)
+
+WP43 landed: tools bca5660 (CI, Pages green), template d5f5a2a (CI green; caps stakeholder 6, concern 12, affordance
+12, technology 12; pins tools 58419fb). The catalogue has 27 check ids, down from 43: ten twins became one id each
+with severity by status; TABLE-SECOND, TABLE-DUPLICATE, MENTION, SUGGEST-CONFIG and `link_suggestions` are cut (a stale
+`link_suggestions` key is not an error). Caps are optional per layer, a warning at every status, and nothing refuses
+because of one. Full suite 4,102 passed against the template; a fresh review's must-fixes fixed. The ACE accepts WP43
+(`check_metrics.py --accept WP43` passes, iteration 70).
+
+Calls made, accepted: the retired-ids rows leave the catalogue for a one-line pointer to this log (departing from the
+scope's R5, on the ACE's instruction); the planning pages' word limits in the docs tests rise from 1,500 to 1,550 for
+the cap text; the blast radius widened to the pages that said a cap refuses or applies only to stakeholders.
+Carried: `SCAT-NOEDGES` still fires beside `SCAT-LINK-NOTINTABLE` at `done` (the scope forbade changing another
+rule's trigger; WP49 reviews it); `contracts/lifecycle.md` L7's trigger goes to WP45. The ACE's landing note: the
+template pin was moved by the ACE to the landed tools commit, and the template was pushed to GitHub directly after a
+first push went to the PM's local clone instead.
