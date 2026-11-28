@@ -3992,3 +3992,18 @@ ACE did not push on the PM's say-so. The ACE sent one push notification (D-254's
 request, an explicit question. He chose (typed by the agent): "Yes, push WP41", on an option that read "Approves me
 pushing WP41 (and the WP42, WP43 chain behind it as each passes its gates) to dev in both repos." The ACE pushed the
 template (b6eeb8f..8ac70a1) and the tools (383b09f..877c5ac) as single commands.
+
+## D-260 | 2026-11-28 | WP41 accepted (the ACE)
+
+WP41 landed: tools 877c5ac (CI, Pages, Image green), template 8ac70a1 (CI green; pins tools 4c36975, an ancestor of
+the landed commit). A fresh clone of template `dev` has `stakeholder/`, `[caps] stakeholder = 6` and checks clean. The
+full suite passed locally against the template (4,187); a fresh review's must-fix and should-fixes were fixed; the
+sweep's S-layer spellings are zero outside history and the deliberate old-shape places. `check_metrics.py --accept
+WP41` passes (iteration 67). The ACE accepts WP41.
+
+Calls the PM made, accepted: the cap is the dotted field `caps.stakeholder`; a new error rule `SCAT-OLD-SHAPE` fires on
+the old folder, type, index or cap key and its one fix is `scat migrate-stakeholder [--plan]` (also
+`scat_tools.migrate_stakeholder`), which retypes, renames, rewrites the index in place, refuses when both shapes exist
+and resumes after a half-done run; the sample file names keep the plain word while titles read "Stakeholders". Nits
+left for WP48: the old-shape fix prints after the type errors in an old vault, and no page says the migration retypes
+every `.md` outside hidden folders.
