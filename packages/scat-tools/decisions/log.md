@@ -3924,3 +3924,20 @@ here. By the mission's Governance the ACE approves scopes, and it approves WP41 
 mission as amended in #9, which awaits his merge; the release PR will carry it. A guard or permission refusal is still
 never worked around (a standing rule); a technical blocker is. Any gap against the mission left at the end is listed
 plainly in the reviewer's guide (D-6). The next checkpoint is the release PR (D-253).
+
+## D-255 | 2026-11-28 | WP30, WP37, RS7 and RS8 accepted (the ACE, per D-247)
+
+- **WP30** (tools and skills by stage): R6 run on screen in Claude and inference.coop, eight steps, every refusal
+  relayed, no assistant moved the stage on its own (`acceptance/walkthroughs/stages-run.md`). The connector steps that
+  did not match go to WP48. Accepted.
+- **WP37** (the rename, SCATLAB): R2 steps 1 to 8 passed on screen (`acceptance/walkthroughs/rename-run.md`); one defect
+  found and fixed (d1c519c). Step 9 (opening the app from the Desktop) was not run, because the server was kept up for
+  other work; accepted with that reason, and listed in the reviewer's guide.
+- **RS7** (how a tool asks the person): the readout stands. Its recommendation (`ctx.elicit` with the request bound to
+  the call) is carried into WP31's re-scope; the client trials are folded into WP51's chat roles.
+- **RS8** (candidate evidence): the readout stands; WP39 implemented its recommendation (candidates from the account).
+  The optional assistant readings are dropped. Accepted.
+- Candidates: C18, C19 and C21 fold into WP48; C20 is done (WP39); C17 (stronger proof behind a signature) becomes an
+  issue in WP52.
+
+`check_metrics.py --accept` passes for each (iteration 66 holds WP30-U6).

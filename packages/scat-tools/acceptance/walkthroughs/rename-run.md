@@ -49,3 +49,17 @@ step 4; step 6 connects. Anything else is a finding; a defect against WP37-R2 is
 
 An earlier app kept outside `/Applications` (a Downloads folder, say) is not found and not removed: the new app removes
 the one at `/Applications`. If the chief engineer has one elsewhere, remove it by hand and note it here.
+
+## Results (28 November 2026)
+
+| Step | Result |
+|---|---|
+| 1 to 4 | pass: the earlier app, its keychain item, container, images and state retired; the remembered vault offered |
+| 5 | pass: one app, one keychain item, one image |
+| 6 | pass: Claude connected (21 tools); the check ran on the lab vault |
+| 7 | pass: Stop switched everything off; no keychain item, no container, Funnel off |
+| 8 | pass: a second start raised no question about the earlier app; one image; the stage persisted |
+| 9 | not run: the server was kept up for other work. Accepted with this reason; listed in the reviewer's guide |
+
+One defect was found and fixed before step 5: the bundled build context lacked `contracts/lifecycle.md` (fixed in
+d1c519c, with a test that every Dockerfile `COPY` source is in the bundle).

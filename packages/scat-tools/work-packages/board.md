@@ -42,15 +42,15 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP33 | One query, rendered as a plot, a table or both; one tool per view (D-174) | accepted (D-189) | `WP33.md` |
 | WP34 | What the figures hide, shown (orphans, candidates, the no-account flag) | accepted (D-190) | `WP34.md` |
 | WP35 | Legible layouts | accepted (D-190) | `WP35.md` |
-| RS7 | Research spike: how a tool asks the person (standards, practice, why the elicitation trial hung; D-182) | desk and local parts done and reviewed; readout `research/asking/readout.md` on `dev`; variants and notes on `spike/asking`; client trials and acceptance held for the ACE (iteration 54: 19 est, 28 realized, 1.1 h) | `RS7-asking-the-person.md` |
-| RS8 | Research spike: telling a coder when candidate links carry no evidence (D-191) | desk parts done and reviewed; readout `research/candidates/readout.md` on `dev`; prototypes and fixtures on `spike/candidates`; the ACE's and the assistants' readings (RS8-R3 recorded reading) held for a sitting (iteration 59: 11 est, 11 realized, 0.9 h) | `RS8-candidate-evidence.md` |
+| RS7 | Research spike: how a tool asks the person (standards, practice, why the elicitation trial hung; D-182) | accepted (D-255) | `RS7-asking-the-person.md` |
+| RS8 | Research spike: telling a coder when candidate links carry no evidence (D-191) | accepted (D-255) | `RS8-candidate-evidence.md` |
 | WP36 | What each path's model can see in a drawing (D-197, D-198) | accepted (D-212) | `WP36.md` |
-| WP37 | The rename: SCATLAB app, scat-tools, scat-template, before v0.1 (D-199 to D-201) | landed on `dev` (D-213); accepted once R2's on-screen run is done | `WP37.md` |
+| WP37 | The rename: SCATLAB app, scat-tools, scat-template, before v0.1 (D-199 to D-201) | accepted (D-255) | `WP37.md` |
 | WP38 | The organiser's glossary: core plus stage sections, held as YAML (D-202, D-203) | accepted (D-210) | `WP38.md` |
-| WP39 | A narrative is its account: the list retired, one rule (links in the account are row ends; Amendment 1), candidates from the account (D-205, D-208, D-220) | all units done; landed on `dev` with template `dev` b6eeb8f; waiting on the ACE's acceptance | `WP39.md` |
+| WP39 | A narrative is its account: the list retired, one rule (links in the account are row ends; Amendment 1), candidates from the account (D-205, D-208, D-220) | accepted (D-248) | `WP39.md` |
 | WP40 | An audit against the point of SCAT coding: five peer reviews, the ACE synthesis, the final report (D-217) | accepted (D-239) | `WP40.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
-| WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | all units done and on `dev` (tools 20c03c2; template pinned, TEMPLATE_COMMIT f1d7cce); model amendment D-192; trimmed by D-209 (no pending request, no set_at, no tool limits, L7 and L13 merged; WP30-U5); WP30-R6 (on-screen check) queued for a sitting. Followed the locked model over WP30.md in five places: no stage on requests and stable lists (not stage-scoped listings); a normal refusal document (not a clarification result) for an out-of-stage call; the server never asks at a transition (set_stage by a person only); required inputs shown, not enforced; prompts and resources unscoped | `WP30.md` |
+| WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
 | WP31 | The assistant's habits, stage by stage, tested by the probes (depends on WP30) | approved (D-163) | `WP31.md` |
 | WP32 | Fingerprints follow the narrative's kind; columns read stakeholder, concern, affordance, technology (D-172, D-175) | accepted by the ACE (D-189) | `WP32.md` |
 | WP33 | One query, rendered as a plot, a table or both; one tool per view (D-174, D-175) | accepted by the ACE (D-189) | `WP33.md` |
