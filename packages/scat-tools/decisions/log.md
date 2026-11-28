@@ -3909,3 +3909,18 @@ the release PR from `dev` to `main` in each repository (Governance, "Release", s
 (D-6) in it. Opening it is the ACE's statement that it believes v0.1 is ready to release. He tests by pulling `dev`;
 fixes from his test land on `dev`, so the open PRs follow them until he merges. The ACE opens no release PR before
 then.
+
+## D-254 | 2026-11-28 | The autonomous run: decide, don't wait; the next checkpoint is a merge candidate
+
+The chief engineer said (typed by the agent): "this is a test of your ability to work autonomously under my
+supervision. do not get stuck. if you find yourself wanting to ask me a question do an analysis, then make a decision
+you can stand behind. if you run into a technical blocker find a work around. do not sit here idle waiting for me.
+your next check point with me must be a merge candidate. if you are truly stuck and there are gaps relative to the
+mission i gave you document them clearly and i will judge for myself whether the merge candidate is acceptable
+conditioned on those failures."
+
+Outcome: the ACE runs WP41 to WP52 without further questions, deciding each open point by analysis and logging it
+here. By the mission's Governance the ACE approves scopes, and it approves WP41 to WP52 itself. The run works to the
+mission as amended in #9, which awaits his merge; the release PR will carry it. A guard or permission refusal is still
+never worked around (a standing rule); a technical blocker is. Any gap against the mission left at the end is listed
+plainly in the reviewer's guide (D-6). The next checkpoint is the release PR (D-253).
