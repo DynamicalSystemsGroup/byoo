@@ -49,6 +49,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP38 | The organiser's glossary: core plus stage sections, held as YAML (D-202, D-203) | accepted (D-210) | `WP38.md` |
 | WP39 | A narrative is its account: the list retired, one rule (links in the account are row ends; Amendment 1), candidates from the account (D-205, D-208, D-220) | accepted (D-248) | `WP39.md` |
 | WP40 | An audit against the point of SCAT coding: five peer reviews, the ACE synthesis, the final report (D-217) | accepted (D-239) | `WP40.md` |
+| WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | delivered on `dev` (383b09f), awaiting acceptance | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
 | WP31 | The assistant's habits, stage by stage, tested by the probes (depends on WP30) | approved (D-163) | `WP31.md` |
@@ -459,6 +460,8 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | WP39-R1 | reviewer (fresh, first rule direction), sonnet | 3 | 3 | `wp39/u2` | done |  | 2026-11-28 | scratch vaults, every check; two must-fix, four should-fix |
 | WP39-R2 | reviewer (fresh, reversed rule, 39191ce), sonnet | 3 | 5 | `wp39/u2` | done |  | 2026-11-28 | scratch vault matrix, full suite on a copy, judged every out-of-radius edit; three must-fix in prose |
 | WP39-R3 | reviewer (fresh, final tree 9acd0f8), sonnet | 2 | 2 | `wp39/u2` | done |  | 2026-11-28 | replayed the walkthrough on the template; one should-fix, two nits |
+| WP53-U1 | Python developer, test engineer and technical writer (launcher key reuse and Reset key, menu item, docs, tests), sonnet | 5 | 5 | `wp53/key` | done |  | 2026-11-28 | key_ensure, reset-key, menu item, 11 tests, docs; suite green |
+| WP53-R1 | reviewer (fresh), sonnet | 2 | 2 | `wp53/key` | done |  | 2026-11-28 | three must-fix, fixed |
 | WP34-U1 | Python developer and test engineer (orphans, candidates, no-account flag; both renderers), sonnet | 5 | 5 | `wp34/u1` | done |  | 2026-11-27 | three result keys, footers and text forms; three existing tests adjusted for the fixture's orphan; PASS first review |
 | WP34-U2 | Python developer and test engineer (CLI, server, schema, parity test), sonnet | 5 | 5 | `wp34/u2` | done |  | 2026-11-27 | flag on two commands, server option, additive schema, parity test with mutations; two false help strings fixed; no push-back |
 | WP34-U3 | technical writer (api.md, analysis.md), sonnet | 2 | 2 | `wp34/u3` | done |  | 2026-11-27 | layered and fingerprint entries and the reading paragraph; no push-back |
