@@ -3984,3 +3984,11 @@ WP53.
 Call: the running SCATLAB is not replaced now. Each rebuild is signed ad hoc, so macOS is likely to ask again for the
 permission granted this morning, and only the chief engineer can grant it. One swap at the UA run, from the final
 `dev`, needs one such approval at most; two swaps would need two. Until then the earlier build stays up, untouched.
+
+## D-259 | 2026-11-28 | The chief engineer approves pushing WP41, and the chain behind it, to dev
+
+Auto-mode refused WP41's PM a compound command that ended in a push to the template's `dev`; the PM stopped, and the
+ACE did not push on the PM's say-so. The ACE sent one push notification (D-254's order), then, at the chief engineer's
+request, an explicit question. He chose (typed by the agent): "Yes, push WP41", on an option that read "Approves me
+pushing WP41 (and the WP42, WP43 chain behind it as each passes its gates) to dev in both repos." The ACE pushed the
+template (b6eeb8f..8ac70a1) and the tools (383b09f..877c5ac) as single commands.
