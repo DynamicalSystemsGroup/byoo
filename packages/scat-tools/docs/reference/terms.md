@@ -53,7 +53,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **rule**: What the check tests; a breach is reported as a problem.
 - **account**: The prose of a narrative: its text outside the `Edges told` table.
 - **link**: An Obsidian `[[...]]` reference from one page to another; never an edge by itself.
-- **link page**: An optional page of `type: link` for one narrative's account of one node, with room for notes.
+- **link page**: An optional `link` page for one narrative's account of one node.
 - **Edges told**: The table headed `Edges told` on a `narrative` page, one row for each edge the account tells.
 - **candidate**: A pair of nodes that the account links, in adjacent layers, and that no row of the `Edges told` table joins.
 - **mismatch**: A link and an edge that disagree about the same relationship, reported with a fix.
