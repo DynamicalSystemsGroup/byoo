@@ -3738,3 +3738,23 @@ signs each gate in the extended autonomous run through WP41 to WP50, he chose (t
 accepts". Outcome: he approves the ten scopes in one pass; the ACE then executes them in order through PMs and accepts
 each against its definition of good enough, logging every call here for his review. `dev` must stay functional
 throughout: he pulls it to test.
+
+## D-243 | 2026-11-28 | Scope questions for WP45, WP46, WP48 and WP50
+
+The chief engineer answered the scope drafts' open questions (typed by the agent):
+- WP45, the moves around `synthesise`: "Keep analyse→code too". Code to synthesise (L5's detect), synthesise to
+  analyse, synthesise to code, analyse to synthesise, and analyse to code (L6) stays; code to analyse is dropped.
+- WP46, the field's name: "claim type". Key `claim_type`; values actual / hypothetical / unclassified.
+- WP48, locating activities: "Regroup nav by stage".
+- WP50, the roles: "merge some; roles are essentially clusters of activities. think of this as people hold roles, roles
+  are responsible for activities, activities occur in stages. (its another layered bipartite graph pattern). no need
+  for a full knowledge graph but understanding this is part of the planning. in the future (NOT THIS RELEASE) we can
+  build some knowledge graph infrastructure for that too. as well as other structured decisions that need to be made
+  like data policies and event logistics and event format and agenda. all that stuff is deferred to future work
+  though. the way we approach documentation should make it straightforward to do that: not require a major refactor".
+  The ACE proposes seven roles as a default in WP50; the knowledge-graph tooling for roles and planning decisions is
+  deferred past this release.
+
+Also during the scoping, he said of the SCATLAB chat greeting him by name (typed by the agent): "cannot say i like being
+called Michael. if you need to refer to me use my title the Chief Engineer or my github handle mzargham". The lab
+vault's stage signature is corrected to `mzargham`.
