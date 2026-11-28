@@ -4034,3 +4034,13 @@ Carried: `SCAT-NOEDGES` still fires beside `SCAT-LINK-NOTINTABLE` at `done` (the
 rule's trigger; WP49 reviews it); `contracts/lifecycle.md` L7's trigger goes to WP45. The ACE's landing note: the
 template pin was moved by the ACE to the landed tools commit, and the template was pushed to GitHub directly after a
 first push went to the PM's local clone instead.
+
+## D-263 | 2026-11-28 | WP44 may rename tools in the existing stage lists; the ACE's brief was wrong
+
+WP44's PM was refused an edit to `contracts/lifecycle.md` (the auto-mode check called it unwanted). The ACE's brief had
+said that file is WP45's, while WP44's approved scope lists the edit: removing `copy_share` and renaming `split_plan`
+breaks the stage lists' consistency test unless the names follow. The ACE corrected the brief: WP44 may change tool
+names in the existing stages' lists only (remove `copy_share`; `split_plan` becomes `where_used`; `rename`,
+`link_page`, `where_used` and `recurrence` join `code`; `recurrence` joins `analyse`). New stages, transitions and
+wording stay WP45's. This clarifies the ACE's own instruction within the approved scope; it is not a way around the
+check, which enforced the earlier wording.
