@@ -3865,3 +3865,20 @@ activities."
 Outcome: UA-A runs before his test, with one tester persona per role (WP50's eight). Each reads only what its role
 needs, does its role's activities, and reports whether it is satisfied. A finding is fixed by simplifying or trimming
 the docs, never by adding clarification. The docs' paths follow what each role needs for its activities (WP48).
+
+## D-251 | 2026-11-28 | UA testing goes through the user interfaces; Obsidian control granted for it
+
+On the mission amendment (#9), the chief engineer said (typed by the agent): "another thing i want explicit. humans are
+visual; the UA testing must be based on looking at the documentation and trying out the tools in the browser. this why
+[...] UA testing battery we described must use those affordances, its not ua if you are looking at the code instead
+of using the user interfaces the way a human would."
+
+Earlier in the same discussion he asked that settled choices be stated as facts (typed by the agent): "i think the
+ammended mission may have some content that is no longer strictly necessary the mission was drafted when a bunch of the
+architectural questions where not yet known. they have been made and are now conditioned on. to avoid confusion we
+should remove content related to making those decisions and state them as facts. this is most significant regarding
+the toolchain".
+
+Outcome: amendment 6 states the settled choices as facts (toolchain, ontology, chat route, layout, architecture) and
+says UA-A runs through the user interfaces: the docs site on localhost in a browser, the chat apps in the browser,
+Obsidian, the menu-bar app; screenshots are the evidence. (The setup details he gave are kept out of the public record.)
