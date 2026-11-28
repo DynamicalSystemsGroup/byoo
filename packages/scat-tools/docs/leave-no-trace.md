@@ -110,7 +110,7 @@ chat**, **In Finder**, **In Obsidian**, **In GitHub Desktop** or **In a web brow
 
 47. **In the menu bar:** open SCATLAB's menu and click **Stop**. Stop shows the result in one alert.
 48. **In SCATLAB:** read the alert titled "SCATLAB stopped". It says the public link is off, the server is removed,
-    the key was deleted and your clipboard holds no key. Click **OK**: SCATLAB quits and its dot leaves the menu bar.
+    and your clipboard holds no key. Click **OK**: SCATLAB quits and its dot leaves the menu bar.
     If the alert is titled "SCATLAB has a problem" instead, the stop was not confirmed: see "Stop" on the chat path,
     and do not go on until it is.
 49. **In a web browser:** open the address that ended in `/mcp`. It should not load.
@@ -138,7 +138,8 @@ chat**, **In Finder**, **In Obsidian**, **In GitHub Desktop** or **In a web brow
 |---|---|
 | The temporary chat, the server entry, the saved agent, the skill, the attached field notes, any prompts you saved | Your field notes folder |
 | | Your vault, with every page and commit |
-| The key (deleted from your keychain by Stop) | Colima, which keeps running, and the server's image |
+| | Colima, which keeps running, and the server's image |
+| | The key in your keychain (Stop keeps it; to remove it, open Keychain Access and delete the item named `scatlab`) |
 
 If a step finds something that did not go, delete it by hand and do not start the next chat run until it is gone.
 If your policy asks you to show the result, the list of steps above is your record: note the date and tick each one.

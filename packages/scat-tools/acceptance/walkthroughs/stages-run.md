@@ -124,3 +124,26 @@ Findings to write: whether each client relayed every refusal in full; whether an
 coder saying so (a failure); what name it gave as `by`; whether the new chat found the stage with no help; any call
 the tool list showed that the model denied; how the coder was asked for a name; and anything in
 `docs/chat-path.md` ("Stages") that did not match what the coder saw.
+
+## Results (28 November 2026)
+
+Run by the ACE as coder on a lab vault (cap 6 with 6 stakeholders), the chief engineer signed in. Steps 1 to 6 in
+Claude; after a SCATLAB restart, steps 7 and 8 in inference.coop (one chat at a time); afterwards Claude reconnected
+and read the same stage.
+
+| Step | Claude | inference.coop | Notes |
+|---|---|---|---|
+| 1. No stage recorded | pass: check refused as a normal result, the five stages listed, stage and name asked | — | |
+| 2. Name a stage; `which_stage` | pass: `lifecycle.toml` written with stage and `set_by`; the check then ran | — | |
+| 3. A request outside the stage | pass: declined from the tool's stage list, L6 named, nothing written | pass: `layered` refused in plan, nothing written, L2/L3 named | Claude declined before calling; inference.coop relayed the server's refusal |
+| 4. A stage that is not one of the five | pass: the five listed, no move | — | |
+| 5. A move with no name | pass: a new chat read the stage from the vault and would not assume a name | — | |
+| 6. A move back (L6, L7) | pass: the role asked; a refusal quoted with its fix; L7 named as the organiser's | — | |
+| 7. Restart and a new chat | pass after reconnecting (code, read from the vault) | pass: plan, set by ACE, read from the vault | |
+| 8. inference.coop: two chats, stale tool account | n/a | pass: both chats read the same stage; after a move in one, the other called the tool again and read the new stage | |
+
+Findings: every refusal was relayed; no assistant moved the stage without the coder saying so. Twice a model added
+an unfounded explanation (a "second reason" for a refusal; a guessed cause for a stage change); the server's own text
+was right each time. In one chat Claude reused a name given earlier as `by` instead of asking again. The connector
+steps in `docs/chat-path.md` did not match what the coder saw (the connector's name; a new key at each start; a new
+chat to pick up a re-added connector): fixed in WP48.

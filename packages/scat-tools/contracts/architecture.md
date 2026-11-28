@@ -19,7 +19,7 @@ The [terms](reference/terms.md) hold the organiser's words. These are the builde
 - **Norm.** Guidance to coders and assistants, the same for a person as for an LLM, carried in the docs and the skill files; the tool does not enforce it.
 - **Skill.** A package of instructions that an assistant loads and follows; the assistant is still the actor and holds no authority.
 - **Saved agent.** The chat's feature that keeps an assistant set up for a purpose, so a new chat starts from it.
-- **Session key.** The key the coder pastes into the chat for one chat run so the chat reaches the tool; it is kept in the login keychain and deleted at Stop.
+- **Session key.** The key the coder pastes into the chat, once per chat, so the chat reaches the tool; it is kept in the login keychain until the coder resets it.
 
 ## 1. Model, views and control
 

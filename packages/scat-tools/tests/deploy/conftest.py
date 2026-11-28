@@ -291,10 +291,9 @@ class Rig:
         p = self.stub / "clip"
         return p.read_text() if p.exists() else ""
 
-    def nothing_left(self):
+    def nothing_left(self):  # the session's things; the key is kept (WP53), so it is not among them
         assert not (self.stub / "container").exists(), "container left"
         assert not (self.stub / "funnel-on").exists(), "tunnel left on"
-        assert not self.item(), "key left in the keychain"
         assert not (self.state / "session").exists()
         assert not (self.state / "caffeinate.pid").exists()
 

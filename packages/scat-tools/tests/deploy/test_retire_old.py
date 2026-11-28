@@ -61,7 +61,7 @@ def test_the_earlier_install_is_replaced(old):
     assert not (old.stub / "old-container").exists()
     assert not (
         old.stub / "keychain" / "scat-chat"
-    ).exists()  # one keychain item (the session's own is gone at Stop)
+    ).exists()  # one earlier item removed (the new one is kept)
     assert (old.stub / "images").read_text().split() == [
         "redis:7"
     ]  # the earlier images go, other images stay

@@ -28,7 +28,7 @@ def applet_launcher_lines():
     ]
 
 
-def test_the_launcher_accepts_the_six_verbs():
+def test_the_launcher_accepts_the_seven_verbs():
     assert accepted_verbs() == {
         "start",
         "stop",
@@ -36,6 +36,7 @@ def test_the_launcher_accepts_the_six_verbs():
         "copy-key",
         "copy-address",
         "change-vault",
+        "reset-key",
     }
 
 
@@ -50,7 +51,8 @@ def test_every_verb_the_applet_calls_is_one_the_launcher_accepts():
         "copy-key",
         "copy-address",
         "change-vault",
-    } <= called  # the menu's five buttons
+        "reset-key",
+    } <= called  # the menu's six buttons
 
 
 def test_no_applet_line_passes_a_value_to_the_launcher():
