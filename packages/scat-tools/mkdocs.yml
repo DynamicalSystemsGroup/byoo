@@ -67,4 +67,5 @@ nav:
       - CLI: reference/cli.md
       - MCP server: reference/mcp.md
       - Terms: reference/terms.md
+      - Ontology sources: reference/ontology-sources.md
       - Architecture: architecture.md

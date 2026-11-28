@@ -19,10 +19,12 @@ def test_page_type_slugs():
     }  # fmt: skip
 
 
-def test_descriptions_come_from_the_ttl():
+def test_descriptions_come_from_the_ttl_but_the_indexs():
     g = Graph().parse(TTL)
     descriptions = {str(o) for o in g.objects(None, tbox.SCAT.pageDescription)}
-    assert {t.description for t in TBOX.page_types.values()} == descriptions
+    assert {t.description for t in TBOX.page_types.values()} == descriptions | {
+        tbox.INDEX_DESCRIPTION
+    }
     assert all(t.definition for t in TBOX.page_types.values())
 
 

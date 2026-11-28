@@ -2,6 +2,11 @@
 
 The file ships inside the wheel as ``scat_tools/scat.ttl`` (built from ``ontology/scat.ttl``, never copied
 by hand) and is read with rdflib when this module is imported.
+
+The file holds the model only: the page types, their fields, the edge types and the value sets. Three
+things the tool needs besides are constants here, stated once in ``contracts/page-contracts.md`` (11), and
+``tests/test_r7_tbox_equality.py`` holds the two equal: the narrative's table (its heading and columns),
+the generated ``index`` page type, and which page types carry no status.
 """
 
 from dataclasses import dataclass
@@ -13,6 +18,24 @@ from rdflib.collection import Collection
 from rdflib.namespace import RDF, SKOS
 
 SCAT = Namespace("https://w3id.org/scat#")
+
+TABLE_TYPE = "narrative"  # the page type that tells edges
+TABLE_HEADING = "Edges told"
+# the table's columns, in order, with what each one's cells hold
+TABLE_COLUMNS = (
+    ("from", "from"),
+    ("type", "edge-type"),
+    ("to", "to"),
+    ("note", "note"),
+)
+INDEX_TYPE = "index"  # not a page: the Obsidian Base the tool generates for a type
+INDEX_LABEL = "Index"
+INDEX_DEFINITION = (
+    "The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node "
+    "and of narrative; it has no frontmatter and no fields, and the loader ignores it."
+)
+INDEX_DESCRIPTION = "An index: a generated Obsidian Base listing the pages of one type."
+NO_STATUS_TYPES = frozenset({INDEX_TYPE})  # the page types that carry no status
 
 
 @dataclass(frozen=True)
@@ -144,18 +167,8 @@ def _field(g: Graph, node) -> Field:
     )
 
 
-def _table(g: Graph, cls) -> TableSpec | None:
-    heading = _text(g, cls, SCAT.tableHeading)
-    columns = g.value(cls, SCAT.tableColumns)
-    if heading is None or columns is None:
-        return None
-    return TableSpec(
-        heading=heading,
-        columns=tuple(
-            Column(str(g.value(c, RDFS.label)), _text(g, c, SCAT.cellHolds))
-            for c in Collection(g, columns)
-        ),
-    )
+def _table() -> TableSpec:
+    return TableSpec(TABLE_HEADING, tuple(Column(name, holds) for name, holds in TABLE_COLUMNS))
 
 
 def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
@@ -202,18 +215,26 @@ def parse(g: Graph) -> TBox:
     for cls in g.subjects(SCAT.key, None):
         if (cls, RDF.type, None) not in g or SCAT.Field in g.objects(cls, RDF.type):
             continue
-        carries = _text(g, cls, SCAT.carriesStatus)
         slug = _text(g, cls, SCAT.key)
         page_types[slug] = PageType(
             slug=slug,
             label=_text(g, cls, SKOS.prefLabel) or str(g.value(cls, RDFS.label)),
             definition=_text(g, cls, SKOS.definition),
             description=_text(g, cls, SCAT.pageDescription),
-            carries_status=carries != "false",
+            carries_status=slug not in NO_STATUS_TYPES,
             required=fields(cls, SCAT.requiredField),
             optional=fields(cls, SCAT.optionalField),
-            table=_table(g, cls),
+            table=_table() if slug == TABLE_TYPE else None,
         )
+    page_types[INDEX_TYPE] = PageType(
+        slug=INDEX_TYPE,
+        label=INDEX_LABEL,
+        definition=INDEX_DEFINITION,
+        description=INDEX_DESCRIPTION,
+        carries_status=INDEX_TYPE not in NO_STATUS_TYPES,
+        required=(),
+        optional=(),
+    )
     status_set = g.value(SCAT.status, SCAT.valueSet) or g.value(SCAT["field-status"], SCAT.valueSet)
     statuses = tuple(
         str(g.value(m, SKOS.notation)) for m in Collection(g, g.value(status_set, SKOS.memberList))

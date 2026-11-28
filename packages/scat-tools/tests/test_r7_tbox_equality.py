@@ -2,18 +2,25 @@
 
 The TTL is parsed here, separately, with rdflib and SPARQL, and not through `scat_tools.tbox`. It is compared
 with `TBOX` (slugs, descriptions, definitions, fields, requiredFrom, status values, edge types with their
-slugs, verbs and ends, the table heading and columns, value sets) and with the pydantic models built from it.
+slugs, verbs and ends, value sets) and with the pydantic models built from it. What the file no longer holds is
+held equal to the page contracts instead (WP42-R2): the table's heading and columns, the `index` type and which types
+carry a status are constants in `scat_tools.tbox`, and the contracts' section 11 and the `index` entry state them.
 """
 
+import re
 from pathlib import Path
 from typing import Literal, get_args, get_origin
 
 import pytest
 from rdflib import RDF, Graph
 
+from scat_tools import tbox
 from scat_tools.models import MODELS
 from scat_tools.tbox import TBOX
 
+CONTRACT = (Path(__file__).parents[1] / "contracts" / "page-contracts.md").read_text(
+    encoding="utf-8"
+)
 TTL = Path(__file__).parents[1] / "ontology" / "scat.ttl"
 PREFIX = """
 PREFIX scat: <https://w3id.org/scat#>
@@ -64,7 +71,7 @@ def rdf_list(g, head):
 
 def test__r7__page_type_slugs_and_descriptions_equal_the_ttl(g):
     types = ttl_types(g)
-    assert set(TBOX.page_types) == set(types) and len(types) == 7
+    assert set(TBOX.page_types) == set(types) | {tbox.INDEX_TYPE} and len(types) == 6
     for slug, node in types.items():
         t = TBOX.page_types[slug]
         assert t.slug == slug
@@ -86,8 +93,7 @@ def test__r7__the_fields_of_each_page_type_equal_the_ttl(g, prop, attr):
             assert f.definition == str(one(g, fnode, "skos:definition")), (slug, f.key)
 
 
-def test__r7__no_page_type_lists_a_discouraged_field_and_one_link_field_is_attributed_to(g):
-    assert not q(g, "SELECT ?c WHERE { ?c scat:discouragedField ?f }")
+def test__r7__one_link_field_is_attributed_to(g):
     rows = q(g, "SELECT ?k ?t WHERE { ?f scat:key ?k ; scat:targetType ?t }")
     assert [(str(r.k), str(r.t)) for r in rows] == [("attributed_to", "contributor")]
     (field,) = (f for t in TBOX.page_types.values() for f in t.fields if f.target_type)
@@ -138,25 +144,72 @@ def test__r7__the_edge_types_equal_the_ttl(g):
     }
 
 
-def test__r7__the_table_heading_and_columns_equal_the_ttl(g):
-    rows = q(g, "SELECT ?c ?h ?l WHERE { ?c scat:tableHeading ?h ; scat:tableColumns ?l }")
-    assert len(rows) == 1
-    (row,) = rows
-    assert str(row.h) == TBOX.table.heading
-    assert str(one(g, row.c, "scat:key")) == TBOX.table_type.slug
-    cols = [
-        (str(one(g, c, "rdfs:label")), str(one(g, c, "scat:cellHolds"))) for c in rdf_list(g, row.l)
+TERMS_THE_TTL_NO_LONGER_HOLDS = (
+    "mapsTo", "discouragedField", "Index", "TableColumn", "column-", "tableHeading", "tableColumns",
+    "cellHolds", "carriesStatus", "source", "authored", "verification",
+)  # fmt: skip
+
+
+def test__wp42__the_ttl_holds_none_of_what_the_strip_took_out(g):
+    """WP42-R1: no such term is a subject, a predicate or an object, and no triple states provenance."""
+    scat = "https://w3id.org/scat#"
+    names = {str(t).removeprefix(scat) for triple in g for t in triple if str(t).startswith(scat)}
+    for gone in TERMS_THE_TTL_NO_LONGER_HOLDS:
+        assert not [n for n in names if n.startswith(gone)], gone
+    text = TTL.read_text(encoding="utf-8")
+    for gone in TERMS_THE_TTL_NO_LONGER_HOLDS:
+        assert f"scat:{gone}" not in text, gone
+
+
+def test__wp42__no_file_in_src_names_a_term_the_ttl_no_longer_holds():
+    """WP42-R2: the names appear in `src/` only as the constants the contracts also state (below)."""
+    src = Path(__file__).parents[1] / "src" / "scat_tools"
+    rx = re.compile(r"scat:(" + "|".join(re.escape(t) for t in TERMS_THE_TTL_NO_LONGER_HOLDS) + ")")
+    rx_attr = re.compile(
+        r"SCAT\.(" + "|".join(re.escape(t) for t in TERMS_THE_TTL_NO_LONGER_HOLDS) + r")\b"
+    )
+    hits = [
+        f.name
+        for f in src.rglob("*.py")
+        if rx.search(f.read_text(encoding="utf-8")) or rx_attr.search(f.read_text(encoding="utf-8"))
     ]
-    assert cols == [(c.name, c.holds) for c in TBOX.table.columns]
-    assert {h for _, h in cols} == {"edge-type", "from", "to", "note"}
+    assert hits == []
 
 
-def test__r7__carries_status_equals_the_ttl(g):
-    for slug, node in ttl_types(g).items():
-        t = TBOX.page_types[slug]
-        carries = one(g, node, "scat:carriesStatus")
-        assert t.carries_status == (str(carries) != "false"), slug
-    assert {s for s, t in TBOX.page_types.items() if not t.carries_status} == {"index"}
+def _contract_section(heading: str) -> str:
+    start = CONTRACT.index(heading)
+    nxt = re.search(r"\n#{2,3} ", CONTRACT[start + len(heading) :])
+    return CONTRACT[start : start + len(heading) + (nxt.start() if nxt else len(CONTRACT))]
+
+
+def test__wp42__the_table_heading_and_columns_are_the_contracts():
+    """WP42-R2 (R-13): the constants equal what section 11 states; the narrative alone has the table."""
+    section = _contract_section("**What the loader holds.**")
+    assert f"under the heading `{tbox.TABLE_HEADING}`" in section
+    assert f"on the `{tbox.TABLE_TYPE}` type" in section
+    rows = re.findall(r"^\| `(\w+)` \| `([\w-]+)` \|$", section, re.MULTILINE)
+    assert rows == list(tbox.TABLE_COLUMNS)
+    assert TBOX.table_type.slug == tbox.TABLE_TYPE
+    assert TBOX.table.heading == tbox.TABLE_HEADING
+    assert [(c.name, c.holds) for c in TBOX.table.columns] == list(tbox.TABLE_COLUMNS)
+    assert {h for _, h in rows} == {"edge-type", "from", "to", "note"}
+    assert [s for s, t in TBOX.page_types.items() if t.table] == [tbox.TABLE_TYPE]
+    assert tbox.TABLE_TYPE in {e for e in TBOX.page_types} - {tbox.INDEX_TYPE}
+
+
+def test__wp42__the_index_type_and_the_types_without_a_status_are_the_contracts(g):
+    """WP42-R2 (R-13): the `index` type's label, definition and description are in the contracts' entry for it."""
+    entry = _contract_section("### `index`")
+    index = TBOX.page_types[tbox.INDEX_TYPE]
+    assert f"- Label: `{index.label}`\n" in entry
+    assert f"- Definition: {index.definition}\n" in entry
+    assert f"- Description: {index.description}\n" in entry
+    assert "- Carries a status: no. Every other type does." in entry
+    assert {s for s, t in TBOX.page_types.items() if not t.carries_status} == {tbox.INDEX_TYPE}
+    assert tbox.NO_STATUS_TYPES == {tbox.INDEX_TYPE}
+    assert (index.fields, index.required, index.optional, index.table) == ((), (), (), None)
+    assert tbox.INDEX_TYPE not in ttl_types(g)  # the file has no index type
+    assert "- The type that carries no status is `index`; every other type carries one." in CONTRACT
 
 
 def test__r7__the_timeframe_and_kind_value_sets_and_pages_equal_the_ttl(g):
@@ -181,7 +234,7 @@ def test__r7__the_timeframe_and_kind_value_sets_and_pages_equal_the_ttl(g):
 
 
 def test__r7__the_models_are_the_ttls_fields_and_value_sets(g):
-    assert set(MODELS) == set(ttl_types(g))
+    assert set(MODELS) == set(ttl_types(g)) | {tbox.INDEX_TYPE}
     for slug, node in ttl_types(g).items():
         keys = {"type"}
         for prop in ("requiredField", "optionalField"):

@@ -482,7 +482,13 @@ A narrative names her with `attributed_to: ["[[ada-quill]]"]`.
 
 ### `index`
 
-Not a page and no fields: the Obsidian Base file the tool generates for a type (9).
+Not a page and no fields: the Obsidian Base file the tool generates for a type (9). It is held by the loader, not the
+TBox (11).
+
+- Label: `Index`
+- Definition: The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node and of narrative; it has no frontmatter and no fields, and the loader ignores it.
+- Description: An index: a generated Obsidian Base listing the pages of one type.
+- Carries a status: no. Every other type does.
 
 ## 9. Index pages
 
@@ -563,20 +569,33 @@ stakeholder = 3
 
 Every key in the field tables is a `scat:key` of a field of that type in the TBox, and every field the TBox lists
 for a type is in its table, with the TBox's level (`requiredField` with its `requiredFrom`, `optionalField`).
-The types are the TBox's seven `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative`,
-`contributor` and `index`. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
+The types are the TBox's six `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative` and
+`contributor`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
 `contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `timeframe` takes `past`, `future`,
 `mixed` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
 and the node types of their two ends, are the table in 4, and the TBox's three `scat:EdgeType` properties
-(`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). The heading `Edges told` and the columns `from`, `type`, `to`,
-`note`, in that order, with the cell each holds, are the TBox's `scat:tableHeading`, `scat:tableColumns` and
-`scat:cellHolds`. Things in this document that the TBox does not state (names, folders, how the table's cells are read,
+(`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). Things in this document that the TBox does not state (names, folders, how the table's cells are read,
 the form of the Base files, the cap file, what a link entails, how an edge's status is derived) are the contract's own.
+
+**What the loader holds.** The TBox holds the model only. Three things the tool needs besides are stated here and are
+constants in `scat_tools.tbox`; `tests/test_r7_tbox_equality.py` fails if the two differ.
+
+- The table of edges is on the `narrative` type, under the heading `Edges told`, with these columns, in this order, and
+  the cell each holds:
+
+| Column | Its cells hold |
+|---|---|
+| `from` | `from` |
+| `type` | `edge-type` |
+| `to` | `to` |
+| `note` | `note` |
+
+- The `index` type (its label, definition and description are in 8) is the one that is not a page of frontmatter.
+- The type that carries no status is `index`; every other type carries one.
 
 ## 12. Needs from the TBox and the catalogue
 
-**Needs from the TBox.** Nothing blocks this contract. One point for the PM: the TBox keeps `scat:targetType` and
-`scat:discouragedField` as declared vocabulary that no type uses now; the reader may drop them.
+**Needs from the TBox.** Nothing blocks this contract.
 
 **Needs from the rule catalogue.** The contract names these conditions; the catalogue grades them:
 - Name validity: a name that is not a slug (2); a name over 64 characters; a reserved name; two pages with the same

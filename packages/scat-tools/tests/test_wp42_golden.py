@@ -1,0 +1,99 @@
+"""WP42-R5: nothing changes for a vault. The outputs of `check`, `status`, every view and the operations that
+read or generate, on the example vault and the research vaults, equal what they were before WP42 (tag
+`divergence/WP42`). The golden file holds a hash of each output; regenerate it only at a revert point:
+`python tests/test_wp42_golden.py`.
+"""
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+import scat_tools
+from scat_tools.tbox import TBOX
+from scat_tools.vault import read_vault
+
+REPO = Path(__file__).parents[1]
+GOLDEN = Path(__file__).parent / "golden" / "wp42_outputs.json"
+VAULTS = {
+    "examples": "contracts/examples",
+    "koi": "research/range/koi/vault",
+    "disallowed": "research/node-pages/vault/disallowed",
+    "required": "research/node-pages/vault/required",
+    "optional": "research/node-pages/vault/optional",
+}
+
+
+def _calls(root: Path):
+    """Every read the vault supports, as (key, thunk)."""
+    vault = read_vault(root)
+    pages = sorted(vault.pages, key=lambda p: p.path)
+    yield "check", lambda: scat_tools.check(root=root)
+    yield "status", lambda: scat_tools.status(root=root)
+    for p in pages:
+        yield f"check:{p.path}", lambda p=p: scat_tools.check(p.path, root=root)
+        yield (
+            f"check-n:{p.path}",
+            lambda p=p: scat_tools.check(p.path, neighborhood=True, root=root),
+        )
+        yield f"status:{p.path}", lambda p=p: scat_tools.status(p.path, root=root)
+    for slug in TBOX.edge_types:
+        yield f"edge_table:{slug}", lambda slug=slug: scat_tools.edge_table(slug, root=root)
+    yield "layered", lambda: scat_tools.layered(root=root)
+    for p in pages:
+        name = Path(p.path).stem
+        if p.type == "narrative":
+            yield f"fingerprint:{name}", lambda name=name: scat_tools.fingerprint(name, root=root)
+        if p.type in TBOX.layers:
+            yield f"trace:{name}", lambda name=name: scat_tools.trace(name, root=root)
+            yield f"evidence:{name}", lambda name=name: scat_tools.evidence(name, root=root)
+    yield "copy_share", lambda: scat_tools.copy_share(root=root)
+    yield "review", lambda: scat_tools.review(root=root)
+    yield "attribution", lambda: scat_tools.attribution(root=root)
+
+
+def _text(thunk) -> str:
+    try:
+        return str(thunk())
+    except Exception as e:  # noqa: BLE001 - a refusal raised is still an output
+        return f"raised {type(e).__name__}: {e}"
+
+
+def digest(vault: str, tmp: Path) -> dict[str, str]:
+    root = tmp / vault
+    shutil.copytree(REPO / VAULTS[vault], root)
+    out = {}
+    for key, thunk in _calls(root):
+        out[key] = hashlib.sha256(_text(thunk).replace(str(root), "<root>").encode()).hexdigest()
+    # the operations that write, on the copy: their message and what they leave behind
+    for key, thunk in {
+        "index": lambda: scat_tools.index(root=root),
+        "stub_links": lambda: scat_tools.stub_links(root=root),
+    }.items():
+        out[key] = hashlib.sha256(_text(thunk).replace(str(root), "<root>").encode()).hexdigest()
+    files = hashlib.sha256()
+    for f in sorted(p for p in root.rglob("*") if p.is_file()):
+        files.update(f.relative_to(root).as_posix().encode() + f.read_bytes())
+    out["files-after"] = files.hexdigest()
+    return out
+
+
+@pytest.mark.parametrize("vault", VAULTS)
+def test__wp42__outputs_equal_those_before_the_strip(vault, tmp_path):
+    have = digest(vault, tmp_path)
+    want = json.loads(GOLDEN.read_text(encoding="utf-8"))[vault]
+    assert len(have) > 5
+    assert [k for k in want if have.get(k) != want[k]] == []
+    assert set(have) == set(want)
+
+
+if __name__ == "__main__":  # regenerate at a revert point
+    import tempfile
+
+    golden = {}
+    for v in VAULTS:
+        with tempfile.TemporaryDirectory() as d:
+            golden[v] = digest(v, Path(d))
+    GOLDEN.write_text(json.dumps(golden, indent=1, sort_keys=True) + "\n", encoding="utf-8")
