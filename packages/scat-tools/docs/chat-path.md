@@ -5,8 +5,8 @@ provider: Claude
 # The chat path
 
 !!! tip "Your next step"
-    Read "What the chat path is, and what it needs", then do "Install once". You do that one time per Mac. After that,
-    every chat run goes the same way: start, connect the chat, use, stop.
+    Read "What the chat path is, and what it needs", then do "Install once". You do that one time per Mac. Connect each
+    chat once. After that, every chat run goes the same way: start, use, stop.
 
 The chat path lets you code a narrative by talking to an assistant in a chat window in your browser, with no
 terminal in the coding itself. Obsidian stays where you read and decide. This page walks one chat run from start to
@@ -25,7 +25,7 @@ If your project's data policy is strict (an AI platform that must keep nothing, 
 A small program, the server, runs on your own Mac, inside a container (a sealed box that can reach only your vault),
 and offers the tool's operations to a chat. The chat's own service calls the server over the internet, so the
 server gets a public address (SCATLAB calls it the public link) for the time you are working. Every request must
-carry a key, a long random password that SCATLAB makes new for each chat run (the session key). Without it the
+carry a key, a long random password that SCATLAB makes once and keeps until you reset it (the session key). Without it the
 server answers with a 401 status and a short "unauthorised" message, and nothing else.
 
 You need:
@@ -104,7 +104,7 @@ Any setup of this path has five parts.
   reached over the internet) and sends a fixed key with each request.
 - **The SCAT server, reachable from the chatbot's cloud.** That means a public `https` address on the standard
   port (443). SCATLAB makes one for the chat run (see [Start a session](#start-a-session)).
-- **The key.** SCATLAB makes a new one each chat run (see [The session key](#the-session-key)).
+- **The key.** SCATLAB makes one and keeps it until you reset it (see [The session key](#the-session-key)).
 - **The skill or rules.** A skill is a file of instructions the chat loads for the assistant. The assistant's rules
   are in `skills/scat-coding/SKILL.md`. Load them the way your chatbot loads instructions.
 - **Your vault, edited in Obsidian.** The vault is the folder of Markdown files Obsidian opens (see
@@ -120,12 +120,14 @@ add them yourself, and Free allows one connector. On Team and Enterprise an owne
 skills need (below); you then connect it under **Plugins** > **Connectors**.
 
 The connector's address is public during the chat run, and only the key lets a request through (see
-[The session key](#the-session-key)). Stop switches it off.
+[The session key](#the-session-key)). Stop switches it off. The address and the key stay the same from one chat run to
+the next, so you add the connector once.
 
 Do [Install once](#install-once) and [Start a session](#start-a-session) first; come back when the dot is green.
 
-**Add the connector.** Claude cannot edit a connector, so unlike [Connect the chat](#connect-the-chat), where you keep the
-entry and paste the new key, each chat run you remove the connector (**Plugins**, choose **SCAT**, the three dots, **Remove**) and add it again with the new key.
+**Add the connector, once.** You do this one time, not every chat run. Claude cannot edit a connector, so if you ever
+reset the key, you remove the connector (**Plugins**, choose **SCAT**, the three dots, **Remove**) and add it again with
+the new key. A connector you add again is not in the chats you started before: start a new chat.
 
 12. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your
     clipboard.
@@ -172,8 +174,8 @@ You do these steps one time per Mac. Each ends with what you should see.
 
 **What SCATLAB is.** SCATLAB is a small Mac app that runs the SCAT MCP server, the tool's front end for the chat.
 It has no window of its own: during a chat run it is a coloured dot in the Mac's menu bar (the strip at the top of
-the screen), with a menu under it. It starts the server, makes the public address and the session key, and stops them
-again. **Where it is:** in your Applications folder, once you do the step below. That step moves the app there. Nothing is installed system-wide: the copy is the whole app, and deleting it removes it.
+the screen), with a menu under it. It starts the server, makes the public address and, the first time, the session key, and stops the server and the
+address again; the key stays. **Where it is:** in your Applications folder, once you do the step below. That step moves the app there. Nothing is installed system-wide: the copy is the whole app, and deleting it removes it.
 
 Today the app is not a download. The person who set this up builds it from the `scat-tools` repository with
 `deploy/build-app.sh` and hands it to you. The built app is not kept in the repository. If no one has built it for you, ask the person who set up your tools;
@@ -285,10 +287,8 @@ pull in the original).
 
 ### Change vault
 
-**Change vault** stops the server and starts it again, so the new chat run has a new session key. It asks for the vault
-with the folder picker, not with `Serve <vault>?`. The chat's server entry still holds the old key, and the saved
-agent's tool must be added again. (A saved agent is an assistant the chat keeps set up for you; see "Set up the
-skill and the saved agent".) Do these steps after the dot is green again.
+**Change vault** stops the server and starts it again. It asks for the vault with the folder picker, not with
+`Serve <vault>?`. The key and the address stay the same, so the chat's server entry and the saved agent need nothing.
 
 If the stop inside Change vault could not be confirmed, the dot turns red and the alert "SCATLAB has a problem" says
 "Stopped, but I could not confirm:" and what. SCATLAB stays open and does not start again. Choose **Stop** in the menu
@@ -297,54 +297,36 @@ to try again (see "Stop").
 47. **In the menu bar:** click the dot, then click **Change vault**.
 48. **In SCATLAB:** choose the folder that holds `scat.toml` in the folder picker.
 49. **In the menu bar:** check that the dot is green.
-50. **In the menu bar:** open SCATLAB's menu and click **Copy key**. A notification says "The key is on your
-    clipboard."
-51. **In the chat:** in **MCP Settings**, next to the server "SCAT", click **Edit**.
-52. **In the chat:** paste the new key into the API key field.
-53. **In the menu bar:** open SCATLAB's menu and click **Copy address**. A notification says "The address is on your
-    clipboard."
-54. **In the chat:** if the address on your clipboard differs from the entry's address field, paste it there. If it is
-    the same, leave the field as it is.
-55. **In the chat:** save the entry.
-56. **In the chat:** click **Connect** on the entry, and check that it shows connected.
-57. **In the chat:** open the saved agent in the Agent Builder.
-58. **In the chat:** remove the agent's tool that no longer works.
-59. **In the chat:** add the server entry "SCAT" again as the agent's tool.
-60. **In the chat:** save the agent.
-61. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key or the address.
-
-The saved agent's tool is tied to the entry it was added from (see "Set up the skill and the saved agent"). Add it
-again even though you only edited the entry.
 
 ## Connect the chat
 
-The first time, you add a server entry to the chat with the address and the key. The address stays the same from
-chat run to chat run; the key is new each chat run. So in later chat runs you keep the entry and only paste the new key
-into it: open **MCP Settings**, click **Edit** next to the entry, paste the key, and save.
+You add a server entry to the chat once, with the address and the key. The address and the key stay the same from chat
+run to chat run, so you keep the entry and do nothing here in later chat runs. If you reset the key, open **MCP
+Settings**, click **Edit** next to the entry, paste the new key, and save.
 
 As an example, in inference.coop's chat:
 
-62. **In the chat:** in the bar of icons on the left, click **MCP Settings**.
-63. **In the chat:** choose to add an MCP server.
-64. **In the chat:** where the form asks for a name, type `SCAT`.
-65. **In the menu bar:** open SCATLAB's menu and click **Copy address**. A notification says "The address is on your
+50. **In the chat:** in the bar of icons on the left, click **MCP Settings**.
+51. **In the chat:** choose to add an MCP server.
+52. **In the chat:** where the form asks for a name, type `SCAT`.
+53. **In the menu bar:** open SCATLAB's menu and click **Copy address**. A notification says "The address is on your
     clipboard." The address, which ends in `/mcp`, is now on your clipboard.
-66. **In the chat:** paste the address into the server's address field.
-67. **In the chat:** choose the Streamable HTTPS transport (the way the chat talks to a server over a secure web
+54. **In the chat:** paste the address into the server's address field.
+55. **In the chat:** choose the Streamable HTTPS transport (the way the chat talks to a server over a secure web
     address).
-68. **In the chat:** choose API key as the authentication.
-69. **In the chat:** choose the header format the form offers for the key. The server accepts the key as an `X-API-Key`
+56. **In the chat:** choose API key as the authentication.
+57. **In the chat:** choose the header format the form offers for the key. The server accepts the key as an `X-API-Key`
     header or as an `Authorization: Bearer` header; choose either.
-70. **In the menu bar:** open SCATLAB's menu and click **Copy key**. A notification says "The key is on your
+58. **In the menu bar:** open SCATLAB's menu and click **Copy key**. A notification says "The key is on your
     clipboard." The key is now on your clipboard.
-71. **In the chat:** paste the key into the API key field.
-72. **In the chat:** tick the consent **I trust this application**. The form requires it: without it the entry cannot
+59. **In the chat:** paste the key into the API key field.
+60. **In the chat:** tick the consent **I trust this application**. The form requires it: without it the entry cannot
     be saved.
-73. **In the chat:** save.
-74. **In the chat:** click **Connect** on the new entry. A new entry stays unconnected until you do.
-75. **In the chat:** check that the entry "SCAT" shows connected. If it does not, check that the dot is green, then
+61. **In the chat:** save.
+62. **In the chat:** click **Connect** on the new entry. A new entry stays unconnected until you do.
+63. **In the chat:** check that the entry "SCAT" shows connected. If it does not, check that the dot is green, then
     delete the entry and add it again with a fresh **Copy key**.
-76. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
+64. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
 
 Your chat's form may be worded differently. The fields are the same: address, transport, key, header format and the
 consent. Where the chat asks for a name for the server, use one you will recognise, for example "SCAT".
@@ -362,46 +344,46 @@ You do this once. What you set up stays in the chat after Stop (see "Clean up").
 This example uses inference.coop's chat, which has Skills and an Agent Builder. Where a button's name is not given,
 the step says what to look for.
 
-77. **In a web browser:** open the skill file,
+65. **In a web browser:** open the skill file,
     <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>.
-78. **In a web browser:** select all (Cmd-A).
-79. **In a web browser:** copy (Cmd-C). Keep the tab open.
-80. **In the chat:** look for **Skills** (in the chat's menus or settings).
-81. **In the chat:** choose to create a new skill.
-82. **In the chat:** name it `scat-coding`.
-83. **In the chat:** fill in the **Description**, which the form requires. Copy the text after `description:` in the
+66. **In a web browser:** select all (Cmd-A).
+67. **In a web browser:** copy (Cmd-C). Keep the tab open.
+68. **In the chat:** look for **Skills** (in the chat's menus or settings).
+69. **In the chat:** choose to create a new skill.
+70. **In the chat:** name it `scat-coding`.
+71. **In the chat:** fill in the **Description**, which the form requires. Copy the text after `description:` in the
     file's first lines (it begins "Rules and habits for the assistant"), from the tab you kept open.
-84. **In the chat:** paste the text you copied into the skill's text field. (If the form offers an upload instead, upload
+72. **In the chat:** paste the text you copied into the skill's text field. (If the form offers an upload instead, upload
     the file. If the chat does not accept the file as it stands, paste its text instead.)
-85. **In the chat:** save the skill.
-86. **In the chat:** open the **Agent Builder**.
-87. **In the chat:** name the agent something you will recognise, for example "SCAT coder".
-88. **In the chat:** choose a model in the agent's settings.
-89. **In the chat:** add, as a tool, the server you added under "Connect the chat".
-90. **In the chat:** add the chat's Ask User tool (it lets the assistant ask you a question), if the chat offers one.
-91. **In the chat:** choose the `scat-coding` skill as the agent's only skill.
-92. **In the chat:** save the agent.
-93. **In the chat:** open the Agent Builder and find its **Select** control. On inference.coop's instance, agents
+73. **In the chat:** save the skill.
+74. **In the chat:** open the **Agent Builder**.
+75. **In the chat:** name the agent something you will recognise, for example "SCAT coder".
+76. **In the chat:** choose a model in the agent's settings.
+77. **In the chat:** add, as a tool, the server you added under "Connect the chat".
+78. **In the chat:** add the chat's Ask User tool (it lets the assistant ask you a question), if the chat offers one.
+79. **In the chat:** choose the `scat-coding` skill as the agent's only skill.
+80. **In the chat:** save the agent.
+81. **In the chat:** open the Agent Builder and find its **Select** control. On inference.coop's instance, agents
     start from that Select, not from the model menu or from typing `@`.
-94. **In the chat:** use **Select** to pick the agent. A new chat starts with it.
+82. **In the chat:** use **Select** to pick the agent. A new chat starts with it.
 
 An agent's tool is tied to the server entry you chose when you saved it. Editing that entry's key keeps the tie. Deleting the entry breaks it: if you delete the entry and add a new one, open the agent
 in the Agent Builder, remove the tool that no longer works, add the new entry, and save.
 
 ## Use
 
-95. **In the chat:** start a chat with your saved agent (see "Set up the skill and the saved agent", above).
+83. **In the chat:** start a chat with your saved agent (see "Set up the skill and the saved agent", above).
     If you have no saved agent, start a chat with the model and the server entry instead, and say in your first
     message to follow the coding loop and the assistant's rules from the `scat-tools` server.
-96. **In the chat:** attach your field notes with the paperclip (or drag and drop).
-97. **In the chat:** write your request, naming the narrative. For example:
+84. **In the chat:** attach your field notes with the paperclip (or drag and drop).
+85. **In the chat:** write your request, naming the narrative. For example:
 
     ```text
     Help me code the narrative "dry-july". My field notes are attached. Draft the account as text in your reply; I
     will paste it into Obsidian myself.
     ```
 
-98. **In the chat:** send it.
+86. **In the chat:** send it.
 
 On inference.coop, field notes may go in a collection on the regular pass instead of an attachment.
 
@@ -416,19 +398,19 @@ in turn. `look-for-duplicates` shows the possible duplicates and the merge plan 
 
 This is the [coding loop](coding.md#the-coding-loop) with an assistant. What is a rule and what is a norm is on the [norms](norms.md) page.
 
-99. **In the chat:** answer what the assistant asks about anything unclear. This is *interpreting*; it decides nothing.
-100. **In the chat:** read the account the assistant drafts as text in its reply. This is *authoring*. It does not
+87. **In the chat:** answer what the assistant asks about anything unclear. This is *interpreting*; it decides nothing.
+88. **In the chat:** read the account the assistant drafts as text in its reply. This is *authoring*. It does not
     write the account into the vault.
-101. **In Obsidian:** paste the account into the narrative page, and edit it there.
-102. **In the chat:** confirm or change the nodes and links the assistant proposes from the account. This is *coding*.
-103. **In the chat:** let the assistant make the pages that are missing.
-104. **In the chat:** let the assistant record each edge you confirmed, by the tool's operations. It never types a
+89. **In Obsidian:** paste the account into the narrative page, and edit it there.
+90. **In the chat:** confirm or change the nodes and links the assistant proposes from the account. This is *coding*.
+91. **In the chat:** let the assistant make the pages that are missing.
+92. **In the chat:** let the assistant record each edge you confirmed, by the tool's operations. It never types a
     table row by hand.
-105. **In the chat:** read the check the assistant runs on the narrative and its neighbours. This is *reviewing*. It
+93. **In the chat:** read the check the assistant runs on the narrative and its neighbours. This is *reviewing*. It
     quotes each problem as the tool reports it. A passing check means the structure fits. It does not mean the
     narrative is correct.
-106. **In Obsidian:** read the page and decide whether the account matches the notes.
-107. **In Obsidian:** set `status: done` yourself. The assistant never does, and the server refuses it if asked.
+94. **In Obsidian:** read the page and decide whether the account matches the notes.
+95. **In Obsidian:** set `status: done` yourself. The assistant never does, and the server refuses it if asked.
 
 The server and Obsidian use the same folder, so what the assistant records appears in Obsidian. If a page
 looks stale in Obsidian, reopen it. If you work in a copy (see above), the
@@ -476,15 +458,15 @@ create that new tag. Add a title and choose **Publish release**. The tag now nam
 ## The session key
 
 The session key is the key the chat sends with every request, so the server answers only the chat you connected. It
-exists for one chat run. Here is where it lives and what to do with it.
+stays the same until you reset it, so each chat is connected once. Here is where it lives and what to do with it.
 
-- **Where it lives.** SCATLAB makes a new key at each start and keeps it in your Mac's login keychain (the Mac's store for passwords). It is never
+- **Where it lives.** SCATLAB makes the key at the first start and keeps it in your Mac's login keychain (the Mac's store for passwords) until you reset it. It is never
   written to a file in your vault or in the repository, and it is never put where another program on your Mac can
   read it from the process list.
 - **Where it is shown.** SCATLAB's menu shows the address and has **Copy address** and **Copy key** items, never the
   key. The key reaches your clipboard only when you choose **Copy key**.
-- **At Stop.** Stop deletes the key from the keychain and clears your clipboard if it still holds the key. The alert
-  says "the key was deleted".
+- **At Stop.** Stop keeps the key in the keychain and clears your clipboard if it still holds the key. The alert says
+  the key is kept. The next start serves the same key, and so does a new version of SCATLAB.
 
 Good practice, for the key:
 
@@ -493,15 +475,22 @@ Good practice, for the key:
 - Choose **Copy key** only when you are about to paste. After pasting, copy something else (a word from anywhere), so
   the clipboard no longer holds it.
 - Do not screenshot or share your screen while you paste it.
-- If you think the key has been seen by someone, choose **Stop** at once, then start again. A new chat run has a new
-  key; the old one no longer works.
-- You never need to look at, write down or reuse a key. The next chat run has its own.
+- If you think the key has been seen by someone, reset it (see the step below). The old key no longer works.
+- You never need to look at or write down a key. Copy it when you connect a chat.
+
+To change the key, do this one step. Use it when you think someone has seen the key. Every chat you connected then
+needs the new key, so do it only when you must.
+
+96. **In the menu bar:** click the dot, then **Reset key**. SCATLAB makes a new key, restarts the server with it and tells
+    you that every connected chat needs the new one. Click **Copy key** and paste it into each chat's server entry
+    (in Claude, remove the connector and add it again, then start a new chat).
 
 What each Stop removes, and what stays:
 
 | Removed by Stop | Stays until you remove it |
 |---|---|
-| The public link (Funnel), the server's container, the key in your keychain, the key on your clipboard, the keep-awake | The server entry in the chat (keep it; next chat run paste the new key into it) |
+| The public link (Funnel), the server's container, the key on your clipboard, the keep-awake | The key in your keychain, until you reset it |
+| | The server entry in the chat (keep it; it keeps working next chat run) |
 | | A skill or a saved agent you set up in the chat |
 | | Your uploaded field notes, and your conversations, in the chat |
 | | Your vault, and every change in it, on your Mac |
@@ -511,22 +500,21 @@ What each Stop removes, and what stays:
 
 Stopping has two parts: stop the chat run on your Mac, and check that it stopped.
 
-108. **In the menu bar:** open SCATLAB's menu and click **Stop**. Stop switches off the public link, removes the server,
-    lets your Mac sleep again, deletes the key from your keychain and clears your clipboard of the key. It shows the
+97. **In the menu bar:** open SCATLAB's menu and click **Stop**. Stop switches off the public link, removes the server,
+    lets your Mac sleep again and clears your clipboard of the key. The key stays in your keychain. It shows the
     result in one alert.
-109. **In SCATLAB:** read the alert titled "SCATLAB stopped". It says "Stopped. The public link is off, the server is
-    removed, your Mac may sleep again, the key was deleted, and your clipboard holds no key." It is an alert, not a line
-    in the menu.
-110. **In SCATLAB:** click **OK** on the alert. SCATLAB quits, and its dot leaves the menu bar.
-111. **In a web browser:** open the address that ended in `/mcp`. It should not load.
+98. **In SCATLAB:** read the alert titled "SCATLAB stopped". It says "Stopped. The public link is off, the server is
+    removed, your Mac may sleep again, and your clipboard holds no key. The key is kept for your next session; Reset key
+    in the SCATLAB menu makes a new one." It is an alert, not a line in the menu.
+99. **In SCATLAB:** click **OK** on the alert. SCATLAB quits, and its dot leaves the menu bar.
+100. **In a web browser:** open the address that ended in `/mcp`. It should not load.
 
 **When Stop could not confirm.** The alert is then titled "SCATLAB has a problem" and says "Stopped, but I could not
 confirm:" followed by what it could not confirm, then "choose Stop in the SCATLAB menu to try again, or restart your
 Mac, to be sure." SCATLAB stays open, with a red dot. Do not open SCATLAB again: that would start a new chat run.
 Choose **Stop** in its menu again, or restart your Mac. If the public link may still be on, open Tailscale and switch Funnel off. If the public link could not be checked
 because Tailscale was not found, install or open Tailscale and check it. If the server container is still there, restart
-your Mac to be sure. If your Mac may stay awake, restart it to be sure. If the key could not be deleted, open Keychain
-Access and delete the item named in the alert. If the key is still on your clipboard, copy something else over it.
+your Mac to be sure. If your Mac may stay awake, restart it to be sure. If the key is still on your clipboard, copy something else over it.
 
 **Two cases, two answers.** A problem while SCATLAB is starting (a red dot and the alert "SCATLAB has a problem",
 with a message that ends "choose Stop in the SCATLAB menu, then open SCATLAB again") leaves SCATLAB open: choose
@@ -537,9 +525,8 @@ Stop does not stop Colima: it keeps running in the background, and you can leave
 
 ## Clean up
 
-Nothing has to be removed from the chat at the end of a chat run. Stop has already deleted the key, so the server
-entry is harmless until you paste the next key into it. Keep the entry, the skill and the saved agent for your next
-chat run.
+Nothing has to be removed from the chat at the end of a chat run. The server entry only works while SCATLAB runs, and
+the key it holds stays valid, so keep the entry, the skill and the saved agent for your next chat run.
 
 What stays in the chat account until you delete it there: the server entry, the skill, the saved agent, your uploaded
 field notes and your conversations. How long the chat provider keeps them is set by the provider: ask it, or read its
@@ -587,13 +574,13 @@ ones are cut with "...".
 | "Copied your vault to ~/SCAT/vault. Remember: edits made there must be pulled back through git." (a notification) | Not an error. See "Start a session". |
 | "The server's recipe is missing from this copy of SCATLAB. Download the app again." | Ask the person who set this up for a fresh copy of the app. |
 | "Building the server failed. The last lines say: ..." | Check you are online, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "I could not keep a new key in your keychain. ..." | If macOS asked for permission, click Allow. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
+| "I could not keep a key in your keychain. ..." | If macOS asked for permission, click Allow. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
 | "The server would not start: ..." | Make sure no other SCATLAB is open and the port is free. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
 | "The server stopped right after starting. Its last words: ..." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
 | "The server did not answer within ... seconds." or "The server answers but does not accept its own key." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
 | "SCATLAB stopped unexpectedly." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
 | "SCATLAB is already running. Click Stop in its menu (or quit the app) before starting it again." | Open its menu in the menu bar and choose **Stop**, then open SCATLAB again. |
-| "Stopped, but I could not confirm:" followed by what it could not confirm, then "choose Stop in the SCATLAB menu to try again, or restart your Mac, to be sure." (the alert "SCATLAB has a problem", after you chose Stop) | SCATLAB stays open with a red dot. Choose **Stop** again, or restart your Mac. Do not open SCATLAB again. Then the remedy for what it names: public link may still be on, open Tailscale and switch Funnel off; server container still there or your Mac may stay awake, restart your Mac; key could not be deleted, delete the named item in Keychain Access; key still on your clipboard, copy something else over it. |
+| "Stopped, but I could not confirm:" followed by what it could not confirm, then "choose Stop in the SCATLAB menu to try again, or restart your Mac, to be sure." (the alert "SCATLAB has a problem", after you chose Stop) | SCATLAB stays open with a red dot. Choose **Stop** again, or restart your Mac. Do not open SCATLAB again. Then the remedy for what it names: public link may still be on, open Tailscale and switch Funnel off; server container still there or your Mac may stay awake, restart your Mac; key still on your clipboard, copy something else over it. |
 | "SCATLAB is running. Click its dot in the menu bar: Copy address, then Copy key, and paste each into the chat." or "The address is on your clipboard." or "The key is on your clipboard." (a notification) | Not an error. See "Connect the chat". |
 | "SCATLAB stopped" (an alert) | Not an error: Stop worked. See "Stop". |
 

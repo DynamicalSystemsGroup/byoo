@@ -1,12 +1,13 @@
 #!/bin/sh
-# SCATLAB launcher: start, stop, status, copy-key, copy-address, change-vault. POSIX sh.
+# SCATLAB launcher: start, stop, status, copy-key, copy-address, change-vault, reset-key. POSIX sh.
 #
 # The coder double-clicks SCATLAB.app (a menu-bar item), which calls this script with these verbs only, never with
 # a value; nobody types a command. Every message says what happened and what to click next. The script keeps
 # $STATE/ui (state, vault, address, then a problem line; never the key) for the app to show.
 # Stop always runs: the menu's Stop, quitting the app, and any failure
-# after start end in the same teardown (tunnel off, container removed, Mac allowed to sleep, key deleted,
-# clipboard cleared), which is safe to run twice and when nothing is running.
+# after start end in the same teardown (tunnel off, container removed, Mac allowed to sleep, clipboard cleared of
+# the key), which is safe to run twice and when nothing is running. The key is not part of it: it stays in the
+# keychain until reset-key makes a new one.
 #
 # Every outside program is found through an environment override, so a test can replace it:
 #   SCATLAB_DOCKER, SCATLAB_COLIMA, SCATLAB_TAILSCALE, SCATLAB_OPENSSL, SCATLAB_CURL,
@@ -162,7 +163,7 @@ ui_state() { # state [problem]: the app's state file, by a rename so the app nev
 
 first_note() { # once per Mac (the marker is in the state folder): where the app now lives
     [ ! -f "$STATE/menubar-note" ] || return 0
-    ui_note "SCATLAB now lives in the menu bar, at the top of your screen, near the clock: look for a small dot (grey while it starts, green when it is running, red if there is a problem). Click the dot for its menu: Copy address, Copy key, Change vault and Stop. There is no window."
+    ui_note "SCATLAB now lives in the menu bar, at the top of your screen, near the clock: look for a small dot (grey while it starts, green when it is running, red if there is a problem). Click the dot for its menu: Copy address, Copy key, Reset key, Change vault and Stop. There is no window."
     : >"$STATE/menubar-note"
 }
 
@@ -182,8 +183,10 @@ die() { # message: stop here; the exit handler shows it with the teardown's sent
 }
 
 # ---------------------------------------------------------------- the key
-# The session key lives in the macOS login keychain for one session. Only these functions name `security`; it is the
-# macOS-specific part (a Linux version replaces just these four). The key never goes on a command line: it is written
+# The key lives in the macOS login keychain until the person resets it (the Reset key menu item): a start reuses the
+# item when there is one and makes one only when there is none, and Stop and every other exit keep it. Only these
+# functions name `security`; it is the macOS-specific part (a Linux version replaces just these). The key never goes
+# on a command line: it is written
 # as a command on the stdin of `security -i`, and read with `find-generic-password -w` into a pipe.
 
 new_key() {
@@ -194,7 +197,7 @@ new_key() {
     fi
 }
 
-key_put() { # key: store it (replacing any item left by a crashed session)
+key_put() { # key: store it (replacing the item there is)
     printf 'add-generic-password -U -s "%s" -a "%s" -w "%s"\n' "$KEY_SERVICE" "$KEY_SERVICE" "$1" |
         "$SECURITY" -i >/dev/null 2>&1
 }
@@ -204,12 +207,17 @@ key_get() { # prints the key, or nothing when there is none
     printf '%s' "$kg"
 }
 
-key_drop() { # deletes the item; safe when there is none
-    "$SECURITY" delete-generic-password -s "$KEY_SERVICE" -a "$KEY_SERVICE" >/dev/null 2>&1 || true
-}
-
 key_present() {
     "$SECURITY" find-generic-password -s "$KEY_SERVICE" -a "$KEY_SERVICE" >/dev/null 2>&1
+}
+
+# The adoption rule, for every start and so for a new build too: an item that is present and holds a non-empty key is
+# the key; only when there is none (or it is empty) is one made. Returns 1 when no key could be kept.
+key_ensure() {
+    if key_present && [ -n "$(key_get)" ]; then
+        return 0
+    fi
+    key_put "$(new_key)" && key_present
 }
 
 # ---------------------------------------------------------------- checks of the outside world
@@ -314,10 +322,6 @@ teardown() {
         fi
     fi
 
-    key_drop
-    if key_present; then
-        bad="$bad the key could not be deleted (open Keychain Access and delete the item named $KEY_SERVICE);"
-    fi
     rm -f "$STATE/key.env" # a key file left by an earlier version of this launcher
 
     if [ -n "$oldkey" ] && [ "$("$PBPASTE" 2>/dev/null)" = "$oldkey" ]; then
@@ -329,7 +333,7 @@ teardown() {
 
     rm -f "$STATE/session" "$STATE/session.txt"
     if [ -z "$bad" ]; then
-        RESULT="Stopped. The public link is off, the server is removed, your Mac may sleep again, the key was deleted, and your clipboard holds no key."
+        RESULT="Stopped. The public link is off, the server is removed, your Mac may sleep again, and your clipboard holds no key. The key is kept for your next session; Reset key in the SCATLAB menu makes a new one."
     else
         RESULT="Stopped, but I could not confirm:$bad choose Stop in the SCATLAB menu to try again, or restart your Mac, to be sure."
     fi
@@ -500,11 +504,7 @@ Check that you are online, then choose Stop in the SCATLAB menu, then open SCATL
     fi
 }
 
-step_server() {
-    ui_state starting
-    if ! { key_put "$(new_key)" && key_present; }; then
-        die "I could not keep a new key in your keychain. If macOS asked for permission, click Allow; then choose Stop in the SCATLAB menu, then open SCATLAB again."
-    fi
+run_container() { # the server, with the key in the keychain now, on stdin only
     "$DOCKER" rm -f "$CONTAINER" >/dev/null 2>&1
     printf 'SCAT_MCP_KEY=%s\n' "$(key_get)" |
         "$DOCKER" run -d --name "$CONTAINER" --read-only --tmpfs /tmp --user "$HOST_UID:$HOST_GID" \
@@ -512,7 +512,9 @@ step_server() {
         -p "127.0.0.1:$PORT:8765" -v "$VAULT:/vault" --env-file /dev/stdin "$TAG" >/dev/null 2>"$STATE/run.log" ||
         die "The server would not start: $(tail -n 3 "$STATE/run.log" | tr '\n' ' ')
 Make sure no other SCATLAB is open and port $PORT is free, then choose Stop in the SCATLAB menu, then open SCATLAB again."
+}
 
+wait_server() {
     ui_progress "Waiting for the server to answer."
     i=0
     code=""
@@ -528,6 +530,15 @@ Choose Stop in the SCATLAB menu, then open SCATLAB again; if it repeats, tell th
     done
     [ "$code" = 401 ] || die "The server did not answer within $WAIT seconds. Choose Stop in the SCATLAB menu, then open SCATLAB again; if it repeats, tell the person who set this up."
     [ "$(http_code 1)" = 200 ] || die "The server answers but does not accept its own key. Choose Stop in the SCATLAB menu, then open SCATLAB again; if it repeats, tell the person who set this up."
+}
+
+step_server() {
+    ui_state starting
+    if ! key_ensure; then
+        die "I could not keep a key in your keychain. If macOS asked for permission, click Allow; then choose Stop in the SCATLAB menu, then open SCATLAB again."
+    fi
+    run_container
+    wait_server
 }
 
 step_tunnel() {
@@ -609,10 +620,10 @@ cmd_start() {
 1. In the chat, open MCP settings and add a server.
 2. Paste this address:
 $URL
-3. Choose API key as the authentication. Click Copy key in the SCATLAB menu, then paste the key in the chat. The key is never shown on screen.
+3. Choose API key as the authentication. Click Copy key in the SCATLAB menu, then paste the key in the chat. The key is never shown on screen. You do this once per chat: the key stays the same until you choose Reset key.
 
 Vault: $VAULT
-Your Mac stays awake while SCATLAB is open. Click Stop in its menu when you are done: that switches everything off and deletes the key."
+Your Mac stays awake while SCATLAB is open. Click Stop in its menu when you are done: that switches everything off. The key is kept, so your chats stay connected the next time."
 }
 
 # ---------------------------------------------------------------- stop, status
@@ -671,7 +682,7 @@ cmd_status() {
 }
 
 cmd_copy_key() {
-    if ! copy_key; then
+    if [ ! -f "$STATE/session.txt" ] || ! copy_key; then
         printf 'There is no key: SCATLAB is not running.\n'
         exit 1
     fi
@@ -688,7 +699,28 @@ cmd_copy_address() {
     ui_progress "The address is on your clipboard."
 }
 
-cmd_change_vault() { # stop, then start again with the vault chooser; the session key is new, so the chat's server entry needs updating
+cmd_reset_key() { # a new key, replacing the kept one; the running server (if any) is restarted with it
+    mkdir -p "$STATE" || exit 1
+    if ! key_put "$(new_key)" || ! key_present; then
+        printf 'I could not keep a new key in your keychain. If macOS asked for permission, click Allow; then choose Reset key again.\n'
+        exit 1
+    fi
+    if [ -f "$STATE/session.txt" ] && container_running; then
+        trap 'rc=$?; [ -z "$FAILMSG" ] || printf "%s\n" "$FAILMSG"; exit $rc' EXIT # a failed restart is said, not silent
+        HOST_UID=$(id -u)
+        HOST_GID=$(id -g)
+        VAULT=$(cat "$STATE/vault" 2>/dev/null)
+        step_image
+        URL=$(cat "$STATE/session.txt" 2>/dev/null)
+        run_container
+        wait_server
+        ui_state running # step_image wrote "starting"; the session is up again
+        trap - EXIT
+    fi
+    ui_note "SCATLAB has a new key. Every chat you connected needs it: click Copy key in the SCATLAB menu, then paste it into that chat's server entry (the old key no longer works). A chat where you re-add the connector needs a new conversation."
+}
+
+cmd_change_vault() { # stop, then start again with the vault chooser; the key is kept, so the chats stay connected
     mkdir -p "$STATE" || exit 1
     printf '%s\n' "$$" >"$STATE/changing" # this process's pid: a marker whose process is gone is stale
     if ! do_stop; then
@@ -705,9 +737,10 @@ stop) cmd_stop ;;
 status) cmd_status ;;
 copy-key) cmd_copy_key ;;
 copy-address) cmd_copy_address ;;
+reset-key) cmd_reset_key ;;
 change-vault) cmd_change_vault ;;
 *)
-    printf 'usage: %s start | stop | status | copy-key | copy-address | change-vault\n' "$0" >&2
+    printf 'usage: %s start | stop | status | copy-key | copy-address | change-vault | reset-key\n' "$0" >&2
     exit 2
     ;;
 esac

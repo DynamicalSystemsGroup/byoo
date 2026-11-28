@@ -186,7 +186,7 @@ def test_an_unconfirmed_stop_writes_problem_and_a_retry_writes_stopped(rig):
     lines = rig.ui_lines()
     assert lines[0] == "problem" and len(lines) == 4, lines
     assert "could not confirm" in lines[3] and "public link may still be on" in lines[3]
-    assert not rig.item()  # the key is gone even though the link could not be confirmed off
+    assert rig.item()  # the key is kept, as at every stop
     r = rig.run("stop")  # the retry, the link now answers
     assert r.returncode == 0 and "Stopped." in r.stdout, r.stdout
     assert rig.ui_lines() == ["stopped", "", ""]

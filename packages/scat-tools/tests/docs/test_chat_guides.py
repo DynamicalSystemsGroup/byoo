@@ -88,9 +88,23 @@ def test_numbered_steps_run_continuously_through_each_guide():
 
 def test_chat_path_session_key_wording():
     text = CHAT.read_text(encoding="utf-8")
-    assert "the key was deleted" in text
+    assert "the key was deleted" not in text and "deletes the key" not in text
     assert "Copy key" in text
     assert "replaced" not in text
+
+
+def test_chat_path_connects_each_chat_once_and_names_reset_key_once():
+    """WP53-R3: the connector steps are done once, not every chat run; a re-added connector needs a new chat;
+    Reset key is one short step."""
+    text = CHAT.read_text(encoding="utf-8")
+    assert "each chat run you remove the connector" not in text
+    assert "the key is new each chat run" not in text and "new key each chat run" not in text
+    assert "Add the connector, once" in text
+    assert "start a new chat" in text  # a re-added connector needs a new chat
+    steps = [s for s in _steps(CHAT, "The session key", "Stop") if "Reset key" in s]
+    assert len(steps) == 1 and steps[0].startswith("**In the menu bar:**"), steps
+    assert "every connected chat needs the new one" in text
+    assert text.count("**Reset key**") >= 1
 
 
 def test_chat_path_steps_name_a_place():
