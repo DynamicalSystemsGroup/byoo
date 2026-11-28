@@ -69,7 +69,7 @@ def test__scat_draft_end_nolink__text_that_is_no_page_replaces_then_stubs(make_v
                 "replace `Sandra's crew` with `[[borrowers]]`",
                 "replace `Sandra's crew` with `[[staff]]`",
                 "replace `Sandra's crew` with `[[sandra-s-crew]]`, then run "
-                f"{stub('sandra-s-crew', 'group')} to create a group page",
+                f"{stub('sandra-s-crew', 'stakeholder')} to create a stakeholder page",
                 DELETE,
             ),
         ),
@@ -154,10 +154,10 @@ def test__scat_draft_end_nolink__a_layer_not_known_offers_existing_pages_only(ma
 
 
 @STATUSES
-def test__scat_draft_end_nolink__a_group_stub_is_withheld_at_the_cap(make_vault, status):
+def test__scat_draft_end_nolink__a_stakeholder_stub_is_withheld_at_the_cap(make_vault, status):
     files = {
         **with_rows(status, "| Sandra's crew | holds | [[safe-handling]] | |"),
-        "group/third.md": doc("group", "Third"),
+        "stakeholder/third.md": doc("stakeholder", "Third"),
     }
     (p,) = report_of(make_vault, files).problems
     assert [o.text for o in p.fix_data.options] == [
@@ -166,8 +166,8 @@ def test__scat_draft_end_nolink__a_group_stub_is_withheld_at_the_cap(make_vault,
         DELETE,
     ]
     assert p.fix.split("\n")[-1] == (
-        "(the vault is at its cap of 3 groups, so a new group page would break SCAT-CAP; "
-        "choose an existing group)"
+        "(the vault is at its cap of 3 stakeholders, so a new stakeholder page would break SCAT-CAP; "
+        "choose an existing stakeholder)"
     )
 
 
@@ -218,7 +218,7 @@ def test__scat_draft_end_nopage__a_near_match_among_the_pages_of_the_layer(make_
             nopage(status, 3, "from", "borrower", "no page is named borrower"),
             *choose(
                 "replace `[[borrower]]` with `[[borrowers]]`",
-                f"run {stub('borrower', 'group')} to create a group page",
+                f"run {stub('borrower', 'stakeholder')} to create a stakeholder page",
                 DELETE,
             ),
         ),
@@ -269,14 +269,14 @@ def test__scat_draft_end_nopage__a_file_without_a_type_gets_the_lines_that_make_
 
 
 @STATUSES
-def test__scat_draft_end_nopage__a_group_stub_is_withheld_at_the_cap(make_vault, status):
+def test__scat_draft_end_nopage__a_stakeholder_stub_is_withheld_at_the_cap(make_vault, status):
     files = {
         **with_rows(status, "| [[ghost]] | holds | [[safe-handling]] | |"),
-        "group/third.md": doc("group", "Third"),
+        "stakeholder/third.md": doc("stakeholder", "Third"),
     }
     (p,) = report_of(make_vault, files).problems
     assert [o.text for o in p.fix_data.options] == [DELETE]
-    assert p.fix.split("\n")[-1].startswith("(the vault is at its cap of 3 groups")
+    assert p.fix.split("\n")[-1].startswith("(the vault is at its cap of 3 stakeholders")
 
 
 @STATUSES

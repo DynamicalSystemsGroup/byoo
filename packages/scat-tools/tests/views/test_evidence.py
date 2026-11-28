@@ -73,12 +73,12 @@ def test_the_document_of_a_node(built):
         ("addressed-by", "water", "sensor"),
     ]
     assert {k: [n["name"] for n in v] for k, v in d["adjacent"].items()} == {
-        "group": ["farmers"],
+        "stakeholder": ["farmers"],
         "concern": [],
         "affordance": ["alert", "sensor"],
         "technology": [],
     }
-    assert list(d["adjacent"]) == ["group", "concern", "affordance", "technology"]
+    assert list(d["adjacent"]) == ["stakeholder", "concern", "affordance", "technology"]
     assert [x["name"] for x in d["excluded"]] == ["ghost"]  # reported as the other views do
 
 
@@ -175,7 +175,7 @@ def test_the_text_form_starts_with_the_mode_and_marks_the_sentence(built):
     text = str(scat_tools.evidence("farmers", root=built))
     lines = text.split("\n")
     assert lines[0] == "attribution mode: disallowed"
-    assert lines[1] == "evidence farmers (group, draft): 5 narratives, 2 edges"
+    assert lines[1] == "evidence farmers (stakeholder, draft): 5 narratives, 2 edges"
     assert (
         str(scat_tools.evidence("cost", root=built))
         .split("\n")[1]
@@ -225,7 +225,7 @@ def test_it_writes_nothing(built):
 def contributor_vault(tmp_path):
     root = write(tmp_path / "opt", base_files())
     (root / "scat.toml").write_text(
-        "attribution = 'optional'\nstakeholder_group_cap = 3\n", "utf-8"
+        "attribution = 'optional'\n\n[caps]\nstakeholder = 3\n", "utf-8"
     )
     write(root, {"contributor/ada-quill.md": page("contributor", "Ada Quill", "done")})
     return root

@@ -18,11 +18,11 @@ from helpers import (
 
 C = "concern/safe-handling.md"
 LINE = 8  # the first body line of a page made by `doc` with a body that starts with a blank line
-TYPES = ("group", "concern", "affordance", "technology", "narrative")
+TYPES = ("stakeholder", "concern", "affordance", "technology", "narrative")
 ARTICLE = {
     "affordance": "an affordance",
     "concern": "a concern",
-    "group": "a group",
+    "stakeholder": "a stakeholder",
     "narrative": "a narrative",
     "technology": "a technology",
 }
@@ -211,23 +211,27 @@ def test__scat_link_dangling_body__file_with_frontmatter_but_no_type_lists_the_m
     assert '`title: "Notes"`' not in p.fix  # the key it has stays
 
 
-def test__scat_link_dangling_body__group_at_the_cap_withholds_the_group_option(make_vault):
-    files = {**body("See [[ghost]]."), "group/third.md": doc("group", "Third")}
+def test__scat_link_dangling_body__stakeholder_at_the_cap_withholds_the_stakeholder_option(
+    make_vault,
+):
+    files = {**body("See [[ghost]]."), "stakeholder/third.md": doc("stakeholder", "Third")}
     r = report_of(make_vault, files)
     (p,) = r.problems
     assert [o.text for o in p.fix_data.options] == [
-        *stubs("ghost", [k for k in TYPES if k != "group"]),
+        *stubs("ghost", [k for k in TYPES if k != "stakeholder"]),
         drop("[[ghost]]", "ghost"),
     ]
     assert p.fix.split("\n")[-1] == (
-        "(the vault is at its cap of 3 groups, so a new group page would break SCAT-CAP; "
-        "choose an existing group)"
+        "(the vault is at its cap of 3 stakeholders, so a new stakeholder page would break SCAT-CAP; "
+        "choose an existing stakeholder)"
     )
 
 
-def test__scat_link_dangling_body__group_under_the_cap_offers_the_group_option(make_vault):
+def test__scat_link_dangling_body__stakeholder_under_the_cap_offers_the_stakeholder_option(
+    make_vault,
+):
     (p,) = report_of(make_vault, body("See [[ghost]].")).problems
-    assert any("--type group" in o.text for o in p.fix_data.options)
+    assert any("--type stakeholder" in o.text for o in p.fix_data.options)
 
 
 def test__scat_link_dangling_body__a_link_in_a_note_cell_is_a_body_link(make_vault):
@@ -409,12 +413,12 @@ def test__scat_mention__a_warning_does_not_block_at_any_status(make_vault):
 
 # SCAT-MENTION: the page type (D-100, W10a) and a hyphenated title (W10b)
 
-GROUPED = "The Volunteers met afterwards.\n"  # `volunteers` is a group page the desk narrative does not link
+UNLINKED_STAKEHOLDER = "The Volunteers met afterwards.\n"  # `volunteers` is a stakeholder page the desk narrative does not link
 TECHNICAL = "They used the Booking App at the desk.\n"  # `booking-app` is a technology page
 
 
 def mentions_of(make_vault, **kw):
-    files = {"group/volunteers.md": doc("group", "Volunteers")}
+    files = {"stakeholder/volunteers.md": doc("stakeholder", "Volunteers")}
     r = report_of(make_vault, {DESK: narrative(account=kw.pop("account"), **kw), **files})
     return [
         p.render().split("page [[")[1].split("]]")[0]
@@ -423,8 +427,8 @@ def mentions_of(make_vault, **kw):
     ]
 
 
-def test__scat_mention__an_architecture_is_not_offered_a_link_to_a_group(make_vault):
-    got = mentions_of(make_vault, kind="architecture", account=GROUPED)
+def test__scat_mention__an_architecture_is_not_offered_a_link_to_a_stakeholder(make_vault):
+    got = mentions_of(make_vault, kind="architecture", account=UNLINKED_STAKEHOLDER)
     assert "volunteers" not in got
 
 
@@ -432,8 +436,8 @@ def test__scat_mention__a_scenario_is_not_offered_a_link_to_a_technology(make_va
     assert "booking-app" not in mentions_of(make_vault, kind="scenario", account=TECHNICAL)
 
 
-def test__scat_mention__a_scenario_naming_a_group_keeps_the_warning(make_vault):
-    assert "volunteers" in mentions_of(make_vault, kind="scenario", account=GROUPED)
+def test__scat_mention__a_scenario_naming_a_stakeholder_keeps_the_warning(make_vault):
+    assert "volunteers" in mentions_of(make_vault, kind="scenario", account=UNLINKED_STAKEHOLDER)
 
 
 def test__scat_mention__an_architecture_naming_a_technology_keeps_the_warning(make_vault):
@@ -442,19 +446,19 @@ def test__scat_mention__an_architecture_naming_a_technology_keeps_the_warning(ma
 
 def test__scat_mention__a_narrative_with_no_kind_keeps_both(make_vault):
     assert {"volunteers", "booking-app"} <= set(
-        mentions_of(make_vault, kind=None, account=GROUPED + TECHNICAL)
+        mentions_of(make_vault, kind=None, account=UNLINKED_STAKEHOLDER + TECHNICAL)
     )
 
 
-def test__scat_mention__a_node_page_naming_a_group_keeps_the_warning(make_vault):
+def test__scat_mention__a_node_page_naming_a_stakeholder_keeps_the_warning(make_vault):
     seeded(
         make_vault,
         {C: doc("concern", "Safe handling", body="\nAsk the Staff.\n")},
-        mention(C, 8, 9, "Staff", "staff", "group"),
+        mention(C, 8, 9, "Staff", "staff", "stakeholder"),
     )
 
 
-GROUP_PAGE = {"group/walk-in-customers.md": doc("group", "Walk in customers")}
+STAKEHOLDER_PAGE = {"stakeholder/walk-in-customers.md": doc("stakeholder", "Walk in customers")}
 
 
 @pytest.mark.parametrize(
@@ -462,14 +466,14 @@ GROUP_PAGE = {"group/walk-in-customers.md": doc("group", "Walk in customers")}
 )
 def test__scat_mention__words_match_across_a_space_or_a_hyphen(make_vault, written):
     page = doc("concern", "Safe handling", body=f"\nSee {written} today.\n")
-    r = report_of(make_vault, {C: page, **GROUP_PAGE})
+    r = report_of(make_vault, {C: page, **STAKEHOLDER_PAGE})
     link = (
         "[[walk-in-customers]]"
         if written == "walk-in-customers"
         else f"[[walk-in-customers|{written}]]"
     )
     assert [p.render() for p in r.problems] == [
-        mention(C, 8, 5, written, "walk-in-customers", "group", link)
+        mention(C, 8, 5, written, "walk-in-customers", "stakeholder", link)
     ]
 
 
@@ -482,23 +486,23 @@ def test__scat_mention__a_hyphen_or_space_mix_matches_and_other_cuts_do_not(make
         ("a walk-in-customerss", False),
     ):
         page = doc("concern", "Safe handling", body=f"\n{body_}\n")
-        r = report_of(make_vault, {C: page, **GROUP_PAGE})
+        r = report_of(make_vault, {C: page, **STAKEHOLDER_PAGE})
         assert ("SCAT-MENTION" in rules_of(r)) is hit, body_
 
 
 def test__scat_mention__a_title_with_no_word_characters_names_nothing(make_vault):
-    files = {"group/dashes.md": doc("group", "-----"), **body("A line ----- and more.")}
+    files = {"stakeholder/dashes.md": doc("stakeholder", "-----"), **body("A line ----- and more.")}
     r = report_of(make_vault, files)
     assert "SCAT-MENTION" not in rules_of(r)
 
 
 # SCAT-CAP and SCAT-CAP-CONFIG
 
-CAP_HEAD = "error [SCAT-CAP] scat.toml field `stakeholder_group_cap`: the vault holds {n} group pages, over the cap of {cap}: {names}"
+CAP_HEAD = "error [SCAT-CAP] scat.toml field `caps.stakeholder`: the vault holds {n} stakeholder pages, over the cap of {cap}: {names}"
 CAP_FIX = choose(
-    "cluster {k} group(s) into the others, by shared standpoint: move their standpoints into another "
-    "group's `description`, change every link to them to point at that group, and delete those pages",
-    "or, only if the plan allows more groups, write `stakeholder_group_cap = {n}` in scat.toml "
+    "cluster {k} stakeholder(s) into the others, by shared standpoint: move their standpoints into another "
+    "stakeholder's `description`, change every link to them to point at that stakeholder, and delete those pages",
+    "or, only if the plan allows more stakeholders, write `stakeholder = {n}` under `[caps]` in scat.toml "
     "(the cap protects against identifying individuals)",
 )
 
@@ -508,28 +512,33 @@ def cap_message(n, cap, names):
     return msg(CAP_HEAD.format(n=n, cap=cap, names=names), *fix)
 
 
-GROUPS = {f"group/g-{n}.md": doc("group", f"Group {n}") for n in ("one", "two")}  # with the two: 4
+STAKEHOLDERS = {
+    f"stakeholder/g-{n}.md": doc("stakeholder", f"Stakeholder {n}") for n in ("one", "two")
+}  # with the two: 4
 
 
-def test__scat_cap__four_groups_over_a_cap_of_three(make_vault):
-    seeded(make_vault, GROUPS, cap_message(4, 3, "borrowers, g-one, g-two, staff"))
+def test__scat_cap__four_stakeholders_over_a_cap_of_three(make_vault):
+    seeded(make_vault, STAKEHOLDERS, cap_message(4, 3, "borrowers, g-one, g-two, staff"))
 
 
-def test__scat_cap__a_stub_group_still_counts(make_vault):
-    files = {"group/third.md": doc("group", "Third", status="stub", description=None), **GROUPS}
-    files.pop("group/g-two.md")
+def test__scat_cap__a_stub_stakeholder_still_counts(make_vault):
+    files = {
+        "stakeholder/third.md": doc("stakeholder", "Third", status="stub", description=None),
+        **STAKEHOLDERS,
+    }
+    files.pop("stakeholder/g-two.md")
     seeded(make_vault, files, cap_message(4, 3, "borrowers, g-one, staff, third"))
 
 
 def test__scat_cap__at_the_cap_gives_none(make_vault):
-    seeded(make_vault, {"group/third.md": doc("group", "Third")})
+    seeded(make_vault, {"stakeholder/third.md": doc("stakeholder", "Third")})
 
 
-def test__scat_cap__runs_at_page_scope_only_for_a_group_page(make_vault):
+def test__scat_cap__runs_at_page_scope_only_for_a_stakeholder_page(make_vault):
     from scat_tools.checks import check_page
 
-    v = vault_with(make_vault, GROUPS)
-    assert rules_of(check_page(v, "group/staff.md")) == ["SCAT-CAP"]
+    v = vault_with(make_vault, STAKEHOLDERS)
+    assert rules_of(check_page(v, "stakeholder/staff.md")) == ["SCAT-CAP"]
     assert rules_of(check_page(v, "concern/safe-handling.md")) == []
 
 
@@ -539,14 +548,14 @@ def vault_with(make_vault, files):
     return vault(make_vault, files)
 
 
-CONFIG_HEAD = "error [SCAT-CAP-CONFIG] scat.toml field `stakeholder_group_cap`: {what}"
+CONFIG_HEAD = "error [SCAT-CAP-CONFIG] scat.toml field `caps.stakeholder`: {what}"
 
 
-def config_fix(verb, groups=2):
-    least = f", so choose at least {groups}" if groups >= 1 else ""
+def config_fix(verb, stakeholders=2):
+    least = f", so choose at least {stakeholders}" if stakeholders >= 1 else ""
     return (
-        f"Fix: {verb} `stakeholder_group_cap = <number you choose>` (author) in scat.toml; choose a whole "
-        f"number of 1 or more (the vault has {groups} group pages now{least})"
+        f"Fix: {verb} `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole "
+        f"number of 1 or more (the vault has {stakeholders} stakeholder pages now{least})"
     )
 
 
@@ -560,7 +569,7 @@ def test__scat_cap_config__file_missing(make_vault):
 
 
 def test__scat_cap_config__invalid_toml(make_vault):
-    r = report_of(make_vault, {"scat.toml": "stakeholder_group_cap = \n"})
+    r = report_of(make_vault, {"scat.toml": "[caps]\nstakeholder = \n"})
     (p,) = r.problems
     assert p.rule == "SCAT-CAP-CONFIG" and p.what.startswith("the file is not valid TOML: ")
     assert p.fix == config_fix("add the line")
@@ -578,32 +587,32 @@ def test__scat_cap_config__key_missing(make_vault):
 def test__scat_cap_config__bad_value_is_replaced(make_vault, written):
     seeded(
         make_vault,
-        {"scat.toml": f"attribution = 'disallowed'\nstakeholder_group_cap = {written}\n"},
+        {"scat.toml": f"attribution = 'disallowed'\n\n[caps]\nstakeholder = {written}\n"},
         msg(
             CONFIG_HEAD.format(what=f"the value `{written}` is not a TOML integer of 1 or more"),
-            config_fix(f"replace the line `stakeholder_group_cap = {written}` with"),
+            config_fix(f"replace the line `stakeholder = {written}` under `[caps]` with"),
         ),
     )
 
 
-def test__scat_cap_config__no_groups_drops_the_at_least_clause(make_vault):
-    files = {p: t for p, t in base_files().items() if not p.startswith("group/")}
+def test__scat_cap_config__no_stakeholders_drops_the_at_least_clause(make_vault):
+    files = {p: t for p, t in base_files().items() if not p.startswith("stakeholder/")}
     r = report_of(
         make_vault,
         {},
-        remove=[p for p in base_files() if p.startswith("group/")]
+        remove=[p for p in base_files() if p.startswith("stakeholder/")]
         + [DESK, "narrative/kiosk-pitch.md"],
     )
     assert r.problems == () or rules_of(r) == []
     del files
     r = report_of(
         make_vault,
-        {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 0\n"},
-        remove=[p for p in base_files() if p.startswith("group/")]
+        {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 0\n"},
+        remove=[p for p in base_files() if p.startswith("stakeholder/")]
         + [DESK, "narrative/kiosk-pitch.md"],
     )
     (p,) = r.problems
-    assert p.fix.endswith("(the vault has 0 group pages now)")
+    assert p.fix.endswith("(the vault has 0 stakeholder pages now)")
 
 
 def base_files():
@@ -635,15 +644,18 @@ SUGGEST = "link_suggestions = true\n"
 
 def test__scat_mention__is_off_by_default_and_reported_with_the_switch_on(make_vault):
     files = {DESK: narrative(account=ACCOUNT + "\nThe volunteers gave a Briefing first.\n")}
-    default = {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n", **files}
+    default = {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n", **files}
     assert "SCAT-MENTION" not in rules_of(report_of(make_vault, default))
     for off in ("link_suggestions = false\n", ""):
         text = {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n" + off,
+            "scat.toml": "attribution = 'disallowed'\n" + off + "\n[caps]\nstakeholder = 3\n",
             **files,
         }
         assert "SCAT-MENTION" not in rules_of(report_of(make_vault, text))
-    on = {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n" + SUGGEST, **files}
+    on = {
+        "scat.toml": "attribution = 'disallowed'\n" + SUGGEST + "\n[caps]\nstakeholder = 3\n",
+        **files,
+    }
     assert rules_of(report_of(make_vault, on)) == ["SCAT-MENTION"]
 
 
@@ -655,7 +667,7 @@ def test__scat_suggest_config__a_value_that_is_not_a_boolean_is_refused(make_vau
     seeded(
         make_vault,
         {
-            "scat.toml": f"attribution = 'disallowed'\nstakeholder_group_cap = 3\nlink_suggestions = {written}\n"
+            "scat.toml": f"attribution = 'disallowed'\nlink_suggestions = {written}\n\n[caps]\nstakeholder = 3\n"
         },
         msg(
             SUGGEST_HEAD.format(
@@ -674,13 +686,13 @@ def test__scat_suggest_config__a_boolean_or_no_key_is_not_a_problem(make_vault):
     for text in ("link_suggestions = true\n", "link_suggestions = false\n", ""):
         r = report_of(
             make_vault,
-            {"scat.toml": f"attribution = 'disallowed'\nstakeholder_group_cap = 3\n{text}"},
+            {"scat.toml": f"attribution = 'disallowed'\n{text}\n[caps]\nstakeholder = 3\n"},
         )
         assert "SCAT-SUGGEST-CONFIG" not in rules_of(r)
 
 
 def test__scat_uncoded__stays_reported_by_default_with_link_suggestions_off(make_vault):
     page = narrative(rows=(), account="A Briefing was given. Nothing here links a page.")
-    default = {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n", DESK: page}
+    default = {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n", DESK: page}
     assert "SCAT-UNCODED" in rules_of(report_of(make_vault, default))
     assert "SCAT-MENTION" not in rules_of(report_of(make_vault, default))

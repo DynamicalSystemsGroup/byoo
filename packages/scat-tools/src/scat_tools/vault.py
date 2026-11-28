@@ -30,6 +30,9 @@ DEFAULT_TEMPLATES_FOLDER = "templates"
 
 # The attribution modes (section 10): a vault declares one in `scat.toml`, key `attribution`.
 ATTRIBUTION_KEY = "attribution"
+CAPS_TABLE = "caps"  # the `scat.toml` table that holds the expected count of each layer
+CAP_KEY = "stakeholder"  # its entry for the stakeholder layer
+CAP_FIELD = f"{CAPS_TABLE}.{CAP_KEY}"  # the entry as the checks and fixes name it
 MODES = ("required", "optional", "disallowed")
 
 # The link field that names a narrative's contributors, and the page type it links (the TBox's).
@@ -95,7 +98,7 @@ class VaultConfig:
 
     problem: str | None  # "missing", "invalid-toml", "key-missing" or "bad-value"
     detail: str | None  # the parser's reason (invalid-toml); the value as TOML shows it (bad-value)
-    cap: int | None  # stakeholder_group_cap when usable
+    cap: int | None  # the `stakeholder` entry of `[caps]` when usable
     templates_folder: str = DEFAULT_TEMPLATES_FOLDER  # vault-relative folder the reader skips
     link_suggestions: bool = False  # true turns SCAT-MENTION on
     link_suggestions_bad: str | None = None  # the value as TOML shows it when it is not a boolean
@@ -348,9 +351,12 @@ def _read_config(root: Path) -> VaultConfig:
         extra += (data[ATTRIBUTION_KEY], None, None)
     else:
         extra += (None, "bad-value", repr(data[ATTRIBUTION_KEY]))
-    if "stakeholder_group_cap" not in data:
+    caps = data.get(CAPS_TABLE)
+    if CAPS_TABLE in data and not isinstance(caps, dict):
+        return VaultConfig("bad-value", repr(caps), None, folder, *extra)
+    if not caps or CAP_KEY not in caps:
         return VaultConfig("key-missing", None, None, folder, *extra)
-    value = data["stakeholder_group_cap"]
+    value = caps[CAP_KEY]
     if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
         return VaultConfig(None, None, value, folder, *extra)
     return VaultConfig("bad-value", repr(value), None, folder, *extra)

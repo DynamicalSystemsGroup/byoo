@@ -29,91 +29,109 @@ Check and work on a SCAT knowledge-graph vault. Every command has a REPL twin
 
 positional arguments:
   <command>
-    check         Check the vault against the rules. PAGE is a page name or
-                  its path from the vault folder; without it, the whole vault.
-                  Writes nothing.
-    status        Show each page's status and the counts. PAGE is a page name
-                  or its path from the vault folder; without it, the whole
-                  vault.
-    set-status    Set a page's status to stub, draft or done.
-    index         Write the index page `index/<type>.base` of each type that
-                  has none. Never rewrites one.
-    stub          Create a stub page: a node (group, concern, affordance or
-                  technology), a narrative, or, where the vault's attribution
-                  mode is required or optional, a contributor page.
-    stub-links    Create the node pages that the ends of rows link and the
-                  vault lacks. PAGE limits it to one page.
-    record-edge   Record an edge: add its row to each narrative named by
-                  --told-by that has none, stubbing a missing node or
-                  narrative. Leaves the links as they are. Refuses a narrative
-                  that is done.
-    remove-edge   Remove an edge: delete its rows, from the narratives named
-                  by --told-by or, without it, from every narrative that tells
-                  it. Leaves the links. Refuses a narrative that is done.
-    merge         Fold node page A into node page B, two pages of one type:
-                  every link to A in the narratives and node pages becomes a
-                  link to B, A's body is added to B under a heading that names
-                  A, A's description is dropped, and A's page is removed. A is
-                  folded into B, never the other way round. Refuses, and
-                  writes nothing, for a pair of different types, a page that
-                  is not a node page, a contributor page that links A, or a
-                  merge that would give a narrative two rows for one edge.
-                  With --plan it writes nothing and shows what the merge would
-                  do.
-    split-plan    Show what you must re-link to split node page A in two: each
-                  narrative that links A, with every link and every Edges told
-                  row that names A. You assign each narrative to A or to a new
-                  page. Writes nothing.
-    fingerprint   Show a narrative's fingerprint: its nodes by layer and the
-                  edges its rows tell; with --candidates, also the candidates
-                  (pairs the account links that no row joins). NARRATIVE is a
-                  name; without it, every narrative. Writes nothing.
-    edges         Show every edge of one type, with the narratives that tell
-                  it and its status. Writes nothing.
-    layered       Show the layered view: the union of the fingerprints of the
-                  narratives named by --narrative, or, without it, of every
-                  narrative; with --candidates, also the candidates (pairs the
-                  account links that no row joins). Writes nothing.
-    trace         Follow edges from a node: up toward the groups, down toward
-                  the technologies, or both. The node itself is left out.
-                  Writes nothing.
-    evidence      Show everything the vault says of one node page: the
-                  narratives that link it, each with the paragraph around
-                  every link and the linking sentence between >> and <<; its
-                  edges with the narratives that tell them; and its adjacent
-                  nodes by layer. Writes nothing.
-    copy-share    Show, for each node page, the share of its five-word runs
-                  that appear word for word in a narrative, and the narratives
-                  they come from; the most repeated pages first. A high share
-                  is a prompt to look (`scat evidence`), not a fault. NODE is
-                  a name; without it, every node page. Writes nothing.
-    review        Show where to look next: pairs of node pages of one type
-                  that may be one node (with the shared adjacent nodes, hubs
-                  marked, and the link texts coders used), and pages whose
-                  accounts tell them to different other ends, with the
-                  narratives grouped. A prompt to read, not a finding. Writes
-                  nothing.
-    attribution   Show the narratives by contributor: each contributor page
-                  with the narratives that name it, and the narratives that
-                  name none. Refuses where the vault's attribution mode is
-                  disallowed. Writes nothing.
-    export-edges  Write each edge table to DIR as `<type>.csv` and
-                  `<type>.md`. Overwrites a file only when its content
-                  differs; makes DIR if it is not there. Refuses where `scat
-                  edges` would, and then writes nothing.
-    guide         Show the guide of a lifecycle stage (plan, capture, code,
-                  analyse or report), or, without STAGE, the index of the
-                  stages and their moves. Needs no vault. Writes nothing.
-    draw          Draw a view as an image (needs the extra `draw`): `.png` or
-                  `.svg`.
+    check               Check the vault against the rules. PAGE is a page name
+                        or its path from the vault folder; without it, the
+                        whole vault. Writes nothing.
+    status              Show each page's status and the counts. PAGE is a page
+                        name or its path from the vault folder; without it,
+                        the whole vault.
+    set-status          Set a page's status to stub, draft or done.
+    index               Write the index page `index/<type>.base` of each type
+                        that has none. Never rewrites one.
+    stub                Create a stub page: a node (stakeholder, concern,
+                        affordance or technology), a narrative, or, where the
+                        vault's attribution mode is required or optional, a
+                        contributor page.
+    stub-links          Create the node pages that the ends of rows link and
+                        the vault lacks. PAGE limits it to one page.
+    record-edge         Record an edge: add its row to each narrative named by
+                        --told-by that has none, stubbing a missing node or
+                        narrative. Leaves the links as they are. Refuses a
+                        narrative that is done.
+    remove-edge         Remove an edge: delete its rows, from the narratives
+                        named by --told-by or, without it, from every
+                        narrative that tells it. Leaves the links. Refuses a
+                        narrative that is done.
+    merge               Fold node page A into node page B, two pages of one
+                        type: every link to A in the narratives and node pages
+                        becomes a link to B, A's body is added to B under a
+                        heading that names A, A's description is dropped, and
+                        A's page is removed. A is folded into B, never the
+                        other way round. Refuses, and writes nothing, for a
+                        pair of different types, a page that is not a node
+                        page, a contributor page that links A, or a merge that
+                        would give a narrative two rows for one edge. With
+                        --plan it writes nothing and shows what the merge
+                        would do.
+    migrate-stakeholder
+                        Move a vault that still names the S layer `group` to
+                        the stakeholder, once: rename the folder `group/` to
+                        `stakeholder/`, rewrite `type: group` to `type:
+                        stakeholder` in each page, replace `index/group.base`,
+                        and move `stakeholder_group_cap` into the
+                        `stakeholder` entry of the `[caps]` table in
+                        `scat.toml`. It changes no other text. Run twice, it
+                        reports `unchanged`. Refuses, and writes nothing, when
+                        `group/` and `stakeholder/` both exist. With --plan it
+                        writes nothing and shows what it would do.
+    split-plan          Show what you must re-link to split node page A in
+                        two: each narrative that links A, with every link and
+                        every Edges told row that names A. You assign each
+                        narrative to A or to a new page. Writes nothing.
+    fingerprint         Show a narrative's fingerprint: its nodes by layer and
+                        the edges its rows tell; with --candidates, also the
+                        candidates (pairs the account links that no row
+                        joins). NARRATIVE is a name; without it, every
+                        narrative. Writes nothing.
+    edges               Show every edge of one type, with the narratives that
+                        tell it and its status. Writes nothing.
+    layered             Show the layered view: the union of the fingerprints
+                        of the narratives named by --narrative, or, without
+                        it, of every narrative; with --candidates, also the
+                        candidates (pairs the account links that no row
+                        joins). Writes nothing.
+    trace               Follow edges from a node: up toward the stakeholders,
+                        down toward the technologies, or both. The node itself
+                        is left out. Writes nothing.
+    evidence            Show everything the vault says of one node page: the
+                        narratives that link it, each with the paragraph
+                        around every link and the linking sentence between >>
+                        and <<; its edges with the narratives that tell them;
+                        and its adjacent nodes by layer. Writes nothing.
+    copy-share          Show, for each node page, the share of its five-word
+                        runs that appear word for word in a narrative, and the
+                        narratives they come from; the most repeated pages
+                        first. A high share is a prompt to look (`scat
+                        evidence`), not a fault. NODE is a name; without it,
+                        every node page. Writes nothing.
+    review              Show where to look next: pairs of node pages of one
+                        type that may be one node (with the shared adjacent
+                        nodes, hubs marked, and the link texts coders used),
+                        and pages whose accounts tell them to different other
+                        ends, with the narratives grouped. A prompt to read,
+                        not a finding. Writes nothing.
+    attribution         Show the narratives by contributor: each contributor
+                        page with the narratives that name it, and the
+                        narratives that name none. Refuses where the vault's
+                        attribution mode is disallowed. Writes nothing.
+    export-edges        Write each edge table to DIR as `<type>.csv` and
+                        `<type>.md`. Overwrites a file only when its content
+                        differs; makes DIR if it is not there. Refuses where
+                        `scat edges` would, and then writes nothing.
+    guide               Show the guide of a lifecycle stage (plan, capture,
+                        code, analyse or report), or, without STAGE, the index
+                        of the stages and their moves. Needs no vault. Writes
+                        nothing.
+    draw                Draw a view as an image (needs the extra `draw`):
+                        `.png` or `.svg`.
 
 options:
-  -h, --help      show this help message and exit
+  -h, --help            show this help message and exit
 
 Run `scat <command> --help` for a command.
 ```
 
-`scat` has twenty-one commands. Each prints a message and exits with a code:
+`scat` has twenty-two commands. Each prints a message and exits with a code:
 
 | Exit code | Meaning |
 |---|---|
@@ -146,6 +164,7 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.stub_links()                # or stub_links("x")
         scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
         scat_tools.merge("a", "b", plan=True)  # fold node page a into b (plan=False applies it); split_plan("a")
+        scat_tools.migrate_stakeholder()       # once, for a vault that still names the S layer `group` (plan=True shows it)
         scat_tools.remove_edge("a", "b")       # or remove_edge("a", "b", ["narrative-name"])
         scat_tools.load()                      # the knowledge graph, derived from the pages
         scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
@@ -296,7 +315,7 @@ $ uv run scat check --json
                 "action": "delete-line",
                 "file": "narrative/groups-under-a-cap-pitch.md",
                 "line": 22,
-                "find": "| [[groups-clustered-under-a-cap]] | is provided by | [[cap-settin]] | The cap setting is what fixes the number of groups. The cap is a per-instance parameter; the example vault sets it to 6. |"
+                "find": "| [[groups-clustered-under-a-cap]] | is provided by | [[cap-settin]] | The cap setting is what fixes the number of stakeholders. The cap is a per-instance parameter; the example vault sets it to 6. |"
               }
             ]
           }
@@ -537,7 +556,7 @@ Exit codes: 0, or 1 for a refusal (another file holds an index page's name).
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
     unchanged index/concern.base
     unchanged index/affordance.base
     unchanged index/technology.base
@@ -551,7 +570,7 @@ Exit codes: 0, or 1 for a refusal (another file holds an index page's name).
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
     unchanged index/concern.base
     unchanged index/affordance.base
     unchanged index/technology.base
@@ -574,7 +593,7 @@ $ uv run scat index --json
   "created": [],
   "changed": [],
   "unchanged": [
-    "index/group.base",
+    "index/stakeholder.base",
     "index/concern.base",
     "index/affordance.base",
     "index/technology.base",
@@ -590,7 +609,7 @@ $ uv run scat index --json
 ```text
 usage: scat stub [-h] [--root ROOT] [--json] --type TYPE NAME
 
-Create a stub page: a node (group, concern, affordance or technology), a narrative, or, where the vault's attribution mode is required or optional, a contributor page.
+Create a stub page: a node (stakeholder, concern, affordance or technology), a narrative, or, where the vault's attribution mode is required or optional, a contributor page.
 
 positional arguments:
   NAME         the new page's name: a-z, 0-9 and hyphens
@@ -600,15 +619,15 @@ options:
   --root ROOT  the vault folder, the one with scat.toml (default: here)
   --json       print the result as one JSON document (machine-interface
                contract), nothing else
-  --type TYPE  the page's type, one of: group, concern, affordance,
+  --type TYPE  the page's type, one of: stakeholder, concern, affordance,
                technology, narrative, contributor
 
 REPL: `scat_tools.stub("<page-name>", type="<type>")`
 ```
 
-Creates one page with `status: stub`. The `--type` option is required. A node (`group`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A narrative stub also carries an empty `timeframe:` line for you to fill. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
+Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A narrative stub also carries an empty `timeframe:` line for you to fill. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
 
-Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, the group cap, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
+Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, the stakeholder cap, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
 
 The CLI example uses different names from the Python one, so both can run in one vault.
 
@@ -680,7 +699,7 @@ REPL: `scat_tools.stub_links()`, `scat_tools.stub_links("<page>")`
 
 Creates the node pages that the ends of rows link and the vault lacks, each of the type its layer fixes, from one page or the whole vault. A link elsewhere in a narrative names no layer, so it is reported as a note and made with `scat stub`. When there is nothing to create it prints `stub-links: nothing to do`.
 
-Exit codes: 0 when it created pages or had nothing to do, 1 for a refusal (the group cap, a page that is not there).
+Exit codes: 0 when it created pages or had nothing to do, 1 for a refusal (the stakeholder cap, a page that is not there).
 
 === "Python"
 
@@ -733,7 +752,7 @@ usage: scat record-edge [-h] [--root ROOT] [--json] --told-by NARRATIVE
 Record an edge: add its row to each narrative named by --told-by that has none, stubbing a missing node or narrative. Leaves the links as they are. Refuses a narrative that is done.
 
 positional arguments:
-  TYPE                 one of: holds (group then concern), addressed-by
+  TYPE                 one of: holds (stakeholder then concern), addressed-by
                        (concern then affordance), provided-by (affordance then
                        technology)
   FROM                 the name of the node at the first end
@@ -960,7 +979,7 @@ Exit codes: 0, or 1 for a refusal.
       3 links to `project-leads` would be rewritten
     would change narrative/false-start-and-clean-restart.md (2 links)
     would change narrative/two-branches-and-tags-pitch.md (1 link)
-    would remove group/project-leads.md
+    would remove stakeholder/project-leads.md
     would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
     note: `project-leads` has no body, so nothing is appended to `workshop-participants`
     note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its status (`done`) and other fields are unchanged
@@ -979,8 +998,8 @@ A pair of different types is refused, and nothing is written:
 
 ```text
 $ uv run scat merge --plan project-leads gated-approval
-refused project-leads and gated-approval: `project-leads` is a group and `gated-approval` is an affordance: a merge needs two pages of one type
-  Fix: name two node pages of one type (group, concern, affordance, technology): `scat merge A B` folds A into B
+refused project-leads and gated-approval: `project-leads` is a stakeholder and `gated-approval` is an affordance: a merge needs two pages of one type
+  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` folds A into B
 ```
 
 With `--json`:
@@ -1010,7 +1029,7 @@ $ uv run scat merge --plan project-leads workshop-participants --json
   ],
   "plan": true,
   "removed": [
-    "group/project-leads.md"
+    "stakeholder/project-leads.md"
   ],
   "done_narratives": [
     "false-start-and-clean-restart",
@@ -1031,6 +1050,97 @@ $ uv run scat merge --plan project-leads workshop-participants --json
 
 In the document, `plan` is true when nothing was written (`changed` and `removed` are then what a merge would do), `removed` names the page folded in, `done_narratives` the `done` narratives whose text changes, and `links_rewritten` the number of links in each file.
 
+## scat migrate-stakeholder
+
+```text
+usage: scat migrate-stakeholder [-h] [--root ROOT] [--json] [--plan]
+
+Move a vault that still names the S layer `group` to the stakeholder, once: rename the folder `group/` to `stakeholder/`, rewrite `type: group` to `type: stakeholder` in each page, replace `index/group.base`, and move `stakeholder_group_cap` into the `stakeholder` entry of the `[caps]` table in `scat.toml`. It changes no other text. Run twice, it reports `unchanged`. Refuses, and writes nothing, when `group/` and `stakeholder/` both exist. With --plan it writes nothing and shows what it would do.
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+  --plan       show what the migration would do and write nothing
+
+REPL: `scat_tools.migrate_stakeholder()`, `scat_tools.migrate_stakeholder(plan=True)`
+```
+
+If your vault still has a `group/` folder, run `uv run scat migrate-stakeholder` once. It moves the vault to the stakeholder layer:
+
+- The folder `group/` is renamed `stakeholder/`.
+- `type: group` becomes `type: stakeholder` in each page of the folder.
+- `index/group.base` is replaced by `index/stakeholder.base`.
+- The line `stakeholder_group_cap = N` in `scat.toml` becomes `stakeholder = N` under a `[caps]` heading.
+
+It changes no other text. Run a second time, it prints `unchanged` for each of the three. With `--plan` it writes nothing and prints what it would do. It refuses, and writes nothing, when `group/` and `stakeholder/` both exist: move the pages by hand into one folder and run it again.
+
+The output below is from a vault that still has a `group/` folder. On a vault that is already in the new shape, every line says `unchanged`.
+
+=== "Python"
+
+    ```python
+    scat_tools.migrate_stakeholder(plan=True)
+    ```
+
+    ```text
+    note: plan: nothing is written; the migration would rename the folder `group/` to `stakeholder/`; rewrite `type: group` to `type: stakeholder` in 3 page(s); replace `index/group.base` with `index/stakeholder.base`; move `stakeholder_group_cap` into the `stakeholder` entry of `[caps]` in `scat.toml`
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat migrate-stakeholder --plan
+    ```
+
+    The same text.
+
+Without `--plan` it writes, and prints one line for each file it changed:
+
+```text
+$ uv run scat migrate-stakeholder
+changed index/stakeholder.base
+changed scat.toml
+changed stakeholder/facilitator-analysts.md
+changed stakeholder/project-leads.md
+changed stakeholder/workshop-participants.md
+```
+
+Run again, it finds nothing to do:
+
+```text
+$ uv run scat migrate-stakeholder
+unchanged stakeholder
+unchanged index/stakeholder.base
+unchanged scat.toml
+```
+
+With `--json`, on a vault already in the new shape:
+
+```text
+$ uv run scat migrate-stakeholder --json
+```
+
+```json
+{
+  "schema_version": 3,
+  "kind": "operation",
+  "operation": "migrate-stakeholder",
+  "ok": true,
+  "mode": "disallowed",
+  "created": [],
+  "changed": [],
+  "unchanged": [
+    "stakeholder",
+    "index/stakeholder.base",
+    "scat.toml"
+  ],
+  "refused": [],
+  "notes": []
+}
+```
+
 ## scat split-plan
 
 ```text
@@ -1050,7 +1160,7 @@ options:
 REPL: `scat_tools.split_plan("<a>")`
 ```
 
-Shows what you must re-link to split node page A in two, when you have found that it holds two nodes. It splits nothing and writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written. You assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. A narrative that is `done` is yours to reopen first. For a group the plan notes the cap on groups in `scat.toml` and whether a new group page would go over it; it does not refuse for that. A contributor page is never listed.
+Shows what you must re-link to split node page A in two, when you have found that it holds two nodes. It splits nothing and writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written. You assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. A narrative that is `done` is yours to reopen first. For a stakeholder the plan notes the cap on stakeholders in `scat.toml` and whether a new stakeholder page would go over it; it does not refuse for that. A contributor page is never listed.
 
 It refuses a name that is no page, a page that is not a node page, and a page it reads that has an error in the check.
 
@@ -1063,13 +1173,13 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    split plan for `project-leads` (group): 2 pages, 3 links, 1 row to re-link; nothing is written
+    split plan for `project-leads` (stakeholder): 2 pages, 3 links, 1 row to re-link; nothing is written
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
       narrative/two-branches-and-tags-pitch.md (narrative, done): links at line 13
-    note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type group`, then edit each link and row by hand
+    note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
     note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: the vault allows 6 groups and has 3; a new group page makes 4
+    note: the vault allows 6 stakeholders and has 3; a new stakeholder page makes 4
     ```
 
 === "CLI"
@@ -1219,8 +1329,8 @@ usage: scat edges [-h] [--root ROOT] [--json] TYPE
 Show every edge of one type, with the narratives that tell it and its status. Writes nothing.
 
 positional arguments:
-  TYPE         one of: holds (group then concern), addressed-by (concern then
-               affordance), provided-by (affordance then technology)
+  TYPE         one of: holds (stakeholder then concern), addressed-by (concern
+               then affordance), provided-by (affordance then technology)
 
 options:
   -h, --help   show this help message and exit
@@ -1242,7 +1352,7 @@ Exit codes: 0, or 1 for a refusal (a type that is not one of the three, a page i
     ```
 
     ```text
-    edges holds (group -> concern): 2
+    edges holds (stakeholder -> concern): 2
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
         holds: project-leads -> intent-without-drift [done; told by false-start-and-clean-restart]
     ```
@@ -1254,7 +1364,7 @@ Exit codes: 0, or 1 for a refusal (a type that is not one of the three, a page i
     ```
 
     ```text
-    edges holds (group -> concern): 2
+    edges holds (stakeholder -> concern): 2
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
         holds: project-leads -> intent-without-drift [done; told by false-start-and-clean-restart]
     ```
@@ -1273,7 +1383,7 @@ $ uv run scat edges holds --json
   "ok": true,
   "mode": "disallowed",
   "edge_type": "holds",
-  "from_layer": "group",
+  "from_layer": "stakeholder",
   "to_layer": "concern",
   "rows": [
     {
@@ -1380,7 +1490,7 @@ $ uv run scat layered --narrative groups-under-a-cap-pitch --json
     "groups-under-a-cap-pitch"
   ],
   "nodes": {
-    "group": [],
+    "stakeholder": [],
     "concern": [
       {
         "name": "anonymity",
@@ -1433,10 +1543,11 @@ $ uv run scat layered --narrative groups-under-a-cap-pitch --json
 ```text
 usage: scat trace [-h] [--root ROOT] [--json] [--direction DIRECTION] NODE
 
-Follow edges from a node: up toward the groups, down toward the technologies, or both. The node itself is left out. Writes nothing.
+Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is left out. Writes nothing.
 
 positional arguments:
-  NODE                  the name of a group, concern, affordance or technology
+  NODE                  the name of a stakeholder, concern, affordance or
+                        technology
 
 options:
   -h, --help            show this help message and exit
@@ -1450,7 +1561,7 @@ options:
 REPL: `scat_tools.trace("<node>")`, `scat_tools.trace("<node>", "<direction>")`
 ```
 
-Follows edges from a node, and shows the nodes it reaches in layer order and the edges it walked. `up` goes toward the groups, `down` toward the technologies, `both` (the default) does both. It writes nothing.
+Follows edges from a node, and shows the nodes it reaches in layer order and the edges it walked. `up` goes toward the stakeholders, `down` toward the technologies, `both` (the default) does both. It writes nothing.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a node, a direction that is not one of the three, a page it draws that has an error).
 
@@ -1463,7 +1574,7 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node, a direction that i
     ```text
     trace anonymity (up)
      up
-      group
+      stakeholder
         facilitator-analysts [done]
       edges
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
@@ -1478,7 +1589,7 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node, a direction that i
     ```text
     trace anonymity (up)
      up
-      group
+      stakeholder
         facilitator-analysts [done]
       edges
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
@@ -1502,7 +1613,7 @@ $ uv run scat trace anonymity --direction up --json
   "up": [
     {
       "name": "facilitator-analysts",
-      "type": "group",
+      "type": "stakeholder",
       "status": "done"
     }
   ],
@@ -1530,7 +1641,7 @@ usage: scat evidence [-h] [--root ROOT] [--json] NODE
 Show everything the vault says of one node page: the narratives that link it, each with the paragraph around every link and the linking sentence between >> and <<; its edges with the narratives that tell them; and its adjacent nodes by layer. Writes nothing.
 
 positional arguments:
-  NODE         the name of a group, concern, affordance or technology
+  NODE         the name of a stakeholder, concern, affordance or technology
 
 options:
   -h, --help   show this help message and exit
@@ -1563,25 +1674,25 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a nar
       narratives (the sentence with the link is between >> and <<)
         groups-under-a-cap-pitch [done, architecture, future]
           line 12
-            - [[groups-clustered-under-a-cap|The vault holds groups]], and [[cap-setting|an instance setting]] caps their number.
+            - [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.
             - The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.
             - A group is named by its role. No group stands for one identifiable person.
-            - >>Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
+            - >>Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
         notes-at-a-chatham-house-session [done, scenario, mixed]
           line 12
             - [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.
-            - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].<<
-            - The vault holds groups, and [[groups-clustered-under-a-cap|an instance setting caps their number]].
-            - This vault runs in the disallowed attribution mode: the notes name groups, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.
+            - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].<<
+            - The vault holds stakeholders, and [[groups-clustered-under-a-cap|an instance setting caps their number]].
+            - This vault runs in the disallowed attribution mode: the notes name stakeholders, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.
             - >>[[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.<<
       edges
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
             notes-at-a-chatham-house-session: They take the field notes under the Chatham House rule, so no individual is identifiable.
         addressed-by: anonymity -> groups-clustered-under-a-cap [done; told by groups-under-a-cap-pitch, notes-at-a-chatham-house-session]
-            groups-under-a-cap-pitch: Participants appear only as groups, so no group stands for one identifiable person.
-            notes-at-a-chatham-house-session: The mission says the people in the data are groups under the Chatham House rule, so no individual is identifiable.
+            groups-under-a-cap-pitch: Participants appear only as stakeholders, so no stakeholder stands for one identifiable person.
+            notes-at-a-chatham-house-session: The mission says the people in the data are stakeholders under the Chatham House rule, so no individual is identifiable.
       adjacent nodes
-        group
+        stakeholder
           facilitator-analysts [done]
         affordance
           groups-clustered-under-a-cap [done]
@@ -1603,7 +1714,7 @@ A name that is not a node page is refused, and nothing is written:
 ```text
 $ uv run scat evidence nobody
 refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a group, concern, affordance or technology
+  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
 ```
 
 With `--json`:
@@ -1632,10 +1743,10 @@ $ uv run scat evidence anonymity --json
       "paragraphs": [
         {
           "line": 12,
-          "paragraph": "- [[groups-clustered-under-a-cap|The vault holds groups]], and [[cap-setting|an instance setting]] caps their number.\n- The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.\n- A group is named by its role. No group stands for one identifiable person.\n- Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
+          "paragraph": "- [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.\n- The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.\n- A group is named by its role. No group stands for one identifiable person.\n- Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
           "sentences": [
             {
-              "text": "Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
+              "text": "Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
               "start": 296,
               "end": 435
             }
@@ -1652,10 +1763,10 @@ $ uv run scat evidence anonymity --json
       "paragraphs": [
         {
           "line": 12,
-          "paragraph": "- [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.\n- [[facilitator-analysts|Facilitators]] take the field notes. The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].\n- The vault holds groups, and [[groups-clustered-under-a-cap|an instance setting caps their number]].\n- This vault runs in the disallowed attribution mode: the notes name groups, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.\n- [[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.",
+          "paragraph": "- [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.\n- [[facilitator-analysts|Facilitators]] take the field notes. The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].\n- The vault holds stakeholders, and [[groups-clustered-under-a-cap|an instance setting caps their number]].\n- This vault runs in the disallowed attribution mode: the notes name stakeholders, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.\n- [[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.",
           "sentences": [
             {
-              "text": "The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].",
+              "text": "The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].",
               "start": 197,
               "end": 314
             },
@@ -1697,20 +1808,20 @@ $ uv run scat evidence anonymity --json
       "tellings": [
         {
           "narrative": "groups-under-a-cap-pitch",
-          "note": "Participants appear only as groups, so no group stands for one identifiable person."
+          "note": "Participants appear only as stakeholders, so no stakeholder stands for one identifiable person."
         },
         {
           "narrative": "notes-at-a-chatham-house-session",
-          "note": "The mission says the people in the data are groups under the Chatham House rule, so no individual is identifiable."
+          "note": "The mission says the people in the data are stakeholders under the Chatham House rule, so no individual is identifiable."
         }
       ]
     }
   ],
   "adjacent": {
-    "group": [
+    "stakeholder": [
       {
         "name": "facilitator-analysts",
-        "type": "group",
+        "type": "stakeholder",
         "status": "done"
       }
     ],
@@ -1749,8 +1860,8 @@ usage: scat copy-share [-h] [--root ROOT] [--json] [NODE]
 Show, for each node page, the share of its five-word runs that appear word for word in a narrative, and the narratives they come from; the most repeated pages first. A high share is a prompt to look (`scat evidence`), not a fault. NODE is a name; without it, every node page. Writes nothing.
 
 positional arguments:
-  NODE         the name of a group, concern, affordance or technology; without
-               it, every node page
+  NODE         the name of a stakeholder, concern, affordance or technology;
+               without it, every node page
 
 options:
   -h, --help   show this help message and exit
@@ -1787,12 +1898,12 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a nar
         archive-tags (technology, done): 17 words, share 0.00
         attribution (concern, draft): 11 words, share 0.00
         cap-setting (technology, done): 16 words, share 0.00
-        facilitator-analysts (group, done): 13 words, share 0.00
+        facilitator-analysts (stakeholder, done): 13 words, share 0.00
         groups-clustered-under-a-cap (affordance, done): 14 words, share 0.00
         intent-without-drift (concern, done): 15 words, share 0.00
-        project-leads (group, done): 13 words, share 0.00
+        project-leads (stakeholder, done): 13 words, share 0.00
         revert-with-history-kept (affordance, done): 18 words, share 0.00
-        workshop-participants (group, done): 10 words, share 0.00
+        workshop-participants (stakeholder, done): 10 words, share 0.00
         reading-group (concern, stub): 0 words, no share (fewer than 5 words)
         study-circle (concern, stub): 0 words, no share (fewer than 5 words)
     excluded (no node page linked; link one node page to include it)
@@ -1813,7 +1924,7 @@ A name that is not a node page is refused, and nothing is written:
 ```text
 $ uv run scat copy-share nobody
 refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a group, concern, affordance or technology
+  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
 ```
 
 With `--json`:
@@ -2235,8 +2346,8 @@ positional arguments:
                  or, without it, of every narrative; with --candidates, the
                  candidates dashed. Refuses where `scat layered` would, and
                  then writes nothing.
-    trace        Draw what a node reaches: up toward the groups, down toward
-                 the technologies, or both, with the node itself in its
+    trace        Draw what a node reaches: up toward the stakeholders, down
+                 toward the technologies, or both, with the node itself in its
                  column. Refuses where `scat trace` would, and then writes
                  nothing.
 
@@ -2271,7 +2382,8 @@ options:
   --root ROOT   the vault folder, the one with scat.toml (default: here)
   --json        print the result as one JSON document (machine-interface
                 contract), nothing else
-  --candidates  also draw the candidates: pairs the account links that no row joins, dashed
+  --candidates  also draw the candidates: pairs the account links that no row
+                joins, dashed
   --out FILE    the image file to write, ending in `.png` or `.svg` (no
                 default)
 
@@ -2294,7 +2406,8 @@ options:
                         interface contract), nothing else
   --narrative NARRATIVE
                         include this narrative; repeat it for each narrative
-  --candidates          also draw the candidates: pairs the account links that no row joins, dashed
+  --candidates          also draw the candidates: pairs the account links that
+                        no row joins, dashed
   --out FILE            the image file to write, ending in `.png` or `.svg`
                         (no default)
 
@@ -2330,10 +2443,11 @@ usage: scat draw trace [-h] [--root ROOT] [--json] [--direction DIRECTION]
                        --out FILE
                        NODE
 
-Draw what a node reaches: up toward the groups, down toward the technologies, or both, with the node itself in its column. Refuses where `scat trace` would, and then writes nothing.
+Draw what a node reaches: up toward the stakeholders, down toward the technologies, or both, with the node itself in its column. Refuses where `scat trace` would, and then writes nothing.
 
 positional arguments:
-  NODE                  the name of a group, concern, affordance or technology
+  NODE                  the name of a stakeholder, concern, affordance or
+                        technology
 
 options:
   -h, --help            show this help message and exit

@@ -16,11 +16,11 @@ NARR_OK = 'description: "d"\ntimeframe: past\n'
 
 
 def seed(make_vault, rows):
-    """A draft narrative with `rows` and no description and no timeframe, with a group and a concern."""
+    """A draft narrative with `rows` and no description and no timeframe, with a stakeholder and a concern."""
     return make_vault(
         {
             **CAP3,
-            "group/g.md": fm("group", "G", "done", DESC),
+            "stakeholder/g.md": fm("stakeholder", "G", "done", DESC),
             "concern/c.md": fm("concern", "C", "done", DESC),
             "narrative/n.md": narrative("N", rows, "draft"),
         }
@@ -75,7 +75,7 @@ def test_a_node_page_with_no_description_is_refused(make_vault, snap):
 def test_a_narrative_with_only_warnings_at_done_is_set(make_vault):
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\nlink_suggestions = true\n",
+            "scat.toml": "attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n",
             "concern/quick.md": fm("concern", "Quick checkout", "done", DESC),
             "narrative/n.md": fm("narrative", "N", "draft", NARR_OK, "A quick checkout here.\n"),
         }
@@ -107,9 +107,9 @@ def test_stub_and_draft_are_never_refused(make_vault, status):
 def test_vault_wide_errors_are_not_listed_and_do_not_block(make_vault):
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 1\n",
-            "group/a.md": fm("group", "A", "draft", DESC),
-            "group/b.md": fm("group", "B", "draft", DESC),
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 1\n",
+            "stakeholder/a.md": fm("stakeholder", "A", "draft", DESC),
+            "stakeholder/b.md": fm("stakeholder", "B", "draft", DESC),
         }
     )
     assert any(p.rule == "SCAT-CAP" for p in scat_tools.check(root=root).problems)

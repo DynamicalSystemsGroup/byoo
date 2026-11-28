@@ -19,12 +19,12 @@ FIVE = (
         "Who holds it and what addresses it are told by narratives.)"
     ),
     (
-        "`type: group` (One page per group: who the group is, in the group's own terms. "
-        "The concerns it holds are told by narratives.)"
-    ),
-    (
         "`type: narrative` (A narrative: the account in the page body, with links where names appear, "
         "and under the heading Edges told a table with one row for each edge the account tells.)"
+    ),
+    (
+        "`type: stakeholder` (One page per stakeholder: who the stakeholder is, in its own terms. "
+        "The concerns it holds are told by narratives.)"
     ),
     "`type: technology` (One page per technology: what the part is.)",
 )

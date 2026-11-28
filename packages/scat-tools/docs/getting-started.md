@@ -11,7 +11,7 @@
 - [Obsidian](https://obsidian.md), the app you will read the vault in. It is free to install.
 - To code in a chat window instead of Terminal, make the repository as step 1 shows, then follow the [chat path](chat-path.md).
 
-SCAT stands for Stakeholder groups, Concerns, Affordances and Technologies: the four node types your notes are coded into. If you have not read what that means, start at the [home page](index.md).
+SCAT stands for Stakeholders, Concerns, Affordances and Technologies: the four node types your notes are coded into. If you have not read what that means, start at the [home page](index.md).
 
 ## 1. Create your private repository
 
@@ -136,20 +136,22 @@ no problems
 
 ### Two things the tools do that may surprise you
 
-`scat.toml` is required. It sits in the vault folder and holds two keys: `stakeholder_group_cap`, the cap on groups, and
+`scat.toml` is required. It sits in the vault folder and holds two settings: `stakeholder` under `[caps]`, the cap on stakeholders, and
 `attribution`, the vault's attribution mode (`required`, `optional` or `disallowed`). The template sets the cap to 6 and the
-mode to `disallowed`; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. The person who set up your tools changes these two keys (you, if you set them up
-yourself). If either key is missing, the check reports an error (`SCAT-CAP-CONFIG` or `SCAT-MODE-CONFIG`). If the whole file is missing, you are probably in the wrong folder, or the file
+mode to `disallowed`; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. The person who set up your tools changes these two settings (you, if you set them up
+yourself). If either setting is missing, the check reports an error (`SCAT-CAP-CONFIG` or `SCAT-MODE-CONFIG`). If the whole file is missing, you are probably in the wrong folder, or the file
 was deleted. In a wrong (empty) folder the check ends with `1 error, 0 warnings`:
 
 ```text
 attribution mode: not declared
-error [SCAT-CAP-CONFIG] scat.toml field `stakeholder_group_cap`: the file is missing
-  Fix: add the line `stakeholder_group_cap = <number you choose>` (author) in scat.toml; choose a whole number of 1 or more (the vault has 0 group pages now)
+error [SCAT-CAP-CONFIG] scat.toml field `caps.stakeholder`: the file is missing
+  Fix: add the line `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has 0 stakeholder pages now)
 1 error, 0 warnings
 ```
 
 Do not run `scat index` to fix this: it would write five files into the wrong folder. `cd` into your vault folder instead.
+
+If your vault still has a `group/` folder, run `uv run scat migrate-stakeholder` once. It renames the folder, the page types, the index file and the cap setting, and changes nothing else. The [CLI reference](reference/cli.md#scat-migrate-stakeholder) has the details.
 
 `scat index` writes the index pages, one Obsidian Base for each type, in the `index` folder, and only the ones that are missing. It never rewrites one. The template already holds all five, so on the untouched example every line says `unchanged`, and that is correct:
 
@@ -158,7 +160,7 @@ uv run scat index
 ```
 
 ```text
-unchanged index/group.base
+unchanged index/stakeholder.base
 unchanged index/concern.base
 unchanged index/affordance.base
 unchanged index/technology.base
@@ -182,7 +184,7 @@ When you are ready, type these commands in your vault folder. The first deletes 
 `index`, whose Bases read whatever pages the vault holds. The second checks:
 
 ```text
-git rm -r affordance concern group narrative technology
+git rm -r affordance concern stakeholder narrative technology
 uv run scat check
 ```
 
@@ -211,11 +213,11 @@ create each one as a stub, as you will see in the [coding guide](coding.md).
 Try SCAT alone, on your own notes, before you plan an event with others. The trial fits in one sitting. By the end,
 one narrative is coded, you have seen its fingerprint, and it is `done`. Nothing leaves your private repository.
 
-The commands below show your names in capitals: `NARRATIVE`, `GROUP`, `CONCERN` and `AFFORDANCE`. Replace each with a
+The commands below show your names in capitals: `NARRATIVE`, `STAKEHOLDER`, `CONCERN` and `AFFORDANCE`. Replace each with a
 name of your own before you run the line. The pages and outputs show a made-up account, `saturday-at-the-tool-library`,
 a Saturday at a community tool library, so you can see what each step looks like. A name is lower-case letters,
-digits and single hyphens, so a command run with a capitalised name is refused and nothing is written. Your vault holds at most the number of groups that `scat.toml` allows (6 in the
-template), so name a broad group such as `workshop-participants`, never a person.
+digits and single hyphens, so a command run with a capitalised name is refused and nothing is written. Your vault holds at most the number of stakeholders that `scat.toml` allows (6 in the
+template), so name a broad stakeholder such as `workshop-participants`, never a person.
 
 **1. Set up.** Do steps 1 to 5 above: create your private repository, run `uv sync`, run `uv run scat check`, open the
 folder in Obsidian, and remove the example. Stay in your vault folder in Terminal for everything below.
@@ -251,10 +253,10 @@ From the point of view of Workshop participants (about 10:20)
 ```
 
 **4. Record the edges.** An edge the account tells is a row on the page. These two commands write the rows and make
-the group, concern and affordance pages they name, as stubs. You do not write the rows or the pages by hand:
+the stakeholder, concern and affordance pages they name, as stubs. You do not write the rows or the pages by hand:
 
 ```text
-uv run scat record-edge holds GROUP CONCERN --told-by NARRATIVE --note "Said twice in the first hour."
+uv run scat record-edge holds STAKEHOLDER CONCERN --told-by NARRATIVE --note "Said twice in the first hour."
 uv run scat record-edge addressed-by CONCERN AFFORDANCE --told-by NARRATIVE
 ```
 
@@ -281,7 +283,7 @@ For the made-up account it prints:
 
 ```text
 fingerprint saturday-at-the-tool-library (scenario, draft)
-  group
+  stakeholder
     workshop-participants [stub]
   concern
     tools-come-back-in-good-order [stub]
@@ -311,7 +313,7 @@ uv run scat check
 ```
 
 The first prints `changed narrative/saturday-at-the-tool-library.md`, a note that `status` was set to `done`, and `check of narrative/saturday-at-the-tool-library.md: no problems`. The
-second prints `attribution mode: disallowed`, then `no problems`. The group, concern and affordance pages are still stubs. That does not stop a clean check,
+second prints `attribution mode: disallowed`, then `no problems`. The stakeholder, concern and affordance pages are still stubs. That does not stop a clean check,
 and you fill them in as you code more narratives.
 
 **7. Save it.** Commit the work in your vault folder:
@@ -321,7 +323,7 @@ git add .
 git commit -m "My first narrative"
 ```
 
-`git add .` stages everything in the folder that git does not ignore, so it also stages a drawing such as `fingerprint.png` and a plan file if you have one, not only your pages. To leave one out, name the files you want instead (`git add narrative group concern affordance`) or list the file in `.gitignore`. To keep one, do nothing: it goes into the commit with the rest. Run `git status` first to see which files are in.
+`git add .` stages everything in the folder that git does not ignore, so it also stages a drawing such as `fingerprint.png` and a plan file if you have one, not only your pages. To leave one out, name the files you want instead (`git add narrative stakeholder concern affordance`) or list the file in `.gitignore`. To keep one, do nothing: it goes into the commit with the rest. Run `git status` first to see which files are in.
 
 That is the solo trial. If it worked, plan your first event in [Planning](planning.md), or code more notes with
 [Coding](coding.md). To hand the finished vault over, see [Lock a version](coding.md#lock-a-version).
@@ -331,6 +333,6 @@ That is the solo trial. If it worked, plan your first event in [Planning](planni
 Set up? Then pick where to go next:
 
 - [The solo trial](#the-solo-trial): code one narrative of your own, start to finish, in one sitting.
-- [Planning](planning.md): decide your sessions, your groups and your framing, before the event.
+- [Planning](planning.md): decide your sessions, your stakeholders and your framing, before the event.
 - [Coding paths](coding-paths.md): when you already have field notes, by hand or with an assistant.
 - [Home](index.md): what SCAT is and why it has its name.

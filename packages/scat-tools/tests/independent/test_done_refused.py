@@ -88,8 +88,8 @@ def test_check_never_prints_the_refusal_rule(make_base):
 
 
 def test_vault_wide_cap_error_is_not_listed_in_the_refusal(make_base):
-    v = make_base("draft", cap=1)  # two groups over a cap of one
-    v.write("group/elders.md", page_text("group", "Elders", "draft"))
+    v = make_base("draft", cap=1)  # two stakeholders over a cap of one
+    v.write("stakeholder/elders.md", page_text("stakeholder", "Elders", "draft"))
     code, doc = v.scat("set-status", "elders", "done")
     assert (
         code == 0 and doc["ok"]

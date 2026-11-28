@@ -22,9 +22,9 @@ from scat_tools.ops.names import (
 )
 from scat_tools.ops.result import Refusal, Result, refusal, refused, reports_mode, run_option
 from scat_tools.tbox import TBOX
-from scat_tools.vault import Page, Vault
+from scat_tools.vault import CAP_FIELD, Page, Vault
 
-GROUP = TBOX.layers[0]
+STAKEHOLDER = TBOX.layers[0]
 NARRATIVE = TBOX.table_type.slug
 
 
@@ -83,26 +83,26 @@ def name_refusal(
 
 
 def cap_refusal(vault: Vault, new: list[str]) -> Refusal | None:
-    """Page contracts 6 and 10: refuse when new group stubs would take the vault over its cap."""
+    """Page contracts 6 and 10: refuse when new stakeholder stubs would take the vault over its cap."""
     if not new:
         return None
-    cfg, have = vault.config, len(vault.of_type(GROUP))
+    cfg, have = vault.config, len(vault.of_type(STAKEHOLDER))
     wanted = ", ".join(new)
     if cfg.cap is None:
         return Refusal(
-            "scat.toml field `stakeholder_group_cap`",
-            f"the cap is not usable ({cfg.problem}), so a new group page ({wanted}) cannot be allowed",
-            "write `stakeholder_group_cap = <number you choose>` (author) in scat.toml, a whole "
-            f"number of 1 or more (the vault has {have} group pages now), or link an existing group instead",
+            f"scat.toml field `{CAP_FIELD}`",
+            f"the cap is not usable ({cfg.problem}), so a new stakeholder page ({wanted}) cannot be allowed",
+            "write `stakeholder = <number you choose>` (author) under `[caps]` in scat.toml, a whole "
+            f"number of 1 or more (the vault has {have} stakeholder pages now), or link an existing stakeholder instead",
         )
     if have + len(new) <= cfg.cap:
         return None
     state = "at" if have == cfg.cap else "over"
     return Refusal(
-        "scat.toml field `stakeholder_group_cap`",
-        f"the vault is {state} its cap of {cfg.cap} groups, so a new group page ({wanted}) "
-        "would break SCAT-CAP; choose an existing group",
-        f"either link an existing group, or write `stakeholder_group_cap = {have + len(new)}` in "
+        f"scat.toml field `{CAP_FIELD}`",
+        f"the vault is {state} its cap of {cfg.cap} stakeholders, so a new stakeholder page ({wanted}) "
+        "would break SCAT-CAP; choose an existing stakeholder",
+        f"either link an existing stakeholder, or write `stakeholder = {have + len(new)}` under `[caps]` in "
         "scat.toml (the cap protects against identifying individuals; raise it only if the plan allows)",
     )
 
@@ -190,7 +190,7 @@ def stub(name: str, type: str | None = None, *, root: str | Path = ".") -> Resul
         )
     if bad_name := name_refusal(vault, name, type=type):
         return Result(op, refused=(bad_name,))
-    if cap := cap_refusal(vault, [name] if type == GROUP else []):
+    if cap := cap_refusal(vault, [name] if type == STAKEHOLDER else []):
         return Result(op, refused=(cap,))
     return write_new(op, vault, [(f"{type}/{name}.md", stub_text(type, title_from_name(name)))])
 
@@ -262,7 +262,7 @@ def stub_links(page: str | None = None, *, root: str | Path = ".") -> Result:
         pages = (found,)
     wants, notes = _wants(vault, pages)
     refusals: list[Refusal] = []
-    plan: list[tuple[str, str, str]] = []  # (path, text, group name or "")
+    plan: list[tuple[str, str, str]] = []  # (path, text, stakeholder name or "")
     for target in sorted(wants):
         layers = wants[target]
         if len(layers) > 1:
@@ -287,13 +287,13 @@ def stub_links(page: str | None = None, *, root: str | Path = ".") -> Result:
             (
                 f"{layer}/{target}.md",
                 stub_text(layer, title_from_name(target)),
-                target if layer == GROUP else "",
+                target if layer == STAKEHOLDER else "",
             )
         )
     if cap := cap_refusal(vault, [g for _, _, g in plan if g]):
         nothing = Refusal(
             cap.subject,
-            f"{cap.why}; the group stubs are all or none, so nothing created",
+            f"{cap.why}; the stakeholder stubs are all or none, so nothing created",
             cap.fix,
             cap.fix_data,
         )

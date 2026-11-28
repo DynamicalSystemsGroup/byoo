@@ -33,7 +33,7 @@ def vault_with(tmp_path, toml: str | None) -> Path:
 
 
 def declared(mode: str) -> str:
-    return f'attribution = "{mode}"\nstakeholder_group_cap = 3\n'
+    return f'attribution = "{mode}"\n\n[caps]\nstakeholder = 3\n'
 
 
 def test_the_example_vault_declares_disallowed():
@@ -60,9 +60,9 @@ def test_each_valid_mode_is_accepted_and_reported_by_check(tmp_path, mode):
 @pytest.mark.parametrize(
     "toml,why",
     [
-        ("stakeholder_group_cap = 3\n", "the key is missing"),
+        ("[caps]\nstakeholder = 3\n", "the key is missing"),
         (
-            'attribution = "public"\nstakeholder_group_cap = 3\n',
+            'attribution = "public"\n\n[caps]\nstakeholder = 3\n',
             "not one of `required`, `optional`, `disallowed`",
         ),
     ],
@@ -123,7 +123,7 @@ def test_every_document_and_the_views_carry_the_mode_and_validate(tmp_path, mode
 
 
 def test_a_view_of_a_vault_with_no_mode_reports_null_and_validates(tmp_path):
-    root = vault_with(tmp_path, "stakeholder_group_cap = 3\n")
+    root = vault_with(tmp_path, "[caps]\nstakeholder = 3\n")
     for name in ("fingerprint", "edges", "layered", "trace", "status"):
         doc = documents(root)[name].to_dict()
         assert doc["mode"] is None, name

@@ -21,7 +21,7 @@ def test_set_status_defaults_to_draft(name):
 
 
 @pytest.mark.parametrize("name", NAMES + ["<node you choose>"])
-@pytest.mark.parametrize("key", ["concern", "group", "narrative"])
+@pytest.mark.parametrize("key", ["concern", "stakeholder", "narrative"])
 def test_stub_phrase_equals_the_old_helper(name, key):
     assert fixes.phrase(fixes.stub(name, key)) == text.stub_cmd(name, key)
 
@@ -37,9 +37,9 @@ def test_the_commands_carry_argv_and_repl():
 def test_index_and_placeholder_phrases():
     assert fixes.phrase(fixes.index()) == "`scat index` (REPL: `scat_tools.index()`)"
     assert (
-        fixes.phrase(fixes.stub("<node you choose>", "group", slot="<node you choose>"))
-        == "`scat stub <node you choose> --type group` "
-        '(REPL: `scat_tools.stub("<node you choose>", type="group")`)'
+        fixes.phrase(fixes.stub("<node you choose>", "stakeholder", slot="<node you choose>"))
+        == "`scat stub <node you choose> --type stakeholder` "
+        '(REPL: `scat_tools.stub("<node you choose>", type="stakeholder")`)'
     )
 
 

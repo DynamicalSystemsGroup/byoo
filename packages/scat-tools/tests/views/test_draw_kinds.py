@@ -28,7 +28,7 @@ def test_an_architecture_has_no_stakeholder_column(vault):
 
 def test_a_scenario_has_no_technology_column(vault):
     svg = draw.fingerprint("dry", root=vault).svg()
-    assert heads(svg) == ["group", "concern", "affordance"]
+    assert heads(svg) == ["stakeholder", "concern", "affordance"]
     assert "technology" not in [t for _, _, t in texts(svg)]
     assert struct.unpack(">II", draw.fingerprint("dry", root=vault).png()[16:24])[0] == 900
 
@@ -36,7 +36,7 @@ def test_a_scenario_has_no_technology_column(vault):
 def test_a_narrative_with_no_kind_has_all_four_columns_and_no_note(make):
     v = make({"narrative/plain.md": narrative("Plain", "All four.", ALL, "draft")})
     svg = draw.fingerprint("plain", root=v).svg()
-    assert heads(svg) == ["group", "concern", "affordance", "technology"]
+    assert heads(svg) == ["stakeholder", "concern", "affordance", "technology"]
     assert "column" not in said(svg)
     assert struct.unpack(">II", draw.fingerprint("plain", root=v).png()[16:24])[0] == 1200
 
@@ -44,7 +44,7 @@ def test_a_narrative_with_no_kind_has_all_four_columns_and_no_note(make):
 def test_a_dropped_columns_nodes_are_still_in_the_views_data(vault):
     wet = scat_tools.fingerprint("wet", root=vault).to_dict()["narratives"][0]
     dry = scat_tools.fingerprint("dry", root=vault).to_dict()["narratives"][0]
-    assert [n["name"] for n in wet["nodes"] if n["type"] == "group"] == ["farmers"]
+    assert [n["name"] for n in wet["nodes"] if n["type"] == "stakeholder"] == ["farmers"]
     assert [n["name"] for n in dry["nodes"] if n["type"] == "technology"] == ["probe"]
     assert len(dry["edges"]) == 3
 
@@ -55,7 +55,7 @@ def test_edges_to_a_dropped_column_are_not_drawn(vault):
 
 
 def test_candidates_to_a_dropped_column_are_not_drawn(make):
-    # the account links the group `towns` and the concern `water`, but no row joins them: a candidate
+    # the account links the stakeholder `towns` and the concern `water`, but no row joins them: a candidate
     v = make(
         {
             "narrative/arch.md": narrative(
@@ -119,7 +119,7 @@ def test_with_nothing_to_leave_out_the_footer_still_says_there_is_no_such_column
         {
             "narrative/arch.md": narrative(
                 "Arch",
-                "No group.",
+                "No stakeholder.",
                 [row("addressed-by", "water", "alert")],
                 "draft",
                 "architecture",
@@ -156,5 +156,4 @@ def test_all_three_drawings_label_the_first_column_stakeholder(vault):
     ):
         said_ = [t for _, _, t in texts(d.svg())]
         assert said_.count("stakeholder") == 1
-        assert "group" not in said_
-        assert heads(d.svg())[0] == "group"  # the layer's name inside the code is unchanged
+        assert heads(d.svg())[0] == "stakeholder"

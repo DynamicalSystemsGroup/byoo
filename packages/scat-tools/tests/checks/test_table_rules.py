@@ -313,7 +313,7 @@ def type_head(status, n, value, col=15, what=None):
 
 
 @STATUSES
-def test__scat_draft_table_type__a_group_and_a_concern_give_the_verb_of_that_type(
+def test__scat_draft_table_type__a_stakeholder_and_a_concern_give_the_verb_of_that_type(
     make_vault, status
 ):
     seeded(
@@ -433,8 +433,8 @@ def test__scat_draft_table_layers__a_pair_written_the_wrong_way_round_is_swapped
             layers_head(
                 status,
                 1,
-                "`holds` joins a group to a concern, but [[safe-handling]] is a concern page, and "
-                "[[staff]] is a group page",
+                "`holds` joins a stakeholder to a concern, but [[safe-handling]] is a concern page, and "
+                "[[staff]] is a stakeholder page",
             ),
             *choose(
                 "swap the two ends: replace `[[safe-handling]] | holds | [[staff]]` with `[[staff]] | holds | [[safe-handling]]`",
@@ -466,7 +466,7 @@ def test__scat_draft_table_layers__two_layers_that_are_those_of_another_type_ret
             layers_head(
                 status,
                 1,
-                "`holds` joins a group to a concern, but [[safe-handling]] is a concern page, and "
+                "`holds` joins a stakeholder to a concern, but [[safe-handling]] is a concern page, and "
                 "[[self-checkout]] is an affordance page",
             ),
             *choose("replace `holds` with `is addressed by`", DELETE),
@@ -485,10 +485,10 @@ def test__scat_draft_table_layers__layers_that_are_not_neighbours_have_no_exact_
             layers_head(
                 status,
                 1,
-                "`holds` joins a group to a concern, but [[self-checkout]] is an affordance page",
+                "`holds` joins a stakeholder to a concern, but [[self-checkout]] is an affordance page",
             ),
             *choose(
-                "none of the three edge types joins a group to an affordance: tell it as two rows "
+                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows "
                 "through a node between them",
                 DELETE,
             ),
@@ -504,7 +504,7 @@ def test__scat_draft_table_layers__one_end_wrong_and_the_other_unresolved_names_
     first = r.problems[0]
     assert first.rule.endswith("TABLE-LAYERS")
     assert first.what == (
-        "`holds` joins a group to a concern, but [[self-checkout]] is an affordance page"
+        "`holds` joins a stakeholder to a concern, but [[self-checkout]] is an affordance page"
     )
 
 

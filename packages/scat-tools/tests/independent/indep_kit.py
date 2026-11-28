@@ -136,7 +136,7 @@ def page_text(
 
 
 NODES = {
-    "group": [("borrowers", "Borrowers"), ("volunteers", "Volunteers")],
+    "stakeholder": [("borrowers", "Borrowers"), ("volunteers", "Volunteers")],
     "concern": [("quick-checkout", "Quick checkout"), ("safe-handling", "Safe handling")],
     "affordance": [("self-checkout", "Self checkout")],
     "technology": [("booking-app", "Booking app")],
@@ -184,7 +184,7 @@ def build_base(root: Path, status: str = "done", cap: int = 3) -> Vault:
     v = Vault(root)
     v.write(
         "scat.toml",
-        f"attribution = 'disallowed'\nstakeholder_group_cap = {cap}\nlink_suggestions = true\n",
+        f"attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = {cap}\n",
     )
     for type_, items in NODES.items():
         for name, title in items:
@@ -316,7 +316,9 @@ def apply_edits(v: Vault, edits: list[dict], slots: dict[str, str]) -> None:
         else:
             by_file.setdefault(ed["file"], []).append(ed)
     for file, eds in by_file.items():
-        raw = v.read(file)
+        raw = (
+            v.read(file) if v.path(file).exists() else ""
+        )  # a missing scat.toml is created by its edit
         lines = raw.splitlines(keepends=True)
         line_eds = [e for e in eds if e["action"] in ("replace-text", "delete-line")]
         field_eds = [e for e in eds if e["action"] in ("set-field", "delete-field")]
@@ -364,6 +366,28 @@ def _apply_field(file: str, text: str, e: dict, slots: dict[str, str]) -> str:
     key = e["field"]
     nl = "\r\n" if "\r\n" in text else "\n"
     lines = text.split(nl)
+    if (
+        file.endswith(".toml") and "." in key
+    ):  # a dotted field names a key inside a table: `caps.stakeholder`
+        table, key = key.split(".", 1)
+        new = f"{key} = {_sub_slots(str(e.get('value', '')), slots)}"
+        lines = text.split(nl) if text else []
+        while lines and lines[-1] == "":
+            lines.pop()
+        start = next((i for i, ln in enumerate(lines) if ln.strip() == f"[{table}]"), None)
+        if start is None:
+            lines += ["", f"[{table}]", new] if lines else [f"[{table}]", new]
+        else:
+            end = next(
+                (i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines)
+            )
+            pat = re.compile(rf"^{re.escape(key)}\s*=")
+            idx = next((i for i in range(start + 1, end) if pat.match(lines[i])), None)
+            if idx is None:
+                lines.insert(start + 1, new)
+            else:
+                lines[idx] = new
+        return nl.join([*lines, ""])
     if file.endswith(".toml"):
         new = f"{key} = {_sub_slots(str(e.get('value', '')), slots)}"
         pat = re.compile(rf"^{re.escape(key)}\s*=")
@@ -540,7 +564,7 @@ def oracle_ends(v: Vault) -> list[tuple[str, int, str, str, str]]:
                 target = re.split(r"[|#^]", links[0].replace("\\", ""))[0].strip()
                 if target not in pages:
                     found.append((rel, n, name, "nopage", st))
-                elif pages[target] not in ("group", "concern", "affordance", "technology"):
+                elif pages[target] not in ("stakeholder", "concern", "affordance", "technology"):
                     found.append((rel, n, name, "notnode", st))
     return found
 

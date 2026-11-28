@@ -7,15 +7,15 @@ the coder next. Input for WP29 (the analysis stage and its moves) and WP30 (the 
 ## What each figure answers
 
 - **Layered view (the whole vault): "what is the shape of what we heard?"** It showed two islands that share no node:
-  the market (three groups, four concerns, four affordances, four technologies) and the community fridge (two groups,
+  the market (three stakeholders, four concerns, four affordances, four technologies) and the community fridge (two stakeholders,
   two concerns, two affordances, two technologies). In a real vault, separate islands mean separate domains or a missing
   bridge; the coder decides which. Crossing lines (nodes in alphabetical order) make the fan hard to read; whom an edge
   came from is not shown.
 - **Fingerprint (one narrative): "did I code what this account tells?"** The fridge note's fingerprint is two
-  unconnected pairs (group→concern, affordance→technology) with an empty middle: nothing addresses food spoilage or
+  unconnected pairs (stakeholder→concern, affordance→technology) with an empty middle: nothing addresses food spoilage or
   trust. The note itself says the dated whiteboard and the clear-out rota address food going off, so the gap is
   uncoded, not untold. That is the clearest Analyse → Code trigger seen: the picture pointed at a sentence.
-- **Trace (one node): "who wants this, and does it reach anything?"** A group traced down that stops at its concerns
+- **Trace (one node): "who wants this, and does it reach anything?"** A stakeholder traced down that stops at its concerns
   (mutual-aid-group → food-spoilage, then nothing) is an unmet need in the vault as coded. An affordance traced up
   (whiteboard-at-gate → fair-to-newcomers → market-committee) is the justification path. A concern traced both ways
   (keep-usual-place: stallholders above; numbered-places, then two technologies below) is a complete chain, and two
@@ -23,9 +23,9 @@ the coder next. Input for WP29 (the analysis stage and its moves) and WP30 (the 
 
 ## Reading a gap depends on the narrative's kind
 
-A scenario tells groups, concerns and affordances; an architecture tells concerns, affordances and technologies (the
+A scenario tells stakeholders, concerns and affordances; an architecture tells concerns, affordances and technologies (the
 home page). So in a scenario's fingerprint an empty technology column is expected (stories-about-a-market-morning), and
-in an architecture's a group with no line is expected (numbered-pitches: market-committee alone). Both chat assistants
+in an architecture's a stakeholder with no line is expected (numbered-pitches: market-committee alone). Both chat assistants
 read these as gaps. The analysis guide must teach kind-aware reading, and the drawing could show it (for example the
 layers a kind does not tell drawn as not expected).
 

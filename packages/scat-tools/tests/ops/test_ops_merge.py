@@ -276,7 +276,7 @@ def test_code_is_not_rewritten():
 def test_frontmatter_and_code_in_a_real_merge(tmp_path, make_vault):
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 4\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
             "concern/a.md": '---\ntype: concern\nstatus: draft\ntitle: "A"\n'
             'description: "see [[a]] in frontmatter"\n---\nA body.\n',
             "concern/b.md": '---\ntype: concern\nstatus: draft\ntitle: "B"\n'
@@ -352,7 +352,7 @@ def test_a_heading_that_b_already_has_is_named(tmp_path, make_vault):
     narr = '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\ntimeframe: past\n---\n'
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 4\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
             "concern/a.md": front.format("A") + "## Notes\n\nA's notes.\n",
             "concern/b.md": front.format("B") + "## Notes\n\nB's notes.\n",
             "narrative/n.md": narr + "See [[a#Notes]] and [[a]].\n",
@@ -370,7 +370,7 @@ def test_frontmatter_links_are_named_and_left(tmp_path, make_vault):
     front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n{}---\n'
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 4\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
             "concern/a.md": front.format("A", "") + "Body.\n",
             "concern/b.md": front.format("B", 'related: "[[a]]"\n') + "Body.\n",
         }
@@ -384,7 +384,7 @@ def test_path_and_extension_forms_are_not_links(tmp_path, make_vault):
     front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n---\n'
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 4\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
             "concern/a.md": front.format("A") + "Body.\n",
             "concern/b.md": front.format("B") + "Body.\n",
             "concern/c.md": front.format("C") + "See [[concern/a]] and [[a.md]] and [[a]].\n",

@@ -16,7 +16,7 @@ run by the tools or by CI. The kit is not in the docs site's navigation.
 
 Each journey persona (p1 to p3) has a coding domain of its own, none of them the worked example: p1 flood readiness in a river town, p2
 stall allocation at a farmers' market, p3 parts ordering at a bicycle-repair co-operative. Each brief carries its
-domain's own notes: a short solo-trial note (J2: one narrative, set `done`) and the event notes (J5 onward): three groups, one story
+domain's own notes: a short solo-trial note (J2: one narrative, set `done`) and the event notes (J5 onward): three stakeholders, one story
 session and one design session, within the template's cap. A tester codes at least one story and one design proposal,
 each as a narrative with its "Edges told" table. Each brief also carries a hand-over case for J10 with an invented
 recipient: p1 a contract delivery to a client body, p2 a class project hand-in to an instructor, p3 a paper submission

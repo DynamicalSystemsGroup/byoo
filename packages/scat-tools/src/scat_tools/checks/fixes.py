@@ -30,6 +30,10 @@ def index() -> Command:
     return Command(("index",), "scat_tools.index()")
 
 
+def migrate_stakeholder() -> Command:
+    return Command(("migrate-stakeholder",), "scat_tools.migrate_stakeholder()")
+
+
 # edits: the actions of the contract
 
 

@@ -49,7 +49,7 @@ def _(v):
 
 @variant("text-new-name", "END-NOLINK")
 def _(v):
-    row(v, "| New group | holds | [[quick-checkout]] | |")
+    row(v, "| New stakeholder | holds | [[quick-checkout]] | |")
 
 
 @variant("empty-cell", "END-NOLINK", slots={"<node you choose>": "volunteers"})
@@ -108,7 +108,7 @@ def _(v):
 def _(v):
     v.write(
         "scat.toml",
-        "attribution = 'disallowed'\nstakeholder_group_cap = 2\nlink_suggestions = true\n",
+        "attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = 2\n",
     )
     row(v, "| [[ghost]] | holds | [[quick-checkout]] | |")
 

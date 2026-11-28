@@ -18,7 +18,9 @@ def fm(body: str) -> str:
     return f"---\n{body}---\n"
 
 
-GROUPS = {f"group/g-{n}.md": H.doc("group", f"Group {n}") for n in ("one", "two")}
+STAKEHOLDERS = {
+    f"stakeholder/g-{n}.md": H.doc("stakeholder", f"Stakeholder {n}") for n in ("one", "two")
+}
 
 # (case id, rule, files, removed)
 CASES = [
@@ -106,16 +108,16 @@ CASES = [
         {D: H.narrative(rows=())},
         (),
     ),
-    ("cap", "SCAT-CAP", GROUPS, ()),
-    ("mode-config-missing", "SCAT-MODE-CONFIG", {"scat.toml": "stakeholder_group_cap = 3\n"}, ()),
+    ("cap", "SCAT-CAP", STAKEHOLDERS, ()),
+    ("mode-config-missing", "SCAT-MODE-CONFIG", {"scat.toml": "[caps]\nstakeholder = 3\n"}, ()),
     (
         "mode-config-unknown",
         "SCAT-MODE-CONFIG",
-        {"scat.toml": 'attribution = "public"\nstakeholder_group_cap = 3\n'},
+        {"scat.toml": 'attribution = "public"\n\n[caps]\nstakeholder = 3\n'},
         (),
     ),
     ("cap-config-missing", "SCAT-CAP-CONFIG", {}, ("scat.toml",)),
-    ("cap-config-toml", "SCAT-CAP-CONFIG", {"scat.toml": "stakeholder_group_cap = \n"}, ()),
+    ("cap-config-toml", "SCAT-CAP-CONFIG", {"scat.toml": "[caps]\nstakeholder = \n"}, ()),
     (
         "cap-config-key",
         "SCAT-CAP-CONFIG",
@@ -125,17 +127,18 @@ CASES = [
     (
         "cap-config-bad",
         "SCAT-CAP-CONFIG",
-        {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 0\n"},
+        {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 0\n"},
         (),
     ),
     (
         "suggest-config",
         "SCAT-SUGGEST-CONFIG",
         {
-            "scat.toml": "attribution = 'disallowed'\nlink_suggestions = 1\nstakeholder_group_cap = 3\n"
+            "scat.toml": "attribution = 'disallowed'\nlink_suggestions = 1\n\n[caps]\nstakeholder = 3\n"
         },
         (),
     ),
+    ("old-shape", "SCAT-OLD-SHAPE", {"index/group.base": "filters:\n"}, ()),
     ("mention", "SCAT-MENTION", {C: H.doc("concern", "S", body="\nNeeds a briefing.\n")}, ()),
     (
         "mention-name",
@@ -174,7 +177,7 @@ def test_edit_branches_carry_the_value_to_write(make_vault):
     e = only(make_vault, "done-field-description").fix_data.options[0].edits[0]
     assert (e.value, e.author_slot) == ("<one sentence you write>", "<one sentence you write>")
     e = only(make_vault, "cap").fix_data.options[1].edits[0]
-    assert (e.file, e.field, e.value) == ("scat.toml", "stakeholder_group_cap", 4)
+    assert (e.file, e.field, e.value) == ("scat.toml", "caps.stakeholder", 4)
     e = only(make_vault, "cap-config-bad").fix_data.options[0].edits[0]
     assert e.author_slot == "<number you choose>"
     e = only(make_vault, "name-rename").fix_data.options[0].edits[0]

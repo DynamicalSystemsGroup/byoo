@@ -30,7 +30,7 @@ Words follow `GLOSSARY.md`. The run is complete and torn down; the ACE's call on
 | ID | Finding | Kind |
 |---|---|---|
 | F1 | The ACE pasted the note instead of attaching it; the guide says attach. | Protocol (ACE) |
-| F2 | With the example in the vault the cap of 3 groups was full, so no edge could be recorded. | Docs: removing the example matters on the chat path |
+| F2 | With the example in the vault the cap of 3 stakeholders was full, so no edge could be recorded. | Docs: removing the example matters on the chat path |
 | F3 | The assistant proposed `type: scenario` frontmatter. | Assistant error |
 | F4 | Bare MCP entry: ten tool calls in one turn; the server's prompts were not loaded by the chat. | Assistant behaviour |
 | F5 | The chat has Skills; the assistant's rules belong there as a SKILL.md. | Deliverable gap (WP18) |

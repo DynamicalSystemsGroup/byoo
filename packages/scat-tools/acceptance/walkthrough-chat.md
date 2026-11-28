@@ -145,7 +145,7 @@ it needs](../docs/chat-path.md#what-the-chat-path-is-and-what-it-needs), [Instal
    Keep it outside Documents, Desktop, Downloads and iCloud.
 2. Remove the example, as the page's [Remove the
    example](../docs/chat-path.md#your-vault-with-no-terminal-github-desktop) says (the assistant deletes nothing; you
-   do): Show in Finder, drag `affordance`, `concern`, `group`, `narrative` and `technology` to the Trash, then commit
+   do): Show in Finder, drag `affordance`, `concern`, `stakeholder`, `narrative` and `technology` to the Trash, then commit
    and push in GitHub Desktop. Record how, and anything the page leaves out.
    Then open the folder in Obsidian as a vault (**Open folder as vault**, version 1.9 or later).
 3. Install once, in the page's order: SCAT Chat.app (Get SCAT Chat.app), a container runtime (Colima, a few commands in a terminal), the public-link service and its command line (Tailscale), its two one-time settings, the
@@ -178,14 +178,14 @@ server entry in the chat, click Connect, add that entry to the saved agent's too
 
 **Enter.** [`planning.md`](../docs/planning.md).
 
-**Steps.** As the [manual script's J6](walkthrough-manual.md#j6-plan) without its step 5 (the example is already removed), with your J4 answers: sessions, groups within the
+**Steps.** As the [manual script's J6](walkthrough-manual.md#j6-plan) without its step 5 (the example is already removed), with your J4 answers: sessions, stakeholders within the
 cap in `scat.toml`, participation terms, how the notes are kept, `plan.txt` in the vault folder. The cap demo
-([Groups and the cap](../docs/planning.md#groups-and-the-cap)) is a command; in a session ask the assistant to make a
-new group page named `harbour-crews` once three group pages exist (the example's three are already removed in J5, so
-first ask for three groups from your J4 answers), and expect it to be refused and to quote the page's message. The page
+([Stakeholders and the cap](../docs/planning.md#stakeholders-and-the-cap)) is a command; in a session ask the assistant to make a
+new stakeholder page named `harbour-crews` once three stakeholder pages exist (the example's three are already removed in J5, so
+first ask for three stakeholders from your J4 answers), and expect it to be refused and to quote the page's message. The page
 does not give this chat form; record what happened.
 
-**Done.** `plan.txt` exists and names the sessions, the groups within the cap, the participation terms and how the notes
+**Done.** `plan.txt` exists and names the sessions, the stakeholders within the cap, the participation terms and how the notes
 are kept; the cap refusal appeared and nothing was created.
 
 **Record.** As the manual script's J6.
@@ -248,7 +248,7 @@ views"](../docs/analysis.md#the-four-views).
 3. Interpret what you see. If it sends you back to your field notes, go round the loop again (J8).
 
 **Done.** The four views came back in the chat; CSV and Markdown files are in `views/` and open in Obsidian; you can
-say what one view told you, and no view told you a narrative or group is better.
+say what one view told you, and no view told you a narrative or stakeholder is better.
 
 **Record.** Whether the views arrived refused or clean; whether `views/` was versioned with the vault; what the
 views read like.

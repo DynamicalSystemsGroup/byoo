@@ -112,7 +112,7 @@ def test_disallowed_refuses_in_plain_words_and_is_not_an_empty_list(tmp_path):
 
 def test_a_vault_with_no_usable_mode_refuses_too(tmp_path):
     root = vault(tmp_path, "v", "optional", contributors=True)
-    (root / "scat.toml").write_text("stakeholder_group_cap = 3\n", "utf-8")
+    (root / "scat.toml").write_text("[caps]\nstakeholder = 3\n", "utf-8")
     r = scat_tools.attribution(root=root)
     assert not r.ok and r.mode is None
     assert "declares no usable attribution mode" in r.refused[0].why
@@ -123,7 +123,7 @@ def test_switching_the_mode_changes_the_answer(tmp_path):
     root = vault(tmp_path, "v", "optional", contributors=True, names=True)
     assert scat_tools.attribution(root=root).ok
     (root / "scat.toml").write_text(
-        'attribution = "disallowed"\nstakeholder_group_cap = 3\n', "utf-8"
+        'attribution = "disallowed"\n\n[caps]\nstakeholder = 3\n', "utf-8"
     )
     assert not scat_tools.attribution(root=root).ok
 
@@ -215,14 +215,14 @@ def test_stub_makes_a_contributor_page_where_the_mode_allows_it(tmp_path, mode):
         assert [c["name"] for c in listed["contributors"]] == ["dee-park"]
 
 
-def test_a_contributor_page_takes_no_part_in_the_group_cap(tmp_path):
-    root = vault(tmp_path, "v", "optional")  # three groups at a cap of three
+def test_a_contributor_page_takes_no_part_in_the_stakeholder_cap(tmp_path):
+    root = vault(tmp_path, "v", "optional")  # three stakeholders at a cap of three
     for name in ("ann-a", "ben-b", "cat-c", "dan-d"):
         assert scat_tools.stub(name, "contributor", root=root).ok
     assert scat_tools.check(root=root).ok
     assert scat_tools.stub(
-        "new-group", "group", root=root
-    ).refused  # the cap still holds for groups
+        "new-stakeholder", "stakeholder", root=root
+    ).refused  # the cap still holds for stakeholders
 
 
 def test_stub_refuses_a_contributor_page_in_disallowed_mode_and_writes_nothing(tmp_path):
@@ -238,7 +238,7 @@ def test_stub_refuses_a_contributor_page_in_disallowed_mode_and_writes_nothing(t
 
 def test_stub_refuses_a_contributor_page_where_no_mode_is_declared(tmp_path):
     root = vault(tmp_path, "v", "optional")
-    (root / "scat.toml").write_text("stakeholder_group_cap = 3\n", "utf-8")
+    (root / "scat.toml").write_text("[caps]\nstakeholder = 3\n", "utf-8")
     r = scat_tools.stub("dee-park", "contributor", root=root)
     assert not r.ok and not (root / "contributor" / "dee-park.md").exists()
     assert "declares no usable attribution mode" in r.refused[0].why

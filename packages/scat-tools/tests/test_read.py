@@ -32,7 +32,7 @@ def test_example_vault_pages_and_types():
     v = read_vault(EXAMPLES)
     assert len(v.pages) == 13
     assert Counter(p.type for p in v.pages) == {
-        "group": 3, "concern": 3, "affordance": 2, "technology": 2, "narrative": 3,
+        "stakeholder": 3, "concern": 3, "affordance": 2, "technology": 2, "narrative": 3,
     }  # fmt: skip
     assert set(Counter(p.type for p in v.pages)) == set(TBOX.page_types) - {
         "index",
@@ -63,7 +63,7 @@ def test_example_vault_links_backlinks_and_config():
     pitch = v.address("self-service-kiosk-pitch").page
     assert "self-checkout" in {l.target for l in pitch.body_links}
     assert v.config.cap == 3 and v.config.problem is None
-    assert [p.name for p in v.of_type("group")] == ["borrowers", "funders", "volunteer-staff"]
+    assert [p.name for p in v.of_type("stakeholder")] == ["borrowers", "funders", "volunteer-staff"]
 
 
 def test_non_markdown_files_are_ignored(make_vault):
@@ -235,19 +235,19 @@ def test_config(make_vault, tmp_path):
         return read_vault(d).config
 
     assert config(None).problem == "missing"
-    assert config("stakeholder_group_cap = 3\nother = 1\n").cap == 3
-    assert config("stakeholder_group_cap = 1\r\n").cap == 1
-    bad = config("stakeholder_group_cap = = 3")
+    assert config("other = 1\n\n[caps]\nstakeholder = 3\n").cap == 3
+    assert config("[caps]\r\nstakeholder = 1\r\n").cap == 1
+    bad = config("[caps]\nstakeholder = = 3")
     assert (bad.problem, bad.cap) == ("invalid-toml", None) and bad.detail
     assert config("x = 1").problem == "key-missing"
-    assert config("[t]\nstakeholder_group_cap = 3").problem == "key-missing"
+    assert config("[t]\nstakeholder = 3").problem == "key-missing"
     for text, shown in [
         ("= 0", "0"),
         ("= 3.0", "3.0"),
         ('= "three"', "'three'"),
         ("= true", "True"),
     ]:
-        c = config(f"stakeholder_group_cap {text}")
+        c = config(f"[caps]\nstakeholder {text}")
         assert (c.problem, c.detail, c.cap) == ("bad-value", shown, None)
 
 
@@ -258,7 +258,7 @@ def test_reading_leaves_the_tree_unchanged(make_vault):
         "other/crlf.md": page("concern").replace("\n", "\r\n").encode(),
         ".obsidian/x.md": page("concern"),
         "README.md": "hi\n",
-        "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 2\n",
+        "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n",
     })  # fmt: skip
     for tree in (root, EXAMPLES):
         before = snapshot(tree)

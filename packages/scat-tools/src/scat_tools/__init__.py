@@ -12,6 +12,7 @@
     scat_tools.stub_links()                # or stub_links("x")
     scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
     scat_tools.merge("a", "b", plan=True)  # fold node page a into b (plan=False applies it); split_plan("a")
+    scat_tools.migrate_stakeholder()       # once, for a vault that still names the S layer `group` (plan=True shows it)
     scat_tools.remove_edge("a", "b")       # or remove_edge("a", "b", ["narrative-name"])
     scat_tools.load()                      # the knowledge graph, derived from the pages
     scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
@@ -42,6 +43,7 @@ from scat_tools.ops import (
     StatusReport,
     index,
     merge,
+    migrate_stakeholder,
     record_edge,
     remove_edge,
     set_status,
@@ -160,6 +162,7 @@ __all__ = [
     "layered",
     "load",
     "merge",
+    "migrate_stakeholder",
     "record_edge",
     "remove_edge",
     "review",

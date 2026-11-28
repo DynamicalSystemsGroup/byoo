@@ -60,7 +60,9 @@ def test_keychain_calls_go_through_security_with_the_item_on_stdin(rig):
         c.startswith("security find-generic-password -s scatlab") and c.endswith(" -w")
         for c in calls
     )
-    assert any(c.startswith("security delete-generic-password -s scatlab") for c in calls)
+    assert not any(
+        c.startswith("security delete-generic-password") for c in calls
+    )  # Stop keeps the item
     for c in calls:
         if c.startswith("security") and "add-generic-password" in c:
             assert " -w " not in c + " " or c.startswith("security(stdin)"), c
@@ -130,30 +132,30 @@ def test_dialog_mode_start_waits_to_be_stopped_and_copy_key_is_the_verb(rig):
     r = rig.stop_bg(proc)
     assert r.returncode == 0 and "Stopped." in r.stdout, r.stdout
     assert proc.poll() is not None  # the Stop verb ended it
-    assert not rig.item() and rig.clip() == ""
+    assert rig.item() and rig.clip() == ""  # the key is kept; the clipboard is cleared
     rig.nothing_left()
 
 
-def test_stop_deletes_the_key_clears_the_clipboard_and_is_idempotent(rig):
+def test_stop_keeps_the_key_clears_the_clipboard_and_is_idempotent(rig):
     rig.run("start", SCATLAB_A_COPYKEY="copy")
     assert rig.item() and rig.clip() == rig.key()
     r = rig.run("stop")
     assert r.returncode == 0 and "Stopped." in r.stdout, r.stdout
-    assert "the key was deleted" in r.stdout and "replaced" not in r.stdout
-    assert not rig.item()
-    assert rig.clip() == ""
+    assert "deleted" not in r.stdout and "The key is kept" in r.stdout and "Reset key" in r.stdout
+    kept = rig.key()
+    assert rig.item() and rig.clip() == ""
     rig.nothing_left()
     assert rig.called("tailscale funnel --https=443 off")
-    assert rig.called("security delete-generic-password")
+    assert not rig.called("security delete-generic-password")
     r2 = rig.run("stop")  # twice
     assert r2.returncode == 0 and "Stopped." in r2.stdout
-    assert not rig.item()
+    assert rig.key() == kept
 
 
-def test_a_dry_run_stop_leaves_no_keychain_item(rig):
+def test_a_dry_run_stop_keeps_the_keychain_item(rig):
     r = rig.run("start", **STOP)  # plain mode, stand-ins: a dry run
     assert r.returncode == 0 and "Stopped." in r.stdout
-    assert rig.keys_seen() and not rig.item()
+    assert rig.keys_seen() and rig.item()
     rig.nothing_left()
 
 
@@ -397,7 +399,7 @@ def test_teardown_when_server_never_answers(rig):
     assert r.returncode == 1 and "did not answer" in r.stdout
     rig.nothing_left()
     assert not rig.called("tailscale funnel --bg")
-    assert rig.keys_seen() and not rig.item()  # the key made for the failed start was deleted
+    assert rig.keys_seen() and rig.item()  # the key made for the failed start is kept
 
 
 def test_failed_build_says_what_to_click(rig):
@@ -406,9 +408,11 @@ def test_failed_build_says_what_to_click(rig):
     assert not rig.called("docker run")
 
 
-def test_every_stop_leaves_no_key_after_failed_start(rig):
+def test_a_failed_start_keeps_the_key_it_made_and_the_next_start_reuses_it(rig):
     rig.run("start", STUB_FAIL_RUN="1")
-    assert rig.keys_seen() == [f"{1:064d}"] and not rig.item()
+    assert rig.keys_seen() == [f"{1:064d}"] and rig.item()
+    rig.run("start", **STOP)
+    assert rig.keys_seen() == [f"{1:064d}"]
 
 
 def test_script_syntax():

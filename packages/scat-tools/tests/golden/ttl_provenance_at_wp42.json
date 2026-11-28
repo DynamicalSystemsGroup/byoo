@@ -1,0 +1,242 @@
+{
+ "scat:Addresses": {
+  "authored": "No usable IRI exists: cds:addresses is bound to cds:Term and lives in one repository; the pair direction (concern, affordance) follows MISSION G1, and the label reads in that direction.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Affordance": {
+  "authored": "",
+  "source": "After Gibson, The Ecological Approach to Visual Perception (1979), p. 119, as quoted by Toyoshima (2017, CEUR Vol-2205). Gibson's book is an image-only scan and was not read directly; the paraphrase and its adaptation to technology are ours. SEBoK Capability is a near match (outcome-centred); WoT td:InteractionAffordance describes a Thing for machine consumers, so it is a pointer only.",
+  "verification": "unverified"
+ },
+ "scat:Concern": {
+  "authored": "",
+  "source": "ISO/IEC/IEEE 42010 community site, conceptual-model page (first-edition wording: \"A Concern is any interest in the system\"). The 2022 edition of the standard was unreachable (HTTP 403), so whether it words this the same was not checked. SEBoK has no Concern entry.",
+  "verification": "unverified"
+ },
+ "scat:Contributor": {
+  "authored": "D-133 (contributors are pages in the knowledge graph where the mode enables attribution), D-134 and D-135; the page's required fields are the organiser's default (WP23): type, status and title, nothing else.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:EdgeType": {
+  "authored": "Carries the three edge types as data so no tool keeps a copy (R-13, D-088). Deliberately not a page type: an edge is no page, so it has no scat:key.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Field": {
+  "authored": "Needed so required and optional fields, targets and value sets are stated once and a tool can generate models from them (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Heldby": {
+  "authored": "Authored IRI and pair direction (stakeholder, concern) as MISSION G1 orders the pair; the formal name reads inversely, so the definition fixes the direction, and the label gives the plain word.",
+  "source": "The idea that stakeholders hold concerns is ISO/IEC/IEEE 42010's, as shown on its community site (first-edition wording). 42010 publishes no IRI, and prov:wasAttributedTo means authorship, not holding.",
+  "verification": "authored"
+ },
+ "scat:Index": {
+  "authored": "D-088: Bases that the tool generates once, so an index never goes stale.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Narrative": {
+  "authored": "Authored in SCAT; the one page of D-088 that replaces the raw and coded pairs, the relation pages and their class pages. Scenario and architecture are the optional kind field, not types of page.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:ProvidedBy": {
+  "authored": "No source found for an affordance-to-technology relation; the pair direction (affordance, technology) follows MISSION G1, and the label reads in that direction.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Stakeholder": {
+  "authored": "",
+  "source": "SEBoK glossary, Stakeholder, entry 1 (v2.14), which credits ISO/IEC/IEEE 15288:2015. Paraphrased. The standard itself was not read. 15288 says \"individual or organization\"; a collective is our usage.",
+  "verification": "unverified"
+ },
+ "scat:StatusValues": {
+  "authored": "MISSION G3; the order is carried by skos:memberList so no ordering property is needed.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:TableColumn": {
+  "authored": "Carries the column names, their order and the meaning of each cell as data, so the loader reads the table from the TBox alone (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:Technology": {
+  "authored": "",
+  "source": "SEBoK glossary, System Element (v2.14), which credits ISO/IEC/IEEE 15288:2015. Paraphrased. The standard itself was not read. SEBoK has no Technology entry, so the label \"Technology\" is ours.",
+  "verification": "unverified"
+ },
+ "scat:authored": {
+  "authored": "Provenance of authored wording (WP4-R2).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:carriesStatus": {
+  "authored": "Replaces special-casing in tools (WP4-R3); here it marks the index, which is not a page of frontmatter.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:cellHolds": {
+  "authored": "Says which cell holds what, apart from the column's name in the header row.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:column-from": {
+  "authored": "D-088.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:column-note": {
+  "authored": "D-088: two narratives telling a pair are two tellings, each with its own note.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:column-to": {
+  "authored": "D-088.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:column-type": {
+  "authored": "D-088, with the verb or the slug accepted so a person writes the plain words.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:discouragedField": {
+  "authored": "Kept from the earlier vocabulary so the reader changes little; the guidance it encoded (a scenario naming a technology) is not a rule now.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:done": {
+  "authored": "MISSION G3 and R-3.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:draft": {
+  "authored": "MISSION G3.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:endpointOrder": {
+  "authored": "Was the order of a relation page's two endpoint fields (log D-032 ruling 2); now the order of an edge type's two node types, so tools take it from the TBox (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-attributed_to": {
+  "authored": "D-133 and D-135: a narrative's attributed_to links resolve to contributor pages in the knowledge graph; the ontology research's prov:wasAttributedTo sense of who a claim comes from, kept apart from the edge types.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-description": {
+  "authored": "MISSION G2 (an index shows name, short description, link).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-kind": {
+  "authored": "D-088 and the PM's build-stage defaults: one narrative page, with scenario and architecture as an optional mark.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-status": {
+  "authored": "MISSION G3.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-timeframe": {
+  "authored": "Mission Amendment 3; chief engineer's wording (log D-057). Carried over from the raw scenario and raw architecture to the one narrative page (D-088).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-title": {
+  "authored": "Frontmatter key; not the file name, whose rule is decided elsewhere.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:field-type": {
+  "authored": "Frontmatter key chosen for tools to dispatch on.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:key": {
+  "authored": "Needed so tools need no other file for names (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:mapsTo": {
+  "authored": "Lets the vault be read as an ABox (MISSION G2) without a second table.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:optionalField": {
+  "authored": "MISSION G1.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:pageDescription": {
+  "authored": "Distinct from skos:definition, which defines the type itself and may be adopted wording.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:requiredField": {
+  "authored": "R-3: the full contract applies at done.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:requiredFrom": {
+  "authored": "Needed because type, status and title are required at every status while the rest are required at done (R-3).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:slug": {
+  "authored": "The PM's build-stage defaults on D-088.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:source": {
+  "authored": "Provenance of adopted wording (WP4-R2).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:status": {
+  "authored": "Authored in place of adopting schema:creativeWorkStatus, which schema.org keeps in its pending area and may change; the tools read the key and gain nothing from the adopted IRI (stack C, log D-028), while the instability is a risk. The closeMatch keeps the link for any export. Source for the pending status: schema.org v30.1 as read in the ontology trade study.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:stub": {
+  "authored": "MISSION G3 and R-3.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:tableColumns": {
+  "authored": "D-088 and the PM's build-stage defaults (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:tableHeading": {
+  "authored": "D-088 and the PM's build-stage defaults; stated here so the loader needs no other source (R-13).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:targetType": {
+  "authored": "Kept from the earlier vocabulary; WP23 brings it back for attributed_to.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:valueSet": {
+  "authored": "Used for status and timeframe (and kind).",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:verb": {
+  "authored": "Log D-035 ruling 2, carried to the edge types by D-088.",
+  "source": "",
+  "verification": "authored"
+ },
+ "scat:verification": {
+  "authored": "The marker WP4-R2 asks for.",
+  "source": "",
+  "verification": "authored"
+ }
+}

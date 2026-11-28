@@ -94,9 +94,9 @@ Done: the file is shown, with nine answers and nine ticks; each answer says what
 **J5 Set up.** Work in `my-vault`. Follow "Getting started" (`getting-started.md`) again from step 1 to step 5: the repository step is done for you, as above. Skip the step that installs `uv`, as at J2. Run the page's one setup command and its first check, check Obsidian through the files, and, at step 5, remove the example before you add a page of your own.
 Done: the first check ends the way the page says a clean one does; the files in `.obsidian` and in the `index` folder are listed; the example is removed and the check after it ends `no problems`; and the commit that removes it is shown in the history.
 
-**J6 Plan.** Using "Planning" (`planning.md`), and your terms from J4, plan the two evenings described under "Your event notes" for your domain: which session gathers stories and which gathers design proposals, who takes part in each, how you will frame it as the page describes, and how your participants fit into the groups the page allows.
+**J6 Plan.** Using "Planning" (`planning.md`), and your terms from J4, plan the two evenings described under "Your event notes" for your domain: which session gathers stories and which gathers design proposals, who takes part in each, how you will frame it as the page describes, and how your participants fit into the stakeholders the page allows.
 Write the plan in the file the page names, in your vault folder.
-Done: the plan file is shown; it names three groups and the cap in `scat.toml` is shown beside it; and each part of the plan comes from a page.
+Done: the plan file is shown; it names three stakeholders and the cap in `scat.toml` is shown beside it; and each part of the plan comes from a page.
 
 **J7 Capture.** Using "Facilitating scenarios" (`facilitate-scenarios.md`) and "Facilitating architectures" (`facilitate-architectures.md`), turn "Your event notes" into the first-draft pages the pages describe: one for the story session and one for the design-proposal session.
 Then save your work in git as the pages say, committing the two drafts (the commit is shown in the history) before you start J8.
@@ -157,8 +157,8 @@ ones."
 Tension I noted for the evening: the mechanics want a part to hand at once; the suppliers want to be ordered from only
 once a week.
 
-Make up only what a stage requires, such as names for your pages. Choose them from the notes above. A page for a group
-names the group by its role, never a person.
+Make up only what a stage requires, such as names for your pages. Choose them from the notes above. A page for a stakeholder
+names the stakeholder by its role, never a person.
 
 ## Your terms (for J4 and J10)
 

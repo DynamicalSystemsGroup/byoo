@@ -3,7 +3,7 @@
 -- The dot is grey (starting, stopped), green (running) or red (a problem). The menu shows what the launcher wrote
 -- to its state file (`ui` in the launcher's state folder: state, vault, address, then a problem line) and runs the
 -- launcher with verbs only. No value is ever an argument, and the session key is never read or shown here:
--- `copy-key` is the one path to the clipboard. Stop runs the launcher's stop and shows its sentence in one alert, then quits; if the stop is not confirmed it stays,
+-- `copy-key` is the one path to the clipboard. The key is kept until Reset key makes a new one. Stop runs the launcher's stop and shows its sentence in one alert, then quits; if the stop is not confirmed it stays,
 -- red, so Stop can be tried again. Any other quit runs the launcher's stop silently, once.
 -- Settings for tests (unset in a double-clicked app): SCATLAB_LAUNCHER (another launcher to call), SCATLAB_HOME (the
 -- state folder, as for the launcher) and SCATLAB_APPLET_LOG (a file that receives the menu's lines).
@@ -23,6 +23,7 @@ property addrItem : missing value
 property probItem : missing value
 property copyAddrItem : missing value
 property copyKeyItem : missing value
+property resetItem : missing value
 property changeItem : missing value
 property stopItem : missing value
 property ticks : 0
@@ -107,6 +108,7 @@ on run
 	theMenu's addItem:(current application's NSMenuItem's separatorItem())
 	set copyAddrItem to my addAction("Copy address", "copyAddress:")
 	set copyKeyItem to my addAction("Copy key", "copyKey:")
+	set resetItem to my addAction("Reset key", "resetKey:")
 	set changeItem to my addAction("Change vault", "changeVault:")
 	set stopItem to my addAction("Stop", "stopIt:")
 	sItem's setMenu:theMenu
@@ -137,6 +139,7 @@ on render(theState, theVault, theAddr, theProb)
 	probItem's setHidden:(theState is not "problem")
 	copyAddrItem's setEnabled:(theState is "running")
 	copyKeyItem's setEnabled:(theState is "running")
+	resetItem's setEnabled:(theState is "running")
 	set dump to theState & "|" & theVault & "|" & theAddr & "|" & theProb
 	if dump is not lastDump then
 		set lastDump to dump
@@ -182,6 +185,14 @@ on copyKey_(sender)
 		do shell script launcher & " copy-key > /dev/null 2>&1"
 	end try
 end copyKey_
+
+on resetKey_(sender)
+	-- a new key, replacing the kept one; the launcher restarts the server with it and tells the person that every
+	-- connected chat needs the new key. It runs in the background so the menu stays responsive meanwhile.
+	try
+		do shell script launcher & " reset-key > /dev/null 2>&1 &"
+	end try
+end resetKey_
 
 on changeVault_(sender)
 	try

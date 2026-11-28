@@ -45,7 +45,7 @@ not a new finding; once it is, it is.
   that state before you go on. The vault is a git repository, so `git status` and the last commit show where you
   stopped. If the state is not there, redo the stage from its first step.
 - **Your own elicitation.** Choose a small topic of your own for J2 and J6 to J10: at least one scenario and one
-  architecture, in your own words and group names, not the worked example's.
+  architecture, in your own words and stakeholder names, not the worked example's.
 - **Failing.** Do not work around a failure. Record the page, the exact step, the exact text you typed and the exact
   output, and what you expected from the docs. Then stop or carry on. The fix is the team's job.
 - **Your notes.** Send them as plain text, stage by stage. There is no required format.
@@ -140,7 +140,7 @@ repository". The solo trial has its own section there, [The solo trial](../docs/
    content"](../docs/getting-started.md#5-start-your-own-content)):
 
    ```text
-   git rm -r affordance concern group narrative technology
+   git rm -r affordance concern stakeholder narrative technology
    uv run scat check
    ```
 
@@ -204,14 +204,14 @@ advice or made a choice for you.
 
 **Enter.** [`getting-started.md`](../docs/getting-started.md#1-create-your-private-repository), steps 1 to 4, for your
 **real** repository, with a name of your own in place of `my-vault`. Step 5, removing the example, waits until the
-plan is done (J6), as [planning](../docs/planning.md#groups-and-the-cap) says.
+plan is done (J6), as [planning](../docs/planning.md#stakeholders-and-the-cap) says.
 
 **Steps.**
 1. Create it **private** from `scat-kg-template`, and clone it, as in J2 step 1 with your name.
 2. `uv` is already installed from J2; open a new Terminal window, `cd` into your folder and run `uv sync`, then
    `uv run scat check`, as in J2 steps 2 and 3.
 3. Open the folder in Obsidian (version 1.9 or later) as in J2 step 4.
-4. Keep the example for now: it is the model you plan with in J6, and it fills the cap of 3 groups that J6 uses.
+4. Keep the example for now: it is the model you plan with in J6, and it fills the cap of 3 stakeholders that J6 uses.
 
 **Done.** A **Private** repository on GitHub; a working `scat_kg` (the REPL's `scat_kg.check()` and the CLI's
 `uv run scat check` both print `no problems` on the example); the folder open as a vault in Obsidian. Now delete the throwaway repository from J2 (GitHub, **Settings**, **Delete this repository**; your action).
@@ -226,18 +226,18 @@ open in Obsidian with the example in it.
 **Enter.** [`planning.md`](../docs/planning.md).
 
 **Steps.**
-1. Read [Two kinds of session](../docs/planning.md#two-kinds-of-session) and [Groups and the
-   cap](../docs/planning.md#groups-and-the-cap); open `scat.toml` and read the cap.
-2. See the cap work, as the page shows. The example vault holds three groups and its cap is 3, so this command is
+1. Read [Two kinds of session](../docs/planning.md#two-kinds-of-session) and [Stakeholders and the
+   cap](../docs/planning.md#stakeholders-and-the-cap); open `scat.toml` and read the cap.
+2. See the cap work, as the page shows. The example vault holds three stakeholders and its cap is 3, so this command is
    refused and creates nothing:
 
    ```text
-   uv run scat stub --type group harbour-crews
+   uv run scat stub --type stakeholder harbour-crews
    ```
 
-   The page gives the message; yours should say the vault is at its cap of 3 groups, name `SCAT-CAP`, and carry a
+   The page gives the message; yours should say the vault is at its cap of 3 stakeholders, name `SCAT-CAP`, and carry a
    `Fix:` line. Then run `git status`: nothing should have changed.
-3. Plan at least one session for scenarios and one for architectures: who takes part, the groups (by role, within the
+3. Plan at least one session for scenarios and one for architectures: who takes part, the stakeholders (by role, within the
    cap), the participation terms from J4, the order, and how the notes will be kept (a note-taker for each session).
 4. Save the plan as `plan.txt` in your vault folder, outside the page folders, as the page says. It is not a SCAT
    page and the check does not read it.
@@ -245,13 +245,13 @@ open in Obsidian with the example in it.
    content"](../docs/getting-started.md#5-start-your-own-content) says (as in J2 step 5), and commit it:
 
    ```text
-   git rm -r affordance concern group narrative technology
+   git rm -r affordance concern stakeholder narrative technology
    uv run scat check
    git commit -m "Remove the example"
    ```
 
 **Done.** The cap message appeared as the page shows and nothing was created; `plan.txt` names the sessions, the
-groups within the cap, the participation terms and how the notes are kept; nothing in it ranks or votes on anything;
+stakeholders within the cap, the participation terms and how the notes are kept; nothing in it ranks or votes on anything;
 the example is removed and committed, and `uv run scat check` prints `no problems`.
 
 **Record.** Any instruction you could not follow; whether the cap message matched the page's; anywhere the music
@@ -268,7 +268,7 @@ language hid an instruction.
 **Steps.** You are not running a workshop. Read each guide as a facilitator would, then write, in plain sentences
 outside the vault, field notes of your own, in the shape each guide's [From notes to a narrative
 page](../docs/narratives.md#from-notes-to-a-narrative) gives: one scenario and one architecture,
-each headed by the group, never a name, with no `[[link]]` yet. Mark each past, future or mixed, using the [phrase
+each headed by the stakeholder, never a name, with no `[[link]]` yet. Mark each past, future or mixed, using the [phrase
 list](../docs/facilitate-scenarios.md#past-or-future-one-at-a-time).
 
 **Done.** You hold field notes for one scenario and one architecture, each marked past, future or mixed, in the
@@ -366,7 +366,7 @@ scenario is `done`; half two when the architecture is.
    scat_kg.layered()
    scat_kg.trace("<your-node>", "up")
    ```
-4. Interpret the views: what do they say about your groups, concerns, affordances and technologies? If a view sends
+4. Interpret the views: what do they say about your stakeholders, concerns, affordances and technologies? If a view sends
    you back to your field notes, go round the coding loop once more (J8) before you go on.
 
 **Done.** The notebook ran to the end; the fingerprint, edge table, layered view and trace each printed without an
@@ -430,7 +430,7 @@ then [Commit and push](../docs/coding.md#commit-and-push) and [Lock a version](.
 **Done.** The final whole-vault check ends `0 errors`, with the five index pages unchanged or created; `git status`
 before `git add .` listed only changes you meant; the commit and the tag `v1` are on GitHub in a repository that is
 still private; and you can name the tag, the commit it pins and the recipient. In Obsidian, a concern's Backlinks panel
-lists the narratives that name it ("who tells this?"), with no second list. Which groups hold it is read from the
+lists the narratives that name it ("who tells this?"), with no second list. Which stakeholders hold it is read from the
 `Edges told` tables and the views, not from Backlinks.
 
 **Record.** The tag, the commit it pins and the recipient; any push or sign-in error, with its full text; how you found the commit the tag

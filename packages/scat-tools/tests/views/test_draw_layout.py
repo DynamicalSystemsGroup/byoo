@@ -6,7 +6,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import pytest
-from test_draw import NS, SHOWN, columns, said, texts
+from test_draw import NS, columns, said, texts
 from viewutil import narrative, page, row, write
 
 from scat_tools import draw
@@ -44,7 +44,7 @@ def drawn_and_named(d) -> tuple[int, int]:
 
 def bands_vault(tmp_path, files: dict[str, str]):
     base = {
-        "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n",
+        "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
     }
     return write(tmp_path / "v", base | files)
 
@@ -54,8 +54,8 @@ def parallel_chains(tmp_path):
     return bands_vault(
         tmp_path,
         {
-            "group/a1.md": page("group", "A1"),
-            "group/a2.md": page("group", "A2"),
+            "stakeholder/a1.md": page("stakeholder", "A1"),
+            "stakeholder/a2.md": page("stakeholder", "A2"),
             "concern/c1.md": page("concern", "C1"),
             "concern/c2.md": page("concern", "C2"),
             "affordance/f1.md": page("affordance", "F1"),
@@ -79,8 +79,8 @@ def crossed_but_joined(tmp_path):
     return bands_vault(
         tmp_path,
         {
-            "group/a.md": page("group", "A"),
-            "group/b.md": page("group", "B"),
+            "stakeholder/a.md": page("stakeholder", "A"),
+            "stakeholder/b.md": page("stakeholder", "B"),
             "concern/x.md": page("concern", "X"),
             "concern/y.md": page("concern", "Y"),
             "concern/z.md": page("concern", "Z"),
@@ -149,8 +149,8 @@ def islands(tmp_path):
     return bands_vault(
         tmp_path,
         {
-            "group/farmers.md": page("group", "Farmers"),
-            "group/towns.md": page("group", "Towns"),
+            "stakeholder/farmers.md": page("stakeholder", "Farmers"),
+            "stakeholder/towns.md": page("stakeholder", "Towns"),
             "concern/water.md": page("concern", "Water"),
             "concern/cost.md": page("concern", "Cost"),
             "affordance/sensor.md": page("affordance", "Sensor"),
@@ -200,8 +200,8 @@ def test_the_band_order_is_stable_and_follows_the_rule(tmp_path):
     v = bands_vault(
         tmp_path,
         {
-            "group/g1.md": page("group", "G1"),
-            "group/g2.md": page("group", "G2"),
+            "stakeholder/g1.md": page("stakeholder", "G1"),
+            "stakeholder/g2.md": page("stakeholder", "G2"),
             "concern/c1.md": page("concern", "C1"),
             "concern/c2.md": page("concern", "C2"),
             "narrative/n.md": narrative(
@@ -210,7 +210,7 @@ def test_the_band_order_is_stable_and_follows_the_rule(tmp_path):
         },
     )
     d = draw.layered(root=v)
-    assert [n for n, lay in d.nodes() if lay == "group"] == ["g1", "g2"]
+    assert [n for n, lay in d.nodes() if lay == "stakeholder"] == ["g1", "g2"]
     assert [n for n, lay in d.nodes() if lay == "concern"] == ["c2", "c1"]
     assert d.svg() == draw.layered(root=v).svg()
 
@@ -288,7 +288,7 @@ def ends_of(svg: str, mark) -> tuple[str, str]:
     x_of = {}
     for x, _, t in texts(svg):
         for layer in cols:
-            if t == SHOWN.get(layer, layer):
+            if t == layer:
                 x_of[layer] = x
     names = []
     for x, y in ((mark[0], mark[1]), (mark[2], mark[3])):
@@ -344,7 +344,7 @@ def test_the_key_names_each_narrative_and_the_shared_mark(vault):
 
 
 def test_marks_are_apart_and_from_the_fixed_lists_for_eight_narratives(tmp_path):
-    files = {"group/g.md": page("group", "G")}
+    files = {"stakeholder/g.md": page("stakeholder", "G")}
     for i in range(8):
         files[f"concern/c{i}.md"] = page("concern", f"C{i}")
         files[f"narrative/n{i}.md"] = narrative(f"N{i}", "One.", [row("holds", "g", f"c{i}")])
@@ -360,7 +360,7 @@ def test_marks_are_apart_and_from_the_fixed_lists_for_eight_narratives(tmp_path)
 
 def test_a_narrative_gets_the_same_mark_in_name_order_and_the_marks_wrap(tmp_path):
     n = len(draw.MARKS) + 1
-    files = {"group/g.md": page("group", "G")}
+    files = {"stakeholder/g.md": page("stakeholder", "G")}
     for i in range(n):
         files[f"concern/c{i:02d}.md"] = page("concern", f"C{i:02d}")
         files[f"narrative/n{i:02d}.md"] = narrative(

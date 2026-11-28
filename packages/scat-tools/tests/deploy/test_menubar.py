@@ -109,10 +109,10 @@ def test_change_vault_stops_then_starts_and_offers_the_vault_chooser(rig):
     runs = rig.called("docker run")
     assert len(runs) == 2, rig.calls_list()
     (off,) = rig.called("tailscale funnel --https=443 off")
-    (drop,) = rig.called("security delete-generic-password")
-    assert runs[0] < off < runs[1] and runs[0] < drop < runs[1]  # stop between the two starts
+    assert not rig.called("security delete-generic-password")
+    assert runs[0] < off < runs[1]  # stop between the two starts
     assert f"-v {second.resolve()}:/vault" in rig.calls_list()[runs[1]]
-    assert rig.key() != first_key  # a new session key
+    assert rig.key() == first_key  # the key is kept: the chats stay connected
     assert rig.ui_lines()[:2] == ["running", str(second.resolve())]
     assert (rig.state / "vault").read_text().strip() == str(second.resolve())
     rig.run("stop")
@@ -181,16 +181,16 @@ def test_the_vault_question_comes_at_every_start_not_only_the_first(rig):
 # ---------------------------------------------------------------- the key (WP22-G7, WP21-R5)
 
 
-def test_the_key_is_deleted_at_stop_and_never_written_to_the_state_folder(rig):
+def test_the_key_is_kept_at_stop_and_never_written_to_the_state_folder(rig):
     rig.run("start")
     key = rig.key()
     rig.run("copy-key")
     files = [p for p in rig.state.rglob("*") if p.is_file()]
     assert files and not [p for p in files if key.encode() in p.read_bytes()], files
     rig.run("stop")
-    assert not rig.item() and rig.clip() == ""
+    assert rig.key() == key and rig.clip() == ""
     assert not [p for p in rig.state.rglob("*") if p.is_file() and key.encode() in p.read_bytes()]
-    assert any(c.startswith("security delete-generic-password") for c in rig.calls_list())
+    assert not any(c.startswith("security delete-generic-password") for c in rig.calls_list())
 
 
 # ---------------------------------------------------------------- the first-start note

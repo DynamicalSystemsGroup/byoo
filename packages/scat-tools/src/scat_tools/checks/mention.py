@@ -11,8 +11,8 @@ from scat_tools.vault import Page, blank_code
 _WIKILINK = re.compile(r"!?\[\[[^\[\]\n]*\]\]")
 
 # A narrative's `kind` discourages a link to one node type (GLOSSARY: "an architecture rarely names a
-# group", "a scenario rarely names a technology"): the rule suggests no link of that type there.
-_DISCOURAGED = {"architecture": "group", "scenario": "technology"}
+# stakeholder", "a scenario rarely names a technology"): the rule suggests no link of that type there.
+_DISCOURAGED = {"architecture": "stakeholder", "scenario": "technology"}
 
 
 def _pattern(text: str) -> re.Pattern[str]:

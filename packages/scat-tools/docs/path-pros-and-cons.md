@@ -41,8 +41,8 @@ as SVG text: ask for `output` `table` or `both`, or for `format` svg. See [Analy
   uses one); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
 - **Cons:** what you share in the chat, such as field notes and narrative text, goes to the chat's provider, so your
   data policy has to allow it; the most setup of any path (SCATLAB, a container runtime, Tailscale); the server's
-  address is public during a chat run, and only the session key lets a request through; each chat run has a new
-  key to paste into the chat.
+  address is public during a chat run, and only the session key lets a request through; the key is pasted into each
+  chat once, and stays the same until you reset it.
 - **Drawings:** the chat shows you the picture the tool returns. In claude.ai, the model received the image and
   described it in the recorded run. In inference.coop's chat, the chat's
   default model (`tinfoil/deepseek-v4-1-flash`) received nothing from a PNG, so it could not look at the drawing,

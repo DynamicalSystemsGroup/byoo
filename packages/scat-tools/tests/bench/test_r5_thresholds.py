@@ -27,17 +27,17 @@ def _narrative(title, rows, timeframe="past", body=""):
 
 
 def generate(root):
-    """500 pages: 20 groups, 149 concerns, 100 affordances, 60 technologies and 171 narratives, each with a table of
+    """500 pages: 20 stakeholders, 149 concerns, 100 affordances, 60 technologies and 171 narratives, each with a table of
     edges. Concern c000 is a hub, linked from many narratives. Then `index` writes the Base files."""
     (root / "scat.toml").write_text(
-        "attribution = 'disallowed'\nstakeholder_group_cap = 25\n", encoding="utf-8"
+        "attribution = 'disallowed'\n\n[caps]\nstakeholder = 25\n", encoding="utf-8"
     )
-    g = [f"group-{i:03d}" for i in range(20)]
+    g = [f"stakeholder-{i:03d}" for i in range(20)]
     c = [f"concern-{i:03d}" for i in range(149)]
     a = [f"affordance-{i:03d}" for i in range(100)]
     t = [f"technology-{i:03d}" for i in range(60)]
     pages = {}
-    for names, type_ in ((g, "group"), (c, "concern"), (a, "affordance"), (t, "technology")):
+    for names, type_ in ((g, "stakeholder"), (c, "concern"), (a, "affordance"), (t, "technology")):
         for n in names:
             body = (
                 f"Pulls against [[{c[(c.index(n) + 1) % len(c)]}]].\n" if type_ == "concern" else ""

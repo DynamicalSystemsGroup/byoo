@@ -39,30 +39,30 @@ entries:
   - term: SCAT
     section: core
     definition: >-
-      The method this tool supports: it codes each narrative into four node types, groups, concerns, affordances and technologies.
+      The method this tool supports: it codes each narrative into four node types, stakeholders, concerns, affordances and technologies.
       The name also nods to scat singing in improvised jazz.
     example: SCAT codes each narrative into its four node types.
     formal: Authored in SCAT
   - term: node
     section: core
     definition: >-
-      One group, concern, affordance or technology; its page is a node page.
+      One stakeholder, concern, affordance or technology; its page is a node page.
       In Obsidian's graph view every page is drawn as a node, so that one is always spelled out as "a node in
       Obsidian's graph view", which is a page.
-    example: "`watershed-stewards` is a group node."
+    example: "`watershed-stewards` is a stakeholder node."
     formal: Vertex (graph theory); a 0-simplex (knowledge complex)
-  - term: group
+  - term: stakeholder
     section: core
     definition: >-
       A set of people who share a stake in the work, the first layer.
-      Groups are few and broad, so that none points to one person; the cap limits how many a vault holds.
-    example: Farm irrigators are a group.
+      Stakeholders are few and broad, so that none points to one person; the cap limits how many a vault holds.
+    example: Farm irrigators are a stakeholder.
     formal: ""
   - term: concern
     section: core
     definition: >-
-      What a group cares about, in the group's own words: a need, a worry or a goal.
-      A group holds concerns, and an affordance addresses them.
+      What a stakeholder cares about, in the stakeholder's own words: a need, a worry or a goal.
+      A stakeholder holds concerns, and an affordance addresses them.
     example: Guaranteed irrigation allocation is a concern.
     formal: ""
   - term: affordance
@@ -82,16 +82,16 @@ entries:
     section: core
     definition: >-
       A typed connection between two nodes in neighbouring layers: `holds`, `is addressed by` or `is provided by`.
-      The three types read as "holds" (group to concern), "is addressed by" (concern to affordance) and "is
+      The three types read as "holds" (stakeholder to concern), "is addressed by" (concern to affordance) and "is
       provided by" (affordance to technology). There is at most one edge per pair.
     example: Farm irrigators *hold* guaranteed irrigation allocation.
     formal: Edge (graph theory); a 1-simplex (knowledge complex); in the TBox, Heldby, Addresses and ProvidedBy
   - term: layer
     section: core
     definition: >-
-      All the nodes of one type, in the order `group`, `concern`, `affordance`, `technology`.
-      "Up" is toward groups.
-    example: Tracing a concern goes one layer up to groups.
+      All the nodes of one type, in the order `stakeholder`, `concern`, `affordance`, `technology`.
+      "Up" is toward stakeholders.
+    example: Tracing a concern goes one layer up to stakeholders.
     formal: Partition of a layered (k-partite) graph (graph theory)
   - term: narrative
     section: core
@@ -124,7 +124,7 @@ entries:
     section: core
     definition: >-
       A defined category of page, named in the page's `type` field.
-      The node types are group, concern, affordance and technology; a narrative has a kind, scenario or
+      The node types are stakeholder, concern, affordance and technology; a narrative has a kind, scenario or
       architecture.
     example: "`technology` is a node type."
     formal: Class (OWL, RDFS)
@@ -234,9 +234,9 @@ entries:
   - term: cap
     section: plan
     definition: >-
-      The most groups one vault may hold, set in `scat.toml` (key `stakeholder_group_cap`).
-      The organiser chooses it, so that few, broad groups cannot point to one person.
-    example: The cap is 3, so a fourth group is refused.
+      The most stakeholders one vault may hold, set in `scat.toml`.
+      The organiser chooses it, so that few, broad stakeholders cannot point to one person.
+    example: The cap is 3, so a fourth stakeholder is refused.
     formal: Authored in SCAT
   - term: coding path
     section: plan
@@ -277,7 +277,7 @@ entries:
     section: capture
     definition: >-
       A narrative with `kind` `scenario`: people doing things over time.
-      It tells groups, concerns and affordances.
+      It tells stakeholders, concerns and affordances.
     example: A scenario rarely names a technology.
     formal: Authored in SCAT
   - term: architecture
@@ -285,7 +285,7 @@ entries:
     definition: >-
       A narrative with `kind` `architecture`: parts put together into tools.
       It tells concerns, affordances and technologies.
-    example: An architecture rarely names a group.
+    example: An architecture rarely names a stakeholder.
     formal: Authored in SCAT
   # ---- code
   - term: coding
@@ -398,7 +398,7 @@ entries:
     section: analyse
     definition: >-
       The fingerprints of chosen narratives together, up to the whole vault, drawn as the four layers.
-    example: In the layered view, three groups share one concern.
+    example: In the layered view, three stakeholders share one concern.
     formal: Layered graph drawing (graph theory)
   - term: trace
     section: analyse

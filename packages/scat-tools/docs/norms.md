@@ -37,20 +37,20 @@ in it. An assistant may offer one, as text for you to read. You decide what stay
 
 ## What a node page holds
 
-*A norm.* A node page (a group, concern, affordance or technology) holds four parts, written across the narratives
+*A norm.* A node page (a stakeholder, concern, affordance or technology) holds four parts, written across the narratives
 that link it. Never paste one account into it.
 
-- **What it is**, in the node's own terms: what the group, concern, affordance or technology is, as the people in the
+- **What it is**, in the node's own terms: what the stakeholder, concern, affordance or technology is, as the people in the
   narratives mean it.
 - **How the narratives tell it.** Cite each claim by a link to the narrative that makes it, and say when several
   narratives agree. A node that appears in one narrative only says so.
-- **Where accounts differ.** Keep the differences and do not merge them. A group page that spans several senses (a cap
-  forces broad groups) says so and names the senses.
+- **Where accounts differ.** Keep the differences and do not merge them. A stakeholder page that spans several senses (a cap
+  forces broad stakeholders) says so and names the senses.
 - **What is thin**: what no narrative says.
 
 What "what it is" means depends on the type:
 
-- **A group:** who they are as the narratives tell them, and what they hold.
+- **A stakeholder:** who they are as the narratives tell them, and what they hold.
 - **A concern:** what is at stake and who holds it, and what addresses it.
 - **An affordance:** what it offers, and which technologies provide it.
 - **A technology:** what it is as the narratives tell it, and which affordances rest on it.

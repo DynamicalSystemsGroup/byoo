@@ -53,8 +53,8 @@ def classify(ctx: Ctx, target: str) -> Dangle | None:
 
 def cap_note(ctx: Ctx) -> str:
     return (
-        f"(the vault is at its cap of {ctx.vault.config.cap} groups, so a new group "
-        "page would break SCAT-CAP; choose an existing group)"
+        f"(the vault is at its cap of {ctx.vault.config.cap} stakeholders, so a new stakeholder "
+        "page would break SCAT-CAP; choose an existing stakeholder)"
     )
 
 
@@ -121,7 +121,7 @@ def inferred_types(ctx: Ctx, name: str) -> tuple[list[str], bool]:
 
 
 def creations(ctx: Ctx, name: str, types: list[str]) -> tuple[list[FixOption], list[str]]:
-    """What creates a page `name`: one option per type, and the notes (the cap withholds a group)."""
+    """What creates a page `name`: one option per type, and the notes (the cap withholds a stakeholder)."""
     notes = []
     types = list(types)
     if NODE_TYPES[0] in types and ctx.at_cap:

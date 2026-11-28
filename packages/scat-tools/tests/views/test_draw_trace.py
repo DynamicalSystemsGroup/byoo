@@ -42,30 +42,30 @@ def test_the_drawing_is_the_views_nodes_and_edges(vault, node, direction):
     assert all(abs(col_x.index(a) - col_x.index(b)) == 1 for a, b, _ in drawn)
 
 
-def test_a_concern_traces_groups_up_affordances_down_and_technologies_two_down(vault):
+def test_a_concern_traces_stakeholders_up_affordances_down_and_technologies_two_down(vault):
     got = names(draw.trace("water", root=vault).svg())
     assert got == {
-        "group": ["farmers"],
+        "stakeholder": ["farmers"],
         "concern": ["water"],
         "affordance": ["alert", "sensor"],
         "technology": ["probe", "radio"],
     }
 
 
-def test_a_group_traces_concerns_affordances_and_technologies_down(vault):
+def test_a_stakeholder_traces_concerns_affordances_and_technologies_down(vault):
     got = names(draw.trace("farmers", root=vault).svg())
     assert got == {
-        "group": ["farmers"],
+        "stakeholder": ["farmers"],
         "concern": ["cost", "water"],
         "affordance": ["alert", "sensor"],
         "technology": ["probe", "radio"],
     }
 
 
-def test_a_technology_traces_affordances_concerns_and_groups_up(vault):
+def test_a_technology_traces_affordances_concerns_and_stakeholders_up(vault):
     got = names(draw.trace("probe", root=vault).svg())
     assert got == {
-        "group": ["farmers", "towns"],
+        "stakeholder": ["farmers", "towns"],
         "concern": ["cost", "water"],
         "affordance": ["sensor"],
         "technology": ["probe"],
@@ -87,13 +87,13 @@ def test_the_traced_node_is_in_its_layers_column_with_its_status_and_the_title_n
 
 def test_direction_restricts_the_drawing(vault):
     assert names(draw.trace("water", "up", root=vault).svg()) == {
-        "group": ["farmers"],
+        "stakeholder": ["farmers"],
         "concern": ["water"],
         "affordance": [],
         "technology": [],
     }
     assert names(draw.trace("water", "down", root=vault).svg()) == {
-        "group": [],
+        "stakeholder": [],
         "concern": ["water"],
         "affordance": ["alert", "sensor"],
         "technology": ["probe", "radio"],

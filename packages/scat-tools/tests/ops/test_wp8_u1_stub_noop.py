@@ -6,7 +6,7 @@ from scat_tools import cli
 from scat_tools.ops import stub
 
 GOOD = {
-    "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n",
+    "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
     "concern/a.md": fm("concern", "A", "draft", 'description: "Fine."\n'),
 }
 

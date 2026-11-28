@@ -46,7 +46,7 @@ stage_tools: [which_stage, set_stage]   # every stage and unknown; built by WP30
 
 stages:
   plan:
-    work: Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholder groups.
+    work: Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
     required_inputs: [the organiser's decision to run an elicitation]
     allowed_outputs:
       - output: the documented answers to the nine choices (data, rights and consent)
@@ -55,7 +55,7 @@ stages:
       - output: settings in scat.toml (attribution mode, cap)
         produced_by: the setup person, in the file
         review: the organiser checks them against the terms (D-159)
-      - output: stub pages for planned stakeholder groups
+      - output: stub pages for planned stakeholders
         produced_by: stub
         review: the organiser reads each stub and renames, merges or removes it
     tools: [check, status, stub, attribution]
@@ -63,7 +63,7 @@ stages:
     skill_sections: [The words, The vault's mode, Where it holds, One step per reply, Norms]
   capture:
     work: Facilitate the sessions and gather field notes; nothing is coded yet.
-    required_inputs: [the plan's sessions and groups]
+    required_inputs: [the plan's sessions and stakeholders]
     allowed_outputs:
       - output: field notes (plain text, outside the graph)
         produced_by: the note-taker, outside the tool
@@ -133,12 +133,12 @@ transitions:
   - {id: L4, from: capture, to: code, dir: forward, trigger: field notes are gathered, predicate: {kind: person, says: field notes are ready}, decides: organiser}
   - {id: L5, from: code, to: analyse, dir: forward, trigger: the narratives are coded, predicate: {kind: detect, check: every narrative is done and the whole-vault check has no errors}, decides: coder}
   - {id: L6, from: analyse, to: code, dir: backward, trigger: reading the views shows something to revisit, predicate: {kind: person, says: the coder names what to revisit}, decides: coder}
-  - {id: L7, from: code, to: plan, dir: backward, trigger: "the cap refuses a new stakeholder group, or the attribution mode or the terms must change", predicate: {kind: person, says: the organiser says the plan or the terms change}, decides: organiser}
+  - {id: L7, from: code, to: plan, dir: backward, trigger: "the cap refuses a new stakeholder, or the attribution mode or the terms must change", predicate: {kind: person, says: the organiser says the plan or the terms change}, decides: organiser}
   - {id: L8, from: code, to: capture, dir: backward, trigger: more field notes are needed, predicate: {kind: person, says: the coder asks for more notes}, decides: organiser}
   - {id: L9, from: analyse, to: report, dir: forward, trigger: findings are ready, predicate: {kind: person, says: the organiser says the findings are ready}, decides: organiser}
   - {id: L10, from: report, to: code, dir: backward, trigger: work continues after a hand-over, predicate: {kind: person, says: the coder reopens the work}, decides: coder}
   - {id: L11, from: report, to: analyse, dir: backward, trigger: a finding needs another reading of the views, predicate: {kind: person, says: the organiser names the finding}, decides: organiser}
-  - {id: L12, from: capture, to: plan, dir: backward, trigger: a session or the groups must be re-planned, predicate: {kind: person, says: the organiser re-plans}, decides: organiser}
+  - {id: L12, from: capture, to: plan, dir: backward, trigger: a session or the stakeholders must be re-planned, predicate: {kind: person, says: the organiser re-plans}, decides: organiser}
 ```
 
 ```mermaid
@@ -190,10 +190,10 @@ the assistant "what stage are we in?" and gets that answer. The assistant reads 
 stage, with its skill sections) and offers only the stage's work; a call outside it gets the refusal, which the
 assistant relays. A reviewer reads `lifecycle.toml`'s history in git to see every move and who it names.
 
-**Worked example (L7).** In code, `stub` refuses a new group because the vault holds its cap of groups. The refusal
+**Worked example (L7).** In code, `stub` refuses a new stakeholder because the vault holds its cap of stakeholders. The refusal
 says the cap is met. The coder tells the assistant to move to plan; the assistant calls `set_stage(to="plan", by="<the
 name the coder gave>")`. In plan the setup person raises the cap in `scat.toml`, or the organiser decides to link an
-existing group instead, and the organiser moves the project back to code.
+existing stakeholder instead, and the organiser moves the project back to code.
 
 **Risks for WP30.** `lifecycle.toml` is one file for the whole project, so every chat and every clone sees the same
 stage; that is intended (D-177), but two people moving the stage in two clones can conflict in git, and `check` must

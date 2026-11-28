@@ -16,7 +16,7 @@ def test_the_plan_names_every_narrative_link_and_row(vault):
     g = scat_tools.load(vault)
     node = "community-members"
     plan = scat_tools.split_plan(node, root=vault)
-    assert plan.ok and plan.node == node and plan.node_type == "group" and plan.mode in MODES
+    assert plan.ok and plan.node == node and plan.node_type == "stakeholder" and plan.mode in MODES
     assert tree(vault) == before
     listed = {p.name: p for p in plan.pages}
     linking = {n.name for n in g.narratives if node in n.nodes}
@@ -37,7 +37,7 @@ def test_the_plan_names_every_narrative_link_and_row(vault):
     assert d["operation"] == "split-plan" and d["ok"] and d["node"] == node
     assert {p["name"] for p in d["pages"]} == linking
     assert "assign each narrative" in " ".join(d["notes"])
-    assert any("stakeholder_group_cap" in n for n in d["notes"])  # the cap of a group is noted
+    assert any("the vault allows" in n for n in d["notes"])  # the cap of a stakeholder is noted
 
 
 def test_a_contributor_page_is_never_listed(tmp_path):
@@ -71,6 +71,6 @@ def test_it_refuses_what_is_not_a_node_page(ref, why, tmp_path):
     assert tree(root) == before
 
 
-def test_a_page_with_no_group_cap_note_for_a_concern(vault):
+def test_a_page_with_no_stakeholder_cap_note_for_a_concern(vault):
     plan = scat_tools.split_plan("data-retention", root=vault)
-    assert plan.ok and not any("stakeholder_group_cap" in n for n in plan.notes)
+    assert plan.ok and not any("the vault allows" in n for n in plan.notes)

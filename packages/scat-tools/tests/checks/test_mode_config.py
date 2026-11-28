@@ -22,7 +22,7 @@ def first(verb):
 def test__scat_mode_config__a_missing_key_is_refused_with_the_three_choices(make_vault):
     seeded(
         make_vault,
-        {"scat.toml": "stakeholder_group_cap = 3\n"},
+        {"scat.toml": "[caps]\nstakeholder = 3\n"},
         msg(HEAD.format(what="the key is missing"), *choose(first("add the line"), *TAIL)),
     )
 
@@ -31,7 +31,7 @@ def test__scat_mode_config__a_missing_key_is_refused_with_the_three_choices(make
 def test__scat_mode_config__an_unknown_value_is_replaced(make_vault, written):
     seeded(
         make_vault,
-        {"scat.toml": f"attribution = {written}\nstakeholder_group_cap = 3\n"},
+        {"scat.toml": f"attribution = {written}\n\n[caps]\nstakeholder = 3\n"},
         msg(
             HEAD.format(
                 what=f"the value `{written}` is not one of `required`, `optional`, `disallowed`"
@@ -43,12 +43,12 @@ def test__scat_mode_config__an_unknown_value_is_replaced(make_vault, written):
 
 @pytest.mark.parametrize("mode", MODES)
 def test__scat_mode_config__each_of_the_three_modes_is_accepted(make_vault, mode):
-    r = report_of(make_vault, {"scat.toml": f'attribution = "{mode}"\nstakeholder_group_cap = 3\n'})
+    r = report_of(make_vault, {"scat.toml": f'attribution = "{mode}"\n\n[caps]\nstakeholder = 3\n'})
     assert "SCAT-MODE-CONFIG" not in rules_of(r)
 
 
 def test__scat_mode_config__the_fix_is_three_exact_edits_of_the_key(make_vault):
-    r = report_of(make_vault, {"scat.toml": "stakeholder_group_cap = 3\n"})
+    r = report_of(make_vault, {"scat.toml": "[caps]\nstakeholder = 3\n"})
     (p,) = r.problems
     assert p.field == "attribution" and p.fix_data.kind == "options"
     assert [
@@ -56,10 +56,10 @@ def test__scat_mode_config__the_fix_is_three_exact_edits_of_the_key(make_vault):
     ] == [("exact", "scat.toml", "attribution", m) for m in MODES]
 
 
-def test__scat_mode_config__runs_at_every_scope_a_group_page_is_in(make_vault):
-    for scope, page in (("page", "group/staff.md"), ("neighborhood", "group/staff.md")):
+def test__scat_mode_config__runs_at_every_scope_a_stakeholder_page_is_in(make_vault):
+    for scope, page in (("page", "stakeholder/staff.md"), ("neighborhood", "stakeholder/staff.md")):
         r = report_of(
-            make_vault, {"scat.toml": "stakeholder_group_cap = 3\n"}, scope=scope, page=page
+            make_vault, {"scat.toml": "[caps]\nstakeholder = 3\n"}, scope=scope, page=page
         )
         assert rules_of(r) == ["SCAT-MODE-CONFIG"]
 

@@ -26,13 +26,13 @@ def test_planning_and_chat_path_say_who_changes_a_setting():
 def test_the_problems_table_covers_the_cap():
     text = (DOCS / "chat-path.md").read_text(encoding="utf-8")
     rows = [r for r in section(text, "When something goes wrong").splitlines() if r.startswith("|")]
-    assert any("cap" in r and "stakeholder_group_cap" in r and PHRASE in r for r in rows)
+    assert any("cap" in r and "`stakeholder` under `[caps]`" in r and PHRASE in r for r in rows)
 
 
 def test_no_page_gives_3_as_the_templates_cap():
     for name in ("planning.md", "getting-started.md"):
         text = (DOCS / name).read_text(encoding="utf-8")
-        assert not re.search(r"stakeholder_group_cap\s*=\s*3\b", text), name
+        assert not re.search(r"(?m)^stakeholder\s*=\s*3\b", text), name
         for s in re.split(r"(?<=[.;])\s+", text):
             if re.search(
                 r"template|example vault|by default|default", s, re.IGNORECASE

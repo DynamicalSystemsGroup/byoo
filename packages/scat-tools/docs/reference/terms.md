@@ -4,14 +4,14 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 
 ## Across the work
 
-- **SCAT**: The method this tool supports: it codes each narrative into four node types, groups, concerns, affordances and technologies.
-- **node**: One group, concern, affordance or technology; its page is a node page.
-- **group**: A set of people who share a stake in the work, the first layer.
-- **concern**: What a group cares about, in the group's own words: a need, a worry or a goal.
+- **SCAT**: The method this tool supports: it codes each narrative into four node types, stakeholders, concerns, affordances and technologies.
+- **node**: One stakeholder, concern, affordance or technology; its page is a node page.
+- **stakeholder**: A set of people who share a stake in the work, the first layer.
+- **concern**: What a stakeholder cares about, in the stakeholder's own words: a need, a worry or a goal.
 - **affordance**: What a technology offers that addresses a concern.
 - **technology**: A tool, device or service that provides an affordance.
 - **edge**: A typed connection between two nodes in neighbouring layers: `holds`, `is addressed by` or `is provided by`.
-- **layer**: All the nodes of one type, in the order `group`, `concern`, `affordance`, `technology`.
+- **layer**: All the nodes of one type, in the order `stakeholder`, `concern`, `affordance`, `technology`.
 - **narrative**: One story drawn from the field notes, on one `narrative` page.
 - **vault**: The folder of Markdown files Obsidian opens; one git repository.
 - **page**: One Markdown file with a `type` in its frontmatter.
@@ -34,7 +34,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **participant**: Anyone who takes part in the elicitation.
 - **consent**: The agreement of participants to what is recorded, kept and shared, settled before the first session.
 - **attribution mode**: The vault's setting for naming people: attribution required, optional or disallowed.
-- **cap**: The most groups one vault may hold, set in `scat.toml` (key `stakeholder_group_cap`).
+- **cap**: The most stakeholders one vault may hold, set in `scat.toml`.
 - **coding path**: A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM.
 - **MCP server**: The program that lets a chat or an IDE assistant call the tool.
 

@@ -16,8 +16,8 @@ def e(type_, a, b, narratives, status):
     return {"type": type_, "from": a, "to": b, "narratives": narratives, "status": status}
 
 
-FARMERS = n("farmers", "group", "draft")
-TOWNS = n("towns", "group", "stub")
+FARMERS = n("farmers", "stakeholder", "draft")
+TOWNS = n("towns", "stakeholder", "stub")
 WATER = n("water", "concern", "draft")
 COST = n("cost", "concern", "stub")
 SENSOR = n("sensor", "affordance", "draft")
@@ -114,7 +114,7 @@ def test_fingerprint_text_groups_by_layer(vault):
     text = str(scat_tools.fingerprint("dry", candidates=True, root=vault))
     assert text == lines(
         "fingerprint dry (scenario, draft)",
-        "  group",
+        "  stakeholder",
         "    farmers [draft]",
         "    towns [stub]",
         "  concern",
@@ -163,7 +163,7 @@ def test_fingerprint_refuses_a_candidates_value_that_is_not_a_bool(vault):
 def test_edge_table_holds(vault):
     d = doc(scat_tools.edge_table("holds", root=vault), "edges")
     assert d["edge_type"] == "holds"
-    assert (d["from_layer"], d["to_layer"]) == ("group", "concern")
+    assert (d["from_layer"], d["to_layer"]) == ("stakeholder", "concern")
     assert d["rows"] == [F_COST, F_WATER, T_COST]
 
 
@@ -195,12 +195,12 @@ def test_layered_view_of_two_narratives(vault):
     d = doc(scat_tools.layered(["wet", "dry"], root=vault), "layered")
     assert d["narratives"] == ["dry", "wet"]
     assert d["nodes"] == {
-        "group": [FARMERS, TOWNS],
+        "stakeholder": [FARMERS, TOWNS],
         "concern": [WATER],
         "affordance": [ALERT, SENSOR],
         "technology": [PROBE],
     }
-    assert list(d["nodes"]) == ["group", "concern", "affordance", "technology"]
+    assert list(d["nodes"]) == ["stakeholder", "concern", "affordance", "technology"]
     # every narrative that tells an edge is named, even one outside the chosen set; no candidates
     assert d["edges"] == [F_WATER, W_ALERT, W_SENSOR, S_PROBE]
     assert "candidates" not in d
@@ -209,7 +209,7 @@ def test_layered_view_of_two_narratives(vault):
 def test_layered_view_of_a_disconnected_narrative(vault):
     d = doc(scat_tools.layered(["split"], root=vault), "layered")
     assert d["nodes"] == {
-        "group": [TOWNS],
+        "stakeholder": [TOWNS],
         "concern": [COST],
         "affordance": [ALERT],
         "technology": [RADIO],
@@ -219,7 +219,12 @@ def test_layered_view_of_a_disconnected_narrative(vault):
 
 def test_layered_view_of_a_narrative_with_no_edges(vault):
     d = doc(scat_tools.layered(["empty"], root=vault), "layered")
-    assert d["nodes"] == {"group": [FARMERS], "concern": [], "affordance": [], "technology": []}
+    assert d["nodes"] == {
+        "stakeholder": [FARMERS],
+        "concern": [],
+        "affordance": [],
+        "technology": [],
+    }
     assert d["edges"] == []
 
 
@@ -228,7 +233,7 @@ def test_layered_view_of_the_whole_vault(vault):
     assert d["narratives"] == ["diamond", "dry", "empty", "split", "wet"]
     # `idle` is linked by no narrative, so it is in no fingerprint
     assert d["nodes"] == {
-        "group": [FARMERS, TOWNS],
+        "stakeholder": [FARMERS, TOWNS],
         "concern": [COST, WATER],
         "affordance": [ALERT, SENSOR],
         "technology": [PROBE, RADIO],
@@ -270,7 +275,7 @@ DOWN_FROM_FARMERS = (
 @pytest.mark.parametrize(
     "node, direction, up, down, edges",
     [
-        # a group: nothing above; everything below, reached by two paths to `sensor`
+        # a stakeholder: nothing above; everything below, reached by two paths to `sensor`
         ("farmers", "up", [], [], []),
         ("farmers", "down", [], DOWN_FROM_FARMERS[0], DOWN_FROM_FARMERS[1]),
         ("farmers", "both", [], DOWN_FROM_FARMERS[0], DOWN_FROM_FARMERS[1]),
@@ -346,7 +351,7 @@ def test_trace_text_groups_by_layer(vault):
     assert str(scat_tools.trace("alert", "both", root=vault)) == lines(
         "trace alert (both)",
         " up",
-        "  group",
+        "  stakeholder",
         "    farmers [draft]",
         "  concern",
         "    water [draft]",

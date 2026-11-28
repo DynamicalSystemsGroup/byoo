@@ -7,7 +7,7 @@ written, what a link entails, the form of the table, the index pages and the vau
 serious a breach is, or what message a tool gives: that is the rule catalogue (`contracts/rule-catalogue.md`), and
 "the catalogue" below means it.
 
-The shape of the model, in one paragraph. The four node types are pages: `group`, `concern`, `affordance` and
+The shape of the model, in one paragraph. The four node types are pages: `stakeholder`, `concern`, `affordance` and
 `technology`. A `narrative` is one page: the account, with links where names appear, and a table under the heading `Edges told` with one row for each edge the account tells.
 An edge is no page and no field: it is a row. The tool builds the knowledge graph from the pages on every call; it
 holds one edge per (type, from, to) and names every narrative with a row for it. An index is a generated Obsidian
@@ -22,7 +22,7 @@ frontmatter has a `type` key. Other Markdown files (a README, say) are not pages
 page-template folder (10) is not read, nor is `.obsidian/`. An index (9) is a `.base` file and is not a Markdown page: it has no frontmatter and no `type` field, though `index`
 is one of the TBox's types.
 
-**Layout.** The tools put each page they create in the folder named for its type, at the vault root: `group/`,
+**Layout.** The tools put each page they create in the folder named for its type, at the vault root: `stakeholder/`,
 `concern/`, `affordance/`, `technology/` and `narrative/` (a contributor page, where the mode allows it, goes in
 `contributor/`); the generated index files go in `index/`. A page by hand may
 go in any folder: the folder is never checked, and the `type` key alone says what the page is.
@@ -66,7 +66,7 @@ Free text in Markdown. Nothing in it is required.
 
 | Type | `stub` | `draft` | `done` |
 |---|---|---|---|
-| `group`, `concern`, `affordance`, `technology` | `type`, `status`, `title` | the same | and `description` |
+| `stakeholder`, `concern`, `affordance`, `technology` | `type`, `status`, `title` | the same | and `description` |
 | `narrative` | `type`, `status`, `title` | the same | and `description`, `timeframe`; every row of its table conformant (4) |
 | `contributor` | `type`, `status`, `title` | the same | the same: nothing else is required |
 | `index` | not a page: no fields | | |
@@ -149,7 +149,7 @@ A narrative is one page, `type: narrative`, in this order (the order is the conv
 is fixed):
 
 1. **The account**: free text in the body. The table is the coding of record; the account's links are a subset of
-   its nodes (possibly none). Where a name appears of a node that is an end of a row (a group, concern, affordance or
+   its nodes (possibly none). Where a name appears of a node that is an end of a row (a stakeholder, concern, affordance or
    technology), write the link where the name appears, and use `[[name|text]]` to keep the sentence natural; a name
    whose node no row ends at is written without a link.
 2. **`## Edges told`**: the table.
@@ -198,7 +198,7 @@ waits on one.
 
   | Edge type | Slug | Verb | `from` is a | `to` is a |
   |---|---|---|---|---|
-  | holds | `holds` | `holds` | `group` | `concern` |
+  | holds | `holds` | `holds` | `stakeholder` | `concern` |
   | is addressed by | `addressed-by` | `is addressed by` | `concern` | `affordance` |
   | is provided by | `provided-by` | `is provided by` | `affordance` | `technology` |
 
@@ -224,14 +224,14 @@ The other disagreement, an account that links both ends of a pair with no row fo
 
 **Other problems of the table.** These are not mismatches; the catalogue grades them too:
 - an end whose node is of the wrong layer for the type (a `concern` at the `from` end of `holds`), including the pair
-  written in the wrong direction and a pair between layers that are not neighbours (a group and an affordance);
+  written in the wrong direction and a pair between layers that are not neighbours (a stakeholder and an affordance);
 - an unknown type in the `type` cell;
 - two rows of one narrative with the same type, `from` and `to`;
 - a table whose header is not the four columns, or a header with no separator row after it (a table of a header row alone is such a table); the rows under a malformed header are not read, and the table tells no edge;
 - a row whose number of cells is not four, or that does not end with a `|`;
 - a second `Edges told` table, or a second such heading, on one narrative.
 
-**`kind`.** `scenario` is a narrative about people doing things over time: it tells groups, concerns and affordances.
+**`kind`.** `scenario` is a narrative about people doing things over time: it tells stakeholders, concerns and affordances.
 `architecture` is a narrative about how parts are put together into tools that offer affordances: it tells concerns,
 affordances and technologies. A narrative that is neither leaves `kind` out. The tool does not check the layers of its
 rows against `kind`.
@@ -255,7 +255,7 @@ Every link must reach an existing page. The stub operation creates the pages tha
 writes only new files, never an existing page, and it is an explicit operation: checks never run it.
 
 **A link at an end of a table row entails a node of the layer its type fixes**: the `from` end of a `holds` row is a
-`group`, its `to` end a `concern`, and so on by the table in 4. The new page has exactly:
+`stakeholder`, its `to` end a `concern`, and so on by the table in 4. The new page has exactly:
 
 ```
 ---
@@ -273,7 +273,7 @@ already reaches a page of another type: that is a problem of the table (4) and t
 
 **Any other link entails a page, but not its type.** The account does not say what the page is, and guessing would put
 words in the coder's mouth. So the stub operation creates a page for such a link only when it is given the type slug
-explicitly, and then it creates it exactly as above. The slugs it accepts are the four node types (`group`, `concern`,
+explicitly, and then it creates it exactly as above. The slugs it accepts are the four node types (`stakeholder`, `concern`,
 `affordance`, `technology`) and `narrative`; it refuses any other slug (a contributor page is made by hand, or by the
 later operation the attribution mode gates). It also refuses a name that is illegal (2) or
 already taken (any existing `.md` file name counts), when the name is given directly and not derived: it creates
@@ -283,10 +283,10 @@ is to add the row that tells the edge, which entails the stub with that type and
 
 **Other cases.**
 - A link that is not an exact slug name (2) entails nothing: it is corrected in the link.
-- A stub that would be a `group` page, if creating it would take the vault over its cap (10), is not created: the
+- A stub that would be a `stakeholder` page, if creating it would take the vault over its cap (10), is not created: the
   operation refuses, prints the cap problem, and creates nothing from that call. The cap is lifted by raising it in
-  `scat.toml`, or by linking an existing group.
-- A row entails no other row. A narrative that links a group and a concern does not thereby tell that the group holds
+  `scat.toml`, or by linking an existing stakeholder.
+- A row entails no other row. A narrative that links a stakeholder and a concern does not thereby tell that the stakeholder holds
   the concern; only a row does (4).
 
 ## 7. The relationship annotation
@@ -307,21 +307,21 @@ is read first; it is not repeated on the other.
 The folder the tools create a page in is the type's slug. Every type here that is a page has `type`, `status`, `title` and
 `description`. Every field table below is the TBox's, field for field (11).
 
-### `group`
+### `stakeholder`
 
-One page per group: who the group is, in the group's own terms. A group, never a named person. The number of these
+One page per stakeholder: who the stakeholder is, in the stakeholder's own terms. A stakeholder, never a named person. The number of these
 pages is capped for the vault (10). The concerns it holds are told by narratives.
 
 | Key | Value | Required from |
 |---|---|---|
-| `type` | `group` | stub |
+| `type` | `stakeholder` | stub |
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
 
 ```
 ---
-type: group
+type: stakeholder
 status: done
 title: "Volunteer staff"
 description: "The people who run the lending desk on open days."
@@ -388,19 +388,19 @@ title: "Booking app"
 
 ### What a node page's body holds
 
-A group, concern, affordance or technology page has a body as well as a description. The tool reads it as text and
+A stakeholder, concern, affordance or technology page has a body as well as a description. The tool reads it as text and
 checks nothing in it; its links are links like any other. The norm for it (not a rule, and no rule id): the body holds
 four parts, written across the narratives that link the node and never pasted from one.
 
 1. What the node is, in its own terms.
 2. How the narratives tell it: each claim cited by a link to the narrative, recurrence named, and a node that one
-   narrative alone links says so. A group page that spans several senses (a cap forces broad groups) says so.
+   narrative alone links says so. A stakeholder page that spans several senses (a cap forces broad stakeholders) says so.
 3. Where accounts differ: kept, not merged.
 4. What is thin: what no narrative says.
 
 What "what the node is" holds depends on the type (a norm the tool does not check):
 
-- **A group:** who they are as the narratives tell them, and what they hold.
+- **A stakeholder:** who they are as the narratives tell them, and what they hold.
 - **A concern:** what is at stake and who holds it, and what addresses it.
 - **An affordance:** what it offers, and which technologies provide it.
 - **A technology:** what it is as the narratives tell it, and which affordances rest on it.
@@ -460,7 +460,7 @@ The queue was out of the door by ten. A [[borrowers|borrower]] wanted [[quick-ch
 One page per person narratives are attributed to, outside the four layers: the name or handle as the organiser
 records it, as the `title`. Present only where the vault's attribution mode is `required` or `optional`; in a
 `disallowed` vault a contributor page is an error at every status (SCAT-ATTR-DISALLOWED). It takes no part in any
-edge, the group cap, a fingerprint or a layered view: the layered graph holds the four layers only, and a
+edge, the stakeholder cap, a fingerprint or a layered view: the layered graph holds the four layers only, and a
 contributor page is in the knowledge graph as a page a narrative's `attributed_to` link resolves to. Nothing about
 a person beyond the name is a field here, and the tools keep no contact details or consent record.
 
@@ -482,7 +482,13 @@ A narrative names her with `attributed_to: ["[[ada-quill]]"]`.
 
 ### `index`
 
-Not a page and no fields: the Obsidian Base file the tool generates for a type (9).
+Not a page and no fields: the Obsidian Base file the tool generates for a type (9). It is held by the loader, not the
+TBox (11).
+
+- Label: `Index`
+- Definition: The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node and of narrative; it has no frontmatter and no fields, and the loader ignores it.
+- Description: An index: a generated Obsidian Base listing the pages of one type.
+- Carries a status: no. Every other type does.
 
 ## 9. Index pages
 
@@ -491,7 +497,7 @@ whose `type` matches. It needs Obsidian 1.9 or later. It is generated once by `s
 a tool, because a Base reads the vault itself, so it cannot go stale. The loader ignores it. A Base leaves out the pages under the
 template folder (10).
 
-`scat index` writes the five files `index/group.base`, `index/concern.base`, `index/affordance.base`,
+`scat index` writes the five files `index/stakeholder.base`, `index/concern.base`, `index/affordance.base`,
 `index/technology.base` and `index/narrative.base`. It writes only a file that does not exist and never rewrites one
 (an author may add columns). The file is UTF-8 with LF line endings and ends with one newline. It is written in the
 form Obsidian itself saves a Base, so opening the index in Obsidian leaves it unchanged. A person can write the same
@@ -515,18 +521,20 @@ views:
         direction: ASC
 ```
 
-For another type, replace `concern` in the first filter and the view's name with the type and its plural title: `group`
-and "Groups", `affordance` and "Affordances", `technology` and "Technologies". The narrative's file has two more columns
+For another type, replace `concern` in the first filter and the view's name with the type and its plural title: `stakeholder`
+and "Stakeholders", `affordance` and "Affordances", `technology` and "Technologies". The narrative's file has two more columns
 after `description`: `kind` and `timeframe`. The second filter names the vault's
 `templates_folder` (10), here the default `templates`.
 
-## 10. Vault configuration: the attribution mode and the group cap
+## 10. Vault configuration: the attribution mode and the stakeholder cap
 
 Neither is in the TBox. Both are set per vault in a file named **`scat.toml` at the vault root**, in TOML. The file of the example vault in `contracts/examples` reads, with that vault's own cap of 3:
 
 ```
 attribution = "disallowed"
-stakeholder_group_cap = 3
+
+[caps]
+stakeholder = 3
 ```
 
 - `attribution` is the vault's **attribution mode**: a TOML string, one of `required`, `optional` or `disallowed`
@@ -547,30 +555,47 @@ stakeholder_group_cap = 3
 - `link_suggestions` turns the link suggestions on (SCAT-MENTION, in the catalogue): a TOML boolean, `true` or
   `false`. If the key is absent the suggestions are off, as `false`; a value that is not a boolean is a configuration
   problem for the catalogue to report (SCAT-SUGGEST-CONFIG).
-- The count is the number of pages with `type: group`, at every status, stubs included.
+- `[caps]` is a TOML table of the vault's caps; its entry `stakeholder` is the **stakeholder cap**. The count is the number of pages with `type: stakeholder`, at every status, stubs included.
 - The cap is checked over the whole vault. A vault above the cap is not conformant.
-- The keys are at the top level of the file. The cap has no default: if the file is missing or not valid TOML, or the key
-  is missing, not at the top level, or not such a number, that is itself a configuration problem for the catalogue to
-  report.
+- `attribution` and `link_suggestions` are at the top level of the file; the cap is the key `stakeholder` of the `[caps]`
+  table, and the catalogue names it `caps.stakeholder`. The cap has no default: if the file is missing or not valid TOML,
+  or `[caps]` is missing or is not a table, or the key is missing or not such a number, that is itself a configuration
+  problem for the catalogue to report.
+- A vault that still has the folder `group/`, pages of `type: group`, the file `index/group.base` or the key
+  `stakeholder_group_cap` in `scat.toml` is in an old shape: the catalogue reports it (SCAT-OLD-SHAPE) and its fix is the
+  command `scat migrate-stakeholder`, which moves the vault to the shape this contract describes.
 
 ## 11. Agreement with the TBox
 
 Every key in the field tables is a `scat:key` of a field of that type in the TBox, and every field the TBox lists
 for a type is in its table, with the TBox's level (`requiredField` with its `requiredFrom`, `optionalField`).
-The types are the TBox's seven `scat:key` values: `group`, `concern`, `affordance`, `technology`, `narrative`,
-`contributor` and `index`. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
+The types are the TBox's six `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative` and
+`contributor`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
 `contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `timeframe` takes `past`, `future`,
 `mixed` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
 and the node types of their two ends, are the table in 4, and the TBox's three `scat:EdgeType` properties
-(`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). The heading `Edges told` and the columns `from`, `type`, `to`,
-`note`, in that order, with the cell each holds, are the TBox's `scat:tableHeading`, `scat:tableColumns` and
-`scat:cellHolds`. Things in this document that the TBox does not state (names, folders, how the table's cells are read,
+(`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). Things in this document that the TBox does not state (names, folders, how the table's cells are read,
 the form of the Base files, the cap file, what a link entails, how an edge's status is derived) are the contract's own.
+
+**What the loader holds.** The TBox holds the model only. Three things the tool needs besides are stated here and are
+constants in `scat_tools.tbox`; `tests/test_r7_tbox_equality.py` fails if the two differ.
+
+- The table of edges is on the `narrative` type, under the heading `Edges told`, with these columns, in this order, and
+  the cell each holds:
+
+| Column | Its cells hold |
+|---|---|
+| `from` | `from` |
+| `type` | `edge-type` |
+| `to` | `to` |
+| `note` | `note` |
+
+- The `index` type (its label, definition and description are in 8) is the one that is not a page of frontmatter.
+- The type that carries no status is `index`; every other type carries one.
 
 ## 12. Needs from the TBox and the catalogue
 
-**Needs from the TBox.** Nothing blocks this contract. One point for the PM: the TBox keeps `scat:targetType` and
-`scat:discouragedField` as declared vocabulary that no type uses now; the reader may drop them.
+**Needs from the TBox.** Nothing blocks this contract.
 
 **Needs from the rule catalogue.** The contract names these conditions; the catalogue grades them:
 - Name validity: a name that is not a slug (2); a name over 64 characters; a reserved name; two pages with the same
@@ -580,5 +605,5 @@ the form of the Base files, the cap file, what a link entails, how an edge's sta
   at `done`.
 - The attribution mode rule (8, `contributor`, 10): `attributed_to` and contributor pages per mode, and an entry that
   is no link to a contributor page.
-- A missing or invalid `scat.toml`, a missing or unknown attribution mode (10); a group stub that would exceed the cap (6, 10), for which the stub option is
+- A missing or invalid `scat.toml`, a missing or unknown attribution mode (10); a stakeholder stub that would exceed the cap (6, 10), for which the stub option is
   withdrawn.

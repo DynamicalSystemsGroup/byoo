@@ -231,7 +231,11 @@ def _page_named(op: str, g: Graph, name: str, kind: str) -> Refused | None:
             name,
             f"no {kind} has this name",
             "give the name of a page (the file name without `.md`) that is a "
-            + ("narrative" if kind == "narrative" else "group, concern, affordance or technology"),
+            + (
+                "narrative"
+                if kind == "narrative"
+                else "stakeholder, concern, affordance or technology"
+            ),
         )
     return None
 
@@ -385,7 +389,7 @@ def layered(
 
 @reports_mode
 def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> View | Result:
-    """Follow edges from a node up (toward groups), down (toward technologies) or both; the node itself is left out."""
+    """Follow edges from a node up (toward stakeholders), down (toward technologies) or both; the node itself is left out."""
     op = "trace"
     if bad := _text(op, direction, "a direction") or _text(op, node, "a node name"):
         return bad

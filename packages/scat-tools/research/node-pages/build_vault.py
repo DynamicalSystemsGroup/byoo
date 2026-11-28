@@ -563,7 +563,7 @@ def build(mode: str) -> None:
                 root / "contributor" / f"{name}.md",
                 f"---\ntype: contributor\nstatus: done\ntitle: {q(title)}\n---\n",
             )
-    write(root / "scat.toml", f'attribution = "{mode}"\nstakeholder_group_cap = 4\n')
+    write(root / "scat.toml", f'attribution = "{mode}"\n\n[caps]\nstakeholder = 4\n')
     scat_tools.index(root=root)
 
 

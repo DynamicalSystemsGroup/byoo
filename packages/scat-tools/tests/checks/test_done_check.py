@@ -84,10 +84,10 @@ def test__a_page_with_a_missing_status_is_judged_as_done_and_the_status_error_is
 
 def test__the_vault_wide_errors_are_not_listed_and_the_vault_check_reports_the_cap(make_vault):
     files = {
-        "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 1\n",
-        "group/staff.md": doc("group", "Staff", status="draft"),
+        "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 1\n",
+        "stakeholder/staff.md": doc("stakeholder", "Staff", status="draft"),
     }
-    v, report = at_done(make_vault, files, "group/staff.md")
+    v, report = at_done(make_vault, files, "stakeholder/staff.md")
     assert report.problems == ()  # nothing else is wrong with the page
     from scat_tools.checks import check_vault
 
@@ -97,7 +97,7 @@ def test__the_vault_wide_errors_are_not_listed_and_the_vault_check_reports_the_c
 def test__a_neighbor_with_a_defect_adds_nothing(make_vault):
     files = {
         DESK: narrative(status="draft"),
-        "group/staff.md": doc("group", "Staff", description=None),
+        "stakeholder/staff.md": doc("stakeholder", "Staff", description=None),
     }
     _, report = at_done(make_vault, files, DESK)
     assert report.problems == ()  # the staff page's own error is the staff page's

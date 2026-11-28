@@ -2,7 +2,7 @@
 
 For each narrative (and node page) that links the page it gives every link (file, line) and, for a narrative, every
 `Edges told` row that names the page. The coder assigns each narrative to the page or to a new page and edits by
-hand. A contributor page is never listed. The plan does not refuse a group for the cap: it notes the cap.
+hand. A contributor page is never listed. The plan does not refuse a stakeholder for the cap: it notes the cap.
 """
 
 from dataclasses import dataclass
@@ -116,13 +116,13 @@ def split_plan(a: str, *, root: str | Path = ".") -> Result:
             "narratives that are `done` are yours to reopen before you edit them: "
             + ", ".join(done)
         )
-    if page.type == "group" and vault.config.cap is not None:
-        have = len(vault.of_type("group"))
+    if page.type == "stakeholder" and vault.config.cap is not None:
+        have = len(vault.of_type("stakeholder"))
         notes.append(
-            f"the vault allows {vault.config.cap} groups and has {have}; a new group page makes "
+            f"the vault allows {vault.config.cap} stakeholders and has {have}; a new stakeholder page makes "
             f"{have + 1}"
             + (
-                "; raise `stakeholder_group_cap` in `scat.toml` first"
+                "; raise `stakeholder` under `[caps]` in `scat.toml` first"
                 if have + 1 > vault.config.cap
                 else ""
             )

@@ -10,7 +10,7 @@
 
 A fingerprint of an architecture has no stakeholder column and one of a scenario has no technology column; the footer
 says how many nodes of the dropped layer the narrative links and why they are not drawn. The first column is labelled
-"stakeholder" (the layer `group`).
+"stakeholder".
 
 A drawing is a query result first (a `views.View`: `view.to_dict()` is its table, never the graph again) and then
 marks. `draw.render(result)` draws a result without running any query; `fingerprint`, `layered` and `trace` run the
@@ -46,22 +46,19 @@ SUFFIXES = (".png", ".svg")
 
 # Okabe-Ito, one colour per layer (safe for the common kinds of colour blindness), and the box is a pale tint of it.
 COLOURS = {
-    "group": "#0072B2",
+    "stakeholder": "#0072B2",
     "concern": "#E69F00",
     "affordance": "#009E73",
     "technology": "#CC79A7",
 }
-SHOWN = {
-    "group": "stakeholder"
-}  # the word at the top of a column, where it is not the layer's name
 PLURAL = {
-    "group": "stakeholders",
+    "stakeholder": "stakeholders",
     "concern": "concerns",
     "affordance": "affordances",
     "technology": "technologies",
 }
 DROPPED = {
-    "architecture": "group",
+    "architecture": "stakeholder",
     "scenario": "technology",
 }  # the layer a kind's fingerprint leaves out
 DPI = 100
@@ -128,7 +125,7 @@ def _fingerprint_mark(data: dict) -> _Mark:
     )
     drop = DROPPED.get(n["kind"])
     if drop:
-        shown, left = SHOWN.get(drop, drop), len(by_layer[drop])
+        shown, left = drop, len(by_layer[drop])
         legend += (
             f"\nno {shown} column: {'an' if n['kind'] == 'architecture' else 'a'} {n['kind']}."
         )
@@ -382,7 +379,7 @@ def _render(mark: _Mark, fmt: str) -> bytes:
         )
         for x, (layer, col) in enumerate(mark.columns):
             ax.text(
-                x, height - HEAD + 0.25, SHOWN.get(layer, layer), ha="center", va="center", fontsize=10,
+                x, height - HEAD + 0.25, layer, ha="center", va="center", fontsize=10,
                 fontweight="bold", color="#222222", zorder=3,
             )  # fmt: skip
             for name, label in col:

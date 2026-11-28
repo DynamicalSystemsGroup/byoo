@@ -3,7 +3,7 @@
 !!! tip "Your next step"
     In your vault folder, run `uv run jupyter lab analysis.ipynb`, then choose **Run**, then **Run All Cells**.
 
-A **view** is a purposeful picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a group or an architecture is better.
+A **view** is a purposeful picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a stakeholder or an architecture is better.
 
 ## Before you trust a view
 
@@ -20,9 +20,9 @@ A **view** is a purposeful picture or table made from a conformant vault. The to
 
 The picture hides two things, and the view shows each. **Orphans:** a node page that no row tells has no line, so no column shows it; the view names it in the footer (at most ten, then "and N more") and lists it in the table, whichever narratives you chose. **Candidates:** a pair of nodes that the account links, with no row joining them, has no line either; with `candidates`, the picture draws it dashed and the table lists it, so you see what is left to code.
 
-![The layered view of four narratives, as four columns: groups, concerns, affordances and technologies, with a line for each edge between neighbouring columns.](assets/layered-case-study.png)
+![The layered view of four narratives, as four columns: stakeholders, concerns, affordances and technologies, with a line for each edge between neighbouring columns.](assets/layered-case-study.png)
 
-**Trace.** What does this node reach? Following edges up goes toward groups, down toward technologies. It does not say how strongly a node depends on what it reaches.
+**Trace.** What does this node reach? Following edges up goes toward stakeholders, down toward technologies. It does not say how strongly a node depends on what it reaches.
 
 Two more views serve the node pages. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Copy-share** (`scat copy-share`) shows, for each node page, how much of its text repeats a narrative word for word, and which narratives. A high share is a prompt to look at the page, not a fault. **Review** (`scat review`) lists node pages of one type that may be one node, and pages whose accounts tell them to different other ends; both are prompts to look, not findings.
 

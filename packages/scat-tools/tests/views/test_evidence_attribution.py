@@ -35,7 +35,7 @@ def examples(mode: str, named: bool):
         root = tmp / f"examples-{mode}"
         shutil.copytree(EXAMPLES, root)
         (root / "scat.toml").write_text(
-            f'attribution = "{mode}"\nstakeholder_group_cap = 3\n', "utf-8"
+            f'attribution = "{mode}"\n\n[caps]\nstakeholder = 3\n', "utf-8"
         )
         if named:
             add_contributors(root, PEOPLE)

@@ -11,8 +11,8 @@ quotes the field notes carries that text into the vault, and the answers for the
 
 ## What the tool does
 
-- The four layers name groups, never individuals. The cap on groups, set in `scat.toml` by the person who set up
-  your tools, is enforced: the tool refuses a group page beyond it.
+- The four layers name stakeholders, never individuals. The cap on stakeholders, set in `scat.toml` by the person who set up
+  your tools, is enforced: the tool refuses a stakeholder page beyond it.
 - Whether a narrative names the people it is attributed to is the vault's attribution mode, also set in `scat.toml`
   and enforced. See [Attribution mode](#attribution-mode).
 - The `scat` commands read and write the vault folder and make no network calls. They do not read the field notes.
@@ -61,7 +61,7 @@ is attributed to. It is the same for every participant, so say which one it is i
 | `optional` | Each account is attributed to its giver only if that person wants it. | A contributor page for each person who chose to be named. A narrative names its contributors or names none. |
 | `disallowed` | No account is attributed to anyone. The Chatham House rule is this mode. | No contributor page, and no narrative names a contributor. The tool refuses both. |
 
-Contributor pages exist only in `required` and `optional` vaults. The four layers hold groups in every mode. A contributor
+Contributor pages exist only in `required` and `optional` vaults. The four layers hold stakeholders in every mode. A contributor
 page holds a name or handle you record, so in those two modes the vault holds people's names, and the answers to choices 2
 and 6 cover them. [Planning](planning.md#choose-the-attribution-mode) shows what to say aloud for each mode, and
 [Coding](coding.md#contributor-pages-and-attributed_to) shows the pages.

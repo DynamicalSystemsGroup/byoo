@@ -30,7 +30,9 @@ PAGES = sorted(
 def test__r8__the_one_draft_is_the_example_the_readme_says_is_a_draft():
     assert "`funders-meeting.md` (neither, a `draft`)" in README
     drafts = [p.path for p in read_vault(EXAMPLES).pages if p.status != "done"]
-    assert sorted(drafts) == (["group/funders.md", WARNED])  # the draft, and the `funders` stub
+    assert sorted(drafts) == (
+        [WARNED, "stakeholder/funders.md"]
+    )  # the draft, and the `funders` stub
 
 
 def test__r8__the_warnings_are_the_two_missing_fields_of_the_example_the_readme_says_is_a_draft():
