@@ -3941,3 +3941,21 @@ plainly in the reviewer's guide (D-6). The next checkpoint is the release PR (D-
   issue in WP52.
 
 `check_metrics.py --accept` passes for each (iteration 66 holds WP30-U6).
+
+## D-256 | 2026-11-28 | Mission amendment 6 merged; WP41 to WP52 and WP31's amendment approved (the ACE)
+
+The chief engineer merged mission amendment 6 (#9, merge commit e564569); `main` is merged back into `dev` (39f3234)
+and `MISSION.md` is the same on both. He asked (typed by the agent): "you should cherry pick the mission edit onto dev
+to make sure you don't look at the wrong one." It was already on `dev` (09896f1) and now on every working branch.
+
+Under D-242 and D-254 the ACE approves the scopes WP41 to WP52 and WP31's Amendment 1. Each package that changes a
+term, contract or rule has its impact map (R-18), `work-packages/impact/WP41.md` to `WP50.md`; the file map records
+the packages' overlaps and how the order handles them. Calls made at approval:
+- The order is WP41, WP42, WP43, WP44, WP46, WP50, WP45, WP47, WP31, WP49, WP48, WP51, WP52; no package starts until
+  the previous one's tools and template commits and the pin are on `dev`.
+- WP44 adds the recurrence view to the template notebook (G12, R-17).
+- WP48 may raise the terms page's word cap, by a call logged at its acceptance, if the new core and stage terms need it.
+- WP51's testers are one per role, run one at a time, driven through the interfaces; WP52 adds the README's steps to
+  preview the docs on localhost.
+- WP31's amendment takes RS7's options to the recommendation in D-255 (`ctx.elicit` bound to the call).
+WP41 started at once on its approval (its PM is running).
