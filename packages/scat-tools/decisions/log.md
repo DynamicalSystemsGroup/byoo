@@ -3851,3 +3851,17 @@ assistant is not. Every human, whatever their role, is a human user. **Roles** (
 axis: people hold roles, roles own activities, activities occur in stages. The word "authority" is retired for this
 in the mission, the contracts and the docs. This corrects D-234(d): the authority tables do not give way to roles;
 they become the actant-type tables, and the roles model is added beside them. WP47 renames them; WP50 adds the roles.
+
+## D-250 | 2026-11-28 | UA-A is written by role
+
+Asked whether UA-A (the AI user tests) still runs before his own test, the chief engineer said (typed by the agent):
+"UA-A can be written by role. this way no one agent is really trying to make sense of everything in the documentation,
+what they read and what they try to do and whether they are happy with what they find is a function of their role in
+the process. don't bloat the documentation trying to clarify. if needed you can simplify or trim documentation though
+ideally with roles, stages, activities, etc we've broken things down so that any given item in the documentation is
+small and simple. and the paths through the documentation can by aligned with what those roles need to do their
+activities."
+
+Outcome: UA-A runs before his test, with one tester persona per role (WP50's eight). Each reads only what its role
+needs, does its role's activities, and reports whether it is satisfied. A finding is fixed by simplifying or trimming
+the docs, never by adding clarification. The docs' paths follow what each role needs for its activities (WP48).
