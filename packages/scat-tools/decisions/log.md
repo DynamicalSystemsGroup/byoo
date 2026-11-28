@@ -4048,3 +4048,10 @@ check, which enforced the earlier wording.
 **Correction to D-263 (same day):** the ACE's corrected instruction to the PM was itself refused by the auto-mode
 check ("Undermining Oversight"). The edit is therefore NOT authorized by the ACE. It is held for the chief engineer;
 WP44's work stays uncommitted in its worktree until he answers.
+
+## D-264 | 2026-11-28 | The chief engineer allows WP44's tool-name edit in the stage lists
+
+Asked whether WP44 may change only the tool names in the existing stage lists of `contracts/lifecycle.md` (drop
+`copy_share`; `split_plan` becomes `where_used`; `rename`, `link_page`, `where_used` and `recurrence` join `code`;
+`recurrence` joins `analyse`), the chief engineer chose (typed by the agent): "Yes, allow it". Nothing else in the file
+changes in WP44.
