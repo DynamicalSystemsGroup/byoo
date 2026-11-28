@@ -3971,3 +3971,16 @@ Outcome: WP53 (approved by the ACE) makes SCATLAB keep its key until the person 
 Stop keeps it, a new build adopts it, retiring the app removes it. It lands before WP51, so the setup-person tester
 installs it from the docs and the chats stay connected. A macOS prompt on the update, if any, is recorded as a UA
 finding. In the UA run the running server is stopped without deleting its key (the current Stop deletes it).
+
+## D-258 | 2026-11-28 | WP53 accepted; the live swap waits for the UA run
+
+WP53 landed on `dev` (ca80b3b, review fixes 383b09f; CI, Pages and Image green; 3,753 passed). A start reuses the
+keychain item if present (`key_ensure`), Stop keeps it, Reset key replaces it and restarts the server, and retiring the
+earlier app still removes that app's item. A fresh review found three must-fixes, all fixed. Left as known weaknesses,
+for the reviewer's guide: Reset key is not ordered against a concurrent Stop; an unreadable item is treated as empty and
+replaced; the old key stays on the clipboard after Reset key. `check_metrics.py --accept WP53` passes. The ACE accepts
+WP53.
+
+Call: the running SCATLAB is not replaced now. Each rebuild is signed ad hoc, so macOS is likely to ask again for the
+permission granted this morning, and only the chief engineer can grant it. One swap at the UA run, from the final
+`dev`, needs one such approval at most; two swaps would need two. Until then the earlier build stays up, untouched.
