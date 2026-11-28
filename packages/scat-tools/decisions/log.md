@@ -4007,3 +4007,13 @@ the old folder, type, index or cap key and its one fix is `scat migrate-stakehol
 and resumes after a half-done run; the sample file names keep the plain word while titles read "Stakeholders". Nits
 left for WP48: the old-shape fix prints after the type errors in an old vault, and no page says the migration retypes
 every `.md` outside hidden folders.
+
+## D-261 | 2026-11-28 | WP42 accepted (the ACE)
+
+WP42 landed at dc54ca4 (CI and Pages green). `scat.ttl` holds the model only: `mapsTo`, `discouragedField`, `Index`,
+the table-column resources, `carriesStatus` and the per-term provenance triples are out; `tbox.py` holds the table
+heading, columns and index type as constants held equal to the contracts by tests; `repr(TBOX)` is unchanged; a golden
+test pins every view's output on five vaults. The provenance is in `docs/reference/ontology-sources.md`. Call on the
+PM's deviation: where an `authored` value cited a decision, a requirement or a work package, the docs page keeps the
+rest of the text and drops the citation, because public pages carry no decision talk (D-247); the originals stay in
+git history and in a test fixture. The ACE accepts WP42 (`check_metrics.py --accept WP42` passes, iteration 69).

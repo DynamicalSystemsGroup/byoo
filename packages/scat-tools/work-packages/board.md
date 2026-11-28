@@ -50,6 +50,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP39 | A narrative is its account: the list retired, one rule (links in the account are row ends; Amendment 1), candidates from the account (D-205, D-208, D-220) | accepted (D-248) | `WP39.md` |
 | WP40 | An audit against the point of SCAT coding: five peer reviews, the ACE synthesis, the final report (D-217) | accepted (D-239) | `WP40.md` |
 | WP41 | The stakeholder, everywhere: group renamed, `[caps]`, one-time migration (D-237) | accepted (D-260) | `WP41.md` |
+| WP42 | The ontology file holds the model only (D-231) | accepted (D-261) | `WP42.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
