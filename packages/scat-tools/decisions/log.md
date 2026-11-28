@@ -3882,3 +3882,17 @@ the toolchain".
 Outcome: amendment 6 states the settled choices as facts (toolchain, ontology, chat route, layout, architecture) and
 says UA-A runs through the user interfaces: the docs site on localhost in a browser, the chat apps in the browser,
 Obsidian, the menu-bar app; screenshots are the evidence. (The setup details he gave are kept out of the public record.)
+
+## D-252 | 2026-11-28 | Mission cross-reference: three mission fixes, the reviewer's guide slimmed, package gaps listed
+
+The ACE cross-referenced every outstanding package against amendment 6 (#9) before the chief engineer's merge. Mission
+fixes made on #9: the coder is a role the organiser often holds; only the first two paths have walkthroughs; the UA
+kit is one brief per role. Asked what happens to the reviewer's guide (D-6), he chose (typed by the agent): "Keep,
+slimmed": one short page in the release PR listing the ACE's calls since the last mission merge, with evidence, and
+what is known to be weak.
+
+Package gaps the ACE closes before asking for the batch approval: impact maps (R-18) for WP41 to WP50; WP44 puts the
+recurrence view in the template notebook (G12, R-17); new WP51 (UA-A by role, through the user interfaces) and WP52
+(release preparation: the R-1 to R-23 evidence sweep, issues for deferred work, the reviewer's guide, the release PRs);
+WP31 re-scoped after WP45; RS7 and RS8 accepted; C18, C19 and C21 fold into WP48, C20 is done (WP39), C17 becomes an
+issue.
