@@ -58,9 +58,9 @@ ALLOWED = {
     "contracts/rule-catalogue.md",
     "contracts/page-contracts.md",
     "docs/getting-started.md",
-    "docs/reference/cli.md",
-    "docs/reference/api.md",
 }
+# The two reference pages list every command; the old word is allowed only in a paragraph or section about the migration.
+BY_PARAGRAPH = {"docs/reference/cli.md", "docs/reference/api.md"}
 
 
 def files():
@@ -86,11 +86,22 @@ def test_the_old_word_does_not_name_the_s_layer(path):
     rel = path.relative_to(ROOT).as_posix()
     if rel in ALLOWED:
         pytest.skip("names the old shape on purpose")
-    hits = [
-        f"{rel}:{n}: {line.strip()[:120]}"
-        for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1)
-        if PATTERN.search(line)
-    ]
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    hits = []
+    for n, line in enumerate(lines, 1):
+        if not PATTERN.search(line):
+            continue
+        if rel in BY_PARAGRAPH:
+            start = n - 1
+            while start > 0 and lines[start - 1].strip():
+                start -= 1
+            end = n
+            while end < len(lines) and lines[end].strip():
+                end += 1
+            heading = next((x for x in reversed(lines[:n]) if x.startswith("#")), "")
+            if re.search(r"migrat", "\n".join([heading, *lines[start:end]]), re.IGNORECASE):
+                continue
+        hits.append(f"{rel}:{n}: {line.strip()[:120]}")
     assert hits == []
 
 

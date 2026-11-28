@@ -157,3 +157,16 @@ def test_the_command_runs_from_the_cli_and_reports_json(tmp_path, capsys):
     assert doc["operation"] == "migrate-stakeholder" and doc["ok"] is True
     assert "scat.toml" in doc["changed"] and "stakeholder/borrowers.md" in doc["changed"]
     assert (root / "stakeholder").is_dir() and not (root / "group").exists()
+
+
+def test_a_caps_header_on_the_last_line_receives_the_entry_on_its_own_line(tmp_path):
+    root = write(tmp_path, {"scat.toml": "stakeholder_group_cap = 3\n[caps]"})
+    scat_tools.migrate_stakeholder(root=root)
+    assert (root / "scat.toml").read_text() == "[caps]\nstakeholder = 3\n"
+
+
+def test_a_cap_key_inside_another_table_is_not_the_old_cap(tmp_path):
+    root = write(tmp_path, {"scat.toml": "[other]\nstakeholder_group_cap = 3\n"})
+    before = snapshot(root)
+    result = scat_tools.migrate_stakeholder(root=root)
+    assert result.ok and snapshot(root) == before

@@ -60,7 +60,8 @@ def reindex(data: bytes) -> bytes:
 
 def recap(data: bytes) -> bytes | None:
     """`scat.toml` with the cap moved into `[caps]`; None when it has no old cap key."""
-    m = _CAP_LINE.search(data)
+    first_table = _TABLE_HEADER.search(data)
+    m = _CAP_LINE.search(data, 0, first_table.start() if first_table else len(data))
     if m is None:
         return None
     nl = b"\r\n" if m.group(2) else b"\n"
@@ -70,6 +71,8 @@ def recap(data: bytes) -> bytes | None:
     rest = data[:start] + data[end:]
     header = _CAPS_HEADER.search(rest)
     if header:
+        if rest[header.end() : header.end() + 1] != b"\n":
+            rest += nl  # the header is the last line and has no newline
         at = header.end() + (1 if rest[header.end() : header.end() + 1] == b"\n" else 0)
         return rest[:at] + entry + nl + rest[at:]
     if rest and not rest.endswith(b"\n"):

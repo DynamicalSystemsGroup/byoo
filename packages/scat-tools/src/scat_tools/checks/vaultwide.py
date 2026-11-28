@@ -2,6 +2,7 @@
 (contract section 10)."""
 
 import re
+import tomllib
 
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import Ctx, vault_rule
@@ -90,6 +91,13 @@ def cap_config(ctx: Ctx):
     return [ctx.problem("SCAT-CAP-CONFIG", FILE, WHERE, what, fix, on=KEY)]
 
 
+def _old_cap_key(path) -> bool:
+    try:
+        return "stakeholder_group_cap" in tomllib.loads(path.read_text(encoding="utf-8"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+        return False
+
+
 @vault_rule
 def old_shape(ctx: Ctx):
     """A vault that still names the S layer `group` is refused, and the fix is the migration (nothing reads it)."""
@@ -101,11 +109,7 @@ def old_shape(ctx: Ctx):
         found.append("pages of `type: group`")
     if (root / "index" / "group.base").is_file():
         found.append("the index file `index/group.base`")
-    if (root / FILE).is_file() and re.search(
-        r"^\s*stakeholder_group_cap\s*=",
-        (root / FILE).read_text(encoding="utf-8", errors="replace"),
-        re.MULTILINE,
-    ):
+    if (root / FILE).is_file() and _old_cap_key(root / FILE):
         found.append("the key `stakeholder_group_cap` in scat.toml")
     if not found:
         return []
