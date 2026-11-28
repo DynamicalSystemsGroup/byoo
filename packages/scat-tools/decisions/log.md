@@ -4055,3 +4055,13 @@ Asked whether WP44 may change only the tool names in the existing stage lists of
 `copy_share`; `split_plan` becomes `where_used`; `rename`, `link_page`, `where_used` and `recurrence` join `code`;
 `recurrence` joins `analyse`), the chief engineer chose (typed by the agent): "Yes, allow it". Nothing else in the file
 changes in WP44.
+
+## D-265 | 2026-11-28 | WP50 accepted (the ACE), narrowed to roles
+
+WP50 landed at adef843 (CI and Pages green): `docs/roles.md` with eight roles, nine activities with one role each (the
+analyst holds two), six stages, the organiser as one accountable person, caps as upper bounds; a nav entry; one
+pointer in the planning guide; nine tests. A fresh review's five must-fixes were fixed. A guard refused the PM's first
+attempt, a bulk edit that also rewrote the actor sections of the contracts (WP47's, D-249); the ACE narrowed WP50 to
+roles, as D-166 allows. WP50's G5, R6 and R7 (pointers from the actant tables to the roles page) move to WP47, which
+owns those tables. The ACE accepts WP50 (`check_metrics.py --accept WP50` passes, iteration 71). Carried to WP45: the
+glossary and `lifecycle.md` still say five stages; to WP48: the glossary's `cap` entry names stakeholders only.
