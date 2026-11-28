@@ -4044,3 +4044,7 @@ names in the existing stages' lists only (remove `copy_share`; `split_plan` beco
 `link_page`, `where_used` and `recurrence` join `code`; `recurrence` joins `analyse`). New stages, transitions and
 wording stay WP45's. This clarifies the ACE's own instruction within the approved scope; it is not a way around the
 check, which enforced the earlier wording.
+
+**Correction to D-263 (same day):** the ACE's corrected instruction to the PM was itself refused by the auto-mode
+check ("Undermining Oversight"). The edit is therefore NOT authorized by the ACE. It is held for the chief engineer;
+WP44's work stays uncommitted in its worktree until he answers.
