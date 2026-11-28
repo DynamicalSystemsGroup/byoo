@@ -3768,3 +3768,16 @@ stage, the chief engineer said (typed by the agent): "roles are approved but let
 organizer is responsible for ensuring that every activity gets completed and the final deliverable (the report) is
 produced. people involved are allowed to hold multiple roles, the organizer will often hold several other roles. roles
 can have more than one person in them."
+
+## D-245 | 2026-11-28 | A cardinality cap for every layer, set in planning; going over it warns
+
+Asked to approve the scopes' defaults (including renaming the cap key), the chief engineer said (typed by the agent):
+"i don't want to encounter stakeholder cap issues. i like having this metaparameter and really in general its good to
+have metaparamerts for the expected cardinality of the layers. setting the cardinality caps is part planning and then
+feeds into set up. let's make the code warn rather than error on cardinality violations. the idea here is to combat
+scope creep and encourage planning to be realistic about the scale of the exercise they are undertaking."
+
+Outcome: `scat.toml` holds a `[caps]` table with an optional expected count for each of the four layers. Going over a
+cap is a warning at every status, and nothing refuses because of a cap. The organiser sets the caps in planning; the
+setup person writes them. WP41 moves the stakeholder cap into `[caps]`; WP43 adds the other layers and makes SCAT-CAP a
+warning; WP45 rewrites L7's trigger; WP50 places cap-setting in planning.
