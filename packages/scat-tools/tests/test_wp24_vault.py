@@ -1,6 +1,6 @@
 """WP24-G6: the test vault in three copies (one per attribution mode) is conformant, the copies agree in nodes, edges
 and narrative text, and the seeded structure is present: nodes linked by many narratives, a synonym pair, a decoy
-pair, a duplicate-row seed, a done narrative on a merge's `a`, stubs, copied and synthesised node pages, and one group
+pair, a duplicate-row seed, a done narrative on a merge's `a`, stubs, copied and synthesised node pages, and one stakeholder
 used in two senses."""
 
 from collections import Counter
@@ -56,10 +56,12 @@ def test_loads_with_the_cap(mode, graphs):
     # so it links no node and is excluded (SCAT-UNCODED)
     assert gr.ok and not gr.unreadable
     assert [e.narrative for e in gr.excluded] == ["the-data-set-and-the-two-layers"]
-    assert len(gr.nodes["group"]) == 4
+    assert len(gr.nodes["stakeholder"]) == 4
     assert (VAULT / mode / "scat.toml").read_text().splitlines() == [
         f'attribution = "{mode}"',
-        "stakeholder_group_cap = 4",
+        "",
+        "[caps]",
+        "stakeholder = 4",
     ]
 
 
@@ -96,7 +98,7 @@ def test_size(g):
 
 def test_nodes_linked_by_many_narratives(g):
     hubs = {
-        "ethnographers": "group",
+        "ethnographers": "stakeholder",
         "closing-the-loop": "concern",
         "participatory-consent-feature": "affordance",
         "telescope": "technology",
@@ -187,7 +189,7 @@ def test_stubs_and_descriptions(g):
         )
 
 
-def test_homonym_group(g):
+def test_homonym_stakeholder(g):
     texts = {
         n: (VAULT / "disallowed" / "narrative" / f"{n}.md").read_text()
         for n in ("members-as-the-site-sees-them", "member-organisations-and-the-renewal")

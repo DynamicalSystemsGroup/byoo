@@ -11,7 +11,7 @@ import pytest
 from mcputil import call, offer, put_stage, serve, with_session
 
 VAULT = Path(__file__).parents[2] / "research" / "node-pages" / "vault" / "required"
-NODE_FOLDERS = ("group", "concern", "affordance", "technology")
+NODE_FOLDERS = ("stakeholder", "concern", "affordance", "technology")
 NARRATIVE = "consent-emoji-at-the-spring-forum"
 EXISTING = {"from_node": "ethnographers", "to_node": "attention-limit-on-participation"}
 

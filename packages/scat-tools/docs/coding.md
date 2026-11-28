@@ -9,7 +9,7 @@ provider: none
 
 Coding means linking the nodes a narrative names and recording the edges it tells, on the narrative's own page.
 
-A **narrative** is one story drawn from your field notes, kept on one page. Coding is the step where that story becomes part of the graph. You write the account, link each group, concern, affordance or technology where the account names it, and add one row to the page's `Edges told` table for each edge the account tells. The tool checks the result and tells you in plain words what still disagrees. Nothing is copied to a second page: you code in the same page you wrote the account in. The [home page](index.md) defines the four node types, and the [terms](reference/terms.md) page defines every other word used here.
+A **narrative** is one story drawn from your field notes, kept on one page. Coding is the step where that story becomes part of the graph. You write the account, link each stakeholder, concern, affordance or technology where the account names it, and add one row to the page's `Edges told` table for each edge the account tells. The tool checks the result and tells you in plain words what still disagrees. Nothing is copied to a second page: you code in the same page you wrote the account in. The [home page](index.md) defines the four node types, and the [terms](reference/terms.md) page defines every other word used here.
 
 ## What this path needs
 
@@ -26,21 +26,21 @@ There is no account, key, server or assistant. You write every word, and the too
 
 The example codes one narrative in the template vault, `groups-under-a-cap-pitch`: it adds one link and one row to the `Edges told` table, then runs the check until the tool says there is no problem. The same four steps of the [coding loop](#the-coding-loop) apply on every narrative.
 
-1. **In Obsidian:** open the vault folder as a vault (Manage vaults, then Open next to Open folder as vault), and see the folders `affordance`, `concern`, `group`, `index`, `narrative` and `technology` in the left pane.
+1. **In Obsidian:** open the vault folder as a vault (Manage vaults, then Open next to Open folder as vault), and see the folders `affordance`, `concern`, `stakeholder`, `index`, `narrative` and `technology` in the left pane.
 
 2. **In Obsidian:** open `narrative/groups-under-a-cap-pitch` and read it, so that you have the account and the two rows of its `Edges told` table in front of you.
 
 3. **In Obsidian:** change the `status` property from `done` to `draft`, so that you can edit a `done` narrative; the check runs on it again when you set `done` at the end.
 
-4. **In Obsidian:** link a node where the account names it. In the last bullet of the account, the one that begins "Reason given", turn the words "the people in the data" into a link to the group `workshop-participants`:
+4. **In Obsidian:** link a node where the account names it. In the last bullet of the account, the one that begins "Reason given", turn the words "the people in the data" into a link to the stakeholder `workshop-participants`:
 
     ```text
     - Reason given: [[workshop-participants|the people in the data]] are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].
     ```
 
-    The account now links a group where it names one.
+    The account now links a stakeholder where it names one.
 
-5. **In Obsidian:** add one row at the foot of the `Edges told` table, so that the account tells that this group holds a concern:
+5. **In Obsidian:** add one row at the foot of the `Edges told` table, so that the account tells that this stakeholder holds a concern:
 
     ```text
     | [[workshop-participants]] | holds | [[anonymity]] | They appear only as groups, so no individual is identifiable. |
@@ -88,15 +88,15 @@ The rest of this page is the reference for every step above: what the pages are,
 - A vault set up as in [Getting started](getting-started.md): the folder holds `scat.toml`, and `uv sync` has run. For a trial, a plain clone of the template works with no sign-in: `git clone https://github.com/DynamicalSystemsGroup/scat-template`. In Terminal, go into the vault folder with `cd` and its name (for a clone, `cd scat-template`) before any `uv` command.
 - Obsidian 1.9 or later, with the vault open. The index pages are Obsidian Bases, which older versions do not show.
 - Field notes from a session, as in [Facilitating scenarios](facilitate-scenarios.md) or [Facilitating architectures](facilitate-architectures.md). In hand, you need a few plain sentences of notes, written as they were told.
-- Your groups, planned in the [planning guide](planning.md) and named by role. A group is a role, never a person: the vault holds at most the cap of groups set in `scat.toml`.
+- Your stakeholders, planned in the [planning guide](planning.md) and named by role. A stakeholder is a role, never a person: the vault holds at most the cap of stakeholders set in `scat.toml`.
 - To follow along, type the commands in a copy of the template vault, so you lose nothing. The worked example is a small community tool library.
 
 ## What the pages are
 
 | Page type | Folder | What it holds | Who writes it |
 |---|---|---|---|
-| `group` | `group/` | a group, named by role | you, or `scat stub` |
-| `concern` | `concern/` | what a group cares about | you, or `scat stub` |
+| `stakeholder` | `stakeholder/` | a stakeholder, named by role | you, or `scat stub` |
+| `concern` | `concern/` | what a stakeholder cares about | you, or `scat stub` |
 | `affordance` | `affordance/` | what a tool or arrangement lets someone do | you, or `scat stub` |
 | `technology` | `technology/` | the thing that provides an affordance | you, or `scat stub` |
 | `narrative` | `narrative/` | one account, with the table of edges it tells | you, or `scat stub --type narrative NAME` |
@@ -107,7 +107,7 @@ An **edge** is no page. It is one row of a narrative's `Edges told` table, and t
 
 | Edge type | Name it as | The `from` node is a | The `to` node is a |
 |---|---|---|---|
-| `holds` | `holds` | `group` | `concern` |
+| `holds` | `holds` | `stakeholder` | `concern` |
 | `is addressed by` | `addressed-by` | `concern` | `affordance` |
 | `is provided by` | `provided-by` | `affordance` | `technology` |
 
@@ -140,7 +140,7 @@ On the chat path, the server never moves a page into or out of `done`, so the as
 
 ## Where narratives and their edges come from
 
-Everything starts in the field notes, and only you read them. You turn what a session told into one narrative page, with `scat stub` making the empty page and you writing the account. The narrative is where each edge comes from: a row of its `Edges told` table says "this account tells that a group holds that concern". There is no other place an edge is written, and no page to open for one.
+Everything starts in the field notes, and only you read them. You turn what a session told into one narrative page, with `scat stub` making the empty page and you writing the account. The narrative is where each edge comes from: a row of its `Edges told` table says "this account tells that a stakeholder holds that concern". There is no other place an edge is written, and no page to open for one.
 
 A narrative that links at least one node page, in a row of its table or in its account, is read into the graph and the views. Until it does, the graph and every view leave it out, and `scat check` and the views name it (their messages say "excluded") and say how to include it: link one node page. A new stub is left out until you link a node.
 
@@ -224,7 +224,7 @@ does not link it (`SCAT-MENTION`), add the line `link_suggestions = true` to `sc
 text and the link to write there:
 
 ```text
-warning [SCAT-MENTION] narrative/saturday-at-the-tool-library.md:9:27 text `Workshop participants`: names the group page [[workshop-participants]] but does not link it
+warning [SCAT-MENTION] narrative/saturday-at-the-tool-library.md:9:27 text `Workshop participants`: names the stakeholder page [[workshop-participants]] but does not link it
   Fix: on line 9 replace `Workshop participants` with `[[workshop-participants|Workshop participants]]`
 ```
 
@@ -315,7 +315,7 @@ Check one page, or a page and every page one link away, as here, as you go.
 
 ### 5. A link without a row
 
-The links in the account are a subset of the nodes the table holds: a node you link must be an end of a row. Here the first bullet gains a link to a second group, the project leads, which no row ends at:
+The links in the account are a subset of the nodes the table holds: a node you link must be an end of a row. Here the first bullet gains a link to a second stakeholder, the project leads, which no row ends at:
 
 ```text
 - Saturday, desk opens at 9. Three people ask for the same drill, and the [[project-leads|project leads]] hear of it.
@@ -353,7 +353,7 @@ Now the account links `project-leads` and the concern `tools-come-back-in-good-o
 ```text
 $ uv run scat fingerprint saturday-at-the-tool-library --candidates
 fingerprint saturday-at-the-tool-library (scenario, draft)
-  group
+  stakeholder
     project-leads [done]
     workshop-participants [done]
   concern
@@ -399,8 +399,8 @@ done         narrative/saturday-at-the-tool-library.md
 stub         affordance/sign-out-sheet.md
 done         concern/anonymity.md
 stub         concern/tools-come-back-in-good-order.md
-done         group/project-leads.md
-done         group/workshop-participants.md
+done         stakeholder/project-leads.md
+done         stakeholder/workshop-participants.md
 2 stub, 4 done
 ```
 
@@ -585,7 +585,7 @@ warning [SCAT-DRAFT-END-NOLINK] narrative/monday-at-the-desk.md:16:39 row 1 cell
   Fix, choose one:
     1. replace `late-returns` with `[[late-returns]]`
     2. delete the row
-warning [SCAT-DRAFT-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a group to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a group page
+warning [SCAT-DRAFT-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
   Fix, choose one:
     1. swap the two ends: replace `[[late-returns]] | [[workshop-participants]]` with `[[workshop-participants]] | [[late-returns]]`
     2. delete the row
@@ -606,7 +606,7 @@ refused [SCAT-DONE-REFUSED] narrative/monday-at-the-desk.md: 3 error(s) would st
     Fix, choose one:
       1. replace `late-returns` with `[[late-returns]]`
       2. delete the row
-  error [SCAT-DONE-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a group to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a group page
+  error [SCAT-DONE-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
     Fix, choose one:
       1. swap the two ends: replace `[[late-returns]] | [[workshop-participants]]` with `[[workshop-participants]] | [[late-returns]]`
       2. delete the row
@@ -805,7 +805,7 @@ Every check prints the vault's attribution mode first. The template's own exampl
 
 ### Stub: make a page
 
-`stub` makes one page of the type you name (`group`, `concern`, `affordance`, `technology` or `narrative`, and `contributor` where the vault's attribution mode is `required` or `optional`) with `status: stub`. It refuses a name that is taken, a name that is not legal (lower-case letters, digits and single hyphens), a new group that would go over the cap, and a contributor page in a `disallowed` vault.
+`stub` makes one page of the type you name (`stakeholder`, `concern`, `affordance`, `technology` or `narrative`, and `contributor` where the vault's attribution mode is `required` or `optional`) with `status: stub`. It refuses a name that is taken, a name that is not legal (lower-case letters, digits and single hyphens), a new stakeholder that would go over the cap, and a contributor page in a `disallowed` vault.
 
 === "Python (REPL)"
 
@@ -948,7 +948,7 @@ An index page lists the pages of one type. It is an Obsidian Base, `index/<type>
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
 
     unchanged index/concern.base
 
@@ -966,7 +966,7 @@ An index page lists the pages of one type. It is an Obsidian Base, `index/<type>
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
 
     unchanged index/concern.base
 
@@ -1023,7 +1023,7 @@ git commit -m "Code the notes from my first session"
 git push
 ```
 
-Run `git status` first and read the list: it shows what the commit will hold. `git add .` stages every change in the folder that git does not ignore, so it also stages a drawing such as `fingerprint.png` and a plan file such as `plan.txt`, not only the model. To leave such a file out, name the files you want instead (`git add narrative group concern affordance technology`) or list the file in `.gitignore`; to keep it, do nothing and it goes into the commit with the rest. If the list holds any other change you did not mean to make, sort that out before you go on. Commit when the whole-vault check ends with zero errors. If `git status` says there is nothing to commit, your work is already saved: go on to `git push`, or to the lock below.
+Run `git status` first and read the list: it shows what the commit will hold. `git add .` stages every change in the folder that git does not ignore, so it also stages a drawing such as `fingerprint.png` and a plan file such as `plan.txt`, not only the model. To leave such a file out, name the files you want instead (`git add narrative stakeholder concern affordance technology`) or list the file in `.gitignore`; to keep it, do nothing and it goes into the commit with the rest. If the list holds any other change you did not mean to make, sort that out before you go on. Commit when the whole-vault check ends with zero errors. If `git status` says there is nothing to commit, your work is already saved: go on to `git push`, or to the lock below.
 
 ## Lock a version
 
@@ -1053,7 +1053,7 @@ Date:   Wed Nov 25 05:25:20 2026 -0500
  affordance/sign-out-sheet.md              |   5 +++++
  concern/tools-come-back-in-good-order.md  |   5 +++++
  fingerprint.png                           | Bin 0 -> 22130 bytes
- group/workshop-participants.md            |   5 +++++
+ stakeholder/workshop-participants.md            |   5 +++++
  narrative/saturday-at-the-tool-library.md |  21 +++++++++++++++++++++
  5 files changed, 36 insertions(+)
 ```
@@ -1088,5 +1088,5 @@ Keep the reference close:
 - [The flow](flow.md): where coding sits between capture and analysis.
 - [Coding paths](coding-paths.md): coding with an assistant, in [an AI chatbot](chat-path.md) (with its [leave no trace](leave-no-trace.md) variant), [an AI IDE](ide.md) or [a local LLM](local-llm.md).
 - [Facilitating scenarios](facilitate-scenarios.md) and [Facilitating architectures](facilitate-architectures.md): collect the next round of notes.
-- [Planning](planning.md): revisit your groups before the next workshop.
+- [Planning](planning.md): revisit your stakeholders before the next workshop.
 - [Home](index.md)

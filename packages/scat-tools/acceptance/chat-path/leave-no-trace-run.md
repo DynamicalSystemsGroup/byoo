@@ -30,7 +30,7 @@ ordinary sessions stop and restart SCAT Chat and keep the chat's entry, skill an
 
 | ID | Finding | Kind |
 |---|---|---|
-| L1 | **Blocking, fixed by restarting:** SCAT Chat reused the vault it remembered from 25 November without asking; the window does not say which vault is mounted, and the only way to choose again is the command `change-vault`, which a coder with no terminal cannot run. Found only because the tool refused a fourth group and listed the old vault's groups. | Launcher defect (C10) |
+| L1 | **Blocking, fixed by restarting:** SCAT Chat reused the vault it remembered from 25 November without asking; the window does not say which vault is mounted, and the only way to choose again is the command `change-vault`, which a coder with no terminal cannot run. Found only because the tool refused a fourth stakeholder and listed the old vault's stakeholders. | Launcher defect (C10) |
 | L2 | The walkthrough's step 2 says "open the app" but not what SCAT Chat is or where it is; the built app is in the repository's `deploy/build`, not in Applications. | Docs, packaging (C10) |
 | L3 | The launcher window cannot be minimised; it has Copy key but no Copy address; it does not say it is the MCP server or show its status; it flickers when the key is copied. | Launcher (C10) |
 | L4 | The chat's server form has a required "I trust this application" consent and a header-format choice; the walkthrough mentions neither. The new entry stays unconnected until Connect is clicked; the walkthrough has no Connect step or check. | Docs |

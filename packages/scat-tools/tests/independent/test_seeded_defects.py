@@ -200,7 +200,7 @@ def _(v, st):
 FIVE = (
     "`type: affordance`",
     "`type: concern`",
-    "`type: group`",
+    "`type: stakeholder`",
     "`type: narrative`",
     "`type: technology`",
 )
@@ -765,7 +765,7 @@ def _(v, st):
         "Fix, choose one:",
         [
             stub_opt("phantom-tool", k)
-            for k in ("group", "concern", "affordance", "technology", "narrative")
+            for k in ("stakeholder", "concern", "affordance", "technology", "narrative")
         ]
         + [_plain("phantom-tool")],
     )
@@ -783,7 +783,7 @@ def _(v, st):
         ["on line 9 replace `[[safety-briefings]]` with `[[safety-briefing]]`"]
         + [
             stub_opt("safety-briefings", k)
-            for k in ("group", "concern", "affordance", "technology", "narrative")
+            for k in ("stakeholder", "concern", "affordance", "technology", "narrative")
         ]
         + [_plain("safety-briefings")],
     )
@@ -802,13 +802,13 @@ def _(v, st):
     )
     _body(v, "See [[ghost-row]].")
     e = _dang("ghost-row")
-    e.fix = ("Fix, choose one:", [stub_opt("ghost-row", "group"), _plain("ghost-row")])
+    e.fix = ("Fix, choose one:", [stub_opt("ghost-row", "stakeholder"), _plain("ghost-row")])
     return [e, Exp("SCAT-DRAFT-END-NOPAGE", W_, "narrative/other-day.md", "row 1 cell `from`")]
 
 
-@seed("DANGLING-group-at-cap", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
+@seed("DANGLING-stakeholder-at-cap", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
 def _(v, st):
-    v.write("scat.toml", "attribution = 'disallowed'\nstakeholder_group_cap = 2\n")
+    v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n")
     v.write(
         "narrative/other-day.md",
         '---\ntype: narrative\nstatus: draft\ntitle: "Other day"\ndescription: "d"\ntimeframe: past\n---\n\n## Edges told\n\n'
@@ -820,9 +820,9 @@ def _(v, st):
     _body(v, "See [[ghost-row]].")
     e = _dang("ghost-row")
     e.fix_has = (
-        "the vault is at its cap of 2 groups, so a new group page would break SCAT-CAP; choose an existing group",
+        "the vault is at its cap of 2 stakeholders, so a new stakeholder page would break SCAT-CAP; choose an existing stakeholder",
     )
-    e.fix_lacks = ("--type group",)
+    e.fix_lacks = ("--type stakeholder",)
     return [
         e,
         Exp(
@@ -830,7 +830,7 @@ def _(v, st):
             W_,
             "narrative/other-day.md",
             "row 1 cell `from`",
-            fix_lacks=("--type group",),
+            fix_lacks=("--type stakeholder",),
         ),
     ]
 
@@ -858,7 +858,7 @@ def _(v, st):
     e.what = re.compile(r"is not a legal page name")
     e.fix_has = tuple(
         f"replace `[[Safety briefing]]` with `[[safety-briefing]]`, then run `scat stub safety-briefing --type {k}`"
-        for k in ("group", "concern", "affordance", "technology", "narrative")
+        for k in ("stakeholder", "concern", "affordance", "technology", "narrative")
     ) + (_plain("Safety briefing"),)
     return [e]
 
@@ -871,7 +871,7 @@ def _(v, st):
     e.what = re.compile(r"notes\.md exists but has no `type`, so it is not a page")
     e.fix_has = (
         "put these lines in a block between two `---` lines at the very top of notes.md",
-        "`type: group`",
+        "`type: stakeholder`",
         "`status: stub`",
         '`title: "Notes"`',
     )
@@ -885,7 +885,7 @@ def _(v, st):
     e = _dang("notes")
     e.fix_has = (
         "add these lines to the frontmatter of notes.md",
-        "`type: group`",
+        "`type: stakeholder`",
         "`status: stub`",
     )
     e.fix_lacks = ("title:",)
@@ -929,25 +929,25 @@ def _(v, st):
 # ======================================================================================= cap
 @seed("CAP-four-over-three", ALL)
 def _(v, st):
-    put(v, "group", "elders", "Elders")
-    put(v, "group", "neighbours", "Neighbours")
+    put(v, "stakeholder", "elders", "Elders")
+    put(v, "stakeholder", "neighbours", "Neighbours")
     return [
         Exp(
             "SCAT-CAP",
             E_,
             "scat.toml",
-            "field `stakeholder_group_cap`",
-            re.compile(r"^the vault holds 4 group pages, over the cap of 3: .*borrowers.*"),
+            "field `caps.stakeholder`",
+            re.compile(r"^the vault holds 4 stakeholder pages, over the cap of 3: .*borrowers.*"),
             fix=(
                 "Fix, choose one:",
                 [
                     (
-                        "cluster 1 group(s) into the others, by shared standpoint: move their standpoints "
-                        "into another group's `description`, change every link to them to point at that "
-                        "group, and delete those pages"
+                        "cluster 1 stakeholder(s) into the others, by shared standpoint: move their standpoints "
+                        "into another stakeholder's `description`, change every link to them to point at that "
+                        "stakeholder, and delete those pages"
                     ),
                     (
-                        "or, only if the plan allows more groups, write `stakeholder_group_cap = 4` in "
+                        "or, only if the plan allows more stakeholders, write `stakeholder = 4` under `[caps]` in "
                         "scat.toml (the cap protects against identifying individuals)"
                     ),
                 ],
@@ -958,28 +958,28 @@ def _(v, st):
 
 @seed("CAP-at-the-cap-is-fine", ("draft",))
 def _(v, st):
-    put(v, "group", "elders", "Elders")
+    put(v, "stakeholder", "elders", "Elders")
     return []
 
 
-@seed("CAP-stub-group-counts", ("draft",))
+@seed("CAP-stub-stakeholder-counts", ("draft",))
 def _(v, st):
-    put(v, "group", "elders", "Elders", "stub", None)
-    put(v, "group", "neighbours", "Neighbours", "stub", None)
+    put(v, "stakeholder", "elders", "Elders", "stub", None)
+    put(v, "stakeholder", "neighbours", "Neighbours", "stub", None)
     return [
         Exp(
             "SCAT-CAP",
             E_,
             "scat.toml",
-            "field `stakeholder_group_cap`",
+            "field `caps.stakeholder`",
             re.compile(r"over the cap of 3"),
         )
     ]
 
 
-CFG = "field `stakeholder_group_cap`"
+CFG = "field `caps.stakeholder`"
 SLOT_FIX = (
-    "`stakeholder_group_cap = <number you choose>` (author) in scat.toml; choose a whole number of 1 or more",
+    "`stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more",
 )
 
 
@@ -998,7 +998,7 @@ def _(v, st):
 
 @seed("CAP-CONFIG-broken-line", ("draft",))
 def _(v, st):
-    return _cfg(v, "stakeholder_group_cap = = 3\n", re.compile(r"^the file is not valid TOML: .+"))
+    return _cfg(v, "[caps]\nstakeholder = = 3\n", re.compile(r"^the file is not valid TOML: .+"))
 
 
 @seed("CAP-CONFIG-key-missing", ("draft",))
@@ -1010,9 +1010,9 @@ def _(v, st):
 def _(v, st):
     return _cfg(
         v,
-        'attribution = "disallowed"\nstakeholder_group_cap = "three"\n',
+        'attribution = "disallowed"\n\n[caps]\nstakeholder = "three"\n',
         re.compile(r"^the value `.*three.*` is not a TOML integer of 1 or more$"),
-        ("replace the line `stakeholder_group_cap = ",) + SLOT_FIX,
+        ("replace the line `stakeholder = ",) + SLOT_FIX,
     )
 
 
@@ -1020,7 +1020,7 @@ def _(v, st):
 def _(v, st):
     return _cfg(
         v,
-        "attribution = 'disallowed'\nstakeholder_group_cap = 0\n",
+        "attribution = 'disallowed'\n\n[caps]\nstakeholder = 0\n",
         "the value `0` is not a TOML integer of 1 or more",
     )
 
@@ -1029,7 +1029,7 @@ def _(v, st):
 def _(v, st):
     return _cfg(
         v,
-        "attribution = 'disallowed'\nstakeholder_group_cap = 2.5\n",
+        "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2.5\n",
         "the value `2.5` is not a TOML integer of 1 or more",
     )
 
@@ -1038,7 +1038,7 @@ def _(v, st):
 def _(v, st):
     return _cfg(
         v,
-        "attribution = 'disallowed'\nstakeholder_group_cap = 3.0\n",
+        "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3.0\n",
         "the value `3.0` is not a TOML integer of 1 or more",
     )
 
@@ -1057,14 +1057,14 @@ def _mode(v, text, what, fixhas=MODE_FIX):
 
 @seed("MODE-CONFIG-key-missing", ("draft",))
 def _(v, st):
-    return _mode(v, "stakeholder_group_cap = 3\n", "the key is missing")
+    return _mode(v, "[caps]\nstakeholder = 3\n", "the key is missing")
 
 
 @seed("MODE-CONFIG-unknown", ("draft",))
 def _(v, st):
     return _mode(
         v,
-        'attribution = "public"\nstakeholder_group_cap = 3\n',
+        'attribution = "public"\n\n[caps]\nstakeholder = 3\n',
         'the value `"public"` is not one of `required`, `optional`, `disallowed`',
         ("replace the line `attribution = ",) + MODE_FIX,
     )
@@ -1074,7 +1074,7 @@ def _(v, st):
 def _(v, st):
     return _mode(
         v,
-        "attribution = 3\nstakeholder_group_cap = 3\n",
+        "attribution = 3\n\n[caps]\nstakeholder = 3\n",
         "the value `3` is not one of `required`, `optional`, `disallowed`",
     )
 
@@ -1083,7 +1083,7 @@ def _attr(v, mode, field, pages=("ada-quill",)):
     """The fixture narrative in a vault of `mode`, with `field` (a frontmatter line, or None) added; the named
     contributor pages are written where the mode allows them."""
     v.write(
-        "scat.toml", f"attribution = '{mode}'\nstakeholder_group_cap = 3\nlink_suggestions = true\n"
+        "scat.toml", f"attribution = '{mode}'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n"
     )
     if field:
         v.edit(NF, "timeframe: past\n", f"timeframe: past\n{field}\n")
@@ -1237,7 +1237,7 @@ def _(v, st):
 def _(v, st):
     v.write(
         "scat.toml",
-        'attribution = "disallowed"\nstakeholder_group_cap = 3\nlink_suggestions = "yes"\n',
+        'attribution = "disallowed"\nlink_suggestions = "yes"\n\n[caps]\nstakeholder = 3\n',
     )
     what = 'the value `"yes"` is not a TOML boolean, `true` or `false`'
     return [
@@ -1248,6 +1248,25 @@ def _(v, st):
             "field `link_suggestions`",
             what,
             fix_has=("`link_suggestions = true`", "`link_suggestions = false`"),
+        )
+    ]
+
+
+@seed("OLD-SHAPE-index-file", ("draft",))
+def _(v, st):
+    v.write("index/group.base", 'filters:\n  and:\n    - note.type == "group"\n')
+    what = (
+        "the vault is in the old shape, which names the stakeholder layer `group`: "
+        "it has the index file `index/group.base`"
+    )
+    return [
+        Exp(
+            "SCAT-OLD-SHAPE",
+            E_,
+            "scat.toml",
+            "vault shape",
+            what,
+            fix_has=("`scat migrate-stakeholder`",),
         )
     ]
 
@@ -1720,7 +1739,7 @@ def _(v, st):
             where="row 1",
             line=15,
             col=1,
-            what="`holds` joins a group to a concern, but [[quick-checkout]] is a concern page, and [[borrowers]] is a group page",
+            what="`holds` joins a stakeholder to a concern, but [[quick-checkout]] is a concern page, and [[borrowers]] is a stakeholder page",
             fix=(
                 "Fix, choose one:",
                 [
@@ -1743,7 +1762,7 @@ def _(v, st):
             line=15,
             col=1,
             what=re.compile(
-                r"^`holds` joins a group to a concern, but \[\[quick-checkout\]\] is a concern page, and \[\[self-checkout\]\] is an? affordance page$"
+                r"^`holds` joins a stakeholder to a concern, but \[\[quick-checkout\]\] is a concern page, and \[\[self-checkout\]\] is an? affordance page$"
             ),
             fix=("Fix, choose one:", ["replace `holds` with `is addressed by`", "delete the row"]),
         )
@@ -1761,10 +1780,10 @@ def _(v, st):
             line=15,
             col=1,
             what=re.compile(
-                r"^`holds` joins a group to a concern, but \[\[self-checkout\]\] is an? affordance page$"
+                r"^`holds` joins a stakeholder to a concern, but \[\[self-checkout\]\] is an? affordance page$"
             ),
             fix_has=(
-                "none of the three edge types joins a group to an affordance: tell it as two rows through a node between them",
+                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows through a node between them",
                 "delete the row",
             ),
         )
@@ -1780,7 +1799,7 @@ def _(v, st):
             st,
             where="row 1",
             line=15,
-            what="`holds` joins a group to a concern, but [[borrowers]] is a group page",
+            what="`holds` joins a stakeholder to a concern, but [[borrowers]] is a stakeholder page",
         ),
         Exp("SCAT-DRAFT-END-NOPAGE", W_, NF, "row 1 cell `from`"),
     ]
@@ -1965,17 +1984,17 @@ def _(v, st):
 
 @seed("END-NOLINK-b-new-name", ("draft",))
 def _(v, st):
-    _row(v, "| New group | holds | [[quick-checkout]] | |")
+    _row(v, "| New stakeholder | holds | [[quick-checkout]] | |")
     return [
         _end(
             "END-NOLINK",
             st,
             "from",
             col=3,
-            what="`New group` is not a link; each end of a row is one link, `[[page-name]]`",
+            what="`New stakeholder` is not a link; each end of a row is one link, `[[page-name]]`",
             fix_has=(
-                "replace `New group` with `[[borrowers]]`",
-                "replace `New group` with `[[new-group]]`, then run `scat stub new-group --type group`",
+                "replace `New stakeholder` with `[[borrowers]]`",
+                "replace `New stakeholder` with `[[new-stakeholder]]`, then run `scat stub new-stakeholder --type stakeholder`",
                 "delete the row",
             ),
         )
@@ -2064,7 +2083,7 @@ def _(v, st):
             "from",
             col=3,
             what="[[ghost]] does not reach a page (no page is named ghost)",
-            fix=("Fix, choose one:", [stub_opt("ghost", "group"), "delete the row"]),
+            fix=("Fix, choose one:", [stub_opt("ghost", "stakeholder"), "delete the row"]),
         )
     ]
 
@@ -2082,7 +2101,7 @@ def _(v, st):
                 "Fix, choose one:",
                 [
                     "replace `[[borrower]]` with `[[borrowers]]`",
-                    stub_opt("borrower", "group"),
+                    stub_opt("borrower", "stakeholder"),
                     "delete the row",
                 ],
             ),
@@ -2102,7 +2121,7 @@ def _(v, st):
                 r"^\[\[Safety briefing\]\] does not reach a page \(.*not a legal page name"
             ),
             fix_has=(
-                "replace `[[Safety briefing]]` with `[[safety-briefing]]`, then run `scat stub safety-briefing --type group`",
+                "replace `[[Safety briefing]]` with `[[safety-briefing]]`, then run `scat stub safety-briefing --type stakeholder`",
                 "delete the row",
             ),
         )
@@ -2121,24 +2140,24 @@ def _(v, st):
             what=re.compile(r"notes\.md exists but has no `type`, so it is not a page"),
             fix_has=(
                 "put these lines in a block between two `---` lines at the very top of notes.md",
-                "`type: group`",
+                "`type: stakeholder`",
                 "delete the row",
             ),
         )
     ]
 
 
-@seed("END-NOPAGE-group-at-cap", ("draft",))
+@seed("END-NOPAGE-stakeholder-at-cap", ("draft",))
 def _(v, st):
-    v.write("scat.toml", "attribution = 'disallowed'\nstakeholder_group_cap = 2\n")
+    v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n")
     _row(v, "| [[ghost]] | holds | [[quick-checkout]] | |")
     return [
         _end(
             "END-NOPAGE",
             st,
             "from",
-            fix_has=("the vault is at its cap of 2 groups",),
-            fix_lacks=("--type group",),
+            fix_has=("the vault is at its cap of 2 stakeholders",),
+            fix_lacks=("--type stakeholder",),
         )
     ]
 
@@ -2318,14 +2337,14 @@ def test_seeded_defect(make_base, fn, st, allow):
 
 
 def test_stub_options_follow_the_catalogue_order(make_base):
-    """Catalogue, inferred types (b): the five types `group`, `concern`, `affordance`, `technology`, `narrative`, in
+    """Catalogue, inferred types (b): the five types `stakeholder`, `concern`, `affordance`, `technology`, `narrative`, in
     that order, each a separate numbered exact command."""
     v = make_base("draft")
     _body(v, "See [[phantom-tool]].")
     (p,) = v.check()
     opts = [o["text"] for o in p.fix["options"]]
     keys = [re.search(r"--type (\w+)", t).group(1) for t in opts if "scat stub" in t]
-    assert keys == ["group", "concern", "affordance", "technology", "narrative"]
+    assert keys == ["stakeholder", "concern", "affordance", "technology", "narrative"]
 
 
 def test_stub_option_text_says_to_create_a_page_of_the_key(make_base):

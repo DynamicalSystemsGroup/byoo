@@ -65,20 +65,20 @@ here blocks a step, hand the step to the coder and say why.
 ## Edges told
 
 A narrative's "Edges told" table has the columns `from | type | to | note`. One row reads as a sentence: from, type, to
-(`group holds concern`). Three edge types, no others:
+(`stakeholder holds concern`). Three edge types, no others:
 
 | type | from | to |
 |---|---|---|
-| holds | group | concern |
+| holds | stakeholder | concern |
 | is addressed by | concern | affordance |
 | is provided by | affordance | technology |
 
-A row that does not read as a true sentence of this form is wrong: "group holds technology" is. The assistant SHALL propose edges in this
+A row that does not read as a true sentence of this form is wrong: "stakeholder holds technology" is. The assistant SHALL propose edges in this
 grammar, and record them with the tool.
 
 ## Kind
 
-A narrative's `kind` is optional: `scenario` (people doing things over time: groups, concerns, affordances) or
+A narrative's `kind` is optional: `scenario` (people doing things over time: stakeholders, concerns, affordances) or
 `architecture` (how parts make tools that offer affordances: concerns, affordances, technologies). When the coder asks
 for "a scenario" or "an architecture", the assistant SHOULD offer `kind`. If neither fits, leave it out. Never put it in `type`.
 
@@ -94,7 +94,7 @@ does not repeat the account. The coder decides; writing is a loop, coder-first o
 
 ## Drafting a node page
 
-When the coder asks for a node page's text (a group, concern, affordance or technology), the assistant MAY draft it:
+When the coder asks for a node page's text (a stakeholder, concern, affordance or technology), the assistant MAY draft it:
 
 1. Call `evidence` for the node, then `copy_share` for the page. Report what each returned.
 2. Draft the four parts the norms page names (`docs/norms.md`, "What a node page holds"), as text in the reply. Write

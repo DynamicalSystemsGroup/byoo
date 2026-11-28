@@ -77,8 +77,8 @@ OPTIONS = fix(
         option("exact", "run `scat set-status a draft`", command=SET_DRAFT),
         option(
             "exact",
-            "delete `group:` and its list items",
-            edits=[{"action": "delete-field", "file": "concern/a.md", "field": "group"}],
+            "delete `colour:` and its list items",
+            edits=[{"action": "delete-field", "file": "concern/a.md", "field": "colour"}],
         ),
     ],
     head="Fix, choose one:",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://scat-tools.invalid/contracts/machine-interface.schema.json",
   "title": "scat machine interface, schema_version 3",
-  "description": "The one JSON document a scat command prints with --json, and the dict a Python result's to_dict() returns. Every object allows extra fields: adding a field does not change schema_version. The set of rule ids is not enumerated here, only its pattern. Version 3 adds the `evidence` view; the layout is that of version 2 (D-088): pages are group, concern, affordance, technology and narrative; an edge is a row of a narrative table, so record-edge and remove-edge results name the edge and the rows they touched. kind is check, status, operation, view, guide or stage (guide and stage were added without a version bump: they are new kinds, and no existing document changes). A refusal, even by check or status, gives kind operation with ok false. ok is false on an error or a refusal; warnings keep it true. The exit code is 0 when ok, 1 otherwise, and 2 for a command line that cannot be read. Stdout holds exactly one document; text for humans goes to stderr. Line numbers count the file's lines, front matter included; columns count characters, from 1.",
+  "description": "The one JSON document a scat command prints with --json, and the dict a Python result's to_dict() returns. Every object allows extra fields: adding a field does not change schema_version. The set of rule ids is not enumerated here, only its pattern. Version 3 adds the `evidence` view; the layout is that of version 2 (D-088): pages are stakeholder, concern, affordance, technology and narrative; an edge is a row of a narrative table, so record-edge and remove-edge results name the edge and the rows they touched. kind is check, status, operation, view, guide or stage (guide and stage were added without a version bump: they are new kinds, and no existing document changes). A refusal, even by check or status, gives kind operation with ok false. ok is false on an error or a refusal; warnings keep it true. The exit code is 0 when ok, 1 otherwise, and 2 for a command line that cannot be read. Stdout holds exactly one document; text for humans goes to stderr. Line numbers count the file's lines, front matter included; columns count characters, from 1.",
   "oneOf": [
     { "$ref": "#/$defs/CheckResult" },
     { "$ref": "#/$defs/StatusResult" },
@@ -18,7 +18,7 @@
       "enum": ["required", "optional", "disallowed", null]
     },
     "OperationName": {
-      "description": "The command name as typed after scat (check, status, set-status, index, stub, stub-links, record-edge, remove-edge, merge, split-plan, fingerprint, edges, layered, trace, evidence, copy-share, review, attribution, export-edges, draw; draw covers the fingerprint, layered and trace drawings). New commands may appear, so the names are not enumerated.",
+      "description": "The command name as typed after scat (check, status, set-status, index, stub, stub-links, record-edge, remove-edge, merge, split-plan, migrate-stakeholder, fingerprint, edges, layered, trace, evidence, copy-share, review, attribution, export-edges, draw; draw covers the fingerprint, layered and trace drawings). New commands may appear, so the names are not enumerated.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
@@ -91,7 +91,7 @@
       "properties": {
         "path": { "$ref": "#/$defs/VaultPath" },
         "name": { "type": "string", "description": "The file name without .md." },
-        "type": { "type": ["string", "null"], "description": "The type key as written (group, concern, affordance, technology, narrative or contributor); null when there is none that is a string." },
+        "type": { "type": ["string", "null"], "description": "The type key as written (stakeholder, concern, affordance, technology, narrative or contributor); null when there is none that is a string." },
         "status": { "type": ["string", "null"], "description": "The status as written; null when missing or not a string." }
       }
     },
@@ -264,7 +264,7 @@
       "required": ["name", "type", "status"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["group", "concern", "affordance", "technology"], "description": "The layer, in layer order: group, concern, affordance, technology." },
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "The layer, in layer order: stakeholder, concern, affordance, technology." },
         "status": { "type": ["string", "null"], "description": "As written on the page." }
       }
     },
@@ -321,9 +321,9 @@
         "nodes": {
           "type": "object",
           "description": "layered: the nodes the fingerprints link, keyed by layer, in layer order.",
-          "required": ["group", "concern", "affordance", "technology"],
+          "required": ["stakeholder", "concern", "affordance", "technology"],
           "properties": {
-            "group": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "stakeholder": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "concern": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "affordance": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "technology": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } }
@@ -337,21 +337,21 @@
         "pages": { "type": "array", "items": { "$ref": "#/$defs/CopyShareEntry" }, "description": "copy-share: one entry for each node page." },
         "proposals": { "type": "array", "items": { "$ref": "#/$defs/ReviewProposal" }, "description": "review: pairs that may be one node, the largest overlap first." },
         "reread": { "type": "array", "items": { "$ref": "#/$defs/ReviewReread" }, "description": "review: pages to re-read, the fewest shared other ends first." },
-        "node_type": { "enum": ["group", "concern", "affordance", "technology"], "description": "evidence: the layer of the node." },
+        "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node." },
         "node_status": { "type": ["string", "null"], "description": "evidence: the node page's status, as written." },
         "adjacent": {
           "type": "object",
           "description": "evidence: the nodes one edge away from the node, keyed by layer, in layer order then name.",
-          "required": ["group", "concern", "affordance", "technology"],
+          "required": ["stakeholder", "concern", "affordance", "technology"],
           "properties": {
-            "group": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "stakeholder": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "concern": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "affordance": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
             "technology": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } }
           }
         },
         "direction": { "enum": ["up", "down", "both"] },
-        "up": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "trace: nodes toward the groups." },
+        "up": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "trace: nodes toward the stakeholders." },
         "down": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "trace: nodes toward the technologies." },
         "contributors": { "type": "array", "items": { "$ref": "#/$defs/ViewContributor" }, "description": "attribution: every contributor page, by name, with the narratives that name it." },
         "unattributed": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "attribution: the names of the coded narratives that name no contributor, in path order." }
@@ -403,7 +403,7 @@
       "required": ["name", "type", "status", "words", "share", "narratives"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["group", "concern", "affordance", "technology"] },
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
         "status": { "type": ["string", "null"] },
         "words": { "type": "integer", "minimum": 0 },
         "share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
@@ -415,7 +415,7 @@
       "type": "object",
       "required": ["type", "pages", "narrative_jaccard", "adjacent_jaccard", "description_cosine", "twin_rows", "shared_adjacent", "reason"],
       "properties": {
-        "type": { "enum": ["group", "concern", "affordance", "technology"] },
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
         "pages": {
           "type": "array", "minItems": 2, "maxItems": 2,
           "items": {
@@ -423,7 +423,7 @@
             "required": ["name", "type", "status", "link_texts"],
             "properties": {
               "name": { "type": "string", "minLength": 1 },
-              "type": { "enum": ["group", "concern", "affordance", "technology"] },
+              "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
               "status": { "type": ["string", "null"] },
               "link_texts": { "$ref": "#/$defs/StringList" }
             }
@@ -453,7 +453,7 @@
             "required": ["name", "type", "status", "hub"],
             "properties": {
               "name": { "type": "string", "minLength": 1 },
-              "type": { "enum": ["group", "concern", "affordance", "technology"] },
+              "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
               "status": { "type": ["string", "null"] },
               "hub": { "type": "boolean" }
             }
@@ -468,7 +468,7 @@
       "required": ["name", "type", "status", "narratives", "common_end_share", "groups", "reason"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["group", "concern", "affordance", "technology"] },
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
         "status": { "type": ["string", "null"] },
         "narratives": { "type": "integer", "minimum": 4 },
         "common_end_share": { "type": "number", "minimum": 0, "maximum": 1 },
@@ -701,7 +701,7 @@
       "properties": {
         "action": { "const": "set-field" },
         "file": { "$ref": "#/$defs/VaultPath" },
-        "field": { "type": "string", "minLength": 1 },
+        "field": { "type": "string", "minLength": 1, "description": "A front-matter field, or a key of scat.toml. In scat.toml, `caps.stakeholder` is the key `stakeholder` of the `[caps]` table." },
         "value": { "type": ["string", "integer", "number", "boolean", "array"], "description": "A JSON value; the tool writing it chooses the YAML or TOML spelling. When the page has no front matter, add a block between two --- lines. Also used for a key of scat.toml." },
         "author_slot": { "type": "string", "minLength": 1, "description": "Present when value holds a placeholder the author must replace: this is that placeholder's exact text. Never write it as is. In an array value, the placeholder is the text of one string element." }
       }

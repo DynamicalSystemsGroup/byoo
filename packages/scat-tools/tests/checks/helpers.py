@@ -110,9 +110,9 @@ def narrative(
 def base() -> dict[str, str]:
     """A small vault with a page of every type, all `done`, and no message from any rule."""
     return {
-        "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\nlink_suggestions = true\n",
-        "group/staff.md": doc("group", "Staff"),
-        "group/borrowers.md": doc("group", "Borrowers"),
+        "scat.toml": "attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n",
+        "stakeholder/staff.md": doc("stakeholder", "Staff"),
+        "stakeholder/borrowers.md": doc("stakeholder", "Borrowers"),
         "concern/safe-handling.md": doc("concern", "Safe handling"),
         "concern/quick-checkout.md": doc("concern", "Quick checkout"),
         "concern/careful-keeping.md": doc(

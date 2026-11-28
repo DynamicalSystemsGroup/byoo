@@ -5,11 +5,11 @@ from scat_tools.ops import stub, stub_links
 from scat_tools.ops.names import derive_name, name_problem, stem_of
 from scat_tools.vault import read_vault
 
-CAP3 = {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n"}
+CAP3 = {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n"}
 
 
-def group(name, title):
-    return {f"group/{name}.md": fm("group", title)}
+def stakeholder(name, title):
+    return {f"stakeholder/{name}.md": fm("stakeholder", title)}
 
 
 # names (section 2)
@@ -104,42 +104,46 @@ def test_stub_never_overwrites_an_existing_page(make_vault):
     assert (root / "concern/a.md").read_text() == fm("concern", "Mine")
 
 
-@pytest.mark.parametrize("slug", ["group", "concern", "affordance", "technology", "narrative"])
+@pytest.mark.parametrize(
+    "slug", ["stakeholder", "concern", "affordance", "technology", "narrative"]
+)
 def test_stub_every_accepted_type(make_vault, slug):
     root = make_vault(CAP3)
     assert stub("thing", slug, root=root).created == (f"{slug}/thing.md",)
     assert read_vault(root).by_name["thing"][0].type == slug
 
 
-def test_stub_refuses_a_group_over_the_cap_and_creates_nothing(make_vault, snap):
-    root = make_vault({**CAP3, **group("a", "A"), **group("b", "B"), **group("c", "C")})
+def test_stub_refuses_a_stakeholder_over_the_cap_and_creates_nothing(make_vault, snap):
+    root = make_vault(
+        {**CAP3, **stakeholder("a", "A"), **stakeholder("b", "B"), **stakeholder("c", "C")}
+    )
     before = snap(root)
-    r = stub("d", "group", root=root)
+    r = stub("d", "stakeholder", root=root)
     assert (
         not r.ok
         and "cap of 3" in str(r)
         and "SCAT-CAP" in str(r)
-        and "stakeholder_group_cap = 4" in str(r)
+        and "`stakeholder = 4` under `[caps]`" in str(r)
     )
     assert snap(root) == before
-    assert stub("d", "concern", root=root).ok  # only groups are capped
+    assert stub("d", "concern", root=root).ok  # only stakeholders are capped
 
 
-def test_stub_group_under_the_cap_and_with_unusable_cap(make_vault):
-    root = make_vault({**CAP3, **group("a", "A")})
-    assert stub("b", "group", root=root).ok
+def test_stub_stakeholder_under_the_cap_and_with_unusable_cap(make_vault):
+    root = make_vault({**CAP3, **stakeholder("a", "A")})
+    assert stub("b", "stakeholder", root=root).ok
     nocap = root.parent / "nocap"
     nocap.mkdir()
-    r = stub("b", "group", root=nocap)  # no scat.toml: the cap is unknown
-    assert not r.ok and "stakeholder_group_cap" in str(r) and "missing" in str(r)
-    assert not (nocap / "group").exists()
+    r = stub("b", "stakeholder", root=nocap)  # no scat.toml: the cap is unknown
+    assert not r.ok and "caps.stakeholder" in str(r) and "missing" in str(r)
+    assert not (nocap / "stakeholder").exists()
 
 
 def test_stub_without_a_type_creates_nothing_and_says_what_to_give(make_vault, snap):
     root = make_vault(CAP3)
     before = snap(root)
     r = stub("a", root=root)
-    assert not r.ok and "needs its type" in str(r) and "one of: group, concern" in str(r)
+    assert not r.ok and "needs its type" in str(r) and "one of: stakeholder, concern" in str(r)
     assert snap(root) == before
 
 
@@ -151,7 +155,7 @@ def test_stub_of_a_narrative_has_the_timeframe_line_after_the_title(make_vault):
     )
 
 
-@pytest.mark.parametrize("slug", ["group", "concern", "affordance", "technology"])
+@pytest.mark.parametrize("slug", ["stakeholder", "concern", "affordance", "technology"])
 def test_stub_of_a_node_has_no_timeframe_line(make_vault, slug):
     root = make_vault({**CAP3})
     stub("story", slug, root=root)
@@ -197,9 +201,9 @@ def test_stub_links_creates_each_entailed_node_by_the_layer_of_its_row_end(linke
     before = snap(linked)
     r = stub_links(root=linked)
     assert r.ok and set(r.created) == {
-        "group/volunteers.md", "concern/safety.md", "affordance/briefing.md", "concern/no-link-end.md",
+        "stakeholder/volunteers.md", "concern/safety.md", "affordance/briefing.md", "concern/no-link-end.md",
     }  # fmt: skip
-    assert set(diff(before, snap(linked))) - {"group", "affordance"} >= set(r.created)
+    assert set(diff(before, snap(linked))) - {"stakeholder", "affordance"} >= set(r.created)
     assert (
         linked / "concern/safety.md"
     ).read_text() == '---\ntype: concern\nstatus: stub\ntitle: "Safety"\n---\n'
@@ -229,7 +233,7 @@ def test_stub_links_twice_changes_nothing_the_second_time(linked, snap):
 def test_stub_links_for_one_page_only(linked):
     r = stub_links("other", root=linked)
     assert not r.created
-    assert set(stub_links("n", root=linked).created) >= {"group/volunteers.md"}
+    assert set(stub_links("n", root=linked).created) >= {"stakeholder/volunteers.md"}
 
 
 def test_stub_links_an_end_that_reaches_a_page_of_another_type_entails_nothing(make_vault):
@@ -240,7 +244,7 @@ def test_stub_links_an_end_that_reaches_a_page_of_another_type_entails_nothing(m
         }
     )
     r = stub_links(root=root)
-    assert r.created == ("concern/c.md",) and not (root / "group/tech.md").exists()
+    assert r.created == ("concern/c.md",) and not (root / "stakeholder/tech.md").exists()
 
 
 def test_stub_links_target_named_as_two_types_is_refused_alone(make_vault):
@@ -252,14 +256,14 @@ def test_stub_links_target_named_as_two_types_is_refused_alone(make_vault):
     )  # fmt: skip
     r = stub_links(root=root)
     assert not r.ok and "different types" in str(r)
-    assert set(r.created) == {"group/ok.md", "concern/y.md"} and not list(root.glob("*/x.md"))
+    assert set(r.created) == {"stakeholder/ok.md", "concern/y.md"} and not list(root.glob("*/x.md"))
 
 
 def test_stub_links_over_the_cap_creates_nothing_from_the_call(make_vault, snap):
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 2\n",
-            **group("g1", "G1"),
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n",
+            **stakeholder("g1", "G1"),
             "narrative/s.md": narrative("S", ["| [[g2]] | holds | [[c]] | |", "| [[g3]] | holds | [[c]] | |"]),
         }
     )  # fmt: skip

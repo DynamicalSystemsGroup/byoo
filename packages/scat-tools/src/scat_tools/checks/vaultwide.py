@@ -103,7 +103,7 @@ def old_shape(ctx: Ctx):
         found.append("the index file `index/group.base`")
     if (root / FILE).is_file() and re.search(
         r"^\s*stakeholder_group_cap\s*=",
-        (root / FILE).read_text("utf-8", errors="replace"),
+        (root / FILE).read_text(encoding="utf-8", errors="replace"),
         re.MULTILINE,
     ):
         found.append("the key `stakeholder_group_cap` in scat.toml")
@@ -159,7 +159,7 @@ def cap(ctx: Ctx):
         [
             FixOption(
                 "manual",
-                f"cluster {n - cap_value} group(s) into the others, by shared standpoint: move their "
+                f"cluster {n - cap_value} stakeholder(s) into the others, by shared standpoint: move their "
                 "standpoints into another stakeholder's `description`, change every link to them to point "
                 "at that stakeholder, and delete those pages",
             ),

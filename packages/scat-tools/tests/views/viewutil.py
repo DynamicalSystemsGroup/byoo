@@ -53,9 +53,9 @@ def base_files() -> dict[str, str]:
     `idle` is a technology no narrative links; `water` carries a relationship annotation to `cost`.
     """
     return {
-        "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n",
-        "group/farmers.md": page("group", "Farmers", "draft"),
-        "group/towns.md": page("group", "Towns", "stub"),
+        "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
+        "stakeholder/farmers.md": page("stakeholder", "Farmers", "draft"),
+        "stakeholder/towns.md": page("stakeholder", "Towns", "stub"),
         "concern/water.md": page("concern", "Water", "draft", body="Pulls against [[cost]].\n"),
         "concern/cost.md": page("concern", "Cost", "stub"),
         "affordance/sensor.md": page("affordance", "Sensor", "draft"),

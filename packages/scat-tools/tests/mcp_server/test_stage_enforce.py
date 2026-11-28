@@ -197,7 +197,7 @@ def test_an_out_of_stage_call_writes_nothing_and_names_the_stages_and_exits(tmp_
 def test_there_is_no_tool_limit_and_stub_in_plan_makes_any_type(tmp_path):
     assert not hasattr(stage, "LIMITS")
     assert all("tool_limits" not in s for s in INST["stages"].values())
-    for n, kind in enumerate(("concern", "group")):
+    for n, kind in enumerate(("concern", "stakeholder")):
         root = vault(tmp_path / f"v{n}", stage="plan")
         doc = call_one(root, "stub", {"name": f"fresh-{kind}", "type": kind})
         assert doc["ok"] is True and doc["created"] == [f"{kind}/fresh-{kind}.md"]
@@ -208,7 +208,7 @@ def test_the_refusals_are_results_not_errors_and_carry_the_mode(tmp_path):
     root = vault(tmp_path / "v", stage="capture")
 
     async def steps(s):
-        res = await s.call_tool("stub", {"name": "x", "type": "group"})
+        res = await s.call_tool("stub", {"name": "x", "type": "stakeholder"})
         return res
 
     res = go(root, steps)

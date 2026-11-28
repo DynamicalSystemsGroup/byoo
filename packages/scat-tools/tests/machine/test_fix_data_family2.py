@@ -39,7 +39,7 @@ CASES = [
     (
         "dangling-at-the-cap",
         DANGLING,
-        body("See [[ghost]].", **{"group/third.md": H.doc("group", "Third")}),
+        body("See [[ghost]].", **{"stakeholder/third.md": H.doc("stakeholder", "Third")}),
         (),
     ),
     (
@@ -113,7 +113,7 @@ for stem in ("DRAFT", "DONE"):
             np,
             {
                 **rows("| [[ghost]] | holds | [[safe-handling]] | |", status=status),
-                "group/third.md": H.doc("group", "Third"),
+                "stakeholder/third.md": H.doc("stakeholder", "Third"),
             },
             (),
         ),
@@ -163,8 +163,8 @@ def only(make_vault, case_id):
 def test_a_stub_is_a_command_and_a_replace_then_stub_is_its_edit_and_then_the_command(make_vault):
     p = only(make_vault, "dangling-five-types")
     cmd = p.fix_data.options[0].command
-    assert cmd.argv == ("stub", "ghost", "--type", "group")
-    assert cmd.repl == 'scat_tools.stub("ghost", type="group")'
+    assert cmd.argv == ("stub", "ghost", "--type", "stakeholder")
+    assert cmd.repl == 'scat_tools.stub("ghost", type="stakeholder")'
     assert p.fix_data.options[0].kind == "exact" and not p.fix_data.options[0].edits
     p = only(make_vault, "DRAFT-nopage-illegal")
     first = p.fix_data.options[0]
@@ -190,7 +190,7 @@ def test_a_typeless_file_gets_set_field_edits_for_the_keys_it_lacks(make_vault):
     p = only(make_vault, "dangling-typeless-frontmatter")
     edits = p.fix_data.options[0].edits
     assert [(e.action, e.file, e.field, e.value) for e in edits] == [
-        ("set-field", "notes.md", "type", "group"),
+        ("set-field", "notes.md", "type", "stakeholder"),
         ("set-field", "notes.md", "status", "stub"),
     ]
 

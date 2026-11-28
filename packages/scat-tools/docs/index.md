@@ -19,29 +19,29 @@ SCAT turns facilitated discussions into a structured set of notes you can read, 
 You run workshops. Participants tell stories and propose designs. You take field notes. Afterwards you write each
 account as a narrative page and code it, using four node types:
 
-- **S**takeholder groups: the groups of people the notes come from.
-- **C**oncerns: what a group cares about.
+- **S**takeholders: the groups of people the notes come from.
+- **C**oncerns: what a stakeholder cares about.
 - **A**ffordances: what a tool or arrangement lets someone do.
 - **T**echnologies: the things that provide those affordances.
 
-A narrative links the nodes it names, and tells the edges between them, the way the parts of a system fit together. A group
+A narrative links the nodes it names, and tells the edges between them, the way the parts of a system fit together. A stakeholder
 holds a concern. A concern is addressed by an affordance. An affordance is provided by a technology. Those edges are what
 make the notes a graph you can walk through. An edge is one row in the table of a narrative that tells it, so there is
 nothing to keep in step.
 
-![The four SCAT concepts as four linked cards: Stakeholder groups, Concerns, Affordances and Technologies, joined by the edges holds, is addressed by and is provided by.](assets/bandstand.svg){ .bandstand }
+![The four SCAT concepts as four linked cards: Stakeholders, Concerns, Affordances and Technologies, joined by the edges holds, is addressed by and is provided by.](assets/bandstand.svg){ .bandstand }
 
 Two kinds of session feed it, and they look at the same graph from opposite sides:
 
 - **Scenarios are behavioural.** A scenario is a story of people doing things over time. Technology stays in the
-  background. What shows is what it lets people do, its affordances. A scenario tells groups, concerns and
+  background. What shows is what it lets people do, its affordances. A scenario tells stakeholders, concerns and
   affordances.
 - **Architectures are structural.** An architecture is an assembly of parts into tools that offer affordances that
   address concerns. People are set aside, so a design does not presume who will use it. An architecture tells
   concerns, affordances and technologies.
 
-The people in the four layers appear as **groups**, never as individuals. Each vault sets a cap on how many groups it
-holds, and participants are clustered into groups that fit under it. Each vault also has one **attribution mode**,
+The people in the four layers appear as **stakeholders**, never as individuals. Each vault sets a cap on how many stakeholders it
+holds, and participants are clustered into stakeholders that fit under it. Each vault also has one **attribution mode**,
 `required`, `optional` or `disallowed`, which says whether a narrative names the people it is attributed to; in the first
 two, those people have contributor pages outside the four layers. You choose the mode, and settle what the participation
 terms agreed for the event allow, before the first session: see [Data, rights and consent](data-and-consent.md).
@@ -53,16 +53,16 @@ the others offer and adds to it. Two habits from that carry through the whole me
 
 - **"Yes, and."** Whatever someone offers is written down as offered, then built on with a question that adds
   something. Nothing is turned away, and nothing is merged into someone else's line.
-- **"From this perspective."** Each contribution is placed in the group it comes from and worded that way. Every
+- **"From this perspective."** Each contribution is placed in the stakeholder it comes from and worded that way. Every
   contribution is taken up and set in its own perspective.
 
-So when two groups want opposite things, SCAT does not settle it. It holds both. Concerns that pull against each other
+So when two stakeholders want opposite things, SCAT does not settle it. It holds both. Concerns that pull against each other
 are recorded as a relationship annotation, a plain line with a link, and the tools do not pick between them. Nobody has to be argued into agreement.
 
 ## What you end up with
 
 A vault: a folder of linked pages that you open in Obsidian, kept in git. The tools check that every page fits the
-structure, that every link goes somewhere and that every edge a narrative tells joins the nodes it should. You can click through from a group to its concerns, to the affordances
+structure, that every link goes somewhere and that every edge a narrative tells joins the nodes it should. You can click through from a stakeholder to its concerns, to the affordances
 that address them, and to the technologies behind those. The git history is the record of how it got there.
 
 ## Who it is for
@@ -77,7 +77,7 @@ Four stages, one page each. The first time through, take them in order, from the
 
 | Stage | What you do | Page |
 | --- | --- | --- |
-| Plan | Decide which sessions collect scenarios and which collect architectures, who takes part, and how groups are formed. | [Planning](planning.md) |
+| Plan | Decide which sessions collect scenarios and which collect architectures, who takes part, and how stakeholders are formed. | [Planning](planning.md) |
 | Capture | During the event, take field notes and write each account as a narrative. | [Facilitating scenarios](facilitate-scenarios.md) and [Facilitating architectures](facilitate-architectures.md) |
 | Code | Afterwards, link the nodes each narrative names and record the edges it tells, fixing each problem from its message. | [Coding](coding.md) |
 | Finish | Reach a clean check, commit, and explore the result in Obsidian. | [Coding](coding.md) |

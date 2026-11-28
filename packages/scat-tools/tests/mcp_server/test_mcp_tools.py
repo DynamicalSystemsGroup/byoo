@@ -288,7 +288,7 @@ def test_the_server_reads_the_vault_afresh_on_each_call(tmp_path):
     vault = copy_vault(tmp_path / "v")
     with serve(vault) as url:
         before = call(url, "status", {"page": "funders"})
-        page = vault / "group" / "funders.md"
+        page = vault / "stakeholder" / "funders.md"
         page.write_text(page.read_text().replace("status: stub", "status: draft"))
         after = call(url, "status", {"page": "funders"})
     assert before["rows"][0]["status"] == "stub" and after["rows"][0]["status"] == "draft"
@@ -381,7 +381,7 @@ def test_export_writes_only_under_views(tmp_path):
     vault = copy_vault(tmp_path / "v", stage="analyse")
     before = snapshot(vault)
     with serve(vault) as url:
-        for folder in ["narrative", "..", "../outside", "/tmp/x", ".", "views/../group", ""]:
+        for folder in ["narrative", "..", "../outside", "/tmp/x", ".", "views/../stakeholder", ""]:
             doc = call(url, "export_edges", {"folder": folder})
             assert doc["ok"] is False, folder
     assert snapshot(vault) == before

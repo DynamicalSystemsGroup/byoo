@@ -37,7 +37,7 @@ def exit_(id_, to, dir_, trigger, decides, predicate):
 
 L2 = exit_("L2", "capture", "forward", "the sessions are planned", "organiser", PERSON)
 L5 = exit_("L5", "analyse", "forward", "the narratives are coded", "coder", DETECT_FALSE)
-L7 = exit_("L7", "plan", "backward", "the cap refuses a new group", "organiser", PERSON)
+L7 = exit_("L7", "plan", "backward", "the cap refuses a new stakeholder", "organiser", PERSON)
 L1 = exit_(
     "L1",
     "any",

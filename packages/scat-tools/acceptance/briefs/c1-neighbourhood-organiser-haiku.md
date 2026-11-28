@@ -139,12 +139,12 @@ Do these in order. For each, its "Done" line is what you should be able to show 
    pasted, showing the example's page folders gone.
 6. **J6, plan.** Using the planning page, plan the two sessions described below: which gathers stories and which
    gathers design proposals, who takes part, how you will state the participation terms, and how the people fit into
-   the groups the page allows. Write the plan as the page says (your hands put your words into the file the page
+   the stakeholders the page allows. Write the plan as the page says (your hands put your words into the file the page
    names, in your vault folder). Done: the plan exists as a file; each part of it comes from a page.
 7. **J7, capture.** Using the two facilitation pages and the chat-path page, treat the notes below as the field notes
    of the two sessions. Your hands turn them into files and attach them to the chat as the chat-path page says (a
    collection, if the chat offers one; if it does not, say so and use what it offers). Done: the assistant, asked
-   what it can see, names both sessions and the groups, in its own words, pasted. Anything it names that is not in
+   what it can see, names both sessions and the stakeholders, in its own words, pasted. Anything it names that is not in
    the notes counts as a finding.
 8. **J8, code.** Start a session again as the page says, with a new server entry as the page says. Using the coding and chat-path pages, take one story and one
    design proposal from your notes each round the coding loop, in the chat and in Obsidian: you interpret; the

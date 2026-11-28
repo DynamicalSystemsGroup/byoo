@@ -15,7 +15,7 @@ TTL = REPO / "ontology" / "scat.ttl"
 
 def test_page_type_slugs():
     assert set(TBOX.page_types) == {
-        "group", "concern", "affordance", "technology", "narrative", "contributor", "index",
+        "stakeholder", "concern", "affordance", "technology", "narrative", "contributor", "index",
     }  # fmt: skip
 
 
@@ -65,18 +65,18 @@ def test_status_values_and_order():
 
 def test_edge_types_with_slug_verb_and_ends():
     assert {s: (e.verb, e.from_type, e.to_type, e.label) for s, e in TBOX.edge_types.items()} == {
-        "holds": ("holds", "group", "concern", "holds"),
+        "holds": ("holds", "stakeholder", "concern", "holds"),
         "addressed-by": ("is addressed by", "concern", "affordance", "is addressed by"),
         "provided-by": ("is provided by", "affordance", "technology", "is provided by"),
     }
     assert list(TBOX.edge_types) == ["holds", "addressed-by", "provided-by"]  # in layer order
-    assert TBOX.layers == ("group", "concern", "affordance", "technology")
+    assert TBOX.layers == ("stakeholder", "concern", "affordance", "technology")
     assert TBOX.edge_type_named("IS  addressed by") is None  # a spelling is exact but for case
     assert TBOX.edge_type_named("Is Addressed By").slug == "addressed-by"
     assert TBOX.edge_type_named("provided-by").verb == "is provided by"
     assert TBOX.edge_type_named("owns") is None
     assert TBOX.edge_type_between("concern", "affordance").slug == "addressed-by"
-    assert TBOX.edge_type_between("group", "affordance") is None
+    assert TBOX.edge_type_between("stakeholder", "affordance") is None
 
 
 def test_the_table_is_read_from_the_narrative():

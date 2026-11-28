@@ -35,8 +35,8 @@ def narrative(body, status="draft", extra=""):
 
 
 NODES = {
-    "group/g.md": node("group", "g"),
-    "group/g2.md": node("group", "g2"),
+    "stakeholder/g.md": node("stakeholder", "g"),
+    "stakeholder/g2.md": node("stakeholder", "g2"),
     "concern/c.md": node("concern", "c"),
     "concern/c2.md": node("concern", "c2"),
     "affordance/a.md": node("affordance", "a"),
@@ -78,18 +78,18 @@ def test_example_vault_nodes_by_layer():
     g = load(EXAMPLES)
     assert g.ok and g.refusal is None
     assert list(g.nodes) == [
-        "group",
+        "stakeholder",
         "concern",
         "affordance",
         "technology",
     ]  # the TBox's layer order
     assert {k: [n.name for n in v] for k, v in g.nodes.items()} == {
-        "group": ["borrowers", "funders", "volunteer-staff"],
+        "stakeholder": ["borrowers", "funders", "volunteer-staff"],
         "concern": ["careful-record-keeping", "quick-checkout", "safe-handling-of-tools"],
         "affordance": ["safety-briefing", "self-checkout"],
         "technology": ["barcode-scanner", "booking-app"],
     }
-    assert g.node("funders").status == "stub" and g.node("funders").path == "group/funders.md"
+    assert g.node("funders").status == "stub" and g.node("funders").path == "stakeholder/funders.md"
     assert g.node("self-checkout").title == "Self-checkout"
     assert g.node("saturday-at-the-lending-desk") is None  # a narrative is not a node
 
@@ -175,7 +175,7 @@ def test_example_vault_links_are_kept_apart_from_edges():
         g.edge("holds", "careful-record-keeping", "quick-checkout") is None
     )  # an annotation is no edge
     assert g.summary() == {
-        "nodes": {"group": 3, "concern": 3, "affordance": 2, "technology": 2},
+        "nodes": {"stakeholder": 3, "concern": 3, "affordance": 2, "technology": 2},
         "narratives": 3,
         "excluded": 0,
         "edges": 9,

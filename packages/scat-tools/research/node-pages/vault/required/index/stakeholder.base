@@ -1,6 +1,6 @@
 filters:
   and:
-    - 'note.type == "group"'
+    - 'note.type == "stakeholder"'
     - '!file.inFolder("templates")'
 views:
   - type: table

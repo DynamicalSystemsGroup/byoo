@@ -38,16 +38,16 @@ VAULTS = {
     "range": RANGE,
 }
 
-TYPES = {"g": "group", "c": "concern", "a": "affordance", "t": "technology"}
+TYPES = {"g": "stakeholder", "c": "concern", "a": "affordance", "t": "technology"}
 EDGE = {("g", "c"): "holds", ("c", "a"): "addressed-by", ("a", "t"): "provided-by"}
 
 
 def build(tmp, narratives, descriptions=None, aliases=None, pad=0):
     """A vault from `narratives`: {name: [(a, b), ...]}, each pair a row between nodes named by their first letter
-    (g group, c concern, a affordance, t technology). `descriptions` is {node: text}; `aliases` {node: text}, the
+    (g stakeholder, c concern, a affordance, t technology). `descriptions` is {node: text}; `aliases` {node: text}, the
     text a narrative gives its link."""
     descriptions, aliases = descriptions or {}, aliases or {}
-    files = {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n"}
+    files = {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n"}
     nodes = {x for rows in narratives.values() for pair in rows for x in pair}
     for x in nodes:
         extra = f'description: "{descriptions[x]}"\n' if x in descriptions else ""

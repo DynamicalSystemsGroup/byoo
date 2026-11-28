@@ -107,8 +107,8 @@ def _inspect(root: Path) -> _Plan:
                 Refusal(
                     f"{OLD}/ and {NEW}/",
                     "both folders exist, so the migration cannot tell which holds the stakeholders",
-                    f"move the pages of `{OLD}/` into `{NEW}/` by hand (the page `type` is rewritten by running "
-                    f"`scat {OP}` again), or remove the folder that is not wanted",
+                    f"move the pages of `{OLD}/` into `{NEW}/` by hand, or remove the folder that is not wanted, "
+                    f"then run `scat {OP}` again",
                 )
             )
         else:
@@ -187,7 +187,7 @@ def _unchanged(root: Path) -> tuple[str, ...]:
 
 def _has_caps(path: Path) -> bool:
     try:
-        return CAP_KEY in (tomllib.loads(path.read_text("utf-8")).get(CAPS_TABLE) or {})
+        return CAP_KEY in (tomllib.loads(path.read_text(encoding="utf-8")).get(CAPS_TABLE) or {})
     except (tomllib.TOMLDecodeError, UnicodeDecodeError, AttributeError, TypeError):
         return False
 

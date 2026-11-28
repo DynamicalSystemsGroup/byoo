@@ -122,7 +122,7 @@ def test_a_table_that_disagrees_with_its_plot_fails(vault):
         "in the table, not drawn: edge" in m
         for m in disagreements(views.View("layered", more), drawing)
     )
-    nodes = {**view.data["nodes"], "group": []}
+    nodes = {**view.data["nodes"], "stakeholder": []}
     assert any(
         "drawn, not in the table: node" in m
         for m in disagreements(views.View("layered", {**view.data, "nodes": nodes}), drawing)

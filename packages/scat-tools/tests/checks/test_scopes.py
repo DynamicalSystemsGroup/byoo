@@ -34,7 +34,7 @@ from scat_tools.checks import (
 )
 from scat_tools.vault import read_vault
 
-STAFF = "group/staff.md"
+STAFF = "stakeholder/staff.md"
 TECH = "technology/booking-app.md"
 
 
@@ -63,7 +63,7 @@ def test__clean_fixture__every_scope_gives_nothing(make_vault):
 
 
 def test__scopes__a_defect_in_a_neighbor_is_in_the_neighborhood_not_the_page(make_vault):
-    v = vault(make_vault, {STAFF: doc("group", "Staff", description=None)})
+    v = vault(make_vault, {STAFF: doc("stakeholder", "Staff", description=None)})
     assert check_page(v, DESK).problems == ()  # the defect is on staff, not on the narrative
     near = check_neighborhood(v, DESK)
     assert [(p.rule, p.file) for p in near.problems] == [("SCAT-DONE-FIELD", STAFF)]
@@ -109,7 +109,7 @@ def test__scopes__a_defect_in_a_page_that_links_here_is_in_the_neighborhood(make
 
 
 def test__scopes__the_address_may_be_a_name_a_path_or_a_page(make_vault):
-    v = vault(make_vault, {STAFF: doc("group", "Staff", description=None)})
+    v = vault(make_vault, {STAFF: doc("stakeholder", "Staff", description=None)})
     by_page = check_page(v, v.address(STAFF).page)
     assert messages(check_page(v, "staff")) == messages(check_page(v, STAFF)) == messages(by_page)
     with pytest.raises(LookupError):
@@ -118,7 +118,7 @@ def test__scopes__the_address_may_be_a_name_a_path_or_a_page(make_vault):
 
 def test__scopes__the_same_page_gives_the_same_messages_at_every_scope(make_vault):
     files = {
-        STAFF: doc("group", "Staff", description=None),
+        STAFF: doc("stakeholder", "Staff", description=None),
         DESK: narrative(status="draft", timeframe=None, rows=(row("holds", "staff", "ghost"),)),
         "concern/safe-handling.md": doc("concern", "Safe handling", body="\nSee [[ghost2]].\n"),
     }
@@ -130,13 +130,13 @@ def test__scopes__the_same_page_gives_the_same_messages_at_every_scope(make_vaul
         assert [m.render() for m in check_neighborhood(v, p).problems if m.file == p.path] == mine
 
 
-def test__scopes__vault_rules_run_at_page_scope_only_for_a_group_page(make_vault):
-    v = vault(make_vault, {"scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 1\n"})
+def test__scopes__vault_rules_run_at_page_scope_only_for_a_stakeholder_page(make_vault):
+    v = vault(make_vault, {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 1\n"})
     assert rules_of(check_page(v, STAFF)) == ["SCAT-CAP"]
     assert rules_of(check_page(v, "concern/safe-handling.md")) == []
     assert rules_of(check_neighborhood(v, DESK)) == [
         "SCAT-CAP"
-    ]  # the narrative's neighborhood holds groups
+    ]  # the narrative's neighborhood holds stakeholders
     assert rules_of(check_neighborhood(v, "concern/careful-keeping.md")) == []
     assert rules_of(check_vault(v)) == ["SCAT-CAP"]
 
@@ -152,7 +152,7 @@ def test__errors_block_and_warnings_do_not(make_vault):
 
 def test__every_rule_has_one_severity_and_none_is_deferred():
     stated = catalogue_severities()
-    assert len(stated) == 42
+    assert len(stated) == 43
     assert SEVERITY == stated
     assert DEFERRED == {}
     assert PAGE_RULES and VAULT_RULES
@@ -257,7 +257,7 @@ def test__examples__no_errors_and_only_the_two_warnings_the_readme_names():
 
 
 def test__checks_leave_the_directory_unchanged(make_vault):
-    root = vault(make_vault, {STAFF: doc("group", "Staff", description=None)}).root
+    root = vault(make_vault, {STAFF: doc("stakeholder", "Staff", description=None)}).root
     before = snapshot(root)
     v = read_vault(root)
     check_vault(v)
@@ -306,7 +306,11 @@ def test__invalid_utf8_and_crlf_are_read(make_vault):
 def test__base_fixture_is_the_one_the_tests_start_from(make_vault):
     v = vault(make_vault)
     assert sorted(p.type for p in v.pages) == sorted(
-        ["group"] * 2 + ["concern"] * 3 + ["affordance"] * 2 + ["technology"] + ["narrative"] * 2
+        ["stakeholder"] * 2
+        + ["concern"] * 3
+        + ["affordance"] * 2
+        + ["technology"]
+        + ["narrative"] * 2
     )
     assert all(p.status == "done" for p in v.pages)
     assert len(base()) == len(v.pages) + 1  # the pages and scat.toml

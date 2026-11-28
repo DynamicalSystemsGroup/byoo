@@ -1,18 +1,18 @@
 # Example vault
 
 A small vault for a community tool library: 20 files, one folder per page type, the generated indexes in `index/`, and
-`scat.toml` with `stakeholder_group_cap = 3`. Open this folder as a vault in Obsidian 1.9 or later. The draft
+`scat.toml` with `stakeholder = 3` under `[caps]`. Open this folder as a vault in Obsidian 1.9 or later. The draft
 narrative is unfinished on purpose (no `description`, no `timeframe`); every other page is complete.
 
 ## Every page type
 | Type | Pages |
 |---|---|
-| `group` | `group/volunteer-staff.md`, `borrowers.md`, `funders.md` (a `stub`) |
+| `stakeholder` | `stakeholder/volunteer-staff.md`, `borrowers.md`, `funders.md` (a `stub`) |
 | `concern` | `concern/safe-handling-of-tools.md`, `quick-checkout.md`, `careful-record-keeping.md` |
 | `affordance` | `affordance/self-checkout.md`, `safety-briefing.md` |
 | `technology` | `technology/booking-app.md`, `barcode-scanner.md` |
 | `narrative` | `narrative/saturday-at-the-lending-desk.md` (a scenario), `self-service-kiosk-pitch.md` (an architecture), `funders-meeting.md` (neither, a `draft`) |
-| `index` | `index/group.base`, `concern.base`, `affordance.base`, `technology.base`, `narrative.base` (Bases, not pages) |
+| `index` | `index/stakeholder.base`, `concern.base`, `affordance.base`, `technology.base`, `narrative.base` (Bases, not pages) |
 
 ## What to look at
 1. **A table of edges.** Each narrative has an `## Edges told` table with one row for each edge it tells, both ends

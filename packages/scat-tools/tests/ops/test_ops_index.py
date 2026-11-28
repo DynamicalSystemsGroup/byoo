@@ -11,7 +11,7 @@ BASES = [f"index/{t}.base" for t in TYPES]
 
 
 def test_one_base_per_type_in_the_ontologys_order():
-    assert TYPES == ("group", "concern", "affordance", "technology", "narrative")
+    assert TYPES == ("stakeholder", "concern", "affordance", "technology", "narrative")
     assert set(TYPES) == set(TBOX.page_types) - {
         "index",
         "contributor",
@@ -49,11 +49,11 @@ def test_base_text_is_lf_with_one_final_newline_and_the_columns_of_the_contract(
 def test_the_filter_follows_the_templates_folder_of_scat_toml(make_vault):
     root = make_vault(
         {
-            "scat.toml": 'attribution = "disallowed"\nstakeholder_group_cap = 3\ntemplates_folder = "skel"\n'
+            "scat.toml": 'attribution = "disallowed"\ntemplates_folder = "skel"\n\n[caps]\nstakeholder = 3\n'
         }
     )
     index(root=root)
-    assert '!file.inFolder("skel")' in (root / "index/group.base").read_text(encoding="utf-8")
+    assert '!file.inFolder("skel")' in (root / "index/stakeholder.base").read_text(encoding="utf-8")
 
 
 def test_an_existing_base_is_never_rewritten(make_vault, snap):

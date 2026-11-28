@@ -22,7 +22,7 @@ GLOSSARY = ROOT / "GLOSSARY.md"
 WORD_CAP = 940
 
 # Backticked names that are not in the TBox but are real: the vault's configuration file and its key.
-CONFIG_NAMES = {"scat.toml", "stakeholder_group_cap"}
+CONFIG_NAMES = {"scat.toml"}
 # Words the glossary retired or never had for a sense it defines (D-081, D-088).
 RETIRED = [
     r"\braw (page|record|scenario|architecture)",

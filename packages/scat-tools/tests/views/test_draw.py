@@ -44,10 +44,7 @@ def lines(svg: str) -> list[tuple[float, float, bool]]:
     return out
 
 
-SHOWN = {
-    "group": "stakeholder"
-}  # the word a column carries at the top; every other layer is its own name
-HEADS = {SHOWN.get(layer, layer): layer for layer in TBOX.layers}
+HEADS = {layer: layer for layer in TBOX.layers}  # a column's head is its layer name
 
 
 def columns(svg: str) -> dict[str, list[tuple[float, str]]]:
@@ -59,7 +56,7 @@ def columns(svg: str) -> dict[str, list[tuple[float, str]]]:
     out = {layer: [] for layer in heads}
     for x, y, t in ts:
         for layer, hx in heads.items():
-            if x == hx and t != SHOWN.get(layer, layer):
+            if x == hx and t != layer:
                 out[layer].append((y, t))
     return {k: sorted(v) for k, v in out.items()}
 
@@ -120,7 +117,7 @@ def test_fingerprint_shows_name_status_and_candidates_dashed(vault):
     col_x = xs(svg)
     assert all(abs(col_x.index(a) - col_x.index(b)) == 1 for a, b, _ in drawn)
     cols = columns(svg)
-    assert [t for _, t in cols["group"]] == ["farmers (draft)", "towns (stub)"]
+    assert [t for _, t in cols["stakeholder"]] == ["farmers (draft)", "towns (stub)"]
 
 
 def test_status_is_text_in_the_label_unless_done():
@@ -133,7 +130,7 @@ def test_an_empty_drawing_is_a_labelled_frame_saying_no_nodes(vault):
     for d in (draw.layered([], root=vault), draw.fingerprint("empty", root=vault)):
         svg = d.svg()
         t = [x for _, _, x in texts(svg)]
-        assert all(SHOWN.get(layer, layer) in t for layer in TBOX.layers)
+        assert all(layer in t for layer in TBOX.layers)
     assert "no nodes" in [x for _, _, x in texts(draw.layered([], root=vault).svg())]
 
 

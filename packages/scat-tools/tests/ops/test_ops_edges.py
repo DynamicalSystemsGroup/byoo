@@ -16,7 +16,7 @@ def vault(make_vault):
     return make_vault(
         {
             **CAP3,
-            "group/g.md": fm("group", "G", "done", D),
+            "stakeholder/g.md": fm("stakeholder", "G", "done", D),
             "concern/c.md": fm("concern", "C", "done", D),
             "affordance/a.md": fm("affordance", "A", "done", D),
             "technology/t.md": fm("technology", "T", "done", D),
@@ -92,7 +92,7 @@ def test_record_keeps_crlf_and_bom_of_an_existing_narrative(make_vault):
     root = make_vault(
         {
             **CAP3,
-            "group/g.md": fm("group", "G"),
+            "stakeholder/g.md": fm("stakeholder", "G"),
             "concern/c.md": fm("concern", "C"),
             "concern/c2.md": fm("concern", "C2"),
             "narrative/n.md": b"\xef\xbb\xbf" + text.encode(),
@@ -117,7 +117,7 @@ def test_the_type_is_the_slug_or_the_verb(vault):
         (("holds", "c", "g", "n1"), "the other way round"),
         (("holds", "g", "a", "n1"), "needs a concern at its to end"),
         (("addressed-by", "g", "c", "n1"), "these ends fit `holds`"),
-        (("holds", "t", "g", "n1"), "needs a group at its from end"),
+        (("holds", "t", "g", "n1"), "needs a stakeholder at its from end"),
         (("holds", "g", "g", "n1"), "same name"),
         (("holds", "g", "c", "c"), "only a narrative tells an edge"),
         (("holds", "Bad Name", "c", "n1"), "a-z"),
@@ -161,18 +161,26 @@ def test_after_set_status_draft_the_record_goes_through(vault):
 
 
 def test_record_over_the_cap_creates_nothing(make_vault, snap):
-    root = make_vault({**CAP3, **{f"group/g{i}.md": fm("group", f"G{i}") for i in range(3)}})
+    root = make_vault(
+        {**CAP3, **{f"stakeholder/g{i}.md": fm("stakeholder", f"G{i}") for i in range(3)}}
+    )
     before = snap(root)
     r = record_edge("holds", "g4", "newc", "story", root=root)
     assert not r.ok and "cap of 3" in str(r) and "SCAT-CAP" in str(r)
     assert snap(root) == before
-    assert record_edge("holds", "g1", "newc", "story", root=root).ok  # an existing group is fine
+    assert record_edge(
+        "holds", "g1", "newc", "story", root=root
+    ).ok  # an existing stakeholder is fine
 
 
 def test_record_refuses_a_malformed_table_and_says_where(make_vault, snap):
     bad = fm("narrative", "N", "draft", "", "## Edges told\n\n| a | b |\n|---|---|\n| x | y |\n")
     root = make_vault(
-        {"group/g.md": fm("group", "G"), "concern/c.md": fm("concern", "C"), "narrative/n.md": bad}
+        {
+            "stakeholder/g.md": fm("stakeholder", "G"),
+            "concern/c.md": fm("concern", "C"),
+            "narrative/n.md": bad,
+        }
     )
     before = snap(root)
     r = record_edge("holds", "g", "c", "n", root=root)
@@ -204,7 +212,7 @@ def test_remove_deletes_the_rows_of_every_narrative_that_tells_it_and_keeps_the_
 ):
     root = make_vault(
         {
-            "group/g.md": fm("group", "G"),
+            "stakeholder/g.md": fm("stakeholder", "G"),
             "concern/c.md": fm("concern", "C"),
             "narrative/n1.md": narrative("N1", ["| [[g]] | holds | [[c]] | a |", "| [[g]] | holds | [[c]] | dup |"]),
             "narrative/n2.md": narrative("N2", ["| [[g]] | holds | [[c]] | |"], "stub"),
@@ -259,7 +267,7 @@ def test_remove_refuses_a_done_narrative_and_writes_nothing(vault, snap):
         (("nope", "c"), "no page has this name"),
         (("g", "n1"), "not a node"),
         (("c", "g"), "wrong way round"),
-        (("g", "a"), "no edge joins a group and a affordance"),
+        (("g", "a"), "no edge joins a stakeholder and a affordance"),
         (("g", "c", "nope"), "no page has this name"),
         (("g", "c", "t"), "not a narrative"),
     ],

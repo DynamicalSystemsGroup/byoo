@@ -17,13 +17,13 @@ def lines_changed(old: bytes, new: bytes) -> list[str]:
 def vault(make_vault):
     return make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nstakeholder_group_cap = 3\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
             "concern/a.md": fm("concern", "A", "stub", "", "Pulls against [[b]]; see [[c]]\n"),
             "concern/b.md": fm("concern", "B", "done"),
             "concern/c.md": fm("concern", "C", "draft"),
             "concern/d.md": fm("concern", "D", "stub"),
             "narrative/h.md": narrative("H", ["| [[g]] | holds | [[a]] | |"], "draft"),
-            "group/g.md": fm("group", "G", "done"),
+            "stakeholder/g.md": fm("stakeholder", "G", "done"),
             "concern/far.md": fm("concern", "Far", "done", "", "Pulls against [[d]]\n"),
         }
     )

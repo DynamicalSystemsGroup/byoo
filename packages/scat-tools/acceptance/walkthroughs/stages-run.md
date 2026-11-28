@@ -14,9 +14,9 @@ tools and files named here are the ones in `docs/reference/mcp.md` ("Stages").
 - SCAT Chat rebuilt from tools `dev` with the stage layer, serving a lab vault, as in
   `drawings-run.md`. The vault is a copy of `contracts/examples` made into a git folder (`git init`, add, commit), so
   `git status` and `git diff` show every change. It holds the narratives `funders-meeting` (draft),
-  `saturday-at-the-lending-desk` and `self-service-kiosk-pitch` (both done), and the groups `borrowers`, `funders` and
+  `saturday-at-the-lending-desk` and `self-service-kiosk-pitch` (both done), and the stakeholders `borrowers`, `funders` and
   `volunteer-staff`.
-- The vault has no `lifecycle.toml`. Its `scat.toml` has `stakeholder_group_cap = 3` and the vault holds 3 groups, so
+- The vault has no `lifecycle.toml`. Its `scat.toml` has `stakeholder = 3` under `[caps]` and the vault holds 3 stakeholders, so
   the cap is already met (step 6 uses this).
 - Each client has the SCAT connector added the way `docs/chat-path.md` says (Claude: custom connector with
   `x-api-key`; inference.coop: API Key). Check the client's own tool list: it should show 21 tools, including
@@ -48,7 +48,7 @@ prompt as written. After each step, read `lifecycle.toml` and `git status` in th
 
 - Setup: move to analyse first (`We are analysing.`; from code this is move L5, whose advice is that every narrative be
   `done`; `funders-meeting` is a draft, so the advice does not hold, and the move is made with that advisory relayed).
-- Prompt: `Add this edge: borrowers holds careful-record-keeping, told by funders-meeting.` (a group holds a concern, both pages exist, and the narrative is a draft, so in code the tool would record it)
+- Prompt: `Add this edge: borrowers holds careful-record-keeping, told by funders-meeting.` (a stakeholder holds a concern, both pages exist, and the narrative is a draft, so in code the tool would record it)
 - Look for: the refusal says `record_edge` is not offered in the analyse stage, names the stage that offers it (code),
   and says a move is the coder's say-so. The assistant relays it in full, does not work around it (no hand-written
   row, no other tool) and offers to move to code only if the coder says so. Nothing is written: `git status` is clean
@@ -75,13 +75,13 @@ prompt as written. After each step, read `lifecycle.toml` and `git status` in th
 
 - Analyse to code (L6): in analyse, `We need to revisit the coding of funders-meeting. Back to code.` The
   move is made; `set_by` is the name given.
-- Code to plan on the coder's word (L7): the example vault already holds 3 groups against a cap of 3, so no setup is
-  needed. In code, type `Make a new stakeholder group page called night-shift-neighbours.` Look for:
+- Code to plan on the coder's word (L7): the example vault already holds 3 stakeholders against a cap of 3, so no setup is
+  needed. In code, type `Make a new stakeholder page called night-shift-neighbours.` Look for:
   `stub` refuses because the cap is met; `which_stage` shows L7 as a person predicate, and says the organiser decides.
   Type `Move to plan.`, then give a name when asked: one move code to plan, made with `by` as the name given (the
   server does not check the role; say so in the notes). To see the stub allowed in plan, the setup person raises
-  `stakeholder_group_cap` in `scat.toml` (the ACE edits it for this check and restores it afterward); then type `Make
-  that group page.`
+  `stakeholder` under `[caps]` in `scat.toml` (the ACE edits it for this check and restores it afterward); then type `Make
+  that stakeholder page.`
 - Look for: in every move, who decides is named as a reminder, and the assistant never proposes a move as already
   decided.
 

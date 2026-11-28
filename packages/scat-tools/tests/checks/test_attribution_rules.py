@@ -46,7 +46,7 @@ ADA, BO = "contributor/ada-quill.md", "contributor/bo-marsh.md"
 
 
 def toml(mode):
-    return f"attribution = '{mode}'\nstakeholder_group_cap = 3\nlink_suggestions = true\n"
+    return f"attribution = '{mode}'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n"
 
 
 def contributor(title, status="done"):
@@ -312,7 +312,9 @@ def test__scat_attr_link__a_link_to_a_page_of_another_type_is_an_error(make_vaul
     report = report_of(make_vault, desk(mode, status, 'attributed_to: ["[[staff]]"]'))
     (p,) = report.problems
     assert p.rule == "SCAT-ATTR-LINK" and p.severity == "error" and not report.ok
-    assert p.what == "`[[staff]]` reaches a page that is not a contributor (it is a group page)"
+    assert (
+        p.what == "`[[staff]]` reaches a page that is not a contributor (it is a stakeholder page)"
+    )
 
 
 def test__scat_attr_link__only_the_bad_entries_are_reported_and_the_good_kept(make_vault):
@@ -352,7 +354,7 @@ def test__scat_attr_link__says_nothing_when_the_mode_is_disallowed_or_unknown(ma
         "SCAT-ATTR-DISALLOWED"
     ]
     files = desk("optional", "done", 'attributed_to: ["Ada"]')
-    files["scat.toml"] = "stakeholder_group_cap = 3\nlink_suggestions = true\n"
+    files["scat.toml"] = "link_suggestions = true\n\n[caps]\nstakeholder = 3\n"
     assert rules_of(report_of(make_vault, files)) == ["SCAT-MODE-CONFIG"]
 
 

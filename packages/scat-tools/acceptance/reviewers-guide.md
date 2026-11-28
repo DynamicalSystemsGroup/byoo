@@ -63,7 +63,7 @@ this guide's sitting 1.
 **What to look at.**
 
 - **Manual path (J1 to J10).** You run it yourself from the docs, without help, on a small elicitation of your own: at
-  least one scenario and one architecture, in your own words and group names. Real steps only you can do (no agent
+  least one scenario and one architecture, in your own words and stakeholder names. Real steps only you can do (no agent
   did them, log D-040 and D-044): create a real private repository from the template, run uv's installer, push, and
   open Obsidian.
 - **Chat path (J1 to J10, G14).** You run it as you would use it: the field notes uploaded to the chat as a
@@ -235,7 +235,7 @@ written (**flag for the ACE**: confirm it was skipped and not lost).
 | D-007 | Yours | CLI and REPL are equal paths | his typed words | none |
 | D-008 | Yours | The user pattern is documented | his typed request | none |
 | D-009, D-012, D-019, D-020 | ACE | Mission cruft and drift passes, including making cross-type links warnings (D-012 also: no licence handling for standards, yours) | cold-reader passes recorded in each entry | none |
-| D-010 | ACE | No stakeholder group stands for one identifiable person | his Chatham House statement, read | none |
+| D-010 | ACE | No stakeholder stands for one identifiable person | his Chatham House statement, read | none |
 | D-011 | Yours | No date until velocity; story points | his typed words | none |
 | D-013 | Yours | The two core heuristics | his typed words | none |
 | D-014 | ACE | Seven changes against the two heuristics; REPL leads in the docs | his answer, item 2 reversed | none |
@@ -406,7 +406,7 @@ acceptance.
 | Change | Log | What it is |
 |---|---|---|
 | The glossary itself | D-076 | Added with Amendment 5 (PR #8, merge `0e74f19`), which you merged. Its drafting commits (plain terms mapped once to formal concepts, then wording rounds on model, layout, layered graph, coding, fingerprint, loop, tool and MCP server) were reviewed in that PR's thread, not in the log. **Flag for the ACE: the log holds no list of those wording changes.** |
-| **cap** added | D-089, ruling 2 | "The most stakeholder groups one vault may hold, set by the organiser in the vault's `scat.toml`." An addition, not a change of sense; the sweep for "cap" found it used only in that sense. The key `stakeholder_group_cap` keeps its name. |
+| **cap** added | D-089, ruling 2 | "The most stakeholders one vault may hold, set in `scat.toml`." An addition, not a change of sense; the sweep for "cap" found it used only in that sense. The cap is the `stakeholder` entry of the `[caps]` table in `scat.toml`. |
 | **SCAT** added | D-091 | The four node types, with a nod to scat singing. An addition: the docs expanded the name and the glossary did not. |
 | "index page" for what a user sees | D-081, call 4 | Messages, docs, the folder and the `type` value say "index page"; the ontology's own identifiers may keep formal names. Not a glossary edit; a use rule. |
 | Eleven terms added (WP21-G9) | D-117, D-118 | coded and uncoded, excluded, Edges told, rule and norm, skill, saved agent, session key, leave no trace, range vault. "Edges told" names a narrative's own table; "edge table" keeps its sense (the view). "Coded" is at least one node link; done means adequately coded as the coder judges. The assistant's rules are norms the server enforces only where it refuses an act. |
@@ -620,7 +620,7 @@ after round 2.** The chat path's rounds run in your sittings (D-098), so their r
 |---|---|---|---|
 | D-100 | W1 to W7: docs gaps (the solo-trial command, the example's folders, a link, the Analysis page's output folder, answers between the terms examples, nothing to commit at hand-over, stubs and the lock) | Fixed in the docs | `reports/wp20-r1-findings.md` |
 | D-100 | W9: fingerprint candidates are noisy (three of three testers) | A defect against R-11: candidates off by default, an option everywhere | the same |
-| D-100 | W10a: the mention rule asked for a group link on an architecture page | A defect: no suggestion of a discouraged link | the same |
+| D-100 | W10a: the mention rule asked for a stakeholder link on an architecture page | A defect: no suggestion of a discouraged link | the same |
 | D-100 | W10b: a hyphenated title not offered | A defect (a literal title compare): fixed | the same |
 | D-100 | W11: no documented rename or delete of a node page | Accepted for v0.1; listed in 4c | the same |
 | D-100 | W15: work-package commits and tags in a clone's history | Accepted: "Use this template" starts fresh history | the same |

@@ -1,5 +1,5 @@
 ---
-type: group
+type: stakeholder
 status: stub
 title: "Funders"
 ---

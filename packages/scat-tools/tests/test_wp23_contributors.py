@@ -1,7 +1,7 @@
 """WP23-G2 and G3, R2 and R3: contributor pages are in the knowledge graph and never in the layered graph; a link to
 one is no node link; the mode rule's wording is the catalogue's.
 
-The vault is the example vault (three groups at its cap of three), put in `optional` mode and given three contributor
+The vault is the example vault (three stakeholders at its cap of three), put in `optional` mode and given three contributor
 pages and `attributed_to` links, and compared with the same vault in the same mode without them.
 """
 
@@ -35,7 +35,7 @@ def vault(tmp_path, name, mode="optional", *, contributors=False, names=False) -
     attributed to all three."""
     root = tmp_path / name
     shutil.copytree(EXAMPLES, root)
-    (root / "scat.toml").write_text(f'attribution = "{mode}"\nstakeholder_group_cap = 3\n', "utf-8")
+    (root / "scat.toml").write_text(f'attribution = "{mode}"\n\n[caps]\nstakeholder = 3\n', "utf-8")
     if contributors:
         for who in PEOPLE:
             page = root / "contributor" / f"{who}.md"
@@ -93,7 +93,7 @@ def test_contributor_pages_are_not_in_the_layered_graph_or_the_cap(pair):
     assert not any(
         PEOPLE_NAME in (e.from_node, e.to_node) for e in a.edges for PEOPLE_NAME in PEOPLE
     )
-    # three contributor pages beside three groups at a cap of three: no SCAT-CAP
+    # three contributor pages beside three stakeholders at a cap of three: no SCAT-CAP
     assert scat_tools.check(root=attributed).problems == scat_tools.check(root=plain).problems
 
 

@@ -27,7 +27,7 @@ SAMPLES: dict[str, dict] = {
     "check": {},
     "status": {},
     "set_status": {"page": "funders", "status": "draft"},
-    "stub": {"name": "fresh-group", "type": "group"},
+    "stub": {"name": "fresh-stakeholder", "type": "stakeholder"},
     "stub_links": {},
     "record_edge": {
         "type": "holds",
@@ -52,16 +52,16 @@ SAMPLES: dict[str, dict] = {
 
 
 def vault(dest: Path, stage: str | None = "code", cap: int | None = 10) -> Path:
-    """A copy of the example vault in `stage` (None: no lifecycle.toml), its group cap set to `cap`."""
+    """A copy of the example vault in `stage` (None: no lifecycle.toml), its stakeholder cap set to `cap`."""
     root = copy_vault(dest, stage=stage)
     toml = root / "scat.toml"
     text = toml.read_text(encoding="utf-8")
     if cap is None:
-        text = re.sub(r"^stakeholder_group_cap.*\n", "", text, flags=re.MULTILINE)
+        text = re.sub(r"^stakeholder = .*\n", "", text, flags=re.MULTILINE)
     else:
         text = re.sub(
-            r"^stakeholder_group_cap = .*$",
-            f"stakeholder_group_cap = {cap}",
+            r"^stakeholder = .*$",
+            f"stakeholder = {cap}",
             text,
             flags=re.MULTILINE,
         )

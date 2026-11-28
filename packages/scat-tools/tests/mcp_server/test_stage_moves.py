@@ -321,7 +321,9 @@ def test_a_second_server_and_a_restart_see_the_stage_the_first_one_set(tmp_path)
         assert (doc["stage"], doc["set_by"]) == ("capture", "Dana")
     assert call_one(root, "status")["ok"] is True
     assert (
-        call_one(root, "stub", {"name": "x-group", "type": "group"})["refused"][0]["subject"]
+        call_one(root, "stub", {"name": "x-stakeholder", "type": "stakeholder"})["refused"][0][
+            "subject"
+        ]
         == "tool `stub`"
     )
 

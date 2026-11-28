@@ -109,7 +109,33 @@ def apply_edits(root: Path, edits) -> None:
             raise AssertionError(f"unknown action {e.action}")
 
 
+def _set_dotted(path: Path, field: str, value) -> None:
+    """Write `key = value` inside the `[table]` of a dotted field like `caps.stakeholder`, adding what is missing."""
+    table, key = field.split(".", 1)
+    lines = _lines(path) if path.exists() else []
+    while lines and lines[-1] == "":
+        lines.pop()
+    new = f"{key} = {value}"
+    start = next((i for i, ln in enumerate(lines) if ln.strip() == f"[{table}]"), None)
+    if start is None:
+        lines += ["", f"[{table}]", new] if lines else [f"[{table}]", new]
+    else:
+        end = next(
+            (i for i in range(start + 1, len(lines)) if lines[i].startswith("[")), len(lines)
+        )
+        found = next(
+            (i for i in range(start + 1, end) if re.match(rf"{re.escape(key)}\s*=", lines[i])), None
+        )
+        if found is None:
+            lines.insert(start + 1, new)
+        else:
+            lines[found] = new
+    path.write_text("\n".join([*lines, ""]), encoding="utf-8")
+
+
 def _set_field(path: Path, e) -> None:
+    if path.suffix == ".toml" and "." in e.field:
+        return _set_dotted(path, e.field, e.value)
     lines = _lines(path)
     if path.suffix == ".md" and e.action == "set-field" and lines[0] != "---":
         lines = ["---", "---", *lines]  # no frontmatter: a block between two `---` lines at the top

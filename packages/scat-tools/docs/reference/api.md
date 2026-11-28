@@ -26,6 +26,7 @@
 | [`scat_tools.record_edge`](#scat_toolsrecord_edge) | [`scat record-edge`](cli.md#scat-record-edge) | Record an edge: add its row to the narratives that tell it. |
 | [`scat_tools.remove_edge`](#scat_toolsremove_edge) | [`scat remove-edge`](cli.md#scat-remove-edge) | Remove an edge: delete its rows. |
 | [`scat_tools.merge`](#scat_toolsmerge) | [`scat merge`](cli.md#scat-merge) | Fold node page A into node page B of the same type; `plan=True` shows it and writes nothing. |
+| [`scat_tools.migrate_stakeholder`](#scat_toolsmigrate_stakeholder) | [`scat migrate-stakeholder`](cli.md#scat-migrate-stakeholder) | Move a vault that still has a `group/` folder to the stakeholder layer, once; `plan=True` shows it and writes nothing. |
 | [`scat_tools.split_plan`](#scat_toolssplit_plan) | [`scat split-plan`](cli.md#scat-split-plan) | Show what must be re-linked to split a node page. Writes nothing. |
 | [`scat_tools.stub_links`](#scat_toolsstub_links) | [`scat stub-links`](cli.md#scat-stub-links) | Create the node pages that the ends of rows link and the vault lacks. |
 | [`scat_tools.set_status`](#scat_toolsset_status) | [`scat set-status`](cli.md#scat-set-status) | Set a page's status. |
@@ -326,7 +327,7 @@ It prints one line per index page: `created`, or `unchanged` for one that exists
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
     unchanged index/concern.base
     unchanged index/affordance.base
     unchanged index/technology.base
@@ -340,7 +341,7 @@ It prints one line per index page: `created`, or `unchanged` for one that exists
     ```
 
     ```text
-    unchanged index/group.base
+    unchanged index/stakeholder.base
     unchanged index/concern.base
     unchanged index/affordance.base
     unchanged index/technology.base
@@ -362,7 +363,7 @@ As data:
   "created": [],
   "changed": [],
   "unchanged": [
-    "index/group.base",
+    "index/stakeholder.base",
     "index/concern.base",
     "index/affordance.base",
     "index/technology.base",
@@ -384,10 +385,10 @@ Creates one stub page: its type, `status: stub`, and a title made from the name.
 | Parameter | Meaning |
 |---|---|
 | `name` | The new page's name: `a-z`, `0-9` and single hyphens, starting and ending with a letter or digit, at most 64 characters. These names are reserved and refuse: `con`, `prn`, `aux`, `nul`, `com0` to `com9`, `lpt0` to `lpt9`. |
-| `type` | The page type key: `group`, `concern`, `affordance`, `technology` or `narrative`. |
+| `type` | The page type key: `stakeholder`, `concern`, `affordance`, `technology` or `narrative`. |
 | `root` | The vault folder. |
 
-It prints `created <path>`. It refuses when the name is not legal (a reserved name, or one over 64 characters; each ends with a `Fix:` line that offers a name that works), when a Markdown file already has the name (in any letter case), when the type is not one of the five, and when a new `group` page would take the vault over its cap.
+It prints `created <path>`. It refuses when the name is not legal (a reserved name, or one over 64 characters; each ends with a `Fix:` line that offers a name that works), when a Markdown file already has the name (in any letter case), when the type is not one of the five, and when a new `stakeholder` page would take the vault over its cap.
 
 === "Python"
 
@@ -452,7 +453,7 @@ Records an edge: adds its row to each narrative in `told_by` that has none. A no
 
 | Parameter | Meaning |
 |---|---|
-| `type` | `holds` (group, then concern), `addressed-by` (concern, then affordance) or `provided-by` (affordance, then technology). The verb, such as `"is addressed by"`, is accepted too. |
+| `type` | `holds` (stakeholder, then concern), `addressed-by` (concern, then affordance) or `provided-by` (affordance, then technology). The verb, such as `"is addressed by"`, is accepted too. |
 | `from_`, `to` | The names of the two nodes, in the order the type lists. |
 | `told_by` | The name of a narrative, or a list of names. |
 | `note` | The row's note (default: none). |
@@ -633,7 +634,7 @@ The whole result is built in a temporary copy of the vault first, and written on
       3 links to `project-leads` would be rewritten
     would change narrative/false-start-and-clean-restart.md (2 links)
     would change narrative/two-branches-and-tags-pitch.md (1 link)
-    would remove group/project-leads.md
+    would remove stakeholder/project-leads.md
     would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
     note: `project-leads` has no body, so nothing is appended to `workshop-participants`
     note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its status (`done`) and other fields are unchanged
@@ -655,9 +656,44 @@ scat_tools.merge("project-leads", "gated-approval", plan=True)
 ```
 
 ```text
-refused project-leads and gated-approval: `project-leads` is a group and `gated-approval` is an affordance: a merge needs two pages of one type
-  Fix: name two node pages of one type (group, concern, affordance, technology): `scat merge A B` folds A into B
+refused project-leads and gated-approval: `project-leads` is a stakeholder and `gated-approval` is an affordance: a merge needs two pages of one type
+  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` folds A into B
 ```
+
+## scat_tools.migrate_stakeholder
+
+```text
+migrate_stakeholder(*, plan=False, root=".")
+```
+
+If your vault still has a `group/` folder, call this once. It renames the folder `group/` to `stakeholder/`, rewrites `type: group` to `type: stakeholder` in each page of the folder, replaces `index/group.base` with `index/stakeholder.base`, and moves `stakeholder_group_cap` in `scat.toml` into the `stakeholder` entry of a `[caps]` table. It changes no other text. CLI twin: [`scat migrate-stakeholder`](cli.md#scat-migrate-stakeholder).
+
+| Parameter | Meaning |
+|---|---|
+| `plan` | `True` shows what the migration would do and writes nothing. The default applies it. |
+| `root` | The vault folder. |
+
+Called a second time, it prints `unchanged` for the folder, the index file and `scat.toml`. It refuses, and writes nothing, when `group/` and `stakeholder/` both exist. The output below is from a vault that still has a `group/` folder. On a vault that is already in the new shape, every line says `unchanged`.
+
+=== "Python"
+
+    ```python
+    scat_tools.migrate_stakeholder(plan=True)
+    ```
+
+    ```text
+    note: plan: nothing is written; the migration would rename the folder `group/` to `stakeholder/`; rewrite `type: group` to `type: stakeholder` in 3 page(s); replace `index/group.base` with `index/stakeholder.base`; move `stakeholder_group_cap` into the `stakeholder` entry of `[caps]` in `scat.toml`
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat migrate-stakeholder --plan
+    ```
+
+    The same text.
+
+Without `plan`, the call prints one line for each file it changed (`changed stakeholder/project-leads.md`). `result.to_dict()` is the document the command prints with `--json`; see the [CLI reference](cli.md#scat-migrate-stakeholder).
 
 ## scat_tools.split_plan
 
@@ -681,13 +717,13 @@ The returned plan has `node`, `node_type` and `pages` (each with `file`, `name`,
     ```
 
     ```text
-    split plan for `project-leads` (group): 2 pages, 3 links, 1 row to re-link; nothing is written
+    split plan for `project-leads` (stakeholder): 2 pages, 3 links, 1 row to re-link; nothing is written
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
       narrative/two-branches-and-tags-pitch.md (narrative, done): links at line 13
-    note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type group`, then edit each link and row by hand
+    note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
     note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: the vault allows 6 groups and has 3; a new group page makes 4
+    note: the vault allows 6 stakeholders and has 3; a new stakeholder page makes 4
     ```
 
 === "CLI"
@@ -711,7 +747,7 @@ Creates the node pages that the ends of rows link and the vault lacks. Each new 
 | `ref` | A page name or path: look at that page's rows only. Without it, every page. (The CLI calls this `PAGE`.) |
 | `root` | The vault folder. |
 
-It prints `created <path>` for each page made, or `stub-links: nothing to do`. It refuses when a new group would pass the cap.
+It prints `created <path>` for each page made, or `stub-links: nothing to do`. It refuses when a new stakeholder would pass the cap.
 
 === "Python"
 
@@ -895,7 +931,7 @@ scat_tools.load().summary()
 ```
 
 ```text
-{'nodes': {'group': 3, 'concern': 5, 'affordance': 3, 'technology': 3}, 'narratives': 6, 'excluded': 0, 'edges': 8, 'edge_status': {'stub': 0, 'draft': 0, 'done': 8}, 'candidates': 7, 'links': 43}
+{'nodes': {'stakeholder': 3, 'concern': 5, 'affordance': 3, 'technology': 3}, 'narratives': 6, 'excluded': 0, 'edges': 8, 'edge_status': {'stub': 0, 'draft': 0, 'done': 8}, 'candidates': 7, 'links': 43}
 ```
 
 ## Views
@@ -916,7 +952,7 @@ The document has `kind` `view` and an `operation` of `fingerprint`, `edges`, `la
   "ok": true,
   "mode": "disallowed",
   "edge_type": "holds",
-  "from_layer": "group",
+  "from_layer": "stakeholder",
   "to_layer": "concern",
   "rows": [
     {
@@ -996,7 +1032,7 @@ It refuses on any other type, and on an error in a page it draws.
     ```
 
     ```text
-    edges holds (group -> concern): 2
+    edges holds (stakeholder -> concern): 2
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
         holds: project-leads -> intent-without-drift [done; told by false-start-and-clean-restart]
     ```
@@ -1060,11 +1096,11 @@ It refuses on a name that is not a narrative, on a value that is not a list of n
 trace(node, direction="both", *, root=".")
 ```
 
-Follows edges from a node: `up` toward the groups, `down` toward the technologies, or `both`. The node itself is left out. CLI twin: [`scat trace`](cli.md#scat-trace), with `--direction`.
+Follows edges from a node: `up` toward the stakeholders, `down` toward the technologies, or `both`. The node itself is left out. CLI twin: [`scat trace`](cli.md#scat-trace), with `--direction`.
 
 | Parameter | Meaning |
 |---|---|
-| `node` | The name of a group, concern, affordance or technology. |
+| `node` | The name of a stakeholder, concern, affordance or technology. |
 | `direction` | `up`, `down` or `both`. |
 | `root` | The vault folder. |
 
@@ -1079,7 +1115,7 @@ It refuses when the name is not a node, when the direction is not one of the thr
     ```text
     trace anonymity (up)
      up
-      group
+      stakeholder
         facilitator-analysts [done]
       edges
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
@@ -1114,7 +1150,7 @@ Returns everything the vault says of one node page: the narratives that link it,
 
 | Parameter | Meaning |
 |---|---|
-| `node` | The name of a group, concern, affordance or technology. |
+| `node` | The name of a stakeholder, concern, affordance or technology. |
 | `root` | The vault folder. |
 
 `str(view)` begins with the vault's attribution mode and puts the marked sentence between `>>` and `<<`. A link inside the `Edges told` table is not a paragraph: it shows through the edges. The view reads no `attributed_to` field and lists no contributor page. It refuses when the name is not a node page (a narrative, a contributor page, or no page), when two pages carry the name, and on an error in a page it draws.
@@ -1149,7 +1185,7 @@ Returns everything the vault says of one node page: the narratives that link it,
             groups-under-a-cap-pitch: Participants appear only as groups, so no group stands for one identifiable person.
             notes-at-a-chatham-house-session: The mission says the people in the data are groups under the Chatham House rule, so no individual is identifiable.
       adjacent nodes
-        group
+        stakeholder
           facilitator-analysts [done]
         affordance
           groups-clustered-under-a-cap [done]
@@ -1174,7 +1210,7 @@ scat_tools.evidence("nobody")
 
 ```text
 refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a group, concern, affordance or technology
+  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
 ```
 
 ## scat_tools.copy_share
@@ -1187,7 +1223,7 @@ Returns, for each node page (or the one named), the share of its five-word runs 
 
 | Parameter | Meaning |
 |---|---|
-| `node` | The name of a group, concern, affordance or technology; without it, every node page. |
+| `node` | The name of a stakeholder, concern, affordance or technology; without it, every node page. |
 | `root` | The vault folder. |
 
 The page's text is its `description` and its body, without an `Edges told` section; a narrative's text is its body. Case, punctuation and line breaks count for nothing, and a link counts as the text it shows. A narrative that links no node page is excluded: its text is not compared, and it is listed under `excluded`. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses when the name is not a node page (a narrative, a contributor page, or no page), when two pages carry the name, and on an error in a page it draws.
@@ -1223,7 +1259,7 @@ scat_tools.copy_share("nobody")
 
 ```text
 refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a group, concern, affordance or technology
+  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
 ```
 
 ## scat_tools.review
@@ -1390,7 +1426,7 @@ Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`
 
 ## Drawings
 
-A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `group` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
+A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `stakeholder` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
 
 A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold; `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a fingerprint of an architecture or a scenario leaves out one column, as the note under the drawing says, and that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
 
@@ -1424,7 +1460,7 @@ Draws the layered view of the named narratives, or of every narrative. It keeps 
 draw.trace(node, direction="both", *, root=".")
 ```
 
-Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node: up toward the groups, down toward the technologies, or both. The node itself is drawn too, in its own layer's column, and the title names it, its type and the direction (`trace of concern water, up and down`). It keeps all four columns. Returns a `Drawing`. `node` is required: the name of a group, concern, affordance or technology. `direction` is `up`, `down` or `both` (the default; CLI: `--direction`). CLI twin: [`scat draw trace`](cli.md#scat-draw-trace).
+Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is drawn too, in its own layer's column, and the title names it, its type and the direction (`trace of concern water, up and down`). It keeps all four columns. Returns a `Drawing`. `node` is required: the name of a stakeholder, concern, affordance or technology. `direction` is `up`, `down` or `both` (the default; CLI: `--direction`). CLI twin: [`scat draw trace`](cli.md#scat-draw-trace).
 
 ### Drawing
 

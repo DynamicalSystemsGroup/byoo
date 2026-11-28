@@ -1,2 +1,4 @@
 attribution = "optional"
-stakeholder_group_cap = 4
+
+[caps]
+stakeholder = 4

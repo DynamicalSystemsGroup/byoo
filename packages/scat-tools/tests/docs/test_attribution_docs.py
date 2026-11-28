@@ -66,7 +66,7 @@ def test_the_pages_link_to_each_other_by_headings_that_exist():
 
 def test_getting_started_names_the_mode_key_beside_the_cap():
     text = read("getting-started.md")
-    assert "`attribution`" in text and "`stakeholder_group_cap`" in text
+    assert "`attribution`" in text and "`[caps]`" in text and "`stakeholder`" in text
 
 
 def test_python_reference_shows_attribution():

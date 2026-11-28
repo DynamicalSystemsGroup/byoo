@@ -34,7 +34,7 @@ def test_no_tool_or_sequence_of_tools_crosses_done(tmp_path):
             (DONE_NARRATIVE, "stub"),
             (DONE_NARRATIVE, "done"),
             ("narrative/" + DONE_NARRATIVE + ".md", "draft"),
-            ("group/borrowers.md", "stub"),
+            ("stakeholder/borrowers.md", "stub"),
         ]:
             doc = call(url, "set_status", {"page": page, "status": target})
             assert doc["ok"] is False and doc["refused"], (page, target)
@@ -96,7 +96,9 @@ def test_no_tool_or_sequence_of_tools_crosses_done(tmp_path):
             call(url, tool, args)
         after = _statuses(url)
         assert {p for p, s in after.items() if s == "done"} == done_before
-        assert all(after[p] == before[p] for p in before if p in after and p != "group/funders.md")
+        assert all(
+            after[p] == before[p] for p in before if p in after and p != "stakeholder/funders.md"
+        )
         assert not any(s == "done" for p, s in after.items() if p not in done_before)
 
 
