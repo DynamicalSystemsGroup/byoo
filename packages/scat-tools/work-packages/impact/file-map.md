@@ -74,7 +74,7 @@ Added by the PM, 2026-11-28, from the impact maps `WP41.md` to `WP50.md` and the
 | `contracts/assistant.md`, `skills/scat-coding/SKILL.md`, `mcp_server/prompts.py`, template `AGENTS.md` and `.claude/skills/scat-ide-setup/SKILL.md` (the assistant's rules, four copies) | 41, 43, 44 (slot guidance), 50 (pointer), 45 (stage text), 47 (one source, sync script), 31 (habits) | Yes, if each keeps what came before; the drift tests and, after 47, `sync_assistant.py` catch an undo. 47 and 31 come late on purpose |
 | `contracts/lifecycle.md` | 44 (tool lists), 45 (six stages, moves), 47 (who sets status) | Yes |
 | `contracts/architecture.md`, `docs/architecture.md` | 41, 50 (pointer), 47 (one file; actant tables) | Yes. 50 and 47 touch the same table: 50 adds the pointer, 47 renames the rest |
-| `mkdocs.yml` (nav) | 41, 42 (provenance page), 44?, 46 (page rename), 50 (roles page), 47 (architecture), 48 (regroup by stage) | Yes: 48 last |
+| `mkdocs.yml` (nav) | 41, 42 (provenance page), 46 (page rename), 50 (roles page), 47 (architecture), 48 (regroup by stage) | Yes: 48 last |
 | `docs/` pages (the same page by many) | 41, 43, 44, 46, 50, 45, 47, 49, 48 | Yes: 48 is last and rewrites; each earlier package edits only its own lines |
 | `docs/reference/{api,cli,mcp,terms}.md` | 41, 43, 44, 46, 45, 47, 49, 48 | Yes (samples are run by the docs tests, so each package must keep them green) |
 | `docs/reference/terms.md`, `glossary.yml`, `GLOSSARY.md` (word cap 910) | 41, 44 (`link`), 45 (`synthesise`), 46 (`claim type`), 47 (`assistant`), 48 (core terms) | Order handles the edits, **not the cap**: 48 raises it by an ACE-logged call (WP48 defaults) |
