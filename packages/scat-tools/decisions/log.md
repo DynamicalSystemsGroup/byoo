@@ -3834,3 +3834,20 @@ names a node") contradicts the new rule, `docs/architecture.md` rule 4 and its L
 drawing key for candidates (WP47/WP48); the Monday walkthrough's TABLE-LAYERS fix text in `docs/coding.md` (WP48);
 `SCAT-NOEDGES` firing beside `LINK-NOTINTABLE` (WP43). The divergence tag for D-214 is not set: the merge commits mark
 the change.
+
+## D-249 | 2026-11-28 | Actants and roles are two axes; "authority" is retired
+
+Reviewing the mission changes ("Roles ... The coder keeps interpretive authority, the tool keeps conformance, and the
+assistant has none"), the chief engineer said (typed by the agent): "i found a catch. i was confused when you brought
+up authorities since i thought you were talking about people. authority is the wrong word. its going to stay mostly in
+the back ground but i am going to borrow actant from ANT for this. actant types: human user, ai assistant, and cli
+tools. this classification was used to determine what can and cannot edit what. and as we discussed human user and cli
+tool are both required but the assistant is not. this is different from the roles we laid out. i want to keep both in
+the mission. a human irrespective of role is human user."
+
+Outcome: two axes, both in the mission. **Actant types** (borrowed from ANT, mostly in the background): human user, AI
+assistant, CLI tools. They decide what can and cannot edit what; the human user and the CLI tools are required, the AI
+assistant is not. Every human, whatever their role, is a human user. **Roles** (D-234, D-240, D-244) are the planning
+axis: people hold roles, roles own activities, activities occur in stages. The word "authority" is retired for this
+in the mission, the contracts and the docs. This corrects D-234(d): the authority tables do not give way to roles;
+they become the actant-type tables, and the roles model is added beside them. WP47 renames them; WP50 adds the roles.
