@@ -2,7 +2,7 @@
 
 Each seed starts from the clean fixture (zero messages), injects one defect and expects exactly the messages the
 catalogue's templates give: id, severity, file, place, text and Fix. Expectations are written from the catalogue
-text, never from the checker's output. Pair rules run at stub, draft and done (DRAFT warning, DONE error).
+text, never from the checker's output. Rules that follow status run at stub, draft and done (a warning, then an error at done).
 """
 
 import re
@@ -26,8 +26,8 @@ SEEDS = []
 
 
 # The base narrative's account links three nodes; a seed that changes a row leaves a link no row ends at, which is
-# SCAT-*-LINK-NOTINTABLE's business (its own seeds) and not the seed's: the other seeds let it pass unasserted.
-NOTINTABLE = ("SCAT-DRAFT-LINK-NOTINTABLE", "SCAT-DONE-LINK-NOTINTABLE")
+# SCAT-LINK-NOTINTABLE's business (its own seeds) and not the seed's: the other seeds let it pass unasserted.
+NOTINTABLE = ("SCAT-LINK-NOTINTABLE", "SCAT-LINK-NOTINTABLE")
 
 
 def seed(name, statuses=("draft",), allow=()):
@@ -572,7 +572,7 @@ def _(v, st):
     v.write("concern/quick-checkout.md", page_text("concern", "Quick checkout", "done", None))
     return [
         Exp(
-            "SCAT-DONE-FIELD",
+            "SCAT-FIELD",
             E_,
             "concern/quick-checkout.md",
             "field `description`",
@@ -590,7 +590,7 @@ def _(v, st):
     v.edit(NF, 'description: "A Saturday at the lending desk."\n', "")
     return [
         Exp(
-            "SCAT-DONE-FIELD",
+            "SCAT-FIELD",
             E_,
             NF,
             "field `description`",
@@ -608,7 +608,7 @@ def _(v, st):
     v.edit(NF, 'description: "A Saturday at the lending desk."', "description:")
     return [
         Exp(
-            "SCAT-DONE-FIELD",
+            "SCAT-FIELD",
             E_,
             NF,
             "field `description`",
@@ -627,7 +627,7 @@ def _(v, st):
     v.edit(NF, "timeframe: past\n", "")
     return [
         Exp(
-            "SCAT-DONE-FIELD",
+            "SCAT-FIELD",
             E_,
             NF,
             "field `timeframe`",
@@ -647,7 +647,7 @@ def _(v, st):
     v.edit(NF, "timeframe: past", "timeframe:")
     return [
         Exp(
-            "SCAT-DONE-FIELD",
+            "SCAT-FIELD",
             E_,
             NF,
             "field `timeframe`",
@@ -669,7 +669,7 @@ def _(v, st):
         return []
     return [
         Exp(
-            "SCAT-DRAFT-FIELD",
+            "SCAT-FIELD",
             W_,
             "concern/quick-checkout.md",
             "field `description`",
@@ -684,7 +684,7 @@ def _(v, st):
     v.edit(NF, 'description: "A Saturday at the lending desk."\n', "")
     return [
         Exp(
-            "SCAT-DRAFT-FIELD",
+            "SCAT-FIELD",
             W_,
             NF,
             "field `description`",
@@ -699,7 +699,7 @@ def _(v, st):
     v.edit(NF, "timeframe: past\n", "")
     return [
         Exp(
-            "SCAT-DRAFT-FIELD",
+            "SCAT-FIELD",
             W_,
             NF,
             "field `timeframe`",
@@ -723,7 +723,7 @@ def test_fresh_narrative_stub_gives_exactly_one_draft_field_message(make_base):
         problems,
         [
             Exp(
-                "SCAT-DRAFT-FIELD",
+                "SCAT-FIELD",
                 W_,
                 "narrative/fresh.md",
                 "field `timeframe`",
@@ -790,7 +790,7 @@ def _(v, st):
     return [e]
 
 
-@seed("DANGLING-named-by-a-row-end-elsewhere", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
+@seed("DANGLING-named-by-a-row-end-elsewhere", ("draft",), allow=("SCAT-END-NOPAGE",))
 def _(v, st):
     v.write(
         "narrative/other-day.md",
@@ -803,10 +803,10 @@ def _(v, st):
     _body(v, "See [[ghost-row]].")
     e = _dang("ghost-row")
     e.fix = ("Fix, choose one:", [stub_opt("ghost-row", "stakeholder"), _plain("ghost-row")])
-    return [e, Exp("SCAT-DRAFT-END-NOPAGE", W_, "narrative/other-day.md", "row 1 cell `from`")]
+    return [e, Exp("SCAT-END-NOPAGE", W_, "narrative/other-day.md", "row 1 cell `from`")]
 
 
-@seed("DANGLING-stakeholder-at-cap", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
+@seed("DANGLING-stakeholder-at-cap-still-offered", ("draft",), allow=("SCAT-END-NOPAGE",))
 def _(v, st):
     v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n")
     v.write(
@@ -819,18 +819,16 @@ def _(v, st):
     )
     _body(v, "See [[ghost-row]].")
     e = _dang("ghost-row")
-    e.fix_has = (
-        "the vault is at its cap of 2 stakeholders, so a new stakeholder page would break SCAT-CAP; choose an existing stakeholder",
-    )
-    e.fix_lacks = ("--type stakeholder",)
+    e.fix_has = ("--type stakeholder",)
+    e.fix_lacks = ("cap",)
     return [
         e,
         Exp(
-            "SCAT-DRAFT-END-NOPAGE",
+            "SCAT-END-NOPAGE",
             W_,
             "narrative/other-day.md",
             "row 1 cell `from`",
-            fix_lacks=("--type stakeholder",),
+            fix_has=("--type stakeholder",),
         ),
     ]
 
@@ -934,10 +932,13 @@ def _(v, st):
     return [
         Exp(
             "SCAT-CAP",
-            E_,
+            W_,
             "scat.toml",
             "field `caps.stakeholder`",
-            re.compile(r"^the vault holds 4 stakeholder pages, over the cap of 3: .*borrowers.*"),
+            re.compile(
+                r"^the vault holds 4 stakeholder pages, over the cap of 3: .*borrowers.*"
+                r"A cap is an upper bound and a planning figure, not a target"
+            ),
             fix=(
                 "Fix, choose one:",
                 [
@@ -948,12 +949,35 @@ def _(v, st):
                     ),
                     (
                         "or, only if the plan allows more stakeholders, write `stakeholder = 4` under `[caps]` in "
-                        "scat.toml (the cap protects against identifying individuals)"
+                        "scat.toml (the cap protects against identifying individuals, a cap is a planning figure, "
+                        "and the organiser revisits it with the plan)"
                     ),
                 ],
             ),
         )
     ]
+
+
+@seed("CAP-concern-over-one", ALL)
+def _(v, st):
+    put(v, "concern", "extra-concern", "Extra concern")
+    v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\nconcern = 1\n")
+    return [
+        Exp(
+            "SCAT-CAP",
+            W_,
+            "scat.toml",
+            "field `caps.concern`",
+            re.compile(r"^the vault holds \d+ concern pages, over the cap of 1: "),
+            fix_has=("synthesise ", " concern page(s) into the others", "under `[caps]`"),
+        )
+    ]
+
+
+@seed("CAP-no-entry-no-warning", ("draft",))
+def _(v, st):
+    v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nconcern = 9\n")
+    return []
 
 
 @seed("CAP-at-the-cap-is-fine", ("draft",))
@@ -969,7 +993,7 @@ def _(v, st):
     return [
         Exp(
             "SCAT-CAP",
-            E_,
+            W_,
             "scat.toml",
             "field `caps.stakeholder`",
             re.compile(r"over the cap of 3"),
@@ -999,11 +1023,6 @@ def _(v, st):
 @seed("CAP-CONFIG-broken-line", ("draft",))
 def _(v, st):
     return _cfg(v, "[caps]\nstakeholder = = 3\n", re.compile(r"^the file is not valid TOML: .+"))
-
-
-@seed("CAP-CONFIG-key-missing", ("draft",))
-def _(v, st):
-    return _cfg(v, "attribution = 'disallowed'\nother = 1\n", "the key is missing")
 
 
 @seed("CAP-CONFIG-string", ("draft",))
@@ -1233,25 +1252,6 @@ def _(v, st):
     return []
 
 
-@seed("SUGGEST-CONFIG-string", ("draft",))
-def _(v, st):
-    v.write(
-        "scat.toml",
-        'attribution = "disallowed"\nlink_suggestions = "yes"\n\n[caps]\nstakeholder = 3\n',
-    )
-    what = 'the value `"yes"` is not a TOML boolean, `true` or `false`'
-    return [
-        Exp(
-            "SCAT-SUGGEST-CONFIG",
-            E_,
-            "scat.toml",
-            "field `link_suggestions`",
-            what,
-            fix_has=("`link_suggestions = true`", "`link_suggestions = false`"),
-        )
-    ]
-
-
 @seed("OLD-SHAPE-index-file", ("draft",))
 def _(v, st):
     v.write("index/group.base", 'filters:\n  and:\n    - note.type == "group"\n')
@@ -1267,66 +1267,6 @@ def _(v, st):
             "vault shape",
             what,
             fix_has=("`scat migrate-stakeholder`",),
-        )
-    ]
-
-
-# ======================================================================================= mention
-def _mention(file, line, col, text, key, name, repl=None, type_="concern"):
-    return Exp(
-        "SCAT-MENTION",
-        W_,
-        file,
-        f"text `{text}`",
-        f"names the {type_} page [[{name}]] but does not link it",
-        line=line,
-        col=col,
-        fix=f"on line {line} replace `{text}` with `{repl or f'[[{name}|{text}]]'}`",
-    )
-
-
-@seed("MENTION-plain-title", ALL)
-def _(v, st):
-    sentence = "Then the safe handling of tools mattered."
-    _body(v, sentence)
-    line = v.line(NF, 9)
-    col = line.index("safe handling") + 1
-    return [_mention(NF, 9, col, "safe handling", "", "safe-handling")]
-
-
-@seed("MENTION-page-name-text", ("draft",))
-def _(v, st):
-    _body(v, "Then safe-handling mattered.")
-    col = v.line(NF, 9).index("safe-handling") + 1
-    return [_mention(NF, 9, col, "safe-handling", "", "safe-handling", "[[safe-handling]]")]
-
-
-@seed("MENTION-plain-and-linked-is-silent", ("draft",))
-def _(v, st):
-    _body(v, "Safe handling came up, see [[safe-handling]].")
-    return []
-
-
-@seed("MENTION-code-span-is-silent", ("draft",))
-def _(v, st):
-    _body(v, "Then `safe handling` mattered.")
-    return []
-
-
-@seed("MENTION-note-cell", ALL)
-def _(v, st):
-    set_row(v, 1, "| [[borrowers]] | holds | [[quick-checkout]] | Raised safe handling here |")
-    line = v.line(NF, row_line(1))
-    col = line.index("safe handling") + 1
-    return [
-        _mention(
-            NF,
-            row_line(1),
-            col,
-            "safe handling",
-            "",
-            "safe-handling",
-            "[[safe-handling\\|safe handling]]",
         )
     ]
 
@@ -1414,31 +1354,6 @@ def _(v, st):
 def _(v, st):
     _uncode(v)
     v.edit(NF, "Nothing here names a node.", "Only the [[self-checkout]] was named.")
-    return []
-
-
-@seed("MENTION-from-cell-is-not-mention", ("draft",))
-def _(v, st):
-    set_row(v, 1, "| borrowers | holds | [[quick-checkout]] | |")
-    return [Exp("SCAT-DRAFT-END-NOLINK", W_, NF, "row 1 cell `from`")]
-
-
-@seed("MENTION-node-page", ("draft",))
-def _(v, st):
-    v.write(
-        "concern/safe-handling.md",
-        page_text("concern", "Safe handling", "done", body="Related to Quick checkout."),
-    )
-    col = v.line("concern/safe-handling.md", 8).index("Quick checkout") + 1
-    return [_mention("concern/safe-handling.md", 8, col, "Quick checkout", "", "quick-checkout")]
-
-
-@seed("MENTION-own-title-is-silent", ("draft",))
-def _(v, st):
-    v.write(
-        "concern/safe-handling.md",
-        page_text("concern", "Safe handling", "done", body="Safe handling is about care."),
-    )
     return []
 
 
@@ -1693,7 +1608,7 @@ def _(v, st):
     ]
 
 
-@seed("TABLE-TYPE-unresolved-ends", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
+@seed("TABLE-TYPE-unresolved-ends", ("draft",), allow=("SCAT-END-NOPAGE",))
 def _(v, st):
     _row(v, "| [[ghost-a]] | owns | [[ghost-b]] | |")
     return [
@@ -1713,8 +1628,8 @@ def _(v, st):
                 ],
             ),
         ),
-        Exp("SCAT-DRAFT-END-NOPAGE", W_, NF, "row 1 cell `from`"),
-        Exp("SCAT-DRAFT-END-NOPAGE", W_, NF, "row 1 cell `to`"),
+        Exp("SCAT-END-NOPAGE", W_, NF, "row 1 cell `from`"),
+        Exp("SCAT-END-NOPAGE", W_, NF, "row 1 cell `to`"),
     ]
 
 
@@ -1790,7 +1705,7 @@ def _(v, st):
     ]
 
 
-@seed("TABLE-LAYERS-one-end-unresolved", ("draft",), allow=("SCAT-DRAFT-END-NOPAGE",))
+@seed("TABLE-LAYERS-one-end-unresolved", ("draft",), allow=("SCAT-END-NOPAGE",))
 def _(v, st):
     _row(v, "| [[ghost-g]] | holds | [[borrowers]] | |")
     return [
@@ -1801,156 +1716,11 @@ def _(v, st):
             line=15,
             what="`holds` joins a stakeholder to a concern, but [[borrowers]] is a stakeholder page",
         ),
-        Exp("SCAT-DRAFT-END-NOPAGE", W_, NF, "row 1 cell `from`"),
+        Exp("SCAT-END-NOPAGE", W_, NF, "row 1 cell `from`"),
     ]
 
 
 SECOND_HEAD = "## Edges told"
-
-
-@seed("TABLE-SECOND-heading", ALL)
-def _(v, st):
-    v.write(
-        NF,
-        v.read(NF)
-        + "\n## Edges told\n\n"
-        + HEADER
-        + "\n"
-        + SEP
-        + "\n| [[volunteers]] | holds | [[safe-handling]] | |\n",
-    )
-    len(v.read(NF).split("\n")) - 6  # heading line
-    line = v.read(NF).split("\n").index("## Edges told", 12) + 1
-    return [
-        _tbl(
-            "TABLE-SECOND",
-            st,
-            where="table",
-            line=line,
-            what="a second heading `Edges told` on this narrative; only the first table under the first `Edges told` is read, so its rows tell no edge",
-            fix_has=(
-                "Fix, choose one:",
-                "move the rows you want into the first table (line 13)",
-                "replace the heading `## Edges told` with",
-            ),
-        )
-    ]
-
-
-@seed("TABLE-SECOND-table", ("draft",))
-def _(v, st):
-    v.write(
-        NF,
-        v.read(NF)
-        + "\nMore.\n\n"
-        + HEADER
-        + "\n"
-        + SEP
-        + "\n| [[volunteers]] | holds | [[safe-handling]] | |\n",
-    )
-    line = v.read(NF).split("\n").index(HEADER, 14) + 1
-    return [
-        _tbl(
-            "TABLE-SECOND",
-            st,
-            where="table",
-            line=line,
-            what="a second table on this narrative; only the first table under the first `Edges told` is read, so its rows tell no edge",
-            fix_has=("move the rows you want into the first table (line 13)",),
-        )
-    ]
-
-
-@seed("TABLE-SECOND-unreported-cases", ("draft",))
-def _(v, st):
-    v.write(
-        NF,
-        v.read(NF)
-        + "\n## Edges tolds\n\n"
-        + HEADER
-        + "\n"
-        + SEP
-        + "\n| [[volunteers]] | holds | [[safe-handling]] | |\n",
-    )
-    v.write(
-        "concern/safe-handling.md",
-        page_text(
-            "concern",
-            "Safe handling",
-            "done",
-            body="## Edges told\n\n"
-            + HEADER
-            + "\n"
-            + SEP
-            + "\n| [[volunteers]] | holds | [[safe-handling]] | |",
-        ),
-    )
-    return []
-
-
-@seed("TABLE-DUPLICATE-identical", ALL)
-def _(v, st):
-    v.edit(NF, ROW1 + "\n", ROW1 + "\n| [[borrowers]] | holds | [[quick-checkout]] | |\n")
-    return [
-        _tbl(
-            "TABLE-DUPLICATE",
-            st,
-            where="row 2",
-            line=16,
-            col=1,
-            what="tells the same edge as row 1 (`holds`, [[borrowers]], [[quick-checkout]]); a narrative tells an edge once",
-            fix="delete the row `| [[borrowers]] | holds | [[quick-checkout]] | |`",
-        )
-    ]
-
-
-@seed("TABLE-DUPLICATE-note-sentence", ("draft",))
-def _(v, st):
-    v.edit(NF, ROW1 + "\n", ROW1 + "\n" + ROW1.replace("Said twice.", "Again.") + "\n")
-    return [
-        _tbl(
-            "TABLE-DUPLICATE",
-            st,
-            where="row 2",
-            line=16,
-            fix_has=(
-                "delete the row `| [[borrowers]] | holds | [[quick-checkout]] | Again. |`",
-                "if its note `Again.` is worth keeping, put it in the note of row 1 first",
-            ),
-        )
-    ]
-
-
-@seed("TABLE-DUPLICATE-verb-and-slug", ("draft",))
-def _(v, st):
-    v.edit(
-        NF, ROW2 + "\n", ROW2 + "\n| [[quick-checkout]] | addressed-by | [[self-checkout]] | |\n"
-    )
-    return [
-        _tbl(
-            "TABLE-DUPLICATE",
-            st,
-            where="row 3",
-            line=17,
-            what="tells the same edge as row 2 (`is addressed by`, [[quick-checkout]], [[self-checkout]]); a narrative tells an edge once",
-        )
-    ]
-
-
-@seed("TABLE-DUPLICATE-third-copy", ("draft",))
-def _(v, st):
-    d = "| [[borrowers]] | holds | [[quick-checkout]] | |"
-    v.edit(NF, ROW1 + "\n", ROW1 + "\n" + d + "\n" + d + "\n")
-    return [
-        _tbl("TABLE-DUPLICATE", st, where="row 2", line=16),
-        _tbl("TABLE-DUPLICATE", st, where="row 3", line=17),
-    ]
-
-
-@seed("TABLE-DUPLICATE-two-narratives-is-silent", ("draft",))
-def _(v, st):
-    v.write("narrative/second.md", narrative_copy())
-    return []
 
 
 def narrative_copy():
@@ -2147,19 +1917,11 @@ def _(v, st):
     ]
 
 
-@seed("END-NOPAGE-stakeholder-at-cap", ("draft",))
+@seed("END-NOPAGE-stakeholder-at-cap-still-offered", ("draft",))
 def _(v, st):
     v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n")
     _row(v, "| [[ghost]] | holds | [[quick-checkout]] | |")
-    return [
-        _end(
-            "END-NOPAGE",
-            st,
-            "from",
-            fix_has=("the vault is at its cap of 2 stakeholders",),
-            fix_lacks=("--type stakeholder",),
-        )
-    ]
+    return [_end("END-NOPAGE", st, "from", fix_has=("--type stakeholder",), fix_lacks=("cap",))]
 
 
 @seed("END-NOTNODE-narrative-with-candidate", ALL)
@@ -2363,7 +2125,7 @@ def test_every_rule_of_the_catalogue_has_a_seed_that_expects_it(make_base):
     text = (Path(__file__).resolve().parents[2] / "contracts" / "rule-catalogue.md").read_text()
     table = text.split("## 3. Rules", 1)[1].split("The Fix kind column", 1)[0]
     ids = set(re.findall(r"^\| (SCAT-[A-Z0-9-]+) \|", table, re.MULTILINE))
-    assert len(ids) >= 30, ids
+    assert len(ids) >= 25, ids
     expected = set()
     for param in SEEDS:
         fn, st, _ = param.values

@@ -1,13 +1,13 @@
-"""The mismatches at a row's end: SCAT-DRAFT-END-* and SCAT-DONE-END-* (catalogue, "Pairs: the mismatches").
+"""The mismatches at a row's end: SCAT-END-* (catalogue, "The mismatches").
 
 A mismatch (R-23) is a link and an edge that should agree and do not. In the row model it is a row end that is
-not one link, one that reaches no page, or one that reaches a page that is not a node. SCAT-*-LINK-NOTINTABLE is
+not one link, one that reaches no page, or one that reaches a page that is not a node. SCAT-LINK-NOTINTABLE is
 the converse: a node the account links that no row ends at. Rule 4 (an account that links both ends of a pair and has no row for it) has no rule: nothing here, or anywhere, reports it (section 4).
 """
 
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
-from scat_tools.checks.dangling import cap_note, classify, derive, fix_of, repairs
+from scat_tools.checks.dangling import classify, derive, fix_of, repairs
 from scat_tools.checks.noedges import EDGE_ARGS
 from scat_tools.checks.rows import (
     End,
@@ -70,22 +70,14 @@ def _nolink(ctx: Ctx, page: Page, rule: str, end: End):
                 opts.append(_swap(page, end, text, f"[[{n}]]", cell.column))
             d = derive(ctx, text)
             if end.layer and d and d.lower() not in ctx.taken:
-                if end.layer == NODE_TYPES[0] and ctx.at_cap:
-                    notes = (*notes, cap_note(ctx))
-                else:
-                    first = _swap(page, end, text, f"[[{d}]]", cell.column)
-                    made = fixes.run_option(
-                        fixes.stub(d, end.layer),
-                        suffix=f" to create {article(end.layer)} {end.layer} page",
-                    )
-                    opts.append(
-                        FixOption(
-                            "exact",
-                            f"{first.text}, then {made.text}",
-                            made.command,
-                            first.edits,
-                        )
-                    )
+                first = _swap(page, end, text, f"[[{d}]]", cell.column)
+                made = fixes.run_option(
+                    fixes.stub(d, end.layer),
+                    suffix=f" to create {article(end.layer)} {end.layer} page",
+                )
+                opts.append(
+                    FixOption("exact", f"{first.text}, then {made.text}", made.command, first.edits)
+                )
     opts.append(delete_row(page, row))
     return ctx.problem(
         rule,
@@ -176,13 +168,13 @@ def row_ends(ctx: Ctx, page: Page):
         for end in ends_of(row):
             target = end.cell.target
             if target is None:
-                rule = ctx.pair(page, "END-NOLINK")
+                rule = ctx.by_status(page, "SCAT-END-NOLINK")
                 if rule:
                     out.append(_nolink(ctx, page, rule, end))
                 continue
             found = ctx.vault.by_name.get(target, ())
             if not found:
-                rule = ctx.pair(page, "END-NOPAGE")
+                rule = ctx.by_status(page, "SCAT-END-NOPAGE")
                 if rule:
                     out.append(_nopage(ctx, page, rule, end, target))
             elif (
@@ -190,7 +182,7 @@ def row_ends(ctx: Ctx, page: Page):
                 and found[0].frontmatter_error is None
                 and ctx.type_key(found[0]) not in NODE_TYPES
             ):
-                rule = ctx.pair(page, "END-NOTNODE")
+                rule = ctx.by_status(page, "SCAT-END-NOTNODE")
                 if rule:
                     out.append(_notnode(ctx, page, rule, end, found[0]))
     return out
@@ -198,10 +190,10 @@ def row_ends(ctx: Ctx, page: Page):
 
 @page_rule
 def link_notintable(ctx: Ctx, page: Page):
-    """SCAT-*-LINK-NOTINTABLE: a node page the account links that is no end of a row of the table (the table is
+    """SCAT-LINK-NOTINTABLE: a node page the account links that is no end of a row of the table (the table is
     the coding of record). A narrative with no table has no row ends; a malformed table is reported by its own
     rules, and this one is silent then. A row that is malformed, or whose end is not one link, counts for nothing."""
-    rule = ctx.pair(page, "LINK-NOTINTABLE") if ctx.is_narrative(page) else None
+    rule = ctx.by_status(page, "SCAT-LINK-NOTINTABLE") if ctx.is_narrative(page) else None
     reading = ctx.reading(page)
     if (
         rule is None

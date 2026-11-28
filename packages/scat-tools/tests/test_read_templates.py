@@ -60,7 +60,7 @@ def test_extra_key_does_not_trigger_cap_config(make_vault):
         }
     )
     v = read_vault(root)
-    assert v.config.problem is None and v.config.cap == 3
+    assert v.config.problem is None and v.config.caps == {"stakeholder": 3}
     assert cap_problem(root) is None
 
 
@@ -70,4 +70,4 @@ def test_bad_cap_still_reported_with_templates_key(make_vault):
             "scat.toml": 'attribution = "disallowed"\ntemplates_folder = "skel"\n\n[caps]\nstakeholder = "x"\n'
         }
     )
-    assert cap_problem(root) == "bad-value"
+    assert read_vault(root).config.caps_bad == {"stakeholder": "'x'"}

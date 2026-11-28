@@ -1,4 +1,4 @@
-"""The rules about the vault as a whole: SCAT-MODE-CONFIG, SCAT-CAP, SCAT-CAP-CONFIG, SCAT-SUGGEST-CONFIG, SCAT-OLD-SHAPE
+"""The rules about the vault as a whole: SCAT-MODE-CONFIG, SCAT-CAP, SCAT-CAP-CONFIG, SCAT-OLD-SHAPE
 (contract section 10)."""
 
 import re
@@ -7,12 +7,10 @@ import tomllib
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import Ctx, vault_rule
 from scat_tools.fix import FixOption
-from scat_tools.vault import ATTRIBUTION_KEY, CAP_FIELD, CAP_KEY, MODES
+from scat_tools.vault import ATTRIBUTION_KEY, CAP_KEY, CAP_LAYERS, MODES, cap_field
 
 FILE = "scat.toml"
-KEY = CAP_FIELD
-SUGGEST_KEY = "link_suggestions"
-WHERE = f"field `{KEY}`"
+FIRST = CAP_LAYERS[0]  # the layer a file problem of the config is worded for
 
 
 def _written(ctx: Ctx, key: str = CAP_KEY) -> str:
@@ -60,22 +58,12 @@ def mode_config(ctx: Ctx):
     ]
 
 
-@vault_rule
-def cap_config(ctx: Ctx):
-    cfg = ctx.vault.config
-    if cfg.problem is None:
-        return []
-    n = len(ctx.stakeholders)
-    value = _written(ctx) if cfg.problem == "bad-value" else ""
-    what = {
-        "missing": "the file is missing",
-        "invalid-toml": f"the file is not valid TOML: {cfg.detail}",
-        "key-missing": "the key is missing",
-        "bad-value": f"the value `{value}` is not a TOML integer of 1 or more",
-    }[cfg.problem]
+def _cap_config_problem(ctx: Ctx, layer: str, what: str, replacing: str | None):
+    """One message of SCAT-CAP-CONFIG: `replacing` is the value as written when a line is to be replaced."""
+    n = len(ctx.by_type[layer])
     verb = (
-        f"replace the line `{CAP_KEY} = {value}` under `[caps]` with"
-        if cfg.problem == "bad-value"
+        f"replace the line `{layer} = {replacing}` under `[caps]` with"
+        if replacing
         else "add the line"
     )
     least = f", so choose at least {n}" if n >= 1 else ""
@@ -83,12 +71,39 @@ def cap_config(ctx: Ctx):
     fix = fixes.single(
         fixes.option(
             "slot",
-            f"{verb} `{CAP_KEY} = {slot}` (author) in `[caps]` in scat.toml; choose a whole "
-            f"number of 1 or more (the vault has {n} stakeholder pages now{least})",
-            fixes.set_field(FILE, KEY, slot, author_slot=slot),
+            f"{verb} `{layer} = {slot}` (author) in `[caps]` in scat.toml; choose a whole "
+            f"number of 1 or more (the vault has {n} {layer} pages now{least})",
+            fixes.set_field(FILE, cap_field(layer), slot, author_slot=slot),
         )
     )
-    return [ctx.problem("SCAT-CAP-CONFIG", FILE, WHERE, what, fix, on=KEY)]
+    return ctx.problem(
+        "SCAT-CAP-CONFIG", FILE, f"field `{cap_field(layer)}`", what, fix, on=cap_field(layer)
+    )
+
+
+@vault_rule
+def cap_config(ctx: Ctx):
+    """The file is there and valid TOML, `caps` is a table, and each cap it sets is a whole number of 1 or more.
+    A cap is optional: a layer with no entry has none."""
+    cfg = ctx.vault.config
+    if cfg.problem is not None:
+        value = cfg.detail if cfg.problem == "bad-value" else None
+        what = {
+            "missing": "the file is missing",
+            "invalid-toml": f"the file is not valid TOML: {cfg.detail}",
+            "bad-value": f"the value `{value}` is not a TOML integer of 1 or more",
+        }[cfg.problem]
+        return [_cap_config_problem(ctx, FIRST, what, value)]
+    return [
+        _cap_config_problem(
+            ctx,
+            layer,
+            f"the value `{_written(ctx, layer)}` is not a TOML integer of 1 or more",
+            _written(ctx, layer),
+        )
+        for layer in CAP_LAYERS
+        if layer in cfg.caps_bad
+    ]
 
 
 def _old_cap_key(path) -> bool:
@@ -128,52 +143,51 @@ def old_shape(ctx: Ctx):
 
 
 @vault_rule
-def suggest_config(ctx: Ctx):
-    bad = ctx.vault.config.link_suggestions_bad
-    if bad is None:
-        return []
-    written = _written(ctx, SUGGEST_KEY)
-    what = f"the value `{written}` is not a TOML boolean, `true` or `false`"
-    fix = fixes.alternatives(
-        [
-            fixes.option(
-                "exact",
-                f"replace the line `{SUGGEST_KEY} = {written}` with `{SUGGEST_KEY} = true` "
-                "(show the link suggestions)",
-                fixes.set_field(FILE, SUGGEST_KEY, True),
-            ),
-            fixes.option(
-                "exact",
-                f"or with `{SUGGEST_KEY} = false` (the default: no link suggestions)",
-                fixes.set_field(FILE, SUGGEST_KEY, False),
-            ),
-        ]
-    )
-    where = f"field `{SUGGEST_KEY}`"
-    return [ctx.problem("SCAT-SUGGEST-CONFIG", FILE, where, what, fix, on=SUGGEST_KEY)]
-
-
-@vault_rule
 def cap(ctx: Ctx):
-    cap_value, n = ctx.vault.config.cap, len(ctx.stakeholders)
-    if cap_value is None or n <= cap_value:
-        return []
-    names = ", ".join(sorted(p.name for p in ctx.stakeholders))
-    fix = fixes.alternatives(
-        [
-            FixOption(
-                "manual",
+    """A layer with more pages than its cap: one warning for each such layer, never an error."""
+    out = []
+    for layer in CAP_LAYERS:
+        cap_value, pages = ctx.vault.config.caps.get(layer), ctx.by_type[layer]
+        n = len(pages)
+        if cap_value is None or n <= cap_value:
+            continue
+        names = ", ".join(sorted(p.name for p in pages))
+        if layer == CAP_KEY:
+            merge = (
                 f"cluster {n - cap_value} stakeholder(s) into the others, by shared standpoint: move their "
                 "standpoints into another stakeholder's `description`, change every link to them to point "
-                "at that stakeholder, and delete those pages",
-            ),
-            fixes.option(
-                "exact",
-                f"or, only if the plan allows more stakeholders, write `{CAP_KEY} = {n}` under `[caps]` in "
-                "scat.toml (the cap protects against identifying individuals)",
-                fixes.set_field(FILE, KEY, n),
-            ),
-        ]
-    )
-    what = f"the vault holds {n} stakeholder pages, over the cap of {cap_value}: {names}"
-    return [ctx.problem("SCAT-CAP", FILE, WHERE, what, fix, on=KEY)]
+                "at that stakeholder, and delete those pages"
+            )
+            why = "the cap protects against identifying individuals, "
+            noun = "stakeholders"
+        else:
+            merge = (
+                f"synthesise {n - cap_value} {layer} page(s) into the others, by what they share: move "
+                f"what they say into another {layer} page's `description`, change every link to them to "
+                "point at that page, and delete those pages"
+            )
+            why = ""
+            noun = f"{layer} pages"
+        fix = fixes.alternatives(
+            [
+                FixOption("manual", merge),
+                fixes.option(
+                    "exact",
+                    f"or, only if the plan allows more {noun}, write `{layer} = {n}` under "
+                    f"`[caps]` in scat.toml ({why}a cap is a planning figure, and the organiser revisits "
+                    "it with the plan)",
+                    fixes.set_field(FILE, cap_field(layer), n),
+                ),
+            ]
+        )
+        what = (
+            f"the vault holds {n} {layer} pages, over the cap of {cap_value}: {names}. A cap is an "
+            "upper bound and a planning figure, not a target: fewer nodes is better, and nobody adds "
+            "nodes to reach a cap"
+        )
+        out.append(
+            ctx.problem(
+                "SCAT-CAP", FILE, f"field `{cap_field(layer)}`", what, fix, on=cap_field(layer)
+            )
+        )
+    return out

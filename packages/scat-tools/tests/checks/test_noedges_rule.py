@@ -28,13 +28,13 @@ GOLDEN = "\n".join(
     ]
 )
 
-# A narrative that links a node and tells no edge also gets SCAT-DONE-LINK-NOTINTABLE for the link (an error at
+# A narrative that links a node and tells no edge also gets SCAT-LINK-NOTINTABLE for the link (an error at
 # `done`): the table is the coding of record, so a link no row ends at is its own problem.
 ACCOUNT = "Only the [[staff]] spoke.\n"
 NOTIN = "\n".join(
     [
         (
-            f"error [SCAT-DONE-LINK-NOTINTABLE] {DESK}:10:10 link [[staff]]: the account links it but no row of "
+            f"error [SCAT-LINK-NOTINTABLE] {DESK}:10:10 link [[staff]]: the account links it but no row of "
             "the table has it as an end; the table is the coding of record"
         ),
         "  Fix, choose one:",
@@ -52,7 +52,7 @@ EMPTY_TABLE = narrative(rows=(), account=ACCOUNT)
 def test__scat_noedges__a_done_narrative_with_no_row_gets_the_warning(make_vault, page):
     r = seeded(make_vault, {DESK: page}, GOLDEN, NOTIN)
     assert r.problems[0].severity == "warning"
-    assert [p.rule for p in r.errors] == ["SCAT-DONE-LINK-NOTINTABLE"]
+    assert [p.rule for p in r.errors] == ["SCAT-LINK-NOTINTABLE"]
 
 
 @pytest.mark.parametrize("scope", ["vault", "page", "neighborhood"])
@@ -74,17 +74,17 @@ def test__scat_noedges__silent_when_a_row_tells_an_edge(make_vault):
 def test__scat_noedges__silent_when_the_table_is_malformed(make_vault):
     page = narrative(section="## Edges told\n\n| from | type | to |\n|---|---|---|\n")
     r = report_of(make_vault, {DESK: page})
-    assert "SCAT-NOEDGES" not in rules_of(r) and "SCAT-DONE-TABLE-HEADER" in rules_of(r)
+    assert "SCAT-NOEDGES" not in rules_of(r) and "SCAT-TABLE-HEADER" in rules_of(r)
 
 
 def test__scat_noedges__does_not_refuse_set_status_done(make_vault):
-    # the warning does not block; the account's link no row ends at does (SCAT-DONE-LINK-NOTINTABLE)
+    # the warning does not block; the account's link no row ends at does (SCAT-LINK-NOTINTABLE)
     files = base()
     files[DESK] = narrative(status="draft", rows=(), account=ACCOUNT)
     root = make_vault(files)
     result = scat_tools.set_status(NAME, "done", root=root)
     (refusal,) = result.refused
-    assert not result.ok and [p.rule for p in refusal.problems] == ["SCAT-DONE-LINK-NOTINTABLE"]
+    assert not result.ok and [p.rule for p in refusal.problems] == ["SCAT-LINK-NOTINTABLE"]
     files[DESK] = narrative(status="draft", rows=(), account="Only the staff spoke.\n")
     root = make_vault(files)
     result = scat_tools.set_status(NAME, "done", root=root)

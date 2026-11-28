@@ -136,8 +136,8 @@ STEPS = fix(
     sequence=True,
 )
 
-# SCAT-DRAFT-TABLE-DUPLICATE: the notes merge (author), then delete the file, then run index, then fix the links
-TABLE_DUPLICATE = fix(
+# a merge of two pages: the notes merge (author), then delete the file, then run index, then fix the links
+MERGE_NOTES = fix(
     "exact",
     [
         option(
@@ -176,7 +176,7 @@ TABLE_DUPLICATE = fix(
     head="Fix, steps in this order:",
     sequence=True,
 )
-# SCAT-DRAFT-TABLE-TYPE: the author chooses the name that appears in the command
+# SCAT-TABLE-TYPE: the author chooses the name that appears in the command
 TABLE_TYPE_SLOT = fix(
     "slot",
     [
@@ -214,16 +214,16 @@ CHECK = doc(
     problems=[
         problem("SCAT-FM-SHAPE", "error", EXACT),
         problem("SCAT-FM-STATUS", "error", OPTIONS),
-        problem("SCAT-DONE-FIELD", "error", SLOT, field="description"),
+        problem("SCAT-FIELD", "error", SLOT, field="description"),
         problem("SCAT-NOTE-X", "warning", ADVISORY, line=None, column=None, field=None),
         problem("SCAT-FM-PARSE", "error", MANUAL, repeat=2),
-        problem("SCAT-DRAFT-TABLE-DUPLICATE", "warning", STEPS),
-        problem("SCAT-DRAFT-TABLE-DUPLICATE", "warning", TABLE_DUPLICATE, file="narrative/dup.md"),
-        problem("SCAT-DRAFT-TABLE-TYPE", "warning", TABLE_TYPE_SLOT, file="narrative/n.md"),
+        problem("SCAT-TABLE-ROW", "warning", STEPS),
+        problem("SCAT-TABLE-ROW", "warning", MERGE_NOTES, file="narrative/dup.md"),
+        problem("SCAT-TABLE-TYPE", "warning", TABLE_TYPE_SLOT, file="narrative/n.md"),
     ],
 )
 CLEAN = doc("check", "check", True, problems=[])
-WARNING_ONLY = doc("check", "check", True, problems=[problem("SCAT-MENTION", "warning", EXACT)])
+WARNING_ONLY = doc("check", "check", True, problems=[problem("SCAT-UNCODED", "warning", EXACT)])
 STATUS = doc(
     "status",
     "status",
@@ -562,7 +562,7 @@ def test_page_states_that_a_slot_fix_may_choose_among_exact_values():
     for phrase in (
         "chooses among exact values (no `author_slot`)",
         "`timeframe`",
-        "e.g. the missing `timeframe` of a page (SCAT-DONE-FIELD)",
+        "e.g. the missing `timeframe` of a page (SCAT-FIELD)",
         "An option may only add (a suggestion you confirm) without clearing the problem on its own",
         "read its `text`",
     ):

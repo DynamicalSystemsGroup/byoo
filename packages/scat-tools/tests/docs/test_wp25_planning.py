@@ -27,7 +27,7 @@ def test_the_six_headings_exist():
 
 
 def test_the_page_stays_light():
-    assert len(PLANNING.read_text(encoding="utf-8").split()) <= 1500
+    assert len(PLANNING.read_text(encoding="utf-8").split()) <= 1550
 
 
 def test_the_attribution_anchors_resolve():

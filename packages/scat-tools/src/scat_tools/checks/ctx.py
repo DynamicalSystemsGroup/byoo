@@ -4,7 +4,7 @@ import re
 from collections import defaultdict
 from collections.abc import Callable
 
-from scat_tools.checks.problem import SEVERITY, Problem
+from scat_tools.checks.problem import BY_STATUS, SEVERITY, Problem
 from scat_tools.fix import Fix
 from scat_tools.graph import TableReading, read_table
 from scat_tools.tbox import TBOX
@@ -58,9 +58,7 @@ class Ctx:
         for path in vault.non_pages:
             self.typeless.setdefault(path.rsplit("/", 1)[-1].removesuffix(".md"), path)
         self.taken = {n.lower() for n in vault.by_name} | {n.lower() for n in self.typeless}
-        self.stakeholders = tuple(self.by_type[NODE_TYPES[0]])
-        cap = vault.config.cap
-        self.at_cap = cap is not None and len(self.stakeholders) >= cap
+        self._by_path = {p.path: p for p in vault.pages}
 
     # problems
 
@@ -82,7 +80,7 @@ class Ctx:
         data = Fix.legacy(fix) if isinstance(fix, str) else fix
         return Problem(
             rule,
-            SEVERITY[rule],
+            self.severity(rule, file),
             file,
             where,
             what,
@@ -93,6 +91,14 @@ class Ctx:
             fix_data=data,
             field=on,
         )
+
+    def severity(self, rule: str, file: str) -> str:
+        """The rule's severity; for a rule that follows status, a warning until the page at `file` is `done`."""
+        fixed = SEVERITY[rule]
+        if fixed != BY_STATUS:
+            return fixed
+        page = self._by_path.get(file)
+        return "error" if page is not None and self.status_of(page) == "done" else "warning"
 
     # pages
 
@@ -140,13 +146,10 @@ class Ctx:
         s = page.status
         return s if isinstance(s, str) and s in TBOX.statuses else None
 
-    def pair(self, page: Page, stem: str) -> str | None:
-        """The id of a pair rule `stem` (`TABLE-ROW`) for the page: `DRAFT` while it is a stub or draft, `DONE` once
-        done; None when the page's status is missing or invalid (the status error is the page's, once)."""
-        status = self.status_of(page)
-        if status is None:
-            return None
-        return f"SCAT-{'DONE' if status == 'done' else 'DRAFT'}-{stem}"
+    def by_status(self, page: Page, rule: str) -> str | None:
+        """`rule` (a condition whose severity follows status) for the page: itself, or None when the page's status is
+        missing or invalid (the status error is the page's, once)."""
+        return None if self.status_of(page) is None else rule
 
     # the file as written (the reader keeps parsed values, not text)
 

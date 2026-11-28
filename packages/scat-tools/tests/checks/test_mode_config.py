@@ -72,5 +72,5 @@ def test__scat_mode_config__a_missing_or_broken_file_is_the_caps_problem_alone(m
 
 
 def test__scat_mode_config__and_the_cap_problems_are_each_reported(make_vault):
-    r = report_of(make_vault, {"scat.toml": "other = 1\n"})
+    r = report_of(make_vault, {"scat.toml": "other = 1\n\n[caps]\nstakeholder = 0\n"})
     assert sorted(rules_of(r)) == ["SCAT-CAP-CONFIG", "SCAT-MODE-CONFIG"]

@@ -63,7 +63,7 @@ Checks the vault against the rules and returns a `CheckResult` (see [Results](#r
 | `neighborhood` | `True` checks `page` and every page one link away, in either direction. It needs `page`. |
 | `root` | The vault folder. |
 
-It prints one block per problem, then a count line: `<n> errors, <n> warnings`. It starts with the vault's attribution mode (`attribution mode: disallowed`). With no problems it then prints `no problems`. Errors block, warnings do not. A rule id such as `SCAT-DONE-END-NOPAGE` names the rule; the `Fix:` line says what to do. Asking for `neighborhood=True` without a page, or for a page that is not there, returns a refusal.
+It prints one block per problem, then a count line: `<n> errors, <n> warnings`. It starts with the vault's attribution mode (`attribution mode: disallowed`). With no problems it then prints `no problems`. Errors block, warnings do not. A rule id such as `SCAT-END-NOPAGE` names the rule; the `Fix:` line says what to do. Asking for `neighborhood=True` without a page, or for a page that is not there, returns a refusal.
 
 The whole vault, and a page and every page one link away:
 
@@ -161,7 +161,7 @@ To see a problem with a fix a program can apply, change `[[cap-setting]]` to `[[
   "mode": "disallowed",
   "problems": [
     {
-      "rule": "SCAT-DONE-END-NOPAGE",
+      "rule": "SCAT-END-NOPAGE",
       "severity": "error",
       "file": "narrative/groups-under-a-cap-pitch.md",
       "line": 22,
@@ -215,7 +215,7 @@ To see a problem with a fix a program can apply, change `[[cap-setting]]` to `[[
         ],
         "notes": []
       },
-      "text": "error [SCAT-DONE-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix, choose one:\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
+      "text": "error [SCAT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix, choose one:\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
     }
   ]
 }
@@ -388,7 +388,7 @@ Creates one stub page: its type, `status: stub`, and a title made from the name.
 | `type` | The page type key: `stakeholder`, `concern`, `affordance`, `technology` or `narrative`. |
 | `root` | The vault folder. |
 
-It prints `created <path>`. It refuses when the name is not legal (a reserved name, or one over 64 characters; each ends with a `Fix:` line that offers a name that works), when a Markdown file already has the name (in any letter case), when the type is not one of the five, and when a new `stakeholder` page would take the vault over its cap.
+It prints `created <path>`. It refuses when the name is not legal (a reserved name, or one over 64 characters; each ends with a `Fix:` line that offers a name that works), when a Markdown file already has the name (in any letter case), and when the type is not one of the five.
 
 === "Python"
 
@@ -747,7 +747,7 @@ Creates the node pages that the ends of rows link and the vault lacks. Each new 
 | `ref` | A page name or path: look at that page's rows only. Without it, every page. (The CLI calls this `PAGE`.) |
 | `root` | The vault folder. |
 
-It prints `created <path>` for each page made, or `stub-links: nothing to do`. It refuses when a new stakeholder would pass the cap.
+It prints `created <path>` for each page made, or `stub-links: nothing to do`. 
 
 === "Python"
 
@@ -838,11 +838,11 @@ Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSE
 
 ```text
 refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 2 error(s) would stand at status done; status unchanged
-  error [SCAT-DONE-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
+  error [SCAT-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
     Fix, choose one:
       1. add the line `description: "<one sentence you write>"` (author)
       2. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
-  error [SCAT-DONE-FIELD] narrative/desk-notes-one.md field `timeframe`: missing on a page with status: done
+  error [SCAT-FIELD] narrative/desk-notes-one.md field `timeframe`: missing on a page with status: done
     Fix, choose one:
       1. replace the line `timeframe:` with `timeframe: past` (author)
       2. replace the line `timeframe:` with `timeframe: future` (author)

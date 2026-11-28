@@ -178,7 +178,7 @@ def test_the_done_refusal_has_a_rule_and_problems_and_a_plain_refusal_has_neithe
     root = copies(tmp_path)[0]
     (ref,) = scat_tools.set_status("funders-meeting", "done", root=root).to_dict()["refused"]
     assert ref["rule"] == "SCAT-DONE-REFUSED" and {p["rule"] for p in ref["problems"]} == {
-        "SCAT-DONE-FIELD"
+        "SCAT-FIELD"
     }
     assert [o["kind"] for o in ref["fix"]["options"]] == ["advisory", "exact"]
     (plain,) = scat_tools.record_edge("owns", "a", "b", "n", root=root).to_dict()["refused"]

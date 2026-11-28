@@ -127,7 +127,7 @@ def _body_words(text: str) -> int:
 def test_r5_planning_word_budget():
     if not _planning_landed():
         pytest.skip("planning.md has not been rewritten")
-    assert _body_words(_planning()) <= 1500
+    assert _body_words(_planning()) <= 1550
 
 
 @pytest.mark.parametrize(

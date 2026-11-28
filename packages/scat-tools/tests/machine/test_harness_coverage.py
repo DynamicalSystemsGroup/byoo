@@ -40,7 +40,7 @@ def test_skip_logic():
 
 def catalogue_rows() -> dict[str, str]:
     text = CATALOGUE.read_text(encoding="utf-8")
-    rows = re.findall(r"^\| (SCAT-[A-Z-]+) \| (error|warning) \|", text, re.MULTILINE)
+    rows = re.findall(r"^\| (SCAT-[A-Z-]+) \| (error|warning|by status) \|", text, re.MULTILINE)
     return dict(rows)
 
 
@@ -50,7 +50,7 @@ def test__every_catalogue_rule_was_validated(request, capsys):
     if reason:
         pytest.skip(reason + "; run `pytest tests` to cover every rule")
     rows = catalogue_rows()
-    assert len(rows) == 43
+    assert len(rows) == 27
     with capsys.disabled():
         print(
             f"\nharness: {len(h.rules_validated & set(rows))} of {len(rows)} rule ids validated; "
@@ -63,9 +63,17 @@ def test__every_catalogue_rule_was_validated(request, capsys):
     # WP11-R2 closing guards: every rule's problems went through h.check_closing, and the deviation table is
     # exactly the observed (rule, kind) pairs that differ from the catalogue.
     kinds = h.catalogue_kinds()
-    assert len(kinds) == 43
+    assert len(kinds) == 27
     assert sorted(set(rows) - h.rules_guarded) == []
     observed = {pair for pair in h.pairs_seen if kinds[pair[0]] != pair[1]}
     assert sorted(observed - set(h.DEVIATIONS)) == []
     assert sorted(set(h.DEVIATIONS) - observed) == []
-    assert {r: s for r, s in h.severities_seen.items() if rows.get(r) != s} == {}
+    # a rule that follows status was seen as a warning and as an error; every other at its one severity
+    wrong = {
+        r: s
+        for r, s in h.severities_seen.items()
+        if not (
+            ("warning" in s and "error" in s) if rows.get(r) == "by status" else rows.get(r) == s
+        )
+    }
+    assert wrong == {}

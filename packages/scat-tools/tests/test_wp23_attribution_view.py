@@ -129,16 +129,16 @@ def test_switching_the_mode_changes_the_answer(tmp_path):
 
 
 def test_the_view_refuses_on_an_error_in_a_page_it_draws(tmp_path):
-    # required mode, narratives at `done` that name nobody: SCAT-DONE-ATTR on each
+    # required mode, narratives at `done` that name nobody: SCAT-ATTR on each
     root = vault(tmp_path, "v", "required", contributors=True)
     r = scat_tools.attribution(root=root)
     assert not r.ok and r.mode == "required"
-    assert {p.rule for p in r.problems} == {"SCAT-DONE-ATTR"}
+    assert {p.rule for p in r.problems} == {"SCAT-ATTR"}
     assert {p.file for p in r.problems} == {
         "narrative/saturday-at-the-lending-desk.md",
         "narrative/self-service-kiosk-pitch.md",
     }  # the draft one only warns
-    assert valid(r.to_dict()) and r.to_dict()["problems"][0]["rule"] == "SCAT-DONE-ATTR"
+    assert valid(r.to_dict()) and r.to_dict()["problems"][0]["rule"] == "SCAT-ATTR"
     assert "fix the problems below" in r.refused[0].fix
 
 
@@ -215,14 +215,14 @@ def test_stub_makes_a_contributor_page_where_the_mode_allows_it(tmp_path, mode):
         assert [c["name"] for c in listed["contributors"]] == ["dee-park"]
 
 
-def test_a_contributor_page_takes_no_part_in_the_stakeholder_cap(tmp_path):
+def test_a_contributor_page_takes_no_part_in_a_cap(tmp_path):
     root = vault(tmp_path, "v", "optional")  # three stakeholders at a cap of three
     for name in ("ann-a", "ben-b", "cat-c", "dan-d"):
         assert scat_tools.stub(name, "contributor", root=root).ok
-    assert scat_tools.check(root=root).ok
-    assert scat_tools.stub(
-        "new-stakeholder", "stakeholder", root=root
-    ).refused  # the cap still holds for stakeholders
+    assert scat_tools.check(root=root).ok  # contributor pages are in no cap
+    assert scat_tools.stub("new-stakeholder", "stakeholder", root=root).ok  # a cap refuses nothing
+    over = [p for p in scat_tools.check(root=root).problems if p.rule == "SCAT-CAP"]
+    assert [p.severity for p in over] == ["warning"]  # a fourth stakeholder is a warning
 
 
 def test_stub_refuses_a_contributor_page_in_disallowed_mode_and_writes_nothing(tmp_path):

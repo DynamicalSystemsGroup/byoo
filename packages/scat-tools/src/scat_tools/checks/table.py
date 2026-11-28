@@ -1,6 +1,6 @@
-"""The pairs of a narrative's table: SCAT-DRAFT-TABLE-* and SCAT-DONE-TABLE-* (catalogue, "Pairs: the table").
+"""The rules of a narrative's table: SCAT-TABLE-* (catalogue, "The table").
 
-A pair is one condition with two ids: a warning while the narrative is `stub` or `draft`, an error at `done`.
+Each is one condition: a warning while the narrative is `stub` or `draft`, an error at `done`.
 A table with a malformed header is reported once and its rows are read by no row rule (cascade guard).
 """
 
@@ -35,15 +35,6 @@ def _is_row(line: str) -> bool:
     cells, _, _ = _cells(line, 0)
     i = TBOX.table.index_of("edge-type")
     return "[[" in line or bool(len(cells) > i and TBOX.edge_type_named(cells[i].text))
-
-
-def _joins_header(ctx: Ctx, page: Page, tp: TableProblem, headers: list[int]) -> bool:
-    """Whether a "second table" starts in the lines run on from a malformed header (no blank line between):
-    its first row follows a separator the reader did not take, so it is the same table."""
-    return any(
-        h < tp.line and all(ctx.body_text(page, n).strip() for n in range(h, tp.line))
-        for h in headers
-    )
 
 
 def _header(ctx: Ctx, page: Page, rule: str, tp: TableProblem):
@@ -164,38 +155,6 @@ def _row_problem(ctx: Ctx, page: Page, rule: str, tp: TableProblem, row: Row):
     return ctx.problem(rule, page.path, f"row {row.n}", what, fix, line=row.line, column=row.column)
 
 
-def _second(ctx: Ctx, page: Page, rule: str, tp: TableProblem, first_line: int):
-    heading = tp.variant == "heading"
-    thing = f"heading `{TBOX.table.heading}`" if heading else "table"
-    what = (
-        f"a second {thing} on this narrative; only the first table under the first "
-        f"`{TBOX.table.heading}` is read, so its rows tell no edge"
-    )
-    opts = [
-        FixOption(
-            "advisory",
-            f"move the rows you want into the first table (line {first_line}), then delete this "
-            f"{'heading and table' if heading else 'table'}",
-        )
-    ]
-    if heading:
-        written = ctx.body_text(page, tp.line).strip()
-        hashes = written.split(" ")[0]
-        slot = "<heading you choose>"
-        opts.append(
-            fixes.option(
-                "slot",
-                f"replace the heading `{written}` with `{hashes} {slot}` (author), so it is no longer "
-                f"an `{TBOX.table.heading}` heading",
-                fixes.replace_text(
-                    page.path, tp.line, written, f"{hashes} {slot}", author_slot=slot
-                ),
-            )
-        )
-    fix = fixes.alternatives(opts)
-    return ctx.problem(rule, page.path, "table", what, fix, line=tp.line, column=tp.column)
-
-
 def _type(ctx: Ctx, page: Page, rule: str, row: Row):
     cell = row.cell("edge-type")
     value = cell.raw
@@ -296,21 +255,6 @@ def _layers(ctx: Ctx, page: Page, rule: str, row: Row):
     )
 
 
-def _duplicate(ctx: Ctx, page: Page, rule: str, row: Row, first: Row):
-    et = TBOX.edge_types[row.edge_type]
-    what = (
-        f"tells the same edge as row {first.n} (`{et.verb}`, [[{row.from_target}]], "
-        f"[[{row.to_target}]]); a narrative tells an edge once"
-    )
-    text = f"delete the row `{row.text.strip()}`"
-    if row.note:
-        text += f" (if its note `{row.note}` is worth keeping, put it in the note of row {first.n} first)"
-    fix = fixes.single(
-        fixes.option("exact", text, fixes.delete_line(page.path, row.line, row.text))
-    )
-    return ctx.problem(rule, page.path, f"row {row.n}", what, fix, line=row.line, column=row.column)
-
-
 @page_rule
 def table_rules(ctx: Ctx, page: Page):
     reading = ctx.reading(page)
@@ -318,48 +262,32 @@ def table_rules(ctx: Ctx, page: Page):
         return []
     out = []
     table = reading.table
-    first_line = table.header_line if table else reading.first_heading_line
     rows = {r.n: r for r in table.rows} if table else {}
-    headers = [tp.line for tp in reading.problems if tp.kind == "header"]
     for tp in reading.problems:
-        if (
-            tp.kind == "second"
-            and tp.variant != "heading"
-            and _joins_header(ctx, page, tp, headers)
-        ):
-            continue  # the table with the malformed header is reported once (header message first)
-        stem_ = {"header": "TABLE-HEADER", "row": "TABLE-ROW", "second": "TABLE-SECOND"}[tp.kind]
-        rule = ctx.pair(page, stem_)
+        if tp.kind == "second":
+            continue  # only the first table is read; a second one is no rule's business
+        rule = ctx.by_status(
+            page, {"header": "SCAT-TABLE-HEADER", "row": "SCAT-TABLE-ROW"}[tp.kind]
+        )
         if rule is None:
             continue
         if tp.kind == "header":
             out.append(_header(ctx, page, rule, tp))
-        elif tp.kind == "row":
-            out.append(_row_problem(ctx, page, rule, tp, rows[tp.row]))
         else:
-            out.append(_second(ctx, page, rule, tp, first_line))
+            out.append(_row_problem(ctx, page, rule, tp, rows[tp.row]))
     if table is None or not table.well_formed:
         return out
-    seen: dict[tuple, Row] = {}
     for row in table.rows:
         if not row.well_formed:
             continue
         if row.edge_type is None:
-            rule = ctx.pair(page, "TABLE-TYPE")
+            rule = ctx.by_status(page, "SCAT-TABLE-TYPE")
             if rule:
                 out.append(_type(ctx, page, rule, row))
             continue
-        rule = ctx.pair(page, "TABLE-LAYERS")
+        rule = ctx.by_status(page, "SCAT-TABLE-LAYERS")
         if rule:
             problem = _layers(ctx, page, rule, row)
             if problem:
                 out.append(problem)
-        if row.from_target and row.to_target:
-            key = (row.edge_type, row.from_target, row.to_target)
-            if key not in seen:
-                seen[key] = row
-            else:
-                rule = ctx.pair(page, "TABLE-DUPLICATE")
-                if rule:
-                    out.append(_duplicate(ctx, page, rule, row, seen[key]))
     return out

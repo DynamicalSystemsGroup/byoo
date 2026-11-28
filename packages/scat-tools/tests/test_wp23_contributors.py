@@ -136,7 +136,7 @@ def test_a_narrative_that_only_names_contributors_is_uncoded_and_excluded(tmp_pa
     assert "only-people" not in [n.name for n in g.narratives]
     report = scat_tools.check(root=root)
     mine = {p.rule for p in report.problems if p.file.endswith("only-people.md")}
-    assert "SCAT-UNCODED" in mine and mine <= {"SCAT-UNCODED", "SCAT-DRAFT-FIELD"}
+    assert "SCAT-UNCODED" in mine and mine <= {"SCAT-UNCODED", "SCAT-FIELD"}
     assert report.ok
 
 
@@ -179,7 +179,7 @@ def test_a_dangling_entry_is_in_no_link_and_names_no_contributor(tmp_path):
             for p in scat_tools.check(root=root).problems
             if p.file == page.relative_to(root).as_posix()
         }
-        - {"SCAT-DRAFT-FIELD"}
+        - {"SCAT-FIELD"}
     ) == ["SCAT-ATTR-LINK"]
 
 

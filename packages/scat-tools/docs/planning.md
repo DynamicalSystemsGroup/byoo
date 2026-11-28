@@ -15,21 +15,24 @@ Scenarios hear people in a situation, doing things over time. Architectures hear
 
 ## Stakeholders and the cap
 
-Every vault sets a cap on the number of stakeholders, in `scat.toml`. The example vault sets it to 6:
+Every vault sets caps in `scat.toml`, the most nodes it expects in each layer. The example vault sets 6 stakeholders and 12 of each other layer:
 
 ```text
 [caps]
 stakeholder = 6
+concern = 12
+affordance = 12
+technology = 12
 ```
 
-The cap keeps stakeholders large enough that nobody can be picked out. Cluster expected people to fit under it:
+A cap is an upper bound, not a target: fewer nodes is better. The stakeholder cap keeps stakeholders large enough that nobody can be picked out. Cluster expected people to fit under it:
 
 1. List who is likely to come, by role, never by name.
 2. Group them by shared standpoint, what they look at the world from. Not by size or by who is loudest.
 3. If more standpoints appear than the cap allows, widen a stakeholder's description so it holds them.
 4. If one identifiable person fills a role, widen the stakeholder around it. A stakeholder of one is a person. Where it is unclear which stakeholder someone belongs to, ask them.
 
-The test of a good stakeholder is a line a member would say of themselves: "From where operators sit, we keep the desk open and the tools safe." A stakeholder beyond the cap is refused: link an existing stakeholder, or have the cap raised if the plan allows. Clear the example stakeholders before adding your own: [Start your own content](getting-started.md#5-start-your-own-content).
+The test of a good stakeholder is a line a member would say of themselves: "From where operators sit, we keep the desk open and the tools safe." A stakeholder beyond the cap gets a warning, never a refusal: link an existing stakeholder, or have the cap raised if the plan allows. Clear the example stakeholders before adding your own: [Start your own content](getting-started.md#5-start-your-own-content).
 
 ## Choose the attribution mode
 
@@ -47,7 +50,7 @@ attribution = "disallowed"
 
 The mode is the same for everyone. The tools enforce yours: [Norms](norms.md#writing-together) and [Coding](coding.md#contributor-pages-and-attributed_to) say how. Changing it later flags pages written under the old one, so choose before telling participants.
 
-The cap and the attribution mode are vault settings, changed by the person who set up your tools (you, if you did). Before the first session, tell that person the number of stakeholders your plan needs and the mode you chose.
+The cap and the attribution mode are vault settings, changed by the person who set up your tools (you, if you did). Before the first session, tell that person the caps your plan needs and the mode you chose.
 
 ## A one-off online discussion
 
@@ -55,7 +58,7 @@ Fix the call link, a shared notes page and the note-taker before you invite. Pic
 
 ## A recurring discussion
 
-The same people return, so set the terms and stakeholders once and restate them briefly each time. Keep one dated notes page per session; tell newcomers the terms first. The cap holds across the whole series, so plan the stakeholders for all of it.
+The same people return, so set the terms and stakeholders once and restate them briefly each time. Keep one dated notes page per session; tell newcomers the terms first. The caps hold across the whole series, so plan the nodes for all of it.
 
 ## An in-person meetup
 

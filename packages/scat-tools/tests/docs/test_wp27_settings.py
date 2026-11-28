@@ -26,7 +26,7 @@ def test_planning_and_chat_path_say_who_changes_a_setting():
 def test_the_problems_table_covers_the_cap():
     text = (DOCS / "chat-path.md").read_text(encoding="utf-8")
     rows = [r for r in section(text, "When something goes wrong").splitlines() if r.startswith("|")]
-    assert any("cap" in r and "`stakeholder` under `[caps]`" in r and PHRASE in r for r in rows)
+    assert any("cap" in r and "`[caps]`" in r and PHRASE in r for r in rows)
 
 
 def test_no_page_gives_3_as_the_templates_cap():

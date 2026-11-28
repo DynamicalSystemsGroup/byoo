@@ -274,7 +274,7 @@ def test__every_operation_is_covered():
 def test__a_warning_alone_exits_zero_and_an_error_exits_nonzero(tmp_path, capsys):
     clean = make(tmp_path, "clean", False)
     assert cli.main(["check", "--root", str(clean)]) == 0
-    assert "warning [SCAT-DRAFT-FIELD]" in capsys.readouterr().out
+    assert "warning [SCAT-FIELD]" in capsys.readouterr().out
     bad = make(tmp_path, "bad", True)
     assert cli.main(["check", "--root", str(bad)]) == 1
     assert "error [SCAT-LINK-DANGLING-BODY]" in capsys.readouterr().out
@@ -338,7 +338,7 @@ def test__the_message_is_the_one_the_catalogue_prints_and_its_fix_runs_on_both_p
     first = scat_tools.check(root=a)
     assert not first.ok
     problem = first.errors[0]
-    assert problem.rule == "SCAT-DONE-FIELD" and problem.file == page
+    assert problem.rule == "SCAT-FIELD" and problem.file == page
     assert (
         '`scat set-status quick-checkout draft` (REPL: `scat_tools.set_status("quick-checkout", "draft")`)'
         in problem.fix

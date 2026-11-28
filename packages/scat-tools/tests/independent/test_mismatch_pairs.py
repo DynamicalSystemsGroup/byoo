@@ -19,7 +19,6 @@ HEADER = "| from | type | to | note |"
 SEP = "|---|---|---|---|"
 SLOTS = {
     "<node you choose>": "borrowers",
-    "<heading you choose>": "Told edges",
     "<one sentence you write>": "A sentence.",
 }
 
@@ -175,18 +174,6 @@ def _(v):
     row(v, "| [[borrowers]] | holdz | [[quick-checkout]] | |")
 
 
-@variant("duplicate", "TABLE-DUPLICATE")
-def _(v):
-    v.edit(NF, ROW1 + "\n", ROW1 + "\n" + ROW1 + "\n")
-
-
-@variant("duplicate-verb-and-slug", "TABLE-DUPLICATE")
-def _(v):
-    v.edit(
-        NF, ROW1 + "\n", ROW1 + "\n| [[borrowers]] | holds | [[quick-checkout]] | other note |\n"
-    )
-
-
 @variant("row-three-cells", "TABLE-ROW")
 def _(v):
     row(v, "| [[borrowers]] | holds | [[quick-checkout]] |")
@@ -243,53 +230,13 @@ def _(v):
     )
 
 
-@variant("second-heading", "TABLE-SECOND")
-def _(v):
-    v.write(
-        NF,
-        v.read(NF)
-        + "\n## Edges told\n\n"
-        + HEADER
-        + "\n"
-        + SEP
-        + "\n| [[volunteers]] | holds | [[safe-handling]] | |\n",
-    )
-
-
-@variant("second-table", "TABLE-SECOND")
-def _(v):
-    v.write(
-        NF,
-        v.read(NF)
-        + "\nMore.\n\n"
-        + HEADER
-        + "\n"
-        + SEP
-        + "\n| [[volunteers]] | holds | [[safe-handling]] | |\n",
-    )
-
-
 @variant("dangling-body", "LINK-DANGLING-BODY", statuses=("draft",))
 def _(v):
     v.edit(NF, "through [[self-checkout]].", "through [[self-checkout]]. See [[phantom-tool]].")
 
 
-@variant("mention-in-note-cell", "MENTION", statuses=("draft",))
-def _(v):
-    row(v, "| [[borrowers]] | holds | [[quick-checkout]] | Raised safe handling here |")
-
-
-@variant("mention-in-body", "MENTION", statuses=("draft",))
-def _(v):
-    v.edit(
-        NF,
-        "through [[self-checkout]].",
-        "through [[self-checkout]]. The safe handling of tools mattered.",
-    )
-
-
 def rules_of(rule, st):
-    if rule in ("LINK-DANGLING-BODY", "MENTION"):
+    if rule == "LINK-DANGLING-BODY":
         return {f"SCAT-{rule}"}
     return {pair(rule, st)[0]}
 
@@ -306,9 +253,10 @@ def test_each_fix_clears_its_mismatch_and_creates_no_other(
     failures = []
     for p in targets:
         assert p.fix, p.brief()
-        # deleting a row can leave the account linking a node no row ends at: SCAT-*-LINK-NOTINTABLE is the rule's
+        # deleting a row can leave the account linking a node no row ends at: SCAT-LINK-NOTINTABLE is the rule's
         # own message (the coder takes the link out or records the row), not a defect of the fix
-        allowed = (*allow, "SCAT-DRAFT-LINK-NOTINTABLE", "SCAT-DONE-LINK-NOTINTABLE")
+        # a stub that takes a layer over its cap is a SCAT-CAP warning: a cap refuses nothing
+        allowed = (*allow, "SCAT-LINK-NOTINTABLE", "SCAT-CAP")
         failures += check_fix_clears(v, tmp_factory, p, before, {**SLOTS, **slots}, allowed=allowed)
     assert not failures, "\n".join(failures)
 
@@ -371,16 +319,14 @@ def test_N_T_mismatch_is_a_warning_before_done_an_error_at_done_and_blocks_done(
     row(v, "| borrowers | holds | [[quick-checkout]] | |")
     # (the row's `borrowers` is no link, so the account's link to borrowers has no row end: its own rule's message)
     (q, p) = v.check()  # the account's link is on line 9, the row on line 16
-    assert (p.rule, p.severity) == ("SCAT-DRAFT-END-NOLINK", "warning")
-    assert q.rule == "SCAT-DRAFT-LINK-NOTINTABLE"
+    assert (p.rule, p.severity) == ("SCAT-END-NOLINK", "warning")
+    assert q.rule == "SCAT-LINK-NOTINTABLE"
     code, doc = v.scat("set-status", "saturday", "done")
-    assert code == 1 and "SCAT-DONE-END-NOLINK" in [
-        x["rule"] for x in doc["refused"][0]["problems"]
-    ]
+    assert code == 1 and "SCAT-END-NOLINK" in [x["rule"] for x in doc["refused"][0]["problems"]]
     v.edit(NF, "status: draft", "status: done")
     (q, p) = v.check()
-    assert (p.rule, p.severity) == ("SCAT-DONE-END-NOLINK", "error")
-    assert q.rule == "SCAT-DONE-LINK-NOTINTABLE"
+    assert (p.rule, p.severity) == ("SCAT-END-NOLINK", "error")
+    assert q.rule == "SCAT-LINK-NOTINTABLE"
 
 
 def test_the_mismatch_in_one_narrative_does_not_change_another_pages_messages(make_base):
