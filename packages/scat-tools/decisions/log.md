@@ -3896,3 +3896,16 @@ recurrence view in the template notebook (G12, R-17); new WP51 (UA-A by role, th
 (release preparation: the R-1 to R-23 evidence sweep, issues for deferred work, the reviewer's guide, the release PRs);
 WP31 re-scoped after WP45; RS7 and RS8 accepted; C18, C19 and C21 fold into WP48, C20 is done (WP39), C17 becomes an
 issue.
+
+## D-253 | 2026-11-28 | Done is signalled by the release PR from dev to main
+
+The chief engineer said (typed by the agent): "last thing. your official communication channel for when you are done
+is a PR to main from dev. i will still do my testing by pulling dev on my other mac. however, this is an important
+ritual because it signifies that you as my assistant believe we're ready to release. my testing ideally will confirm
+that and any minor changes we do make sure naturally bring that PR to a status i am ready to merge."
+
+Outcome: when the run is complete (WP39 to WP52 accepted, UA-A passed, `dev` green, the template pinned), the ACE opens
+the release PR from `dev` to `main` in each repository (Governance, "Release", step 1), with the reviewer's guide
+(D-6) in it. Opening it is the ACE's statement that it believes v0.1 is ready to release. He tests by pulling `dev`;
+fixes from his test land on `dev`, so the open PRs follow them until he merges. The ACE opens no release PR before
+then.
