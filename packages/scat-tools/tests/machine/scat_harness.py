@@ -42,7 +42,6 @@ CATALOGUE = ROOT / "contracts" / "rule-catalogue.md"
 # the coverage test, so the table is exactly what the suite produces.
 _SINGLE = "a single-option fix takes its option's kind"
 _NEAR = "a near match to a value set is one exact edit"
-_PAIR = ("DRAFT", "DONE")
 DEVIATIONS: dict[tuple[str, str], str] = {
     ("SCAT-FM-REQUIRED", "exact"): _SINGLE,
     ("SCAT-FM-TYPE", "exact"): _NEAR,
@@ -55,17 +54,11 @@ DEVIATIONS: dict[tuple[str, str], str] = {
         "exact",
     ): "no page can replace the link: dropping it is the only option",
 }
-for _p in _PAIR:
-    DEVIATIONS[(f"SCAT-{_p}-TABLE-HEADER", "exact")] = (
-        "a wrong name or a missing separator has one exact fix"
-    )
-    DEVIATIONS[(f"SCAT-{_p}-TABLE-ROW", "exact")] = (
-        "a missing note or closing bar has one exact fix"
-    )
-    DEVIATIONS[(f"SCAT-{_p}-TABLE-SECOND", "advisory")] = "a second table has the one advisory fix"
-    DEVIATIONS[(f"SCAT-{_p}-END-NOPAGE", "exact")] = (
-        "the cap withholds the stub: deleting the row is all that is left"
-    )
+DEVIATIONS[("SCAT-TABLE-HEADER", "exact")] = "a wrong name or a missing separator has one exact fix"
+DEVIATIONS[("SCAT-TABLE-ROW", "exact")] = "a missing note or closing bar has one exact fix"
+DEVIATIONS[("SCAT-END-NOPAGE", "exact")] = (
+    "a row of an unknown type offers no stub: deleting the row is all that is left"
+)
 
 # What the session saw (read by tests/machine/test_harness_coverage.py).
 tests_seen: set[str] = set()  # node ids of the check tests that ran
@@ -122,7 +115,7 @@ def guard_report(report: Report) -> None:
 def catalogue_kinds() -> dict[str, str]:
     """Rule id -> the "Fix kind" column of the catalogue's table."""
     text = CATALOGUE.read_text(encoding="utf-8")
-    pat = r"^\| (SCAT-[A-Z-]+) \| (?:error|warning) \|.*\| (\w+) \|$"
+    pat = r"^\| (SCAT-[A-Z-]+) \| (?:error|warning|by status) \|.*\| (\w+) \|$"
     return dict(re.findall(pat, text, re.MULTILINE))
 
 
@@ -210,7 +203,8 @@ def assert_option_works(problem: Problem, i: int, copy: Path) -> str:
         left = [
             q
             for q in checks_run.check_vault(read_vault(copy)).problems
-            if (q.rule, q.file, q.where) == (problem.rule, problem.file, problem.where)
+            if (q.rule, q.file, q.where, q.severity)
+            == (problem.rule, problem.file, problem.where, problem.severity)
         ]
     finally:
         _busy = was

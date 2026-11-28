@@ -1,4 +1,4 @@
-"""SCAT-DONE-FIELD and SCAT-DRAFT-FIELD, and how every status behaves (R-3). Test names carry the rule id."""
+"""SCAT-FIELD and SCAT-FIELD, and how every status behaves (R-3). Test names carry the rule id."""
 
 import pytest
 from helpers import (
@@ -20,18 +20,18 @@ VALUES = ("past", "future", "mixed")
 
 
 def done_head(file, field):
-    return f"error [SCAT-DONE-FIELD] {file} field `{field}`: missing on a page with status: done"
+    return f"error [SCAT-FIELD] {file} field `{field}`: missing on a page with status: done"
 
 
 def draft_head(file, field):
-    return f"warning [SCAT-DRAFT-FIELD] {file} field `{field}`: missing (required once the page is done)"
+    return f"warning [SCAT-FIELD] {file} field `{field}`: missing (required once the page is done)"
 
 
 def done_description(name):
     return choose(DESC, f"run {set_status(name)} if the page is not finished")
 
 
-def test__scat_done_field__description_missing_at_done_on_a_node_page(make_vault):
+def test__scat_field__description_missing_at_done_on_a_node_page(make_vault):
     seeded(
         make_vault,
         {C: doc("concern", "Safe handling", description=None)},
@@ -39,7 +39,7 @@ def test__scat_done_field__description_missing_at_done_on_a_node_page(make_vault
     )
 
 
-def test__scat_done_field__description_missing_at_done_on_a_narrative(make_vault):
+def test__scat_field__description_missing_at_done_on_a_narrative(make_vault):
     seeded(
         make_vault,
         {DESK: narrative(description=None)},
@@ -47,7 +47,7 @@ def test__scat_done_field__description_missing_at_done_on_a_narrative(make_vault
     )
 
 
-def test__scat_done_field__present_but_empty_is_replaced(make_vault):
+def test__scat_field__present_but_empty_is_replaced(make_vault):
     page = '---\ntype: concern\nstatus: done\ntitle: "S"\ndescription: ""\n---\n'
     seeded(
         make_vault,
@@ -63,9 +63,7 @@ def test__scat_done_field__present_but_empty_is_replaced(make_vault):
 
 
 @pytest.mark.parametrize("empty", [None, "", "# past | future | mixed"])
-def test__scat_done_field__timeframe_missing_or_empty_at_done_offers_the_three_values(
-    make_vault, empty
-):
+def test__scat_field__timeframe_missing_or_empty_at_done_offers_the_three_values(make_vault, empty):
     page = narrative(timeframe=None)
     if empty is not None:
         page = page.replace(
@@ -87,14 +85,14 @@ def test__scat_done_field__timeframe_missing_or_empty_at_done_offers_the_three_v
 
 
 @pytest.mark.parametrize("status", ["stub", "draft"])
-def test__scat_done_field__not_before_done(make_vault, status):
+def test__scat_field__not_before_done(make_vault, status):
     r = report_of(make_vault, {C: doc("concern", "S", status=status, description=None)})
-    assert "SCAT-DONE-FIELD" not in rules_of(r)
+    assert [p.severity for p in r.problems if p.rule == "SCAT-FIELD"] in ([], ["warning"])
     r = report_of(make_vault, {DESK: narrative(status=status, description=None, timeframe=None)})
-    assert "SCAT-DONE-FIELD" not in rules_of(r)
+    assert {p.severity for p in r.problems if p.rule == "SCAT-FIELD"} == {"warning"}
 
 
-def test__scat_draft_field__description_missing_at_draft_is_a_warning(make_vault):
+def test__scat_field__description_missing_at_draft_is_a_warning(make_vault):
     r = seeded(
         make_vault,
         {C: doc("concern", "S", status="draft", description=None)},
@@ -107,7 +105,7 @@ def test__scat_draft_field__description_missing_at_draft_is_a_warning(make_vault
 
 
 @pytest.mark.parametrize("status", ["stub", "draft"])
-def test__scat_draft_field__timeframe_missing_before_done_is_a_warning(make_vault, status):
+def test__scat_field__timeframe_missing_before_done_is_a_warning(make_vault, status):
     r = seeded(
         make_vault,
         {DESK: narrative(status=status, timeframe=None)},
@@ -122,7 +120,7 @@ def test__scat_draft_field__timeframe_missing_before_done_is_a_warning(make_vaul
     assert r.ok and r.problems[0].severity == "warning"
 
 
-def test__scat_draft_field__a_freshly_stubbed_narrative_gives_exactly_the_timeframe_message(
+def test__scat_field__a_freshly_stubbed_narrative_gives_exactly_the_timeframe_message(
     make_vault,
 ):
     page = '---\ntype: narrative\nstatus: stub\ntitle: "Desk day"\ntimeframe: # past | future | mixed\n---\n'
@@ -143,16 +141,16 @@ def test__scat_draft_field__a_freshly_stubbed_narrative_gives_exactly_the_timefr
     )
 
 
-def test__scat_draft_field__a_stub_stays_silent_about_description(make_vault):
+def test__scat_field__a_stub_stays_silent_about_description(make_vault):
     seeded(make_vault, {C: doc("concern", "S", status="stub", description=None)})
 
 
-def test__scat_draft_field__a_page_without_a_status_is_judged_by_neither_field_rule(make_vault):
+def test__scat_field__a_page_without_a_status_is_judged_by_neither_field_rule(make_vault):
     r = report_of(make_vault, {C: doc("concern", "S", status=None, description=None)})
     assert rules_of(r) == ["SCAT-FM-REQUIRED"]
 
 
-def test__scat_draft_field__every_valid_combination_is_clean(make_vault):
+def test__scat_field__every_valid_combination_is_clean(make_vault):
     for status in ("stub", "draft", "done"):
         seeded(make_vault, {DESK: narrative(status=status)})
 
@@ -161,15 +159,15 @@ def test__scat_draft_field__every_valid_combination_is_clean(make_vault):
 
 STATUSES = {
     "stub": [
-        "SCAT-DRAFT-FIELD"
+        "SCAT-FIELD"
     ],  # a stub is silent about a missing description; the empty timeframe is shown
-    "draft": ["SCAT-DRAFT-FIELD", "SCAT-DRAFT-FIELD"],
-    "done": ["SCAT-DONE-FIELD", "SCAT-DONE-FIELD"],
+    "draft": ["SCAT-FIELD", "SCAT-FIELD"],
+    "done": ["SCAT-FIELD", "SCAT-FIELD"],
 }
 
 
 @pytest.mark.parametrize(("status", "rules"), STATUSES.items())
-def test__scat_done_field__per_status_unfinished_is_never_an_error_before_done(
+def test__scat_field__per_status_unfinished_is_never_an_error_before_done(
     make_vault, status, rules
 ):
     r = report_of(make_vault, {DESK: narrative(status=status, description=None, timeframe=None)})
@@ -188,4 +186,4 @@ def test__scat_fm_required__per_status_title_is_required_at_every_status(make_va
 def test__scat_fm_status__missing_or_invalid_status_gets_no_needs_status_rule(make_vault, status):
     page = doc("concern", "S", status=status, description=None)
     rules = set(rules_of(report_of(make_vault, {C: page})))
-    assert rules and not rules & {"SCAT-DONE-FIELD", "SCAT-DRAFT-FIELD"}
+    assert rules and not rules & {"SCAT-FIELD"}

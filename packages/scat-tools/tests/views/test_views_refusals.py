@@ -98,9 +98,9 @@ def test_a_done_narrative_with_an_error_refuses_and_carries_the_problems(make):
     assert d["problems"], "the problems travel with the refusal"
     assert {p["severity"] for p in d["problems"]} == {"error"}
     assert {p["file"] for p in d["problems"]} == {"narrative/bad.md"}
-    assert "SCAT-DONE-END-NOLINK" in {p["rule"] for p in d["problems"]}
+    assert "SCAT-END-NOLINK" in {p["rule"] for p in d["problems"]}
     assert all(p["fix"] for p in d["problems"])
-    assert "SCAT-DONE-END-NOLINK" in str(view)
+    assert "SCAT-END-NOLINK" in str(view)
     assert d["refused"][0]["why"] == f"{len(d['problems'])} error(s) in the pages this view draws"
     json.dumps(d)
 

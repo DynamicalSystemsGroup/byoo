@@ -268,7 +268,7 @@ $ uv run scat check --json
   "mode": "disallowed",
   "problems": [
     {
-      "rule": "SCAT-DONE-END-NOPAGE",
+      "rule": "SCAT-END-NOPAGE",
       "severity": "error",
       "file": "narrative/groups-under-a-cap-pitch.md",
       "line": 22,
@@ -322,7 +322,7 @@ $ uv run scat check --json
         ],
         "notes": []
       },
-      "text": "error [SCAT-DONE-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix, choose one:\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
+      "text": "error [SCAT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix, choose one:\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
     }
   ]
 }
@@ -627,7 +627,7 @@ REPL: `scat_tools.stub("<page-name>", type="<type>")`
 
 Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A narrative stub also carries an empty `timeframe:` line for you to fill. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
 
-Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, the stakeholder cap, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
+Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
 
 The CLI example uses different names from the Python one, so both can run in one vault.
 
@@ -699,7 +699,7 @@ REPL: `scat_tools.stub_links()`, `scat_tools.stub_links("<page>")`
 
 Creates the node pages that the ends of rows link and the vault lacks, each of the type its layer fixes, from one page or the whole vault. A link elsewhere in a narrative names no layer, so it is reported as a note and made with `scat stub`. When there is nothing to create it prints `stub-links: nothing to do`.
 
-Exit codes: 0 when it created pages or had nothing to do, 1 for a refusal (the stakeholder cap, a page that is not there).
+Exit codes: 0 when it created pages or had nothing to do, 1 for a refusal (a page that is not there).
 
 === "Python"
 

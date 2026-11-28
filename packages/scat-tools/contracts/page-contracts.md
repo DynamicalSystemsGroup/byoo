@@ -13,7 +13,7 @@ An edge is no page and no field: it is a row. The tool builds the knowledge grap
 holds one edge per (type, from, to) and names every narrative with a row for it. An index is a generated Obsidian
 Base file, not a page. Where the vault's attribution mode allows it (10), a fifth kind of page, the `contributor`,
 names a person a narrative is attributed to: it is in the knowledge graph, so a narrative's `attributed_to` links
-resolve to it, and it is outside the four layers, never a node, an edge, a fingerprint or part of the cap.
+resolve to it, and it is outside the four layers, never a node, an edge, a fingerprint or part of a cap.
 
 ## 1. Pages
 
@@ -181,7 +181,7 @@ waits on one.
 - *Where.* The table is the first table under a heading named `Edges told` at any heading level (`#` to `######`),
   the name compared without regard to case and ignoring spaces at its ends. "Under" means after the heading and
   before the next heading of the same or a higher level. No such heading, or no table under it, means the narrative
-  tells no edge. A second table, or a second such heading, is not read: its rows tell no edge, and the catalogue grades it. A heading spelled otherwise, and a table on a page that is not a narrative, are not read and nothing is reported.
+  tells no edge. A second table, or a second such heading, is not read: its rows tell no edge. A heading spelled otherwise, and a table on a page that is not a narrative, are not read and nothing is reported.
 - *Columns.* The header row has the four column names of the TBox, in its order: `from`, `type`, `to`, `note`, each
   compared without regard to case. The next line is the separator row (`|---|`, with or without alignment colons).
   The table is the contiguous lines whose first non-space character is `|`, from the header row to the first line that
@@ -209,7 +209,7 @@ waits on one.
 - *The `note` cell* is free text on one line, and it may be empty. A `|` in it is written `\|`. It has no meaning to
   the tool; a link in it is a link of the narrative like any other.
 
-**Skimmable.** A row reads as a sentence, subject, predicate, object: `from`, `type`, `to` ("borrowers holds quick-checkout"), with the `note` after it, so each edge name (the verb of its type) reads from the `from` node to the `to` node. A table in any other order is refused (SCAT-*-TABLE-HEADER).
+**Skimmable.** A row reads as a sentence, subject, predicate, object: `from`, `type`, `to` ("borrowers holds quick-checkout"), with the `note` after it, so each edge name (the verb of its type) reads from the `from` node to the `to` node. A table in any other order is refused (SCAT-TABLE-HEADER).
 
 **One row, one edge told.** The row is the narrative's telling of the pair (type, from, to). If a second narrative
 tells the same pair it has its own row with its own note; nothing is copied between them.
@@ -247,7 +247,7 @@ written outside those rows, so there is no edge to open and nothing to keep in s
 
 **An edge's status is derived**: it is `done` when every narrative that tells it is `done`; otherwise it has the least
 advanced status of the narratives that tell it. The coder signs off edges by signing off narratives. To record an edge
-is to add a row to a narrative, and to remove it is to delete the row; the links stay, since they are the account's; a link that no row then ends at is reported by SCAT-*-LINK-NOTINTABLE.
+is to add a row to a narrative, and to remove it is to delete the row; the links stay, since they are the account's; a link that no row then ends at is reported by SCAT-LINK-NOTINTABLE.
 
 ## 6. What a link entails: the stub operation
 
@@ -283,9 +283,8 @@ is to add the row that tells the edge, which entails the stub with that type and
 
 **Other cases.**
 - A link that is not an exact slug name (2) entails nothing: it is corrected in the link.
-- A stub that would be a `stakeholder` page, if creating it would take the vault over its cap (10), is not created: the
-  operation refuses, prints the cap problem, and creates nothing from that call. The cap is lifted by raising it in
-  `scat.toml`, or by linking an existing stakeholder.
+- A stub that would take its layer over the layer's cap (10) is created all the same: a cap is a planning figure, the
+  check warns when a layer is over it, and no operation refuses because of it.
 - A row entails no other row. A narrative that links a stakeholder and a concern does not thereby tell that the stakeholder holds
   the concern; only a row does (4).
 
@@ -428,7 +427,7 @@ contributor page, for example `attributed_to: ["[[ada-quill]]", "[[bo-marsh]]"]`
 edge: it tells no edge, names no node, and is no part of the narrative's fingerprint, and a link in it never codes
 the narrative (4). The TBox says only that it is optional and that its links reach pages of type `contributor`; the
 attribution mode decides the rest, in one rule (the mode rule, the catalogue's section 3): in `required` mode a
-narrative names a contributor (a warning before `done`, an error at `done`, SCAT-DRAFT-ATTR, SCAT-DONE-ATTR); in
+narrative names a contributor (a warning before `done`, an error at `done`, SCAT-ATTR); in
 `disallowed` mode the field is an error at every status (SCAT-ATTR-DISALLOWED); in `optional` mode it is free. In
 the two modes that allow it, an entry that is not a link, that reaches no page or that reaches a page that is not a
 contributor page is an error (SCAT-ATTR-LINK). A value that is not a list of text is SCAT-FM-SHAPE's. Only a
@@ -460,7 +459,7 @@ The queue was out of the door by ten. A [[borrowers|borrower]] wanted [[quick-ch
 One page per person narratives are attributed to, outside the four layers: the name or handle as the organiser
 records it, as the `title`. Present only where the vault's attribution mode is `required` or `optional`; in a
 `disallowed` vault a contributor page is an error at every status (SCAT-ATTR-DISALLOWED). It takes no part in any
-edge, the stakeholder cap, a fingerprint or a layered view: the layered graph holds the four layers only, and a
+edge, a cap, a fingerprint or a layered view: the layered graph holds the four layers only, and a
 contributor page is in the knowledge graph as a page a narrative's `attributed_to` link resolves to. Nothing about
 a person beyond the name is a field here, and the tools keep no contact details or consent record.
 
@@ -526,9 +525,9 @@ and "Stakeholders", `affordance` and "Affordances", `technology` and "Technologi
 after `description`: `kind` and `timeframe`. The second filter names the vault's
 `templates_folder` (10), here the default `templates`.
 
-## 10. Vault configuration: the attribution mode and the stakeholder cap
+## 10. Vault configuration: the attribution mode and the caps
 
-Neither is in the TBox. Both are set per vault in a file named **`scat.toml` at the vault root**, in TOML. The file of the example vault in `contracts/examples` reads, with that vault's own cap of 3:
+Neither is in the TBox. Both are set per vault in a file named **`scat.toml` at the vault root**, in TOML. The file of the example vault in `contracts/examples` reads, with that vault's own cap of 3 stakeholders:
 
 ```
 attribution = "disallowed"
@@ -548,19 +547,22 @@ stakeholder = 3
   that still has `attributed_to` and every contributor page. The rule that differs by mode is one sentence, in the
   catalogue (the mode rule); nothing else differs.
 
-- The value is a TOML integer of 1 or more (a float such as `3.0` is a configuration problem). The tools read this key
-  and ignore any other key in the file, except `link_suggestions` (below) and `templates_folder`: the vault-relative folder of the Obsidian page
-  templates, which the tools do not read as pages (1). It is a string; if the key is absent, empty or not a string, the
-  folder is `templates`.
-- `link_suggestions` turns the link suggestions on (SCAT-MENTION, in the catalogue): a TOML boolean, `true` or
-  `false`. If the key is absent the suggestions are off, as `false`; a value that is not a boolean is a configuration
-  problem for the catalogue to report (SCAT-SUGGEST-CONFIG).
-- `[caps]` is a TOML table of the vault's caps; its entry `stakeholder` is the **stakeholder cap**. The count is the number of pages with `type: stakeholder`, at every status, stubs included.
-- The cap is checked over the whole vault. A vault above the cap is not conformant.
-- `attribution` and `link_suggestions` are at the top level of the file; the cap is the key `stakeholder` of the `[caps]`
-  table, and the catalogue names it `caps.stakeholder`. The cap has no default: if the file is missing or not valid TOML,
-  or `[caps]` is missing or is not a table, or the key is missing or not such a number, that is itself a configuration
-  problem for the catalogue to report.
+- `templates_folder` is the vault-relative folder of the Obsidian page templates, which the tools do not read as pages
+  (1). It is a string; if the key is absent, empty or not a string, the folder is `templates`. The tools read the keys
+  this section names and ignore any other key in the file.
+- `[caps]` is a TOML table of the vault's caps: an optional **expected count** for each of the four layers, in the
+  entries `stakeholder`, `concern`, `affordance` and `technology`. Each is a TOML integer of 1 or more (a float such
+  as `3.0` is a configuration problem). The count is the number of pages of that type, at every status, stubs
+  included. A cap is an upper bound and a planning figure, never a target: fewer nodes is better, and nobody adds nodes
+  to reach a cap. The organiser chooses the caps in planning and the setup person writes them. A layer with no entry has
+  no cap and no warning.
+- A layer over its cap gets a **warning** at every status, never an error (SCAT-CAP), and no operation (`stub`,
+  `merge`, `record-edge`) refuses because of a cap. The catalogue names an entry `caps.<layer>`, such as
+  `caps.stakeholder`.
+- A cap has no default in the tools: the template ships `stakeholder = 6`, `concern = 12`, `affordance = 12` and
+  `technology = 12`, each the planner's to change. If the file is missing or not valid TOML, or `caps` is not a
+  table, or an entry is not such a number, that is itself a configuration problem for the catalogue to report
+  (SCAT-CAP-CONFIG). A key missing from `[caps]` is not.
 - A vault that still has the folder `group/`, pages of `type: group`, the file `index/group.base` or the key
   `stakeholder_group_cap` in `scat.toml` is in an old shape: the catalogue reports it (SCAT-OLD-SHAPE) and its fix is the
   command `scat migrate-stakeholder`, which moves the vault to the shape this contract describes.
@@ -605,5 +607,4 @@ constants in `scat_tools.tbox`; `tests/test_r7_tbox_equality.py` fails if the tw
   at `done`.
 - The attribution mode rule (8, `contributor`, 10): `attributed_to` and contributor pages per mode, and an entry that
   is no link to a contributor page.
-- A missing or invalid `scat.toml`, a missing or unknown attribution mode (10); a stakeholder stub that would exceed the cap (6, 10), for which the stub option is
-  withdrawn.
+- A missing or invalid `scat.toml`, a missing or unknown attribution mode, a cap that is not a whole number of 1 or more, and a layer over its cap (10).

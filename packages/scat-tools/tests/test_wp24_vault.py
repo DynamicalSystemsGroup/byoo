@@ -52,7 +52,7 @@ def test_check_has_no_errors(mode):
 @pytest.mark.parametrize("mode", MODES)
 def test_loads_with_the_cap(mode, graphs):
     gr = graphs[mode]
-    # one narrative links nodes and tells no edge: under SCAT-*-LINK-NOTINTABLE its links are plain words,
+    # one narrative links nodes and tells no edge: under SCAT-LINK-NOTINTABLE its links are plain words,
     # so it links no node and is excluded (SCAT-UNCODED)
     assert gr.ok and not gr.unreadable
     assert [e.narrative for e in gr.excluded] == ["the-data-set-and-the-two-layers"]

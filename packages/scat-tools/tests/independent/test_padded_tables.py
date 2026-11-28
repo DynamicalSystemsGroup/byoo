@@ -27,7 +27,6 @@ DEFECTS = {
     "notnode": ("[[saturday]]", "holds", "[[safe-handling]]", ""),
     "layers": ("[[quick-checkout]]", "holds", "[[volunteers]]", "wrong way"),
     "type": ("[[volunteers]]", "owns", "[[safe-handling]]", ""),
-    "duplicate": ("[[borrowers]]", "holds", "[[quick-checkout]]", "again"),
     "two-links": ("[[volunteers]] [[borrowers]]", "holds", "[[safe-handling]]", ""),
 }
 STYLES = ["compact", "obsidian", "spaces", "tabs-nbsp", "crlf", "crlf-obsidian"]
@@ -94,7 +93,7 @@ def test_clean_table_is_clean_in_every_form(tmp_path, st, style):
 def test_padded_forms_give_the_messages_of_the_compact_form(tmp_path, st, style):
     rows = CLEAN + list(DEFECTS.values())
     compact = build(tmp_path, rows, "compact", st).check()
-    assert len(compact) >= 8, [p.brief() for p in compact]  # the defects are really seen
+    assert len(compact) >= 7, [p.brief() for p in compact]  # the defects are really seen
     other = build(tmp_path, rows, style, st).check()
     assert sorted(map(norm, other), key=repr) == sorted(map(norm, compact), key=repr)
 

@@ -19,8 +19,8 @@ EXAMPLES = Path(__file__).parents[1] / "contracts" / "examples"
 README = (EXAMPLES / "README.md").read_text(encoding="utf-8")
 WARNED = "narrative/funders-meeting.md"
 WARNED_FIELDS = [
-    ("SCAT-DRAFT-FIELD", WARNED),
-    ("SCAT-DRAFT-FIELD", WARNED),
+    ("SCAT-FIELD", WARNED),
+    ("SCAT-FIELD", WARNED),
 ]  # `description`, then `timeframe`
 PAGES = sorted(
     p.relative_to(EXAMPLES).as_posix() for p in EXAMPLES.rglob("*.md") if p.name != "README.md"

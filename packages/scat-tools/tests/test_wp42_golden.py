@@ -2,10 +2,15 @@
 read or generate, on the example vault and the research vaults, equal what they were before WP42 (tag
 `divergence/WP42`). The golden file holds a hash of each output; regenerate it only at a revert point:
 `python tests/test_wp42_golden.py`.
+
+WP43 renamed the rule ids: each pair of a warning id and an error id became one id whose severity follows status.
+The digest writes such an id back as the id the pair had (a warning as `SCAT-DRAFT-X`, an error as `SCAT-DONE-X`),
+so the same hashes show that no message changed but in its id (WP43-R7).
 """
 
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -54,9 +59,25 @@ def _calls(root: Path):
     yield "attribution", lambda: scat_tools.attribution(root=root)
 
 
+_MERGED = (
+    "FIELD|ATTR|TABLE-HEADER|TABLE-ROW|TABLE-TYPE|TABLE-LAYERS|END-NOLINK|END-NOPAGE|END-NOTNODE|"
+    "LINK-NOTINTABLE"
+)
+
+
+def _as_before_wp43(text: str) -> str:
+    """The message heads with the ids of the pairs, as they were before WP43 merged them."""
+    return re.sub(
+        rf"^(\s*)(warning|error) \[SCAT-({_MERGED})\]",
+        lambda m: f"{m[1]}{m[2]} [SCAT-{'DRAFT' if m[2] == 'warning' else 'DONE'}-{m[3]}]",
+        text,
+        flags=re.MULTILINE,
+    )
+
+
 def _text(thunk) -> str:
     try:
-        return str(thunk())
+        return _as_before_wp43(str(thunk()))
     except Exception as e:  # noqa: BLE001 - a refusal raised is still an output
         return f"raised {type(e).__name__}: {e}"
 

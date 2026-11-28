@@ -4,20 +4,9 @@ from dataclasses import dataclass, replace
 
 from scat_tools.fix import Fix
 
-# Every rule of the catalogue (section 3) and its severity. A pair is two ids: the `SCAT-DRAFT-` id is a warning
-# (a `stub` or `draft` narrative), the `SCAT-DONE-` id the same condition as an error (a `done` narrative).
-_PAIRS = (
-    "TABLE-HEADER",
-    "TABLE-ROW",
-    "TABLE-TYPE",
-    "TABLE-LAYERS",
-    "TABLE-SECOND",
-    "TABLE-DUPLICATE",
-    "END-NOLINK",
-    "END-NOPAGE",
-    "END-NOTNODE",
-    "LINK-NOTINTABLE",
-)
+# Every rule of the catalogue (section 3) and its severity. A rule marked `BY_STATUS` is one condition whose severity
+# follows the narrative's status: a warning while it is a `stub` or `draft`, an error once it is `done`.
+BY_STATUS = "by status"
 SEVERITY = {
     "SCAT-FM-PARSE": "error",
     "SCAT-FM-REQUIRED": "error",
@@ -27,23 +16,25 @@ SEVERITY = {
     "SCAT-FM-KIND": "error",
     "SCAT-FM-SHAPE": "error",
     "SCAT-NAME": "error",
-    "SCAT-DONE-FIELD": "error",
-    "SCAT-DRAFT-FIELD": "warning",
+    "SCAT-FIELD": BY_STATUS,
     "SCAT-ATTR-DISALLOWED": "error",
     "SCAT-ATTR-LINK": "error",
-    "SCAT-DONE-ATTR": "error",
-    "SCAT-DRAFT-ATTR": "warning",
+    "SCAT-ATTR": BY_STATUS,
     "SCAT-LINK-DANGLING-BODY": "error",
-    "SCAT-CAP": "error",
+    "SCAT-CAP": "warning",
     "SCAT-MODE-CONFIG": "error",
     "SCAT-CAP-CONFIG": "error",
-    "SCAT-SUGGEST-CONFIG": "error",
     "SCAT-OLD-SHAPE": "error",
-    "SCAT-MENTION": "warning",
     "SCAT-NOEDGES": "warning",
     "SCAT-UNCODED": "warning",
-    **{f"SCAT-DRAFT-{p}": "warning" for p in _PAIRS},
-    **{f"SCAT-DONE-{p}": "error" for p in _PAIRS},
+    "SCAT-TABLE-HEADER": BY_STATUS,
+    "SCAT-TABLE-ROW": BY_STATUS,
+    "SCAT-TABLE-TYPE": BY_STATUS,
+    "SCAT-TABLE-LAYERS": BY_STATUS,
+    "SCAT-END-NOLINK": BY_STATUS,
+    "SCAT-END-NOPAGE": BY_STATUS,
+    "SCAT-END-NOTNODE": BY_STATUS,
+    "SCAT-LINK-NOTINTABLE": BY_STATUS,
 }
 
 

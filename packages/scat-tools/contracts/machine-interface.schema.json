@@ -643,7 +643,7 @@
       "required": ["kind", "text"],
       "properties": {
         "kind": { "enum": ["exact", "slot", "advisory", "manual"] },
-        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the missing timeframe of a page (SCAT-DONE-FIELD); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
+        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the missing timeframe of a page (SCAT-FIELD); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
         "command": { "$ref": "#/$defs/Command" },
         "edits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Edit" }, "description": "Apply in order, then run command if there is one. In a fix with sequence true, each option is one step." }
       },

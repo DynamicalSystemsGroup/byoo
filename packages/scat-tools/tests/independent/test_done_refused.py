@@ -25,7 +25,7 @@ def test_refused_lists_every_error_and_writes_nothing(make_base):
     assert (
         r["subject"] == NF and r["why"] == "2 error(s) would stand at status done; status unchanged"
     )
-    assert sorted(p["rule"] for p in r["problems"]) == ["SCAT-DONE-END-NOLINK", "SCAT-DONE-FIELD"]
+    assert sorted(p["rule"] for p in r["problems"]) == ["SCAT-END-NOLINK", "SCAT-FIELD"]
     assert all(p["severity"] == "error" for p in r["problems"])
     assert v.snapshot() == before
     texts = [o["text"] for o in r["fix"]["options"]]
@@ -48,20 +48,26 @@ def test_node_page_without_description_is_refused(make_base):
     v.write("concern/lending-desk.md", page_text("concern", "Lending desk", "draft", None))
     _code, doc = v.scat("set-status", "lending-desk", "done")
     r = _refusal(doc)
-    assert [p["rule"] for p in r["problems"]] == ["SCAT-DONE-FIELD"]
+    assert [p["rule"] for p in r["problems"]] == ["SCAT-FIELD"]
 
 
 def test_only_warnings_at_done_do_not_block(make_base):
     v = make_base("draft")
-    v.edit(
-        NF,
-        "through [[self-checkout]].",
-        "through [[self-checkout]]. The safe handling of tools mattered.",
+    v.write(
+        "narrative/quiet.md",
+        page_text(
+            "narrative",
+            "Quiet",
+            "draft",
+            "A quiet day.",
+            extra="timeframe: past",
+            body="Nothing here links a page.",
+        ),
     )
-    assert [p.rule for p in v.check()] == ["SCAT-MENTION"]
-    code, doc = v.scat("set-status", "saturday", "done")
+    assert [p.rule for p in v.check()] == ["SCAT-UNCODED"]
+    code, doc = v.scat("set-status", "quiet", "done")
     assert code == 0 and doc["ok"]
-    assert [p.rule for p in v.check()] == ["SCAT-MENTION"]
+    assert [p.rule for p in v.check()] == ["SCAT-UNCODED"]
 
 
 def test_invalid_status_is_refused_with_the_status_error_listed(make_base):

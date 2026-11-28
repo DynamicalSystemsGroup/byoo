@@ -62,7 +62,7 @@ def test_example_vault_links_backlinks_and_config():
     # a link in a table cell is a link of the page: the alias and the escaped bar are read as the name
     pitch = v.address("self-service-kiosk-pitch").page
     assert "self-checkout" in {l.target for l in pitch.body_links}
-    assert v.config.cap == 3 and v.config.problem is None
+    assert v.config.caps == {"stakeholder": 3} and v.config.problem is None
     assert [p.name for p in v.of_type("stakeholder")] == ["borrowers", "funders", "volunteer-staff"]
 
 
@@ -235,12 +235,18 @@ def test_config(make_vault, tmp_path):
         return read_vault(d).config
 
     assert config(None).problem == "missing"
-    assert config("other = 1\n\n[caps]\nstakeholder = 3\n").cap == 3
-    assert config("[caps]\r\nstakeholder = 1\r\n").cap == 1
+    assert config("other = 1\n\n[caps]\nstakeholder = 3\n").caps == {"stakeholder": 3}
+    assert config("[caps]\r\nstakeholder = 1\r\n").caps == {"stakeholder": 1}
+    all_four = config("[caps]\nstakeholder = 6\nconcern = 12\naffordance = 12\ntechnology = 12\n")
+    assert all_four.caps == {"stakeholder": 6, "concern": 12, "affordance": 12, "technology": 12}
     bad = config("[caps]\nstakeholder = = 3")
-    assert (bad.problem, bad.cap) == ("invalid-toml", None) and bad.detail
-    assert config("x = 1").problem == "key-missing"
-    assert config("[t]\nstakeholder = 3").problem == "key-missing"
+    assert (bad.problem, bad.caps) == ("invalid-toml", {}) and bad.detail
+    none = config("x = 1")
+    assert none.problem is None and none.caps == {}  # a cap is optional
+    odd = config("[caps]\nstakeholder = 0\nconcern = 'x'\naffordance = 4\n")
+    assert odd.caps == {"affordance": 4} and odd.caps_bad == {"stakeholder": "0", "concern": "'x'"}
+    assert config("caps = 3").problem == "bad-value"
+    assert config("[t]\nstakeholder = 3").caps == {}  # another table is not `[caps]`
     for text, shown in [
         ("= 0", "0"),
         ("= 3.0", "3.0"),
@@ -248,7 +254,7 @@ def test_config(make_vault, tmp_path):
         ("= true", "True"),
     ]:
         c = config(f"[caps]\nstakeholder {text}")
-        assert (c.problem, c.detail, c.cap) == ("bad-value", shown, None)
+        assert (c.problem, c.caps, c.caps_bad) == (None, {}, {"stakeholder": shown})
 
 
 def test_reading_leaves_the_tree_unchanged(make_vault):

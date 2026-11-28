@@ -212,7 +212,7 @@ class Exp:
 
 def pair(name: str, st: str) -> tuple[str, str]:
     """(rule id, severity) of a pair rule at the narrative's status."""
-    return (f"SCAT-DONE-{name}", "error") if st == "done" else (f"SCAT-DRAFT-{name}", "warning")
+    return (f"SCAT-{name}", "error" if st == "done" else "warning")
 
 
 def parse_fix(text: str):
@@ -478,11 +478,15 @@ def check_fix_clears(
         ]  # a page the fix creates is its own business
         got = rule_counts(after)
         deleting = any(e["action"] == "delete-line" for e in option.get("edits", []))
-        dropped = want_before.get(problem.rule, 0) - got.get(problem.rule, 0)
+        # a fix clears a message of a rule that follows status when it leaves none of that severity: setting
+        # `draft` turns an error into the warning of the same rule
+        was = sum(1 for p in before if (p.rule, p.severity) == (problem.rule, problem.severity))
+        now = sum(1 for p in after if (p.rule, p.severity) == (problem.rule, problem.severity))
+        dropped = was - now
         if dropped != 1 and not (deleting and dropped >= 1):
             failures.append(
-                f"{label}: did not clear exactly its message; {problem.rule} {want_before.get(problem.rule, 0)} -> "
-                f"{got.get(problem.rule, 0)}\n      now: {[p.brief() for p in after]}"
+                f"{label}: did not clear exactly its message; {problem.rule} ({problem.severity}) {was} -> "
+                f"{now}\n      now: {[p.brief() for p in after]}"
             )
         for rule, count in got.items():
             if (

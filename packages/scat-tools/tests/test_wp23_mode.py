@@ -50,7 +50,7 @@ def test_each_valid_mode_is_accepted_and_reported_by_check(tmp_path, mode):
     if (
         mode == "required"
     ):  # the example narratives name nobody: the mode's own rule (WP23-G2), not a config fault
-        assert {r for r in rules if "ATTR" in r} == {"SCAT-DONE-ATTR", "SCAT-DRAFT-ATTR"}
+        assert {r for r in rules if "ATTR" in r} == {"SCAT-ATTR"}
     else:
         assert result.ok
     assert result.mode == result.to_dict()["mode"] == mode

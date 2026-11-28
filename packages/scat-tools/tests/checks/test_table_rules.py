@@ -1,8 +1,8 @@
-"""The pairs of a narrative's table: SCAT-DRAFT-TABLE-* and SCAT-DONE-TABLE-*.
+"""The rules of a narrative's table: SCAT-TABLE-*.
 
-A pair has one seed set, run three times: at `stub` and `draft` (the DRAFT id, a warning) and at `done` (the DONE id,
-an error), with the same message but for the id and severity. The narrative's table has its header on line 14, its
-separator on line 15 and row n on line 15 + n. Test names carry the rule id of the DRAFT form (see test_coverage).
+Each has one seed set, run three times: at `stub` and `draft` (a warning) and at `done` (an error), with the same
+message but for the severity. The narrative's table has its header on line 14, its separator on line 15 and row n on
+line 15 + n. Test names carry the rule id (see test_coverage).
 """
 
 import pytest
@@ -32,7 +32,7 @@ def with_rows(status, *rows, **kw):
     return {DESK: narrative(status=status, rows=rows, **kw)}
 
 
-# the account links only the two nodes of GOOD: the table is the coding of record (SCAT-*-LINK-NOTINTABLE)
+# the account links only the two nodes of GOOD: the table is the coding of record (SCAT-LINK-NOTINTABLE)
 GOOD_ACCOUNT = "The [[staff]] on the desk said [[safe-handling|safe handling]] matters.\n"
 
 
@@ -40,7 +40,7 @@ def with_section(status, section):
     return {DESK: narrative(status=status, section=section, account=GOOD_ACCOUNT)}
 
 
-# SCAT-DRAFT-TABLE-HEADER
+# SCAT-TABLE-HEADER
 
 
 def header(status, what):
@@ -51,7 +51,7 @@ GOOD = row("holds", "staff", "safe-handling")
 
 
 @STATUSES
-def test__scat_draft_table_header__the_old_order_type_from_to_note_says_how_to_reorder(
+def test__scat_table_header__the_old_order_type_from_to_note_says_how_to_reorder(
     make_vault, status
 ):
     old = "| type | from | to | note |"
@@ -69,7 +69,7 @@ def test__scat_draft_table_header__the_old_order_type_from_to_note_says_how_to_r
 
 
 @STATUSES
-def test__scat_draft_table_header__the_four_names_in_another_order_is_advisory(make_vault, status):
+def test__scat_table_header__the_four_names_in_another_order_is_advisory(make_vault, status):
     bad = "| from | to | type | note |"
     seeded(
         make_vault,
@@ -83,7 +83,7 @@ def test__scat_draft_table_header__the_four_names_in_another_order_is_advisory(m
 
 
 @STATUSES
-def test__scat_draft_table_header__a_wrong_name_is_one_exact_edit(make_vault, status):
+def test__scat_table_header__a_wrong_name_is_one_exact_edit(make_vault, status):
     bad = "| from | kind | to | note |"
     r = seeded(
         make_vault,
@@ -98,7 +98,7 @@ def test__scat_draft_table_header__a_wrong_name_is_one_exact_edit(make_vault, st
 
 
 @STATUSES
-def test__scat_draft_table_header__a_header_with_three_columns(make_vault, status):
+def test__scat_table_header__a_header_with_three_columns(make_vault, status):
     bad = "| from | type | to |"
     seeded(
         make_vault,
@@ -111,7 +111,7 @@ def test__scat_draft_table_header__a_header_with_three_columns(make_vault, statu
 
 
 @STATUSES
-def test__scat_draft_table_header__a_separator_that_is_not_one(make_vault, status):
+def test__scat_table_header__a_separator_that_is_not_one(make_vault, status):
     seeded(
         make_vault,
         with_section(status, table(GOOD, sep="| a | b |")),
@@ -123,7 +123,7 @@ def test__scat_draft_table_header__a_separator_that_is_not_one(make_vault, statu
 
 
 @STATUSES
-def test__scat_draft_table_header__no_separator_row_the_second_line_is_a_row(make_vault, status):
+def test__scat_table_header__no_separator_row_the_second_line_is_a_row(make_vault, status):
     r = seeded(
         make_vault,
         with_section(status, table(GOOD, sep=None)),
@@ -137,7 +137,7 @@ def test__scat_draft_table_header__no_separator_row_the_second_line_is_a_row(mak
 
 
 @STATUSES
-def test__scat_draft_table_header__a_header_row_alone(make_vault, status):
+def test__scat_table_header__a_header_row_alone(make_vault, status):
     seeded(
         make_vault,
         with_section(status, table(sep=None)),
@@ -149,9 +149,7 @@ def test__scat_draft_table_header__a_header_row_alone(make_vault, status):
 
 
 @STATUSES
-def test__scat_draft_table_header__a_wrong_name_and_a_missing_separator_are_one_fix(
-    make_vault, status
-):
+def test__scat_table_header__a_wrong_name_and_a_missing_separator_are_one_fix(make_vault, status):
     bad = "| from | kind | to | note |"
     r = seeded(
         make_vault,
@@ -165,7 +163,7 @@ def test__scat_draft_table_header__a_wrong_name_and_a_missing_separator_are_one_
 
 
 @STATUSES
-def test__scat_draft_table_header__a_wrong_name_and_a_wrong_separator_are_two_edits_of_one_fix(
+def test__scat_table_header__a_wrong_name_and_a_wrong_separator_are_two_edits_of_one_fix(
     make_vault, status
 ):
     bad = "| from | kind | to | note |"
@@ -185,25 +183,25 @@ def test__scat_draft_table_header__a_wrong_name_and_a_wrong_separator_are_two_ed
 
 
 @STATUSES
-def test__scat_draft_table_header__the_rows_of_a_malformed_table_are_checked_by_no_row_rule(
+def test__scat_table_header__the_rows_of_a_malformed_table_are_checked_by_no_row_rule(
     make_vault, status
 ):
     rows = ("| [[staff]] | owns | [[safe-handling]] | |", "| staff | holds | [[safe-handling]]")
     r = report_of(
         make_vault, with_section(status, table(*rows, header="| from | to | type | note |"))
     )
-    assert rules_of(r) == [f"SCAT-{'DONE' if status == 'done' else 'DRAFT'}-TABLE-HEADER"]
+    assert rules_of(r) == ["SCAT-TABLE-HEADER"]
 
 
 @pytest.mark.parametrize(
     "compact",
     ["|from|type|to|note|", "| FROM | Type | To | Note |", "|  from |type | to  |   note|"],
 )
-def test__scat_draft_table_header__spacing_and_case_are_not_defects(make_vault, compact):
+def test__scat_table_header__spacing_and_case_are_not_defects(make_vault, compact):
     seeded(make_vault, with_section("done", table(GOOD, header=compact)))
 
 
-# SCAT-DRAFT-TABLE-ROW
+# SCAT-TABLE-ROW
 
 
 def row_head(status, n, what, line=None):
@@ -214,7 +212,7 @@ ROW_CELLS = "the row has {k} cells, not 4 (from, type, to, note)"
 
 
 @STATUSES
-def test__scat_draft_table_row__three_cells_and_a_closing_bar_add_an_empty_note(make_vault, status):
+def test__scat_table_row__three_cells_and_a_closing_bar_add_an_empty_note(make_vault, status):
     r = seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holds | [[safe-handling]] |"),
@@ -228,7 +226,7 @@ def test__scat_draft_table_row__three_cells_and_a_closing_bar_add_an_empty_note(
 
 
 @STATUSES
-def test__scat_draft_table_row__four_cells_and_no_closing_bar(make_vault, status):
+def test__scat_table_row__four_cells_and_no_closing_bar(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holds | [[safe-handling]] | n"),
@@ -240,7 +238,7 @@ def test__scat_draft_table_row__four_cells_and_no_closing_bar(make_vault, status
 
 
 @STATUSES
-def test__scat_draft_table_row__three_cells_and_no_closing_bar(make_vault, status):
+def test__scat_table_row__three_cells_and_no_closing_bar(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holds | [[safe-handling]]"),
@@ -253,9 +251,7 @@ def test__scat_draft_table_row__three_cells_and_no_closing_bar(make_vault, statu
 
 
 @STATUSES
-def test__scat_draft_table_row__more_than_four_cells_offers_the_escape_or_the_delete(
-    make_vault, status
-):
+def test__scat_table_row__more_than_four_cells_offers_the_escape_or_the_delete(make_vault, status):
     r = seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holds | [[safe-handling]] | x | y |"),
@@ -273,7 +269,7 @@ def test__scat_draft_table_row__more_than_four_cells_offers_the_escape_or_the_de
 
 
 @STATUSES
-def test__scat_draft_table_row__each_extra_bar_is_escaped_right_to_left(make_vault, status):
+def test__scat_table_row__each_extra_bar_is_escaped_right_to_left(make_vault, status):
     r = report_of(
         make_vault, with_rows(status, "| [[staff]] | holds | [[safe-handling]] | a | b | c |")
     )
@@ -282,9 +278,7 @@ def test__scat_draft_table_row__each_extra_bar_is_escaped_right_to_left(make_vau
 
 
 @STATUSES
-def test__scat_draft_table_row__fewer_than_three_cells_offers_the_delete_or_a_new_row(
-    make_vault, status
-):
+def test__scat_table_row__fewer_than_three_cells_offers_the_delete_or_a_new_row(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holds |"),
@@ -299,12 +293,12 @@ def test__scat_draft_table_row__fewer_than_three_cells_offers_the_delete_or_a_ne
 
 
 @STATUSES
-def test__scat_draft_table_row__a_bar_in_a_link_or_escaped_is_no_cell(make_vault, status):
+def test__scat_table_row__a_bar_in_a_link_or_escaped_is_no_cell(make_vault, status):
     rows = ("| [[staff\\|the crew]] | holds | [[safe-handling]] | a \\| b |",)
     seeded(make_vault, with_rows(status, *rows))
 
 
-# SCAT-DRAFT-TABLE-TYPE
+# SCAT-TABLE-TYPE
 
 
 def type_head(status, n, value, col=15, what=None):
@@ -313,7 +307,7 @@ def type_head(status, n, value, col=15, what=None):
 
 
 @STATUSES
-def test__scat_draft_table_type__a_stakeholder_and_a_concern_give_the_verb_of_that_type(
+def test__scat_table_type__a_stakeholder_and_a_concern_give_the_verb_of_that_type(
     make_vault, status
 ):
     seeded(
@@ -327,7 +321,7 @@ def test__scat_draft_table_type__a_stakeholder_and_a_concern_give_the_verb_of_th
 
 
 @STATUSES
-def test__scat_draft_table_type__a_near_match_among_the_six_spellings(make_vault, status):
+def test__scat_table_type__a_near_match_among_the_six_spellings(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | addresed-by | [[safe-handling]] | |"),
@@ -343,9 +337,7 @@ def test__scat_draft_table_type__a_near_match_among_the_six_spellings(make_vault
 
 
 @STATUSES
-def test__scat_draft_table_type__a_near_match_that_is_the_layer_verb_is_offered_once(
-    make_vault, status
-):
+def test__scat_table_type__a_near_match_that_is_the_layer_verb_is_offered_once(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | holdz | [[safe-handling]] | |"),
@@ -354,7 +346,7 @@ def test__scat_draft_table_type__a_near_match_that_is_the_layer_verb_is_offered_
 
 
 @STATUSES
-def test__scat_draft_table_type__an_empty_cell_takes_the_whole_row_line(make_vault, status):
+def test__scat_table_type__an_empty_cell_takes_the_whole_row_line(make_vault, status):
     line = "| [[staff]] |  | [[safe-handling]] | |"
     r = seeded(
         make_vault,
@@ -369,7 +361,7 @@ def test__scat_draft_table_type__an_empty_cell_takes_the_whole_row_line(make_vau
 
 
 @STATUSES
-def test__scat_draft_table_type__ends_that_fit_no_type_offer_the_three_verbs(make_vault, status):
+def test__scat_table_type__ends_that_fit_no_type_offer_the_three_verbs(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | owns | [[self-checkout]] | |"),
@@ -386,9 +378,7 @@ def test__scat_draft_table_type__ends_that_fit_no_type_offer_the_three_verbs(mak
 
 
 @STATUSES
-def test__scat_draft_table_type__a_row_of_two_unresolved_ends_offers_the_three_verbs(
-    make_vault, status
-):
+def test__scat_table_type__a_row_of_two_unresolved_ends_offers_the_three_verbs(make_vault, status):
     r = report_of(make_vault, with_rows(status, "| [[ghost]] | owns | [[nowhere]] | |"))
     types = [p for p in r.problems if p.rule.endswith("TABLE-TYPE")]
     assert [o.text for o in types[0].fix_data.options] == [
@@ -398,15 +388,15 @@ def test__scat_draft_table_type__a_row_of_two_unresolved_ends_offers_the_three_v
         DELETE,
     ]
     # the row's ends are still checked by the end rules; its layers are not judged
-    assert sorted(x.split("-", 2)[2] for x in rules_of(r)) == [
-        "END-NOPAGE",
-        "END-NOPAGE",
-        "TABLE-TYPE",
+    assert sorted(rules_of(r)) == [
+        "SCAT-END-NOPAGE",
+        "SCAT-END-NOPAGE",
+        "SCAT-TABLE-TYPE",
     ]
 
 
 @STATUSES
-def test__scat_draft_table_type__the_slug_and_the_verb_in_any_case_are_types(make_vault, status):
+def test__scat_table_type__the_slug_and_the_verb_in_any_case_are_types(make_vault, status):
     rows = (
         "| [[staff]] | Holds | [[safe-handling]] | |",
         "| [[quick-checkout]] | IS ADDRESSED BY | [[self-checkout]] | |",
@@ -415,7 +405,7 @@ def test__scat_draft_table_type__the_slug_and_the_verb_in_any_case_are_types(mak
     seeded(make_vault, with_rows(status, *rows))
 
 
-# SCAT-DRAFT-TABLE-LAYERS
+# SCAT-TABLE-LAYERS
 
 
 def layers_head(status, n, what):
@@ -423,9 +413,7 @@ def layers_head(status, n, what):
 
 
 @STATUSES
-def test__scat_draft_table_layers__a_pair_written_the_wrong_way_round_is_swapped(
-    make_vault, status
-):
+def test__scat_table_layers__a_pair_written_the_wrong_way_round_is_swapped(make_vault, status):
     r = seeded(
         make_vault,
         with_rows(status, row("holds", "safe-handling", "staff")),
@@ -447,7 +435,7 @@ def test__scat_draft_table_layers__a_pair_written_the_wrong_way_round_is_swapped
 
 
 @STATUSES
-def test__scat_draft_table_layers__the_swap_keeps_the_padding_between_the_ends(make_vault, status):
+def test__scat_table_layers__the_swap_keeps_the_padding_between_the_ends(make_vault, status):
     line = "| [[safe-handling]] |   holds   |   [[staff]] | |"
     r = report_of(make_vault, with_rows(status, line))
     edit = r.problems[0].fix_data.options[0].edits[0]
@@ -456,7 +444,7 @@ def test__scat_draft_table_layers__the_swap_keeps_the_padding_between_the_ends(m
 
 
 @STATUSES
-def test__scat_draft_table_layers__two_layers_that_are_those_of_another_type_retype_the_row(
+def test__scat_table_layers__two_layers_that_are_those_of_another_type_retype_the_row(
     make_vault, status
 ):
     seeded(
@@ -475,9 +463,7 @@ def test__scat_draft_table_layers__two_layers_that_are_those_of_another_type_ret
 
 
 @STATUSES
-def test__scat_draft_table_layers__layers_that_are_not_neighbours_have_no_exact_fix(
-    make_vault, status
-):
+def test__scat_table_layers__layers_that_are_not_neighbours_have_no_exact_fix(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, row("holds", "staff", "self-checkout")),
@@ -497,7 +483,7 @@ def test__scat_draft_table_layers__layers_that_are_not_neighbours_have_no_exact_
 
 
 @STATUSES
-def test__scat_draft_table_layers__one_end_wrong_and_the_other_unresolved_names_only_the_wrong_end(
+def test__scat_table_layers__one_end_wrong_and_the_other_unresolved_names_only_the_wrong_end(
     make_vault, status
 ):
     r = report_of(make_vault, with_rows(status, row("holds", "self-checkout", "briefing-gone")))
@@ -509,7 +495,7 @@ def test__scat_draft_table_layers__one_end_wrong_and_the_other_unresolved_names_
 
 
 @STATUSES
-def test__scat_draft_table_layers__a_row_of_the_right_layers_or_an_unresolved_end_is_not_judged(
+def test__scat_table_layers__a_row_of_the_right_layers_or_an_unresolved_end_is_not_judged(
     make_vault, status
 ):
     rows = (row("holds", "staff", "safe-handling"), row("holds", "staff", "ghost"))
@@ -517,143 +503,34 @@ def test__scat_draft_table_layers__a_row_of_the_right_layers_or_an_unresolved_en
     assert [x for x in rules_of(r) if "LAYERS" in x] == []
 
 
-# SCAT-DRAFT-TABLE-SECOND
-
-
-def second_head(status, line, col, what):
-    return pair("TABLE-SECOND", status, f"{F}{line}:{col} table: {what}")
-
-
-TAIL = "only the first table under the first `Edges told` is read, so its rows tell no edge"
+# A second table and a repeated row are no rule's business: nothing reports them at any status
 
 
 @STATUSES
-def test__scat_draft_table_second__a_second_heading_offers_the_move_or_a_new_heading(
-    make_vault, status
-):
+def test__a_second_heading_or_table_is_not_read_and_not_reported(make_vault, status):
     again = f"\n## Edges told\n\n{HEADER}\n{SEP}\n{GOOD}\n"
-    r = seeded(
-        make_vault,
-        with_section(status, table(GOOD) + again),
-        msg(
-            second_head(status, 18, 1, f"a second heading `Edges told` on this narrative; {TAIL}"),
-            *choose(
-                "move the rows you want into the first table (line 14), then delete this heading and table",
-                "replace the heading `## Edges told` with `## <heading you choose>` (author), so it "
-                "is no longer an `Edges told` heading",
-            ),
-        ),
-    )
-    option = r.problems[0].fix_data.options[1]
-    assert (option.kind, option.edits[0].author_slot) == ("slot", "<heading you choose>")
+    seeded(make_vault, with_section(status, table(GOOD) + again))
+    seeded(make_vault, with_section(status, table(GOOD) + f"\n{HEADER}\n{SEP}\n{GOOD}\n"))
 
 
 @STATUSES
-def test__scat_draft_table_second__a_second_table_under_one_heading(make_vault, status):
-    again = f"\n{HEADER}\n{SEP}\n{GOOD}\n"
-    seeded(
-        make_vault,
-        with_section(status, table(GOOD) + again),
-        msg(
-            second_head(status, 18, 1, f"a second table on this narrative; {TAIL}"),
-            "Fix: move the rows you want into the first table (line 14), then delete this table",
-        ),
-    )
-
-
-@STATUSES
-def test__scat_draft_table_second__a_misspelled_heading_and_a_table_on_a_concern_page_give_none(
-    make_vault, status
-):
+def test__a_misspelled_heading_and_a_table_on_a_concern_page_give_none(make_vault, status):
     section = table(GOOD) + f"\n## Edges tolds\n\n{HEADER}\n{SEP}\n{GOOD}\n"
     page = doc("concern", "Safe handling", body=f"\n{HEADER}\n{SEP}\n{GOOD}\n")
     seeded(make_vault, {**with_section(status, section), "concern/safe-handling.md": page})
 
 
-# SCAT-DRAFT-TABLE-DUPLICATE
-
-
-def dup_head(status, n, of=1):
-    return pair(
-        "TABLE-DUPLICATE",
-        status,
-        f"{F}{15 + n}:1 row {n}: tells the same edge as row {of} (`holds`, [[staff]], "
-        "[[safe-handling]]); a narrative tells an edge once",
-    )
-
-
 @STATUSES
-def test__scat_draft_table_duplicate__two_identical_rows(make_vault, status):
-    seeded(
-        make_vault,
-        with_rows(status, GOOD, GOOD),
-        msg(dup_head(status, 2), f"Fix: delete the row `{GOOD}`"),
-    )
-
-
-@STATUSES
-def test__scat_draft_table_duplicate__the_verb_and_the_slug_are_one_type_and_a_note_is_kept_by_hand(
-    make_vault, status
-):
+def test__a_row_that_repeats_an_earlier_row_is_not_reported(make_vault, status):
+    seeded(make_vault, with_rows(status, GOOD, GOOD, GOOD))
     again = "| [[staff]] | holds | [[safe-handling]] | said twice |"
-    seeded(
-        make_vault,
-        with_rows(status, GOOD, again),
-        msg(
-            dup_head(status, 2),
-            f"Fix: delete the row `{again}` (if its note `said twice` is worth keeping, put it in the "
-            "note of row 1 first)",
-        ),
-    )
+    seeded(make_vault, with_rows(status, GOOD, again))
 
 
 @STATUSES
-def test__scat_draft_table_duplicate__a_third_copy_is_a_second_message_against_the_first(
-    make_vault, status
-):
-    seeded(
-        make_vault,
-        with_rows(status, GOOD, GOOD, GOOD),
-        msg(dup_head(status, 2), f"Fix: delete the row `{GOOD}`"),
-        msg(dup_head(status, 3), f"Fix: delete the row `{GOOD}`"),
-    )
-
-
-def test__scat_draft_table_duplicate__the_same_pair_in_two_narratives_is_two_tellings_and_no_defect(
-    make_vault,
-):
-    seeded(
-        make_vault, {}
-    )  # the fixture tells quick-checkout is addressed by self-checkout in both narratives
-
-
-@STATUSES
-def test__scat_draft_table_duplicate__a_row_whose_ends_are_not_links_is_not_compared(
-    make_vault, status
-):
-    r = report_of(
-        make_vault,
-        with_rows(
-            status, "| staff | holds | safe-handling | |", "| staff | holds | safe-handling | |"
-        ),
-    )
-    assert not [x for x in rules_of(r) if "DUPLICATE" in x]
-
-
-def test__scat_draft_table_duplicate__the_delete_edit_is_a_delete_line_guarded_by_the_row(
-    make_vault,
-):
-    r = report_of(make_vault, with_rows("draft", GOOD, GOOD))
-    edit = r.problems[0].fix_data.options[0].edits[0]
-    assert (edit.action, edit.line, edit.find) == ("delete-line", 17, GOOD)
-
-
-@STATUSES
-def test__scat_draft_table_header__a_separator_with_no_leading_bar_is_one_message(
-    make_vault, status
-):
+def test__scat_table_header__a_separator_with_no_leading_bar_is_one_message(make_vault, status):
     r = report_of(
         make_vault,
         with_section(status, table(GOOD, header="| from | type | to |", sep="---|---|---|---")),
     )
-    assert rules_of(r) == [f"SCAT-{'DONE' if status == 'done' else 'DRAFT'}-TABLE-HEADER"]
+    assert rules_of(r) == ["SCAT-TABLE-HEADER"]

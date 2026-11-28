@@ -215,14 +215,14 @@ def test__scat_fm_type__an_invalid_type_is_checked_by_no_rule_that_needs_it(make
 
 
 def test__scat_fm_type__a_row_end_that_links_the_page_gives_no_end_message_for_its_type(make_vault):
-    # the end rules judge a page that is not a node: SCAT-*-END-NOTNODE, once; the page's own error is separate
+    # the end rules judge a page that is not a node: SCAT-END-NOTNODE, once; the page's own error is separate
     rows = ("| [[staff]] | holds | [[odd]] | |",)
     odd = "concern/odd.md"
     r = report_of(
         make_vault,
         {odd: doc("gadget", "Odd"), DESK: narrative(rows=rows, status="draft")},
     )
-    assert sorted(rules_of(r)) == ["SCAT-DRAFT-END-NOTNODE", "SCAT-FM-TYPE"]
+    assert sorted(rules_of(r)) == ["SCAT-END-NOTNODE", "SCAT-FM-TYPE"]
 
 
 # SCAT-FM-STATUS
@@ -428,7 +428,7 @@ def test__scat_fm_shape__timeframe_and_kind_on_a_narrative_are_checked_too(make_
 
 def test__scat_fm_shape__null_is_missing_not_shape(make_vault):
     page = '---\ntype: concern\nstatus: done\ntitle: "S"\ndescription: ~\n---\n'
-    assert rules_of(report_of(make_vault, {C: page})) == ["SCAT-DONE-FIELD"]
+    assert rules_of(report_of(make_vault, {C: page})) == ["SCAT-FIELD"]
 
 
 # SCAT-NAME

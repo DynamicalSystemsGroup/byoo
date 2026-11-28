@@ -148,7 +148,7 @@ def test_typed_fix_validates_and_renders():
 
 
 def test_problem_json_matches_for_a_typed_multi_option_fix():
-    legacy = Problem("SCAT-DONE-FIELD", "error", "concern/x.md", "field `d`", "missing", "Fix: x")
+    legacy = Problem("SCAT-FIELD", "error", "concern/x.md", "field `d`", "missing", "Fix: x")
     cmd = Command(("set-status", "x", "draft"), 'scat_tools.set_status("x", "draft")')
     fix = Fix.choose(
         "options",

@@ -66,7 +66,7 @@ def test__scopes__a_defect_in_a_neighbor_is_in_the_neighborhood_not_the_page(mak
     v = vault(make_vault, {STAFF: doc("stakeholder", "Staff", description=None)})
     assert check_page(v, DESK).problems == ()  # the defect is on staff, not on the narrative
     near = check_neighborhood(v, DESK)
-    assert [(p.rule, p.file) for p in near.problems] == [("SCAT-DONE-FIELD", STAFF)]
+    assert [(p.rule, p.file) for p in near.problems] == [("SCAT-FIELD", STAFF)]
     assert not near.ok
     assert messages(check_page(v, STAFF)) == messages(
         near
@@ -130,14 +130,14 @@ def test__scopes__the_same_page_gives_the_same_messages_at_every_scope(make_vaul
         assert [m.render() for m in check_neighborhood(v, p).problems if m.file == p.path] == mine
 
 
-def test__scopes__vault_rules_run_at_page_scope_only_for_a_stakeholder_page(make_vault):
+def test__scopes__vault_rules_run_at_page_scope_only_for_a_node_page(make_vault):
     v = vault(make_vault, {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 1\n"})
     assert rules_of(check_page(v, STAFF)) == ["SCAT-CAP"]
-    assert rules_of(check_page(v, "concern/safe-handling.md")) == []
+    assert rules_of(check_page(v, "concern/safe-handling.md")) == ["SCAT-CAP"]
+    assert rules_of(check_page(v, DESK)) == []  # a narrative is no node page
     assert rules_of(check_neighborhood(v, DESK)) == [
         "SCAT-CAP"
-    ]  # the narrative's neighborhood holds stakeholders
-    assert rules_of(check_neighborhood(v, "concern/careful-keeping.md")) == []
+    ]  # the narrative's neighborhood holds node pages
     assert rules_of(check_vault(v)) == ["SCAT-CAP"]
 
 
@@ -152,36 +152,39 @@ def test__errors_block_and_warnings_do_not(make_vault):
 
 def test__every_rule_has_one_severity_and_none_is_deferred():
     stated = catalogue_severities()
-    assert len(stated) == 43
+    assert len(stated) == 27
     assert SEVERITY == stated
     assert DEFERRED == {}
     assert PAGE_RULES and VAULT_RULES
-    for stem in (
-        "TABLE-HEADER",
-        "TABLE-ROW",
-        "TABLE-TYPE",
-        "TABLE-LAYERS",
-        "TABLE-SECOND",
-        "TABLE-DUPLICATE",
+    for rule in (
+        "SCAT-FIELD",
+        "SCAT-ATTR",
+        "SCAT-TABLE-HEADER",
+        "SCAT-TABLE-ROW",
+        "SCAT-TABLE-TYPE",
+        "SCAT-TABLE-LAYERS",
+        "SCAT-END-NOLINK",
+        "SCAT-END-NOPAGE",
+        "SCAT-END-NOTNODE",
+        "SCAT-LINK-NOTINTABLE",
     ):
-        assert (SEVERITY[f"SCAT-DRAFT-{stem}"], SEVERITY[f"SCAT-DONE-{stem}"]) == (
-            "warning",
-            "error",
-        )
-    for stem in ("END-NOLINK", "END-NOPAGE", "END-NOTNODE", "LINK-NOTINTABLE"):
-        assert (SEVERITY[f"SCAT-DRAFT-{stem}"], SEVERITY[f"SCAT-DONE-{stem}"]) == (
-            "warning",
-            "error",
-        )
+        assert SEVERITY[rule] == "by status"  # a warning until `done`, then an error
+    assert SEVERITY["SCAT-CAP"] == "warning"
     assert not [r for r in stated if "REFUSED" in r]  # an operation rule: no `scat check` prints it
 
 
-def test__retired_ids_are_never_printed(make_vault):
-    retired = re.findall(
-        r"\| (SCAT-[A-Z-]+)(?:, (SCAT-[A-Z-]+))? \| retired \|", CATALOGUE.read_text()
-    )
-    ids = {i for pair in retired for i in pair if i}
-    assert "SCAT-INDEX-STALE" in ids and "SCAT-CONFLICT-SELF" in ids and not ids & set(SEVERITY)
+def test__the_catalogue_lists_no_retired_id_and_no_twin_or_cut_rule():
+    text = CATALOGUE.read_text()
+    assert "| retired |" not in text
+    for gone in (
+        "SCAT-INDEX-STALE",
+        "SCAT-MENTION",
+        "SCAT-SUGGEST-CONFIG",
+        "TABLE-SECOND",
+        "TABLE-DUPLICATE",
+    ):
+        assert gone not in text
+    assert not [r for r in SEVERITY if r.startswith(("SCAT-DRAFT-", "SCAT-DONE-"))]
 
 
 def test__messages_are_in_the_catalogues_order_and_format(make_vault):
@@ -234,9 +237,8 @@ def test__line_and_column_appear_in_the_location_only_where_the_catalogue_gives_
     shown = {p.rule: p.render().split(" ")[2] for p in report.problems}
     assert shown["SCAT-FM-REQUIRED"] == "concern/safe-handling.md"  # a field: no line
     assert shown["SCAT-LINK-DANGLING-BODY"] == "concern/safe-handling.md:7"  # a link: the line
-    assert shown["SCAT-MENTION"] == "concern/safe-handling.md:7:21"  # a mention: line and column
-    assert shown["SCAT-DRAFT-TABLE-ROW"] == f"{DESK}:16:1"  # a row: its first `|`
-    assert shown["SCAT-DRAFT-END-NOLINK"] == f"{DESK}:17:23"  # a cell: its first character
+    assert shown["SCAT-TABLE-ROW"] == f"{DESK}:16:1"  # a row: its first `|`
+    assert shown["SCAT-END-NOLINK"] == f"{DESK}:17:23"  # a cell: its first character
 
 
 def test__examples__no_errors_and_only_the_two_warnings_the_readme_names():
@@ -245,8 +247,8 @@ def test__examples__no_errors_and_only_the_two_warnings_the_readme_names():
     assert report.ok and not report.errors
     # the draft narrative is unfinished on purpose: no `description` and no `timeframe`
     assert [(p.rule, p.file, p.where) for p in report.problems] == [
-        ("SCAT-DRAFT-FIELD", "narrative/funders-meeting.md", "field `description`"),
-        ("SCAT-DRAFT-FIELD", "narrative/funders-meeting.md", "field `timeframe`"),
+        ("SCAT-FIELD", "narrative/funders-meeting.md", "field `description`"),
+        ("SCAT-FIELD", "narrative/funders-meeting.md", "field `timeframe`"),
     ]
     for page in v.pages:
         mine = [m.render() for m in report.problems if m.file == page.path]

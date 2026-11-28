@@ -33,23 +33,23 @@ leaves nothing); its *free derived name* is what step 4 gives. A derived name is
 
 **Scopes.** A check runs at *page*, *one link away* or *vault* scope (G4): the page; the page and every page it links
 or that links it; every page. A rule reports on one file, and a check of that file runs every rule that reports on it,
-reading other pages when the rule needs them. The one exception is SCAT-CAP, which reports on `scat.toml` though it is anchored on a page check (it runs when a `stakeholder` page is in the set). The same page gives the same messages at every scope. Rules that are not
-about one page (SCAT-CAP, SCAT-MODE-CONFIG, SCAT-CAP-CONFIG, SCAT-SUGGEST-CONFIG, SCAT-OLD-SHAPE) run at vault scope, and at the other two when a `stakeholder` page is in the
+reading other pages when the rule needs them. The one exception is SCAT-CAP, which reports on `scat.toml` though it is anchored on a page check (it runs when a node page is in the set). The same page gives the same messages at every scope. Rules that are not
+about one page (SCAT-CAP, SCAT-MODE-CONFIG, SCAT-CAP-CONFIG, SCAT-OLD-SHAPE) run at vault scope, and at the other two when a node page is in the
 checked set. For a narrative, the nodes at its row ends are one link away, so a check one link away reads them and
 reports on each page it reaches by that page's own rules. Checks never write (R-4). Each rule below says which pages it
 reads besides its own.
 
 **Cascade guard.** A file that starts with a `---` line but fails SCAT-FM-PARSE is checked by no other rule as a
 source. A page whose `type` is invalid is checked by no rule that needs its type, and a link whose target page has an
-invalid `type` is not judged for its page type (the target has its own error), except at a row end, where a page that is not a valid node is judged by SCAT-*-END-NOTNODE. A page whose `status` is
+invalid `type` is not judged for its page type (the target has its own error), except at a row end, where a page that is not a valid node is judged by SCAT-END-NOTNODE. A page whose `status` is
 missing or invalid is checked by no rule marked "needs status"; the status error is reported once, on the page. A
 table is read only on a page of type `narrative`. A table whose header or separator row is malformed (the
-SCAT-DRAFT-TABLE-HEADER and SCAT-DONE-TABLE-HEADER condition) is reported once and its rows are checked by no row rule:
-which cell is which is not known until the header is right, and it tells no edge until then (a table of a header row alone is such a table). A second table or heading is not read at all (SCAT-*-TABLE-SECOND).
+SCAT-TABLE-HEADER condition) is reported once and its rows are checked by no row rule:
+which cell is which is not known until the header is right, and it tells no edge until then (a table of a header row alone is such a table). A second table or heading is not read at all, and nothing reports it.
 
 **Well-formed.** A *table* is well-formed when its header row has the four column names, in order, and a separator row
 follows. A *row* is well-formed when it has four cells and ends with an unescaped `|` (page contracts 4, Cells). A row
-that is not well-formed tells no edge: SCAT-*-TABLE-ROW judges it, first and alone; the type, layers, duplicate and end
+that is not well-formed tells no edge: SCAT-TABLE-ROW judges it, first and alone; the type, layers and end
 rules do not (R-23 is not engaged until the row is right), so a link in its `from` or `to` cell is graded by nothing
 until then. A link in any other cell of it is an ordinary body link. In a table whose header is malformed, in a second
 table, and outside the table altogether, every link is an ordinary body link, graded by SCAT-LINK-DANGLING-BODY.
@@ -61,19 +61,19 @@ list. A cell is *empty* when it holds nothing but whitespace.
 the line `<field>: <current>` with `X`" when the key is present but empty (`<current>` is the text after the colon as
 written, or nothing). Messages below show the "add" wording and carry this rule.
 
-**Status behaviour (R-3), in one table.** "Pair" is a condition with two ids: the `SCAT-DRAFT-` id is a warning and
-fires on a `stub` or `draft` narrative; the `SCAT-DONE-` id is the same condition as an error on a `done` narrative.
+**Status behaviour (R-3), in one table.** A rule that is *by status* is one condition with one id: it is a warning on a
+`stub` or `draft` page and an error on a `done` page, and nothing else about it changes.
 
 | Kind of rule | stub | draft | done |
 |---|---|---|---|
 | Required from `stub` (`status`, `title`) | error | error | error |
 | Required from `done`, text (`description`) | silent | warning | error |
 | Required from `done`, a value set (`timeframe`) | warning | warning | error |
-| Name, frontmatter shape and values, dangling body link, cap | error | error | error |
-| Pairs: table and row problems, mismatches (narratives only) | warning | warning | error |
+| Name, frontmatter shape and values, dangling body link | error | error | error |
+| Cap: a layer over its cap (SCAT-CAP) | warning | warning | warning |
+| By status: table and row problems, mismatches (narratives only) | warning | warning | error |
 | Attribution (the mode decides): `disallowed` and `attributed_to` or a contributor page present; an `attributed_to` entry that is no link to a contributor page | error | error | error |
 | Attribution, `required` mode, no `attributed_to` entry | warning | warning | error |
-| Mention | warning | warning | warning |
 | No edges (SCAT-NOEDGES) | silent | silent | warning |
 | Uncoded (SCAT-UNCODED) | warning | warning | warning |
 
@@ -96,8 +96,8 @@ or, when the fix is a choice between alternatives, or steps:
     2. <fix>
 ```
 `<severity>` is `error` or `warning`, and `refused` in the refusal of section 5. `<line>` is the 1-based line of the link, field key, header or row; `<column>`
-(characters, 1-based) is given for a table cell (its first character), a row (its first `|`), the header (its first
-`|`) and a mention (the first character of the text). `<where>` is ``field `<name>` `` (a frontmatter field, or a key of `scat.toml`, whose file is then `scat.toml`), ``link [[<target>]]``,
+(characters, 1-based) is given for a table cell (its first character), a row (its first `|`) and the header (its first
+`|`). `<where>` is ``field `<name>` `` (a frontmatter field, or a key of `scat.toml`, whose file is then `scat.toml`), ``link [[<target>]]``,
 `frontmatter`, `table header`, ``row <n>`` or ``row <n> cell `<type|from|to>` ``. Angle-bracket words are filled in by
 the tool, except a slot marked *(author)*, which stays in the message literally because only the author can fill it.
 A fix says exactly which line to write, replace or delete. A command fix names the command and its REPL twin on one
@@ -117,7 +117,7 @@ choice is the author's); **slot** (exact except one *(author)* slot); **advisory
 
 | Operation | CLI form | REPL form | What the messages rely on |
 |---|---|---|---|
-| stub | `scat stub <page-name> --type <type-key>` | `scat_tools.stub("<page-name>", type="<type-key>")` | Creates the page as page contracts section 6 says (`status: stub`, title from the name). Accepts the four node types and `narrative`; refuses an illegal name, a name that is already an existing `.md` file, and a `stakeholder` page that would take the vault over its cap. Writes nothing else. |
+| stub | `scat stub <page-name> --type <type-key>` | `scat_tools.stub("<page-name>", type="<type-key>")` | Creates the page as page contracts section 6 says (`status: stub`, title from the name). Accepts the four node types and `narrative`; refuses an illegal name and a name that is already an existing `.md` file. Never refuses for a cap. Writes nothing else. |
 | migrate-stakeholder | `scat migrate-stakeholder [--plan]` | `scat_tools.migrate_stakeholder()` | The one fix of SCAT-OLD-SHAPE. Renames `group/` to `stakeholder/`, rewrites `type: group` to `type: stakeholder`, replaces `index/group.base` by `index/stakeholder.base` and moves `stakeholder_group_cap` into the `stakeholder` entry of `[caps]`; changes no other text. Run twice it says `unchanged`; it refuses, writing nothing, when both shapes are present. `--plan` writes nothing. |
 | set-status | `scat set-status <page-name> <status>` | `scat_tools.set_status("<page-name>", "<status>")` | Sets `status`, adding the key if absent. Setting `done` is judged first (section 5). |
 
@@ -138,8 +138,9 @@ shown, then one final line `(+<n> more not shown)`, which is not an option.
 ## 2. Rule index
 
 Every id in the catalogue, with its status in this version. *Kept*: same condition, same id. *Adapted*: same id, the
-condition or message follows the new model. *New*. *Retired*: the id is never reused or renamed; the rule is gone
-because the model it checked is gone (D-088).
+condition or message follows the new model. *New*. *Merged*: one id for a condition that had a warning id and an error id;
+its severity follows the status of the narrative (a warning on a `stub` or `draft`, an error at `done`). A rule that is
+gone is not listed: the decision log records it.
 
 | Id | Status | Note |
 |---|---|---|
@@ -151,44 +152,26 @@ because the model it checked is gone (D-088).
 | SCAT-FM-KIND | new | `kind` outside its value set |
 | SCAT-FM-SHAPE | adapted | the fields of the new types; `attributed_to` is a list of text |
 | SCAT-NAME | adapted | no class page names |
-| SCAT-DONE-FIELD | adapted | `description`; `timeframe` on a narrative |
-| SCAT-DRAFT-FIELD | adapted | |
+| SCAT-FIELD | merged | `description`; `timeframe` on a narrative |
 | SCAT-LINK-DANGLING-BODY | adapted | every link outside a table end |
-| SCAT-CAP | adapted | counts `stakeholder` pages |
+| SCAT-CAP | adapted | a layer over its cap, for each of the four layers; a warning at every status, never an error (D-245) |
 | SCAT-ATTR-DISALLOWED | new | `attributed_to` on a narrative, or a contributor page, when the mode is `disallowed` (WP23-G2) |
 | SCAT-ATTR-LINK | new | an `attributed_to` entry is no link, a dangling link, or a link to a page that is not a contributor page (WP23-G2, G3) |
-| SCAT-DONE-ATTR | new | `attributed_to` names nobody on a `done` narrative, in `required` mode (WP23-G2) |
-| SCAT-DRAFT-ATTR | new | the same at `stub` and `draft`; a warning |
+| SCAT-ATTR | merged | `attributed_to` names nobody on a narrative, in `required` mode (WP23-G2) |
 | SCAT-MODE-CONFIG | new | the `attribution` key of `scat.toml` (WP23-G1) |
-| SCAT-CAP-CONFIG | kept | |
-| SCAT-SUGGEST-CONFIG | new | the `link_suggestions` key of `scat.toml` |
+| SCAT-CAP-CONFIG | adapted | `scat.toml` or an entry of its `[caps]` table is unusable |
 | SCAT-OLD-SHAPE | new | a vault that still names the S layer `group` |
-| SCAT-MENTION | adapted | on every page, narratives included; off unless `link_suggestions = true` in `scat.toml` (WP21-G9) |
 | SCAT-NOEDGES | new | a `done` coded narrative with no row (MISSION G1); a warning, never an error |
 | SCAT-UNCODED | new | a narrative that links no node page, so it is excluded (WP21-G2); a warning, never an error |
-| SCAT-DRAFT-TABLE-HEADER, SCAT-DONE-TABLE-HEADER | new | pair |
-| SCAT-DRAFT-TABLE-ROW, SCAT-DONE-TABLE-ROW | new | pair |
-| SCAT-DRAFT-TABLE-TYPE, SCAT-DONE-TABLE-TYPE | new | pair |
-| SCAT-DRAFT-TABLE-LAYERS, SCAT-DONE-TABLE-LAYERS | new | pair |
-| SCAT-DRAFT-TABLE-SECOND, SCAT-DONE-TABLE-SECOND | new | pair |
-| SCAT-DRAFT-TABLE-DUPLICATE, SCAT-DONE-TABLE-DUPLICATE | new | pair |
-| SCAT-DRAFT-END-NOLINK, SCAT-DONE-END-NOLINK | new | pair; a mismatch (R-23) |
-| SCAT-DRAFT-END-NOPAGE, SCAT-DONE-END-NOPAGE | new | pair; a mismatch |
-| SCAT-DRAFT-END-NOTNODE, SCAT-DONE-END-NOTNODE | new | pair; a mismatch |
-| SCAT-DRAFT-LINK-NOTINTABLE, SCAT-DONE-LINK-NOTINTABLE | new | pair; a mismatch: a node the account links that no row of the table ends at (WP39-G2, D-220) |
+| SCAT-TABLE-HEADER | merged | |
+| SCAT-TABLE-ROW | merged | |
+| SCAT-TABLE-TYPE | merged | |
+| SCAT-TABLE-LAYERS | merged | |
+| SCAT-END-NOLINK | merged | a mismatch (R-23) |
+| SCAT-END-NOPAGE | merged | a mismatch |
+| SCAT-END-NOTNODE | merged | a mismatch |
+| SCAT-LINK-NOTINTABLE | merged | a mismatch: a node the account links that no row of the table ends at (WP39-G2, D-220) |
 | SCAT-DONE-REFUSED | new | the refusal to set `done` (an operation, not a check) |
-| SCAT-FM-REQUIRED-LINK | retired | no link fields; no relation pages |
-| SCAT-FM-INDEXES | retired | no class pages |
-| SCAT-DONE-LINK, SCAT-DRAFT-LINK | retired | no required link fields |
-| SCAT-LINK-SHAPE | retired | no link fields |
-| SCAT-LINK-UNLISTED | retired | no link fields |
-| SCAT-LINK-ENDPOINT | retired | no link fields; the layers of a row's ends are SCAT-*-TABLE-LAYERS |
-| SCAT-LINK-DANGLING | retired | it checked frontmatter links, which are never read now (page contracts 3) |
-| SCAT-LINK-DISCOURAGED, SCAT-LINK-DISCOURAGED-BODY | retired | no discouraged field or body link in the ontology |
-| SCAT-CONFLICT-SELF | retired | the `conflicts` field is gone; a relationship annotation has no meaning to the tool |
-| SCAT-REL-DUPLICATE | retired | no relation pages; duplicates in a narrative are SCAT-*-TABLE-DUPLICATE |
-| SCAT-RAW-BACKLINK, SCAT-RAW-UNCODED | retired | no raw and coded pairs |
-| SCAT-INDEX-STALE | retired | an index is a generated Base and cannot go stale |
 
 ## 3. Rules
 
@@ -202,41 +185,25 @@ because the model it checked is gone (D-088).
 | SCAT-FM-KIND | error | every status | all | `kind` on a narrative is outside its value set | options |
 | SCAT-FM-SHAPE | error | every status | all | a text field is not a single non-empty string, or `attributed_to` is not a list of text | manual |
 | SCAT-NAME | error | every status | all | a page's file name is not a legal name, or is not unique | manual |
-| SCAT-DONE-FIELD | error | done | all | a field required from `done` is missing | slot |
-| SCAT-DRAFT-FIELD | warning | draft; stub for `timeframe` | all | a field required from `done` is missing | slot |
+| SCAT-FIELD | by status | stub (`timeframe` only), draft: warning; done: error | all | a field required from `done` is missing | slot |
 | SCAT-ATTR-DISALLOWED | error | every status | all | `attributed_to` on a narrative, or a contributor page, and the mode is `disallowed` | exact |
 | SCAT-ATTR-LINK | error | every status | all | an `attributed_to` entry is no link, reaches no page, or reaches a page that is not a contributor page; the mode is `required` or `optional` | options |
-| SCAT-DONE-ATTR | error | done | all | `attributed_to` names nobody on a narrative, and the mode is `required` | slot |
-| SCAT-DRAFT-ATTR | warning | stub, draft | all | the same, before `done` | slot |
+| SCAT-ATTR | by status | stub, draft: warning; done: error | all | `attributed_to` names nobody on a narrative, and the mode is `required` | slot |
 | SCAT-LINK-DANGLING-BODY | error | every status | all | a link outside a table end reaches no page | options |
-| SCAT-CAP | error | vault | vault; all when a `stakeholder` page is in the set | more `stakeholder` pages than the cap | options |
+| SCAT-CAP | warning | vault | vault; all when a node page is in the set | a layer has more pages than its cap (`caps.<layer>`) | options |
 | SCAT-MODE-CONFIG | error | vault | as SCAT-CAP-CONFIG | `attribution` in `scat.toml` is missing, or not `required`, `optional` or `disallowed` | options |
-| SCAT-CAP-CONFIG | error | vault | vault; all when a `stakeholder` page is in the set | `scat.toml` or its cap (`caps.stakeholder`) missing, malformed or not a whole number of at least 1 | slot |
-| SCAT-SUGGEST-CONFIG | error | vault | as SCAT-CAP-CONFIG | `link_suggestions` in `scat.toml` is not `true` or `false` | options |
+| SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | slot |
 | SCAT-OLD-SHAPE | error | vault | as SCAT-CAP-CONFIG | the vault has the folder `group/`, pages of `type: group`, `index/group.base` or `stakeholder_group_cap` in `scat.toml` | exact |
-| SCAT-MENTION | warning | every status | all (only when `link_suggestions = true`) | body names an existing node page in plain text | exact |
 | SCAT-NOEDGES | warning | done | all | a `done` coded narrative has a well-formed table with no rows, or no table | options |
 | SCAT-UNCODED | warning | every status | all | a narrative links no node page anywhere in its body | options |
-| SCAT-DRAFT-TABLE-HEADER | warning | stub, draft | all | the table's header or separator row is malformed | advisory |
-| SCAT-DONE-TABLE-HEADER | error | done | all | the table's header or separator row is malformed | advisory |
-| SCAT-DRAFT-TABLE-ROW | warning | stub, draft | all | a row does not have four cells and its closing `\|` | options |
-| SCAT-DONE-TABLE-ROW | error | done | all | a row does not have four cells and its closing `\|` | options |
-| SCAT-DRAFT-TABLE-TYPE | warning | stub, draft | all | a `type` cell is not the verb or slug of an edge type | options |
-| SCAT-DONE-TABLE-TYPE | error | done | all | a `type` cell is not the verb or slug of an edge type | options |
-| SCAT-DRAFT-TABLE-LAYERS | warning | stub, draft | all | a row end is a node of a layer the type does not allow there | options |
-| SCAT-DONE-TABLE-LAYERS | error | done | all | a row end is a node of a layer the type does not allow there | options |
-| SCAT-DRAFT-TABLE-SECOND | warning | stub, draft | all | a second `Edges told` table or heading on a narrative | options |
-| SCAT-DONE-TABLE-SECOND | error | done | all | a second `Edges told` table or heading on a narrative | options |
-| SCAT-DRAFT-TABLE-DUPLICATE | warning | stub, draft | all | a row repeats the type, `from` and `to` of an earlier row of the same narrative | exact |
-| SCAT-DONE-TABLE-DUPLICATE | error | done | all | a row repeats the type, `from` and `to` of an earlier row of the same narrative | exact |
-| SCAT-DRAFT-END-NOLINK | warning | stub, draft | all | a row end is not exactly one link | options |
-| SCAT-DONE-END-NOLINK | error | done | all | a row end is not exactly one link | options |
-| SCAT-DRAFT-END-NOPAGE | warning | stub, draft | all | a row end links a name that is no page | options |
-| SCAT-DONE-END-NOPAGE | error | done | all | a row end links a name that is no page | options |
-| SCAT-DRAFT-END-NOTNODE | warning | stub, draft | all | a row end links a page that is not a node | options |
-| SCAT-DONE-END-NOTNODE | error | done | all | a row end links a page that is not a node | options |
-| SCAT-DRAFT-LINK-NOTINTABLE | warning | stub, draft | all | the account links a node page that is no end of a row of the table | options |
-| SCAT-DONE-LINK-NOTINTABLE | error | done | all | the account links a node page that is no end of a row of the table | options |
+| SCAT-TABLE-HEADER | by status | stub, draft: warning; done: error | all | the table's header or separator row is malformed | advisory |
+| SCAT-TABLE-ROW | by status | stub, draft: warning; done: error | all | a row does not have four cells and its closing `\|` | options |
+| SCAT-TABLE-TYPE | by status | stub, draft: warning; done: error | all | a `type` cell is not the verb or slug of an edge type | options |
+| SCAT-TABLE-LAYERS | by status | stub, draft: warning; done: error | all | a row end is a node of a layer the type does not allow there | options |
+| SCAT-END-NOLINK | by status | stub, draft: warning; done: error | all | a row end is not exactly one link | options |
+| SCAT-END-NOPAGE | by status | stub, draft: warning; done: error | all | a row end links a name that is no page | options |
+| SCAT-END-NOTNODE | by status | stub, draft: warning; done: error | all | a row end links a page that is not a node | options |
+| SCAT-LINK-NOTINTABLE | by status | stub, draft: warning; done: error | all | the account links a node page that is no end of a row of the table | options |
 
 The Fix kind column is the least exact kind any variant of the rule has, in the order exact, slot, options, advisory,
 manual. The variants, where they differ:
@@ -247,13 +214,13 @@ manual. The variants, where they differ:
 | SCAT-FM-TYPE, SCAT-FM-TIMEFRAME | with a near match: exact; without: options |
 | SCAT-FM-SHAPE | one-item list, boolean, number: exact; otherwise manual; `attributed_to` as one line of text: exact, otherwise manual |
 | SCAT-ATTR-LINK | options in every variant (a drop-the-entry option is always exact; where the link reaches no page and the name is legal, an exact `scat stub <name> --type contributor` option; otherwise a manual option says how to link a contributor page) |
-| SCAT-DONE-FIELD, SCAT-DRAFT-FIELD | `description`: slot; `timeframe`: slot (a choice among exact values) |
+| SCAT-FIELD | `description`: slot; `timeframe`: slot (a choice among exact values) |
 | SCAT-NAME | exact; a hand choice (no title to derive from): manual |
 | SCAT-LINK-DANGLING-BODY | options in every variant |
-| SCAT-*-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
-| SCAT-*-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
-| SCAT-*-TABLE-TYPE, -LAYERS, -NOLINK, -NOPAGE, -NOTNODE, -SECOND, SCAT-*-LINK-NOTINTABLE | options in every variant |
-| SCAT-CAP | options; SCAT-CAP-CONFIG: slot; SCAT-MODE-CONFIG: options (three exact edits); SCAT-SUGGEST-CONFIG: options (two exact edits); SCAT-OLD-SHAPE: one exact command |
+| SCAT-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
+| SCAT-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
+| SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS, SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE | options in every variant |
+| SCAT-CAP | options; SCAT-CAP-CONFIG: slot; SCAT-MODE-CONFIG: options (three exact edits); SCAT-OLD-SHAPE: one exact command |
 
 SCAT-FM-STATUS is options in every variant: which status is true is a claim about the page, so even a near match is the
 author's to confirm; the near matches of SCAT-FM-TYPE and SCAT-FM-TIMEFRAME are exact, as a spelling mends a spelling.
@@ -262,11 +229,11 @@ built tool does this in these named cases, where the column above names the kind
 `status` (one command: exact); the near match of SCAT-FM-STATUS (one edit: exact); SCAT-LINK-DANGLING-BODY when only
 the replace-by-text option remains (exact); and, in SCAT-CAP, option 1 is kind `manual`, not `advisory`.
 
-"all" is page, one link away and vault. The pair rules are *needs status*: a narrative whose `status` is missing or
+"all" is page, one link away and vault. The table, end and link rules (SCAT-TABLE-*, SCAT-END-*, SCAT-LINK-NOTINTABLE) are *needs status*: a narrative whose `status` is missing or
 invalid gets the status error and none of them. They report only on narratives. Tests: every test starts from a clean
 fixture vault with zero messages, injects exactly one defect, and expects exactly one message of the rule, equal to
-the golden text, and no other message. A pair has one seed set run three times: at `stub` and `draft` (the DRAFT id,
-warning, same message) and at `done` (the DONE id, error, same message but for the id and severity). Every fix is data.
+the golden text, and no other message. A rule that is by status has one seed set run three times: at `stub` and `draft`
+(a warning) and at `done` (an error, the same message but for the severity). Every fix is data.
 
 ### SCAT-FM-PARSE
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page.
@@ -303,7 +270,7 @@ error [SCAT-FM-TYPE] <file> field `type`: `<value>` is not a page type
 ```
 For an empty `type`, `the value is empty, which is not a page type` replaces `` `<value>` is not a page type`` and the list is given. For `index`, the list is given and a note says an index is generated by `scat index`.
 - **Fix kind:** options (exact when the near match exists). Edits: one `set-field{type, <key>}` per option.
-- **Seed:** `type: Concern` (near match `concern`); `type: gadget` (list); `type:` with no value; `type: index`. A link to the page from a narrative's row gives SCAT-*-END-NOTNODE, besides this error (cascade guard). A file with no `type` is not a page.
+- **Seed:** `type: Concern` (near match `concern`); `type: gadget` (list); `type:` with no value; `type: index`. A link to the page from a narrative's row gives SCAT-END-NOTNODE, besides this error (cascade guard). A file with no `type` is not a page.
 
 ### SCAT-FM-STATUS
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page.
@@ -319,7 +286,7 @@ error [SCAT-FM-STATUS] <file> field `status`: `<value>` is not a status
 
 ### SCAT-FM-TIMEFRAME
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page. Narratives only.
-- **Trigger:** `timeframe` is present and not empty, is a string, and is not `past`, `future` or `mixed` (the ontology's value set). An empty `timeframe:` is missing, not invalid: see SCAT-DONE-FIELD and SCAT-DRAFT-FIELD. A value that is not a string is SCAT-FM-SHAPE's.
+- **Trigger:** `timeframe` is present and not empty, is a string, and is not `past`, `future` or `mixed` (the ontology's value set). An empty `timeframe:` is missing, not invalid: see SCAT-FIELD. A value that is not a string is SCAT-FM-SHAPE's.
 - **Message:**
 ```
 error [SCAT-FM-TIMEFRAME] <file> field `timeframe`: `<value>` is not a timeframe
@@ -367,35 +334,28 @@ error [SCAT-NAME] <file> frontmatter: the page name `<page-name>` <is not legal 
 - **Fix kind:** exact; manual when no legal name can be derived from the title (the hand choice, no edits). Edits: `rename-file{file, to}`, then one `replace-text` per link to rename (a table cell edited by its `column`).
 - **Seed:** `Safe Tool.md`; a 65-character name; `con.md`; `a--b.md`; `safety.md` and `Safety.md` (case only); `x.md` in two folders (one message, on the later path); a page titled "Café menu" (derived name `cafe-menu`); one with a non-Latin title (hand choice).
 
-### SCAT-DONE-FIELD
-- **Severity:** error. **Fires:** status `done`. **Needs status.** **Runs at:** all; reads only its page.
+### SCAT-FIELD
+- **Severity:** by status: a warning on a `stub` or `draft` page, an error at `done`. **Fires:** status `draft` and `done`; and status `stub` for a field with a value set (`timeframe`), which `scat stub` writes empty so the author sees it. **Needs status.** **Runs at:** all; reads only its page.
 - **Trigger:** a field required from `done` is missing: `description` on every page type, `timeframe` on a narrative.
 - **Message:**
 ```
-error [SCAT-DONE-FIELD] <file> field `description`: missing on a page with status: done
+error [SCAT-FIELD] <file> field `description`: missing on a page with status: done
   Fix, choose one:
     1. <add the line | replace the line `description: <current>` with> `description: "<one sentence you write>"` (author)
     2. run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`) if the page is not finished
 ```
-For `timeframe` the options are one line per value, `<add the line | replace the line `timeframe: <current>` with> `timeframe: <value>``, then the `set-status` option.
-- **Fix kind:** slot. The sentence is the author's reading (the tools do not seed it from a title or a first sentence: that would put words in the coder's mouth). `timeframe`: a choice among exact values. Edits: `set-field{description, "<one sentence you write>", author_slot}`; `set-field{timeframe, <value>}`; `command{set-status <page-name> draft}`.
-- **Seed:** `description` removed at `done` on a node page and on a narrative; `timeframe` removed, and empty, on a narrative at `done`. At `stub` and `draft` the same pages give no SCAT-DONE-FIELD.
-
-### SCAT-DRAFT-FIELD
-- **Severity:** warning. **Fires:** status `draft`; and status `stub` for a field with a value set (`timeframe`), which `scat stub` writes empty so the author sees it. **Needs status.** **Runs at:** all; reads only its page.
-- **Trigger:** as SCAT-DONE-FIELD, at those statuses.
-- **Message:** the same problem and options, no `set-status` option, because nothing is blocked:
+For `timeframe` the options are one line per value, `<add the line | replace the line `timeframe: <current>` with> `timeframe: <value>``, then the `set-status` option. Before `done` the same problem and options are a warning, with no `set-status` option, because nothing is blocked:
 ```
-warning [SCAT-DRAFT-FIELD] <file> field `description`: missing (required once the page is done)
+warning [SCAT-FIELD] <file> field `description`: missing (required once the page is done)
   Fix: <add the line | replace the line `description: <current>` with> `description: "<one sentence you write>"` (author) before you set status: done
-warning [SCAT-DRAFT-FIELD] <file> field `timeframe`: missing (required once the page is done)
+warning [SCAT-FIELD] <file> field `timeframe`: missing (required once the page is done)
   Fix, choose one before you set status: done:
     1. <add the line | replace the line `timeframe: <current>` with> `timeframe: past` (author)
     2. the same with `future`
     3. the same with `mixed`
 ```
-- **Fix kind:** slot. Edits as SCAT-DONE-FIELD, without the command.
-- **Seed:** the seeds of SCAT-DONE-FIELD at `draft`: warnings only, the exit status of the check unchanged by them. `timeframe` empty at `stub` (a freshly stubbed narrative gives exactly this one message).
+- **Fix kind:** slot. The sentence is the author's reading (the tools do not seed it from a title or a first sentence: that would put words in the coder's mouth). `timeframe`: a choice among exact values. Edits: `set-field{description, "<one sentence you write>", author_slot}`; `set-field{timeframe, <value>}`; at `done` also `command{set-status <page-name> draft}`.
+- **Seed:** `description` removed at `done` on a node page and on a narrative; `timeframe` removed, and empty, on a narrative at `done` (an error). At `draft` the same seeds give warnings only, the exit status of the check unchanged by them; at `stub` `description` gives none. `timeframe` empty at `stub` (a freshly stubbed narrative gives exactly this one message).
 
 ### The mode rule
 
@@ -414,7 +374,7 @@ whether a narrative is coded, its fingerprint, the stakeholder cap or any view.
 
 | Mode | A narrative's `attributed_to` | A contributor page |
 |---|---|---|
-| `required` | must name a contributor: a warning before `done`, an error at `done` (SCAT-DRAFT-ATTR, SCAT-DONE-ATTR); every entry a link to a contributor page (SCAT-ATTR-LINK) | allowed |
+| `required` | must name a contributor: a warning before `done`, an error at `done` (SCAT-ATTR); every entry a link to a contributor page (SCAT-ATTR-LINK) | allowed |
 | `optional` | may name contributors; every entry a link to a contributor page (SCAT-ATTR-LINK) | allowed |
 | `disallowed` | no narrative names a contributor: an error at every status, even for an empty key (SCAT-ATTR-DISALLOWED) | no contributor page exists: an error at every status (SCAT-ATTR-DISALLOWED) |
 
@@ -433,7 +393,7 @@ error [SCAT-ATTR-DISALLOWED] <file> field `type`: `contributor` is a contributor
 
 ### SCAT-ATTR-LINK
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads its page, the vault's pages and the mode.
-- **Trigger:** the mode is `required` or `optional`, and an entry of a narrative's `attributed_to` (a list of text; blank entries are not entries) does not name a contributor page. An entry names one when it is a link written as text, `"[[ada-quill]]"` (alias, heading and block reference stripped as in page contracts 3), whose target is the name of exactly one page, and that page has `type: contributor`. Three variants share the id, one message for each entry: (a) the entry is not a link (`"Ada Quill"`), or is a link that is not a page link; (b) the link reaches no page, as SCAT-LINK-DANGLING-BODY's variants (no such file; a file with no `type`; a name that is not legal); (c) the link reaches a page that is not a contributor page (a node, a narrative). A link to a page whose `type` is missing or invalid is not judged (that page has its own SCAT-FM-TYPE error), and a name that more than one page carries is SCAT-NAME's. The entries are read as text: they are in no `links` of the page, no backlink and no fingerprint (page contracts 3). A narrative that names nobody is SCAT-*-ATTR's. In `disallowed` mode SCAT-ATTR-DISALLOWED stands instead.
+- **Trigger:** the mode is `required` or `optional`, and an entry of a narrative's `attributed_to` (a list of text; blank entries are not entries) does not name a contributor page. An entry names one when it is a link written as text, `"[[ada-quill]]"` (alias, heading and block reference stripped as in page contracts 3), whose target is the name of exactly one page, and that page has `type: contributor`. Three variants share the id, one message for each entry: (a) the entry is not a link (`"Ada Quill"`), or is a link that is not a page link; (b) the link reaches no page, as SCAT-LINK-DANGLING-BODY's variants (no such file; a file with no `type`; a name that is not legal); (c) the link reaches a page that is not a contributor page (a node, a narrative). A link to a page whose `type` is missing or invalid is not judged (that page has its own SCAT-FM-TYPE error), and a name that more than one page carries is SCAT-NAME's. The entries are read as text: they are in no `links` of the page, no backlink and no fingerprint (page contracts 3). A narrative that names nobody is SCAT-ATTR's. In `disallowed` mode SCAT-ATTR-DISALLOWED stands instead.
 - **Message:**
 ```
 error [SCAT-ATTR-LINK] <file> field `attributed_to`: <`<entry>` is not a link to a contributor page | `[[<target>]]` does not reach a page (<reason, as SCAT-LINK-DANGLING-BODY>) | `[[<target>]]` reaches a page that is not a contributor (it is <a|an> <type> page)>
@@ -446,33 +406,27 @@ error [SCAT-ATTR-LINK] <file> field `attributed_to`: <`<entry>` is not a link to
 - **Fix kind:** options. Edits: `set-field{attributed_to, [<entries>]}` for options 1 and 3; option 2 is an exact command (the stub operation makes a contributor page, in `required` and `optional` mode) for a link whose name is legal and has no file, else manual. The near match is of the entry's text (for a link, its target) among the names of the contributor pages.
 - **Seed:** `attributed_to: ["Ada Quill"]` (a), `["[[ghost]]"]` (b), `["[[staff]]"]` (c, a stakeholder), each in `optional` and in `required` mode at each status (one message each); a near match (`["[[ada-quil]]"]` with a page `ada-quill`); `["[[ada-quill]]"]` with that contributor page gives none; the same pages in `disallowed` mode give SCAT-ATTR-DISALLOWED only.
 
-### SCAT-DONE-ATTR
-- **Severity:** error. **Fires:** status `done`. **Needs status.** **Runs at:** all; reads its page and the mode.
+### SCAT-ATTR
+- **Severity:** by status: a warning on a `stub` or `draft` narrative, an error at `done`. **Fires:** every status. **Needs status.** **Runs at:** all; reads its page and the mode.
 - **Trigger:** the mode is `required` and a narrative names nobody: `attributed_to` absent, null, empty text, an empty list, or a list of blank items. A value of another shape is SCAT-FM-SHAPE's; an entry that is no good link is SCAT-ATTR-LINK's (an entry present counts as naming, so the one fault is reported once). In `optional` mode nothing is required.
 - **Message:**
 ```
-error [SCAT-DONE-ATTR] <file> field `attributed_to`: missing on a page with status: done (the vault's attribution mode is `required`)
+error [SCAT-ATTR] <file> field `attributed_to`: missing on a page with status: done (the vault's attribution mode is `required`)
   Fix, choose one:
     1. <add the line | replace the line `attributed_to: <current>` with> `attributed_to: ["[[<a contributor page you link>]]"]` (author)
     2. run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`) if the page is not finished
 ```
-- **Fix kind:** slot. The contributor is the coder's: the tools never seed it. Edits: `set-field{attributed_to, ["[[<a contributor page you link>]]"], author_slot}`; `command{set-status <page-name> draft}`.
-- **Seed:** `required` mode, a `done` narrative with the key absent, empty, `[]` and `[""]`; the same at `done` in `optional` and `disallowed` modes gives none from this rule; one entry present gives none.
-
-### SCAT-DRAFT-ATTR
-- **Severity:** warning. **Fires:** status `stub` and `draft`. **Needs status.** **Runs at:** all; reads its page and the mode.
-- **Trigger:** as SCAT-DONE-ATTR, at those statuses.
-- **Message:** the same problem and one option, no `set-status` option, because nothing is blocked:
+Before `done` the same problem and one option are a warning, with no `set-status` option, because nothing is blocked:
 ```
-warning [SCAT-DRAFT-ATTR] <file> field `attributed_to`: missing (required once the page is done: the vault's attribution mode is `required`)
+warning [SCAT-ATTR] <file> field `attributed_to`: missing (required once the page is done: the vault's attribution mode is `required`)
   Fix: <add the line | replace the line `attributed_to: <current>` with> `attributed_to: ["[[<a contributor page you link>]]"]` (author) before you set status: done
 ```
-- **Fix kind:** slot. Edits as SCAT-DONE-ATTR, without the command.
-- **Seed:** the seeds of SCAT-DONE-ATTR at `stub` and `draft`: warnings only, the exit status of the check unchanged by them.
+- **Fix kind:** slot. The contributor is the coder's: the tools never seed it. Edits: `set-field{attributed_to, ["[[<a contributor page you link>]]"], author_slot}`; at `done` also `command{set-status <page-name> draft}`.
+- **Seed:** `required` mode, a `done` narrative with the key absent, empty, `[]` and `[""]` (an error); the same at `done` in `optional` and `disallowed` modes gives none from this rule; one entry present gives none. At `stub` and `draft` the seeds give warnings only, the exit status of the check unchanged by them.
 
 ### SCAT-LINK-DANGLING-BODY
-- **Severity:** error. **Fires:** every status. **Runs at:** all; reads the vault (names, near match, the cap).
-- **Trigger:** a link in a page after the frontmatter whose target is not the name of any page, and that is not a row end: a link in the `from` or `to` cell of a row of a narrative's first table, when the table is well-formed (those are SCAT-*-END-NOPAGE, graded by status, or for a row that is not well-formed, graded by nothing: section 1). A link in a row's `note` cell is a link like any other and is covered here. Targets that are not page links (page contracts 3) are never dangling. Frontmatter links are never read, except the entries of `attributed_to`, which SCAT-ATTR-LINK grades. Three variants share the id: (a) a legal name and no such file; (b) a legal name for which a Markdown file exists that has no `type`, so it is not a page; (c) a name that is not legal, including one that differs from an existing name only by case.
+- **Severity:** error. **Fires:** every status. **Runs at:** all; reads the vault (names, near match).
+- **Trigger:** a link in a page after the frontmatter whose target is not the name of any page, and that is not a row end: a link in the `from` or `to` cell of a row of a narrative's first table, when the table is well-formed (those are SCAT-END-NOPAGE, graded by status, or for a row that is not well-formed, graded by nothing: section 1). A link in a row's `note` cell is a link like any other and is covered here. Targets that are not page links (page contracts 3) are never dangling. Frontmatter links are never read, except the entries of `attributed_to`, which SCAT-ATTR-LINK grades. Three variants share the id: (a) a legal name and no such file; (b) a legal name for which a Markdown file exists that has no `type`, so it is not a page; (c) a name that is not legal, including one that differs from an existing name only by case.
 - **Message:**
 ```
 error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach a page (<no page is named <target> | <other-file> exists but has no `type`, so it is not a page | <target> is not a legal page name: <reason>>)
@@ -481,24 +435,24 @@ error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach 
     2. run `scat stub <target> --type <key>` (REPL: `scat_tools.stub("<target>", type="<key>")`) to create a <key> page      (one numbered option per inferred type)
     n. on line <line> replace `[[<target>]]` with `<target>` to keep the words and drop the link
 ```
-**Inferred types.** A body link does not say what its page is, and the stub operation creates one only for a given type, so the options are alternatives and not a guess: (a) if some row end in the vault names the same target, the layer type that row fixes (all of them, if several, sorted by type key); (b) otherwise the five types `stakeholder`, `concern`, `affordance`, `technology`, `narrative` (the types the stub operation makes: never `contributor`), each a separate numbered exact command. The cap rule: any option that would create a `stakeholder` page is withheld when the vault is at its cap, and the message says "the vault is at its cap of <cap> stakeholders, so a new stakeholder page would break SCAT-CAP; choose an existing stakeholder".
-**Variant (b)** (a typeless file of that name): option 2 is replaced by "add these lines to the frontmatter of <other-file>: `type: <key>`, `status: stub`, `title: "<Title>"`", because the stub operation refuses an existing file; only the keys it lacks are listed, a key present but empty is replaced; a file with no frontmatter gets the three lines in a block between two `---` lines at the very top. For an illegal target the file is not what the link meant: variant (c) applies and the message adds "<other-file> exists but is not a page".
+**Inferred types.** A body link does not say what its page is, and the stub operation creates one only for a given type, so the options are alternatives and not a guess: (a) if some row end in the vault names the same target, the layer type that row fixes (all of them, if several, sorted by type key); (b) otherwise the five types `stakeholder`, `concern`, `affordance`, `technology`, `narrative` (the types the stub operation makes: never `contributor`), each a separate numbered exact command. **Variant (b)** (a typeless file of that name): option 2 is replaced by "add these lines to the frontmatter of <other-file>: `type: <key>`, `status: stub`, `title: "<Title>"`", because the stub operation refuses an existing file; only the keys it lacks are listed, a key present but empty is replaced; a file with no frontmatter gets the three lines in a block between two `---` lines at the very top. For an illegal target the file is not what the link meant: variant (c) applies and the message adds "<other-file> exists but is not a page".
 **Variant (c)** (not a legal name): no stub of `<target>` is offered, because the stub operation refuses an illegal name. Names are compared without regard to case. The replacement names are collected in this order and deduplicated: the near match among all pages; the derived name of the target when it is not empty. A name that is an existing page is a plain replacement; a name that no `.md` file has is "replace `[[<target>]]` with `[[<d>]]`, then run `scat stub <d> --type <key>`" (one option per inferred type); a typeless file of that name gets the variant (b) lines; a name that is a page of another type gets no option here, because replacing would link the wrong page. A derived name that is empty says "choose a legal name by hand".
 - **Fix kind:** options. Edits: `replace-text{line, column, find "[[<target>]]", replace}`; `command{stub ...}` after the edit in a replace-then-stub option (`sequence` true); `set-field` lines for variant (b).
-- **Seed:** a body link to a name that a row end elsewhere names (one inferred type); to a name nothing else names (five options); a near match (`safety-briefings` for `safety-briefing`); `[[Safety-Briefing]]` against `safety-briefing` (variant c); `[[Safety briefing]]` with no such page (derived name, replace then stub); a link to a file with no `type` (variant b); a stakeholder target at the cap (no stakeholder option). `[[photo.png]]`, `[[v1.2-notes]]`, `[[#Heading]]`, a link inside a code fence and a row end linking a missing page give none from this rule. `[[ghost^abc123]]` with no page `ghost` names target `ghost`. A link in a `note` cell to a missing page gives this rule.
+- **Seed:** a body link to a name that a row end elsewhere names (one inferred type); to a name nothing else names (five options); a near match (`safety-briefings` for `safety-briefing`); `[[Safety-Briefing]]` against `safety-briefing` (variant c); `[[Safety briefing]]` with no such page (derived name, replace then stub); a link to a file with no `type` (variant b). `[[photo.png]]`, `[[v1.2-notes]]`, `[[#Heading]]`, a link inside a code fence and a row end linking a missing page give none from this rule. `[[ghost^abc123]]` with no page `ghost` names target `ghost`. A link in a `note` cell to a missing page gives this rule.
 
 ### SCAT-CAP
-- **Severity:** error. **Fires:** vault level. **Runs at:** vault; at page and one link away when a `stakeholder` page is in the set. Reads `scat.toml` and every page.
-- **Trigger:** the vault holds more pages of type `stakeholder`, at any status, than the integer `stakeholder` in the `[caps]` table of `scat.toml` at the vault root (the field `caps.stakeholder`; page contracts 10).
+- **Severity:** warning, at every status; never an error, and no operation (`stub`, `merge`, `record-edge`) refuses because of it (D-245). **Fires:** vault level. **Runs at:** vault; at page and one link away when a node page is in the set. Reads `scat.toml` and every page.
+- **Trigger:** the vault holds more pages of a layer's type (`stakeholder`, `concern`, `affordance` or `technology`), at any status, than the integer that layer has in the `[caps]` table of `scat.toml` at the vault root (the field `caps.<layer>`; page contracts 10). One message for each layer over its cap. A layer with no entry has no cap and gets none.
 - **Message:**
 ```
-error [SCAT-CAP] scat.toml field `caps.stakeholder`: the vault holds <n> stakeholder pages, over the cap of <cap>: <name>, <name>, ...
+warning [SCAT-CAP] scat.toml field `caps.<layer>`: the vault holds <n> <layer> pages, over the cap of <cap>: <name>, <name>, .... A cap is an upper bound and a planning figure, not a target: fewer nodes is better, and nobody adds nodes to reach a cap
   Fix, choose one:
     1. cluster <n minus cap> stakeholder(s) into the others, by shared standpoint: move their standpoints into another stakeholder's `description`, change every link to them to point at that stakeholder, and delete those pages
-    2. or, only if the plan allows more stakeholders, write `stakeholder = <n>` under `[caps]` in scat.toml (the cap protects against identifying individuals)
+    2. or, only if the plan allows more stakeholders, write `stakeholder = <n>` under `[caps]` in scat.toml (the cap protects against identifying individuals, a cap is a planning figure, and the organiser revisits it with the plan)
 ```
-- **Fix kind:** options. Clustering comes first because the facilitation strategy clusters standpoints before it raises a cap. Option 1 is advisory (which stakeholders merge is the facilitator's judgement); option 2 is exact: `set-field{file scat.toml, field caps.stakeholder, value <n>}`.
-- **Seed:** cap 3 and 4 stakeholders (one message, naming all four); 3 stakeholders (none); the fourth stakeholder as a stub still triggers.
+For another layer, option 1 reads "synthesise <n minus cap> <layer> page(s) into the others, by what they share: move what they say into another <layer> page's `description`, change every link to them to point at that page, and delete those pages", and option 2 omits the clause about individuals.
+- **Fix kind:** options. Clustering comes first because the facilitation strategy clusters standpoints before it raises a cap. Option 1 is manual (which pages merge is the facilitator's judgement); option 2 is exact: `set-field{file scat.toml, field caps.<layer>, value <n>}`.
+- **Seed:** a stakeholder cap of 3 and 4 stakeholders (one warning, naming all four); 3 stakeholders (none); the fourth stakeholder as a stub still triggers; a concern cap of 2 and 3 concerns (one warning, for `caps.concern`); two layers over their caps (two warnings); a layer with no cap and any count (none). The check of a vault over a cap exits 0.
 
 ### SCAT-MODE-CONFIG
 - **Severity:** error. **Fires:** vault level. **Runs at:** as SCAT-CAP-CONFIG.
@@ -516,14 +470,14 @@ error [SCAT-MODE-CONFIG] scat.toml field `attribution`: <the key is missing | th
 
 ### SCAT-CAP-CONFIG
 - **Severity:** error. **Fires:** vault level. **Runs at:** as SCAT-CAP.
-- **Trigger:** `scat.toml` at the vault root is absent, not valid TOML, lacks the key `stakeholder` of its `[caps]` table (the field `caps.stakeholder`), has a `caps` that is not a table, or its value is not a TOML integer of at least 1 (a string, a float such as `3.0`, and `0` all trigger it). A `caps` that is not a table, and a value that is not an integer of 1 or more, are both the "bad-value" case: the message names the value as written.
+- **Trigger:** `scat.toml` at the vault root is absent or not valid TOML, has a `caps` that is not a table, or an entry of its `[caps]` table for one of the four layers (`caps.stakeholder`, `caps.concern`, `caps.affordance`, `caps.technology`) is not a TOML integer of at least 1 (a string, a float such as `3.0`, and `0` all trigger it). A cap is optional: a layer with no entry, and a vault with no `[caps]` table, are no trigger. A `caps` that is not a table is reported once, against `caps.stakeholder`, with the value as written; an unusable entry is reported once for its layer, with the value as written.
 - **Message:**
 ```
-error [SCAT-CAP-CONFIG] scat.toml field `caps.stakeholder`: <the file is missing | the file is not valid TOML: <parser's reason> | the key is missing | the value `<value>` is not a TOML integer of 1 or more>
-  Fix: <add the line | replace the line `stakeholder = <current>` under `[caps]` with> `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has <n> stakeholder pages now, so choose at least <n> if <n> is 1 or more)
+error [SCAT-CAP-CONFIG] scat.toml field `caps.<layer>`: <the file is missing | the file is not valid TOML: <parser's reason> | the value `<value>` is not a TOML integer of 1 or more>
+  Fix: <add the line | replace the line `<layer> = <current>` under `[caps]` with> `<layer> = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has <n> <layer> pages now, so choose at least <n> if <n> is 1 or more)
 ```
-- **Fix kind:** slot. The cap is a planning decision. Edits: `set-field{file scat.toml, field caps.stakeholder, value "<number you choose>", author_slot}`.
-- **Seed:** the file removed; a broken line; the key removed; the `[caps]` table removed; `caps = 3` (not a table); `stakeholder = "three"` under `[caps]`; `= 0`; `= 2.5`; `= 3.0`.
+- **Fix kind:** slot. A cap is a planning decision. Edits: `set-field{file scat.toml, field caps.<layer>, value "<number you choose>", author_slot}`.
+- **Seed:** the file removed; a broken line; `caps = 3` (not a table); `stakeholder = "three"` under `[caps]`; `= 0`; `= 2.5`; `= 3.0`; `concern = 0` (reported against `caps.concern`); the `[caps]` table removed, and a table with only some of the four entries (none).
 
 ### SCAT-OLD-SHAPE
 - **Severity:** error. **Fires:** vault level. **Runs at:** as SCAT-CAP-CONFIG.
@@ -536,34 +490,9 @@ error [SCAT-OLD-SHAPE] scat.toml vault shape: the vault is in the old shape, whi
 - **Fix kind:** one exact option, the command `scat migrate-stakeholder` (REPL `scat_tools.migrate_stakeholder()`); it is not an edit.
 - **Seed:** a vault with only the folder `group/`; with only a page of `type: group`; with only `index/group.base`; with only `stakeholder_group_cap` in `scat.toml`; with all four (one message naming all four); a vault in the current shape (none).
 
-### SCAT-SUGGEST-CONFIG
-- **Severity:** error. **Fires:** vault level. **Runs at:** as SCAT-CAP.
-- **Trigger:** `scat.toml` has a top-level `link_suggestions` whose value is not a TOML boolean (a string, a number). An absent key is not a trigger: the suggestions are off.
-- **Message:**
-```
-error [SCAT-SUGGEST-CONFIG] scat.toml field `link_suggestions`: the value `<value>` is not a TOML boolean, `true` or `false`
-  Fix, choose one: ...
-    1. replace the line `link_suggestions = <value>` with `link_suggestions = true` (show the link suggestions)
-    2. or with `link_suggestions = false` (the default: no link suggestions)
-```
-- **Fix kind:** options, two exact edits: `set-field{file scat.toml, field link_suggestions, value true | false}`.
-- **Seed:** `link_suggestions = "yes"`; `= 1`.
-
-### SCAT-MENTION
-- **Severity:** warning. **Fires:** every status, but only when `scat.toml` says `link_suggestions = true`; by default the rule reports nothing (a link suggestion is the coder's to ask for: off by default like the fingerprint's candidates, D-101, but a persistent `scat.toml` switch, where the candidates are a per-call option). **Runs at:** all; reads the vault (the titles and names of node pages).
-- **Trigger:** the body of a page (narrative or node; a table's `note` cells are included, its `from` and `to` cells are not: those are row ends, judged by SCAT-*-END-NOLINK) contains, as plain text, the `title` or the page name of an existing node page, matched case-insensitively at word boundaries, with the words of a title or name separated by a space or a hyphen in any mix ("Walk-in customers" matches the title `Walk in customers` and the page `walk-in-customers`; the suggested link keeps the text as written), for a title or name of at least 4 characters, outside code, outside any wikilink, and when the body has no link to that page. Not the page itself. A narrative with `kind: architecture` is not offered a link to a `stakeholder` page, and one with `kind: scenario` none to a `technology` page (the glossary: an architecture rarely names a stakeholder, a scenario rarely names a technology; D-100); a narrative with no `kind` and a node page are unchanged. Reported once per page and target, at the first occurrence. No stemming, no plurals.
-- **Message:**
-```
-warning [SCAT-MENTION] <file>:<line>:<column> text `<as written>`: names the <type-key> page [[<page-name>]] but does not link it
-  Fix: on line <line> replace `<as written>` with `[[<page-name>|<as written>]]`          (`[[<page-name>]]` when the text is the page name)
-```
-In a table cell the bar of an alias link is written `\|`: the replacement is `[[<page-name>\|<as written>]]` (page contracts 3).
-- **Fix kind:** exact. Edits: `replace-text{line, column, find "<as written>", replace "[[<page-name>|<as written>]]"}`. Linking where a name appears is the coding the narrative needs, and a link adds no edge: only a row does.
-- **Seed:** a narrative mentioning a concern's title once in plain text (one message); once plain and once linked (none); inside a code span (none); in a `note` cell (one message); plain text in a `from` cell (none from this rule); a node page mentioning another node's title (one message); the page's own title (none); an architecture narrative naming a stakeholder in plain text (none); a scenario naming a technology (none); a scenario naming a stakeholder (one message); an architecture naming a technology (one message); a narrative with no `kind` naming a stakeholder (one message); "Walk-in customers" for the stakeholder page `walk-in-customers` titled `Walk in customers` (one message, `[[walk-in-customers|Walk-in customers]]`).
-
 ### SCAT-NOEDGES
 - **Severity:** warning. **Fires:** `done` only (MISSION G1: a `done` narrative whose fingerprint has no edges gets a warning, not an error). **Runs at:** all; reads its page.
-- **Trigger:** a narrative that links a node page (page contracts 4) at `done` has no `Edges told` table, or a well-formed one with no rows, so its fingerprint has no edges (a node its account links is then no row end, and SCAT-*-LINK-NOTINTABLE reports it). A table with a malformed header, a narrative with any row, and an uncoded narrative (SCAT-UNCODED reports it, once) give nothing from this rule (the table's own rules judge what is there). A narrative may tell no edge on purpose, so the rule never blocks: the coder decides.
+- **Trigger:** a narrative that links a node page (page contracts 4) at `done` has no `Edges told` table, or a well-formed one with no rows, so its fingerprint has no edges (a node its account links is then no row end, and SCAT-LINK-NOTINTABLE reports it). A table with a malformed header, a narrative with any row, and an uncoded narrative (SCAT-UNCODED reports it, once) give nothing from this rule (the table's own rules judge what is there). A narrative may tell no edge on purpose, so the rule never blocks: the coder decides.
 - **Message:**
 ```
 warning [SCAT-NOEDGES] <file> table: the narrative is `done` and tells no edge: its fingerprint has no edges
@@ -576,7 +505,7 @@ warning [SCAT-NOEDGES] <file> table: the narrative is `done` and tells no edge: 
 
 ### SCAT-UNCODED
 - **Severity:** warning. **Fires:** every status (WP21-G2). **Runs at:** all; reads its page and the pages its links name (to know which are node pages).
-- **Trigger:** a narrative has no link, anywhere in its body (the account, a row end, a note), whose target is the name of exactly one node page. It is *uncoded* (page contracts 4): the knowledge graph and every view leave it out, and the views list it as excluded. A narrative with a link to a node page is *coded*, and the rule is silent on it, whether the link is a row end or sits in the account (SCAT-*-LINK-NOTINTABLE judges an account link no row ends at). The rule never blocks: the coder decides.
+- **Trigger:** a narrative has no link, anywhere in its body (the account, a row end, a note), whose target is the name of exactly one node page. It is *uncoded* (page contracts 4): the knowledge graph and every view leave it out, and the views list it as excluded. A narrative with a link to a node page is *coded*, and the rule is silent on it, whether the link is a row end or sits in the account (SCAT-LINK-NOTINTABLE judges an account link no row ends at). The rule never blocks: the coder decides.
 - **Message:**
 ```
 warning [SCAT-UNCODED] <file> body: the narrative links no node page, so it is excluded from the knowledge graph and every view
@@ -587,19 +516,22 @@ warning [SCAT-UNCODED] <file> body: the narrative links no node page, so it is e
 - **Fix kind:** options; both options advisory and without edits: which node the account names is the coder's reading.
 - **Seed:** a narrative at each status with no link (one message); with one account link to a node page (none); with a link only at a row end (none); with a link only to a page that is not a node, or to a page that does not exist (one message); a link inside a code span (one message); a `done` narrative with no link (this warning only, `set-status done` is not refused for it).
 
-### Pairs: the table (SCAT-DRAFT-TABLE-* and SCAT-DONE-TABLE-*)
+### The table (SCAT-TABLE-*)
 
-These six conditions are conformance problems of a narrative's table (page contracts 4, "Other problems of the table").
-Each has a warning id and an error id (section 1, status behaviour); the message is the same but for the id and
-severity. In the sections below `[SCAT-*-X]` stands for both. **Runs at:** all. **Needs status**, narratives only.
+These four conditions are conformance problems of a narrative's table (page contracts 4, "Other problems of the table").
+Each has one id, and its severity follows the narrative's status (section 1, status behaviour): a warning on a `stub` or
+`draft`, an error at `done`. The message is the same at every status but for the severity. In the sections below
+`<severity>` stands for it. **Runs at:** all. **Needs status**, narratives only. A second `Edges told` table or heading
+is not read and no rule reports it; a row that repeats an earlier row is the same edge told twice, and no rule reports
+it either (the graph keeps one edge for it).
 
-#### SCAT-*-TABLE-HEADER
+#### SCAT-TABLE-HEADER
 - **Reads:** its page. **Trigger:** under the heading `Edges told` (page contracts 4 rules for where) the first table's header row does not have the cells `from`, `type`, `to`, `note`, in that order, compared without regard to case and ignoring spaces at their ends; or the line after the header row is not a separator row (`|---|` with or without alignment colons), including when the table is a header row alone. One message per table, even when the header and the separator are both wrong: the header message takes precedence. The rows of such a table are checked by no row rule.
 - **Message:**
 ```
-<severity> [SCAT-*-TABLE-HEADER] <file>:<line>:<column> table header: the header row is `<header as written>`, not `| from | type | to | note |`       (the names are wrong, or in another order)
-<severity> [SCAT-*-TABLE-HEADER] <file>:<line>:<column> table header: the line after the header row is `<line as written>`, not a separator row       (the names are right and a line follows)
-<severity> [SCAT-*-TABLE-HEADER] <file>:<line>:<column> table header: there is no separator row after the header row       (the names are right and the table is the header row alone)
+<severity> [SCAT-TABLE-HEADER] <file>:<line>:<column> table header: the header row is `<header as written>`, not `| from | type | to | note |`       (the names are wrong, or in another order)
+<severity> [SCAT-TABLE-HEADER] <file>:<line>:<column> table header: the line after the header row is `<line as written>`, not a separator row       (the names are right and a line follows)
+<severity> [SCAT-TABLE-HEADER] <file>:<line>:<column> table header: there is no separator row after the header row       (the names are right and the table is the header row alone)
   Fix: replace the line `<header as written>` with `| from | type | to | note |`
   Fix: replace the line `<line as written>` with `|---|---|---|---|`
   Fix: replace the line `<header as written>` with two lines, `<header>` then `|---|---|---|---|`           (no separator row: the second line is a row, or no line follows)
@@ -608,23 +540,23 @@ In the third fix `<header>` is the right header when the names are wrong, else t
 - **Fix kind:** exact when a name is wrong or missing, or the separator is missing or wrong; advisory for the order. Edits: `replace-text{line, find <the line as written>, replace}`; the third form's `replace` holds a line break.
 - **Seed:** header `| from | to | type | note |` (advisory); the pre-WP21 header `| type | from | to | note |` with rows in that order (advisory); header `| from | kind | to | note |` (exact); header `| from | type | to |`; separator `| a | b |`; separator missing (the second line a row); a header row alone with nothing after it.
 
-#### SCAT-*-TABLE-ROW
+#### SCAT-TABLE-ROW
 - **Reads:** its page. **Trigger:** a row of a well-formed table does not have four cells (page contracts 4, Cells), or does not end with a `|`. A cell is the text between two unescaped `|`, `\|` and a bar inside `[[ ]]` not counting. A row that is not well-formed (section 1) tells no edge, and this is the only rule that judges it.
 - **Message:**
 ```
-<severity> [SCAT-*-TABLE-ROW] <file>:<line>:<column> row <n>: the row has <k> cells, not 4 (from, type, to, note)
-<severity> [SCAT-*-TABLE-ROW] <file>:<line>:<column> row <n>: the row does not end with `|`
+<severity> [SCAT-TABLE-ROW] <file>:<line>:<column> row <n>: the row has <k> cells, not 4 (from, type, to, note)
+<severity> [SCAT-TABLE-ROW] <file>:<line>:<column> row <n>: the row does not end with `|`
   Fix: <exact fix of the variant>
 ```
 The second message is for variant (b) alone; every other variant, with or without its closing `|`, gets the first. Variants and their fix sentences, as built: (a) three cells, the closing `|` present (the note is missing): "add an empty note: replace the final `|` with `| |`"; (b) four cells and no closing `|`: "write ` |` after the last cell: replace `<last cell>` with `<last cell> |`"; (c) three cells and no closing `|` (`| [[a]] | holds | [[b]]`): "write ` | |` after the last cell, which adds the empty note and the closing bar: replace `<last cell>` with `<last cell> | |`"; (d) more than four cells, choose one: "a `|` inside the note is written `\|`: replace the `|` that opens cell 5 and the ones after it with `\|`" (one edit per bar, right to left; the extra cells are read only as the note), or "delete the row"; (e) fewer than three cells, with or without the closing `|`, choose one: "delete the row", or the advisory "write the row again with four cells and a closing `|`: `| from | type | to | note |`".
 - **Fix kind:** exact for (a), (b) and (c); options for (d) and (e). Edits: `replace-text{line, column, find "|", replace "| |"}`; `replace-text{... find <last cell>, replace "<last cell> |"}`; `delete-line{line, find}`.
 - **Seed:** `| [[a]] | holds | [[b]] |` (a); `| [[a]] | holds | [[b]] | n` (b); `| [[a]] | holds | [[b]]` (c); `| [[a]] | holds | [[b]] | x | y |` (d); `| [[a]] | holds |` (e).
 
-#### SCAT-*-TABLE-TYPE
+#### SCAT-TABLE-TYPE
 - **Reads:** its page, and the pages at its ends (to fix the type from their layers). **Trigger:** the `type` cell of a well-formed row is empty, or is not the verb or the slug of one of the three edge types (`holds`, `is addressed by`, `is provided by`; `holds`, `addressed-by`, `provided-by`), compared without regard to case. The row's ends are still checked by the end rules; its layers are not judged.
 - **Message:**
 ```
-<severity> [SCAT-*-TABLE-TYPE] <file>:<line>:<column> row <n> cell `type`: `<value>` is not an edge type (holds, is addressed by, is provided by)
+<severity> [SCAT-TABLE-TYPE] <file>:<line>:<column> row <n> cell `type`: `<value>` is not an edge type (holds, is addressed by, is provided by)
   Fix, choose one:
     1. replace `<value>` with `<verb>`            (when both ends resolve to node pages, in the order of one edge type's layers: that type)
     2. replace `<value>` with `<near match>`      (when a near match among the six spellings exists)
@@ -635,11 +567,11 @@ For an empty cell the message reads `row <n> cell `type`: the value is empty, wh
 - **Fix kind:** options (a single exact option 1 is still printed with the delete option). Edits: `replace-text{line, column, find <value>, replace <verb>}` (an empty cell: the whole row line as `find`); `delete-line{line, find}`.
 - **Seed:** `| [[g]] | owns | [[c]] | |` with a stakeholder and a concern (option 1); `| holdz | ... |` (near match); an empty cell; a row of two unresolved ends (options 3 to 5).
 
-#### SCAT-*-TABLE-LAYERS
+#### SCAT-TABLE-LAYERS
 - **Reads:** its page, and the pages at its ends. **Trigger:** the `type` cell is an edge type, and at least one end resolves to a node page of a layer other than the one the type fixes for that end. It covers a pair written the wrong way round and a pair between layers that are not neighbours (a stakeholder and an affordance). One message per row, naming each wrong end.
 - **Message:**
 ```
-<severity> [SCAT-*-TABLE-LAYERS] <file>:<line>:<column> row <n>: `<verb>` joins a <from-key> to a <to-key>, but [[<from>]] is a <actual> page<, and [[<to>]] is a <actual> page>
+<severity> [SCAT-TABLE-LAYERS] <file>:<line>:<column> row <n>: `<verb>` joins a <from-key> to a <to-key>, but [[<from>]] is a <actual> page<, and [[<to>]] is a <actual> page>
   Fix, choose one:
     1. swap the two ends: replace `[[<from>]] | [[<to>]]` with `[[<to>]] | [[<from>]]`        (only when each resolved end is of the layer the other end should have: the pair is written the wrong way round)
     2. replace `<verb>` with `<verb of the type whose layers are these>`        (only when the two layers, in this order, are those of another edge type)
@@ -650,45 +582,22 @@ Options 1 and 2 cannot both apply. The swap's `find` is the text from the first 
 - **Fix kind:** options. Edits: `replace-text{line, column of the from cell, find, replace}`; `replace-text` on the `type` cell; `delete-line{line, find}`.
 - **Seed:** `holds` with a concern and a stakeholder (swap); `holds` with a concern and an affordance (retype to `is addressed by`); `holds` with a stakeholder and an affordance (option 3); one end resolved and wrong, the other unresolved (only the wrong end named).
 
-#### SCAT-*-TABLE-SECOND
-- **Reads:** its page. **Trigger:** a narrative has a second heading named `Edges told` (any level, compared as page contracts 4 says), or a second table under the heading whose first table is read. Only the first table under the first such heading is read; the rows of any other tell no edge, which the author may not have meant. One message for each such heading or table, anchored on the heading line (a second heading) or on the header row of the table (a second table).
-- **Deliberately unreported:** a heading spelled in any other way (`Edges`, `Edge told`) and a table on a page that is not a narrative are not read and nothing is reported: the tool cannot tell a misspelled heading from other text, and a table elsewhere is the author's own text.
-- **Message:**
-```
-<severity> [SCAT-*-TABLE-SECOND] <file>:<line>:<column> table: a second <heading `Edges told` | table> on this narrative; only the first table under the first `Edges told` is read, so its rows tell no edge
-  Fix, choose one:
-    1. move the rows you want into the first table (line <m>), then delete this <heading and> table           (advisory)
-    2. replace the heading `<heading as written>` with `<heading you choose>` (author), so it is no longer an `Edges told` heading           (a second heading only)
-```
-- **Fix kind:** options. Edits: option 2 `replace-text{line, find <heading as written>, replace "<heading you choose>", author_slot}`; option 1 none.
-- **Seed:** a narrative with two `## Edges told` headings and a table under each (one message, on the second heading); two tables under one heading (one message, on the second header row); a heading `## Edges tolds` and a table on a concern page (none).
-
-#### SCAT-*-TABLE-DUPLICATE
-- **Reads:** its page. **Trigger:** a well-formed row has the same edge type (verb and slug compared as one), the same `from` target and the same `to` target as an earlier row of the same narrative. Each later row is reported once, against the first. Rows whose ends are not links are not compared. The same pair in two narratives is not a duplicate: it is two tellings of one edge.
-- **Message:**
-```
-<severity> [SCAT-*-TABLE-DUPLICATE] <file>:<line>:<column> row <n>: tells the same edge as row <m> (`<verb>`, [[<from>]], [[<to>]]); a narrative tells an edge once
-  Fix: delete the row `<row as written>`          (when the row has a note, the sentence goes on: (if its note `<note>` is worth keeping, put it in the note of row <m> first))
-```
-- **Fix kind:** exact. Edits: `delete-line{line, find <row as written>}`.
-- **Seed:** two identical rows; the same pair once as `holds` and once as the slug `holds`; a third copy (two messages); the same pair in two narratives (none).
-
-### Pairs: the mismatches (SCAT-DRAFT-END-* and SCAT-DONE-END-*)
+### The mismatches (SCAT-END-* and SCAT-LINK-NOTINTABLE)
 
 A mismatch (R-23) is a link and an edge that should agree and do not. In the row model it happens at a row end, and
 page contracts 4 names the cases: an end that is not a link, an end that is a link reaching no page or a page that
-is not a node, and a node the account links that no row of the table ends at (SCAT-*-LINK-NOTINTABLE). These are graded as pairs: a warning while the narrative
+is not a node, and a node the account links that no row of the table ends at (SCAT-LINK-NOTINTABLE). These are graded by status: a warning while the narrative
 is `stub` or `draft` (R-3), an error once it is `done`. A mismatch is always anchored on the narrative, at the cell. The knowledge graph has no row for an end that
 is not a node, so the narrative's fingerprint does not include it. **Runs at:** all. **Needs status**, narratives only.
 A table with a malformed header, and a row with the wrong number of cells, are not checked here (cascade guard).
-A duplicated row, a row in the wrong direction and a row between the wrong layers are *other problems* of the table (page contracts 4), covered under the pair E-N rules (section 6); they are not mismatches, and R-23's closed list is the three end rules and SCAT-*-LINK-NOTINTABLE.
+A row in the wrong direction and a row between the wrong layers are *other problems* of the table (page contracts 4), covered under the E-N rules (section 6); they are not mismatches, and R-23's closed list is the three end rules and SCAT-LINK-NOTINTABLE.
 
-#### SCAT-*-END-NOLINK
+#### SCAT-END-NOLINK
 - **Reads:** its page, and the vault when it looks for pages of the layer. **Trigger:** a `from` or `to` cell is not exactly one link: (a) it is empty; (b) it holds text and no link; (c) it holds more than one link, or a link beside other text. An embed `![[name]]` is one link, and an alias link is one link.
 - **Message:**
 ```
-<severity> [SCAT-*-END-NOLINK] <file>:<line>:<column> row <n> cell `<from|to>`: `<cell as written>` is not a link; each end of a row is one link, `[[page-name]]`
-<severity> [SCAT-*-END-NOLINK] <file>:<line>:<column> row <n> cell `<from|to>`: the cell is empty; each end of a row is one link, `[[page-name]]`       (a: the empty cell)
+<severity> [SCAT-END-NOLINK] <file>:<line>:<column> row <n> cell `<from|to>`: `<cell as written>` is not a link; each end of a row is one link, `[[page-name]]`
+<severity> [SCAT-END-NOLINK] <file>:<line>:<column> row <n> cell `<from|to>`: the cell is empty; each end of a row is one link, `[[page-name]]`       (a: the empty cell)
   Fix, choose one:
     1. replace `<text>` with `[[<name>]]`                       (b: when a page of the layer's type has that name, or the derived name of the text; one option per candidate, near match first)
     2. replace `<text>` with `[[<d>]]`, then run `scat stub <d> --type <layer key>` (REPL: `scat_tools.stub("<d>", type="<layer key>")`)       (b: when no page has the derived name <d> and the layer is known; two steps)
@@ -696,29 +605,29 @@ A duplicated row, a row in the wrong direction and a row between the wrong layer
     4. replace the cell with `<one link of it>`; any text beside it belongs in the `note` cell by hand      (c: one option per link)
     n. delete the row
 ```
-Variant (c) uses the first message, "is not a link", though a link is there: the cell is not exactly one. When the layer is not known (the `type` cell is not an edge type, SCAT-*-TABLE-TYPE) options 2 are withheld, and 1 offers only existing pages. The cap rule of SCAT-LINK-DANGLING-BODY applies to a stub of a `stakeholder`.
+Variant (c) uses the first message, "is not a link", though a link is there: the cell is not exactly one. When the layer is not known (the `type` cell is not an edge type, SCAT-TABLE-TYPE) options 2 are withheld, and 1 offers only existing pages.
 - **Fix kind:** options (a: slot among the options). Edits: `replace-text{line, column, find <text>, replace "[[<name>]]"}`; `command{stub <d> --type <layer key>}` as the second step of option 2 (`sequence` true); `delete-line{line, find}`; an empty cell: the whole row line as `find`, `author_slot` the placeholder.
 - **Seed:** `| borrowers | holds | [[c]] | |` where `borrowers` is an existing stakeholder's page name (option 1) and where it is not (option 2); `|  | holds | [[c]] | |` (empty); `| [[a]] and [[b]] | holds | [[c]] | |` (c); the same defect on the `to` cell.
 
-#### SCAT-*-END-NOPAGE
+#### SCAT-END-NOPAGE
 - **Reads:** its page and the vault. **Trigger:** a row end is one link whose target is not the name of any page: the variants (a), (b) and (c) of SCAT-LINK-DANGLING-BODY. The type is known from the row, so the stub is exact. A row end whose layer is unknown (the `type` cell is not an edge type) is covered by the variants without a stub.
 - **Message:**
 ```
-<severity> [SCAT-*-END-NOPAGE] <file>:<line>:<column> row <n> cell `<from|to>`: [[<target>]] does not reach a page (<reason as in SCAT-LINK-DANGLING-BODY>)
+<severity> [SCAT-END-NOPAGE] <file>:<line>:<column> row <n> cell `<from|to>`: [[<target>]] does not reach a page (<reason as in SCAT-LINK-DANGLING-BODY>)
   Fix, choose one:
     1. replace `[[<target>]]` with `[[<near match>]]`        (only if a near match exists among the pages of the layer's type)
     2. run `scat stub <target> --type <layer key>` (REPL: `scat_tools.stub("<target>", type="<layer key>")`) to create a <layer key> page      (variant a; the layer key is the type the row fixes, as page contracts 6 says)
     n. delete the row
 ```
-Variant (b) replaces option 2 by the lines that make the typeless file a page of the layer's type; variant (c) takes the replacement and replace-then-stub options of SCAT-LINK-DANGLING-BODY, with the layer's type as the one inferred type. The cap rule applies to a `stakeholder` layer.
+Variant (b) replaces option 2 by the lines that make the typeless file a page of the layer's type; variant (c) takes the replacement and replace-then-stub options of SCAT-LINK-DANGLING-BODY, with the layer's type as the one inferred type.
 - **Fix kind:** options. Edits as SCAT-LINK-DANGLING-BODY, with `column` on the `replace-text`; `delete-line{line, find}`.
-- **Seed:** `| [[ghost]] | holds | [[c]] | |` (options 1 only if a near match, 2, delete); a near match (`[[borrower]]` for `borrowers`); `[[Safety briefing]]` (variant c); a link to a typeless file (variant b); a stakeholder stub at the cap (no stakeholder option).
+- **Seed:** `| [[ghost]] | holds | [[c]] | |` (options 1 only if a near match, 2, delete); a near match (`[[borrower]]` for `borrowers`); `[[Safety briefing]]` (variant c); a link to a typeless file (variant b).
 
-#### SCAT-*-END-NOTNODE
-- **Reads:** its page, the vault and the target's page. **Trigger:** a row end is one link whose target is a page that is not a valid node: a page of type `narrative` or `contributor`, or a page whose `type` is missing from the six or invalid (that page has its own SCAT-FM-TYPE error as well; this is the mismatch, at the row). A node page of the wrong layer is SCAT-*-TABLE-LAYERS.
+#### SCAT-END-NOTNODE
+- **Reads:** its page, the vault and the target's page. **Trigger:** a row end is one link whose target is a page that is not a valid node: a page of type `narrative` or `contributor`, or a page whose `type` is missing from the six or invalid (that page has its own SCAT-FM-TYPE error as well; this is the mismatch, at the row). A node page of the wrong layer is SCAT-TABLE-LAYERS.
 - **Message:**
 ```
-<severity> [SCAT-*-END-NOTNODE] <file>:<line>:<column> row <n> cell `<from|to>`: [[<target>]] is <a narrative page | a contributor page | a page with the invalid type `<value>` | a page with an empty `type`>, not a node; a row joins two nodes
+<severity> [SCAT-END-NOTNODE] <file>:<line>:<column> row <n> cell `<from|to>`: [[<target>]] is <a narrative page | a contributor page | a page with the invalid type `<value>` | a page with an empty `type`>, not a node; a row joins two nodes
   Fix, choose one:
     1. replace `[[<target>]]` with `[[<candidate>]]`        (one option per candidate for the end's layer; withheld when the layer is unknown)
     2. replace `[[<target>]]` with `[[<node you choose>]]` (author)        (when there is no candidate)
@@ -727,11 +636,11 @@ Variant (b) replaces option 2 by the lines that make the typeless file a page of
 - **Fix kind:** options. Edits: `replace-text{line, column, find "[[<target>]]", replace}`; `delete-line{line, find}`.
 - **Seed:** `| [[a-narrative]] | holds | [[c]] | |` with and without candidate stakeholders the narrative links elsewhere; a link to a page with `type: gadget` (this message, and the page's own SCAT-FM-TYPE).
 
-#### SCAT-*-LINK-NOTINTABLE
-- **Reads:** its page and the vault. **Trigger:** a link in the account whose target is exactly one node page (a page with a readable front matter and a node `type`) that is not an end, `from` or `to`, of any row of the narrative's table. The *account* is the narrative's body outside its `Edges told` section (the first `Edges told` heading to the next heading of the same or a higher level, as the table is read); its links are read as every page link is (a link in a code span or fence is not a link). A link is judged by its target name, so `[[a|b]]` is a link to `a`, and an end by its name too. A row that is malformed, or whose end is not exactly one link, counts for nothing. A row end the account does not link raises nothing: the table is the coding of record, and linking the account is desired but not required. One message for each distinct node, anchored at its first link in the account. A narrative with no table has no row ends, so it gets the message for every node it links. When the table is malformed (SCAT-*-TABLE-HEADER, or a second table) the rule is silent: that table's own rules speak, once.
+#### SCAT-LINK-NOTINTABLE
+- **Reads:** its page and the vault. **Trigger:** a link in the account whose target is exactly one node page (a page with a readable front matter and a node `type`) that is not an end, `from` or `to`, of any row of the narrative's table. The *account* is the narrative's body outside its `Edges told` section (the first `Edges told` heading to the next heading of the same or a higher level, as the table is read); its links are read as every page link is (a link in a code span or fence is not a link). A link is judged by its target name, so `[[a|b]]` is a link to `a`, and an end by its name too. A row that is malformed, or whose end is not exactly one link, counts for nothing. A row end the account does not link raises nothing: the table is the coding of record, and linking the account is desired but not required. One message for each distinct node, anchored at its first link in the account. A narrative with no table has no row ends, so it gets the message for every node it links. When the table is malformed (SCAT-TABLE-HEADER, or a second table) the rule is silent: that table's own rules speak, once.
 - **Message:**
 ```
-<severity> [SCAT-*-LINK-NOTINTABLE] <file>:<line>:<column> link [[<target>]]: the account links it but no row of the table has it as an end; the table is the coding of record
+<severity> [SCAT-LINK-NOTINTABLE] <file>:<line>:<column> link [[<target>]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by <page-name>` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["<page-name>"])`), with `<target>` as `<from>` or `<to>`
     2. or take the link out of the account: write `<target>` without its brackets and keep the words
@@ -748,7 +657,7 @@ has not said it tells the edge has not told it, and conformance does not judge c
 view lists such a pair as a candidate. Seed (a test for the absence): a narrative whose account links a stakeholder and a concern that
 are not joined by any row, each of them an end of some other row, at every status and at every scope, gives zero
 messages, and a table with a row for the pair gives zero as well. Rule 4 gives a row no message; an account link that
-no row ends at is SCAT-*-LINK-NOTINTABLE.
+no row ends at is SCAT-LINK-NOTINTABLE.
 
 ## 5. The done check
 
@@ -760,8 +669,8 @@ is not in the section 3 table and no `scat check` ever prints it.
   `draft` is never refused. **Runs at:** page, with one link away: the check is page-scope on the page as at `done`,
   and the pages one link away are read (the nodes at a narrative's row ends) but add nothing: no rule reports on one
   page by reason of another page's status, so a page's status never changes what a rule says about its neighbour.
-- **What is judged:** every rule is run on the page with its status taken as `done`: the `SCAT-DONE-` ids replace the
-  `SCAT-DRAFT-` ids, so the page's required fields (`description`; `timeframe` for a narrative) and each row of its
+- **What is judged:** every rule is run on the page with its status taken as `done`: the rules that follow status
+  give their errors, so the page's required fields (`description`; `timeframe` for a narrative) and each row of its
   table must be conformant. A page whose `status` is missing or invalid is judged as `done` too (the refusal lists the
   status error with the rest, and the fix of that error is the `done` the author asked for or another status).
 - **What is listed:** every problem of error severity the page would have at `done`, each exactly as `scat check`
@@ -776,8 +685,8 @@ refused [SCAT-DONE-REFUSED] <file>: <n> error(s) would stand at status done; sta
     2. leave the page at `draft`: run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`)
 ```
 - **Fix kind:** options: option 1 advisory (the fixes that matter are each listed problem's own), option 2 exact (`command{set-status <page-name> draft}`, with its REPL twin). Data: a `Refusal` with `subject` the file, `why`, `rule` `SCAT-DONE-REFUSED`, `problems` the list, and `fix` of those two options.
-- **Vault-wide errors are not listed:** an error of SCAT-CAP, SCAT-CAP-CONFIG or SCAT-MODE-CONFIG, though it runs at page scope when the page is a `stakeholder`, does not depend on this page's status and is not in the refusal's `problems`; a `stakeholder` page with no other error is set to `done` in a vault over its cap, and `scat check` reports the cap.
-- **Seed:** a narrative at `draft` with a row end that is not a link and no `description` (set `done`: refused, listing SCAT-DONE-FIELD and SCAT-DONE-END-NOLINK, and the file unchanged); the same narrative with both fixed (set: done); a node page with no `description` (refused); a narrative with only warnings at `done` (a SCAT-MENTION, set); a page with an invalid `status` (refused, the status error listed).
+- **Vault-wide problems are not listed:** SCAT-CAP-CONFIG and SCAT-MODE-CONFIG, though they run at page scope when the page is a node page, do not depend on this page's status and are not in the refusal's `problems`; SCAT-CAP is a warning and blocks nothing. A node page with no other error is set to `done` in a vault over a cap, and `scat check` reports the cap.
+- **Seed:** a narrative at `draft` with a row end that is not a link and no `description` (set `done`: refused, listing SCAT-FIELD and SCAT-END-NOLINK, and the file unchanged); the same narrative with both fixed (set: done); a node page with no `description` (refused); a narrative with only warnings at `done` (a SCAT-NOEDGES, set); a page with an invalid `status` (refused, the status error listed).
 
 `record-edge` and `remove-edge` have their own refusals (a narrative they would change is `done`; an unknown type; ends
 in the wrong layers), carried as operation refusals with no rule id; they list no problems of the check.
@@ -789,20 +698,19 @@ in the wrong layers), carried as operation refusals with no rule id; they list n
 | G1 a `done` narrative whose fingerprint has no edges: a warning | SCAT-NOEDGES |
 | WP21-G2 an uncoded narrative is excluded, and says so | SCAT-UNCODED |
 | R-2 every message names the file, the place and the rule, and gives the fix | every rule: the message format and fix of section 1, checked by the golden tests of section 3 |
-| R-1 required fields and types | SCAT-FM-PARSE, SCAT-FM-REQUIRED, SCAT-FM-TYPE, SCAT-FM-STATUS, SCAT-FM-TIMEFRAME, SCAT-FM-KIND, SCAT-FM-SHAPE, SCAT-DONE-FIELD |
+| R-1 required fields and types | SCAT-FM-PARSE, SCAT-FM-REQUIRED, SCAT-FM-TYPE, SCAT-FM-STATUS, SCAT-FM-TIMEFRAME, SCAT-FM-KIND, SCAT-FM-SHAPE, SCAT-FIELD |
 | R-1 page names (page contracts 2) | SCAT-NAME |
-| R-1 links to pages that do not exist | SCAT-LINK-DANGLING-BODY; at a table end SCAT-DRAFT-END-NOPAGE, SCAT-DONE-END-NOPAGE |
-| R-1 the table of edges (page contracts 4) | SCAT-*-TABLE-HEADER, -ROW, -TYPE, -LAYERS, -DUPLICATE, -SECOND |
-| R-1 the stakeholder cap | SCAT-CAP, SCAT-CAP-CONFIG |
+| R-1 links to pages that do not exist | SCAT-LINK-DANGLING-BODY; at a table end SCAT-END-NOPAGE |
+| R-1 the table of edges (page contracts 4) | SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS |
+| D-245 a cardinality cap for each layer, as a warning | SCAT-CAP, SCAT-CAP-CONFIG |
 | WP23-G1 the attribution mode is declared, and known | SCAT-MODE-CONFIG |
-| WP23-G2 the mode sets the rules: required mode names contributors, disallowed mode names none and holds no contributor page, optional mode leaves it free (the mode rule, section 3) | SCAT-DRAFT-ATTR, SCAT-DONE-ATTR, SCAT-ATTR-DISALLOWED |
+| WP23-G2 the mode sets the rules: required mode names contributors, disallowed mode names none and holds no contributor page, optional mode leaves it free (the mode rule, section 3) | SCAT-ATTR, SCAT-ATTR-DISALLOWED |
 | WP23-G3 contributor pages: `attributed_to` entries resolve to contributor pages; a dangling or wrong-type entry is an error; no contributor page where the mode is `disallowed` | SCAT-ATTR-LINK, SCAT-ATTR-DISALLOWED |
-| R-3 unfinished is never an error | SCAT-DRAFT-FIELD, and every SCAT-DRAFT- pair id, as warnings; nothing else fires for `done` fields at `stub` or `draft` |
-| R-3 full contract at `done`; the `done` check | SCAT-DONE-FIELD, every SCAT-DONE- pair id, SCAT-DONE-REFUSED |
+| R-3 unfinished is never an error | SCAT-FIELD, SCAT-ATTR and every rule that follows status, as warnings; nothing else fires for `done` fields at `stub` or `draft` |
+| R-3 full contract at `done`; the `done` check | SCAT-FIELD, SCAT-ATTR and every rule that follows status, as errors; SCAT-DONE-REFUSED |
 | R-4 checks never write | none: no rule writes (section 1, Scopes); the operations are `stub`, `set-status`, `record-edge`, `remove-edge`, `index` and `migrate-stakeholder` |
 | R-8 fixes as data | every rule: a fix kind and its edits (the machine interface) |
-| R-23 mismatches | SCAT-*-END-NOLINK, -NOPAGE, -NOTNODE, SCAT-*-LINK-NOTINTABLE (and the table above); rule 4: none, section 4 |
-| Unlinked-mention warning (basic) | SCAT-MENTION |
+| R-23 mismatches | SCAT-END-NOLINK, -NOPAGE, -NOTNODE, SCAT-LINK-NOTINTABLE (and the table above); rule 4: none, section 4 |
 
 **R-23: the six pairs of form (architecture section 4), as they fall in the row model.** The four forms: L is a
 narrative's link to a node; E is an edge's entry; N is the edge's references to its two nodes; T is the edge's
@@ -812,52 +720,51 @@ disagree with the rows, so the graph holds one edge per (type, from, to) by cons
 
 | Pair | What disagrees, in the row model | Rule, or why it cannot occur |
 |---|---|---|
-| **L-N** | An edge's end and the narrative's link to it: a row end that is not a link, or whose link reaches no page or a page that is not a valid node (a narrative, or a page with an invalid `type`) | SCAT-DRAFT-END-NOLINK / SCAT-DONE-END-NOLINK, SCAT-DRAFT-END-NOPAGE / SCAT-DONE-END-NOPAGE, SCAT-DRAFT-END-NOTNODE / SCAT-DONE-END-NOTNODE: warning until the narrative is `done`, then an error, anchored on the cell. A narrative that has a row cannot fail to link an end that is a link: the end cell is the link |
-| **L-T** | An edge names a narrative that links neither end | Cannot occur in this layout, because T is the page the row sits on and the row's ends are links on that same page. Its nearest case, a row whose two ends are not links, is two messages of SCAT-*-END-NOLINK, one per cell |
-| **L-E** | A narrative links both ends of an edge and has no row for it | No rule and no message (D-085, section 4). The fingerprint view lists the pair as a candidate. A link of the account that no row ends at, whether or not its pair is linked, is SCAT-DRAFT-LINK-NOTINTABLE / SCAT-DONE-LINK-NOTINTABLE |
-| **E-N** | An end is missing, or in the wrong layer, or two entries join one pair | Missing end: SCAT-*-END-NOPAGE (no page), SCAT-*-END-NOLINK (no link), SCAT-*-END-NOTNODE (not a valid node: a narrative, or a page with an invalid `type`). Wrong layer or direction, or layers not neighbouring: SCAT-*-TABLE-LAYERS. Unknown type: SCAT-*-TABLE-TYPE. Two rows joining one pair in one narrative: SCAT-*-TABLE-DUPLICATE. Two entries joining one pair across narratives cannot occur, because the graph keeps one edge per (type, from, to) and names the narratives |
+| **L-N** | An edge's end and the narrative's link to it: a row end that is not a link, or whose link reaches no page or a page that is not a valid node (a narrative, or a page with an invalid `type`) | SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE: warning until the narrative is `done`, then an error, anchored on the cell. A narrative that has a row cannot fail to link an end that is a link: the end cell is the link |
+| **L-T** | An edge names a narrative that links neither end | Cannot occur in this layout, because T is the page the row sits on and the row's ends are links on that same page. Its nearest case, a row whose two ends are not links, is two messages of SCAT-END-NOLINK, one per cell |
+| **L-E** | A narrative links both ends of an edge and has no row for it | No rule and no message (D-085, section 4). The fingerprint view lists the pair as a candidate. A link of the account that no row ends at, whether or not its pair is linked, is SCAT-LINK-NOTINTABLE |
+| **E-N** | An end is missing, or in the wrong layer, or two entries join one pair | Missing end: SCAT-END-NOPAGE (no page), SCAT-END-NOLINK (no link), SCAT-END-NOTNODE (not a valid node: a narrative, or a page with an invalid `type`). Wrong layer or direction, or layers not neighbouring: SCAT-TABLE-LAYERS. Unknown type: SCAT-TABLE-TYPE. Two rows joining one pair in one narrative are the same edge told twice: no rule reports them. Two entries joining one pair across narratives cannot occur, because the graph keeps one edge per (type, from, to) and names the narratives |
 | **E-T** | An edge names no narrative, or one that is absent or not a narrative | Cannot occur in this layout, because an edge exists only as a row on a narrative's page; no row, no edge, so no edge is left naming nothing, and the narrative it names is the page it is read from. A table on a page that is not a narrative is not read |
 | **N-T** | The edge is `done` but a narrative it names lacks a link | Cannot occur as a separate problem, because an edge has no file to anchor it. The problem is the narrative's mismatch (the L-N rules), an error on the narrative once it is `done`; an edge is `done` only when every narrative telling it is `done`, so each such mismatch is already an error there; and the refusal to set `done` (section 5) holds it back first |
 
-**Ontology coverage map.** One line per field of the ontology: `<kind> <type-key>.<field> -> <rule ids>`; `*` stands for the
-pair's two ids. It is checked against `ontology/scat.ttl` by a script. Every required and optional field of every page
+**Ontology coverage map.** One line per field of the ontology: `<kind> <type-key>.<field> -> <rule ids>`. It is checked against `ontology/scat.ttl` by a script. Every required and optional field of every page
 type of the ontology must appear.
 
 ```
 required stakeholder.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required stakeholder.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required stakeholder.title -> SCAT-FM-REQUIRED
-required stakeholder.description -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD
+required stakeholder.description -> SCAT-FIELD
 required concern.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required concern.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required concern.title -> SCAT-FM-REQUIRED
-required concern.description -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD
+required concern.description -> SCAT-FIELD
 required affordance.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required affordance.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required affordance.title -> SCAT-FM-REQUIRED
-required affordance.description -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD
+required affordance.description -> SCAT-FIELD
 required technology.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required technology.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required technology.title -> SCAT-FM-REQUIRED
-required technology.description -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD
+required technology.description -> SCAT-FIELD
 required narrative.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required narrative.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required narrative.title -> SCAT-FM-REQUIRED
-required narrative.description -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD
-required narrative.timeframe -> SCAT-DONE-FIELD, SCAT-DRAFT-FIELD, SCAT-FM-TIMEFRAME
+required narrative.description -> SCAT-FIELD
+required narrative.timeframe -> SCAT-FIELD, SCAT-FM-TIMEFRAME
 optional narrative.kind -> SCAT-FM-KIND
-optional narrative.attributed_to -> SCAT-FM-SHAPE, SCAT-ATTR-DISALLOWED, SCAT-ATTR-LINK, SCAT-DRAFT-ATTR, SCAT-DONE-ATTR
+optional narrative.attributed_to -> SCAT-FM-SHAPE, SCAT-ATTR-DISALLOWED, SCAT-ATTR-LINK, SCAT-ATTR
 required contributor.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY, SCAT-ATTR-DISALLOWED
 required contributor.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required contributor.title -> SCAT-FM-REQUIRED
-table-heading narrative.Edges-told -> SCAT-*-TABLE-HEADER, SCAT-*-TABLE-SECOND
-table-column narrative.type -> SCAT-*-TABLE-TYPE, SCAT-*-TABLE-LAYERS, SCAT-*-TABLE-DUPLICATE
-table-column narrative.from -> SCAT-*-END-NOLINK, SCAT-*-END-NOPAGE, SCAT-*-END-NOTNODE, SCAT-*-LINK-NOTINTABLE, SCAT-*-TABLE-LAYERS, SCAT-*-TABLE-DUPLICATE
-table-column narrative.to -> SCAT-*-END-NOLINK, SCAT-*-END-NOPAGE, SCAT-*-END-NOTNODE, SCAT-*-LINK-NOTINTABLE, SCAT-*-TABLE-LAYERS, SCAT-*-TABLE-DUPLICATE
-table-column narrative.note -> SCAT-LINK-DANGLING-BODY, SCAT-MENTION, SCAT-*-TABLE-ROW
-edge-type holds -> SCAT-*-TABLE-TYPE, SCAT-*-TABLE-LAYERS
-edge-type addressed-by -> SCAT-*-TABLE-TYPE, SCAT-*-TABLE-LAYERS
-edge-type provided-by -> SCAT-*-TABLE-TYPE, SCAT-*-TABLE-LAYERS
+table-heading narrative.Edges-told -> SCAT-TABLE-HEADER
+table-column narrative.type -> SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS
+table-column narrative.from -> SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE, SCAT-TABLE-LAYERS
+table-column narrative.to -> SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE, SCAT-TABLE-LAYERS
+table-column narrative.note -> SCAT-LINK-DANGLING-BODY, SCAT-TABLE-ROW
+edge-type holds -> SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS
+edge-type addressed-by -> SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS
+edge-type provided-by -> SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS
 ```
 
 `index` has no fields and is no Markdown page: no rule reads it.
@@ -865,10 +772,10 @@ edge-type provided-by -> SCAT-*-TABLE-TYPE, SCAT-*-TABLE-LAYERS
 ## 7. Needs from the ontology and the page contracts
 
 Nothing blocks. Points for the PM, none fixed here (the contract and the ontology are other units' work):
-- Page contracts 4 lists "an end that is not a link" as the mismatch, and says an end holds "exactly one link and nothing else". The catalogue reads a cell that is empty, has text only, or has several links or text beside one link as that mismatch (SCAT-*-END-NOLINK, variants a to c).
+- Page contracts 4 lists "an end that is not a link" as the mismatch, and says an end holds "exactly one link and nothing else". The catalogue reads a cell that is empty, has text only, or has several links or text beside one link as that mismatch (SCAT-END-NOLINK, variants a to c).
 - The ontology lists `index` among the `scat:key` types. A Markdown file with `type: index` is a wrong type here (SCAT-FM-TYPE).
 - Architecture section 4, rule 2 (an edge names at least one narrative) and rule 1's "one entry per pair" are moot in this layout, because an edge is its rows; the architecture's wording of M3 and M4 will want the same change.
-- Architecture M4 says severity is given by paired rule ids; this catalogue does so (SCAT-DRAFT-X and SCAT-DONE-X).
+- Architecture M4 says severity is given by paired rule ids; this catalogue gives one id to a condition and makes its severity follow the status.
 
 ## 8. Machine interface: edge operations, table problems and the changes from version 1
 
@@ -910,6 +817,8 @@ a link, a table or row, a name or all frontmatter. `repeat` is the number of ide
 `counts` of a status result is per status, and `other`. `problems` of an operation is what the write leaves, one link
 away. `problems` of a refusal is the problems that make it, each with its fix. `to_dict()` of a result returns exactly
 the data the CLI prints.
+
+**Retired ids.** A rule that is gone leaves no row in the index (section 2); the decision log records each retirement and its reason. An id is never reused.
 
 **Changes from schema version 1 to version 2.** The version bumps because a closed list gains a value and a field
 goes; the rest is additive. The reason for all of it is D-088: an edge is a row of a narrative's table, not a page,

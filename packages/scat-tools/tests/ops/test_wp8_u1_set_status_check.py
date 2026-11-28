@@ -25,7 +25,7 @@ def test_done_reports_the_errors_the_page_has_with_their_fix(make_vault, snap):
     r = set_status("a", "done", root=root)
     text = str(r)
     assert r.ok and r.unchanged == ("concern/a.md",)  # not a refusal: the status was already done
-    assert "error [SCAT-DONE-FIELD] concern/a.md field `description`" in text
+    assert "error [SCAT-FIELD] concern/a.md field `description`" in text
     assert 'add the line `description: "<one sentence you write>"`' in text
     assert text.endswith("check of concern/a.md: 1 error, 0 warnings")
     assert snap(root) == before  # the check wrote nothing

@@ -20,9 +20,9 @@ C = "concern/safe-handling.md"
 
 @pytest.fixture
 def problem(make_vault):
-    """A done concern with no description: SCAT-DONE-FIELD, which `set-status ... draft` clears."""
+    """A done concern with no description: SCAT-FIELD, which `set-status ... draft` clears."""
     v = vault(make_vault, {C: doc("concern", "Safe handling", description=None)})
-    found = [p for p in check_vault(v).problems if p.rule == "SCAT-DONE-FIELD"]
+    found = [p for p in check_vault(v).problems if p.rule == "SCAT-FIELD"]
     assert len(found) == 1
     return found[0], v.root
 
@@ -52,7 +52,7 @@ def test_a_wrong_exact_command_fails_naming_rule_option_and_command(problem, fre
     p, root = problem
     p = with_command(p, "exact", ["set-status", "safe-handling", "done"])
     with pytest.raises(
-        AssertionError, match=r"SCAT-DONE-FIELD option 1 `scat set-status safe-handling done`"
+        AssertionError, match=r"SCAT-FIELD option 1 `scat set-status safe-handling done`"
     ):
         h.assert_option_works(p, 0, fresh_copy(root))
 
@@ -89,7 +89,7 @@ def test_r1_passes_a_real_report_and_fails_a_malformed_document(problem, monkeyp
     report = check_vault(vault_of(root))
     h.validate_report(report)
     broken = dataclasses.replace(p, severity="fatal")
-    with pytest.raises(AssertionError, match="schema: SCAT-DONE-FIELD"):
+    with pytest.raises(AssertionError, match="schema: SCAT-FIELD"):
         h.validate_report(dataclasses.replace(report, problems=(broken,)))
     # a document-level error: the problem list itself is fine, the document's `ok` is not a boolean
     monkeypatch.setattr(h.scat_tools.CheckResult, "ok", property(lambda self: "yes"))

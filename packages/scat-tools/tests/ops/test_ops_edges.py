@@ -160,17 +160,14 @@ def test_after_set_status_draft_the_record_goes_through(vault):
     assert record_edge("holds", "g", "newc", "done", root=vault).ok
 
 
-def test_record_over_the_cap_creates_nothing(make_vault, snap):
+def test_record_over_the_cap_is_not_refused_and_the_check_warns(make_vault):
     root = make_vault(
         {**CAP3, **{f"stakeholder/g{i}.md": fm("stakeholder", f"G{i}") for i in range(3)}}
     )
-    before = snap(root)
     r = record_edge("holds", "g4", "newc", "story", root=root)
-    assert not r.ok and "cap of 3" in str(r) and "SCAT-CAP" in str(r)
-    assert snap(root) == before
-    assert record_edge(
-        "holds", "g1", "newc", "story", root=root
-    ).ok  # an existing stakeholder is fine
+    assert r.ok and "stakeholder/g4.md" in r.created  # a cap refuses nothing
+    over = [p for p in scat_tools.check(root=root).problems if p.rule == "SCAT-CAP"]
+    assert [(p.severity, p.where) for p in over] == [("warning", "field `caps.stakeholder`")]
 
 
 def test_record_refuses_a_malformed_table_and_says_where(make_vault, snap):
