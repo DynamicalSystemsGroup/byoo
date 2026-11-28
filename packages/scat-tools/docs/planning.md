@@ -3,7 +3,7 @@
 !!! tip "Your next step"
     Cluster the people you expect into stakeholders that fit under your cap.
 
-Planning settles who takes part, in which session, who writes the notes and what participants are told, before the first session. Save your event plan as a plain text file named `plan.txt` in your vault folder, outside the page folders. The check does not read it.
+Planning settles who takes part, in which session, who writes the notes and what participants are told, before the first session. Save your event plan as a plain text file named `plan.txt` in your vault folder, outside the page folders. The check does not read it. See [Roles](roles.md).
 
 A **concern** is something a stakeholder cares about. An **affordance** is something a tool or arrangement lets someone do. The [home page](index.md) defines these and the other two node types.
 

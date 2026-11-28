@@ -51,6 +51,8 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP40 | An audit against the point of SCAT coding: five peer reviews, the ACE synthesis, the final report (D-217) | accepted (D-239) | `WP40.md` |
 | WP41 | The stakeholder, everywhere: group renamed, `[caps]`, one-time migration (D-237) | accepted (D-260) | `WP41.md` |
 | WP42 | The ontology file holds the model only (D-231) | accepted (D-261) | `WP42.md` |
+| WP43 | One rule for each condition, severity by status; four rules cut; caps for every layer as warnings (D-223, D-245, D-246) | accepted (D-262) | `WP43.md` |
+| WP50 | Roles: planning guidance, eight roles, activities by stage (D-234, D-240, D-244) | accepted (D-265); the actant-table pointers moved to WP47 | `WP50.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
