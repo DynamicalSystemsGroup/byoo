@@ -3789,3 +3789,48 @@ choosen in planning and implement in set up. the idea of these caps is to bound 
 caps are not targets, they are upper bounds so we should not increase to reach them. fewer nodes is better".
 Outcome: the template ships `[caps]` stakeholder 6, concern 12, affordance 12, technology 12. The planning guide and the
 cap warning say a cap is an upper bound that encourages synthesis, never a target; fewer nodes is better.
+
+## D-247 | 2026-11-28 | The last mile: what the run covers and how the chief engineer will test it
+
+Asked what could block the autonomous run, the chief engineer answered three questions (typed by the agent).
+
+On who accepts WP30 and WP37: "ace can accept work. my live tests are different work and i will do them when you
+finish your work. i will be doing those tests without your help from the code and documentation. that means i need a
+local preview of the whole docsite. i will clone the 2 repos on my other mac, switch to dev branch, i will need to be
+able to open the documentation site on local host. then i need to follow the documentation to install SCATLAB. i will
+try it out with both claude and inference.coop, then i will pick one of those two chats and code up a personal project
+i have notes on that you know nothing about. success for you is that i am happy enough to give you minor feedback (if
+any at all) to prep for release. in keeping with this do not mix development or testing progress with the delivered
+code or documentation. that just adds extra work to clean it out. you can keep your progress logs in the repo if you
+want as part of work packages or decision logs but write the public facing content as if it were done already
+otherwise we'll never get to done. for areas where we've explicitly deferred work you can write issues for future
+work. that includes detailed documentation and walk throughs for the AI IDE, and Local LLM cases which we've pushed
+off. we stil want to cover them briefly in our docsite but you can remove excess detail and emphasize standards we've
+adopted to make these approaches straightforward."
+
+On keeping `dev` working: "both approaches are available to you. you need to decide based on the blast radius and
+level of effort estimate. you can use you PM logs on work package size and velocity to help decide. the goal here is to
+get to a state i can do my final live tests with a real use case on. I cannot do that if CI is red but i am not telling
+you how to resolve it in advance the situational details will matter"
+
+On what the run covers: "everything. We're going to do a final discussion now of the mission. i will approve mission
+changes if needed. we will cross reference all the work packages against the mission. double check they all have
+compliant scopes and their bounded achievable packages of work will with well defined definitions of done (including
+good and good enough). Your going for the last mile here"
+
+Outcome: the ACE accepts packages, WP30 and WP37 included. The run covers everything outstanding. Public-facing code and
+docs are written as finished: no development or test progress in them (progress stays in work packages and this log).
+Deferred work becomes GitHub issues, including the IDE and local-LLM walkthroughs; the docs cover those paths briefly
+by the standards adopted. The docs site must preview on localhost from a fresh clone of `dev`. The finish line is his
+own test: clone both repos on another Mac, preview the docs, install SCATLAB from them, use Claude and inference.coop,
+and code a real project, with at most minor feedback. Next: the mission, cross-referenced against every package.
+
+## D-248 | 2026-11-28 | WP39 accepted (the ACE, per D-247)
+
+WP39 under amendment 1 landed on `dev` at 6f87821 with CI, Pages and Image green; the template is pinned at b6eeb8f
+(tools 087e733); three fresh reviews, every must-fix fixed; `check_metrics.py --accept WP39` passes (iteration 65).
+The ACE accepts WP39. Carried to later packages: `glossary.yml`'s `account` entry ("A link stands wherever the account
+names a node") contradicts the new rule, `docs/architecture.md` rule 4 and its L-E row, the text-view heading and the
+drawing key for candidates (WP47/WP48); the Monday walkthrough's TABLE-LAYERS fix text in `docs/coding.md` (WP48);
+`SCAT-NOEDGES` firing beside `LINK-NOTINTABLE` (WP43). The divergence tag for D-214 is not set: the merge commits mark
+the change.
