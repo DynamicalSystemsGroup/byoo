@@ -3707,3 +3707,15 @@ i decided and why. i am worried the report you wrote will inadvertently leak wro
 `research/audit/final-report.md` (the decisions and his reasons, quoted; guidance for agents) and marked the readout,
 the command map and the reviews "Background, not direction". He then said (typed by the agent): "Accept WP40".
 `check_metrics.py --accept WP40` passes (iteration 64). Every package from WP40 cites the final report as its direction.
+
+## D-240 | 2026-11-28 | Roles are their own package: planning guidance for the organiser
+
+After WP40's acceptance, the chief engineer said (typed by the agent): "you also need to have a work package for roles:
+roles get responsibilities (project wide), roles get activities by stage. this should be viewed as planning guidance to
+help the organizer assemble the right group of people to perform the scat lifecycle."
+
+Outcome: WP50 (Roles) is split out of WP45. It defines each role's project-wide responsibilities and its activities in
+each stage (including `synthesise`, D-235), as planning guidance the organiser uses to assemble the people for the SCAT
+lifecycle; the organiser is accountable for the whole project and its promises (D-234). The roles he listed in D-234
+are its starting point. WP45 (Lifecycle v2) keeps the stage changes and uses WP50's roles for who decides each move.
+The final report's table is updated to match.
