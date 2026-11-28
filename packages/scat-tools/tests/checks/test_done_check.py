@@ -25,15 +25,15 @@ def test__a_draft_narrative_with_a_bad_end_and_no_description_would_fail_at_done
     }
     v, report = at_done(make_vault, files, DESK)
     assert [(p.rule, p.severity) for p in report.errors] == [
-        ("SCAT-DONE-FIELD", "error"),
-        ("SCAT-DONE-END-NOLINK", "error"),
+        ("SCAT-FIELD", "error"),
+        ("SCAT-END-NOLINK", "error"),
     ]
     assert not report.ok
     # at draft the same page is only warnings
     drafted = check_page(v, DESK)
     assert drafted.ok and [p.rule for p in drafted.problems] == [
-        "SCAT-DRAFT-FIELD",
-        "SCAT-DRAFT-END-NOLINK",
+        "SCAT-FIELD",
+        "SCAT-END-NOLINK",
     ]
     # judged only: nothing is written
     assert "status: draft" in (v.root / DESK).read_text(encoding="utf-8")
@@ -49,22 +49,20 @@ def test__a_node_page_with_no_description_would_fail(make_vault):
     _, report = at_done(
         make_vault, {C: doc("concern", "Safe handling", status="draft", description=None)}, C
     )
-    assert [(p.rule, p.where) for p in report.errors] == [
-        ("SCAT-DONE-FIELD", "field `description`")
-    ]
+    assert [(p.rule, p.where) for p in report.errors] == [("SCAT-FIELD", "field `description`")]
 
 
 def test__a_stub_is_judged_as_done_too(make_vault):
     files = {DESK: narrative(status="stub", timeframe=None, rows=(GHOST,))}
     _, report = at_done(make_vault, files, DESK)
-    assert [p.rule for p in report.errors] == ["SCAT-DONE-FIELD", "SCAT-DONE-END-NOPAGE"]
+    assert [p.rule for p in report.errors] == ["SCAT-FIELD", "SCAT-END-NOPAGE"]
 
 
 def test__a_narrative_with_only_warnings_would_be_set(make_vault):
-    page = narrative(status="draft", account="A [[staff]]. A Briefing came.\n")
+    page = narrative(status="draft", rows=(), account="Nothing here links a page.\n")
     _, report = at_done(make_vault, {DESK: page}, DESK)
     assert report.errors == ()
-    assert [p.rule for p in report.warnings] == ["SCAT-MENTION"]
+    assert [p.rule for p in report.warnings] == ["SCAT-UNCODED"]
     assert report.ok  # a warning does not block
 
 
@@ -73,13 +71,13 @@ def test__a_page_with_an_invalid_status_is_judged_as_done_and_the_status_error_i
 ):
     page = narrative(status="finished", description=None)
     _, report = at_done(make_vault, {DESK: page}, DESK)
-    assert [p.rule for p in report.errors] == ["SCAT-DONE-FIELD", "SCAT-FM-STATUS"]
+    assert [p.rule for p in report.errors] == ["SCAT-FIELD", "SCAT-FM-STATUS"]
 
 
 def test__a_page_with_a_missing_status_is_judged_as_done_and_the_status_error_is_listed(make_vault):
     page = narrative(status=None, rows=(GHOST,))
     _, report = at_done(make_vault, {DESK: page}, DESK)
-    assert [p.rule for p in report.errors] == ["SCAT-FM-REQUIRED", "SCAT-DONE-END-NOPAGE"]
+    assert [p.rule for p in report.errors] == ["SCAT-FM-REQUIRED", "SCAT-END-NOPAGE"]
 
 
 def test__the_vault_wide_errors_are_not_listed_and_the_vault_check_reports_the_cap(make_vault):

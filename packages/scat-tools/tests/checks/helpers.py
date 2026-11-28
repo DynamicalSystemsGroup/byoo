@@ -62,7 +62,7 @@ DESK_ROWS = (
 
 def covered(rows) -> tuple[str, ...]:
     """`rows` and, after them, the rows of the usual desk that join the nodes the default account links: the table
-    is the coding of record, so every node the account links ends a row (SCAT-*-LINK-NOTINTABLE). A pair the
+    is the coding of record, so every node the account links ends a row (SCAT-LINK-NOTINTABLE). A pair the
     given rows already join is not repeated."""
     rows = tuple(rows)
     if not rows:
@@ -110,7 +110,7 @@ def narrative(
 def base() -> dict[str, str]:
     """A small vault with a page of every type, all `done`, and no message from any rule."""
     return {
-        "scat.toml": "attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n",
+        "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
         "stakeholder/staff.md": doc("stakeholder", "Staff"),
         "stakeholder/borrowers.md": doc("stakeholder", "Borrowers"),
         "concern/safe-handling.md": doc("concern", "Safe handling"),
@@ -156,7 +156,11 @@ def vault(make_vault, overrides=None, remove=()):
 def catalogue_severities() -> dict[str, str]:
     """Rule id -> severity, as the catalogue's table in section 3 states them."""
     return dict(
-        re.findall(r"^\| (SCAT-[A-Z-]+) \| (error|warning) \|", CATALOGUE.read_text(), re.MULTILINE)
+        re.findall(
+            r"^\| (SCAT-[A-Z-]+) \| (error|warning|by status) \|",
+            CATALOGUE.read_text(),
+            re.MULTILINE,
+        )
     )
 
 
@@ -181,15 +185,16 @@ def seeded(make_vault, overrides=None, *expected, remove=(), scope="vault", page
     report = run(vault(make_vault, overrides, remove), scope, page)
     assert [p.render() for p in report.problems] == list(expected), "\n" + report.render()
     stated = catalogue_severities()
-    assert all(p.severity == stated[p.rule] for p in report.problems)  # at the catalogue's severity
+    assert all(
+        stated[p.rule] in (p.severity, "by status") for p in report.problems
+    )  # at the catalogue's severity
     return report
 
 
 def pair(stem, status, rest) -> str:
-    """A pair message: the head line `<severity> [SCAT-<DRAFT|DONE>-<stem>] <rest>`, as the narrative's
+    """A by-status message: the head line `<severity> [SCAT-<stem>] <rest>`, as the narrative's
     `status` makes it (a warning while `stub` or `draft`, an error at `done`)."""
-    done = status == "done"
-    return f"{'error' if done else 'warning'} [SCAT-{'DONE' if done else 'DRAFT'}-{stem}] {rest}"
+    return f"{'error' if status == 'done' else 'warning'} [SCAT-{stem}] {rest}"
 
 
 def msg(head: str, *fix: str) -> str:

@@ -3,8 +3,8 @@
     uv run python tests/scripts/rules_without_tests.py
 
 A seeded-defect test is a test function named `test__<rule id, lower case, - as _>__<what is seeded>`
-(the convention in tests/checks/test_coverage.py). A pair (a `SCAT-DRAFT-X` and a `SCAT-DONE-X`) has one seed set
-run at each status, so its tests carry the DRAFT id and cover both. This reads the catalogue's section 3 table and
+(the convention in tests/checks/test_coverage.py). A rule whose severity follows status has one seed set run at each
+status, so its tests cover it at all of them. This reads the catalogue's section 3 table and
 the test files' function names (no test is run), prints one id per line, and exits 1 when any is listed.
 """
 
@@ -20,7 +20,7 @@ TESTS = ROOT / "tests"
 
 def catalogue_ids() -> list[str]:
     text = CATALOGUE.read_text(encoding="utf-8")
-    return re.findall(r"^\| (SCAT-[A-Z-]+) \| (?:error|warning) \|", text, re.MULTILINE)
+    return re.findall(r"^\| (SCAT-[A-Z-]+) \| (?:error|warning|by status) \|", text, re.MULTILINE)
 
 
 def seeded_ids() -> set[str]:
@@ -36,9 +36,7 @@ def seeded_ids() -> set[str]:
 
 def rules_without_tests() -> list[str]:
     have = seeded_ids()
-    return [
-        i for i in catalogue_ids() if i not in have and i.replace("-DONE-", "-DRAFT-") not in have
-    ]
+    return [i for i in catalogue_ids() if i not in have]
 
 
 def main() -> int:

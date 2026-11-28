@@ -49,7 +49,7 @@ def test_coding_guide_shows_contributor_pages_and_the_field():
     assert "Contributor pages and `attributed_to`" in headings(text)
     assert 'attributed_to: ["[[ada-quill]]"]' in text
     assert "scat stub ada-quill --type contributor" in text
-    for rule in ("SCAT-DRAFT-ATTR", "SCAT-DONE-ATTR", "SCAT-ATTR-DISALLOWED"):
+    for rule in ("SCAT-ATTR", "SCAT-ATTR", "SCAT-ATTR-DISALLOWED"):
         assert rule in text, rule
     assert "scat attribution" in text and "reference/cli.md" in text
 

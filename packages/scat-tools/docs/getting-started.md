@@ -136,10 +136,9 @@ no problems
 
 ### Two things the tools do that may surprise you
 
-`scat.toml` is required. It sits in the vault folder and holds two settings: `stakeholder` under `[caps]`, the cap on stakeholders, and
-`attribution`, the vault's attribution mode (`required`, `optional` or `disallowed`). The template sets the cap to 6 and the
-mode to `disallowed`; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. The person who set up your tools changes these two settings (you, if you set them up
-yourself). If either setting is missing, the check reports an error (`SCAT-CAP-CONFIG` or `SCAT-MODE-CONFIG`). If the whole file is missing, you are probably in the wrong folder, or the file
+`scat.toml` is required. It sits in the vault folder and holds the vault's settings: `attribution`, the vault's attribution mode (`required`, `optional` or `disallowed`), and the `[caps]` table, the most nodes the plan expects in each layer (`stakeholder`, `concern`, `affordance` and `technology`). The template sets the mode to
+`disallowed` and the caps to 6, 12, 12 and 12; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. A cap is an upper bound and a planning figure, never a target, and a layer over its cap gets a warning, not an error. The person who set up your tools changes these settings (you, if you set them up
+yourself). If the mode is missing, the check reports an error (`SCAT-MODE-CONFIG`), and so it does for a cap that is not a whole number of 1 or more (`SCAT-CAP-CONFIG`). If the whole file is missing, you are probably in the wrong folder, or the file
 was deleted. In a wrong (empty) folder the check ends with `1 error, 0 warnings`:
 
 ```text
@@ -196,7 +195,7 @@ no problems
 ```
 
 If you already added narratives of your own, `git rm` leaves them where they are, and `scat check` prints a
-`SCAT-DRAFT-FIELD` warning for each of those pages that is still a draft, then `0 errors` and the number of warnings. That is correct: warnings do not block you.
+`SCAT-FIELD` warning for each of those pages that is still a draft, then `0 errors` and the number of warnings. That is correct: warnings do not block you.
 
 `git rm` has already staged the removal of the example pages. Save it as a commit, so your vault keeps the change. `git commit` saves what is staged, and nothing else, so pages and files of your own are not swept in:
 
@@ -216,8 +215,8 @@ one narrative is coded, you have seen its fingerprint, and it is `done`. Nothing
 The commands below show your names in capitals: `NARRATIVE`, `STAKEHOLDER`, `CONCERN` and `AFFORDANCE`. Replace each with a
 name of your own before you run the line. The pages and outputs show a made-up account, `saturday-at-the-tool-library`,
 a Saturday at a community tool library, so you can see what each step looks like. A name is lower-case letters,
-digits and single hyphens, so a command run with a capitalised name is refused and nothing is written. Your vault holds at most the number of stakeholders that `scat.toml` allows (6 in the
-template), so name a broad stakeholder such as `workshop-participants`, never a person.
+digits and single hyphens, so a command run with a capitalised name is refused and nothing is written. Your vault's stakeholders stay within the cap that `scat.toml` sets (6 in the
+template; a layer over its cap gets a warning), so name a broad stakeholder such as `workshop-participants`, never a person.
 
 **1. Set up.** Do steps 1 to 5 above: create your private repository, run `uv sync`, run `uv run scat check`, open the
 folder in Obsidian, and remove the example. Stay in your vault folder in Terminal for everything below.

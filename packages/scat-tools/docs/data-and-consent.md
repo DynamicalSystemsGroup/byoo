@@ -12,7 +12,7 @@ quotes the field notes carries that text into the vault, and the answers for the
 ## What the tool does
 
 - The four layers name stakeholders, never individuals. The cap on stakeholders, set in `scat.toml` by the person who set up
-  your tools, is enforced: the tool refuses a stakeholder page beyond it.
+  your tools, is checked: the check warns when the vault holds more stakeholder pages than the cap.
 - Whether a narrative names the people it is attributed to is the vault's attribution mode, also set in `scat.toml`
   and enforced. See [Attribution mode](#attribution-mode).
 - The `scat` commands read and write the vault folder and make no network calls. They do not read the field notes.

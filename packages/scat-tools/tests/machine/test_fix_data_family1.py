@@ -88,17 +88,17 @@ CASES = [
         (),
     ),
     ("name-by-hand", "SCAT-NAME", {"concern/Привет.md": H.doc("concern", "Привет")}, ()),
-    ("done-field-description", "SCAT-DONE-FIELD", {C: H.doc("concern", "S", description=None)}, ()),
-    ("done-field-timeframe", "SCAT-DONE-FIELD", {D: H.narrative(timeframe=None)}, ()),
+    ("done-field-description", "SCAT-FIELD", {C: H.doc("concern", "S", description=None)}, ()),
+    ("done-field-timeframe", "SCAT-FIELD", {D: H.narrative(timeframe=None)}, ()),
     (
         "draft-field-description",
-        "SCAT-DRAFT-FIELD",
+        "SCAT-FIELD",
         {C: H.doc("concern", "S", status="draft", description=None)},
         (),
     ),
     (
         "draft-field-timeframe",
-        "SCAT-DRAFT-FIELD",
+        "SCAT-FIELD",
         {D: H.narrative(status="stub", timeframe=None)},
         (),
     ),
@@ -119,33 +119,12 @@ CASES = [
     ("cap-config-missing", "SCAT-CAP-CONFIG", {}, ("scat.toml",)),
     ("cap-config-toml", "SCAT-CAP-CONFIG", {"scat.toml": "[caps]\nstakeholder = \n"}, ()),
     (
-        "cap-config-key",
-        "SCAT-CAP-CONFIG",
-        {"scat.toml": "attribution = 'disallowed'\nother = 1\n"},
-        (),
-    ),
-    (
         "cap-config-bad",
         "SCAT-CAP-CONFIG",
         {"scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 0\n"},
         (),
     ),
-    (
-        "suggest-config",
-        "SCAT-SUGGEST-CONFIG",
-        {
-            "scat.toml": "attribution = 'disallowed'\nlink_suggestions = 1\n\n[caps]\nstakeholder = 3\n"
-        },
-        (),
-    ),
     ("old-shape", "SCAT-OLD-SHAPE", {"index/group.base": "filters:\n"}, ()),
-    ("mention", "SCAT-MENTION", {C: H.doc("concern", "S", body="\nNeeds a briefing.\n")}, ()),
-    (
-        "mention-name",
-        "SCAT-MENTION",
-        {C: H.doc("concern", "S", body="\nOpen booking-app now.\n")},
-        (),
-    ),
 ]
 
 
@@ -184,14 +163,6 @@ def test_edit_branches_carry_the_value_to_write(make_vault):
     assert (e.action, e.file, e.to) == ("rename-file", "concern/Bad Name.md", "concern/bad-name.md")
     e = only(make_vault, "kind-choice").fix_data.options[2].edits[0]
     assert (e.action, e.file, e.field) == ("delete-field", D, "kind")
-    e = only(make_vault, "mention").fix_data.options[0].edits[0]
-    assert (e.action, e.find, e.replace, e.line, e.column) == (
-        "replace-text",
-        "briefing",
-        "[[briefing]]",
-        8,
-        9,
-    )
 
 
 def test_the_rename_edits_the_links_that_meant_the_page(make_vault):

@@ -31,8 +31,15 @@ DEFAULT_TEMPLATES_FOLDER = "templates"
 # The attribution modes (section 10): a vault declares one in `scat.toml`, key `attribution`.
 ATTRIBUTION_KEY = "attribution"
 CAPS_TABLE = "caps"  # the `scat.toml` table that holds the expected count of each layer
-CAP_KEY = "stakeholder"  # its entry for the stakeholder layer
-CAP_FIELD = f"{CAPS_TABLE}.{CAP_KEY}"  # the entry as the checks and fixes name it
+CAP_KEY = "stakeholder"  # its entry for the stakeholder layer (the one the old shape moved)
+CAP_LAYERS = TBOX.layers  # the layers that may have a cap: its entries are named for them
+
+
+def cap_field(layer: str) -> str:
+    """A layer's entry of the `[caps]` table as the checks and fixes name it: `caps.concern`."""
+    return f"{CAPS_TABLE}.{layer}"
+
+
 MODES = ("required", "optional", "disallowed")
 
 # The link field that names a narrative's contributors, and the page type it links (the TBox's).
@@ -93,15 +100,16 @@ class Page:
 
 @dataclass(frozen=True)
 class VaultConfig:
-    """`scat.toml` (section 10). `problem` is None when the cap is a usable value; the attribution mode
-    has its own fields."""
+    """`scat.toml` (section 10). `problem` is None when the file is read and its `[caps]` table is a table (or
+    absent); a cap is optional, so a layer with no entry has no cap. The attribution mode has its own fields."""
 
-    problem: str | None  # "missing", "invalid-toml", "key-missing" or "bad-value"
+    problem: str | None  # "missing", "invalid-toml" or "bad-value" (`caps` is not a table)
     detail: str | None  # the parser's reason (invalid-toml); the value as TOML shows it (bad-value)
-    cap: int | None  # the `stakeholder` entry of `[caps]` when usable
+    caps: dict[str, int] = field(default_factory=dict)  # layer -> its usable entry of `[caps]`
+    caps_bad: dict[str, str] = field(
+        default_factory=dict
+    )  # layer -> its entry as TOML shows it, when unusable
     templates_folder: str = DEFAULT_TEMPLATES_FOLDER  # vault-relative folder the reader skips
-    link_suggestions: bool = False  # true turns SCAT-MENTION on
-    link_suggestions_bad: str | None = None  # the value as TOML shows it when it is not a boolean
     attribution: str | None = None  # the attribution mode (one of MODES) when declared and known
     attribution_problem: str | None = (
         None  # "key-missing" or "bad-value"; None when usable, or no file
@@ -334,32 +342,43 @@ def _read_page(path: Path, rel: str) -> Page | None:
 def _read_config(root: Path) -> VaultConfig:
     file = root / "scat.toml"
     if not file.is_file():
-        return VaultConfig("missing", None, None)
+        return VaultConfig("missing", None)
     try:
         data = tomllib.loads(file.read_bytes().decode("utf-8", errors="replace"))
     except tomllib.TOMLDecodeError as e:
-        return VaultConfig("invalid-toml", str(e), None)
+        return VaultConfig("invalid-toml", str(e))
     folder = data.get("templates_folder")
     if not isinstance(folder, str) or not folder.strip("/ "):
         folder = DEFAULT_TEMPLATES_FOLDER
     folder = folder.strip("/ ")
-    suggest = data.get("link_suggestions", False)
-    extra = (suggest, None) if isinstance(suggest, bool) else (False, repr(suggest))
+    mode: dict[str, Any] = {
+        "attribution": None,
+        "attribution_problem": None,
+        "attribution_detail": None,
+    }
     if ATTRIBUTION_KEY not in data:
-        extra += (None, "key-missing", None)
+        mode["attribution_problem"] = "key-missing"
     elif isinstance(data[ATTRIBUTION_KEY], str) and data[ATTRIBUTION_KEY] in MODES:
-        extra += (data[ATTRIBUTION_KEY], None, None)
+        mode["attribution"] = data[ATTRIBUTION_KEY]
     else:
-        extra += (None, "bad-value", repr(data[ATTRIBUTION_KEY]))
+        mode["attribution_problem"], mode["attribution_detail"] = (
+            "bad-value",
+            repr(data[ATTRIBUTION_KEY]),
+        )
     caps = data.get(CAPS_TABLE)
     if CAPS_TABLE in data and not isinstance(caps, dict):
-        return VaultConfig("bad-value", repr(caps), None, folder, *extra)
-    if not caps or CAP_KEY not in caps:
-        return VaultConfig("key-missing", None, None, folder, *extra)
-    value = caps[CAP_KEY]
-    if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
-        return VaultConfig(None, None, value, folder, *extra)
-    return VaultConfig("bad-value", repr(value), None, folder, *extra)
+        return VaultConfig("bad-value", repr(caps), templates_folder=folder, **mode)
+    usable: dict[str, int] = {}
+    bad: dict[str, str] = {}
+    for layer in CAP_LAYERS:
+        if layer not in (caps or {}):
+            continue
+        value = caps[layer]
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 1:
+            usable[layer] = value
+        else:
+            bad[layer] = repr(value)
+    return VaultConfig(None, None, usable, bad, folder, **mode)
 
 
 def read_mode(root: str | Path) -> str | None:

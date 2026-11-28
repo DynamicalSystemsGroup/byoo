@@ -63,7 +63,7 @@ and a `text`. `options` are alternatives unless `sequence` is true: steps in ord
 
 - `exact` carries a `command`, `edits` or both; `advisory` and `manual` carry neither.
 - `slot` has an `author_slot` on an edit or on its `command`: the placeholder to replace, never written. Or it
-  chooses among exact values (no `author_slot`), e.g. the missing `timeframe` of a page (SCAT-DONE-FIELD). An option
+  chooses among exact values (no `author_slot`), e.g. the missing `timeframe` of a page (SCAT-FIELD). An option
   may only add (a suggestion you confirm) without clearing the problem on its own; read its `text`.
 
 Edits are computed from the file as checked. A `set-field` carries the whole new value, so two fixes for one field do

@@ -1,4 +1,4 @@
-"""WP11-U5: the fixes of the table rules (SCAT-*-TABLE-*) are typed data that match their text, and the exact options
+"""WP11-U5: the fixes of the table rules (SCAT-TABLE-*) are typed data that match their text, and the exact options
 that carry edits clear their problem when applied (see fixcases.verify): the line, the column and the `find` of every
 edit, the right-to-left escapes of a row with extra cells, the line break that adds a separator row, the whole row line
 of an empty cell, and the guarded `delete-line`."""
@@ -21,8 +21,7 @@ def with_section(status, section):
 
 CASES = []
 for stem, status in (("DRAFT", "draft"), ("DONE", "done")):
-    t = f"SCAT-{stem}-TABLE-"
-    again = f"\n## Edges told\n\n{H.HEADER}\n{H.SEP}\n{GOOD}\n"
+    t = "SCAT-TABLE-"
     CASES += [
         (
             f"{stem}-header-order",
@@ -124,20 +123,6 @@ for stem, status in (("DRAFT", "draft"), ("DONE", "done")):
             with_rows(status, R("holds", "staff", "self-checkout")),
             (),
         ),
-        (f"{stem}-second-heading", t + "SECOND", with_section(status, H.table(GOOD) + again), ()),
-        (
-            f"{stem}-second-table",
-            t + "SECOND",
-            with_section(status, H.table(GOOD) + f"\n{H.HEADER}\n{H.SEP}\n{GOOD}\n"),
-            (),
-        ),
-        (f"{stem}-duplicate", t + "DUPLICATE", with_rows(status, GOOD, GOOD), ()),
-        (
-            f"{stem}-duplicate-note",
-            t + "DUPLICATE",
-            with_rows(status, GOOD, R("holds", "staff", "safe-handling", "said twice")),
-            (),
-        ),
     ]
 
 
@@ -192,21 +177,3 @@ def test_the_swap_and_the_retype_edit_the_cells_at_their_columns(make_vault):
     )
     e = only(make_vault, "DONE-layers-retype").fix_data.options[0].edits[0]
     assert (e.line, e.column, e.find, e.replace) == (16, 23, "holds", "is addressed by")
-
-
-def test_a_second_heading_has_a_slot_option_and_a_second_table_only_an_advisory_one(make_vault):
-    p = only(make_vault, "DRAFT-second-heading")
-    assert [o.kind for o in p.fix_data.options] == ["advisory", "slot"]
-    e = p.fix_data.options[1].edits[0]
-    assert (e.find, e.replace, e.author_slot) == (
-        "## Edges told",
-        "## <heading you choose>",
-        "<heading you choose>",
-    )
-    p = only(make_vault, "DONE-second-table")
-    assert [o.kind for o in p.fix_data.options] == ["advisory"] and p.fix_data.kind == "advisory"
-
-
-def test_a_duplicate_is_deleted_by_a_delete_line_guarded_by_the_row(make_vault):
-    e = only(make_vault, "DRAFT-duplicate").fix_data.options[0].edits[0]
-    assert (e.action, e.line, e.find) == ("delete-line", 17, GOOD)

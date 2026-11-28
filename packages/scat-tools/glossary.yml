@@ -234,9 +234,10 @@ entries:
   - term: cap
     section: plan
     definition: >-
-      The most stakeholders one vault may hold, set in `scat.toml`.
-      The organiser chooses it, so that few, broad stakeholders cannot point to one person.
-    example: The cap is 3, so a fourth stakeholder is refused.
+      The most nodes the plan expects in one layer of a vault, set for each layer in the caps table of `scat.toml`.
+      The organiser chooses it in planning. It is an upper bound and a planning figure, never a target: fewer nodes is
+      better, and a layer over its cap gets a warning, not a refusal.
+    example: The stakeholder cap is 3, so a fourth stakeholder gets a warning.
     formal: Authored in SCAT
   - term: coding path
     section: plan

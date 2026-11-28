@@ -6,7 +6,7 @@ quoted byte for byte in the catalogue.
 
 `disallowed`: any `attributed_to` on a narrative and any contributor page is an error at every status
 (SCAT-ATTR-DISALLOWED). `required`: a narrative with no entry gets a warning before `done`, an error at `done`
-(SCAT-DRAFT-ATTR, SCAT-DONE-ATTR). `optional`: both allowed, nothing required. In the two modes that allow them, each
+(SCAT-ATTR). `optional`: both allowed, nothing required. In the two modes that allow them, each
 entry must be a link to a contributor page (SCAT-ATTR-LINK). A vault with no usable mode gets only SCAT-MODE-CONFIG:
 these rules say nothing until the mode is known. Nothing here is read at any other mode: the three are disjoint.
 """
@@ -93,11 +93,11 @@ def attr_disallowed(ctx: Ctx, page: Page):
 def attr_missing(ctx: Ctx, page: Page):
     if not mode_of(ctx, page, "required"):
         return []
-    rule = ctx.pair(page, "ATTR")
+    rule = ctx.by_status(page, "SCAT-ATTR")
     found = entries(page)
     if rule is None or found is None or found:
         return []  # not judged, or the shape (SCAT-FM-SHAPE) is wrong, or a contributor is named
-    done = rule.startswith("SCAT-DONE")
+    done = ctx.status_of(page) == "done"
     slot = "<a contributor page you link>"
     edit = fixes.put_field(
         ctx,

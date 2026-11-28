@@ -71,4 +71,4 @@ def test__scat_noedges__a_coded_narrative_with_only_an_account_link_has_the_link
     page = narrative(account="Only the [[staff]] spoke.\n", section="")
     r = report_of(make_vault, {DESK: page})
     # it tells no edge (a warning), and the account's link is no row end (an error at `done`)
-    assert not r.ok and rules_of(r) == ["SCAT-NOEDGES", "SCAT-DONE-LINK-NOTINTABLE"]
+    assert not r.ok and rules_of(r) == ["SCAT-NOEDGES", "SCAT-LINK-NOTINTABLE"]

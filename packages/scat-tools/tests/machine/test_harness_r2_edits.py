@@ -22,7 +22,7 @@ EDIT = Edit("set-field", C, field="status", value="draft")
 @pytest.fixture
 def problem(make_vault):
     v = vault(make_vault, {C: doc("concern", "Safe handling", description=None)})
-    found = [p for p in check_vault(v).problems if p.rule == "SCAT-DONE-FIELD"]
+    found = [p for p in check_vault(v).problems if p.rule == "SCAT-FIELD"]
     assert len(found) == 1
     return found[0], v.root
 

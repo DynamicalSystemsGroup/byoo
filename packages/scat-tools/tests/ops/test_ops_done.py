@@ -36,13 +36,13 @@ def test_a_draft_with_an_end_that_is_no_link_and_no_description_is_refused_and_u
     assert not r.ok and snap(root) == before
     (ref,) = r.refused
     assert ref.rule == "SCAT-DONE-REFUSED" and ref.subject == "narrative/n.md"
-    assert {p.rule for p in ref.problems} == {"SCAT-DONE-FIELD", "SCAT-DONE-END-NOLINK"}
+    assert {p.rule for p in ref.problems} == {"SCAT-FIELD", "SCAT-END-NOLINK"}
     assert all(p.severity == "error" for p in ref.problems)
     text = str(r)
     assert text.startswith(
         "refused [SCAT-DONE-REFUSED] narrative/n.md: 3 error(s) would stand at status done; status unchanged\n"
     )
-    assert "  error [SCAT-DONE-FIELD] narrative/n.md field `description`" in text
+    assert "  error [SCAT-FIELD] narrative/n.md field `description`" in text
     assert text.endswith(
         "  Fix, choose one:\n"
         "    1. fix the problems above, then run `scat set-status n done` again\n"
@@ -69,22 +69,19 @@ def test_a_node_page_with_no_description_is_refused(make_vault, snap):
     root = make_vault({"concern/a.md": fm("concern", "A")})
     before = snap(root)
     r = set_status("a", "done", root=root)
-    assert not r.ok and "SCAT-DONE-FIELD" in str(r) and snap(root) == before
+    assert not r.ok and "SCAT-FIELD" in str(r) and snap(root) == before
 
 
 def test_a_narrative_with_only_warnings_at_done_is_set(make_vault):
     root = make_vault(
         {
-            "scat.toml": "attribution = 'disallowed'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n",
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
             "concern/quick.md": fm("concern", "Quick checkout", "done", DESC),
             "narrative/n.md": fm("narrative", "N", "draft", NARR_OK, "A quick checkout here.\n"),
         }
     )
     # the narrative links no node page: SCAT-UNCODED (WP21-G2) is a warning too
-    assert [p.rule for p in scat_tools.check("n", root=root).problems] == [
-        "SCAT-UNCODED",
-        "SCAT-MENTION",
-    ]
+    assert [p.rule for p in scat_tools.check("n", root=root).problems] == ["SCAT-UNCODED"]
     assert set_status("n", "done", root=root).ok
 
 

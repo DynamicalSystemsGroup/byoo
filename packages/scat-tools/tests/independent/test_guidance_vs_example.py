@@ -11,7 +11,7 @@ What the tool can say, and what it cannot:
   expressible as a rule. The gap is flagged, and the tests below do not pretend otherwise (see the last test: an
   example inside a code fence, which is where a document's examples live, is never read).
 - It can say the nearest thing: where a vault's own pages are the example, a file name that is not the legal id
-  (SCAT-NAME) and a link that is not the exact id (SCAT-LINK-DANGLING-BODY, SCAT-*-END-NOPAGE), each with the fix
+  (SCAT-NAME) and a link that is not the exact id (SCAT-LINK-DANGLING-BODY, SCAT-END-NOPAGE), each with the fix
   that makes the example follow the guidance. Those are tested here, and the contract's own examples are run through
   the tool, which is the check that the written guidance and its examples agree.
 """
@@ -77,9 +77,9 @@ def test_example_row_ends_that_are_not_ids_are_mismatches_with_a_fix_to_the_id(m
     v = make_base("done")
     v.write("stakeholder/tool-borrowers.md", page_text("stakeholder", "Tool borrowers"))
     v.edit(NF, "| [[borrowers]] | holds", "| [[Tool Borrowers]] | holds")
-    # (the account's link to borrowers has no row end now: SCAT-*-LINK-NOTINTABLE, not this test's subject)
+    # (the account's link to borrowers has no row end now: SCAT-LINK-NOTINTABLE, not this test's subject)
     (p,) = [q for q in v.check() if "LINK-NOTINTABLE" not in q.rule]
-    assert (p.rule, p.severity, p.where) == ("SCAT-DONE-END-NOPAGE", "error", "row 1 cell `from`")
+    assert (p.rule, p.severity, p.where) == ("SCAT-END-NOPAGE", "error", "row 1 cell `from`")
     assert "[[tool-borrowers]]" in p.fix_text
 
 
@@ -93,7 +93,7 @@ def test_example_that_does_neither_gets_both_kinds_of_message(make_base):
         "| [[borrowers]] | holds | [[Safe tool use]]",
     )
     rules = sorted(p.rule for p in v.check() if "LINK-NOTINTABLE" not in p.rule)
-    assert rules == ["SCAT-DONE-END-NOPAGE", "SCAT-NAME"]
+    assert rules == ["SCAT-END-NOPAGE", "SCAT-NAME"]
 
 
 def test_the_guidance_itself_is_not_something_the_tool_can_contradict(make_base):

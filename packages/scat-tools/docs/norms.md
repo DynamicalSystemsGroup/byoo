@@ -19,17 +19,14 @@ narratives, which you read in the layered view.
 
 *A norm, resting on one rule.* You may link a node wherever the account names it, and you should when the name
 matters to the story. A link adds no edge; only a row of the `Edges told` table does. The nodes the account links are a
-subset of the nodes the table holds: a link in the account to a node no row ends at is reported (SCAT-DRAFT-LINK-NOTINTABLE,
-a warning at `stub` and `draft`; SCAT-DONE-LINK-NOTINTABLE, an error at `done`), so a node is declared by a row, not by a link.
+subset of the nodes the table holds: a link in the account to a node no row ends at is reported (SCAT-LINK-NOTINTABLE, a
+warning at `stub` and `draft` and an error at `done`), so a node is declared by a row, not by a link.
 A row end need not be linked in the account.
-
-When the account names a node page in plain text, the tool can suggest the link (SCAT-MENTION). That is a warning, and
-it shows only when `scat.toml` sets `link_suggestions = true`. Taking a suggestion is your choice.
 
 ## Descriptions
 
 *A rule and a norm.* The rule: `description` is silent at `stub`, a warning at `draft` and an error at `done`
-(SCAT-DRAFT-FIELD, SCAT-DONE-FIELD). The error is intended, like a required commit message: it makes you say what the
+(SCAT-FIELD). The error is intended, like a required commit message: it makes you say what the
 page is in a sentence before you sign it off.
 
 The norm: keep the description brief, and do not repeat the account. It says what the page is for, not what happened
@@ -71,7 +68,7 @@ authority; it may not set `done` (`contracts/assistant.md`, A7).
 
 Whether a narrative names its contributors is set by the vault's attribution mode (`attribution` in `scat.toml`). In
 required mode a narrative names its contributors: it links a contributor page in its `attributed_to` field, which is a
-warning to lack before `done` (SCAT-DRAFT-ATTR) and an error at `done` (SCAT-DONE-ATTR). In disallowed mode no
+warning to lack before `done` and an error at `done` (SCAT-ATTR). In disallowed mode no
 narrative names a contributor and the vault holds no contributor page (SCAT-ATTR-DISALLOWED). In optional mode a
 narrative may name its contributors or not, and nothing is required.
 
@@ -87,16 +84,14 @@ column of the status table is an error before `done`.
 *A rule.* `scat set-status <page-name> done` judges the page as it would stand at `done`, and refuses while any error
 would stand (SCAT-DONE-REFUSED); it writes nothing then. Warnings do not block. These are the errors to clear:
 
-- Every page: `status` and `title` present (SCAT-FM-REQUIRED), and a `description` (SCAT-DONE-FIELD). A legal, unique
+- Every page: `status` and `title` present (SCAT-FM-REQUIRED), and a `description` (SCAT-FIELD). A legal, unique
   file name (SCAT-NAME), single-string text fields (SCAT-FM-SHAPE) and no link to a page that does not exist
   (SCAT-LINK-DANGLING-BODY) are errors at every status, so they must also be right.
-- A narrative: `timeframe` set to `past`, `future` or `mixed` (SCAT-DONE-FIELD, SCAT-FM-TIMEFRAME). `kind`, if
+- A narrative: `timeframe` set to `past`, `future` or `mixed` (SCAT-FIELD, SCAT-FM-TIMEFRAME). `kind`, if
   present, must be in its value set (SCAT-FM-KIND).
 - A narrative's `Edges told` table, if it has one: each problem the table has at `draft` as a warning is an error at
-  `done` (SCAT-DONE-TABLE-HEADER, SCAT-DONE-TABLE-ROW, SCAT-DONE-TABLE-TYPE, SCAT-DONE-TABLE-LAYERS,
-  SCAT-DONE-TABLE-SECOND, SCAT-DONE-TABLE-DUPLICATE). Each end of a row must be exactly one link to a node page that
-  exists (SCAT-DONE-END-NOLINK, SCAT-DONE-END-NOPAGE, SCAT-DONE-END-NOTNODE). Each node the account links must be an
-  end of a row (SCAT-DONE-LINK-NOTINTABLE); a row end need not be linked in the account.
+  `done` (SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS). Each end of a row must be exactly
+  one link to a node page that exists (SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE). Each node the account
+  links must be an end of a row (SCAT-LINK-NOTINTABLE); a row end need not be linked in the account.
 
-Not needed at `done`: a link, an edge, a row, or a clean mention check. These give warnings only (SCAT-UNCODED,
-SCAT-NOEDGES, SCAT-MENTION).
+Not needed at `done`: a link, an edge or a row. These give warnings only (SCAT-UNCODED, SCAT-NOEDGES).

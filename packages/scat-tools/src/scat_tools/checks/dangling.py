@@ -1,4 +1,4 @@
-"""Links that reach no page: SCAT-LINK-DANGLING-BODY here, and the repairs SCAT-*-END-NOPAGE shares.
+"""Links that reach no page: SCAT-LINK-DANGLING-BODY here, and the repairs SCAT-END-NOPAGE shares.
 
 Three variants share the id (catalogue, SCAT-LINK-DANGLING-BODY): (a) a legal name and no such file; (b) a legal
 name for which a Markdown file exists that has no `type`; (c) a name that is not legal.
@@ -49,13 +49,6 @@ def classify(ctx: Ctx, target: str) -> Dangle | None:
     if other:
         reason += f"; {other} exists but is not a page"
     return Dangle("c", reason)
-
-
-def cap_note(ctx: Ctx) -> str:
-    return (
-        f"(the vault is at its cap of {ctx.vault.config.cap} stakeholders, so a new stakeholder "
-        "page would break SCAT-CAP; choose an existing stakeholder)"
-    )
 
 
 def typeless_edit(ctx: Ctx, path: str, type_key: str, name: str) -> FixOption:
@@ -120,19 +113,14 @@ def inferred_types(ctx: Ctx, name: str) -> tuple[list[str], bool]:
     return [*NODE_TYPES, NARRATIVE], False  # the types `scat stub` makes: never a contributor page
 
 
-def creations(ctx: Ctx, name: str, types: list[str]) -> tuple[list[FixOption], list[str]]:
-    """What creates a page `name`: one option per type, and the notes (the cap withholds a stakeholder)."""
-    notes = []
-    types = list(types)
-    if NODE_TYPES[0] in types and ctx.at_cap:
-        types.remove(NODE_TYPES[0])
-        notes.append(cap_note(ctx))
+def creations(ctx: Ctx, name: str, types: list[str]) -> list[FixOption]:
+    """What creates a page `name`: one option per type."""
     if name in ctx.typeless:
-        return [typeless_edit(ctx, ctx.typeless[name], k, name) for k in types], notes
+        return [typeless_edit(ctx, ctx.typeless[name], k, name) for k in types]
     return [
         fixes.run_option(fixes.stub(name, k), suffix=f" to create {article(k)} {k} page")
         for k in types
-    ], notes
+    ]
 
 
 def repairs(
@@ -163,9 +151,7 @@ def repairs(
     if d.kind in ("a", "b"):
         if near and fits(near):
             opts.append(swap(near))
-        made, more = creations(ctx, target, types)
-        opts += made
-        notes += more
+        opts += creations(ctx, target, types)
     else:
         names = [n for n in dict.fromkeys([near, derive(ctx, target)]) if n]
         if not names:
@@ -175,9 +161,7 @@ def repairs(
                 if fits(n):
                     opts.append(swap(n))
             elif n in ctx.typeless or n.lower() not in ctx.taken:
-                made, more = creations(ctx, n, types)
-                opts += [then(swap(n), m) for m in made]
-                notes += more
+                opts += [then(swap(n), m) for m in creations(ctx, n, types)]
     return opts, notes
 
 
@@ -196,7 +180,7 @@ def link_dangling_body(ctx: Ctx, page: Page):
     ends = ctx.row_ends(page)
     for link in page.body_links:
         if (link.line, link.column) in ends and ctx.is_narrative(page):
-            continue  # a row end: SCAT-*-END-NOPAGE grades it
+            continue  # a row end: SCAT-END-NOPAGE grades it
         d = classify(ctx, link.target)
         if d is None:
             continue

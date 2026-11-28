@@ -50,7 +50,7 @@ The example codes one narrative in the template vault, `groups-under-a-cap-pitch
 
     ```text
     attribution mode: disallowed
-    warning [SCAT-DRAFT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:23:39 row 3 cell `to`: [[anonymit]] does not reach a page (no page is named anonymit)
+    warning [SCAT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:23:39 row 3 cell `to`: [[anonymit]] does not reach a page (no page is named anonymit)
       Fix, choose one:
         1. replace `[[anonymit]]` with `[[anonymity]]`
         2. run `scat stub anonymit --type concern` (REPL: `scat_tools.stub("anonymit", type="concern")`) to create a concern page
@@ -88,7 +88,7 @@ The rest of this page is the reference for every step above: what the pages are,
 - A vault set up as in [Getting started](getting-started.md): the folder holds `scat.toml`, and `uv sync` has run. For a trial, a plain clone of the template works with no sign-in: `git clone https://github.com/DynamicalSystemsGroup/scat-template`. In Terminal, go into the vault folder with `cd` and its name (for a clone, `cd scat-template`) before any `uv` command.
 - Obsidian 1.9 or later, with the vault open. The index pages are Obsidian Bases, which older versions do not show.
 - Field notes from a session, as in [Facilitating scenarios](facilitate-scenarios.md) or [Facilitating architectures](facilitate-architectures.md). In hand, you need a few plain sentences of notes, written as they were told.
-- Your stakeholders, planned in the [planning guide](planning.md) and named by role. A stakeholder is a role, never a person: the vault holds at most the cap of stakeholders set in `scat.toml`.
+- Your stakeholders, planned in the [planning guide](planning.md) and named by role. A stakeholder is a role, never a person: the check warns when the vault holds more stakeholders than the cap set in `scat.toml`.
 - To follow along, type the commands in a copy of the template vault, so you lose nothing. The worked example is a small community tool library.
 
 ## What the pages are
@@ -173,7 +173,7 @@ The check does not fault an unfinished page. It notes, as a warning, what `done`
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: disallowed
-warning [SCAT-DRAFT-FIELD] narrative/saturday-at-the-tool-library.md field `timeframe`: missing (required once the page is done)
+warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `timeframe`: missing (required once the page is done)
   Fix, choose one before you set status: done:
     1. replace the line `timeframe:` with `timeframe: past` (author)
     2. replace the line `timeframe:` with `timeframe: future` (author)
@@ -210,22 +210,13 @@ The check shows the to-do for the `description`, and says the page is still left
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: disallowed
-warning [SCAT-DRAFT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
+warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
   Fix: add the line `description: "<one sentence you write>"` (author) before you set status: done
 warning [SCAT-UNCODED] narrative/saturday-at-the-tool-library.md body: the narrative links no node page, so it is excluded from the knowledge graph and every view
   Fix, choose one:
     1. link a node page where the account names one, as `[[<node-name>]]`, and record its row
     2. or tell an edge: a row of the table whose ends are links to node pages; if the node has no page, `scat stub <name> --type <type>` makes one
 0 errors, 2 warnings
-```
-
-The check does not suggest links by default. To have it say where the account names a node the vault already has and
-does not link it (`SCAT-MENTION`), add the line `link_suggestions = true` to `scat.toml`. Each suggestion names the
-text and the link to write there:
-
-```text
-warning [SCAT-MENTION] narrative/saturday-at-the-tool-library.md:9:27 text `Workshop participants`: names the stakeholder page [[workshop-participants]] but does not link it
-  Fix: on line 9 replace `Workshop participants` with `[[workshop-participants|Workshop participants]]`
 ```
 
 ### 3. Record the edges
@@ -306,7 +297,7 @@ From the point of view of [[workshop-participants|Workshop participants]] (about
 ```text
 $ uv run scat check saturday-at-the-tool-library --neighborhood
 attribution mode: disallowed
-warning [SCAT-DRAFT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
+warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
   Fix: add the line `description: "<one sentence you write>"` (author) before you set status: done
 0 errors, 1 warning
 ```
@@ -326,9 +317,9 @@ The check says:
 ```text
 $ uv run scat check saturday-at-the-tool-library --neighborhood
 attribution mode: disallowed
-warning [SCAT-DRAFT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
+warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
   Fix: add the line `description: "<one sentence you write>"` (author) before you set status: done
-warning [SCAT-DRAFT-LINK-NOTINTABLE] narrative/saturday-at-the-tool-library.md:11:75 link [[project-leads]]: the account links it but no row of the table has it as an end; the table is the coding of record
+warning [SCAT-LINK-NOTINTABLE] narrative/saturday-at-the-tool-library.md:11:75 link [[project-leads]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by saturday-at-the-tool-library` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["saturday-at-the-tool-library"])`), with `project-leads` as `<from>` or `<to>`
     2. or take the link out of the account: write `project-leads` without its brackets and keep the words
@@ -343,7 +334,7 @@ changed narrative/saturday-at-the-tool-library.md
 note: added `| [[project-leads]] | holds | [[anonymity]] | They hear of the drills. |` to narrative/saturday-at-the-tool-library.md at line 21
 $ uv run scat check saturday-at-the-tool-library --neighborhood
 attribution mode: disallowed
-warning [SCAT-DRAFT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
+warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing (required once the page is done)
   Fix: add the line `description: "<one sentence you write>"` (author) before you set status: done
 0 errors, 1 warning
 ```
@@ -378,7 +369,7 @@ Setting `done` is judged as the page would stand at `done`. It is refused while 
 ```text
 $ uv run scat set-status saturday-at-the-tool-library done
 refused [SCAT-DONE-REFUSED] narrative/saturday-at-the-tool-library.md: 1 error(s) would stand at status done; status unchanged
-  error [SCAT-DONE-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing on a page with status: done
+  error [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing on a page with status: done
     Fix, choose one:
       1. add the line `description: "<one sentence you write>"` (author)
       2. run `scat set-status saturday-at-the-tool-library draft` (REPL: `scat_tools.set_status("saturday-at-the-tool-library", "draft")`) if the page is not finished
@@ -457,7 +448,7 @@ From the point of view of [[workshop-participants|Workshop participants]] (about
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: disallowed
-warning [SCAT-DRAFT-LINK-NOTINTABLE] narrative/saturday-at-the-tool-library.md:10:27 link [[workshop-participants]]: the account links it but no row of the table has it as an end; the table is the coding of record
+warning [SCAT-LINK-NOTINTABLE] narrative/saturday-at-the-tool-library.md:10:27 link [[workshop-participants]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by saturday-at-the-tool-library` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["saturday-at-the-tool-library"])`), with `workshop-participants` as `<from>` or `<to>`
     2. or take the link out of the account: write `workshop-participants` without its brackets and keep the words
@@ -497,15 +488,15 @@ From the point of view of [[workshop-participants|Workshop participants]]: [[lat
 ```text
 $ uv run scat check sunday-at-the-desk --neighborhood
 attribution mode: disallowed
-warning [SCAT-DRAFT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:27 link [[workshop-participants]]: the account links it but no row of the table has it as an end; the table is the coding of record
+warning [SCAT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:27 link [[workshop-participants]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by sunday-at-the-desk` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["sunday-at-the-desk"])`), with `workshop-participants` as `<from>` or `<to>`
     2. or take the link out of the account: write `workshop-participants` without its brackets and keep the words
-warning [SCAT-DRAFT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:76 link [[late-returns]]: the account links it but no row of the table has it as an end; the table is the coding of record
+warning [SCAT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:76 link [[late-returns]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by sunday-at-the-desk` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["sunday-at-the-desk"])`), with `late-returns` as `<from>` or `<to>`
     2. or take the link out of the account: write `late-returns` without its brackets and keep the words
-warning [SCAT-DRAFT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:124 link [[reminder-text]]: the account links it but no row of the table has it as an end; the table is the coding of record
+warning [SCAT-LINK-NOTINTABLE] narrative/sunday-at-the-desk.md:10:124 link [[reminder-text]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
     1. record the row for it: run `scat record-edge <type> <from> <to> --told-by sunday-at-the-desk` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["sunday-at-the-desk"])`), with `reminder-text` as `<from>` or `<to>`
     2. or take the link out of the account: write `reminder-text` without its brackets and keep the words
@@ -581,15 +572,15 @@ From the point of view of [[workshop-participants|Workshop participants]]: [[lat
 ```text
 $ uv run scat check monday-at-the-desk
 attribution mode: disallowed
-warning [SCAT-DRAFT-END-NOLINK] narrative/monday-at-the-desk.md:16:39 row 1 cell `to`: `late-returns` is not a link; each end of a row is one link, `[[page-name]]`
+warning [SCAT-END-NOLINK] narrative/monday-at-the-desk.md:16:39 row 1 cell `to`: `late-returns` is not a link; each end of a row is one link, `[[page-name]]`
   Fix, choose one:
     1. replace `late-returns` with `[[late-returns]]`
     2. delete the row
-warning [SCAT-DRAFT-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
+warning [SCAT-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
   Fix, choose one:
     1. swap the two ends: replace `[[late-returns]] | [[workshop-participants]]` with `[[workshop-participants]] | [[late-returns]]`
     2. delete the row
-warning [SCAT-DRAFT-END-NOPAGE] narrative/monday-at-the-desk.md:18:39 row 3 cell `to`: [[late-return]] does not reach a page (no page is named late-return)
+warning [SCAT-END-NOPAGE] narrative/monday-at-the-desk.md:18:39 row 3 cell `to`: [[late-return]] does not reach a page (no page is named late-return)
   Fix, choose one:
     1. replace `[[late-return]]` with `[[late-returns]]`
     2. run `scat stub late-return --type concern` (REPL: `scat_tools.stub("late-return", type="concern")`) to create a concern page
@@ -602,15 +593,15 @@ Each message names the row and cell, says what is wrong and gives its fixes. Set
 ```text
 $ uv run scat set-status monday-at-the-desk done
 refused [SCAT-DONE-REFUSED] narrative/monday-at-the-desk.md: 3 error(s) would stand at status done; status unchanged
-  error [SCAT-DONE-END-NOLINK] narrative/monday-at-the-desk.md:16:39 row 1 cell `to`: `late-returns` is not a link; each end of a row is one link, `[[page-name]]`
+  error [SCAT-END-NOLINK] narrative/monday-at-the-desk.md:16:39 row 1 cell `to`: `late-returns` is not a link; each end of a row is one link, `[[page-name]]`
     Fix, choose one:
       1. replace `late-returns` with `[[late-returns]]`
       2. delete the row
-  error [SCAT-DONE-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
+  error [SCAT-TABLE-LAYERS] narrative/monday-at-the-desk.md:17:1 row 2: `holds` joins a stakeholder to a concern, but [[late-returns]] is a concern page, and [[workshop-participants]] is a stakeholder page
     Fix, choose one:
       1. swap the two ends: replace `[[late-returns]] | [[workshop-participants]]` with `[[workshop-participants]] | [[late-returns]]`
       2. delete the row
-  error [SCAT-DONE-END-NOPAGE] narrative/monday-at-the-desk.md:18:39 row 3 cell `to`: [[late-return]] does not reach a page (no page is named late-return)
+  error [SCAT-END-NOPAGE] narrative/monday-at-the-desk.md:18:39 row 3 cell `to`: [[late-return]] does not reach a page (no page is named late-return)
     Fix, choose one:
       1. replace `[[late-return]]` with `[[late-returns]]`
       2. run `scat stub late-return --type concern` (REPL: `scat_tools.stub("late-return", type="concern")`) to create a concern page
@@ -620,19 +611,7 @@ refused [SCAT-DONE-REFUSED] narrative/monday-at-the-desk.md: 3 error(s) would st
     2. leave the page at `draft`: run `scat set-status monday-at-the-desk draft` (REPL: `scat_tools.set_status("monday-at-the-desk", "draft")`)
 ```
 
-Apply the first fix to each: link the name, swap the two ends, and link the existing concern in place of the misspelt one. Rows 2 and 3 now say what row 1 says, so the check reports each as a repeat:
-
-```text
-$ uv run scat check monday-at-the-desk
-attribution mode: disallowed
-warning [SCAT-DRAFT-TABLE-DUPLICATE] narrative/monday-at-the-desk.md:17:1 row 2: tells the same edge as row 1 (`holds`, [[workshop-participants]], [[late-returns]]); a narrative tells an edge once
-  Fix: delete the row `| [[workshop-participants]] | holds | [[late-returns]] | |`
-warning [SCAT-DRAFT-TABLE-DUPLICATE] narrative/monday-at-the-desk.md:18:1 row 3: tells the same edge as row 1 (`holds`, [[workshop-participants]], [[late-returns]]); a narrative tells an edge once
-  Fix: delete the row `| [[workshop-participants]] | holds | [[late-returns]] | |`
-0 errors, 2 warnings
-```
-
-Delete rows 2 and 3, which leaves row 1 as the one row. The narrative passes and can be set to `done`:
+Apply the first fix to each: link the name, swap the two ends, and link the existing concern in place of the misspelt one. Rows 2 and 3 now say what row 1 says, and a narrative tells an edge once. Delete rows 2 and 3, which leaves row 1 as the one row. The narrative passes and can be set to `done`:
 
 ```text
 $ uv run scat check monday-at-the-desk
@@ -692,7 +671,7 @@ A contributor page is no node and a link to one is no edge. The page holds a nam
 
 | Mode | What the check says |
 |---|---|
-| `required` | A narrative names its contributors. Without `attributed_to`, a draft gets a warning (`SCAT-DRAFT-ATTR`) and `done` is an error (`SCAT-DONE-ATTR`). |
+| `required` | A narrative names its contributors. Without `attributed_to`, a draft gets a warning and `done` an error (`SCAT-ATTR`). |
 | `optional` | A narrative names its contributors or names none. The check asks for nothing. |
 | `disallowed` | No narrative names a contributor and the vault holds no contributor page. Either is an error at every status (`SCAT-ATTR-DISALLOWED`), and `scat stub --type contributor` refuses. |
 
@@ -703,12 +682,12 @@ The examples start from a copy of the template with `attribution = "required"` i
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: required
-warning [SCAT-DRAFT-ATTR] narrative/saturday-at-the-tool-library.md field `attributed_to`: missing (required once the page is done: the vault's attribution mode is `required`)
+warning [SCAT-ATTR] narrative/saturday-at-the-tool-library.md field `attributed_to`: missing (required once the page is done: the vault's attribution mode is `required`)
   Fix: add the line `attributed_to: ["[[<a contributor page you link>]]"]` (author) before you set status: done
 0 errors, 1 warning
 $ uv run scat set-status saturday-at-the-tool-library done
 refused [SCAT-DONE-REFUSED] narrative/saturday-at-the-tool-library.md: 1 error(s) would stand at status done; status unchanged
-  error [SCAT-DONE-ATTR] narrative/saturday-at-the-tool-library.md field `attributed_to`: missing on a page with status: done (the vault's attribution mode is `required`)
+  error [SCAT-ATTR] narrative/saturday-at-the-tool-library.md field `attributed_to`: missing on a page with status: done (the vault's attribution mode is `required`)
     Fix, choose one:
       1. add the line `attributed_to: ["[[<a contributor page you link>]]"]` (author)
       2. run `scat set-status saturday-at-the-tool-library draft` (REPL: `scat_tools.set_status("saturday-at-the-tool-library", "draft")`) if the page is not finished
@@ -984,7 +963,7 @@ Open `index/concern.base` in Obsidian (1.9 or later) to see every concern at a g
 Every message has the same parts, as in this one from step 6 above:
 
 ```text
-error [SCAT-DONE-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing on a page with status: done
+error [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `description`: missing on a page with status: done
   Fix, choose one:
     1. add the line `description: "<one sentence you write>"` (author)
     2. run `scat set-status saturday-at-the-tool-library draft` (REPL: `scat_tools.set_status("saturday-at-the-tool-library", "draft")`) if the page is not finished

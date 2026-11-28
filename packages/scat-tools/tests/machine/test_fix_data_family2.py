@@ -1,4 +1,4 @@
-"""WP11-U5: the fixes of the link rules (SCAT-LINK-DANGLING-BODY and the pairs SCAT-*-END-*) are typed data that match
+"""WP11-U5: the fixes of the link rules (SCAT-LINK-DANGLING-BODY and the pairs SCAT-END-*) are typed data that match
 their text, and the exact options that carry edits clear their problem (see fixcases.verify)."""
 
 import fixcases as fc
@@ -55,9 +55,9 @@ CASES = [
 ]
 for stem in ("DRAFT", "DONE"):
     status = "draft" if stem == "DRAFT" else "done"
-    nl = f"SCAT-{stem}-END-NOLINK"
-    np = f"SCAT-{stem}-END-NOPAGE"
-    nn = f"SCAT-{stem}-END-NOTNODE"
+    nl = "SCAT-END-NOLINK"
+    np = "SCAT-END-NOPAGE"
+    nn = "SCAT-END-NOTNODE"
     CASES += [
         (
             f"{stem}-nolink-name",

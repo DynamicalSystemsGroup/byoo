@@ -1,4 +1,4 @@
-"""What `draft` and `done` require (and a stub, for a field with a value set): SCAT-DONE-FIELD, SCAT-DRAFT-FIELD."""
+"""What `draft` and `done` require (and a stub, for a field with a value set): SCAT-FIELD."""
 
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import Ctx, page_rule
@@ -47,14 +47,14 @@ def done_and_draft(ctx: Ctx, page: Page):
                 slot=slot,
             )
             fix = Fix.choose("slot", [edit, later] if done else [edit])
-        rule, what = (
-            ("SCAT-DONE-FIELD", "missing on a page with status: done")
+        what = (
+            "missing on a page with status: done"
             if done
-            else ("SCAT-DRAFT-FIELD", "missing (required once the page is done)")
+            else "missing (required once the page is done)"
         )
         out.append(
             ctx.problem(
-                rule,
+                "SCAT-FIELD",
                 page.path,
                 f"field `{f.key}`",
                 what,

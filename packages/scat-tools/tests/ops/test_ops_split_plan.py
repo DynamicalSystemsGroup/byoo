@@ -37,7 +37,9 @@ def test_the_plan_names_every_narrative_link_and_row(vault):
     assert d["operation"] == "split-plan" and d["ok"] and d["node"] == node
     assert {p["name"] for p in d["pages"]} == linking
     assert "assign each narrative" in " ".join(d["notes"])
-    assert any("the vault allows" in n for n in d["notes"])  # the cap of a stakeholder is noted
+    assert any(
+        "cap for stakeholder pages" in n for n in d["notes"]
+    )  # the cap of a stakeholder is noted
 
 
 def test_a_contributor_page_is_never_listed(tmp_path):

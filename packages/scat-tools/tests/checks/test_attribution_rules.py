@@ -154,22 +154,22 @@ def test__scat_attr_disallowed__judges_narratives_and_contributors_only(make_vau
     assert rules_of(report_of(make_vault, files)) == []
 
 
-# ---- SCAT-DONE-ATTR, SCAT-DRAFT-ATTR
+# ---- SCAT-ATTR, SCAT-ATTR
 
 
 @pytest.mark.parametrize("status", STATUSES)
-def test__scat_draft_attr__required_mode_wants_a_contributor(make_vault, status):
-    want = {"stub": "SCAT-DRAFT-ATTR", "draft": "SCAT-DRAFT-ATTR", "done": "SCAT-DONE-ATTR"}
+def test__scat_attr__required_mode_wants_a_contributor(make_vault, status):
+    want = {"stub": "SCAT-ATTR", "draft": "SCAT-ATTR", "done": "SCAT-ATTR"}
     for field in (None, "attributed_to:", "attributed_to: []", 'attributed_to: [""]'):
         assert rules(make_vault, "required", status, field) == [want[status]], field
 
 
-def test__scat_done_attr__message_and_fix_at_done(make_vault):
+def test__scat_attr__message_and_fix_at_done(make_vault):
     report = seeded(
         make_vault,
         desk("required", "done", None),
         msg(
-            f"error [SCAT-DONE-ATTR] {DESK} field `attributed_to`: missing on a page with status: "
+            f"error [SCAT-ATTR] {DESK} field `attributed_to`: missing on a page with status: "
             "done (the vault's attribution mode is `required`)",
             *choose(ADD, f"run {set_status('desk-day')} if the page is not finished"),
         ),
@@ -177,13 +177,13 @@ def test__scat_done_attr__message_and_fix_at_done(make_vault):
     assert not report.ok
 
 
-def test__scat_draft_attr__is_a_warning_that_does_not_block(make_vault):
+def test__scat_attr__is_a_warning_that_does_not_block(make_vault):
     for status in ("stub", "draft"):
         report = seeded(
             make_vault,
             desk("required", status, None),
             msg(
-                f"warning [SCAT-DRAFT-ATTR] {DESK} field `attributed_to`: missing (required once the "
+                f"warning [SCAT-ATTR] {DESK} field `attributed_to`: missing (required once the "
                 "page is done: the vault's attribution mode is `required`)",
                 f"Fix: {ADD} before you set status: done",
             ),
@@ -191,34 +191,34 @@ def test__scat_draft_attr__is_a_warning_that_does_not_block(make_vault):
         assert report.ok
 
 
-def test__scat_done_attr__replaces_an_empty_line(make_vault):
+def test__scat_attr__replaces_an_empty_line(make_vault):
     report = report_of(make_vault, desk("required", "done", "attributed_to: []"))
     (p,) = report.problems
     assert "replace the line `attributed_to: []` with" in p.fix
 
 
-def test__scat_done_attr__a_contributor_named_or_another_mode_is_silent(make_vault):
+def test__scat_attr__a_contributor_named_or_another_mode_is_silent(make_vault):
     for status in STATUSES:
         assert rules(make_vault, "required", status, LINKED) == []
         assert rules(make_vault, "optional", status, None) == []
         assert rules(make_vault, "disallowed", status, None) == []
 
 
-def test__scat_done_attr__an_entry_that_is_a_bad_link_is_one_fault_not_two(make_vault):
+def test__scat_attr__an_entry_that_is_a_bad_link_is_one_fault_not_two(make_vault):
     assert rules(make_vault, "required", "done", 'attributed_to: ["Ada Quill"]') == [
         "SCAT-ATTR-LINK"
     ]
 
 
-def test__scat_done_attr__a_wrong_shape_is_not_a_missing_contributor(make_vault):
+def test__scat_attr__a_wrong_shape_is_not_a_missing_contributor(make_vault):
     assert rules(make_vault, "required", "done", "attributed_to: 3") == ["SCAT-FM-SHAPE"]
 
 
-def test__scat_done_attr__the_done_check_judges_the_page_as_done(make_vault):
+def test__scat_attr__the_done_check_judges_the_page_as_done(make_vault):
     root = make_vault({**base(), **desk("required", "draft", None)})
     result = scat_tools.set_status("desk-day", "done", root=root)
     assert not result.ok
-    assert any(p.rule == "SCAT-DONE-ATTR" for p in result.refused[0].problems)
+    assert any(p.rule == "SCAT-ATTR" for p in result.refused[0].problems)
     (root / DESK).write_text(named(narrative(status="draft"), "ada-quill"), encoding="utf-8")
     assert scat_tools.set_status("desk-day", "done", root=root).ok
 
@@ -391,7 +391,7 @@ def test_a_row_end_that_links_a_contributor_page_is_not_a_node(make_vault):
         "[[staff]] | holds | [[safe-handling]]", "[[ada-quill]] | holds | [[safe-handling]]"
     )
     report = report_of(make_vault, files)
-    (p,) = [p for p in report.problems if p.rule == "SCAT-DONE-END-NOTNODE"]
+    (p,) = [p for p in report.problems if p.rule == "SCAT-END-NOTNODE"]
     assert "[[ada-quill]] is a contributor page, not a node" in p.what
 
 
@@ -418,7 +418,7 @@ EXPECT = {
     ("named", "optional"): [],
     ("named", "disallowed"): ["SCAT-ATTR-DISALLOWED"]
     * 4,  # two contributor pages and the two narratives' fields
-    ("unnamed", "required"): ["SCAT-DONE-ATTR"] * 2,  # both narratives are `done`
+    ("unnamed", "required"): ["SCAT-ATTR"] * 2,  # both narratives are `done`
     ("unnamed", "optional"): [],
     ("unnamed", "disallowed"): [],
 }
@@ -443,7 +443,7 @@ def test_no_bleed__a_rule_of_one_mode_never_fires_in_another(make_vault):
             if which == "named":
                 files[KIOSK] = named(base()[KIOSK], "bo-marsh")
             fired.setdefault(mode, set()).update(rules_of(report_of(make_vault, files)))
-    assert fired["required"] <= {"SCAT-DONE-ATTR", "SCAT-DRAFT-ATTR", "SCAT-ATTR-LINK"}
+    assert fired["required"] <= {"SCAT-ATTR", "SCAT-ATTR-LINK"}
     assert fired["optional"] <= {"SCAT-ATTR-LINK"}
     assert fired["disallowed"] <= {"SCAT-ATTR-DISALLOWED"}
 
@@ -465,6 +465,6 @@ def test_switching_the_mode_rechecks_the_whole_vault_against_the_new_mode(make_v
     assert scat_tools.check(root=root).problems == ()
     (root / DESK).write_text(narrative(), encoding="utf-8")  # the desk names nobody now
     required = scat_tools.check(root=root)
-    assert [(p.file, p.rule) for p in required.problems] == [(DESK, "SCAT-DONE-ATTR")]
+    assert [(p.file, p.rule) for p in required.problems] == [(DESK, "SCAT-ATTR")]
     (root / "scat.toml").write_text(toml("optional"), encoding="utf-8")
     assert scat_tools.check(root=root).problems == ()

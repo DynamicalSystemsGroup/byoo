@@ -1,6 +1,7 @@
 import pytest
 from opsutil import fm, narrative
 
+import scat_tools
 from scat_tools.ops import stub, stub_links
 from scat_tools.ops.names import derive_name, name_problem, stem_of
 from scat_tools.vault import read_vault
@@ -113,30 +114,22 @@ def test_stub_every_accepted_type(make_vault, slug):
     assert read_vault(root).by_name["thing"][0].type == slug
 
 
-def test_stub_refuses_a_stakeholder_over_the_cap_and_creates_nothing(make_vault, snap):
+def test_stub_over_the_cap_is_not_refused_and_the_check_warns(make_vault):
     root = make_vault(
         {**CAP3, **stakeholder("a", "A"), **stakeholder("b", "B"), **stakeholder("c", "C")}
     )
-    before = snap(root)
     r = stub("d", "stakeholder", root=root)
-    assert (
-        not r.ok
-        and "cap of 3" in str(r)
-        and "SCAT-CAP" in str(r)
-        and "`stakeholder = 4` under `[caps]`" in str(r)
-    )
-    assert snap(root) == before
-    assert stub("d", "concern", root=root).ok  # only stakeholders are capped
+    assert r.ok and r.created == ("stakeholder/d.md",)  # a cap refuses nothing
+    over = [p for p in scat_tools.check(root=root).problems if p.rule == "SCAT-CAP"]
+    assert [p.severity for p in over] == ["warning"] and "over the cap of 3" in over[0].what
 
 
-def test_stub_stakeholder_under_the_cap_and_with_unusable_cap(make_vault):
+def test_stub_stakeholder_with_no_scat_toml_is_not_refused(make_vault):
     root = make_vault({**CAP3, **stakeholder("a", "A")})
     assert stub("b", "stakeholder", root=root).ok
     nocap = root.parent / "nocap"
     nocap.mkdir()
-    r = stub("b", "stakeholder", root=nocap)  # no scat.toml: the cap is unknown
-    assert not r.ok and "caps.stakeholder" in str(r) and "missing" in str(r)
-    assert not (nocap / "stakeholder").exists()
+    assert stub("b", "stakeholder", root=nocap).ok  # no cap is known, and none refuses
 
 
 def test_stub_without_a_type_creates_nothing_and_says_what_to_give(make_vault, snap):
@@ -259,7 +252,7 @@ def test_stub_links_target_named_as_two_types_is_refused_alone(make_vault):
     assert set(r.created) == {"stakeholder/ok.md", "concern/y.md"} and not list(root.glob("*/x.md"))
 
 
-def test_stub_links_over_the_cap_creates_nothing_from_the_call(make_vault, snap):
+def test_stub_links_over_the_cap_creates_the_pages_and_the_check_warns(make_vault):
     root = make_vault(
         {
             "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n",
@@ -267,10 +260,9 @@ def test_stub_links_over_the_cap_creates_nothing_from_the_call(make_vault, snap)
             "narrative/s.md": narrative("S", ["| [[g2]] | holds | [[c]] | |", "| [[g3]] | holds | [[c]] | |"]),
         }
     )  # fmt: skip
-    before = snap(root)
     r = stub_links(root=root)
-    assert not r.ok and "SCAT-CAP" in str(r) and not r.created
-    assert snap(root) == before  # not even the concern stub
+    assert r.ok and set(r.created) == {"concern/c.md", "stakeholder/g2.md", "stakeholder/g3.md"}
+    assert "SCAT-CAP" in [p.rule for p in scat_tools.check(root=root).problems]
 
 
 def test_stub_links_a_malformed_row_and_a_table_on_another_type_entail_nothing(make_vault):

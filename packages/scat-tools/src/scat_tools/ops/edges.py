@@ -24,7 +24,7 @@ from scat_tools.ops.result import (
     reports_mode,
     run_option,
 )
-from scat_tools.ops.stub import cap_refusal, name_refusal, stub_text
+from scat_tools.ops.stub import name_refusal, stub_text
 from scat_tools.tbox import TBOX
 from scat_tools.vault import Page, Vault, _lines, _split
 
@@ -288,8 +288,6 @@ def record_edge(
         changes.append((vault.root / page.path, raw.encode("utf-8"), after.encode("utf-8")))
         changed_paths.append(page.path)
         rows_for.append((n, page.path, made.text))
-    if cap := cap_refusal(vault, [n for n, layer in new_nodes.items() if layer == TBOX.layers[0]]):
-        refusals.append(cap)
     if refusals:
         return Result(op, refused=tuple(refusals))
     for name, layer in new_nodes.items():

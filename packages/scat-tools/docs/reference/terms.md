@@ -34,7 +34,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **participant**: Anyone who takes part in the elicitation.
 - **consent**: The agreement of participants to what is recorded, kept and shared, settled before the first session.
 - **attribution mode**: The vault's setting for naming people: attribution required, optional or disallowed.
-- **cap**: The most stakeholders one vault may hold, set in `scat.toml`.
+- **cap**: The most nodes the plan expects in one layer of a vault, set for each layer in the caps table of `scat.toml`.
 - **coding path**: A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM.
 - **MCP server**: The program that lets a chat or an IDE assistant call the tool.
 
