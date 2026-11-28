@@ -3959,3 +3959,61 @@ the packages' overlaps and how the order handles them. Calls made at approval:
   preview the docs on localhost.
 - WP31's amendment takes RS7's options to the recommendation in D-255 (`ctx.elicit` bound to the call).
 WP41 started at once on its approval (its PM is running).
+
+## D-257 | 2026-11-28 | SCATLAB keeps its key until reset (WP53), so the UA run can reinstall it alone
+
+Asked whether the UA run may replace the SCATLAB he left running, the chief engineer asked (typed by the agent): "can
+you replace it without me?" The ACE answered that two steps need him: pasting the new key into each chat (his standing
+rule) and any macOS prompt. He then said (typed by the agent): "can you defer on rotating the key so you can replace it
+without me."
+
+Outcome: WP53 (approved by the ACE) makes SCATLAB keep its key until the person chooses Reset key: start reuses it,
+Stop keeps it, a new build adopts it, retiring the app removes it. It lands before WP51, so the setup-person tester
+installs it from the docs and the chats stay connected. A macOS prompt on the update, if any, is recorded as a UA
+finding. In the UA run the running server is stopped without deleting its key (the current Stop deletes it).
+
+## D-258 | 2026-11-28 | WP53 accepted; the live swap waits for the UA run
+
+WP53 landed on `dev` (ca80b3b, review fixes 383b09f; CI, Pages and Image green; 3,753 passed). A start reuses the
+keychain item if present (`key_ensure`), Stop keeps it, Reset key replaces it and restarts the server, and retiring the
+earlier app still removes that app's item. A fresh review found three must-fixes, all fixed. Left as known weaknesses,
+for the reviewer's guide: Reset key is not ordered against a concurrent Stop; an unreadable item is treated as empty and
+replaced; the old key stays on the clipboard after Reset key. `check_metrics.py --accept WP53` passes. The ACE accepts
+WP53.
+
+Call: the running SCATLAB is not replaced now. Each rebuild is signed ad hoc, so macOS is likely to ask again for the
+permission granted this morning, and only the chief engineer can grant it. One swap at the UA run, from the final
+`dev`, needs one such approval at most; two swaps would need two. Until then the earlier build stays up, untouched.
+
+## D-259 | 2026-11-28 | The chief engineer approves pushing WP41, and the chain behind it, to dev
+
+Auto-mode refused WP41's PM a compound command that ended in a push to the template's `dev`; the PM stopped, and the
+ACE did not push on the PM's say-so. The ACE sent one push notification (D-254's order), then, at the chief engineer's
+request, an explicit question. He chose (typed by the agent): "Yes, push WP41", on an option that read "Approves me
+pushing WP41 (and the WP42, WP43 chain behind it as each passes its gates) to dev in both repos." The ACE pushed the
+template (b6eeb8f..8ac70a1) and the tools (383b09f..877c5ac) as single commands.
+
+## D-260 | 2026-11-28 | WP41 accepted (the ACE)
+
+WP41 landed: tools 877c5ac (CI, Pages, Image green), template 8ac70a1 (CI green; pins tools 4c36975, an ancestor of
+the landed commit). A fresh clone of template `dev` has `stakeholder/`, `[caps] stakeholder = 6` and checks clean. The
+full suite passed locally against the template (4,187); a fresh review's must-fix and should-fixes were fixed; the
+sweep's S-layer spellings are zero outside history and the deliberate old-shape places. `check_metrics.py --accept
+WP41` passes (iteration 67). The ACE accepts WP41.
+
+Calls the PM made, accepted: the cap is the dotted field `caps.stakeholder`; a new error rule `SCAT-OLD-SHAPE` fires on
+the old folder, type, index or cap key and its one fix is `scat migrate-stakeholder [--plan]` (also
+`scat_tools.migrate_stakeholder`), which retypes, renames, rewrites the index in place, refuses when both shapes exist
+and resumes after a half-done run; the sample file names keep the plain word while titles read "Stakeholders". Nits
+left for WP48: the old-shape fix prints after the type errors in an old vault, and no page says the migration retypes
+every `.md` outside hidden folders.
+
+## D-261 | 2026-11-28 | WP42 accepted (the ACE)
+
+WP42 landed at dc54ca4 (CI and Pages green). `scat.ttl` holds the model only: `mapsTo`, `discouragedField`, `Index`,
+the table-column resources, `carriesStatus` and the per-term provenance triples are out; `tbox.py` holds the table
+heading, columns and index type as constants held equal to the contracts by tests; `repr(TBOX)` is unchanged; a golden
+test pins every view's output on five vaults. The provenance is in `docs/reference/ontology-sources.md`. Call on the
+PM's deviation: where an `authored` value cited a decision, a requirement or a work package, the docs page keeps the
+rest of the text and drops the citation, because public pages carry no decision talk (D-247); the originals stay in
+git history and in a test fixture. The ACE accepts WP42 (`check_metrics.py --accept WP42` passes, iteration 69).
