@@ -3959,3 +3959,15 @@ the packages' overlaps and how the order handles them. Calls made at approval:
   preview the docs on localhost.
 - WP31's amendment takes RS7's options to the recommendation in D-255 (`ctx.elicit` bound to the call).
 WP41 started at once on its approval (its PM is running).
+
+## D-257 | 2026-11-28 | SCATLAB keeps its key until reset (WP53), so the UA run can reinstall it alone
+
+Asked whether the UA run may replace the SCATLAB he left running, the chief engineer asked (typed by the agent): "can
+you replace it without me?" The ACE answered that two steps need him: pasting the new key into each chat (his standing
+rule) and any macOS prompt. He then said (typed by the agent): "can you defer on rotating the key so you can replace it
+without me."
+
+Outcome: WP53 (approved by the ACE) makes SCATLAB keep its key until the person chooses Reset key: start reuses it,
+Stop keeps it, a new build adopts it, retiring the app removes it. It lands before WP51, so the setup-person tester
+installs it from the docs and the chats stay connected. A macOS prompt on the update, if any, is recorded as a UA
+finding. In the UA run the running server is stopped without deleting its key (the current Stop deletes it).
