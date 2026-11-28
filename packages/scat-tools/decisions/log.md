@@ -3758,3 +3758,13 @@ The chief engineer answered the scope drafts' open questions (typed by the agent
 Also during the scoping, he said of the SCATLAB chat greeting him by name (typed by the agent): "cannot say i like being
 called Michael. if you need to refer to me use my title the Chief Engineer or my github handle mzargham". The lab
 vault's stage signature is corrected to `mzargham`.
+
+## D-244 | 2026-11-28 | WP50's roles approved, with the organiser's limits
+
+Shown the proposed roles (organiser, participant liaison, setup person, event coordinator, facilitator, note-taker,
+coder, analyst: eight, though the ACE first miscounted them as seven) with their responsibilities and activities by
+stage, the chief engineer said (typed by the agent): "roles are approved but let's be clear about the following the
+"organizer" is restricted to 1 person but the other roles can have more than one person in the same role. the
+organizer is responsible for ensuring that every activity gets completed and the final deliverable (the report) is
+produced. people involved are allowed to hold multiple roles, the organizer will often hold several other roles. roles
+can have more than one person in them."
