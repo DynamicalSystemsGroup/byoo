@@ -3730,3 +3730,11 @@ Outcome: WP48 widens from the synthesis guide and docs pass (D-230, D-232) to a 
 run after WP50 (Roles) and the other packages. Its test: every activity the docs describe is located in one stage of
 the lifecycle and names its responsible role. It still carries the synthesis guide page, the core glossary terms and
 the chat path's helper statement.
+
+## D-242 | 2026-11-28 | The autonomous run: scopes approved in one batch; the ACE accepts each package
+
+The chief engineer will test `dev` on his other Mac and do his sittings there; SCATLAB stays up on this one. Asked who
+signs each gate in the extended autonomous run through WP41 to WP50, he chose (typed by the agent): "Batch scopes, ACE
+accepts". Outcome: he approves the ten scopes in one pass; the ACE then executes them in order through PMs and accepts
+each against its definition of good enough, logging every call here for his review. `dev` must stay functional
+throughout: he pulls it to test.
