@@ -90,7 +90,7 @@ stages:
       - output: drawings and tables of the views
         produced_by: fingerprint, edge_table, layered, trace, evidence, review, attribution
         review: the coder reads them and decides what to revise
-    tools: [check, status, set_status, stub, stub_links, record_edge, remove_edge, merge, split_plan, index, fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution]
+    tools: [check, status, set_status, stub, stub_links, record_edge, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution]
     prompts: [code-a-narrative, explain-a-problem, review-before-done, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, At the end of a session, Norms]
   analyse:
@@ -98,12 +98,12 @@ stages:
     required_inputs: [a conformant vault]
     allowed_outputs:
       - output: drawings, tables and exports of the views
-        produced_by: fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution, export_edges
+        produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges
         review: the organiser reads them; a doubt about the coding sends the work back to code
       - output: findings written from the views
         produced_by: the organiser, or the assistant proposing text in chat that the organiser accepts
         review: the organiser reads each finding against the views and the narratives it cites, and revises it
-    tools: [check, status, fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution, export_edges]
+    tools: [check, status, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges]
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   report:

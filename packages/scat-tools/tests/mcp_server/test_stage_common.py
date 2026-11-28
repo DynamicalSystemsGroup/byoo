@@ -22,7 +22,7 @@ STAGES = list(INST["stages"])
 STAGE_TOOLS = list(INST["stage_tools"])
 UNION = sorted({t for s in INST["stages"].values() for t in s["tools"]})
 
-# A valid call of each of the 19 tools on the example vault (with its cap raised, see `vault`).
+# A valid call of each of the 22 tools on the example vault (with its cap raised, see `vault`).
 SAMPLES: dict[str, dict] = {
     "check": {},
     "status": {},
@@ -37,15 +37,17 @@ SAMPLES: dict[str, dict] = {
     },
     "remove_edge": {"from_node": "funders", "to_node": "quick-checkout"},
     "merge": {"a": "funders", "b": "borrowers"},
-    "split_plan": {"a": "funders"},
+    "rename": {"a": "funders", "c": "backers"},
+    "where_used": {"a": "funders"},
+    "link_page": {"narrative": "funders-meeting", "node": "funders"},
     "index": {},
     "fingerprint": {},
     "edge_table": {"type": "holds"},
     "layered": {},
     "trace": {"node": "borrowers"},
     "evidence": {"node": "borrowers"},
-    "copy_share": {},
     "review": {},
+    "recurrence": {},
     "attribution": {},
     "export_edges": {},
 }

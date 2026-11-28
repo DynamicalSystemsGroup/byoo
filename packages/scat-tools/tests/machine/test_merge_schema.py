@@ -1,4 +1,4 @@
-"""WP24-R8: the schema validates a real merge document, a plan, a refusal and a split plan; each says what it adds."""
+"""WP24-R8, WP44: the schema validates a real merge document, a plan, a refusal, a rename and where-used; each says what it adds."""
 
 import json
 import shutil
@@ -25,7 +25,7 @@ def vault(tmp_path):
 def test_the_schema_says_version_3_and_names_the_operations():
     assert SCHEMA["$defs"]["SchemaVersion"]["const"] == 3
     desc = SCHEMA["$defs"]["OperationName"]["description"]
-    assert "merge" in desc and "split-plan" in desc
+    assert "merge" in desc and "where-used" in desc
 
 
 def test_a_plan_and_a_real_merge_validate(vault):
@@ -46,25 +46,43 @@ def test_a_refusal_validates(vault):
     assert d["ok"] is False and d["refused"] and "plan" not in d
 
 
-def test_a_split_plan_validates(vault):
-    d = scat_tools.split_plan("community-members", root=vault).to_dict()
+def test_a_where_used_validates(vault):
+    d = scat_tools.where_used("community-members", root=vault).to_dict()
     V.validate(d)
-    assert d["operation"] == "split-plan" and len(d["pages"]) == 6
-    refused = scat_tools.split_plan("nobody", root=vault).to_dict()
+    assert d["operation"] == "where-used" and len(d["pages"]) == 6
+    refused = scat_tools.where_used("nobody", root=vault).to_dict()
     V.validate(refused)
+
+
+def test_a_rename_validates_and_a_document_that_leaves_out_what_it_adds_is_rejected(vault):
+    d = scat_tools.rename("data-retention", "record-keeping", plan=True, root=vault).to_dict()
+    V.validate(d)
+    assert d["operation"] == "rename" and d["moved"]["to"] == "concern/record-keeping.md"
+    for key in ("plan", "moved", "done_narratives", "links_rewritten"):
+        assert not V.is_valid({k: v for k, v in d.items() if k != key}), key
+    V.validate(scat_tools.rename("data-retention", "scheduler", root=vault).to_dict())  # a refusal
+
+
+def test_recurrence_and_review_documents_validate(vault):
+    for d in (scat_tools.recurrence(root=vault).to_dict(), scat_tools.review(root=vault).to_dict()):
+        V.validate(d)
+    r = scat_tools.recurrence(root=vault).to_dict()
+    assert r["nodes"] and r["edges"]
+    broken = {**r, "nodes": [{k: v for k, v in r["nodes"][0].items() if k != "narrative_count"}]}
+    assert not V.is_valid(broken)
 
 
 def test_a_document_that_leaves_out_what_merge_adds_is_rejected(vault):
     d = scat_tools.merge("right-to-be-forgotten", "data-retention", plan=True, root=vault).to_dict()
     for key in ("plan", "removed", "done_narratives", "links_rewritten"):
         assert not V.is_valid({k: v for k, v in d.items() if k != key}), key
-    s = scat_tools.split_plan("community-members", root=vault).to_dict()
+    s = scat_tools.where_used("community-members", root=vault).to_dict()
     for key in ("node", "node_type", "pages"):
         assert not V.is_valid({k: v for k, v in s.items() if k != key}), key
 
 
 def test_the_page_names_every_field_the_schema_adds():
-    row = next(r for r in PAGE.splitlines() if r.startswith("| merge, split-plan result"))
+    row = next(r for r in PAGE.splitlines() if r.startswith("| merge, rename, where-used result"))
     for key in (
         "plan",
         "removed",
@@ -73,6 +91,7 @@ def test_the_page_names_every_field_the_schema_adds():
         "node",
         "node_type",
         "pages",
+        "moved",
     ):
         assert f"`{key}`" in row
         assert key in SCHEMA["$defs"]["OperationResult"]["properties"]

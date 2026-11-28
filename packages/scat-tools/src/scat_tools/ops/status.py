@@ -15,7 +15,7 @@ from scat_tools.fix import FixOption
 from scat_tools.ops.common import find_page, open_vault
 from scat_tools.ops.files import NotUtf8, join_lines, line_ending, read_lines, replace_file
 from scat_tools.ops.result import Refusal, Result, refused, reports_mode
-from scat_tools.tbox import TBOX
+from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page, Vault, read_vault
 
 SCOPES = ("page", "neighborhood", "vault")
@@ -52,6 +52,8 @@ class StatusReport(Result):
         contributor pages, which are not in the status counts."""
         counts = {s: 0 for s in TBOX.statuses} | {"other": 0}
         for r in self.rows:
+            if r.type == LINK_TYPE:
+                continue  # a link page carries no status
             if r.type == "contributor":
                 continue  # a contributor page is counted on its own, below, not among the pages of the layers
             if isinstance(r.status, str) and r.status in TBOX.statuses:
@@ -125,6 +127,8 @@ def read_status(
         if bad:
             return bad
         pages = [page] if scope == "page" else _neighborhood(vault, page)
+    if scope != "page":
+        pages = [p for p in pages if p.type != LINK_TYPE]  # a link page carries no status
     return StatusReport(op, scope=scope, rows=tuple(_row(p) for p in pages))
 
 

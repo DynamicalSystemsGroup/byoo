@@ -1,9 +1,10 @@
-"""merge: fold one node page into another of the same type.
+"""merge: synthesise two node pages of one type into one node.
 
-`merge(a, b)` rewrites every link to `a` in the bodies of the narratives and node pages to a link to `b`, appends
-`a`'s body to `b` under a heading that names `a`, drops `a`'s description (`b`'s is kept), removes `a`'s page and
-makes sure the index pages exist. `b`'s status and other fields are untouched, and so is every page of a contributor
-(a contributor page is outside the four layers: a merge never reads or writes one, and refuses when one links `a`).
+`merge(a, b)` rewrites every link to `a` in the bodies of the narratives and node pages to a link to `b` (and the
+`node` of each link page that names `a`), removes `a`'s page and makes sure the index pages exist. It moves no text:
+`a`'s body is not copied anywhere (git keeps the history of the file), `b`'s body and description are unchanged, and no
+link page is made. `b`'s status and other fields are untouched, and so is every page of a contributor (a contributor
+page is outside the four layers: a merge never reads or writes one, and refuses when one links `a`).
 
 Nothing is written until the whole merge has been tried out. Every new file text is built in memory, written into a
 temporary copy of the vault, and judged there: the check must show no error the vault did not have, no link to `a`
@@ -22,16 +23,17 @@ from pathlib import Path
 from scat_tools.checks import check_vault
 from scat_tools.graph import Graph, load, read_table
 from scat_tools.ops.common import find_page, open_vault
-from scat_tools.ops.files import NotUtf8, join_lines, line_ending, read_lines, replace_file
+from scat_tools.ops.files import NotUtf8, join_lines, read_lines, replace_file
 from scat_tools.ops.index import index
 from scat_tools.ops.result import Refusal, Result, refused, reports_mode
-from scat_tools.tbox import TBOX
+from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import (
     _BODY_LINK,
     CONTRIBUTOR,
     Page,
     Vault,
     blank_code,
+    entry_target,
     link_target,
     read_vault,
 )
@@ -39,7 +41,7 @@ from scat_tools.vault import (
 OP = "merge"
 NARRATIVE = TBOX.table_type.slug
 NODE_TYPES = ", ".join(TBOX.layers)
-NAME_FIX = f"name two node pages of one type ({NODE_TYPES}): `scat merge A B` folds A into B"
+NAME_FIX = f"name two node pages of one type ({NODE_TYPES}): `scat merge A B` makes A into B"
 
 
 @dataclass(frozen=True)
@@ -69,7 +71,7 @@ class MergeResult(Result):
         total = sum(count.values())
         if self.plan:
             out = [
-                f"merge plan: `{self.a}` is folded into `{self.b}`; nothing is written",
+                f"merge plan: `{self.a}` becomes `{self.b}`; nothing is written",
                 f"  {total} link{'' if total == 1 else 's'} to `{self.a}` would be rewritten",
             ]
         else:
@@ -97,7 +99,7 @@ class MergeResult(Result):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Refusals shared with the split plan
+# Refusals shared with where-used and rename
 # ---------------------------------------------------------------------------------------------------------
 
 
@@ -214,18 +216,80 @@ def rewrite_body(
     return out, count, headings
 
 
-_HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
-
-
-def _headings(lines: list[str]) -> set[str]:
-    """The ATX headings in lines, lower-cased."""
-    return {m.group(1).strip().casefold() for ln in lines if (m := _HEADING.match(ln))}
-
-
 def _split(lines: list[tuple[str, str]]) -> int:
     """The index of the first body line: the line after the closing `---` of the frontmatter."""
     texts = [t for t, _ in lines]
     return texts.index("---", 1) + 1
+
+
+def link_pages_of(vault: Vault, name: str) -> list[Page]:
+    """The link pages whose `node` field links the node page `name`."""
+    return sorted(
+        (
+            p
+            for p in vault.pages
+            if p.type == LINK_TYPE
+            and isinstance(p.fields.get("node"), str)
+            and entry_target(p.fields["node"]) == name
+        ),
+        key=lambda p: p.path,
+    )
+
+
+def _rewrite_node_field(
+    lines: list[tuple[str, str]], first: int, a: str, b: str
+) -> tuple[list[tuple[str, str]], int]:
+    """The frontmatter of a link page with the link in its `node` line pointed at `b`, and how many were."""
+    out, count = list(lines), 0
+    for i in range(first):
+        text, eol = out[i]
+        if not text.startswith("node:"):
+            continue
+        hits = [m for m in _BODY_LINK.finditer(text) if link_target(m.group(1)) == a]
+        for m in reversed(hits):
+            new = _new_link(text[m.start() + 2 : m.end() - 2], a, b, alias=False, escape=False)
+            text = text[: m.start()] + new + text[m.end() :]
+            count += 1
+        out[i] = (text, eol)
+    return out, count
+
+
+@dataclass
+class Rewrites:
+    old: dict[str, bytes]  # path -> bytes as they are, for each page whose text changes
+    new: dict[str, bytes]  # path -> bytes as they would be
+    counts: dict[str, int]  # path -> links rewritten
+    done: list[str]  # names of `done` narratives whose text changes
+    heads: list[
+        tuple[str, int, str]
+    ]  # (path, file line, heading) of each rewritten link that names a heading
+
+
+def rewrite_pages(vault: Vault, pages: list[Page], a: str, b: str) -> Rewrites | Refusal:
+    """The new text of every page in `pages` with each link to `a` pointed at `b`: the body links, and the `node`
+    of a link page. A page whose text does not change is left out of `old` and `new`."""
+    old, new, counts, done = {}, {}, {}, []
+    heads: list[tuple[str, int, str]] = []
+    for page in sorted(pages, key=lambda p: p.path):
+        path = page.path
+        try:
+            lines, bom = read_lines(vault.root / path)
+        except NotUtf8 as e:
+            return Refusal(path, str(e), "save the file as UTF-8, then run this again")
+        first = _split(lines)
+        body, n, hs = rewrite_body([t for t, _ in lines[first:]], a, b, page.type == NARRATIVE)
+        heads += [(path, first + i + 1, h) for i, h in hs]
+        lines = lines[:first] + [(t, e) for t, (_, e) in zip(body, lines[first:], strict=True)]
+        if page.type == LINK_TYPE:
+            lines, m = _rewrite_node_field(lines, first, a, b)
+            n += m
+        counts[path] = n
+        if n:
+            old[path] = (vault.root / path).read_bytes()
+            new[path] = join_lines(lines, bom)
+            if page.type == NARRATIVE and page.status == "done":
+                done.append(page.name)
+    return Rewrites(old, new, {p: n for p, n in counts.items() if n}, sorted(done), heads)
 
 
 @dataclass
@@ -234,72 +298,43 @@ class _Plan:
     new: dict[str, bytes]  # path -> bytes as they would be (a's page is not here: it is removed)
     counts: dict[str, int]  # path -> links rewritten
     done: list[str]  # names of `done` narratives whose text changes
-    appended: bool  # a's body goes into b
-    notes: list[str]  # links whose heading now reaches b's own section
+    notes: list[str]  # links whose heading b does not have
+
+
+_HEADING = re.compile(r"^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$")
+
+
+def _headings(text: str) -> set[str]:
+    """The ATX headings in a body, lower-cased."""
+    return {m.group(1).strip().casefold() for ln in text.split("\n") if (m := _HEADING.match(ln))}
 
 
 def _build(vault: Vault, a: Page, b: Page) -> _Plan | Refusal:
-    """The new text of every file a merge writes."""
-    pages, _ = linking_pages(vault, a.name)
-    todo = {p.path: p for p in pages} | {a.path: a, b.path: b}
-    old, new, counts, done = {}, {}, {}, []
-    a_body: list[str] = []
-    heads: list[tuple[str, int, str]] = []  # (path, file line, heading) of a link to a heading
-    for path, page in sorted(todo.items()):
-        try:
-            lines, bom = read_lines(vault.root / path)
-        except NotUtf8 as e:
-            return Refusal(path, str(e), "save the file as UTF-8, then run this again")
-        first = _split(lines)
-        body, n, hs = rewrite_body(
-            [t for t, _ in lines[first:]], a.name, b.name, page.type == NARRATIVE
-        )
-        if path != a.path:
-            heads += [(path, first + i + 1, h) for i, h in hs]
-        lines = lines[:first] + [(t, e) for t, (_, e) in zip(body, lines[first:], strict=True)]
-        old[path] = (vault.root / path).read_bytes()
-        counts[path] = n
-        if path == a.path:
-            a_body = body
-        elif path == b.path:
-            b_lines, b_bom, b_first = lines, bom, first
-        else:
-            if n:
-                new[path] = join_lines(lines, bom)
-                if page.type == NARRATIVE and page.status == "done":
-                    done.append(page.name)
-    # b: its own links rewritten, then a's body under a heading that names a
-    while a_body and not a_body[0].strip():
-        a_body.pop(0)
-    while a_body and not a_body[-1].strip():
-        a_body.pop()
-    appended = bool(a_body)
-    both = _headings(a_body) & _headings([t for t, _ in b_lines[b_first:]])
-    clash = [
-        f"the link `[[{a.name}#{h}]]` at {path} line {n} now reaches the section `{h}` that "
-        f"`{b.name}` already had, not the one added from `{a.name}`"
-        for path, n, h in sorted(heads)
-        if h.casefold() in both
+    """The new text of every file a merge writes: the pages that link `a` and the link pages of `a`. Nothing is
+    moved: `a`'s body is not copied, and `b`'s body and description are untouched."""
+    linking, _ = linking_pages(vault, a.name)
+    todo = {p.path: p for p in linking} | {p.path: p for p in link_pages_of(vault, a.name)}
+    todo[a.path] = a
+    todo[b.path] = b
+    built = rewrite_pages(vault, list(todo.values()), a.name, b.name)
+    if isinstance(built, Refusal):
+        return built
+    new = {p: t for p, t in built.new.items() if p != a.path}
+    counts = dict(built.counts)
+    counts[b.path] = counts.get(b.path, 0) + counts.pop(a.path, 0)  # a's links to itself land in b
+    have = _headings(b.body)
+    notes = [
+        f"the link `[[{a.name}#{h}]]` at {path} line {n} now names the section `{h}` of `{b.name}`, "
+        f"which `{b.name}` does not have"
+        for path, n, h in sorted(built.heads)
+        if path != a.path and h.casefold() not in have
     ]
-    if appended:
-        eol = line_ending(b_lines)
-        while b_lines and not b_lines[-1][0].strip():
-            b_lines.pop()
-        if b_lines and not b_lines[-1][1]:
-            b_lines[-1] = (b_lines[-1][0], eol)
-        b_lines += [("", eol), (f"## From {a.name}", eol), ("", eol)]
-        b_lines += [(t, eol) for t in a_body]
-    if appended or counts[b.path]:
-        new[b.path] = join_lines(b_lines, b_bom)
-    # a's own links to itself count where they land: in b
-    counts[b.path] += counts.pop(a.path)
     return _Plan(
-        {p: old[p] for p in new},
+        {p: built.old[p] for p in new},
         new,
         {p: n for p, n in counts.items() if n},
-        sorted(done),
-        appended,
-        clash,
+        built.done,
+        notes,
     )
 
 
@@ -433,7 +468,7 @@ def _duplicate_rows(before: Graph, a: str, b: str) -> list[Refusal]:
 
 @reports_mode
 def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Result:
-    """Fold node page `a` into node page `b` of the same type. With `plan=True`, show it and write nothing."""
+    """Make node page `a` into node page `b` of the same type. With `plan=True`, show it and write nothing."""
     if not isinstance(plan, bool):
         return refused(OP, repr(plan), "plan must be True or False", "pass True or False")
     vault, bad = open_vault(OP, root)
@@ -505,21 +540,21 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
             return Result(OP, refused=(bad,))
         made = list(index(root=root).created)
     notes = [
-        f"the body of `{pa.name}` is appended to `{pb.name}` under `## From {pa.name}`"
-        if built.appended
-        else f"`{pa.name}` has no body, so nothing is appended to `{pb.name}`",
+        f"the body of `{pa.name}` is not copied: no text is moved, and git keeps the history of its page",
         (
-            f"the description of `{pa.name}` is dropped; `{pb.name}` keeps its own, and its status "
-            f"(`{pb.fields.get('status')}`) and other fields are unchanged"
+            f"the description of `{pa.name}` is dropped; `{pb.name}` keeps its own, and its body, "
+            f"its status (`{pb.fields.get('status')}`) and other fields are unchanged"
+        ),
+        (
+            f"what only `{pa.name}` said stays in git; to carry any of it into `{pb.name}`, read the "
+            f"narratives (`scat evidence {pb.name}`) and write it in your own words"
         ),
     ]
-    if isinstance(pa.fields.get("description"), str) and not pb.fields.get("description"):
-        notes.append(f"`{pb.name}` has no description: add one, `{pa.name}`'s is not kept")
     notes += built.notes
     frontmatter = [
         f"{p.path} (field `{k}`)"
         for p in vault.pages
-        if p.type != CONTRIBUTOR
+        if p.type not in (CONTRIBUTOR, LINK_TYPE)
         for k in _fm(p, pa.name)
     ]
     if frontmatter:

@@ -1,4 +1,4 @@
-"""Helpers for the merge and split-plan tests: copies of the node-page vaults, tree hashes, and the graph under a rename."""
+"""Helpers for the merge and where-used tests: copies of the node-page vaults, tree hashes, and the graph under a rename."""
 
 import hashlib
 import shutil

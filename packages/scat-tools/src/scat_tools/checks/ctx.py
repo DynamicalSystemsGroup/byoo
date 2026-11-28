@@ -7,7 +7,7 @@ from collections.abc import Callable
 from scat_tools.checks.problem import BY_STATUS, SEVERITY, Problem
 from scat_tools.fix import Fix
 from scat_tools.graph import TableReading, read_table
-from scat_tools.tbox import TBOX
+from scat_tools.tbox import INDEX_TYPE, TBOX
 from scat_tools.vault import Page, Vault
 
 PAGE_RULES: list[Callable[["Ctx", Page], list[Problem]]] = []
@@ -18,12 +18,12 @@ VAULT_RULES: list[Callable[["Ctx"], list[Problem]]] = []
 # `checks/run.py`.
 DEFERRED: dict[str, str] = {}
 
-# The page types a Markdown file can have: the TBox's types that carry a status (`index` is a generated Base).
-_STATUS_TYPES = {k for k, t in TBOX.page_types.items() if t.carries_status}
+# The page types a Markdown file can have: every TBox type but `index` (a generated Base). The link page has no status.
+_PAGE_KINDS = {k for k in TBOX.page_types if k != INDEX_TYPE}
 # the layers in order, then the others (the catalogue's order: stakeholder, concern, affordance, technology, narrative)
 PAGE_TYPES: tuple[str, ...] = (
-    *(k for k in TBOX.layers if k in _STATUS_TYPES),
-    *sorted(_STATUS_TYPES - set(TBOX.layers)),
+    *(k for k in TBOX.layers if k in _PAGE_KINDS),
+    *sorted(_PAGE_KINDS - set(TBOX.layers)),
 )
 NODE_TYPES: tuple[str, ...] = TBOX.layers  # the four layers, in order
 NARRATIVE: str = TBOX.table_type.slug
@@ -125,7 +125,7 @@ class Ctx:
 
     @staticmethod
     def type_key(page: Page) -> str | None:
-        """The page's `type` when it is one of the six page types of a Markdown page."""
+        """The page's `type` when it is one of the page types of a Markdown page."""
         return page.type_key if page.type_key in PAGE_TYPES else None
 
     @classmethod

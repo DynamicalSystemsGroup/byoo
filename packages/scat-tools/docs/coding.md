@@ -126,7 +126,9 @@ The [norms](norms.md) say what the tool requires and what is only guidance, and 
 
 A node page is written across the narratives that link it, not from one of them. The norms section [What a node page holds](norms.md#what-a-node-page-holds) says what it holds, and `scat evidence <node>` shows every narrative that links the node, with the paragraph around each link.
 
-**Two pages for one node.** `scat review` shows node pages of one type that may be one node, and pages to re-read. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A is folded into B. `scat split-plan A` lists what to re-link if you split A in two.
+**Two pages for one node.** `scat review` shows every pair of node pages of one type that shares a twin row or an adjacent node. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A becomes B: one node. A merge moves no text. A's body is not copied (git keeps its history), and what only A said is yours to write into B, in your own words, from `scat evidence B`. To give a page a more general name, run `scat rename A C` (`--plan` first): the page moves to C and every link and table row that named A names C. A name that is taken is a merge, not a rename. `scat where-used A` lists every place A is used, which is what you read to split A in two or to move detail out of it.
+
+**Where a note goes.** Every slot for a note is optional, and nothing asks for one. A short fact about one edge goes in that row's `note` cell. When two pages of one type pull against each other, one line in the body of one of them, with a link to the other, says how (a relationship annotation). When one narrative says something about a node that no other account does, `scat link-page NARRATIVE NODE` makes the optional link page for that narrative and that node: the two links and an empty body, for you to write in. No check fires for an empty slot or an absent link page.
 
 When the check passes and you confirm both, set the narrative to `done`. Done is not frozen: to change a `done` narrative you set it back to `draft`, edit, then set `done` again, and the tool checks it again then.
 

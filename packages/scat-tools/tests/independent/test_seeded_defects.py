@@ -740,6 +740,35 @@ def test_fresh_narrative_stub_gives_exactly_one_draft_field_message(make_base):
     )
 
 
+# ======================================================================================= link pages
+@seed("LINKPAGE-node-no-row-ends-at", ALL)
+def _(v, st):
+    v.write(
+        "link/saturday-volunteers.md",
+        '---\ntype: link\nnarrative: "[[saturday]]"\nnode: "[[volunteers]]"\n---\n',
+    )
+    return [
+        Exp(
+            "SCAT-LINKPAGE",
+            E_,
+            "link/saturday-volunteers.md",
+            "field `node`",
+            "`[[volunteers]]` is not an end of a row of `[[saturday]]`",
+            fix=(
+                "Fix, choose one:",
+                [
+                    (
+                        "point `node` at a node that is an end of a row of `saturday`, or record the "
+                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`), then run "
+                        "the check again"
+                    ),
+                    "delete the file link/saturday-volunteers.md: a link page is optional, and nothing needs this one",
+                ],
+            ),
+        )
+    ]
+
+
 # ======================================================================================= dangling body links
 def _dang(target, line=9):
     return Exp("SCAT-LINK-DANGLING-BODY", E_, NF, f"link [[{target}]]", line=line)

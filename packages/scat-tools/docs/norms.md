@@ -53,8 +53,7 @@ What "what it is" means depends on the type:
 - **A technology:** what it is as the narratives tell it, and which affordances rest on it.
 
 To look, run `scat evidence <node>`: it shows every narrative that links the node, with the paragraph around each
-link. `scat copy-share` shows how much of each page repeats a narrative word for word. A high share is a prompt to
-look at the page, not a fault. The assistant may draft a page as text; you write it into the vault and decide what
+link. `scat recurrence` shows how many narratives and stakeholders reach each node. The assistant may draft a page as text; you write it into the vault and decide what
 stays.
 
 ## Writing together

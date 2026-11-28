@@ -12,6 +12,7 @@ from scat_tools.checks import (  # noqa: F401  (register the rules)
     dangling,
     ends,
     frontmatter,
+    linkpage,
     noedges,
     table,
     vaultwide,

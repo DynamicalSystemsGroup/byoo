@@ -21,6 +21,7 @@ SEVERITY = {
     "SCAT-ATTR-LINK": "error",
     "SCAT-ATTR": BY_STATUS,
     "SCAT-LINK-DANGLING-BODY": "error",
+    "SCAT-LINKPAGE": "error",
     "SCAT-CAP": "warning",
     "SCAT-MODE-CONFIG": "error",
     "SCAT-CAP-CONFIG": "error",

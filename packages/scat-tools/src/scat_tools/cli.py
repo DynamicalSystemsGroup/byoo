@@ -134,18 +134,44 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "merge",
-        "Fold node page A into node page B, two pages of one type: every link to A in the narratives and node "
-        "pages becomes a link to B, A's body is added to B under a heading that names A, A's description is "
-        "dropped, and A's page is removed. A is folded into B, never the other way round. Refuses, and writes "
-        "nothing, for a pair of different types, a page that is not a node page, a contributor page that links A, "
-        "or a merge that would give a narrative two rows for one edge. With --plan it writes nothing and shows "
-        "what the merge would do.",
+        "Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in "
+        "the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is "
+        "not copied (git keeps its history), B's body and description are unchanged, and no link page is made. "
+        "A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a "
+        "page that is not a node page, a contributor page that links A, or a merge that would give a narrative two "
+        "rows for one edge. With --plan it writes nothing and shows what the merge would do.",
         '`scat_tools.merge("<a>", "<b>")`, `scat_tools.merge("<a>", "<b>", plan=True)`',
     )
-    p.add_argument("a", metavar="A", help="the node page that is folded in, and removed")
+    p.add_argument("a", metavar="A", help="the node page that becomes B, and is removed")
     p.add_argument("b", metavar="B", help="the node page that stays")
     p.add_argument(
         "--plan", action="store_true", help="show what the merge would do and write nothing"
+    )
+    p = command(
+        "rename",
+        "Give node page A the new name C: the page moves to C, and every link to A in the narratives and node pages, "
+        "every `from` and `to` cell of a narrative's table, and the `node` of each link page is rewritten to C. The "
+        "title is kept unless --title is given. Refuses, and writes nothing, for a name that is taken (two pages that "
+        "are one node are made one by merge), a name that is not legal, a page that is not a node page, or a "
+        "contributor page that links A. With --plan it writes nothing and shows what the rename would do.",
+        '`scat_tools.rename("<a>", "<c>")`, `scat_tools.rename("<a>", "<c>", plan=True)`',
+    )
+    p.add_argument("a", metavar="A", help="the node page to rename")
+    p.add_argument("c", metavar="C", help="its new name: a-z, 0-9 and hyphens")
+    p.add_argument("--title", metavar="TITLE", help="also set the page's title (default: keep it)")
+    p.add_argument(
+        "--plan", action="store_true", help="show what the rename would do and write nothing"
+    )
+    p = command(
+        "link-page",
+        "Create the optional link page for one narrative's account of one node: a page with the two links and room for "
+        "notes. Nothing requires it. Refuses, and writes nothing, when the narrative or the node does not exist or "
+        "the node is not an end of a row of the narrative. An existing page is never written.",
+        '`scat_tools.link_page("<narrative>", "<node>")`',
+    )
+    p.add_argument("narrative", metavar="NARRATIVE", help="the narrative's name")
+    p.add_argument(
+        "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     p = command(
         "migrate-stakeholder",
@@ -160,12 +186,13 @@ def _parser() -> argparse.ArgumentParser:
         "--plan", action="store_true", help="show what the migration would do and write nothing"
     )
     p = command(
-        "split-plan",
-        "Show what you must re-link to split node page A in two: each narrative that links A, with every link and "
-        "every Edges told row that names A. You assign each narrative to A or to a new page. Writes nothing.",
-        '`scat_tools.split_plan("<a>")`',
+        "where-used",
+        "Show where node page A is used: each narrative or node page that links A, with every link and every Edges "
+        "told row that names A, and the link pages of A. It is what you read to split A in two, or to move detail "
+        "out of it. Writes nothing.",
+        '`scat_tools.where_used("<a>")`',
     )
-    p.add_argument("a", metavar="A", help="the node page to split")
+    p.add_argument("a", metavar="A", help="the node page to look up")
     scope = "Writes nothing"
     p = command(
         "fingerprint",
@@ -233,27 +260,21 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
-    p = command(
-        "copy-share",
-        "Show, for each node page, the share of its five-word runs that appear word for word in a narrative, "
-        "and the narratives they come from; the most repeated pages first. A high share is a prompt to look "
-        "(`scat evidence`), not a fault. NODE is a name; without it, every node page. "
-        f"{scope}.",
-        '`scat_tools.copy_share()`, `scat_tools.copy_share("<node>")`',
-    )
-    p.add_argument(
-        "node",
-        nargs="?",
-        metavar="NODE",
-        help="the name of a stakeholder, concern, affordance or technology; without it, every node page",
-    )
     command(
         "review",
-        "Show where to look next: pairs of node pages of one type that may be one node (with the shared "
-        "adjacent nodes, hubs marked, and the link texts coders used), and pages whose accounts tell them "
-        "to different other ends, with the narratives grouped. A prompt to read, not a finding. "
-        f"{scope}.",
+        "Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells "
+        "the same edge type for both to one other node) or an adjacent node, the pairs with the most shared "
+        "adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. A "
+        f"prompt to read, not a finding. {scope}.",
         "`scat_tools.review()`",
+    )
+    command(
+        "recurrence",
+        "Show how often each node and edge recurs: for every node the number of narratives whose rows end at it "
+        "and of stakeholders that reach it; for every edge the number of narratives that tell it and of "
+        "stakeholders that reach its first end. A count of zero or one is marked a singleton. "
+        f"{scope}.",
+        "`scat_tools.recurrence()`",
     )
     command(
         "attribution",
@@ -366,8 +387,12 @@ def run(args: argparse.Namespace):
             return scat_tools.merge(args.a, args.b, plan=args.plan, root=root)
         case "migrate-stakeholder":
             return scat_tools.migrate_stakeholder(plan=args.plan, root=root)
-        case "split-plan":
-            return scat_tools.split_plan(args.a, root=root)
+        case "rename":
+            return scat_tools.rename(args.a, args.c, title=args.title, plan=args.plan, root=root)
+        case "link-page":
+            return scat_tools.link_page(args.narrative, args.node, root=root)
+        case "where-used":
+            return scat_tools.where_used(args.a, root=root)
         case "stub-links":
             return scat_tools.stub_links(args.page, root=root)
         case "fingerprint":
@@ -380,10 +405,10 @@ def run(args: argparse.Namespace):
             return scat_tools.trace(args.node, args.direction, root=root)
         case "evidence":
             return scat_tools.evidence(args.node, root=root)
-        case "copy-share":
-            return scat_tools.copy_share(args.node, root=root)
         case "review":
             return scat_tools.review(root=root)
+        case "recurrence":
+            return scat_tools.recurrence(root=root)
         case "attribution":
             return scat_tools.attribution(root=root)
         case "export-edges":

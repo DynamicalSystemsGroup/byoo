@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tests" / "mcp_server"))
 ROLES = {"organiser", "coder", "setup person"}
 DIRS = {"start", "forward", "backward"}
 # Tools that change narrative, node or contributor pages; a stage whose work does not edit lists none of them (D-178).
-WRITERS = {"set_status", "stub", "stub_links", "record_edge", "remove_edge", "merge", "split_plan"}
+WRITERS = {"set_status", "stub", "stub_links", "record_edge", "remove_edge", "merge", "where_used"}
 NO_EDIT_STAGES = {"capture", "analyse", "report"}
 STAGES = {"plan", "capture", "code", "analyse", "report"}
 GLOSSARY = ROOT / "GLOSSARY.md"

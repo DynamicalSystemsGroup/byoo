@@ -24,7 +24,9 @@ The picture hides two things, and the view shows each. **Orphans:** a node page 
 
 **Trace.** What does this node reach? Following edges up goes toward stakeholders, down toward technologies. It does not say how strongly a node depends on what it reaches.
 
-Two more views serve the node pages. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Copy-share** (`scat copy-share`) shows, for each node page, how much of its text repeats a narrative word for word, and which narratives. A high share is a prompt to look at the page, not a fault. **Review** (`scat review`) lists node pages of one type that may be one node, and pages whose accounts tell them to different other ends; both are prompts to look, not findings.
+Two more views serve the node pages. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding.
+
+**Recurrence.** What shows up again? `scat recurrence` gives, for every node, how many narratives have a row that ends at it and how many stakeholders reach it, and for every edge how many narratives tell it and how many stakeholders reach its first end. A count of zero or one is marked a singleton: one account, one voice, or none. A singleton is a place to ask whether more accounts would say the same, not a fault; a node that recurs across narratives and stakeholders is a pattern the page can rest on.
 
 ## The notebook
 

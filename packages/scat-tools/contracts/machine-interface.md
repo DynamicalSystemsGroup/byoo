@@ -14,7 +14,7 @@ changes from version 1.
 - **Python.** A result's `to_dict()` returns the CLI's data.
 - **Paths** are vault-relative (`/`, no leading `/`, no `..`), except in `export-edges` and `draw` results: outside the vault, as given. `line` and `column` count from 1, or are null.
 
-`kind` is `check`, `status`, `operation` or `view` (`fingerprint`, `edges`, `layered`, `trace`, `evidence`, `copy-share`, `review`, `attribution`). A refusal, even by `check` or `status`, gives kind `operation` with `ok` false. `guide` is `scat guide`'s kind; `stage` is the server's `which_stage` and `set_stage`.
+`kind` is `check`, `status`, `operation` or `view` (`fingerprint`, `edges`, `layered`, `trace`, `evidence`, `review`, `recurrence`, `attribution`). A refusal, even by `check` or `status`, gives kind `operation` with `ok` false. `guide` is `scat guide`'s kind; `stage` is the server's `which_stage` and `set_stage`.
 
 ## Fields you may rely on
 
@@ -29,7 +29,8 @@ Nothing else is promised.
 | status row | `path`, `name`, `type`, `status` |
 | operation | `created`, `changed`, `unchanged` (already right, nothing written), `refused`, `notes` (sentences for a person), `problems` |
 | record-edge, remove-edge result | an operation, and when `ok`: `edge`, `rows_added`, `rows_removed` |
-| merge, split-plan result | an operation, and when `ok`: `plan`, `removed`, `done_narratives`, `links_rewritten` (merge); `node`, `node_type`, `pages` (split-plan) |
+| merge, rename, where-used result | an operation, and when `ok`: `plan`, `removed`, `done_narratives`, `links_rewritten` (merge); `plan`, `moved` (`from`, `to`), `done_narratives`, `links_rewritten` (rename); `node`, `node_type`, `pages` (where-used) |
+| link-page result | an operation: `created` holds the page made, `unchanged` the page that already held the pair |
 | edge | `type` (`holds`, `addressed-by` or `provided-by`), `from`, `to`, `narratives` |
 | row | `narrative`, `file`, `line`, `note` |
 | refusal | `subject`, `why`, `fix`, `rule`, `problems` |
@@ -42,17 +43,16 @@ Nothing else is promised.
 
 | Object | Fields |
 |---|---|
-| view | `narratives` (`candidates` on request), `edge_type`, `from_layer`, `to_layer`, `rows`, `nodes`, `edges`, `node`, `direction`, `up`, `down`, `node_type`, `node_status`, `adjacent`, `pages`, `proposals`, `reread`, `contributors`, `unattributed`, `excluded` |
+| view | `narratives` (`candidates` on request), `edge_type`, `from_layer`, `to_layer`, `rows`, `nodes`, `edges`, `node`, `direction`, `up`, `down`, `node_type`, `node_status`, `adjacent`, `pairs`, `contributors`, `unattributed`, `excluded` |
 | node | `name`, `type`, `status` |
 | view edge | the edge fields and `status` |
 | view narrative (`evidence`) | `name`, `status`, `kind`, `timeframe`, `tells_edge`, `paragraphs` (`line`, `paragraph`, `sentences`: `text`, `start`, `end`, offsets in `paragraph`) |
 | view edge (`evidence`) | the view edge fields and `tellings` (`narrative`, `note`) |
-| view page (`copy-share`) | `name`, `type`, `status`, `words`, `share` (0 to 1, null under five words), `narratives` (most runs first) |
-| view proposal (`review`) | `type`, `pages` (node fields, `link_texts`), `narrative_jaccard`, `adjacent_jaccard`, `description_cosine`, `twin_rows`, `shared_adjacent` (node fields, `hub`), `reason` |
-| view re-read (`review`) | node fields, `narratives`, `common_end_share`, `groups`, `reason` |
+| view pair (`review`) | `type`, `pages` (node fields, `link_texts`), `shared` (the count of shared adjacent nodes), `shared_adjacent` (node fields), `twin_rows` |
+| view node and edge (`recurrence`) | the node or edge fields and `narrative_count`, `stakeholder_count`, `narrative_singleton`, `stakeholder_singleton` (a count of zero or one is a singleton) |
 | view contributor (`attribution`) | `name`, `title`, `status`, `narratives` (the names of the narratives that name it) |
 
-**Version 2 to 3.** New `view` operations: `evidence`, `copy-share`, `review`.
+**Version 2 to 3.** New `view` operations: `evidence`, `review`.
 
 `attribution` is a view of the knowledge graph, not the layered graph. Where the mode is `disallowed` it is a refusal, not an empty list.
 

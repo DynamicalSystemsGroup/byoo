@@ -15,7 +15,7 @@ TTL = REPO / "ontology" / "scat.ttl"
 
 def test_page_type_slugs():
     assert set(TBOX.page_types) == {
-        "stakeholder", "concern", "affordance", "technology", "narrative", "contributor", "index",
+        "stakeholder", "concern", "affordance", "technology", "narrative", "contributor", "link", "index",
     }  # fmt: skip
 
 

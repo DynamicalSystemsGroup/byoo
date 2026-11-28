@@ -32,7 +32,7 @@ def document(root):
 def without_lines(d):
     """The document without the line of each twin row: a variant that adds or removes frontmatter lines moves it."""
     d = json.loads(json.dumps(d))
-    for p in d["proposals"]:
+    for p in d["pairs"]:
         for t in p["twin_rows"]:
             del t["lines"]
     return d
@@ -47,7 +47,7 @@ def made(request, tmp_path):
 def test_the_document_carries_the_mode(made):
     root, mode = made
     d = document(root)
-    assert d["mode"] == mode and d["proposals"] is not None
+    assert d["mode"] == mode and d["pairs"] is not None
     assert str(scat_tools.review(root=root)).startswith(f"attribution mode: {mode}\n")
 
 

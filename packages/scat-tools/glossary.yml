@@ -322,8 +322,16 @@ entries:
     section: code
     definition: >-
       An Obsidian `[[...]]` reference from one page to another; never an edge by itself.
+      A link page is something else: an optional page of its own.
     example: Link `quick-leak-response` where the account names it.
     formal: Wikilink (Obsidian)
+  - term: link page
+    section: code
+    definition: >-
+      An optional page of `type: link` for one narrative's account of one node, with room for notes.
+      It names the narrative and the node in two frontmatter links, and nothing requires it or checks for its absence.
+    example: One narrative says something about the leak response that no other account does, so it gets a link page.
+    formal: Reified link between a narrative and a node (authored in SCAT)
   - term: Edges told
     section: code
     definition: >-
@@ -407,6 +415,12 @@ entries:
       Following edges from one node up or down the layers.
     example: Trace this concern down to the technologies behind it.
     formal: Reachability (graph theory); traceability (requirements engineering)
+  - term: recurrence
+    section: analyse
+    definition: >-
+      How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton.
+    example: In the recurrence view, the leak response is told by three narratives and reached by two stakeholders.
+    formal: Frequency count (descriptive statistics)
   - term: evidence
     section: analyse
     definition: >-

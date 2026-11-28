@@ -11,14 +11,16 @@
     scat_tools.stub("x", type="concern")
     scat_tools.stub_links()                # or stub_links("x")
     scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
-    scat_tools.merge("a", "b", plan=True)  # fold node page a into b (plan=False applies it); split_plan("a")
+    scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
+    scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
+    scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
     scat_tools.migrate_stakeholder()       # once, for a vault that still names the S layer `group` (plan=True shows it)
     scat_tools.remove_edge("a", "b")       # or remove_edge("a", "b", ["narrative-name"])
     scat_tools.load()                      # the knowledge graph, derived from the pages
     scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
     scat_tools.evidence("node")            # one node: its narratives, paragraphs, edges and adjacent nodes
-    scat_tools.copy_share()                # how much of each node page repeats a narrative, word for word
-    scat_tools.review()                    # pages that may be one node, and pages to re-read
+    scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
+    scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node
     scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
     scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
     scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
@@ -32,7 +34,6 @@ from pathlib import Path
 
 from scat_tools.checks import Report, check_neighborhood, check_page, check_vault
 from scat_tools.contract import SCHEMA_VERSION
-from scat_tools.copyshare import copy_share
 from scat_tools.evidence import evidence
 from scat_tools.export import export_edges
 from scat_tools.graph import Graph
@@ -42,20 +43,31 @@ from scat_tools.ops import (
     EdgeResult,
     StatusReport,
     index,
+    link_page,
     merge,
     migrate_stakeholder,
     record_edge,
     remove_edge,
+    rename,
     set_status,
-    split_plan,
     stub,
     stub_links,
+    where_used,
 )
 from scat_tools.ops import read_status as _read_status
 from scat_tools.ops.common import find_page, open_vault
 from scat_tools.ops.result import Result, refused, reports_mode
 from scat_tools.review import review
-from scat_tools.views import Refused, View, attribution, edge_table, fingerprint, layered, trace
+from scat_tools.views import (
+    Refused,
+    View,
+    attribution,
+    edge_table,
+    fingerprint,
+    layered,
+    recurrence,
+    trace,
+)
 
 # At the REPL the result prints as its message (R-8), not as a dataclass dump.
 for _cls in (Result, StatusReport, EdgeResult, Refused):
@@ -152,7 +164,6 @@ __all__ = [
     "View",
     "attribution",
     "check",
-    "copy_share",
     "edge_table",
     "evidence",
     "export_edges",
@@ -160,16 +171,19 @@ __all__ = [
     "guide",
     "index",
     "layered",
+    "link_page",
     "load",
     "merge",
     "migrate_stakeholder",
     "record_edge",
+    "recurrence",
     "remove_edge",
+    "rename",
     "review",
     "set_status",
-    "split_plan",
     "status",
     "stub",
     "stub_links",
     "trace",
+    "where_used",
 ]

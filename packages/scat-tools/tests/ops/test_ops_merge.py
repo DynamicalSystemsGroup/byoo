@@ -71,19 +71,21 @@ def test_a_clean_merge_in_every_mode(vault):
     assert "created" not in str(r) or not r.created
 
 
-def test_a_merge_with_a_body_appends_it_under_a_heading(vault):
+def test_a_merge_moves_no_text_and_makes_no_page(vault):
     a, b = WITH_BODY
     g0 = scat_tools.load(vault)
     body_a = next(p for p in g0.vault.pages if p.name == a).body.strip()
     assert body_a
     before_b = (vault / f"technology/{b}.md").read_text(encoding="utf-8")
+    files = {p.name for p in vault.rglob("*.md")}
     r = scat_tools.merge(a, b, root=vault)
     assert r.ok, str(r)
     after_b = (vault / f"technology/{b}.md").read_text(encoding="utf-8")
-    assert after_b.startswith(before_b.split("---\n", 2)[0] + "---\n")  # the frontmatter is kept
-    assert before_b.split("---\n", 2)[1] == after_b.split("---\n", 2)[1]
-    assert f"## From {a}\n" in after_b and f"[[{a}" not in after_b
-    assert body_a.splitlines()[0] in after_b
+    assert after_b == before_b  # B's body and description are unchanged
+    texts = "\n".join(p.read_text(encoding="utf-8") for p in vault.rglob("*.md"))
+    assert "## From" not in texts and body_a.splitlines()[0] not in texts
+    assert not (vault / f"technology/{a}.md").exists()
+    assert {p.name for p in vault.rglob("*.md")} == files - {f"{a}.md"}  # no link page, no new page
     assert_graph_equal(g0, vault, a, b)
     assert not scat_tools.check(root=vault).errors
 
@@ -173,7 +175,7 @@ def test_non_text_arguments_are_refused(bad, tmp_path):
     assert not scat_tools.merge(
         "data-retention", "data-retention-schedule", plan="yes", root=root
     ).ok
-    assert not scat_tools.split_plan(bad, root=root).ok
+    assert not scat_tools.where_used(bad, root=root).ok
     assert tree(root) == before
 
 
@@ -291,7 +293,7 @@ def test_frontmatter_and_code_in_a_real_merge(tmp_path, make_vault):
     b = (root / "concern/b.md").read_text(encoding="utf-8")
     assert 'related: "[[a]]"' in b  # frontmatter untouched
     assert "```\n[[a]]\n```" in b  # code untouched
-    assert b.endswith("## From a\n\nA body.\n")
+    assert "## From" not in b and "A body." not in b  # no text of a is carried
     n = (root / "narrative/n.md").read_text(encoding="utf-8")
     assert 'description: "[[a]]"' in n and "The account of [[b|a]], then [[b]]." in n
     assert "```\n[[a]]\n```" in n
@@ -347,7 +349,7 @@ def test_two_links_on_one_line_of_a_contributor_page_are_one_refusal(tmp_path):
     assert len(mine) == 1 and str(r).count("lab-member-a.md") == 1
 
 
-def test_a_heading_that_b_already_has_is_named(tmp_path, make_vault):
+def test_a_link_to_a_heading_that_b_lacks_is_named(tmp_path, make_vault):
     front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n---\n'
     narr = '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\ntimeframe: past\n---\n'
     root = make_vault(
@@ -361,9 +363,34 @@ def test_a_heading_that_b_already_has_is_named(tmp_path, make_vault):
     )
     r = scat_tools.merge("a", "b", root=root)
     assert r.ok, str(r)
-    said = [n for n in r.notes if "already had" in n]
-    assert len(said) == 1 and "narrative/n.md line 8" in said[0] and "[[a#Notes]]" in said[0]
+    said = [n for n in r.notes if "does not have" in n]
+    assert len(said) == 1 and "narrative/m.md line 8" in said[0] and "[[a#Other]]" in said[0]
     assert "[[b#Notes]]" in (root / "narrative/n.md").read_text()
+
+
+def test_a_link_page_of_a_follows_to_b(tmp_path, make_vault):
+    front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n---\n'
+    narr = (
+        '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\ntimeframe: past\n---\n'
+        "[[a]] and [[b]].\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n"
+    )
+    stk = '---\ntype: stakeholder\nstatus: draft\ntitle: "S"\ndescription: "d"\n---\n'
+    root = make_vault(
+        {
+            "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
+            "stakeholder/s.md": stk,
+            "concern/a.md": front.format("A"),
+            "concern/b.md": front.format("B"),
+            "narrative/n.md": narr.replace("[[a]] and [[b]].", "[[s]], [[a]] and [[b]].")
+            + "| [[s]] | holds | [[a]] | |\n",
+            "link/n-a.md": '---\ntype: link\nnarrative: "[[n]]"\nnode: "[[a]]"\n---\nOnly this account says so.\n',
+        }
+    )
+    r = scat_tools.merge("a", "b", root=root)
+    assert r.ok, str(r)
+    text = (root / "link/n-a.md").read_text()
+    assert 'node: "[[b]]"' in text and "Only this account says so." in text
+    assert not scat_tools.check(root=root).errors
 
 
 def test_frontmatter_links_are_named_and_left(tmp_path, make_vault):

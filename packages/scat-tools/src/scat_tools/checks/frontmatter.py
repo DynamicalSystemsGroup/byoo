@@ -15,7 +15,7 @@ from scat_tools.checks.text import (
     title_from_name,
 )
 from scat_tools.fix import Fix, FixOption
-from scat_tools.tbox import TBOX
+from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page
 
 # Fields that hold one line of text (page contracts 8): checked for shape on every page that lists them.
@@ -44,8 +44,8 @@ def fm_required(ctx: Ctx, page: Page):
     t = TBOX.page_types[page.type_key]
     out = []
     for f in t.required:
-        if f.key == "type" or f.required_from != "stub":
-            continue
+        if f.key not in ("status", "title") or f.required_from != "stub":
+            continue  # a link page's `narrative` and `node` are judged by SCAT-LINKPAGE
         if not is_missing(page.fields.get(f.key)):
             continue
         key = f.key
@@ -82,9 +82,12 @@ def fm_required(ctx: Ctx, page: Page):
 
 
 def offered_types(ctx: Ctx) -> tuple[str, ...]:
-    """The page types a fix may offer for a bad `type`: the contributor only where the mode allows it."""
+    """The page types a fix may offer for a bad `type`: the contributor only where the mode allows it, and never the
+    optional link page (it is made on purpose, by `scat link-page`)."""
     allowed = ctx.vault.config.attribution in ("required", "optional")
-    return tuple(k for k in PAGE_TYPES if allowed or k != attribution.CONTRIBUTOR)
+    return tuple(
+        k for k in PAGE_TYPES if (allowed or k != attribution.CONTRIBUTOR) and k != LINK_TYPE
+    )
 
 
 @page_rule

@@ -130,10 +130,10 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "Show the plan of folding node page `a` into node page `b` (two pages of one type): the files that "
-        "would change, the links that would be rewritten, the `done` narratives whose text would change, "
-        "or why it is refused. Writes nothing. Applying a merge is refused here (`plan` false): the coder "
-        "runs `scat merge a b`. Returns the operation document."
+        + "Show the plan of making node page `a` into node page `b` (two pages of one type, one node): the files "
+        "that would change, the links that would be rewritten, the `done` narratives whose text would change, "
+        "or why it is refused. A merge moves no text: `a`'s body is not copied. Writes nothing. Applying a "
+        "merge is refused here (`plan` false): the coder runs `scat merge a b`. Returns the operation document."
     )
     def merge(a: str, b: str, plan: bool = True) -> dict[str, Any]:
         if not isinstance(a, str) or not isinstance(b, str):
@@ -155,16 +155,53 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "Show what must be re-linked to split node page `a`: the narratives that link it, with every link "
-        "and every Edges told row that names it. The coder assigns each narrative. Writes nothing. Returns "
-        "the operation document."
+        + "Show the plan of giving node page `a` the new name `c`: the page that would move, every link and "
+        "table row that would be rewritten, the `done` narratives whose text would change, or why it is "
+        "refused (a name that is taken is a merge). Writes nothing. Applying a rename is refused here (`plan` "
+        "false): the coder runs `scat rename a c`. Returns the operation document."
     )
-    def split_plan(a: str) -> dict[str, Any]:
+    def rename(a: str, c: str, plan: bool = True) -> dict[str, Any]:
+        if not isinstance(a, str) or not isinstance(c, str):
+            return _doc(
+                refused(
+                    "rename",
+                    repr((a, c)),
+                    "a page is named by a string",
+                    "pass the page's two names",
+                )
+            )
+        if plan is not True:
+            return _doc(
+                refused(
+                    "rename",
+                    f"{a} and {c}",
+                    "this server never applies a rename: that is the coder's act",
+                    f"the coder looks at the plan, then runs `scat rename {a} {c}` (see {CITE})",
+                )
+            )
+        return _doc(scat_tools.rename(a, c, plan=True, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Show where node page `a` is used: the narratives and node pages that link it, with every link and "
+        "every Edges told row that names it, and its link pages. It is what the coder reads to split the page "
+        "or to move detail out of it. Writes nothing. Returns the operation document."
+    )
+    def where_used(a: str) -> dict[str, Any]:
         if not isinstance(a, str):
             return _doc(
-                refused("split-plan", repr(a), "a page is named by a string", "pass the page name")
+                refused("where-used", repr(a), "a page is named by a string", "pass the page name")
             )
-        return _doc(scat_tools.split_plan(a, root=root))
+        return _doc(scat_tools.where_used(a, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Create the optional link page for one `narrative`'s account of one `node`: a page with the two links "
+        "and room for notes, which the coder writes. Nothing requires one. Refuses when the node is no end of "
+        "a row of the narrative. Writes the empty page only, never a note (A8). Returns the operation document."
+    )
+    def link_page(narrative: str, node: str) -> dict[str, Any]:
+        return _doc(scat_tools.link_page(narrative, node, root=root))
 
     @mcp.tool(
         description=_OWN
@@ -283,22 +320,23 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "View: for each node page (or the one `node` named), the share of its five-word runs that appear "
-        "word for word in a narrative, and the narratives they come from, the most repeated first. A prompt "
-        "to look, not a fault. Writes nothing. Returns the view document."
-    )
-    def copy_share(node: str | None = None) -> dict[str, Any]:
-        return _doc(scat_tools.copy_share(node, root=root))
-
-    @mcp.tool(
-        description=_OWN
-        + "View: where to look next. Pairs of node pages of one type that may be one node, each with the "
-        "overlaps, twin rows, shared adjacent nodes (hubs marked) and the link texts coders used; and pages "
-        "whose accounts tell them to different other ends, with the narratives grouped. A prompt to read, "
-        "not a finding. Writes nothing. Returns the view document."
+        + "View: where to look next. Every pair of node pages of one type that share a twin row or an adjacent "
+        "node, the pairs with the most shared adjacent nodes first, each with the count, the twin rows, the "
+        "shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Writes "
+        "nothing. Returns the view document."
     )
     def review() -> dict[str, Any]:
         return _doc(scat_tools.review(root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "View: how often each node and edge recurs. For every node, how many narratives have a row that ends "
+        "at it and how many stakeholders reach it; for every edge, how many narratives tell it and how many "
+        "stakeholders reach its first end; a count of zero or one is marked a singleton. Writes nothing. "
+        "Returns the view document."
+    )
+    def recurrence() -> dict[str, Any]:
+        return _doc(scat_tools.recurrence(root=root))
 
     @mcp.tool(
         description=_OWN
@@ -375,7 +413,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.prompt(
         name="look-for-duplicates",
-        description=f"Walk the possible duplicates and the pages to re-read, one proposal per step, each handed back ({CITE}).",
+        description=f"Walk the pairs of pages that may be one node, one proposal per step, each handed back ({CITE}).",
     )
     def look_for_duplicates() -> str:
         return prompts.LOOK_FOR_DUPLICATES

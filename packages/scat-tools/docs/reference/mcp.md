@@ -24,7 +24,7 @@ address and refuses to start on any other.
 
 ## Tools
 
-Twenty-one tools. Nineteen are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings)).
+Twenty-three tools. Twenty-one are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings)).
 
 | Tool | What it does |
 |---|---|
@@ -35,16 +35,18 @@ Twenty-one tools. Nineteen are the operations; `which_stage` and `set_stage` are
 | `stub_links` | Create the node pages that links name and the vault lacks. |
 | `record_edge` | Record an edge by adding its row to each narrative that tells it. |
 | `remove_edge` | Remove an edge by deleting its rows from the narratives that tell it. |
-| `merge` | Show the plan of folding node page `a` into node page `b`, two pages of one type: the files that would change, the links that would be rewritten, the `done` narratives whose text would change, or why it is refused. Writes nothing. Applying a merge (`plan` false) is refused, and the refusal names the coder's command, `scat merge a b`. |
-| `split_plan` | Show what must be re-linked to split node page `a`: the narratives that link it, with every link and every `Edges told` row that names it. Lists no contributor page. Writes nothing. |
+| `merge` | Show the plan of making node page `a` into node page `b`, two pages of one type, one node: the files that would change, the links that would be rewritten, the `done` narratives whose text would change, or why it is refused. A merge moves no text. Writes nothing. Applying a merge (`plan` false) is refused, and the refusal names the coder's command, `scat merge a b`. |
+| `rename` | Show the plan of giving node page `a` the new name `c`: the page that would move, the links and table rows that would be rewritten, the `done` narratives whose text would change, or why it is refused (a name that is taken is a merge). Writes nothing. Applying a rename (`plan` false) is refused, and the refusal names the coder's command, `scat rename a c`. |
+| `where_used` | Show where node page `a` is used: the narratives and node pages that link it, with every link and every `Edges told` row that names it, and its link pages. Lists no contributor page. Writes nothing. |
+| `link_page` | Create the optional link page for one `narrative`'s account of one `node`: a page with the two links and an empty body, which you write in. Nothing requires one. Refused when the node is no end of a row of the narrative. |
 | `index` | Write the index page of each type that has none. |
 | `fingerprint` | View: a narrative's fingerprint, or every narrative's. Takes `output` (`table`, `plot` or `both`) and `format` (`png` or `svg`). |
 | `edge_table` | View: every edge of one type, with the narratives that tell it. |
 | `layered` | View: the layered view of some narratives, or all. Takes `candidates` (also the candidates; default false), `output` and `format`. The document lists the orphans (node pages no row tells) and, with `candidates`, the candidates. |
 | `trace` | View: follow edges up, down or both from a node. Takes `output` and `format`. |
 | `evidence` | View: one node page's narratives with the paragraph around each link, its edges with the narratives that tell them, and its adjacent nodes. Reads no `attributed_to` and lists no contributor page. |
-| `copy_share` | View: for each node page (or the one `node` named), the share of its text that repeats a narrative word for word, and the narratives it comes from, the most repeated first. The narratives named are those whose text the page repeats, whether or not they link the node. Reads no `attributed_to` and lists no contributor page. |
-| `review` | View: pairs of node pages of one type that may be one node (overlaps, twin rows, shared adjacent nodes with hubs marked, link texts), and pages whose accounts tell them to different other ends, with the narratives grouped. A prompt to read, not a finding. Reads no `attributed_to` and lists no contributor page. |
+| `review` | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first, each with the count, the twin rows, the shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
+| `recurrence` | View: how many narratives and how many stakeholders reach each node and edge, a count of zero or one marked a singleton. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `attribution` | View: the narratives by contributor, and the narratives that name none. Refused where the attribution mode is `disallowed`. |
 | `export_edges` | Write the three edge tables as CSV and Markdown into `views/`. |
 | `which_stage` | Show the project's stage, who set it, the stage's work, tools and prompts, and each move out of it with whether its predicate holds now. Works in every stage. Writes nothing. |
@@ -81,7 +83,7 @@ Six prompts, each citing `contracts/assistant.md`:
 | `review-before-done` | A review of a narrative before the coder sets `done`. |
 | `draft-a-node-page` | A draft of one node page as text in the reply, from the evidence view, across the narratives and citing them. You write it into the vault and set `done`. |
 | `fill-in-node-pages` | The same for each stub node page in turn, one page per step, each handed back to you before the next. |
-| `look-for-duplicates` | The possible duplicates and pages to re-read from `review`, one proposal per step, with the merge plan shown. You run the merge yourself, and each step is handed back to you. |
+| `look-for-duplicates` | The pairs of pages that may be one node, from `review`, one proposal per step, with the merge or rename plan shown. You run the merge or the rename yourself, and each step is handed back to you. |
 
 Each prompt's description also ends with the stages it belongs to. The prompt list is stable too, and a prompt is never refused.
 

@@ -15,7 +15,8 @@ def test_one_base_per_type_in_the_ontologys_order():
     assert set(TYPES) == set(TBOX.page_types) - {
         "index",
         "contributor",
-    }  # a contributor page has no Base
+        "link",
+    }  # a contributor page and a link page have no Base
 
 
 def test_index_creates_every_base_in_a_vault_with_none(make_vault, snap, diff):

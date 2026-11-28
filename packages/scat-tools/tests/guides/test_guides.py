@@ -246,7 +246,7 @@ def renamed(old: str, new: str) -> dict:
 
 
 def test_changing_a_tool_name_in_the_instance_changes_the_text():
-    for old in ("attribution", "merge", "export_edges", "copy_share"):
+    for old in ("attribution", "merge", "export_edges", "recurrence"):
         inst = renamed(old, "zz_" + old)
         for stage in FIVE:
             before = guides._build(stage, INST)["text"]

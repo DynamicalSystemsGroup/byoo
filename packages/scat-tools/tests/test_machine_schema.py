@@ -437,7 +437,7 @@ def test_schema_does_not_enumerate_rule_ids():
 
 
 def test_contract_page_is_at_most_786_words():
-    assert len(PAGE.split()) <= 786
+    assert len(PAGE.split()) <= 810
 
 
 def def_properties(*names: str) -> set[str]:
@@ -457,7 +457,8 @@ OBJECTS = {
     "status row": ["StatusRow"],
     "operation": ["OperationResult"],
     "record-edge, remove-edge result": ["OperationResult"],
-    "merge, split-plan result": ["OperationResult"],
+    "merge, rename, where-used result": ["OperationResult"],
+    "link-page result": ["OperationResult"],
     "edge": ["EdgeRef"],
     "row": ["RowRef"],
     "refusal": ["Refusal"],
@@ -507,7 +508,8 @@ def test_promised_fields_the_schema_requires_are_all_promised():
             "every document",
             "edit",
             "record-edge, remove-edge result",
-            "merge, split-plan result",
+            "merge, rename, where-used result",
+            "link-page result",
         ):
             continue  # the last: an operation plus fields; its required ones are the operation row's
         required = set()

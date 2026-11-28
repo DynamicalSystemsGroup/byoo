@@ -148,7 +148,7 @@ def test_the_assistants_file_has_the_may_not_rules_this_server_is_built_to():
         11: "The assistant SHALL NOT claim a narrative is correct because the check passed.",
         12: "The assistant SHALL NOT touch the inputs (the field notes)",
         17: "The assistant SHALL NOT write a node page's body through the tool.",
-        19: "The assistant SHALL NOT apply a merge or a split.",
+        19: "The assistant SHALL NOT apply a merge, a rename or a split.",
     }
     for n, start in key.items():
         assert _rule(n).startswith(start), n
@@ -275,7 +275,7 @@ def test_a16_a17_the_prompts_say_it():
     assert (
         "write a node page's body through the tool (the coder pastes or edits it)" in rules
     )  # A17
-    assert "`evidence`, `copy_share` and `review`" in rules
+    assert "`evidence`,\n`review` and `recurrence`".replace("\n", " ") in rules
     for p in (prompts.DRAFT_A_NODE_PAGE, prompts.FILL_IN_NODE_PAGES):
         flat = " ".join(p.split())
         assert rules in flat
@@ -309,26 +309,30 @@ def test_r6_the_merge_plan_is_shown_and_applying_is_refused(tmp_path):
         assert call(url, "merge", {"a": "funders", "b": "safety-briefing"})["ok"] is False
         assert call(url, "merge", {"a": "funders", "b": "funders"})["ok"] is False
         assert snapshot(vault) == files
-        split = call(url, "split_plan", {"a": "funders"})
+        split = call(url, "where_used", {"a": "funders"})
         assert split["ok"] is True and split["node"] == "funders" and split["pages"]
-        assert call(url, "split_plan", {"a": "nobody"})["ok"] is False
+        assert call(url, "where_used", {"a": "nobody"})["ok"] is False
         assert snapshot(vault) == files
 
 
 def test_a18_a19_a20_the_prompts_say_it():
     rules = " ".join(prompts.RULES.split())
-    assert "show a merge plan (call `merge` with plan true or `split_plan`)" in rules  # A18
     assert (
-        "apply a merge or a split (the coder runs `scat merge A B` after reading the plan)" in rules
+        "show a merge or rename plan (call `merge` or `rename` with plan true, or `where_used`)"
+        in rules
+    )  # A18
+    assert (
+        "apply a merge, a rename or a split (the coder runs `scat merge A B` or `scat rename A C` after reading the plan)"
+        in rules
     )
-    assert "present a possible duplicate or a page to re-read as a prompt to look" in rules  # A20
+    assert "present a pair of pages that may be one node as a prompt to look" in rules  # A20
     assert "(the coder decides)" in rules and "`review`" in rules
     flat = " ".join(prompts.LOOK_FOR_DUPLICATES.split())
     assert rules in flat
-    assert "call merge with plan true" in flat and "call split_plan" in flat
-    assert "you do not apply a merge or a split" in flat
+    assert "call merge with plan true" in flat and "call where_used" in flat
+    assert "you do not apply a merge, a rename or a split" in flat
     assert "already `done` stays `done` after a merge" in flat
     assert not re.search(r"\b(SHALL NOT|SHALL|SHOULD|MAY)\b", prompts.LOOK_FOR_DUPLICATES)
     text = " ".join(ASSISTANT.read_text().split())
     assert "A7 to A12, A17 and A19 hold by this file" in text
-    assert "refuses to apply a merge (A19)" in text
+    assert "refuses to apply a merge or a rename (A19)" in text

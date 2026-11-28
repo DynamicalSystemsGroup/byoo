@@ -38,15 +38,18 @@ CALLS: list[tuple[str, dict]] = [
     ("remove_edge", {"from_node": "ethnographers", "to_node": "fresh-concern"}),
     ("merge", {"a": "forum-bot", "b": "scheduler", "plan": True}),  # a plan: nothing is written
     ("merge", {"a": "forum-bot", "b": "scheduler", "plan": False}),  # applying is refused
-    ("split_plan", {"a": "ethnographers"}),
+    ("rename", {"a": "forum-bot", "c": "chat-bot", "plan": True}),
+    ("rename", {"a": "forum-bot", "c": "chat-bot", "plan": False}),  # applying is refused
+    ("where_used", {"a": "ethnographers"}),
+    ("link_page", {"narrative": NARRATIVE, "node": "ethnographers"}),
     ("index", {}),
     ("fingerprint", {"narrative": NARRATIVE, "candidates": True}),
     ("edge_table", {"type": "holds"}),
     ("layered", {}),
     ("trace", {"node": "ethnographers"}),
     ("evidence", {"node": "ethnographers"}),
-    ("copy_share", {}),
     ("review", {}),
+    ("recurrence", {}),
     ("attribution", {}),
     ("export_edges", {}),
 ]

@@ -25,9 +25,11 @@
 | [`scat_tools.stub`](#scat_toolsstub) | [`scat stub`](cli.md#scat-stub) | Create one stub page. |
 | [`scat_tools.record_edge`](#scat_toolsrecord_edge) | [`scat record-edge`](cli.md#scat-record-edge) | Record an edge: add its row to the narratives that tell it. |
 | [`scat_tools.remove_edge`](#scat_toolsremove_edge) | [`scat remove-edge`](cli.md#scat-remove-edge) | Remove an edge: delete its rows. |
-| [`scat_tools.merge`](#scat_toolsmerge) | [`scat merge`](cli.md#scat-merge) | Fold node page A into node page B of the same type; `plan=True` shows it and writes nothing. |
+| [`scat_tools.merge`](#scat_toolsmerge) | [`scat merge`](cli.md#scat-merge) | Make node page A into node page B of the same type, one node, moving no text; `plan=True` shows it and writes nothing. |
+| [`scat_tools.rename`](#scat_toolsrename) | [`scat rename`](cli.md#scat-rename) | Give a node page a new name and rewrite every link and row that names it; `plan=True` shows it and writes nothing. |
+| [`scat_tools.link_page`](#scat_toolslink_page) | [`scat link-page`](cli.md#scat-link-page) | Make the optional link page for one narrative's account of one node. |
 | [`scat_tools.migrate_stakeholder`](#scat_toolsmigrate_stakeholder) | [`scat migrate-stakeholder`](cli.md#scat-migrate-stakeholder) | Move a vault that still has a `group/` folder to the stakeholder layer, once; `plan=True` shows it and writes nothing. |
-| [`scat_tools.split_plan`](#scat_toolssplit_plan) | [`scat split-plan`](cli.md#scat-split-plan) | Show what must be re-linked to split a node page. Writes nothing. |
+| [`scat_tools.where_used`](#scat_toolswhere_used) | [`scat where-used`](cli.md#scat-where-used) | Show every place a node page is used. Writes nothing. |
 | [`scat_tools.stub_links`](#scat_toolsstub_links) | [`scat stub-links`](cli.md#scat-stub-links) | Create the node pages that the ends of rows link and the vault lacks. |
 | [`scat_tools.set_status`](#scat_toolsset_status) | [`scat set-status`](cli.md#scat-set-status) | Set a page's status. |
 | [`scat_tools.load`](#scat_toolsload) | none | Read the vault into its knowledge graph. Writes nothing. |
@@ -36,8 +38,8 @@
 | [`scat_tools.layered`](#scat_toolslayered) | [`scat layered`](cli.md#scat-layered) | View: the union of fingerprints, in four layers. |
 | [`scat_tools.trace`](#scat_toolstrace) | [`scat trace`](cli.md#scat-trace) | View: what a node reaches, up or down the layers. |
 | [`scat_tools.evidence`](#scat_toolsevidence) | [`scat evidence`](cli.md#scat-evidence) | View: one node's narratives with the paragraph around each link, its edges and its adjacent nodes. |
-| [`scat_tools.copy_share`](#scat_toolscopy_share) | [`scat copy-share`](cli.md#scat-copy-share) | View: for each node page, the share of its text that repeats a narrative word for word. |
-| [`scat_tools.review`](#scat_toolsreview) | [`scat review`](cli.md#scat-review) | View: pairs of node pages that may be one node, and pages whose accounts tell them to different other ends. |
+| [`scat_tools.review`](#scat_toolsreview) | [`scat review`](cli.md#scat-review) | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first. |
+| [`scat_tools.recurrence`](#scat_toolsrecurrence) | [`scat recurrence`](cli.md#scat-recurrence) | View: how many narratives and stakeholders reach each node and edge. |
 | [`scat_tools.attribution`](#scat_toolsattribution) | [`scat attribution`](cli.md#scat-attribution) | View: the narratives by contributor (where the vault's attribution mode allows it). |
 | [`scat_tools.export_edges`](#scat_toolsexport_edges) | [`scat export-edges`](cli.md#scat-export-edges) | Write the edge tables as CSV and Markdown. |
 | [`scat_tools.guide`](#scat_toolsguide) | [`scat guide`](cli.md#scat-guide) | Show the guide of a lifecycle stage, or the index of the stages. Needs no vault. |
@@ -612,16 +614,16 @@ As data:
 merge(a, b, *, plan=False, root=".")
 ```
 
-Folds node page `a` into node page `b`, two pages of one type: every link to `a` in the narratives and node pages becomes a link to `b`, `a`'s body is added to `b` under `## From a`, `a`'s description is dropped (`b` keeps its own, with its status and other fields), and `a`'s page is removed. `a` is folded into `b`, never the other way round. CLI twin: [`scat merge`](cli.md#scat-merge).
+Makes node page `a` into node page `b`, two pages of one type, so that there is one node: every link to `a` in the narratives and node pages becomes a link to `b`, the `node` of each link page that names `a` names `b`, and `a`'s page is removed. No text is moved: `a`'s body is not copied (git keeps the history of its page), `b`'s body and description are unchanged, and no link page is made. `a`'s description is dropped (`b` keeps its own, with its status and other fields). It refuses a pair of different types, a page that is not a node page, a contributor page that links `a`, and a merge that would give a narrative two rows for one edge; with `plan=True` it writes nothing.
 
 | Parameter | Meaning |
 |---|---|
-| `a` | The name of the node page that is folded in, and removed. |
+| `a` | The name of the node page that becomes `b`, and is removed. |
 | `b` | The name of the node page that stays. |
 | `plan` | `True` shows what the merge would do and writes nothing. The default applies it. |
 | `root` | The vault folder. |
 
-The whole result is built in a temporary copy of the vault first, and written only when the copy passes the check with no new error, holds no link to `a`, and gives the graph the vault had, with `a` renamed `b`. A narrative that is `done` stays `done`; `done_narratives` lists each one whose text changed. It refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page whose body links `a` (a merge never writes a contributor page), an error in a page it reads, and a narrative that would end with two rows for one edge (both rows are listed). The [CLI reference](cli.md#scat-merge) says how each kind of link is rewritten.
+The whole result is built in a temporary copy of the vault first, and written only when the copy passes the check with no new error, holds no link to `a`, and gives the graph the vault had, with `a` called `b`. A narrative that is `done` stays `done`; `done_narratives` lists each one whose text changed. It refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page whose body links `a` (a merge never writes a contributor page), an error in a page it reads, and a narrative that would end with two rows for one edge (both rows are listed). The [CLI reference](cli.md#scat-merge) says how each kind of link is rewritten.
 
 === "Python"
 
@@ -630,14 +632,15 @@ The whole result is built in a temporary copy of the vault first, and written on
     ```
 
     ```text
-    merge plan: `project-leads` is folded into `workshop-participants`; nothing is written
+    merge plan: `project-leads` becomes `workshop-participants`; nothing is written
       3 links to `project-leads` would be rewritten
     would change narrative/false-start-and-clean-restart.md (2 links)
     would change narrative/two-branches-and-tags-pitch.md (1 link)
     would remove stakeholder/project-leads.md
     would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: `project-leads` has no body, so nothing is appended to `workshop-participants`
-    note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its status (`done`) and other fields are unchanged
+    note: the body of `project-leads` is not copied: no text is moved, and git keeps the history of its page
+    note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its body, its status (`done`) and other fields are unchanged
+    note: what only `project-leads` said stays in git; to carry any of it into `workshop-participants`, read the narratives (`scat evidence workshop-participants`) and write it in your own words
     note: a `done` narrative whose text changes stays `done`: read it again before you rely on it
     ```
 
@@ -657,8 +660,87 @@ scat_tools.merge("project-leads", "gated-approval", plan=True)
 
 ```text
 refused project-leads and gated-approval: `project-leads` is a stakeholder and `gated-approval` is an affordance: a merge needs two pages of one type
-  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` folds A into B
+  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` makes A into B
 ```
+
+## scat_tools.rename
+
+```text
+rename(a, c, *, title=None, plan=False, root=".")
+```
+
+Gives node page `a` the new name `c`: the page moves to `c`, every link to `a` in the narratives and node pages and every `from` and `to` cell of an `Edges told` table becomes `c`, and the `node` of each link page that names `a` names `c`. It is the simplest move toward a more abstract word. It refuses a name that is taken (two pages that are one node are made one by `merge`), a name that is not legal, a page that is no node page, a contributor page that links `a`, and a page it reads that has an error in the check; with `plan=True` it writes nothing.
+
+| Parameter | Meaning |
+|---|---|
+| `a` | The name of the node page to rename. |
+| `c` | Its new name: a-z, 0-9 and single hyphens. |
+| `title` | The page's new title. The default keeps the title it has. |
+| `plan` | `True` shows what the rename would do and writes nothing. The default applies it. |
+| `root` | The vault folder. |
+
+The whole result is built in a temporary copy of the vault first, and written only when the copy passes the check with no new error, holds no link to `a`, and gives the graph the vault had, with `a` called `c`. It returns a `RenameResult`.
+
+=== "Python"
+
+    ```python
+    scat_tools.rename("gated-approval", "gated-merge", plan=True)
+    ```
+
+    ```text
+    rename plan: `gated-approval` would be called `gated-merge`; nothing is written
+      5 links to `gated-approval` would be rewritten
+    would move affordance/gated-approval.md to affordance/gated-merge.md
+    would change narrative/false-start-and-clean-restart.md (2 links)
+    would change narrative/two-branches-and-tags-pitch.md (3 links)
+    would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
+    note: the title of `gated-merge` is kept as it was: `scat rename gated-approval gated-merge --title "..."` sets it
+    note: a `done` narrative whose text changes stays `done`: read it again before you rely on it
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat rename --plan gated-approval gated-merge
+    ```
+
+    The same text.
+
+`result.to_dict()` has `plan`, `moved` (`from`, `to`), `done_narratives` and `links_rewritten`; see the [CLI reference](cli.md#scat-rename).
+
+## scat_tools.link_page
+
+```text
+link_page(narrative, node, *, root=".")
+```
+
+Makes the optional link page for one narrative's account of one node: a page in `link/` with the two links in its frontmatter and an empty body, for you to write notes in. Nothing requires a link page, and no rule fires when one is absent. It refuses when the node is no end of a row of the narrative, or either name is no page of its kind; when a page for the pair exists, it writes nothing and says so.
+
+| Parameter | Meaning |
+|---|---|
+| `narrative` | The name of the narrative. |
+| `node` | The name of a stakeholder, concern, affordance or technology that is an end of a row of the narrative. |
+| `root` | The vault folder. |
+
+=== "Python"
+
+    ```python
+    scat_tools.link_page("false-start-and-clean-restart", "intent-without-drift")
+    ```
+
+    ```text
+    created link/false-start-and-clean-restart-intent-without-drift.md
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat link-page two-branches-and-tags-pitch gated-approval
+    ```
+
+    The same text.
+
+The CLI tab makes a different page (`two-branches-and-tags-pitch` and `gated-approval`), so the two can run in one copy. See the [CLI reference](cli.md#scat-link-page).
 
 ## scat_tools.migrate_stakeholder
 
@@ -695,41 +777,40 @@ Called a second time, it prints `unchanged` for the folder, the index file and `
 
 Without `plan`, the call prints one line for each file it changed (`changed stakeholder/project-leads.md`). `result.to_dict()` is the document the command prints with `--json`; see the [CLI reference](cli.md#scat-migrate-stakeholder).
 
-## scat_tools.split_plan
+## scat_tools.where_used
 
 ```text
-split_plan(a, *, root=".")
+where_used(a, *, root=".")
 ```
 
-Shows what must be re-linked to split node page `a` in two. It writes nothing. For each narrative (or node page) that links `a` it lists every link and every `Edges told` row that names `a`; you assign each narrative to `a` or to a new page and edit by hand. A contributor page is never listed. CLI twin: [`scat split-plan`](cli.md#scat-split-plan).
+Shows where node page `a` is used. It writes nothing. For each narrative (or node page) that links `a` it lists every link and every `Edges told` row that names `a`, and a note names the link pages of `a`. It is what you read to split `a` in two, assigning each narrative to `a` or to a new page and editing by hand, or to move detail out of `a`. A contributor page is never listed.
 
 | Parameter | Meaning |
 |---|---|
-| `a` | The name of the node page to split. |
+| `a` | The name of the node page to look up. |
 | `root` | The vault folder. |
 
-The returned plan has `node`, `node_type` and `pages` (each with `file`, `name`, `type`, `status`, `links` and `rows`). It refuses a name that is no page, a page that is not a node page, and an error in a page it reads.
+The returned `WhereUsed` has `node`, `node_type` and `pages` (each with `file`, `name`, `type`, `status`, `links` and `rows`). It refuses a name that is no page, a page that is not a node page, and an error in a page it reads.
 
 === "Python"
 
     ```python
-    scat_tools.split_plan("project-leads")
+    scat_tools.where_used("project-leads")
     ```
 
     ```text
-    split plan for `project-leads` (stakeholder): 2 pages, 3 links, 1 row to re-link; nothing is written
+    where used: `project-leads` (stakeholder) in 1 page: 2 links, 1 row; nothing is written
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
-      narrative/two-branches-and-tags-pitch.md (narrative, done): links at line 13
     note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
-    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: the vault allows 6 stakeholders and has 3; a new stakeholder page makes 4
+    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart
+    note: the vault's cap for stakeholder pages is 6 and it has 3; a new stakeholder page makes 4
     ```
 
 === "CLI"
 
     ```bash
-    uv run scat split-plan project-leads
+    uv run scat where-used project-leads
     ```
 
     The same text.
@@ -942,7 +1023,7 @@ A view is a purposeful picture or table made from a conformant vault, and the ca
 - `view.ok` is `True`. `view.to_dict()` is the document.
 - A view refuses, with the problems and their fixes, on a name that is not there or is ambiguous, an edge type or direction that does not exist, a vault folder that is missing, any error in the pages it draws, and a row of a narrative it draws that tells no edge (the file and the row are named; the edge table and the trace draw every narrative). Warnings do not refuse. A narrative that links no node page is excluded: left out of every view, listed under `excluded` (name, file and how to include it) by each view that draws every narrative, and refused when you name it. Relationship annotations appear in no view.
 
-The document has `kind` `view` and an `operation` of `fingerprint`, `edges`, `layered`, `trace`, `evidence`, `copy-share`, `review` or `attribution`. This is an excerpt of `scat_tools.edge_table("holds").to_dict()`; the full documents are in the [CLI reference](cli.md#scat-fingerprint) and the [machine interface contract](https://github.com/DynamicalSystemsGroup/scat-tools/blob/dev/contracts/machine-interface.md):
+The document has `kind` `view` and an `operation` of `fingerprint`, `edges`, `layered`, `trace`, `evidence`, `review`, `recurrence` or `attribution`. This is an excerpt of `scat_tools.edge_table("holds").to_dict()`; the full documents are in the [CLI reference](cli.md#scat-fingerprint) and the [machine interface contract](https://github.com/DynamicalSystemsGroup/scat-tools/blob/dev/contracts/machine-interface.md):
 
 ```text
 {
@@ -1213,68 +1294,19 @@ refused nobody: no node has this name
   Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
 ```
 
-## scat_tools.copy_share
-
-```text
-copy_share(node=None, *, root=".")
-```
-
-Returns, for each node page (or the one named), the share of its five-word runs that appear word for word in a narrative, from 0 to 1, and the narratives those runs come from, the one with most runs first. The narratives named are those whose text the page repeats, whether or not they link the node. The pages come most repeated first. A page of fewer than five words, such as a stub, has a share of `None`. A high share is a prompt to look at the page (see [`scat_tools.evidence`](#scat_toolsevidence)), not a fault. CLI twin: [`scat copy-share`](cli.md#scat-copy-share).
-
-| Parameter | Meaning |
-|---|---|
-| `node` | The name of a stakeholder, concern, affordance or technology; without it, every node page. |
-| `root` | The vault folder. |
-
-The page's text is its `description` and its body, without an `Edges told` section; a narrative's text is its body. Case, punctuation and line breaks count for nothing, and a link counts as the text it shows. A narrative that links no node page is excluded: its text is not compared, and it is listed under `excluded`. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses when the name is not a node page (a narrative, a contributor page, or no page), when two pages carry the name, and on an error in a page it draws.
-
-=== "Python"
-
-    ```python
-    scat_tools.copy_share("gated-approval")
-    ```
-
-    ```text
-    attribution mode: disallowed
-    copy-share: 1 node page
-        gated-approval (affordance, done): 15 words, share 0.18; from two-branches-and-tags-pitch
-    excluded (no node page linked; link one node page to include it)
-        desk-notes-one (narrative/desk-notes-one.md)
-        desk-notes-two (narrative/desk-notes-two.md)
-    ```
-
-=== "CLI"
-
-    ```bash
-    uv run scat copy-share gated-approval
-    ```
-
-    The same text.
-
-`view.to_dict()` is the document, the one `scat copy-share gated-approval --json` prints; see the [CLI reference](cli.md#scat-copy-share) for all of it. A refusal prints what to do next, and nothing is written:
-
-```python
-scat_tools.copy_share("nobody")
-```
-
-```text
-refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
-```
-
 ## scat_tools.review
 
 ```text
 review(*, root=".")
 ```
 
-Returns two lists to read from, never findings. `proposals` holds pairs of node pages of one type that may be one node: their adjacent nodes overlap by at least half (two or more each), or their descriptions share at least half of their words, or a narrative tells the same row for both and at least half of their narratives are shared. Each pair carries the three overlaps, the twin rows with the line of each, the shared adjacent nodes with the hubs marked, a one-line `reason`, and the link texts coders gave each page; names are never compared and link text is never scored. `reread` holds pages whose edges are told by four or more narratives that mostly tell them to different other ends, with the narratives grouped. CLI twin: [`scat review`](cli.md#scat-review), which describes both lists.
+Returns the pairs of node pages of one type to read from, never findings. `pairs` holds every pair that shares a twin row (one narrative tells the same edge type between each of the pages and one other node) or an adjacent node (a node one edge away from both). There is no cut-off and no score: the pairs that share most adjacent nodes come first, and each pair shows its count (`shared`), its `twin_rows`, its `shared_adjacent` nodes and the `link_texts` coders gave each page. Names and descriptions are never compared.
 
 | Parameter | Meaning |
 |---|---|
 | `root` | The vault folder. |
 
-A narrative that links no node page is excluded: it is listed under `excluded` and not used. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses on an error in a page it draws, on a row that tells no edge, and when the vault folder is missing.
+A narrative that links no node page is excluded: it is listed under `excluded` and not used. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses where the other views do.
 
 === "Python"
 
@@ -1284,16 +1316,13 @@ A narrative that links no node page is excluded: it is listed under `excluded` a
 
     ```text
     attribution mode: disallowed
-    review: 1 page pair that may be one node
-        gated-approval ~ revert-with-history-kept (affordance; done, done): may be one node: a narrative tells the same row for both (2x)
-            narratives 1.00, adjacent nodes 0.33, descriptions 0.00
+    review: 1 page pair, each sharing a twin row or an adjacent node
+        gated-approval ~ revert-with-history-kept (affordance; done, done): 1 shared adjacent node, 2 twin rows
             twin row: false-start-and-clean-restart (narrative/false-start-and-clean-restart.md lines 29 and 30) tells addressed-by with intent-without-drift
-            twin row: two-branches-and-tags-pitch (narrative/two-branches-and-tags-pitch.md lines 26 and 27) tells addressed-by with intent-without-drift
+            twin row: two-branches-and-tags-pitch (narrative/two-branches-and-tags-pitch.md lines 22 and 23) tells addressed-by with intent-without-drift
             shared adjacent nodes: intent-without-drift
             link texts for gated-approval: "Approval is a merge into main", "a gated mission"
             link texts for revert-with-history-kept: "dev is reverted to the approved state. History is kept", "reverting without losing history"
-    pages to re-read: 0
-        none
     ```
 
 === "CLI"
@@ -1305,6 +1334,65 @@ A narrative that links no node page is excluded: it is listed under `excluded` a
     The same text.
 
 `view.to_dict()` is the document, the one `scat review --json` prints; see the [CLI reference](cli.md#scat-review) for all of it.
+
+## scat_tools.recurrence
+
+```text
+recurrence(*, root=".")
+```
+
+Returns how often each node and edge recurs. For every node page, `narrative_count` is the number of narratives that have a row ending at it and `stakeholder_count` the number of stakeholders that reach it by the layered edges (a stakeholder reaches itself); for every edge, the number of narratives that tell it and of stakeholders that reach its first end. A count of zero or one is a singleton, marked by `narrative_singleton` and `stakeholder_singleton` and by `(singleton)` in the text.
+
+| Parameter | Meaning |
+|---|---|
+| `root` | The vault folder. |
+
+A narrative that links no node page is excluded: it is listed under `excluded` and not used. The view reads no `attributed_to` field and lists no contributor page. The notebook in the vault template calls it.
+
+=== "Python"
+
+    ```python
+    scat_tools.recurrence()
+    ```
+
+    ```text
+    recurrence: narratives and stakeholders that reach each node and edge
+      stakeholder
+        facilitator-analysts [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        project-leads [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        workshop-participants [done]: narratives 0 (singleton), stakeholders 1 (singleton)
+      concern
+        anonymity [done]: narratives 2, stakeholders 1 (singleton)
+        attribution [done]: narratives 0 (singleton), stakeholders 0 (singleton)
+        intent-without-drift [done]: narratives 2, stakeholders 1 (singleton)
+      affordance
+        gated-approval [done]: narratives 2, stakeholders 1 (singleton)
+        groups-clustered-under-a-cap [done]: narratives 2, stakeholders 1 (singleton)
+        revert-with-history-kept [done]: narratives 2, stakeholders 1 (singleton)
+      technology
+        archive-tags [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        cap-setting [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        main-and-dev-branches [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+      edges
+        holds: facilitator-analysts -> anonymity [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        holds: project-leads -> intent-without-drift [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        addressed-by: anonymity -> groups-clustered-under-a-cap [done]: narratives 2, stakeholders 1 (singleton)
+        addressed-by: intent-without-drift -> gated-approval [done]: narratives 2, stakeholders 1 (singleton)
+        addressed-by: intent-without-drift -> revert-with-history-kept [done]: narratives 2, stakeholders 1 (singleton)
+        provided-by: gated-approval -> main-and-dev-branches [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        provided-by: groups-clustered-under-a-cap -> cap-setting [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        provided-by: revert-with-history-kept -> archive-tags [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat recurrence
+    ```
+
+    The same text.
+
+`view.to_dict()` is the document, the one `scat recurrence --json` prints; see the [CLI reference](cli.md#scat-recurrence).
 
 ## scat_tools.attribution
 
@@ -1509,10 +1597,10 @@ Each call returns one of these kinds of result. All print as their message.
 |---|---|---|
 | `CheckResult` | `check`, when it ran | `problems`, `errors`, `warnings` (tuples of problems), `ok`. A problem has `rule`, `severity` (`"error"` or `"warning"`), `file`, `where`, `what`, `fix` and `line`. |
 | `StatusReport` | `status`, when it ran | `scope` (`"page"`, `"neighborhood"` or `"vault"`), `rows` (each with `path`, `name`, `type`, `status`), `counts` (pages per status; `other` is a missing or invalid status), `ok`. |
-| `Result` | `stub`, `stub_links`, `set_status`, `index`, and any refusal | `created`, `changed`, `unchanged`, `notes` (tuples of text), `refused` (each with `subject`, `why`, `fix`), `ok`. |
+| `Result` | `stub`, `stub_links`, `set_status`, `index`, `link_page`, and any refusal | `created`, `changed`, `unchanged`, `notes` (tuples of text), `refused` (each with `subject`, `why`, `fix`), `ok`. |
 | `EdgeResult` | `record_edge`, `remove_edge` | everything a `Result` holds, and `edge`, `rows_added`, `rows_removed`. |
 | `Guide` | `guide` | `stage`, `text`, `docs`, `tools`, `exits`, `ok` (always `True`). |
-| `MergeResult`, `SplitPlan` | `merge`, `split_plan`, when they ran | everything a `Result` holds, and `plan`, `removed`, `done_narratives`, `links_rewritten` (merge); `node`, `node_type`, `pages` (split plan). |
+| `MergeResult`, `RenameResult`, `WhereUsed` | `merge`, `rename`, `where_used`, when they ran | everything a `Result` holds, and `plan`, `removed`, `done_narratives`, `links_rewritten` (merge); `plan`, `moved`, `done_narratives`, `links_rewritten` (rename); `node`, `node_type`, `pages` (where used). |
 
 The views return a `View` (see [Views](#views)) and the drawings a `Drawing` (see [Drawings](#drawings)).
 

@@ -5,6 +5,7 @@
     scat_tools.edge_table("holds")          # every edge of one type
     scat_tools.layered(["dry-july"])        # the union of fingerprints, as four layers; none: the whole vault
     scat_tools.trace("farmers", "down")     # what a node reaches, up, down or both
+    scat_tools.recurrence()                 # how many narratives and stakeholders reach each node and edge
     scat_tools.attribution()                # narratives by contributor, where the vault's mode allows attribution
 
 A view is data first: `to_dict()` is the document (`kind` `view`), `str(view)` is a short text, one line per node
@@ -70,7 +71,7 @@ def _refuse(
 class View:
     """What a view returns: the document's content, and the text the CLI prints."""
 
-    operation: str  # "fingerprint", "edges", "layered", "trace", "evidence" or "attribution"
+    operation: str  # "fingerprint", "edges", "layered", "trace", "evidence", "review", "recurrence" or "attribution"
     data: dict = field(default_factory=dict)
     mode: str | None = None  # the vault's attribution mode
     # A trace's starting node (name, type, status), which the document leaves out; a drawing needs it. Not in `to_dict()`.
@@ -437,6 +438,71 @@ def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> View
     )
 
 
+def _singleton(n: int) -> bool:
+    """A count of zero or one is a singleton: nothing else recurs with it."""
+    return n <= 1
+
+
+@reports_mode
+def recurrence(*, root: str | Path = ".") -> View | Result:
+    """How often each node and edge recurs: for every node, the narratives whose rows end at it and the stakeholders
+    that reach it; for every edge, the narratives that tell it and the stakeholders that reach its first end.
+
+    A stakeholder reaches a node when a path of the layered edges leads from the stakeholder to it; a stakeholder
+    reaches itself. A count of zero or one is marked a singleton. An uncoded narrative is left out and listed under
+    `excluded`. The view writes nothing and draws no plot.
+    """
+    op = "recurrence"
+    g, bad = _open(op, root)
+    if bad:
+        return bad
+    nodes = [n for ns in g.nodes.values() for n in ns]
+    names = [n.name for n in g.narratives]
+    if bad := _drawn(op, g, names, nodes, g.edges, names, True):
+        return bad
+    onward: dict[str, set[str]] = {}
+    for e in g.edges:
+        onward.setdefault(e.from_node, set()).add(e.to_node)
+    reached_by: dict[str, set[str]] = {n.name: set() for n in nodes}
+    for s in g.nodes[TBOX.layers[0]]:
+        todo, seen = [s.name], {s.name}
+        while todo:
+            here = todo.pop()
+            reached_by[here].add(s.name)
+            for far in onward.get(here, ()):
+                if far not in seen:
+                    seen.add(far)
+                    todo.append(far)
+    told = {n.name: sum(n.name in x.nodes for x in g.narratives) for n in nodes}
+    data = {
+        "nodes": [
+            {
+                **_node(n),
+                "narrative_count": told[n.name],
+                "stakeholder_count": len(reached_by[n.name]),
+                "narrative_singleton": _singleton(told[n.name]),
+                "stakeholder_singleton": _singleton(len(reached_by[n.name])),
+            }
+            for n in nodes
+        ],
+        "edges": [
+            {
+                "type": e.type,
+                "from": e.from_node,
+                "to": e.to_node,
+                "status": e.status,
+                "narrative_count": len(e.narratives),
+                "stakeholder_count": len(reached_by[e.from_node]),
+                "narrative_singleton": _singleton(len(e.narratives)),
+                "stakeholder_singleton": _singleton(len(reached_by[e.from_node])),
+            }
+            for e in g.edges
+        ],
+        "excluded": _excluded(g),
+    }
+    return View(op, data)
+
+
 def _no_attribution(op: str, g: Graph) -> Refused | None:
     """Refuse where the vault's mode does not enable attribution: a plain message, never an empty list."""
     mode = g.vault.config.attribution
@@ -570,6 +636,34 @@ def _text_trace(d: dict) -> list[str]:
     return out + _excluded_lines(d)
 
 
+def _count(label: str, n: int, single: bool) -> str:
+    return f"{label} {n}" + (" (singleton)" if single else "")
+
+
+def _recurrence_counts(x: dict) -> str:
+    return (
+        _count("narratives", x["narrative_count"], x["narrative_singleton"])
+        + ", "
+        + _count("stakeholders", x["stakeholder_count"], x["stakeholder_singleton"])
+    )
+
+
+def _text_recurrence(d: dict) -> list[str]:
+    out = ["recurrence: narratives and stakeholders that reach each node and edge"]
+    for layer in TBOX.layers:
+        mine = [n for n in d["nodes"] if n["type"] == layer]
+        if mine:
+            out.append(f"  {layer}")
+            out += [f"    {n['name']} [{n['status']}]: {_recurrence_counts(n)}" for n in mine]
+    if d["edges"]:
+        out.append("  edges")
+        out += [
+            f"    {e['type']}: {e['from']} -> {e['to']} [{e['status']}]: {_recurrence_counts(e)}"
+            for e in d["edges"]
+        ]
+    return out + _excluded_lines(d)
+
+
 def _text_attribution(d: dict) -> list[str]:
     out = ["attribution: narratives by contributor"]
     for c in d["contributors"]:
@@ -585,5 +679,6 @@ _TEXT = {
     "edges": _text_edges,
     "layered": _text_layered,
     "trace": _text_trace,
+    "recurrence": _text_recurrence,
     "attribution": _text_attribution,
 }

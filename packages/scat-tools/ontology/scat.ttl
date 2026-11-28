@@ -1,8 +1,8 @@
 # scat.ttl : the SCAT TBox. It holds the model only: the page types, their fields, the edge types and the value sets.
 #
 # How to read this file
-#   * Page types are the classes with a scat:key (their slug): six in all: the four node types (stakeholder, concern,
-#     affordance, technology), the narrative and the contributor. Each is a page of Markdown with frontmatter. The
+#   * Page types are the classes with a scat:key (their slug): seven in all: the four node types (stakeholder, concern,
+#     affordance, technology), the narrative, the contributor and the link. Each is a page of Markdown with frontmatter. The
 #     generated index is a seventh type in the page contracts, with no frontmatter and no fields; the loader holds it.
 #   * An edge is no page and no field. It is one row of a narrative's table. The three edge types are
 #     the properties scat:Heldby, scat:Addresses and scat:ProvidedBy (formal identifiers; their labels are the plain
@@ -10,7 +10,7 @@
 #     two ends, in order (scat:endpointOrder). A row's type is fixed by the layers of its ends.
 #   * A page type lists its fields with scat:requiredField and scat:optionalField. Each field is a scat:Field with a
 #     frontmatter key. One field is a link field (it has scat:targetType): the narrative's attributed_to, a list of
-#     links to contributor pages. Every other link is in a page's text, and the narrative's table says which links are
+#     links to contributor pages. (The link page's narrative and node fields each hold one link, in text.) Every other link is in a page's text, and the narrative's table says which links are
 #     edges; a link in attributed_to is none of them.
 #   * scat:requiredField means required once the page's status is scat:done. A field's scat:requiredFrom says from
 #     which status it is required; type, status and title are required from scat:stub, so they are present at every
@@ -32,7 +32,7 @@
 <https://w3id.org/scat> a owl:Ontology ;
     rdfs:label "SCAT ontology" ;
     owl:versionInfo "0.3.0" ;
-    rdfs:comment "TBox for scat-tools: four SKOS-based node types, three edge types, and six page types (the four node types, the narrative and the contributor), with the fields of each. The IRI base is unregistered until release." .
+    rdfs:comment "TBox for scat-tools: four SKOS-based node types, three edge types, and seven page types (the four node types, the narrative, the contributor and the link), with the fields of each. The IRI base is unregistered until release." .
 
 ##############################################################################
 # The four node types. Instances are skos:Concepts.
@@ -131,6 +131,13 @@ scat:Contributor a owl:Class ;
     scat:pageDescription "A contributor: the name or handle of a person narratives are attributed to, outside the four layers. Only where the vault's attribution mode allows it." ;
     scat:requiredField scat:field-type, scat:field-status, scat:field-title .
 
+scat:Link a owl:Class ;
+    rdfs:label "Link" ;
+    skos:definition "An optional page for one narrative's account of one node, with room for notes: it names the narrative and the node in two frontmatter fields. It is outside the four layers: it is no node, takes part in no edge and in no fingerprint, and carries no status. The edge stays the row of the narrative's table; the link page holds no structure. No page is required to have one, and nothing is checked for its absence." ;
+    scat:key "link" ;
+    scat:pageDescription "A link: one narrative's account of one node, with room for notes. It names the narrative and the node in its frontmatter. Optional; nothing requires it." ;
+    scat:requiredField scat:field-type, scat:field-narrative, scat:field-node .
+
 ##############################################################################
 # Fields
 ##############################################################################
@@ -173,6 +180,16 @@ scat:field-attributed_to a scat:Field ;
     rdfs:label "attributed_to" ;
     skos:definition "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here." ;
     scat:key "attributed_to" ; scat:targetType "contributor" .
+
+scat:field-narrative a scat:Field ;
+    rdfs:label "narrative" ;
+    skos:definition "On a link page: the narrative the page is about, as one link to a narrative page in text (`\"[[name]]\"`). The field is a link and not an edge." ;
+    scat:key "narrative" ; scat:requiredFrom scat:stub .
+
+scat:field-node a scat:Field ;
+    rdfs:label "node" ;
+    skos:definition "On a link page: the node the page is about, as one link to a node page in text (`\"[[name]]\"`). The node is an end of a row of the narrative. The field is a link and not an edge." ;
+    scat:key "node" ; scat:requiredFrom scat:stub .
 
 ##############################################################################
 # Status

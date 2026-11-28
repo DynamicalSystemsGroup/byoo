@@ -146,7 +146,7 @@ gone is not listed: the decision log records it.
 |---|---|---|
 | SCAT-FM-PARSE | kept | |
 | SCAT-FM-REQUIRED | adapted | `status` and `title` only; `indexes` is gone |
-| SCAT-FM-TYPE | adapted | six page types that are Markdown pages (the sixth, `contributor`, WP23) |
+| SCAT-FM-TYPE | adapted | seven page types that are Markdown pages (`contributor`, WP23; `link`, WP44) |
 | SCAT-FM-STATUS | kept | |
 | SCAT-FM-TIMEFRAME | adapted | on a narrative |
 | SCAT-FM-KIND | new | `kind` outside its value set |
@@ -154,6 +154,7 @@ gone is not listed: the decision log records it.
 | SCAT-NAME | adapted | no class page names |
 | SCAT-FIELD | merged | `description`; `timeframe` on a narrative |
 | SCAT-LINK-DANGLING-BODY | adapted | every link outside a table end |
+| SCAT-LINKPAGE | new | a link page's `narrative` or `node` is no link to the right page, or the node is no end of a row of the narrative (WP44-G7); nothing fires for a page that has no link page |
 | SCAT-CAP | adapted | a layer over its cap, for each of the four layers; a warning at every status, never an error (D-245) |
 | SCAT-ATTR-DISALLOWED | new | `attributed_to` on a narrative, or a contributor page, when the mode is `disallowed` (WP23-G2) |
 | SCAT-ATTR-LINK | new | an `attributed_to` entry is no link, a dangling link, or a link to a page that is not a contributor page (WP23-G2, G3) |
@@ -179,7 +180,7 @@ gone is not listed: the decision log records it.
 |---|---|---|---|---|---|
 | SCAT-FM-PARSE | error | every status | all | file starts with `---` but its frontmatter is not a readable mapping | manual |
 | SCAT-FM-REQUIRED | error | every status | all | `status` or `title` is missing | options |
-| SCAT-FM-TYPE | error | every status | all | `type` is not one of the six page types that are Markdown pages | options |
+| SCAT-FM-TYPE | error | every status | all | `type` is not one of the seven page types that are Markdown pages | options |
 | SCAT-FM-STATUS | error | every status | all | `status` is not `stub`, `draft` or `done` | options |
 | SCAT-FM-TIMEFRAME | error | every status | all | `timeframe` on a narrative is outside its value set | options |
 | SCAT-FM-KIND | error | every status | all | `kind` on a narrative is outside its value set | options |
@@ -190,6 +191,7 @@ gone is not listed: the decision log records it.
 | SCAT-ATTR-LINK | error | every status | all | an `attributed_to` entry is no link, reaches no page, or reaches a page that is not a contributor page; the mode is `required` or `optional` | options |
 | SCAT-ATTR | by status | stub, draft: warning; done: error | all | `attributed_to` names nobody on a narrative, and the mode is `required` | slot |
 | SCAT-LINK-DANGLING-BODY | error | every status | all | a link outside a table end reaches no page | options |
+| SCAT-LINKPAGE | error | every status | all | a link page's `narrative` or `node` is missing or is no link to a narrative or a node page, or the node is no end of a row of the narrative | options |
 | SCAT-CAP | warning | vault | vault; all when a node page is in the set | a layer has more pages than its cap (`caps.<layer>`) | options |
 | SCAT-MODE-CONFIG | error | vault | as SCAT-CAP-CONFIG | `attribution` in `scat.toml` is missing, or not `required`, `optional` or `disallowed` | options |
 | SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | slot |
@@ -216,7 +218,7 @@ manual. The variants, where they differ:
 | SCAT-ATTR-LINK | options in every variant (a drop-the-entry option is always exact; where the link reaches no page and the name is legal, an exact `scat stub <name> --type contributor` option; otherwise a manual option says how to link a contributor page) |
 | SCAT-FIELD | `description`: slot; `timeframe`: slot (a choice among exact values) |
 | SCAT-NAME | exact; a hand choice (no title to derive from): manual |
-| SCAT-LINK-DANGLING-BODY | options in every variant |
+| SCAT-LINK-DANGLING-BODY, SCAT-LINKPAGE | options in every variant |
 | SCAT-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
 | SCAT-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
 | SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS, SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE | options in every variant |
@@ -265,7 +267,7 @@ error [SCAT-FM-REQUIRED] <file> field `title`: missing
 - **Message:**
 ```
 error [SCAT-FM-TYPE] <file> field `type`: `<value>` is not a page type
-  Fix: change it to `type: <near match>`            (when a near match among the six types exists)
+  Fix: change it to `type: <near match>`            (when a near match among the page types exists)
   Fix, choose the one that describes this page: `type: <key>` ...    (otherwise, one numbered line per type with its `scat:pageDescription`, in alphabetical order; `contributor` is offered only where the mode is `required` or `optional`)
 ```
 For an empty `type`, `the value is empty, which is not a page type` replaces `` `<value>` is not a page type`` and the list is given. For `index`, the list is given and a note says an index is generated by `scat index`.
@@ -439,6 +441,19 @@ error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach 
 **Variant (c)** (not a legal name): no stub of `<target>` is offered, because the stub operation refuses an illegal name. Names are compared without regard to case. The replacement names are collected in this order and deduplicated: the near match among all pages; the derived name of the target when it is not empty. A name that is an existing page is a plain replacement; a name that no `.md` file has is "replace `[[<target>]]` with `[[<d>]]`, then run `scat stub <d> --type <key>`" (one option per inferred type); a typeless file of that name gets the variant (b) lines; a name that is a page of another type gets no option here, because replacing would link the wrong page. A derived name that is empty says "choose a legal name by hand".
 - **Fix kind:** options. Edits: `replace-text{line, column, find "[[<target>]]", replace}`; `command{stub ...}` after the edit in a replace-then-stub option (`sequence` true); `set-field` lines for variant (b).
 - **Seed:** a body link to a name that a row end elsewhere names (one inferred type); to a name nothing else names (five options); a near match (`safety-briefings` for `safety-briefing`); `[[Safety-Briefing]]` against `safety-briefing` (variant c); `[[Safety briefing]]` with no such page (derived name, replace then stub); a link to a file with no `type` (variant b). `[[photo.png]]`, `[[v1.2-notes]]`, `[[#Heading]]`, a link inside a code fence and a row end linking a missing page give none from this rule. `[[ghost^abc123]]` with no page `ghost` names target `ghost`. A link in a `note` cell to a missing page gives this rule.
+
+### SCAT-LINKPAGE
+- **Severity:** error. **Fires:** every status. **Runs at:** all; reads its page and the vault's pages.
+- **Trigger:** a page of `type: link` (an optional page for one narrative's account of one node; it carries no status) whose `narrative` or `node` field is not one link written as text, `"[[name]]"`, to exactly one page of the right type (`narrative`: a narrative; `node`: a stakeholder, concern, affordance or technology), or whose node is no end of a row of that narrative's table. One message for each field at fault; the row-end fault is reported on `node` only when both fields are good links. A name that more than one page carries is SCAT-NAME's. **Nothing is ever checked for a link page's absence:** no rule fires on a narrative or a node because it has none.
+- **Message:**
+```
+error [SCAT-LINKPAGE] <file> field `<narrative|node>`: <missing | is not one link in text | `<value>` is not a link | `[[<target>]]` reaches no page | `[[<target>]]` reaches a page that is not <a narrative page | a node page> (it is <a|an> <type> page) | `[[<node>]]` is not an end of a row of `[[<narrative>]]`>
+  Fix, choose one:
+    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`), then run the check again>
+    2. delete the file <file>: a link page is optional, and nothing needs this one
+```
+- **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-file`).
+- **Seed:** a link page with no `narrative`; with `narrative: "[[ghost]]"`; with `narrative` naming a node page; with `node` naming a narrative; with a node that no row of the narrative ends at; a good link page gives none; a vault with no link page, a narrative with none and a node with none give none.
 
 ### SCAT-CAP
 - **Severity:** warning, at every status; never an error, and no operation (`stub`, `merge`, `record-edge`) refuses because of it (D-245). **Fires:** vault level. **Runs at:** vault; at page and one link away when a node page is in the set. Reads `scat.toml` and every page.
