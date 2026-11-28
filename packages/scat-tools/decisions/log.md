@@ -3781,3 +3781,11 @@ Outcome: `scat.toml` holds a `[caps]` table with an optional expected count for 
 cap is a warning at every status, and nothing refuses because of a cap. The organiser sets the caps in planning; the
 setup person writes them. WP41 moves the stakeholder cap into `[caps]`; WP43 adds the other layers and makes SCAT-CAP a
 warning; WP45 rewrites L7's trigger; WP50 places cap-setting in planning.
+
+## D-246 | 2026-11-28 | Default caps S 6, C 12, A 12, T 12: upper bounds, not targets
+
+The chief engineer said (typed by the agent): "set the default caps at S:6, C:12, A:12, T:12. these are all still to be
+choosen in planning and implement in set up. the idea of these caps is to bound scope, provide incentive to synthesize,
+caps are not targets, they are upper bounds so we should not increase to reach them. fewer nodes is better".
+Outcome: the template ships `[caps]` stakeholder 6, concern 12, affordance 12, technology 12. The planning guide and the
+cap warning say a cap is an upper bound that encourages synthesis, never a target; fewer nodes is better.
