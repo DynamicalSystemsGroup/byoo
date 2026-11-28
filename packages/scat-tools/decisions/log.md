@@ -3719,3 +3719,14 @@ each stage (including `synthesise`, D-235), as planning guidance the organiser u
 lifecycle; the organiser is accountable for the whole project and its promises (D-234). The roles he listed in D-234
 are its starting point. WP45 (Lifecycle v2) keeps the stage changes and uses WP50's roles for who decides each move.
 The final report's table is updated to match.
+
+## D-241 | 2026-11-28 | WP48 becomes the broad documentation clean-up, after the roles
+
+The chief engineer said (typed by the agent): "there needs to be a broadbased documentation clean up after that since
+we've made a lot of changes, some small but broadly we're refining and simplifying the user experience so that any one
+activity is clearly located in the lifecycle and has a clear responsible party".
+
+Outcome: WP48 widens from the synthesis guide and docs pass (D-230, D-232) to a broad clean-up of the documentation,
+run after WP50 (Roles) and the other packages. Its test: every activity the docs describe is located in one stage of
+the lifecycle and names its responsible role. It still carries the synthesis guide page, the core glossary terms and
+the chat path's helper statement.
