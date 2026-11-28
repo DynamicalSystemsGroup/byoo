@@ -702,11 +702,11 @@ cmd_copy_address() {
 cmd_reset_key() { # a new key, replacing the kept one; the running server (if any) is restarted with it
     mkdir -p "$STATE" || exit 1
     if ! key_put "$(new_key)" || ! key_present; then
-        printf 'I could not keep a new key in your keychain. If macOS asked for permission, click Allow; then choose Reset key again.\n'
+        ui_note "I could not keep a new key in your keychain. If macOS asked for permission, click Allow; then choose Reset key again."
         exit 1
     fi
     if [ -f "$STATE/session.txt" ] && container_running; then
-        trap 'rc=$?; [ -z "$FAILMSG" ] || printf "%s\n" "$FAILMSG"; exit $rc' EXIT # a failed restart is said, not silent
+        trap 'rc=$?; if [ -n "$FAILMSG" ]; then printf "%s\n" "$FAILMSG"; ui_state problem "$FAILMSG"; fi; exit $rc' EXIT # a failed restart is a red dot and one alert, not silent
         HOST_UID=$(id -u)
         HOST_GID=$(id -g)
         VAULT=$(cat "$STATE/vault" 2>/dev/null)

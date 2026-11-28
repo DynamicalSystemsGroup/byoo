@@ -1,8 +1,6 @@
 """WP53-R1, R2: the key stays in the keychain until the person resets it. Stand-in `security` only (the rig sets
 SCATLAB_SECURITY): the real keychain is never touched."""
 
-from conftest import STANDINS  # noqa: F401  (the stand-ins are what the rig installs)
-
 STOP = {"SCATLAB_A_STOP": "stop"}
 
 
@@ -104,3 +102,11 @@ def test_copy_key_when_stopped_says_so_though_the_key_is_kept(rig):
     assert rig.item()
     r = rig.run("copy-key")
     assert r.returncode == 1 and "no key" in r.stdout and rig.clip() == ""
+
+
+def test_a_failed_restart_in_reset_key_is_a_problem_the_app_shows(rig):
+    proc = rig.start_bg()
+    r = rig.run("reset-key", STUB_FAIL_RUN="1")
+    assert r.returncode == 1 and "would not start" in r.stdout
+    assert rig.ui_lines()[0] == "problem"
+    rig.stop_bg(proc)

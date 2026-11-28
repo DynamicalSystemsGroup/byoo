@@ -279,7 +279,7 @@ ones; the steps say which.
     the menu bar: Copy address, then Copy key, and paste each into the chat." A problem shows as a red dot, a **Problem:** line in the menu and
     one alert, "SCATLAB has a problem", that repeats the line (see "When something goes wrong").
 46. **In the menu bar:** click the dot to open its menu. It shows State, Vault and Address lines, and **Copy address**,
-    **Copy key**, **Change vault** and **Stop**. It never shows the key. Your Mac stays awake while SCATLAB runs.
+    **Copy key**, **Reset key**, **Change vault** and **Stop**. It never shows the key. Your Mac stays awake while SCATLAB runs.
 
 If your vault is in Documents, Desktop, Downloads or iCloud, the launcher offers to copy it to `~/SCAT/vault`.
 Your original stays where it is. Work in the copy and bring edits back through git (commit and push from the copy,
@@ -481,7 +481,7 @@ Good practice, for the key:
 To change the key, do this one step. Use it when you think someone has seen the key. Every chat you connected then
 needs the new key, so do it only when you must.
 
-96. **In the menu bar:** click the dot, then **Reset key**. SCATLAB makes a new key, restarts the server with it and tells
+96. **In the menu bar:** click the dot, then **Reset key** (it works while SCATLAB is running). SCATLAB makes a new key, restarts the server with it and tells
     you that every connected chat needs the new one. Click **Copy key** and paste it into each chat's server entry
     (in Claude, remove the connector and add it again, then start a new chat).
 
