@@ -2,7 +2,7 @@
 
 A scope is a set of pages: every rule that reports on one of them runs (reading other pages where it needs to), so
 the same page gives the same messages at every scope. The vault-level rules (SCAT-CAP, SCAT-CAP-CONFIG) run at
-vault scope, and at the other two when a `group` page is in the set. `check_page_at_done` is the done check
+vault scope, and at the other two when a `stakeholder` page is in the set. `check_page_at_done` is the done check
 (catalogue section 5): the page as it would stand at `done`.
 """
 
@@ -47,7 +47,7 @@ def _run(
     for p in pages:
         for rule in PAGE_RULES:
             problems += rule(ctx, p)
-    # the vault-level rules run at vault scope, and at the other scopes when a group page is checked
+    # the vault-level rules run at vault scope, and at the other scopes when a stakeholder page is checked
     if vault_rules is None:
         vault_rules = whole or any(p.type_key == NODE_TYPES[0] for p in pages)
     if vault_rules:

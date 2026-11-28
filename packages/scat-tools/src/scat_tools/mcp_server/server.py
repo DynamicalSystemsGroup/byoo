@@ -90,7 +90,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "Create a stub page of `type` (group, concern, affordance, technology, narrative, or contributor "
+        + "Create a stub page of `type` (stakeholder, concern, affordance, technology, narrative, or contributor "
         "where the vault's attribution mode is required or optional) named `name` "
         "(a-z, 0-9 and hyphens). Writes a stub only, never a narrative's text (A8). Returns the operation "
         "document."
@@ -263,7 +263,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "View: follow edges from `node` up toward the groups, down toward the technologies, or both "
+        + "View: follow edges from `node` up toward the stakeholders, down toward the technologies, or both "
         "(`direction`: up, down or both). Writes nothing. " + same
     )
     def trace(
@@ -273,7 +273,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "View: everything the vault says of one `node` (a group, concern, affordance or technology page): "
+        + "View: everything the vault says of one `node` (a stakeholder, concern, affordance or technology page): "
         "the narratives that link it with the paragraph around each link and the linking sentence marked, "
         "its edges with the narratives that tell them and each row's note, and its adjacent nodes by "
         "layer. Writes nothing. Returns the view document."

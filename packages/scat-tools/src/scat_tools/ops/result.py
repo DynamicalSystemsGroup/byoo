@@ -98,7 +98,7 @@ class Result:
                     else "no problems"
                 )
             )
-        if not (self.created or self.changed or self.unchanged or self.refused):
+        if not (self.created or self.changed or self.unchanged or self.refused or self.notes):
             out.append(f"{self.operation}: nothing to do")
         return out
 

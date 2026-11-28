@@ -79,7 +79,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "stub",
-        "Create a stub page: a node (group, concern, affordance or technology), a narrative, or, where the "
+        "Create a stub page: a node (stakeholder, concern, affordance or technology), a narrative, or, where the "
         "vault's attribution mode is required or optional, a contributor page.",
         '`scat_tools.stub("<page-name>", type="<type>")`',
     )
@@ -148,6 +148,18 @@ def _parser() -> argparse.ArgumentParser:
         "--plan", action="store_true", help="show what the merge would do and write nothing"
     )
     p = command(
+        "migrate-stakeholder",
+        "Move a vault that still names the S layer `group` to the stakeholder, once: rename the folder `group/` to "
+        "`stakeholder/`, rewrite `type: group` to `type: stakeholder` in each page, replace `index/group.base`, and "
+        "move `stakeholder_group_cap` into the `stakeholder` entry of the `[caps]` table in `scat.toml`. It changes "
+        "no other text. Run twice, it reports `unchanged`. Refuses, and writes nothing, when `group/` and "
+        "`stakeholder/` both exist. With --plan it writes nothing and shows what it would do.",
+        "`scat_tools.migrate_stakeholder()`, `scat_tools.migrate_stakeholder(plan=True)`",
+    )
+    p.add_argument(
+        "--plan", action="store_true", help="show what the migration would do and write nothing"
+    )
+    p = command(
         "split-plan",
         "Show what you must re-link to split node page A in two: each narrative that links A, with every link and "
         "every Edges told row that names A. You assign each narrative to A or to a new page. Writes nothing.",
@@ -198,12 +210,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "trace",
-        "Follow edges from a node: up toward the groups, down toward the technologies, or both. "
+        "Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. "
         f"The node itself is left out. {scope}.",
         '`scat_tools.trace("<node>")`, `scat_tools.trace("<node>", "<direction>")`',
     )
     p.add_argument(
-        "node", metavar="NODE", help="the name of a group, concern, affordance or technology"
+        "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     p.add_argument(
         "--direction",
@@ -219,7 +231,7 @@ def _parser() -> argparse.ArgumentParser:
         '`scat_tools.evidence("<node>")`',
     )
     p.add_argument(
-        "node", metavar="NODE", help="the name of a group, concern, affordance or technology"
+        "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     p = command(
         "copy-share",
@@ -233,7 +245,7 @@ def _parser() -> argparse.ArgumentParser:
         "node",
         nargs="?",
         metavar="NODE",
-        help="the name of a group, concern, affordance or technology; without it, every node page",
+        help="the name of a stakeholder, concern, affordance or technology; without it, every node page",
     )
     command(
         "review",
@@ -313,13 +325,13 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     p = command(
         "trace",
-        "Draw what a node reaches: up toward the groups, down toward the technologies, or both, with the "
+        "Draw what a node reaches: up toward the stakeholders, down toward the technologies, or both, with the "
         "node itself in its column. Refuses where `scat trace` would, and then writes nothing.",
         '`draw.trace("<node>").save("<file>")`, `draw.trace("<node>", "<direction>").save("<file>")`',
         which,
     )
     p.add_argument(
-        "node", metavar="NODE", help="the name of a group, concern, affordance or technology"
+        "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     p.add_argument(
         "--direction",
@@ -352,6 +364,8 @@ def run(args: argparse.Namespace):
             return scat_tools.remove_edge(args.from_node, args.to_node, args.told_by, root=root)
         case "merge":
             return scat_tools.merge(args.a, args.b, plan=args.plan, root=root)
+        case "migrate-stakeholder":
+            return scat_tools.migrate_stakeholder(plan=args.plan, root=root)
         case "split-plan":
             return scat_tools.split_plan(args.a, root=root)
         case "stub-links":

@@ -1,7 +1,7 @@
 # scat.ttl : the SCAT TBox (mission deliverable D-1), as rebuilt for the layout of D-088.
 #
 # How to read this file
-#   * Page types are the classes with a scat:key (their slug): seven in all: the four node types (group, concern,
+#   * Page types are the classes with a scat:key (their slug): seven in all: the four node types (stakeholder, concern,
 #     affordance, technology), the narrative, the contributor and the index. Only the first six are pages of Markdown with
 #     frontmatter; an index is an Obsidian Base file the tool generates, with no frontmatter and no fields.
 #   * An edge is no page and no field. It is one row of a narrative's table. The three edge types are
@@ -18,7 +18,7 @@
 #   * The narrative states how its edges are read: scat:tableHeading (the heading the table sits under) and
 #     scat:tableColumns (the columns, in order; each says by scat:cellHolds what its cell holds). A tool reads the
 #     table from here and from the edge types, with no other source (R-13).
-#   * Terms this file does not state (page names, rule ids, messages, the group cap, which is vault
+#   * Terms this file does not state (page names, rule ids, messages, the stakeholder cap, which is vault
 #     configuration, the form of the Base files, how a table is written) are left to the page contracts and the rule
 #     catalogue. An edge's status is derived from the narratives that tell it, and is stated in the contracts.
 #
@@ -28,7 +28,7 @@
 #             field scat:field-kind, and the type scat:Narrative with scat:Index.
 #   Changed:  scat:endpointOrder now lists the node types of an edge type's two ends (it listed endpoint fields of a
 #             relation page); scat:verb now gives an edge type's verb; scat:valueSet is used for status, timeframe
-#             and kind; the stakeholder-group type is the group type (scat:Group, key "group").
+#             and kind; the stakeholder type is the S layer (scat:Stakeholder, key "stakeholder").
 #   Kept:     scat:key, scat:requiredField, scat:optionalField, scat:discouragedField, scat:requiredFrom,
 #             scat:targetType, scat:valueSet, scat:carriesStatus, scat:mapsTo, scat:pageDescription, the status values,
 #             and the source, authored and verification annotations. scat:discouragedField and scat:targetType are
@@ -39,8 +39,8 @@
 #             contributor pages, and whether a narrative must name its contributors, is the vault's attribution mode,
 #             and the per-mode rule lives in the checks.
 #   Removed:  the relation page types, the scenario and architecture raw and coded record types and their fields, the
-#             class pages and scat:ClassPageName with its two properties, the fields notes, indexes, group
-#             and its siblings, the old conflict field and property (a relationship annotation now says it), involves and coded, scat:single, scat:discouragedBodyLink,
+#             class pages and scat:ClassPageName with its two properties, the fields notes, indexes
+#             and their siblings, the old conflict field and property (a relationship annotation now says it), involves and coded, scat:single, scat:discouragedBodyLink,
 #             and the ontology-level scat:unlistedLinkLevel and scat:wrongTargetLevel (there is no link field to grade).
 #
 # Provenance of wording (every term below carries one of these)
@@ -68,15 +68,15 @@
 # The four node types (MISSION G1). Instances are skos:Concepts.
 ##############################################################################
 
-scat:Group a owl:Class ;
+scat:Stakeholder a owl:Class ;
     rdfs:subClassOf skos:Concept ;
-    rdfs:label "Group" ;
-    skos:definition "A group of individuals or organizations that have a right, share, claim or interest in a system, or in its possession of characteristics that meet their needs and expectations. The type is a group, not a named person; how many groups a vault may hold is set in the vault's configuration, not here." ;
+    rdfs:label "Stakeholder" ;
+    skos:definition "A group of individuals or organizations that have a right, share, claim or interest in a system, or in its possession of characteristics that meet their needs and expectations. The type is a collective, not a named person; how many stakeholders a vault may hold is set in the vault's configuration, not here." ;
     skos:closeMatch <https://sebokwiki.org/wiki/Stakeholder_(glossary)> ;
-    scat:source "SEBoK glossary, Stakeholder, entry 1 (v2.14), which credits ISO/IEC/IEEE 15288:2015. Paraphrased. The standard itself was not read. 15288 says \"individual or organization\"; \"group\" is our usage." ;
+    scat:source "SEBoK glossary, Stakeholder, entry 1 (v2.14), which credits ISO/IEC/IEEE 15288:2015. Paraphrased. The standard itself was not read. 15288 says \"individual or organization\"; a collective is our usage." ;
     scat:verification "unverified" ;
-    scat:key "group" ;
-    scat:pageDescription "One page per group: who the group is, in the group's own terms. The concerns it holds are told by narratives." ;
+    scat:key "stakeholder" ;
+    scat:pageDescription "One page per stakeholder: who the stakeholder is, in its own terms. The concerns it holds are told by narratives." ;
     scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description .
 
 scat:Concern a owl:Class ;
@@ -127,15 +127,15 @@ scat:EdgeType a owl:Class ;
 
 scat:Heldby a owl:ObjectProperty, scat:EdgeType ;
     rdfs:label "holds" ;
-    rdfs:domain scat:Group ;
+    rdfs:domain scat:Stakeholder ;
     rdfs:range scat:Concern ;
-    skos:definition "Pairs a group with a concern that the group holds. Many-to-many: one concern may be held by several groups, and one group may hold several concerns. Read the pair as (group, concern). At most one edge per pair." ;
+    skos:definition "Pairs a stakeholder with a concern that the stakeholder holds. Many-to-many: one concern may be held by several stakeholders, and one stakeholder may hold several concerns. Read the pair as (stakeholder, concern). At most one edge per pair." ;
     scat:source "The idea that stakeholders hold concerns is ISO/IEC/IEEE 42010's, as shown on its community site (first-edition wording). 42010 publishes no IRI, and prov:wasAttributedTo means authorship, not holding." ;
-    scat:authored "Authored IRI and pair direction (group, concern) as MISSION G1 orders the pair; the formal name reads inversely, so the definition fixes the direction, and the label gives the plain word." ;
+    scat:authored "Authored IRI and pair direction (stakeholder, concern) as MISSION G1 orders the pair; the formal name reads inversely, so the definition fixes the direction, and the label gives the plain word." ;
     scat:verification "authored" ;
     scat:slug "holds" ;
     scat:verb "holds" ;
-    scat:endpointOrder ( scat:Group scat:Concern ) .
+    scat:endpointOrder ( scat:Stakeholder scat:Concern ) .
 
 scat:Addresses a owl:ObjectProperty, scat:EdgeType ;
     rdfs:label "is addressed by" ;
@@ -177,7 +177,7 @@ scat:Narrative a owl:Class ;
 
 scat:Contributor a owl:Class ;
     rdfs:label "Contributor" ;
-    skos:definition "A person a narrative may be attributed to, with a page of their own: a name or handle as the organiser records it. A contributor page is in the knowledge graph, so a narrative's attributed_to link resolves to it, and outside the four layers: it is no node, takes part in no edge, in no fingerprint and not in the group cap. Whether a vault may have contributor pages is the vault's attribution mode, not the ontology's." ;
+    skos:definition "A person a narrative may be attributed to, with a page of their own: a name or handle as the organiser records it. A contributor page is in the knowledge graph, so a narrative's attributed_to link resolves to it, and outside the four layers: it is no node, takes part in no edge, in no fingerprint and not in the stakeholder cap. Whether a vault may have contributor pages is the vault's attribution mode, not the ontology's." ;
     scat:authored "D-133 (contributors are pages in the knowledge graph where the mode enables attribution), D-134 and D-135; the page's required fields are the organiser's default (WP23): type, status and title, nothing else." ;
     scat:verification "authored" ;
     scat:key "contributor" ;

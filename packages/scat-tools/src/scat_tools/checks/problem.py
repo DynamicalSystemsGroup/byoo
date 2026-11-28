@@ -38,6 +38,7 @@ SEVERITY = {
     "SCAT-MODE-CONFIG": "error",
     "SCAT-CAP-CONFIG": "error",
     "SCAT-SUGGEST-CONFIG": "error",
+    "SCAT-OLD-SHAPE": "error",
     "SCAT-MENTION": "warning",
     "SCAT-NOEDGES": "warning",
     "SCAT-UNCODED": "warning",

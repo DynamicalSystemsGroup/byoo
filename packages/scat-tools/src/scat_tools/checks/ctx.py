@@ -20,7 +20,7 @@ DEFERRED: dict[str, str] = {}
 
 # The page types a Markdown file can have: the TBox's types that carry a status (`index` is a generated Base).
 _STATUS_TYPES = {k for k, t in TBOX.page_types.items() if t.carries_status}
-# the layers in order, then the others (the catalogue's order: group, concern, affordance, technology, narrative)
+# the layers in order, then the others (the catalogue's order: stakeholder, concern, affordance, technology, narrative)
 PAGE_TYPES: tuple[str, ...] = (
     *(k for k in TBOX.layers if k in _STATUS_TYPES),
     *sorted(_STATUS_TYPES - set(TBOX.layers)),
@@ -58,9 +58,9 @@ class Ctx:
         for path in vault.non_pages:
             self.typeless.setdefault(path.rsplit("/", 1)[-1].removesuffix(".md"), path)
         self.taken = {n.lower() for n in vault.by_name} | {n.lower() for n in self.typeless}
-        self.groups = tuple(self.by_type[NODE_TYPES[0]])
+        self.stakeholders = tuple(self.by_type[NODE_TYPES[0]])
         cap = vault.config.cap
-        self.at_cap = cap is not None and len(self.groups) >= cap
+        self.at_cap = cap is not None and len(self.stakeholders) >= cap
 
     # problems
 
