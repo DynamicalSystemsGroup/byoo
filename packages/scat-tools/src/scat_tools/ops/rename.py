@@ -92,7 +92,7 @@ class RenameResult(Result):
 def _retitle(data: bytes, title: str) -> bytes:
     """The page's bytes with the `title:` line of its frontmatter set to `title` (added when there is none)."""
     lines = data.decode("utf-8").split("\n")
-    close = lines.index("---", 1)
+    close = next(i for i in range(1, len(lines)) if lines[i].rstrip("\r") == "---")
     line = f"title: {quote(title)}"
     for i in range(1, close):
         if lines[i].startswith("title:"):

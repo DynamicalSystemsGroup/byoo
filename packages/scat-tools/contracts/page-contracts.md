@@ -482,7 +482,7 @@ A narrative names her with `attributed_to: ["[[ada-quill]]"]`.
 ### `link`
 
 An optional page for one narrative's account of one node, with room for notes: it reifies the link between the
-narrative and the node (D-216). It is a slot for notes, never a required page: no narrative or node needs one, and no
+narrative and the node. It is a slot for notes, never a required page: no narrative or node needs one, and no
 check fires because one is absent. It is outside the four layers (no node, no edge, no fingerprint, no cap), it holds no
 structure (the edge stays the row of the narrative's table), and it carries no status, `title` or `description`. It is
 made by `scat link-page NARRATIVE NODE`, which writes the two links and an empty body, and the coder writes the notes.

@@ -146,7 +146,7 @@ gone is not listed: the decision log records it.
 |---|---|---|
 | SCAT-FM-PARSE | kept | |
 | SCAT-FM-REQUIRED | adapted | `status` and `title` only; `indexes` is gone |
-| SCAT-FM-TYPE | adapted | seven page types that are Markdown pages (`contributor`, WP23; `link`, WP44) |
+| SCAT-FM-TYPE | adapted | seven page types that are Markdown pages (`contributor`, WP23; `link`) |
 | SCAT-FM-STATUS | kept | |
 | SCAT-FM-TIMEFRAME | adapted | on a narrative |
 | SCAT-FM-KIND | new | `kind` outside its value set |
@@ -154,7 +154,7 @@ gone is not listed: the decision log records it.
 | SCAT-NAME | adapted | no class page names |
 | SCAT-FIELD | merged | `description`; `timeframe` on a narrative |
 | SCAT-LINK-DANGLING-BODY | adapted | every link outside a table end |
-| SCAT-LINKPAGE | new | a link page's `narrative` or `node` is no link to the right page, or the node is no end of a row of the narrative (WP44-G7); nothing fires for a page that has no link page |
+| SCAT-LINKPAGE | new | a link page's `narrative` or `node` is no link to the right page, or the node is no end of a row of the narrative; nothing fires for a page that has no link page |
 | SCAT-CAP | adapted | a layer over its cap, for each of the four layers; a warning at every status, never an error (D-245) |
 | SCAT-ATTR-DISALLOWED | new | `attributed_to` on a narrative, or a contributor page, when the mode is `disallowed` (WP23-G2) |
 | SCAT-ATTR-LINK | new | an `attributed_to` entry is no link, a dangling link, or a link to a page that is not a contributor page (WP23-G2, G3) |

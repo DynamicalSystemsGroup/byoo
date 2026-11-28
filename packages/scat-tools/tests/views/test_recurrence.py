@@ -116,3 +116,18 @@ def test_a_vault_with_an_error_in_a_page_it_draws_is_refused(tmp_path):
     root = build(tmp_path, {"concern/c1.md": "---\ntype: concern\nstatus: nope\n---\n"})
     r = scat_tools.recurrence(root=root)
     assert not r.ok
+
+
+def test_a_mention_in_the_account_alone_is_not_a_row_end(tmp_path):
+    extra = {
+        "narrative/n3.md": narrative(
+            "N3",
+            "Account mentions [[c1]] only in passing; the row is about [[g1]] and [[c9]].",
+            ["| [[g1]] | holds | [[c9]] | |"],
+            "draft",
+            "scenario",
+        )
+    }
+    d = doc(build(tmp_path, extra))
+    assert node(d, "c1")["narrative_count"] == 2  # n1 and n2: n3 links it but no row ends at it
+    assert node(d, "c9")["narrative_count"] == 1

@@ -473,7 +473,13 @@ def recurrence(*, root: str | Path = ".") -> View | Result:
                 if far not in seen:
                     seen.add(far)
                     todo.append(far)
-    told = {n.name: sum(n.name in x.nodes for x in g.narratives) for n in nodes}
+    ends: dict[str, set[str]] = {n.name: set() for n in nodes}
+    for x in g.narratives:  # a row ends at a node: a mention in the account alone does not count
+        for row in x.rows:
+            for end in (row.from_target, row.to_target):
+                if end in ends:
+                    ends[end].add(x.name)
+    told = {name: len(found) for name, found in ends.items()}
     data = {
         "nodes": [
             {

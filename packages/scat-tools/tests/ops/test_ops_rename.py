@@ -120,3 +120,13 @@ def test_the_document_has_the_fields_the_schema_names(vault):
     assert d["operation"] == "rename" and d["plan"] is True
     assert d["moved"] == {"from": f"concern/{OLD}.md", "to": f"concern/{NEW}.md"}
     assert d["links_rewritten"] and "done_narratives" in d
+
+
+def test_a_title_on_a_page_with_crlf_line_endings(tmp_path):
+    root = copy_of("disallowed", tmp_path)
+    page = root / f"concern/{OLD}.md"
+    page.write_bytes(page.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+    r = scat_tools.rename(OLD, NEW, title="Record keeping", root=root)
+    assert r.ok, str(r)
+    text = (root / f"concern/{NEW}.md").read_bytes()
+    assert b'title: "Record keeping"\r\n' in text and b"\r\n" in text
