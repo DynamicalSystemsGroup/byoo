@@ -315,7 +315,7 @@ $ uv run scat check --json
                 "action": "delete-line",
                 "file": "narrative/groups-under-a-cap-pitch.md",
                 "line": 22,
-                "find": "| [[groups-clustered-under-a-cap]] | is provided by | [[cap-settin]] | The cap setting is what fixes the number of groups. The cap is a per-instance parameter; the example vault sets it to 6. |"
+                "find": "| [[groups-clustered-under-a-cap]] | is provided by | [[cap-settin]] | The cap setting is what fixes the number of stakeholders. The cap is a per-instance parameter; the example vault sets it to 6. |"
               }
             ]
           }
@@ -1674,23 +1674,23 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a nar
       narratives (the sentence with the link is between >> and <<)
         groups-under-a-cap-pitch [done, architecture, future]
           line 12
-            - [[groups-clustered-under-a-cap|The vault holds groups]], and [[cap-setting|an instance setting]] caps their number.
+            - [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.
             - The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.
             - A group is named by its role. No group stands for one identifiable person.
-            - >>Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
+            - >>Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
         notes-at-a-chatham-house-session [done, scenario, mixed]
           line 12
             - [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.
-            - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].<<
-            - The vault holds groups, and [[groups-clustered-under-a-cap|an instance setting caps their number]].
-            - This vault runs in the disallowed attribution mode: the notes name groups, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.
+            - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].<<
+            - The vault holds stakeholders, and [[groups-clustered-under-a-cap|an instance setting caps their number]].
+            - This vault runs in the disallowed attribution mode: the notes name stakeholders, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.
             - >>[[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.<<
       edges
         holds: facilitator-analysts -> anonymity [done; told by notes-at-a-chatham-house-session]
             notes-at-a-chatham-house-session: They take the field notes under the Chatham House rule, so no individual is identifiable.
         addressed-by: anonymity -> groups-clustered-under-a-cap [done; told by groups-under-a-cap-pitch, notes-at-a-chatham-house-session]
-            groups-under-a-cap-pitch: Participants appear only as groups, so no group stands for one identifiable person.
-            notes-at-a-chatham-house-session: The mission says the people in the data are groups under the Chatham House rule, so no individual is identifiable.
+            groups-under-a-cap-pitch: Participants appear only as stakeholders, so no stakeholder stands for one identifiable person.
+            notes-at-a-chatham-house-session: The mission says the people in the data are stakeholders under the Chatham House rule, so no individual is identifiable.
       adjacent nodes
         stakeholder
           facilitator-analysts [done]
@@ -1743,10 +1743,10 @@ $ uv run scat evidence anonymity --json
       "paragraphs": [
         {
           "line": 12,
-          "paragraph": "- [[groups-clustered-under-a-cap|The vault holds groups]], and [[cap-setting|an instance setting]] caps their number.\n- The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.\n- A group is named by its role. No group stands for one identifiable person.\n- Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
+          "paragraph": "- [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.\n- The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.\n- A group is named by its role. No group stands for one identifiable person.\n- Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
           "sentences": [
             {
-              "text": "Reason given: the people in the data are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
+              "text": "Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].",
               "start": 296,
               "end": 435
             }
@@ -1763,10 +1763,10 @@ $ uv run scat evidence anonymity --json
       "paragraphs": [
         {
           "line": 12,
-          "paragraph": "- [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.\n- [[facilitator-analysts|Facilitators]] take the field notes. The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].\n- The vault holds groups, and [[groups-clustered-under-a-cap|an instance setting caps their number]].\n- This vault runs in the disallowed attribution mode: the notes name groups, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.\n- [[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.",
+          "paragraph": "- [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.\n- [[facilitator-analysts|Facilitators]] take the field notes. The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].\n- The vault holds stakeholders, and [[groups-clustered-under-a-cap|an instance setting caps their number]].\n- This vault runs in the disallowed attribution mode: the notes name stakeholders, never individuals, and no note links to a person. A project that needs names chooses another mode when it sets up.\n- [[attribution|Attribution]] and [[anonymity]] conflict as concerns, and the vault records that as a remark on one of them.",
           "sentences": [
             {
-              "text": "The setting is Chatham House rule: the people in the data are groups, so [[anonymity|no individual is identifiable]].",
+              "text": "The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].",
               "start": 197,
               "end": 314
             },
@@ -1808,11 +1808,11 @@ $ uv run scat evidence anonymity --json
       "tellings": [
         {
           "narrative": "groups-under-a-cap-pitch",
-          "note": "Participants appear only as groups, so no group stands for one identifiable person."
+          "note": "Participants appear only as stakeholders, so no stakeholder stands for one identifiable person."
         },
         {
           "narrative": "notes-at-a-chatham-house-session",
-          "note": "The mission says the people in the data are groups under the Chatham House rule, so no individual is identifiable."
+          "note": "The mission says the people in the data are stakeholders under the Chatham House rule, so no individual is identifiable."
         }
       ]
     }

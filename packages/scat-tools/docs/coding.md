@@ -35,7 +35,7 @@ The example codes one narrative in the template vault, `groups-under-a-cap-pitch
 4. **In Obsidian:** link a node where the account names it. In the last bullet of the account, the one that begins "Reason given", turn the words "the people in the data" into a link to the stakeholder `workshop-participants`:
 
     ```text
-    - Reason given: [[workshop-participants|the people in the data]] are groups under the Chatham House rule, so [[anonymity|no individual is identifiable]].
+    - Reason given: [[workshop-participants|the people in the data]] are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].
     ```
 
     The account now links a stakeholder where it names one.
@@ -43,7 +43,7 @@ The example codes one narrative in the template vault, `groups-under-a-cap-pitch
 5. **In Obsidian:** add one row at the foot of the `Edges told` table, so that the account tells that this stakeholder holds a concern:
 
     ```text
-    | [[workshop-participants]] | holds | [[anonymity]] | They appear only as groups, so no individual is identifiable. |
+    | [[workshop-participants]] | holds | [[anonymity]] | They appear only as stakeholders, so no individual is identifiable. |
     ```
 
 6. **In a terminal:** in the vault folder, run `uv run scat check groups-under-a-cap-pitch` and read what it says. A misspelt link is named with the line to change. A link written `[[anonymit]]` produces this output:
