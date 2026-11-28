@@ -30,8 +30,8 @@ def test__scat_uncoded__silent_when_the_account_links_a_node_page_and_there_is_n
     assert "SCAT-UNCODED" not in rules_of(report_of(make_vault, {DESK: page}))
 
 
-def test__scat_uncoded__silent_when_the_link_is_in_a_list_beyond_the_text(make_vault):
-    page = narrative(account="No names.\n\n## Linked beyond the text\n\n- [[staff]]\n", section="")
+def test__scat_uncoded__silent_when_the_link_is_in_a_see_also_list(make_vault):
+    page = narrative(account="No names.\n\n## See also\n\n- [[staff]]\n", section="")
     assert "SCAT-UNCODED" not in rules_of(report_of(make_vault, {DESK: page}))
 
 
@@ -65,9 +65,10 @@ def test__scat_uncoded__does_not_refuse_set_status_done(make_vault):
     assert result.ok, str(result)
 
 
-def test__scat_noedges__a_coded_narrative_with_only_an_account_link_is_conformant(make_vault):
+def test__scat_noedges__a_coded_narrative_with_only_an_account_link_has_the_link_problem(
+    make_vault,
+):
     page = narrative(account="Only the [[staff]] spoke.\n", section="")
     r = report_of(make_vault, {DESK: page})
-    assert r.ok and rules_of(r) == [
-        "SCAT-NOEDGES"
-    ]  # a warning: it tells no edge, and its fingerprint has a node
+    # it tells no edge (a warning), and the account's link is no row end (an error at `done`)
+    assert not r.ok and rules_of(r) == ["SCAT-NOEDGES", "SCAT-DONE-LINK-NOTINTABLE"]

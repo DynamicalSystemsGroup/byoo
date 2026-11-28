@@ -176,7 +176,11 @@ def test__scat_draft_end_nolink__more_than_five_candidates_are_counted(make_vaul
     names = [f"c-{i}" for i in range(7)]
     pages = {f"concern/{n}.md": doc("concern", f"C {n}") for n in names}
     account = "A [[staff]]. " + " ".join(f"[[{n}]]" for n in names) + "\n"
-    files = {**pages, **with_rows(status, "| [[staff]] | holds | zzz | |", account=account)}
+    rows = ["| [[staff]] | holds | zzz | |"] + [f"| [[staff]] | holds | [[{n}]] | |" for n in names]
+    files = {
+        **pages,
+        **with_rows(status, *rows, account=account),
+    }  # the table holds every node linked
     (p,) = report_of(make_vault, files).problems
     assert (
         len(p.fix_data.options) == 5 + 1 + 1
@@ -412,10 +416,12 @@ def test__rule_4_a_narrative_with_no_row_at_all_tells_no_edge_and_gets_no_messag
     make_vault, status
 ):
     # MISSION G1 (WP18-U6): at `done` the one message is the SCAT-NOEDGES warning; before `done`, none
+    # the account links five nodes and no row ends at them: each is SCAT-*-LINK-NOTINTABLE, a warning until `done`
+    notin = f"SCAT-{'DONE' if status == 'done' else 'DRAFT'}-LINK-NOTINTABLE"
     for page in (narrative(status=status, rows=()), narrative(status=status, section="")):
         r = report_of(make_vault, {DESK: page})
-        assert rules_of(r) == (["SCAT-NOEDGES"] if status == "done" else [])
-        assert r.ok
+        assert rules_of(r) == (["SCAT-NOEDGES"] if status == "done" else []) + [notin] * 5
+        assert r.ok == (status != "done")
 
 
 def test__rule_4_the_fingerprint_view_lists_the_pair_as_a_candidate_and_the_check_does_not(
@@ -442,3 +448,134 @@ def test__rule_4_a_row_alone_with_both_ends_linked_is_conformant(make_vault):
         account="No links in the account.\n", rows=(row("holds", "staff", "safe-handling"),)
     )
     seeded(make_vault, {DESK: only_the_row})
+
+
+# SCAT-DRAFT-LINK-NOTINTABLE
+
+ROW = "| [[staff]] | holds | [[safe-handling]] | |"
+
+
+def untable(status, target="quick-checkout", line=10, col=1):
+    head = pair(
+        "LINK-NOTINTABLE",
+        status,
+        f"{DESK}:{line}:{col} link [[{target}]]: the account links it but no row of the table has it as an end; "
+        "the table is the coding of record",
+    )
+    return msg(
+        head,
+        *choose(
+            "record the row for it: run `scat record-edge <type> <from> <to> --told-by desk-day` "
+            '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["desk-day"])`), '
+            f"with `{target}` as `<from>` or `<to>`",
+            f"or take the link out of the account: write `{target}` without its brackets and keep the words",
+        ),
+    )
+
+
+def account_of(*names, extra=""):
+    return "The [[staff]] on the desk. " + " ".join(f"[[{n}]]" for n in names) + "\n" + extra
+
+
+def where_first(account, name):
+    """(line, column) of the first link to `name` in a narrative whose account starts on line 10."""
+    for i, text in enumerate(account.split("\n")):
+        if f"[[{name}" in text:
+            return 10 + i, text.index(f"[[{name}") + 1
+    raise AssertionError(name)
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_node_linked_in_the_account_and_in_no_row(
+    make_vault, status
+):
+    account = account_of("safe-handling", "quick-checkout")
+    line, col = where_first(account, "quick-checkout")
+    seeded(
+        make_vault,
+        with_rows(status, ROW, account=account),
+        untable(status, line=line, col=col),
+    )
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_node_that_is_a_row_end_is_silent(make_vault, status):
+    seeded(make_vault, with_rows(status, ROW, account=account_of("safe-handling")))
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_row_end_the_account_does_not_link_is_silent(
+    make_vault, status
+):
+    seeded(make_vault, with_rows(status, ROW, account="No links in the account.\n"))
+
+
+@STATUSES
+def test__scat_draft_link_notintable__an_alias_link_counts_as_its_target(make_vault, status):
+    account = "The [[staff]] and [[quick-checkout|the checkout]].\n"
+    line, col = where_first(account, "quick-checkout")
+    seeded(
+        make_vault,
+        with_rows(status, ROW, account=account),
+        untable(status, line=line, col=col),
+    )
+    alias_of_an_end = "The [[staff]] and [[safe-handling|safe handling]].\n"
+    seeded(make_vault, with_rows(status, ROW, account=alias_of_an_end))
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_link_in_a_code_span_or_fence_is_not_a_link(
+    make_vault, status
+):
+    account = "[[staff]] and `[[quick-checkout]]`.\n\n```\n[[quick-checkout]]\n```\n"
+    seeded(make_vault, with_rows(status, ROW, account=account))
+
+
+@STATUSES
+def test__scat_draft_link_notintable__one_message_for_a_node_linked_twice(make_vault, status):
+    account = "[[staff]] [[quick-checkout]].\nAgain [[quick-checkout|it]].\n"
+    seeded(
+        make_vault,
+        with_rows(status, ROW, account=account),
+        untable(status, line=10, col=11),
+    )
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_node_linked_only_in_the_table_is_silent(make_vault, status):
+    # a row end, the note cell of a row, and text under the `Edges told` heading are outside the account
+    rows = (ROW, "| [[staff]] | holds | [[quick-checkout]] | [[borrowers]] |")
+    seeded(make_vault, with_rows(status, *rows, account=account_of("safe-handling")))
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_link_after_the_section_is_in_the_account(
+    make_vault, status
+):
+    page = narrative(
+        status=status,
+        rows=(ROW,),
+        account=account_of("safe-handling"),
+        extra="\n## See also\n\n- [[quick-checkout]]\n",
+    )
+    got = rules_of(report_of(make_vault, {DESK: page}))
+    assert got == [f"SCAT-{'DONE' if status == 'done' else 'DRAFT'}-LINK-NOTINTABLE"]
+
+
+@STATUSES
+def test__scat_draft_link_notintable__a_malformed_row_counts_for_nothing(make_vault, status):
+    # the row has no closing `|`: it is a row error, and its ends are not row ends for this rule
+    page = with_rows(status, "| [[staff]] | holds | [[safe-handling]]", account=account_of())
+    got = rules_of(report_of(make_vault, page))
+    assert all("LINK-NOTINTABLE" not in r or r.endswith("LINK-NOTINTABLE") for r in got)
+    assert (
+        sum(r.endswith("LINK-NOTINTABLE") for r in got) == 1
+    )  # staff alone is linked, in no valid row
+
+
+@STATUSES
+def test__scat_draft_link_notintable__only_a_node_page_counts(make_vault, status):
+    # a link to a narrative page, to a contributor and to no page is for other rules, not this one
+    account = account_of("safe-handling", "ghost")
+    got = rules_of(report_of(make_vault, with_rows(status, ROW, account=account)))
+    assert all("LINK-NOTINTABLE" not in r for r in got)

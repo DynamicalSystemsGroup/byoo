@@ -32,8 +32,12 @@ def with_rows(status, *rows, **kw):
     return {DESK: narrative(status=status, rows=rows, **kw)}
 
 
+# the account links only the two nodes of GOOD: the table is the coding of record (SCAT-*-LINK-NOTINTABLE)
+GOOD_ACCOUNT = "The [[staff]] on the desk said [[safe-handling|safe handling]] matters.\n"
+
+
 def with_section(status, section):
-    return {DESK: narrative(status=status, section=section)}
+    return {DESK: narrative(status=status, section=section, account=GOOD_ACCOUNT)}
 
 
 # SCAT-DRAFT-TABLE-HEADER

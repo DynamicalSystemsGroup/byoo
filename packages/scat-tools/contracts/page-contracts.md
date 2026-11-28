@@ -8,8 +8,7 @@ serious a breach is, or what message a tool gives: that is the rule catalogue (`
 "the catalogue" below means it.
 
 The shape of the model, in one paragraph. The four node types are pages: `group`, `concern`, `affordance` and
-`technology`. A `narrative` is one page: the account, with links where names appear, an optional list of what it
-refers to beyond the text, and a table under the heading `Edges told` with one row for each edge the account tells.
+`technology`. A `narrative` is one page: the account, with links where names appear, and a table under the heading `Edges told` with one row for each edge the account tells.
 An edge is no page and no field: it is a row. The tool builds the knowledge graph from the pages on every call; it
 holds one edge per (type, from, to) and names every narrative with a row for it. An index is a generated Obsidian
 Base file, not a page. Where the vault's attribution mode allows it (10), a fifth kind of page, the `contributor`,
@@ -149,13 +148,11 @@ tools read that and the unescaped form alike (4).
 A narrative is one page, `type: narrative`, in this order (the order is the convention; only the heading of the table
 is fixed):
 
-1. **The account**: free text in the body, with a link wherever a name appears (a group, concern, affordance or
-   technology; another page it should point to). Write the link where the name appears, and use `[[name|text]]` to
-   keep the sentence natural.
-2. **Linked beyond the text** (optional): a list of links to nodes the narrative refers to that the account does not
-   name in words. Its heading is not read; it is any other part of the page, so its links count as links of the
-   narrative like every other.
-3. **`## Edges told`**: the table.
+1. **The account**: free text in the body. The table is the coding of record; the account's links are a subset of
+   its nodes (possibly none). Where a name appears of a node that is an end of a row (a group, concern, affordance or
+   technology), write the link where the name appears, and use `[[name|text]]` to keep the sentence natural; a name
+   whose node no row ends at is written without a link.
+2. **`## Edges told`**: the table.
 
 ```
 ## Edges told
@@ -166,18 +163,17 @@ is fixed):
 | [[quick-checkout]] | is addressed by | [[self-checkout]] | Covers part of the concern. |
 ```
 
-**What a narrative's links are.** Every link on the page: the account, the list, the table's ends and its notes. Its
-**fingerprint** is the nodes it links and the edges its rows tell. A link at one end of a pair and a link at the other
-without a row for the pair is a *candidate*: the narrative has not said whether it tells the edge, and no message is
+**What a narrative's links are.** Every link on the page: the account, the table's ends and its notes. Its
+**fingerprint** is the nodes it links and the edges its rows tell. Two nodes the account links, in adjacent layers,
+without a row for the pair are a *candidate*: the narrative has not said whether it tells the edge, and no message is
 given (the fingerprint view lists the candidate pair).
 
 **Coded and uncoded.** A narrative is *coded* when it links at least one node page anywhere in its body (a row end of
-its table, or a link in its account or its list); it is *uncoded* when it links none. An uncoded narrative is
+its table, or a link in its account); it is *uncoded* when it links none. An uncoded narrative is
 *excluded*: the knowledge graph and every view (fingerprints, edge tables, the layered view, traces, exports, drawings)
 leave it out, and `scat check` (SCAT-UNCODED) and each view that draws every narrative report it by name, with how to
-include it: link one node page. It is included as soon as it is coded. A link in the account to a node page is the
-place for a node the narrative names with no edge (a lone node): it codes the narrative and the node is in its
-fingerprint. A link to a contributor page is not a node link: a narrative that links only contributor pages, in its
+include it: link one node page. It is included as soon as it is coded. A link in the account to a node page codes the
+narrative, and the node must also be an end of a row of its table (4, Mismatches). A link to a contributor page is not a node link: a narrative that links only contributor pages, in its
 body or in `attributed_to`, is still uncoded. A row can tell an edge only through links to node pages, so an uncoded narrative tells no edge and no edge
 waits on one.
 
@@ -208,7 +204,8 @@ waits on one.
 
   The tools write the verb. Both spellings in one table are fine.
 - *The `from` and `to` cells* each hold exactly one link and nothing else, as in 3 (an alias link `[[name\|text]]`
-  is one link; the name is read; an embed `![[name]]` is accepted as an end).
+  is one link; the name is read; an embed `![[name]]` is accepted as an end). A row end need not be linked in the account (the
+  narrative's body outside `Edges told`); every node the account links is an end of a row.
 - *The `note` cell* is free text on one line, and it may be empty. A `|` in it is written `\|`. It has no meaning to
   the tool; a link in it is a link of the narrative like any other.
 
@@ -218,11 +215,12 @@ waits on one.
 tells the same pair it has its own row with its own note; nothing is copied between them.
 
 **Mismatches.** A mismatch is a link and an edge that should agree and do not (glossary). In a narrative that happens
-at a row's end, and the contract names two cases; the catalogue grades them and gives a fix for each:
+at a row's end or in the account, and the contract names three cases; the catalogue grades them and gives a fix for each:
 - an end that is not a link;
-- an end that is a link that reaches no page, or reaches a page that is not a node.
+- an end that is a link that reaches no page, or reaches a page that is not a node;
+- a node the account links that no row of the table ends at (prose links are a subset of the table's nodes; a row end needs no link in the account).
 
-The other disagreement, a link at both ends of a pair with no row for it, is the *candidate* above and gets no message.
+The other disagreement, an account that links both ends of a pair with no row for it, is the *candidate* above and gets no message.
 
 **Other problems of the table.** These are not mismatches; the catalogue grades them too:
 - an end whose node is of the wrong layer for the type (a `concern` at the `from` end of `holds`), including the pair
@@ -249,7 +247,7 @@ written outside those rows, so there is no edge to open and nothing to keep in s
 
 **An edge's status is derived**: it is `done` when every narrative that tells it is `done`; otherwise it has the least
 advanced status of the narratives that tell it. The coder signs off edges by signing off narratives. To record an edge
-is to add a row to a narrative, and to remove it is to delete the row; the links stay, since they are the account's.
+is to add a row to a narrative, and to remove it is to delete the row; the links stay, since they are the account's; a link that no row then ends at is reported by SCAT-*-LINK-NOTINTABLE.
 
 ## 6. What a link entails: the stub operation
 
@@ -413,7 +411,7 @@ text.
 
 ### `narrative`
 
-One account on one page: the account, an optional list of links, and the table of edges it tells (4).
+One account on one page: the account and the table of edges it tells (4).
 
 | Key | Value | Required from |
 |---|---|---|
