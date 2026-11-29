@@ -22,6 +22,9 @@ def test_real_process_prints_what_the_entry_point_returns(make_base):
     v.edit(NARRATIVE_FILE, "| [[borrowers]] | holds", "| borrowers | holds")
     v.edit(NARRATIVE_FILE, "[[borrowers]] queued", "people queued")  # the account links no non-end
     scat = Path(sys.executable).parent / "scat"
+    (v.root / "lifecycle.toml").write_text(
+        'stage = "code"\n', encoding="utf-8"
+    )  # the command enforces the stage
     proc = subprocess.run(
         [str(scat), "check", "--json", "--root", str(v.root)],
         check=False,

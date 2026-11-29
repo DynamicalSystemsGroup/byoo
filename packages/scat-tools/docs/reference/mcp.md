@@ -92,20 +92,20 @@ The server offers these resources, all as text:
 | Resource | What it gives |
 |---|---|
 | `scat://assistant-rules` | The assistant's rules. |
-| `scat://guide/index` | The five stages, one line each, and every move between them. |
-| `scat://guide/<stage>` | One stage's guide, for `plan`, `capture`, `code`, `analyse` or `report`. |
+| `scat://guide/index` | The six stages, one line each, and every move between them. |
+| `scat://guide/<stage>` | One stage's guide, for `plan`, `capture`, `code`, `synthesise`, `analyse` or `report`. |
 
 The guide resources carry the same text as `scat guide` and `scat_tools.guide()`. The server also sends the index as its instructions when a client connects.
 
 ## Stages
 
-A project is in one stage at a time: `plan`, `capture`, `code`, `analyse` or `report`. A stage is where the project is in its lifecycle; it is not a page's status, and neither sets the other. The stage is kept for the whole vault, so it is the same in every chat and after a restart.
+A project is in one stage at a time: `plan`, `capture`, `code`, `synthesise`, `analyse` or `report`. A stage is where the project is in its lifecycle; it is not a page's status, and neither sets the other. The stage is kept for the whole vault, so it is the same in every chat and after a restart.
 
-- **`lifecycle.toml`**, at the vault's root, holds `stage` and `set_by`; git keeps when. The server reads it afresh on every call. `set_stage` is the only writer, and it rewrites the file with these keys only: any other key or comment in it is not kept. `scat check` and `scat status` ignore the file.
-- **No stage recorded.** The file is missing, has no `stage`, names something that is not one of the five stages, or cannot be read. Every tool except the two stage tools is refused, and the refusal names the five stages and says the person decides which one.
+- **`lifecycle.toml`**, at the vault's root, holds `stage` and `set_by`; git keeps when. The server reads it afresh on every call. `set_stage` is the only writer, and it rewrites the file with these keys only: any other key or comment in it is not kept. The `scat` command reads the same file and holds the stage at the same strength: it refuses a command the stage does not offer, with the same refusal and nothing written, and `scat which-stage` and `scat set-stage` do what the two tools do (see the [CLI reference](cli.md#scat-which-stage)). `scat check` and `scat status` are offered in every stage. The Python functions do not look at the stage.
+- **No stage recorded.** The file is missing, has no `stage`, names something that is not one of the six stages, or cannot be read. Every tool except the two stage tools is refused, and the refusal names the six stages and says the person decides which one.
 - **A call the stage does not offer.** The tool is refused, nothing runs and nothing is written. The refusal says the tool is not offered in this stage, names the stages that offer it, and says a move is the person's say-so.
 - **`which_stage`** works in every stage. For each move out of the stage it gives the trigger, who decides, and whether the move's predicate holds now. A predicate the server can read from the vault (every narrative is `done` and the check has no errors) only advises. A predicate that only a person can say is shown as words.
-- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Without `by` (missing, empty or blank) the call is refused and nothing is written: the person says so and gives the name to sign with. A stage that is not one of the five, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
+- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Without `by` (missing, empty or blank) the call is refused and nothing is written: the person says so and gives the name to sign with. A stage that is not one of the six, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
 
 The assistant never moves the stage itself. See [The chat path](../chat-path.md#stages) for how a coder uses this.
 

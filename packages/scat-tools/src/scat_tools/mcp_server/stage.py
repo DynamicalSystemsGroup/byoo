@@ -1,4 +1,8 @@
-"""The stage layer of the MCP server (contracts/lifecycle.md, section 3): one stage per vault, kept in `lifecycle.toml`.
+"""The stage layer (contracts/lifecycle.md, section 3): one stage per vault, kept in `lifecycle.toml`.
+
+The server and the command line hold the same strength: `check_call(root, tool)` is the one refusal both give for a
+call the stage does not offer, `which_stage_result` and `set_stage_result` are the two stage commands the CLI
+prints, and the Python API is not gated. Importing this module needs no `mcp`; only `apply` does.
 
 `apply(mcp, root)` wraps every registered tool so a call is first checked against the vault's stage, names each
 tool's and prompt's stages in its description, adds `which_stage` and `set_stage`, adds the guide resources and
@@ -13,17 +17,17 @@ import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
-
-import pydantic_core
-from mcp.server.fastmcp import FastMCP
-from mcp.types import CallToolResult, TextContent
+from typing import TYPE_CHECKING, Any
 
 from scat_tools import guides
 from scat_tools.contract import SCHEMA_VERSION
 from scat_tools.mcp_server import detects, prompts
-from scat_tools.ops.result import refused, stamp
+from scat_tools.ops.result import Result, refused, stamp
 from scat_tools.vault import read_mode
+
+if TYPE_CHECKING:
+    from mcp.server.fastmcp import FastMCP
+    from mcp.types import CallToolResult
 
 FILE = "lifecycle.toml"
 UNKNOWN = "unknown"
@@ -123,7 +127,7 @@ def _exits_text(inst: dict, stage: str) -> str:
     return "; ".join(_exit_line(t) for t in out) if out else "none"
 
 
-def _five_lines(inst: dict) -> str:
+def _stage_lines(inst: dict) -> str:
     return "\n".join(f"  {n}: {s['work']}" for n, s in inst["stages"].items())
 
 
@@ -146,12 +150,14 @@ def _exit_doc(t: dict, root: Path) -> dict:
 
 # ---- refusals (normal results: kind operation, ok false, nothing written)
 
-
-def _refusal(root: Path, operation: str, subject: str, why: str, fix: str) -> dict:
-    return stamp(refused(operation.replace("_", "-"), subject, why, fix), root).to_dict()
+_CLI = "On the command line, `scat set-stage --to <stage> --by <name>` does the same."
 
 
-def _unknown_refusal(root: Path, tool: str, inst: dict, state: State) -> dict:
+def _refusal(root: Path, operation: str, subject: str, why: str, fix: str) -> Result:
+    return stamp(refused(operation.replace("_", "-"), subject, why, fix), root)
+
+
+def _unknown_refusal(root: Path, tool: str, inst: dict, state: State) -> Result:
     reason = f" ({state.problem})" if state.problem else ""
     return _refusal(
         root,
@@ -159,12 +165,13 @@ def _unknown_refusal(root: Path, tool: str, inst: dict, state: State) -> dict:
         f"tool `{tool}`",
         f"the project's stage is not recorded{reason}, so `{tool}` did not run and nothing was changed",
         "the person decides which stage the project is in; ask them, one of:\n"
-        + _five_lines(inst)
-        + "\nthen, after the person says so, call `set_stage(to, by)` with the stage and the name the person gives.",
+        + _stage_lines(inst)
+        + "\nthen, after the person says so, call `set_stage(to, by)` with the stage and the name the person gives. "
+        + _CLI,
     )
 
 
-def _out_of_stage_refusal(root: Path, tool: str, inst: dict, stage: str) -> dict:
+def _out_of_stage_refusal(root: Path, tool: str, inst: dict, stage: str) -> Result:
     offered = _stages_of(inst, tool)
     where = ", ".join(offered) if offered else "no stage"
     return _refusal(
@@ -173,25 +180,50 @@ def _out_of_stage_refusal(root: Path, tool: str, inst: dict, stage: str) -> dict
         f"tool `{tool}`",
         f"`{tool}` is not offered in the {stage} stage, so it did not run and nothing was changed",
         f"`{tool}` is offered in: {where}. A move is the person's say-so; from {stage} the exits are: "
-        f"{_exits_text(inst, stage)}. Ask the person, then call `set_stage(to, by)` after they say so.",
+        f"{_exits_text(inst, stage)}. Ask the person, then call `set_stage(to, by)` after they say so. {_CLI}",
     )
 
 
-def _as_result(doc: dict) -> CallToolResult:
+class StageDoc:
+    """A stage document (which-stage, a made move) as the command line prints it: `str()` is its text."""
+
+    def __init__(self, doc: dict):
+        self.doc = doc
+        self.ok = bool(doc.get("ok", True))
+        self.mode = doc.get("mode")
+
+    def to_dict(self) -> dict:
+        return self.doc
+
+    def __str__(self) -> str:
+        return self.doc["text"]
+
+    __repr__ = __str__
+
+
+def _as_result(doc: dict) -> "CallToolResult":
+    import pydantic_core
+    from mcp.types import CallToolResult, TextContent
+
     text = pydantic_core.to_json(doc, fallback=str, indent=2).decode()
     return CallToolResult(content=[TextContent(type="text", text=text)], structuredContent=doc)
 
 
-def check_call(root: Path, tool: str) -> dict | None:
-    """The refusal document for a call to `tool` in the vault's stage now, or None when it may run."""
+def refusal_for(root: Path, tool: str) -> Result | None:
+    """The refusal for a call to `tool` in the vault's stage now, or None when it may run. Both paths give it."""
     inst = guides.instance()
     state = read_state(root)
     if state.stage is None:
         return _unknown_refusal(root, tool, inst, state)
-    spec = inst["stages"][state.stage]
-    if tool not in spec["tools"]:
+    if tool not in inst["stages"][state.stage]["tools"]:
         return _out_of_stage_refusal(root, tool, inst, state.stage)
     return None
+
+
+def check_call(root: Path, tool: str) -> dict | None:
+    """`refusal_for` as the document the server returns."""
+    result = refusal_for(root, tool)
+    return None if result is None else result.to_dict()
 
 
 def _guarded(root: Path, tool: str, inner):
@@ -223,11 +255,11 @@ def which_stage_doc(root: Path) -> dict:
         names = ", ".join(inst["stages"])
         text = (
             f"The project's stage is not recorded; the person decides it (one of {names}).\n"
-            + _five_lines(inst)
+            + _stage_lines(inst)
         )
         if state.problem:
             text += f"\nWhy: {state.problem}."
-        text += "\nAfter the person says which, call `set_stage(to, by)`."
+        text += "\nAfter the person says which, call `set_stage(to, by)`. " + _CLI
         doc |= {
             "stage": UNKNOWN,
             "set_by": None,
@@ -279,7 +311,8 @@ def _pick_transition(inst: dict, frm: str, to: str) -> dict | None:
     return found[0] if found else None
 
 
-def set_stage_doc(root: Path, to: str, by: str | None) -> dict:
+def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
+    """A move, as the command line prints it: a refusal (nothing written) or the stage document."""
     inst = guides.instance()
     names = ", ".join(inst["stages"])
     state = read_state(root)
@@ -343,19 +376,32 @@ def set_stage_doc(root: Path, to: str, by: str | None) -> dict:
     text = f"Moved from {frm} to {to} ({t['id']}, {t['decides']} decides), set by {by}."
     if advisory:
         text += " " + " ".join(advisory) + "."
-    return _base(root, "set-stage") | {
-        "stage": to,
-        "set_by": by,
-        "moved": True,
-        "from": frm,
-        "to": to,
-        "transition": t["id"],
-        "decides": t["decides"],
-        "advisory": advisory,
-        "exits": exits,
-        "text": text,
-        "guide": f"scat://guide/{to}",
-    }
+    return StageDoc(
+        _base(root, "set-stage")
+        | {
+            "stage": to,
+            "set_by": by,
+            "moved": True,
+            "from": frm,
+            "to": to,
+            "transition": t["id"],
+            "decides": t["decides"],
+            "advisory": advisory,
+            "exits": exits,
+            "text": text,
+            "guide": f"scat://guide/{to}",
+        }
+    )
+
+
+def set_stage_doc(root: Path, to: str, by: str | None) -> dict:
+    """`set_stage_result` as the document the server returns."""
+    return set_stage_result(root, to, by).to_dict()
+
+
+def which_stage_result(root: Path) -> StageDoc:
+    """`which_stage_doc` as the command line prints it."""
+    return StageDoc(which_stage_doc(root))
 
 
 # ---- the hook
@@ -366,7 +412,7 @@ _SIGNATURE = (
 )
 
 
-def apply(mcp: FastMCP, root: Path) -> None:
+def apply(mcp: "FastMCP", root: Path) -> None:
     """Add the stage layer to the server `mcp` of the vault `root`."""
     root = Path(root)
     inst = guides.instance()
@@ -424,4 +470,13 @@ def apply(mcp: FastMCP, root: Path) -> None:
     mcp._mcp_server.instructions = guides.guide_text("index")
 
 
-__all__ = ["apply", "check_call", "read_state", "write_state"]
+__all__ = [
+    "StageDoc",
+    "apply",
+    "check_call",
+    "read_state",
+    "refusal_for",
+    "set_stage_result",
+    "which_stage_result",
+    "write_state",
+]

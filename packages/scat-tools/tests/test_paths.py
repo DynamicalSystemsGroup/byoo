@@ -396,6 +396,11 @@ def test__a_command_line_that_cannot_be_read_exits_two(capsys):
 
 def test__a_real_scat_invocation_gives_the_same_message_and_exit_code(tmp_path):
     api, real = make(tmp_path, "api", True), make(tmp_path, "real", True)
+    for vault in (
+        api,
+        real,
+    ):  # the real command enforces the stage; `code` offers `check` and `set-status`
+        (vault / "lifecycle.toml").write_text('stage = "code"\n', encoding="utf-8")
     expected = str(scat_tools.check(root=api))
     done = subprocess.run(
         ["uv", "run", "--locked", "scat", "check", "--root", str(real)],

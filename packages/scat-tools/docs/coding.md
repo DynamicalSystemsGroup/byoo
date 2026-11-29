@@ -89,6 +89,7 @@ The rest of this page is the reference for every step above: what the pages are,
 - Obsidian 1.9 or later, with the vault open. The index pages are Obsidian Bases, which older versions do not show.
 - Field notes from a session, as in [Facilitating scenarios](facilitate-scenarios.md) or [Facilitating architectures](facilitate-architectures.md). In hand, you need a few plain sentences of notes, written as they were told.
 - Your stakeholders, planned in the [planning guide](planning.md) and named by role. A stakeholder is a role, never a person: the check warns when the vault holds more stakeholders than the cap set in `scat.toml`.
+- The project's stage. A project is in one stage at a time, and each `scat` command works only in the stages that offer it; the others are refused and nothing is changed. A new vault is in `plan`. Coding a narrative is the `code` stage, consolidating the codes across narratives is `synthesise`, and reading the views is `analyse`. `uv run scat which-stage` says where the project is, and `uv run scat set-stage --to code --by "Your Name"` moves it, to a stage the current one lists.
 - To follow along, type the commands in a copy of the template vault, so you lose nothing. The worked example is a small community tool library.
 
 ## What the pages are
@@ -126,7 +127,7 @@ The [norms](norms.md) say what the tool requires and what is only guidance, and 
 
 A node page is written across the narratives that link it, not from one of them. The norms section [What a node page holds](norms.md#what-a-node-page-holds) says what it holds, and `scat evidence <node>` shows every narrative that links the node, with the paragraph around each link.
 
-**Two pages for one node.** `scat review` shows every pair of node pages of one type that shares a twin row or an adjacent node. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A becomes B: one node. A merge moves no text. A's body is not copied (git keeps its history), and what only A said is yours to write into B, in your own words, from `scat evidence B`. To give a page a more general name, run `scat rename A C` (`--plan` first): the page moves to C and every link and table row that named A names C. A name that is taken is a merge, not a rename. `scat where-used A` lists every place A is used, which is what you read to split A in two or to move detail out of it.
+**Two pages for one node.** Looking across narratives is the `synthesise` stage's work, and `merge`, `rename`, `where-used` and `review` belong to it, not to `code`. `scat review` shows every pair of node pages of one type that shares a twin row or an adjacent node. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A becomes B: one node. A merge moves no text. A's body is not copied (git keeps its history), and what only A said is yours to write into B, in your own words, from `scat evidence B`. To give a page a more general name, run `scat rename A C` (`--plan` first): the page moves to C and every link and table row that named A names C. A name that is taken is a merge, not a rename. `scat where-used A` lists every place A is used, which is what you read to split A in two or to move detail out of it.
 
 **Where a note goes.** Every slot for a note is optional, and nothing asks for one. A short fact about one edge goes in that row's `note` cell. When two pages of one type pull against each other, one line in the body of one of them, with a link to the other, says how (a relationship annotation). When one narrative says something about a node that no other account does, `scat link-page NARRATIVE NODE` makes the optional link page for that narrative and that node: the two links and an empty body, for you to write in. No check fires for an empty slot or an absent link page.
 
@@ -150,7 +151,7 @@ Two narratives can tell the same edge. Each has its own row and its own note, an
 
 ## A narrative, start to finish
 
-This is one narrative coded the way most people begin, writing first and recording edges as they come. The vault is a copy of the template, whose attribution mode is `disallowed`, so every check prints that mode first. Each `$` line is a command you type, without the `$`; the lines under it are exactly what the tool prints. Page content is what you type in Obsidian.
+This is one narrative coded the way most people begin, in the `code` stage, writing first and recording edges as they come. The vault is a copy of the template, whose attribution mode is `disallowed`, so every check prints that mode first. Each `$` line is a command you type, without the `$`; the lines under it are exactly what the tool prints. Page content is what you type in Obsidian.
 
 ### 1. Make the page
 
@@ -809,6 +810,12 @@ Every check prints the vault's attribution mode first. The template's own exampl
     ```
 
 ### Record an edge, and remove one
+
+Recording edges belongs to the `code` stage, so move the project there first; every later command in this section runs in it:
+
+```bash
+uv run scat set-stage --to code --by "Your Name"
+```
 
 `record-edge` takes the type, the two nodes and the narrative that tells it. It adds a row to that narrative, makes a missing node or narrative as a stub, and leaves every link alone. `remove-edge` deletes the rows that tell a pair, from the narratives you name with `--told-by` or, without it, from every narrative that tells it. Both refuse a narrative that is `done`.
 

@@ -27,6 +27,9 @@ sections:
   - id: code
     title: Code
     blurb: Turning field notes into narratives, nodes and edges.
+  - id: synthesise
+    title: Synthesise
+    blurb: Consolidating the codes across narratives.
   - id: analyse
     title: Analyse
     blurb: Reading the views of the whole graph.
@@ -138,7 +141,7 @@ entries:
   - term: stage
     section: core
     definition: >-
-      Where a project is in its lifecycle: plan, capture, code, analyse or report.
+      Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report.
       A person decides it; the tool offers the tools that stage's work needs and refuses the rest. Not a status:
       a page changes status many times within one stage.
     example: The vault is in the code stage.
@@ -154,7 +157,7 @@ entries:
     section: core
     definition: >-
       The person who runs the elicitation: decides its scope and policies, plans it and invites contributors,
-      facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings.
+      facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports findings.
     example: The organiser sets the cap before the first session.
     formal: Authored in SCAT
   - term: coder
@@ -234,7 +237,7 @@ entries:
   - term: cap
     section: plan
     definition: >-
-      The most nodes the plan expects in one layer of a vault, set for each layer in the caps table of `scat.toml`.
+      The most nodes the plan expects in one layer of a vault, set per layer in the caps table of `scat.toml`.
       The organiser chooses it in planning. It is an upper bound and a planning figure, never a target: fewer nodes is
       better, and a layer over its cap gets a warning, not a refusal.
     example: The stakeholder cap is 3, so a fourth stakeholder gets a warning.
@@ -249,7 +252,7 @@ entries:
   - term: MCP server
     section: plan
     definition: >-
-      The program that lets a chat or an IDE assistant call the tool.
+      The program that lets a chat or IDE assistant call the tool.
       It is a front end to the tool; "connector" is a chat platform's name for it.
     example: The chat reaches the tool through the MCP server.
     formal: Model Context Protocol server
@@ -380,6 +383,19 @@ entries:
       Python's interactive prompt, where each command of the tool has a twin function.
     example: In the REPL, `candidates=True` does what `--candidates` does on the command line.
     formal: Read-eval-print loop
+  # ---- synthesise
+  - term: evidence
+    section: synthesise
+    definition: >-
+      The view of one node page: the narratives that link it, with the paragraph around each link.
+    example: The evidence for this concern shows three narratives.
+    formal: ""
+  - term: recurrence
+    section: synthesise
+    definition: >-
+      How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton.
+    example: In the recurrence view, the leak response is told by three narratives.
+    formal: Frequency count (descriptive statistics)
   # ---- analyse
   - term: view
     section: analyse
@@ -415,18 +431,6 @@ entries:
       Following edges from one node up or down the layers.
     example: Trace this concern down to the technologies behind it.
     formal: Reachability (graph theory); traceability (requirements engineering)
-  - term: recurrence
-    section: analyse
-    definition: >-
-      How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton.
-    example: In the recurrence view, the leak response is told by three narratives.
-    formal: Frequency count (descriptive statistics)
-  - term: evidence
-    section: analyse
-    definition: >-
-      The view of one node page: the narratives that link it, with the paragraph around each link.
-    example: The evidence for this concern shows three narratives.
-    formal: ""
   # ---- report
   - term: index page
     section: report
