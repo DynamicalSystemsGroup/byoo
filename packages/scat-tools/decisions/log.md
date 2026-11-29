@@ -4119,3 +4119,14 @@ in CI). `SCAT-OLD-SHAPE` flags an old `timeframe:` key. The PM's last full run p
 ran the full suite against the template before landing (4,275 passed). Call accepted: `machine-interface.md`'s word cap
 rises from 810 to 890 for the table of `kind`'s meanings. The ACE accepts WP47 (`check_metrics.py --accept WP47`
 passes, iteration 75).
+
+## D-270 | 2026-11-28 | Asking the person: a form where the client shows one, the chat where it does not
+
+WP31's review raised whether a stage move must be refused on a chat client that declares no form (the scope read
+literally: "with no elicitation declared, nothing is written"). The ACE's call: no. Where the client shows a form,
+`set_stage` asks the person through `ctx.elicit`, bound to the call; a decline, cancel, timeout or error writes nothing.
+Where the client declares no form, the person's own answer in the chat is the question reaching them (habit A26), and
+the move is written only when the assistant passes the name the person gave; without it the move is refused. Reason:
+refusing every move on such a client would break the chat path as run on screen on 28 November (inference.coop shows
+no forms) and gain nothing the coder's typed answer does not already give. This amends WP31's requirement; the
+on-screen check of both client kinds is WP51's.
