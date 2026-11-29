@@ -4167,3 +4167,32 @@ steps as WP53 left them; the CLI's stage refusal reads for a person. Residue swe
 after the last edit; a fresh role-by-role review's must-fixes fixed. Left for the UA run to judge: report-stage
 activities of the participant liaison, event coordinator and facilitator have no page of their own; the chat path is
 still the longest page. The ACE accepts WP48 (`check_metrics.py --accept WP48` passes, iteration 78).
+
+## D-274 | 2026-11-28 | WP51 accepted (the ACE), with the chat-path runs open
+
+UA-A ran by role through the interfaces: the docs site served on localhost from a fresh clone of `dev`, read in the
+browser by one fresh tester per role (Haiku), three rounds; the coder's manual path in a terminal on a local clone of
+the template; the setup person by the ACE. Round 1 found one blocking defect (a merge's own fix needed tools the
+synthesise stage did not offer) and many gaps; three fix rounds (aa87cd9, 889e930) made merge join rows that become
+identical, gave synthesise `remove-edge` and `set-status`, offered `index` in every stage, and fixed the docs by moving
+and trimming (one line per role on the report page; who decides the caps; the nine choices as one table; where notes
+live; a Capture page; a placeholder the site ate). The coder's round-2 run passed with no command failing. Findings that
+ask for consent-form templates, agenda and booking guidance, or a findings-session how-to were accepted with reasons
+(mission non-goals; D-243) and filed as issues #14 and #15. Records: `acceptance/reports/ua-a/`,
+`acceptance/ua-a-dispositions.md`.
+
+Open: the chat-path runs (the setup person connecting Claude and inference.coop to the new SCATLAB, and the coder by
+chat). The new build is installed, the lab vault migrated (a full copy kept in the ACE's scratch space), and the key
+restored from its keychain backup after the old build's quit deleted it; SCATLAB waits on its "Serve <vault>?" dialog,
+which only a click can answer. The ACE pinged the chief engineer once and asked for full-screen control once (no
+answer); per D-254 it records the gap and moves on. The ACE accepts WP51 with this gap stated in the reviewer's guide.
+
+## D-275 | 2026-11-28 | WP52 accepted (the ACE); the release PRs are opened
+
+WP52 landed (61806bc, 5a67fa4): the README's first section previews the docs on localhost (verified on a fresh clone);
+the evidence table finds R-1 to R-23 20 met and 3 not met (R-12, no probe of the creation path on GitHub; R-15, the
+chief engineer's own judgement; R-20, the range-level chat run, which waits on SCATLAB); the public-content sweep
+removed four decision and package citations from code comments and a tool description; nine deferred-work issues filed
+(#10 to #18). The reviewer's guide (D-6) is one page in the release PR. The ACE accepts WP52 and opens the release PRs
+from `dev` to `main` in both repositories (D-253): its statement that it believes v0.1 is ready to release, with the
+gaps above for the chief engineer to judge.

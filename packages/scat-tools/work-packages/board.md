@@ -59,6 +59,8 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP47 | Consistency: actant-type tables, one answer on status, contributor stub, one architecture page, one source for the assistant rules, kind's meanings, the old timeframe flag (D-236, D-249, D-265, D-267) | accepted (D-269) | `WP47.md` |
 | WP49 | Structured fixes reviewed item by item: every fix says who decides; NOEDGES no longer doubles NOTINTABLE (D-226) | accepted (D-272) | `WP49.md` |
 | WP48 | The broad documentation clean-up: nav by stage, stage and role per activity, synthesis guide, core terms, trimmed (D-230, D-232, D-241, D-243) | accepted (D-273) | `WP48.md` |
+| WP52 | Release preparation: evidence, issues, README preview, reviewer's guide, release PRs (D-252, D-253) | accepted (D-275) | `WP52.md` |
+| WP51 | UA-A by role through the interfaces: three rounds, three fix rounds (D-250, D-251) | accepted (D-274) | `WP51.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
