@@ -4065,3 +4065,15 @@ attempt, a bulk edit that also rewrote the actor sections of the contracts (WP47
 roles, as D-166 allows. WP50's G5, R6 and R7 (pointers from the actant tables to the roles page) move to WP47, which
 owns those tables. The ACE accepts WP50 (`check_metrics.py --accept WP50` passes, iteration 71). Carried to WP45: the
 glossary and `lifecycle.md` still say five stages; to WP48: the glossary's `cap` entry names stakeholders only.
+
+## D-266 | 2026-11-28 | WP44 accepted (the ACE)
+
+WP44 landed: tools ab5fbb8 (CI, Pages, Image green), template b8e70f9 (CI green; notebook recurrence section; pins
+tools 934e891, an ancestor of the landed commit differing only in the glossary). `merge` synthesizes one node and
+carries no body; `rename` rewrites every link and row; `where-used` replaces `split-plan`; `copy-share` is gone; `review`
+lists same-type pairs by shared neighbours or twin rows with the count shown (JSON key `pairs`); the `recurrence` view
+counts the narratives and stakeholders reaching each node and edge, from rows only, singletons marked; an optional
+`link` page (`narrative`, `node`, no status, rule `SCAT-LINKPAGE`) and the assistant's guidance on every note slot
+(A21). The ACE re-ran all 358 docs tests against the template before landing. A fresh review's two must-fixes were
+fixed. Calls accepted: `rename` applies only from the CLI and REPL, with a plan on the chat path, like `merge`; the
+stage lists changed tool names only (D-264). The ACE accepts WP44 (`check_metrics.py --accept WP44` passes, iteration 72).
