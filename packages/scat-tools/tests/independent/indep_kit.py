@@ -362,6 +362,12 @@ def apply_edits(v: Vault, edits: list[dict], slots: dict[str, str]) -> None:
             src.rename(dest)
 
 
+def _toml_value(value, slots: dict[str, str]) -> str:
+    """A TOML value as the file writes it: a whole number bare, text in quotes."""
+    text = _sub_slots(str(value), slots)
+    return text if isinstance(value, int) or text.isdigit() else json.dumps(text)
+
+
 def _apply_field(file: str, text: str, e: dict, slots: dict[str, str]) -> str:
     key = e["field"]
     nl = "\r\n" if "\r\n" in text else "\n"
@@ -370,7 +376,7 @@ def _apply_field(file: str, text: str, e: dict, slots: dict[str, str]) -> str:
         file.endswith(".toml") and "." in key
     ):  # a dotted field names a key inside a table: `caps.stakeholder`
         table, key = key.split(".", 1)
-        new = f"{key} = {_sub_slots(str(e.get('value', '')), slots)}"
+        new = f"{key} = {_toml_value(e.get('value', ''), slots)}"
         lines = text.split(nl) if text else []
         while lines and lines[-1] == "":
             lines.pop()
@@ -389,7 +395,7 @@ def _apply_field(file: str, text: str, e: dict, slots: dict[str, str]) -> str:
                 lines[idx] = new
         return nl.join([*lines, ""])
     if file.endswith(".toml"):
-        new = f"{key} = {_sub_slots(str(e.get('value', '')), slots)}"
+        new = f"{key} = {_toml_value(e.get('value', ''), slots)}"
         pat = re.compile(rf"^{re.escape(key)}\s*=")
         idx = next((i for i, ln in enumerate(lines) if pat.match(ln)), None)
         if idx is None:
@@ -406,8 +412,11 @@ def _apply_field(file: str, text: str, e: dict, slots: dict[str, str]) -> str:
         if idx is not None:
             del lines[idx]
         return nl.join(lines)
-    value = _sub_slots(str(e["value"]), slots)
-    new = f"{key}: {value if key in BARE_FIELDS else json.dumps(value, ensure_ascii=False)}"
+    if isinstance(e["value"], list):  # a list is one flow line: ["[[a]]", "[[b]]"]
+        new = f"{key}: {json.dumps([_sub_slots(str(x), slots) for x in e['value']], ensure_ascii=False)}"
+    else:
+        value = _sub_slots(str(e["value"]), slots)
+        new = f"{key}: {value if key in BARE_FIELDS else json.dumps(value, ensure_ascii=False)}"
     if idx is None:
         lines.insert(close, new)
     else:
