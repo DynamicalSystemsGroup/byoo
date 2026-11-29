@@ -18,7 +18,7 @@ nodes it reaches and the node it starts from, whose type and status the trace re
 its layer's column, labelled with its name (and its status, in brackets, when that is not `done`); each edge is a
 line between neighbouring columns; the layer is named at the top of its column and has its own colour, so colour
 is never the only sign. Nothing is sized by a measure. Within a column the nodes are ordered to reduce the lines
-that cross (WP35): the view's order, by name, is the start, and a fixed number of barycentre sweeps (each node by
+that cross: the view's order, by name, is the start, and a fixed number of barycentre sweeps (each node by
 the mean place of its neighbours in the next column) moves them; the order drawn is never worse than the start.
 Parts of the drawing that share no line are bands, one above the next, the largest first, each ordered on its own,
 with a thin separator between; the nodes with no line at all are the last band. `Drawing.nodes()` lists each
@@ -66,7 +66,7 @@ SAMPLE = 0.45  # inches: the line sample in the key
 # A line's style: (colour, line style, width). The plain line is what a drawing has without marking.
 PLAIN = ("#4d4d4d", "-", 0.9)
 CANDIDATE = ("#4d4d4d", DASH, 0.9)
-# Marks for the narratives (WP35-G3): colours other than the layers' that stay apart for the common kinds of colour
+# Marks for the narratives: colours other than the layers' that stay apart for the common kinds of colour
 # blindness (Okabe-Ito vermillion and sky blue, Tol indigo), times three line styles; none is plain dashed.
 LINE_COLOURS = ("#D55E00", "#56B4E9", "#332288")
 LINE_STYLES = ("-", (0, (6, 2, 1.2, 2)), (0, (1, 2.2)))  # solid, dash-dot, dotted
