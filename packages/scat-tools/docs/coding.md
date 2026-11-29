@@ -133,13 +133,15 @@ A node page is written across the narratives that link it, not from one of them.
 
 When the check passes and you confirm both, set the narrative to `done`. Done is not frozen: to change a `done` narrative you set it back to `draft`, edit, then set `done` again, and the tool checks it again then.
 
-### The three actors
+### The three actant types
+
+Every person is a human user, whatever their [role](roles.md).
 
 - **You, the coder,** own interpretation. You alone move a narrative into or out of `done`.
 - **The tool** owns conformance. It checks that the graph matches the pages and that it obeys the rules. No part of the tool can tell who is calling it.
-- **An assistant,** where your participation terms allow one, helps and holds no authority. It may draft and may run the commands. Which data an assistant may touch is settled before the first session: see [Data, rights and consent](data-and-consent.md).
+- **An assistant,** where your participation terms allow one, helps and decides nothing. It may draft and may run the commands. Which data an assistant may touch is settled before the first session: see [Data, rights and consent](data-and-consent.md).
 
-On the chat path, the server never moves a page into or out of `done`, so the assistant cannot, by construction. On the IDE path an assistant can run `scat set-status`, because the command cannot tell who types it. There, authority rests on the rules written for the assistant and on your review of what it changed in git (`git diff` before every commit), not on the tool.
+On the chat path, the server never moves a page into or out of `done`, so the assistant cannot, by construction. On the IDE path an assistant can run `scat set-status`, because the command cannot tell who types it. There, the assistant is held to the rules written for it and on your review of what it changed in git (`git diff` before every commit), not on the tool.
 
 ## Where narratives and their edges come from
 

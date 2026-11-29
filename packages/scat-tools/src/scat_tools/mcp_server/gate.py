@@ -1,4 +1,4 @@
-"""The key gate and the start rules of the HTTP transport. The gate is a front door, not authority."""
+"""The key gate and the start rules of the HTTP transport. The gate is a front door, not a decision."""
 
 import hmac
 

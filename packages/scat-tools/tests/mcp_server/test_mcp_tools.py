@@ -102,7 +102,7 @@ def test_every_tool_description_says_who_owns_what(url):
 
     for t in with_session(url, tools):
         assert "contracts/assistant.md" in t.description, t.name
-        assert "holds no authority" in t.description, t.name
+        assert "decides nothing" in t.description, t.name
 
 
 # (tool, arguments, the tool's own call on the twin vault). Run in order: the writes build on each other.

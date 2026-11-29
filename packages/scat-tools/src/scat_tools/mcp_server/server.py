@@ -1,4 +1,4 @@
-"""The tools, prompts and resource of the MCP server: one tool per operation of the tool, one vault, no authority.
+"""The tools, prompts and resource of the MCP server: one tool per operation of the tool, one vault, and it decides nothing.
 
 Each tool returns `to_dict()` of the call it wraps (the machine-interface document). A refusal is a result,
 not an exception. Nothing here writes a vault except the tool's own operations.
@@ -20,7 +20,7 @@ CITE = prompts.CITE
 VIEWS_FOLDER = "views"
 OUTPUTS = ("table", "plot", "both")
 FORMATS = ("png", "svg")
-_OWN = f"The tool owns conformance, the coder owns interpretation, the assistant holds no authority ({CITE}). "
+_OWN = f"The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing ({CITE}). "
 
 
 def build(vault: str | Path, **settings) -> FastMCP:

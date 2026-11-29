@@ -53,6 +53,9 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP42 | The ontology file holds the model only (D-231) | accepted (D-261) | `WP42.md` |
 | WP43 | One rule for each condition, severity by status; four rules cut; caps for every layer as warnings (D-223, D-245, D-246) | accepted (D-262) | `WP43.md` |
 | WP50 | Roles: planning guidance, eight roles, activities by stage (D-234, D-240, D-244) | accepted (D-265); the actant-table pointers moved to WP47 | `WP50.md` |
+| WP44 | Synthesis tools: merge synthesizes, rename, where-used, recurrence view, plain review, optional link page (D-216, D-225, D-227, D-229, D-230, D-233) | accepted (D-266) | `WP44.md` |
+| WP46 | Claim type (actual, hypothetical, unclassified); kind and claim type are analysis filters (D-224, D-238, D-243) | accepted (D-267) | `WP46.md` |
+| WP45 | Lifecycle v2: six stages with synthesise, the stage held on every path, the template starts in plan (D-234, D-235, D-243) | accepted (D-268) | `WP45.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |

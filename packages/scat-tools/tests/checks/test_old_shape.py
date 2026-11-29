@@ -31,3 +31,29 @@ def test__scat_old_shape__each_old_thing_is_refused_with_the_migration(make_vaul
 
 def test__scat_old_shape__the_new_shape_is_not_reported(make_vault):
     assert "SCAT-OLD-SHAPE" not in rules_of(report_of(make_vault))
+
+
+def test__scat_old_shape__a_narrative_with_the_old_key_timeframe_is_flagged(make_vault):
+    page = (
+        '---\ntype: narrative\nstatus: draft\ntitle: "Desk"\ntimeframe: past\n---\n'
+        "A short account.\n"
+    )
+    report = report_of(make_vault, {"narrative/desk.md": page})
+    (p,) = [p for p in report.problems if p.rule == "SCAT-OLD-SHAPE"]
+    assert (
+        p.severity == "error" and p.file == "narrative/desk.md" and p.where == "field `timeframe`"
+    )
+    assert "`claim_type`" in p.what
+    texts = [o.text for o in p.fix_data.options]
+    assert [t.rsplit("`", 2)[1] for t in texts] == ["actual", "hypothetical", "unclassified"]
+    for o in p.fix_data.options:
+        assert [e.action for e in o.edits] == ["set-field", "delete-field"]
+
+
+def test__scat_old_shape__a_narrative_with_claim_type_is_not_flagged(make_vault):
+    page = (
+        '---\ntype: narrative\nstatus: draft\ntitle: "Desk"\nclaim_type: actual\n---\n'
+        "A short account.\n"
+    )
+    report = report_of(make_vault, {"narrative/desk.md": page})
+    assert "SCAT-OLD-SHAPE" not in rules_of(report)

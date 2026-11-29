@@ -4,8 +4,8 @@
     To use it from a chat, read [The chat path](../chat-path.md). This page is for looking things up.
 
 The MCP server offers the tool's operations to a chat or an agent. It is a front end to the tool, not part of it:
-every tool below calls one operation of the Python package and returns that call's own data, unchanged. It holds no
-authority, so it never sets a narrative to `done`. The two stage tools are the exception: they belong to the server.
+every tool below calls one operation of the Python package and returns that call's own data, unchanged. It decides
+nothing, so it never sets a narrative to `done`. The two stage tools are the exception: they belong to the server.
 
 ## Starting it
 

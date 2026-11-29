@@ -33,7 +33,7 @@ FILE = "lifecycle.toml"
 UNKNOWN = "unknown"
 STAGE_TOOLS = ("which_stage", "set_stage")
 _OWN = (
-    "The tool owns conformance, the coder owns interpretation, the assistant holds no authority "
+    "The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing "
     f"({prompts.CITE}). "
 )
 

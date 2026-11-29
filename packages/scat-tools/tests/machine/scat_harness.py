@@ -60,6 +60,9 @@ DEVIATIONS: dict[tuple[str, str], str] = {
 }
 DEVIATIONS[("SCAT-TABLE-HEADER", "exact")] = "a wrong name or a missing separator has one exact fix"
 DEVIATIONS[("SCAT-TABLE-ROW", "exact")] = "a missing note or closing bar has one exact fix"
+DEVIATIONS[("SCAT-OLD-SHAPE", "options")] = (
+    "a narrative's old key `timeframe` is renamed to a claim type the coder chooses"
+)
 DEVIATIONS[("SCAT-END-NOPAGE", "exact")] = (
     "a row of an unknown type offers no stub: deleting the row is all that is left"
 )

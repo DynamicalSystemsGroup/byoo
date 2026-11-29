@@ -1,8 +1,17 @@
 # The assistant's file
 
-Three actors work on a vault. The **coder** owns interpretation: the account matches the notes and the coding is right.
-The **tool** owns conformance: the graph matches the Markdown and obeys the ontology. The **assistant** helps and holds
-no authority. Without it nothing is lost but speed.
+Three types of actant work on a vault, and they decide what may edit what, on every path. The **human user** is
+every person, whatever their role. The **CLI tools** are the Python package and its front ends. The **AI assistant**
+is an LLM, where the project allows one.
+
+| Actant type | Owns | May edit | Required |
+|---|---|---|---|
+| Human user | Interpretation: the account matches the notes and the coding is right. As the coder, sets `done`. | Any page, in Obsidian or an editor; the only actant that moves a narrative into or out of `done`. | Yes |
+| CLI tools | Conformance: the graph matches the Markdown and obeys the ontology. | Only through an operation; never a narrative's text; never `done` on their own. | Yes |
+| AI assistant | Nothing: it helps and decides nothing. Without it nothing is lost but speed. | Nothing on its own: it drafts text and proposes edits for the human user, and calls the tools' operations as the rules below allow. | No |
+
+The organiser is the one person accountable for the project. Roles are a second axis, for planning, and a human user
+holds them whatever the actant type says: see `docs/roles.md`.
 
 ## The words
 
@@ -14,7 +23,8 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A1.** The assistant MAY draft narrative text for the coder to read and edit, as text in the reply or as a proposed edit, using the
   field notes the coder gave it.
 - **A2.** The assistant MAY propose which nodes and links an account names, as a list the coder confirms or changes.
-- **A3.** The assistant MAY call the tool's operations: check, status, stub, stub links, record an edge, remove an edge.
+- **A3.** The assistant MAY call the tool's operations: check, status, set status to `stub` or `draft` (never `done`: A7),
+  stub, stub links, record an edge, remove an edge.
 - **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
@@ -59,6 +69,6 @@ The assistant follows the vault's mode as the tools report it: every result carr
 
 ## Where it holds
 
-The tool cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge or a rename (A19). On the IDE path A7
+The CLI tools cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge or a rename (A19). On the IDE path A7
 to A12, A17 and A19 hold by this file and by git review of what the assistant changed. When a rule
 here blocks a step, hand the step to the coder and say why.

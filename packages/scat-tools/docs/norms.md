@@ -62,8 +62,8 @@ stays.
 may go any number of rounds. Whoever drafts, your move to `done` is your confirmation of what the page says.
 
 You own interpretation: that the account matches the field notes and the coding is right. The tool owns conformance:
-it checks structure only, so a passing check does not say a narrative is correct. The assistant helps and holds no
-authority; it may not set `done` (`contracts/assistant.md`, A7).
+it checks structure only, so a passing check does not say a narrative is correct. The assistant helps and decides
+nothing; it may not set `done` (`contracts/assistant.md`, A7).
 
 Whether a narrative names its contributors is set by the vault's attribution mode (`attribution` in `scat.toml`). In
 required mode a narrative names its contributors: it links a contributor page in its `attributed_to` field, which is a
@@ -87,7 +87,7 @@ would stand (SCAT-DONE-REFUSED); it writes nothing then. Warnings do not block. 
   file name (SCAT-NAME), single-string text fields (SCAT-FM-SHAPE) and no link to a page that does not exist
   (SCAT-LINK-DANGLING-BODY) are errors at every status, so they must also be right.
 - A narrative: `claim_type`, if present, is `actual`, `hypothetical` or `unclassified` (SCAT-FM-CLAIMTYPE), and `kind`, if
-  present, `scenario` or `architecture` (SCAT-FM-KIND). Neither is required at any status. A page that still has the line `timeframe:` is read as unclassified until the key is renamed `claim_type`; after the rename, `scat check` offers the three values for each old value (`past`, `future`, `mixed`), and the coder chooses.
+  present, `scenario` or `architecture` (SCAT-FM-KIND). Neither is required at any status. A page that still has the line `timeframe:` is read as unclassified until the key is renamed `claim_type`; `scat check` reports it (SCAT-OLD-SHAPE) and offers the three values, and the coder chooses.
 - A narrative's `Edges told` table, if it has one: each problem the table has at `draft` as a warning is an error at
   `done` (SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS). Each end of a row must be exactly
   one link to a node page that exists (SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE). Each node the account

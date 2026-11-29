@@ -14,8 +14,6 @@ changes from version 1.
 - **Python.** A result's `to_dict()` returns the CLI's data.
 - **Paths** are vault-relative (`/`, no leading `/`, no `..`), except in `export-edges` and `draw` results: outside the vault, as given. `line` and `column` count from 1, or are null.
 
-`kind` is `check`, `status`, `operation` or `view` (`fingerprint`, `edges`, `layered`, `trace`, `evidence`, `review`, `recurrence`, `attribution`). A refusal, even by `check` or `status`, gives kind `operation` with `ok` false. `guide` is `scat guide`'s kind; `stage` is the server's `which_stage` and `set_stage`.
-
 ## Fields you may rely on
 
 Nothing else is promised.
@@ -57,6 +55,17 @@ Nothing else is promised.
 Filtered views (page contracts 4) add `filter` and `left_out`.
 
 `attribution` is a view of the knowledge graph, not the layered graph. Where the mode is `disallowed` it is a refusal, not an empty list.
+
+## The word `kind`
+
+Four things carry the key `kind`, each stated once here.
+
+| Meaning | Lives in | Values |
+|---|---|---|
+| A narrative's kind | the `kind` field of a narrative page; a filter and nothing else | `scenario`, `architecture` |
+| A result's kind | every document (a refusal, even by `check` or `status`, is `operation` with `ok` false) | `check`, `status`, `operation`, `view` (its name is the `operation`: `fingerprint`, `edges`, `layered`, `trace`, `evidence`, `review`, `recurrence`, `attribution`), `guide`, `stage` |
+| A fix's kind | a fix and each of its options (Fixes) | `exact`, `options`, `slot`, `advisory`, `manual` |
+| A predicate's kind | a move of `contracts/lifecycle.md` | `person`, `detect` |
 
 ## Fixes
 

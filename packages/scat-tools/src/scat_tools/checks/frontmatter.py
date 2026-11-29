@@ -227,6 +227,37 @@ def fm_kind(ctx: Ctx, page: Page):
     return _value_set_problem(ctx, page, "kind", "SCAT-FM-KIND", "a kind")
 
 
+OLD_KEY = "timeframe"
+
+
+@page_rule
+def old_timeframe(ctx: Ctx, page: Page):
+    """SCAT-OLD-SHAPE on a narrative that still has the key `timeframe`, which is now `claim_type`."""
+    if not ctx.is_narrative(page) or OLD_KEY not in page.fields:
+        return []
+    claim_types = TBOX.page_types[page.type_key].field("claim_type").value_set
+    options = [
+        fixes.option(
+            "exact",
+            f"rename the key `{OLD_KEY}` to `claim_type` with the value `{v}`",
+            fixes.set_field(page.path, "claim_type", v),
+            fixes.delete_field(page.path, OLD_KEY),
+        )
+        for v in claim_types
+    ]
+    return [
+        ctx.problem(
+            "SCAT-OLD-SHAPE",
+            page.path,
+            f"field `{OLD_KEY}`",
+            f"the narrative has the old key `{OLD_KEY}`, which is now `claim_type`",
+            fixes.alternatives(options, "Fix, choose one:"),
+            pos=ctx.pos(page, OLD_KEY),
+            on=OLD_KEY,
+        )
+    ]
+
+
 def _change_to(page: Page, key: str, value: str) -> FixOption:
     return fixes.option(
         "exact", f"change it to `{key}: {value}`", fixes.set_field(page.path, key, value)
