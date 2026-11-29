@@ -56,6 +56,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP44 | Synthesis tools: merge synthesizes, rename, where-used, recurrence view, plain review, optional link page (D-216, D-225, D-227, D-229, D-230, D-233) | accepted (D-266) | `WP44.md` |
 | WP46 | Claim type (actual, hypothetical, unclassified); kind and claim type are analysis filters (D-224, D-238, D-243) | accepted (D-267) | `WP46.md` |
 | WP45 | Lifecycle v2: six stages with synthesise, the stage held on every path, the template starts in plan (D-234, D-235, D-243) | accepted (D-268) | `WP45.md` |
+| WP47 | Consistency: actant-type tables, one answer on status, contributor stub, one architecture page, one source for the assistant rules, kind's meanings, the old timeframe flag (D-236, D-249, D-265, D-267) | accepted (D-269) | `WP47.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |

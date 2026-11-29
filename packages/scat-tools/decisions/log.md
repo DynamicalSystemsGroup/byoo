@@ -4105,3 +4105,17 @@ The ACE fixed the fixture (a0505f8, CI green) and reproduced the image job's con
 setup instead of erroring); the next server change re-runs Image in CI. Carried to WP48: the CLI refusal's wording for a
 person at the command line, and docs lines that set a stage already set. The ACE accepts WP45 (`check_metrics.py
 --accept WP45` passes, iteration 74).
+
+## D-269 | 2026-11-28 | WP47 accepted (the ACE)
+
+WP47 landed: tools b8bef4e (CI, Pages, Image green; the Image job confirms the a0505f8 fix), template 65161fc (CI
+green). The authority tables are actant-type tables (human user, AI assistant, CLI tools) with a pointer to the roles
+page; "authority" is gone from contracts, docs, skill, server strings and glossary (a test holds it), and `actant` is
+a glossary term. The assistant may set `stub` or `draft`, never `done`, everywhere it is stated. `stub` makes a
+contributor page where the mode allows and refuses it where it is disallowed, as the contracts and help now both say.
+`kind` is read only by the filter code; its four meanings are stated once. `docs/architecture.md` is the one
+architecture page. `contracts/assistant.md` is the source of the assistant rules (`scripts/sync_assistant.py`, checked
+in CI). `SCAT-OLD-SHAPE` flags an old `timeframe:` key. The PM's last full run predated its final commit, so the ACE
+ran the full suite against the template before landing (4,275 passed). Call accepted: `machine-interface.md`'s word cap
+rises from 810 to 890 for the table of `kind`'s meanings. The ACE accepts WP47 (`check_metrics.py --accept WP47`
+passes, iteration 75).
