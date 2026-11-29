@@ -311,8 +311,8 @@ def _pick_transition(inst: dict, frm: str, to: str) -> dict | None:
     return found[0] if found else None
 
 
-def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
-    """A move, as the command line prints it: a refusal (nothing written) or the stage document."""
+def _plan_move(root: Path, to: str) -> Result | tuple[dict, str, dict]:
+    """A move before it is made: the refusal when it cannot be made, else the instance, the stage it leaves, its transition."""
     inst = guides.instance()
     names = ", ".join(inst["stages"])
     state = read_state(root)
@@ -342,6 +342,15 @@ def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
             f"no transition from {frm} to {to} is listed, so nothing moved",
             f"from {frm} the exits are: {_exits_text(inst, frm)}",
         )
+    return inst, frm, t
+
+
+def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
+    """A move, as the command line prints it: a refusal (nothing written) or the stage document."""
+    planned = _plan_move(root, to)
+    if isinstance(planned, Result):
+        return planned
+    inst, frm, t = planned
     by = (by or "").strip()
     if not by:
         return _refusal(
@@ -404,6 +413,76 @@ def which_stage_result(root: Path) -> StageDoc:
     return StageDoc(which_stage_doc(root))
 
 
+# ---- asking the person (RS7): the question is bound to the call, the wait is bounded, nothing is written otherwise
+
+WAIT = 90.0  # seconds; under the 240-second limit one client documents for a tool call
+_NO_FORM = "this client shows the person no question"
+
+
+def _can_ask(session) -> bool:
+    """Whether the client declared a form elicitation. A URL-only declaration is not a form."""
+    params = getattr(session, "client_params", None)
+    caps = getattr(getattr(params, "capabilities", None), "elicitation", None)
+    return caps is not None and not (caps.url is not None and caps.form is None)
+
+
+def _not_asked(root: Path, to: str, frm: str, why: str) -> Result:
+    """The clarification result: nothing was written; the person's word comes in chat, and the move is theirs."""
+    return _refusal(
+        root,
+        "set_stage",
+        f"move {frm} to {to}",
+        f"{why}, so nothing moved and nothing was written",
+        f"ask the person in chat whether to move the project to {to}; the move is the person's, and the "
+        f"command line does the same: `scat set-stage --to {to} --by <name>`. If they said no, or did not "
+        "answer, do not call `set_stage` again for this move unless they ask you to",
+    )
+
+
+async def set_stage_asking(
+    ctx, root: Path, to: str, by: str | None, wait: float = WAIT
+) -> Result | StageDoc:
+    """A move the server asks the person about, with `ctx.elicit` bound to this call.
+
+    No form is sent for a move that cannot be made. If the client declared no form, the call is today's:
+    `by` is the name the person gave in chat, and without it the move is refused. If a form was sent and the person
+    declines or cancels, the wait ends, or the answer is no use, the move is refused and nothing is written.
+    The form asks for a yes and the person's own name, never a secret.
+    """
+    import asyncio
+
+    from pydantic import BaseModel, Field
+
+    planned = _plan_move(root, to)
+    if isinstance(planned, Result):
+        return planned
+    _inst, frm, t = planned
+    if not _can_ask(getattr(ctx, "session", None)):
+        return set_stage_result(root, to, by)
+
+    class Move(BaseModel):
+        confirm: bool = Field(title="Move the project", description=f"Yes: move {frm} to {to}")
+        name: str = Field(title="Your name", description="The name to sign the move with")
+
+    message = (
+        f"The assistant asks to move the project from {frm} to {to} ({t['id']}, {t['decides']} decides: "
+        f"{t['trigger']}). Only you can say yes. The name you give signs the move in `{FILE}`."
+    )
+    try:
+        answer = await asyncio.wait_for(ctx.elicit(message, Move), timeout=wait)
+    except TimeoutError:
+        return _not_asked(root, to, frm, f"the person did not answer within {wait:g} seconds")
+    except Exception as e:  # noqa: BLE001 - a client that cannot take the question, or sends a bad answer
+        return _not_asked(root, to, frm, f"the question could not be put to the person ({e})")
+    if getattr(answer, "action", None) != "accept":
+        said = "declined" if getattr(answer, "action", None) == "decline" else "cancelled"
+        return _not_asked(root, to, frm, f"the person {said} the move")
+    data = answer.data
+    if not data.confirm:
+        return _not_asked(root, to, frm, "the person answered no")
+    return set_stage_result(root, to, data.name.strip() or by)
+
+
 # ---- the hook
 
 _SIGNATURE = (
@@ -414,6 +493,8 @@ _SIGNATURE = (
 
 def apply(mcp: "FastMCP", root: Path) -> None:
     """Add the stage layer to the server `mcp` of the vault `root`."""
+    from mcp.server.fastmcp import Context
+
     root = Path(root)
     inst = guides.instance()
     tools = mcp._tool_manager._tools
@@ -443,15 +524,20 @@ def apply(mcp: "FastMCP", root: Path) -> None:
         name="set_stage",
         description=(
             _OWN
-            + "Move the project to stage `to`, only a move the stage's exits list. `by` is required: the move "
-            "is made and written to `lifecycle.toml`; without `by` the call is refused and nothing is written. "
-            "A detect predicate that does not hold is reported and does not block. "
+            + "Move the project to stage `to`, only a move the stage's exits list. Where the client can show a "
+            "question, the server asks the person (a yes and their name, 90 seconds at most) and writes "
+            "`lifecycle.toml` only on a yes, signed with the name they type; a no, a cancel or no answer "
+            "refuses the move and writes nothing, and you do not call again for it. Where the client cannot "
+            "show a question, `by` is required (the name the person gave you in chat): without it the call is "
+            "refused and nothing is written. A detect predicate that does not hold is reported and does not block. "
             + _SIGNATURE
             + " Returns the stage document. Stages: all."
         ),
     )
-    def set_stage(to: str, by: str | None = None) -> dict[str, Any]:
-        return set_stage_doc(root, to, by)
+    async def set_stage(
+        to: str, by: str | None = None, ctx: Context | None = None
+    ) -> dict[str, Any]:
+        return (await set_stage_asking(ctx, root, to, by)).to_dict()
 
     def _guide_resource(name: str) -> None:
         @mcp.resource(
@@ -476,6 +562,7 @@ __all__ = [
     "check_call",
     "read_state",
     "refusal_for",
+    "set_stage_asking",
     "set_stage_result",
     "which_stage_result",
     "write_state",
