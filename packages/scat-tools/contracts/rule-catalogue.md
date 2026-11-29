@@ -116,7 +116,7 @@ choice is the author's); **slot** (exact except one *(author)* slot); **advisory
 
 | Operation | CLI form | REPL form | What the messages rely on |
 |---|---|---|---|
-| stub | `scat stub <page-name> --type <type-key>` | `scat_tools.stub("<page-name>", type="<type-key>")` | Creates the page as page contracts section 6 says (`status: stub`, title from the name). Accepts the four node types and `narrative`; refuses an illegal name and a name that is already an existing `.md` file. Never refuses for a cap. Writes nothing else. |
+| stub | `scat stub <page-name> --type <type-key>` | `scat_tools.stub("<page-name>", type="<type-key>")` | Creates the page as page contracts section 6 says (`status: stub`, title from the name). Accepts the four node types and `narrative`, and `contributor` where the attribution mode is `required` or `optional` (it refuses it where the mode is `disallowed`); refuses an illegal name and a name that is already an existing `.md` file. Never refuses for a cap. Writes nothing else. |
 | migrate-stakeholder | `scat migrate-stakeholder [--plan]` | `scat_tools.migrate_stakeholder()` | The one fix of SCAT-OLD-SHAPE. Renames `group/` to `stakeholder/`, rewrites `type: group` to `type: stakeholder`, replaces `index/group.base` by `index/stakeholder.base` and moves `stakeholder_group_cap` into the `stakeholder` entry of `[caps]`; changes no other text. Run twice it says `unchanged`; it refuses, writing nothing, when both shapes are present. `--plan` writes nothing. |
 | set-status | `scat set-status <page-name> <status>` | `scat_tools.set_status("<page-name>", "<status>")` | Sets `status`, adding the key if absent. Setting `done` is judged first (section 5). |
 
@@ -160,7 +160,7 @@ gone is not listed: the decision log records it.
 | SCAT-ATTR | merged | `attributed_to` names nobody on a narrative, in `required` mode (WP23-G2) |
 | SCAT-MODE-CONFIG | new | the `attribution` key of `scat.toml` (WP23-G1) |
 | SCAT-CAP-CONFIG | adapted | `scat.toml` or an entry of its `[caps]` table is unusable |
-| SCAT-OLD-SHAPE | new | a vault that still names the S layer `group` |
+| SCAT-OLD-SHAPE | new | a vault that still names the S layer `group`, or a narrative that still has the key `timeframe` |
 | SCAT-NOEDGES | new | a `done` coded narrative with no row (MISSION G1); a warning, never an error |
 | SCAT-UNCODED | new | a narrative that links no node page, so it is excluded (WP21-G2); a warning, never an error |
 | SCAT-TABLE-HEADER | merged | |
@@ -490,14 +490,22 @@ error [SCAT-CAP-CONFIG] scat.toml field `caps.<layer>`: <the file is missing | t
 
 ### SCAT-OLD-SHAPE
 - **Severity:** error. **Fires:** vault level. **Runs at:** as SCAT-CAP-CONFIG.
-- **Trigger:** the vault still has any of: the folder `group/` at the vault root; a page with `type: group`; the file `index/group.base`; the key `stakeholder_group_cap` in `scat.toml`. The message names each that is present.
+- **Trigger:** the vault still has any of: the folder `group/` at the vault root; a page with `type: group`; the file `index/group.base`; the key `stakeholder_group_cap` in `scat.toml`. The message names each that is present. A second trigger, for a narrative: the page still has the key `timeframe`, which is now `claim_type`. It is reported on that page, at every status, once for each such narrative.
 - **Message:**
 ```
 error [SCAT-OLD-SHAPE] scat.toml vault shape: the vault is in the old shape, which names the stakeholder layer `group`: it has <the folder `group/`, pages of `type: group`, the index file `index/group.base`, the key `stakeholder_group_cap` in scat.toml: those present, joined by commas>
   Fix: run `scat migrate-stakeholder` once; it renames the folder, the page types, the index file and the cap, and nothing else
 ```
-- **Fix kind:** one exact option, the command `scat migrate-stakeholder` (REPL `scat_tools.migrate_stakeholder()`); it is not an edit.
-- **Seed:** a vault with only the folder `group/`; with only a page of `type: group`; with only `index/group.base`; with only `stakeholder_group_cap` in `scat.toml`; with all four (one message naming all four); a vault in the current shape (none).
+- **Narrative message:**
+```
+error [SCAT-OLD-SHAPE] <file> field `timeframe`: the narrative has the old key `timeframe`, which is now `claim_type`
+  Fix, choose one:
+    1. rename the key `timeframe` to `claim_type` with the value `actual`
+    2. rename the key `timeframe` to `claim_type` with the value `hypothetical`
+    3. rename the key `timeframe` to `claim_type` with the value `unclassified`
+```
+- **Fix kind:** one exact option, the command `scat migrate-stakeholder` (REPL `scat_tools.migrate_stakeholder()`); it is not an edit. For a narrative with `timeframe`: options, one for each claim type, each the edits `set-field{claim_type, <value>}` and `delete-field{timeframe}`: which claim the narrative makes is the coder's judgement, so the tool never maps an old value.
+- **Seed:** a narrative with `timeframe: past` (three options); one with `claim_type` only (none); a vault with only the folder `group/`; with only a page of `type: group`; with only `index/group.base`; with only `stakeholder_group_cap` in `scat.toml`; with all four (one message naming all four); a vault in the current shape (none).
 
 ### SCAT-NOEDGES
 - **Severity:** warning. **Fires:** `done` only (MISSION G1: a `done` narrative whose fingerprint has no edges gets a warning, not an error). **Runs at:** all; reads its page.

@@ -31,7 +31,7 @@ Any setup of this path has five parts:
 There is no server here to refuse a change, so the rules hold by two things: the instructions file, and you reviewing
 what the assistant changed. Run `git diff` before every commit and read it. The assistant can run
 `uv run scat set-status`, because the command cannot tell who types it, so you set `done` yourself, after reading
-the narrative. See [Coding](coding.md#the-three-actors).
+the narrative. See [Coding](coding.md#the-three-actant-types).
 
 ## The stage on this path
 

@@ -11,7 +11,7 @@ from scat_tools.mcp_server.gate import gated, start_refusal
 def _parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="scat-mcp",
-        description="Serve one SCAT vault to a chat over MCP. The server holds no authority: it calls the "
+        description="Serve one SCAT vault to a chat over MCP. The server decides nothing: it calls the "
         "tool's operations and never sets a narrative to done (contracts/assistant.md). Over HTTP, "
         "env SCAT_MCP_KEY, when set, is required of every request (Bearer or X-API-Key).",
     )

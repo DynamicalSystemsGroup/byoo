@@ -1,4 +1,4 @@
-"""WP18-R1 (never `done`) and WP18-R3: the chat path holds no authority, and agrees with `contracts/assistant.md`."""
+"""WP18-R1 (never `done`) and WP18-R3: the chat path decides nothing, and agrees with `contracts/assistant.md`."""
 
 import re
 

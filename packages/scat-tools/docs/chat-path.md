@@ -41,10 +41,10 @@ You need:
   "Worked example: Claude" shows Claude; "Connect the chat" shows inference.coop's chat.
 - The app `SCATLAB.app` (under "Install once").
 
-## The three actors
+## The three actant types
 
-- The chat **helps**. The assistant drafts text, proposes nodes and links, and calls the tool's operations. It holds
-  no authority.
+- The chat **helps**. The assistant drafts text, proposes nodes and links, and calls the tool's operations. It decides
+  nothing.
 - You, the coder, **decide**. You read, interpret, and set `done` yourself.
 - The tool **checks**. It owns conformance: whether the vault fits the structure.
 
@@ -337,7 +337,7 @@ Do not paste the key anywhere else: see "The session key".
 
 A **skill** is a package of instructions the chat loads for the assistant. A **saved agent** is the chat's feature
 that keeps an assistant set up for a purpose (its instructions, skills and tools) so a new chat starts from it. The
-assistant is still the actor and holds no authority. The skill here carries the assistant's rules and the norms
+assistant is still the actant and decides nothing. The skill here carries the assistant's rules and the norms
 from `skills/scat-coding/SKILL.md`; a saved agent that uses it saves you from setting the chat up by hand each time.
 You do this once. What you set up stays in the chat after Stop (see "Clean up").
 

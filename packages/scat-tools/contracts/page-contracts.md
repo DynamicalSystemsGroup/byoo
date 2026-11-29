@@ -245,7 +245,9 @@ asks it to be. The tool never infers the value; the coder writes it.
 **The marks are filters.** `claim_type` and `kind` gate nothing and change no output of any tool unasked. The analysis
 views (fingerprint, edge table, layered view, trace, evidence, recurrence) take each as an option; a view asked for
 one keeps the narratives with one of the values, says which filter it applied, and names the narratives it left out.
-Drawings keep all four layers whatever a narrative's `kind`.
+Drawings keep all four layers whatever a narrative's `kind`. A mark is a filter and nothing more: `kind` has no other
+effect, and the tool reads it in one place, the filter. (The word `kind` also names other things; the table in
+`machine-interface.md` keeps them apart.)
 
 ## 5. The edge, and its status
 
@@ -282,8 +284,8 @@ already reaches a page of another type: that is a problem of the table (4) and t
 **Any other link entails a page, but not its type.** The account does not say what the page is, and guessing would put
 words in the coder's mouth. So the stub operation creates a page for such a link only when it is given the type slug
 explicitly, and then it creates it exactly as above. The slugs it accepts are the four node types (`stakeholder`, `concern`,
-`affordance`, `technology`) and `narrative`; it refuses any other slug (a contributor page is made by hand, or by the
-later operation the attribution mode gates). It also refuses a name that is illegal (2) or
+`affordance`, `technology`) and `narrative`, and `contributor` where the vault's attribution mode is `required` or
+`optional`; it refuses `contributor` where the mode is `disallowed`, and any other slug. It also refuses a name that is illegal (2) or
 already taken (any existing `.md` file name counts), when the name is given directly and not derived: it creates
 nothing and says why. With no type, it creates nothing and reports the link. The usual way to give such a link a type
 is to add the row that tells the edge, which entails the stub with that type and makes the link resolve. A stub of a

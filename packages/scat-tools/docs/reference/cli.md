@@ -53,7 +53,8 @@ positional arguments:
     stub                Create a stub page: a node (stakeholder, concern,
                         affordance or technology), a narrative, or, where the
                         vault's attribution mode is required or optional, a
-                        contributor page.
+                        contributor page (refused where the mode is
+                        disallowed).
     stub-links          Create the node pages that the ends of rows link and
                         the vault lacks. PAGE limits it to one page.
     record-edge         Record an edge: add its row to each narrative named by
@@ -741,7 +742,7 @@ $ uv run scat index --json
 ```text
 usage: scat stub [-h] [--root ROOT] [--json] --type TYPE NAME
 
-Create a stub page: a node (stakeholder, concern, affordance or technology), a narrative, or, where the vault's attribution mode is required or optional, a contributor page.
+Create a stub page: a node (stakeholder, concern, affordance or technology), a narrative, or, where the vault's attribution mode is required or optional, a contributor page (refused where the mode is disallowed).
 
 positional arguments:
   NAME         the new page's name: a-z, 0-9 and hyphens
