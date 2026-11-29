@@ -24,6 +24,11 @@
     scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
     scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
     scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
+    scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
+    scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
+
+The functions above are not gated by the stage: the REPL is a library. The `scat` command is: it refuses a command the
+project's stage does not offer, as the MCP server does (`scat which-stage`, `scat set-stage`).
 
 Each call takes `root=` (the vault folder; default: the current directory) and returns an object whose
 `str()` is the message the `scat` command prints, and which prints as that message. `.ok` is False when
@@ -77,6 +82,21 @@ for _cls in (Result, StatusReport, EdgeResult, Refused):
 def load(root: str | Path = ".") -> Graph:
     """The public loader (M1): the vault at `root` read into its knowledge graph (`scat_tools.graph.load`)."""
     return _load(root)
+
+
+def which_stage(root: str | Path = "."):
+    """The project's stage, who set it, its work, tools and exits (what `scat which-stage` prints). Writes nothing."""
+    from scat_tools.mcp_server import stage
+
+    return stage.which_stage_result(Path(root))
+
+
+def set_stage(to: str, by: str | None = None, *, root: str | Path = "."):
+    """Move the project to the stage `to`, only by a move the current stage lists; `by` signs it (what `scat
+    set-stage` does). Without `by`, or for a move not listed, nothing is written and the result is a refusal."""
+    from scat_tools.mcp_server import stage
+
+    return stage.set_stage_result(Path(root), to, by)
 
 
 class CheckResult:
@@ -180,10 +200,12 @@ __all__ = [
     "remove_edge",
     "rename",
     "review",
+    "set_stage",
     "set_status",
     "status",
     "stub",
     "stub_links",
     "trace",
     "where_used",
+    "which_stage",
 ]

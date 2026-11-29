@@ -1,5 +1,10 @@
 """The `scat` command: a thin layer over the Python API (`scat_tools`). Same operations, same messages.
 
+A command the project's stage does not offer is refused, with no write, as the MCP server refuses it
+(`lifecycle.toml`; `scat which-stage`, `scat set-stage`). `check`, `status`, `guide`, `which-stage`, `set-stage`
+and the one-off `migrate-stakeholder` are not refused for the stage, except that, with no stage recorded, `check`
+and `status` are refused as the server refuses them.
+
 Exit code 0 when there is no error and no refusal (warnings alone are 0), 1 otherwise, 2 for a command
 line that cannot be read. Every command takes `--root` (the vault folder; default: the current directory).
 """
@@ -8,6 +13,7 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import scat_tools
 from scat_tools import draw
@@ -293,10 +299,35 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--out", required=True, metavar="DIR", help="the folder the tables go in (no default)"
     )
+    command(
+        "which-stage",
+        "Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it "
+        "with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it "
+        "lists the six stages. Writes nothing.",
+        "`scat_tools.which_stage()`",
+    )
+    p = command(
+        "set-stage",
+        "Move the project to the stage TO, signed with the name of the person who said so. Only a move the "
+        "current stage lists is made; any other is refused and nothing is written. A move that opens by itself "
+        "and does not hold now is reported and still made. Writes `lifecycle.toml`.",
+        '`scat_tools.set_stage("<stage>", "<name>")`',
+    )
+    p.add_argument(
+        "--to",
+        required=True,
+        metavar="STAGE",
+        help="the stage to move to: plan, capture, code, synthesise, analyse or report",
+    )
+    p.add_argument(
+        "--by",
+        metavar="NAME",
+        help="the name of the person who said so; without it the move is refused",
+    )
     p = command(
         "guide",
-        "Show the guide of a lifecycle stage (plan, capture, code, analyse or report), or, without STAGE, "
-        "the index of the stages and their moves. Needs no vault. Writes nothing.",
+        "Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without "
+        "STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.",
         '`scat_tools.guide()`, `scat_tools.guide("<stage>")`',
     )
     p.add_argument("stage", nargs="?", metavar="STAGE", help="the stage; without it, the index")
@@ -415,6 +446,10 @@ def run(args: argparse.Namespace):
             return scat_tools.export_edges(args.out, root=root)
         case "guide":
             return scat_tools.guide(args.stage)
+        case "which-stage":
+            return scat_tools.which_stage(root=root)
+        case "set-stage":
+            return scat_tools.set_stage(args.to, args.by, root=root)
         case "draw":
             match args.drawing:
                 case "fingerprint":
@@ -427,9 +462,30 @@ def run(args: argparse.Namespace):
     raise AssertionError(args.command)  # argparse requires a command
 
 
+# Commands the stage does not gate: the stage commands, the guide (it needs no vault) and the one-off migration
+# of an old vault, which may come before any `lifecycle.toml`. Every other command is a tool of the lifecycle.
+UNGATED = ("guide", "which-stage", "set-stage", "migrate-stakeholder")
+_TOOL = {"edges": "edge_table"}
+
+
+def _tool(args: argparse.Namespace) -> str:
+    """The lifecycle's name for the tool a command runs."""
+    name = args.drawing if args.command == "draw" else args.command
+    return _TOOL.get(name, name.replace("-", "_"))
+
+
+def stage_refusal(args: argparse.Namespace):
+    """The refusal the vault's stage gives for this command, or None: the same one the MCP server gives."""
+    if args.command in UNGATED:
+        return None
+    from scat_tools.mcp_server import stage  # needs no `mcp`
+
+    return stage.refusal_for(Path(args.root), _tool(args))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    result = run(args)
+    result = stage_refusal(args) or run(args)
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
     else:

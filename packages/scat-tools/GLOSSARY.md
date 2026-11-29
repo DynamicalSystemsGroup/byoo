@@ -22,7 +22,7 @@ The words met in every stage.
 | **field** | One key in a page's frontmatter, such as `status` or `kind`. Obsidian shows fields as "Properties". | "The `status` field reads `draft`." | YAML frontmatter (Obsidian) |
 | **type** | A defined category of page, named in the page's `type` field. The node types are stakeholder, concern, affordance and technology; a narrative has a kind, scenario or architecture. | "`technology` is a node type." | Class (OWL, RDFS) |
 | **status** | How far a page has got: `stub` (a name), `draft` (content, incomplete) or `done` (complete and signed off by the coder). | "The narrative is `done`: linked and signed off." | Authored in SCAT |
-| **stage** | Where a project is in its lifecycle: plan, capture, code, analyse or report. A person decides it; the tool offers the tools that stage's work needs and refuses the rest. Not a status: a page changes status many times within one stage. | "The vault is in the code stage." | State of the lifecycle machine (authored; `contracts/lifecycle.md`) |
+| **stage** | Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report. A person decides it; the tool offers the tools that stage's work needs and refuses the rest. Not a status: a page changes status many times within one stage. | "The vault is in the code stage." | State of the lifecycle machine (authored; `contracts/lifecycle.md`) |
 | **transition** | A move from one stage to another, forward or backward, made on a person's word. The tool may say a move is open. | "Reading the views sent the project back to code: a backward transition." | Transition of the lifecycle machine (authored) |
 | **organiser** | The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings. | "The organiser sets the cap before the first session." | Authored in SCAT |
 | **coder** | The person who owns interpretation: reads the field notes, writes and links the narratives, and signs off `done`. The organiser, who runs the elicitation, may also be the coder. | "The coder sees that the farmers never mention price." | Authored in SCAT |
@@ -42,7 +42,7 @@ Setting the terms of the elicitation, setting up the vault, planning the session
 | **participant** | Anyone who takes part in the elicitation. A participant is a contributor only where a narrative is attributed to them. | "Three participants came to the first session." |  |
 | **consent** | The agreement of participants to what is recorded, kept and shared, settled before the first session. | "Participants gave consent to the notes being kept." |  |
 | **attribution mode** | The vault's setting for naming people: attribution required, optional or disallowed. Disallowed is the Chatham House rule. The organiser chooses it before the first session and the person who set up the tools writes it in `scat.toml`. | "The vault runs in attribution-disallowed mode, so no narrative names who said it." | Authored in SCAT; the Chatham House rule |
-| **cap** | The most nodes the plan expects in one layer of a vault, set for each layer in the caps table of `scat.toml`. The organiser chooses it in planning. It is an upper bound and a planning figure, never a target: fewer nodes is better, and a layer over its cap gets a warning, not a refusal. | "The stakeholder cap is 3, so a fourth stakeholder gets a warning." | Authored in SCAT |
+| **cap** | The most nodes the plan expects in one layer of a vault, set per layer in the caps table of `scat.toml`. The organiser chooses it in planning. It is an upper bound and a planning figure, never a target: fewer nodes is better, and a layer over its cap gets a warning, not a refusal. | "The stakeholder cap is 3, so a fourth stakeholder gets a warning." | Authored in SCAT |
 | **coding path** | A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM. The organiser picks one when setting up. | "The coding path for this project is chat." |  |
 | **MCP server** | The program that lets a chat or an IDE assistant call the tool. It is a front end to the tool; "connector" is a chat platform's name for it. | "The chat reaches the tool through the MCP server." | Model Context Protocol server |
 
@@ -78,6 +78,15 @@ Turning field notes into narratives, nodes and edges.
 | **contributor page** | A page of type `contributor`, outside the four layers, naming one contributor. A narrative's `attributed_to` field links to it. It is not a node. | "The narrative's `attributed_to` links to the contributor page for the engineer who told it." | Authored in SCAT |
 | **REPL** | Python's interactive prompt, where each command of the tool has a twin function. | "In the REPL, `candidates=True` does what `--candidates` does on the command line." | Read-eval-print loop |
 
+## Synthesise
+
+Consolidating the codes across narratives.
+
+| Term | Definition | Example use | Formal concept and source |
+|---|---|---|---|
+| **evidence** | The view of one node page: the narratives that link it, with the paragraph around each link. | "The evidence for this concern shows three narratives." |  |
+| **recurrence** | How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton. | "In the recurrence view, the leak response is told by three narratives." | Frequency count (descriptive statistics) |
+
 ## Analyse
 
 Reading the views of the whole graph.
@@ -89,8 +98,6 @@ Reading the views of the whole graph.
 | **edge table** | All edges of one type, between two neighbouring layers, as a table. It is not a narrative's `Edges told` table. | "Export the *holds* table as CSV." | Bipartite graph (graph theory) |
 | **layered view** | The fingerprints of chosen narratives together, up to the whole vault, drawn as the four layers. | "In the layered view, three stakeholders share one concern." | Layered graph drawing (graph theory) |
 | **trace** | Following edges from one node up or down the layers. | "Trace this concern down to the technologies behind it." | Reachability (graph theory); traceability (requirements engineering) |
-| **recurrence** | How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton. | "In the recurrence view, the leak response is told by three narratives." | Frequency count (descriptive statistics) |
-| **evidence** | The view of one node page: the narratives that link it, with the paragraph around each link. | "The evidence for this concern shows three narratives." |  |
 
 ## Report
 

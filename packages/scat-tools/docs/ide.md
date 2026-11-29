@@ -35,19 +35,22 @@ the narrative. See [Coding](coding.md#the-three-actors).
 
 ## The stage on this path
 
-A project is in one stage at a time: plan, capture, code, analyse or report. The stage is not a
-page's status. On this path the stage is advisory, because no server refuses a call outside it. The assistant reads
-the guides with the tool's own command, and you say which stage the project is in:
+A project is in one stage at a time: plan, capture, code, synthesise, analyse or report. The stage is
+not a page's status. On this path the `scat` command enforces the stage as the server does: a command the stage does
+not offer is refused, and nothing is changed. The assistant reads the guides with the tool's own command, and you say
+which stage the project is in:
 
 ```bash
 uv run scat guide
 uv run scat guide code
 ```
 
-The first prints the five stages and the moves between them. The second prints one stage's guide: what the work is,
-what it needs and makes, which tools it offers, and where it can go next. The assistant offers only the work and the
-tools of the stage you name, and a move to another stage is yours to say. If your vault has a `lifecycle.toml` at its
-root, the assistant reads the stage from it. The file needs only one line, `stage = "code"`; `set_by` is optional.
+The first prints the six stages and the moves between them. The second prints one stage's guide: what the work is,
+what it needs and makes, which tools it offers, and where it can go next. The stage is in the file `lifecycle.toml`
+at the vault's root, which a new vault starts with at `plan`. Ask for it with `uv run scat which-stage`. A move to
+another stage is yours to say: `uv run scat set-stage --to code --by "Your Name"` records it, and the command
+refuses a move the current stage does not list. Without a `lifecycle.toml` every command except the stage commands is
+refused, and the refusal says how to set the stage.
 
 ## Worked example: Copilot in VS Code
 

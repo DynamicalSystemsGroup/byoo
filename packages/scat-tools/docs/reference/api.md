@@ -1486,13 +1486,13 @@ The CSV has the columns `from`, `to`, `narratives` (joined by `;`) and `status`.
 guide(stage=None)
 ```
 
-Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`, `"code"`, `"analyse"` or `"report"`). With no `stage`, or `"index"`, it returns the index: the five stages and the moves between them. It needs no vault and has no `root`. A stage is where the project is; it is not a page's status. CLI twin: [`scat guide`](cli.md#scat-guide).
+Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`, `"code"`, `"synthesise"`, `"analyse"` or `"report"`). With no `stage`, or `"index"`, it returns the index: the six stages and the moves between them. It needs no vault and has no `root`. A stage is where the project is; it is not a page's status. CLI twin: [`scat guide`](cli.md#scat-guide).
 
 | Parameter | Meaning |
 |---|---|
 | `stage` | The stage's name, or `"index"`. Without it, the index. |
 
-`str(result)` is the text `scat guide` prints, and the result prints as that text. Besides `ok` (always `True` for a stage or the index), it holds `stage`, `text`, `docs` (the stage's docs page, or `None` for the index), `tools` (the stage's tools) and `exits` (the ids of its moves). A name that is not a stage returns a `Result` that is a refusal naming the five stages, with `ok` set to `False`.
+`str(result)` is the text `scat guide` prints, and the result prints as that text. Besides `ok` (always `True` for a stage or the index), it holds `stage`, `text`, `docs` (the stage's docs page, or `None` for the index), `tools` (the stage's tools) and `exits` (the ids of its moves). A name that is not a stage returns a `Result` that is a refusal naming the six stages, with `ok` set to `False`.
 
 === "Python"
 

@@ -160,27 +160,27 @@ helps and holds no authority; the coder owns interpretation; the tool owns confo
 
 ## Stages
 
-The project is in one stage at a time: plan, capture, code, analyse or report. A stage is not a page's status. Ask the
-server which stage it is (`which_stage`) or ask the coder. The server refuses a call the stage does not offer; the
-assistant relays the refusal in full and does not work around it. Only a person moves the stage: the assistant calls
-`set_stage` with `by` (the name the person gives; if none, ask for it) after the person says so, and never on its own. The server's guide for each stage says what to do
+The project is in one stage at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's status. Ask the
+server which stage it is (`which_stage`) or ask the coder. The stage is enforced the same way on every path: the server refuses a call the stage does not offer, and so does the
+`scat` command (`scat which-stage` says the stage). The assistant relays the refusal in full and does not work around it. Only a person moves the stage: the assistant calls
+`set_stage` (or runs `scat set-stage --to <stage> --by <name>`) with the name the person gives; if none, ask for it, after the person says so, and never on its own. The server's guide for each stage says what to do
 in it: `scat://guide/<stage>`, or `scat guide <stage>` on the IDE path. Read the sections the table lists for the stage the
 project is in.
 
 | Section | Stages |
 |---|---|
-| The words | plan, capture, code, analyse, report |
-| What it does | code |
-| What it does not do | code, analyse |
-| How it hands over | code, analyse |
-| The vault's mode | plan, code, analyse, report |
-| Where it holds | plan, capture, code, analyse, report |
+| The words | plan, capture, code, synthesise, analyse, report |
+| What it does | code, synthesise |
+| What it does not do | code, synthesise, analyse |
+| How it hands over | code, synthesise, analyse |
+| The vault's mode | plan, code, synthesise, analyse, report |
+| Where it holds | plan, capture, code, synthesise, analyse, report |
 | Edges told | code |
 | Kind | code |
-| One step per reply | plan, capture, code, analyse |
-| Offering a description | code |
-| Drafting a node page | code |
-| Sweeping the stub node pages | code |
-| Possible duplicates and merging | code |
+| One step per reply | plan, capture, code, synthesise, analyse |
+| Offering a description | synthesise |
+| Drafting a node page | synthesise |
+| Sweeping the stub node pages | synthesise |
+| Possible duplicates and merging | synthesise |
 | At the end of a session | code, report |
-| Norms | plan, capture, code, analyse, report |
+| Norms | plan, capture, code, synthesise, analyse, report |

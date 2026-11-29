@@ -2375,7 +2375,7 @@ $ uv run scat export-edges --out edge-tables --json
 ```text
 usage: scat guide [-h] [--root ROOT] [--json] [STAGE]
 
-Show the guide of a lifecycle stage (plan, capture, code, analyse or report), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
+Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
 
 positional arguments:
   STAGE        the stage; without it, the index
@@ -2389,7 +2389,7 @@ options:
 REPL: `scat_tools.guide()`, `scat_tools.guide("<stage>")`
 ```
 
-Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the five stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, analyse or report); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the five.
+Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the six stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse or report); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the six.
 
 The MCP server sends the same text as its resources `scat://guide/index` and `scat://guide/<stage>` (see the [MCP server reference](mcp.md#stages)), and the assistant on the IDE path reads it with this command.
 
@@ -2407,7 +2407,7 @@ Exit codes: 0, or 1 for a refusal.
     uv run scat guide analyse
     ```
 
-Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the five stages and their moves.
+Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the six stages and their moves.
 
 ## scat draw
 
