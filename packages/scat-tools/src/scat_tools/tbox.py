@@ -44,7 +44,7 @@ class Field:
     key: str  # the frontmatter key
     definition: str
     required_from: str  # status from which the field is required when listed as required
-    value_set: tuple[str, ...] | None  # allowed values, in order (status, timeframe, kind)
+    value_set: tuple[str, ...] | None  # allowed values, in order (status, claim_type, kind)
     target_type: str | None = (
         None  # a link field (attributed_to): the page type its links must reach
     )

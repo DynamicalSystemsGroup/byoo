@@ -19,11 +19,11 @@ def _page(type_, title, extra="", body=""):
     return f'---\ntype: {type_}\nstatus: done\ntitle: "{title}"\ndescription: "{title}."\n{extra}---\n{body}'
 
 
-def _narrative(title, rows, timeframe="past", body=""):
+def _narrative(title, rows, claim_type="actual", body=""):
     table = "\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n" + "".join(
         f"| [[{a}]] | {t} | [[{b}]] | note |\n" for t, a, b in rows
     )
-    return _page("narrative", title, f"timeframe: {timeframe}\n", body + table)
+    return _page("narrative", title, f"claim_type: {claim_type}\n", body + table)
 
 
 def generate(root):

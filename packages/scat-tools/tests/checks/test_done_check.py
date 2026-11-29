@@ -53,7 +53,7 @@ def test__a_node_page_with_no_description_would_fail(make_vault):
 
 
 def test__a_stub_is_judged_as_done_too(make_vault):
-    files = {DESK: narrative(status="stub", timeframe=None, rows=(GHOST,))}
+    files = {DESK: narrative(status="stub", description=None, rows=(GHOST,))}
     _, report = at_done(make_vault, files, DESK)
     assert [p.rule for p in report.errors] == ["SCAT-FIELD", "SCAT-END-NOPAGE"]
 

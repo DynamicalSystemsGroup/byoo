@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Consent and the ethics committee gate"
 description: "Consent at forum scale was the binding problem for the ethnographers, and the ethics committee was the gate it had to pass."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]"]
 ---
 

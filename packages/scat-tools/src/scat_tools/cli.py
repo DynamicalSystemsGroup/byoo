@@ -17,6 +17,7 @@ from pathlib import Path
 
 import scat_tools
 from scat_tools import draw
+from scat_tools.marks import CLAIM_TYPES, KINDS
 from scat_tools.ops.names import STUBBABLE
 from scat_tools.tbox import TBOX
 
@@ -47,6 +48,23 @@ def _parser() -> argparse.ArgumentParser:
             help="print the result as one JSON document (machine-interface contract), nothing else",
         )
         return p
+
+    def marks(p):
+        """The two filters of the analysis views: asked for, never applied on their own."""
+        p.add_argument(
+            "--claim-type",
+            action="append",
+            metavar="VALUE",
+            help=f"limit the view to narratives with this claim type, one of: {', '.join(CLAIM_TYPES)}; "
+            "repeat it for more than one (no filter unless you give it)",
+        )
+        p.add_argument(
+            "--kind",
+            action="append",
+            metavar="VALUE",
+            help=f"limit the view to narratives of this kind, one of: {', '.join(KINDS)}; "
+            "repeat it for more than one (no filter unless you give it)",
+        )
 
     scope = "PAGE is a page name or its path from the vault folder; without it, the whole vault"
     p = command(
@@ -237,6 +255,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also show the candidates: pairs of nodes the account links that no row joins",
     )
+    marks(p)
     p = command(
         "edges",
         f"Show every edge of one type, with the narratives that tell it and its status. {scope}.",
@@ -248,6 +267,7 @@ def _parser() -> argparse.ArgumentParser:
         help="one of: "
         + ", ".join(f"{s} ({e.from_type} then {e.to_type})" for s, e in TBOX.edge_types.items()),
     )
+    marks(p)
     p = command(
         "layered",
         "Show the layered view: the union of the fingerprints of the narratives named by --narrative, "
@@ -266,6 +286,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also show the candidates: pairs of nodes the account links that no row joins",
     )
+    marks(p)
     p = command(
         "trace",
         "Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. "
@@ -281,6 +302,7 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DIRECTION",
         help="up, down or both (default: both)",
     )
+    marks(p)
     p = command(
         "evidence",
         "Show everything the vault says of one node page: the narratives that link it, each with the "
@@ -291,6 +313,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
+    marks(p)
     command(
         "review",
         "Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells "
@@ -299,14 +322,15 @@ def _parser() -> argparse.ArgumentParser:
         f"prompt to read, not a finding. {scope}.",
         "`scat_tools.review()`",
     )
-    command(
+    p = command(
         "recurrence",
         "Show how often each node and edge recurs: for every node the number of narratives whose rows end at it "
         "and of stakeholders that reach it; for every edge the number of narratives that tell it and of "
         "stakeholders that reach its first end. A count of zero or one is marked a singleton. "
         f"{scope}.",
-        "`scat_tools.recurrence()`",
+        '`scat_tools.recurrence()`, `scat_tools.recurrence(claim_type="actual")`',
     )
+    marks(p)
     command(
         "attribution",
         "Show the narratives by contributor: each contributor page with the narratives that name it, and "
@@ -343,7 +367,7 @@ def _parser() -> argparse.ArgumentParser:
     out_help = "the image file to write, ending in `.png` or `.svg` (no default)"
     p = command(
         "fingerprint",
-        "Draw a narrative's fingerprint: its nodes and edges in columns that follow the narrative's kind; with --candidates, the "
+        "Draw a narrative's fingerprint: its nodes and edges in four columns, one per layer; with --candidates, the "
         "candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.",
         '`draw.fingerprint("<narrative>", candidates=True).save("<file>")`',
         which,
@@ -354,6 +378,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also draw the candidates: pairs the account links that no row joins, dashed",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     p = command(
         "layered",
@@ -374,6 +399,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also draw the candidates: pairs the account links that no row joins, dashed",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     p = command(
         "trace",
@@ -391,8 +417,14 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DIRECTION",
         help="up, down or both (default: both)",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     return top
+
+
+def _marks(args: argparse.Namespace) -> dict:
+    """The filters the person gave, as the keyword arguments of a view; none given, none passed."""
+    return {"claim_type": args.claim_type, "kind": args.kind}
 
 
 def run(args: argparse.Namespace):
@@ -427,19 +459,23 @@ def run(args: argparse.Namespace):
         case "stub-links":
             return scat_tools.stub_links(args.page, root=root)
         case "fingerprint":
-            return scat_tools.fingerprint(args.narrative, candidates=args.candidates, root=root)
+            return scat_tools.fingerprint(
+                args.narrative, candidates=args.candidates, root=root, **_marks(args)
+            )
         case "edges":
-            return scat_tools.edge_table(args.type, root=root)
+            return scat_tools.edge_table(args.type, root=root, **_marks(args))
         case "layered":
-            return scat_tools.layered(args.narrative, candidates=args.candidates, root=root)
+            return scat_tools.layered(
+                args.narrative, candidates=args.candidates, root=root, **_marks(args)
+            )
         case "trace":
-            return scat_tools.trace(args.node, args.direction, root=root)
+            return scat_tools.trace(args.node, args.direction, root=root, **_marks(args))
         case "evidence":
-            return scat_tools.evidence(args.node, root=root)
+            return scat_tools.evidence(args.node, root=root, **_marks(args))
         case "review":
             return scat_tools.review(root=root)
         case "recurrence":
-            return scat_tools.recurrence(root=root)
+            return scat_tools.recurrence(root=root, **_marks(args))
         case "attribution":
             return scat_tools.attribution(root=root)
         case "export-edges":
@@ -453,11 +489,15 @@ def run(args: argparse.Namespace):
         case "draw":
             match args.drawing:
                 case "fingerprint":
-                    made = draw.fingerprint(args.narrative, candidates=args.candidates, root=root)
+                    made = draw.fingerprint(
+                        args.narrative, candidates=args.candidates, root=root, **_marks(args)
+                    )
                 case "layered":
-                    made = draw.layered(args.narrative, candidates=args.candidates, root=root)
+                    made = draw.layered(
+                        args.narrative, candidates=args.candidates, root=root, **_marks(args)
+                    )
                 case "trace":
-                    made = draw.trace(args.node, args.direction, root=root)
+                    made = draw.trace(args.node, args.direction, root=root, **_marks(args))
             return made.save(args.out) if isinstance(made, draw.Drawing) else made
     raise AssertionError(args.command)  # argparse requires a command
 

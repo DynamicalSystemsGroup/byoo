@@ -49,8 +49,8 @@ CASES = [
     ("type-index", "SCAT-FM-TYPE", {K: H.doc("index", "Careful keeping")}, ()),
     ("status-near", "SCAT-FM-STATUS", {C: H.doc("concern", "S", status="Done")}, ()),
     ("status-choice", "SCAT-FM-STATUS", {C: H.doc("concern", "S", status="finished")}, ()),
-    ("timeframe-near", "SCAT-FM-TIMEFRAME", {D: H.narrative(timeframe="Past")}, ()),
-    ("timeframe-choice", "SCAT-FM-TIMEFRAME", {D: H.narrative(timeframe="soon")}, ()),
+    ("claim_type-near", "SCAT-FM-CLAIMTYPE", {D: H.narrative(claim_type="Actual")}, ()),
+    ("claim_type-choice", "SCAT-FM-CLAIMTYPE", {D: H.narrative(claim_type="soon")}, ()),
     ("kind-near", "SCAT-FM-KIND", {D: H.narrative(kind="Scenario")}, ()),
     ("kind-choice", "SCAT-FM-KIND", {D: H.narrative(kind="story")}, ()),
     (
@@ -89,17 +89,10 @@ CASES = [
     ),
     ("name-by-hand", "SCAT-NAME", {"concern/Привет.md": H.doc("concern", "Привет")}, ()),
     ("done-field-description", "SCAT-FIELD", {C: H.doc("concern", "S", description=None)}, ()),
-    ("done-field-timeframe", "SCAT-FIELD", {D: H.narrative(timeframe=None)}, ()),
     (
         "draft-field-description",
         "SCAT-FIELD",
         {C: H.doc("concern", "S", status="draft", description=None)},
-        (),
-    ),
-    (
-        "draft-field-timeframe",
-        "SCAT-FIELD",
-        {D: H.narrative(status="stub", timeframe=None)},
         (),
     ),
     (

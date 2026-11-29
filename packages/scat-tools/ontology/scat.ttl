@@ -121,8 +121,8 @@ scat:Narrative a owl:Class ;
     skos:definition "One account drawn from the field notes, on one page: the account in the page body with links where names appear and a table of the edges it tells. Usually a scenario (people doing things over time) or an architecture (how parts are put together into tools that offer affordances), sometimes neither." ;
     scat:key "narrative" ;
     scat:pageDescription "A narrative: the account in the page body, with links where names appear, and under the heading Edges told a table with one row for each edge the account tells." ;
-    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description, scat:field-timeframe ;
-    scat:optionalField scat:field-kind, scat:field-attributed_to .
+    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
+    scat:optionalField scat:field-claim_type, scat:field-kind, scat:field-attributed_to .
 
 scat:Contributor a owl:Class ;
     rdfs:label "Contributor" ;
@@ -166,14 +166,14 @@ scat:field-description a scat:Field ;
     skos:definition "A short description of what the page is about; the short description shown in an index." ;
     scat:key "description" ; scat:requiredFrom scat:done .
 
-scat:field-timeframe a scat:Field ;
-    rdfs:label "timeframe" ;
-    skos:definition "On a narrative: whether it tells what happened (past), what would or will happen (future), or both (mixed)." ;
-    scat:key "timeframe" ; scat:valueSet ( "past" "future" "mixed" ) ; scat:requiredFrom scat:done .
+scat:field-claim_type a scat:Field ;
+    rdfs:label "claim type" ;
+    skos:definition "On a narrative: whether it claims what could be checked in the world (actual), what is only conjectured (hypothetical), or has not been sorted either way (unclassified, the default when the field is absent). A filter on the analysis views; it gates no status." ;
+    scat:key "claim_type" ; scat:valueSet ( "actual" "hypothetical" "unclassified" ) .
 
 scat:field-kind a scat:Field ;
     rdfs:label "kind" ;
-    skos:definition "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out." ;
+    skos:definition "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out. A filter on the analysis views." ;
     scat:key "kind" ; scat:valueSet ( "scenario" "architecture" ) .
 
 scat:field-attributed_to a scat:Field ;
@@ -249,4 +249,4 @@ scat:requiredFrom a owl:AnnotationProperty ;
     skos:definition "The status from which a field is required when its page type lists it as required. A field without it is required from done." .
 
 scat:valueSet a owl:AnnotationProperty ;
-    skos:definition "The ordered list of values a field may take: a skos:OrderedCollection of concepts (status) or an RDF list of literals (timeframe and kind)." .
+    skos:definition "The ordered list of values a field may take: a skos:OrderedCollection of concepts (status) or an RDF list of literals (claim_type and kind)." .

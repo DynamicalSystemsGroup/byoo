@@ -19,18 +19,14 @@ EVIDENCE = sys.modules["scat_tools.evidence"]  # `scat_tools.evidence` the name 
 def table_of(view: views.View) -> tuple[set, set]:
     """What the table of a result says is drawn, by the rule: nodes (name, layer) and edges (from, to, dashed).
 
-    A fingerprint drops its kind's layer (draw.DROPPED): drawn = table minus that layer's nodes and the edges and
-    candidates that touch them. A trace's starting node is the result's `traced`; the document leaves it out.
+    Every drawing shows the whole table, whatever a narrative's marks. A trace's starting node is the result's `traced`; the document leaves it out.
     """
     d = view.to_dict()
     if view.operation == "fingerprint":
         n = d["narratives"][0]
-        drop = draw.DROPPED.get(n["kind"])
-        nodes = {(x["name"], x["type"]) for x in n["nodes"] if x["type"] != drop}
-        gone = {x["name"] for x in n["nodes"] if x["type"] == drop}
+        nodes = {(x["name"], x["type"]) for x in n["nodes"]}
         edges = {(e["from"], e["to"], False) for e in n["edges"]}
-        edges |= {(c["from"], c["to"], True) for c in n.get("candidates", ())}
-        return nodes, {e for e in edges if not ({e[0], e[1]} & gone)}
+        return nodes, edges | {(c["from"], c["to"], True) for c in n.get("candidates", ())}
     if view.operation == "layered":
         nodes = {(x["name"], layer) for layer, xs in d["nodes"].items() for x in xs}
         edges = {(e["from"], e["to"], False) for e in d["edges"]}
@@ -97,15 +93,15 @@ def test_every_drawing_is_its_tables_nodes_and_edges(vault):
         assert disagreements(view, drawing) == [], (view.operation, view.data.get("node"))
 
 
-def test_the_dropped_layer_and_candidates_are_accounted_for(vault):
-    # wet is an architecture (no stakeholder column), dry a scenario (no technology column), dry has a candidate
+def test_every_layer_a_narrative_links_is_drawn_whatever_its_kind_and_candidates_are_accounted_for(
+    vault,
+):
+    # wet is an architecture and dry a scenario: each draws every node it links; dry has a candidate
     wet = draw.render(scat_tools.fingerprint("wet", root=vault))
-    assert {layer for _, layer in wet.nodes()} == {"concern", "affordance"}  # farmers is not drawn
-    assert ("farmers", "water", False) not in wet.edges()
+    assert {layer for _, layer in wet.nodes()} == {"stakeholder", "concern", "affordance"}
+    assert ("farmers", "water", False) in wet.edges()
     dry = draw.render(scat_tools.fingerprint("dry", candidates=True, root=vault))
-    assert {layer for _, layer in dry.nodes()} == set(TBOX.layers) - {
-        "technology"
-    }  # probe is not drawn
+    assert {layer for _, layer in dry.nodes()} == set(TBOX.layers)
     assert any(dashed for *_, dashed in dry.edges())
     plain = draw.render(scat_tools.fingerprint("dry", root=vault))
     assert not any(dashed for *_, dashed in plain.edges())

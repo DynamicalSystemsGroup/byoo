@@ -33,10 +33,8 @@ def test_required_and_optional_fields():
     assert [f.key for f in concern.required] == ["description", "status", "title", "type"]
     assert concern.optional == ()
     narrative = TBOX.page_types["narrative"]
-    assert [f.key for f in narrative.required] == [
-        "description", "status", "timeframe", "title", "type",
-    ]  # fmt: skip
-    assert [f.key for f in narrative.optional] == ["attributed_to", "kind"]
+    assert [f.key for f in narrative.required] == ["description", "status", "title", "type"]
+    assert [f.key for f in narrative.optional] == ["attributed_to", "claim_type", "kind"]
     link = narrative.field("attributed_to")
     assert (link.required_from, link.value_set, link.target_type) == ("done", None, "contributor")
     assert all(
@@ -47,7 +45,7 @@ def test_required_and_optional_fields():
     assert contributor.optional == () and contributor.table is None
     assert "contributor" not in TBOX.layers
     assert narrative.field("kind").value_set == ("scenario", "architecture")
-    assert narrative.field("timeframe").value_set == ("past", "future", "mixed")
+    assert narrative.field("claim_type").value_set == ("actual", "hypothetical", "unclassified")
 
 
 def test_required_from():
@@ -55,7 +53,7 @@ def test_required_from():
     from_ = {f.key: f.required_from for f in concern.required}
     assert from_ == {"type": "stub", "status": "stub", "title": "stub", "description": "done"}
     narrative = TBOX.page_types["narrative"]
-    assert narrative.field("timeframe").required_from == "done"
+    assert "claim_type" not in [f.key for f in narrative.required]  # no status requires a mark
 
 
 def test_status_values_and_order():

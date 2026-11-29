@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Two names for the same silence"
 description: "The ethnographers kept two phrases for one problem, members who do not answer, and the same reminder served both."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-b]]", "[[lab-member-c]]"]
 ---
 

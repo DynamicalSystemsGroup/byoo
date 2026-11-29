@@ -20,7 +20,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **status**: How far a page has got: `stub` (a name), `draft` (content, incomplete) or `done` (complete and signed off by the coder).
 - **stage**: Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report.
 - **transition**: A move from one stage to another, forward or backward, made on a person's word.
-- **organiser**: The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings.
+- **organiser**: The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports findings.
 - **coder**: The person who owns interpretation: reads the field notes, writes and links the narratives, and signs off `done`.
 - **assistant**: An LLM, where allowed, that helps the coder and holds no authority.
 - **tool**: The program that owns conformance: it checks the vault and records only what the coder accepts.
@@ -36,13 +36,13 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **attribution mode**: The vault's setting for naming people: attribution required, optional or disallowed.
 - **cap**: The most nodes the plan expects in one layer of a vault, set per layer in the caps table of `scat.toml`.
 - **coding path**: A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM.
-- **MCP server**: The program that lets a chat or an IDE assistant call the tool.
+- **MCP server**: The program that lets a chat or IDE assistant call the tool.
 
 ## Capture
 
 - **facilitating**: Running a session: drawing out what participants know while another person takes the notes.
 - **field notes**: The supplied material, in whatever form it arrives.
-- **timeframe**: Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`).
+- **claim type**: What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet (`unclassified`, default).
 - **scenario**: A narrative with `kind` `scenario`: people doing things over time.
 - **architecture**: A narrative with `kind` `architecture`: parts put together into tools.
 

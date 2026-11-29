@@ -4,7 +4,7 @@ kind: architecture
 status: done
 title: "What KOI is and the RID"
 description: "KOI is a protocol for organising knowledge where authority is scoped, and the RID is the stable handle that keeps a resource referable across subnets without a single source of truth."
-timeframe: past
+claim_type: actual
 ---
 
 Source: research/range/koi/inputs/koi-07-what-koi-is-and-the-rid.md

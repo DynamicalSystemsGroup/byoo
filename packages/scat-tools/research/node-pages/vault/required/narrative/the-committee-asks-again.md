@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "The committee asks again"
 description: "At renewal the committee asked how long the lab kept consented data and how it would show consent was still good."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]", "[[lab-member-b]]"]
 ---
 

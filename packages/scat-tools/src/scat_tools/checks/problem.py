@@ -12,7 +12,7 @@ SEVERITY = {
     "SCAT-FM-REQUIRED": "error",
     "SCAT-FM-TYPE": "error",
     "SCAT-FM-STATUS": "error",
-    "SCAT-FM-TIMEFRAME": "error",
+    "SCAT-FM-CLAIMTYPE": "error",
     "SCAT-FM-KIND": "error",
     "SCAT-FM-SHAPE": "error",
     "SCAT-NAME": "error",

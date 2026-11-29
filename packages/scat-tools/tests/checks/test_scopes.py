@@ -119,7 +119,7 @@ def test__scopes__the_address_may_be_a_name_a_path_or_a_page(make_vault):
 def test__scopes__the_same_page_gives_the_same_messages_at_every_scope(make_vault):
     files = {
         STAFF: doc("stakeholder", "Staff", description=None),
-        DESK: narrative(status="draft", timeframe=None, rows=(row("holds", "staff", "ghost"),)),
+        DESK: narrative(status="draft", claim_type=None, rows=(row("holds", "staff", "ghost"),)),
         "concern/safe-handling.md": doc("concern", "Safe handling", body="\nSee [[ghost2]].\n"),
     }
     v = vault(make_vault, files)
@@ -195,7 +195,7 @@ def test__messages_are_in_the_catalogues_order_and_format(make_vault):
         "affordance/self-checkout.md": doc("affordance", "Self checkout", description=None),
         DESK: narrative(
             status="draft",
-            timeframe=None,
+            claim_type=None,
             rows=(row("holds", "staff", "ghost"), row("holds", "ghost2", "safe-handling")),
         ),
     }
@@ -241,14 +241,13 @@ def test__line_and_column_appear_in_the_location_only_where_the_catalogue_gives_
     assert shown["SCAT-END-NOLINK"] == f"{DESK}:17:23"  # a cell: its first character
 
 
-def test__examples__no_errors_and_only_the_two_warnings_the_readme_names():
+def test__examples__no_errors_and_only_the_warning_the_readme_names():
     v = read_vault(EXAMPLES)
     report = check_vault(v)
     assert report.ok and not report.errors
-    # the draft narrative is unfinished on purpose: no `description` and no `timeframe`
+    # the draft narrative is unfinished on purpose: no `description`
     assert [(p.rule, p.file, p.where) for p in report.problems] == [
         ("SCAT-FIELD", "narrative/funders-meeting.md", "field `description`"),
-        ("SCAT-FIELD", "narrative/funders-meeting.md", "field `timeframe`"),
     ]
     for page in v.pages:
         mine = [m.render() for m in report.problems if m.file == page.path]

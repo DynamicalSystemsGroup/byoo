@@ -16,7 +16,6 @@ from helpers import (
 
 C = "concern/safe-handling.md"
 DESC = 'add the line `description: "<one sentence you write>"` (author)'
-VALUES = ("past", "future", "mixed")
 
 
 def done_head(file, field):
@@ -62,34 +61,28 @@ def test__scat_field__present_but_empty_is_replaced(make_vault):
     )
 
 
-@pytest.mark.parametrize("empty", [None, "", "# past | future | mixed"])
-def test__scat_field__timeframe_missing_or_empty_at_done_offers_the_three_values(make_vault, empty):
-    page = narrative(timeframe=None)
+@pytest.mark.parametrize("empty", [None, "", "# actual | hypothetical | unclassified"])
+def test__scat_field__claim_type_is_required_at_no_status(make_vault, empty):
+    """R2: a narrative at `done` with no mark, an empty one, or `unclassified` raises no rule."""
+    page = narrative(claim_type=None)
     if empty is not None:
         page = page.replace(
-            'description: "D"\n', f'description: "D"\ntimeframe: {empty}\n'.replace(": \n", ":\n")
+            'description: "D"\n', f'description: "D"\nclaim_type: {empty}\n'.replace(": \n", ":\n")
         )
-    shown = "" if empty in (None, "") else f" {empty}"
-    verb = "add the line" if empty is None else f"replace the line `timeframe:{shown}` with"
-    seeded(
-        make_vault,
-        {DESK: page},
-        msg(
-            done_head(DESK, "timeframe"),
-            *choose(
-                *[f"{verb} `timeframe: {v}` (author)" for v in VALUES],
-                f"run {set_status('desk-day')} if the page is not finished",
-            ),
-        ),
-    )
+    for status in ("stub", "draft", "done"):
+        seeded(make_vault, {DESK: page.replace("status: done", f"status: {status}")})
+
+
+def test__scat_field__unclassified_at_done_raises_no_rule(make_vault):
+    seeded(make_vault, {DESK: narrative(claim_type="unclassified")})
 
 
 @pytest.mark.parametrize("status", ["stub", "draft"])
 def test__scat_field__not_before_done(make_vault, status):
     r = report_of(make_vault, {C: doc("concern", "S", status=status, description=None)})
     assert [p.severity for p in r.problems if p.rule == "SCAT-FIELD"] in ([], ["warning"])
-    r = report_of(make_vault, {DESK: narrative(status=status, description=None, timeframe=None)})
-    assert {p.severity for p in r.problems if p.rule == "SCAT-FIELD"} == {"warning"}
+    r = report_of(make_vault, {DESK: narrative(status=status, description=None, claim_type=None)})
+    assert {p.severity for p in r.problems if p.rule == "SCAT-FIELD"} <= {"warning"}
 
 
 def test__scat_field__description_missing_at_draft_is_a_warning(make_vault):
@@ -104,41 +97,9 @@ def test__scat_field__description_missing_at_draft_is_a_warning(make_vault):
     assert r.ok and r.problems[0].severity == "warning"
 
 
-@pytest.mark.parametrize("status", ["stub", "draft"])
-def test__scat_field__timeframe_missing_before_done_is_a_warning(make_vault, status):
-    r = seeded(
-        make_vault,
-        {DESK: narrative(status=status, timeframe=None)},
-        msg(
-            draft_head(DESK, "timeframe"),
-            *choose(
-                *[f"add the line `timeframe: {v}` (author)" for v in VALUES],
-                head="Fix, choose one before you set status: done:",
-            ),
-        ),
-    )
-    assert r.ok and r.problems[0].severity == "warning"
-
-
-def test__scat_field__a_freshly_stubbed_narrative_gives_exactly_the_timeframe_message(
-    make_vault,
-):
-    page = '---\ntype: narrative\nstatus: stub\ntitle: "Desk day"\ntimeframe: # past | future | mixed\n---\n'
-    seeded(
-        make_vault,
-        {DESK: page},
-        msg(
-            draft_head(DESK, "timeframe"),
-            *choose(
-                *[
-                    f"replace the line `timeframe: # past | future | mixed` with `timeframe: {v}` (author)"
-                    for v in VALUES
-                ],
-                head="Fix, choose one before you set status: done:",
-            ),
-        ),
-        uncoded(DESK),  # a fresh stub links no node page (WP21-G2)
-    )
+def test__scat_field__a_freshly_stubbed_narrative_gives_only_the_uncoded_message(make_vault):
+    page = '---\ntype: narrative\nstatus: stub\ntitle: "Desk day"\n---\n'
+    seeded(make_vault, {DESK: page}, uncoded(DESK))  # a fresh stub links no node page (WP21-G2)
 
 
 def test__scat_field__a_stub_stays_silent_about_description(make_vault):
@@ -158,11 +119,9 @@ def test__scat_field__every_valid_combination_is_clean(make_vault):
 # R-3: the same defects, at each status
 
 STATUSES = {
-    "stub": [
-        "SCAT-FIELD"
-    ],  # a stub is silent about a missing description; the empty timeframe is shown
-    "draft": ["SCAT-FIELD", "SCAT-FIELD"],
-    "done": ["SCAT-FIELD", "SCAT-FIELD"],
+    "stub": [],  # a stub is silent about a missing description
+    "draft": ["SCAT-FIELD"],
+    "done": ["SCAT-FIELD"],
 }
 
 
@@ -170,7 +129,7 @@ STATUSES = {
 def test__scat_field__per_status_unfinished_is_never_an_error_before_done(
     make_vault, status, rules
 ):
-    r = report_of(make_vault, {DESK: narrative(status=status, description=None, timeframe=None)})
+    r = report_of(make_vault, {DESK: narrative(status=status, description=None, claim_type=None)})
     assert rules_of(r) == rules
     assert all(p.severity == ("error" if status == "done" else "warning") for p in r.problems)
     assert r.ok == (status != "done")

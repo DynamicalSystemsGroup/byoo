@@ -51,7 +51,7 @@ nav:
       - Narratives: narratives.md
       - Scenarios: facilitate-scenarios.md
       - Architectures: facilitate-architectures.md
-      - Timeframe: facilitate-timeframe.md
+      - Claim type: facilitate-claim-type.md
   - Coding paths:
       - Overview: coding-paths.md
       - By hand: coding.md

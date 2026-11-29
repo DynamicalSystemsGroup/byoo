@@ -33,7 +33,7 @@ FILES = {
     "narrative/a-day.md": fm(
         "narrative",
         "A day",
-        extra="kind: scenario\ntimeframe: past\n",
+        extra="kind: scenario\nclaim_type: actual\n",
         body="\nSee [[borrowers]] and the group at [[funders]].\n",
     ),
 }

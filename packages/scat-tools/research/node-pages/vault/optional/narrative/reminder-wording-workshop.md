@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Reminder wording workshop"
 description: "The working group spent an afternoon on the wording of the reminder for members who had not answered."
-timeframe: past
+claim_type: actual
 ---
 
 The [[ethnographers]] spent an afternoon on the wording of the [[direct-message-reminder|reminder]]. They had two names for the trouble it addressed, [[members-not-replying|members not replying]] and [[unanswered-direct-messages|unanswered direct messages]], and agreed the reminder should not scold either way. The [[forum-bot|forum bot]] would send whatever text they settled on.

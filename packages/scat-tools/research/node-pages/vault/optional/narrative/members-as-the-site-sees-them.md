@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Members as the site sees them"
 description: "At the field site the community members are the people who post, resist and reshape the thread."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

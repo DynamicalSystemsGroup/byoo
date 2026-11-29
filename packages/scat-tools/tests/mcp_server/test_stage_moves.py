@@ -61,7 +61,7 @@ def test_narratives_done_holds_and_does_not(tmp_path):
         page.read_text("utf-8").replace("status: draft", "status: done"), encoding="utf-8"
     )
     holds, detail = detects.evaluate(DONE, bad)
-    assert holds is False and detail == "3 of 3 narratives done; the check has 2 errors"
+    assert holds is False and detail == "3 of 3 narratives done; the check has 1 error"
 
 
 def test_narratives_done_with_no_narrative_does_not_hold(tmp_path):

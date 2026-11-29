@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "What the Sunday email did"
 description: "The emailed digest reached members who never opened the forum, with mixed results."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-b]]"]
 ---
 

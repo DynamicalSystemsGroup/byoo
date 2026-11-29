@@ -254,51 +254,65 @@ def test__scat_fm_status__no_near_match_is_a_choice(make_vault):
 def test__scat_fm_status__a_narrative_with_an_invalid_status_gets_none_of_the_needs_status_rules(
     make_vault,
 ):
-    page = narrative(status="finished", description=None, timeframe=None).replace(
+    page = narrative(status="finished", description=None, claim_type=None).replace(
         "| [[staff]] | holds | [[safe-handling]] | |", "| [[staff]] | holds | [[ghost]] | |"
     )
     r = report_of(make_vault, {DESK: page})
     assert rules_of(r) == ["SCAT-FM-STATUS"]
 
 
-# SCAT-FM-TIMEFRAME and SCAT-FM-KIND
+# SCAT-FM-CLAIMTYPE and SCAT-FM-KIND
 
-VALUES = ("past", "future", "mixed")
+VALUES = ("actual", "hypothetical", "unclassified")
 
 
 @pytest.mark.parametrize("value", VALUES)
-def test__scat_fm_timeframe__each_valid_value_is_clean_at_each_status(make_vault, value):
+def test__scat_fm_claimtype__each_valid_value_is_clean_at_each_status(make_vault, value):
     for status in ("stub", "draft", "done"):
-        seeded(make_vault, {DESK: narrative(status=status, timeframe=value)})
+        seeded(make_vault, {DESK: narrative(status=status, claim_type=value)})
 
 
 @pytest.mark.parametrize("status", ["stub", "draft", "done"])
-def test__scat_fm_timeframe__near_match_is_exact(make_vault, status):
+def test__scat_fm_claimtype__near_match_is_exact(make_vault, status):
     seeded(
         make_vault,
-        {DESK: narrative(status=status, timeframe="Past")},
+        {DESK: narrative(status=status, claim_type="Actual")},
         msg(
-            head("SCAT-FM-TIMEFRAME", DESK, "field `timeframe`", "`Past` is not a timeframe"),
-            "Fix: change it to `timeframe: past`",
+            head("SCAT-FM-CLAIMTYPE", DESK, "field `claim_type`", "`Actual` is not a claim type"),
+            "Fix: change it to `claim_type: actual`",
         ),
     )
 
 
 @pytest.mark.parametrize("status", ["stub", "draft", "done"])
-def test__scat_fm_timeframe__no_near_match_lists_the_three(make_vault, status):
+def test__scat_fm_claimtype__no_near_match_lists_the_three(make_vault, status):
     r = seeded(
         make_vault,
-        {DESK: narrative(status=status, timeframe="soon")},
+        {DESK: narrative(status=status, claim_type="soon")},
         msg(
-            head("SCAT-FM-TIMEFRAME", DESK, "field `timeframe`", "`soon` is not a timeframe"),
-            *choose(*[f"`timeframe: {v}`" for v in VALUES]),
+            head("SCAT-FM-CLAIMTYPE", DESK, "field `claim_type`", "`soon` is not a claim type"),
+            *choose(*[f"`claim_type: {v}`" for v in VALUES]),
         ),
     )
     assert not r.ok
 
 
-def test__scat_fm_timeframe__only_a_narrative_has_the_field(make_vault):
-    seeded(make_vault, {C: doc("concern", "Safe handling", extra="timeframe: soon")})
+@pytest.mark.parametrize("old", ["past", "future", "mixed"])
+@pytest.mark.parametrize("status", ["stub", "draft", "done"])
+def test__scat_fm_claimtype__a_value_of_the_old_field_is_not_mapped(make_vault, status, old):
+    """R3: the tool offers all three values and maps none: which claim a narrative makes is the coder's."""
+    seeded(
+        make_vault,
+        {DESK: narrative(status=status, claim_type=old)},
+        msg(
+            head("SCAT-FM-CLAIMTYPE", DESK, "field `claim_type`", f"`{old}` is not a claim type"),
+            *choose(*[f"`claim_type: {v}`" for v in VALUES]),
+        ),
+    )
+
+
+def test__scat_fm_claimtype__only_a_narrative_has_the_field(make_vault):
+    seeded(make_vault, {C: doc("concern", "Safe handling", extra="claim_type: soon")})
 
 
 def test__scat_fm_kind__near_match_offers_the_change_and_the_delete(make_vault):
@@ -416,13 +430,13 @@ def test__scat_fm_shape__a_number_is_quoted(make_vault):
 def test__scat_fm_shape__timeframe_and_kind_on_a_narrative_are_checked_too(make_vault):
     page = (
         narrative()
-        .replace("timeframe: past", "timeframe: 1")
+        .replace("claim_type: actual", "claim_type: 1")
         .replace("kind: scenario", "kind: yes")
     )
     r = report_of(make_vault, {DESK: page})
     assert [(p.rule, p.where) for p in r.problems] == [
         ("SCAT-FM-SHAPE", "field `kind`"),
-        ("SCAT-FM-SHAPE", "field `timeframe`"),
+        ("SCAT-FM-SHAPE", "field `claim_type`"),
     ]
 
 

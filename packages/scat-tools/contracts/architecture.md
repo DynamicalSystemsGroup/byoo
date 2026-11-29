@@ -155,7 +155,7 @@ interface, GitHub Desktop, an Obsidian git plugin), not M8.
 - **The edge row.** A narrative tells an edge in one row of its "Edges told" table (`from | type | to | note`, both ends
   links), the first table under that heading, at any level. The graph holds one edge per
   (type, from, to) naming every narrative with a row for it; its status is derived, with no edge sign-off. Page types: `stakeholder`, `concern`, `affordance`,
-  `technology`, `narrative` (`kind` scenario or architecture; `timeframe` stays), `contributor`, `index`. Operations:
+  `technology`, `narrative` (`claim_type` actual, hypothetical or unclassified; `kind` scenario or architecture; both optional, and both filters), `contributor`, `index`. Operations:
   `record_edge(type, from_, to, told_by, note="")` and `remove_edge(from_, to, told_by=None)`, with the CLI commands
   `scat record-edge` and `scat remove-edge`; recording adds a row only where none exists. A relationship annotation is
   a body line with a link, with no meaning to the tool: not an edge, and in no view. Bases need Obsidian 1.9 or later.

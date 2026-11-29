@@ -177,7 +177,7 @@ WebUI fetches for itself from huggingface.co. Your chat text goes only to the mo
 
     ![The tool call opened: View Result from scat_check, with the result's JSON beginning with schema_version, kind check, ok true and the list of problems.](assets/walkthroughs/local-llm/05-tool-result.png)
 
-    ![The model's answer under the tool call: the vault is not fully conformant, the check tool reported 2 warnings, a missing description and a missing timeframe in the funders-meeting narrative.](assets/walkthroughs/local-llm/06-answer.png)
+    ![The model's answer under the tool call: the vault is not fully conformant, the check tool reported 1 warning, a missing description in the funders-meeting narrative.](assets/walkthroughs/local-llm/06-answer.png)
 
 10. **In a terminal:** run the check yourself, in your vault, and compare it with what the model said.
 
@@ -186,9 +186,9 @@ WebUI fetches for itself from huggingface.co. Your chat text goes only to the mo
     uv run --project ~/scat-tools scat check
     ```
 
-    You should see the same two warnings and the last line `0 errors, 2 warnings`. Compare: do the warnings the model listed
-    match the tool's two, and do its words ("not fully conformant" in the example) match the tool's line? The tool's line
-    says no errors; the two warnings are fields to fill in before the narrative is done. The tool's output settles it.
+    You should see the same warning and the last line `0 errors, 1 warning`. Compare: does the warning the model listed
+    match the tool's, and do its words ("not fully conformant" in the example) match the tool's line? The tool's line
+    says no errors; the warning is a field to fill in before the narrative is done. The tool's output settles it.
 
 11. **In a terminal:** stop the chat run.
 

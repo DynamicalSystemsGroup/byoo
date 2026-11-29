@@ -24,7 +24,7 @@ The words met in every stage.
 | **status** | How far a page has got: `stub` (a name), `draft` (content, incomplete) or `done` (complete and signed off by the coder). | "The narrative is `done`: linked and signed off." | Authored in SCAT |
 | **stage** | Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report. A person decides it; the tool offers the tools that stage's work needs and refuses the rest. Not a status: a page changes status many times within one stage. | "The vault is in the code stage." | State of the lifecycle machine (authored; `contracts/lifecycle.md`) |
 | **transition** | A move from one stage to another, forward or backward, made on a person's word. The tool may say a move is open. | "Reading the views sent the project back to code: a backward transition." | Transition of the lifecycle machine (authored) |
-| **organiser** | The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings. | "The organiser sets the cap before the first session." | Authored in SCAT |
+| **organiser** | The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports findings. | "The organiser sets the cap before the first session." | Authored in SCAT |
 | **coder** | The person who owns interpretation: reads the field notes, writes and links the narratives, and signs off `done`. The organiser, who runs the elicitation, may also be the coder. | "The coder sees that the farmers never mention price." | Authored in SCAT |
 | **assistant** | An LLM, where allowed, that helps the coder and holds no authority. It proposes and the coder decides; the server refuses it the act of setting `done`. | "The assistant drafts; the coder writes the final wording." | Authored in SCAT |
 | **tool** | The program that owns conformance: it checks the vault and records only what the coder accepts. It is the Python package scat-tools with its command line, also called "the tools"; the MCP server is a front end to it, not part of it. | "The tool checks that the graph matches the pages." | Authored in SCAT |
@@ -44,7 +44,7 @@ Setting the terms of the elicitation, setting up the vault, planning the session
 | **attribution mode** | The vault's setting for naming people: attribution required, optional or disallowed. Disallowed is the Chatham House rule. The organiser chooses it before the first session and the person who set up the tools writes it in `scat.toml`. | "The vault runs in attribution-disallowed mode, so no narrative names who said it." | Authored in SCAT; the Chatham House rule |
 | **cap** | The most nodes the plan expects in one layer of a vault, set per layer in the caps table of `scat.toml`. The organiser chooses it in planning. It is an upper bound and a planning figure, never a target: fewer nodes is better, and a layer over its cap gets a warning, not a refusal. | "The stakeholder cap is 3, so a fourth stakeholder gets a warning." | Authored in SCAT |
 | **coding path** | A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM. The organiser picks one when setting up. | "The coding path for this project is chat." |  |
-| **MCP server** | The program that lets a chat or an IDE assistant call the tool. It is a front end to the tool; "connector" is a chat platform's name for it. | "The chat reaches the tool through the MCP server." | Model Context Protocol server |
+| **MCP server** | The program that lets a chat or IDE assistant call the tool. It is a front end to the tool; "connector" is a chat platform's name for it. | "The chat reaches the tool through the MCP server." | Model Context Protocol server |
 
 ## Capture
 
@@ -54,9 +54,9 @@ Facilitating the sessions and gathering field notes.
 |---|---|---|---|
 | **facilitating** | Running a session: drawing out what participants know while another person takes the notes. | "Facilitating a scenario session means asking what people do over time." |  |
 | **field notes** | The supplied material, in whatever form it arrives. They are gathered in a session and read by the coder. | "Draft two narratives from the workshop's field notes." | The inputs (authored) |
-| **timeframe** | Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`). It is the narrative's `timeframe` field, required at `done`, and the author's reading of the text. | "A narrative about a proposed tool has timeframe `future`." | Authored in SCAT (page contracts) |
-| **scenario** | A narrative with `kind` `scenario`: people doing things over time. It tells stakeholders, concerns and affordances. | "A scenario rarely names a technology." | Authored in SCAT |
-| **architecture** | A narrative with `kind` `architecture`: parts put together into tools. It tells concerns, affordances and technologies. | "An architecture rarely names a stakeholder." | Authored in SCAT |
+| **claim type** | What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet (`unclassified`, default). It is the narrative's `claim_type` field, a filter on the views. | "A narrative about a proposed tool has claim type `hypothetical`." | Authored in SCAT (page contracts) |
+| **scenario** | A narrative with `kind` `scenario`: people doing things over time. A filter and a guide to capture, never a bucket. | "A scenario rarely names a technology." | Authored in SCAT |
+| **architecture** | A narrative with `kind` `architecture`: parts put together into tools. A filter and a guide to capture, never a bucket. | "An architecture rarely names a stakeholder." | Authored in SCAT |
 
 ## Code
 

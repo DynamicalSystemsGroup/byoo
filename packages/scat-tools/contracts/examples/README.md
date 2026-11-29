@@ -2,7 +2,7 @@
 
 A small vault for a community tool library: 20 files, one folder per page type, the generated indexes in `index/`, and
 `scat.toml` with `stakeholder = 3` under `[caps]`. Open this folder as a vault in Obsidian 1.9 or later. The draft
-narrative is unfinished on purpose (no `description`, no `timeframe`); every other page is complete.
+narrative is unfinished on purpose (no `description`); every other page is complete.
 
 ## Every page type
 | Type | Pages |

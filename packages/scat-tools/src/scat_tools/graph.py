@@ -417,7 +417,7 @@ class Narrative:
     title: str | None
     status: str | None  # as written (None when absent)
     kind: str | None
-    timeframe: str | None
+    claim_type: str | None  # as written; a narrative without it counts as unclassified (marks.py)
     table: Table | None
     problems: tuple[TableProblem, ...]
     links: tuple[
@@ -691,7 +691,7 @@ def load(root: str | Path) -> Graph:
                 title=_text_field(p, "title"),
                 status=status,
                 kind=_text_field(p, "kind"),
-                timeframe=_text_field(p, "timeframe"),
+                claim_type=_text_field(p, "claim_type"),
                 table=table,
                 problems=reading.problems,
                 links=p.links,

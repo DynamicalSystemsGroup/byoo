@@ -236,7 +236,7 @@ For the made-up account it prints `created narrative/saturday-at-the-tool-librar
 The `narrative` folder did not exist after step 5, and this command makes it.
 
 **3. Write the account.** Open that page in Obsidian and write one account from your notes, as it was told, under the
-front matter. Set `kind` to `scenario`, set `timeframe` to `past`, set `status` to `draft` and add a one-sentence
+front matter. Set `kind` to `scenario`, set `claim_type` to `actual`, set `status` to `draft` and add a one-sentence
 `description`. The page then reads:
 
 ```text
@@ -246,7 +246,7 @@ kind: scenario
 status: draft
 title: "Saturday at the tool library"
 description: "Loans go unrecorded when the sheet runs out."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -286,7 +286,7 @@ uv run scat fingerprint NARRATIVE
 For the made-up account it prints:
 
 ```text
-fingerprint saturday-at-the-tool-library (scenario, draft)
+fingerprint saturday-at-the-tool-library (draft)
   stakeholder
     workshop-participants [stub]
   concern

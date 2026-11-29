@@ -284,7 +284,7 @@ def test_frontmatter_and_code_in_a_real_merge(tmp_path, make_vault):
             "concern/b.md": '---\ntype: concern\nstatus: draft\ntitle: "B"\n'
             'description: "B"\nrelated: "[[a]]"\n---\nB body.\n\n```\n[[a]]\n```\n',
             "narrative/n.md": '---\ntype: narrative\nstatus: draft\ntitle: "N"\n'
-            'kind: scenario\ntimeframe: past\ndescription: "[[a]]"\n---\n'
+            'kind: scenario\nclaim_type: actual\ndescription: "[[a]]"\n---\n'
             "The account of [[a]], then [[b]].\n\n```\n[[a]]\n```\n",
         }
     )
@@ -351,7 +351,9 @@ def test_two_links_on_one_line_of_a_contributor_page_are_one_refusal(tmp_path):
 
 def test_a_link_to_a_heading_that_b_lacks_is_named(tmp_path, make_vault):
     front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n---\n'
-    narr = '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\ntimeframe: past\n---\n'
+    narr = (
+        '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\nclaim_type: actual\n---\n'
+    )
     root = make_vault(
         {
             "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 4\n",
@@ -371,7 +373,7 @@ def test_a_link_to_a_heading_that_b_lacks_is_named(tmp_path, make_vault):
 def test_a_link_page_of_a_follows_to_b(tmp_path, make_vault):
     front = '---\ntype: concern\nstatus: draft\ntitle: "{}"\ndescription: "d"\n---\n'
     narr = (
-        '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\ntimeframe: past\n---\n'
+        '---\ntype: narrative\nstatus: draft\ntitle: "N"\nkind: scenario\nclaim_type: actual\n---\n'
         "[[a]] and [[b]].\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n"
     )
     stk = '---\ntype: stakeholder\nstatus: draft\ntitle: "S"\ndescription: "d"\n---\n'

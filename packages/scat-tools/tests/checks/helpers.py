@@ -79,7 +79,7 @@ def narrative(
     *,
     status="done",
     kind="scenario",
-    timeframe="past",
+    claim_type="actual",
     description="D",
     rows=DESK_ROWS,
     account=None,
@@ -100,8 +100,8 @@ def narrative(
     lines.append(f'title: "{title}"')
     if description is not None:
         lines.append(f'description: "{description}"')
-    if timeframe is not None:
-        lines.append(f"timeframe: {timeframe}")
+    if claim_type is not None:
+        lines.append(f"claim_type: {claim_type}")
     lines.append("---")
     head = "\n".join(lines) + "\n\n" + account + "\n"
     return head + (table(*rows) if section is None else section) + extra
@@ -127,7 +127,7 @@ def base() -> dict[str, str]:
         KIOSK: narrative(
             "Kiosk pitch",
             kind="architecture",
-            timeframe="future",
+            claim_type="hypothetical",
             account=(
                 "A kiosk gives [[quick-checkout|a quick checkout]]: the [[booking-app|booking app]] "
                 "records the loan, which is the [[self-checkout|self checkout]].\n"

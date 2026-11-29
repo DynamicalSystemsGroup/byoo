@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Forum moderators and digests"
 description: "The moderators liked the posted digest, because it cut down on repeated questions."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]"]
 ---
 

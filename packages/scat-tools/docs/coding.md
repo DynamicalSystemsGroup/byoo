@@ -167,30 +167,24 @@ The page starts as a stub, with only what every page needs:
 type: narrative
 status: stub
 title: "Saturday at the tool library"
-timeframe:
 ---
 ```
 
-The check does not fault an unfinished page. It notes, as a warning, what `done` will need:
+The check does not fault an unfinished page. It notes, as a warning, what the page lacks:
 
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: disallowed
-warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `timeframe`: missing (required once the page is done)
-  Fix, choose one before you set status: done:
-    1. replace the line `timeframe:` with `timeframe: past` (author)
-    2. replace the line `timeframe:` with `timeframe: future` (author)
-    3. replace the line `timeframe:` with `timeframe: mixed` (author)
 warning [SCAT-UNCODED] narrative/saturday-at-the-tool-library.md body: the narrative links no node page, so it is excluded from the knowledge graph and every view
   Fix, choose one:
     1. link a node page where the account names one, as `[[<node-name>]]`, and record its row
     2. or tell an edge: a row of the table whose ends are links to node pages; if the node has no page, `scat stub <name> --type <type>` makes one
-0 errors, 2 warnings
+0 errors, 1 warning
 ```
 
 ### 2. Write the account
 
-Open the page in Obsidian and write the account under the front matter, as it was told. Set `kind` to `scenario` (a story of people doing things over time) or `architecture` (how parts fit into tools), set `timeframe` to `past`, `future` or `mixed` (see [past or future](facilitate-timeframe.md)), and change `status` to `draft`. The `description` can wait. The links come next.
+Open the page in Obsidian and write the account under the front matter, as it was told. Set `kind` to `scenario` (a story of people doing things over time) or `architecture` (how parts fit into tools), and, if you can tell, set `claim_type` to `actual` (what could be checked in the world) or `hypothetical` (what is only conjectured); leave it out and the narrative counts as `unclassified` (see [claim type](facilitate-claim-type.md)). Neither mark is required. Change `status` to `draft`. The `description` can wait. The links come next.
 
 ```text
 ---
@@ -198,7 +192,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -245,7 +239,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -280,7 +274,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]] (about 10:20)
@@ -346,7 +340,7 @@ Now the account links `project-leads` and the concern `tools-come-back-in-good-o
 
 ```text
 $ uv run scat fingerprint saturday-at-the-tool-library --candidates
-fingerprint saturday-at-the-tool-library (scenario, draft)
+fingerprint saturday-at-the-tool-library (draft)
   stakeholder
     project-leads [done]
     workshop-participants [done]
@@ -431,7 +425,7 @@ kind: scenario
 status: draft
 title: "Saturday at the tool library"
 description: "Loans go unrecorded when the sheet runs out."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]] (about 10:20)
@@ -482,7 +476,7 @@ kind: scenario
 status: draft
 title: "Sunday at the desk"
 description: "Late returns, and a text that might help."
-timeframe: future
+claim_type: hypothetical
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] spoil the week. A [[reminder-text|reminder text]] on Friday would help.
@@ -524,7 +518,7 @@ kind: scenario
 status: draft
 title: "Sunday at the desk"
 description: "Late returns, and a text that might help."
-timeframe: future
+claim_type: hypothetical
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] spoil the week. A [[reminder-text|reminder text]] on Friday would help.
@@ -558,7 +552,7 @@ kind: scenario
 status: draft
 title: "Monday at the desk"
 description: "A hand-written table."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] again.
@@ -680,7 +674,7 @@ A contributor page is no node and a link to one is no edge. The page holds a nam
 
 The [norms](norms.md#writing-together) state the same three cases. Every check prints the mode first, so you see which applies.
 
-The examples start from a copy of the template with `attribution = "required"` in `scat.toml`, and a draft narrative `saturday-at-the-tool-library` that links a node page and has its `description` and `timeframe`, as in step 6 above, but names nobody. The check warns, and setting `done` is refused:
+The examples start from a copy of the template with `attribution = "required"` in `scat.toml`, and a draft narrative `saturday-at-the-tool-library` that links a node page and has its `description` and `claim_type`, as in step 6 above, but names nobody. The check warns, and setting `done` is refused:
 
 ```text
 $ uv run scat check saturday-at-the-tool-library

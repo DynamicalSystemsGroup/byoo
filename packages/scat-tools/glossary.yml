@@ -157,7 +157,7 @@ entries:
     section: core
     definition: >-
       The person who runs the elicitation: decides its scope and policies, plans it and invites contributors,
-      facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings.
+      facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports findings.
     example: The organiser sets the cap before the first session.
     formal: Authored in SCAT
   - term: coder
@@ -252,7 +252,7 @@ entries:
   - term: MCP server
     section: plan
     definition: >-
-      The program that lets a chat or an IDE assistant call the tool.
+      The program that lets a chat or IDE assistant call the tool.
       It is a front end to the tool; "connector" is a chat platform's name for it.
     example: The chat reaches the tool through the MCP server.
     formal: Model Context Protocol server
@@ -270,25 +270,25 @@ entries:
       They are gathered in a session and read by the coder.
     example: Draft two narratives from the workshop's field notes.
     formal: The inputs (authored)
-  - term: timeframe
+  - term: claim type
     section: capture
     definition: >-
-      Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`).
-      It is the narrative's `timeframe` field, required at `done`, and the author's reading of the text.
-    example: A narrative about a proposed tool has timeframe `future`.
+      What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet
+      (`unclassified`, default). It is the narrative's `claim_type` field, a filter on the views.
+    example: A narrative about a proposed tool has claim type `hypothetical`.
     formal: Authored in SCAT (page contracts)
   - term: scenario
     section: capture
     definition: >-
       A narrative with `kind` `scenario`: people doing things over time.
-      It tells stakeholders, concerns and affordances.
+      A filter and a guide to capture, never a bucket.
     example: A scenario rarely names a technology.
     formal: Authored in SCAT
   - term: architecture
     section: capture
     definition: >-
       A narrative with `kind` `architecture`: parts put together into tools.
-      It tells concerns, affordances and technologies.
+      A filter and a guide to capture, never a bucket.
     example: An architecture rarely names a stakeholder.
     formal: Authored in SCAT
   # ---- code

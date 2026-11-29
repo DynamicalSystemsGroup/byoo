@@ -43,16 +43,18 @@ Nothing else is promised.
 
 | Object | Fields |
 |---|---|
-| view | `narratives` (`candidates` on request), `edge_type`, `from_layer`, `to_layer`, `rows`, `nodes`, `edges`, `node`, `direction`, `up`, `down`, `node_type`, `node_status`, `adjacent`, `pairs`, `contributors`, `unattributed`, `excluded` |
+| view | `narratives` (`candidates` on request), `edge_type`, `from_layer`, `to_layer`, `rows`, `nodes`, `edges`, `node`, `direction`, `up`, `down`, `node_type`, `node_status`, `adjacent`, `pairs`, `contributors`, `unattributed`, `excluded`, `filter`, `left_out` |
 | node | `name`, `type`, `status` |
 | view edge | the edge fields and `status` |
-| view narrative (`evidence`) | `name`, `status`, `kind`, `timeframe`, `tells_edge`, `paragraphs` (`line`, `paragraph`, `sentences`: `text`, `start`, `end`, offsets in `paragraph`) |
+| view narrative (`evidence`) | `name`, `status`, `tells_edge`, `paragraphs` (`line`, `paragraph`, `sentences`: `text`, `start`, `end`, offsets in `paragraph`) |
 | view edge (`evidence`) | the view edge fields and `tellings` (`narrative`, `note`) |
 | view pair (`review`) | `type`, `pages` (node fields, `link_texts`), `shared` (the count of shared adjacent nodes), `shared_adjacent` (node fields), `twin_rows` |
 | view node and edge (`recurrence`) | the node or edge fields and `narrative_count`, `stakeholder_count`, `narrative_singleton`, `stakeholder_singleton` (a count of zero or one is a singleton) |
 | view contributor (`attribution`) | `name`, `title`, `status`, `narratives` (the names of the narratives that name it) |
 
 **Version 2 to 3.** New `view` operations: `evidence`, `review`.
+
+Filtered views (page contracts 4) add `filter` and `left_out`.
 
 `attribution` is a view of the knowledge graph, not the layered graph. Where the mode is `disallowed` it is a refusal, not an empty list.
 
@@ -63,7 +65,7 @@ and a `text`. `options` are alternatives unless `sequence` is true: steps in ord
 
 - `exact` carries a `command`, `edits` or both; `advisory` and `manual` carry neither.
 - `slot` has an `author_slot` on an edit or on its `command`: the placeholder to replace, never written. Or it
-  chooses among exact values (no `author_slot`), e.g. the missing `timeframe` of a page (SCAT-FIELD). An option
+  chooses among exact values (no `author_slot`). An option
   may only add (a suggestion you confirm) without clearing the problem on its own; read its `text`.
 
 Edits are computed from the file as checked. A `set-field` carries the whole new value, so two fixes for one field do

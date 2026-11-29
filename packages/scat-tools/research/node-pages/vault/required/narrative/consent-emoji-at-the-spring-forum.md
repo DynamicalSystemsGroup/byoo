@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Consent emoji at the spring forum"
 description: "At the spring forum members gave consent with emoji and the working group learned how far that carried."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

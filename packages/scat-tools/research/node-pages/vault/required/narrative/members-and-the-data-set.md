@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Members and the data set"
 description: "The two views read beneficiary members differently, while the members share a data set whose integrity matters to all of them."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]"]
 ---
 

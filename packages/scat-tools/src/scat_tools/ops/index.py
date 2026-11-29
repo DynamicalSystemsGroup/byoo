@@ -13,7 +13,7 @@ from scat_tools.tbox import TBOX
 
 TYPES = (*TBOX.layers, TBOX.table_type.slug)
 EXTRA = {
-    TBOX.table_type.slug: ("kind", "timeframe")
+    TBOX.table_type.slug: ("kind", "claim_type")
 }  # columns after `description`, beyond the common ones
 FOLDER = "index"
 

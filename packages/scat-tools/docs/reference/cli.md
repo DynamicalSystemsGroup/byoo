@@ -757,7 +757,7 @@ options:
 REPL: `scat_tools.stub("<page-name>", type="<type>")`
 ```
 
-Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A narrative stub also carries an empty `timeframe:` line for you to fill. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
+Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
 
 Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
 
@@ -1456,25 +1456,35 @@ uv run scat set-stage --to analyse --by "Ada Lovelace"
 ```
 
 ```text
-usage: scat fingerprint [-h] [--root ROOT] [--json] [--candidates] [NARRATIVE]
+usage: scat fingerprint [-h] [--root ROOT] [--json] [--candidates]
+                        [--claim-type VALUE] [--kind VALUE]
+                        [NARRATIVE]
 
 Show a narrative's fingerprint: its nodes by layer and the edges its rows tell; with --candidates, also the candidates (pairs the account links that no row joins). NARRATIVE is a name; without it, every narrative. Writes nothing.
 
 positional arguments:
-  NARRATIVE     show this narrative only
+  NARRATIVE           show this narrative only
 
 options:
-  -h, --help    show this help message and exit
-  --root ROOT   the vault folder, the one with scat.toml (default: here)
-  --json        print the result as one JSON document (machine-interface
-                contract), nothing else
-  --candidates  also show the candidates: pairs of nodes the account links
-                that no row joins
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --candidates        also show the candidates: pairs of nodes the account
+                      links that no row joins
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.fingerprint()`, `scat_tools.fingerprint("<narrative>", candidates=True)`
 ```
 
 Shows what one narrative tells: its nodes by layer, the edges its rows tell (each with its status and every narrative that tells it), and, with `--candidates`, the candidates, which are pairs of nodes that the account links, that an edge type fits, and that no row joins. Without the option the fingerprint shows no candidates. Without `NARRATIVE` it shows every narrative, in path order. It writes nothing and never shows a relationship annotation.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 It refuses, writing nothing, when the name is not a narrative, when two pages share the name, and when a page it draws has an error: the refusal carries those problems with their fixes.
 
@@ -1487,7 +1497,7 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    fingerprint groups-under-a-cap-pitch (architecture, done)
+    fingerprint groups-under-a-cap-pitch (done)
       concern
         anonymity [draft]
       affordance
@@ -1506,7 +1516,7 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    fingerprint groups-under-a-cap-pitch (architecture, done)
+    fingerprint groups-under-a-cap-pitch (done)
       concern
         anonymity [draft]
       affordance
@@ -1534,7 +1544,6 @@ $ uv run scat fingerprint groups-under-a-cap-pitch --json
   "narratives": [
     {
       "name": "groups-under-a-cap-pitch",
-      "kind": "architecture",
       "status": "done",
       "nodes": [
         {
@@ -1585,24 +1594,35 @@ With `--candidates` each narrative also has a `candidates` list (here `"candidat
 ## scat edges
 
 ```text
-usage: scat edges [-h] [--root ROOT] [--json] TYPE
+usage: scat edges [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                  [--kind VALUE]
+                  TYPE
 
 Show every edge of one type, with the narratives that tell it and its status. Writes nothing.
 
 positional arguments:
-  TYPE         one of: holds (stakeholder then concern), addressed-by (concern
-               then affordance), provided-by (affordance then technology)
+  TYPE                one of: holds (stakeholder then concern), addressed-by
+                      (concern then affordance), provided-by (affordance then
+                      technology)
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.edge_table("<type>")`
 ```
 
 Shows every edge of one type, in the order of the graph: the two ends, the narratives that tell it and its status. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a type that is not one of the three, a page it draws that has an error).
 
@@ -1674,7 +1694,7 @@ $ uv run scat edges holds --json
 
 ```text
 usage: scat layered [-h] [--root ROOT] [--json] [--narrative NARRATIVE]
-                    [--candidates]
+                    [--candidates] [--claim-type VALUE] [--kind VALUE]
 
 Show the layered view: the union of the fingerprints of the narratives named by --narrative, or, without it, of every narrative; with --candidates, also the candidates (pairs the account links that no row joins). Writes nothing.
 
@@ -1688,11 +1708,19 @@ options:
                         include this narrative; repeat it for each narrative
   --candidates          also show the candidates: pairs of nodes the account
                         links that no row joins
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
 
 REPL: `scat_tools.layered()`, `scat_tools.layered(["<narrative>"], candidates=True)`
 ```
 
 Shows the layered view: the union of the fingerprints of the narratives you name, or of every narrative when you name none. The nodes are grouped by layer, in layer order, and the edges are the rows those narratives tell. With `--candidates` it also lists the candidates, the pairs of nodes that the account links and that no row joins, each with its narrative. The node pages that no row tells (orphans) are listed with their type and status. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything. The orphans are the vault's, whatever the filter.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a narrative, a page it draws that has an error).
 
@@ -1802,7 +1830,9 @@ $ uv run scat layered --narrative groups-under-a-cap-pitch --json
 ## scat trace
 
 ```text
-usage: scat trace [-h] [--root ROOT] [--json] [--direction DIRECTION] NODE
+usage: scat trace [-h] [--root ROOT] [--json] [--direction DIRECTION]
+                  [--claim-type VALUE] [--kind VALUE]
+                  NODE
 
 Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is left out. Writes nothing.
 
@@ -1818,11 +1848,19 @@ options:
                         interface contract), nothing else
   --direction DIRECTION
                         up, down or both (default: both)
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
 
 REPL: `scat_tools.trace("<node>")`, `scat_tools.trace("<node>", "<direction>")`
 ```
 
 Follows edges from a node, and shows the nodes it reaches in layer order and the edges it walked. `up` goes toward the stakeholders, `down` toward the technologies, `both` (the default) does both. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a node, a direction that is not one of the three, a page it draws that has an error).
 
@@ -1897,29 +1935,40 @@ $ uv run scat trace anonymity --direction up --json
 ## scat evidence
 
 ```text
-usage: scat evidence [-h] [--root ROOT] [--json] NODE
+usage: scat evidence [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                     [--kind VALUE]
+                     NODE
 
 Show everything the vault says of one node page: the narratives that link it, each with the paragraph around every link and the linking sentence between >> and <<; its edges with the narratives that tell them; and its adjacent nodes by layer. Writes nothing.
 
 positional arguments:
-  NODE         the name of a stakeholder, concern, affordance or technology
+  NODE                the name of a stakeholder, concern, affordance or
+                      technology
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.evidence("<node>")`
 ```
 
 Shows, for one node page, what the vault says of it, so that you can write the page from the narratives and not from one of them. It prints the vault's attribution mode first, then:
 
-- **narratives**: every narrative that links the node, with its status, kind and timeframe. For each link in the account, the whole paragraph around it (the lines between blank lines, as written), with the sentence that holds the link between `>>` and `<<`. The sentence that matters may be the next one: the paragraph is there to show it. Several links in one paragraph make one entry. A narrative that links the node and tells no edge for it says so. A link inside the `Edges told` table is not a paragraph: it shows through the edges.
+- **narratives**: every narrative that links the node, with its status. For each link in the account, the whole paragraph around it (the lines between blank lines, as written), with the sentence that holds the link between `>>` and `<<`. The sentence that matters may be the next one: the paragraph is there to show it. Several links in one paragraph make one entry. A narrative that links the node and tells no edge for it says so. A link inside the `Edges told` table is not a paragraph: it shows through the edges.
 - **edges**: the node's edges, each with the narratives that tell it and each row's note.
 - **adjacent nodes**: the nodes one edge away, by layer.
 
 A paragraph is the lines between blank lines; a row of any table (a line that starts with `|`) is a paragraph of its own and is never cut into sentences. A sentence ends at a `.`, `!` or `?` followed by a space, so an abbreviation such as `e.g.` ends one early; the paragraph is always whole. A narrative that links no node page is excluded and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a narrative or a contributor page, a name that two pages carry, a page it draws that has an error).
 
@@ -1933,13 +1982,13 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a nar
     attribution mode: disallowed
     evidence anonymity (concern, draft): 2 narratives, 2 edges
       narratives (the sentence with the link is between >> and <<)
-        groups-under-a-cap-pitch [done, architecture, future]
+        groups-under-a-cap-pitch [done]
           line 12
             - [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.
             - The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.
             - A group is named by its role. No group stands for one identifiable person.
             - >>Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
-        notes-at-a-chatham-house-session [done, scenario, mixed]
+        notes-at-a-chatham-house-session [done]
           line 12
             - [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.
             - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].<<
@@ -1998,8 +2047,6 @@ $ uv run scat evidence anonymity --json
     {
       "name": "groups-under-a-cap-pitch",
       "status": "done",
-      "kind": "architecture",
-      "timeframe": "future",
       "tells_edge": true,
       "paragraphs": [
         {
@@ -2018,8 +2065,6 @@ $ uv run scat evidence anonymity --json
     {
       "name": "notes-at-a-chatham-house-session",
       "status": "done",
-      "kind": "scenario",
-      "timeframe": "mixed",
       "tells_edge": true,
       "paragraphs": [
         {
@@ -2240,17 +2285,24 @@ $ uv run scat review --json
 ## scat recurrence
 
 ```text
-usage: scat recurrence [-h] [--root ROOT] [--json]
+usage: scat recurrence [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                       [--kind VALUE]
 
 Show how often each node and edge recurs: for every node the number of narratives whose rows end at it and of stakeholders that reach it; for every edge the number of narratives that tell it and of stakeholders that reach its first end. A count of zero or one is marked a singleton. Writes nothing.
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
-REPL: `scat_tools.recurrence()`
+REPL: `scat_tools.recurrence()`, `scat_tools.recurrence(claim_type="actual")`
 ```
 
 Shows how often each node and edge recurs, so that you see which patterns more than one account supports and which rest on one voice.
@@ -2258,7 +2310,9 @@ Shows how often each node and edge recurs, so that you see which patterns more t
 - For every node page: **narratives**, the number of narratives that have a row ending at it, and **stakeholders**, the number of stakeholders that reach it by the edges of the layered view. A stakeholder counts itself.
 - For every edge: **narratives**, the number of narratives that tell it, and **stakeholders**, the number of stakeholders that reach its first end.
 
-A count of zero or one is marked `(singleton)`: a node page no narrative has a row for has narratives 0, and a node one stakeholder alone reaches has stakeholders 1. A singleton is a place to ask whether more accounts would say the same; it is not a fault. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing. The notebook in the vault template shows the same view.
+A count of zero or one is marked `(singleton)`: a node page no narrative has a row for has narratives 0, and a node one stakeholder alone reaches has stakeholders 1. A singleton is a place to ask whether more accounts would say the same; it is not a fault. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything. The notebook in the vault template shows the same view.
 
 Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that tells no edge, a missing vault folder).
 
@@ -2541,10 +2595,10 @@ Draw a view as an image in columns by layer. Needs the extra `draw`: `pip instal
 
 positional arguments:
   <drawing>
-    fingerprint  Draw a narrative's fingerprint: its nodes and edges in
-                 columns that follow the narrative's kind; with --candidates,
-                 the candidates dashed. Refuses where `scat fingerprint`
-                 would, and then writes nothing.
+    fingerprint  Draw a narrative's fingerprint: its nodes and edges in four
+                 columns, one per layer; with --candidates, the candidates
+                 dashed. Refuses where `scat fingerprint` would, and then
+                 writes nothing.
     layered      Draw the layered view of the narratives named by --narrative
                  or, without it, of every narrative; with --candidates, the
                  candidates dashed. Refuses where `scat layered` would, and
@@ -2560,7 +2614,7 @@ options:
 REPL: `from scat_tools import draw`, then `draw.fingerprint(...)`, `draw.layered(...)` or `draw.trace(...)`
 ```
 
-Draws a view as an image in columns, one for each layer, in layer order, labelled stakeholder, concern, affordance and technology at the top. A fingerprint drawing follows its narrative's kind: an architecture has no stakeholder column, a scenario no technology column, and a narrative with no kind has all four; a note under the drawing says which column is not drawn, why, and how many linked nodes it leaves out. The layered and trace drawings keep all four columns. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node, up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
+Draws a view as an image in columns, one for each layer, in layer order, labelled stakeholder, concern, affordance and technology at the top. Every drawing keeps all four columns, whatever a narrative's marks; `--claim-type` and `--kind` limit the drawing to narratives with one of the values given, and a note under the drawing names the filter and the narratives it left out. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node, up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
 
 Drawing needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the command refuses and says so. The same command gives the same image, byte for byte.
 
@@ -2571,24 +2625,30 @@ Exit codes: 0, or 1 for a refusal.
 ### scat draw fingerprint
 
 ```text
-usage: scat draw fingerprint [-h] [--root ROOT] [--json] [--candidates] --out
-                             FILE
+usage: scat draw fingerprint [-h] [--root ROOT] [--json] [--candidates]
+                             [--claim-type VALUE] [--kind VALUE] --out FILE
                              NARRATIVE
 
-Draw a narrative's fingerprint: its nodes and edges in columns that follow the narrative's kind; with --candidates, the candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.
+Draw a narrative's fingerprint: its nodes and edges in four columns, one per layer; with --candidates, the candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.
 
 positional arguments:
-  NARRATIVE     the narrative's name
+  NARRATIVE           the narrative's name
 
 options:
-  -h, --help    show this help message and exit
-  --root ROOT   the vault folder, the one with scat.toml (default: here)
-  --json        print the result as one JSON document (machine-interface
-                contract), nothing else
-  --candidates  also draw the candidates: pairs the account links that no row
-                joins, dashed
-  --out FILE    the image file to write, ending in `.png` or `.svg` (no
-                default)
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --candidates        also draw the candidates: pairs the account links that
+                      no row joins, dashed
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
+  --out FILE          the image file to write, ending in `.png` or `.svg` (no
+                      default)
 
 REPL: `draw.fingerprint("<narrative>", candidates=True).save("<file>")`
 ```
@@ -2597,7 +2657,8 @@ REPL: `draw.fingerprint("<narrative>", candidates=True).save("<file>")`
 
 ```text
 usage: scat draw layered [-h] [--root ROOT] [--json] [--narrative NARRATIVE]
-                         [--candidates] --out FILE
+                         [--candidates] [--claim-type VALUE] [--kind VALUE]
+                         --out FILE
 
 Draw the layered view of the narratives named by --narrative or, without it, of every narrative; with --candidates, the candidates dashed. Refuses where `scat layered` would, and then writes nothing.
 
@@ -2611,6 +2672,12 @@ options:
                         include this narrative; repeat it for each narrative
   --candidates          also draw the candidates: pairs the account links that
                         no row joins, dashed
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
   --out FILE            the image file to write, ending in `.png` or `.svg`
                         (no default)
 
@@ -2643,7 +2710,7 @@ REPL: `draw.layered().save("<file>")`, `draw.layered(["<narrative>"], candidates
 
 ```text
 usage: scat draw trace [-h] [--root ROOT] [--json] [--direction DIRECTION]
-                       --out FILE
+                       [--claim-type VALUE] [--kind VALUE] --out FILE
                        NODE
 
 Draw what a node reaches: up toward the stakeholders, down toward the technologies, or both, with the node itself in its column. Refuses where `scat trace` would, and then writes nothing.
@@ -2660,6 +2727,12 @@ options:
                         interface contract), nothing else
   --direction DIRECTION
                         up, down or both (default: both)
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
   --out FILE            the image file to write, ending in `.png` or `.svg`
                         (no default)
 

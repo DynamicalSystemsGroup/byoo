@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "The ethnographic loop"
 description: "Ethnographers in online forums feed their analysis back to the community, with tools that keep records but cannot close the loop for them."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-b]]"]
 ---
 

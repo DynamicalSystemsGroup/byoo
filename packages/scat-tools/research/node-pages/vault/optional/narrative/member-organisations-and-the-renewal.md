@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Member organisations and the renewal"
 description: "The community members who sign off the yearly renewal are staff of the member organisations, not the site's posters."
-timeframe: past
+claim_type: actual
 ---
 
 Each year the [[community-members|community members]] who matter for the renewal are the staff of the beneficiary organisations. They do not post at the site. They hold the budget, and they read the yearly report to decide whether the platform is worth its share.

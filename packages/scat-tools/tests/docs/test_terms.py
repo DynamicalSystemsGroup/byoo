@@ -85,7 +85,7 @@ def must_show() -> dict[str, set[str]]:
     return {
         "page type": set(TBOX.page_types),
         "status": set(TBOX.statuses),
-        "value": {v for f in fields if f.key in ("kind", "timeframe") for v in f.value_set or ()},
+        "value": {v for f in fields if f.key in ("kind", "claim_type") for v in f.value_set or ()},
         "edge type": {e.verb for e in TBOX.edge_types.values()},
         "table name": {TBOX.table.heading},
     }
