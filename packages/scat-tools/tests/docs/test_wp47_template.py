@@ -12,6 +12,6 @@ def test_the_template_gives_the_same_answer_on_status(template):
     assert "to `stub` or `draft`" in agents and "Never set a narrative to `done`" in agents
     assert "Never run `uv run scat set-status` at all" not in ide
     assert (
-        "`set-status NAME stub` or `draft` is allowed (A3)" in ide
+        "`uv run scat set-status NAME stub` or `draft` is allowed (A3)" in ide
         and "never run it with `done`" in ide
     )
