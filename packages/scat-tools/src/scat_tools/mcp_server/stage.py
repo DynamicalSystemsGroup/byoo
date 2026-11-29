@@ -487,7 +487,7 @@ async def set_stage_asking(
 
 _SIGNATURE = (
     "`by` is a signature slot: the name the person gave, written by the assistant. It is not proof of "
-    "consent (D-179), so call this only after the person says so."
+    "consent, so call this only after the person says so."
 )
 
 

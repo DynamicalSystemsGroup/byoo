@@ -42,7 +42,7 @@ entries:
   - term: SCAT
     section: core
     definition: >-
-      The method this tool supports: it codes each narrative into four node types, stakeholders, concerns, affordances and technologies.
+      The method this tool supports: coding narratives into four node types.
       The name also nods to scat singing in improvised jazz.
     example: SCAT codes each narrative into its four node types.
     formal: Authored in SCAT
@@ -104,6 +104,25 @@ entries:
       narrative that links no node page is left out of the views and reported until it links one.
     example: The dry-July narrative is a scenario.
     formal: Authored in SCAT, from the coding practice of `ant-rdf`
+  - term: synthesis
+    section: core
+    definition: >-
+      The common patterns found across narratives, drawn out by the coder's judgement.
+      Two things that look different may be the same pattern, and two that sound the same may differ.
+    example: Naming "broken drill" and "cracked saw" as unsafe equipment is a synthesis.
+    formal: Authored in SCAT
+  - term: pattern
+    section: core
+    definition: >-
+      What recurs across narratives, in a node or an edge, under different names.
+    example: Equipment that harms its user is a pattern across the crews' stories.
+    formal: Authored in SCAT
+  - term: abstract and concrete
+    section: core
+    definition: >-
+      A concrete name is what one account said; an abstract one is the pattern it belongs to.
+    example: '"Broken drill" is concrete; "unsafe equipment" is abstract.'
+    formal: Authored in SCAT
   - term: vault
     section: core
     definition: >-
@@ -149,7 +168,7 @@ entries:
   - term: transition
     section: core
     definition: >-
-      A move from one stage to another, forward or backward, made on a person's word.
+      A move from one stage to another, made on a person's word.
       The tool may say a move is open.
     example: "Reading the views sent the project back to code: a backward transition."
     formal: Transition of the lifecycle machine (authored)
@@ -172,7 +191,7 @@ entries:
   - term: coder
     section: core
     definition: >-
-      The person who owns interpretation: reads the field notes, writes and links the narratives, and signs off `done`.
+      The person who owns interpretation and signs off `done`.
       The organiser, who runs the elicitation, may also be the coder.
     example: The coder sees that the farmers never mention price.
     formal: Authored in SCAT
@@ -218,7 +237,7 @@ entries:
   - term: session
     section: plan
     definition: >-
-      A facilitated event at which participants tell the organiser what they know.
+      A facilitated event where participants tell what they know.
       Only that event is called a session here; a run of the chat is called a chat run.
     example: The second session heard from the crew leads.
     formal: ""
@@ -232,7 +251,7 @@ entries:
   - term: consent
     section: plan
     definition: >-
-      The agreement of participants to what is recorded, kept and shared, settled before the first session.
+      Participants' agreement to what is recorded, kept and shared.
     example: Participants gave consent to the notes being kept.
     formal: ""
   - term: attribution mode
@@ -312,7 +331,7 @@ entries:
   - term: reviewing
     section: code
     definition: >-
-      The coder's check that a narrative matches the field notes and that its coding is a correct use of SCAT.
+      The coder's check that a narrative matches the field notes.
       Both are the coder's judgement; the tool checks conformance alongside.
     example: Reviewing found the narrative overstated the crew's concern.
     formal: Authored in SCAT
@@ -382,7 +401,7 @@ entries:
   - term: contributor page
     section: code
     definition: >-
-      A page of type `contributor`, outside the four layers, naming one contributor.
+      A `contributor` page, outside the four layers.
       A narrative's `attributed_to` field links to it. It is not a node.
     example: The narrative's `attributed_to` links to the contributor page for the engineer who told it.
     formal: Authored in SCAT
@@ -431,7 +450,7 @@ entries:
   - term: layered view
     section: analyse
     definition: >-
-      The fingerprints of chosen narratives together, up to the whole vault, drawn as the four layers.
+      The fingerprints of chosen narratives together, drawn as the four layers.
     example: In the layered view, three stakeholders share one concern.
     formal: Layered graph drawing (graph theory)
   - term: trace

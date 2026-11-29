@@ -56,7 +56,9 @@ def test_the_source_tree_reader_finds_the_instance():
 def test_the_packaged_copy_wins_when_present_and_the_source_is_the_fallback(tmp_path, monkeypatch):
     packaged = tmp_path / "lifecycle.md"
     text = (ROOT / "contracts" / "lifecycle.md").read_text(encoding="utf-8")
-    packaged.write_text(text.replace("[check, status, stub, attribution]", "[check, status]"))
+    packaged.write_text(
+        text.replace("[check, status, stub, attribution, index]", "[check, status]")
+    )
     monkeypatch.setattr(guides, "_PACKAGED", packaged)
     monkeypatch.setattr(guides, "_SOURCE", tmp_path / "nowhere.md")
     assert guides._instance_path() == packaged

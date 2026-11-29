@@ -1,5 +1,7 @@
 # Coding paths
 
+Stage: plan. Done by: organiser.
+
 !!! tip "Your next step"
     Pick the path below that fits your data policy and your tools, then open its walkthrough.
 
@@ -15,8 +17,9 @@ tool checks the result and you own the interpretation; the assistant, where ther
 | [An AI IDE](ide.md) | An editor with an agent and a terminal inside it | Copilot in VS Code |
 | [A local LLM](local-llm.md) | A model on your own computer, which you supply | Ollama in Docker |
 
-Each example is an example: another provider of the same kind works the same way, and each walkthrough names its
-provider in one place.
+Each example is an example: another provider of the same kind works the same way, and each page names its provider in
+one place. On the chat path a technical helper sets it up once (Terminal, Colima, Tailscale, building SCATLAB) and the
+organiser works from there.
 
 ## Which path fits
 

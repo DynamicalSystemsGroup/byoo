@@ -57,3 +57,10 @@ def test__scat_old_shape__a_narrative_with_claim_type_is_not_flagged(make_vault)
     )
     report = report_of(make_vault, {"narrative/desk.md": page})
     assert "SCAT-OLD-SHAPE" not in rules_of(report)
+
+
+def test__scat_old_shape__the_timeframe_fix_head_reads_like_the_others(make_vault):
+    page = '---\ntype: narrative\nstatus: draft\ntitle: "Desk"\ntimeframe: past\n---\nAn account.\n'
+    report = report_of(make_vault, {"narrative/desk.md": page})
+    (p,) = [p for p in report.problems if p.rule == "SCAT-OLD-SHAPE"]
+    assert p.fix_data.head is None  # the default head, as every other rule has

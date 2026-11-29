@@ -60,3 +60,30 @@ def test_the_pattern_list_is_the_records():
     record = (ROOT / "acceptance" / "residue-sweep.md").read_text(encoding="utf-8")
     for pid in PATTERNS:
         assert f"| {pid} |" in record
+
+
+SRC_PROGRESS = re.compile(
+    r"\bWP\d+|\bD-\d{2,3}\b|\bUA-[AM]\b|\bso far\b|\bfor now\b|\bTBD\b|\bv0\.1\b"
+)
+
+
+def test_no_progress_talk_in_the_tools_source_or_deploy():
+    """The tools' source and the launcher carry no work-package or decision numbers or progress words."""
+    files = [
+        *sorted((ROOT / "src" / "scat_tools").rglob("*.py")),
+        *sorted((ROOT / "deploy").glob("*")),
+    ]
+    hits = []
+    for f in files:
+        if not f.is_file() or f.suffix in {".png", ".icns"}:
+            continue
+        try:
+            text = f.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        hits += [
+            f"{f.relative_to(ROOT)}: {ln.strip()}"
+            for ln in text.splitlines()
+            if SRC_PROGRESS.search(ln)
+        ]
+    assert not hits, hits[:5]

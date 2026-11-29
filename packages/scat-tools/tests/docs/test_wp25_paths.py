@@ -41,17 +41,16 @@ def _front(name: str) -> dict:
 
 
 def test_r1_nav_shape():
-    section = _entry(_nav(), "Coding paths")
-    assert section[0] == {"Overview": "coding-paths.md"}
-    assert section[1] == {"By hand": "coding.md"}
+    plan = _entry(_nav(), "Plan")
+    assert {"Choosing a coding path": "coding-paths.md"} in plan
+    assert plan[-1] == {"Pros and cons of each path": "path-pros-and-cons.md"}
+    section = _entry(_nav(), "Code")
+    assert section[0] == {"By hand": "coding.md"}
     chatbot = _entry(section, "An AI chatbot")
     assert chatbot == [{"The chat path": "chat-path.md"}, {"Leave no trace": "leave-no-trace.md"}]
-    assert section[3] == {"An AI IDE": "ide.md"}
-    assert section[4] == {"A local LLM": "local-llm.md"}
-    assert section[5] == {
-        "Pros and cons": "path-pros-and-cons.md"
-    }  # last, after the paths it compares
-    assert len(section) == 6
+    assert section[2] == {"An AI IDE": "ide.md"}
+    assert section[3] == {"A local LLM": "local-llm.md"}
+    assert section[4] == {"Norms": "norms.md"}
 
 
 def test_r1_flat_coding_entries_are_gone():
@@ -63,7 +62,8 @@ def test_r1_flat_coding_entries_are_gone():
 def test_r1_facilitating_opens_with_narratives():
     if not (DOCS / "narratives.md").exists():
         pytest.skip("docs/narratives.md has not landed")
-    assert _entry(_nav(), "Facilitating")[0] == {"Narratives": "narratives.md"}
+    entries = _entry(_nav(), "Capture")
+    assert entries[0] == "capture/index.md" and entries[1] == {"Narratives": "narratives.md"}
 
 
 @pytest.mark.parametrize("name", sorted(WALKTHROUGHS))
@@ -140,8 +140,8 @@ def test_r5_planning_has_a_heading_per_event_kind(kind):
     assert re.search(rf"(?mi)^#{{2,3}} .*{re.escape(kind)}", _planning())
 
 
-@pytest.mark.parametrize("topic", ["field notes", "compil"])
-def test_r5_planning_has_field_notes_and_compiling_sections(topic):
+@pytest.mark.parametrize("topic", ["field notes"])
+def test_r5_planning_has_a_field_notes_section(topic):
     if not _planning_landed():
         pytest.skip("planning.md has not been rewritten")
     assert re.search(rf"(?mi)^#{{2,3}} .*{topic}", _planning())

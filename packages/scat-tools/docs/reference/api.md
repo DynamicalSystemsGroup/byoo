@@ -848,7 +848,7 @@ uv run scat set-stage --to synthesise --by "Ada Lovelace"
 merge(a, b, *, plan=False, root=".")
 ```
 
-Makes node page `a` into node page `b`, two pages of one type, so that there is one node: every link to `a` in the narratives and node pages becomes a link to `b`, the `node` of each link page that names `a` names `b`, and `a`'s page is removed. No text is moved: `a`'s body is not copied (git keeps the history of its page), `b`'s body and description are unchanged, and no link page is made. `a`'s description is dropped (`b` keeps its own, with its status and other fields). It refuses a pair of different types, a page that is not a node page, a contributor page that links `a`, and a merge that would give a narrative two rows for one edge; with `plan=True` it writes nothing.
+Makes node page `a` into node page `b`, two pages of one type, so that there is one node: every link to `a` in the narratives and node pages becomes a link to `b`, the `node` of each link page that names `a` names `b`, and `a`'s page is removed. No text is moved: `a`'s body is not copied (git keeps the history of its page), `b`'s body and description are unchanged, and no link page is made. `a`'s description is dropped (`b` keeps its own, with its status and other fields). It refuses a pair of different types, a page that is not a node page, and a contributor page that links `a`. Two rows of one narrative that would tell one edge become one row, their notes joined by `; `; with `plan=True` it writes nothing.
 
 | Parameter | Meaning |
 |---|---|
@@ -857,7 +857,7 @@ Makes node page `a` into node page `b`, two pages of one type, so that there is 
 | `plan` | `True` shows what the merge would do and writes nothing. The default applies it. |
 | `root` | The vault folder. |
 
-The whole result is built in a temporary copy of the vault first, and written only when the copy passes the check with no new error, holds no link to `a`, and gives the graph the vault had, with `a` called `b`. A narrative that is `done` stays `done`; `done_narratives` lists each one whose text changed. It refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page whose body links `a` (a merge never writes a contributor page), an error in a page it reads, and a narrative that would end with two rows for one edge (both rows are listed). The [CLI reference](cli.md#scat-merge) says how each kind of link is rewritten.
+The whole result is built in a temporary copy of the vault first, and written only when the copy passes the check with no new error, holds no link to `a`, and gives the graph the vault had, with `a` called `b`. A narrative that is `done` stays `done`; `done_narratives` lists each one whose text changed. It refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page whose body links `a` (a merge never writes a contributor page), and an error in a page it reads. The [CLI reference](cli.md#scat-merge) says how each kind of link is rewritten.
 
 === "Python"
 
@@ -1037,8 +1037,8 @@ The returned `WhereUsed` has `node`, `node_type` and `pages` (each with `file`, 
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
     note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
-    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart
-    note: the vault's cap for stakeholder pages is 6 and it has 3; a new stakeholder page makes 4
+    note: merge and rename keep done narratives done; to edit a done narrative by hand, set it to draft first: false-start-and-clean-restart
+    note: the vault's cap for stakeholder pages: cap 6, now 3
     ```
 
 === "CLI"

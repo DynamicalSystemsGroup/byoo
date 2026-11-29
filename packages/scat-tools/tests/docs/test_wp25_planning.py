@@ -11,7 +11,6 @@ HEADINGS = (
     "An in-person meetup",
     "A multi-day workshop",
     "Who takes field notes",
-    "Compiling several sets of field notes",
 )
 
 

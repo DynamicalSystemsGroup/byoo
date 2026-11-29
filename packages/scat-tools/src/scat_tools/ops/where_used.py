@@ -125,15 +125,14 @@ def where_used(a: str, *, root: str | Path = ".") -> Result:
     done = [p.name for p in out if p.type == NARRATIVE and p.status == "done"]
     if done:
         notes.append(
-            "narratives that are `done` are yours to reopen before you edit them: "
+            "merge and rename keep done narratives done; to edit a done narrative by hand, set it to draft first: "
             + ", ".join(done)
         )
     cap = vault.config.caps.get(page.type)
     if cap is not None:
         have = len(vault.of_type(page.type))
         notes.append(
-            f"the vault's cap for {page.type} pages is {cap} and it has {have}; a new {page.type} page makes "
-            f"{have + 1}"
+            f"the vault's cap for {page.type} pages: cap {cap}, now {have}"
             + (
                 "; the check warns when a layer is over its cap, a planning figure"
                 if have + 1 > cap

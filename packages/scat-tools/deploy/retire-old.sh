@@ -6,7 +6,7 @@
 # its state folder are removed. The remembered vault moves over, so the first start of the new app asks nothing new.
 # Every step is safe when its target is not there. Nothing here prints or asks: an upgrade shows only the new name.
 #
-# This is the one place outside the history paths that names the earlier app, repositories and package (WP37-R1).
+# This is the one place outside the history paths that names the earlier app, repositories and package.
 # From scatlab.sh it uses: STATE, DOCKER, TAILSCALE, SECURITY, CAFFEINATE, have.
 # Settings for tests: SCATLAB_OLD_HOME (the earlier state folder), SCATLAB_OLD_APP (the earlier app's path).
 

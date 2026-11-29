@@ -34,16 +34,30 @@ def link_targets_left(root, name):
     ]
 
 
-def test_the_duplicate_row_seed_is_refused_and_writes_nothing(vault):
-    before = tree(vault)
-    for plan in (True, False):
-        r = scat_tools.merge(*DUPLICATE_SEED, plan=plan, root=vault)
-        assert not r.ok and r.mode
-        why = " ".join(x.why for x in r.refused)
-        assert "two rows tell one edge" in why
-        assert "[[weekly-digest]]" in why and "[[digest-email]]" in why  # both rows are listed
-        assert "line " in why
-        assert tree(vault) == before
+def test_two_rows_for_one_edge_become_one_row_with_the_notes_joined(vault):
+    path = vault / "narrative" / "weekly-digest-trial.md"
+    plan = scat_tools.merge(*DUPLICATE_SEED, plan=True, root=vault)
+    assert plan.ok and any("tell one edge" in n and "joined by `; `" in n for n in plan.notes)
+    assert "tell one edge" in "\n".join(plan.lines())
+    r = scat_tools.merge(*DUPLICATE_SEED, root=vault)
+    assert r.ok, str(r)
+    rows = [
+        x for x in path.read_text().splitlines() if x.startswith("| [[members-lose-the-thread]]")
+    ]
+    assert len(rows) == 1
+    assert "Posted to the forum.; Sent to the inbox." in rows[0]
+    assert not scat_tools.check(root=vault).errors
+
+
+def test_an_empty_note_is_dropped_when_rows_are_joined(vault):
+    path = vault / "narrative" / "weekly-digest-trial.md"
+    text = path.read_text().replace("| Posted to the forum. |", "| |")
+    path.write_text(text)
+    assert scat_tools.merge(*DUPLICATE_SEED, root=vault).ok
+    rows = [
+        x for x in path.read_text().splitlines() if x.startswith("| [[members-lose-the-thread]]")
+    ]
+    assert len(rows) == 1 and rows[0].endswith("| Sent to the inbox. |")
 
 
 def test_a_clean_merge_in_every_mode(vault):
@@ -99,10 +113,12 @@ def test_the_range_vault(tmp_path):
     assert not scat_tools.check(root=root).errors
     assert_graph_equal(g0, root, a, b)
     assert link_targets_left(root, a) == []
-    # and the pair that would make a duplicate row is refused with nothing written
-    before = tree(root)
-    bad = scat_tools.merge("obsidian", "telescope", root=root)
-    assert not bad.ok and tree(root) == before
+    # and the pair that would make a duplicate row joins the two rows in a `done` narrative
+    g1 = scat_tools.load(root)
+    joined = scat_tools.merge("obsidian", "telescope", root=root)
+    assert joined.ok and joined.done_narratives == ("ethnographic-loop",)
+    assert not scat_tools.check(root=root).errors
+    assert_graph_equal(g1, root, "obsidian", "telescope")
 
 
 @pytest.mark.parametrize("mode", ["optional", "required"])
@@ -470,9 +486,12 @@ def test_a_failure_while_putting_back_does_not_escape(tmp_path, monkeypatch):
     assert not r.ok and "could not write" in str(r) and "could not be put back" in str(r)
 
 
-def test_a_duplicate_in_a_done_narrative_says_the_coder_reopens_it(tmp_path):
+def test_a_duplicate_in_a_done_narrative_is_joined_and_stays_done(tmp_path):
     root = copy_of("disallowed", tmp_path)
     r = scat_tools.merge("ethnographers", "ethics-committees", root=root)
-    done = [x for x in r.refused if "consent-and-ethics-gate" in x.subject]
-    assert done and "`done`" in done[0].fix and "set-status" in done[0].fix
-    assert "then delete one of the two rows" in done[0].fix
+    assert r.ok, str(r)
+    assert "consent-and-ethics-gate" in r.done_narratives
+    assert {n.name: n.status for n in scat_tools.load(root).narratives}[
+        "consent-and-ethics-gate"
+    ] == "done"
+    assert any("consent-and-ethics-gate" in n and "tell one edge" in n for n in r.notes)

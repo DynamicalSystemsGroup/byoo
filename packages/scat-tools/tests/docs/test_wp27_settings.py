@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 DOCS = Path(__file__).resolve().parents[2] / "docs"
-PHRASE = "set up your tools"
+PHRASE = "setup person"
 
 
 def section(text: str, heading: str) -> str:
@@ -18,7 +18,9 @@ def test_planning_and_chat_path_say_who_changes_a_setting():
         text = (DOCS / name).read_text(encoding="utf-8")
         sentences = re.split(r"(?<=[.;])\s+", text)
         assert any(
-            PHRASE in s and re.search(r"chang(e|es|ed)\b|raise", s) and re.search(r"cap|setting", s)
+            PHRASE in s
+            and re.search(r"chang(e|es|ed)\b|raise|writes", s)
+            and re.search(r"cap|setting", s)
             for s in sentences
         ), name
 
