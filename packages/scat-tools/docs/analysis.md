@@ -1,9 +1,11 @@
 # Analysis
 
+Stage: analyse. Done by: analyst.
+
 !!! tip "Your next step"
     In your vault folder, run `uv run jupyter lab analysis.ipynb`, then choose **Run**, then **Run All Cells**.
 
-A **view** is a purposeful picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a stakeholder or an architecture is better.
+Analysis reads the abstract patterns the coding made from many concrete accounts; it asks nobody for more detail. A **view** is a picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a stakeholder or an architecture is better.
 
 ## Before you trust a view
 
@@ -24,13 +26,13 @@ The picture hides two things, and the view shows each. **Orphans:** a node page 
 
 **Trace.** What does this node reach? Following edges up goes toward stakeholders, down toward technologies. It does not say how strongly a node depends on what it reaches.
 
-Two more views serve the node pages. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding.
+Two more views serve the node pages, and are the coder's in the synthesise stage. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding.
 
 **Recurrence.** What shows up again? `scat recurrence` gives, for every node, how many narratives have a row that ends at it and how many stakeholders reach it, and for every edge how many narratives tell it and how many stakeholders reach its first end. A count of zero or one is marked a singleton: one account, one voice, or none. A singleton is a place to ask whether more accounts would say the same, not a fault; a node that recurs across narratives and stakeholders is a pattern the page can rest on.
 
 ## The notebook
 
-The vault template holds `analysis.ipynb` at its root. It shows each view with a short paragraph and exports the three edge tables. Its tools are already installed: the one setup command, `uv sync`, installs JupyterLab and what the notebook needs, so there is nothing more to install. Run it from your vault folder, in Terminal:
+The vault template holds `analysis.ipynb` at its root. It shows each view with a short paragraph and exports the three edge tables. `uv sync` has installed what it needs. Run it from your vault folder, in Terminal:
 
 ```text
 uv run jupyter lab analysis.ipynb
@@ -38,14 +40,14 @@ uv run jupyter lab analysis.ipynb
 
 JupyterLab opens the notebook in your browser and keeps running in Terminal until you press Control and C there. In the browser, choose **Run**, then **Run All Cells**, then read. A cell that stops with an `AssertionError` means the picture and the pages disagree: run `uv run scat check`. If the browser does not open, copy the address that starts `http://localhost:` from Terminal into it.
 
-To get the finished notebook as a page to read, with no browser tab to keep open, run it from Terminal:
+For the finished notebook as a page to read:
 
 ```text
 uv run jupyter nbconvert --to html --execute analysis.ipynb --output-dir executed
 open executed/analysis.html
 ```
 
-The first command runs every cell and writes `executed/analysis.html`; the second opens it. The `executed` folder is ignored by git, as is `exports`, where the edge tables are written.
+`executed` and `exports` (the edge tables) are ignored by git.
 
 The same views are one call away in the REPL and one command away on the CLI:
 
@@ -58,7 +60,7 @@ scat_tools.layered()
 scat_tools.trace("anonymity", "up")
 ```
 
-The command line holds the stage as the server does: the views are the work of the `analyse` stage (`code` and `report` offer them too). From a new vault, in `plan`, move the project there in the order the stages list (each move is refused when the project is already in that stage):
+The views are the work of the `analyse` stage (`code` and `report` offer them too). Check the stage with `uv run scat which-stage`. To move on, run `uv run scat set-stage --to <stage> --by <name>`. From a new vault, in `plan`, three moves reach `analyse`:
 
 ```bash
 uv run scat set-stage --to code --by "Your Name"
@@ -74,11 +76,9 @@ uv run scat trace anonymity --direction up
 uv run scat export-edges --out exports
 ```
 
-A view's data is the same in the notebook, the CLI and in chat.
-
 ## Drawings
 
-Drawings need the extra `draw`: `pip install "scat-tools[draw]"`. In the vault template it is already installed.
+The vault template has what drawings need installed.
 
 ```python
 from scat_tools import draw
@@ -99,9 +99,7 @@ In chat, the tools `fingerprint`, `layered` and `trace` each take `output`: `tab
 
 ### When the assistant cannot see the drawing
 
-Not every assistant's model receives the picture. In claude.ai the model received it in the recorded run; in inference.coop's chat you see the PNG and its default
-model received nothing from it (see [Pros and cons](path-pros-and-cons.md#what-the-model-sees-in-a-drawing)). If you are not sure,
-ask it whether it can view the images. Then choose by what you need:
+Not every assistant's model receives the picture. See [Pros and cons](path-pros-and-cons.md#what-the-model-sees-in-a-drawing); if unsure, ask the assistant whether it can view images. Then choose by what you need:
 
 - **The table.** `output` `table` (the default) gives every node and edge the drawing shows, as text. Ask for it when the
   model is to read or check the result, since a drawing is only the table's picture.
@@ -109,8 +107,6 @@ ask it whether it can view the images. Then choose by what you need:
 - **Both.** `output` `both` gives the picture for you and the table for the model, from one query, so they agree.
 - **SVG.** `format` svg returns the plot as text, which a model reads as structure: which node, which line. Saved, it is a figure you can open.
 - **PNG.** The default `format`. Use it to show a drawing to a person; it is the one to look at.
-
-Show with PNG; use SVG to save a drawing or for a model to read as structure.
 
 ## Where next
 

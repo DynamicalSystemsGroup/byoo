@@ -1,9 +1,11 @@
 # Facilitating scenarios
 
+Stage: capture. Done by: facilitator.
+
 !!! tip "Your next step"
     Open the session with the participation terms, then ask the first stakeholder for a story that starts at a concrete moment.
 
-A scenario is a [narrative](narratives.md) about people doing things in a situation, over time. As a heuristic it tells you what to ask, a story from a concrete moment, and where to put what you hear: under the stakeholder it comes from. You run the session, ask the questions and say whose turn it is. A note-taker writes. Nothing is ranked, voted on or settled.
+A scenario is a [narrative](narratives.md) about people doing things in a situation, over time. You run the session, ask the questions and say whose turn it is; a note-taker writes. Nothing is ranked, voted on or settled.
 
 ## Before you start
 
@@ -15,11 +17,11 @@ A scenario is a [narrative](narratives.md) about people doing things in a situat
 - **Yes, and.** Write down what is offered, as offered, and ask a question that adds to it. It means you accept the account, not that you agree with it. If something seems wrong, do not correct or rank it; ask what it adds.
 - **From this perspective.** Place every contribution in its stakeholder: "from where the operators sit, ...". The stakeholder names below are examples; use your own.
 
-Scenarios are behavioural. When a tool comes up, ask what it let people do or stopped them doing. That is an affordance. Do not ask how the tool works.
+When a tool comes up, ask what it let people do or stopped them doing, not how it works.
 
-Take what actually happens in one block and what people only conjecture in another: see [Facilitating claim type](facilitate-claim-type.md). The scenario and architecture lenses guide what you ask; a narrative cannot be forced into either.
+Take what actually happens in one block and what people only conjecture in another: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either lens.
 
-## The stages
+## The session
 
 **1. Opening.** Say the participation terms for your vault's [attribution mode](planning.md#choose-the-attribution-mode). Say that today is for stories, and that two stories of one moment can differ. The worked example's mode is `disallowed`:
 
@@ -58,12 +60,8 @@ The note-taker writes what was done in order, each thing a tool let people do or
 - A stakeholder that stays quiet: write "no account offered". That is a gap, not agreement.
 - Someone talked over: "Yes, and we haven't yet heard what that looks like from your side."
 
-## Actual or hypothetical, one at a time
-
-Each scenario is told as what actually happens or what could happen. [Facilitating claim type](facilitate-claim-type.md) shows how to tell them apart and keep them in separate blocks.
-
 ## Where next
 
 - [Facilitating architectures](facilitate-architectures.md), the same session for designs.
-- [Facilitating claim type](facilitate-claim-type.md).
+- [Facilitating claim type](facilitate-claim-type.md), for what actually happens and what could.
 - [Coding](coding.md), once the notes are taken.

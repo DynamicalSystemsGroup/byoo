@@ -72,16 +72,18 @@ pages are written for that.
 
 ## The journey
 
-Four stages, one page each. The first time through, take them in order, from the top.
+Six stages, each done by a role ([Roles](roles.md)). The first time through, take them in order, from the top.
 
 | Stage | What you do | Page |
 | --- | --- | --- |
-| Plan | Decide which sessions collect scenarios and which collect architectures, who takes part, and how stakeholders are formed. | [Planning](planning.md) |
-| Capture | During the event, take field notes and write each account as a narrative. | [Facilitating scenarios](facilitate-scenarios.md) and [Facilitating architectures](facilitate-architectures.md) |
-| Code | Afterwards, link the nodes each narrative names and record the edges it tells, fixing each problem from its message. | [Coding](coding.md) |
-| Finish | Reach a clean check, commit, and explore the result in Obsidian. | [Coding](coding.md) |
+| Plan | Set the terms, make your vault, decide the sessions, the participants and the caps. | [Planning](planning.md) |
+| Capture | At each event, take field notes. | [Narratives](narratives.md) |
+| Code | Link the nodes each narrative names and record the edges it tells. | [Coding](coding.md) |
+| Synthesise | Find what is the same under different names, and make it one node. | [Synthesis](synthesis.md) |
+| Analyse | Read the views of the finished model. | [Analysis](analysis.md) |
+| Report | Reach a clean check, tag the version and write the report. | [Hand over and report](report.md) |
 
-Before the first stage you set up your own private vault: that is [Getting started](getting-started.md). To try SCAT alone first, on your own notes and in one sitting, follow [the solo trial](getting-started.md#the-solo-trial): set up, code one narrative, see its fingerprint and set it `done`. When you
+Within the first stage you set up your own private vault: that is [Getting started](getting-started.md). To try SCAT alone first, on your own notes and in one sitting, follow [the solo trial](getting-started.md#the-solo-trial): set up, code one narrative, see its fingerprint and set it `done`. When you
 need the exact form of a command, the reference has it: the [Python API](reference/api.md) and the
 [CLI](reference/cli.md).
 
@@ -91,7 +93,7 @@ This documentation lives at <https://dynamicalsystemsgroup.github.io/scat-tools/
 
 Take it from the top:
 
-- [The flow](flow.md): the whole journey, step by step.
+- [The flow](flow.md): the whole journey, stage by stage.
 - [Getting started](getting-started.md): create your private repository and run your first check.
 - [The solo trial](getting-started.md#the-solo-trial): try it alone on your own notes, in one sitting.
 - [Coding paths](coding-paths.md): code by hand, with a chat, in an IDE, or with a local model.

@@ -43,26 +43,32 @@ markdown_extensions:
 nav:
   - Home: index.md
   - The flow: flow.md
-  - Data, rights and consent: data-and-consent.md
-  - Getting started: getting-started.md
-  - Planning: planning.md
   - Roles: roles.md
-  - Facilitating:
+  - Plan:
+      - Planning: planning.md
+      - Data, rights and consent: data-and-consent.md
+      - Getting started: getting-started.md
+      - Choosing a coding path: coding-paths.md
+      - Pros and cons of each path: path-pros-and-cons.md
+  - Capture:
       - Narratives: narratives.md
       - Scenarios: facilitate-scenarios.md
       - Architectures: facilitate-architectures.md
       - Claim type: facilitate-claim-type.md
-  - Coding paths:
-      - Overview: coding-paths.md
+  - Code:
       - By hand: coding.md
       - An AI chatbot:
           - The chat path: chat-path.md
           - Leave no trace: leave-no-trace.md
       - An AI IDE: ide.md
       - A local LLM: local-llm.md
-      - Pros and cons: path-pros-and-cons.md
-  - Norms: norms.md
-  - Analysis: analysis.md
+      - Norms: norms.md
+  - Synthesise:
+      - Synthesis: synthesis.md
+  - Analyse:
+      - Analysis: analysis.md
+  - Report:
+      - Hand over and report: report.md
   - Reference:
       - Python API: reference/api.md
       - CLI: reference/cli.md

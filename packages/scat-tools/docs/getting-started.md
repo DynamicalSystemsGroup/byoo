@@ -1,7 +1,9 @@
 # Getting started
 
+Stage: plan. Done by: setup person.
+
 !!! tip "Your next step"
-    Create your private repository from the template (step 1 below).
+    Create your private repository from the template, as the next section shows.
 
 ## Before you start
 
@@ -9,11 +11,11 @@
 - Terminal. Open it from Applications, then Utilities. Type every command below in Terminal, one at a time, and press
   Return after each.
 - [Obsidian](https://obsidian.md), the app you will read the vault in. It is free to install.
-- To code in a chat window instead of Terminal, make the repository as step 1 shows, then follow the [chat path](chat-path.md).
+- To code in a chat window instead of Terminal, make the repository as the next section shows, then follow the [chat path](chat-path.md).
 
-SCAT stands for Stakeholders, Concerns, Affordances and Technologies: the four node types your notes are coded into. If you have not read what that means, start at the [home page](index.md).
+If you have not read what SCAT is, start at the [home page](index.md).
 
-## 1. Create your private repository
+## Create your private repository
 
 Your discussions are your data, so make your repository **private**. A private repository can be seen only by you and
 the people you invite. A public one can be read by anyone on the internet, and your notes are about real groups of
@@ -64,7 +66,7 @@ You should see `scat.toml` in the list, with folders such as `concern` and `narr
     git checkout dev
     ```
 
-## 2. Install what you need
+## Install what you need
 
 You need `git` (you used it above; macOS offers to install it the first time you run it) and `uv`, a tool that
 installs the right Python and the SCAT tools for you. Install `uv` once:
@@ -87,7 +89,7 @@ Run the one setup command. It downloads Python and the SCAT tools from the inter
 uv sync
 ```
 
-## 3. Run your first check
+## Run your first check
 
 Every `uv sync` and `uv run` command in these pages runs inside your vault folder (`my-vault`). If a command misbehaves, check first that Terminal is in that folder.
 
@@ -115,116 +117,57 @@ concern with a link to the other; the tool gives it no meaning.
 
 Run the check again after every change you make.
 
-### The same check in the Python REPL
+The Python REPL (`uv run python`) does the same check: `import scat_tools`, then `scat_tools.check()`. Every `scat` command has a twin there; the [reference](reference/cli.md) lists them.
 
-Prefer working interactively? The REPL (a Python session where you type one line at a time) does the same check.
-Start it with `uv run python`. The prompt changes to `>>>`. Type the lines below one at a time, and the result prints beneath them. Type `exit()` to leave.
-
-```python
-import scat_tools
-scat_tools.check()
-```
-
-It prints the same text as `uv run scat check`:
-
-```text
-attribution mode: disallowed
-no problems
-```
- Every `scat` command has a twin in the REPL; the
-[reference](reference/cli.md) lists them.
-
-### Two things the tools do that may surprise you
+### Settings and stages
 
 `scat.toml` is required. It sits in the vault folder and holds the vault's settings: `attribution`, the vault's attribution mode (`required`, `optional` or `disallowed`), and the `[caps]` table, the most nodes the plan expects in each layer (`stakeholder`, `concern`, `affordance` and `technology`). The template sets the mode to
 `disallowed` and the caps to 6, 12, 12 and 12; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. A cap is an upper bound and a planning figure, never a target, and a layer over its cap gets a warning, not an error. The person who set up your tools changes these settings (you, if you set them up
-yourself). If the mode is missing, the check reports an error (`SCAT-MODE-CONFIG`), and so it does for a cap that is not a whole number of 1 or more (`SCAT-CAP-CONFIG`). If the whole file is missing, you are probably in the wrong folder, or the file
-was deleted. In a wrong (empty) folder the check ends with `1 error, 0 warnings`:
+yourself). A missing mode or a bad cap is an error; a missing file means you are in the wrong folder, so `cd` into your vault.
 
-```text
-attribution mode: not declared
-error [SCAT-CAP-CONFIG] scat.toml field `caps.stakeholder`: the file is missing
-  Fix (the coder writes the part marked (author)): add the line `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has 0 stakeholder pages now)
-1 error, 0 warnings
-```
+The project is in one **stage** at a time, and each `scat` command works only in the stages that offer it. The template starts in `plan`. `uv run scat which-stage` says the stage, and `uv run scat set-stage --to STAGE --by "Your Name"` moves it, to a stage the current one lists. [Coding](coding.md) says which stage offers what.
 
-Do not run `scat index` to fix this: it would write five files into the wrong folder. `cd` into your vault folder instead.
+`scat index` writes only the index pages that are missing, in the `index` folder; the template holds them all, so on the example every line says `unchanged`. It is the coder's, to run after coding.
 
-If your vault still has a `group/` folder, run `uv run scat migrate-stakeholder` once. It renames the folder, the page types, the index file and the cap setting, and changes nothing else. The [CLI reference](reference/cli.md#scat-migrate-stakeholder) has the details.
-
-The project is in one **stage** at a time, and each `scat` command works only in the stages that offer it; the others are refused, nothing is changed, and the refusal says how to move on. The template starts in `plan`. `uv run scat which-stage` says the stage, and `uv run scat set-stage --to STAGE --by "Your Name"` moves it, to a stage the current one lists. [Coding](coding.md) says which stage offers what.
-
-`scat index` writes the index pages, one Obsidian Base for each type, in the `index` folder, and only the ones that are missing. It never rewrites one. The template already holds all five, so on the untouched example every line says `unchanged`, and that is correct:
-
-Writing the index pages belongs to the `code` stage, so move the project there first:
-
-```bash
-uv run scat set-stage --to code --by "Your Name"
-uv run scat index
-```
-
-```text
-unchanged index/stakeholder.base
-unchanged index/concern.base
-unchanged index/affordance.base
-unchanged index/technology.base
-unchanged index/narrative.base
-```
-
-## 4. Open the vault in Obsidian
+## Open the vault in Obsidian
 
 Open Obsidian (version 1.9 or later, which the index pages need), choose **Open folder as vault**, and pick your
 folder (`my-vault`). Open a page in the `narrative` folder and click its links: you are walking the graph. Open a file in
 the `index` folder to see every page of one type. Create pages with `scat stub`.
 [Coding](coding.md#where-narratives-and-their-edges-come-from) says more.
 
-## 5. Start your own content
+## Start your own content
 
-The example is only there to show you the shape. You will use it as a pattern while you plan, then remove it from your
-own vault before you code your own notes. Do this step **before you add any page of your own**. Do not do it yet if
-you want the example open while you read the other guides. You can remove it at any time.
+Stage: code. Done by: coder.
 
-When you are ready, type these commands in your vault folder. The first deletes the example page folders and keeps
-`index`, whose Bases read whatever pages the vault holds. The second checks:
+The example only shows the shape. Remove it before you add any page of your own; keep it while you want it open beside the other guides. In your vault folder, the first command deletes the example page folders and keeps `index`. The second checks:
 
 ```text
 git rm -r affordance concern stakeholder narrative technology
 uv run scat check
 ```
 
-`scat check` then prints:
+A clean check prints `attribution mode: disallowed`, then `no problems`. Narratives of your own stay where they are; each draft gets a `SCAT-FIELD` warning, which does not block you.
 
-```text
-attribution mode: disallowed
-no problems
-```
-
-If you already added narratives of your own, `git rm` leaves them where they are, and `scat check` prints a
-`SCAT-FIELD` warning for each of those pages that is still a draft, then `0 errors` and the number of warnings. That is correct: warnings do not block you.
-
-`git rm` has already staged the removal of the example pages. Save it as a commit, so your vault keeps the change. `git commit` saves what is staged, and nothing else, so pages and files of your own are not swept in:
+`git rm` has staged the removal. Save it as a commit; `git commit` saves what is staged and nothing else:
 
 ```text
 git commit -m "Remove the example"
 ```
 
-Your vault now holds no example pages. The five folders went with them, so `narrative` and the others are not there
-to list: each comes back when the first stub of its type is made. You do not write the folders or pages for your own content by hand. The tools
-create each one as a stub, as you will see in the [coding guide](coding.md).
+Each folder comes back when the first stub of its type is made. The tools create every folder and page as a stub; you do not write them by hand ([Coding](coding.md)).
 
 ## The solo trial
+
+Stage: code. Done by: coder.
 
 Try SCAT alone, on your own notes, before you plan an event with others. The trial fits in one sitting. By the end,
 one narrative is coded, you have seen its fingerprint, and it is `done`. Nothing leaves your private repository.
 
 The commands below show your names in capitals: `NARRATIVE`, `STAKEHOLDER`, `CONCERN` and `AFFORDANCE`. Replace each with a
-name of your own before you run the line. The pages and outputs show a made-up account, `saturday-at-the-tool-library`,
-a Saturday at a community tool library, so you can see what each step looks like. A name is lower-case letters,
-digits and single hyphens, so a command run with a capitalised name is refused and nothing is written. Your vault's stakeholders stay within the cap that `scat.toml` sets (6 in the
-template; a layer over its cap gets a warning), so name a broad stakeholder such as `workshop-participants`, never a person.
+name of your own: lower-case letters, digits and single hyphens. The pages and outputs show a made-up account, `saturday-at-the-tool-library`. Name a broad stakeholder such as `workshop-participants`, never a person.
 
-**1. Set up.** Do steps 1 to 5 above: create your private repository, run `uv sync`, run `uv run scat check`, open the
-folder in Obsidian, and remove the example. The project must be in the `code` stage, which `uv run scat which-stage` shows; if it is still in `plan`, run `uv run scat set-stage --to code --by "Your Name"`. Stay in your vault folder in Terminal for everything below.
+**1. Set up.** Complete the sections above, including removing the example. The project must be in the `code` stage, which `uv run scat which-stage` shows; if it is in `plan`, run `uv run scat set-stage --to code --by "Your Name"`. Stay in your vault folder.
 
 **2. Make the page for your narrative.** One command makes the empty page:
 
@@ -233,7 +176,7 @@ uv run scat stub NARRATIVE --type narrative
 ```
 
 For the made-up account it prints `created narrative/saturday-at-the-tool-library.md`. Yours prints your name in its place.
-The `narrative` folder did not exist after step 5, and this command makes it.
+This command makes the `narrative` folder.
 
 **3. Write the account.** Open that page in Obsidian and write one account from your notes, as it was told, under the
 front matter. Set `kind` to `scenario`, set `claim_type` to `actual`, set `status` to `draft` and add a one-sentence
@@ -269,7 +212,7 @@ The made-up account's two edges are `workshop-participants` holds `tools-come-ba
 Each prints `created ...`, `changed ...` and a `note:` line saying which row it added. Then, in Obsidian, link each
 name where the account says it, as `[[workshop-participants|Workshop participants]]`,
 `[[tools-come-back-in-good-order|tools must come back in good order]]` and `[[sign-out-sheet|The sign-out sheet]]`.
-[Coding](coding.md#4-link-the-names) shows the page with its links. Then check:
+[Coding](coding.md#link-the-names) shows the page with its links. Then check:
 
 ```text
 uv run scat check
@@ -330,7 +273,7 @@ git commit -m "My first narrative"
 `git add .` stages everything in the folder that git does not ignore, so it also stages a drawing such as `fingerprint.png` and a plan file if you have one, not only your pages. To leave one out, name the files you want instead (`git add narrative stakeholder concern affordance`) or list the file in `.gitignore`. To keep one, do nothing: it goes into the commit with the rest. Run `git status` first to see which files are in.
 
 That is the solo trial. If it worked, plan your first event in [Planning](planning.md), or code more notes with
-[Coding](coding.md). To hand the finished vault over, see [Lock a version](coding.md#lock-a-version).
+[Coding](coding.md). To hand the finished vault over, see [Lock a version](report.md#lock-a-version).
 
 ## Where next
 

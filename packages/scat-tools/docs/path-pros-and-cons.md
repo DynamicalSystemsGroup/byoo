@@ -1,7 +1,9 @@
 # Pros and cons of each path
 
+Stage: plan. Done by: organiser.
+
 !!! tip "Your next step"
-    Read the row for each path that fits your data policy, then open its walkthrough from [Coding paths](coding-paths.md).
+    Read the row for each path that fits your data policy, then open its page from [Coding paths](coding-paths.md).
 
 Every path gives the same result: the same nodes, edges and checks, and you own the interpretation. The paths differ
 in what leaves your computer, how much there is to set up, and what stops an assistant from writing what only the
@@ -22,10 +24,9 @@ write others: a narrative's text, a node page's body, and `status: done`. An ass
 
 ## What the model sees in a drawing
 
-A drawing is made for you to look at. Whether the assistant's model can look at it too depends on the path. Each
-path's list below has a **Drawings** line. Where a line says what a model received, it says what a recorded run showed; the IDE and local LLM lines say what the tool returns, since the client decides what
-its model does with it. Whatever the path, a model that cannot see the picture can read the same drawing as a table or
-as SVG text: ask for `output` `table` or `both`, or for `format` svg. See [Analysis](analysis.md#drawings).
+Whether the assistant's model can look at a drawing depends on the path; each list below has a **Drawings** line. A
+model that cannot see the picture can read the same drawing as a table or as SVG text: ask for `output` `table` or
+`both`, or for `format` svg. See [Analysis](analysis.md#drawings).
 
 ## By hand
 
@@ -39,14 +40,13 @@ as SVG text: ask for `output` `table` or `both`, or for `format` svg. See [Analy
 
 - **Pros:** you code in a chat window, with no terminal (setting up, in [Install once](chat-path.md#install-once),
   uses one); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
-- **Cons:** what you share in the chat, such as field notes and narrative text, goes to the chat's provider, so your
-  data policy has to allow it; the most setup of any path (SCATLAB, a container runtime, Tailscale); the server's
+- **Cons:** a technical helper sets the chat path up once (Terminal, Colima, Tailscale, building SCATLAB) and the
+  organiser works from there; what you share in the chat, such as field notes and narrative text, goes to the chat's provider, so your
+  data policy has to allow it; the server's
   address is public during a chat run, and only the session key lets a request through; the key is pasted into each
   chat once, and stays the same until you reset it.
-- **Drawings:** the chat shows you the picture the tool returns. In claude.ai, the model received the image and
-  described it in the recorded run. In inference.coop's chat, the chat's
-  default model (`tinfoil/deepseek-v4-1-flash`) received nothing from a PNG, so it could not look at the drawing,
-  though it read an SVG as text; ask it for the table or for `format` svg.
+- **Drawings:** the chat shows you the picture the tool returns; whether its model sees it depends on the chat's
+  model, so ask for the table or `format` svg if not.
 
 ## An AI chatbot, leave no trace
 
@@ -54,26 +54,24 @@ as SVG text: ask for `output` `table` or `both`, or for `format` svg. See [Analy
   field notes attached to it and then deleted, and the server entry, agent and skill removed at the end.
 - **Cons:** the content still passes through the platform during the chat run; the clean-up is yours, every chat run,
   so there are more steps.
-- **Drawings:** this is the chatbot path with the same server, and its walkthrough uses inference.coop's chat, so the
-  inference.coop line above applies; there is no separate run of this path.
+- **Drawings:** as on the chatbot path.
 
 ## An AI IDE
 
-- **Pros:** little to set up: an editor with an agent, and no server, public address or key; the agent runs the
-  tool's commands in the vault and reads the vault's rules from `AGENTS.md`.
+Stage: plan. Done by: setup person.
+
+- **Pros:** little to set up: an editor with an agent, and no server, public address or key.
 - **Cons:** nothing enforces the rules, as above, so you review every change; the files the agent reads go to its
   provider, so your data policy has to allow it.
-- **Drawings:** `uv run scat draw` writes a PNG or an SVG file you name, and the view commands print the table. An
-  SVG file and the table are text; whether an agent can see a PNG is the IDE's. For a model that cannot, ask for the
-  table or an SVG file. Through `scat-mcp --stdio`, the tools return as in the [MCP server
-  reference](reference/mcp.md#drawings): a PNG as image content, an SVG as text, the table as JSON text.
+- **Drawings:** `uv run scat draw` writes a PNG or an SVG file you name; for a model that cannot see a PNG, ask for the
+  table or an SVG file ([MCP reference](reference/mcp.md#drawings)).
 
 ## A local LLM
 
+Stage: plan. Done by: setup person.
+
 - **Pros:** nothing leaves your computer; the server holds the rules, as above.
-- **Cons:** you supply the model and the hardware: several GB of memory, slow turns on an older Mac, and no GPU in
-  Docker on a Mac; a small model may answer from its own guesses instead of calling the tool; setting up uses a
-  terminal and Docker.
-- **Drawings:** the server returns a plot as MCP image content (`png`) or as text (`svg`), and the table as JSON text.
-  Whether the model sees a PNG is up to its client and the model. If it cannot, ask for `output` `table` or `both`,
-  or for `format` svg.
+- **Cons:** you supply the model and the hardware; a small model may answer from its own guesses instead of calling the
+  tool.
+- **Drawings:** the server returns a plot as image content (`png`) or text (`svg`), and the table as JSON text. If the
+  model cannot see a PNG, ask for `output` `table` or `both`, or for `format` svg.

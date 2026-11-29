@@ -25,7 +25,7 @@ Invites participants and tells them what to expect: what will be collected, how 
 
 ### Setup person
 
-Sets up and looks after the vault and the tools: the settings in `scat.toml` (the organiser's attribution mode and caps) and the coding path the organiser chose.
+Sets up and looks after the vault and the tools: the settings in `scat.toml` (the organiser's attribution mode and caps) and the coding path the organiser chose. On the chat path this is the technical helper who sets it up once.
 
 ### Event coordinator
 
@@ -33,7 +33,7 @@ Arranges when and where each session happens, and fixes its format and agenda.
 
 ### Facilitator
 
-Runs the sessions, as the Facilitating pages describe.
+Runs the sessions, as the Capture pages describe.
 
 ### Note-taker
 

@@ -4,42 +4,42 @@ provider: Claude
 
 # The chat path
 
+Stage: code. Done by: coder.
+
 !!! tip "Your next step"
-    Read "What the chat path is, and what it needs", then do "Install once". You do that one time per Mac. Connect each
-    chat once. After that, every chat run goes the same way: start, use, stop.
+    A technical helper has set this up once (see "Install once"). Start a session, use it, stop. Each chat is
+    connected once.
 
-The chat path lets you code a narrative by talking to an assistant in a chat window in your browser, with no
-terminal in the coding itself. Obsidian stays where you read and decide. This page walks one chat run from start to
-clean-up. Each numbered step names one outcome and says where you do it: **In the chat**, **In SCATLAB** (the small Mac app
-that runs the server), **In the menu bar** (SCATLAB's coloured dot and its menu), **In Finder**, **In GitHub Desktop**, **In Obsidian**, **In Tailscale** or **In a terminal**.
+You code a narrative by talking to an assistant in a chat window in your browser. The people at the events supply the
+detail; coding organises it into patterns that are more abstract than the accounts, and the assistant helps while you
+own the interpretation. Obsidian stays where you read and decide. Each numbered step names where you do it: **In the
+chat**, **In SCATLAB** (the small Mac app that runs the server), **In the menu bar** (SCATLAB's coloured dot and its
+menu), **In Finder**, **In GitHub Desktop**, **In Obsidian**, **In Tailscale** or **In a terminal**.
 
-!!! note "If a step fails"
-    Version 0.1 is for the Mac only. If a step fails and its message does not help, tell the person who set this up
-    for you which step and what the message said.
+A technical helper sets this path up once on your Mac (Terminal, Colima, Tailscale, building SCATLAB); the organiser
+works from there. If a step fails and its message does not help, tell the helper which step and what the message said.
 
-If your project's data policy is strict (an AI platform that must keep nothing, or "approved chatbot only"), see
-[Leave no trace](leave-no-trace.md). You do not need it for an ordinary chat run.
+For a strict data policy (nothing may stay on the AI platform), see [Leave no trace](leave-no-trace.md). An ordinary
+chat run does not need it.
 
 ## What the chat path is, and what it needs
 
-A small program, the server, runs on your own Mac, inside a container (a sealed box that can reach only your vault),
-and offers the tool's operations to a chat. The chat's own service calls the server over the internet, so the
-server gets a public address (SCATLAB calls it the public link) for the time you are working. Every request must
-carry a key, a long random password that SCATLAB makes once and keeps until you reset it (the session key). Without it the
-server answers with a 401 status and a short "unauthorised" message, and nothing else.
+A small program, the server, runs on your Mac inside a container (a sealed box that can reach only your vault) and
+offers the tool's operations to the chat. The chat's service calls it over the internet, so SCATLAB gives it a public
+address (the public link) while you work. Every request must carry a key, a long random password (the session key);
+without it the server answers 401 and nothing else.
 
-You need:
+## What this path needs
 
-- A Mac that stays awake and online while you work (SCATLAB keeps it awake for the whole chat run).
-- A vault, as in [Getting started](getting-started.md) or, with no terminal, [GitHub Desktop](#your-vault-with-no-terminal-github-desktop), kept in a folder outside Documents, Desktop, Downloads and
-  iCloud (macOS hides those from the server's container; the launcher offers a copy if yours is there).
-- A container runtime, the program that runs the container: Colima, which this page uses. If Docker Desktop is
-  already installed on your Mac and Colima is not, SCATLAB uses Docker Desktop instead.
-- Tailscale, with its command line. Tailscale is a free app that makes the public address.
-- A chat that accepts an MCP server and an API key, and your own account there (see "What this path needs").
-  An MCP server is a program a chat can call to use a tool.
-  "Worked example: Claude" shows Claude; "Connect the chat" shows inference.coop's chat.
-- The app `SCATLAB.app` (under "Install once").
+- A Mac that stays awake and online while you work (SCATLAB keeps it awake).
+- A vault, as in [Getting started](getting-started.md) or [GitHub Desktop](#your-vault-with-no-terminal-github-desktop),
+  in a folder outside Documents, Desktop, Downloads and iCloud (macOS hides those from the container; the launcher
+  offers a copy).
+- A chat that takes a remote MCP server (a program a chat can call to use a tool) and sends a fixed key with each
+  request, and your own account there. "Worked example: Claude" shows Claude; "Connect the chat" shows
+  inference.coop's chat.
+- The skill, a file of instructions the chat loads for the assistant: `skills/scat-coding/SKILL.md`.
+- SCATLAB, a container runtime and Tailscale, which the helper installs (see "Install once").
 
 ## The three actant types
 
@@ -48,542 +48,406 @@ You need:
 - You, the coder, **decide**. You read, interpret, and set `done` yourself.
 - The tool **checks**. It owns conformance: whether the vault fits the structure.
 
-The server cannot set a narrative to `done` or move one out of `done`, so the assistant cannot, by construction.
-The rules the assistant follows are in `contracts/assistant.md`; what is a rule and what is a norm is on the [norms](norms.md) page.
+The server cannot set a narrative to `done` or move one out of `done`, so the assistant cannot. The assistant's rules
+are in `contracts/assistant.md`; what is a rule and what is a norm is on the [norms](norms.md) page.
 
 ## Your vault with no terminal: GitHub Desktop
 
-Getting started types its git commands in Terminal. On the chat path you can do the same four jobs, clone, remove
-the example, commit and push, with [GitHub Desktop](https://desktop.github.com), a free app from GitHub, and with
-Finder. The steps use the app's standard menu and button names, and the wording on your version may differ. If a
-name here is not on your screen, use the nearest one and tell the person who set this up what you saw.
+Stage: plan. Done by: setup person.
 
-**Create your private repository first, on the website.** Do the **On the GitHub website** path of [Getting started](getting-started.md)
-(creating your private repository): **Use this template**, then **Create a new repository**, with visibility **Private**.
-Your notes are about real groups of people.
+Getting started types its git commands in Terminal. Here you do the same jobs, clone, remove the example, commit and
+push, with [GitHub Desktop](https://desktop.github.com) and Finder. If a name here is not on your screen, use the
+nearest one.
 
-**Clone it.** Cloning downloads your repository to your Mac.
+**Create your private repository first, on the website.** Do the **On the GitHub website** path of
+[Getting started](getting-started.md): **Use this template**, then **Create a new repository**, visibility
+**Private**. Your notes are about real groups of people.
 
-1. **In GitHub Desktop:** open the app.
-2. **In GitHub Desktop:** sign in to your GitHub account when it asks.
-3. **In GitHub Desktop:** choose **File** > **Clone Repository...** (the dialog is titled "Clone a Repository").
-4. **In GitHub Desktop:** pick your new repository from the list under **GitHub.com**, or paste its address under
-    **URL**.
-5. **In GitHub Desktop:** set **Local path** to a folder outside Documents, Desktop, Downloads and iCloud (see "What
-    you need").
-6. **In GitHub Desktop:** choose **Clone**.
+**Clone it.**
 
-Your vault is the cloned folder. It holds `scat.toml`, the vault's settings (the caps on the layers and the attribution
-mode). The person who set up your tools changes them; the assistant cannot. The template's default branch is `dev`;
-GitHub Desktop shows the current branch at the top, and if it shows `main` choose `dev` from that list.
+1. **In GitHub Desktop:** sign in to your GitHub account.
+2. **In GitHub Desktop:** choose **File** > **Clone Repository...**, pick your repository under **GitHub.com**, set
+    **Local path** to a folder outside Documents, Desktop, Downloads and iCloud, and choose **Clone**.
 
-**Remove the example: your hands do it.** The template holds a worked example that you remove before you add your own
-pages. **The assistant never deletes anything**, and the server has no operation that deletes a page or a folder (it can remove an edge's row, which only you ask for). You delete.
+Your vault is the cloned folder. It holds `scat.toml`, the vault's settings (the caps on the layers and the
+attribution mode). The person who set up your tools changes them; the assistant cannot. The template's default branch
+is `dev`; if GitHub Desktop shows `main`, choose `dev`.
 
-7. **In GitHub Desktop:** choose **Repository** > **Show in Finder**.
-8. **In Finder:** drag these five folders to the Trash: `affordance`, `concern`, `stakeholder`, `narrative` and
-    `technology`. Keep the `index` folder and everything else.
-9. **In GitHub Desktop:** in the **Summary** box type `Remove the example`. (The **Changes** list above it shows the
-    deleted pages.)
-10. **In GitHub Desktop:** choose the button at the bottom left of the list, **Commit to dev**. It carries the current
-    branch's name, and a repository made from the template has the one branch, `dev`.
-11. **In GitHub Desktop:** choose **Push origin** in the top bar.
+**Remove the example: your hands do it.** The assistant never deletes anything, and the server has no operation that
+deletes a page or a folder.
 
-Then, in the chat once the chat run has started, ask the assistant to run the check. It should say there are no problems.
+3. **In GitHub Desktop:** choose **Repository** > **Show in Finder**.
+4. **In Finder:** drag these five folders to the Trash: `affordance`, `concern`, `stakeholder`, `narrative` and
+    `technology`. Keep `index` and everything else.
+5. **In GitHub Desktop:** type `Remove the example` in the **Summary** box, choose **Commit to dev**, then **Push
+    origin**.
 
-**Commit and push your work, any time.** After the assistant records edges and you have read and set pages to `done`
-in Obsidian, GitHub Desktop's **Changes** list shows every changed page. Read it. Type a summary, such as
-`Code the notes from my first session`, choose **Commit to dev**, then **Push origin**. The
-assistant does not commit or push; you do. Check the whole vault is clean first.
+Then, once a chat run has started, ask the assistant to run the check. It should say there are no problems.
 
-## What this path needs
-
-Any setup of this path has five parts.
-
-- **A chatbot that takes a remote MCP server** (MCP is the standard way a chatbot calls a tool; a remote one is
-  reached over the internet) and sends a fixed key with each request.
-- **The SCAT server, reachable from the chatbot's cloud.** That means a public `https` address on the standard
-  port (443). SCATLAB makes one for the chat run (see [Start a session](#start-a-session)).
-- **The key.** SCATLAB makes one and keeps it until you reset it (see [The session key](#the-session-key)).
-- **The skill or rules.** A skill is a file of instructions the chat loads for the assistant. The assistant's rules
-  are in `skills/scat-coding/SKILL.md`. Load them the way your chatbot loads instructions.
-- **Your vault, edited in Obsidian.** The vault is the folder of Markdown files Obsidian opens (see
-  [Terms](reference/terms.md)). The chatbot drafts text; you write it into the vault and set `done` yourself.
-
-No terminal is needed for the coding; [Install once](#install-once) uses one.
+**Commit and push your work, any time.** After you have read pages and set them to `done` in Obsidian, the **Changes**
+list shows every changed page. Read it, type a summary such as `Code the notes from my first session`, choose **Commit
+to dev**, then **Push origin**. The assistant does not commit or push.
 
 ## Worked example: Claude
 
-Claude in the browser (claude.ai) is one example; another chatbot that meets the needs above works the same way,
-with its own menus. Every Claude plan, Free to Enterprise, can add a connector and a skill. On Free, Pro and Max you
-add them yourself, and Free allows one connector. On Team and Enterprise an owner adds the connector and turns on what
-skills need (below); you then connect it under **Plugins** > **Connectors**.
+Stage: plan. Done by: setup person.
 
-The connector's address is public during the chat run, and only the key lets a request through (see
-[The session key](#the-session-key)). Stop switches it off. The address and the key stay the same from one chat run to
-the next, so you add the connector once.
+Claude in the browser (claude.ai) is one example; another chat that meets the needs above works the same way. Every
+Claude plan can add a connector and a skill. On Free, Pro and Max you add them yourself; on Team and Enterprise an
+owner adds the connector and turns on what skills need (below).
+
+The connector's address is public during a chat run, and only the key lets a request through. The address and the key
+stay the same from one chat run to the next, so you add the connector once.
 
 Do [Install once](#install-once) and [Start a session](#start-a-session) first; come back when the dot is green.
 
-**Add the connector, once.** You do this one time, not every chat run. Claude cannot edit a connector, so if you ever
-reset the key, you remove the connector (**Plugins**, choose **SCAT**, the three dots, **Remove**) and add it again with
-the new key. A connector you add again is not in the chats you started before: start a new chat.
+**Add the connector, once.** Claude cannot edit a connector. If you reset the key, remove the connector (**Plugins**,
+choose it, the three dots, **Remove**) and add it again with the new key; a connector you add again is not in the
+chats you started before, so start a new chat.
 
-12. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your
-    clipboard.
-13. **In Claude:** click **Plugins** in the left sidebar, then **Add** at the top right, then **Add custom connector**.
-    A form asks for a name and an address.
-14. **In Claude:** type `SCAT` as the name and paste the address as the **MCP server URL**, then click **Continue**.
-    The form shows SCAT and the address, and asks how to authenticate.
-15. **In Claude:** under **Authentication**, choose **No sign-in**. Claude may warn that the server required sign-in:
-    that is expected, because the key goes in a header instead.
-16. **In the menu bar:** click the dot, then **Copy key**. The key is on your clipboard.
-17. **In Claude:** under **Request headers**, click **Add header**, choose `x-api-key` from the list of header names,
-    and paste the key alone into **Value**.
-18. **In Claude:** click **Add**. SCAT shows as **Connected**, with its tools listed.
-19. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
+6. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your clipboard.
+7. **In Claude:** click **Plugins** in the left sidebar, then **Add**, then **Add custom connector**. Give it a name,
+    here `SCAT`, paste the address as the **MCP server URL**, and click **Continue**.
+8. **In Claude:** under **Authentication**, choose **No sign-in**. Claude may warn that the server required sign-in:
+    that is expected, because the key goes in a header.
+9. **In the menu bar:** click the dot, then **Copy key**.
+10. **In Claude:** under **Request headers**, click **Add header**, choose `x-api-key`, and paste the key alone into
+    **Value**.
+11. **In Claude:** click **Add**. SCAT shows as **Connected**, with its tools listed.
+12. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
 
 **Load the rules, once.** Claude takes a skill as a zip of its folder.
 
-20. **In a web browser:** open
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>
-    and save it as `SKILL.md` into a new folder named `scat-coding`. The folder holds the file.
-21. **In Finder:** right-click the `scat-coding` folder and choose **Compress**. A file `scat-coding.zip` appears.
-22. **In Claude:** click **Plugins**, then **Add**, then **Upload plugin**; click **browse** and choose
-    `scat-coding.zip`, then **Upload**. Claude lists the plugin **Scat coding**, holding the skill.
+13. **In a web browser:** open
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md> and save it
+    as `SKILL.md` into a new folder named `scat-coding`.
+14. **In Finder:** right-click the `scat-coding` folder and choose **Compress**.
+15. **In Claude:** click **Plugins**, then **Add**, then **Upload plugin**; choose `scat-coding.zip`, then **Upload**.
+    Claude lists the plugin **Scat coding**.
 
-Skills need code execution. On Free, Pro and Max, switch on **Run code in the cloud** under **Settings**
-> **Capabilities** > **Code execution and file creation**. On Team and Enterprise, an owner switches it on under **Organization settings** > **Plugins &
-skills** > **Policy**; on Enterprise the owner also switches on **Skills** there.
+Skills need code execution. On Free, Pro and Max, switch on **Run code in the cloud** under **Settings** >
+**Capabilities** > **Code execution and file creation**. On Team and Enterprise an owner switches it on under
+**Organization settings** > **Plugins & skills** > **Policy**; on Enterprise the owner also switches on **Skills**
+there.
 
 **Start a chat and check.**
 
-23. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **SCAT** on.
-    The chat lists SCAT as on.
-24. **In Claude:** type `Run the SCAT check on my vault and tell me what it says.` and send it. The reply gives the
-    result of the tool's check, and the check decides, not the model.
+16. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **SCAT** on.
+17. **In Claude:** type `Run the SCAT check on my vault and tell me what it says.` and send it. The check decides, not
+    the model.
 
-From here, [Use](#use) shows the coding loop in the chat and in Obsidian. When you stop, [Stop](#stop) and
-[Clean up](#clean-up) apply; also remove the SCAT connector under **Plugins**.
+From here, [Use](#use) shows the coding loop. The connector stays; it only works while SCATLAB runs.
 
 ## Install once
 
-You do these steps one time per Mac. Each ends with what you should see.
+Stage: plan. Done by: setup person.
+
+The helper does this once per Mac. Each tool's own page covers its installation; only what SCATLAB needs is here.
 
 ### Get SCATLAB.app
 
-**What SCATLAB is.** SCATLAB is a small Mac app that runs the SCAT MCP server, the tool's front end for the chat.
-It has no window of its own: during a chat run it is a coloured dot in the Mac's menu bar (the strip at the top of
-the screen), with a menu under it. It starts the server, makes the public address and, the first time, the session key, and stops the server and the
-address again; the key stays. **Where it is:** in your Applications folder, once you do the step below. That step moves the app there. Nothing is installed system-wide: the copy is the whole app, and deleting it removes it.
+SCATLAB is a Mac app with no window: during a chat run it is a coloured dot in the menu bar, with a menu under it. It
+starts the server and the public link, makes the session key the first time, and stops them again. It is not a
+download: the helper builds it from the `scat-tools` repository with `deploy/build-app.sh`.
 
-Today the app is not a download. The person who set this up builds it from the `scat-tools` repository with
-`deploy/build-app.sh` and hands it to you. The built app is not kept in the repository. If no one has built it for you, ask the person who set up your tools;
-this guide cannot build it for you.
+18. **In Finder:** open `SCATLAB.app` and choose **Move to Applications**. If it cannot move itself, drag it into
+    Applications.
 
-25. **In Finder:** open `SCATLAB.app` where you were given it. It asks whether to move itself to your Applications
-    folder: choose **Move to Applications**. It moves itself, says so, and closes; it starts no chat run yet. If it says
-    it can't move itself, drag `SCATLAB.app` into your Applications folder in Finder. You should see an app called
-    SCATLAB in your Applications folder.
+SCATLAB is not signed with an Apple developer certificate, so macOS stops it the first time.
+
+19. **In Finder:** right-click (or Control-click) SCATLAB, choose **Open**, and choose **Open** again. If there is no
+    **Open** button, use **Open Anyway** under System Settings > Privacy and Security.
 
 ### A container runtime: Colima
 
-Something on your Mac has to run the server's container. This page uses Colima, the default. If Docker Desktop is
-already installed and Colima is not, SCATLAB uses Docker Desktop instead: open it and wait until it says it is
-running before each chat run, and skip the rest of this section. If both are installed, SCATLAB uses Colima.
+This page uses Colima, the default. If Docker Desktop is already installed and Colima is not, SCATLAB uses Docker
+Desktop instead: open it and wait until it says it is running before each chat run, and skip the rest of this section.
+If both are installed, SCATLAB uses Colima. SCATLAB starts Colima itself.
 
-Colima has no graphical installer. It comes through Homebrew, the Mac's package manager.
-
-26. **In a terminal:** open one: press Cmd-Space, type `Terminal`, and press Return. (Every "In a terminal" step below
-    uses this window.)
-27. **In a terminal:** run `brew --version`.
-28. **In a terminal:** if that printed nothing useful, install Homebrew by following the one command on
-    <https://brew.sh>.
-29. **In a terminal:** run the next command. It installs Colima and the `docker` command it needs.
-
-    ```text
-    brew install colima docker
-    ```
-
-30. **In a terminal:** run `colima version`. You should see a version number.
-
-You do not start Colima yourself: SCATLAB starts it (the first start takes a minute). Stop does not stop Colima.
+20. **In a terminal:** with Homebrew installed (<https://brew.sh>), run `brew install colima docker`, then
+    `colima version`. You should see a version number.
 
 ### Tailscale
 
-Tailscale makes the public address. SCATLAB needs its app and its command line tool.
+Tailscale makes the public address. SCATLAB needs the app and its command line tool.
 
-31. **In a web browser:** download the Tailscale app from <https://tailscale.com/download>.
-32. **In Finder:** open the downloaded file and install the app as it shows.
-33. **In Tailscale:** open the app.
-34. **In Tailscale:** sign in. You should see the Tailscale icon in the menu bar.
-35. **In Tailscale:** open the menu from the menu bar icon (its wording may differ by version).
-36. **In Tailscale:** choose the menu item that installs the command line tool, and accept any prompt. SCATLAB needs
-    the `tailscale` command and will say so if it is missing.
+21. **In Tailscale:** install the app from <https://tailscale.com/download>, open it and sign in.
+22. **In Tailscale:** in the menu bar icon's menu, choose the item that installs the command line tool.
 
-The menu item's name differs between versions of the app: choose the one that installs the command line tool.
+### Two settings in your Tailscale account
 
-### The one-time settings in your Tailscale account
+SCATLAB never changes these. If one is missing, it stops, says which, and offers to open the page.
 
-The launcher never changes these itself. You will meet each of these when you first start SCATLAB: if
-one is missing, the launcher stops, says which, and offers to open the page. You may also do them now. Do not
-change anything it does not name.
-
-**HTTPS certificates.** What it does: gives your Mac a proper secure address. Why it is needed: the chat only
-talks to secure addresses. **It publishes your Mac's name in a public record that cannot be erased.** If the name
-has your name or anything private in it, rename the Mac in Tailscale first (the launcher's own words: Machines,
-then Edit machine name; that is in Tailscale's admin page in a web browser, which the launcher's dialog opens), and
-only then switch HTTPS on. On the page the launcher opens, choose Enable HTTPS. If it is missing the launcher says
-"Tailscale needs HTTPS switched on, once, before the public link can work." Click **Open the page**.
-
-**Funnel.** What it does: lets the internet reach the one address the launcher publishes. Why it is needed: the
-chat's service has to reach your server. On the page the launcher opens, approve Funnel (one click). If it is
-missing, the launcher says "The public link did not start." and that Funnel is probably not allowed yet. Click
-**Open the page**, approve it, then start SCATLAB again.
-
-### Open the app the first time
-
-SCATLAB is not signed with an Apple developer certificate, so macOS stops it the first time. It is not harmful:
-it is unsigned. What you can check is that it is the file the person who set this up gave you.
-
-37. **In Finder:** right-click (or Control-click) SCATLAB.
-38. **In Finder:** choose **Open**.
-39. **In Finder:** choose **Open** again in the dialog. macOS asks only once.
-
-If macOS offers no **Open** button, open System Settings, then Privacy and Security, scroll down and look for
-SCATLAB with an **Open Anyway** button. The names in System Settings differ between versions of macOS.
+- **HTTPS certificates.** The chat only talks to secure addresses. **This publishes your Mac's name in a public record
+  that cannot be erased**: if the name has anything private in it, rename the Mac in Tailscale first (Machines, then
+  Edit machine name).
+- **Funnel.** It lets the internet reach the one address SCATLAB publishes. Approve it on the page SCATLAB opens.
 
 ## Start a session
 
-SCATLAB starts Colima itself. (If you use Docker Desktop instead, open it and wait until it says running first;
-SCATLAB does not start it.) The first start on a Mac has no remembered vault, so it differs from the later
-ones; the steps say which.
+Stage: code. Done by: coder.
 
-40. **In Finder:** open SCATLAB from Applications.
-41. **In SCATLAB:** at the first start on this Mac only, read the note: "SCATLAB now lives in the menu bar, at the
-    top of your screen, near the clock", and click **OK**. It is shown once per Mac. There is no window: the dot is
-    grey while SCATLAB starts, green while it runs and red when there is a problem.
-42. **In SCATLAB:** at the first start, no vault is remembered, so a folder picker opens with the prompt "Choose your
-    vault: the folder that holds your narratives (it has a file called scat.toml)." Choose the folder that holds
-    `scat.toml`. You may need to give SCATLAB permission to access the vault you chose: if macOS asks, click
-    **Allow**.
-43. **In SCATLAB:** at every later start it instead asks `Serve <vault>?`, naming the vault it remembers. Click
-    **Use it**, or click **Choose another** and choose a different folder that holds `scat.toml` in the folder picker.
-    It never serves a vault you have not just confirmed. If the remembered folder is gone, a note says so and the folder
-    picker opens.
-44. **In SCATLAB:** wait. The first time it needs the internet to get the server. It fetches the published image
-    for its version ("Fetching the server, once."), and when none is published yet, as with a candidate before its
-    release, it builds the server on your Mac ("Building the server, once. The first time takes a few minutes."). Later
-    chat runs reuse it. The server runs as your own Mac user, set each time it starts, so it can read and write your vault.
-45. **In the menu bar:** check that the dot is green. A notification then says "SCATLAB is running. Click its dot in
-    the menu bar: Copy address, then Copy key, and paste each into the chat." A problem shows as a red dot, a **Problem:** line in the menu and
-    one alert, "SCATLAB has a problem", that repeats the line (see "When something goes wrong").
-46. **In the menu bar:** click the dot to open its menu. It shows State, Vault and Address lines, and **Copy address**,
-    **Copy key**, **Reset key**, **Change vault** and **Stop**. It never shows the key. Your Mac stays awake while SCATLAB runs.
+The first start on a Mac has no remembered vault, so it differs from the later ones; the steps say which. (With Docker
+Desktop, open it and wait until it says running first.)
 
-If your vault is in Documents, Desktop, Downloads or iCloud, the launcher offers to copy it to `~/SCAT/vault`.
-Your original stays where it is. Work in the copy and bring edits back through git (commit and push from the copy,
-pull in the original).
+23. **In Finder:** open SCATLAB from Applications.
+24. **In SCATLAB:** at the first start on this Mac only, read the note that SCATLAB lives in the menu bar, and click
+    **OK**. The dot is grey while SCATLAB starts, green while it runs and red when there is a problem.
+25. **In SCATLAB:** at the first start, a folder picker opens: choose the folder that holds `scat.toml`. If macOS asks
+    for permission to access it, click **Allow**.
+26. **In SCATLAB:** at every later start it asks `Serve <vault>?`. Click **Use it**, or **Choose another** and choose a
+    different folder that holds `scat.toml`. It never serves a vault you have not just confirmed.
+27. **In SCATLAB:** wait. The first time it needs the internet to fetch the server (or to build it, which takes a few
+    minutes); later chat runs reuse it.
+28. **In the menu bar:** check that the dot is green. A problem shows as a red dot, a **Problem:** line in the menu and
+    one alert, "SCATLAB has a problem" (see "When something goes wrong").
+29. **In the menu bar:** click the dot to open its menu: State, Vault and Address lines, and **Copy address**,
+    **Copy key**, **Reset key**, **Change vault** and **Stop**. It never shows the key.
+
+If your vault is in Documents, Desktop, Downloads or iCloud, SCATLAB offers to copy it to `~/SCAT/vault`. Work in the
+copy and bring edits back through git.
 
 ### Change vault
 
-**Change vault** stops the server and starts it again. It asks for the vault with the folder picker, not with
-`Serve <vault>?`. The key and the address stay the same, so the chat's server entry and the saved agent need nothing.
+**Change vault** stops the server and starts it again with the folder picker. The key and the address stay the same,
+so the chat needs nothing.
 
-If the stop inside Change vault could not be confirmed, the dot turns red and the alert "SCATLAB has a problem" says
-"Stopped, but I could not confirm:" and what. SCATLAB stays open and does not start again. Choose **Stop** in the menu
-to try again (see "Stop").
+30. **In the menu bar:** click the dot, then **Change vault**.
+31. **In SCATLAB:** choose the folder that holds `scat.toml`.
+32. **In the menu bar:** check that the dot is green.
 
-47. **In the menu bar:** click the dot, then click **Change vault**.
-48. **In SCATLAB:** choose the folder that holds `scat.toml` in the folder picker.
-49. **In the menu bar:** check that the dot is green.
+If the stop inside Change vault could not be confirmed, the dot turns red and the alert says "Stopped, but I could not
+confirm:" and what. Choose **Stop** in the menu to try again (see "Stop").
 
 ## Connect the chat
 
-You add a server entry to the chat once, with the address and the key. The address and the key stay the same from chat
-run to chat run, so you keep the entry and do nothing here in later chat runs. If you reset the key, open **MCP
-Settings**, click **Edit** next to the entry, paste the new key, and save.
+Stage: plan. Done by: setup person.
+
+You add the server entry to the chat once, with the address and the key. SCATLAB keeps its key until you choose
+**Reset key** (a start reuses it, Stop keeps it, a new build of SCATLAB adopts it), so the entry keeps working across
+restarts. After **Reset key**, open the entry, click **Edit**, paste the new key and save.
 
 As an example, in inference.coop's chat:
 
-50. **In the chat:** in the bar of icons on the left, click **MCP Settings**.
-51. **In the chat:** choose to add an MCP server.
-52. **In the chat:** where the form asks for a name, type `SCAT`.
-53. **In the menu bar:** open SCATLAB's menu and click **Copy address**. A notification says "The address is on your
-    clipboard." The address, which ends in `/mcp`, is now on your clipboard.
-54. **In the chat:** paste the address into the server's address field.
-55. **In the chat:** choose the Streamable HTTPS transport (the way the chat talks to a server over a secure web
-    address).
-56. **In the chat:** choose API key as the authentication.
-57. **In the chat:** choose the header format the form offers for the key. The server accepts the key as an `X-API-Key`
-    header or as an `Authorization: Bearer` header; choose either.
-58. **In the menu bar:** open SCATLAB's menu and click **Copy key**. A notification says "The key is on your
-    clipboard." The key is now on your clipboard.
-59. **In the chat:** paste the key into the API key field.
-60. **In the chat:** tick the consent **I trust this application**. The form requires it: without it the entry cannot
-    be saved.
-61. **In the chat:** save.
-62. **In the chat:** click **Connect** on the new entry. A new entry stays unconnected until you do.
-63. **In the chat:** check that the entry "SCAT" shows connected. If it does not, check that the dot is green, then
+33. **In the chat:** in the bar of icons on the left, click **MCP Settings**, choose to add an MCP server and type
+    `SCAT` as its name.
+34. **In the menu bar:** open SCATLAB's menu and click **Copy address**. The address ends in `/mcp`.
+35. **In the chat:** paste the address into the server's address field.
+36. **In the chat:** choose the Streamable HTTPS transport and API key as the authentication.
+37. **In the chat:** choose the header format the form offers for the key. The server accepts `X-API-Key` or
+    `Authorization: Bearer`.
+38. **In the menu bar:** open SCATLAB's menu and click **Copy key**.
+39. **In the chat:** paste the key into the API key field.
+40. **In the chat:** tick the consent **I trust this application**. Without it the entry cannot be saved.
+41. **In the chat:** save, then click **Connect** on the new entry. A new entry stays unconnected until you do.
+42. **In the chat:** check that the entry "SCAT" shows connected. If it does not, check that the dot is green, then
     delete the entry and add it again with a fresh **Copy key**.
-64. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
+43. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
 
-Your chat's form may be worded differently. The fields are the same: address, transport, key, header format and the
-consent. Where the chat asks for a name for the server, use one you will recognise, for example "SCAT".
-
-Do not paste the key anywhere else: see "The session key".
+Your chat's form may be worded differently; the fields are the same. Do not paste the key anywhere else: see "The
+session key".
 
 ## Set up the skill and the saved agent
 
-A **skill** is a package of instructions the chat loads for the assistant. A **saved agent** is the chat's feature
-that keeps an assistant set up for a purpose (its instructions, skills and tools) so a new chat starts from it. The
-assistant is still the actant and decides nothing. The skill here carries the assistant's rules and the norms
-from `skills/scat-coding/SKILL.md`; a saved agent that uses it saves you from setting the chat up by hand each time.
-You do this once. What you set up stays in the chat after Stop (see "Clean up").
+Stage: plan. Done by: setup person.
 
-This example uses inference.coop's chat, which has Skills and an Agent Builder. Where a button's name is not given,
-the step says what to look for.
+A **saved agent** is the chat's feature that keeps an assistant set up for a purpose (its instructions, skills and
+tools), so a new chat starts from it. The skill carries the assistant's rules from `skills/scat-coding/SKILL.md`. You
+do this once; it stays in the chat after Stop (see "Clean up"). This example uses inference.coop's chat, which has
+Skills and an Agent Builder.
 
-65. **In a web browser:** open the skill file,
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>.
-66. **In a web browser:** select all (Cmd-A).
-67. **In a web browser:** copy (Cmd-C). Keep the tab open.
-68. **In the chat:** look for **Skills** (in the chat's menus or settings).
-69. **In the chat:** choose to create a new skill.
-70. **In the chat:** name it `scat-coding`.
-71. **In the chat:** fill in the **Description**, which the form requires. Copy the text after `description:` in the
-    file's first lines (it begins "Rules and habits for the assistant"), from the tab you kept open.
-72. **In the chat:** paste the text you copied into the skill's text field. (If the form offers an upload instead, upload
-    the file. If the chat does not accept the file as it stands, paste its text instead.)
-73. **In the chat:** save the skill.
-74. **In the chat:** open the **Agent Builder**.
-75. **In the chat:** name the agent something you will recognise, for example "SCAT coder".
-76. **In the chat:** choose a model in the agent's settings.
-77. **In the chat:** add, as a tool, the server you added under "Connect the chat".
-78. **In the chat:** add the chat's Ask User tool (it lets the assistant ask you a question), if the chat offers one.
-79. **In the chat:** choose the `scat-coding` skill as the agent's only skill.
-80. **In the chat:** save the agent.
-81. **In the chat:** open the Agent Builder and find its **Select** control. On inference.coop's instance, agents
-    start from that Select, not from the model menu or from typing `@`.
-82. **In the chat:** use **Select** to pick the agent. A new chat starts with it.
+44. **In a web browser:** open the skill file,
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>, select all
+    (Cmd-A) and copy (Cmd-C). Keep the tab open.
+45. **In the chat:** look for **Skills** (in the chat's menus or settings), choose to create a new skill and name it
+    `scat-coding`.
+46. **In the chat:** fill in the **Description**, which the form requires, with the text after `description:` in the
+    file's first lines (it begins "Rules and habits for the assistant").
+47. **In the chat:** paste the text you copied into the skill's text field (or upload the file, if the form offers it),
+    and save the skill.
+48. **In the chat:** open the **Agent Builder**, name the agent (for example "SCAT coder") and choose a model.
+49. **In the chat:** add, as a tool, the server you added under "Connect the chat", and the chat's Ask User tool (it
+    lets the assistant ask you a question), if the chat offers one.
+50. **In the chat:** choose the `scat-coding` skill as the agent's only skill, and save the agent.
+51. **In the chat:** to start with the agent, open the Agent Builder and use its **Select** control to pick it. A new
+    chat starts with it.
 
-An agent's tool is tied to the server entry you chose when you saved it. Editing that entry's key keeps the tie. Deleting the entry breaks it: if you delete the entry and add a new one, open the agent
-in the Agent Builder, remove the tool that no longer works, add the new entry, and save.
+An agent's tool is tied to the server entry you chose when you saved it. Editing that entry's key keeps the tie.
+Deleting the entry breaks it: add the new entry as the agent's tool again, and save.
 
 ## Use
 
-83. **In the chat:** start a chat with your saved agent (see "Set up the skill and the saved agent", above).
-    If you have no saved agent, start a chat with the model and the server entry instead, and say in your first
-    message to follow the coding loop and the assistant's rules from the `scat-tools` server.
-84. **In the chat:** attach your field notes with the paperclip (or drag and drop).
-85. **In the chat:** write your request, naming the narrative. For example:
+Stage: code. Done by: coder.
+
+52. **In the chat:** start a chat with your saved agent. With no saved agent, start a chat with the model and the
+    server entry, and say in your first message to follow the coding loop and the assistant's rules from the
+    `scat-tools` server.
+53. **In the chat:** attach your field notes with the paperclip (or drag and drop), name the narrative and send, for
+    example:
 
     ```text
     Help me code the narrative "dry-july". My field notes are attached. Draft the account as text in your reply; I
     will paste it into Obsidian myself.
     ```
 
-86. **In the chat:** send it.
-
-On inference.coop, field notes may go in a collection on the regular pass instead of an attachment.
-
-Then follow the coding loop below, one step per reply.
-
-If your chat offers the server's prompts (`code-a-narrative`, `explain-a-problem`, `review-before-done`,
-`draft-a-node-page`, `fill-in-node-pages`, `look-for-duplicates`), `code-a-narrative` starts the loop. `draft-a-node-page` drafts one node
-page as text in the reply for you to write into the vault, and `fill-in-node-pages` does that for each stub node page
-in turn. `look-for-duplicates` shows the pairs of pages that may be one node and the merge or rename plan for each, one at a time; you run the merge or the rename yourself.
+If your chat offers the server's prompts, `code-a-narrative` starts the loop. `draft-a-node-page` and
+`fill-in-node-pages` draft node pages as text in the reply for you to write into the vault. `look-for-duplicates`
+shows pairs of pages that may be one node and a merge or rename plan for each, one at a time; you run it yourself.
+`explain-a-problem` and `review-before-done` do what their names say.
 
 ### The coding loop, in the chat and in Obsidian
 
-This is the [coding loop](coding.md#the-coding-loop) with an assistant. What is a rule and what is a norm is on the [norms](norms.md) page.
+This is the [coding loop](coding.md#the-coding-loop) with an assistant.
 
-87. **In the chat:** answer what the assistant asks about anything unclear. This is *interpreting*; it decides nothing.
-88. **In the chat:** read the account the assistant drafts as text in its reply. This is *authoring*. It does not
+54. **In the chat:** answer what the assistant asks about anything unclear. This is *interpreting*; it decides nothing.
+55. **In the chat:** read the account the assistant drafts as text in its reply. This is *authoring*. It does not
     write the account into the vault.
-89. **In Obsidian:** paste the account into the narrative page, and edit it there.
-90. **In the chat:** confirm or change the nodes and links the assistant proposes from the account. This is *coding*.
-91. **In the chat:** let the assistant make the pages that are missing.
-92. **In the chat:** let the assistant record each edge you confirmed, by the tool's operations. It never types a
-    table row by hand.
-93. **In the chat:** read the check the assistant runs on the narrative and its neighbours. This is *reviewing*. It
-    quotes each problem as the tool reports it. A passing check means the structure fits. It does not mean the
-    narrative is correct.
-94. **In Obsidian:** read the page and decide whether the account matches the notes.
-95. **In Obsidian:** set `status: done` yourself. The assistant never does, and the server refuses it if asked.
+56. **In Obsidian:** paste the account into the narrative page, and edit it there.
+57. **In the chat:** confirm or change the nodes and links the assistant proposes from the account. This is *coding*.
+58. **In the chat:** let the assistant make the pages that are missing and record each edge you confirmed, by the
+    tool's operations. It never types a table row by hand.
+59. **In the chat:** read the check the assistant runs on the narrative and its neighbours. This is *reviewing*. A
+    passing check means the structure fits, not that the narrative is correct.
+60. **In Obsidian:** read the page and decide whether the account matches the notes.
+61. **In Obsidian:** set `status: done` yourself. The assistant never does, and the server refuses it if asked.
 
-The server and Obsidian use the same folder, so what the assistant records appears in Obsidian. If a page
-looks stale in Obsidian, reopen it. If you work in a copy (see above), the
-same is true of that copy.
+What the assistant records appears in Obsidian; if a page looks stale, reopen it.
 
 ### Stages
 
-A project is in one **stage** at a time: plan, capture, code, synthesise, analyse or report. A stage is where the project is in its
-lifecycle. It is not a page's status (`stub`, `draft`, `done`), which changes many times inside one stage. Each stage
-offers the tools its work needs, and the server's guide for the stage says what to do in it.
+A project is in one **stage** at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's
+status (`stub`, `draft`, `done`). Each stage offers the tools its work needs.
 
-- **Ask which stage it is.** Say "what stage are we in?" The assistant calls `which_stage`, which gives the stage, who
-  set it, the stage's work, its tools, and where it can go next.
-- **Name a stage.** Say it plainly, for example "we are coding". The assistant calls `set_stage`. Where your chat can show
-  a question, the server asks you itself, with a yes and your name; say no, close it or leave it, and nothing moves. Where it
-  cannot, the assistant asks you once in chat and signs with the name you give. It never moves the stage on its own: you
-  decide, and your name is only a signature.
-- **It is kept in the vault.** The stage is in the file `lifecycle.toml` at the vault's root. It is the same in every
-  chat on this vault and it survives a restart of the server. A new chat does not have to be told.
-- **A refusal.** A call the stage does not offer is refused, and nothing is changed. The refusal says the tool is not
-  offered in this stage, which stages offer it, and that a move is yours to say. If no stage is recorded yet, every
-  call is refused until you name one, and the refusal names the six stages. The assistant relays the refusal in full
-  and does not work around it. To go on, tell it which stage to move to.
+- **Ask which stage it is.** Say "what stage are we in?" The assistant calls `which_stage`.
+- **Name a stage.** Say it plainly, for example "we are coding". The assistant calls `set_stage`. Where your chat can
+  show a question, the server asks you itself, with a yes and your name; say no, close it or leave it, and nothing
+  moves. Where it cannot, the assistant asks you once in chat and signs with the name you give. It never moves the
+  stage on its own.
+- **It is kept in the vault**, in `lifecycle.toml`, the same in every chat on this vault.
+- **Moving on.** A call the stage does not offer changes nothing, and the assistant says so; to go on, tell it which
+  stage to move to.
 
-The server sends a short guide for each stage, and the assistant reads the one for the stage you are in. You can read
-the same text yourself with `uv run scat guide` and `uv run scat guide <stage>` (see the
+You can read each stage's guide yourself with `uv run scat guide <stage>` (see the
 [CLI reference](reference/cli.md#scat-guide)). How the server keeps and enforces the stage is in the
 [MCP server reference](reference/mcp.md#stages).
 
 ### Views
 
-Ask the assistant for a view: a fingerprint, an edge table, the layered view or a trace. They come back as data in
-the chat. To keep them, ask it to export the edge tables. That writes CSV and Markdown files into the `views/`
-folder of your vault, which open in Obsidian like any file and are versioned with the rest.
+Stage: analyse. Done by: analyst.
+
+Ask the assistant for a view: a fingerprint, an edge table, the layered view or a trace. To keep them, ask it to export
+the edge tables: CSV and Markdown files in the `views/` folder of your vault.
 
 ### Lock a version
 
-Locking a version is tagging a commit once the vault is finished (see [Coding](coding.md#lock-a-version)). With
-GitHub's features and no terminal:
+Stage: report. Done by: coder.
 
-**A GitHub Release, on the website.** Push your work first. Then open your repository on github.com, choose
-**Releases**, then **Draft a new release**, then in the tag box type a name such as `v1` and choose the option to
-create that new tag. Add a title and choose **Publish release**. The tag now names that commit.
-
-**GitHub Desktop** commits and pushes, as shown under [your vault with no terminal](#your-vault-with-no-terminal-github-desktop). For tagging, use the release on the website, above. GitHub's wording changes: use the nearest name on your screen.
+Locking a version is tagging a commit once the vault is finished (see [Hand over and report](report.md#lock-a-version)). Push your
+work, then on github.com choose **Releases**, **Draft a new release**, type a tag such as `v1`, choose the option to
+create it, add a title and choose **Publish release**.
 
 ## The session key
 
-The session key is the key the chat sends with every request, so the server answers only the chat you connected. It
-stays the same until you reset it, so each chat is connected once. Here is where it lives and what to do with it.
+Stage: plan. Done by: setup person.
 
-- **Where it lives.** SCATLAB makes the key at the first start and keeps it in your Mac's login keychain (the Mac's store for passwords) until you reset it. It is never
-  written to a file in your vault or in the repository, and it is never put where another program on your Mac can
-  read it from the process list.
-- **Where it is shown.** SCATLAB's menu shows the address and has **Copy address** and **Copy key** items, never the
-  key. The key reaches your clipboard only when you choose **Copy key**.
-- **At Stop.** Stop keeps the key in the keychain and clears your clipboard if it still holds the key. The alert says
-  the key is kept. The next start serves the same key, and so does a new version of SCATLAB.
+The session key is sent with every request, so the server answers only the chat you connected. It stays the same until
+you reset it.
 
-Good practice, for the key:
+- **Where it lives.** SCATLAB makes it at the first start and keeps it in your Mac's login keychain until you reset
+  it. Stop keeps it, a new build of SCATLAB adopts it, and retiring the app removes it. It is never written to your
+  vault or the repository.
+- **Where it is shown.** Never in the menu. It reaches your clipboard only when you choose **Copy key**; Stop clears
+  the clipboard if it still holds the key.
 
-- Paste it only into the chat's server entry (the API key field in the chat's MCP settings). Do not paste it into a
-  message to the assistant, an email, a document or a note, and do not save it anywhere.
-- Choose **Copy key** only when you are about to paste. After pasting, copy something else (a word from anywhere), so
-  the clipboard no longer holds it.
+Good practice:
+
+- Paste it only into the chat's server entry. Not into a message, an email, a document or a note.
+- After pasting, copy something else, so the clipboard no longer holds it.
 - Do not screenshot or share your screen while you paste it.
-- If you think the key has been seen by someone, reset it (see the step below). The old key no longer works.
-- You never need to look at or write down a key. Copy it when you connect a chat.
 
-To change the key, do this one step. Use it when you think someone has seen the key. Every chat you connected then
-needs the new key, so do it only when you must.
+If you think someone has seen the key, reset it. Every connected chat then needs the new key, so do it only when you
+must.
 
-96. **In the menu bar:** click the dot, then **Reset key** (it works while SCATLAB is running). SCATLAB makes a new key, restarts the server with it and tells
-    you that every connected chat needs the new one. Click **Copy key** and paste it into each chat's server entry
-    (in Claude, remove the connector and add it again, then start a new chat).
+62. **In the menu bar:** click the dot, then **Reset key** (it works while SCATLAB is running). SCATLAB makes a new key,
+    restarts the server with it and tells you that every connected chat needs the new one. Click **Copy key** and
+    paste it into each chat's server entry (in Claude, remove the connector and add it again, then start a new chat).
+    The old key no longer works.
 
 What each Stop removes, and what stays:
 
 | Removed by Stop | Stays until you remove it |
 |---|---|
 | The public link (Funnel), the server's container, the key on your clipboard, the keep-awake | The key in your keychain, until you reset it |
-| | The server entry in the chat (keep it; it keeps working next chat run) |
-| | A skill or a saved agent you set up in the chat |
-| | Your uploaded field notes, and your conversations, in the chat |
+| | The server entry, the skill and the saved agent in the chat; your uploaded field notes and conversations |
 | | Your vault, and every change in it, on your Mac |
-| | Colima, which keeps running (or Docker Desktop, if you use it), and the server's image |
+| | Colima (or Docker Desktop), and the server's image |
 
 ## Stop
 
-Stopping has two parts: stop the chat run on your Mac, and check that it stopped.
+Stage: code. Done by: coder.
 
-97. **In the menu bar:** open SCATLAB's menu and click **Stop**. Stop switches off the public link, removes the server,
-    lets your Mac sleep again and clears your clipboard of the key. The key stays in your keychain. It shows the
-    result in one alert.
-98. **In SCATLAB:** read the alert titled "SCATLAB stopped". It says "Stopped. The public link is off, the server is
-    removed, your Mac may sleep again, and your clipboard holds no key. The key is kept for your next session; Reset key
-    in the SCATLAB menu makes a new one." It is an alert, not a line in the menu.
-99. **In SCATLAB:** click **OK** on the alert. SCATLAB quits, and its dot leaves the menu bar.
-100. **In a web browser:** open the address that ended in `/mcp`. It should not load.
+63. **In the menu bar:** open SCATLAB's menu and click **Stop**. Stop switches off the public link, removes the server,
+    lets your Mac sleep again and clears your clipboard of the key. The key stays in your keychain.
+64. **In SCATLAB:** read the alert titled "SCATLAB stopped" and click **OK**. SCATLAB quits, and its dot leaves the
+    menu bar.
+65. **In a web browser:** open the address that ended in `/mcp`. It should not load.
 
-**When Stop could not confirm.** The alert is then titled "SCATLAB has a problem" and says "Stopped, but I could not
-confirm:" followed by what it could not confirm, then "choose Stop in the SCATLAB menu to try again, or restart your
-Mac, to be sure." SCATLAB stays open, with a red dot. Do not open SCATLAB again: that would start a new chat run.
-Choose **Stop** in its menu again, or restart your Mac. If the public link may still be on, open Tailscale and switch Funnel off. If the public link could not be checked
-because Tailscale was not found, install or open Tailscale and check it. If the server container is still there, restart
-your Mac to be sure. If your Mac may stay awake, restart it to be sure. If the key is still on your clipboard, copy something else over it.
+**When Stop could not confirm.** The alert is titled "SCATLAB has a problem" and says "Stopped, but I could not
+confirm:" and what. SCATLAB stays open with a red dot. Do not open SCATLAB again: that would start a new chat run.
+Choose **Stop** again, or restart your Mac. If the public link may still be on, open Tailscale and switch Funnel off;
+if the server container is still there or your Mac may stay awake, restart it; if the key is still on your clipboard,
+copy something else over it.
 
-**Two cases, two answers.** A problem while SCATLAB is starting (a red dot and the alert "SCATLAB has a problem",
-with a message that ends "choose Stop in the SCATLAB menu, then open SCATLAB again") leaves SCATLAB open: choose
-**Stop**, fix the cause, then open SCATLAB again. A Stop that could not confirm leaves it open too, but there you
-choose **Stop** again and do not open SCATLAB.
+A problem while SCATLAB is starting is different: choose **Stop**, fix the cause, then open SCATLAB again.
 
-Stop does not stop Colima: it keeps running in the background, and you can leave it. To stop it too, run `colima stop` in a terminal. If you use Docker Desktop, closing it is up to you.
+Stop does not stop Colima; to stop it too, run `colima stop` in a terminal.
 
 ## Clean up
 
-Nothing has to be removed from the chat at the end of a chat run. The server entry only works while SCATLAB runs, and
-the key it holds stays valid, so keep the entry, the skill and the saved agent for your next chat run.
+Stage: code. Done by: coder.
 
-What stays in the chat account until you delete it there: the server entry, the skill, the saved agent, your uploaded
-field notes and your conversations. How long the chat provider keeps them is set by the provider: ask it, or read its
-terms. Your vault is on your Mac and is not touched.
+Nothing has to be removed from the chat at the end of a chat run. The server entry works only while SCATLAB runs, and
+its key stays valid, so keep the entry, the skill and the saved agent. Your uploaded field notes and conversations stay
+in the chat account until you delete them there; how long the provider keeps them is the provider's term. Your vault is
+on your Mac and is not touched.
 
-If your project's data policy asks for everything to be removed from the platform after each chat run, follow
-[Leave no trace](leave-no-trace.md).
+If your data policy asks for everything to be removed after each chat run, follow [Leave no trace](leave-no-trace.md).
 
 ## What leaves your machine
 
 Your field notes, and everything the assistant reads from your vault through the tool, go to the chat provider's
 service and to the model provider behind it. Settle what is allowed before you begin: see
 [Data, rights and consent](data-and-consent.md). If the terms do not allow it, code without the assistant, as in
-[Coding](coding.md). A strict policy can also ask that nothing stays on the platform afterwards: see
-[Leave no trace](leave-no-trace.md). The key protects the server only from people who do not have it.
+[Coding](coding.md). The key protects the server only from people who do not have it.
 
 ## When something goes wrong
 
-SCATLAB's messages, and what to do. A problem shows as a red dot, a **Problem:** line in the menu and one alert,
-"SCATLAB has a problem". The alert repeats the line. A message that ends "choose Stop in the SCATLAB menu, then
-open SCATLAB again" is a problem at start: SCATLAB is still open with a red dot. Choose **Stop**, fix the cause, then
-open SCATLAB again. The one exception is a Stop that could not confirm (last rows). Quotes below are the words SCATLAB uses; long
-ones are cut with "...".
+SCATLAB shows a problem as a red dot, a **Problem:** line in the menu and one alert, "SCATLAB has a problem". Unless a
+row says otherwise, do what it asks, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. Quotes are
+SCATLAB's words; long ones are cut with "...". For a message not in the table, send the helper the exact words.
 
 | SCATLAB says | Do this |
 |---|---|
-| "SCATLAB needs a container runtime: Colima or Docker Desktop. Neither is installed. ..." | Install Colima as shown under "Install once" (or install Docker Desktop). If it says so although one is installed, tell the person who set this up. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "Colima would not start. Restart your Mac, then choose Stop in the SCATLAB menu, then open SCATLAB again. ..." | Do that. If it still fails, tell the person who set this up that Colima's start failed. |
-| "Docker Desktop is not running. Open Docker Desktop from your Applications folder, wait until it says it is running, ..." | You use Docker Desktop. Do that, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "Docker does not answer. Restart your Mac, then choose Stop in the SCATLAB menu, then open SCATLAB again." | Do that. |
-| "SCATLAB needs Tailscale, which makes the public link, and it is not installed. ..." | Install Tailscale and its command line as under "Install once", sign in, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "Tailscale is not running or you are not signed in. Open Tailscale from the menu bar at the top of your screen, sign in, ..." | Do that, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "Tailscale needs HTTPS switched on, once, before the public link can work." (a dialog with **Open the page** and **Close**), then "Nothing was started: HTTPS is not switched on in Tailscale yet" | The HTTPS setting above. Read the Mac's name the dialog shows, click **Open the page**, switch on Enable HTTPS, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "The public link did not start." (a dialog with **Open the page** and **Close**), then "The public link did not start (Funnel is probably not allowed yet: ...)" | The Funnel setting above. Click **Open the page**, approve Funnel, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
+| "SCATLAB needs a container runtime: Colima or Docker Desktop. Neither is installed. ..." | Ask the helper to install Colima (or Docker Desktop). |
+| "Colima would not start. Restart your Mac, ..." or "Docker does not answer. Restart your Mac, ..." | Restart your Mac. If it still fails, tell the helper. |
+| "Docker Desktop is not running. ..." | Open Docker Desktop and wait until it says it is running. |
+| "SCATLAB needs Tailscale, ..." or "Tailscale is not running or you are not signed in. ..." | Ask the helper to install or sign in to Tailscale. |
+| "Tailscale needs HTTPS switched on, once, ..." (a dialog with **Open the page** and **Close**) | Read the Mac's name the dialog shows, click **Open the page**, switch on Enable HTTPS. |
+| "The public link did not start." (a dialog with **Open the page** and **Close**) | Click **Open the page** and approve Funnel. |
 | The check warns that a layer holds more pages than its cap (SCAT-CAP). | Nothing is refused. A cap is a planning figure and an upper bound: cluster pages into others that say the same, or ask the person who set up your tools to raise the layer's entry under `[caps]` in `scat.toml` if the plan allows. The assistant cannot change it. |
-| "The vault folder I remembered is gone (...). Choose it again on the next screen." | Not an error. Choose the folder that holds `scat.toml` in the folder picker. |
-| "No vault was confirmed, so nothing was started." or "No vault was chosen, so nothing was started." | You closed the question or the folder picker. Choose **Stop** in the SCATLAB menu, then open SCATLAB again and answer it. |
-| "I cannot open that folder." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again and choose your vault folder. |
-| "Your vault is in ..., a folder that macOS keeps private from the server's container, so the server cannot read it there." (a question, "Make the copy now?", with **Copy** and **Cancel**) | Click **Copy**. Your original stays where it is. Or move the vault outside Documents, Desktop, Downloads and iCloud. |
-| "Nothing was copied or started. ..." | You clicked **Cancel**. Move your vault outside Documents, Desktop, Downloads and iCloud, or choose **Stop** in the SCATLAB menu, then open SCATLAB again and click **Copy**. |
-| "Your vault is in a folder that macOS protects, ... and ~/SCAT/vault already exists, so I will not copy over it." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again and choose `~/SCAT/vault`, or a folder outside Documents, Desktop, Downloads and iCloud. |
-| "The copy failed, so nothing was started. ..." | If macOS asked whether SCATLAB may use your Documents folder, click Allow. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "Fetching the server, once." or "Building the server, once. The first time takes a few minutes." (a notification) | Wait. Not an error. |
-| "Starting Colima, the program that runs the server's container. This can take a minute." or "Waiting for the server to answer." or "Switching on the public link." (a notification) | Wait. Not an error. |
-| "Copied your vault to ~/SCAT/vault. Remember: edits made there must be pulled back through git." (a notification) | Not an error. See "Start a session". |
-| "The server's recipe is missing from this copy of SCATLAB. Download the app again." | Ask the person who set this up for a fresh copy of the app. |
-| "Building the server failed. The last lines say: ..." | Check you are online, then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "I could not keep a key in your keychain. ..." | If macOS asked for permission, click Allow. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "The server would not start: ..." | Make sure no other SCATLAB is open and the port is free. Then choose **Stop** in the SCATLAB menu, then open SCATLAB again. |
-| "The server stopped right after starting. Its last words: ..." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
-| "The server did not answer within ... seconds." or "The server answers but does not accept its own key." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
-| "SCATLAB stopped unexpectedly." | Choose **Stop** in the SCATLAB menu, then open SCATLAB again. If it repeats, tell the person who set this up. |
-| "SCATLAB is already running. Click Stop in its menu (or quit the app) before starting it again." | Open its menu in the menu bar and choose **Stop**, then open SCATLAB again. |
-| "Stopped, but I could not confirm:" followed by what it could not confirm, then "choose Stop in the SCATLAB menu to try again, or restart your Mac, to be sure." (the alert "SCATLAB has a problem", after you chose Stop) | SCATLAB stays open with a red dot. Choose **Stop** again, or restart your Mac. Do not open SCATLAB again. Then the remedy for what it names: public link may still be on, open Tailscale and switch Funnel off; server container still there or your Mac may stay awake, restart your Mac; key still on your clipboard, copy something else over it. |
-| "SCATLAB is running. Click its dot in the menu bar: Copy address, then Copy key, and paste each into the chat." or "The address is on your clipboard." or "The key is on your clipboard." (a notification) | Not an error. See "Connect the chat". |
+| "The vault folder I remembered is gone (...). Choose it again on the next screen." | Not an error. Choose the folder that holds `scat.toml`. |
+| "No vault was confirmed, so nothing was started." or "No vault was chosen, ..." or "I cannot open that folder." | Open SCATLAB again and choose your vault folder. |
+| "Your vault is in ..., a folder that macOS keeps private from the server's container, ..." (**Copy** and **Cancel**) | Click **Copy**; your original stays where it is. Or move the vault outside Documents, Desktop, Downloads and iCloud. |
+| "Nothing was copied or started. ..." or "... ~/SCAT/vault already exists, so I will not copy over it." | Move your vault outside those folders, or choose `~/SCAT/vault`, or click **Copy**. |
+| "The copy failed, so nothing was started. ..." | If macOS asked whether SCATLAB may use your Documents folder, click **Allow**. |
+| "Fetching the server, once." or "Building the server, once. ..." or "Starting Colima, ..." or "Waiting for the server to answer." or "Switching on the public link." | Wait. Not an error. |
+| "Copied your vault to ~/SCAT/vault. Remember: edits made there must be pulled back through git." | Not an error. See "Start a session". |
+| "The server's recipe is missing from this copy of SCATLAB. ..." | Ask the helper for a fresh copy of the app. |
+| "Building the server failed. ..." | Check you are online. |
+| "I could not keep a key in your keychain. ..." | If macOS asked for permission, click **Allow**. |
+| "The server would not start: ..." | Make sure no other SCATLAB is open and the port is free. |
+| "The server stopped right after starting. ...", "The server did not answer within ... seconds.", "The server answers but does not accept its own key." or "SCATLAB stopped unexpectedly." | If it repeats, tell the helper. |
+| "SCATLAB is already running. ..." | Open its menu and choose **Stop**, then open SCATLAB again. |
+| "Stopped, but I could not confirm: ..." (after you chose Stop) | See "Stop". Do not open SCATLAB again. |
+| "SCATLAB is running. ...", "The address is on your clipboard." or "The key is on your clipboard." | Not an error. See "Connect the chat". |
 | "SCATLAB stopped" (an alert) | Not an error: Stop worked. See "Stop". |
-
-If a message is not in this table, send the person who set this up the exact words SCATLAB showed.
