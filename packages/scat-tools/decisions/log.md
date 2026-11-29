@@ -4205,8 +4205,7 @@ full-screen". Asked whether the release PRs should wait for the three unmet requ
 access you should be able to get the other ones".
 
 R-12: the ACE ran the documented creation command; the repository was created private with `dev` as its default
-branch and set up and checked as the docs say (the private probe repository `scat-r12-probe` is kept under his account
-until he says otherwise). R-12 is met (d0a9ad7). R-15 is his judgement in his own test. R-20: the full-screen approval
+branch and set up and checked as the docs say (the private probe repository is kept until he says otherwise). R-12 is met (d0a9ad7). R-15 is his judgement in his own test. R-20: the full-screen approval
 card timed out twice (it shows on the Mac, not the phone); the range-level chat run follows once control is granted.
 
 ## D-277 | 2026-11-29 | SCATLAB started without the dialog; R-20 met; the chat path verified on the release build
@@ -4221,4 +4220,4 @@ R-20: the range run (the KOI case) went through the inference.coop chat end to e
 synthesise with the review's prompts, analyse with the recurrence view (`acceptance/walkthroughs/range-run.md`). R-20
 is met; the release evidence reads 22 met, 1 not met (R-15, his own judgement). Findings: the first stage move in
 inference.coop took about 90 seconds (cause unconfirmed); the model offered its own reading of a view, marked
-optional. SCATLAB is serving the lab vault again; the KOI copy is at `~/scat-lab/range-koi`.
+optional. SCATLAB is serving the lab vault again.
