@@ -4,7 +4,7 @@ kind: architecture
 status: draft
 title: "Notes that survived the move"
 description: "How the lab's notes moved between tools and what let them last."
-timeframe: past
+claim_type: actual
 ---
 
 When the lab changed its working space, the notes moved with it. The [[durable-shared-records|shared records]] were the one thing everyone insisted on, since [[closing-the-loop|closing the loop]] needs last season's notes in front of the people writing this season's analysis. They lived in [[telescope|Telescope]] and in [[obsidian|Obsidian]] side by side for a term, and neither lost an entry.

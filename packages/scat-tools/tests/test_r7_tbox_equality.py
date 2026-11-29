@@ -220,9 +220,9 @@ def test__wp42__the_index_type_and_the_types_without_a_status_are_the_contracts(
     )
 
 
-def test__r7__the_timeframe_and_kind_value_sets_and_pages_equal_the_ttl(g):
+def test__r7__the_claim_type_and_kind_value_sets_and_pages_equal_the_ttl(g):
     for field, want, pages in [
-        ("timeframe", ("past", "future", "mixed"), {"narrative"}),
+        ("claim_type", ("actual", "hypothetical", "unclassified"), {"narrative"}),
         ("kind", ("scenario", "architecture"), {"narrative"}),
     ]:
         (row,) = q(g, f"SELECT ?l WHERE {{ scat:field-{field} scat:valueSet ?l }}")
@@ -254,8 +254,12 @@ def test__r7__the_models_are_the_ttls_fields_and_value_sets(g):
             literal = [a for a in get_args(field.annotation) if get_origin(a) is Literal]
             if key == "status":
                 assert literal and get_args(literal[0]) == ("stub", "draft", "done")
-            elif key == "timeframe":
-                assert literal and get_args(literal[0]) == ("past", "future", "mixed")
+            elif key == "claim_type":
+                assert literal and get_args(literal[0]) == (
+                    "actual",
+                    "hypothetical",
+                    "unclassified",
+                )
             elif key == "kind":
                 assert literal and get_args(literal[0]) == ("scenario", "architecture")
             elif key != "type":

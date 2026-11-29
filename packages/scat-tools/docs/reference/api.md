@@ -382,7 +382,7 @@ As data:
 stub(name, type, *, root=".")
 ```
 
-Creates one stub page: its type, `status: stub`, and a title made from the name. A `narrative` stub also has an empty `timeframe:` line for you to fill. It never changes an existing file.
+Creates one stub page: its type, `status: stub`, and a title made from the name. It never changes an existing file.
 
 | Parameter | Meaning |
 |---|---|
@@ -915,20 +915,14 @@ refused status `finished`: this is not a status
   Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)
 ```
 
-Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSED`. The page is not written, and the refusal lists each error with its fix, as `check` prints it at `done`. Here the narrative has neither a `description` nor a `timeframe`:
+Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSED`. The page is not written, and the refusal lists each error with its fix, as `check` prints it at `done`. Here the narrative has no `description`:
 
 ```text
-refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 2 error(s) would stand at status done; status unchanged
+refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 1 error(s) would stand at status done; status unchanged
   error [SCAT-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
     Fix, choose one:
       1. add the line `description: "<one sentence you write>"` (author)
       2. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
-  error [SCAT-FIELD] narrative/desk-notes-one.md field `timeframe`: missing on a page with status: done
-    Fix, choose one:
-      1. replace the line `timeframe:` with `timeframe: past` (author)
-      2. replace the line `timeframe:` with `timeframe: future` (author)
-      3. replace the line `timeframe:` with `timeframe: mixed` (author)
-      4. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
   Fix, choose one:
     1. fix the problems above, then run `scat set-status desk-notes-one done` again
     2. leave the page at `draft`: run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`)
@@ -1023,6 +1017,8 @@ A view is a purposeful picture or table made from a conformant vault, and the ca
 - `view.ok` is `True`. `view.to_dict()` is the document.
 - A view refuses, with the problems and their fixes, on a name that is not there or is ambiguous, an edge type or direction that does not exist, a vault folder that is missing, any error in the pages it draws, and a row of a narrative it draws that tells no edge (the file and the row are named; the edge table and the trace draw every narrative). Warnings do not refuse. A narrative that links no node page is excluded: left out of every view, listed under `excluded` (name, file and how to include it) by each view that draws every narrative, and refused when you name it. Relationship annotations appear in no view.
 
+A narrative's marks, `claim_type` (`actual`, `hypothetical`, `unclassified`) and `kind` (`scenario`, `architecture`), are filters, and only when you ask. `fingerprint`, `edge_table`, `layered`, `trace`, `evidence` and `recurrence` take `claim_type=` and `kind=`, each a value or a list of values; the view then keeps the narratives with one of the values (and the edges they tell), says which `filter` it applied and names the narratives it `left_out`. A narrative without a `claim_type` is `unclassified`. A value outside the set refuses and names the values. Asked for no filter, a view gives the same document for two vaults that differ only in the marks.
+
 The document has `kind` `view` and an `operation` of `fingerprint`, `edges`, `layered`, `trace`, `evidence`, `review`, `recurrence` or `attribution`. This is an excerpt of `scat_tools.edge_table("holds").to_dict()`; the full documents are in the [CLI reference](cli.md#scat-fingerprint) and the [machine interface contract](https://github.com/DynamicalSystemsGroup/scat-tools/blob/dev/contracts/machine-interface.md):
 
 ```text
@@ -1051,7 +1047,7 @@ The document has `kind` `view` and an `operation` of `fingerprint`, `edges`, `la
 ## scat_tools.fingerprint
 
 ```text
-fingerprint(narrative=None, *, candidates=False, root=".")
+fingerprint(narrative=None, *, candidates=False, claim_type=None, kind=None, root=".")
 ```
 
 Shows the fingerprint of a narrative: the nodes it links, the edges its rows tell, and, with `candidates=True`, its candidates (pairs of nodes that the account links, that an edge type fits, and that no row joins; without the option the view shows none). CLI twin: [`scat fingerprint`](cli.md#scat-fingerprint).
@@ -1060,6 +1056,7 @@ Shows the fingerprint of a narrative: the nodes it links, the edges its rows tel
 |---|---|
 | `narrative` | A narrative name. Without it, every narrative, in path order. |
 | `candidates` | `True` to add the candidates. Default `False`. CLI: `--candidates`. |
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 It refuses when the name is not a narrative, when two pages share it, and on an error in a page it draws.
@@ -1071,7 +1068,7 @@ It refuses when the name is not a narrative, when two pages share it, and on an 
     ```
 
     ```text
-    fingerprint groups-under-a-cap-pitch (architecture, done)
+    fingerprint groups-under-a-cap-pitch (done)
       concern
         anonymity [done]
       affordance
@@ -1094,7 +1091,7 @@ It refuses when the name is not a narrative, when two pages share it, and on an 
 ## scat_tools.edge_table
 
 ```text
-edge_table(type, *, root=".")
+edge_table(type, *, claim_type=None, kind=None, root=".")
 ```
 
 Shows every edge of one type, in graph order, with the narratives that tell it and its status. CLI twin: [`scat edges`](cli.md#scat-edges).
@@ -1102,6 +1099,7 @@ Shows every edge of one type, in graph order, with the narratives that tell it a
 | Parameter | Meaning |
 |---|---|
 | `type` | `holds`, `addressed-by` or `provided-by`. |
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 It refuses on any other type, and on an error in a page it draws.
@@ -1129,7 +1127,7 @@ It refuses on any other type, and on an error in a page it draws.
 ## scat_tools.layered
 
 ```text
-layered(narratives=None, *, candidates=False, root=".")
+layered(narratives=None, *, candidates=False, claim_type=None, kind=None, root=".")
 ```
 
 Shows the layered view: the union of the fingerprints of the narratives you name, as four layers. Without `narratives`, every narrative. CLI twin: [`scat layered`](cli.md#scat-layered), with one `--narrative` for each name.
@@ -1138,6 +1136,7 @@ Shows the layered view: the union of the fingerprints of the narratives you name
 |---|---|
 | `narratives` | A list of narrative names. |
 | `candidates` | `True` to add the candidates. Default `False`. CLI: `--candidates`. |
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 The result also carries `orphans` when there are any: each node page that is an end of no edge anywhere in the vault (the whole vault, whichever narratives you name), with its name, type and status. With `candidates=True` it carries `candidates`, each `{type, from, to, narrative}` for the chosen narratives. The text form lists the candidates and the orphans.
@@ -1174,7 +1173,7 @@ It refuses on a name that is not a narrative, on a value that is not a list of n
 ## scat_tools.trace
 
 ```text
-trace(node, direction="both", *, root=".")
+trace(node, direction="both", *, claim_type=None, kind=None, root=".")
 ```
 
 Follows edges from a node: `up` toward the stakeholders, `down` toward the technologies, or `both`. The node itself is left out. CLI twin: [`scat trace`](cli.md#scat-trace), with `--direction`.
@@ -1183,6 +1182,7 @@ Follows edges from a node: `up` toward the stakeholders, `down` toward the techn
 |---|---|
 | `node` | The name of a stakeholder, concern, affordance or technology. |
 | `direction` | `up`, `down` or `both`. |
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 It refuses when the name is not a node, when the direction is not one of the three, and on an error in a page it draws.
@@ -1224,7 +1224,7 @@ refused sideways: this is not a direction
 ## scat_tools.evidence
 
 ```text
-evidence(node, *, root=".")
+evidence(node, *, claim_type=None, kind=None, root=".")
 ```
 
 Returns everything the vault says of one node page: the narratives that link it, each with the whole paragraph around every link and the sentence that holds the link marked (`start` and `end` are offsets in the paragraph); the narratives that link it and tell no edge for it, flagged (`tells_edge` is `False`); its edges, each with the narratives that tell it and the row's note; and its adjacent nodes by layer. CLI twin: [`scat evidence`](cli.md#scat-evidence).
@@ -1232,6 +1232,7 @@ Returns everything the vault says of one node page: the narratives that link it,
 | Parameter | Meaning |
 |---|---|
 | `node` | The name of a stakeholder, concern, affordance or technology. |
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 `str(view)` begins with the vault's attribution mode and puts the marked sentence between `>>` and `<<`. A link inside the `Edges told` table is not a paragraph: it shows through the edges. The view reads no `attributed_to` field and lists no contributor page. It refuses when the name is not a node page (a narrative, a contributor page, or no page), when two pages carry the name, and on an error in a page it draws.
@@ -1246,13 +1247,13 @@ Returns everything the vault says of one node page: the narratives that link it,
     attribution mode: disallowed
     evidence anonymity (concern, done): 2 narratives, 2 edges
       narratives (the sentence with the link is between >> and <<)
-        groups-under-a-cap-pitch [done, architecture, future]
+        groups-under-a-cap-pitch [done]
           line 12
             - [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.
             - The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.
             - A group is named by its role. No group stands for one identifiable person.
             - >>Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
-        notes-at-a-chatham-house-session [done, scenario, mixed]
+        notes-at-a-chatham-house-session [done]
           line 12
             - [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.
             - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].<<
@@ -1338,13 +1339,14 @@ A narrative that links no node page is excluded: it is listed under `excluded` a
 ## scat_tools.recurrence
 
 ```text
-recurrence(*, root=".")
+recurrence(*, claim_type=None, kind=None, root=".")
 ```
 
 Returns how often each node and edge recurs. For every node page, `narrative_count` is the number of narratives that have a row ending at it and `stakeholder_count` the number of stakeholders that reach it by the layered edges (a stakeholder reaches itself); for every edge, the number of narratives that tell it and of stakeholders that reach its first end. A count of zero or one is a singleton, marked by `narrative_singleton` and `stakeholder_singleton` and by `(singleton)` in the text.
 
 | Parameter | Meaning |
 |---|---|
+| `claim_type`, `kind` | A value or a list of values of a mark. Only narratives with one of the values are kept; the view says which filter it applied and lists the narratives it left out (`filter`, `left_out`). Without them nothing is filtered, and no mark changes the output. CLI: `--claim-type`, `--kind`, repeated for more than one value. |
 | `root` | The vault folder. |
 
 A narrative that links no node page is excluded: it is listed under `excluded` and not used. The view reads no `attributed_to` field and lists no contributor page. The notebook in the vault template calls it.
@@ -1516,7 +1518,7 @@ Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`
 
 A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `stakeholder` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
 
-A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold; `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a fingerprint of an architecture or a scenario leaves out one column, as the note under the drawing says, and that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
+A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold; `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
 
 ### scat_tools.draw.render
 
@@ -1529,15 +1531,15 @@ Draws a query result you already hold, without running any query: a fingerprint 
 ### scat_tools.draw.fingerprint
 
 ```text
-draw.fingerprint(narrative, *, candidates=False, root=".")
+draw.fingerprint(narrative, *, candidates=False, claim_type=None, kind=None, root=".")
 ```
 
-Draws a narrative's fingerprint. The drawing follows the narrative's kind: an architecture has three columns (concern, affordance, technology), a scenario three (stakeholder, concern, affordance), and a narrative with no kind all four. A note under the drawing says which column is not drawn, why, and how many nodes of that layer the narrative links that it leaves out. The view's data, [`scat_tools.fingerprint`](#scat_toolsfingerprint), keeps every node. With `candidates=True` its candidates are added as dashed lines. Returns a `Drawing`. `narrative` is required: one name. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw fingerprint`](cli.md#scat-draw-fingerprint).
+Draws a narrative's fingerprint, in all four columns whatever the narrative's marks. With `candidates=True` its candidates are added as dashed lines. Returns a `Drawing`. `narrative` is required: one name. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw fingerprint`](cli.md#scat-draw-fingerprint).
 
 ### scat_tools.draw.layered
 
 ```text
-draw.layered(narratives=None, *, candidates=False, mark_narratives=False, root=".")
+draw.layered(narratives=None, *, candidates=False, mark_narratives=False, claim_type=None, kind=None, root=".")
 ```
 
 Draws the layered view of the named narratives, or of every narrative. It keeps all four columns, because it mixes narratives. With `candidates=True` the candidates are added as dashed lines. The footer also names the node pages no row tells, at most ten, then "and N more". Parts of the graph that share no node are drawn as separate bands, and nodes are ordered within each column to cut crossing lines. With `mark_narratives=True` each solid edge is drawn in the mark (colour and line style) of the narrative that tells it, black and thicker where more than one tells it, with a key under the figure; candidates stay grey and dashed. `mark_narratives` is `False` unless you pass `True`; the CLI and the server do not offer it. Returns a `Drawing`. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw layered`](cli.md#scat-draw-layered).
@@ -1545,7 +1547,7 @@ Draws the layered view of the named narratives, or of every narrative. It keeps 
 ### scat_tools.draw.trace
 
 ```text
-draw.trace(node, direction="both", *, root=".")
+draw.trace(node, direction="both", *, claim_type=None, kind=None, root=".")
 ```
 
 Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is drawn too, in its own layer's column, and the title names it, its type and the direction (`trace of concern water, up and down`). It keeps all four columns. Returns a `Drawing`. `node` is required: the name of a stakeholder, concern, affordance or technology. `direction` is `up`, `down` or `both` (the default; CLI: `--direction`). CLI twin: [`scat draw trace`](cli.md#scat-draw-trace).

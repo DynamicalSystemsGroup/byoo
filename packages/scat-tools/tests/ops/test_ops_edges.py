@@ -22,7 +22,7 @@ def vault(make_vault):
             "technology/t.md": fm("technology", "T", "done", D),
             "narrative/n1.md": narrative("N1", ["| [[g]] | holds | [[c]] | first |"], "draft"),
             "narrative/n2.md": narrative("N2", None, "stub"),
-            "narrative/done.md": narrative("Done", ["| [[g]] | holds | [[c]] | |"], "done", 'description: "d"\ntimeframe: past\n'),
+            "narrative/done.md": narrative("Done", ["| [[g]] | holds | [[c]] | |"], "done", 'description: "d"\nclaim_type: actual\n'),
         }
     )  # fmt: skip
 
@@ -79,9 +79,7 @@ def test_record_stubs_a_missing_end_and_a_missing_narrative(vault):
         '---\ntype: technology\nstatus: stub\ntitle: "Newtech"\n---\n'
     )
     page = (vault / "narrative/fresh-story.md").read_text()
-    assert page.startswith(
-        '---\ntype: narrative\nstatus: stub\ntitle: "Fresh story"\ntimeframe:\n---\n'
-    )
+    assert page.startswith('---\ntype: narrative\nstatus: stub\ntitle: "Fresh story"\n---\n')
     assert "| [[a]] | is provided by | [[newtech]] | |" in page
     assert r.edge.type == "provided-by" and r.edge.narratives == ("fresh-story",)
     assert r.changed == ()

@@ -249,6 +249,11 @@ def build(vault: str | Path, **settings) -> FastMCP:
         content = [plot] if output == "plot" else [plot, _text(table)]
         return CallToolResult(content=content)
 
+    ask = (
+        " `claim_type` (actual, hypothetical or unclassified) and `kind` (scenario or architecture), each a list of "
+        "values, limit it to narratives with one of them, and the document says which filter it applied and which "
+        "narratives it left out; with neither, nothing is filtered. Ask only when the person asks."
+    )
     same = (
         "`output` is `table` (the view document, the default), `plot` (the picture `scat draw` and the notebook "
         "make) or `both` (the plot, then the table); `format` is `png` (an image, the default) or `svg` (text) "
@@ -260,16 +265,20 @@ def build(vault: str | Path, **settings) -> FastMCP:
         description=_OWN
         + "View: a narrative's fingerprint (its nodes by layer and the edges its rows tell; with `candidates` "
         "true, also the candidates); without `narrative`, every narrative (a plot needs one). Writes "
-        "nothing. " + same
+        "nothing. " + same + ask
     )
     def fingerprint(
         narrative: str | None = None,
         candidates: bool = False,
         output: str = "table",
         format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
         return _view(
-            lambda: scat_tools.fingerprint(narrative, candidates=candidates, root=root),
+            lambda: scat_tools.fingerprint(
+                narrative, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+            ),
             output,
             format,
         )
@@ -277,46 +286,65 @@ def build(vault: str | Path, **settings) -> FastMCP:
     @mcp.tool(
         description=_OWN
         + "View: every edge of one `type` (holds, addressed-by or provided-by), with the narratives that tell "
-        "it and its status. Writes nothing. Returns the view document."
+        "it and its status. Writes nothing. Returns the view document." + ask
     )
-    def edge_table(type: str) -> dict[str, Any]:
-        return _doc(scat_tools.edge_table(type, root=root))
+    def edge_table(
+        type: str, claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.edge_table(type, claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN
         + "View: the layered view, the union of the fingerprints of `narratives`, or of every narrative; with "
         "`candidates` true, also the candidates (pairs the account links, no row joins), each marked with its narrative. It lists "
-        "the orphans (node pages no row tells). Writes nothing. " + same
+        "the orphans (node pages no row tells). Writes nothing. " + same + ask
     )
     def layered(
         narratives: list[str] | None = None,
         candidates: bool = False,
         output: str = "table",
         format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
         return _view(
-            lambda: scat_tools.layered(narratives, candidates=candidates, root=root), output, format
+            lambda: scat_tools.layered(
+                narratives, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+            ),
+            output,
+            format,
         )
 
     @mcp.tool(
         description=_OWN
         + "View: follow edges from `node` up toward the stakeholders, down toward the technologies, or both "
-        "(`direction`: up, down or both). Writes nothing. " + same
+        "(`direction`: up, down or both). Writes nothing. " + same + ask
     )
     def trace(
-        node: str, direction: str = "both", output: str = "table", format: str = "png"
+        node: str,
+        direction: str = "both",
+        output: str = "table",
+        format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
-        return _view(lambda: scat_tools.trace(node, direction, root=root), output, format)
+        return _view(
+            lambda: scat_tools.trace(node, direction, claim_type=claim_type, kind=kind, root=root),
+            output,
+            format,
+        )
 
     @mcp.tool(
         description=_OWN
         + "View: everything the vault says of one `node` (a stakeholder, concern, affordance or technology page): "
         "the narratives that link it with the paragraph around each link and the linking sentence marked, "
         "its edges with the narratives that tell them and each row's note, and its adjacent nodes by "
-        "layer. Writes nothing. Returns the view document."
+        "layer. Writes nothing. Returns the view document." + ask
     )
-    def evidence(node: str) -> dict[str, Any]:
-        return _doc(scat_tools.evidence(node, root=root))
+    def evidence(
+        node: str, claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.evidence(node, claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN
@@ -333,10 +361,12 @@ def build(vault: str | Path, **settings) -> FastMCP:
         + "View: how often each node and edge recurs. For every node, how many narratives have a row that ends "
         "at it and how many stakeholders reach it; for every edge, how many narratives tell it and how many "
         "stakeholders reach its first end; a count of zero or one is marked a singleton. Writes nothing. "
-        "Returns the view document."
+        "Returns the view document." + ask
     )
-    def recurrence() -> dict[str, Any]:
-        return _doc(scat_tools.recurrence(root=root))
+    def recurrence(
+        claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.recurrence(claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN

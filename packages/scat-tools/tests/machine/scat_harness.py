@@ -46,7 +46,7 @@ DEVIATIONS: dict[tuple[str, str], str] = {
     ("SCAT-FM-REQUIRED", "exact"): _SINGLE,
     ("SCAT-FM-TYPE", "exact"): _NEAR,
     ("SCAT-FM-STATUS", "exact"): _NEAR,
-    ("SCAT-FM-TIMEFRAME", "exact"): _NEAR,
+    ("SCAT-FM-CLAIMTYPE", "exact"): _NEAR,
     ("SCAT-FM-SHAPE", "exact"): "a one-item list, a boolean or a number has its one exact reading",
     ("SCAT-NAME", "exact"): "no legal name can be derived, so the author chooses one",
     (

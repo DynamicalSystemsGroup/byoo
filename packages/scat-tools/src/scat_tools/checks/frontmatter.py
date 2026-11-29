@@ -19,7 +19,7 @@ from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page
 
 # Fields that hold one line of text (page contracts 8): checked for shape on every page that lists them.
-TEXT_KEYS = ("status", "title", "description", "timeframe", "kind")
+TEXT_KEYS = ("status", "title", "description", "claim_type", "kind")
 
 
 @page_rule
@@ -167,7 +167,7 @@ def fm_status(ctx: Ctx, page: Page):
 
 
 def _value_set_problem(ctx: Ctx, page: Page, key: str, rule: str, what: str):
-    """The problem for a field of a value set (`timeframe`, `kind`) whose value is outside it, or none."""
+    """The problem for a field of a value set (`claim_type`, `kind`) whose value is outside it, or none."""
     if not ctx.is_narrative(page):
         return []
     f = TBOX.page_types[page.type_key].field(key)
@@ -205,8 +205,8 @@ def _value_set_problem(ctx: Ctx, page: Page, key: str, rule: str, what: str):
 
 
 @page_rule
-def fm_timeframe(ctx: Ctx, page: Page):
-    return _value_set_problem(ctx, page, "timeframe", "SCAT-FM-TIMEFRAME", "a timeframe")
+def fm_claim_type(ctx: Ctx, page: Page):
+    return _value_set_problem(ctx, page, "claim_type", "SCAT-FM-CLAIMTYPE", "a claim type")
 
 
 @page_rule

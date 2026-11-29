@@ -54,9 +54,9 @@ Facilitating the sessions and gathering field notes.
 |---|---|---|---|
 | **facilitating** | Running a session: drawing out what participants know while another person takes the notes. | "Facilitating a scenario session means asking what people do over time." |  |
 | **field notes** | The supplied material, in whatever form it arrives. They are gathered in a session and read by the coder. | "Draft two narratives from the workshop's field notes." | The inputs (authored) |
-| **timeframe** | Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`). It is the narrative's `timeframe` field, required at `done`, and the author's reading of the text. | "A narrative about a proposed tool has timeframe `future`." | Authored in SCAT (page contracts) |
-| **scenario** | A narrative with `kind` `scenario`: people doing things over time. It tells stakeholders, concerns and affordances. | "A scenario rarely names a technology." | Authored in SCAT |
-| **architecture** | A narrative with `kind` `architecture`: parts put together into tools. It tells concerns, affordances and technologies. | "An architecture rarely names a stakeholder." | Authored in SCAT |
+| **claim type** | What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet (`unclassified`, default). It is the narrative's `claim_type` field, a filter on the views. | "A narrative about a proposed tool has claim type `hypothetical`." | Authored in SCAT (page contracts) |
+| **scenario** | A narrative with `kind` `scenario`: people doing things over time. A filter and a guide to capture, never a bucket. | "A scenario rarely names a technology." | Authored in SCAT |
+| **architecture** | A narrative with `kind` `architecture`: parts put together into tools. A filter and a guide to capture, never a bucket. | "An architecture rarely names a stakeholder." | Authored in SCAT |
 
 ## Code
 

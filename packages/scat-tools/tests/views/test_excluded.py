@@ -140,7 +140,9 @@ def test_a_narrative_coded_by_a_row_end_is_included(make):
 
 def test_a_narrative_coded_by_an_account_link_alone_is_included_and_has_the_link_problem(make):
     page = narrative("Ghost", "Only the [[towns]] spoke.", None, "draft", "scenario")
-    page = page.replace('title: "Ghost"\n', 'title: "Ghost"\ndescription: "D"\ntimeframe: past\n')
+    page = page.replace(
+        'title: "Ghost"\n', 'title: "Ghost"\ndescription: "D"\nclaim_type: actual\n'
+    )
     root = make({GHOST: page})
     g = load(root)
     assert g.excluded == () and g.narrative("ghost").nodes == ("towns",)

@@ -86,8 +86,8 @@ would stand (SCAT-DONE-REFUSED); it writes nothing then. Warnings do not block. 
 - Every page: `status` and `title` present (SCAT-FM-REQUIRED), and a `description` (SCAT-FIELD). A legal, unique
   file name (SCAT-NAME), single-string text fields (SCAT-FM-SHAPE) and no link to a page that does not exist
   (SCAT-LINK-DANGLING-BODY) are errors at every status, so they must also be right.
-- A narrative: `timeframe` set to `past`, `future` or `mixed` (SCAT-FIELD, SCAT-FM-TIMEFRAME). `kind`, if
-  present, must be in its value set (SCAT-FM-KIND).
+- A narrative: `claim_type`, if present, is `actual`, `hypothetical` or `unclassified` (SCAT-FM-CLAIMTYPE), and `kind`, if
+  present, `scenario` or `architecture` (SCAT-FM-KIND). Neither is required at any status.
 - A narrative's `Edges told` table, if it has one: each problem the table has at `draft` as a warning is an error at
   `done` (SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS). Each end of a row must be exactly
   one link to a node page that exists (SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE). Each node the account

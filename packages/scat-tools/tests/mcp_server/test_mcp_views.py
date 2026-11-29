@@ -92,17 +92,13 @@ def test_a_refused_or_unrendered_call_still_runs_the_query_once(vault, counted):
 def table_of(doc: dict, drawing) -> tuple[set, set, set, set]:
     """(table nodes, table edges, drawn nodes, drawn edges) as (name, layer) and (from, to, dashed).
 
-    A fingerprint drops its kind's layer (`draw.DROPPED`): drawn = table minus that layer's nodes and the edges and
-    candidates that touch them. A trace's starting node is in the drawing, not in the document's lists.
+    The drawing shows every node and edge of the table, whatever a narrative's marks. A trace's starting node is in the drawing, not in the document's lists.
     """
     if doc["operation"] == "fingerprint":
         n = doc["narratives"][0]
-        drop = draw.DROPPED.get(n["kind"])
-        nodes = {(x["name"], x["type"]) for x in n["nodes"] if x["type"] != drop}
-        gone = {x["name"] for x in n["nodes"] if x["type"] == drop}
+        nodes = {(x["name"], x["type"]) for x in n["nodes"]}
         edges = {(e["from"], e["to"], False) for e in n["edges"]}
         edges |= {(c["from"], c["to"], True) for c in n.get("candidates", ())}
-        edges = {e for e in edges if not ({e[0], e[1]} & gone)}
     elif doc["operation"] == "layered":
         nodes = {(x["name"], layer) for layer, xs in doc["nodes"].items() for x in xs}
         edges = {(e["from"], e["to"], False) for e in doc["edges"]}

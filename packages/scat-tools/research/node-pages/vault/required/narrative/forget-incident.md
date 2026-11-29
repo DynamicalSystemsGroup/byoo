@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "The forget incident"
 description: "At the Metagov site a contributor used the forget signal in a way the team read as damage and the contributor appears to have meant as advocacy."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

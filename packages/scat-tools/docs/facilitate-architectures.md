@@ -18,7 +18,7 @@ An architecture is a [narrative](narratives.md) about how parts are put together
 
 Architectures are structural: parts, wholes and the concerns they answer. People are largely set aside, since a design cannot say who will adopt it. Technologies and parts are named freely. Anyone with a design to pitch is a technologist for the session; that is a role for the session, not a label for the notes.
 
-Take what exists in one block and what is proposed in another: see [Facilitating timeframe](facilitate-timeframe.md).
+Take what exists in one block and what is proposed in another: see [Facilitating claim type](facilitate-claim-type.md). The architecture and scenario lenses guide what you ask; a narrative cannot be forced into either.
 
 ## The stages
 
@@ -77,6 +77,6 @@ One pitch is one narrative page. Do not link other pages or say who will use a d
 
 ## Where next
 
-- [Facilitating timeframe](facilitate-timeframe.md), for what exists and what is proposed.
+- [Facilitating claim type](facilitate-claim-type.md), for what exists and what is proposed.
 - [Coding](coding.md), once the notes are taken.
 - [Planning](planning.md), for the next event.

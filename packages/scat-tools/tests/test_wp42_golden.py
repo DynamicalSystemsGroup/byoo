@@ -8,6 +8,10 @@ The digest writes such an id back as the id the pair had (a warning as `SCAT-DRA
 so the same hashes show that no message changed but in its id (WP43-R7).
 
 WP44 cut `copy-share` (its entry is gone) and rewrote `review` (its entry is new); every other hash is as before.
+
+WP46 made the narrative marks filters: a fingerprint and an evidence document no longer carry `kind` or `timeframe`,
+the vaults write `claim_type` for `timeframe`, and the examples' check has no `timeframe` warning, so those hashes
+(`fingerprint`, `evidence`, `files-after` and the examples' `check`) were regenerated; every other hash is as before.
 """
 
 import hashlib

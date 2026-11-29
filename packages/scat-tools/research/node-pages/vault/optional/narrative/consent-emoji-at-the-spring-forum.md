@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Consent emoji at the spring forum"
 description: "At the spring forum members gave consent with emoji and the working group learned how far that carried."
-timeframe: past
+claim_type: actual
 ---
 
 At the spring forum the [[ethnographers]] asked members to give [[legitimate-consent-at-forum-scale|consent]] with an emoji on each post they were happy to have collected. The [[participatory-consent-feature|participatory consent feature]] in [[telescope|Telescope]] recorded the reactions, and several members, not only the ethnographers, could see and collect them.

@@ -11,7 +11,7 @@ views:
       - status
       - description
       - kind
-      - timeframe
+      - claim_type
     sort:
       - property: file.name
         direction: ASC

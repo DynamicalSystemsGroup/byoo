@@ -77,7 +77,7 @@ def all_done(root: Path) -> None:
     text = page.read_text(encoding="utf-8")
     page.write_text(
         text.replace(
-            "status: draft\n", 'status: done\ndescription: "A meeting."\ntimeframe: past\n'
+            "status: draft\n", 'status: done\ndescription: "A meeting."\nclaim_type: actual\n'
         ),
         encoding="utf-8",
     )

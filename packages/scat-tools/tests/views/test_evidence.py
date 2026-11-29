@@ -82,9 +82,9 @@ def test_the_document_of_a_node(built):
     assert [x["name"] for x in d["excluded"]] == ["ghost"]  # reported as the other views do
 
 
-def test_a_narrative_with_its_status_kind_and_timeframe(built):
+def test_a_narrative_with_its_status_and_no_mark(built):
     n = by_name(doc(built, "water"))["dry"]
-    assert (n["status"], n["kind"], n["timeframe"]) == ("draft", "scenario", None)
+    assert (n["status"], "kind" in n, "claim_type" in n) == ("draft", False, False)
     assert n["tells_edge"] is True
 
 

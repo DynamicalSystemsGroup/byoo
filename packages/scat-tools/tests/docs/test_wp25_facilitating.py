@@ -10,7 +10,7 @@ PAGES = [
     "narratives.md",
     "facilitate-scenarios.md",
     "facilitate-architectures.md",
-    "facilitate-timeframe.md",
+    "facilitate-claim-type.md",
 ]
 WORD_CAP = 900
 
@@ -42,15 +42,15 @@ def test_each_page_links_the_next_and_related_ones():
         "narratives.md": [
             "facilitate-scenarios.md",
             "facilitate-architectures.md",
-            "facilitate-timeframe.md",
+            "facilitate-claim-type.md",
         ],
         "facilitate-scenarios.md": [
             "narratives.md",
             "facilitate-architectures.md",
-            "facilitate-timeframe.md",
+            "facilitate-claim-type.md",
         ],
-        "facilitate-architectures.md": ["narratives.md", "facilitate-timeframe.md"],
-        "facilitate-timeframe.md": [
+        "facilitate-architectures.md": ["narratives.md", "facilitate-claim-type.md"],
+        "facilitate-claim-type.md": [
             "narratives.md",
             "facilitate-scenarios.md",
             "facilitate-architectures.md",
@@ -65,7 +65,7 @@ def test_each_page_links_the_next_and_related_ones():
 def test_links_into_the_section_resolve():
     for path in DOCS.glob("*.md"):
         for target, anchor in re.findall(
-            r"\]\(((?:narratives|facilitate-[a-z]+)\.md)#([^)]+)\)", path.read_text("utf-8")
+            r"\]\(((?:narratives|facilitate-[a-z-]+)\.md)#([^)]+)\)", path.read_text("utf-8")
         ):
             assert anchor in slugs(read(target)), (path.name, target, anchor)
 
@@ -83,3 +83,18 @@ def test_the_narratives_page_names_each_mode():
     text = read("narratives.md")
     for mode in ("required", "optional", "disallowed"):
         assert f"| `{mode}` |" in text, mode
+
+
+def test_each_guidance_page_says_a_narrative_cannot_be_forced_into_the_buckets():
+    """WP46-R8: the two lenses (actual or hypothetical, scenario or architecture) guide the capture, and say so."""
+    for name in (
+        "facilitate-scenarios.md",
+        "facilitate-architectures.md",
+        "facilitate-claim-type.md",
+    ):
+        assert "cannot be forced into" in " ".join(read(name).split()), name
+    for name in ("planning.md", "narratives.md"):
+        assert "cannot be forced into" in " ".join(read(name).split()), name
+    page = " ".join(read("facilitate-claim-type.md").split())
+    for word in ("`actual`", "`hypothetical`", "`unclassified`", "a filter"):
+        assert word in page, word

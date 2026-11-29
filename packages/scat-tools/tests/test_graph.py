@@ -130,7 +130,7 @@ def test_example_vault_narratives_and_their_fingerprints():
         "funders-meeting", "saturday-at-the-lending-desk", "self-service-kiosk-pitch",
     ]  # fmt: skip
     sat = g.narrative("saturday-at-the-lending-desk")
-    assert (sat.status, sat.kind, sat.timeframe) == ("done", "scenario", "past")
+    assert (sat.status, sat.kind, sat.claim_type) == ("done", "scenario", "actual")
     assert sat.nodes == (
         "borrowers", "volunteer-staff",
         "careful-record-keeping", "quick-checkout", "safe-handling-of-tools",
@@ -140,7 +140,7 @@ def test_example_vault_narratives_and_their_fingerprints():
     pitch = g.narrative("self-service-kiosk-pitch")
     assert pitch.kind == "architecture" and len(pitch.edges) == 4
     meet = g.narrative("funders-meeting")
-    assert (meet.status, meet.kind, meet.timeframe) == ("draft", None, None)
+    assert (meet.status, meet.kind, meet.claim_type) == ("draft", None, None)
     assert meet.edges == (EdgeKey("holds", "funders", "careful-record-keeping"),)
 
 

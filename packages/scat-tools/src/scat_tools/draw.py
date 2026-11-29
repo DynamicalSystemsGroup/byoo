@@ -1,4 +1,4 @@
-"""Drawings (M6): a view drawn as columns, one per layer, in layer order (four; a fingerprint drops one for its kind). Needs the extra `draw` (matplotlib).
+"""Drawings (M6): a view drawn as columns, one per layer, in layer order (always four). Needs the extra `draw` (matplotlib).
 
     from scat_tools import draw
     d = draw.fingerprint("dry-july")      # a narrative's nodes and edges
@@ -8,9 +8,8 @@
     d.png(); d.svg()                      # the image, as bytes and as text; Jupyter shows `d` itself
     d.save("dry-july.png")                # the explicit write: `.png` or `.svg`
 
-A fingerprint of an architecture has no stakeholder column and one of a scenario has no technology column; the footer
-says how many nodes of the dropped layer the narrative links and why they are not drawn. The first column is labelled
-"stakeholder".
+Every drawing has all four columns, whatever a narrative's marks. A drawing of a filtered view (`claim_type` or `kind`)
+says so in its footer, with the narratives the filter left out. The first column is labelled "stakeholder".
 
 A drawing is a query result first (a `views.View`: `view.to_dict()` is its table, never the graph again) and then
 marks. `draw.render(result)` draws a result without running any query; `fingerprint`, `layered` and `trace` run the
@@ -51,16 +50,6 @@ COLOURS = {
     "affordance": "#009E73",
     "technology": "#CC79A7",
 }
-PLURAL = {
-    "stakeholder": "stakeholders",
-    "concern": "concerns",
-    "affordance": "affordances",
-    "technology": "technologies",
-}
-DROPPED = {
-    "architecture": "stakeholder",
-    "scenario": "technology",
-}  # the layer a kind's fingerprint leaves out
 DPI = 100
 ROW = 0.3  # inches between two nodes of a column
 HEAD = 1.1  # inches above the nodes: title and layer labels
@@ -107,12 +96,20 @@ def _label(node: dict) -> str:
     return node["name"] if not status or status == "done" else f"{node['name']} ({status})"
 
 
-def _columns(nodes_by_layer: dict[str, list[dict]], drop: str | None = None) -> tuple:
+def _columns(nodes_by_layer: dict[str, list[dict]]) -> tuple:
     return tuple(
         (layer, tuple((n["name"], _label(n)) for n in nodes_by_layer.get(layer, ())))
         for layer in TBOX.layers
-        if layer != drop
     )
+
+
+def _filtered(data: dict) -> str:
+    """The footer line of a drawing of a filtered view: the filter, and the narratives it left out."""
+    if "filter" not in data:
+        return ""
+    asked = "; ".join(f"{k.replace('_', ' ')} {' or '.join(v)}" for k, v in data["filter"].items())
+    gone = data["left_out"]
+    return f"\nfilter: {asked}. left out: " + (", ".join(gone) if gone else "none") + "."
 
 
 def _fingerprint_mark(data: dict) -> _Mark:
@@ -123,18 +120,9 @@ def _fingerprint_mark(data: dict) -> _Mark:
     legend = "solid line: an edge a row of this narrative tells." + (
         " dashed line: a link with no row (a candidate)." if "candidates" in n else ""
     )
-    drop = DROPPED.get(n["kind"])
-    if drop:
-        shown, left = drop, len(by_layer[drop])
-        legend += (
-            f"\nno {shown} column: {'an' if n['kind'] == 'architecture' else 'a'} {n['kind']}."
-        )
-        if left:
-            noun = shown if left == 1 else PLURAL[drop]
-            legend += (
-                f" {left} {noun} the narrative links {'is' if left == 1 else 'are'} not drawn."
-            )
-    return _Mark(f"{n['name']} ({n['status']})", _columns(by_layer, drop), tuple(lines), legend)
+    return _Mark(
+        f"{n['name']} ({n['status']})", _columns(by_layer), tuple(lines), legend + _filtered(data)
+    )
 
 
 def _narrative_marks(data: dict) -> tuple[tuple, tuple]:
@@ -184,6 +172,7 @@ def _layered_mark(data: dict, mark_narratives: bool = False) -> _Mark:
             + (f" and {more} more" if more > 0 else "")
             + "."
         )
+    legend += _filtered(data)
     if not mark_narratives:
         return _Mark(title, _columns(data["nodes"]), tuple(lines), legend)
     legend += "\nline colour and style: the narrative that tells the edge, named below."
@@ -202,7 +191,8 @@ def _trace_mark(data: dict, me: dict) -> _Mark:
         f"trace of {me['type']} {me['name']}, {way}",
         _columns(by_layer),
         tuple((e["from"], e["to"], False) for e in data["edges"]),
-        f"solid line: an edge a row of a narrative tells, walked from {me['name']}.",
+        f"solid line: an edge a row of a narrative tells, walked from {me['name']}."
+        + _filtered(data),
     )
 
 
@@ -582,9 +572,15 @@ def _drawn_with(result, root, mark_narratives: bool = False) -> Drawing | Result
 
 
 def fingerprint(
-    narrative: str, *, candidates: bool = False, root: str | Path = "."
+    narrative: str,
+    *,
+    candidates: bool = False,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
 ) -> Drawing | Result:
-    """Draw a narrative's fingerprint: its nodes and edges; `candidates=True` adds its rule-4 candidates dashed."""
+    """Draw a narrative's fingerprint: its nodes and edges; `candidates=True` adds its rule-4 candidates dashed.
+    With `claim_type` or `kind`, a narrative the filter leaves out is not drawn, and the drawing is refused."""
     if bad := _need_matplotlib():
         return bad
     if not isinstance(narrative, str):
@@ -594,7 +590,9 @@ def fingerprint(
             "a drawing needs the name of one narrative",
             "pass the name of one narrative as a string",
         )
-    view = views.fingerprint(narrative, candidates=candidates, root=root)
+    view = views.fingerprint(
+        narrative, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+    )
     return _drawn_with(view, root) if isinstance(view, views.View) else view
 
 
@@ -603,6 +601,8 @@ def layered(
     *,
     candidates: bool = False,
     mark_narratives: bool = False,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
     root: str | Path = ".",
 ) -> Drawing | Result:
     """Draw the layered view of the named narratives (none: every narrative); `candidates=True` adds their rule-4
@@ -621,13 +621,22 @@ def layered(
             "mark_narratives must be True or False",
             "pass True or False",
         )
-    view = views.layered(narratives, candidates=candidates, root=root)
+    view = views.layered(
+        narratives, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+    )
     return _drawn_with(view, root, mark_narratives) if isinstance(view, views.View) else view
 
 
-def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> Drawing | Result:
+def trace(
+    node: str,
+    direction: str = "both",
+    *,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
+) -> Drawing | Result:
     """Draw what a node reaches, `direction` up, down or both (the default), with the node itself in its column."""
     if bad := _need_matplotlib():
         return bad
-    view = views.trace(node, direction, root=root)
+    view = views.trace(node, direction, claim_type=claim_type, kind=kind, root=root)
     return _drawn_with(view, root) if isinstance(view, views.View) else view

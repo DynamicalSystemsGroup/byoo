@@ -96,9 +96,7 @@ def test_fingerprint_draws_no_candidates_and_no_legend_for_them_unless_asked(vau
     svg = draw.fingerprint("dry", root=vault).svg()
     drawn = lines(svg)
     assert drawn and not any(dashed for *_, dashed in drawn)
-    assert (
-        len(drawn) == 2
-    )  # `dry` tells 3 edges; the one to a technology is not drawn: a scenario has no such column
+    assert len(drawn) == 3  # `dry` tells 3 edges, and each is drawn
     assert "dashed" not in said(svg) and "candidate" not in said(svg)
     assert "solid line" in said(svg)
 
@@ -112,8 +110,7 @@ def test_fingerprint_shows_name_status_and_candidates_dashed(vault):
     drawn = lines(svg)
     assert len(view["candidates"]) == 1 and len(view["edges"]) == 3
     assert sum(1 for *_, dashed in drawn if dashed) == len(view["candidates"])
-    # the edge to a technology is not drawn: a scenario has no such column
-    assert sum(1 for *_, dashed in drawn if not dashed) == len(view["edges"]) - 1
+    assert sum(1 for *_, dashed in drawn if not dashed) == len(view["edges"])
     col_x = xs(svg)
     assert all(abs(col_x.index(a) - col_x.index(b)) == 1 for a, b, _ in drawn)
     cols = columns(svg)

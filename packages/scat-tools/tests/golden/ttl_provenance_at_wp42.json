@@ -144,7 +144,7 @@
   "source": "",
   "verification": "authored"
  },
- "scat:field-timeframe": {
+ "scat:field-claim_type": {
   "authored": "Mission Amendment 3; chief engineer's wording (log D-057). Carried over from the raw scenario and raw architecture to the one narrative page (D-088).",
   "source": "",
   "verification": "authored"
@@ -225,7 +225,7 @@
   "verification": "authored"
  },
  "scat:valueSet": {
-  "authored": "Used for status and timeframe (and kind).",
+  "authored": "Used for status and claim type (and kind).",
   "source": "",
   "verification": "authored"
  },

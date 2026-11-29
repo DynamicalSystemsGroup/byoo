@@ -17,7 +17,7 @@ A scenario is a [narrative](narratives.md) about people doing things in a situat
 
 Scenarios are behavioural. When a tool comes up, ask what it let people do or stopped them doing. That is an affordance. Do not ask how the tool works.
 
-Take what has happened in one block and what could happen in another: see [Facilitating timeframe](facilitate-timeframe.md).
+Take what actually happens in one block and what people only conjecture in another: see [Facilitating claim type](facilitate-claim-type.md). The scenario and architecture lenses guide what you ask; a narrative cannot be forced into either.
 
 ## The stages
 
@@ -58,12 +58,12 @@ The note-taker writes what was done in order, each thing a tool let people do or
 - A stakeholder that stays quiet: write "no account offered". That is a gap, not agreement.
 - Someone talked over: "Yes, and we haven't yet heard what that looks like from your side."
 
-## Past or future, one at a time
+## Actual or hypothetical, one at a time
 
-Each scenario is told as what happened or what could happen. [Facilitating timeframe](facilitate-timeframe.md) shows how to tell them apart and keep them in separate blocks.
+Each scenario is told as what actually happens or what could happen. [Facilitating claim type](facilitate-claim-type.md) shows how to tell them apart and keep them in separate blocks.
 
 ## Where next
 
 - [Facilitating architectures](facilitate-architectures.md), the same session for designs.
-- [Facilitating timeframe](facilitate-timeframe.md).
+- [Facilitating claim type](facilitate-claim-type.md).
 - [Coding](coding.md), once the notes are taken.

@@ -279,9 +279,9 @@ def test__a_warning_alone_exits_zero_and_an_error_exits_nonzero(tmp_path, capsys
     assert cli.main(["check", "--root", str(bad)]) == 1
     assert "error [SCAT-LINK-DANGLING-BODY]" in capsys.readouterr().out
     assert scat_tools.check(root=clean).ok and not scat_tools.check(root=bad).ok
-    # the draft narrative has no `description` and no `timeframe`: two warnings, no error
+    # the draft narrative has no `description`: one warning, no error
     assert (
-        len(scat_tools.check(root=clean).warnings) == 2 and not scat_tools.check(root=clean).errors
+        len(scat_tools.check(root=clean).warnings) == 1 and not scat_tools.check(root=clean).errors
     )
 
 

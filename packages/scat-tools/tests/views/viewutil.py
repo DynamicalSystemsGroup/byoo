@@ -15,6 +15,7 @@ def narrative(
     rows: list[str] | None = None,
     status: str = "draft",
     kind: str | None = None,
+    claim_type: str | None = None,
 ) -> str:
     """A narrative page: an account, and a table of edges when `rows` (whole row lines) is given."""
     table = ""
@@ -23,6 +24,7 @@ def narrative(
             r + "\n" for r in rows
         )
     extra = f"kind: {kind}\n" if kind else ""
+    extra += f"claim_type: {claim_type}\n" if claim_type else ""
     return page("narrative", title, status, extra, account + "\n" + table)
 
 

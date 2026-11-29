@@ -299,10 +299,9 @@
     "ViewNarrative": {
       "description": "One narrative's fingerprint: nodes flat in layer order then name; edges are the narrative's own rows; candidates are pairs the account links that no row joins, present only when the view was asked for them (absent by default).",
       "type": "object",
-      "required": ["name", "kind", "status", "nodes", "edges"],
+      "required": ["name", "status", "nodes", "edges"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "kind": { "type": ["string", "null"], "description": "scenario or architecture, as written." },
         "status": { "type": ["string", "null"] },
         "nodes": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
         "edges": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" } },
@@ -310,7 +309,7 @@
       }
     },
     "ViewResult": {
-      "description": "What fingerprint, edges, layered, trace, evidence, review, recurrence and attribution return when they ran: the data of one view, deterministic (layer order, then name; edges in graph order; narratives in path order). A view that cannot run (unknown name, an error in a page it draws, no vault) is an OperationResult with ok false and its problems. fingerprint: narratives. edges: edge_type, from_layer, to_layer, rows. layered: narratives (names), nodes (by layer), edges. trace: node, direction, up and down (nodes in layer order then name; empty for a direction not asked), edges (those walked); the node itself is in neither list. evidence: node, node_type, node_status, narratives (EvidenceNarrative: every narrative that links the node, with the paragraphs around its links), edges (those of the node, each with its tellings), adjacent (the nodes one edge away, by layer), excluded; it reads no contributor page and no attributed_to. review: pairs (ReviewPair: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first), excluded; a place to look, never a finding; it reads no contributor page and no attributed_to. recurrence: nodes and edges (RecurrenceNode, RecurrenceEdge: each with narrative_count, stakeholder_count and the two singleton marks), excluded. attribution: contributors (each contributor page with the narratives that name it), unattributed (the narratives that name none), excluded. It is a view of the knowledge graph, not of the layered graph: a contributor page is in no other view. Where the vault's mode is disallowed, or declares none, it is an OperationResult with ok false, not an empty list.",
+      "description": "What fingerprint, edges, layered, trace, evidence, review, recurrence and attribution return when they ran: the data of one view, deterministic (layer order, then name; edges in graph order; narratives in path order). A view asked for a filter by `claim_type` or `kind` says which (filter) and which narratives it left out (left_out). A view that cannot run (unknown name, an error in a page it draws, no vault) is an OperationResult with ok false and its problems. fingerprint: narratives. edges: edge_type, from_layer, to_layer, rows. layered: narratives (names), nodes (by layer), edges. trace: node, direction, up and down (nodes in layer order then name; empty for a direction not asked), edges (those walked); the node itself is in neither list. evidence: node, node_type, node_status, narratives (EvidenceNarrative: every narrative that links the node, with the paragraphs around its links), edges (those of the node, each with its tellings), adjacent (the nodes one edge away, by layer), excluded; it reads no contributor page and no attributed_to. review: pairs (ReviewPair: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first), excluded; a place to look, never a finding; it reads no contributor page and no attributed_to. recurrence: nodes and edges (RecurrenceNode, RecurrenceEdge: each with narrative_count, stakeholder_count and the two singleton marks), excluded. attribution: contributors (each contributor page with the narratives that name it), unattributed (the narratives that name none), excluded. It is a view of the knowledge graph, not of the layered graph: a contributor page is in no other view. Where the vault's mode is disallowed, or declares none, it is an OperationResult with ok false, not an empty list.",
       "type": "object",
       "required": ["schema_version", "kind", "operation", "ok", "mode"],
       "properties": {
@@ -339,6 +338,16 @@
         "orphans": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "layered: the node pages that are an end of no edge anywhere in the vault, whichever narratives are drawn, in layer order then name; present only when there are some." },
         "candidates": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/ViewCandidate" }, { "type": "object", "required": ["narrative"], "properties": { "narrative": { "type": "string", "minLength": 1 } } }] }, "description": "layered: the rule-4 candidates of the narratives drawn, each with its narrative; present only when candidates were asked for." },
         "excluded": { "type": "array", "items": { "$ref": "#/$defs/ViewExcluded" }, "description": "The uncoded narratives (they link no node page), which every view leaves out: all of them for a view that draws every narrative, none for a view of named narratives (which refuses an excluded name). Present on fingerprint, edges, layered and trace; absent from a document written before it was added." },
+        "filter": {
+          "type": "object",
+          "description": "Present only when the person asked for a filter (fingerprint, edges, layered, trace, evidence, recurrence): the values of each mark asked for. The view keeps the narratives with one of the values of each mark given. Absent from an unfiltered view, so that two vaults that differ only in the marks give the same document.",
+          "properties": {
+            "claim_type": { "type": "array", "items": { "enum": ["actual", "hypothetical", "unclassified"] }, "minItems": 1 },
+            "kind": { "type": "array", "items": { "enum": ["scenario", "architecture"] }, "minItems": 1 }
+          },
+          "additionalProperties": false
+        },
+        "left_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Present with `filter`: the names of the narratives the filter left out, in path order (the uncoded narratives are under `excluded`, as always)." },
         "node": { "type": "string", "minLength": 1 },
         "pairs": { "type": "array", "items": { "$ref": "#/$defs/ReviewPair" }, "description": "review: every pair of node pages of one type that share a twin row or an adjacent node, the most shared adjacent nodes first." },
         "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node." },
@@ -457,14 +466,12 @@
       ]
     },
     "EvidenceNarrative": {
-      "description": "A narrative that links the node (evidence): its name, status, kind and timeframe as written; whether it tells an edge for the node (false: it links the node and tells no edge for it); and the paragraphs around the node's links in its account, in file order. A link inside the Edges told table is in no paragraph (the table's rows show through the node's edges), so a narrative that links the node only there has none.",
+      "description": "A narrative that links the node (evidence): its name and status as written; whether it tells an edge for the node (false: it links the node and tells no edge for it); and the paragraphs around the node's links in its account, in file order. A link inside the Edges told table is in no paragraph (the table's rows show through the node's edges), so a narrative that links the node only there has none.",
       "type": "object",
-      "required": ["name", "status", "kind", "timeframe", "tells_edge", "paragraphs"],
+      "required": ["name", "status", "tells_edge", "paragraphs"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
         "status": { "type": ["string", "null"] },
-        "kind": { "type": ["string", "null"] },
-        "timeframe": { "type": ["string", "null"] },
         "tells_edge": { "type": "boolean" },
         "paragraphs": { "type": "array", "items": { "$ref": "#/$defs/EvidenceParagraph" } }
       }
@@ -623,7 +630,7 @@
       "required": ["kind", "text"],
       "properties": {
         "kind": { "enum": ["exact", "slot", "advisory", "manual"] },
-        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the missing timeframe of a page (SCAT-FIELD); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
+        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the three values of an invalid claim type (SCAT-FM-CLAIMTYPE); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
         "command": { "$ref": "#/$defs/Command" },
         "edits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Edit" }, "description": "Apply in order, then run command if there is one. In a fix with sequence true, each option is one step." }
       },

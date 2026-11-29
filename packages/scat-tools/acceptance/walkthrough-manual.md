@@ -298,7 +298,7 @@ For exact forms: [`reference/api.md`](../docs/reference/api.md) and [`reference/
    ```
 
    Make the narrative page (type `narrative`), write the account in Obsidian with a `[[link]]` wherever it names a
-   node, set `kind`, `timeframe` and `status: draft`, record each edge it tells, and make the missing node pages with
+   node, set `kind`, `claim_type` and `status: draft`, record each edge it tells, and make the missing node pages with
    `scat_kg.stub_links()`. After each step, check the page, then its neighbourhood. Fix each problem from its message.
 2. Half two, the CLI: code your **architecture**, the same way, with `scat` commands. Make the missing node pages:
 

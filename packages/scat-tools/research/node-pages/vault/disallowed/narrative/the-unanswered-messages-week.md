@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "The unanswered messages week"
 description: "One week in which the opening messages of a round went unanswered and the reminder was tried for the first time."
-timeframe: past
+claim_type: actual
 ---
 
 In the week the round opened, the [[ethnographers]] counted the [[unanswered-direct-messages|messages that went unanswered]] and stopped counting at thirty. They had expected a few. Because the [[closing-the-loop|loop]] depends on members answering first, a silent inbox meant the whole round could not begin.

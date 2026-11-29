@@ -15,9 +15,9 @@ People tell the same ground two ways, and each has a heuristic to organise and i
 | Tells | stakeholders, concerns, affordances | concerns, affordances, technologies |
 | Heard in | [Facilitating scenarios](facilitate-scenarios.md) | [Facilitating architectures](facilitate-architectures.md) |
 
-A third heuristic cuts across both: whether an account is of what was or of what could be. See [Facilitating timeframe](facilitate-timeframe.md).
+A third heuristic cuts across both: whether an account is of what actually happens, which could be checked in the world, or of what people only conjecture. See [Facilitating claim type](facilitate-claim-type.md).
 
-None of the three is a form to fill in. They tell you what to ask next and what to jot down, so the notes come out in a shape the coder can use. A narrative is sometimes neither a scenario nor an architecture; the notes are still taken the same way.
+None of the three is a form to fill in, and a narrative cannot be forced into any of them. They tell you what to ask next and what to jot down, so the notes come out in a shape the coder can use. A narrative is sometimes neither a scenario nor an architecture; the notes are still taken the same way.
 
 ## What good field notes hold
 
@@ -62,10 +62,10 @@ Trustees and funders: no account offered.
 
 With several note-takers, each writes in the same shape, and the notes are gathered into one set before coding. [Planning](planning.md) says who takes them and how they are gathered.
 
-The coder takes it from here: [Coding](coding.md) makes the page, sets its `kind` and `timeframe`, links the nodes and records the edges.
+The coder takes it from here: [Coding](coding.md) makes the page, sets its `claim_type` and `kind` if you choose, links the nodes and records the edges.
 
 ## Where next
 
 - [Facilitating scenarios](facilitate-scenarios.md)
 - [Facilitating architectures](facilitate-architectures.md)
-- [Facilitating timeframe](facilitate-timeframe.md)
+- [Facilitating claim type](facilitate-claim-type.md)

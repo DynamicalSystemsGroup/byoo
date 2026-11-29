@@ -7,6 +7,7 @@
     scat_tools.trace("farmers", "down")     # what a node reaches, up, down or both
     scat_tools.recurrence()                 # how many narratives and stakeholders reach each node and edge
     scat_tools.attribution()                # narratives by contributor, where the vault's mode allows attribution
+    scat_tools.layered(claim_type="actual") # a view limited to narratives with one mark (also `kind`; see marks.py)
 
 A view is data first: `to_dict()` is the document (`kind` `view`), `str(view)` is a short text, one line per node
 or edge. The knowledge graph is derived on every call (`load`) and nothing is written. A view refuses, as a
@@ -20,6 +21,11 @@ appear in no view. Names are plain text, never `[[links]]`.
 The attribution view is a view of the knowledge graph, not of the layered graph: it lists the contributor pages and the
 narratives that name them, and it refuses (a plain message, not an empty list) where the vault's mode allows no
 attribution. Contributor pages are in no other view.
+
+The fingerprint, edge table, layered view, trace, evidence and recurrence take `claim_type` and `kind`: each a value
+or a list of values. A view filters by a mark only when asked; asked, it keeps the narratives with one of the values,
+and its document says which `filter` it applied and which narratives it `left_out`, by name. Without a filter a view's
+document is the same for two vaults that differ only in these marks. A value outside a mark's set is refused.
 
 Order is deterministic: layer order, then name; edges in graph order; narratives in path order.
 """
@@ -37,6 +43,7 @@ from scat_tools.graph import (
     Node,
     load,
 )
+from scat_tools.marks import MarkFilter, parse
 from scat_tools.ops.result import Refusal, Result, reports_mode
 from scat_tools.tbox import TBOX
 
@@ -92,7 +99,7 @@ class View:
         }
 
     def __str__(self) -> str:
-        return "\n".join(_TEXT[self.operation](self.data))
+        return "\n".join([*filter_lines(self.data), *_TEXT[self.operation](self.data)])
 
     __repr__ = __str__
 
@@ -207,6 +214,18 @@ def _open(op: str, root: str | Path) -> tuple[Graph | None, Refused | None]:
     return g, None
 
 
+def _marks(op: str, g: Graph, claim_type, kind) -> tuple[MarkFilter, Graph, dict] | Refused:
+    """The filter asked for, the graph of the narratives it keeps, and what the document says of it.
+
+    Named pages are looked up in the whole vault first, so a name the filter leaves out is reported as left out,
+    never as unknown."""
+    asked, why = parse(claim_type, kind)
+    if why:
+        return _refuse(op, *why)
+    kept, left_out = asked.apply(g)
+    return asked, kept, asked.report(left_out)
+
+
 def _page_named(op: str, g: Graph, name: str, kind: str) -> Refused | None:
     """Refuse when `name` is not exactly one page of this kind (`narrative` or `node`)."""
     pages = g.vault.by_name.get(name, ())
@@ -250,12 +269,18 @@ def _text(op: str, value: object, what: str) -> Refused | None:
 
 @reports_mode
 def fingerprint(
-    narrative: str | None = None, *, candidates: bool = False, root: str | Path = "."
+    narrative: str | None = None,
+    *,
+    candidates: bool = False,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
 ) -> View | Result:
     """A narrative's fingerprint: its nodes and the edges its rows tell.
 
     With `candidates=True` it adds the candidates (pairs the account links, with no row). With no name:
-    the fingerprint of every narrative, in path order.
+    the fingerprint of every narrative, in path order. `claim_type` and `kind` limit it to narratives with one of
+    these values (a named narrative the filter leaves out is listed under `left_out`).
     """
     op = "fingerprint"
     if not isinstance(candidates, bool):
@@ -265,39 +290,53 @@ def fingerprint(
     g, bad = _open(op, root)
     if bad:
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, h, said = marked
     if narrative is not None:
         bad = _text(op, narrative, "a narrative name") or _page_named(op, g, narrative, "narrative")
         if bad:
             return bad
-        chosen = [g.narrative(narrative)]
+        chosen = [n for n in [g.narrative(narrative)] if n.name in {x.name for x in h.narratives}]
     else:
-        chosen = list(g.narratives)
-    by_key = {e.key: e for e in g.edges}
+        chosen = list(h.narratives)
+    by_key = {e.key: e for e in h.edges}
     items, nodes, edges = [], set(), []
     for nar in chosen:
         es = [by_key[k] for k in nar.edges]
         item = {
             "name": nar.name,
-            "kind": nar.kind,
             "status": nar.status,
             "nodes": [_node(n) for n in _nodes(g, nar.nodes)],
             "edges": [_edge(e) for e in es],
         }
         if candidates:
-            item["candidates"] = [_candidate(c) for c in g.candidates if c.narrative == nar.name]
+            item["candidates"] = [_candidate(c) for c in h.candidates if c.narrative == nar.name]
         items.append(item)
         nodes |= set(nar.nodes)
         edges += es
     names = [n.name for n in chosen]
-    bad = _drawn(op, g, names, _nodes(g, nodes), edges, names, narrative is None)
+    bad = _drawn(op, h, names, _nodes(h, nodes), edges, names, narrative is None)
     return bad or View(
-        op, {"narratives": items, "excluded": _excluded(g) if narrative is None else []}
+        op,
+        {
+            "narratives": items,
+            "excluded": _excluded(g) if narrative is None else [],
+            **said,
+        },
     )
 
 
 @reports_mode
-def edge_table(type: str, *, root: str | Path = ".") -> View | Result:
-    """Every edge of one type (`holds`, `addressed-by`, `provided-by`), in graph order."""
+def edge_table(
+    type: str,
+    *,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
+) -> View | Result:
+    """Every edge of one type (`holds`, `addressed-by`, `provided-by`), in graph order. With `claim_type` or `kind`,
+    the edges the chosen narratives tell, each with the narratives of the filter that tell it."""
     op = "edges"
     if bad := _text(op, type, "an edge type"):
         return bad
@@ -311,10 +350,13 @@ def edge_table(type: str, *, root: str | Path = ".") -> View | Result:
     g, bad = _open(op, root)
     if bad:
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, h, said = marked
     et = TBOX.edge_types[type]
-    rows = [e for e in g.edges if e.type == type]
+    rows = [e for e in h.edges if e.type == type]
     ends = {x for e in rows for x in (e.from_node, e.to_node)}
-    bad = _drawn(op, g, [], _nodes(g, ends), rows, [n.name for n in g.narratives], True)
+    bad = _drawn(op, h, [], _nodes(h, ends), rows, [n.name for n in h.narratives], True)
     return bad or View(
         op,
         {
@@ -323,19 +365,26 @@ def edge_table(type: str, *, root: str | Path = ".") -> View | Result:
             "to_layer": et.to_type,
             "rows": [_edge(e) for e in rows],
             "excluded": _excluded(g),
+            **said,
         },
     )
 
 
 @reports_mode
 def layered(
-    narratives: list[str] | None = None, *, candidates: bool = False, root: str | Path = "."
+    narratives: list[str] | None = None,
+    *,
+    candidates: bool = False,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
 ) -> View | Result:
     """The union of the fingerprints of the named narratives (none: every narrative), as four layers.
 
     `orphans` (only when there are some) lists the node pages that are an end of no edge anywhere in the vault,
     whichever narratives are chosen. With `candidates=True` it adds `candidates`, the rule-4 candidates of the
-    chosen narratives (each with its `narrative`).
+    chosen narratives (each with its `narrative`). `claim_type` and `kind` limit the chosen narratives to those with
+    one of these values; the orphans are the vault's, whatever the filter.
     """
     op = "layered"
     if not isinstance(candidates, bool):
@@ -354,19 +403,22 @@ def layered(
     g, bad = _open(op, root)
     if bad:
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, h, said = marked
     if narratives is None:
-        chosen = list(g.narratives)
+        chosen = list(h.narratives)
     else:
         for name in narratives:
             bad = _page_named(op, g, name, "narrative")
             if bad:
                 return bad
-        chosen = [n for n in g.narratives if n.name in set(narratives)]
+        chosen = [n for n in h.narratives if n.name in set(narratives)]
     keys = {k for n in chosen for k in n.edges}
-    edges = [e for e in g.edges if e.key in keys]
-    nodes = _nodes(g, {x for n in chosen for x in n.nodes})
+    edges = [e for e in h.edges if e.key in keys]
+    nodes = _nodes(h, {x for n in chosen for x in n.nodes})
     names = [n.name for n in chosen]
-    bad = _drawn(op, g, names, nodes, edges, names, narratives is None)
+    bad = _drawn(op, h, names, nodes, edges, names, narratives is None)
     if bad:
         return bad
     data = {
@@ -374,6 +426,7 @@ def layered(
         "nodes": {layer: [_node(n) for n in nodes if n.type == layer] for layer in TBOX.layers},
         "edges": [_edge(e) for e in edges],
         "excluded": _excluded(g) if narratives is None else [],
+        **said,
     }
     told = {x for e in g.edges for x in (e.from_node, e.to_node)}
     orphans = [_node(n) for ns in g.nodes.values() for n in ns if n.name not in told]
@@ -382,15 +435,23 @@ def layered(
     if candidates:
         data["candidates"] = [
             {**_candidate(c), "narrative": c.narrative}
-            for c in g.candidates
+            for c in h.candidates
             if c.narrative in names
         ]
     return View(op, data)
 
 
 @reports_mode
-def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> View | Result:
-    """Follow edges from a node up (toward stakeholders), down (toward technologies) or both; the node itself is left out."""
+def trace(
+    node: str,
+    direction: str = "both",
+    *,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
+) -> View | Result:
+    """Follow edges from a node up (toward stakeholders), down (toward technologies) or both; the node itself is left
+    out. With `claim_type` or `kind`, only the edges the chosen narratives tell are followed."""
     op = "trace"
     if bad := _text(op, direction, "a direction") or _text(op, node, "a node name"):
         return bad
@@ -404,6 +465,9 @@ def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> View
     bad = _page_named(op, g, node, "node")
     if bad:
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, g, said = marked
     walked: dict[Any, Edge] = {}
 
     def walk(up: bool) -> set[str]:
@@ -433,6 +497,7 @@ def trace(node: str, direction: str = "both", *, root: str | Path = ".") -> View
             "down": [_node(n) for n in _nodes(g, downs)],
             "edges": [_edge(e) for e in edges],
             "excluded": _excluded(g),
+            **said,
         },
         traced=next(_node(n) for n in shown if n.name == node),
     )
@@ -444,18 +509,27 @@ def _singleton(n: int) -> bool:
 
 
 @reports_mode
-def recurrence(*, root: str | Path = ".") -> View | Result:
+def recurrence(
+    *,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
+) -> View | Result:
     """How often each node and edge recurs: for every node, the narratives whose rows end at it and the stakeholders
     that reach it; for every edge, the narratives that tell it and the stakeholders that reach its first end.
 
     A stakeholder reaches a node when a path of the layered edges leads from the stakeholder to it; a stakeholder
     reaches itself. A count of zero or one is marked a singleton. An uncoded narrative is left out and listed under
-    `excluded`. The view writes nothing and draws no plot.
+    `excluded`. With `claim_type` or `kind`, only the chosen narratives count. The view writes nothing and draws no
+    plot.
     """
     op = "recurrence"
     g, bad = _open(op, root)
     if bad:
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, g, said = marked
     nodes = [n for ns in g.nodes.values() for n in ns]
     names = [n.name for n in g.narratives]
     if bad := _drawn(op, g, names, nodes, g.edges, names, True):
@@ -505,6 +579,7 @@ def recurrence(*, root: str | Path = ".") -> View | Result:
             for e in g.edges
         ],
         "excluded": _excluded(g),
+        **said,
     }
     return View(op, data)
 
@@ -594,11 +669,20 @@ def _excluded_lines(d: dict) -> list[str]:
     return out + [f"    {x['name']} ({x['file']})" for x in d["excluded"]]
 
 
+def filter_lines(d: dict) -> list[str]:
+    """What a filtered view says first: the filter, and the narratives it left out, by name."""
+    if "filter" not in d:
+        return []
+    asked = "; ".join(f"{k.replace('_', ' ')} {' or '.join(v)}" for k, v in d["filter"].items())
+    gone = d["left_out"]
+    left = f"left out by the filter ({len(gone)}): " + (", ".join(gone) if gone else "none")
+    return [f"filter: {asked}", left]
+
+
 def _text_fingerprint(d: dict) -> list[str]:
     out = []
     for n in d["narratives"]:
-        says = ", ".join(x for x in (n["kind"], n["status"]) if x)
-        out.append(f"fingerprint {n['name']} ({says})")
+        out.append(f"fingerprint {n['name']} ({n['status'] or ''})")
         out += _layer_lines(n["nodes"])
         if n["edges"]:
             out += ["  edges", *map(_edge_line, n["edges"])]

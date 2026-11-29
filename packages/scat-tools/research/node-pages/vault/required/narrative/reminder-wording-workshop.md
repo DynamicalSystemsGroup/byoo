@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Reminder wording workshop"
 description: "The working group spent an afternoon on the wording of the reminder for members who had not answered."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]", "[[lab-member-b]]"]
 ---
 

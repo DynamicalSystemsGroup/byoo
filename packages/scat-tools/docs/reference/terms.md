@@ -42,7 +42,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 
 - **facilitating**: Running a session: drawing out what participants know while another person takes the notes.
 - **field notes**: The supplied material, in whatever form it arrives.
-- **timeframe**: Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`).
+- **claim type**: What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet (`unclassified`, default).
 - **scenario**: A narrative with `kind` `scenario`: people doing things over time.
 - **architecture**: A narrative with `kind` `architecture`: parts put together into tools.
 

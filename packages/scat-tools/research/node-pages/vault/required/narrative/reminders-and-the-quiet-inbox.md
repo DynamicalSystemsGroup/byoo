@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Reminders and the quiet inbox"
 description: "The second season began with a stalled feedback round and a reminder message to get it moving."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-b]]"]
 ---
 

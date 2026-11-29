@@ -48,7 +48,7 @@ Free text in Markdown. Nothing in it is required.
 - `title` and `description` are on one line. The tools always write them in double quotes; by hand the quotes are
   required only when the text contains `:` or `#`, starts with a quote, or has other characters YAML treats
   specially (a bare colon or `#` in an unquoted value breaks the YAML). Unquoted plain text is accepted. Inside
-  quotes, `"` is written `\"` and `\` is written `\\`. `type`, `status`, `kind` and `timeframe` are written bare.
+  quotes, `"` is written `\"` and `\` is written `\\`. `type`, `status`, `kind` and `claim_type` are written bare.
 - Keys that the TBox does not list for the type are ignored, whatever they hold (you may add your own note
   keys). One field is a link field, a narrative's `attributed_to` (8); the `narrative` and `node` of a link page each hold
   one link as text (8); a link in any other frontmatter field is never read (3).
@@ -68,7 +68,7 @@ Free text in Markdown. Nothing in it is required.
 | Type | `stub` | `draft` | `done` |
 |---|---|---|---|
 | `stakeholder`, `concern`, `affordance`, `technology` | `type`, `status`, `title` | the same | and `description` |
-| `narrative` | `type`, `status`, `title` | the same | and `description`, `timeframe`; every row of its table conformant (4) |
+| `narrative` | `type`, `status`, `title` | the same | and `description`; every row of its table conformant (4) |
 | `contributor` | `type`, `status`, `title` | the same | the same: nothing else is required |
 | `index` | not a page: no fields | | |
 
@@ -237,8 +237,15 @@ The other disagreement, an account that links both ends of a pair with no row fo
 affordances and technologies. A narrative that is neither leaves `kind` out. The tool does not check the layers of its
 rows against `kind`.
 
-**`timeframe`** says whether the narrative tells what happened (`past`), what would or will happen (`future`), or both
-(`mixed`). It is required at `done`.
+**`claim_type`** says whether the narrative claims what could be checked in the world (`actual`), what is only
+conjectured (`hypothetical`), or has not been sorted either way (`unclassified`, the default: a narrative without the field
+is unclassified). It is required at no status. A narrative cannot always be forced into one of the three, and nothing
+asks it to be. The tool never infers the value; the coder writes it.
+
+**The marks are filters.** `claim_type` and `kind` gate nothing and change no output of any tool unasked. The analysis
+views (fingerprint, edge table, layered view, trace, evidence, recurrence) take each as an option; a view asked for
+one keeps the narratives with one of the values, says which filter it applied, and names the narratives it left out.
+Drawings keep all four layers whatever a narrative's `kind`.
 
 ## 5. The edge, and its status
 
@@ -280,7 +287,7 @@ later operation the attribution mode gates). It also refuses a name that is ille
 already taken (any existing `.md` file name counts), when the name is given directly and not derived: it creates
 nothing and says why. With no type, it creates nothing and reports the link. The usual way to give such a link a type
 is to add the row that tells the edge, which entails the stub with that type and makes the link resolve. A stub of a
-`narrative` has the line `timeframe:` after `title`, with no value, for the author to fill.
+`narrative` has no further line: its marks (`claim_type`, `kind`) are written when the coder sorts it.
 
 **Other cases.**
 - A link that is not an exact slug name (2) entails nothing: it is corrected in the link.
@@ -418,7 +425,7 @@ One account on one page: the account and the table of edges it tells (4).
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
-| `timeframe` | `past`, `future` or `mixed` | done |
+| `claim_type` | `actual`, `hypothetical` or `unclassified` | optional |
 | `kind` | `scenario` or `architecture` | optional |
 | `attributed_to` | a list of links to contributor pages, each written `"[[name]]"` | optional |
 
@@ -442,7 +449,7 @@ kind: scenario
 status: done
 title: "Saturday at the lending desk"
 description: "Notes from the volunteer session on a busy open day."
-timeframe: past
+claim_type: actual
 ---
 
 The queue was out of the door by ten. A [[borrowers|borrower]] wanted [[quick-checkout|a quick checkout]].
@@ -547,7 +554,7 @@ views:
 
 For another type, replace `concern` in the first filter and the view's name with the type and its plural title: `stakeholder`
 and "Stakeholders", `affordance` and "Affordances", `technology` and "Technologies". The narrative's file has two more columns
-after `description`: `kind` and `timeframe`. The second filter names the vault's
+after `description`: `kind` and `claim_type`. The second filter names the vault's
 `templates_folder` (10), here the default `templates`.
 
 ## 10. Vault configuration: the attribution mode and the caps
@@ -598,8 +605,8 @@ Every key in the field tables is a `scat:key` of a field of that type in the TBo
 for a type is in its table, with the TBox's level (`requiredField` with its `requiredFrom`, `optionalField`).
 The types are the TBox's seven `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative`,
 `contributor` and `link`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
-`contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `timeframe` takes `past`, `future`,
-`mixed` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
+`contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `claim_type` takes `actual`, `hypothetical`,
+`unclassified` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
 and the node types of their two ends, are the table in 4, and the TBox's three `scat:EdgeType` properties
 (`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). Things in this document that the TBox does not state (names, folders, how the table's cells are read,
 the form of the Base files, the cap file, what a link entails, how an edge's status is derived) are the contract's own.

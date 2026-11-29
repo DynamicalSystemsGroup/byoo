@@ -114,13 +114,17 @@ def _(v):
 
 @variant("narrative-page", "END-NOTNODE")
 def _(v):
-    v.write("narrative/other.md", page_text("narrative", "Other", "draft", extra="timeframe: past"))
+    v.write(
+        "narrative/other.md", page_text("narrative", "Other", "draft", extra="claim_type: actual")
+    )
     row(v, "| [[other]] | holds | [[quick-checkout]] | |")
 
 
 @variant("narrative-page-no-candidate", "END-NOTNODE", slots={"<node you choose>": "borrowers"})
 def _(v):
-    v.write("narrative/other.md", page_text("narrative", "Other", "draft", extra="timeframe: past"))
+    v.write(
+        "narrative/other.md", page_text("narrative", "Other", "draft", extra="claim_type: actual")
+    )
     v.edit(NF, "[[borrowers]] queued", "people queued")
     row(v, "| [[other]] | holds | [[quick-checkout]] | |")
 

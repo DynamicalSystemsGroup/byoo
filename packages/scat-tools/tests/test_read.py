@@ -89,7 +89,7 @@ def test_models_come_from_the_tbox():
 
 def test_model_shape_errors_are_data(make_vault):
     root = make_vault({
-        "narrative/a.md": page("narrative", extra="timeframe: someday\n"),  # outside its value set
+        "narrative/a.md": page("narrative", extra="claim_type: someday\n"),  # outside its value set
         "narrative/h.md": page("narrative", extra="kind: report\n"),  # outside its value set
         "concern/s.md": "---\ntype: concern\nstatus: soon\ntitle: x\n---\n",
         "concern/ok.md": page("concern", extra="color: red\n"),  # unlisted plain key is ignored
