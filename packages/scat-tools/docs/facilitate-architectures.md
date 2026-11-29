@@ -1,9 +1,11 @@
 # Facilitating architectures
 
+Stage: capture. Done by: facilitator.
+
 !!! tip "Your next step"
     Open the session with the participation terms, then ask the first proposer how the parts fit together and what the whole lets people do.
 
-An architecture is a [narrative](narratives.md) about how parts are put together into tools that let people do things. As a heuristic it tells you what to ask, how the parts fit and what worry each design answers, and where to put what you hear: under the stakeholder that proposes it. Each design is heard in full, one proposer at a time, and none is set against another. A note-taker writes. Nothing is ranked or voted on.
+An architecture is a [narrative](narratives.md) about how parts are put together into tools that let people do things. Each design is heard in full, one proposer at a time, and none is set against another. A note-taker writes. Nothing is ranked or voted on.
 
 ## Before you start
 
@@ -16,11 +18,11 @@ An architecture is a [narrative](narratives.md) about how parts are put together
 - **Yes, and.** Write down what is pitched, as offered, and ask a question that adds to it. It means you accept the design, not that you agree with it.
 - **From this perspective.** Tie each pitch to the stakeholder that proposes it: "from where the operators sit, ...". It is never the standard way.
 
-Architectures are structural: parts, wholes and the concerns they answer. People are largely set aside, since a design cannot say who will adopt it. Technologies and parts are named freely. Anyone with a design to pitch is a technologist for the session; that is a role for the session, not a label for the notes.
+Architectures are structural: parts, wholes and the concerns they answer. People are largely set aside, since a design cannot say who will adopt it. Technologies and parts are named freely.
 
-Take what exists in one block and what is proposed in another: see [Facilitating claim type](facilitate-claim-type.md). The architecture and scenario lenses guide what you ask; a narrative cannot be forced into either.
+Take what exists in one block and what is proposed in another: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either lens.
 
-## The stages
+## The session
 
 **1. Opening.** Say the participation terms for your vault's [attribution mode](planning.md#choose-the-attribution-mode). Say that today is for designs and the concerns they answer, and that several designs can answer one concern. The worked example's mode is `disallowed`:
 
@@ -73,7 +75,7 @@ Pitch: a booking sheet, a shelf label for each tool, and a weekly check by two v
 Borrowers: no account offered.
 ```
 
-One pitch is one narrative page. Do not link other pages or say who will use a design; [Coding](coding.md) adds the links and the edges.
+One pitch is one narrative page. Do not link other pages or say who will use a design.
 
 ## Where next
 

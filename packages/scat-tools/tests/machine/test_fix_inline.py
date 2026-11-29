@@ -65,7 +65,7 @@ def status_problems(make_vault):
 def test_the_flag_is_not_data(make_vault):
     d = fixes.inline(opts(3)).to_dict()
     assert "inline" not in d
-    assert d == Fix("options", tuple(opts(3)), "Fix, choose one:").to_dict()
+    assert d == Fix("options", tuple(opts(3))).to_dict()
     found = status_problems(make_vault)
     assert found
     for p in found:

@@ -4105,3 +4105,52 @@ The ACE fixed the fixture (a0505f8, CI green) and reproduced the image job's con
 setup instead of erroring); the next server change re-runs Image in CI. Carried to WP48: the CLI refusal's wording for a
 person at the command line, and docs lines that set a stage already set. The ACE accepts WP45 (`check_metrics.py
 --accept WP45` passes, iteration 74).
+
+## D-269 | 2026-11-28 | WP47 accepted (the ACE)
+
+WP47 landed: tools b8bef4e (CI, Pages, Image green; the Image job confirms the a0505f8 fix), template 65161fc (CI
+green). The authority tables are actant-type tables (human user, AI assistant, CLI tools) with a pointer to the roles
+page; "authority" is gone from contracts, docs, skill, server strings and glossary (a test holds it), and `actant` is
+a glossary term. The assistant may set `stub` or `draft`, never `done`, everywhere it is stated. `stub` makes a
+contributor page where the mode allows and refuses it where it is disallowed, as the contracts and help now both say.
+`kind` is read only by the filter code; its four meanings are stated once. `docs/architecture.md` is the one
+architecture page. `contracts/assistant.md` is the source of the assistant rules (`scripts/sync_assistant.py`, checked
+in CI). `SCAT-OLD-SHAPE` flags an old `timeframe:` key. The PM's last full run predated its final commit, so the ACE
+ran the full suite against the template before landing (4,275 passed). Call accepted: `machine-interface.md`'s word cap
+rises from 810 to 890 for the table of `kind`'s meanings. The ACE accepts WP47 (`check_metrics.py --accept WP47`
+passes, iteration 75).
+
+## D-270 | 2026-11-28 | Asking the person: a form where the client shows one, the chat where it does not
+
+WP31's review raised whether a stage move must be refused on a chat client that declares no form (the scope read
+literally: "with no elicitation declared, nothing is written"). The ACE's call: no. Where the client shows a form,
+`set_stage` asks the person through `ctx.elicit`, bound to the call; a decline, cancel, timeout or error writes nothing.
+Where the client declares no form, the person's own answer in the chat is the question reaching them (habit A26), and
+the move is written only when the assistant passes the name the person gave; without it the move is refused. Reason:
+refusing every move on such a client would break the chat path as run on screen on 28 November (inference.coop shows
+no forms) and gain nothing the coder's typed answer does not already give. This amends WP31's requirement; the
+on-screen check of both client kinds is WP51's.
+
+## D-271 | 2026-11-28 | WP31 accepted (the ACE)
+
+WP31 landed: tools 185ce14 (CI, Pages, Image green), template ce352d4 (CI green). Habits A22 to A28 in
+`contracts/assistant.md`, synced to the skill and the server's rules: true reports from `status`; the coder decides;
+declining by whose act it is; drafts from the notes only; the question reaches the person (D-270); PNG to show, SVG to
+save; no more detail than the notes hold. Six stage guides carry the per-stage wording. `set_stage` asks through
+`ctx.elicit` where the client shows a form (decline, cancel, timeout or error writes nothing). Thirteen scripted probes
+(`acceptance/probes/plan.md`, `tests/skills/test_wp31_probes.py`); the probe messages were re-derived from the inputs'
+findings, and the on-screen runs are WP51's. The ACE ran the full suite against the template before landing (4,325
+passed). The ACE accepts WP31 (`check_metrics.py --accept WP31` passes, iteration 76).
+
+## D-272 | 2026-11-28 | WP49 accepted (the ACE)
+
+WP49 landed at eb5081d (CI and Pages green). `research/fixes/review.md` reviews 40 items (29 rules, 5 fix kinds, 6 edit
+types) against D-226's purpose: 26 kept, 14 changed. Every fix now opens with who decides ("apply as written", "the
+coder chooses one", a slot, advisory or manual), pinned by a test on every seed; a fix that deletes a row is the coder's
+judgement; fixes that sent a `done` narrative to `record-edge` route through `set-status draft` and back, naming the
+commands; FM-REQUIRED status offers three options; an unreadable `scat.toml` gets a manual fix. Call on NOEDGES: it no
+longer reports beside LINK-NOTINTABLE when the account links a node; it fires only for a link inside the table section
+outside any row. The ACE merged WP31 in and ran the full suite (5,024 passed) and the gates before landing. Known: test
+heads are shortened in most tests by `tests/conftest.py` to keep goldens readable, while the full heads are pinned by
+their own tests. Candidates C23 to C25 added. The ACE accepts WP49 (`check_metrics.py --accept WP49` passes,
+iteration 77).

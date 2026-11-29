@@ -187,8 +187,9 @@ def _parser() -> argparse.ArgumentParser:
         "the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is "
         "not copied (git keeps its history), B's body and description are unchanged, and no link page is made. "
         "A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a "
-        "page that is not a node page, a contributor page that links A, or a merge that would give a narrative two "
-        "rows for one edge. With --plan it writes nothing and shows what the merge would do.",
+        "page that is not a node page, or a contributor page that links A. Two rows of one narrative that would tell "
+        "one edge become one row, their notes joined by `; `. With --plan it writes nothing and shows what the "
+        "merge would do.",
         '`scat_tools.merge("<a>", "<b>")`, `scat_tools.merge("<a>", "<b>", plan=True)`',
     )
     p.add_argument("a", metavar="A", help="the node page that becomes B, and is removed")

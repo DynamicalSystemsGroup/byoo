@@ -9,6 +9,10 @@ so the same hashes show that no message changed but in its id (WP43-R7).
 
 WP44 cut `copy-share` (its entry is gone) and rewrote `review` (its entry is new); every other hash is as before.
 
+WP49 put who decides in the head of every fix (`Fix (conformance, apply as written):`); the digest writes a head back
+as the short form it had (`Fix:`, `Fix, choose one:`), so the same hashes show that nothing else moved but the texts
+WP49 corrected (the hashes of the `check` outputs that carry them were regenerated).
+
 WP46 made the narrative marks filters: a fingerprint and an evidence document no longer carry `kind` or `timeframe`,
 the vaults write `claim_type` for `timeframe`, and the examples' check has no `timeframe` warning, so those hashes
 (`fingerprint`, `evidence`, `files-after` and the examples' `check`) were regenerated; every other hash is as before.
@@ -80,9 +84,23 @@ def _as_before_wp43(text: str) -> str:
     )
 
 
+def _as_before_wp49(text: str) -> str:
+    """The fix heads as they were before WP49 named who decides."""
+
+    def head(m):
+        who = m[2]
+        if who.startswith("the coder chooses "):
+            return f"{m[1]}Fix, choose {who.removeprefix('the coder chooses ')}:"
+        if "two steps" in who:
+            return f"{m[1]}Fix, two steps:"
+        return f"{m[1]}Fix:"
+
+    return re.sub(r"^(\s*)Fix \((.*?)\):", head, text, flags=re.MULTILINE)
+
+
 def _text(thunk) -> str:
     try:
-        return _as_before_wp43(str(thunk()))
+        return _as_before_wp49(_as_before_wp43(str(thunk())))
     except Exception as e:  # noqa: BLE001 - a refusal raised is still an output
         return f"raised {type(e).__name__}: {e}"
 

@@ -94,7 +94,14 @@ or, when the fix is a choice between alternatives, or steps:
     1. <fix>
     2. <fix>
 ```
-`<severity>` is `error` or `warning`, and `refused` in the refusal of section 5. `<line>` is the 1-based line of the link, field key, header or row; `<column>`
+Every fix opens with a head that says who decides the remedy, in words an assistant quotes as they stand: `Fix
+(conformance, apply as written):` for an exact fix (the tool decides: it is conformance); `Fix (the coder chooses
+one):` for alternatives (the coder's judgement; the assistant offers them and never chooses); `Fix (the coder writes
+the part marked (author)):` for a slot; `Fix (the coder's judgement, no edit offered):` for advice or a manual fix;
+two exact steps read `Fix (conformance, apply as written; two steps, in order):`; a fix whose only edit deletes a row
+reads `Fix (the coder's judgement, the only edit offered):`, since dropping a row drops what the account said. The samples below shorten the head
+to `Fix:` (one fix) and `Fix, choose one:` (alternatives); a message prints the full head. `<severity>` is `error`
+or `warning`, and `refused` in the refusal of section 5. `<line>` is the 1-based line of the link, field key, header or row; `<column>`
 (characters, 1-based) is given for a table cell (its first character), a row (its first `|`) and the header (its first
 `|`). `<where>` is ``field `<name>` `` (a frontmatter field, or a key of `scat.toml`, whose file is then `scat.toml`), ``link [[<target>]]``,
 `frontmatter`, `table header`, ``row <n>`` or ``row <n> cell `<type|from|to>` ``. Angle-bracket words are filled in by
@@ -193,7 +200,7 @@ gone is not listed: the decision log records it.
 | SCAT-LINKPAGE | error | every status | all | a link page's `narrative` or `node` is missing or is no link to a narrative or a node page, or the node is no end of a row of the narrative | options |
 | SCAT-CAP | warning | vault | vault; all when a node page is in the set | a layer has more pages than its cap (`caps.<layer>`) | options |
 | SCAT-MODE-CONFIG | error | vault | as SCAT-CAP-CONFIG | `attribution` in `scat.toml` is missing, or not `required`, `optional` or `disallowed` | options |
-| SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | slot |
+| SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | manual |
 | SCAT-OLD-SHAPE | error | vault | as SCAT-CAP-CONFIG | the vault has the folder `group/`, pages of `type: group`, `index/group.base` or `stakeholder_group_cap` in `scat.toml` | exact |
 | SCAT-NOEDGES | warning | done | all | a `done` coded narrative has a well-formed table with no rows, or no table | options |
 | SCAT-UNCODED | warning | every status | all | a narrative links no node page anywhere in its body | options |
@@ -221,13 +228,13 @@ manual. The variants, where they differ:
 | SCAT-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
 | SCAT-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
 | SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS, SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE | options in every variant |
-| SCAT-CAP | options; SCAT-CAP-CONFIG: slot; SCAT-MODE-CONFIG: options (three exact edits); SCAT-OLD-SHAPE: one exact command |
+| SCAT-CAP | options; SCAT-CAP-CONFIG: slot, and manual when the file is not valid TOML; SCAT-MODE-CONFIG: options (three exact edits); SCAT-OLD-SHAPE: one exact command |
 
-SCAT-FM-STATUS is options in every variant: which status is true is a claim about the page, so even a near match is the
-author's to confirm; the near matches of SCAT-FM-TYPE and SCAT-FM-CLAIMTYPE are exact, as a spelling mends a spelling.
+SCAT-FM-STATUS is options in every variant but a near match: which status is true is a claim about the page, so any
+other value is the author's to choose; the near matches of SCAT-FM-STATUS, SCAT-FM-TYPE and SCAT-FM-CLAIMTYPE are
+exact, as a spelling mends a spelling.
 The schema wants two or more options for kind `options`, so a fix left with one option takes that option's kind. The
-built tool does this in these named cases, where the column above names the kind of the choice: SCAT-FM-REQUIRED
-`status` (one command: exact); the near match of SCAT-FM-STATUS (one edit: exact); SCAT-LINK-DANGLING-BODY when only
+built tool does this in these named cases, where the column above names the kind of the choice: the near match of SCAT-FM-STATUS (one edit: exact); SCAT-LINK-DANGLING-BODY when only
 the replace-by-text option remains (exact); and, in SCAT-CAP, option 1 is kind `manual`, not `advisory`.
 
 "all" is page, one link away and vault. The table, end and link rules (SCAT-TABLE-*, SCAT-END-*, SCAT-LINK-NOTINTABLE) are *needs status*: a narrative whose `status` is missing or
@@ -242,7 +249,7 @@ the golden text, and no other message. A rule that is by status has one seed set
 - **Message:**
 ```
 error [SCAT-FM-PARSE] <file>[:<line>] frontmatter: <parser's reason, or "the closing --- line is missing">
-  Fix: make the frontmatter a block of `key: value` lines between two lines containing only `---`, at the very top of the file; start from the first line the parser rejected
+  Fix: make the frontmatter a block of `key: value` lines between two lines containing only `---`, at the very top of the file; <start from the line the message names | put the closing `---` on its own line after the last `key: value` line>
 ```
 - **Fix kind:** manual. The tools cannot repair text they could not read, and the page's type is the author's to state. Edits: none.
 - **Seed:** a node page with the closing `---` deleted; one with a tab-indented key. A CRLF copy of a clean page gives none; a README with no frontmatter gives none.
@@ -253,11 +260,14 @@ error [SCAT-FM-PARSE] <file>[:<line>] frontmatter: <parser's reason, or "the clo
 - **Messages:**
 ```
 error [SCAT-FM-REQUIRED] <file> field `status`: missing
-  Fix: run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`); use `stub` or `done` instead of `draft` if that is the truth
+  Fix, choose one:
+    1. run `scat set-status <page-name> stub` (REPL: `scat_tools.set_status("<page-name>", "stub")`) (just started)
+    2. run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`) (being written)
+    3. run `scat set-status <page-name> done` (REPL: `scat_tools.set_status("<page-name>", "done")`) (finished; the tool judges the page as done first and refuses while it would fail)
 error [SCAT-FM-REQUIRED] <file> field `title`: missing
-  Fix: add the line `title: "<Title>"` (the page name with each - replaced by a space and the first letter upper case; reword it if you like)
+  Fix: add the line `title: "<Title>"` (the page name with each - replaced by a space and the first letter upper case)
 ```
-- **Fix kind:** options for `status` (the author knows whether the page is finished; `draft` never overstates), exact for `title` (the contract's own stub title). When `title:` is present but empty the fix reads "replace the line `title:` with `title: "<Title>"`" and the same tail. Edits: `status`: `command{set-status <page-name> draft}`; `title`: `set-field{title, "<Title>"}`.
+- **Fix kind:** options for `status` (the author knows whether the page is finished, so each status is offered), exact for `title` (the contract's own stub title). When `title:` is present but empty the fix reads "replace the line `title:` with `title: "<Title>"`" and the same tail. Edits: `status`: `command{set-status <page-name> <stub|draft|done>}`, one option each (which status is true is the coder's, as for SCAT-FM-STATUS; `done` is judged first, so it is refused while the page would fail); `title`: `set-field{title, "<Title>"}`.
 - **Seed:** `status`, then `title`, removed in turn, each at `stub` and `draft` (a `stub` status excuses neither); a narrative as well as a node page.
 
 ### SCAT-FM-TYPE
@@ -396,7 +406,7 @@ error [SCAT-ATTR-LINK] <file> field `attributed_to`: <`<entry>` is not a link to
   Fix, choose one:
     1. <add the line | replace the line `attributed_to: <current>` with> `attributed_to: ["<the list with this entry replaced by [[<near match>]]>"]` (the contributor page `<near match>`)        (only if a near match exists among the contributor pages)
     2. <run `scat stub <target> --type contributor` (REPL: `scat_tools.stub("<target>", type="contributor")`) to create the contributor page the entry links        (only variant (b), a legal name and no such file)
-       | link the entry to a contributor page: write `[[<name>]]` of an existing page of type `contributor`, or make one (`type: contributor`, `status: stub`, `title`) and link it        (the other variants)>
+       | link the entry to a contributor page: write `[[<name>]]` of an existing page of type `contributor`, or make one with `scat stub <name> --type contributor` (REPL: `scat_tools.stub("<name>", type="contributor")`) and link it; the coder says who the contributor is        (the other variants)>
     3. <replace the line ...> with `attributed_to: [<the other entries>]` (drop this entry)
 ```
 - **Fix kind:** options. Edits: `set-field{attributed_to, [<entries>]}` for options 1 and 3; option 2 is an exact command (the stub operation makes a contributor page, in `required` and `optional` mode) for a link whose name is legal and has no file, else manual. The near match is of the entry's text (for a link, its target) among the names of the contributor pages.
@@ -443,7 +453,7 @@ error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach 
 ```
 error [SCAT-LINKPAGE] <file> field `<narrative|node>`: <missing | is not one link in text | `<value>` is not a link | `[[<target>]]` reaches no page | `[[<target>]]` reaches a page that is not <a narrative page | a node page> (it is <a|an> <type> page) | `[[<node>]]` is not an end of a row of `[[<narrative>]]`>
   Fix, choose one:
-    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`), then run the check again>
+    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`<; when the narrative is `done`: `<narrative>` is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <narrative> draft` (REPL: ...) first and `scat set-status <narrative> done` (REPL: ...) after>), then run the check again>
     2. delete the file <file>: a link page is optional, and nothing needs this one
 ```
 - **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-file`).
@@ -483,9 +493,10 @@ error [SCAT-MODE-CONFIG] scat.toml field `attribution`: <the key is missing | th
 - **Message:**
 ```
 error [SCAT-CAP-CONFIG] scat.toml field `caps.<layer>`: <the file is missing | the file is not valid TOML: <parser's reason> | the value `<value>` is not a TOML integer of 1 or more>
-  Fix: <add the line | replace the line `<layer> = <current>` under `[caps]` with> `<layer> = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has <n> <layer> pages now, so choose at least <n> if <n> is 1 or more)
+  Fix: <add the line | replace the line `<layer> = <current>` under `[caps]` with> `<layer> = <number you choose>` (author) in `[caps]` in scat.toml; <or, when the file is missing: create scat.toml with a `[caps]` table holding the line `<layer> = <number you choose>` (author);> choose a whole number of 1 or more (the vault has <n> <layer> pages now, so choose at least <n> if <n> is 1 or more)
+  Fix (the file is not valid TOML): repair scat.toml by hand where the parser stopped (line and column are in the message) so that it is valid TOML; then run the check again, which names any cap that is still unusable; a cap is `<layer> = <number you choose>` under `[caps]`, and choose a whole number of 1 or more
 ```
-- **Fix kind:** slot. A cap is a planning decision. Edits: `set-field{file scat.toml, field caps.<layer>, value "<number you choose>", author_slot}`.
+- **Fix kind:** slot. A cap is a planning decision. A file that is not valid TOML is manual: a line added to it cannot mend text the parser rejected. Edits (none for the unreadable file): `set-field{file scat.toml, field caps.<layer>, value "<number you choose>", author_slot}`.
 - **Seed:** the file removed; a broken line; `caps = 3` (not a table); `stakeholder = "three"` under `[caps]`; `= 0`; `= 2.5`; `= 3.0`; `concern = 0` (reported against `caps.concern`); the `[caps]` table removed, and a table with only some of the four entries (none).
 
 ### SCAT-OLD-SHAPE
@@ -509,16 +520,16 @@ error [SCAT-OLD-SHAPE] <file> field `timeframe`: the narrative has the old key `
 
 ### SCAT-NOEDGES
 - **Severity:** warning. **Fires:** `done` only (MISSION G1: a `done` narrative whose fingerprint has no edges gets a warning, not an error). **Runs at:** all; reads its page.
-- **Trigger:** a narrative that links a node page (page contracts 4) at `done` has no `Edges told` table, or a well-formed one with no rows, so its fingerprint has no edges (a node its account links is then no row end, and SCAT-LINK-NOTINTABLE reports it). A table with a malformed header, a narrative with any row, and an uncoded narrative (SCAT-UNCODED reports it, once) give nothing from this rule (the table's own rules judge what is there). A narrative may tell no edge on purpose, so the rule never blocks: the coder decides.
+- **Trigger:** a narrative that links a node page (page contracts 4) at `done` has no `Edges told` table, or a well-formed one with no rows, so its fingerprint has no edges (a node its account links is then no row end, and SCAT-LINK-NOTINTABLE reports it, once, with the fix). A table with a malformed header, a narrative with any row, and an uncoded narrative (SCAT-UNCODED reports it, once) give nothing from this rule (the table's own rules judge what is there). **The rule yields to SCAT-LINK-NOTINTABLE:** when the account links a node page and no row ends at it, that rule gives each node its own message, at `done` an error, and the defect is told once, there; this rule would repeat it and offer "leave it as intended" beside errors that block `done`. It speaks only when nothing else does: a coded narrative none of whose node links is in the account (they sit in the `Edges told` section outside a row). A narrative may tell no edge on purpose, so the rule never blocks: the coder decides, by taking the node links out of the account (the second option of each SCAT-LINK-NOTINTABLE message).
 - **Message:**
 ```
 warning [SCAT-NOEDGES] <file> table: the narrative is `done` and tells no edge: its fingerprint has no edges
   Fix, choose one:
-    1. record its edges: run `scat set-status <page-name> draft` (REPL: ...), then `scat record-edge <type> <from> <to> --told-by <page-name>` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["<page-name>"])`) for each edge the account tells, then `scat set-status <page-name> done` (REPL: ...)
+    1. record its edges: this narrative is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <page-name> draft` (REPL: ...), then `scat record-edge <type> <from> <to> --told-by <page-name>` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["<page-name>"])`) for each edge the account tells (the coder chooses the edge type and the ends), then `scat set-status <page-name> done` (REPL: ...)
     2. or leave it as intended: a narrative may tell no edge, and this warning does not block; nothing to change
 ```
 - **Fix kind:** options; both options advisory and without edits: which edges the account tells is the coder's reading, and `record-edge` refuses a `done` narrative, so the first option goes through `draft`.
-- **Seed:** a `done` coded narrative with no table; with a header and separator and no rows; with one row (none); at `stub` and `draft` with no rows (none); with a malformed header (none from this rule); an uncoded `done` narrative (none from this rule); the page judged as it would stand at `done` (the warning shows, and `set-status done` is not refused for it).
+- **Seed:** a `done` coded narrative whose only node link is in the `Edges told` section, with no table; with a header and separator and no rows; a `done` narrative whose account links nodes and has no row (SCAT-LINK-NOTINTABLE for each node, and none from this rule); with one row (none); at `stub` and `draft` with no rows (none); with a malformed header (none from this rule); an uncoded `done` narrative (none from this rule); the page judged as it would stand at `done` (the warning shows, and `set-status done` is not refused for it).
 
 ### SCAT-UNCODED
 - **Severity:** warning. **Fires:** every status (WP21-G2). **Runs at:** all; reads its page and the pages its links name (to know which are node pages).
@@ -527,7 +538,7 @@ warning [SCAT-NOEDGES] <file> table: the narrative is `done` and tells no edge: 
 ```
 warning [SCAT-UNCODED] <file> body: the narrative links no node page, so it is excluded from the knowledge graph and every view
   Fix, choose one:
-    1. link a node page where the account names one, as `[[<node-name>]]`, and record its row
+    1. link a node page where the account names one, as `[[<node-name>]]`, and record its row<: this narrative is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <page-name> draft` (REPL: ...) first, and `scat set-status <page-name> done` (REPL: ...) after>
     2. or tell an edge: a row of the table whose ends are links to node pages; if the node has no page, `scat stub <name> --type <type>` makes one
 ```
 - **Fix kind:** options; both options advisory and without edits: which node the account names is the coder's reading.
@@ -565,7 +576,7 @@ In the third fix `<header>` is the right header when the names are wrong, else t
 <severity> [SCAT-TABLE-ROW] <file>:<line>:<column> row <n>: the row does not end with `|`
   Fix: <exact fix of the variant>
 ```
-The second message is for variant (b) alone; every other variant, with or without its closing `|`, gets the first. Variants and their fix sentences, as built: (a) three cells, the closing `|` present (the note is missing): "add an empty note: replace the final `|` with `| |`"; (b) four cells and no closing `|`: "write ` |` after the last cell: replace `<last cell>` with `<last cell> |`"; (c) three cells and no closing `|` (`| [[a]] | holds | [[b]]`): "write ` | |` after the last cell, which adds the empty note and the closing bar: replace `<last cell>` with `<last cell> | |`"; (d) more than four cells, choose one: "a `|` inside the note is written `\|`: replace the `|` that opens cell 5 and the ones after it with `\|`" (one edit per bar, right to left; the extra cells are read only as the note), or "delete the row"; (e) fewer than three cells, with or without the closing `|`, choose one: "delete the row", or the advisory "write the row again with four cells and a closing `|`: `| from | type | to | note |`".
+The second message is for variant (b) alone; every other variant, with or without its closing `|`, gets the first. Variants and their fix sentences, as built: (a) three cells, the closing `|` present (the note is missing): "add an empty note: replace the final `|` with `| |`"; (b) four cells and no closing `|`: "write ` |` after the last cell: replace `<last cell>` with `<last cell> |`"; (c) three cells and no closing `|` (`| [[a]] | holds | [[b]]`): "write ` | |` after the last cell, which adds the empty note and the closing bar: replace `<last cell>` with `<last cell> | |`"; (d) more than four cells, choose one: "a `|` inside the note is written `\|`: replace the `|` that opens cell 5 and the ones after it with `\|`" (one edit per bar, right to left; the extra cells are read only as the note), or "delete the row"; (e) fewer than three cells, with or without the closing `|`, choose one: "delete the row", or the advisory "write the row again with its four cells, in the order from, type, to, note, and a closing `|`; the cells' content is the coder's".
 - **Fix kind:** exact for (a), (b) and (c); options for (d) and (e). Edits: `replace-text{line, column, find "|", replace "| |"}`; `replace-text{... find <last cell>, replace "<last cell> |"}`; `delete-line{line, find}`.
 - **Seed:** `| [[a]] | holds | [[b]] |` (a); `| [[a]] | holds | [[b]] | n` (b); `| [[a]] | holds | [[b]]` (c); `| [[a]] | holds | [[b]] | x | y |` (d); `| [[a]] | holds |` (e).
 
@@ -659,7 +670,8 @@ Variant (b) replaces option 2 by the lines that make the typeless file a page of
 ```
 <severity> [SCAT-LINK-NOTINTABLE] <file>:<line>:<column> link [[<target>]]: the account links it but no row of the table has it as an end; the table is the coding of record
   Fix, choose one:
-    1. record the row for it: run `scat record-edge <type> <from> <to> --told-by <page-name>` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["<page-name>"])`), with `<target>` as `<from>` or `<to>`
+    1. record the row for it: run `scat record-edge <type> <from> <to> --told-by <page-name>` (REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["<page-name>"])`), with `<target>` as `<from>` or `<to>` (the coder chooses the edge type and the other end)
+       (at `done`: "record the row for it: this narrative is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <page-name> draft` (REPL: ...), then <the command above>, then `scat set-status <page-name> done` (REPL: ...)")
     2. or take the link out of the account: write `<target>` without its brackets and keep the words
 ```
 - **Fix kind:** options; both options advisory and without edits: whether the account tells an edge at this node is the coder's reading.

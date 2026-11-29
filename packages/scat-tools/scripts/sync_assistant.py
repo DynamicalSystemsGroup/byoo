@@ -47,6 +47,13 @@ RULE_PHRASES = {
     "A19": "apply a merge, a rename or a split",
     "A20": "present a pair of pages that may be one node as a prompt to look",
     "A21": "Notes are optional and never asked for",
+    "A22": "State only what a tool returned in this conversation",
+    "A23": "wait for the human user's yes before you record",
+    "A24": "say whose act it is, by role",
+    "A25": "take its facts from the field notes the coder gave you and from nothing else",
+    "A26": "a decline, a cancel or no answer means no move",
+    "A27": "never re-embed it or draw a diagram of your own",
+    "A28": "Do not ask for more detail than the field notes hold",
 }
 
 

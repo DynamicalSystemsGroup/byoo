@@ -4,6 +4,8 @@ import difflib
 import re
 import unicodedata
 
+from scat_tools.fix import head_for
+
 RESERVED = frozenset(
     {"con", "prn", "aux", "nul"} | {f"com{i}" for i in range(10)} | {f"lpt{i}" for i in range(10)}
 )
@@ -99,16 +101,18 @@ def stub_cmd(name: str, type_key: str) -> str:
     return f'`scat stub {name} --type {type_key}` (REPL: `scat_tools.stub("{name}", type="{type_key}")`)'
 
 
-def one(text: str) -> str:
-    return f"Fix: {text}"
+def one(text: str, kind: str = "exact") -> str:
+    return f"{head_for(kind)} {text}"
 
 
-def choose(options: list[str], notes: tuple[str, ...] = (), head: str | None = None) -> str:
+def choose(
+    options: list[str], notes: tuple[str, ...] = (), head: str | None = None, kind: str = "exact"
+) -> str:
     """A fix with alternatives, numbered. One alternative is just a fix. Notes follow, unnumbered."""
     if len(options) == 1 and head is None:
-        out = one(options[0])
+        out = one(options[0], kind)
     else:
-        rows = [head or "Fix, choose one:"]
+        rows = [head or head_for("options", many=True)]
         for i, o in enumerate(options, 1):
             first, *more = o.split("\n")
             rows.append(f"  {i}. {first}")
@@ -117,8 +121,8 @@ def choose(options: list[str], notes: tuple[str, ...] = (), head: str | None = N
     return "\n".join([out, *notes])
 
 
-def steps(items: list[str], head: str = "Fix, two steps:") -> str:
-    rows = [head]
+def steps(items: list[str], head: str | None = None, kind: str = "exact") -> str:
+    rows = [head or head_for(kind, sequence=True)]
     for i, s in enumerate(items, 1):
         first, *more = s.split("\n")
         rows.append(f"     {i}. {first}")

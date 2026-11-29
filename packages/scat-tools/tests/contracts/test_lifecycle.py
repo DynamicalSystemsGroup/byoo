@@ -53,10 +53,13 @@ MOVES = {
 SYNTHESISE_TOOLS = {
     "check",
     "status",
+    "set_status",
+    "remove_edge",
     "merge",
     "rename",
     "where_used",
     "link_page",
+    "index",
     "review",
     "evidence",
     "recurrence",
@@ -263,6 +266,7 @@ def test_synthesise_offers_the_consolidating_tools_and_code_and_analyse_do_not()
     assert {"draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"} <= set(
         stages["synthesise"]["prompts"]
     )
+    assert all("index" in stages[s]["tools"] for s in stages)  # index is offered in every stage
     for gone in ("merge", "rename", "where_used"):
         assert gone not in stages["code"]["tools"], gone
     for gone in ("draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"):

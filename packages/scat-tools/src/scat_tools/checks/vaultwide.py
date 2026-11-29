@@ -58,24 +58,41 @@ def mode_config(ctx: Ctx):
     ]
 
 
-def _cap_config_problem(ctx: Ctx, layer: str, what: str, replacing: str | None):
-    """One message of SCAT-CAP-CONFIG: `replacing` is the value as written when a line is to be replaced."""
+def _cap_config_problem(
+    ctx: Ctx, layer: str, what: str, replacing: str | None, *, problem: str | None = None
+):
+    """One message of SCAT-CAP-CONFIG: `replacing` is the value as written when a line is to be replaced;
+    `problem` is `missing` (no file) or `invalid-toml` (a file no TOML parser reads) for those two variants."""
     n = len(ctx.by_type[layer])
-    verb = (
-        f"replace the line `{layer} = {replacing}` under `[caps]` with"
-        if replacing
-        else "add the line"
-    )
     least = f", so choose at least {n}" if n >= 1 else ""
     slot = "<number you choose>"
-    fix = fixes.single(
-        fixes.option(
-            "slot",
-            f"{verb} `{layer} = {slot}` (author) in `[caps]` in scat.toml; choose a whole "
-            f"number of 1 or more (the vault has {n} {layer} pages now{least})",
-            fixes.set_field(FILE, cap_field(layer), slot, author_slot=slot),
+    choose = f"choose a whole number of 1 or more (the vault has {n} {layer} pages now{least})"
+    if problem == "invalid-toml":
+        # no edit is exact: the text the parser stopped at is the coder's file, and an added line would not mend it
+        fix = fixes.single(
+            fixes.option(
+                "manual",
+                "repair scat.toml by hand where the parser stopped (line and column are in the message) so "
+                "that it is valid TOML; then run the check again, which names any cap that is still "
+                f"unusable; a cap is `{layer} = <number you choose>` under `[caps]`, and {choose}",
+            )
         )
-    )
+    else:
+        verb = (
+            f"replace the line `{layer} = {replacing}` under `[caps]` with"
+            if replacing
+            else "create scat.toml with a `[caps]` table holding the line"
+            if problem == "missing"
+            else "add the line"
+        )
+        where = "" if problem == "missing" else " in `[caps]` in scat.toml"
+        fix = fixes.single(
+            fixes.option(
+                "slot",
+                f"{verb} `{layer} = {slot}` (author){where}; {choose}",
+                fixes.set_field(FILE, cap_field(layer), slot, author_slot=slot),
+            )
+        )
     return ctx.problem(
         "SCAT-CAP-CONFIG", FILE, f"field `{cap_field(layer)}`", what, fix, on=cap_field(layer)
     )
@@ -93,7 +110,7 @@ def cap_config(ctx: Ctx):
             "invalid-toml": f"the file is not valid TOML: {cfg.detail}",
             "bad-value": f"the value `{value}` is not a TOML integer of 1 or more",
         }[cfg.problem]
-        return [_cap_config_problem(ctx, FIRST, what, value)]
+        return [_cap_config_problem(ctx, FIRST, what, value, problem=cfg.problem)]
     return [
         _cap_config_problem(
             ctx,

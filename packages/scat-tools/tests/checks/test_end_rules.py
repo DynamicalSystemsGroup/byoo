@@ -403,12 +403,12 @@ def test__rule_4_a_narrative_that_links_both_ends_of_a_pair_and_has_no_row_gets_
 def test__rule_4_a_narrative_with_no_row_at_all_tells_no_edge_and_gets_no_message_but_the_g1_warning_at_done(
     make_vault, status
 ):
-    # MISSION G1 (WP18-U6): at `done` the one message is the SCAT-NOEDGES warning; before `done`, none
     # the account links five nodes and no row ends at them: each is SCAT-LINK-NOTINTABLE, a warning until `done`
+    # (and SCAT-NOEDGES, which would say the same again, yields to it)
     notin = "SCAT-LINK-NOTINTABLE"
     for page in (narrative(status=status, rows=()), narrative(status=status, section="")):
         r = report_of(make_vault, {DESK: page})
-        assert rules_of(r) == (["SCAT-NOEDGES"] if status == "done" else []) + [notin] * 5
+        assert rules_of(r) == [notin] * 5
         assert r.ok == (status != "done")
 
 
@@ -453,11 +453,24 @@ def untable(status, target="quick-checkout", line=10, col=1):
     return msg(
         head,
         *choose(
-            "record the row for it: run `scat record-edge <type> <from> <to> --told-by desk-day` "
-            '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["desk-day"])`), '
-            f"with `{target}` as `<from>` or `<to>`",
+            _record_row(status, target),
             f"or take the link out of the account: write `{target}` without its brackets and keep the words",
         ),
+    )
+
+
+def _record_row(status, target):
+    record = (
+        "`scat record-edge <type> <from> <to> --told-by desk-day` "
+        '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["desk-day"])`)'
+    )
+    row = f"{record}, with `{target}` as `<from>` or `<to>` (the coder chooses the edge type and the other end)"
+    if status != "done":
+        return f"record the row for it: run {row}"
+    return (
+        "record the row for it: this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+        '`scat set-status desk-day draft` (REPL: `scat_tools.set_status("desk-day", "draft")`), then '
+        f'{row}, then `scat set-status desk-day done` (REPL: `scat_tools.set_status("desk-day", "done")`)'
     )
 
 

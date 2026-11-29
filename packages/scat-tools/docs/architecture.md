@@ -142,15 +142,14 @@ judgements), **done** (the coder sets it; M5 grades first).
 
 No module writes a narrative's text; the coder applies fixes to it in Obsidian.
 
-|Step (as in [the flow](flow.md))|Manual path|Chat path|
+|Stage (as in [the flow](flow.md))|Manual path|Chat path|
 |---|---|---|
-|Discover, Decide, Set terms, Plan|The docs.|Same.|
-|Try|M10 setup; the loop in Obsidian, M7, M5.|None: trying alone is manual.|
-|Set up|Private repository from M10; clone; setup; Obsidian.|Private repository from M10; terminal-free git; M8 on its clone.|
+|Plan|The docs; private repository from M10; clone; setup; Obsidian.|The docs; private repository from M10; terminal-free git; M8 on its clone.|
 |Capture|The inputs, outside the tool.|Notes uploaded to the chat.|
 |Code|The loop, in Obsidian and M7.|The loop, M8 for M7; narrative text reaches the vault by the coder's paste or download.|
+|Synthesise|`merge`, `rename`, `where-used`, `review`, `evidence` (M5, M6, M7).|The same through M8.|
 |Analyse|M9, or M7's view calls; the reading may send the loop round again.|M8 view calls (M6); M5 writes files.|
-|Hand over|Whole-vault check clean (M3, M4), `index` (M5), views, commit, push, tag.|Through M8, then terminal-free git.|
+|Report|Whole-vault check clean (M3, M4), `index` (M5), views, commit, push, tag.|Through M8, then terminal-free git.|
 
 **Terminal-free git** (clone, commit, push, tag, keeping M8's clone current) belongs to the coder's tools (GitHub's web
 interface, GitHub Desktop, an Obsidian git plugin), not M8.

@@ -16,16 +16,17 @@ Roles are for people. The tool and the assistant are not people and hold no role
 One person. Accountable for the whole project: that every activity below is completed and that the report is produced.
 
 - Keeps the promises made to participants on **data use**, **release**, **retention** and **attribution**. The nine choices that bear on them are in [Data, rights and consent](data-and-consent.md).
-- Sets the rules and the caps, in planning: upper bounds on the nodes in a layer, never targets; fewer nodes is better.
+- Decides the caps (upper bounds on the nodes in a layer, never targets) and the attribution mode in planning ([who decides, who writes](planning.md#stakeholders-and-the-cap)).
+- Keeps the answers to the nine choices and the consent records, outside the vault.
 - Decides who fills each role.
 
 ### Participant liaison
 
-Invites participants and tells them what to expect: what will be collected, how it will be used and what happens afterwards.
+Invites participants and tells them what to expect: what will be collected, how it will be used and what happens afterwards. The organiser gives the liaison the answers to choices 1, 3, 4, 6 and 9, which the invitation and follow-up rest on.
 
 ### Setup person
 
-Sets up and looks after the vault and the tools: the settings in `scat.toml` (the organiser's attribution mode and caps) and the coding path the organiser chose.
+Sets up and looks after the vault and the tools: the settings in `scat.toml` and the coding path the organiser chose. On the chat path this is the technical helper who sets it up once.
 
 ### Event coordinator
 
@@ -33,7 +34,7 @@ Arranges when and where each session happens, and fixes its format and agenda.
 
 ### Facilitator
 
-Runs the sessions, as the Facilitating pages describe.
+Runs the sessions, as the Capture pages describe.
 
 ### Note-taker
 
@@ -68,9 +69,9 @@ What each activity does in each stage. A dash means it does nothing there.
 
 | Activity | Plan | Capture | Code | Synthesise | Analyse | Report |
 |---|---|---|---|---|---|---|
-| Set the rules and keep the promises | Answers the nine choices, picks the attribution mode, sets the caps, groups expected people into stakeholders | Sees that the sessions keep the terms participants were told | Sees that any AI use stays within choice 5 | - | Sees that findings use contributions only as choice 4 allows | Releases at the level, licence and rights chosen; keeps the commitments; accepts the report |
-| Invite participants and set expectations | Invites, tells participants the terms and records consent | Welcomes participants; keeps the consent records | - | - | - | Sends each participant what was promised |
-| Set up and maintain the vault and tools | Makes the vault, writes the settings and the organiser's caps (upper bounds, not targets) in `scat.toml`, connects the coding path | - | Keeps the tools working | Keeps the tools working | Keeps the tools working | - |
+| Set the rules and keep the promises | Answers the nine choices, decides the attribution mode and the caps, groups expected people into stakeholders | Sees that the sessions keep the terms participants were told | Sees that any AI use stays within choice 5 | - | Sees that findings use contributions only as choice 4 allows | Releases at the level, licence and rights chosen; keeps the commitments; accepts the report |
+| Invite participants and set expectations | Invites and tells participants the terms | Welcomes participants | - | - | - | Sends each participant what was promised |
+| Set up and maintain the vault and tools | Makes the vault, writes the organiser's attribution mode and caps in `scat.toml`, connects the coding path | - | Keeps the tools working | Keeps the tools working | Keeps the tools working | - |
 | Plan the schedule, logistics, format and agenda | Schedules the sessions, books the place or call, sets the format and agenda | Runs the logistics on the day | - | - | - | Arranges a findings session if one was promised |
 | Facilitate the sessions | Prepares a prompt for each stakeholder | Runs the sessions | - | - | - | Runs a findings session if one was promised |
 | Take and organise the field notes | Agrees how notes are taken and kept | Takes notes at each session and reads them back after | Hands the field notes to the coder and answers questions about them | - | - | - |

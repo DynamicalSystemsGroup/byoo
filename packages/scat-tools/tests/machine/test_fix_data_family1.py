@@ -98,7 +98,11 @@ CASES = [
     (
         "noedges",
         "SCAT-NOEDGES",
-        {D: H.narrative(rows=())},
+        {
+            D: H.narrative(
+                rows=(), account="The desk was busy.\n", section=H.NOTHING_YET + H.table()
+            )
+        },
         (),
     ),
     ("cap", "SCAT-CAP", STAKEHOLDERS, ()),
@@ -137,8 +141,9 @@ def only(make_vault, case_id):
 def test_command_branches_are_runnable_argv(make_vault):
     p = only(make_vault, "required-status")
     cmd = p.fix_data.options[0].command
-    assert cmd.argv == ("set-status", "safe-handling", "draft")
-    assert cmd.repl == 'scat_tools.set_status("safe-handling", "draft")'
+    assert cmd.argv == ("set-status", "safe-handling", "stub")
+    assert p.fix_data.options[1].command.argv == ("set-status", "safe-handling", "draft")
+    assert cmd.repl == 'scat_tools.set_status("safe-handling", "stub")'
     p = only(make_vault, "done-field-description")
     assert p.fix_data.options[1].command.argv == ("set-status", "safe-handling", "draft")
 

@@ -6,6 +6,10 @@
 link page is made. `b`'s status and other fields are untouched, and so is every page of a contributor (a contributor
 page is outside the four layers: a merge never reads or writes one, and refuses when one links `a`).
 
+When folding `a` into `b` would make a narrative's table hold two rows for one edge (the same type, `from` and
+`to`), the merge keeps one row (the first) and joins the notes of the rows with "; ", an empty note dropped. A
+narrative that is `done` is treated the same way, and stays `done`.
+
 Nothing is written until the whole merge has been tried out. Every new file text is built in memory, written into a
 temporary copy of the vault, and judged there: the check must show no error the vault did not have, no link to `a`
 may remain, and the knowledge graph must equal the old one with `a` renamed `b` (edges, the narratives that tell
@@ -21,7 +25,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from scat_tools.checks import check_vault
-from scat_tools.graph import Graph, load, read_table
+from scat_tools.graph import Graph, _open, load, read_table, remove_rows
 from scat_tools.ops.common import find_page, open_vault
 from scat_tools.ops.files import NotUtf8, join_lines, read_lines, replace_file
 from scat_tools.ops.index import index
@@ -309,7 +313,9 @@ def _headings(text: str) -> set[str]:
     return {m.group(1).strip().casefold() for ln in text.split("\n") if (m := _HEADING.match(ln))}
 
 
-def _build(vault: Vault, a: Page, b: Page) -> _Plan | Refusal:
+def _build(
+    vault: Vault, a: Page, b: Page, joins: list[tuple[str, str, list[list]]]
+) -> _Plan | Refusal:
     """The new text of every file a merge writes: the pages that link `a` and the link pages of `a`. Nothing is
     moved: `a`'s body is not copied, and `b`'s body and description are untouched."""
     linking, _ = linking_pages(vault, a.name)
@@ -320,6 +326,9 @@ def _build(vault: Vault, a: Page, b: Page) -> _Plan | Refusal:
     if isinstance(built, Refusal):
         return built
     new = {p: t for p, t in built.new.items() if p != a.path}
+    for path, _, groups in joins:
+        if path in new:
+            new[path] = _join_rows(new[path], path, [[r.n for r in g] for g in groups])
     counts = dict(built.counts)
     counts[b.path] = counts.get(b.path, 0) + counts.pop(a.path, 0)  # a's links to itself land in b
     have = _headings(b.body)
@@ -328,6 +337,12 @@ def _build(vault: Vault, a: Page, b: Page) -> _Plan | Refusal:
         f"which `{b.name}` does not have"
         for path, n, h in sorted(built.heads)
         if path != a.path and h.casefold() not in have
+    ]
+    notes += [
+        f"`{name}`: the rows at lines {' and '.join(str(r.line) for r in g)} tell one edge once `{a.name}` is "
+        f"`{b.name}`, so they become one row at line {g[0].line}, their notes joined by `; `"
+        for _, name, groups in joins
+        for g in groups
     ]
     return _Plan(
         {p: built.old[p] for p in new},
@@ -356,11 +371,22 @@ def _snapshot(g: Graph, a: str, b: str, rename: bool) -> dict:
     def r(n: str) -> str:
         return b if rename and n == a else n
 
-    edges: dict[tuple, set] = {}
+    told: dict[tuple, dict[str, list]] = {}
     for e in g.edges:
-        edges.setdefault((e.type, r(e.from_node), r(e.to_node)), set()).update(
-            (t.narrative, _plain(t.note, a, b)) for t in e.tellings
-        )
+        for t in e.tellings:
+            told.setdefault((e.type, r(e.from_node), r(e.to_node)), {}).setdefault(
+                t.narrative, []
+            ).append((t.row, (e.from_node, e.to_node), _plain(t.note, a, b)))
+    edges: dict[tuple, set] = {}
+    for key, by_narrative in told.items():
+        tellings = edges.setdefault(key, set())
+        for narrative, items in by_narrative.items():
+            items.sort()
+            # rows that become one: the notes are joined
+            if len({ends for _, ends, _ in items}) > 1:
+                tellings.add((narrative, "; ".join(n for _, _, n in items if n)))
+            else:
+                tellings.update((narrative, n) for _, _, n in items)
     return {
         "nodes": {r(n.name) for ns in g.nodes.values() for n in ns},
         "edges": edges,
@@ -435,35 +461,50 @@ def _try_out(
 # ---------------------------------------------------------------------------------------------------------
 
 
-def _duplicate_rows(before: Graph, a: str, b: str) -> list[Refusal]:
-    """The narratives where the merge would make two rows tell one edge: both rows are listed."""
+def _joins(before: Graph, a: str, b: str) -> list[tuple[str, str, list[list]]]:
+    """(path, name, groups) of each narrative where the merge would make two rows tell one edge: each group is
+    the rows that become one (in the order written)."""
     out = []
     for n in before.narratives:
-        groups: dict[tuple, list] = {}
+        found: dict[tuple, list] = {}
         for row in n.rows:
             if not row.well_formed or row.edge_type is None:
                 continue
             ends = tuple(b if x == a else x for x in (row.from_target, row.to_target))
-            groups.setdefault((row.edge_type, *ends), []).append(row)
-        for rows in groups.values():
-            same = {(r.edge_type, r.from_target, r.to_target) for r in rows}
-            if len(same) > 1:
-                where = " and ".join(f"line {r.line} `{r.text.strip()}`" for r in rows)
-                fix = "delete one of the two rows (put its note in the other first), then run this again"
-                if n.status == "done":
-                    fix = (
-                        f"this narrative is `done`: you move it out of `done` first (`scat set-status "
-                        f"{n.name} draft`), then delete one of the two rows (put its note in the other "
-                        "first), then run this again"
-                    )
-                out.append(
-                    Refusal(
-                        n.path,
-                        f"the merge would make two rows tell one edge: {where}",
-                        fix,
-                    )
-                )
+            found.setdefault((row.edge_type, *ends), []).append(row)
+        groups = []
+        for rows in found.values():
+            # a repeated row is not joined
+            once = {(r.from_target, r.to_target): r for r in reversed(rows)}
+            if len(once) > 1:
+                groups.append(sorted(once.values(), key=lambda r: r.n))
+        if groups:
+            out.append((n.path, n.name, groups))
     return out
+
+
+def _join_rows(data: bytes, path: str, groups: list[list[int]]) -> bytes:
+    """The text of a narrative with each group of rows (their numbers) made one: the first row stays, its note
+    is the notes of the group joined by `; ` (an empty one dropped), and the others are deleted."""
+    bom = data.startswith(b"\xef\xbb\xbf")
+    text = data[3 * bom :].decode("utf-8")
+    opened = _open(text)
+    if isinstance(opened, str):
+        return data
+    raw, _, reading = opened
+    rows = {r.n: r for r in (reading.table.rows if reading.table else ())}
+    drop: list[int] = []
+    for g in groups:
+        first = rows[g[0]]
+        notes = [c.raw for n in g if (c := rows[n].cell("note")) is not None and c.raw]
+        cells = [c.raw for c in first.cells]
+        cells[TBOX.table.index_of("note")] = "; ".join(notes)
+        cr = "\r" if raw[first.line - 1].endswith("\r") else ""
+        line = "| " + " | ".join(cells) + " |"
+        raw[first.line - 1] = (line[:-4] + "| |" if not cells[-1] else line) + cr
+        drop += g[1:]
+    edited = remove_rows("\n".join(raw), path, drop)
+    return (b"\xef\xbb\xbf" if bom else b"") + (edited.text or "").encode("utf-8")
 
 
 @reports_mode
@@ -503,10 +544,9 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
     ]
     refusals += error_refusals(vault, {pa.path, pb.path} | {p.path for p in pages})
     before = load(root)
-    refusals += _duplicate_rows(before, pa.name, pb.name)
     if refusals:
         return Result(OP, refused=tuple(refusals))
-    built = _build(vault, pa, pb)
+    built = _build(vault, pa, pb, _joins(before, pa.name, pb.name))
     if isinstance(built, Refusal):
         return Result(OP, refused=(built,))
     try:

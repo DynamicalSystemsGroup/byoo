@@ -33,7 +33,7 @@ def test_the_pages_exist_and_stay_light():
 
 def test_nav_lists_the_section_in_order():
     nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
-    block = nav.split("  - Facilitating:\n", 1)[1].split("\n  - ", 1)[0]
+    block = nav.split("  - Capture:\n", 1)[1].split("\n  - ", 1)[0]
     assert re.findall(r": (\S+\.md)", block) == PAGES
 
 

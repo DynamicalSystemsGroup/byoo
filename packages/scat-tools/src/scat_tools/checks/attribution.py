@@ -197,7 +197,8 @@ def _manual():
     return fixes.option(
         "manual",
         f"link the entry to a contributor page: write `[[<name>]]` of an existing page of type `{CONTRIBUTOR}`, "
-        f"or make one (`type: {CONTRIBUTOR}`, `status: stub`, `title`) and link it",
+        f"or make one with `scat stub <name> --type {CONTRIBUTOR}` (REPL: "
+        f'`scat_tools.stub("<name>", type="{CONTRIBUTOR}")`) and link it; the coder says who the contributor is',
     )
 
 
