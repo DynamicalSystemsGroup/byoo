@@ -4196,3 +4196,15 @@ removed four decision and package citations from code comments and a tool descri
 (#10 to #18). The reviewer's guide (D-6) is one page in the release PR. The ACE accepts WP52 and opens the release PRs
 from `dev` to `main` in both repositories (D-253): its statement that it believes v0.1 is ready to release, with the
 gaps above for the chief engineer to judge.
+
+## D-276 | 2026-11-28 | Closing the release gaps: R-12 met; R-15 is the chief engineer's test; R-20 waits on full-screen control
+
+Asked how SCATLAB's start dialog should be answered, the chief engineer chose (typed by the agent): "Approve your
+full-screen". Asked whether the release PRs should wait for the three unmet requirements, he said (typed by the agent):
+"My judgment is cover when I do my test on my other Mac so you don't need to close that one. With computer control
+access you should be able to get the other ones".
+
+R-12: the ACE ran the documented creation command; the repository was created private with `dev` as its default
+branch and set up and checked as the docs say (the private probe repository `scat-r12-probe` is kept under his account
+until he says otherwise). R-12 is met (d0a9ad7). R-15 is his judgement in his own test. R-20: the full-screen approval
+card timed out twice (it shows on the Mac, not the phone); the range-level chat run follows once control is granted.
