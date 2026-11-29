@@ -24,7 +24,10 @@ def stage_gate_off(request, monkeypatch):
         "test_wp45_cli_stage"
     ):
         return
-    from scat_tools import cli
+    try:
+        from scat_tools import cli
+    except ModuleNotFoundError:  # the image test runs without the package installed
+        return
 
     monkeypatch.setattr(cli, "stage_refusal", lambda args: None)
 
