@@ -98,7 +98,8 @@ Every fix opens with a head that says who decides the remedy, in words an assist
 (conformance, apply as written):` for an exact fix (the tool decides: it is conformance); `Fix (the coder chooses
 one):` for alternatives (the coder's judgement; the assistant offers them and never chooses); `Fix (the coder writes
 the part marked (author)):` for a slot; `Fix (the coder's judgement, no edit offered):` for advice or a manual fix;
-two exact steps read `Fix (conformance, apply as written; two steps, in order):`. The samples below shorten the head
+two exact steps read `Fix (conformance, apply as written; two steps, in order):`; a fix whose only edit deletes a row
+reads `Fix (the coder's judgement, the only edit offered):`, since dropping a row drops what the account said. The samples below shorten the head
 to `Fix:` (one fix) and `Fix, choose one:` (alternatives); a message prints the full head. `<severity>` is `error`
 or `warning`, and `refused` in the refusal of section 5. `<line>` is the 1-based line of the link, field key, header or row; `<column>`
 (characters, 1-based) is given for a table cell (its first character), a row (its first `|`) and the header (its first
@@ -264,7 +265,7 @@ error [SCAT-FM-REQUIRED] <file> field `status`: missing
     2. run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`) (being written)
     3. run `scat set-status <page-name> done` (REPL: `scat_tools.set_status("<page-name>", "done")`) (finished; the tool judges the page as done first and refuses while it would fail)
 error [SCAT-FM-REQUIRED] <file> field `title`: missing
-  Fix: add the line `title: "<Title>"` (the page name with each - replaced by a space and the first letter upper case; reword it if you like)
+  Fix: add the line `title: "<Title>"` (the page name with each - replaced by a space and the first letter upper case)
 ```
 - **Fix kind:** options for `status` (the author knows whether the page is finished, so each status is offered), exact for `title` (the contract's own stub title). When `title:` is present but empty the fix reads "replace the line `title:` with `title: "<Title>"`" and the same tail. Edits: `status`: `command{set-status <page-name> <stub|draft|done>}`, one option each (which status is true is the coder's, as for SCAT-FM-STATUS; `done` is judged first, so it is refused while the page would fail); `title`: `set-field{title, "<Title>"}`.
 - **Seed:** `status`, then `title`, removed in turn, each at `stub` and `draft` (a `stub` status excuses neither); a narrative as well as a node page.
@@ -405,7 +406,7 @@ error [SCAT-ATTR-LINK] <file> field `attributed_to`: <`<entry>` is not a link to
   Fix, choose one:
     1. <add the line | replace the line `attributed_to: <current>` with> `attributed_to: ["<the list with this entry replaced by [[<near match>]]>"]` (the contributor page `<near match>`)        (only if a near match exists among the contributor pages)
     2. <run `scat stub <target> --type contributor` (REPL: `scat_tools.stub("<target>", type="contributor")`) to create the contributor page the entry links        (only variant (b), a legal name and no such file)
-       | link the entry to a contributor page: write `[[<name>]]` of an existing page of type `contributor`, or make one (`type: contributor`, `status: stub`, `title`) and link it        (the other variants)>
+       | link the entry to a contributor page: write `[[<name>]]` of an existing page of type `contributor`, or make one with `scat stub <name> --type contributor` (REPL: `scat_tools.stub("<name>", type="contributor")`) and link it; the coder says who the contributor is        (the other variants)>
     3. <replace the line ...> with `attributed_to: [<the other entries>]` (drop this entry)
 ```
 - **Fix kind:** options. Edits: `set-field{attributed_to, [<entries>]}` for options 1 and 3; option 2 is an exact command (the stub operation makes a contributor page, in `required` and `optional` mode) for a link whose name is legal and has no file, else manual. The near match is of the entry's text (for a link, its target) among the names of the contributor pages.
@@ -452,7 +453,7 @@ error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach 
 ```
 error [SCAT-LINKPAGE] <file> field `<narrative|node>`: <missing | is not one link in text | `<value>` is not a link | `[[<target>]]` reaches no page | `[[<target>]]` reaches a page that is not <a narrative page | a node page> (it is <a|an> <type> page) | `[[<node>]]` is not an end of a row of `[[<narrative>]]`>
   Fix, choose one:
-    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`<; when the narrative is `done`: `<narrative>` is `done` and `record-edge` refuses a `done` narrative, so set it to `draft` first and back to `done` after>), then run the check again>
+    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`<; when the narrative is `done`: `<narrative>` is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <narrative> draft` (REPL: ...) first and `scat set-status <narrative> done` (REPL: ...) after>), then run the check again>
     2. delete the file <file>: a link page is optional, and nothing needs this one
 ```
 - **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-file`).
@@ -492,7 +493,7 @@ error [SCAT-MODE-CONFIG] scat.toml field `attribution`: <the key is missing | th
 - **Message:**
 ```
 error [SCAT-CAP-CONFIG] scat.toml field `caps.<layer>`: <the file is missing | the file is not valid TOML: <parser's reason> | the value `<value>` is not a TOML integer of 1 or more>
-  Fix: <add the line | replace the line `<layer> = <current>` under `[caps]` with | create scat.toml with a `[caps]` table holding the line> `<layer> = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has <n> <layer> pages now, so choose at least <n> if <n> is 1 or more)
+  Fix: <add the line | replace the line `<layer> = <current>` under `[caps]` with> `<layer> = <number you choose>` (author) in `[caps]` in scat.toml; <or, when the file is missing: create scat.toml with a `[caps]` table holding the line `<layer> = <number you choose>` (author);> choose a whole number of 1 or more (the vault has <n> <layer> pages now, so choose at least <n> if <n> is 1 or more)
   Fix (the file is not valid TOML): repair scat.toml by hand where the parser stopped (line and column are in the message) so that it is valid TOML; then run the check again, which names any cap that is still unusable; a cap is `<layer> = <number you choose>` under `[caps]`, and choose a whole number of 1 or more
 ```
 - **Fix kind:** slot. A cap is a planning decision. A file that is not valid TOML is manual: a line added to it cannot mend text the parser rejected. Edits (none for the unreadable file): `set-field{file scat.toml, field caps.<layer>, value "<number you choose>", author_slot}`.
@@ -537,7 +538,7 @@ warning [SCAT-NOEDGES] <file> table: the narrative is `done` and tells no edge: 
 ```
 warning [SCAT-UNCODED] <file> body: the narrative links no node page, so it is excluded from the knowledge graph and every view
   Fix, choose one:
-    1. link a node page where the account names one, as `[[<node-name>]]`, and record its row<: this narrative is `done` and `record-edge` refuses a `done` narrative, so set it to `draft` first, and back to `done` after>
+    1. link a node page where the account names one, as `[[<node-name>]]`, and record its row<: this narrative is `done` and `record-edge` refuses a `done` narrative, so run `scat set-status <page-name> draft` (REPL: ...) first, and `scat set-status <page-name> done` (REPL: ...) after>
     2. or tell an edge: a row of the table whose ends are links to node pages; if the node has no page, `scat stub <name> --type <type>` makes one
 ```
 - **Fix kind:** options; both options advisory and without edits: which node the account names is the coder's reading.

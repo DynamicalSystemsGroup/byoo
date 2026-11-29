@@ -194,9 +194,10 @@ def assert_option_works(problem: Problem, i: int, copy: Path) -> str:
     argv = list(cmd.argv)
     # An option with edits is parse-only for its command: the harness does not apply edits, so the command
     # alone need not clear the problem.
-    guarded = argv[:1] == ["set-status"] and argv[-1:] == [
-        "done"
-    ]  # judged first: refused until the page is done
+    # the `done` option of a missing status is guarded: the page is judged first, and refused while it would fail
+    guarded = (
+        problem.rule == "SCAT-FM-REQUIRED" and argv[:1] == ["set-status"] and argv[-1:] == ["done"]
+    )
     if opt.kind != "exact" or cmd.author_slot is not None or fix.sequence or opt.edits or guarded:
         _parses(problem, i, argv, copy)
         commands_parsed += 1

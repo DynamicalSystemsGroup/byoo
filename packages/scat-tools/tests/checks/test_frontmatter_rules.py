@@ -97,10 +97,7 @@ def test__scat_fm_parse__an_unreadable_page_is_no_source_for_any_other_rule(make
 
 # SCAT-FM-REQUIRED
 
-TITLE = (
-    "the page name with each - replaced by a space and the first letter upper case; "
-    "reword it if you like"
-)
+TITLE = "the page name with each - replaced by a space and the first letter upper case"
 STATUS_FIX = [
     "Fix, choose one:",
     *(

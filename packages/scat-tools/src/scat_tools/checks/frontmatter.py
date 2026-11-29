@@ -71,10 +71,7 @@ def fm_required(ctx: Ctx, page: Page):
             )
         else:  # title
             title = title_from_name(page.name)
-            why = (
-                "the page name with each - replaced by a space and the first letter upper case; "
-                "reword it if you like"
-            )
+            why = "the page name with each - replaced by a space and the first letter upper case"
             fix = fixes.single(
                 fixes.put_field(
                     ctx, page, "title", title, f"title: {quote(title)}", tail=f" ({why})"

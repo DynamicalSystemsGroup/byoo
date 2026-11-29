@@ -229,8 +229,8 @@ def line_of(text: str, needle: str) -> int:
 def uncoded(file, status="draft") -> str:
     """The SCAT-UNCODED message (WP21-G2) of a narrative that links no node page."""
     done = (
-        ": this narrative is `done` and `record-edge` refuses a `done` narrative, so set it to `draft` first, "
-        "and back to `done` after"
+        ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+        f"{set_status('desk-day')} first, and {set_status('desk-day', 'done')} after"
         if status == "done"
         else ""
     )

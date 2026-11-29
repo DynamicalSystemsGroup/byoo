@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 from indep_kit import NARRATIVE_FILE, STATUSES
 
+pytestmark = pytest.mark.full_heads  # a real process prints the heads as they are
+
 
 @pytest.mark.parametrize("st", STATUSES)
 def test_clean_vault_has_zero_messages(make_base, st):

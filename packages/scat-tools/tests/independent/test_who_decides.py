@@ -33,6 +33,12 @@ def test_every_message_says_who_decides(make_base, fn, st, allow):
         options = fix["options"]
         if len(options) > 1 and not fix.get("sequence"):
             assert who.startswith("the coder chooses"), f"{p.rule}: {head}"
+        elif all(e["action"] == "delete-line" for e in options[0].get("edits", ())) and options[
+            0
+        ].get("edits"):
+            assert who.startswith("the coder's judgement, the only edit offered"), (
+                f"{p.rule}: {head}"
+            )
         else:
             kind = options[0]["kind"]
             want = {

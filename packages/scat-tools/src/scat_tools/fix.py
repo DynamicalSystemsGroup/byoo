@@ -14,11 +14,18 @@ CHOOSE = "the coder chooses"
 
 
 def head_for(
-    kind: str, *, many: bool = False, sequence: bool = False, which: str = "one"
+    kind: str,
+    *,
+    many: bool = False,
+    sequence: bool = False,
+    which: str = "one",
+    deletes_row: bool = False,
 ) -> str:
     """The head of a fix: `Fix (<who decides>):`. Alternatives are always the coder's choice; `which` says what
     is chosen (`one`, or `the one that describes this page`)."""
     who = f"{CHOOSE} {which}" if many else DECIDER[kind]
+    if deletes_row and not many:
+        who = "the coder's judgement, the only edit offered"  # dropping a row drops what the account said
     if sequence:
         who += "; two steps, in order"
     return f"Fix ({who}):"
@@ -140,7 +147,11 @@ class Fix:
         if self.sequence:
             head, indent = self.head or head_for(self.kind, sequence=True), "     "
         elif len(self.options) == 1 and self.head is None:
-            head = head_for(self.options[0].kind)
+            only = self.options[0]
+            head = head_for(
+                only.kind,
+                deletes_row=bool(only.edits) and all(e.action == "delete-line" for e in only.edits),
+            )
             return "\n".join([f"{head} {self.options[0].text}", *self.notes])
         else:
             head, indent = self.head or head_for(self.kind, many=True), "  "

@@ -63,8 +63,9 @@ def uncoded(ctx: Ctx, page: Page):
                 "advisory",
                 "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
                 + (
-                    ": this narrative is `done` and `record-edge` refuses a `done` narrative, so set it "
-                    "to `draft` first, and back to `done` after"
+                    ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+                    f"{fixes.phrase(fixes.set_status(page.name, 'draft'))} first, and "
+                    f"{fixes.phrase(fixes.set_status(page.name, 'done'))} after"
                     if ctx.status_of(page) == "done"
                     else ""
                 ),

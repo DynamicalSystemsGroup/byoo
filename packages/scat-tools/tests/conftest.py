@@ -41,12 +41,15 @@ def short_fix_heads(request, monkeypatch):
         request.node.get_closest_marker("full_heads")
         or request.module.__name__.endswith(("test_who_decides", "test_review_table"))
         or "docs" in request.node.path.parts
+        or "mcp_server"
+        in request.node.path.parts  # a server and a real process print the heads as they are
+        or request.module.__name__.endswith("test_paths")
     ):
         return
     from scat_tools import fix
     from scat_tools.checks import frontmatter, text
 
-    def short(kind, *, many=False, sequence=False, which="one"):
+    def short(kind, *, many=False, sequence=False, which="one", deletes_row=False):
         if sequence:
             return "Fix, two steps:"
         return f"Fix, choose {which}:" if many else "Fix:"

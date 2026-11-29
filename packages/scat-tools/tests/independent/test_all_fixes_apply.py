@@ -65,7 +65,7 @@ def test_no_fix_adds_an_error_but_a_named_exposure(make_base, tmp_factory, fn, s
     failures = []
     for p in before:
         if p.rule == "SCAT-CAP-CONFIG":
-            continue
+            continue  # the slot is the author's number and the file is rewritten whole: its own tests cover it
         for n, option in enumerate(options_of(p), start=1):
             if not option.get("edits") and not option.get("command"):
                 continue

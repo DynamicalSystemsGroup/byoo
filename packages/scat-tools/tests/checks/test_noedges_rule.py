@@ -49,9 +49,11 @@ NOTIN = "\n".join(
             "the table has it as an end; the table is the coding of record"
         ),
         "  Fix, choose one:",
-        "    1. record the row for it: this narrative is `done` and `record-edge` refuses a `done` narrative, so "
-        f"run {set_status(NAME)}, then {RECORD}, with `staff` as `<from>` or `<to>` (the coder chooses the "
-        f"edge type and the other end), then {set_status(NAME, 'done')}",
+        (
+            "    1. record the row for it: this narrative is `done` and `record-edge` refuses a `done` "
+            f"narrative, so run {set_status(NAME)}, then {RECORD}, with `staff` as `<from>` or `<to>` (the "
+            f"coder chooses the edge type and the other end), then {set_status(NAME, 'done')}"
+        ),
         "    2. or take the link out of the account: write `staff` without its brackets and keep the words",
     ]
 )

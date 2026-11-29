@@ -178,7 +178,7 @@ def _(v, st):
             "field `title`",
             "missing",
             fix='add the line `title: "Lending desk"` (the page name with each - replaced by a space and the first '
-            "letter upper case; reword it if you like)",
+            "letter upper case)",
         )
     ]
 
@@ -194,7 +194,7 @@ def _(v, st):
             "field `title`",
             "missing",
             fix='add the line `title: "Saturday"` (the page name with each - replaced by a space and the first '
-            "letter upper case; reword it if you like)",
+            "letter upper case)",
         )
     ]
 
@@ -712,8 +712,9 @@ def _(v, st):
                         "point `node` at a node that is an end of a row of `saturday`, or record the "
                         "edge that ends at `volunteers` in `saturday` (`scat record-edge`"
                         + (
-                            "; `saturday` is `done` and `record-edge` refuses a `done` narrative, so set it "
-                            "to `draft` first and back to `done` after"
+                            "; `saturday` is `done` and `record-edge` refuses a `done` narrative, so run "
+                            '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) '
+                            'first and `scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
                             if st == "done"
                             else ""
                         )
@@ -1347,9 +1348,9 @@ UNCODED_ONE = (
     "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
 )
 UNCODED_ONE_DONE = (
-    UNCODED_ONE
-    + ": this narrative is `done` and `record-edge` refuses a `done` narrative, so set it to "
-    "`draft` first, and back to `done` after"
+    UNCODED_ONE + ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+    '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) first, and '
+    '`scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
 )
 UNCODED_TWO = (
     "or tell an edge: a row of the table whose ends are links to node pages; if the node has "
