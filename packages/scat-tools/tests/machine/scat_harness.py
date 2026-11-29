@@ -45,6 +45,10 @@ _NEAR = "a near match to a value set is one exact edit"
 DEVIATIONS: dict[tuple[str, str], str] = {
     ("SCAT-FM-REQUIRED", "exact"): _SINGLE,
     ("SCAT-FM-TYPE", "exact"): _NEAR,
+    (
+        "SCAT-CAP-CONFIG",
+        "slot",
+    ): "a missing file or a bad value has a line to write; an unreadable file is manual",
     ("SCAT-FM-STATUS", "exact"): _NEAR,
     ("SCAT-FM-CLAIMTYPE", "exact"): _NEAR,
     ("SCAT-FM-SHAPE", "exact"): "a one-item list, a boolean or a number has its one exact reading",
@@ -187,7 +191,10 @@ def assert_option_works(problem: Problem, i: int, copy: Path) -> str:
     argv = list(cmd.argv)
     # An option with edits is parse-only for its command: the harness does not apply edits, so the command
     # alone need not clear the problem.
-    if opt.kind != "exact" or cmd.author_slot is not None or fix.sequence or opt.edits:
+    guarded = argv[:1] == ["set-status"] and argv[-1:] == [
+        "done"
+    ]  # judged first: refused until the page is done
+    if opt.kind != "exact" or cmd.author_slot is not None or fix.sequence or opt.edits or guarded:
         _parses(problem, i, argv, copy)
         commands_parsed += 1
         return "parsed"

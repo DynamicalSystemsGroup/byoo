@@ -74,6 +74,10 @@ def covered(rows) -> tuple[str, ...]:
     )
 
 
+# The one node link a coded narrative may have outside its account and its rows: the section, before its table.
+NOTHING_YET = "## Edges told\n\nNothing is recorded yet for [[borrowers]].\n\n"
+
+
 def narrative(
     title="Desk day",
     *,
@@ -222,12 +226,19 @@ def line_of(text: str, needle: str) -> int:
     return next(i for i, ln in enumerate(text.split("\n"), 1) if needle in ln)
 
 
-def uncoded(file) -> str:
+def uncoded(file, status="draft") -> str:
     """The SCAT-UNCODED message (WP21-G2) of a narrative that links no node page."""
+    done = (
+        ": this narrative is `done` and `record-edge` refuses a `done` narrative, so set it to `draft` first, "
+        "and back to `done` after"
+        if status == "done"
+        else ""
+    )
     return msg(
         f"warning [SCAT-UNCODED] {file} body: the narrative links no node page, so it is excluded from the knowledge graph and every view",
         *choose(
-            "link a node page where the account names one, as `[[<node-name>]]`, and record its row",
+            "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
+            + done,
             "or tell an edge: a row of the table whose ends are links to node pages; if the node has "
             "no page, `scat stub <name> --type <type>` makes one",
         ),

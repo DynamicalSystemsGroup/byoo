@@ -89,7 +89,14 @@ def link_page(ctx: Ctx, page: Page):
     if node.name not in ends:
         text = (
             f"point `node` at a node that is an end of a row of `{narrative.name}`, or record the edge "
-            f"that ends at `{node.name}` in `{narrative.name}` (`scat record-edge`), then run the check again"
+            f"that ends at `{node.name}` in `{narrative.name}` (`scat record-edge`"
+            + (
+                f"; `{narrative.name}` is `done` and `record-edge` refuses a `done` narrative, so set it to "
+                "`draft` first and back to `done` after"
+                if ctx.status_of(narrative) == "done"
+                else ""
+            )
+            + "), then run the check again"
         )
         out.append(
             ctx.problem(

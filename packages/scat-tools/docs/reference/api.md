@@ -217,7 +217,7 @@ To see a problem with a fix a program can apply, change `[[cap-setting]]` to `[[
         ],
         "notes": []
       },
-      "text": "error [SCAT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix, choose one:\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
+      "text": "error [SCAT-END-NOPAGE] narrative/groups-under-a-cap-pitch.md:22:55 row 2 cell `to`: [[cap-settin]] does not reach a page (no page is named cap-settin)\n  Fix (the coder chooses one):\n    1. replace `[[cap-settin]]` with `[[cap-setting]]`\n    2. run `scat stub cap-settin --type technology` (REPL: `scat_tools.stub(\"cap-settin\", type=\"technology\")`) to create a technology page\n    3. delete the row"
     }
   ]
 }
@@ -769,10 +769,10 @@ Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSE
 ```text
 refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 1 error(s) would stand at status done; status unchanged
   error [SCAT-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
-    Fix, choose one:
+    Fix (the coder chooses one):
       1. add the line `description: "<one sentence you write>"` (author)
       2. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
-  Fix, choose one:
+  Fix (the coder chooses one):
     1. fix the problems above, then run `scat set-status desk-notes-one done` again
     2. leave the page at `draft`: run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`)
 ```

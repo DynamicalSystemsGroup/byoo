@@ -144,7 +144,7 @@ was deleted. In a wrong (empty) folder the check ends with `1 error, 0 warnings`
 ```text
 attribution mode: not declared
 error [SCAT-CAP-CONFIG] scat.toml field `caps.stakeholder`: the file is missing
-  Fix: add the line `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has 0 stakeholder pages now)
+  Fix (the coder writes the part marked (author)): add the line `stakeholder = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole number of 1 or more (the vault has 0 stakeholder pages now)
 1 error, 0 warnings
 ```
 

@@ -1,7 +1,17 @@
 """SCAT-NOEDGES (MISSION G1): a `done` narrative whose fingerprint has no edges gets a warning, never an error."""
 
 import pytest
-from helpers import DESK, base, narrative, report_of, rules_of, seeded, set_status
+from helpers import (
+    DESK,
+    NOTHING_YET,
+    base,
+    narrative,
+    report_of,
+    rules_of,
+    seeded,
+    set_status,
+    table,
+)
 
 import scat_tools
 from scat_tools import cli
@@ -12,8 +22,9 @@ RECORD = (
     f'(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["{NAME}"])`)'
 )
 ONE = (
-    f"    1. record its edges: run {set_status(NAME)}, then {RECORD} for each edge the account tells, "
-    f"then {set_status(NAME, 'done')}"
+    "    1. record its edges: this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+    f"{set_status(NAME)}, then {RECORD} for each edge the account tells (the coder chooses the edge type and "
+    f"the ends), then {set_status(NAME, 'done')}"
 )
 TWO = (
     "    2. or leave it as intended: a narrative may tell no edge, and this warning does not block; "
@@ -38,26 +49,39 @@ NOTIN = "\n".join(
             "the table has it as an end; the table is the coding of record"
         ),
         "  Fix, choose one:",
-        f"    1. record the row for it: run {RECORD}, with `staff` as `<from>` or `<to>`",
+        "    1. record the row for it: this narrative is `done` and `record-edge` refuses a `done` narrative, so "
+        f"run {set_status(NAME)}, then {RECORD}, with `staff` as `<from>` or `<to>` (the coder chooses the "
+        f"edge type and the other end), then {set_status(NAME, 'done')}",
         "    2. or take the link out of the account: write `staff` without its brackets and keep the words",
     ]
 )
 NO_TABLE = narrative(section="", account=ACCOUNT)
 EMPTY_TABLE = narrative(rows=(), account=ACCOUNT)
+# The rule yields to SCAT-LINK-NOTINTABLE, which gives each node the account links its own message with the fix.
+# It speaks alone when the only node link sits in the `Edges told` section, outside the account and any row.
+LONE_NO_TABLE = narrative(section=NOTHING_YET.rstrip("\n") + "\n", account="The desk was busy.\n")
+LONE_EMPTY_TABLE = narrative(section=NOTHING_YET + table(), account="The desk was busy.\n")
+
+
+@pytest.mark.parametrize(
+    "page", [LONE_NO_TABLE, LONE_EMPTY_TABLE], ids=["no-table", "header-and-separator-only"]
+)
+def test__scat_noedges__a_done_narrative_with_no_row_gets_the_warning(make_vault, page):
+    r = seeded(make_vault, {DESK: page}, GOLDEN)
+    assert r.problems[0].severity == "warning" and not r.errors
 
 
 @pytest.mark.parametrize(
     "page", [NO_TABLE, EMPTY_TABLE], ids=["no-table", "header-and-separator-only"]
 )
-def test__scat_noedges__a_done_narrative_with_no_row_gets_the_warning(make_vault, page):
-    r = seeded(make_vault, {DESK: page}, GOLDEN, NOTIN)
-    assert r.problems[0].severity == "warning"
-    assert [p.rule for p in r.errors] == ["SCAT-LINK-NOTINTABLE"]
+def test__scat_noedges__yields_to_link_notintable_when_the_account_links_a_node(make_vault, page):
+    r = seeded(make_vault, {DESK: page}, NOTIN)
+    assert "SCAT-NOEDGES" not in rules_of(r)
 
 
 @pytest.mark.parametrize("scope", ["vault", "page", "neighborhood"])
 def test__scat_noedges__the_same_message_at_every_scope(make_vault, scope):
-    seeded(make_vault, {DESK: EMPTY_TABLE}, GOLDEN, NOTIN, scope=scope, page=DESK)
+    seeded(make_vault, {DESK: LONE_EMPTY_TABLE}, GOLDEN, scope=scope, page=DESK)
 
 
 @pytest.mark.parametrize("status", ["stub", "draft"])
@@ -94,12 +118,12 @@ def test__scat_noedges__does_not_refuse_set_status_done(make_vault):
 
 def test__scat_noedges__the_repl_and_the_cli_print_the_same_message(make_vault, capsys):
     files = base()
-    files[DESK] = EMPTY_TABLE
+    files[DESK] = LONE_EMPTY_TABLE
     root = make_vault(files)
     result = scat_tools.check(root=root)
     code = cli.main(["check", "--root", str(root)])
     out = capsys.readouterr().out
-    assert code == 1 and not result.ok
+    assert code == 0 and result.ok
     assert out == str(result) + "\n"
     assert GOLDEN in out
-    assert out.rstrip().endswith("1 error, 1 warning")
+    assert out.rstrip().endswith("0 errors, 1 warning")

@@ -45,7 +45,7 @@ class Problem:
     @property
     def fix_text(self) -> str:
         """The lines under the first line of the message as `scat check` prints it."""
-        return "\n".join(self.raw["text"].split("\n")[1:])
+        return "\n".join(short_head(ln) for ln in self.raw["text"].split("\n")[1:])
 
     def brief(self) -> str:
         return self.raw["text"].split("\n")[0]
@@ -215,9 +215,27 @@ def pair(name: str, st: str) -> tuple[str, str]:
     return (f"SCAT-{name}", "error" if st == "done" else "warning")
 
 
+HEAD = re.compile(r"^(\s*)Fix \((.*?)\):")
+
+
+def short_head(line: str) -> str:
+    """The catalogue's sample head for a printed one: `Fix (<who decides>):` is `Fix:` for one fix, and
+    `Fix, choose ...:` for alternatives. The head's own words are judged by tests/independent/test_who_decides.py."""
+    m = HEAD.match(line)
+    if not m:
+        return line
+    who = m.group(2)
+    short = (
+        "Fix," + " choose " + who.removeprefix("the coder chooses ") + ":"
+        if who.startswith("the coder chooses ")
+        else "Fix:"
+    )
+    return m.group(1) + short + line[m.end() :]
+
+
 def parse_fix(text: str):
     """('single', text) for one `Fix:` line, else ('choose', header, [option texts]) from the printed lines."""
-    lines = [ln for ln in text.split("\n") if ln.strip()]
+    lines = [short_head(ln) for ln in text.split("\n") if ln.strip()]
     if len(lines) == 1 and lines[0].startswith("  Fix: "):
         return ("single", lines[0][len("  Fix: ") :])
     header = lines[0].strip()
@@ -480,6 +498,8 @@ def check_fix_clears(
         try:
             apply_option(copy, option, slots)
         except FixError as boom:
+            if "SCAT-DONE-REFUSED" in str(boom):
+                continue  # the guard of `done` did its work: the page is not finished, and nothing was written
             failures.append(f"{label}: could not be applied: {boom}")
             continue
         after = [

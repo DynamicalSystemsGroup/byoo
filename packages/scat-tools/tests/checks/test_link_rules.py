@@ -419,9 +419,20 @@ CONFIG_HEAD = "error [SCAT-CAP-CONFIG] scat.toml field `caps.{layer}`: {what}"
 
 def config_fix(verb, pages=2, layer="stakeholder"):
     least = f", so choose at least {pages}" if pages >= 1 else ""
+    where = "" if verb.startswith("create") else " in `[caps]` in scat.toml"
     return (
-        f"Fix: {verb} `{layer} = <number you choose>` (author) in `[caps]` in scat.toml; choose a whole "
+        f"Fix: {verb} `{layer} = <number you choose>` (author){where}; choose a whole "
         f"number of 1 or more (the vault has {pages} {layer} pages now{least})"
+    )
+
+
+def toml_repair_fix(pages=2, layer="stakeholder"):
+    least = f", so choose at least {pages}" if pages >= 1 else ""
+    return (
+        "Fix: repair scat.toml by hand where the parser stopped (line and column are in the message) so that "
+        "it is valid TOML; then run the check again, which names any cap that is still unusable; a cap is "
+        f"`{layer} = <number you choose>` under `[caps]`, and choose a whole number of 1 or more (the vault "
+        f"has {pages} {layer} pages now{least})"
     )
 
 
@@ -431,7 +442,7 @@ def test__scat_cap_config__file_missing(make_vault):
         {},
         msg(
             CONFIG_HEAD.format(layer="stakeholder", what="the file is missing"),
-            config_fix("add the line"),
+            config_fix("create scat.toml with a `[caps]` table holding the line"),
         ),
         remove=("scat.toml",),
     )
@@ -441,7 +452,7 @@ def test__scat_cap_config__invalid_toml(make_vault):
     r = report_of(make_vault, {"scat.toml": "[caps]\nstakeholder = \n"})
     (p,) = r.problems
     assert p.rule == "SCAT-CAP-CONFIG" and p.what.startswith("the file is not valid TOML: ")
-    assert p.fix == config_fix("add the line")
+    assert p.fix == toml_repair_fix()
 
 
 def test__scat_cap_config__a_cap_is_optional_so_a_missing_key_or_table_is_no_problem(make_vault):

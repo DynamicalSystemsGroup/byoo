@@ -147,8 +147,8 @@ def _row_problem(ctx: Ctx, page: Page, rule: str, tp: TableProblem, row: Row):
                 delete,
                 FixOption(
                     "advisory",
-                    "write the row again with four cells and a closing `|`: "
-                    f"`| {' | '.join(TBOX.table.names)} |`",
+                    "write the row again with its four cells, in the order "
+                    f"{', '.join(TBOX.table.names)}, and a closing `|`; the cells' content is the coder's",
                 ),
             ]
         )
