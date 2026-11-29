@@ -4154,3 +4154,16 @@ outside any row. The ACE merged WP31 in and ran the full suite (5,024 passed) an
 heads are shortened in most tests by `tests/conftest.py` to keep goldens readable, while the full heads are pinned by
 their own tests. Candidates C23 to C25 added. The ACE accepts WP49 (`check_metrics.py --accept WP49` passes,
 iteration 77).
+
+## D-273 | 2026-11-28 | WP48 accepted (the ACE)
+
+WP48 landed: tools b440d39 (CI, Pages green), template 903c533 (CI green). The site's navigation runs Home, The flow,
+Roles, then Plan, Capture, Code, Synthesise, Analyse, Report, Reference; eighteen pages open with "Stage: x. Done by:
+role." (a test pins the form); a synthesis guide ("broken drill" to "unsafe equipment" by rename and merge) and a
+hand-over page; core glossary terms synthesis, pattern, abstract and concrete, the terms page within its cap by
+trimming. Pages trimmed hard (coding about half, the chat path by a third, the IDE and local-LLM pages to their
+standards; the six local-LLM screenshots removed). The chat path states a helper's one-time setup and the connector
+steps as WP53 left them; the CLI's stage refusal reads for a person. Residue sweep: zero hits. Full suite 5,108 passed
+after the last edit; a fresh role-by-role review's must-fixes fixed. Left for the UA run to judge: report-stage
+activities of the participant liaison, event coordinator and facilitator have no page of their own; the chat path is
+still the longest page. The ACE accepts WP48 (`check_metrics.py --accept WP48` passes, iteration 78).
