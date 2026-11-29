@@ -4141,3 +4141,16 @@ save; no more detail than the notes hold. Six stage guides carry the per-stage w
 (`acceptance/probes/plan.md`, `tests/skills/test_wp31_probes.py`); the probe messages were re-derived from the inputs'
 findings, and the on-screen runs are WP51's. The ACE ran the full suite against the template before landing (4,325
 passed). The ACE accepts WP31 (`check_metrics.py --accept WP31` passes, iteration 76).
+
+## D-272 | 2026-11-28 | WP49 accepted (the ACE)
+
+WP49 landed at eb5081d (CI and Pages green). `research/fixes/review.md` reviews 40 items (29 rules, 5 fix kinds, 6 edit
+types) against D-226's purpose: 26 kept, 14 changed. Every fix now opens with who decides ("apply as written", "the
+coder chooses one", a slot, advisory or manual), pinned by a test on every seed; a fix that deletes a row is the coder's
+judgement; fixes that sent a `done` narrative to `record-edge` route through `set-status draft` and back, naming the
+commands; FM-REQUIRED status offers three options; an unreadable `scat.toml` gets a manual fix. Call on NOEDGES: it no
+longer reports beside LINK-NOTINTABLE when the account links a node; it fires only for a link inside the table section
+outside any row. The ACE merged WP31 in and ran the full suite (5,024 passed) and the gates before landing. Known: test
+heads are shortened in most tests by `tests/conftest.py` to keep goldens readable, while the full heads are pinned by
+their own tests. Candidates C23 to C25 added. The ACE accepts WP49 (`check_metrics.py --accept WP49` passes,
+iteration 77).
