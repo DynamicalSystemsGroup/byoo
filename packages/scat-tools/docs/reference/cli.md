@@ -474,7 +474,7 @@ options:
 REPL: `scat_tools.which_stage()`
 ```
 
-Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the six stages, one line each, and every other command except `scat set-stage` and `scat guide` is refused until a person names one (see [Stages](mcp.md#stages)).
+Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the six stages, one line each, and every other command except `scat set-stage`, `scat guide` and the one-off `scat migrate-stakeholder` is refused until a person names one (see [Stages](mcp.md#stages)).
 
 Exit codes: 0.
 

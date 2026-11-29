@@ -485,7 +485,9 @@ def stage_refusal(args: argparse.Namespace):
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    result = stage_refusal(args) or run(args)
+    result = stage_refusal(args)
+    if result is None:
+        result = run(args)
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
     else:
