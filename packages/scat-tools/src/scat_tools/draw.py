@@ -593,6 +593,13 @@ def fingerprint(
     view = views.fingerprint(
         narrative, candidates=candidates, claim_type=claim_type, kind=kind, root=root
     )
+    if isinstance(view, views.View) and not view.data["narratives"] and view.data.get("left_out"):
+        return views._refuse(
+            "fingerprint",
+            narrative,
+            "the filter left this narrative out, so there is nothing to draw",
+            "name a narrative the filter keeps, or draw without the filter",
+        )
     return _drawn_with(view, root) if isinstance(view, views.View) else view
 
 

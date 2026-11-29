@@ -222,13 +222,9 @@ def test_no_code_branches_on_a_mark_but_the_value_check_and_the_filter():
         "graph.py",
         "frontmatter.py",
         "index.py",
-        "cli.py",
-        "tbox.py",
-        "models.py",
-    }
+    }  # the cli only passes the option on
     reads = re.compile(
-        r"\b(?:nar|narr|narrative|n|x|item|entry)\.(?:kind|claim_type)\b"
-        r"|\b(?:nar|narr|narrative|n|x|item|entry)\[[\"'](?:kind|claim_type)[\"']\]"
+        r"(?<!args)\.claim_type\b|\b(?:nar|narr|narrative|n|x|item|entry|t)\.kind\b|fields\.get\([\"'](?:kind|claim_type)"
     )
     found = {
         f.name

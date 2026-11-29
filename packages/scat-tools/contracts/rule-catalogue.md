@@ -294,7 +294,7 @@ error [SCAT-FM-CLAIMTYPE] <file> field `claim_type`: `<value>` is not a claim ty
   Fix: change it to `claim_type: <near match>`                                 (when a near match among the three values exists)
   Fix, choose one: the three values, each as `claim_type: <value>`      (otherwise)
 ```
-- **Fix kind:** options. The tool never maps a value of another vocabulary (`past`, `future`, `mixed`, the values the field `timeframe` once took) to one of the three: which claim a narrative makes is the coder's judgement, so every value is offered. Edits: one `set-field{claim_type, <value>}` per option.
+- **Fix kind:** options. The tool never maps a value of another vocabulary (`past`, `future`, `mixed`, the values the field `timeframe` once took) to one of the three: which claim a narrative makes is the coder's judgement, so every value is offered, and the field is optional, so a line that is no claim type may also be deleted by hand. Edits: one `set-field{claim_type, <value>}` per option.
 - **Seed:** `claim_type: Actual` (near match) and `claim_type: past` (list), at `stub`, `draft` and `done`.
 
 ### SCAT-FM-KIND

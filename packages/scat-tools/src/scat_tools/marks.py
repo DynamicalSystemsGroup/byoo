@@ -93,6 +93,6 @@ def parse(claim_type=None, kind=None) -> tuple[MarkFilter | None, tuple[str, str
     ):
         values, why = _values(what, given, allowed)
         if why:
-            return None, (repr(given), why, f"use one or more of: {', '.join(allowed)}")
+            return None, (f"{what} {given!r}", why, f"use one or more of: {', '.join(allowed)}")
         asked[what.replace(" ", "_")] = values
     return MarkFilter(**asked), None

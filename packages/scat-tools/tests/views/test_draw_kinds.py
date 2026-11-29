@@ -116,3 +116,9 @@ def test_all_three_drawings_label_the_first_column_stakeholder(vault):
         said_ = [t for _, _, t in texts(d.svg())]
         assert said_.count("stakeholder") == 1
         assert heads(d.svg())[0] == "stakeholder"
+
+
+def test_a_fingerprint_drawing_of_a_narrative_the_filter_leaves_out_says_so(vault):
+    r = draw.fingerprint("wet", claim_type="actual", root=vault)
+    assert not r.ok
+    assert "the filter left this narrative out" in r.refused[0].why

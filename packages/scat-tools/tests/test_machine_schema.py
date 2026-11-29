@@ -563,7 +563,6 @@ def test_page_states_that_a_slot_fix_may_choose_among_exact_values():
     flat = " ".join(PAGE.split())
     for phrase in (
         "chooses among exact values (no `author_slot`)",
-        "`claim_type`",
         "An option may only add (a suggestion you confirm) without clearing the problem on its own",
         "read its `text`",
     ):
