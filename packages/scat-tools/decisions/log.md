@@ -4077,3 +4077,15 @@ counts the narratives and stakeholders reaching each node and edge, from rows on
 (A21). The ACE re-ran all 358 docs tests against the template before landing. A fresh review's two must-fixes were
 fixed. Calls accepted: `rename` applies only from the CLI and REPL, with a plan on the chat path, like `merge`; the
 stage lists changed tool names only (D-264). The ACE accepts WP44 (`check_metrics.py --accept WP44` passes, iteration 72).
+
+## D-267 | 2026-11-28 | WP46 accepted (the ACE)
+
+WP46 landed: tools ca244d9 (CI, Pages, Image green), template 4be3e78 (CI green). `claim_type` (actual, hypothetical,
+unclassified; absent reads as unclassified) replaces `timeframe` and gates no status; the rule is `SCAT-FM-CLAIMTYPE`.
+Fingerprint, edge tables, layered, trace, evidence and recurrence filter by `kind` and `claim_type` only when asked (a
+filtered view states its filter and what it left out); unfiltered output no longer depends on the marks; drawings
+keep all four layers. The facilitation page is `facilitate-claim-type.md`. The terms page stays at its 940-word cap by
+trimming. The ACE ran the full suite against the template before landing (4,165 passed). Call: an old vault's
+`timeframe:` key would be silently ignored; `SCAT-OLD-SHAPE` will flag it with the fix to rename the key and choose a
+value (added to WP47; no new rule id). Known weakness for the reviewer's guide: one local-LLM walkthrough screenshot is
+stale. The ACE accepts WP46 (`check_metrics.py --accept WP46` passes, iteration 73).
