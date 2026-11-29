@@ -106,7 +106,7 @@ def alternatives(
     return Fix.choose(kind, opts, head, notes)
 
 
-def inline(opts: list[FixOption], head: str = "Fix, choose one:") -> Fix:
+def inline(opts: list[FixOption], head: str | None = None) -> Fix:
     """Alternatives told on one line, `<head> <text>, <text>`. The text is made from the options' own."""
     return Fix("options", tuple(opts), head, inline=True)
 

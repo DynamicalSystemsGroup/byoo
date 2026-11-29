@@ -8,7 +8,7 @@ the converse: a node the account links that no row ends at. Rule 4 (an account t
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.dangling import classify, derive, fix_of, repairs
-from scat_tools.checks.noedges import EDGE_ARGS
+from scat_tools.checks.noedges import account_nodes, record_phrase, through_draft
 from scat_tools.checks.rows import (
     End,
     candidates,
@@ -22,7 +22,6 @@ from scat_tools.checks.rows import (
 )
 from scat_tools.checks.text import article, is_missing
 from scat_tools.fix import FixOption
-from scat_tools.graph import account_links
 from scat_tools.tbox import TBOX
 from scat_tools.vault import Page
 
@@ -208,32 +207,24 @@ def link_notintable(ctx: Ctx, page: Page):
         for end in ends_of(row)
         if end.cell.target is not None
     }
-    out, seen = [], set()
-    for link in account_links(page):
-        target = link.target
-        if target in seen or target in ends:
-            continue
-        found = ctx.vault.by_name.get(target, ())
-        if len(found) != 1 or found[0].frontmatter_error is not None:
-            continue
-        if ctx.type_key(found[0]) not in NODE_TYPES:
-            continue
-        seen.add(target)
-        out.append(_notintable(ctx, page, rule, link))
+    out = []
+    for link in account_nodes(ctx, page):
+        if link.target not in ends:
+            out.append(_notintable(ctx, page, rule, link))
     return out
 
 
 def _notintable(ctx: Ctx, page: Page, rule: str, link):
     target = link.target
-    record = (
-        f"`scat record-edge {EDGE_ARGS} --told-by {page.name}` (REPL: "
-        f'`scat_tools.record_edge("<type>", "<from>", "<to>", ["{page.name}"])`)'
+    row = (
+        f"{record_phrase(page.name)}, with `{target}` as `<from>` or `<to>` (the coder chooses the edge "
+        "type and the other end)"
     )
     fix = fixes.alternatives(
         [
             FixOption(
                 "advisory",
-                f"record the row for it: run {record}, with `{target}` as `<from>` or `<to>`",
+                "record the row for it: " + through_draft(page.name, ctx.status_of(page), row),
             ),
             FixOption(
                 "advisory",

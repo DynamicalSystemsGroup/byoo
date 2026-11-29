@@ -14,7 +14,7 @@ from scat_tools.checks.text import (
     quote,
     title_from_name,
 )
-from scat_tools.fix import Fix, FixOption
+from scat_tools.fix import Fix, FixOption, head_for
 from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page
 
@@ -31,7 +31,12 @@ def fm_parse(ctx: Ctx, page: Page):
         FixOption(
             "manual",
             "make the frontmatter a block of `key: value` lines between two lines containing only "
-            "`---`, at the very top of the file; start from the first line the parser rejected",
+            "`---`, at the very top of the file; "
+            + (
+                "start from the line the message names"
+                if e.line is not None
+                else "put the closing `---` on its own line after the last `key: value` line"
+            ),
         )
     )
     return [ctx.problem("SCAT-FM-PARSE", page.path, "frontmatter", e.reason, fix, line=e.line)]
@@ -50,18 +55,23 @@ def fm_required(ctx: Ctx, page: Page):
             continue
         key = f.key
         if key == "status":
-            fix = fixes.single(
-                fixes.run_option(
-                    fixes.set_status(page.name),
-                    suffix="; use `stub` or `done` instead of `draft` if that is the truth",
-                )
+            # which status is true is a claim about the page: the coder's, as for SCAT-FM-STATUS
+            fix = fixes.alternatives(
+                [
+                    fixes.run_option(fixes.set_status(page.name, s), suffix=f" ({why})")
+                    for s, why in (
+                        ("stub", "just started"),
+                        ("draft", "being written"),
+                        (
+                            "done",
+                            "finished; the tool judges the page as done first and refuses while it would fail",
+                        ),
+                    )
+                ]
             )
         else:  # title
             title = title_from_name(page.name)
-            why = (
-                "the page name with each - replaced by a space and the first letter upper case; "
-                "reword it if you like"
-            )
+            why = "the page name with each - replaced by a space and the first letter upper case"
             fix = fixes.single(
                 fixes.put_field(
                     ctx, page, "title", title, f"title: {quote(title)}", tail=f" ({why})"
@@ -113,7 +123,7 @@ def fm_type(ctx: Ctx, page: Page):
                 )
                 for k in sorted(offered_types(ctx))
             ],
-            "Fix, choose the one that describes this page:",
+            head_for("options", many=True, which="the one that describes this page"),
             notes,
         )
     what = "the value is empty, which is not a page type" if empty else f"`{v}` is not a page type"
@@ -212,6 +222,37 @@ def fm_claim_type(ctx: Ctx, page: Page):
 @page_rule
 def fm_kind(ctx: Ctx, page: Page):
     return _value_set_problem(ctx, page, "kind", "SCAT-FM-KIND", "a kind")
+
+
+OLD_KEY = "timeframe"
+
+
+@page_rule
+def old_timeframe(ctx: Ctx, page: Page):
+    """SCAT-OLD-SHAPE on a narrative that still has the key `timeframe`, which is now `claim_type`."""
+    if not ctx.is_narrative(page) or OLD_KEY not in page.fields:
+        return []
+    claim_types = TBOX.page_types[page.type_key].field("claim_type").value_set
+    options = [
+        fixes.option(
+            "exact",
+            f"rename the key `{OLD_KEY}` to `claim_type` with the value `{v}`",
+            fixes.set_field(page.path, "claim_type", v),
+            fixes.delete_field(page.path, OLD_KEY),
+        )
+        for v in claim_types
+    ]
+    return [
+        ctx.problem(
+            "SCAT-OLD-SHAPE",
+            page.path,
+            f"field `{OLD_KEY}`",
+            f"the narrative has the old key `{OLD_KEY}`, which is now `claim_type`",
+            fixes.alternatives(options, "Fix, choose one:"),
+            pos=ctx.pos(page, OLD_KEY),
+            on=OLD_KEY,
+        )
+    ]
 
 
 def _change_to(page: Page, key: str, value: str) -> FixOption:

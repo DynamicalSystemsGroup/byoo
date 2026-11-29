@@ -14,7 +14,7 @@ def test__scat_uncoded__a_narrative_with_no_link_gets_the_warning_at_every_statu
 ):
     page = narrative(status=status, account=NO_LINK, section="")
     r = seeded(
-        make_vault, {DESK: page}, uncoded(DESK)
+        make_vault, {DESK: page}, uncoded(DESK, status)
     )  # one message: SCAT-NOEDGES stays silent on an uncoded narrative
     assert r.ok and r.problems[0].severity == "warning"
 
@@ -22,7 +22,7 @@ def test__scat_uncoded__a_narrative_with_no_link_gets_the_warning_at_every_statu
 @pytest.mark.parametrize("scope", ["vault", "page", "neighborhood"])
 def test__scat_uncoded__the_same_message_at_every_scope(make_vault, scope):
     page = narrative(account=NO_LINK, section="")
-    seeded(make_vault, {DESK: page}, uncoded(DESK), scope=scope, page=DESK)
+    seeded(make_vault, {DESK: page}, uncoded(DESK, "done"), scope=scope, page=DESK)
 
 
 def test__scat_uncoded__silent_when_the_account_links_a_node_page_and_there_is_no_row(make_vault):
@@ -70,5 +70,5 @@ def test__scat_noedges__a_coded_narrative_with_only_an_account_link_has_the_link
 ):
     page = narrative(account="Only the [[staff]] spoke.\n", section="")
     r = report_of(make_vault, {DESK: page})
-    # it tells no edge (a warning), and the account's link is no row end (an error at `done`)
-    assert not r.ok and rules_of(r) == ["SCAT-NOEDGES", "SCAT-LINK-NOTINTABLE"]
+    # it tells no edge, and the account's link is no row end (an error at `done`): told once, by the link's rule
+    assert not r.ok and rules_of(r) == ["SCAT-LINK-NOTINTABLE"]

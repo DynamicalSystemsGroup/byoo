@@ -188,7 +188,7 @@ PM's and the ACE's reading, not yours.
 | R-19 | Manual first: every step can be done by hand, no LLM | UA-M manual path; the docs test, which runs with no LLM | met in tests; **your sitting 1** is the walk |
 | R-20 | The chat path works, at lab and range level | automated: `uv run pytest tests/mcp_server tests/deploy -q`; lab run: `research/chat-path/readout.md` (D-090); range vault: `research/range/` (D-097) | **open.** The automated part and the lab run are met. The live run in the chat on the shipped launcher (WP18-R4) has not been done, and the range-level run depends on it |
 | R-21 | Coding happens in Obsidian | `research/layout/review.md`, "Acceptance walk" (D-088, D-091); your sitting 1 | met by the ACE's walk; yours is the one that counts |
-| R-22 | Architecture before detailed design | `contracts/architecture.md`; `research/architecture/review.md` (three reviewers); D-085 | met |
+| R-22 | Architecture before detailed design | `docs/architecture.md`; `research/architecture/review.md` (three reviewers); D-085 | met |
 | R-23 | Links and edges reconcile | `tests/checks/`, `tests/independent/test_mismatch_pairs.py`, `tests/independent/test_coding_order.py`, `tests/independent/test_done_refused.py` | met; the ACE's Obsidian walk covers the incremental coding session (D-091) |
 
 **Also look at.** The research readouts exist: `research/ontology/`, `research/toolchain/`, `research/facilitation/`,
@@ -433,7 +433,7 @@ To see each edit as text: `git log -p --follow -- GLOSSARY.md`, or `git show a83
 
 - **Whole-vault views and unreadable frontmatter (D-095's carried item, WP20-U1, on `dev` at 92b64d7).** A whole-vault
   view now refuses on a page whose frontmatter cannot be read and names the file, where it had left the narrative out
-  silently. The two architecture sentences that needed the new refusals are in `contracts/architecture.md`. Evidence:
+  silently. The two architecture sentences that needed the new refusals are in `docs/architecture.md`. Evidence:
   `tests/views/test_views_unreadable_frontmatter.py`; D-098 gives the 2,264-test run.
 
 **Carried over, still true:** WP17-U3b is still held (item 1); Docker Desktop is still untested (item 3); the

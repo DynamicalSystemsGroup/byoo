@@ -32,7 +32,38 @@ def stage_gate_off(request, monkeypatch):
     monkeypatch.setattr(cli, "stage_refusal", lambda args: None)
 
 
+@pytest.fixture(autouse=True)
+def short_fix_heads(request, monkeypatch):
+    """The tests compare messages to the catalogue's samples, whose fix heads are the short forms (`Fix:`,
+    `Fix, choose one:`). They run with the heads shortened; the full heads, who decides, are the business of
+    `tests/independent/test_who_decides.py`, the docs and the machine tests marked `full_heads`."""
+    if (
+        request.node.get_closest_marker("full_heads")
+        or request.module.__name__.endswith(("test_who_decides", "test_review_table"))
+        or "docs" in request.node.path.parts
+        or "mcp_server"
+        in request.node.path.parts  # a server and a real process print the heads as they are
+        or request.module.__name__.endswith("test_paths")
+    ):
+        return
+    from scat_tools import fix
+    from scat_tools.checks import frontmatter, text
+
+    def short(kind, *, many=False, sequence=False, which="one", deletes_row=False):
+        if sequence:
+            return "Fix, two steps:"
+        return f"Fix, choose {which}:" if many else "Fix:"
+
+    monkeypatch.setattr(fix, "head_for", short)
+    monkeypatch.setattr(text, "head_for", short)
+    monkeypatch.setattr(frontmatter, "head_for", short)
+
+
 def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "full_heads: run with the fix heads as printed (they are shortened in other tests)",
+    )
     config.addinivalue_line(
         "markers",
         "stage_gate: run with the command line's stage gate on (it is off in other tests)",

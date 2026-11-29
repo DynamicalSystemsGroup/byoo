@@ -2,6 +2,34 @@
 
 from dataclasses import dataclass
 
+# Who decides the remedy, in the words every message carries in its first line of fix, so that an assistant quotes
+# them: the tool decides an exact fix (conformance); the coder decides a choice, a slot, advice or a manual fix.
+DECIDER = {
+    "exact": "conformance, apply as written",
+    "slot": "the coder writes the part marked (author)",
+    "advisory": "the coder's judgement, no edit offered",
+    "manual": "the coder's judgement, no edit offered",
+}
+CHOOSE = "the coder chooses"
+
+
+def head_for(
+    kind: str,
+    *,
+    many: bool = False,
+    sequence: bool = False,
+    which: str = "one",
+    deletes_row: bool = False,
+) -> str:
+    """The head of a fix: `Fix (<who decides>):`. Alternatives are always the coder's choice; `which` says what
+    is chosen (`one`, or `the one that describes this page`)."""
+    who = f"{CHOOSE} {which}" if many else DECIDER[kind]
+    if deletes_row and not many:
+        who = "the coder's judgement, the only edit offered"  # dropping a row drops what the account said
+    if sequence:
+        who += "; two steps, in order"
+    return f"Fix ({who}):"
+
 
 @dataclass(frozen=True)
 class Command:
@@ -113,13 +141,20 @@ class Fix:
         if self.verbatim is not None:
             return self.verbatim
         if self.inline:
-            return f"{self.head or 'Fix, choose one:'} " + ", ".join(o.text for o in self.options)
+            return f"{self.head or head_for(self.kind, many=True)} " + ", ".join(
+                o.text for o in self.options
+            )
         if self.sequence:
-            head, indent = self.head or "Fix, two steps:", "     "
+            head, indent = self.head or head_for(self.kind, sequence=True), "     "
         elif len(self.options) == 1 and self.head is None:
-            return "\n".join([f"Fix: {self.options[0].text}", *self.notes])
+            only = self.options[0]
+            head = head_for(
+                only.kind,
+                deletes_row=bool(only.edits) and all(e.action == "delete-line" for e in only.edits),
+            )
+            return "\n".join([f"{head} {self.options[0].text}", *self.notes])
         else:
-            head, indent = self.head or "Fix, choose one:", "  "
+            head, indent = self.head or head_for(self.kind, many=True), "  "
         rows = [head]
         for i, o in enumerate(self.options, 1):
             first, *more = o.text.split("\n")

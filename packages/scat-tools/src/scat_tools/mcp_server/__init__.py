@@ -1,4 +1,4 @@
-"""The MCP server (M8): the tool's calls for a chat with no terminal. A front end; it holds no authority.
+"""The MCP server (M8): the tool's calls for a chat with no terminal. A front end; it decides nothing.
 
     python -m scat_tools.mcp_server --vault PATH --host 127.0.0.1 --port 8765     # streamable HTTP
     scat-mcp --vault PATH --stdio                                               # stdio

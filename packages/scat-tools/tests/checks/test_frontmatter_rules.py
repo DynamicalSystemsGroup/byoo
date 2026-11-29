@@ -7,7 +7,11 @@ C = "concern/safe-handling.md"
 K = "concern/careful-keeping.md"  # no row of the fixture narratives names it
 PARSE_FIX = (
     "Fix: make the frontmatter a block of `key: value` lines between two lines containing only `---`, "
-    "at the very top of the file; start from the first line the parser rejected"
+    "at the very top of the file; start from the line the message names"
+)
+PARSE_FIX_NO_LINE = PARSE_FIX.replace(
+    "start from the line the message names",
+    "put the closing `---` on its own line after the last `key: value` line",
 )
 FIVE = (
     (
@@ -42,7 +46,10 @@ def test__scat_fm_parse__closing_line_missing(make_vault):
     seeded(
         make_vault,
         {C: "---\ntype: concern\nstatus: done\ntitle: x\n"},
-        msg(head("SCAT-FM-PARSE", C, "frontmatter", "the closing --- line is missing"), PARSE_FIX),
+        msg(
+            head("SCAT-FM-PARSE", C, "frontmatter", "the closing --- line is missing"),
+            PARSE_FIX_NO_LINE,
+        ),
     )
 
 
@@ -90,18 +97,31 @@ def test__scat_fm_parse__an_unreadable_page_is_no_source_for_any_other_rule(make
 
 # SCAT-FM-REQUIRED
 
-TITLE = (
-    "the page name with each - replaced by a space and the first letter upper case; "
-    "reword it if you like"
-)
-STATUS_FIX = f"Fix: run {set_status('safe-handling')}; use `stub` or `done` instead of `draft` if that is the truth"
+TITLE = "the page name with each - replaced by a space and the first letter upper case"
+STATUS_FIX = [
+    "Fix, choose one:",
+    *(
+        f"  {i}. run {set_status('safe-handling', st)} ({why})"
+        for i, (st, why) in enumerate(
+            (
+                ("stub", "just started"),
+                ("draft", "being written"),
+                (
+                    "done",
+                    "finished; the tool judges the page as done first and refuses while it would fail",
+                ),
+            ),
+            1,
+        )
+    ),
+]
 
 
 def test__scat_fm_required__status_missing(make_vault):
     seeded(
         make_vault,
         {C: doc("concern", "Safe handling", status=None)},
-        msg(head("SCAT-FM-REQUIRED", C, "field `status`", "missing"), STATUS_FIX),
+        msg(head("SCAT-FM-REQUIRED", C, "field `status`", "missing"), *STATUS_FIX),
     )
 
 
@@ -110,7 +130,7 @@ def test__scat_fm_required__status_present_but_empty(make_vault):
     seeded(
         make_vault,
         {C: page},
-        msg(head("SCAT-FM-REQUIRED", C, "field `status`", "missing"), STATUS_FIX),
+        msg(head("SCAT-FM-REQUIRED", C, "field `status`", "missing"), *STATUS_FIX),
     )
 
 

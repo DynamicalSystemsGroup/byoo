@@ -41,10 +41,10 @@ You need:
   "Worked example: Claude" shows Claude; "Connect the chat" shows inference.coop's chat.
 - The app `SCATLAB.app` (under "Install once").
 
-## The three actors
+## The three actant types
 
-- The chat **helps**. The assistant drafts text, proposes nodes and links, and calls the tool's operations. It holds
-  no authority.
+- The chat **helps**. The assistant drafts text, proposes nodes and links, and calls the tool's operations. It decides
+  nothing.
 - You, the coder, **decide**. You read, interpret, and set `done` yourself.
 - The tool **checks**. It owns conformance: whether the vault fits the structure.
 
@@ -337,7 +337,7 @@ Do not paste the key anywhere else: see "The session key".
 
 A **skill** is a package of instructions the chat loads for the assistant. A **saved agent** is the chat's feature
 that keeps an assistant set up for a purpose (its instructions, skills and tools) so a new chat starts from it. The
-assistant is still the actor and holds no authority. The skill here carries the assistant's rules and the norms
+assistant is still the actant and decides nothing. The skill here carries the assistant's rules and the norms
 from `skills/scat-coding/SKILL.md`; a saved agent that uses it saves you from setting the chat up by hand each time.
 You do this once. What you set up stays in the chat after Stop (see "Clean up").
 
@@ -424,8 +424,10 @@ offers the tools its work needs, and the server's guide for the stage says what 
 
 - **Ask which stage it is.** Say "what stage are we in?" The assistant calls `which_stage`, which gives the stage, who
   set it, the stage's work, its tools, and where it can go next.
-- **Name a stage.** Say it plainly, for example "we are coding". The assistant calls `set_stage` with your name as `by`
-  and says what it did. It never moves the stage on its own: you decide, and your name is only a signature.
+- **Name a stage.** Say it plainly, for example "we are coding". The assistant calls `set_stage`. Where your chat can show
+  a question, the server asks you itself, with a yes and your name; say no, close it or leave it, and nothing moves. Where it
+  cannot, the assistant asks you once in chat and signs with the name you give. It never moves the stage on its own: you
+  decide, and your name is only a signature.
 - **It is kept in the vault.** The stage is in the file `lifecycle.toml` at the vault's root. It is the same in every
   chat on this vault and it survives a restart of the server. A new chat does not have to be told.
 - **A refusal.** A call the stage does not offer is refused, and nothing is changed. The refusal says the tool is not

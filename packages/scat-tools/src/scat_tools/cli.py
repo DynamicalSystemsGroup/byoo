@@ -129,7 +129,7 @@ def _parser() -> argparse.ArgumentParser:
     p = command(
         "stub",
         "Create a stub page: a node (stakeholder, concern, affordance or technology), a narrative, or, where the "
-        "vault's attribution mode is required or optional, a contributor page.",
+        "vault's attribution mode is required or optional, a contributor page (refused where the mode is disallowed).",
         '`scat_tools.stub("<page-name>", type="<type>")`',
     )
     p.add_argument("name", metavar="NAME", help="the new page's name: a-z, 0-9 and hyphens")

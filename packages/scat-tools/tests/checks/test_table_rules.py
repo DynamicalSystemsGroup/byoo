@@ -286,7 +286,8 @@ def test__scat_table_row__fewer_than_three_cells_offers_the_delete_or_a_new_row(
             row_head(status, 1, ROW_CELLS.format(k=2)),
             *choose(
                 DELETE,
-                "write the row again with four cells and a closing `|`: `| from | type | to | note |`",
+                "write the row again with its four cells, in the order from, type, to, note, and a closing `|`; "
+                "the cells' content is the coder's",
             ),
         ),
     )

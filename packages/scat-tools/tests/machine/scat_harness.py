@@ -45,6 +45,10 @@ _NEAR = "a near match to a value set is one exact edit"
 DEVIATIONS: dict[tuple[str, str], str] = {
     ("SCAT-FM-REQUIRED", "exact"): _SINGLE,
     ("SCAT-FM-TYPE", "exact"): _NEAR,
+    (
+        "SCAT-CAP-CONFIG",
+        "slot",
+    ): "a missing file or a bad value has a line to write; an unreadable file is manual",
     ("SCAT-FM-STATUS", "exact"): _NEAR,
     ("SCAT-FM-CLAIMTYPE", "exact"): _NEAR,
     ("SCAT-FM-SHAPE", "exact"): "a one-item list, a boolean or a number has its one exact reading",
@@ -56,6 +60,9 @@ DEVIATIONS: dict[tuple[str, str], str] = {
 }
 DEVIATIONS[("SCAT-TABLE-HEADER", "exact")] = "a wrong name or a missing separator has one exact fix"
 DEVIATIONS[("SCAT-TABLE-ROW", "exact")] = "a missing note or closing bar has one exact fix"
+DEVIATIONS[("SCAT-OLD-SHAPE", "options")] = (
+    "a narrative's old key `timeframe` is renamed to a claim type the coder chooses"
+)
 DEVIATIONS[("SCAT-END-NOPAGE", "exact")] = (
     "a row of an unknown type offers no stub: deleting the row is all that is left"
 )
@@ -187,7 +194,11 @@ def assert_option_works(problem: Problem, i: int, copy: Path) -> str:
     argv = list(cmd.argv)
     # An option with edits is parse-only for its command: the harness does not apply edits, so the command
     # alone need not clear the problem.
-    if opt.kind != "exact" or cmd.author_slot is not None or fix.sequence or opt.edits:
+    # the `done` option of a missing status is guarded: the page is judged first, and refused while it would fail
+    guarded = (
+        problem.rule == "SCAT-FM-REQUIRED" and argv[:1] == ["set-status"] and argv[-1:] == ["done"]
+    )
+    if opt.kind != "exact" or cmd.author_slot is not None or fix.sequence or opt.edits or guarded:
         _parses(problem, i, argv, copy)
         commands_parsed += 1
         return "parsed"

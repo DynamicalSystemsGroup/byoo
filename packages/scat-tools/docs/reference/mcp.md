@@ -4,8 +4,8 @@
     To use it from a chat, read [The chat path](../chat-path.md). This page is for looking things up.
 
 The MCP server offers the tool's operations to a chat or an agent. It is a front end to the tool, not part of it:
-every tool below calls one operation of the Python package and returns that call's own data, unchanged. It holds no
-authority, so it never sets a narrative to `done`. The two stage tools are the exception: they belong to the server.
+every tool below calls one operation of the Python package and returns that call's own data, unchanged. It decides
+nothing, so it never sets a narrative to `done`. The two stage tools are the exception: they belong to the server.
 
 ## Starting it
 
@@ -105,7 +105,7 @@ A project is in one stage at a time: `plan`, `capture`, `code`, `synthesise`, `a
 - **No stage recorded.** The file is missing, has no `stage`, names something that is not one of the six stages, or cannot be read. Every tool except the two stage tools is refused, and the refusal names the six stages and says the person decides which one.
 - **A call the stage does not offer.** The tool is refused, nothing runs and nothing is written. The refusal says the tool is not offered in this stage, names the stages that offer it, and says a move is the person's say-so.
 - **`which_stage`** works in every stage. For each move out of the stage it gives the trigger, who decides, and whether the move's predicate holds now. A predicate the server can read from the vault (every narrative is `done` and the check has no errors) only advises. A predicate that only a person can say is shown as words.
-- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Without `by` (missing, empty or blank) the call is refused and nothing is written: the person says so and gives the name to sign with. A stage that is not one of the six, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
+- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Where the client can show a question, the server asks the person itself before it writes: a form with a yes and the person's own name, sent on this call's own request and waiting 90 seconds at most. An accept signs the move with the name the person typed. A decline, a cancel, a wait that ends or a client that cannot take the question refuses the move and writes nothing; the refusal tells the assistant to ask in chat and not to call again for that move. A form is sent only for a move that can be made, never asks for a secret, and needs the server to run as it does by default, with a session and a streaming reply (not `stateless_http` or `json_response`). Where the client declared no question, the call is as it was: without `by` (missing, empty or blank) it is refused and nothing is written, and the person says so in chat and gives the name to sign with. A stage that is not one of the six, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
 
 The assistant never moves the stage itself. See [The chat path](../chat-path.md#stages) for how a coder uses this.
 

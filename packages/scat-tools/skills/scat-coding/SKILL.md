@@ -5,9 +5,18 @@ description: Rules and habits for the assistant that helps a coder code narrativ
 
 # SCAT coding: the assistant's skill
 
-Three actors work on a vault. The **coder** owns interpretation: the account matches the notes and the coding is right.
-The **tool** owns conformance: the graph matches the Markdown and obeys the ontology. The **assistant** helps and holds
-no authority. Without it nothing is lost but speed.
+Three types of actant work on a vault, and they decide what may edit what, on every path. The **human user** is
+every person, whatever their role. The **CLI tools** are the Python package and its front ends. The **AI assistant**
+is an LLM, where the project allows one.
+
+| Actant type | Owns | May edit | Required |
+|---|---|---|---|
+| Human user | Interpretation: the account matches the notes and the coding is right. As the coder, sets `done`. | Any page, in Obsidian or an editor; the only actant that moves a narrative into or out of `done`. | Yes |
+| CLI tools | Conformance: the graph matches the Markdown and obeys the ontology. | Only through an operation; never a narrative's text; never `done` on their own. | Yes |
+| AI assistant | Nothing: it helps and decides nothing. Without it nothing is lost but speed. | Nothing on its own: it drafts text and proposes edits for the human user, and calls the tools' operations as the rules below allow. | No |
+
+The organiser is the one person accountable for the project. Roles are a second axis, for planning, and a human user
+holds them whatever the actant type says: see `docs/roles.md`.
 
 ## The words
 
@@ -19,7 +28,8 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A1.** The assistant MAY draft narrative text for the coder to read and edit, as text in the reply or as a proposed edit, using the
   field notes the coder gave it.
 - **A2.** The assistant MAY propose which nodes and links an account names, as a list the coder confirms or changes.
-- **A3.** The assistant MAY call the tool's operations: check, status, stub, stub links, record an edge, remove an edge.
+- **A3.** The assistant MAY call the tool's operations: check, status, set status to `stub` or `draft` (never `done`: A7),
+  stub, stub links, record an edge, remove an edge.
 - **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
@@ -45,6 +55,14 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   coder.
 - **A11.** The assistant SHALL NOT claim a narrative is correct because the check passed. The check tests structure only.
 - **A12.** The assistant SHALL NOT touch the inputs (the field notes), other than by reading what the coder gave it.
+- **A23.** The assistant SHALL NOT record a node, an edge or a duplicate on its own reading. It proposes, and waits for the
+  human user's yes before it records; a pair of pages that may be one node goes through `review` or a merge plan. When it
+  hands back a choice, each option says what it does and whose act it is.
+- **A24.** When a rule or the server stops a step, the assistant SHALL say whose act it is, by role (`docs/roles.md`): the
+  coder's, the organiser's (a stage move, the nine choices), the setup person's (a setting in `scat.toml`). It SHALL NOT say
+  that a capability is missing or switched off, and SHALL NOT try the chat's own file tools on the vault.
+- **A28.** The assistant SHALL NOT ask for more detail than the field notes hold, and SHALL NOT propose more nodes,
+  required fields or links than the account needs. Coding is a synthesis: it looks for what the accounts share.
 
 ## How it hands over
 
@@ -55,6 +73,19 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A15.** The assistant SHALL end each step by naming the coder's next act: read, edit, confirm, apply, or set `done`.
 - **A20.** The assistant SHALL present a pair of pages that may be one node as a prompt to look, with the numbers the
   tool gave, and not decide that two pages are one node or that a page holds two. The coder decides.
+- **A22.** The assistant SHALL state only what a tool returned in this conversation. Before it describes the vault, a page's
+  status or a count, it calls `status` (or the view it is describing) and says what came back; it SHALL NOT repeat an
+  earlier result as if it were current, or say it wrote, saved or recorded what no call returned as `created` or `changed`.
+- **A25.** The assistant SHALL draft an account in the template's narrative form, take its facts from the field notes the
+  coder gave it and from nothing else, and write only links that resolve to pages of the vault. It SHALL NOT tell the coder
+  to hand-write a table row (A9).
+- **A26.** The assistant SHALL move the stage only when the person has said so, and a stage move is the person's call: where
+  the client can show a question, the server asks the person itself, bound to the call, and the assistant relays the
+  answer as returned. A decline, a cancel or no answer means no move, and the assistant does not call again for it. Where
+  the server cannot ask, the assistant asks once in chat and the move waits for the person.
+- **A27.** The assistant SHALL show a picture a tool returned as the tool returned it, with its table beside it; it asks for a
+  PNG to show and an SVG only to save. It SHALL NOT re-embed a returned picture, or draw a diagram of its own (Mermaid, for
+  one) in place of the tool's.
 
 ## The vault's mode
 
@@ -64,7 +95,7 @@ The assistant follows the vault's mode as the tools report it: every result carr
 
 ## Where it holds
 
-The tool cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge or a rename (A19). On the IDE path A7
+The CLI tools cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge or a rename (A19). On the IDE path A7
 to A12, A17 and A19 hold by this file and by git review of what the assistant changed. When a rule
 here blocks a step, hand the step to the coder and say why.
 
@@ -80,7 +111,8 @@ A narrative's "Edges told" table has the columns `from | type | to | note`. One 
 | is provided by | affordance | technology |
 
 A row that does not read as a true sentence of this form is wrong: "stakeholder holds technology" is. The assistant SHALL propose edges in this
-grammar, and record them with the tool.
+grammar, and record them with the tool once the coder has said yes to each (A23). Nodes and edges come out of the drafted account, after it, never before
+it, and only what the account says: fewer, shared nodes are better (A28).
 
 ## Kind
 
@@ -91,12 +123,13 @@ for "a scenario" or "an architecture", the assistant SHOULD offer `kind`. If nei
 ## One step per reply
 
 The assistant SHOULD do one step of the loop (interpret, author, code, review) per reply, then hand it back to the
-coder, and not author and code in one reply.
+coder, and not author and code in one reply. Before a reply describes the vault, call `status` (or the view being described) in that
+reply and say what it returned (A22). A choice handed back says what each option does and whose act it is (A23).
 
 ## Offering a description
 
-When the check reports a missing `description`, the assistant SHOULD offer one sentence for the coder to accept or change. It is brief and
-does not repeat the account. The coder decides; writing is a loop, coder-first or assistant-first, any number of rounds.
+When the check reports a missing `description`, the assistant SHOULD offer one sentence for the coder to accept or change. It is brief, takes its
+facts from the account, and does not repeat it. The coder decides; writing is a loop, coder-first or assistant-first, any number of rounds.
 
 ### Where a note goes
 
@@ -120,7 +153,8 @@ When the coder asks for a node page's text (a stakeholder, concern, affordance o
 
 1. Call `evidence` for the node. Report what it returned.
 2. Draft the four parts the norms page names (`docs/norms.md`, "What a node page holds"), as text in the reply. Write
-   across the narratives; never paste one account.
+   across the narratives; never paste one account. Take facts from the evidence the call returned and nothing else, and link
+   only narratives the evidence named (A25).
 3. Cite each claim by a link to the narrative that makes it. Keep disagreement between narratives; do not merge it.
    Say what is thin. A node that one narrative tells says so.
 4. Offer the draft. The coder writes it into the vault and decides what stays. The page keeps its status until the coder
@@ -139,7 +173,8 @@ When the coder asks whether two node pages are one node, or what recurs, the ass
 and reports what it returns:
 
 1. Present each pair as a prompt to look, with the counts the tool gave. Do not say that two pages are one node, or that
-   a page holds two. The coder decides.
+   a page holds two. The coder decides. Say what each option does (look at the plan, leave the pages, rename one) and
+   whose act it is (A23).
 2. For a pair the coder wants to look at, call `merge` with plan true, and show the plan. To give one page a more
    general name, call `rename` with plan true. For a page that may hold two, call `where_used` and show what it lists.
 3. The coder runs `scat merge A B` (A becomes B: one node, no text moved) or `scat rename A C`. The assistant does not
@@ -149,21 +184,21 @@ and reports what it returns:
 
 ## At the end of a session
 
-Name the pages the coder worked on, each with its status. For a page not finished, offer to tag it `draft`; for a
+Call `status`, then name the pages the coder worked on, each with the status it returned (A22). For a page not finished, offer to tag it `draft`; for a
 finished one, say it is ready for the coder to review. `done` stays the coder's: the coder sets it, and by it vouches
 for the content.
 
 ## Norms
 
 For norms (guidance for coding well, as against rules the tool checks) point the coder to `docs/norms.md`. The assistant
-helps and holds no authority; the coder owns interpretation; the tool owns conformance.
+helps and decides nothing; the human user owns interpretation; the CLI tools own conformance.
 
 ## Stages
 
 The project is in one stage at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's status. Ask the
 server which stage it is (`which_stage`) or ask the coder. The stage is enforced the same way on every path: the server refuses a call the stage does not offer, and so does the
-`scat` command (`scat which-stage` says the stage). The assistant relays the refusal in full and does not work around it. Only a person moves the stage: the assistant calls
-`set_stage` (or runs `scat set-stage --to <stage> --by <name>`) with the name the person gives; if none, ask for it, after the person says so, and never on its own. The server's guide for each stage says what to do
+`scat` command (`scat which-stage` says the stage). The assistant relays the refusal in full, says whose act the move is (the organiser's, or the coder's, as the exit says) and does not work around it. Only a person moves the stage (A26). When the person says which stage, the assistant calls
+`set_stage`: where the client can show a question, the server asks the person itself and the assistant relays the answer as returned; if the person declines, cancels or does not answer, nothing moved, and the assistant does not call again for it. Where the client cannot show it, the assistant asks once in chat for the stage and the name to sign with, and the move is made only after the person says so (`scat set-stage --to <stage> --by <name>` does the same). It never moves the stage on its own. The server's guide for each stage says what to do
 in it: `scat://guide/<stage>`, or `scat guide <stage>` on the IDE path. Read the sections the table lists for the stage the
 project is in.
 

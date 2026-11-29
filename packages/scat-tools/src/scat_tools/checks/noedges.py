@@ -4,9 +4,48 @@ narrative whose fingerprint has no edges. Catalogue, "SCAT-UNCODED" and "SCAT-NO
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.fix import FixOption
+from scat_tools.graph import account_links
 from scat_tools.vault import Page
 
 EDGE_ARGS = "<type> <from> <to>"
+
+
+def record_phrase(page_name: str) -> str:
+    """The command that writes a row, as text; the edge type and the ends are the coder's to fill."""
+    return (
+        f'`scat record-edge {EDGE_ARGS} --told-by {page_name}` (REPL: `scat_tools.record_edge("<type>", '
+        f'"<from>", "<to>", ["{page_name}"])`)'
+    )
+
+
+def through_draft(page_name: str, status: str | None, middle: str) -> str:
+    """`record-edge` refuses a `done` narrative: for one, the steps go through `draft` and back, and `middle` is the
+    step between them; for any other status it is `middle` alone."""
+    if status != "done":
+        return f"run {middle}"
+    draft = fixes.phrase(fixes.set_status(page_name, "draft"))
+    done = fixes.phrase(fixes.set_status(page_name, "done"))
+    return (
+        f"this narrative is `done` and `record-edge` refuses a `done` narrative, so run {draft}, then "
+        f"{middle}, then {done}"
+    )
+
+
+def account_nodes(ctx: Ctx, page: Page):
+    """The account's links that reach exactly one node page, the first link of each node, in the order written."""
+    out, seen = [], set()
+    for link in account_links(page):
+        target = link.target
+        if target in seen:
+            continue
+        found = ctx.vault.by_name.get(target, ())
+        if len(found) != 1 or found[0].frontmatter_error is not None:
+            continue
+        if ctx.type_key(found[0]) not in NODE_TYPES:
+            continue
+        seen.add(target)
+        out.append(link)
+    return out
 
 
 def coded(ctx: Ctx, page: Page) -> bool:
@@ -22,7 +61,14 @@ def uncoded(ctx: Ctx, page: Page):
         [
             FixOption(
                 "advisory",
-                "link a node page where the account names one, as `[[<node-name>]]`, and record its row",
+                "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
+                + (
+                    ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+                    f"{fixes.phrase(fixes.set_status(page.name, 'draft'))} first, and "
+                    f"{fixes.phrase(fixes.set_status(page.name, 'done'))} after"
+                    if ctx.status_of(page) == "done"
+                    else ""
+                ),
             ),
             FixOption(
                 "advisory",
@@ -50,18 +96,19 @@ def no_edges(ctx: Ctx, page: Page):
     table = reading.table if reading else None
     if table is not None and (not table.well_formed or table.rows):
         return []  # a malformed table is reported once, by its own rule; a row tells an edge
-    draft = fixes.set_status(page.name, "draft")
-    done = fixes.set_status(page.name, "done")
-    record = (
-        f'`scat record-edge {EDGE_ARGS} --told-by {page.name}` (REPL: `scat_tools.record_edge("<type>", '
-        f'"<from>", "<to>", ["{page.name}"])`)'
-    )
+    if account_nodes(ctx, page):
+        return []  # SCAT-LINK-NOTINTABLE reports each node the account links, with the fix, once
     fix = fixes.alternatives(
         [
             FixOption(
                 "advisory",
-                f"record its edges: run {fixes.phrase(draft)}, then {record} for each edge the "
-                f"account tells, then {fixes.phrase(done)}",
+                "record its edges: "
+                + through_draft(
+                    page.name,
+                    "done",
+                    f"{record_phrase(page.name)} for each edge the account tells (the coder chooses the "
+                    "edge type and the ends)",
+                ),
             ),
             FixOption(
                 "advisory",

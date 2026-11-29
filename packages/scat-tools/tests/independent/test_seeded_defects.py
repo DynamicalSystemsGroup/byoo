@@ -17,6 +17,7 @@ from indep_kit import (
     STATUSES,
     Exp,
     assert_messages,
+    narrative_text,
     page_text,
     pair,
     row_line,
@@ -59,6 +60,23 @@ def draft_cmd(name):
     return f'run `scat set-status {name} draft` (REPL: `scat_tools.set_status("{name}", "draft")`)'
 
 
+def status_options(name):
+    """SCAT-FM-REQUIRED `status`: which status is true is the coder's, so each is offered, `done` last and guarded."""
+    out = []
+    for status, why in (
+        ("stub", "just started"),
+        ("draft", "being written"),
+        (
+            "done",
+            "finished; the tool judges the page as done first and refuses while it would fail",
+        ),
+    ):
+        out.append(
+            f'run `scat set-status {name} {status}` (REPL: `scat_tools.set_status("{name}", "{status}")`) ({why})'
+        )
+    return out
+
+
 def put(v, type_, name, title, status="done", description="A page.", **kw):
     v.write(f"{type_}/{name}.md", page_text(type_, title, status, description, **kw))
     return f"{type_}/{name}.md"
@@ -87,7 +105,7 @@ def _(v, st):
             "frontmatter",
             "the closing --- line is missing",
             fix="make the frontmatter a block of `key: value` lines between two lines containing only `---`, at the "
-            "very top of the file; start from the first line the parser rejected",
+            "very top of the file; put the closing `---` on its own line after the last `key: value` line",
         )
     ]
 
@@ -129,7 +147,7 @@ def _(v, st):
             "concern/lending-desk.md",
             "field `status`",
             "missing",
-            fix=f"{draft_cmd('lending-desk')}; use `stub` or `done` instead of `draft` if that is the truth",
+            fix=("Fix, choose one:", status_options("lending-desk")),
         )
     ]
 
@@ -144,7 +162,7 @@ def _(v, st):
             NF,
             "field `status`",
             "missing",
-            fix=f"{draft_cmd('saturday')}; use `stub` or `done` instead of `draft` if that is the truth",
+            fix=("Fix, choose one:", status_options("saturday")),
         )
     ]
 
@@ -160,7 +178,7 @@ def _(v, st):
             "field `title`",
             "missing",
             fix='add the line `title: "Lending desk"` (the page name with each - replaced by a space and the first '
-            "letter upper case; reword it if you like)",
+            "letter upper case)",
         )
     ]
 
@@ -176,7 +194,7 @@ def _(v, st):
             "field `title`",
             "missing",
             fix='add the line `title: "Saturday"` (the page name with each - replaced by a space and the first '
-            "letter upper case; reword it if you like)",
+            "letter upper case)",
         )
     ]
 
@@ -692,8 +710,15 @@ def _(v, st):
                 [
                     (
                         "point `node` at a node that is an end of a row of `saturday`, or record the "
-                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`), then run "
-                        "the check again"
+                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`"
+                        + (
+                            "; `saturday` is `done` and `record-edge` refuses a `done` narrative, so run "
+                            '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) '
+                            'first and `scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
+                            if st == "done"
+                            else ""
+                        )
+                        + "), then run the check again"
                     ),
                     "delete the file link/saturday-volunteers.md: a link page is optional, and nothing needs this one",
                 ],
@@ -979,12 +1004,24 @@ def _cfg(v, text, what, fixhas=SLOT_FIX):
 
 @seed("CAP-CONFIG-file-missing", ("draft",))
 def _(v, st):
-    return _cfg(v, None, "the file is missing")
+    return _cfg(
+        v,
+        None,
+        "the file is missing",
+        (
+            "create scat.toml with a `[caps]` table holding the line `stakeholder = <number you choose>` (author)",
+        ),
+    )
 
 
 @seed("CAP-CONFIG-broken-line", ("draft",))
 def _(v, st):
-    return _cfg(v, "[caps]\nstakeholder = = 3\n", re.compile(r"^the file is not valid TOML: .+"))
+    return _cfg(
+        v,
+        "[caps]\nstakeholder = = 3\n",
+        re.compile(r"^the file is not valid TOML: .+"),
+        ("Fix: repair scat.toml by hand where the parser stopped",),
+    )
 
 
 @seed("CAP-CONFIG-string", ("draft",))
@@ -1235,12 +1272,12 @@ def _(v, st):
 
 # ======================================================================================= noedges (G1)
 NOEDGES_ONE = (
-    "record its edges: run `scat set-status saturday draft` "
-    '(REPL: `scat_tools.set_status("saturday", "draft")`), then '
+    "record its edges: this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+    '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`), then '
     "`scat record-edge <type> <from> <to> --told-by saturday` "
     '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["saturday"])`) '
-    "for each edge the account tells, then `scat set-status saturday done` "
-    '(REPL: `scat_tools.set_status("saturday", "done")`)'
+    "for each edge the account tells (the coder chooses the edge type and the ends), then "
+    '`scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`)'
 )
 NOEDGES_TWO = (
     "or leave it as intended: a narrative may tell no edge, and this warning does not block; "
@@ -1261,18 +1298,42 @@ def _noedges():
     ]
 
 
+def _link_only_in_the_edges_section(v, rows=()):
+    """A coded narrative whose only node link sits in the `Edges told` section, outside the account and outside
+    any row: SCAT-LINK-NOTINTABLE has nothing to say, so the narrative's lack of an edge is SCAT-NOEDGES's."""
+    v.write(
+        NF,
+        narrative_text("done", rows, body="The desk was busy.").replace(
+            "## Edges told\n\n", "## Edges told\n\nNothing is recorded yet for [[borrowers]].\n\n"
+        ),
+    )
+
+
 @seed("NOEDGES-header-and-separator-only", ("done",))
 def _(v, st):
-    v.edit(NF, ROW1 + "\n", "")
-    v.edit(NF, ROW2 + "\n", "")
+    _link_only_in_the_edges_section(v)
     return _noedges()
 
 
 @seed("NOEDGES-no-table", ("done",))
 def _(v, st):
+    _link_only_in_the_edges_section(v)
     text = v.read(NF)
-    v.write(NF, text[: text.index("## Edges told")])
+    v.write(NF, text[: text.index("| from |")])
     return _noedges()
+
+
+@seed("NOEDGES-yields-to-LINK-NOTINTABLE", ("done",))
+def _(v, st):
+    """The account links nodes and no row ends at them: each is a SCAT-LINK-NOTINTABLE error with the fix, and
+    SCAT-NOEDGES, which would say the same thing again and offer to leave it as it is, stays silent."""
+    v.edit(NF, ROW1 + "\n", "")
+    v.edit(NF, ROW2 + "\n", "")
+    return [
+        _notintable(st, "borrowers", col=20),
+        _notintable(st, "quick-checkout", col=50),
+        _notintable(st, "self-checkout", col=77),
+    ]
 
 
 @seed("NOEDGES-silent-before-done", ("stub", "draft"))
@@ -1285,6 +1346,11 @@ def _(v, st):
 # ======================================================================================= uncoded (WP21-G2)
 UNCODED_ONE = (
     "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
+)
+UNCODED_ONE_DONE = (
+    UNCODED_ONE + ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+    '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) first, and '
+    '`scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
 )
 UNCODED_TWO = (
     "or tell an edge: a row of the table whose ends are links to node pages; if the node has "
@@ -1307,7 +1373,10 @@ def _(v, st):
             NF,
             "body",
             "the narrative links no node page, so it is excluded from the knowledge graph and every view",
-            fix=("Fix, choose one:", [UNCODED_ONE, UNCODED_TWO]),
+            fix=(
+                "Fix, choose one:",
+                [UNCODED_ONE_DONE if st == "done" else UNCODED_ONE, UNCODED_TWO],
+            ),
         )
     ]
 
@@ -1512,7 +1581,11 @@ def _(v, st):
             line=15,
             col=1,
             what="the row has 2 cells, not 4 (from, type, to, note)",
-            fix_has=("Fix, choose one:", "delete the row", "`| from | type | to | note |`"),
+            fix_has=(
+                "Fix, choose one:",
+                "delete the row",
+                "in the order from, type, to, note, and a closing `|`",
+            ),
         )
     ]
 
@@ -1981,6 +2054,21 @@ BODY = (
 )
 
 
+def _record_row(st, target):
+    record = (
+        "`scat record-edge <type> <from> <to> --told-by saturday` "
+        '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["saturday"])`)'
+    )
+    row = f"{record}, with `{target}` as `<from>` or `<to>` (the coder chooses the edge type and the other end)"
+    if st != "done":
+        return f"record the row for it: run {row}"
+    return (
+        "record the row for it: this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
+        '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`), then '
+        f'{row}, then `scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`)'
+    )
+
+
 def _notintable(st, target, line=9, col=1):
     return narr_exp(
         "LINK-NOTINTABLE",
@@ -1992,11 +2080,7 @@ def _notintable(st, target, line=9, col=1):
         fix=(
             "Fix, choose one:",
             [
-                (
-                    "record the row for it: run `scat record-edge <type> <from> <to> --told-by saturday` "
-                    '(REPL: `scat_tools.record_edge("<type>", "<from>", "<to>", ["saturday"])`), '
-                    f"with `{target}` as `<from>` or `<to>`"
-                ),
+                _record_row(st, target),
                 f"or take the link out of the account: write `{target}` without its brackets and keep the words",
             ],
         ),
