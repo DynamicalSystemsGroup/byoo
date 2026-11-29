@@ -73,10 +73,11 @@ positional arguments:
                         description are unchanged, and no link page is made. A
                         becomes B, never the other way round. Refuses, and
                         writes nothing, for a pair of different types, a page
-                        that is not a node page, a contributor page that links
-                        A, or a merge that would give a narrative two rows for
-                        one edge. With --plan it writes nothing and shows what
-                        the merge would do.
+                        that is not a node page, or a contributor page that
+                        links A. Two rows of one narrative that would tell one
+                        edge become one row, their notes joined by `; `. With
+                        --plan it writes nothing and shows what the merge
+                        would do.
     rename              Give node page A the new name C: the page moves to C,
                         and every link to A in the narratives and node pages,
                         every `from` and `to` cell of a narrative's table, and
@@ -487,7 +488,7 @@ Exit codes: 0.
 
     ```text
     Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
-    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Tools: check, status, stub, attribution, index, which_stage, set_stage.
     Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
     Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
     ```
@@ -500,7 +501,7 @@ Exit codes: 0.
 
     ```text
     Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
-    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Tools: check, status, stub, attribution, index, which_stage, set_stage.
     Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
     Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
     ```
@@ -1078,7 +1079,7 @@ uv run scat set-stage --to synthesise --by "Ada Lovelace"
 ```text
 usage: scat merge [-h] [--root ROOT] [--json] [--plan] A B
 
-Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is not copied (git keeps its history), B's body and description are unchanged, and no link page is made. A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page that links A, or a merge that would give a narrative two rows for one edge. With --plan it writes nothing and shows what the merge would do.
+Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is not copied (git keeps its history), B's body and description are unchanged, and no link page is made. A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a page that is not a node page, or a contributor page that links A. Two rows of one narrative that would tell one edge become one row, their notes joined by `; `. With --plan it writes nothing and shows what the merge would do.
 
 positional arguments:
   A            the node page that becomes B, and is removed
@@ -1100,10 +1101,11 @@ Makes node page A into node page B, two pages of one type, when you have found t
 - No text is moved. A's body is not copied anywhere, and git keeps the history of A's page; B's body and description are unchanged, and no link page is made. What only A said is yours to write into B, in your own words: `scat evidence B` shows the narratives, and `scat where-used A`, before the merge, shows where A is used. A's description is dropped: B keeps its own, and its status and other fields do not change.
 - A's page is removed, and an index page that is missing is written.
 - A narrative that is `done` stays `done`. The result lists each one whose text changed, so that you can read it again.
+- When the merge would make a narrative's table hold two rows for one edge (the same type, `from` and `to`), the first row stays and its note is the notes of the rows joined by `; ` (an empty note is dropped). This holds for a `done` narrative too. The plan lists each such narrative.
 
 The merge is tried out before anything is written. The whole result is built in a temporary copy of the vault, which must pass the check with no new error, hold no link to A, and give the same graph as before with A renamed B: the same edges, the narratives that tell each, and each narrative's fingerprint. If any of that fails, nothing is written. With `--plan` the command does all of that and then stops: it prints what the merge would do and writes nothing.
 
-It refuses, and writes nothing, for a name that is no page, one page named twice, a pair of different types, a page that is not a node page (a narrative or a contributor page), a contributor page whose body links A (it is listed: a merge never writes a contributor page), a page it reads or writes that has an error in the check, and a narrative that would end with two rows for one edge (both rows are listed: delete one, putting its note in the other, and run the command again). The assistant over MCP can show the plan but cannot apply a merge.
+It refuses, and writes nothing, for a name that is no page, one page named twice, a pair of different types, a page that is not a node page (a narrative or a contributor page), a contributor page whose body links A (it is listed: a merge never writes a contributor page), and a page it reads or writes that has an error in the check. The assistant over MCP can show the plan but cannot apply a merge.
 
 Exit codes: 0, or 1 for a refusal.
 
@@ -1219,6 +1221,7 @@ Gives node page A a new name, C, and makes every link and table row that named A
 - Every link to A in the narratives and node pages becomes a link to C, in the body only. A bare link in prose keeps what you read: `[[A]]` becomes `[[C|A]]`. A link that is a whole `from` or `to` cell of an `Edges told` row stays bare, `[[C]]`. An alias, a heading, a block reference and an embed keep their form. A link in a fenced block or a code span is left as it is.
 - The `node` of each link page that names A names C.
 - A narrative that is `done` stays `done`. The result lists each one whose text changed, so that you can read it again.
+- When the merge would make a narrative's table hold two rows for one edge (the same type, `from` and `to`), the first row stays and its note is the notes of the rows joined by `; ` (an empty note is dropped). This holds for a `done` narrative too. The plan lists each such narrative.
 
 The rename is tried out before anything is written, as a merge is: the whole result is built in a temporary copy of the vault, which must pass the check with no new error, hold no link to A, and give the same graph as before with A called C. If any of that fails, nothing is written. With `--plan` the command does all of that and then stops.
 

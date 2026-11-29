@@ -61,7 +61,7 @@ stages:
       - output: stub pages for planned stakeholders
         produced_by: stub
         review: the organiser reads each stub and renames, merges or removes it
-    tools: [check, status, stub, attribution]
+    tools: [check, status, stub, attribution, index]
     prompts: [explain-a-problem]
     skill_sections: [The words, The vault's mode, Where it holds, One step per reply, Norms]
   capture:
@@ -71,7 +71,7 @@ stages:
       - output: field notes (plain text, outside the graph)
         produced_by: the note-taker, outside the tool
         review: the note-taker reads them back after each session and corrects them
-    tools: [check, status]
+    tools: [check, status, index]
     prompts: [explain-a-problem]
     skill_sections: [The words, Where it holds, One step per reply, Norms]
   code:
@@ -97,7 +97,7 @@ stages:
     prompts: [code-a-narrative, explain-a-problem, review-before-done]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, At the end of a session, Norms]
   synthesise:
-    work: Consolidate the codes across narratives (review, where-used, merge, rename, drafting node-page definitions), seeing what looks different and is structurally the same, and the reverse; each narrative stays as it was coded.
+    work: Consolidate the codes across narratives (review, where-used, merge, rename, drafting node-page definitions); each narrative stays as it was coded.
     required_inputs: [every narrative coded, a conformant vault]
     allowed_outputs:
       - output: merged and renamed node pages
@@ -109,10 +109,13 @@ stages:
       - output: optional link pages
         produced_by: link_page; the coder writes in them
         review: the coder reads each against its narrative
+      - output: a row removed, a status set (stub, draft)
+        produced_by: remove_edge, set_status
+        review: the coder reads each; done is the coder's
       - output: lists of where codes recur and what may be one
         produced_by: where_used, review, evidence, recurrence
         review: the coder reads them as prompts to look; that two pages are one node is the coder's finding
-    tools: [check, status, merge, rename, where_used, link_page, review, evidence, recurrence]
+    tools: [check, status, set_status, remove_edge, merge, rename, where_used, link_page, index, review, evidence, recurrence]
     prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]
   analyse:
@@ -125,7 +128,7 @@ stages:
       - output: findings written from the views
         produced_by: the organiser, or the assistant proposing text in chat that the organiser accepts
         review: the organiser reads each finding against the views and the narratives it cites, and revises it
-    tools: [check, status, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges]
+    tools: [check, status, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges]
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   report:

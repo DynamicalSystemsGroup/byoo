@@ -3,9 +3,11 @@
 Stage: analyse. Done by: analyst.
 
 !!! tip "Your next step"
-    In your vault folder, run `uv run jupyter lab analysis.ipynb`, then choose **Run**, then **Run All Cells**.
+    Ask your chat for a view (the tools `fingerprint`, `layered`, `trace` or `recurrence`), or run one in your vault folder, for example `uv run scat layered`. Or use the notebook: `uv run jupyter lab analysis.ipynb`.
 
 Analysis reads the abstract patterns the coding made from many concrete accounts; it asks nobody for more detail. A **view** is a picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a stakeholder or an architecture is better.
+
+The organiser sees that findings use contributions only as choice 4 allows ([Data, rights and consent](data-and-consent.md)).
 
 ## Before you trust a view
 

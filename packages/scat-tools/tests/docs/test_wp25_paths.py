@@ -62,7 +62,8 @@ def test_r1_flat_coding_entries_are_gone():
 def test_r1_facilitating_opens_with_narratives():
     if not (DOCS / "narratives.md").exists():
         pytest.skip("docs/narratives.md has not landed")
-    assert _entry(_nav(), "Capture")[0] == {"Narratives": "narratives.md"}
+    entries = _entry(_nav(), "Capture")
+    assert entries[0] == "capture/index.md" and entries[1] == {"Narratives": "narratives.md"}
 
 
 @pytest.mark.parametrize("name", sorted(WALKTHROUGHS))
@@ -139,8 +140,8 @@ def test_r5_planning_has_a_heading_per_event_kind(kind):
     assert re.search(rf"(?mi)^#{{2,3}} .*{re.escape(kind)}", _planning())
 
 
-@pytest.mark.parametrize("topic", ["field notes", "compil"])
-def test_r5_planning_has_field_notes_and_compiling_sections(topic):
+@pytest.mark.parametrize("topic", ["field notes"])
+def test_r5_planning_has_a_field_notes_section(topic):
     if not _planning_landed():
         pytest.skip("planning.md has not been rewritten")
     assert re.search(rf"(?mi)^#{{2,3}} .*{topic}", _planning())

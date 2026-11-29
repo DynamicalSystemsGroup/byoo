@@ -248,7 +248,7 @@ def old_timeframe(ctx: Ctx, page: Page):
             page.path,
             f"field `{OLD_KEY}`",
             f"the narrative has the old key `{OLD_KEY}`, which is now `claim_type`",
-            fixes.alternatives(options, "Fix, choose one:"),
+            fixes.alternatives(options),
             pos=ctx.pos(page, OLD_KEY),
             on=OLD_KEY,
         )

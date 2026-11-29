@@ -37,8 +37,7 @@ If two names only sound alike, leave them apart. "Broken drill" and "broken prom
 
 ## The commands
 
-Merging, renaming and finding where a name is used belong to the `synthesise` stage. When every narrative is coded, move
-the project there:
+The `synthesise` stage offers `merge`, `rename`, `where-used`, `link-page`, `review`, `evidence`, `recurrence`, `remove-edge`, `set-status` and `index`. A `done` narrative stays `done` through `merge` and `rename`. When every narrative is coded, move the project there:
 
 ```text
 uv run scat set-stage --to synthesise --by "Your Name"

@@ -70,7 +70,7 @@ nearest one.
     **Local path** to a folder outside Documents, Desktop, Downloads and iCloud, and choose **Clone**.
 
 Your vault is the cloned folder. It holds `scat.toml`, the vault's settings (the caps on the layers and the
-attribution mode). The person who set up your tools changes them; the assistant cannot. The template's default branch
+attribution mode). The setup person writes them; the assistant cannot. The template's default branch
 is `dev`; if GitHub Desktop shows `main`, choose `dev`.
 
 **Remove the example: your hands do it.** The assistant never deletes anything, and the server has no operation that
@@ -106,8 +106,8 @@ choose it, the three dots, **Remove**) and add it again with the new key; a conn
 chats you started before, so start a new chat.
 
 6. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your clipboard.
-7. **In Claude:** click **Plugins** in the left sidebar, then **Add**, then **Add custom connector**. Give it a name,
-    here `SCAT`, paste the address as the **MCP server URL**, and click **Continue**.
+7. **In Claude:** click **Plugins** in the left sidebar, then **Add**, then **Add custom connector**. Give it a short name in lower case,
+    such as `scat`, paste the address as the **MCP server URL**, and click **Continue**.
 8. **In Claude:** under **Authentication**, choose **No sign-in**. Claude may warn that the server required sign-in:
     that is expected, because the key goes in a header.
 9. **In the menu bar:** click the dot, then **Copy key**.
@@ -132,7 +132,7 @@ there.
 
 **Start a chat and check.**
 
-16. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **SCAT** on.
+16. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **scat** on.
 17. **In Claude:** type `Run the SCAT check on my vault and tell me what it says.` and send it. The check decides, not
     the model.
 
@@ -148,9 +148,15 @@ The helper does this once per Mac. Each tool's own page covers its installation;
 
 SCATLAB is a Mac app with no window: during a chat run it is a coloured dot in the menu bar, with a menu under it. It
 starts the server and the public link, makes the session key the first time, and stops them again. It is not a
-download: the helper builds it from the `scat-tools` repository with `deploy/build-app.sh`.
+download: the helper builds it from a clone of `scat-tools`, in a terminal in that clone:
 
-18. **In Finder:** open `SCATLAB.app` and choose **Move to Applications**. If it cannot move itself, drag it into
+```text
+sh deploy/build-app.sh
+```
+
+The app lands in `deploy/build/SCATLAB.app`.
+
+18. **In Finder:** open `deploy/build/SCATLAB.app` and choose **Move to Applications**. If it cannot move itself, drag it into
     Applications.
 
 SCATLAB is not signed with an Apple developer certificate, so macOS stops it the first time.
@@ -434,7 +440,7 @@ SCATLAB's words; long ones are cut with "...". For a message not in the table, s
 | "SCATLAB needs Tailscale, ..." or "Tailscale is not running or you are not signed in. ..." | Ask the helper to install or sign in to Tailscale. |
 | "Tailscale needs HTTPS switched on, once, ..." (a dialog with **Open the page** and **Close**) | Read the Mac's name the dialog shows, click **Open the page**, switch on Enable HTTPS. |
 | "The public link did not start." (a dialog with **Open the page** and **Close**) | Click **Open the page** and approve Funnel. |
-| The check warns that a layer holds more pages than its cap (SCAT-CAP). | Nothing is refused. A cap is a planning figure and an upper bound: cluster pages into others that say the same, or ask the person who set up your tools to raise the layer's entry under `[caps]` in `scat.toml` if the plan allows. The assistant cannot change it. |
+| The check warns that a layer holds more pages than its cap (SCAT-CAP). | Nothing is refused. A cap is a planning figure and an upper bound: cluster pages into others that say the same, or ask the organiser to decide a higher figure, which the setup person writes as the layer's entry under `[caps]` in `scat.toml` if the plan allows. The assistant cannot change it. |
 | "The vault folder I remembered is gone (...). Choose it again on the next screen." | Not an error. Choose the folder that holds `scat.toml`. |
 | "No vault was confirmed, so nothing was started." or "No vault was chosen, ..." or "I cannot open that folder." | Open SCATLAB again and choose your vault folder. |
 | "Your vault is in ..., a folder that macOS keeps private from the server's container, ..." (**Copy** and **Cancel**) | Click **Copy**; your original stays where it is. Or move the vault outside Documents, Desktop, Downloads and iCloud. |

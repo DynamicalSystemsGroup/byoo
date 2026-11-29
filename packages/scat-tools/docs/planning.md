@@ -9,15 +9,15 @@ Planning settles who takes part, in which session, who writes the notes and what
 
 A **concern** is something a stakeholder cares about. An **affordance** is something a tool or arrangement lets someone do. The [home page](index.md) defines these and the other two node types.
 
-Have a vault passing its check ([Getting started](getting-started.md)), a rough list of who might come by role, and the nine choices answered ([Data, rights and consent](data-and-consent.md)).
+Have a rough list of who might come by role, and the nine choices answered ([Data, rights and consent](data-and-consent.md)).
 
 ## Two kinds of session
 
-Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one. Take actual and hypothetical apart too: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either bucket. Plan a prompt for each stakeholder in every scenario session, worded from its own standpoint ("from where trustees and funders sit, ..."), so no stakeholder's wording is the default. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
+Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one. Take actual and hypothetical apart too: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either bucket. Keep one prompt for each stakeholder in `plan.txt`, in one line: "From where <stakeholder> sit, ..." and a first question. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
 
 ## Stakeholders and the cap
 
-Every vault sets caps in `scat.toml`, the most nodes it expects in each layer. The example vault sets 6 stakeholders and 12 of each other layer:
+The organiser decides the caps and the attribution mode in planning. The setup person writes these settings into `scat.toml`. The caps are the most nodes the vault expects in each layer. The example vault sets 6 stakeholders and 12 of each other layer:
 
 ```text
 [caps]
@@ -38,7 +38,7 @@ The test of a good stakeholder is a line a member would say of themselves: "From
 
 ## Choose the attribution mode
 
-The vault has one **attribution mode**: whether a narrative names the people it is attributed to. You choose it, and the person who set up your tools writes the line in `scat.toml`. The template's line is the example's mode:
+The vault has one **attribution mode**: whether a narrative names the people it is attributed to. The template's line in `scat.toml` is the example's mode:
 
 ```text
 attribution = "disallowed"
@@ -51,8 +51,6 @@ attribution = "disallowed"
 | `disallowed` | names no contributor; the Chatham House rule is this mode | no contributor page |
 
 The mode is the same for everyone, and the tools enforce it ([Norms](norms.md#writing-together), [Coding](coding.md#contributor-pages-and-attributed_to)). Changing it later flags pages written under the old one, so choose before telling participants.
-
-The cap and the mode are vault settings, changed by the person who set up your tools. Before the first session, tell that person the caps your plan needs and the mode you chose.
 
 ## A one-off online discussion
 
@@ -112,32 +110,11 @@ stands for one person.
 
 Also tell participants: the notes become pages in a private vault, and each stakeholder gets its page to add to or change; anything can stay in the room; accounts can differ, and the differences are written down, not settled.
 
-## Set the stage for facilitation and field notes
-
-Before each event:
-
-1. Check the vault passes: `uv run scat check`.
-2. Make the first line of the notes page the terms, for example "Attribution disallowed (Chatham House): stakeholders, not individuals."
-3. Note places where two stakeholders seem to share a concern but differ on others. Write them as questions to listen for, not as findings.
-4. Brief the facilitator and the note-takers together.
-
 ## Who takes field notes
 
-Name a note-taker for every session, someone other than the facilitator; take two for a large room. The note-taker writes what was offered in the speaker's words, headed by the stakeholder, with a rough time. In `disallowed` mode no name is written. In `required` mode the name or handle is written too, so the coder can make the contributor page. In `optional` mode a name is written only for a speaker who asked.
-
-## Compiling several sets of field notes
-
-With several note-takers, agree one layout before the event: the terms line first, then each stakeholder's account under its own heading, with a time, as [Narratives](narratives.md#what-good-field-notes-hold) shows. Each note-taker keeps one file per session, named by date and session.
-
-[Coding](coding.md) takes in one plain text file per story. One named compiler does this after each session:
-
-1. Collect every file into one folder outside the vault.
-2. For each story, merge the accounts of all note-takers into one file. Keep every account; where two differ, keep both wordings and mark the difference.
-3. Drop anything withdrawn, and leave a line saying so.
-4. Ask the note-takers to read the merged file and fix what is wrong.
-5. Hand each merged file to the coder.
+Name a note-taker for every session, someone other than the facilitator. [Narratives](narratives.md#where-the-notes-live) says how the notes are kept.
 
 ## Where next
 
-- Under Capture: [Narratives](narratives.md), [scenarios](facilitate-scenarios.md), [architectures](facilitate-architectures.md), [claim type](facilitate-claim-type.md).
+- [Capture](capture/index.md): [Narratives](narratives.md), [scenarios](facilitate-scenarios.md), [architectures](facilitate-architectures.md), [claim type](facilitate-claim-type.md).
 - [Coding](coding.md), after the session.

@@ -115,15 +115,14 @@ other, or match, or leave a gap, that is for analysis later, after the check pas
 content. You can record that two concerns pull apart with a relationship annotation, a plain line in the body of one
 concern with a link to the other; the tool gives it no meaning.
 
-Run the check again after every change you make.
+Run the check again after every change you make. When the vault passes, it is ready for the organiser to plan on.
 
 The Python REPL (`uv run python`) does the same check: `import scat_tools`, then `scat_tools.check()`. Every `scat` command has a twin there; the [reference](reference/cli.md) lists them.
 
 ### Settings and stages
 
 `scat.toml` is required. It sits in the vault folder and holds the vault's settings: `attribution`, the vault's attribution mode (`required`, `optional` or `disallowed`), and the `[caps]` table, the most nodes the plan expects in each layer (`stakeholder`, `concern`, `affordance` and `technology`). The template sets the mode to
-`disallowed` and the caps to 6, 12, 12 and 12; [Planning](planning.md#choose-the-attribution-mode) says how to choose yours. A cap is an upper bound and a planning figure, never a target, and a layer over its cap gets a warning, not an error. The person who set up your tools changes these settings (you, if you set them up
-yourself). A missing mode or a bad cap is an error; a missing file means you are in the wrong folder, so `cd` into your vault.
+`disallowed` and the caps to 6, 12, 12 and 12; [Planning](planning.md#stakeholders-and-the-cap) says who decides. A cap is an upper bound and a planning figure, never a target, and a layer over its cap gets a warning, not an error. The setup person writes the settings the organiser decides. A missing mode or a bad cap is an error; a missing file means you are in the wrong folder, so `cd` into your vault.
 
 The project is in one **stage** at a time, and each `scat` command works only in the stages that offer it. The template starts in `plan`. `uv run scat which-stage` says the stage, and `uv run scat set-stage --to STAGE --by "Your Name"` moves it, to a stage the current one lists. [Coding](coding.md) says which stage offers what.
 

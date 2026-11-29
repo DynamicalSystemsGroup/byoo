@@ -15,7 +15,15 @@ A **narrative** is one story drawn from your field notes, kept on one page. You 
 
 ## What this path needs
 
-- A vault folder from the template, set up as in [Getting started](getting-started.md), with `uv sync` already run. For a trial, a plain clone of the template needs no sign-in: `git clone https://github.com/DynamicalSystemsGroup/scat-template`, then `cd scat-template`.
+- A vault folder from the template, set up as in [Getting started](getting-started.md). For a trial, a plain clone of the template needs no sign-in:
+
+    ```text
+    git clone https://github.com/DynamicalSystemsGroup/scat-template
+    cd scat-template
+    uv sync
+    ```
+
+    The example below uses the template's example pages. For your own notes, first remove them, as [Start your own content](getting-started.md#start-your-own-content) shows, so the vault holds only your pages.
 - A Markdown editor that opens the vault folder and shows `[[links]]` and page properties. Obsidian 1.9 or later is the worked example; the index pages are Obsidian Bases and show only there.
 - A terminal in the vault folder.
 - Field notes from a session, as in [Facilitating scenarios](facilitate-scenarios.md) or [Facilitating architectures](facilitate-architectures.md), and the stakeholders named by role in the [planning guide](planning.md). A stakeholder is a role, never a person; the check warns when the vault holds more than the cap set in `scat.toml`.

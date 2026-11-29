@@ -46,7 +46,10 @@ Tension: Operators want a check before a tool leaves. Borrowers want it in hand 
 Trustees and funders: no account offered.
 ```
 
-With several note-takers, each writes in the same shape, and the notes are gathered into one set before coding; [Planning](planning.md) says who takes them.
+
+## Where the notes live
+
+Field notes are inputs, and stay outside the vault. Keep one file per session, named by date and session. The note-taker, or one note-taker the plan names, compiles the files of all note-takers into one file for each story, keeping every account (where two differ, both wordings, marked), dropping what was withdrawn with a line saying so, and asking the note-takers to read it. Then hand it to the coder.
 
 ## Who is named
 

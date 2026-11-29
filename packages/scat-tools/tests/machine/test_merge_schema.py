@@ -40,8 +40,12 @@ def test_a_plan_and_a_real_merge_validate(vault):
     assert done["links_rewritten"] and done["changed"]
 
 
+def test_rows_joined_by_a_merge_validate(vault):
+    V.validate(scat_tools.merge("weekly-digest", "digest-email", root=vault).to_dict())
+
+
 def test_a_refusal_validates(vault):
-    d = scat_tools.merge("weekly-digest", "digest-email", root=vault).to_dict()
+    d = scat_tools.merge("weekly-digest", "members-lose-the-thread", root=vault).to_dict()
     V.validate(d)
     assert d["ok"] is False and d["refused"] and "plan" not in d
 
