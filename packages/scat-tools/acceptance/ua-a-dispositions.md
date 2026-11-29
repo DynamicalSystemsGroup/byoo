@@ -24,4 +24,4 @@ finding was a defect); accepted with a reason. The re-test is by a fresh tester 
 | A findings-session how-to; a plan.txt template; example prompts per stakeholder | facilitator, note-taker | yes (per tester) | Accepted: the same deferral (D-243); the report page says what a findings session is; an issue records the rest | — |
 | What each participant is owed, and when | liaison | yes (per tester) | Accepted: it is the organiser's own answer to choice 9, which the organiser now hands to the liaison | — |
 | Testers read page text rather than screenshots | all | no | Accepted for the docs-reading roles: the evidence is the quoted text with its URL; the chat and Obsidian steps are checked on screen by the ACE | — |
-| The chat-path roles (setup person's connection, coder by chat) | setup person, coder | — | See the run record: they wait on SCATLAB's start dialog, which needs the chief engineer's click | — |
+| The chat-path roles (setup person's connection, coder by chat) | setup person, coder | no | Run on 29 November on the release build: both chats reconnected with the kept key; the coder's chat run is the range run (`walkthroughs/range-run.md`) | — |
