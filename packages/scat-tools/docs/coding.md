@@ -89,6 +89,7 @@ The rest of this page is the reference for every step above: what the pages are,
 - Obsidian 1.9 or later, with the vault open. The index pages are Obsidian Bases, which older versions do not show.
 - Field notes from a session, as in [Facilitating scenarios](facilitate-scenarios.md) or [Facilitating architectures](facilitate-architectures.md). In hand, you need a few plain sentences of notes, written as they were told.
 - Your stakeholders, planned in the [planning guide](planning.md) and named by role. A stakeholder is a role, never a person: the check warns when the vault holds more stakeholders than the cap set in `scat.toml`.
+- The project's stage. A project is in one stage at a time, and each `scat` command works only in the stages that offer it; the others are refused and nothing is changed. A new vault is in `plan`. Coding a narrative is the `code` stage, consolidating the codes across narratives is `synthesise`, and reading the views is `analyse`. `uv run scat which-stage` says where the project is, and `uv run scat set-stage --to code --by "Your Name"` moves it, to a stage the current one lists.
 - To follow along, type the commands in a copy of the template vault, so you lose nothing. The worked example is a small community tool library.
 
 ## What the pages are
@@ -126,7 +127,9 @@ The [norms](norms.md) say what the tool requires and what is only guidance, and 
 
 A node page is written across the narratives that link it, not from one of them. The norms section [What a node page holds](norms.md#what-a-node-page-holds) says what it holds, and `scat evidence <node>` shows every narrative that links the node, with the paragraph around each link.
 
-**Two pages for one node.** `scat review` shows node pages of one type that may be one node, and pages to re-read. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A is folded into B. `scat split-plan A` lists what to re-link if you split A in two.
+**Two pages for one node.** Looking across narratives is the `synthesise` stage's work, and `merge`, `rename`, `where-used` and `review` belong to it, not to `code`. `scat review` shows every pair of node pages of one type that shares a twin row or an adjacent node. To see what a merge does, run `scat merge A B --plan`; then `scat merge A B` does it, and A becomes B: one node. A merge moves no text. A's body is not copied (git keeps its history), and what only A said is yours to write into B, in your own words, from `scat evidence B`. To give a page a more general name, run `scat rename A C` (`--plan` first): the page moves to C and every link and table row that named A names C. A name that is taken is a merge, not a rename. `scat where-used A` lists every place A is used, which is what you read to split A in two or to move detail out of it.
+
+**Where a note goes.** Every slot for a note is optional, and nothing asks for one. A short fact about one edge goes in that row's `note` cell. When two pages of one type pull against each other, one line in the body of one of them, with a link to the other, says how (a relationship annotation). When one narrative says something about a node that no other account does, `scat link-page NARRATIVE NODE` makes the optional link page for that narrative and that node: the two links and an empty body, for you to write in. No check fires for an empty slot or an absent link page.
 
 When the check passes and you confirm both, set the narrative to `done`. Done is not frozen: to change a `done` narrative you set it back to `draft`, edit, then set `done` again, and the tool checks it again then.
 
@@ -148,7 +151,7 @@ Two narratives can tell the same edge. Each has its own row and its own note, an
 
 ## A narrative, start to finish
 
-This is one narrative coded the way most people begin, writing first and recording edges as they come. The vault is a copy of the template, whose attribution mode is `disallowed`, so every check prints that mode first. Each `$` line is a command you type, without the `$`; the lines under it are exactly what the tool prints. Page content is what you type in Obsidian.
+This is one narrative coded the way most people begin, in the `code` stage, writing first and recording edges as they come. The vault is a copy of the template, whose attribution mode is `disallowed`, so every check prints that mode first. Each `$` line is a command you type, without the `$`; the lines under it are exactly what the tool prints. Page content is what you type in Obsidian.
 
 ### 1. Make the page
 
@@ -164,30 +167,24 @@ The page starts as a stub, with only what every page needs:
 type: narrative
 status: stub
 title: "Saturday at the tool library"
-timeframe:
 ---
 ```
 
-The check does not fault an unfinished page. It notes, as a warning, what `done` will need:
+The check does not fault an unfinished page. It notes, as a warning, what the page lacks:
 
 ```text
 $ uv run scat check saturday-at-the-tool-library
 attribution mode: disallowed
-warning [SCAT-FIELD] narrative/saturday-at-the-tool-library.md field `timeframe`: missing (required once the page is done)
-  Fix, choose one before you set status: done:
-    1. replace the line `timeframe:` with `timeframe: past` (author)
-    2. replace the line `timeframe:` with `timeframe: future` (author)
-    3. replace the line `timeframe:` with `timeframe: mixed` (author)
 warning [SCAT-UNCODED] narrative/saturday-at-the-tool-library.md body: the narrative links no node page, so it is excluded from the knowledge graph and every view
   Fix, choose one:
     1. link a node page where the account names one, as `[[<node-name>]]`, and record its row
     2. or tell an edge: a row of the table whose ends are links to node pages; if the node has no page, `scat stub <name> --type <type>` makes one
-0 errors, 2 warnings
+0 errors, 1 warning
 ```
 
 ### 2. Write the account
 
-Open the page in Obsidian and write the account under the front matter, as it was told. Set `kind` to `scenario` (a story of people doing things over time) or `architecture` (how parts fit into tools), set `timeframe` to `past`, `future` or `mixed` (see [past or future](facilitate-timeframe.md)), and change `status` to `draft`. The `description` can wait. The links come next.
+Open the page in Obsidian and write the account under the front matter, as it was told. Set `kind` to `scenario` (a story of people doing things over time) or `architecture` (how parts fit into tools), and, if you can tell, set `claim_type` to `actual` (what could be checked in the world) or `hypothetical` (what is only conjectured); leave it out and the narrative counts as `unclassified` (see [claim type](facilitate-claim-type.md)). Neither mark is required. Change `status` to `draft`. The `description` can wait. The links come next.
 
 ```text
 ---
@@ -195,7 +192,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -242,7 +239,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -277,7 +274,7 @@ type: narrative
 kind: scenario
 status: draft
 title: "Saturday at the tool library"
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]] (about 10:20)
@@ -343,7 +340,7 @@ Now the account links `project-leads` and the concern `tools-come-back-in-good-o
 
 ```text
 $ uv run scat fingerprint saturday-at-the-tool-library --candidates
-fingerprint saturday-at-the-tool-library (scenario, draft)
+fingerprint saturday-at-the-tool-library (draft)
   stakeholder
     project-leads [done]
     workshop-participants [done]
@@ -428,7 +425,7 @@ kind: scenario
 status: draft
 title: "Saturday at the tool library"
 description: "Loans go unrecorded when the sheet runs out."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]] (about 10:20)
@@ -479,7 +476,7 @@ kind: scenario
 status: draft
 title: "Sunday at the desk"
 description: "Late returns, and a text that might help."
-timeframe: future
+claim_type: hypothetical
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] spoil the week. A [[reminder-text|reminder text]] on Friday would help.
@@ -521,7 +518,7 @@ kind: scenario
 status: draft
 title: "Sunday at the desk"
 description: "Late returns, and a text that might help."
-timeframe: future
+claim_type: hypothetical
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] spoil the week. A [[reminder-text|reminder text]] on Friday would help.
@@ -555,7 +552,7 @@ kind: scenario
 status: draft
 title: "Monday at the desk"
 description: "A hand-written table."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of [[workshop-participants|Workshop participants]]: [[late-returns|late returns]] again.
@@ -677,7 +674,7 @@ A contributor page is no node and a link to one is no edge. The page holds a nam
 
 The [norms](norms.md#writing-together) state the same three cases. Every check prints the mode first, so you see which applies.
 
-The examples start from a copy of the template with `attribution = "required"` in `scat.toml`, and a draft narrative `saturday-at-the-tool-library` that links a node page and has its `description` and `timeframe`, as in step 6 above, but names nobody. The check warns, and setting `done` is refused:
+The examples start from a copy of the template with `attribution = "required"` in `scat.toml`, and a draft narrative `saturday-at-the-tool-library` that links a node page and has its `description` and `claim_type`, as in step 6 above, but names nobody. The check warns, and setting `done` is refused:
 
 ```text
 $ uv run scat check saturday-at-the-tool-library
@@ -813,6 +810,12 @@ Every check prints the vault's attribution mode first. The template's own exampl
     ```
 
 ### Record an edge, and remove one
+
+Recording edges belongs to the `code` stage, so move the project there first; every later command in this section runs in it:
+
+```bash
+uv run scat set-stage --to code --by "Your Name"
+```
 
 `record-edge` takes the type, the two nodes and the narrative that tells it. It adds a row to that narrative, makes a missing node or narrative as a stub, and leaves every link alone. `remove-edge` deletes the rows that tell a pair, from the narratives you name with `--told-by` or, without it, from every narrative that tells it. Both refuse a narrative that is `done`.
 

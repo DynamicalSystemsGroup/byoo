@@ -15,11 +15,11 @@ from scat_tools.checks.text import (
     title_from_name,
 )
 from scat_tools.fix import Fix, FixOption
-from scat_tools.tbox import TBOX
+from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page
 
 # Fields that hold one line of text (page contracts 8): checked for shape on every page that lists them.
-TEXT_KEYS = ("status", "title", "description", "timeframe", "kind")
+TEXT_KEYS = ("status", "title", "description", "claim_type", "kind")
 
 
 @page_rule
@@ -44,8 +44,8 @@ def fm_required(ctx: Ctx, page: Page):
     t = TBOX.page_types[page.type_key]
     out = []
     for f in t.required:
-        if f.key == "type" or f.required_from != "stub":
-            continue
+        if f.key not in ("status", "title") or f.required_from != "stub":
+            continue  # a link page's `narrative` and `node` are judged by SCAT-LINKPAGE
         if not is_missing(page.fields.get(f.key)):
             continue
         key = f.key
@@ -82,9 +82,12 @@ def fm_required(ctx: Ctx, page: Page):
 
 
 def offered_types(ctx: Ctx) -> tuple[str, ...]:
-    """The page types a fix may offer for a bad `type`: the contributor only where the mode allows it."""
+    """The page types a fix may offer for a bad `type`: the contributor only where the mode allows it, and never the
+    optional link page (it is made on purpose, by `scat link-page`)."""
     allowed = ctx.vault.config.attribution in ("required", "optional")
-    return tuple(k for k in PAGE_TYPES if allowed or k != attribution.CONTRIBUTOR)
+    return tuple(
+        k for k in PAGE_TYPES if (allowed or k != attribution.CONTRIBUTOR) and k != LINK_TYPE
+    )
 
 
 @page_rule
@@ -164,7 +167,7 @@ def fm_status(ctx: Ctx, page: Page):
 
 
 def _value_set_problem(ctx: Ctx, page: Page, key: str, rule: str, what: str):
-    """The problem for a field of a value set (`timeframe`, `kind`) whose value is outside it, or none."""
+    """The problem for a field of a value set (`claim_type`, `kind`) whose value is outside it, or none."""
     if not ctx.is_narrative(page):
         return []
     f = TBOX.page_types[page.type_key].field(key)
@@ -202,8 +205,8 @@ def _value_set_problem(ctx: Ctx, page: Page, key: str, rule: str, what: str):
 
 
 @page_rule
-def fm_timeframe(ctx: Ctx, page: Page):
-    return _value_set_problem(ctx, page, "timeframe", "SCAT-FM-TIMEFRAME", "a timeframe")
+def fm_claim_type(ctx: Ctx, page: Page):
+    return _value_set_problem(ctx, page, "claim_type", "SCAT-FM-CLAIMTYPE", "a claim type")
 
 
 @page_rule

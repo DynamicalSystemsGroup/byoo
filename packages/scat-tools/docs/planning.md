@@ -11,7 +11,7 @@ Before you start, have a vault set up and passing its check ([Getting started](g
 
 ## Two kinds of session
 
-Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one; one person can tell a story in one and pitch a design in the other. Take past and future apart too: see [Facilitating timeframe](facilitate-timeframe.md). Plan a prompt for each stakeholder in every scenario session, worded from its own standpoint ("from where trustees and funders sit, ..."), so no stakeholder's wording is the default. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
+Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one; one person can tell a story in one and pitch a design in the other. Take actual and hypothetical apart too: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either bucket; the lenses only guide the capture. Plan a prompt for each stakeholder in every scenario session, worded from its own standpoint ("from where trustees and funders sit, ..."), so no stakeholder's wording is the default. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
 
 ## Stakeholders and the cap
 
@@ -54,7 +54,7 @@ The cap and the attribution mode are vault settings, changed by the person who s
 
 ## A one-off online discussion
 
-Fix the call link, a shared notes page and the note-taker before you invite. Pick one session kind and timeframe. Say the terms as the call opens and paste them at the top of the notes page. A recording is a second set of notes: match its settings to what you said.
+Fix the call link, a shared notes page and the note-taker before you invite. Pick one session kind and claim type. Say the terms as the call opens and paste them at the top of the notes page. A recording is a second set of notes: match its settings to what you said.
 
 ## A recurring discussion
 
@@ -66,7 +66,7 @@ Plan the room: a table per stakeholder or one circle, a board for what comes up 
 
 ## A multi-day workshop
 
-Give each kind of session its own block, and past and future separate blocks within it. Give every stakeholder a turn in each block, in an order set in the plan. Name a note-taker for each block, so nobody writes through every session. At the end of each day, collect that day's notes, and bring each stakeholder its own accounts the next morning to add to or change.
+Give each kind of session its own block, and actual and hypothetical separate blocks within it. Give every stakeholder a turn in each block, in an order set in the plan. Name a note-taker for each block, so nobody writes through every session. At the end of each day, collect that day's notes, and bring each stakeholder its own accounts the next morning to add to or change.
 
 ## State the participation terms, aloud and on the page
 
@@ -141,5 +141,5 @@ With several note-takers, agree one layout before the event: the terms line firs
 
 ## Where next
 
-- Under "Facilitating": [Narratives](narratives.md), [scenarios](facilitate-scenarios.md), [architectures](facilitate-architectures.md), [timeframe](facilitate-timeframe.md).
+- Under "Facilitating": [Narratives](narratives.md), [scenarios](facilitate-scenarios.md), [architectures](facilitate-architectures.md), [claim type](facilitate-claim-type.md).
 - [Coding](coding.md), after the session.

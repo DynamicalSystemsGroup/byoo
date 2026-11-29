@@ -6,6 +6,12 @@ read or generate, on the example vault and the research vaults, equal what they 
 WP43 renamed the rule ids: each pair of a warning id and an error id became one id whose severity follows status.
 The digest writes such an id back as the id the pair had (a warning as `SCAT-DRAFT-X`, an error as `SCAT-DONE-X`),
 so the same hashes show that no message changed but in its id (WP43-R7).
+
+WP44 cut `copy-share` (its entry is gone) and rewrote `review` (its entry is new); every other hash is as before.
+
+WP46 made the narrative marks filters: a fingerprint and an evidence document no longer carry `kind` or `timeframe`,
+the vaults write `claim_type` for `timeframe`, and the examples' check has no `timeframe` warning, so those hashes
+(`fingerprint`, `evidence`, `files-after` and the examples' `check`) were regenerated; every other hash is as before.
 """
 
 import hashlib
@@ -54,7 +60,6 @@ def _calls(root: Path):
         if p.type in TBOX.layers:
             yield f"trace:{name}", lambda name=name: scat_tools.trace(name, root=root)
             yield f"evidence:{name}", lambda name=name: scat_tools.evidence(name, root=root)
-    yield "copy_share", lambda: scat_tools.copy_share(root=root)
     yield "review", lambda: scat_tools.review(root=root)
     yield "attribution", lambda: scat_tools.attribution(root=root)
 

@@ -68,7 +68,6 @@ written, or nothing). Messages below show the "add" wording and carry this rule.
 |---|---|---|---|
 | Required from `stub` (`status`, `title`) | error | error | error |
 | Required from `done`, text (`description`) | silent | warning | error |
-| Required from `done`, a value set (`timeframe`) | warning | warning | error |
 | Name, frontmatter shape and values, dangling body link | error | error | error |
 | Cap: a layer over its cap (SCAT-CAP) | warning | warning | warning |
 | By status: table and row problems, mismatches (narratives only) | warning | warning | error |
@@ -146,14 +145,15 @@ gone is not listed: the decision log records it.
 |---|---|---|
 | SCAT-FM-PARSE | kept | |
 | SCAT-FM-REQUIRED | adapted | `status` and `title` only; `indexes` is gone |
-| SCAT-FM-TYPE | adapted | six page types that are Markdown pages (the sixth, `contributor`, WP23) |
+| SCAT-FM-TYPE | adapted | seven page types that are Markdown pages (`contributor`, WP23; `link`) |
 | SCAT-FM-STATUS | kept | |
-| SCAT-FM-TIMEFRAME | adapted | on a narrative |
+| SCAT-FM-CLAIMTYPE | new | `claim_type` outside its value set; no status requires the field |
 | SCAT-FM-KIND | new | `kind` outside its value set |
 | SCAT-FM-SHAPE | adapted | the fields of the new types; `attributed_to` is a list of text |
 | SCAT-NAME | adapted | no class page names |
-| SCAT-FIELD | merged | `description`; `timeframe` on a narrative |
+| SCAT-FIELD | merged | `description` |
 | SCAT-LINK-DANGLING-BODY | adapted | every link outside a table end |
+| SCAT-LINKPAGE | new | a link page's `narrative` or `node` is no link to the right page, or the node is no end of a row of the narrative; nothing fires for a page that has no link page |
 | SCAT-CAP | adapted | a layer over its cap, for each of the four layers; a warning at every status, never an error (D-245) |
 | SCAT-ATTR-DISALLOWED | new | `attributed_to` on a narrative, or a contributor page, when the mode is `disallowed` (WP23-G2) |
 | SCAT-ATTR-LINK | new | an `attributed_to` entry is no link, a dangling link, or a link to a page that is not a contributor page (WP23-G2, G3) |
@@ -179,17 +179,18 @@ gone is not listed: the decision log records it.
 |---|---|---|---|---|---|
 | SCAT-FM-PARSE | error | every status | all | file starts with `---` but its frontmatter is not a readable mapping | manual |
 | SCAT-FM-REQUIRED | error | every status | all | `status` or `title` is missing | options |
-| SCAT-FM-TYPE | error | every status | all | `type` is not one of the six page types that are Markdown pages | options |
+| SCAT-FM-TYPE | error | every status | all | `type` is not one of the seven page types that are Markdown pages | options |
 | SCAT-FM-STATUS | error | every status | all | `status` is not `stub`, `draft` or `done` | options |
-| SCAT-FM-TIMEFRAME | error | every status | all | `timeframe` on a narrative is outside its value set | options |
+| SCAT-FM-CLAIMTYPE | error | every status | all | `claim_type` on a narrative is outside its value set | options |
 | SCAT-FM-KIND | error | every status | all | `kind` on a narrative is outside its value set | options |
 | SCAT-FM-SHAPE | error | every status | all | a text field is not a single non-empty string, or `attributed_to` is not a list of text | manual |
 | SCAT-NAME | error | every status | all | a page's file name is not a legal name, or is not unique | manual |
-| SCAT-FIELD | by status | stub (`timeframe` only), draft: warning; done: error | all | a field required from `done` is missing | slot |
+| SCAT-FIELD | by status | draft: warning; done: error | all | a field required from `done` is missing | slot |
 | SCAT-ATTR-DISALLOWED | error | every status | all | `attributed_to` on a narrative, or a contributor page, and the mode is `disallowed` | exact |
 | SCAT-ATTR-LINK | error | every status | all | an `attributed_to` entry is no link, reaches no page, or reaches a page that is not a contributor page; the mode is `required` or `optional` | options |
 | SCAT-ATTR | by status | stub, draft: warning; done: error | all | `attributed_to` names nobody on a narrative, and the mode is `required` | slot |
 | SCAT-LINK-DANGLING-BODY | error | every status | all | a link outside a table end reaches no page | options |
+| SCAT-LINKPAGE | error | every status | all | a link page's `narrative` or `node` is missing or is no link to a narrative or a node page, or the node is no end of a row of the narrative | options |
 | SCAT-CAP | warning | vault | vault; all when a node page is in the set | a layer has more pages than its cap (`caps.<layer>`) | options |
 | SCAT-MODE-CONFIG | error | vault | as SCAT-CAP-CONFIG | `attribution` in `scat.toml` is missing, or not `required`, `optional` or `disallowed` | options |
 | SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | slot |
@@ -211,19 +212,19 @@ manual. The variants, where they differ:
 | Rule | Variants and their kinds |
 |---|---|
 | SCAT-FM-REQUIRED | `status`: options; `title`: exact |
-| SCAT-FM-TYPE, SCAT-FM-TIMEFRAME | with a near match: exact; without: options |
+| SCAT-FM-TYPE, SCAT-FM-CLAIMTYPE | with a near match: exact; without: options |
 | SCAT-FM-SHAPE | one-item list, boolean, number: exact; otherwise manual; `attributed_to` as one line of text: exact, otherwise manual |
 | SCAT-ATTR-LINK | options in every variant (a drop-the-entry option is always exact; where the link reaches no page and the name is legal, an exact `scat stub <name> --type contributor` option; otherwise a manual option says how to link a contributor page) |
-| SCAT-FIELD | `description`: slot; `timeframe`: slot (a choice among exact values) |
+| SCAT-FIELD | `description`: slot |
 | SCAT-NAME | exact; a hand choice (no title to derive from): manual |
-| SCAT-LINK-DANGLING-BODY | options in every variant |
+| SCAT-LINK-DANGLING-BODY, SCAT-LINKPAGE | options in every variant |
 | SCAT-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
 | SCAT-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
 | SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS, SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE | options in every variant |
 | SCAT-CAP | options; SCAT-CAP-CONFIG: slot; SCAT-MODE-CONFIG: options (three exact edits); SCAT-OLD-SHAPE: one exact command |
 
 SCAT-FM-STATUS is options in every variant: which status is true is a claim about the page, so even a near match is the
-author's to confirm; the near matches of SCAT-FM-TYPE and SCAT-FM-TIMEFRAME are exact, as a spelling mends a spelling.
+author's to confirm; the near matches of SCAT-FM-TYPE and SCAT-FM-CLAIMTYPE are exact, as a spelling mends a spelling.
 The schema wants two or more options for kind `options`, so a fix left with one option takes that option's kind. The
 built tool does this in these named cases, where the column above names the kind of the choice: SCAT-FM-REQUIRED
 `status` (one command: exact); the near match of SCAT-FM-STATUS (one edit: exact); SCAT-LINK-DANGLING-BODY when only
@@ -265,7 +266,7 @@ error [SCAT-FM-REQUIRED] <file> field `title`: missing
 - **Message:**
 ```
 error [SCAT-FM-TYPE] <file> field `type`: `<value>` is not a page type
-  Fix: change it to `type: <near match>`            (when a near match among the six types exists)
+  Fix: change it to `type: <near match>`            (when a near match among the page types exists)
   Fix, choose the one that describes this page: `type: <key>` ...    (otherwise, one numbered line per type with its `scat:pageDescription`, in alphabetical order; `contributor` is offered only where the mode is `required` or `optional`)
 ```
 For an empty `type`, `the value is empty, which is not a page type` replaces `` `<value>` is not a page type`` and the list is given. For `index`, the list is given and a note says an index is generated by `scat index`.
@@ -284,17 +285,17 @@ error [SCAT-FM-STATUS] <file> field `status`: `<value>` is not a status
 - **Fix kind:** options. Which status is true is the author's. Edits: one `set-field{status, <value>}` per option.
 - **Seed:** `status: Done` (near match); `status: finished` (list). The page gets no "needs status" message.
 
-### SCAT-FM-TIMEFRAME
+### SCAT-FM-CLAIMTYPE
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page. Narratives only.
-- **Trigger:** `timeframe` is present and not empty, is a string, and is not `past`, `future` or `mixed` (the ontology's value set). An empty `timeframe:` is missing, not invalid: see SCAT-FIELD. A value that is not a string is SCAT-FM-SHAPE's.
+- **Trigger:** `claim_type` is present and not empty, is a string, and is not `actual`, `hypothetical` or `unclassified` (the ontology's value set). An empty `claim_type:` is no mark: the narrative counts as unclassified. A value that is not a string is SCAT-FM-SHAPE's. The field is required at no status, and no tool changes its output because of it unless the person filters by it.
 - **Message:**
 ```
-error [SCAT-FM-TIMEFRAME] <file> field `timeframe`: `<value>` is not a timeframe
-  Fix: change it to `timeframe: <near match>`                                 (when a near match among the three values exists)
-  Fix, choose one: the three values, each as `timeframe: <value>`      (otherwise)
+error [SCAT-FM-CLAIMTYPE] <file> field `claim_type`: `<value>` is not a claim type
+  Fix: change it to `claim_type: <near match>`                                 (when a near match among the three values exists)
+  Fix, choose one: the three values, each as `claim_type: <value>`      (otherwise)
 ```
-- **Fix kind:** options. Edits: one `set-field{timeframe, <value>}` per option.
-- **Seed:** `timeframe: Past` (near match) and `timeframe: soon` (list), at `stub`, `draft` and `done`.
+- **Fix kind:** options. The tool never maps a value of another vocabulary (`past`, `future`, `mixed`, the values the field `timeframe` once took) to one of the three: which claim a narrative makes is the coder's judgement, so every value is offered, and the field is optional, so a line that is no claim type may also be deleted by hand. Edits: one `set-field{claim_type, <value>}` per option.
+- **Seed:** `claim_type: Actual` (near match) and `claim_type: past` (list), at `stub`, `draft` and `done`.
 
 ### SCAT-FM-KIND
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page. Narratives only.
@@ -312,7 +313,7 @@ error [SCAT-FM-KIND] <file> field `kind`: `<value>` is not a kind
 
 ### SCAT-FM-SHAPE
 - **Severity:** error. **Fires:** every status. **Runs at:** all; reads only its page.
-- **Trigger:** `type`, `status`, `title` or `description` (on any page), or `timeframe` or `kind` (on a narrative only), is present and not empty, and is not a single string (a list, a mapping, a number, or a boolean such as an unquoted `yes` or `true`). An unquoted `null` or `~` is missing, by the Empty rule. The link field `attributed_to` (a narrative only; not judged in `disallowed` mode, where SCAT-ATTR-DISALLOWED stands, nor when no mode is known) is present and not empty and is not a list of text: one line of text, a mapping, a number, or a list with an item that is not text (an unquoted `[[ada-quill]]` is a list inside a list). The message then reads `expected a list of links (text), found <one line of text | a list | a list inside a list: a link must be written in quotes, `"[[name]]"` | a mapping | a number | a boolean>`; the fix for one line of text is exact (`attributed_to: ["<text>"]`), and for an unquoted link, a list inside a list of one name each, exact too (`attributed_to: ["[[ada-quill]]"]`, the names kept, each in quotes); otherwise manual.
+- **Trigger:** `type`, `status`, `title` or `description` (on any page), or `claim_type` or `kind` (on a narrative only), is present and not empty, and is not a single string (a list, a mapping, a number, or a boolean such as an unquoted `yes` or `true`). An unquoted `null` or `~` is missing, by the Empty rule. The link field `attributed_to` (a narrative only; not judged in `disallowed` mode, where SCAT-ATTR-DISALLOWED stands, nor when no mode is known) is present and not empty and is not a list of text: one line of text, a mapping, a number, or a list with an item that is not text (an unquoted `[[ada-quill]]` is a list inside a list). The message then reads `expected a list of links (text), found <one line of text | a list | a list inside a list: a link must be written in quotes, `"[[name]]"` | a mapping | a number | a boolean>`; the fix for one line of text is exact (`attributed_to: ["<text>"]`), and for an unquoted link, a list inside a list of one name each, exact too (`attributed_to: ["[[ada-quill]]"]`, the names kept, each in quotes); otherwise manual.
 - **Message:**
 ```
 error [SCAT-FM-SHAPE] <file> field `<field>`: expected one line of text, found <a list | a mapping | a number | a boolean>
@@ -335,8 +336,8 @@ error [SCAT-NAME] <file> frontmatter: the page name `<page-name>` <is not legal 
 - **Seed:** `Safe Tool.md`; a 65-character name; `con.md`; `a--b.md`; `safety.md` and `Safety.md` (case only); `x.md` in two folders (one message, on the later path); a page titled "Café menu" (derived name `cafe-menu`); one with a non-Latin title (hand choice).
 
 ### SCAT-FIELD
-- **Severity:** by status: a warning on a `stub` or `draft` page, an error at `done`. **Fires:** status `draft` and `done`; and status `stub` for a field with a value set (`timeframe`), which `scat stub` writes empty so the author sees it. **Needs status.** **Runs at:** all; reads only its page.
-- **Trigger:** a field required from `done` is missing: `description` on every page type, `timeframe` on a narrative.
+- **Severity:** by status: a warning on a `stub` or `draft` page, an error at `done`. **Fires:** status `draft` and `done`. **Needs status.** **Runs at:** all; reads only its page.
+- **Trigger:** a field required from `done` is missing: `description` on every page type.
 - **Message:**
 ```
 error [SCAT-FIELD] <file> field `description`: missing on a page with status: done
@@ -344,18 +345,13 @@ error [SCAT-FIELD] <file> field `description`: missing on a page with status: do
     1. <add the line | replace the line `description: <current>` with> `description: "<one sentence you write>"` (author)
     2. run `scat set-status <page-name> draft` (REPL: `scat_tools.set_status("<page-name>", "draft")`) if the page is not finished
 ```
-For `timeframe` the options are one line per value, `<add the line | replace the line `timeframe: <current>` with> `timeframe: <value>``, then the `set-status` option. Before `done` the same problem and options are a warning, with no `set-status` option, because nothing is blocked:
+Before `done` the same problem and options are a warning, with no `set-status` option, because nothing is blocked:
 ```
 warning [SCAT-FIELD] <file> field `description`: missing (required once the page is done)
   Fix: <add the line | replace the line `description: <current>` with> `description: "<one sentence you write>"` (author) before you set status: done
-warning [SCAT-FIELD] <file> field `timeframe`: missing (required once the page is done)
-  Fix, choose one before you set status: done:
-    1. <add the line | replace the line `timeframe: <current>` with> `timeframe: past` (author)
-    2. the same with `future`
-    3. the same with `mixed`
 ```
-- **Fix kind:** slot. The sentence is the author's reading (the tools do not seed it from a title or a first sentence: that would put words in the coder's mouth). `timeframe`: a choice among exact values. Edits: `set-field{description, "<one sentence you write>", author_slot}`; `set-field{timeframe, <value>}`; at `done` also `command{set-status <page-name> draft}`.
-- **Seed:** `description` removed at `done` on a node page and on a narrative; `timeframe` removed, and empty, on a narrative at `done` (an error). At `draft` the same seeds give warnings only, the exit status of the check unchanged by them; at `stub` `description` gives none. `timeframe` empty at `stub` (a freshly stubbed narrative gives exactly this one message).
+- **Fix kind:** slot. The sentence is the author's reading (the tools do not seed it from a title or a first sentence: that would put words in the coder's mouth). Edits: `set-field{description, "<one sentence you write>", author_slot}`; at `done` also `command{set-status <page-name> draft}`.
+- **Seed:** `description` removed at `done` on a node page and on a narrative. At `draft` the same seeds give warnings only, the exit status of the check unchanged by them; at `stub` `description` gives none.
 
 ### The mode rule
 
@@ -439,6 +435,19 @@ error [SCAT-LINK-DANGLING-BODY] <file>:<line> link [[<target>]]: does not reach 
 **Variant (c)** (not a legal name): no stub of `<target>` is offered, because the stub operation refuses an illegal name. Names are compared without regard to case. The replacement names are collected in this order and deduplicated: the near match among all pages; the derived name of the target when it is not empty. A name that is an existing page is a plain replacement; a name that no `.md` file has is "replace `[[<target>]]` with `[[<d>]]`, then run `scat stub <d> --type <key>`" (one option per inferred type); a typeless file of that name gets the variant (b) lines; a name that is a page of another type gets no option here, because replacing would link the wrong page. A derived name that is empty says "choose a legal name by hand".
 - **Fix kind:** options. Edits: `replace-text{line, column, find "[[<target>]]", replace}`; `command{stub ...}` after the edit in a replace-then-stub option (`sequence` true); `set-field` lines for variant (b).
 - **Seed:** a body link to a name that a row end elsewhere names (one inferred type); to a name nothing else names (five options); a near match (`safety-briefings` for `safety-briefing`); `[[Safety-Briefing]]` against `safety-briefing` (variant c); `[[Safety briefing]]` with no such page (derived name, replace then stub); a link to a file with no `type` (variant b). `[[photo.png]]`, `[[v1.2-notes]]`, `[[#Heading]]`, a link inside a code fence and a row end linking a missing page give none from this rule. `[[ghost^abc123]]` with no page `ghost` names target `ghost`. A link in a `note` cell to a missing page gives this rule.
+
+### SCAT-LINKPAGE
+- **Severity:** error. **Fires:** every status. **Runs at:** all; reads its page and the vault's pages.
+- **Trigger:** a page of `type: link` (an optional page for one narrative's account of one node; it carries no status) whose `narrative` or `node` field is not one link written as text, `"[[name]]"`, to exactly one page of the right type (`narrative`: a narrative; `node`: a stakeholder, concern, affordance or technology), or whose node is no end of a row of that narrative's table. One message for each field at fault; the row-end fault is reported on `node` only when both fields are good links. A name that more than one page carries is SCAT-NAME's. **Nothing is ever checked for a link page's absence:** no rule fires on a narrative or a node because it has none.
+- **Message:**
+```
+error [SCAT-LINKPAGE] <file> field `<narrative|node>`: <missing | is not one link in text | `<value>` is not a link | `[[<target>]]` reaches no page | `[[<target>]]` reaches a page that is not <a narrative page | a node page> (it is <a|an> <type> page) | `[[<node>]]` is not an end of a row of `[[<narrative>]]`>
+  Fix, choose one:
+    1. <write `<field>: "[[<name>]]"` with the name of <a narrative page | a node page> | point `node` at a node that is an end of a row of `<narrative>`, or record the edge that ends at `<node>` in `<narrative>` (`scat record-edge`), then run the check again>
+    2. delete the file <file>: a link page is optional, and nothing needs this one
+```
+- **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-file`).
+- **Seed:** a link page with no `narrative`; with `narrative: "[[ghost]]"`; with `narrative` naming a node page; with `node` naming a narrative; with a node that no row of the narrative ends at; a good link page gives none; a vault with no link page, a narrative with none and a node with none give none.
 
 ### SCAT-CAP
 - **Severity:** warning, at every status; never an error, and no operation (`stub`, `merge`, `record-edge`) refuses because of it (D-245). **Fires:** vault level. **Runs at:** vault; at page and one link away when a node page is in the set. Reads `scat.toml` and every page.
@@ -670,7 +679,7 @@ is not in the section 3 table and no `scat check` ever prints it.
   and the pages one link away are read (the nodes at a narrative's row ends) but add nothing: no rule reports on one
   page by reason of another page's status, so a page's status never changes what a rule says about its neighbour.
 - **What is judged:** every rule is run on the page with its status taken as `done`: the rules that follow status
-  give their errors, so the page's required fields (`description`; `timeframe` for a narrative) and each row of its
+  give their errors, so the page's required fields (`description`) and each row of its
   table must be conformant. A page whose `status` is missing or invalid is judged as `done` too (the refusal lists the
   status error with the rest, and the fix of that error is the `done` the author asked for or another status).
 - **What is listed:** every problem of error severity the page would have at `done`, each exactly as `scat check`
@@ -698,7 +707,7 @@ in the wrong layers), carried as operation refusals with no rule id; they list n
 | G1 a `done` narrative whose fingerprint has no edges: a warning | SCAT-NOEDGES |
 | WP21-G2 an uncoded narrative is excluded, and says so | SCAT-UNCODED |
 | R-2 every message names the file, the place and the rule, and gives the fix | every rule: the message format and fix of section 1, checked by the golden tests of section 3 |
-| R-1 required fields and types | SCAT-FM-PARSE, SCAT-FM-REQUIRED, SCAT-FM-TYPE, SCAT-FM-STATUS, SCAT-FM-TIMEFRAME, SCAT-FM-KIND, SCAT-FM-SHAPE, SCAT-FIELD |
+| R-1 required fields and types | SCAT-FM-PARSE, SCAT-FM-REQUIRED, SCAT-FM-TYPE, SCAT-FM-STATUS, SCAT-FM-CLAIMTYPE, SCAT-FM-KIND, SCAT-FM-SHAPE, SCAT-FIELD |
 | R-1 page names (page contracts 2) | SCAT-NAME |
 | R-1 links to pages that do not exist | SCAT-LINK-DANGLING-BODY; at a table end SCAT-END-NOPAGE |
 | R-1 the table of edges (page contracts 4) | SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS |
@@ -751,7 +760,7 @@ required narrative.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY
 required narrative.status -> SCAT-FM-REQUIRED, SCAT-FM-STATUS
 required narrative.title -> SCAT-FM-REQUIRED
 required narrative.description -> SCAT-FIELD
-required narrative.timeframe -> SCAT-FIELD, SCAT-FM-TIMEFRAME
+optional narrative.claim_type -> SCAT-FM-CLAIMTYPE
 optional narrative.kind -> SCAT-FM-KIND
 optional narrative.attributed_to -> SCAT-FM-SHAPE, SCAT-ATTR-DISALLOWED, SCAT-ATTR-LINK, SCAT-ATTR
 required contributor.type -> SCAT-FM-TYPE, SCAT-LINK-DANGLING-BODY, SCAT-ATTR-DISALLOWED

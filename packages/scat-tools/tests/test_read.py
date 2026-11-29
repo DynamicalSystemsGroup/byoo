@@ -34,10 +34,15 @@ def test_example_vault_pages_and_types():
     assert Counter(p.type for p in v.pages) == {
         "stakeholder": 3, "concern": 3, "affordance": 2, "technology": 2, "narrative": 3,
     }  # fmt: skip
-    assert set(Counter(p.type for p in v.pages)) == set(TBOX.page_types) - {
-        "index",
-        "contributor",
-    }  # an index is no page; the example vault is `disallowed`, which holds no contributor page
+    assert (
+        set(Counter(p.type for p in v.pages))
+        == set(TBOX.page_types)
+        - {
+            "index",
+            "contributor",
+            "link",
+        }
+    )  # an index is no page; the example vault is `disallowed`, which holds no contributor page; a link page is optional
     assert v.non_pages == ("README.md",)  # the `index/*.base` files are not read at all
     assert all(p.frontmatter_error is None and p.model_error is None for p in v.pages)
     assert all(p.model is not None for p in v.pages)
@@ -84,7 +89,7 @@ def test_models_come_from_the_tbox():
 
 def test_model_shape_errors_are_data(make_vault):
     root = make_vault({
-        "narrative/a.md": page("narrative", extra="timeframe: someday\n"),  # outside its value set
+        "narrative/a.md": page("narrative", extra="claim_type: someday\n"),  # outside its value set
         "narrative/h.md": page("narrative", extra="kind: report\n"),  # outside its value set
         "concern/s.md": "---\ntype: concern\nstatus: soon\ntitle: x\n---\n",
         "concern/ok.md": page("concern", extra="color: red\n"),  # unlisted plain key is ignored

@@ -29,12 +29,9 @@ NARRATIVE = TBOX.table_type.slug
 
 
 def stub_text(slug: str, title: str) -> str:
-    """The skeleton of page contracts 6: `type`, `status: stub`, `title`, and for a type with a value-set field
-    required from `done` (a narrative's `timeframe`) the key with no value."""
+    """The skeleton of page contracts 6: `type`, `status: stub` and `title`. No other line: a narrative's marks
+    (`claim_type`, `kind`) are written when the coder sorts it; absent, `claim_type` is unclassified."""
     out = f"---\ntype: {slug}\nstatus: stub\ntitle: {quote(title)}\n"
-    for f in TBOX.page_types[slug].required:
-        if f.value_set is not None and f.required_from == "done":
-            out += f"{f.key}:\n"
     return out + "---\n"
 
 

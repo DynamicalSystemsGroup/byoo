@@ -4,7 +4,7 @@ kind: architecture
 status: done
 title: "Parts and deployment"
 description: "KOI is a paradigm written in the doctrine and played out in many deployments, and the doctrine counts the pull toward homogenisation as its main threat to requisite variety."
-timeframe: past
+claim_type: actual
 ---
 
 Source: research/range/koi/inputs/koi-09-parts-and-deployment.md

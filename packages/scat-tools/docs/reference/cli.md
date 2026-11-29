@@ -7,6 +7,7 @@
 
 - A vault folder with a `scat.toml` file in it, for example a copy of the template. [Getting started](../getting-started.md) makes one.
 - You type every command in that folder, starting with `uv run`, as in `uv run scat check`. The `--help` blocks below show `scat` alone, which is what the program calls itself.
+- A command runs only in the stages that offer it, and the project's stage is in `lifecycle.toml`: [`scat which-stage`](#scat-which-stage) reads it and [`scat set-stage`](#scat-set-stage) moves it. Each command's section below says what it does, and the [stage guides](#scat-guide) say which stage offers what.
 - Every command has a twin you call from Python: `import scat_tools` in `uv run python`. The twins are in the [Python API reference](api.md), and they give the same messages.
 
 The blocks below hold the exact output of `--help`. If your window is narrower or wider than 80 columns, your own `--help` wraps the lines differently.
@@ -35,6 +36,17 @@ positional arguments:
     status              Show each page's status and the counts. PAGE is a page
                         name or its path from the vault folder; without it,
                         the whole vault.
+    which-stage         Show the project's stage, from `lifecycle.toml`: who
+                        set it, its work, its tools, and each move out of it
+                        with who decides and, for a move that opens by itself,
+                        whether it holds now. With no stage recorded it lists
+                        the six stages. Writes nothing.
+    set-stage           Move the project to the stage TO, signed with the name
+                        of the person who said so. Only a move the current
+                        stage lists is made; any other is refused and nothing
+                        is written. A move that opens by itself and does not
+                        hold now is reported and still made. Writes
+                        `lifecycle.toml`.
     set-status          Set a page's status to stub, draft or done.
     index               Write the index page `index/<type>.base` of each type
                         that has none. Never rewrites one.
@@ -52,17 +64,34 @@ positional arguments:
                         named by --told-by or, without it, from every
                         narrative that tells it. Leaves the links. Refuses a
                         narrative that is done.
-    merge               Fold node page A into node page B, two pages of one
-                        type: every link to A in the narratives and node pages
-                        becomes a link to B, A's body is added to B under a
-                        heading that names A, A's description is dropped, and
-                        A's page is removed. A is folded into B, never the
-                        other way round. Refuses, and writes nothing, for a
-                        pair of different types, a page that is not a node
-                        page, a contributor page that links A, or a merge that
-                        would give a narrative two rows for one edge. With
-                        --plan it writes nothing and shows what the merge
-                        would do.
+    merge               Synthesise node page A into node page B, two pages of
+                        one type, so there is one node: every link to A in the
+                        narratives and node pages becomes a link to B, and A's
+                        page is removed. No text is moved: A's body is not
+                        copied (git keeps its history), B's body and
+                        description are unchanged, and no link page is made. A
+                        becomes B, never the other way round. Refuses, and
+                        writes nothing, for a pair of different types, a page
+                        that is not a node page, a contributor page that links
+                        A, or a merge that would give a narrative two rows for
+                        one edge. With --plan it writes nothing and shows what
+                        the merge would do.
+    rename              Give node page A the new name C: the page moves to C,
+                        and every link to A in the narratives and node pages,
+                        every `from` and `to` cell of a narrative's table, and
+                        the `node` of each link page is rewritten to C. The
+                        title is kept unless --title is given. Refuses, and
+                        writes nothing, for a name that is taken (two pages
+                        that are one node are made one by merge), a name that
+                        is not legal, a page that is not a node page, or a
+                        contributor page that links A. With --plan it writes
+                        nothing and shows what the rename would do.
+    link-page           Create the optional link page for one narrative's
+                        account of one node: a page with the two links and
+                        room for notes. Nothing requires it. Refuses, and
+                        writes nothing, when the narrative or the node does
+                        not exist or the node is not an end of a row of the
+                        narrative. An existing page is never written.
     migrate-stakeholder
                         Move a vault that still names the S layer `group` to
                         the stakeholder, once: rename the folder `group/` to
@@ -74,10 +103,11 @@ positional arguments:
                         reports `unchanged`. Refuses, and writes nothing, when
                         `group/` and `stakeholder/` both exist. With --plan it
                         writes nothing and shows what it would do.
-    split-plan          Show what you must re-link to split node page A in
-                        two: each narrative that links A, with every link and
-                        every Edges told row that names A. You assign each
-                        narrative to A or to a new page. Writes nothing.
+    where-used          Show where node page A is used: each narrative or node
+                        page that links A, with every link and every Edges
+                        told row that names A, and the link pages of A. It is
+                        what you read to split A in two, or to move detail out
+                        of it. Writes nothing.
     fingerprint         Show a narrative's fingerprint: its nodes by layer and
                         the edges its rows tell; with --candidates, also the
                         candidates (pairs the account links that no row
@@ -98,18 +128,19 @@ positional arguments:
                         around every link and the linking sentence between >>
                         and <<; its edges with the narratives that tell them;
                         and its adjacent nodes by layer. Writes nothing.
-    copy-share          Show, for each node page, the share of its five-word
-                        runs that appear word for word in a narrative, and the
-                        narratives they come from; the most repeated pages
-                        first. A high share is a prompt to look (`scat
-                        evidence`), not a fault. NODE is a name; without it,
-                        every node page. Writes nothing.
-    review              Show where to look next: pairs of node pages of one
-                        type that may be one node (with the shared adjacent
-                        nodes, hubs marked, and the link texts coders used),
-                        and pages whose accounts tell them to different other
-                        ends, with the narratives grouped. A prompt to read,
-                        not a finding. Writes nothing.
+    review              Show where to look next: every pair of node pages of
+                        one type that share a twin row (one narrative tells
+                        the same edge type for both to one other node) or an
+                        adjacent node, the pairs with the most shared adjacent
+                        nodes first, with the count, the twin rows, the shared
+                        nodes and the link texts coders used. A prompt to
+                        read, not a finding. Writes nothing.
+    recurrence          Show how often each node and edge recurs: for every
+                        node the number of narratives whose rows end at it and
+                        of stakeholders that reach it; for every edge the
+                        number of narratives that tell it and of stakeholders
+                        that reach its first end. A count of zero or one is
+                        marked a singleton. Writes nothing.
     attribution         Show the narratives by contributor: each contributor
                         page with the narratives that name it, and the
                         narratives that name none. Refuses where the vault's
@@ -119,9 +150,9 @@ positional arguments:
                         differs; makes DIR if it is not there. Refuses where
                         `scat edges` would, and then writes nothing.
     guide               Show the guide of a lifecycle stage (plan, capture,
-                        code, analyse or report), or, without STAGE, the index
-                        of the stages and their moves. Needs no vault. Writes
-                        nothing.
+                        code, synthesise, analyse or report), or, without
+                        STAGE, the index of the stages and their moves. Needs
+                        no vault. Writes nothing.
     draw                Draw a view as an image (needs the extra `draw`):
                         `.png` or `.svg`.
 
@@ -131,7 +162,7 @@ options:
 Run `scat <command> --help` for a command.
 ```
 
-`scat` has twenty-two commands. Each prints a message and exits with a code:
+`scat` has twenty-four commands. Each prints a message and exits with a code:
 
 | Exit code | Meaning |
 |---|---|
@@ -163,17 +194,24 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.stub("x", type="concern")
         scat_tools.stub_links()                # or stub_links("x")
         scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
-        scat_tools.merge("a", "b", plan=True)  # fold node page a into b (plan=False applies it); split_plan("a")
+        scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
+        scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
+        scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
         scat_tools.migrate_stakeholder()       # once, for a vault that still names the S layer `group` (plan=True shows it)
         scat_tools.remove_edge("a", "b")       # or remove_edge("a", "b", ["narrative-name"])
         scat_tools.load()                      # the knowledge graph, derived from the pages
         scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
         scat_tools.evidence("node")            # one node: its narratives, paragraphs, edges and adjacent nodes
-        scat_tools.copy_share()                # how much of each node page repeats a narrative, word for word
-        scat_tools.review()                    # pages that may be one node, and pages to re-read
+        scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
+        scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node
         scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
         scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
         scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
+        scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
+        scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
+
+    The functions above do not look at the project's stage: the REPL is a library. The `scat` command does: it refuses a
+    command the stage does not offer, as the MCP server does (`scat which-stage`, `scat set-stage`).
 
     Each call takes `root=` (the vault folder; default: the current directory) and returns an object whose
     `str()` is the message the `scat` command prints, and which prints as that message. `.ok` is False when
@@ -420,6 +458,100 @@ $ uv run scat status anonymity --json
 }
 ```
 
+## scat which-stage
+
+```text
+usage: scat which-stage [-h] [--root ROOT] [--json]
+
+Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it lists the six stages. Writes nothing.
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+
+REPL: `scat_tools.which_stage()`
+```
+
+Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the six stages, one line each, and every other command except `scat set-stage`, `scat guide` and the one-off `scat migrate-stakeholder` is refused until a person names one (see [Stages](mcp.md#stages)).
+
+Exit codes: 0.
+
+=== "Python"
+
+    ```python
+    scat_tools.which_stage()
+    ```
+
+    ```text
+    Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
+    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
+    Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat which-stage
+    ```
+
+    ```text
+    Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
+    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
+    Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
+    ```
+
+## scat set-stage
+
+```text
+usage: scat set-stage [-h] [--root ROOT] [--json] --to STAGE [--by NAME]
+
+Move the project to the stage TO, signed with the name of the person who said so. Only a move the current stage lists is made; any other is refused and nothing is written. A move that opens by itself and does not hold now is reported and still made. Writes `lifecycle.toml`.
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+  --to STAGE   the stage to move to: plan, capture, code, synthesise, analyse
+               or report
+  --by NAME    the name of the person who said so; without it the move is
+               refused
+
+REPL: `scat_tools.set_stage("<stage>", "<name>")`
+```
+
+Moves the project to the stage `--to`, and writes it, with the name after `--by`, to `lifecycle.toml`. The name is the person who said the move: the tool records it as a signature and cannot check it. Only a move the current stage lists is made (the moves are in [the stage guides](#scat-guide)); any other move, a stage that is not one of the six, the stage the project is already in, and a move with no `--by` are refused, and nothing is written. A move the tool can read from the vault, such as the move from `code` to `synthesise` once every narrative is `done`, is reported when it does not yet hold and is still made, because the person decides. A vault with no stage may be given any stage.
+
+Exit codes: 0, or 1 for a refusal.
+
+The two tabs are two moves in turn: the project goes from plan to capture, then from capture to code.
+
+=== "Python"
+
+    ```python
+    scat_tools.set_stage("capture", "Ada Lovelace")
+    ```
+
+    ```text
+    Moved from plan to capture (L2, organiser decides), set by Ada Lovelace.
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat set-stage --to code --by "Ada Lovelace"
+    ```
+
+    ```text
+    Moved from capture to code (L4, organiser decides), set by Ada Lovelace.
+    ```
+
+From here the page's commands run in the stages that offer them. The next stage is `synthesise`, for `merge`, `rename`, `where-used` and `link-page`.
+
 ## scat set-status
 
 ```text
@@ -625,7 +757,7 @@ options:
 REPL: `scat_tools.stub("<page-name>", type="<type>")`
 ```
 
-Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A narrative stub also carries an empty `timeframe:` line for you to fill. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
+Creates one page with `status: stub`. The `--type` option is required. A node (`stakeholder`, `concern`, `affordance`, `technology`), a `narrative`, or a `contributor` page. A contributor page is made only where the vault's attribution mode (in `scat.toml`) is `required` or `optional`; in `disallowed` mode the command refuses and says that the vault holds no contributor page.
 
 Exit codes: 0 when the page was created, 1 for a refusal (not a legal name, a file already has the name, not a stubbable type, or a contributor page where the attribution mode is `disallowed`). A missing `--type` is a command line that cannot be read: exit code 2.
 
@@ -936,13 +1068,19 @@ $ uv run scat remove-edge study-circle reading-shelf --json
 
 ## scat merge
 
+Merging, renaming and looking up where a node is used are the work of the `synthesise` stage: a vault in the `code` stage refuses them. When every narrative is coded, move the project there. The tool reports whether the move is open, and the person decides:
+
+```bash
+uv run scat set-stage --to synthesise --by "Ada Lovelace"
+```
+
 ```text
 usage: scat merge [-h] [--root ROOT] [--json] [--plan] A B
 
-Fold node page A into node page B, two pages of one type: every link to A in the narratives and node pages becomes a link to B, A's body is added to B under a heading that names A, A's description is dropped, and A's page is removed. A is folded into B, never the other way round. Refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page that links A, or a merge that would give a narrative two rows for one edge. With --plan it writes nothing and shows what the merge would do.
+Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is not copied (git keeps its history), B's body and description are unchanged, and no link page is made. A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a page that is not a node page, a contributor page that links A, or a merge that would give a narrative two rows for one edge. With --plan it writes nothing and shows what the merge would do.
 
 positional arguments:
-  A            the node page that is folded in, and removed
+  A            the node page that becomes B, and is removed
   B            the node page that stays
 
 options:
@@ -955,10 +1093,10 @@ options:
 REPL: `scat_tools.merge("<a>", "<b>")`, `scat_tools.merge("<a>", "<b>", plan=True)`
 ```
 
-Folds node page A into node page B, two pages of one type, when you have found that they name one node. A is folded into B: B stays and A goes.
+Makes node page A into node page B, two pages of one type, when you have found that they name one node. The two become one node: B stays and A goes.
 
-- Every link to A in the narratives and node pages becomes a link to B, in the body only. A bare link in prose keeps what you read: `[[A]]` becomes `[[B|A]]`. A link that is a whole `from` or `to` cell of an `Edges told` row stays bare, `[[B]]`. An alias, a heading, a block reference and an embed keep their form. A link in a fenced block or a code span is not a link and is left as it is. A page's frontmatter is never changed.
-- A's body is added to the end of B under the heading `## From A`, and nothing is added when A has no body. A's description is dropped: B keeps its own, and its status and other fields do not change.
+- Every link to A in the narratives and node pages becomes a link to B, in the body only. A bare link in prose keeps what you read: `[[A]]` becomes `[[B|A]]`. A link that is a whole `from` or `to` cell of an `Edges told` row stays bare, `[[B]]`. An alias, a heading, a block reference and an embed keep their form. A link in a fenced block or a code span is not a link and is left as it is. The `node` of each link page that names A names B. A page's other frontmatter is never changed.
+- No text is moved. A's body is not copied anywhere, and git keeps the history of A's page; B's body and description are unchanged, and no link page is made. What only A said is yours to write into B, in your own words: `scat evidence B` shows the narratives, and `scat where-used A`, before the merge, shows where A is used. A's description is dropped: B keeps its own, and its status and other fields do not change.
 - A's page is removed, and an index page that is missing is written.
 - A narrative that is `done` stays `done`. The result lists each one whose text changed, so that you can read it again.
 
@@ -975,14 +1113,15 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    merge plan: `project-leads` is folded into `workshop-participants`; nothing is written
+    merge plan: `project-leads` becomes `workshop-participants`; nothing is written
       3 links to `project-leads` would be rewritten
     would change narrative/false-start-and-clean-restart.md (2 links)
     would change narrative/two-branches-and-tags-pitch.md (1 link)
     would remove stakeholder/project-leads.md
     would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: `project-leads` has no body, so nothing is appended to `workshop-participants`
-    note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its status (`done`) and other fields are unchanged
+    note: the body of `project-leads` is not copied: no text is moved, and git keeps the history of its page
+    note: the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its body, its status (`done`) and other fields are unchanged
+    note: what only `project-leads` said stays in git; to carry any of it into `workshop-participants`, read the narratives (`scat evidence workshop-participants`) and write it in your own words
     note: a `done` narrative whose text changes stays `done`: read it again before you rely on it
     ```
 
@@ -999,7 +1138,7 @@ A pair of different types is refused, and nothing is written:
 ```text
 $ uv run scat merge --plan project-leads gated-approval
 refused project-leads and gated-approval: `project-leads` is a stakeholder and `gated-approval` is an affordance: a merge needs two pages of one type
-  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` folds A into B
+  Fix: name two node pages of one type (stakeholder, concern, affordance, technology): `scat merge A B` makes A into B
 ```
 
 With `--json`:
@@ -1023,8 +1162,9 @@ $ uv run scat merge --plan project-leads workshop-participants --json
   "unchanged": [],
   "refused": [],
   "notes": [
-    "`project-leads` has no body, so nothing is appended to `workshop-participants`",
-    "the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its status (`done`) and other fields are unchanged",
+    "the body of `project-leads` is not copied: no text is moved, and git keeps the history of its page",
+    "the description of `project-leads` is dropped; `workshop-participants` keeps its own, and its body, its status (`done`) and other fields are unchanged",
+    "what only `project-leads` said stays in git; to carry any of it into `workshop-participants`, read the narratives (`scat evidence workshop-participants`) and write it in your own words",
     "a `done` narrative whose text changes stays `done`: read it again before you rely on it"
   ],
   "plan": true,
@@ -1048,7 +1188,123 @@ $ uv run scat merge --plan project-leads workshop-participants --json
 }
 ```
 
-In the document, `plan` is true when nothing was written (`changed` and `removed` are then what a merge would do), `removed` names the page folded in, `done_narratives` the `done` narratives whose text changes, and `links_rewritten` the number of links in each file.
+In the document, `plan` is true when nothing was written (`changed` and `removed` are then what a merge would do), `removed` names the page that became the other, `done_narratives` the `done` narratives whose text changes, and `links_rewritten` the number of links in each file.
+
+## scat rename
+
+```text
+usage: scat rename [-h] [--root ROOT] [--json] [--title TITLE] [--plan] A C
+
+Give node page A the new name C: the page moves to C, and every link to A in the narratives and node pages, every `from` and `to` cell of a narrative's table, and the `node` of each link page is rewritten to C. The title is kept unless --title is given. Refuses, and writes nothing, for a name that is taken (two pages that are one node are made one by merge), a name that is not legal, a page that is not a node page, or a contributor page that links A. With --plan it writes nothing and shows what the rename would do.
+
+positional arguments:
+  A              the node page to rename
+  C              its new name: a-z, 0-9 and hyphens
+
+options:
+  -h, --help     show this help message and exit
+  --root ROOT    the vault folder, the one with scat.toml (default: here)
+  --json         print the result as one JSON document (machine-interface
+                 contract), nothing else
+  --title TITLE  also set the page's title (default: keep it)
+  --plan         show what the rename would do and write nothing
+
+REPL: `scat_tools.rename("<a>", "<c>")`, `scat_tools.rename("<a>", "<c>", plan=True)`
+```
+
+Gives node page A a new name, C, and makes every link and table row that named A name C. It is the simplest move toward a more abstract word: "broken drill" becomes "unsafe equipment". Nothing about the node changes but its name.
+
+- The page moves to C in its own folder. Its `title` is kept as it was, unless you give `--title`.
+- Every link to A in the narratives and node pages becomes a link to C, in the body only. A bare link in prose keeps what you read: `[[A]]` becomes `[[C|A]]`. A link that is a whole `from` or `to` cell of an `Edges told` row stays bare, `[[C]]`. An alias, a heading, a block reference and an embed keep their form. A link in a fenced block or a code span is left as it is.
+- The `node` of each link page that names A names C.
+- A narrative that is `done` stays `done`. The result lists each one whose text changed, so that you can read it again.
+
+The rename is tried out before anything is written, as a merge is: the whole result is built in a temporary copy of the vault, which must pass the check with no new error, hold no link to A, and give the same graph as before with A called C. If any of that fails, nothing is written. With `--plan` the command does all of that and then stops.
+
+It refuses, and writes nothing, for a name C that is taken (two pages that are one node are made one with `scat merge`), a name that is not legal (a-z, 0-9 and single hyphens), a page that is no node page or is a contributor page, a contributor page whose body links A (a rename never writes one), and a page it reads that has an error in the check. The assistant over MCP can show the plan but cannot apply a rename.
+
+Exit codes: 0, or 1 for a refusal.
+
+=== "Python"
+
+    ```python
+    scat_tools.rename("gated-approval", "gated-merge", plan=True)
+    ```
+
+    ```text
+    rename plan: `gated-approval` would be called `gated-merge`; nothing is written
+      5 links to `gated-approval` would be rewritten
+    would move affordance/gated-approval.md to affordance/gated-merge.md
+    would change narrative/false-start-and-clean-restart.md (2 links)
+    would change narrative/two-branches-and-tags-pitch.md (3 links)
+    would change 2 `done` narratives (they stay `done`): false-start-and-clean-restart, two-branches-and-tags-pitch
+    note: the title of `gated-merge` is kept as it was: `scat rename gated-approval gated-merge --title "..."` sets it
+    note: a `done` narrative whose text changes stays `done`: read it again before you rely on it
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat rename --plan gated-approval gated-merge
+    ```
+
+    The same text.
+
+With `--json` the document is an operation with `plan`, `moved` (`from` and `to`), `done_narratives` and `links_rewritten` (`file` and `links`), besides the fields of every operation.
+
+## scat link-page
+
+```text
+usage: scat link-page [-h] [--root ROOT] [--json] NARRATIVE NODE
+
+Create the optional link page for one narrative's account of one node: a page with the two links and room for notes. Nothing requires it. Refuses, and writes nothing, when the narrative or the node does not exist or the node is not an end of a row of the narrative. An existing page is never written.
+
+positional arguments:
+  NARRATIVE    the narrative's name
+  NODE         the name of a stakeholder, concern, affordance or technology
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+
+REPL: `scat_tools.link_page("<narrative>", "<node>")`
+```
+
+Makes the optional link page for one narrative's account of one node: a page in `link/` with the two links in its frontmatter and an empty body, for you to write notes in. Use it when a narrative says something about a node that no other account does. Nothing requires a link page, no rule fires because one is absent, and the page holds no structure: the edge stays the row of the narrative's table.
+
+The page is named from the narrative and the node. The node must be an end of a row of the narrative, and the command refuses, writing nothing, when it is not, or when either name is no page of its kind. When a page for the same narrative and node exists, it says so and writes nothing. The check (`SCAT-LINKPAGE`) holds a link page to the same condition. A merge or a rename of the node follows it into the link page's `node`.
+
+Exit codes: 0, or 1 for a refusal.
+
+=== "Python"
+
+    ```python
+    scat_tools.link_page("false-start-and-clean-restart", "project-leads")
+    ```
+
+    ```text
+    created link/false-start-and-clean-restart-project-leads.md
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat link-page false-start-and-clean-restart project-leads
+    ```
+
+    The same text.
+
+The page it writes:
+
+```text
+---
+type: link
+narrative: "[[false-start-and-clean-restart]]"
+node: "[[project-leads]]"
+---
+```
 
 ## scat migrate-stakeholder
 
@@ -1141,15 +1397,15 @@ $ uv run scat migrate-stakeholder --json
 }
 ```
 
-## scat split-plan
+## scat where-used
 
 ```text
-usage: scat split-plan [-h] [--root ROOT] [--json] A
+usage: scat where-used [-h] [--root ROOT] [--json] A
 
-Show what you must re-link to split node page A in two: each narrative that links A, with every link and every Edges told row that names A. You assign each narrative to A or to a new page. Writes nothing.
+Show where node page A is used: each narrative or node page that links A, with every link and every Edges told row that names A, and the link pages of A. It is what you read to split A in two, or to move detail out of it. Writes nothing.
 
 positional arguments:
-  A            the node page to split
+  A            the node page to look up
 
 options:
   -h, --help   show this help message and exit
@@ -1157,10 +1413,10 @@ options:
   --json       print the result as one JSON document (machine-interface
                contract), nothing else
 
-REPL: `scat_tools.split_plan("<a>")`
+REPL: `scat_tools.where_used("<a>")`
 ```
 
-Shows what you must re-link to split node page A in two, when you have found that it holds two nodes. It splits nothing and writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written. You assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. A narrative that is `done` is yours to reopen first. For a stakeholder the plan notes the cap on stakeholders in `scat.toml` and whether a new stakeholder page would go over it; it does not refuse for that. A contributor page is never listed.
+Shows where node page A is used, when you want to split it in two or to move detail out of it. It writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written; the link pages of A are named in a note. To split A you assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. A narrative that is `done` is yours to reopen first. For a node the output notes the layer's cap in `scat.toml` and whether a new page would go over it; it does not refuse for that. A contributor page is never listed.
 
 It refuses a name that is no page, a page that is not a node page, and a page it reads that has an error in the check.
 
@@ -1169,23 +1425,22 @@ Exit codes: 0, or 1 for a refusal.
 === "Python"
 
     ```python
-    scat_tools.split_plan("project-leads")
+    scat_tools.where_used("project-leads")
     ```
 
     ```text
-    split plan for `project-leads` (stakeholder): 2 pages, 3 links, 1 row to re-link; nothing is written
+    where used: `project-leads` (stakeholder) in 1 page: 2 links, 1 row; nothing is written
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
-      narrative/two-branches-and-tags-pitch.md (narrative, done): links at line 13
     note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
-    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart, two-branches-and-tags-pitch
-    note: the vault allows 6 stakeholders and has 3; a new stakeholder page makes 4
+    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart
+    note: the vault's cap for stakeholder pages is 6 and it has 3; a new stakeholder page makes 4
     ```
 
 === "CLI"
 
     ```bash
-    uv run scat split-plan project-leads
+    uv run scat where-used project-leads
     ```
 
     The same text.
@@ -1194,26 +1449,42 @@ With `--json` the document adds `node`, `node_type` and `pages`. Each page has `
 
 ## scat fingerprint
 
+The views are the work of the `analyse` stage, and `synthesise` does not offer them. When the codes are consolidated, move the project on:
+
+```bash
+uv run scat set-stage --to analyse --by "Ada Lovelace"
+```
+
 ```text
-usage: scat fingerprint [-h] [--root ROOT] [--json] [--candidates] [NARRATIVE]
+usage: scat fingerprint [-h] [--root ROOT] [--json] [--candidates]
+                        [--claim-type VALUE] [--kind VALUE]
+                        [NARRATIVE]
 
 Show a narrative's fingerprint: its nodes by layer and the edges its rows tell; with --candidates, also the candidates (pairs the account links that no row joins). NARRATIVE is a name; without it, every narrative. Writes nothing.
 
 positional arguments:
-  NARRATIVE     show this narrative only
+  NARRATIVE           show this narrative only
 
 options:
-  -h, --help    show this help message and exit
-  --root ROOT   the vault folder, the one with scat.toml (default: here)
-  --json        print the result as one JSON document (machine-interface
-                contract), nothing else
-  --candidates  also show the candidates: pairs of nodes the account links
-                that no row joins
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --candidates        also show the candidates: pairs of nodes the account
+                      links that no row joins
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.fingerprint()`, `scat_tools.fingerprint("<narrative>", candidates=True)`
 ```
 
 Shows what one narrative tells: its nodes by layer, the edges its rows tell (each with its status and every narrative that tells it), and, with `--candidates`, the candidates, which are pairs of nodes that the account links, that an edge type fits, and that no row joins. Without the option the fingerprint shows no candidates. Without `NARRATIVE` it shows every narrative, in path order. It writes nothing and never shows a relationship annotation.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 It refuses, writing nothing, when the name is not a narrative, when two pages share the name, and when a page it draws has an error: the refusal carries those problems with their fixes.
 
@@ -1226,7 +1497,7 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    fingerprint groups-under-a-cap-pitch (architecture, done)
+    fingerprint groups-under-a-cap-pitch (done)
       concern
         anonymity [draft]
       affordance
@@ -1245,7 +1516,7 @@ Exit codes: 0, or 1 for a refusal.
     ```
 
     ```text
-    fingerprint groups-under-a-cap-pitch (architecture, done)
+    fingerprint groups-under-a-cap-pitch (done)
       concern
         anonymity [draft]
       affordance
@@ -1273,7 +1544,6 @@ $ uv run scat fingerprint groups-under-a-cap-pitch --json
   "narratives": [
     {
       "name": "groups-under-a-cap-pitch",
-      "kind": "architecture",
       "status": "done",
       "nodes": [
         {
@@ -1324,24 +1594,35 @@ With `--candidates` each narrative also has a `candidates` list (here `"candidat
 ## scat edges
 
 ```text
-usage: scat edges [-h] [--root ROOT] [--json] TYPE
+usage: scat edges [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                  [--kind VALUE]
+                  TYPE
 
 Show every edge of one type, with the narratives that tell it and its status. Writes nothing.
 
 positional arguments:
-  TYPE         one of: holds (stakeholder then concern), addressed-by (concern
-               then affordance), provided-by (affordance then technology)
+  TYPE                one of: holds (stakeholder then concern), addressed-by
+                      (concern then affordance), provided-by (affordance then
+                      technology)
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.edge_table("<type>")`
 ```
 
 Shows every edge of one type, in the order of the graph: the two ends, the narratives that tell it and its status. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a type that is not one of the three, a page it draws that has an error).
 
@@ -1413,7 +1694,7 @@ $ uv run scat edges holds --json
 
 ```text
 usage: scat layered [-h] [--root ROOT] [--json] [--narrative NARRATIVE]
-                    [--candidates]
+                    [--candidates] [--claim-type VALUE] [--kind VALUE]
 
 Show the layered view: the union of the fingerprints of the narratives named by --narrative, or, without it, of every narrative; with --candidates, also the candidates (pairs the account links that no row joins). Writes nothing.
 
@@ -1427,11 +1708,19 @@ options:
                         include this narrative; repeat it for each narrative
   --candidates          also show the candidates: pairs of nodes the account
                         links that no row joins
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
 
 REPL: `scat_tools.layered()`, `scat_tools.layered(["<narrative>"], candidates=True)`
 ```
 
 Shows the layered view: the union of the fingerprints of the narratives you name, or of every narrative when you name none. The nodes are grouped by layer, in layer order, and the edges are the rows those narratives tell. With `--candidates` it also lists the candidates, the pairs of nodes that the account links and that no row joins, each with its narrative. The node pages that no row tells (orphans) are listed with their type and status. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything. The orphans are the vault's, whatever the filter.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a narrative, a page it draws that has an error).
 
@@ -1541,7 +1830,9 @@ $ uv run scat layered --narrative groups-under-a-cap-pitch --json
 ## scat trace
 
 ```text
-usage: scat trace [-h] [--root ROOT] [--json] [--direction DIRECTION] NODE
+usage: scat trace [-h] [--root ROOT] [--json] [--direction DIRECTION]
+                  [--claim-type VALUE] [--kind VALUE]
+                  NODE
 
 Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is left out. Writes nothing.
 
@@ -1557,11 +1848,19 @@ options:
                         interface contract), nothing else
   --direction DIRECTION
                         up, down or both (default: both)
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
 
 REPL: `scat_tools.trace("<node>")`, `scat_tools.trace("<node>", "<direction>")`
 ```
 
 Follows edges from a node, and shows the nodes it reaches in layer order and the edges it walked. `up` goes toward the stakeholders, `down` toward the technologies, `both` (the default) does both. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a node, a direction that is not one of the three, a page it draws that has an error).
 
@@ -1636,29 +1935,40 @@ $ uv run scat trace anonymity --direction up --json
 ## scat evidence
 
 ```text
-usage: scat evidence [-h] [--root ROOT] [--json] NODE
+usage: scat evidence [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                     [--kind VALUE]
+                     NODE
 
 Show everything the vault says of one node page: the narratives that link it, each with the paragraph around every link and the linking sentence between >> and <<; its edges with the narratives that tell them; and its adjacent nodes by layer. Writes nothing.
 
 positional arguments:
-  NODE         the name of a stakeholder, concern, affordance or technology
+  NODE                the name of a stakeholder, concern, affordance or
+                      technology
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
 
 REPL: `scat_tools.evidence("<node>")`
 ```
 
 Shows, for one node page, what the vault says of it, so that you can write the page from the narratives and not from one of them. It prints the vault's attribution mode first, then:
 
-- **narratives**: every narrative that links the node, with its status, kind and timeframe. For each link in the account, the whole paragraph around it (the lines between blank lines, as written), with the sentence that holds the link between `>>` and `<<`. The sentence that matters may be the next one: the paragraph is there to show it. Several links in one paragraph make one entry. A narrative that links the node and tells no edge for it says so. A link inside the `Edges told` table is not a paragraph: it shows through the edges.
+- **narratives**: every narrative that links the node, with its status. For each link in the account, the whole paragraph around it (the lines between blank lines, as written), with the sentence that holds the link between `>>` and `<<`. The sentence that matters may be the next one: the paragraph is there to show it. Several links in one paragraph make one entry. A narrative that links the node and tells no edge for it says so. A link inside the `Edges told` table is not a paragraph: it shows through the edges.
 - **edges**: the node's edges, each with the narratives that tell it and each row's note.
 - **adjacent nodes**: the nodes one edge away, by layer.
 
 A paragraph is the lines between blank lines; a row of any table (a line that starts with `|`) is a paragraph of its own and is never cut into sentences. A sentence ends at a `.`, `!` or `?` followed by a space, so an abbreviation such as `e.g.` ends one early; the paragraph is always whole. A narrative that links no node page is excluded and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything.
 
 Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a narrative or a contributor page, a name that two pages carry, a page it draws that has an error).
 
@@ -1672,13 +1982,13 @@ Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a nar
     attribution mode: disallowed
     evidence anonymity (concern, draft): 2 narratives, 2 edges
       narratives (the sentence with the link is between >> and <<)
-        groups-under-a-cap-pitch [done, architecture, future]
+        groups-under-a-cap-pitch [done]
           line 12
             - [[groups-clustered-under-a-cap|The vault holds stakeholders]], and [[cap-setting|an instance setting]] caps their number.
             - The cap is set for each vault, in the vault's own configuration. The example vault sets it to 6.
             - A group is named by its role. No group stands for one identifiable person.
             - >>Reason given: the people in the data are stakeholders under the Chatham House rule, so [[anonymity|no individual is identifiable]].<<
-        notes-at-a-chatham-house-session [done, scenario, mixed]
+        notes-at-a-chatham-house-session [done]
           line 12
             - [[workshop-participants|Workshop participants]] tell stories in conversations. The work is sized for manual note-taking in Obsidian.
             - [[facilitator-analysts|Facilitators]] take the field notes. >>The setting is Chatham House rule: the people in the data are stakeholders, so [[anonymity|no individual is identifiable]].<<
@@ -1737,8 +2047,6 @@ $ uv run scat evidence anonymity --json
     {
       "name": "groups-under-a-cap-pitch",
       "status": "done",
-      "kind": "architecture",
-      "timeframe": "future",
       "tells_edge": true,
       "paragraphs": [
         {
@@ -1757,8 +2065,6 @@ $ uv run scat evidence anonymity --json
     {
       "name": "notes-at-a-chatham-house-session",
       "status": "done",
-      "kind": "scenario",
-      "timeframe": "mixed",
       "tells_edge": true,
       "paragraphs": [
         {
@@ -1852,127 +2158,12 @@ $ uv run scat evidence anonymity --json
 
 In the document, `paragraphs[].line` is the file line of the paragraph's first line, and each sentence has `start` and `end`, 0-based character offsets in `paragraph` (`end` not included), so that `paragraph[start:end]` is the sentence.
 
-## scat copy-share
-
-```text
-usage: scat copy-share [-h] [--root ROOT] [--json] [NODE]
-
-Show, for each node page, the share of its five-word runs that appear word for word in a narrative, and the narratives they come from; the most repeated pages first. A high share is a prompt to look (`scat evidence`), not a fault. NODE is a name; without it, every node page. Writes nothing.
-
-positional arguments:
-  NODE         the name of a stakeholder, concern, affordance or technology;
-               without it, every node page
-
-options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
-
-REPL: `scat_tools.copy_share()`, `scat_tools.copy_share("<node>")`
-```
-
-Shows, for each node page, how much of its text repeats a narrative, so that you can see which pages were written from one account. It prints the vault's attribution mode first, then one line for each node page, the most repeated first:
-
-- **share**: the part of the page's five-word runs that appear word for word in a narrative, from 0 to 1. A page of fewer than five words, such as a stub, has no share.
-- **from**: the narratives those runs come from, the one with most runs first. The narratives named are those whose text the page repeats, whether or not they link the node.
-
-The page's text is its `description` and its body, without an `Edges told` section. A narrative's text is its body. Case, punctuation, line breaks and table bars count for nothing, a link counts as the text it shows (its name when it shows none), and a run may cross a sentence. A narrative that links no node page is excluded: its text is not compared, and it is listed at the end, as in the other views.
-
-A high share is a prompt to look at the page, with `scat evidence <node>`, not a fault. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
-
-Exit codes: 0, or 1 for a refusal (a name that is not a node page, such as a narrative or a contributor page, a name that two pages carry, a page it draws that has an error).
-
-=== "Python"
-
-    ```python
-    scat_tools.copy_share()
-    ```
-
-    ```text
-    attribution mode: disallowed
-    copy-share: 14 node pages
-        gated-approval (affordance, done): 15 words, share 0.18; from two-branches-and-tags-pitch
-        main-and-dev-branches (technology, done): 15 words, share 0.18; from two-branches-and-tags-pitch
-        anonymity (concern, draft): 21 words, share 0.00
-        archive-tags (technology, done): 17 words, share 0.00
-        attribution (concern, draft): 11 words, share 0.00
-        cap-setting (technology, done): 16 words, share 0.00
-        facilitator-analysts (stakeholder, done): 13 words, share 0.00
-        groups-clustered-under-a-cap (affordance, done): 14 words, share 0.00
-        intent-without-drift (concern, done): 15 words, share 0.00
-        project-leads (stakeholder, done): 13 words, share 0.00
-        revert-with-history-kept (affordance, done): 18 words, share 0.00
-        workshop-participants (stakeholder, done): 10 words, share 0.00
-        reading-group (concern, stub): 0 words, no share (fewer than 5 words)
-        study-circle (concern, stub): 0 words, no share (fewer than 5 words)
-    excluded (no node page linked; link one node page to include it)
-        desk-notes-one (narrative/desk-notes-one.md)
-        desk-notes-two (narrative/desk-notes-two.md)
-    ```
-
-=== "CLI"
-
-    ```bash
-    uv run scat copy-share
-    ```
-
-    The same text.
-
-A name that is not a node page is refused, and nothing is written:
-
-```text
-$ uv run scat copy-share nobody
-refused nobody: no node has this name
-  Fix: give the name of a page (the file name without `.md`) that is a stakeholder, concern, affordance or technology
-```
-
-With `--json`:
-
-```text
-$ uv run scat copy-share gated-approval --json
-```
-
-```json
-{
-  "schema_version": 3,
-  "kind": "view",
-  "operation": "copy-share",
-  "ok": true,
-  "mode": "disallowed",
-  "pages": [
-    {
-      "name": "gated-approval",
-      "type": "affordance",
-      "status": "done",
-      "words": 15,
-      "share": 0.182,
-      "narratives": [
-        "two-branches-and-tags-pitch"
-      ]
-    }
-  ],
-  "excluded": [
-    {
-      "name": "desk-notes-one",
-      "file": "narrative/desk-notes-one.md",
-      "fix": "link one node page in the narrative (a row end or its account), then run this again"
-    },
-    {
-      "name": "desk-notes-two",
-      "file": "narrative/desk-notes-two.md",
-      "fix": "link one node page in the narrative (a row end or its account), then run this again"
-    }
-  ]
-}
-```
-
 ## scat review
 
 ```text
 usage: scat review [-h] [--root ROOT] [--json]
 
-Show where to look next: pairs of node pages of one type that may be one node (with the shared adjacent nodes, hubs marked, and the link texts coders used), and pages whose accounts tell them to different other ends, with the narratives grouped. A prompt to read, not a finding. Writes nothing.
+Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs with the most shared adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. A prompt to read, not a finding. Writes nothing.
 
 options:
   -h, --help   show this help message and exit
@@ -1983,19 +2174,14 @@ options:
 REPL: `scat_tools.review()`
 ```
 
-Shows where to look next, in two lists. It prints the vault's attribution mode first.
+Shows where to look next. It prints the vault's attribution mode first, then every pair of node pages of one type that shares a twin row or an adjacent node.
 
-**Pairs that may be one node.** Two node pages of one type are listed when any of these holds:
+- Two pages share an **adjacent node** when a node one edge away from the first is also one edge away from the second.
+- Two pages share a **twin row** when one narrative tells the same edge type between each of them and one other node.
 
-- they have two or more adjacent nodes each (the nodes one edge away), and at least half of all their adjacent nodes are shared;
-- their descriptions share at least half of their words (a word of three letters or more, without common words such as "the" or "and", counted with its repeats);
-- one narrative tells the same edge type to the same other end for both pages (a twin row), and at least half of the narratives that link either page link both.
+There is no cut-off and no score: every such pair is listed, the pairs that share most adjacent nodes first, then by name, and the count is shown beside the pair. Each pair shows its twin rows with the file and the line of the row for each page, the adjacent nodes the two pages share, and the link texts coders gave each page (`[[node|text]]` in a narrative). Link texts are shown and take no part in choosing a pair, and names and descriptions are never compared: a pair is listed for what the vault says around its pages, not for how it is worded.
 
-Each pair shows the three overlaps (`narratives`, `adjacent nodes`, `descriptions`, each from 0 to 1), each twin row with its file and the line of the row for each page, the adjacent nodes the two pages share, and the link texts coders gave each page (`[[node|text]]` in a narrative). A shared adjacent node is marked `(hub)` when it is adjacent to at least four node pages and to more than a tenth of all node pages: sharing a hub says little, so look at the shared nodes that are not marked. Link texts are shown beside the pair and take no part in choosing it, and names are never compared: a pair is listed for what the vault says around its pages, not for how its names are spelled.
-
-**Pages to re-read.** A page whose edges are told by four or more narratives, where at most three tenths of the pairs of those narratives tell the page to a common other end. The narratives are shown in groups: two are in one group when they tell the page to a common other end, directly or through others. These accounts tell the page to different other ends; read them together.
-
-Both lists are prompts to read, not findings: you decide whether two pages are one node, and whether a page needs a closer reading, and `scat evidence <node>` shows what the narratives say. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
+The list is a prompt to read, not a finding: you decide whether two pages are one node, and `scat evidence <node>` shows what the narratives say. `scat recurrence` shows how many narratives reach each page. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
 
 Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that tells no edge, a missing vault folder).
 
@@ -2007,16 +2193,13 @@ Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that
 
     ```text
     attribution mode: disallowed
-    review: 1 page pair that may be one node
-        gated-approval ~ revert-with-history-kept (affordance; done, done): may be one node: a narrative tells the same row for both (2x)
-            narratives 1.00, adjacent nodes 0.33, descriptions 0.00
+    review: 1 page pair, each sharing a twin row or an adjacent node
+        gated-approval ~ revert-with-history-kept (affordance; done, done): 1 shared adjacent node, 2 twin rows
             twin row: false-start-and-clean-restart (narrative/false-start-and-clean-restart.md lines 29 and 30) tells addressed-by with intent-without-drift
-            twin row: two-branches-and-tags-pitch (narrative/two-branches-and-tags-pitch.md lines 26 and 27) tells addressed-by with intent-without-drift
+            twin row: two-branches-and-tags-pitch (narrative/two-branches-and-tags-pitch.md lines 22 and 23) tells addressed-by with intent-without-drift
             shared adjacent nodes: intent-without-drift
             link texts for gated-approval: "Approval is a merge into main", "a gated mission"
             link texts for revert-with-history-kept: "dev is reverted to the approved state. History is kept", "reverting without losing history"
-    pages to re-read: 0
-        none
     ```
 
 === "CLI"
@@ -2040,7 +2223,7 @@ $ uv run scat review --json
   "operation": "review",
   "ok": true,
   "mode": "disallowed",
-  "proposals": [
+  "pairs": [
     {
       "type": "affordance",
       "pages": [
@@ -2063,9 +2246,14 @@ $ uv run scat review --json
           ]
         }
       ],
-      "narrative_jaccard": 1.0,
-      "adjacent_jaccard": 0.333,
-      "description_cosine": 0.0,
+      "shared": 1,
+      "shared_adjacent": [
+        {
+          "name": "intent-without-drift",
+          "type": "concern",
+          "status": "done"
+        }
+      ],
       "twin_rows": [
         {
           "narrative": "false-start-and-clean-restart",
@@ -2083,26 +2271,95 @@ $ uv run scat review --json
           "edge_type": "addressed-by",
           "other_end": "intent-without-drift",
           "lines": [
-            26,
-            27
+            22,
+            23
           ]
         }
-      ],
-      "shared_adjacent": [
-        {
-          "name": "intent-without-drift",
-          "type": "concern",
-          "status": "done",
-          "hub": false
-        }
-      ],
-      "reason": "may be one node: a narrative tells the same row for both (2x)"
+      ]
     }
   ],
-  "reread": [],
   "excluded": []
 }
 ```
+
+## scat recurrence
+
+```text
+usage: scat recurrence [-h] [--root ROOT] [--json] [--claim-type VALUE]
+                       [--kind VALUE]
+
+Show how often each node and edge recurs: for every node the number of narratives whose rows end at it and of stakeholders that reach it; for every edge the number of narratives that tell it and of stakeholders that reach its first end. A count of zero or one is marked a singleton. Writes nothing.
+
+options:
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
+
+REPL: `scat_tools.recurrence()`, `scat_tools.recurrence(claim_type="actual")`
+```
+
+Shows how often each node and edge recurs, so that you see which patterns more than one account supports and which rest on one voice.
+
+- For every node page: **narratives**, the number of narratives that have a row ending at it, and **stakeholders**, the number of stakeholders that reach it by the edges of the layered view. A stakeholder counts itself.
+- For every edge: **narratives**, the number of narratives that tell it, and **stakeholders**, the number of stakeholders that reach its first end.
+
+A count of zero or one is marked `(singleton)`: a node page no narrative has a row for has narratives 0, and a node one stakeholder alone reaches has stakeholders 1. A singleton is a place to ask whether more accounts would say the same; it is not a fault. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
+
+`--claim-type` and `--kind` limit the view to narratives with one of the values given (repeat the option for more than one); the output then says which filter it applied and names the narratives it left out. Without them no mark changes anything. The notebook in the vault template shows the same view.
+
+Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that tells no edge, a missing vault folder).
+
+=== "Python"
+
+    ```python
+    scat_tools.recurrence()
+    ```
+
+    ```text
+    recurrence: narratives and stakeholders that reach each node and edge
+      stakeholder
+        facilitator-analysts [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        project-leads [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        workshop-participants [done]: narratives 0 (singleton), stakeholders 1 (singleton)
+      concern
+        anonymity [done]: narratives 2, stakeholders 1 (singleton)
+        attribution [done]: narratives 0 (singleton), stakeholders 0 (singleton)
+        intent-without-drift [done]: narratives 2, stakeholders 1 (singleton)
+      affordance
+        gated-approval [done]: narratives 2, stakeholders 1 (singleton)
+        groups-clustered-under-a-cap [done]: narratives 2, stakeholders 1 (singleton)
+        revert-with-history-kept [done]: narratives 2, stakeholders 1 (singleton)
+      technology
+        archive-tags [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        cap-setting [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        main-and-dev-branches [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+      edges
+        holds: facilitator-analysts -> anonymity [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        holds: project-leads -> intent-without-drift [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        addressed-by: anonymity -> groups-clustered-under-a-cap [done]: narratives 2, stakeholders 1 (singleton)
+        addressed-by: intent-without-drift -> gated-approval [done]: narratives 2, stakeholders 1 (singleton)
+        addressed-by: intent-without-drift -> revert-with-history-kept [done]: narratives 2, stakeholders 1 (singleton)
+        provided-by: gated-approval -> main-and-dev-branches [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        provided-by: groups-clustered-under-a-cap -> cap-setting [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+        provided-by: revert-with-history-kept -> archive-tags [done]: narratives 1 (singleton), stakeholders 1 (singleton)
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat recurrence
+    ```
+
+    The same text.
+
+With `--json` the document has `nodes` and `edges`, and `excluded`. Each node has `name`, `type`, `status`, `narrative_count`, `stakeholder_count`, `narrative_singleton` and `stakeholder_singleton`; each edge has `type`, `from`, `to`, `status` and the same four counts and marks.
 
 ## scat attribution
 
@@ -2295,7 +2552,7 @@ $ uv run scat export-edges --out edge-tables --json
 ```text
 usage: scat guide [-h] [--root ROOT] [--json] [STAGE]
 
-Show the guide of a lifecycle stage (plan, capture, code, analyse or report), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
+Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
 
 positional arguments:
   STAGE        the stage; without it, the index
@@ -2309,7 +2566,7 @@ options:
 REPL: `scat_tools.guide()`, `scat_tools.guide("<stage>")`
 ```
 
-Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the five stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, analyse or report); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the five.
+Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the six stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse or report); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the six.
 
 The MCP server sends the same text as its resources `scat://guide/index` and `scat://guide/<stage>` (see the [MCP server reference](mcp.md#stages)), and the assistant on the IDE path reads it with this command.
 
@@ -2327,7 +2584,7 @@ Exit codes: 0, or 1 for a refusal.
     uv run scat guide analyse
     ```
 
-Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the five stages and their moves.
+Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the six stages and their moves.
 
 ## scat draw
 
@@ -2338,10 +2595,10 @@ Draw a view as an image in columns by layer. Needs the extra `draw`: `pip instal
 
 positional arguments:
   <drawing>
-    fingerprint  Draw a narrative's fingerprint: its nodes and edges in
-                 columns that follow the narrative's kind; with --candidates,
-                 the candidates dashed. Refuses where `scat fingerprint`
-                 would, and then writes nothing.
+    fingerprint  Draw a narrative's fingerprint: its nodes and edges in four
+                 columns, one per layer; with --candidates, the candidates
+                 dashed. Refuses where `scat fingerprint` would, and then
+                 writes nothing.
     layered      Draw the layered view of the narratives named by --narrative
                  or, without it, of every narrative; with --candidates, the
                  candidates dashed. Refuses where `scat layered` would, and
@@ -2357,7 +2614,7 @@ options:
 REPL: `from scat_tools import draw`, then `draw.fingerprint(...)`, `draw.layered(...)` or `draw.trace(...)`
 ```
 
-Draws a view as an image in columns, one for each layer, in layer order, labelled stakeholder, concern, affordance and technology at the top. A fingerprint drawing follows its narrative's kind: an architecture has no stakeholder column, a scenario no technology column, and a narrative with no kind has all four; a note under the drawing says which column is not drawn, why, and how many linked nodes it leaves out. The layered and trace drawings keep all four columns. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node, up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
+Draws a view as an image in columns, one for each layer, in layer order, labelled stakeholder, concern, affordance and technology at the top. Every drawing keeps all four columns, whatever a narrative's marks; `--claim-type` and `--kind` limit the drawing to narratives with one of the values given, and a note under the drawing names the filter and the narratives it left out. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node, up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
 
 Drawing needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the command refuses and says so. The same command gives the same image, byte for byte.
 
@@ -2368,24 +2625,30 @@ Exit codes: 0, or 1 for a refusal.
 ### scat draw fingerprint
 
 ```text
-usage: scat draw fingerprint [-h] [--root ROOT] [--json] [--candidates] --out
-                             FILE
+usage: scat draw fingerprint [-h] [--root ROOT] [--json] [--candidates]
+                             [--claim-type VALUE] [--kind VALUE] --out FILE
                              NARRATIVE
 
-Draw a narrative's fingerprint: its nodes and edges in columns that follow the narrative's kind; with --candidates, the candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.
+Draw a narrative's fingerprint: its nodes and edges in four columns, one per layer; with --candidates, the candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.
 
 positional arguments:
-  NARRATIVE     the narrative's name
+  NARRATIVE           the narrative's name
 
 options:
-  -h, --help    show this help message and exit
-  --root ROOT   the vault folder, the one with scat.toml (default: here)
-  --json        print the result as one JSON document (machine-interface
-                contract), nothing else
-  --candidates  also draw the candidates: pairs the account links that no row
-                joins, dashed
-  --out FILE    the image file to write, ending in `.png` or `.svg` (no
-                default)
+  -h, --help          show this help message and exit
+  --root ROOT         the vault folder, the one with scat.toml (default: here)
+  --json              print the result as one JSON document (machine-interface
+                      contract), nothing else
+  --candidates        also draw the candidates: pairs the account links that
+                      no row joins, dashed
+  --claim-type VALUE  limit the view to narratives with this claim type, one
+                      of: actual, hypothetical, unclassified; repeat it for
+                      more than one (no filter unless you give it)
+  --kind VALUE        limit the view to narratives of this kind, one of:
+                      scenario, architecture; repeat it for more than one (no
+                      filter unless you give it)
+  --out FILE          the image file to write, ending in `.png` or `.svg` (no
+                      default)
 
 REPL: `draw.fingerprint("<narrative>", candidates=True).save("<file>")`
 ```
@@ -2394,7 +2657,8 @@ REPL: `draw.fingerprint("<narrative>", candidates=True).save("<file>")`
 
 ```text
 usage: scat draw layered [-h] [--root ROOT] [--json] [--narrative NARRATIVE]
-                         [--candidates] --out FILE
+                         [--candidates] [--claim-type VALUE] [--kind VALUE]
+                         --out FILE
 
 Draw the layered view of the narratives named by --narrative or, without it, of every narrative; with --candidates, the candidates dashed. Refuses where `scat layered` would, and then writes nothing.
 
@@ -2408,6 +2672,12 @@ options:
                         include this narrative; repeat it for each narrative
   --candidates          also draw the candidates: pairs the account links that
                         no row joins, dashed
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
   --out FILE            the image file to write, ending in `.png` or `.svg`
                         (no default)
 
@@ -2440,7 +2710,7 @@ REPL: `draw.layered().save("<file>")`, `draw.layered(["<narrative>"], candidates
 
 ```text
 usage: scat draw trace [-h] [--root ROOT] [--json] [--direction DIRECTION]
-                       --out FILE
+                       [--claim-type VALUE] [--kind VALUE] --out FILE
                        NODE
 
 Draw what a node reaches: up toward the stakeholders, down toward the technologies, or both, with the node itself in its column. Refuses where `scat trace` would, and then writes nothing.
@@ -2457,6 +2727,12 @@ options:
                         interface contract), nothing else
   --direction DIRECTION
                         up, down or both (default: both)
+  --claim-type VALUE    limit the view to narratives with this claim type, one
+                        of: actual, hypothetical, unclassified; repeat it for
+                        more than one (no filter unless you give it)
+  --kind VALUE          limit the view to narratives of this kind, one of:
+                        scenario, architecture; repeat it for more than one
+                        (no filter unless you give it)
   --out FILE            the image file to write, ending in `.png` or `.svg`
                         (no default)
 

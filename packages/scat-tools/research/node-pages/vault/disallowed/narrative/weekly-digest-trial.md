@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "The weekly digest trial"
 description: "Two ways of summarising the week were tried for members who lose the thread, one posted and one emailed."
-timeframe: past
+claim_type: actual
 ---
 
 The [[ethnographers]] noticed that [[members-lose-the-thread|members lost the thread]] between feedback rounds. For one term they tried two summaries. The [[weekly-digest|weekly digest]] was posted to the forum by the [[forum-bot|forum bot]] on Sundays. The [[digest-email|digest email]] went to members' inboxes through the [[mail-relay|mail relay]] at the same hour.

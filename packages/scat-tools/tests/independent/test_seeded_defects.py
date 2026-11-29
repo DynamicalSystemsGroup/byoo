@@ -307,36 +307,36 @@ def _(v, st):
     )
 
 
-@seed("FM-TIMEFRAME-near", ALL)
+@seed("FM-CLAIMTYPE-near", ALL)
 def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe: Past")
+    v.edit(NF, "claim_type: actual", "claim_type: Actual")
     return [
         Exp(
-            "SCAT-FM-TIMEFRAME",
+            "SCAT-FM-CLAIMTYPE",
             E_,
             NF,
-            "field `timeframe`",
-            "`Past` is not a timeframe",
-            fix="change it to `timeframe: past`",
+            "field `claim_type`",
+            "`Actual` is not a claim type",
+            fix="change it to `claim_type: actual`",
         )
     ]
 
 
-@seed("FM-TIMEFRAME-list", ALL)
+@seed("FM-CLAIMTYPE-list", ALL)
 def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe: soon")
+    v.edit(NF, "claim_type: actual", "claim_type: soon")
     return [
         Exp(
-            "SCAT-FM-TIMEFRAME",
+            "SCAT-FM-CLAIMTYPE",
             E_,
             NF,
-            "field `timeframe`",
-            "`soon` is not a timeframe",
+            "field `claim_type`",
+            "`soon` is not a claim type",
             fix_has=(
                 "Fix, choose one:",
-                "`timeframe: past`",
-                "`timeframe: future`",
-                "`timeframe: mixed`",
+                "`claim_type: actual`",
+                "`claim_type: hypothetical`",
+                "`claim_type: unclassified`",
             ),
         )
     ]
@@ -344,7 +344,7 @@ def _(v, st):
 
 @seed("FM-KIND-near", ALL)
 def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe: past\nkind: Scenario")
+    v.edit(NF, "claim_type: actual", "claim_type: actual\nkind: Scenario")
     return [
         Exp(
             "SCAT-FM-KIND",
@@ -368,7 +368,7 @@ def _(v, st):
 
 @seed("FM-KIND-list", ("draft",))
 def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe: past\nkind: story")
+    v.edit(NF, "claim_type: actual", "claim_type: actual\nkind: story")
     return [
         Exp(
             "SCAT-FM-KIND",
@@ -383,7 +383,7 @@ def _(v, st):
 
 @seed("FM-KIND-empty-and-valid", ALL)
 def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe: past\nkind:")
+    v.edit(NF, "claim_type: actual", "claim_type: actual\nkind:")
     return []
 
 
@@ -622,46 +622,6 @@ def _(v, st):
     ]
 
 
-@seed("DONE-FIELD-timeframe-absent", ("done",))
-def _(v, st):
-    v.edit(NF, "timeframe: past\n", "")
-    return [
-        Exp(
-            "SCAT-FIELD",
-            E_,
-            NF,
-            "field `timeframe`",
-            "missing on a page with status: done",
-            fix_has=(
-                "add the line `timeframe: past`",
-                "add the line `timeframe: future`",
-                "add the line `timeframe: mixed`",
-                draft_cmd("saturday"),
-            ),
-        )
-    ]
-
-
-@seed("DONE-FIELD-timeframe-empty", ("done",))
-def _(v, st):
-    v.edit(NF, "timeframe: past", "timeframe:")
-    return [
-        Exp(
-            "SCAT-FIELD",
-            E_,
-            NF,
-            "field `timeframe`",
-            "missing on a page with status: done",
-            fix_has=(
-                "replace the line `timeframe:",
-                "`timeframe: past`",
-                "`timeframe: future`",
-                "`timeframe: mixed`",
-            ),
-        )
-    ]
-
-
 @seed("DONE-FIELD-silent-before-done", ("stub", "draft"))
 def _(v, st):
     v.write("concern/quick-checkout.md", page_text("concern", "Quick checkout", st, None))
@@ -694,27 +654,7 @@ def _(v, st):
     ]
 
 
-@seed("DRAFT-FIELD-timeframe", ("stub", "draft"))
-def _(v, st):
-    v.edit(NF, "timeframe: past\n", "")
-    return [
-        Exp(
-            "SCAT-FIELD",
-            W_,
-            NF,
-            "field `timeframe`",
-            "missing (required once the page is done)",
-            fix_has=(
-                "Fix, choose one before you set status: done:",
-                "`timeframe: past` (author)",
-                "`timeframe: future` (author)",
-                "`timeframe: mixed` (author)",
-            ),
-        )
-    ]
-
-
-def test_fresh_narrative_stub_gives_exactly_one_draft_field_message(make_base):
+def test_fresh_narrative_stub_gives_only_the_uncoded_message(make_base):
     v = make_base("done")
     code, doc = v.scat("stub", "fresh", "--type", "narrative")
     assert code == 0 and doc["ok"]
@@ -722,13 +662,6 @@ def test_fresh_narrative_stub_gives_exactly_one_draft_field_message(make_base):
     assert_messages(
         problems,
         [
-            Exp(
-                "SCAT-FIELD",
-                W_,
-                "narrative/fresh.md",
-                "field `timeframe`",
-                "missing (required once the page is done)",
-            ),
             Exp(
                 "SCAT-UNCODED",
                 W_,
@@ -738,6 +671,35 @@ def test_fresh_narrative_stub_gives_exactly_one_draft_field_message(make_base):
             ),
         ],
     )
+
+
+# ======================================================================================= link pages
+@seed("LINKPAGE-node-no-row-ends-at", ALL)
+def _(v, st):
+    v.write(
+        "link/saturday-volunteers.md",
+        '---\ntype: link\nnarrative: "[[saturday]]"\nnode: "[[volunteers]]"\n---\n',
+    )
+    return [
+        Exp(
+            "SCAT-LINKPAGE",
+            E_,
+            "link/saturday-volunteers.md",
+            "field `node`",
+            "`[[volunteers]]` is not an end of a row of `[[saturday]]`",
+            fix=(
+                "Fix, choose one:",
+                [
+                    (
+                        "point `node` at a node that is an end of a row of `saturday`, or record the "
+                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`), then run "
+                        "the check again"
+                    ),
+                    "delete the file link/saturday-volunteers.md: a link page is optional, and nothing needs this one",
+                ],
+            ),
+        )
+    ]
 
 
 # ======================================================================================= dangling body links
@@ -794,7 +756,7 @@ def _(v, st):
 def _(v, st):
     v.write(
         "narrative/other-day.md",
-        '---\ntype: narrative\nstatus: draft\ntitle: "Other day"\ndescription: "d"\ntimeframe: past\n---\n\n## Edges told\n\n'
+        '---\ntype: narrative\nstatus: draft\ntitle: "Other day"\ndescription: "d"\nclaim_type: actual\n---\n\n## Edges told\n\n'
         + HEADER
         + "\n"
         + SEP
@@ -811,7 +773,7 @@ def _(v, st):
     v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 2\n")
     v.write(
         "narrative/other-day.md",
-        '---\ntype: narrative\nstatus: draft\ntitle: "Other day"\ndescription: "d"\ntimeframe: past\n---\n\n## Edges told\n\n'
+        '---\ntype: narrative\nstatus: draft\ntitle: "Other day"\ndescription: "d"\nclaim_type: actual\n---\n\n## Edges told\n\n'
         + HEADER
         + "\n"
         + SEP
@@ -1105,7 +1067,7 @@ def _attr(v, mode, field, pages=("ada-quill",)):
         "scat.toml", f"attribution = '{mode}'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n"
     )
     if field:
-        v.edit(NF, "timeframe: past\n", f"timeframe: past\n{field}\n")
+        v.edit(NF, "claim_type: actual\n", f"claim_type: actual\n{field}\n")
     if mode != "disallowed":
         for name in pages:
             title = name.replace("-", " ").title()

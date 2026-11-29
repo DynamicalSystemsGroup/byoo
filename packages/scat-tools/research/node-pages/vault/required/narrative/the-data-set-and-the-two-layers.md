@@ -4,7 +4,7 @@ kind: architecture
 status: done
 title: "The data set and the two layers"
 description: "The architectural view treats a routine forget as bounded and expected, the ethnographic view records a forget that degraded the shared data set, and the sources do not say how the infrastructure should settle this."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]", "[[lab-member-b]]"]
 ---
 

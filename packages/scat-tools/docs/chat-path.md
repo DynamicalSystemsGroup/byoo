@@ -392,7 +392,7 @@ Then follow the coding loop below, one step per reply.
 If your chat offers the server's prompts (`code-a-narrative`, `explain-a-problem`, `review-before-done`,
 `draft-a-node-page`, `fill-in-node-pages`, `look-for-duplicates`), `code-a-narrative` starts the loop. `draft-a-node-page` drafts one node
 page as text in the reply for you to write into the vault, and `fill-in-node-pages` does that for each stub node page
-in turn. `look-for-duplicates` shows the possible duplicates and the merge plan for each, one at a time; you run the merge yourself.
+in turn. `look-for-duplicates` shows the pairs of pages that may be one node and the merge or rename plan for each, one at a time; you run the merge or the rename yourself.
 
 ### The coding loop, in the chat and in Obsidian
 
@@ -418,7 +418,7 @@ same is true of that copy.
 
 ### Stages
 
-A project is in one **stage** at a time: plan, capture, code, analyse or report. A stage is where the project is in its
+A project is in one **stage** at a time: plan, capture, code, synthesise, analyse or report. A stage is where the project is in its
 lifecycle. It is not a page's status (`stub`, `draft`, `done`), which changes many times inside one stage. Each stage
 offers the tools its work needs, and the server's guide for the stage says what to do in it.
 
@@ -430,7 +430,7 @@ offers the tools its work needs, and the server's guide for the stage says what 
   chat on this vault and it survives a restart of the server. A new chat does not have to be told.
 - **A refusal.** A call the stage does not offer is refused, and nothing is changed. The refusal says the tool is not
   offered in this stage, which stages offer it, and that a move is yours to say. If no stage is recorded yet, every
-  call is refused until you name one, and the refusal names the five stages. The assistant relays the refusal in full
+  call is refused until you name one, and the refusal names the six stages. The assistant relays the refusal in full
   and does not work around it. To go on, tell it which stage to move to.
 
 The server sends a short guide for each stage, and the assistant reads the one for the stage you are in. You can read

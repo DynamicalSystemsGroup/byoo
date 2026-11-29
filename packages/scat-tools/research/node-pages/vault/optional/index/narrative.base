@@ -11,7 +11,7 @@ views:
       - note.status
       - note.description
       - note.kind
-      - note.timeframe
+      - note.claim_type
     sort:
       - property: file.name
         direction: ASC

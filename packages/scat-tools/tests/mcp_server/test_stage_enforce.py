@@ -27,7 +27,7 @@ from scat_tools.mcp_server.server import build
 
 
 def test_the_samples_cover_every_tool():
-    assert set(SAMPLES) == set(UNION) and len(SAMPLES) == 19
+    assert set(SAMPLES) == set(UNION) and len(SAMPLES) == 21
 
 
 # ---- R1: no stage recorded
@@ -97,7 +97,7 @@ def test_the_lists_are_the_same_in_every_stage_and_equal_the_instances_union(lis
     }
     assert len({json.dumps(v) for v in names.values()}) == 1
     tools, prompts, resources = names[STAGES[0]]
-    assert sorted(tools) == sorted([*UNION, *STAGE_TOOLS]) and len(tools) == 21
+    assert sorted(tools) == sorted([*UNION, *STAGE_TOOLS]) and len(tools) == 23
     assert sorted(prompts) == sorted({p for s in INST["stages"].values() for p in s["prompts"]})
     assert "scat://assistant-rules" in resources
     assert "scat://guide/index" in resources
@@ -170,7 +170,7 @@ def test_the_input_schemas_are_byte_identical_before_and_after_apply(tmp_path, m
         m.setattr(stage, "apply", lambda mcp, root: None)
         before = schemas(server.build(root))
     after = schemas(build(root))
-    assert before and before == after and len(after) == 19
+    assert before and before == after and len(after) == 21
 
 
 # ---- R3: out of stage

@@ -18,9 +18,9 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **field**: One key in a page's frontmatter, such as `status` or `kind`.
 - **type**: A defined category of page, named in the page's `type` field.
 - **status**: How far a page has got: `stub` (a name), `draft` (content, incomplete) or `done` (complete and signed off by the coder).
-- **stage**: Where a project is in its lifecycle: plan, capture, code, analyse or report.
+- **stage**: Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report.
 - **transition**: A move from one stage to another, forward or backward, made on a person's word.
-- **organiser**: The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports the findings.
+- **organiser**: The person who runs the elicitation: decides its scope and policies, plans it and invites contributors, facilitates the events, gathers the field notes, codes them or asks a coder to, analyses, and reports findings.
 - **coder**: The person who owns interpretation: reads the field notes, writes and links the narratives, and signs off `done`.
 - **assistant**: An LLM, where allowed, that helps the coder and holds no authority.
 - **tool**: The program that owns conformance: it checks the vault and records only what the coder accepts.
@@ -34,15 +34,15 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **participant**: Anyone who takes part in the elicitation.
 - **consent**: The agreement of participants to what is recorded, kept and shared, settled before the first session.
 - **attribution mode**: The vault's setting for naming people: attribution required, optional or disallowed.
-- **cap**: The most nodes the plan expects in one layer of a vault, set for each layer in the caps table of `scat.toml`.
+- **cap**: The most nodes the plan expects in one layer of a vault, set per layer in the caps table of `scat.toml`.
 - **coding path**: A way of coding the field notes: by hand, in an AI IDE, in a chat, or with a local LLM.
-- **MCP server**: The program that lets a chat or an IDE assistant call the tool.
+- **MCP server**: The program that lets a chat or IDE assistant call the tool.
 
 ## Capture
 
 - **facilitating**: Running a session: drawing out what participants know while another person takes the notes.
 - **field notes**: The supplied material, in whatever form it arrives.
-- **timeframe**: Whether a narrative tells what happened (`past`), what will happen (`future`) or both (`mixed`).
+- **claim type**: What a narrative claims: something checkable (`actual`), a conjecture (`hypothetical`) or neither yet (`unclassified`, default).
 - **scenario**: A narrative with `kind` `scenario`: people doing things over time.
 - **architecture**: A narrative with `kind` `architecture`: parts put together into tools.
 
@@ -53,6 +53,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **rule**: What the check tests; a breach is reported as a problem.
 - **account**: The prose of a narrative: its text outside the `Edges told` table.
 - **link**: An Obsidian `[[...]]` reference from one page to another; never an edge by itself.
+- **link page**: An optional `link` page for one narrative's account of one node.
 - **Edges told**: The table headed `Edges told` on a `narrative` page, one row for each edge the account tells.
 - **candidate**: A pair of nodes that the account links, in adjacent layers, and that no row of the `Edges told` table joins.
 - **mismatch**: A link and an edge that disagree about the same relationship, reported with a fix.
@@ -61,6 +62,11 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **contributor page**: A page of type `contributor`, outside the four layers, naming one contributor.
 - **REPL**: Python's interactive prompt, where each command of the tool has a twin function.
 
+## Synthesise
+
+- **evidence**: The view of one node page: the narratives that link it, with the paragraph around each link.
+- **recurrence**: How many narratives, and how many stakeholders, reach each node and edge; a count of zero or one is a singleton.
+
 ## Analyse
 
 - **view**: A picture or table drawn from a vault whose check passes.
@@ -68,7 +74,6 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **edge table**: All edges of one type, between two neighbouring layers, as a table.
 - **layered view**: The fingerprints of chosen narratives together, up to the whole vault, drawn as the four layers.
 - **trace**: Following edges from one node up or down the layers.
-- **evidence**: The view of one node page: the narratives that link it, with the paragraph around each link.
 
 ## Report
 

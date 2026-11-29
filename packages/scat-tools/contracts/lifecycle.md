@@ -1,7 +1,7 @@
 # The lifecycle: stages of a SCAT project
 
 **Status.** Approved by the chief engineer (log D-186); the model is locked, and changes to it are amendments with
-his approval. WP30 builds it into the server; WP31 writes the assistant's habits to it.
+his approval (the sixth stage, `synthesise`: D-235 and D-243). WP30 builds it into the server; WP31 writes the assistant's habits to it.
 
 A SCAT project moves through **stages**: where the project is in its lifecycle. A stage names the work a person is
 doing, so the server can offer the tools that work needs, refuse the rest, and say how to move on. A record's
@@ -29,16 +29,19 @@ Two rules hold across every stage (D-178):
 
 ## 2. The instance for SCAT
 
-Five stages, from the flow's steps (`docs/flow.md`) and the organiser's work (D-168): **plan** (steps 4 to 6: set
-terms, set up, plan sessions), **capture** (step 7: facilitate and gather field notes), **code** (step 8, including the
-views that inform it, D-178), **analyse** (step 9: read the views and write findings, with no change to narrative, node
-or contributor pages) and **report** (step 10 and reporting findings). Steps 1 to 3 (discover, try, decide) come before
+Six stages, from the flow's steps (`docs/flow.md`) and the organiser's work (D-168): **plan** (steps 4 to 6: set
+terms, set up, plan sessions), **capture** (step 7: facilitate and gather field notes), **code** (step 8, per
+narrative, including the views that inform it, D-178), **synthesise** (step 8, across narratives: consolidate the
+codes, D-235), **analyse** (step 9: read the views and write findings, with no change to narrative, node or
+contributor pages) and **report** (step 10 and reporting findings). Steps 1 to 3 (discover, try, decide) come before
 the project and are not stages. Step 4 often happens before the vault exists; it is still plan's work, and the vault
-records the stage from step 5 on. The solo trial (steps 5, 2, 8) is plan then code, with no capture.
+records the stage from step 5 on. The solo trial (steps 5, 2, 8) is plan then code, with no
+capture. `code` stays per narrative; `synthesise` is where a code is merged, renamed or defined across narratives;
+`analyse` reads and changes nothing (D-178).
 
 The data below is the instance. The consistency test (`tests/contracts/test_lifecycle.py`) and WP30 read it, so the
-document and the code cannot drift. Tool and prompt names are the server's (19 tools after WP33, which folded the
-drawing tools into `fingerprint`, `layered` and `trace`). "Writes" in a stage means changing narrative, node or
+document and the code cannot drift. Tool and prompt names are the server's (WP33 folded the drawing tools into
+`fingerprint`, `layered` and `trace`). "Writes" in a stage means changing narrative, node or
 contributor pages; view files and exports are not.
 
 ```yaml lifecycle
@@ -78,9 +81,9 @@ stages:
       - output: narrative pages (the account and its links)
         produced_by: the coder in Obsidian, or the assistant proposing text the coder accepts
         review: the coder reads each first version of the account against the field notes and revises it before any node or edge is taken from it
-      - output: node pages and their descriptions
-        produced_by: stub, stub_links, merge; the descriptions by the coder, or offered by the assistant
-        review: the coder reads each page; an offered description is accepted, edited or declined by the coder
+      - output: stub node pages for the nodes a narrative names
+        produced_by: stub, stub_links
+        review: the coder reads each page; the descriptions and any consolidation wait for synthesise
       - output: rows of a narrative's Edges told table
         produced_by: record_edge, remove_edge
         review: the coder reads each proposed row against the account; the tool records only rows the coder accepts
@@ -88,22 +91,41 @@ stages:
         produced_by: set_status (done is the coder's, in Obsidian)
         review: the coder sets done; the server refuses to set it
       - output: drawings and tables of the views
-        produced_by: fingerprint, edge_table, layered, trace, evidence, review, attribution
+        produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution
         review: the coder reads them and decides what to revise
-    tools: [check, status, set_status, stub, stub_links, record_edge, remove_edge, merge, split_plan, index, fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution]
-    prompts: [code-a-narrative, explain-a-problem, review-before-done, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
-    skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, At the end of a session, Norms]
+    tools: [check, status, set_status, stub, stub_links, record_edge, remove_edge, link_page, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution]
+    prompts: [code-a-narrative, explain-a-problem, review-before-done]
+    skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, At the end of a session, Norms]
+  synthesise:
+    work: Consolidate the codes across narratives (review, where-used, merge, rename, drafting node-page definitions), seeing what looks different and is structurally the same, and the reverse; each narrative stays as it was coded.
+    required_inputs: [every narrative coded, a conformant vault]
+    allowed_outputs:
+      - output: merged and renamed node pages
+        produced_by: merge, rename
+        review: the coder reads the plan the tool shows, then runs the merge or the rename; the assistant never applies one
+      - output: node pages' descriptions
+        produced_by: the coder, or offered by the assistant from the evidence view
+        review: the coder reads each against the narratives it cites; an offered one is accepted, edited or declined
+      - output: optional link pages
+        produced_by: link_page; the coder writes in them
+        review: the coder reads each against its narrative
+      - output: lists of where codes recur and what may be one
+        produced_by: where_used, review, evidence, recurrence
+        review: the coder reads them as prompts to look; that two pages are one node is the coder's finding
+    tools: [check, status, merge, rename, where_used, link_page, review, evidence, recurrence]
+    prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
+    skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]
   analyse:
     work: Read the views of the whole knowledge graph and write findings from them; narrative, node and contributor pages are not changed.
     required_inputs: [a conformant vault]
     allowed_outputs:
       - output: drawings, tables and exports of the views
-        produced_by: fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution, export_edges
-        review: the organiser reads them; a doubt about the coding sends the work back to code
+        produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges
+        review: the organiser reads them; a doubt about one narrative's coding sends the work back to code, and codes that should be consolidated send it back to synthesise
       - output: findings written from the views
         produced_by: the organiser, or the assistant proposing text in chat that the organiser accepts
         review: the organiser reads each finding against the views and the narratives it cites, and revises it
-    tools: [check, status, fingerprint, edge_table, layered, trace, evidence, copy_share, review, attribution, export_edges]
+    tools: [check, status, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges]
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   report:
@@ -131,14 +153,17 @@ transitions:
   - {id: L2, from: plan, to: capture, dir: forward, trigger: the sessions are planned, predicate: {kind: person, says: the organiser says the sessions are planned}, decides: organiser}
   - {id: L3, from: plan, to: code, dir: forward, trigger: "field notes already exist (solo trial, or notes from elsewhere)", predicate: {kind: person, says: field notes are ready}, decides: organiser}
   - {id: L4, from: capture, to: code, dir: forward, trigger: field notes are gathered, predicate: {kind: person, says: field notes are ready}, decides: organiser}
-  - {id: L5, from: code, to: analyse, dir: forward, trigger: the narratives are coded, predicate: {kind: detect, check: every narrative is done and the whole-vault check has no errors}, decides: coder}
-  - {id: L6, from: analyse, to: code, dir: backward, trigger: reading the views shows something to revisit, predicate: {kind: person, says: the coder names what to revisit}, decides: coder}
-  - {id: L7, from: code, to: plan, dir: backward, trigger: "the cap refuses a new stakeholder, or the attribution mode or the terms must change", predicate: {kind: person, says: the organiser says the plan or the terms change}, decides: organiser}
+  - {id: L5, from: code, to: synthesise, dir: forward, trigger: the narratives are coded, predicate: {kind: detect, check: every narrative is done and the whole-vault check has no errors}, decides: coder}
+  - {id: L6, from: analyse, to: code, dir: backward, trigger: reading the views casts doubt on how one narrative was coded, predicate: {kind: person, says: the coder names the narrative to revisit}, decides: coder}
+  - {id: L7, from: code, to: plan, dir: backward, trigger: "a cap warning shows the plan's scale is off, or the attribution mode or the terms must change", predicate: {kind: person, says: the organiser says the plan or the terms change}, decides: organiser}
   - {id: L8, from: code, to: capture, dir: backward, trigger: more field notes are needed, predicate: {kind: person, says: the coder asks for more notes}, decides: organiser}
   - {id: L9, from: analyse, to: report, dir: forward, trigger: findings are ready, predicate: {kind: person, says: the organiser says the findings are ready}, decides: organiser}
   - {id: L10, from: report, to: code, dir: backward, trigger: work continues after a hand-over, predicate: {kind: person, says: the coder reopens the work}, decides: coder}
   - {id: L11, from: report, to: analyse, dir: backward, trigger: a finding needs another reading of the views, predicate: {kind: person, says: the organiser names the finding}, decides: organiser}
   - {id: L12, from: capture, to: plan, dir: backward, trigger: a session or the stakeholders must be re-planned, predicate: {kind: person, says: the organiser re-plans}, decides: organiser}
+  - {id: L13, from: synthesise, to: analyse, dir: forward, trigger: the codes are consolidated, predicate: {kind: person, says: the coder says the codes are consolidated}, decides: coder}
+  - {id: L14, from: synthesise, to: code, dir: backward, trigger: a narrative must be recoded, predicate: {kind: person, says: the coder names the narrative to recode}, decides: coder}
+  - {id: L15, from: analyse, to: synthesise, dir: backward, trigger: reading the views shows codes to consolidate, predicate: {kind: person, says: the coder names the codes to consolidate}, decides: coder}
 ```
 
 ```mermaid
@@ -147,12 +172,13 @@ stateDiagram-v2
     unknown --> plan: L1 person
     unknown --> capture: L1 person
     unknown --> code: L1 person
+    unknown --> synthesise: L1 person
     unknown --> analyse: L1 person
     unknown --> report: L1 person
     plan --> capture: L2 person
     plan --> code: L3 person
     capture --> code: L4 person
-    code --> analyse: L5 detect
+    code --> synthesise: L5 detect
     analyse --> code: L6 person
     code --> plan: L7 person
     code --> capture: L8 person
@@ -160,6 +186,9 @@ stateDiagram-v2
     report --> code: L10 person
     report --> analyse: L11 person
     capture --> plan: L12 person
+    synthesise --> analyse: L13 person
+    synthesise --> code: L14 person
+    analyse --> synthesise: L15 person
 ```
 
 The diagram is generated from the data; the consistency test fails if they differ.
@@ -175,10 +204,10 @@ findings on how a tool asks the person.
 | Where it lives, how it travels (Q2, Q10) | **Stored in the vault**, in `lifecycle.toml` at the vault root (`stage` and `set_by`), read by the server on every request. Requests carry nothing. | Works the same in Claude and inference.coop and survives restarts; git keeps every move. No header is needed: Claude accepts only approved header names and inference.coop has no slot (T5). Nothing varies by connection, which the 2026-07-28 spec forbids (per RS5's reading and the ACE's re-read of its tools page). |
 | Tool list (Q3) | **A stable list** of every tool; the stage is enforced by refusal. Each tool's description names its stages. | Claude never re-lists tools within a conversation (T2); refusals were relayed in full by both clients (T3). The same 2026-07-28 reading forbids a list that varies as a side effect of a call. |
 | One server or a router (Q4) | **One server**, as deployed today. | The router added code and failure modes for no client-side gain under a stable list (RS5 Q4; T8). |
-| Granularity (Q6) | **Five project stages**; the coding loop's activities and the assistant's modes live inside code, not as stages. | RS5 G:1 and G:2: steps 1 to 3 have no tool; the loop's activities share one tool set. |
+| Granularity (Q6) | **Six project stages**; the coding loop's activities and the assistant's modes live inside code, not as stages. | RS5 G:1 and G:2: steps 1 to 3 have no tool; the loop's activities share one tool set. |
 | Who triggers a move (Q7) | Only a person, through `set_stage`; detect predicates only advise. | D-178: stages are the person's work; RS5 E:14 to 17 are the person's word. |
 | Stage and status (Q9) | **Independent machines**; a predicate may count statuses. | D-177; RS5 E:9 (`done` is the coder's attestation). |
-| Unknown stage (Q5) | Every call except the stage tools returns a **normal result** asking for the stage: it names the five stages, one line each, and says the person decides. Nothing is changed. | Both clients relayed it and asked the coder (T4). `isError` adds nothing: inference.coop drops it, Claude shows "Failed". |
+| Unknown stage (Q5) | Every call except the stage tools returns a **normal result** asking for the stage: it names the six stages, one line each, and says the person decides. Nothing is changed. | Both clients relayed it and asked the coder (T4). `isError` adds nothing: inference.coop drops it, Claude shows "Failed". |
 | Out-of-stage call (Q5) | A **normal result**: the tool is not offered in this stage, the stages that offer it, and that a move is the person's say-so. Nothing is changed. | T3 in both clients. |
 | Moving (Q11) | `set_stage(to, by)`. **`by`** names who made the call, as the person gave it; it is a signature slot written by the assistant, not proof of consent (D-179). The assistant calls `set_stage` only after the person says so. Without `by` the call is refused and nothing is written: the person says so and gives the name to sign with. A move with no listed transition is refused, naming the stage's exits. A failed detect predicate is reported and does not block. | D-179 defers stronger proof (C17). Elicitation, as tried, did not show the person a question (T7); RS7 studies how a tool should ask. |
 | Prompts and resources (Q8) | Listed unscoped; each prompt's description names its stages. | Same reason as the tool list. |
@@ -190,10 +219,16 @@ the assistant "what stage are we in?" and gets that answer. The assistant reads 
 stage, with its skill sections) and offers only the stage's work; a call outside it gets the refusal, which the
 assistant relays. A reviewer reads `lifecycle.toml`'s history in git to see every move and who it names.
 
-**Worked example (L7).** In code, `stub` refuses a new stakeholder because the vault holds its cap of stakeholders. The refusal
-says the cap is met. The coder tells the assistant to move to plan; the assistant calls `set_stage(to="plan", by="<the
-name the coder gave>")`. In plan the setup person raises the cap in `scat.toml`, or the organiser decides to link an
-existing stakeholder instead, and the organiser moves the project back to code.
+**Worked example (L7).** In code, `check` warns that the vault is over its cap of stakeholders: the plan's scale is
+off. The coder tells the assistant to move to plan; the assistant calls `set_stage(to="plan", by="<the name the coder
+gave>")`. In plan the setup person raises the cap in `scat.toml`, or the organiser decides to link an existing
+stakeholder instead, and the organiser moves the project back to code. The cap never refuses a command; the move is
+the organiser's choice.
+
+**Worked example (L5, L13).** The last narrative is set to `done` and the whole-vault check is clean, so the server
+says the move to `synthesise` is open (L5). The coder merges two node pages and renames a third; then says the codes
+are consolidated, and `set_stage(to="analyse", by=...)` moves the project (L13). A reading of the views that shows two
+more codes to consolidate sends it back (L15); a doubt about one narrative's coding sends it to `code` (L6).
 
 **Risks for WP30.** `lifecycle.toml` is one file for the whole project, so every chat and every clone sees the same
 stage; that is intended (D-177), but two people moving the stage in two clones can conflict in git, and `check` must

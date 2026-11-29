@@ -60,7 +60,7 @@ def test_only_warnings_at_done_do_not_block(make_base):
             "Quiet",
             "draft",
             "A quiet day.",
-            extra="timeframe: past",
+            extra="claim_type: actual",
             body="Nothing here links a page.",
         ),
     )

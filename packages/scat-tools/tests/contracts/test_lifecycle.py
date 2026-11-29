@@ -18,16 +18,58 @@ DOC = ROOT / "contracts" / "lifecycle.md"
 SKILL = ROOT / "skills" / "scat-coding" / "SKILL.md"
 sys.path.insert(0, str(ROOT / "tests" / "mcp_server"))
 
-ROLES = {"organiser", "coder", "setup person"}
+ROLES_PAGE = ROOT / "docs" / "roles.md"
 DIRS = {"start", "forward", "backward"}
 # Tools that change narrative, node or contributor pages; a stage whose work does not edit lists none of them (D-178).
-WRITERS = {"set_status", "stub", "stub_links", "record_edge", "remove_edge", "merge", "split_plan"}
+WRITERS = {
+    "set_status",
+    "stub",
+    "stub_links",
+    "record_edge",
+    "remove_edge",
+    "merge",
+    "rename",
+    "link_page",
+}
 NO_EDIT_STAGES = {"capture", "analyse", "report"}
-STAGES = {"plan", "capture", "code", "analyse", "report"}
+STAGES = ["plan", "capture", "code", "synthesise", "analyse", "report"]
 GLOSSARY = ROOT / "GLOSSARY.md"
 TERMS = ROOT / "docs" / "reference" / "terms.md"
 # The backward moves WP29-G2 requires: Analyse to Code, and Code to Plan (L7, on the organiser's word).
-REQUIRED_BACKWARD = {("analyse", "code"), ("code", "plan")}
+REQUIRED_BACKWARD = {
+    ("analyse", "code"),
+    ("code", "plan"),
+    ("synthesise", "code"),
+    ("analyse", "synthesise"),
+}
+# The moves around `synthesise` and who decides each (D-243): code to analyse is dropped.
+MOVES = {
+    ("code", "synthesise"): ("L5", "detect", "coder"),
+    ("synthesise", "analyse"): ("L13", "person", "coder"),
+    ("synthesise", "code"): ("L14", "person", "coder"),
+    ("analyse", "synthesise"): ("L15", "person", "coder"),
+    ("analyse", "code"): ("L6", "person", "coder"),
+}
+SYNTHESISE_TOOLS = {
+    "check",
+    "status",
+    "merge",
+    "rename",
+    "where_used",
+    "link_page",
+    "review",
+    "evidence",
+    "recurrence",
+}
+# Prose that must not survive in any file a person reads (the model has six stages).
+FIVE = re.compile(r"\b(five|5)[- ]stages?\b|stages? (one|1) to (five|5)", re.IGNORECASE)
+READ_BY_PEOPLE = ("docs", "contracts", "src", "skills", "README.md", "GLOSSARY.md", "glossary.yml")
+
+
+def roles() -> set[str]:
+    """The role names on the roles page: its `###` headings, lower case."""
+    text = ROLES_PAGE.read_text(encoding="utf-8")
+    return {h.lower() for h in re.findall(r"^### (.+)$", text, re.MULTILINE)}
 
 
 def instance() -> dict:
@@ -93,7 +135,7 @@ def test_every_tool_and_prompt_belongs_to_a_stage(server_names):
 
 def test_every_stage_lists_its_parts_and_a_review_loop_per_output():
     data = instance()
-    assert set(data["stages"]) == STAGES
+    assert list(data["stages"]) == STAGES
     for name, stage in data["stages"].items():
         for key in (
             "work",
@@ -133,7 +175,7 @@ def test_every_transition_names_trigger_predicate_and_who_decides():
     stages = set(data["stages"]) | {"unknown"}
     for t in data["transitions"]:
         assert t["from"] in stages and (t["to"] in stages or t["to"] == "any"), t
-        assert t["dir"] in DIRS and t["trigger"] and t["decides"] in ROLES, t
+        assert t["dir"] in DIRS and t["trigger"] and t["decides"] in roles(), t
         p = t["predicate"]
         assert p["kind"] in {"detect", "person"}, t
         if p["kind"] == "detect":
@@ -195,3 +237,70 @@ def test_no_value_is_split_by_a_comma():
         for key in ("required_inputs", "tools", "prompts", "skill_sections"):
             for item in stage[key]:
                 assert item.count("(") == item.count(")"), (name, key, item)
+
+
+def test_the_moves_around_synthesise_are_those_the_chief_engineer_settled():
+    by_pair = {(t["from"], t["to"]): t for t in instance()["transitions"]}
+    for pair, (ident, kind, who) in MOVES.items():
+        t = by_pair[pair]
+        assert (t["id"], t["predicate"]["kind"], t["decides"]) == (ident, kind, who), pair
+    assert ("code", "analyse") not in by_pair
+    into_out = {p for p in by_pair if "synthesise" in p}
+    assert into_out == {p for p in MOVES if "synthesise" in p}
+    assert by_pair[("code", "synthesise")]["predicate"]["check"].startswith(
+        "every narrative is done"
+    )
+
+
+def test_the_cap_move_is_triggered_by_a_warning_not_a_refusal():
+    (l7,) = [t for t in instance()["transitions"] if t["id"] == "L7"]
+    assert "cap warning" in l7["trigger"] and "refuses" not in l7["trigger"]
+
+
+def test_synthesise_offers_the_consolidating_tools_and_code_and_analyse_do_not():
+    stages = instance()["stages"]
+    assert set(stages["synthesise"]["tools"]) == SYNTHESISE_TOOLS
+    assert {"draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"} <= set(
+        stages["synthesise"]["prompts"]
+    )
+    for gone in ("merge", "rename", "where_used"):
+        assert gone not in stages["code"]["tools"], gone
+    for gone in ("draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"):
+        assert gone not in stages["code"]["prompts"], gone
+    for gone in (
+        "Offering a description",
+        "Drafting a node page",
+        "Possible duplicates and merging",
+    ):
+        assert gone not in stages["code"]["skill_sections"], gone
+        assert gone in stages["synthesise"]["skill_sections"], gone
+    assert not {
+        "merge",
+        "rename",
+        "stub",
+        "stub_links",
+        "record_edge",
+        "remove_edge",
+        "set_status",
+    } & set(stages["analyse"]["tools"])
+    assert "recurrence" in stages["analyse"]["tools"]
+
+
+def test_the_roles_page_lists_the_stages_in_the_data_order():
+    text = ROLES_PAGE.read_text(encoding="utf-8")
+    head = re.search(r"^\| Activity \| (.+) \|$", text, re.MULTILINE).group(1)
+    assert [c.strip().lower() for c in head.split("|")] == STAGES
+
+
+def test_no_page_says_five_stages():
+    hits = []
+    for top in READ_BY_PEOPLE:
+        path = ROOT / top
+        files = [path] if path.is_file() else [f for f in path.rglob("*") if f.is_file()]
+        for f in files:
+            if f.suffix not in {".md", ".py", ".yml", ".toml", ".json"}:
+                continue
+            for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+                if FIVE.search(line):
+                    hits.append(f"{f.relative_to(ROOT)}:{n}")
+    assert not hits, hits

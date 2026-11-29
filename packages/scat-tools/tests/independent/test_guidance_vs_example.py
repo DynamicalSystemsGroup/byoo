@@ -129,7 +129,7 @@ def test_the_contracts_example_table_is_conformant_under_the_contracts_own_rules
     v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n")
     v.write(
         "narrative/example.md",
-        '---\ntype: narrative\nstatus: draft\ntitle: "Example"\ndescription: "d"\ntimeframe: past\n---\n\n'
+        '---\ntype: narrative\nstatus: draft\ntitle: "Example"\ndescription: "d"\nclaim_type: actual\n---\n\n'
         + tables[0],
     )
     code, doc = v.scat("stub-links")
@@ -147,7 +147,7 @@ def test_the_contracts_example_stub_is_what_stub_links_writes(tmp_path):
     v.write("scat.toml", "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n")
     v.write(
         "narrative/example.md",
-        '---\ntype: narrative\nstatus: draft\ntitle: "Example"\ndescription: "d"\ntimeframe: past\n---\n\n'
+        '---\ntype: narrative\nstatus: draft\ntitle: "Example"\ndescription: "d"\nclaim_type: actual\n---\n\n'
         "## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n"
         "| [[safety-briefing]] | is provided by | [[booking-app]] | |\n",
     )

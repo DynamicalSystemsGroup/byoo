@@ -173,7 +173,7 @@ def narrative_text(
         f"status: {status}\n"
         'title: "Saturday at the desk"\n'
         'description: "A Saturday at the lending desk."\n'
-        "timeframe: past\n---\n\n"
+        "claim_type: actual\n---\n\n"
         f"{body}\n\n## Edges told\n\n"
         "| from | type | to | note |\n|---|---|---|---|\n" + "\n".join(rows) + "\n"
     )
@@ -302,7 +302,7 @@ BARE_FIELDS = {
     "type",
     "status",
     "kind",
-    "timeframe",
+    "claim_type",
 }  # page contracts 1: written bare; title and description quoted
 
 

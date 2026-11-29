@@ -15,7 +15,8 @@ def test_one_base_per_type_in_the_ontologys_order():
     assert set(TYPES) == set(TBOX.page_types) - {
         "index",
         "contributor",
-    }  # a contributor page has no Base
+        "link",
+    }  # a contributor page and a link page have no Base
 
 
 def test_index_creates_every_base_in_a_vault_with_none(make_vault, snap, diff):
@@ -42,7 +43,7 @@ def test_base_text_is_lf_with_one_final_newline_and_the_columns_of_the_contract(
         '    - note.type == "concern"\n' in text
     )  # Obsidian's own form: no quotes where YAML needs none
     n = base_text("narrative", "templates")
-    assert n.index("- description") < n.index("- kind") < n.index("- timeframe")
+    assert n.index("- description") < n.index("- kind") < n.index("- claim_type")
     assert "name: Technologies\n" in base_text("technology", "templates")
 
 

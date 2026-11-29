@@ -24,7 +24,7 @@ address and refuses to start on any other.
 
 ## Tools
 
-Twenty-one tools. Nineteen are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings)).
+Twenty-three tools. Twenty-one are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings)).
 
 | Tool | What it does |
 |---|---|
@@ -35,16 +35,18 @@ Twenty-one tools. Nineteen are the operations; `which_stage` and `set_stage` are
 | `stub_links` | Create the node pages that links name and the vault lacks. |
 | `record_edge` | Record an edge by adding its row to each narrative that tells it. |
 | `remove_edge` | Remove an edge by deleting its rows from the narratives that tell it. |
-| `merge` | Show the plan of folding node page `a` into node page `b`, two pages of one type: the files that would change, the links that would be rewritten, the `done` narratives whose text would change, or why it is refused. Writes nothing. Applying a merge (`plan` false) is refused, and the refusal names the coder's command, `scat merge a b`. |
-| `split_plan` | Show what must be re-linked to split node page `a`: the narratives that link it, with every link and every `Edges told` row that names it. Lists no contributor page. Writes nothing. |
+| `merge` | Show the plan of making node page `a` into node page `b`, two pages of one type, one node: the files that would change, the links that would be rewritten, the `done` narratives whose text would change, or why it is refused. A merge moves no text. Writes nothing. Applying a merge (`plan` false) is refused, and the refusal names the coder's command, `scat merge a b`. |
+| `rename` | Show the plan of giving node page `a` the new name `c`: the page that would move, the links and table rows that would be rewritten, the `done` narratives whose text would change, or why it is refused (a name that is taken is a merge). Writes nothing. Applying a rename (`plan` false) is refused, and the refusal names the coder's command, `scat rename a c`. |
+| `where_used` | Show where node page `a` is used: the narratives and node pages that link it, with every link and every `Edges told` row that names it, and its link pages. Lists no contributor page. Writes nothing. |
+| `link_page` | Create the optional link page for one `narrative`'s account of one `node`: a page with the two links and an empty body, which you write in. Nothing requires one. Refused when the node is no end of a row of the narrative. |
 | `index` | Write the index page of each type that has none. |
 | `fingerprint` | View: a narrative's fingerprint, or every narrative's. Takes `output` (`table`, `plot` or `both`) and `format` (`png` or `svg`). |
 | `edge_table` | View: every edge of one type, with the narratives that tell it. |
 | `layered` | View: the layered view of some narratives, or all. Takes `candidates` (also the candidates; default false), `output` and `format`. The document lists the orphans (node pages no row tells) and, with `candidates`, the candidates. |
 | `trace` | View: follow edges up, down or both from a node. Takes `output` and `format`. |
 | `evidence` | View: one node page's narratives with the paragraph around each link, its edges with the narratives that tell them, and its adjacent nodes. Reads no `attributed_to` and lists no contributor page. |
-| `copy_share` | View: for each node page (or the one `node` named), the share of its text that repeats a narrative word for word, and the narratives it comes from, the most repeated first. The narratives named are those whose text the page repeats, whether or not they link the node. Reads no `attributed_to` and lists no contributor page. |
-| `review` | View: pairs of node pages of one type that may be one node (overlaps, twin rows, shared adjacent nodes with hubs marked, link texts), and pages whose accounts tell them to different other ends, with the narratives grouped. A prompt to read, not a finding. Reads no `attributed_to` and lists no contributor page. |
+| `review` | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first, each with the count, the twin rows, the shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
+| `recurrence` | View: how many narratives and how many stakeholders reach each node and edge, a count of zero or one marked a singleton. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `attribution` | View: the narratives by contributor, and the narratives that name none. Refused where the attribution mode is `disallowed`. |
 | `export_edges` | Write the three edge tables as CSV and Markdown into `views/`. |
 | `which_stage` | Show the project's stage, who set it, the stage's work, tools and prompts, and each move out of it with whether its predicate holds now. Works in every stage. Writes nothing. |
@@ -81,7 +83,7 @@ Six prompts, each citing `contracts/assistant.md`:
 | `review-before-done` | A review of a narrative before the coder sets `done`. |
 | `draft-a-node-page` | A draft of one node page as text in the reply, from the evidence view, across the narratives and citing them. You write it into the vault and set `done`. |
 | `fill-in-node-pages` | The same for each stub node page in turn, one page per step, each handed back to you before the next. |
-| `look-for-duplicates` | The possible duplicates and pages to re-read from `review`, one proposal per step, with the merge plan shown. You run the merge yourself, and each step is handed back to you. |
+| `look-for-duplicates` | The pairs of pages that may be one node, from `review`, one proposal per step, with the merge or rename plan shown. You run the merge or the rename yourself, and each step is handed back to you. |
 
 Each prompt's description also ends with the stages it belongs to. The prompt list is stable too, and a prompt is never refused.
 
@@ -90,20 +92,20 @@ The server offers these resources, all as text:
 | Resource | What it gives |
 |---|---|
 | `scat://assistant-rules` | The assistant's rules. |
-| `scat://guide/index` | The five stages, one line each, and every move between them. |
-| `scat://guide/<stage>` | One stage's guide, for `plan`, `capture`, `code`, `analyse` or `report`. |
+| `scat://guide/index` | The six stages, one line each, and every move between them. |
+| `scat://guide/<stage>` | One stage's guide, for `plan`, `capture`, `code`, `synthesise`, `analyse` or `report`. |
 
 The guide resources carry the same text as `scat guide` and `scat_tools.guide()`. The server also sends the index as its instructions when a client connects.
 
 ## Stages
 
-A project is in one stage at a time: `plan`, `capture`, `code`, `analyse` or `report`. A stage is where the project is in its lifecycle; it is not a page's status, and neither sets the other. The stage is kept for the whole vault, so it is the same in every chat and after a restart.
+A project is in one stage at a time: `plan`, `capture`, `code`, `synthesise`, `analyse` or `report`. A stage is where the project is in its lifecycle; it is not a page's status, and neither sets the other. The stage is kept for the whole vault, so it is the same in every chat and after a restart.
 
-- **`lifecycle.toml`**, at the vault's root, holds `stage` and `set_by`; git keeps when. The server reads it afresh on every call. `set_stage` is the only writer, and it rewrites the file with these keys only: any other key or comment in it is not kept. `scat check` and `scat status` ignore the file.
-- **No stage recorded.** The file is missing, has no `stage`, names something that is not one of the five stages, or cannot be read. Every tool except the two stage tools is refused, and the refusal names the five stages and says the person decides which one.
+- **`lifecycle.toml`**, at the vault's root, holds `stage` and `set_by`; git keeps when. The server reads it afresh on every call. `set_stage` is the only writer, and it rewrites the file with these keys only: any other key or comment in it is not kept. The `scat` command reads the same file and holds the stage at the same strength: it refuses a command the stage does not offer, with the same refusal and nothing written, and `scat which-stage` and `scat set-stage` do what the two tools do (see the [CLI reference](cli.md#scat-which-stage)). `scat check` and `scat status` are offered in every stage. The Python functions do not look at the stage.
+- **No stage recorded.** The file is missing, has no `stage`, names something that is not one of the six stages, or cannot be read. Every tool except the two stage tools is refused, and the refusal names the six stages and says the person decides which one.
 - **A call the stage does not offer.** The tool is refused, nothing runs and nothing is written. The refusal says the tool is not offered in this stage, names the stages that offer it, and says a move is the person's say-so.
 - **`which_stage`** works in every stage. For each move out of the stage it gives the trigger, who decides, and whether the move's predicate holds now. A predicate the server can read from the vault (every narrative is `done` and the check has no errors) only advises. A predicate that only a person can say is shown as words.
-- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Without `by` (missing, empty or blank) the call is refused and nothing is written: the person says so and gives the name to sign with. A stage that is not one of the five, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
+- **`set_stage(to, by)`** records a move after the person has said so. `by` is the name the person gave; it is a signature, not proof of consent. Without `by` (missing, empty or blank) the call is refused and nothing is written: the person says so and gives the name to sign with. A stage that is not one of the six, the stage the project is already in, or a move the model does not list is refused, and the refusal names the stage's exits. A move whose predicate is read from the vault and does not hold is made and carries an advisory line; it is not blocked. From no stage, any stage may be named. An argument of the wrong type, such as a number for `to` or `by`, is rejected by the SDK's own argument check as an error result, like any other tool's.
 
 The assistant never moves the stage itself. See [The chat path](../chat-path.md#stages) for how a coder uses this.
 

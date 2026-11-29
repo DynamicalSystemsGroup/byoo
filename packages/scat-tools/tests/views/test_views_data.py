@@ -57,7 +57,6 @@ def test_fingerprint_of_a_narrative_with_edges_and_a_candidate(vault):
     assert d["narratives"] == [
         {
             "name": "dry",
-            "kind": "scenario",
             "status": "draft",
             "nodes": [FARMERS, TOWNS, WATER, SENSOR, PROBE],
             "edges": [F_WATER, W_SENSOR, S_PROBE],
@@ -72,7 +71,6 @@ def test_fingerprint_of_a_narrative_with_no_edges(vault):
     assert d["narratives"] == [
         {
             "name": "empty",
-            "kind": None,
             "status": "draft",
             "nodes": [FARMERS],
             "edges": [],
@@ -98,7 +96,7 @@ def test_an_edge_told_by_two_narratives_is_in_both_fingerprints(vault):
     assert wet["nodes"] == [FARMERS, WATER, ALERT]
     assert wet["edges"] == [F_WATER, W_ALERT]
     assert wet["candidates"] == []
-    assert wet["kind"] == "architecture" and wet["status"] == "stub"
+    assert wet["status"] == "stub" and "kind" not in wet
 
 
 def test_fingerprint_of_every_narrative_in_path_order(vault):
@@ -113,7 +111,7 @@ def test_fingerprint_of_every_narrative_in_path_order(vault):
 def test_fingerprint_text_groups_by_layer(vault):
     text = str(scat_tools.fingerprint("dry", candidates=True, root=vault))
     assert text == lines(
-        "fingerprint dry (scenario, draft)",
+        "fingerprint dry (draft)",
         "  stakeholder",
         "    farmers [draft]",
         "    towns [stub]",

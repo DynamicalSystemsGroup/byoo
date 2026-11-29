@@ -20,20 +20,26 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   field notes the coder gave it.
 - **A2.** The assistant MAY propose which nodes and links an account names, as a list the coder confirms or changes.
 - **A3.** The assistant MAY call the tool's operations: check, status, stub, stub links, record an edge, remove an edge.
-- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, copy-share, review) and report what they return.
+- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
 - **A16.** The assistant MAY draft one node page, as text in the reply for the coder to read and edit, from the evidence
   view, across the narratives that link the node and citing them.
-- **A18.** The assistant MAY show a merge plan: call `merge` with plan true or `split_plan`, and report what they
-  return, for the coder to read.
+- **A18.** The assistant MAY show a merge or a rename plan: call `merge` or `rename` with plan true, or `where_used`,
+  and report what they return, for the coder to read.
+- **A21.** The assistant SHOULD say where a note the coder wants to keep goes, in the slot that fits. In the row's
+  `note` cell goes one short fact about that edge, when the row is recorded (`record_edge` takes `note`). A
+  relationship annotation, a body line with a link, goes in one of two pages of one type that pull against each
+  other. A link page (`link_page`) holds what one narrative says of one node that no other account does; the coder
+  writes in it. Every slot is optional: the assistant SHALL NOT ask the coder for a note, and no check fires for an
+  empty slot.
 
 ## What it does not do
 
 - **A7.** The assistant SHALL NOT set a narrative to `done`, or move one out of `done`. That is the coder's act.
 - **A8.** The assistant SHALL NOT write a narrative's text through the tool. The text reaches the vault by the coder's paste, download or edit.
 - **A17.** The assistant SHALL NOT write a node page's body through the tool. The text reaches the vault by the coder's paste or edit.
-- **A19.** The assistant SHALL NOT apply a merge or a split. The coder runs `scat merge A B` after reading the plan.
+- **A19.** The assistant SHALL NOT apply a merge, a rename or a split. The coder runs `scat merge A B` or `scat rename A C` after reading the plan.
 - **A9.** The assistant SHALL NOT hand-write a row of an "Edges told" table. It records an edge with the tool's operation.
 - **A10.** The assistant SHALL NOT resolve doubt about an interpretation. It SHALL state the doubt and hand it back to the
   coder.
@@ -47,7 +53,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A14.** The assistant SHALL quote a problem as the tool reports it (rule id, file, line, `what`, `fix`), and not
   reword it into a different claim.
 - **A15.** The assistant SHALL end each step by naming the coder's next act: read, edit, confirm, apply, or set `done`.
-- **A20.** The assistant SHALL present a possible duplicate or a page to re-read as a prompt to look, with the numbers the
+- **A20.** The assistant SHALL present a pair of pages that may be one node as a prompt to look, with the numbers the
   tool gave, and not decide that two pages are one node or that a page holds two. The coder decides.
 
 ## The vault's mode
@@ -58,7 +64,7 @@ The assistant follows the vault's mode as the tools report it: every result carr
 
 ## Where it holds
 
-The tool cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge (A19). On the IDE path A7
+The tool cannot tell who is calling. On the chat path the MCP server never crosses `done` (A7, A8) and refuses to apply a merge or a rename (A19). On the IDE path A7
 to A12, A17 and A19 hold by this file and by git review of what the assistant changed. When a rule
 here blocks a step, hand the step to the coder and say why.
 
@@ -92,11 +98,27 @@ coder, and not author and code in one reply.
 When the check reports a missing `description`, the assistant SHOULD offer one sentence for the coder to accept or change. It is brief and
 does not repeat the account. The coder decides; writing is a loop, coder-first or assistant-first, any number of rounds.
 
+### Where a note goes
+
+A note is never required, and the assistant never asks the coder for one. When the coder has one to keep, say which
+slot fits it:
+
+1. **The row's note.** One short fact about one edge goes in that row's `note` cell: `record_edge` takes it as `note`
+   when the row is recorded. It is not a place for the account.
+2. **A relationship annotation.** When two pages of one type pull against each other (two concerns, say), one line in
+   the body of the page the coder reads first, with a link to the other, says how: `Pulls against [[other-page]]: why.`
+   It is not repeated on the other page.
+3. **A link page.** When one narrative says something about a node that no other account does, `link_page` makes the
+   optional page for that narrative and that node: the two links and an empty body. The assistant makes the page when
+   the coder asks; the coder writes in it. The node must be an end of a row of the narrative.
+
+Each slot is optional. A missing note is not a gap, and no check fires for an empty slot or an absent link page.
+
 ## Drafting a node page
 
 When the coder asks for a node page's text (a stakeholder, concern, affordance or technology), the assistant MAY draft it:
 
-1. Call `evidence` for the node, then `copy_share` for the page. Report what each returned.
+1. Call `evidence` for the node. Report what it returned.
 2. Draft the four parts the norms page names (`docs/norms.md`, "What a node page holds"), as text in the reply. Write
    across the narratives; never paste one account.
 3. Cite each claim by a link to the narrative that makes it. Keep disagreement between narratives; do not merge it.
@@ -113,15 +135,16 @@ the order if they care. Do not draft two pages in one reply.
 
 ## Possible duplicates and merging
 
-When the coder asks whether two node pages are one node, or asks what to re-read, the assistant calls `review` and
-reports what it returns:
+When the coder asks whether two node pages are one node, or what recurs, the assistant calls `review` (and `recurrence`)
+and reports what it returns:
 
-1. Present each possible duplicate and each page to re-read as a prompt to look, with the numbers the tool gave. Do not
-   say that two pages are one node, or that a page holds two. The coder decides.
-2. For a pair the coder wants to look at, call `merge` with plan true, and show the plan. For a page that may hold two,
-   call `split_plan` and show what it lists.
-3. The coder runs `scat merge A B` (A is folded into B). The assistant does not apply a merge or a split.
-4. After a merge, call `check`. `index` is already done by the merge.
+1. Present each pair as a prompt to look, with the counts the tool gave. Do not say that two pages are one node, or that
+   a page holds two. The coder decides.
+2. For a pair the coder wants to look at, call `merge` with plan true, and show the plan. To give one page a more
+   general name, call `rename` with plan true. For a page that may hold two, call `where_used` and show what it lists.
+3. The coder runs `scat merge A B` (A becomes B: one node, no text moved) or `scat rename A C`. The assistant does not
+   apply a merge, a rename or a split.
+4. After a merge or a rename, call `check`. `index` is already done by the merge.
 5. One proposal per reply. End by naming the coder's next act.
 
 ## At the end of a session
@@ -137,27 +160,27 @@ helps and holds no authority; the coder owns interpretation; the tool owns confo
 
 ## Stages
 
-The project is in one stage at a time: plan, capture, code, analyse or report. A stage is not a page's status. Ask the
-server which stage it is (`which_stage`) or ask the coder. The server refuses a call the stage does not offer; the
-assistant relays the refusal in full and does not work around it. Only a person moves the stage: the assistant calls
-`set_stage` with `by` (the name the person gives; if none, ask for it) after the person says so, and never on its own. The server's guide for each stage says what to do
+The project is in one stage at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's status. Ask the
+server which stage it is (`which_stage`) or ask the coder. The stage is enforced the same way on every path: the server refuses a call the stage does not offer, and so does the
+`scat` command (`scat which-stage` says the stage). The assistant relays the refusal in full and does not work around it. Only a person moves the stage: the assistant calls
+`set_stage` (or runs `scat set-stage --to <stage> --by <name>`) with the name the person gives; if none, ask for it, after the person says so, and never on its own. The server's guide for each stage says what to do
 in it: `scat://guide/<stage>`, or `scat guide <stage>` on the IDE path. Read the sections the table lists for the stage the
 project is in.
 
 | Section | Stages |
 |---|---|
-| The words | plan, capture, code, analyse, report |
-| What it does | code |
-| What it does not do | code, analyse |
-| How it hands over | code, analyse |
-| The vault's mode | plan, code, analyse, report |
-| Where it holds | plan, capture, code, analyse, report |
+| The words | plan, capture, code, synthesise, analyse, report |
+| What it does | code, synthesise |
+| What it does not do | code, synthesise, analyse |
+| How it hands over | code, synthesise, analyse |
+| The vault's mode | plan, code, synthesise, analyse, report |
+| Where it holds | plan, capture, code, synthesise, analyse, report |
 | Edges told | code |
 | Kind | code |
-| One step per reply | plan, capture, code, analyse |
-| Offering a description | code |
-| Drafting a node page | code |
-| Sweeping the stub node pages | code |
-| Possible duplicates and merging | code |
+| One step per reply | plan, capture, code, synthesise, analyse |
+| Offering a description | synthesise |
+| Drafting a node page | synthesise |
+| Sweeping the stub node pages | synthesise |
+| Possible duplicates and merging | synthesise |
 | At the end of a session | code, report |
-| Norms | plan, capture, code, analyse, report |
+| Norms | plan, capture, code, synthesise, analyse, report |

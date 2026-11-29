@@ -4,7 +4,7 @@ kind: architecture
 status: draft
 title: "Notes that survived the move"
 description: "How the lab's notes moved between tools and what let them last."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]"]
 ---
 

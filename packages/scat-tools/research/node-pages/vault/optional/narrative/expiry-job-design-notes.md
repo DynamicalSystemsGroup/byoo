@@ -4,7 +4,7 @@ kind: architecture
 status: draft
 title: "Expiry job design notes"
 description: "Notes on how the platform removes records that pass their age limit."
-timeframe: future
+claim_type: hypothetical
 ---
 
 The [[technical-team|technical team]] needs a [[data-retention-schedule|schedule]] for removing records that pass their age limit. The plan is an [[auto-expiry-job|auto-expiry job]] that runs nightly and removes what is due. It would run on the [[scheduler|scheduler]], which the team already uses for backups.

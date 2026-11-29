@@ -27,7 +27,12 @@ def test_the_tool_returns_the_python_document(served):
     got = call(url, "review", {})
     assert got == scat_tools.review(root=vault).to_dict()
     assert got["operation"] == "review" and got["schema_version"] == 3
-    assert got["mode"] == "disallowed" and len(got["proposals"]) == 9 and len(got["reread"]) == 4
+    assert (
+        got["mode"] == "disallowed"
+        and got["pairs"]
+        and "reread" not in got
+        and "proposals" not in got
+    )
 
 
 def test_the_cli_the_python_call_and_the_tool_give_one_document(served, capsys):

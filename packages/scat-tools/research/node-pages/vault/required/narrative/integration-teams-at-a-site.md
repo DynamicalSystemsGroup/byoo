@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Integration teams at a site"
 description: "The architectural and ethnographic views read the same integration teams in opposite ways, and the notes do not say which is right."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]", "[[lab-member-b]]"]
 ---
 

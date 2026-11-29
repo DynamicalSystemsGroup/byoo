@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "The weekly digest trial"
 description: "Two ways of summarising the week were tried for members who lose the thread, one posted and one emailed."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]"]
 ---
 

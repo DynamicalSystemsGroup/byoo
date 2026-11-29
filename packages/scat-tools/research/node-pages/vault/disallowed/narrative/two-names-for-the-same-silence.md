@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Two names for the same silence"
 description: "The ethnographers kept two phrases for one problem, members who do not answer, and the same reminder served both."
-timeframe: past
+claim_type: actual
 ---
 
 The [[ethnographers]] had two phrases in their notes for what looked like one problem. Some entries spoke of [[members-not-replying|members not replying]], and others of [[unanswered-direct-messages|unanswered direct messages]]. Reading the entries side by side, the working group found the same people, the same rounds and the same remedy under both phrases.

@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Member organisations and the renewal"
 description: "The community members who sign off the yearly renewal are staff of the member organisations, not the site's posters."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

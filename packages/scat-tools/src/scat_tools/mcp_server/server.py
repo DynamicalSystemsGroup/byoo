@@ -130,10 +130,10 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "Show the plan of folding node page `a` into node page `b` (two pages of one type): the files that "
-        "would change, the links that would be rewritten, the `done` narratives whose text would change, "
-        "or why it is refused. Writes nothing. Applying a merge is refused here (`plan` false): the coder "
-        "runs `scat merge a b`. Returns the operation document."
+        + "Show the plan of making node page `a` into node page `b` (two pages of one type, one node): the files "
+        "that would change, the links that would be rewritten, the `done` narratives whose text would change, "
+        "or why it is refused. A merge moves no text: `a`'s body is not copied. Writes nothing. Applying a "
+        "merge is refused here (`plan` false): the coder runs `scat merge a b`. Returns the operation document."
     )
     def merge(a: str, b: str, plan: bool = True) -> dict[str, Any]:
         if not isinstance(a, str) or not isinstance(b, str):
@@ -155,16 +155,53 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + "Show what must be re-linked to split node page `a`: the narratives that link it, with every link "
-        "and every Edges told row that names it. The coder assigns each narrative. Writes nothing. Returns "
-        "the operation document."
+        + "Show the plan of giving node page `a` the new name `c`: the page that would move, every link and "
+        "table row that would be rewritten, the `done` narratives whose text would change, or why it is "
+        "refused (a name that is taken is a merge). Writes nothing. Applying a rename is refused here (`plan` "
+        "false): the coder runs `scat rename a c`. Returns the operation document."
     )
-    def split_plan(a: str) -> dict[str, Any]:
+    def rename(a: str, c: str, plan: bool = True) -> dict[str, Any]:
+        if not isinstance(a, str) or not isinstance(c, str):
+            return _doc(
+                refused(
+                    "rename",
+                    repr((a, c)),
+                    "a page is named by a string",
+                    "pass the page's two names",
+                )
+            )
+        if plan is not True:
+            return _doc(
+                refused(
+                    "rename",
+                    f"{a} and {c}",
+                    "this server never applies a rename: that is the coder's act",
+                    f"the coder looks at the plan, then runs `scat rename {a} {c}` (see {CITE})",
+                )
+            )
+        return _doc(scat_tools.rename(a, c, plan=True, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Show where node page `a` is used: the narratives and node pages that link it, with every link and "
+        "every Edges told row that names it, and its link pages. It is what the coder reads to split the page "
+        "or to move detail out of it. Writes nothing. Returns the operation document."
+    )
+    def where_used(a: str) -> dict[str, Any]:
         if not isinstance(a, str):
             return _doc(
-                refused("split-plan", repr(a), "a page is named by a string", "pass the page name")
+                refused("where-used", repr(a), "a page is named by a string", "pass the page name")
             )
-        return _doc(scat_tools.split_plan(a, root=root))
+        return _doc(scat_tools.where_used(a, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Create the optional link page for one `narrative`'s account of one `node`: a page with the two links "
+        "and room for notes, which the coder writes. Nothing requires one. Refuses when the node is no end of "
+        "a row of the narrative. Writes the empty page only, never a note (A8). Returns the operation document."
+    )
+    def link_page(narrative: str, node: str) -> dict[str, Any]:
+        return _doc(scat_tools.link_page(narrative, node, root=root))
 
     @mcp.tool(
         description=_OWN
@@ -212,6 +249,11 @@ def build(vault: str | Path, **settings) -> FastMCP:
         content = [plot] if output == "plot" else [plot, _text(table)]
         return CallToolResult(content=content)
 
+    ask = (
+        " `claim_type` (actual, hypothetical or unclassified) and `kind` (scenario or architecture), each a list of "
+        "values, limit it to narratives with one of them, and the document says which filter it applied and which "
+        "narratives it left out; with neither, nothing is filtered. Ask only when the person asks."
+    )
     same = (
         "`output` is `table` (the view document, the default), `plot` (the picture `scat draw` and the notebook "
         "make) or `both` (the plot, then the table); `format` is `png` (an image, the default) or `svg` (text) "
@@ -223,16 +265,20 @@ def build(vault: str | Path, **settings) -> FastMCP:
         description=_OWN
         + "View: a narrative's fingerprint (its nodes by layer and the edges its rows tell; with `candidates` "
         "true, also the candidates); without `narrative`, every narrative (a plot needs one). Writes "
-        "nothing. " + same
+        "nothing. " + same + ask
     )
     def fingerprint(
         narrative: str | None = None,
         candidates: bool = False,
         output: str = "table",
         format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
         return _view(
-            lambda: scat_tools.fingerprint(narrative, candidates=candidates, root=root),
+            lambda: scat_tools.fingerprint(
+                narrative, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+            ),
             output,
             format,
         )
@@ -240,65 +286,87 @@ def build(vault: str | Path, **settings) -> FastMCP:
     @mcp.tool(
         description=_OWN
         + "View: every edge of one `type` (holds, addressed-by or provided-by), with the narratives that tell "
-        "it and its status. Writes nothing. Returns the view document."
+        "it and its status. Writes nothing. Returns the view document." + ask
     )
-    def edge_table(type: str) -> dict[str, Any]:
-        return _doc(scat_tools.edge_table(type, root=root))
+    def edge_table(
+        type: str, claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.edge_table(type, claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN
         + "View: the layered view, the union of the fingerprints of `narratives`, or of every narrative; with "
         "`candidates` true, also the candidates (pairs the account links, no row joins), each marked with its narrative. It lists "
-        "the orphans (node pages no row tells). Writes nothing. " + same
+        "the orphans (node pages no row tells). Writes nothing. " + same + ask
     )
     def layered(
         narratives: list[str] | None = None,
         candidates: bool = False,
         output: str = "table",
         format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
         return _view(
-            lambda: scat_tools.layered(narratives, candidates=candidates, root=root), output, format
+            lambda: scat_tools.layered(
+                narratives, candidates=candidates, claim_type=claim_type, kind=kind, root=root
+            ),
+            output,
+            format,
         )
 
     @mcp.tool(
         description=_OWN
         + "View: follow edges from `node` up toward the stakeholders, down toward the technologies, or both "
-        "(`direction`: up, down or both). Writes nothing. " + same
+        "(`direction`: up, down or both). Writes nothing. " + same + ask
     )
     def trace(
-        node: str, direction: str = "both", output: str = "table", format: str = "png"
+        node: str,
+        direction: str = "both",
+        output: str = "table",
+        format: str = "png",
+        claim_type: list[str] | None = None,
+        kind: list[str] | None = None,
     ) -> CallToolResult:
-        return _view(lambda: scat_tools.trace(node, direction, root=root), output, format)
+        return _view(
+            lambda: scat_tools.trace(node, direction, claim_type=claim_type, kind=kind, root=root),
+            output,
+            format,
+        )
 
     @mcp.tool(
         description=_OWN
         + "View: everything the vault says of one `node` (a stakeholder, concern, affordance or technology page): "
         "the narratives that link it with the paragraph around each link and the linking sentence marked, "
         "its edges with the narratives that tell them and each row's note, and its adjacent nodes by "
-        "layer. Writes nothing. Returns the view document."
+        "layer. Writes nothing. Returns the view document." + ask
     )
-    def evidence(node: str) -> dict[str, Any]:
-        return _doc(scat_tools.evidence(node, root=root))
+    def evidence(
+        node: str, claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.evidence(node, claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN
-        + "View: for each node page (or the one `node` named), the share of its five-word runs that appear "
-        "word for word in a narrative, and the narratives they come from, the most repeated first. A prompt "
-        "to look, not a fault. Writes nothing. Returns the view document."
-    )
-    def copy_share(node: str | None = None) -> dict[str, Any]:
-        return _doc(scat_tools.copy_share(node, root=root))
-
-    @mcp.tool(
-        description=_OWN
-        + "View: where to look next. Pairs of node pages of one type that may be one node, each with the "
-        "overlaps, twin rows, shared adjacent nodes (hubs marked) and the link texts coders used; and pages "
-        "whose accounts tell them to different other ends, with the narratives grouped. A prompt to read, "
-        "not a finding. Writes nothing. Returns the view document."
+        + "View: where to look next. Every pair of node pages of one type that share a twin row or an adjacent "
+        "node, the pairs with the most shared adjacent nodes first, each with the count, the twin rows, the "
+        "shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Writes "
+        "nothing. Returns the view document."
     )
     def review() -> dict[str, Any]:
         return _doc(scat_tools.review(root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "View: how often each node and edge recurs. For every node, how many narratives have a row that ends "
+        "at it and how many stakeholders reach it; for every edge, how many narratives tell it and how many "
+        "stakeholders reach its first end; a count of zero or one is marked a singleton. Writes nothing. "
+        "Returns the view document." + ask
+    )
+    def recurrence(
+        claim_type: list[str] | None = None, kind: list[str] | None = None
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.recurrence(claim_type=claim_type, kind=kind, root=root))
 
     @mcp.tool(
         description=_OWN
@@ -375,7 +443,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.prompt(
         name="look-for-duplicates",
-        description=f"Walk the possible duplicates and the pages to re-read, one proposal per step, each handed back ({CITE}).",
+        description=f"Walk the pairs of pages that may be one node, one proposal per step, each handed back ({CITE}).",
     )
     def look_for_duplicates() -> str:
         return prompts.LOOK_FOR_DUPLICATES

@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "A second look at the consent wording"
 description: "After the spring forum the working group rewrote the consent wording and the feature carried it."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-a]]", "[[lab-member-b]]"]
 ---
 

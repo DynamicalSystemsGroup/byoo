@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "Field notes template pilot"
 description: "A shared template for field notes was tried to save the ethnographers time when they write up a round."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

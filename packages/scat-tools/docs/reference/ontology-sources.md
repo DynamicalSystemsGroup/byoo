@@ -44,7 +44,7 @@ the value sets.
 | `scat:field-description` | ontology |  | An index shows name, short description, link. | authored |
 | `scat:field-kind` | ontology |  | One narrative page, with scenario and architecture as an optional mark. | authored |
 | `scat:field-status` | ontology |  |  | authored |
-| `scat:field-timeframe` | ontology |  | Carried over from the raw scenario and raw architecture to the one narrative page. | authored |
+| `scat:field-claim_type` | ontology |  | Carried over from the raw scenario and raw architecture to the one narrative page. | authored |
 | `scat:field-title` | ontology |  | Frontmatter key; not the file name, whose rule is decided elsewhere. | authored |
 | `scat:field-type` | ontology |  | Frontmatter key chosen for tools to dispatch on. | authored |
 | `scat:key` | ontology |  | Needed so tools need no other file for names. | authored |
@@ -60,6 +60,6 @@ the value sets.
 | `scat:tableColumns` | contracts and code |  | Stated so the loader needs no other source. | authored |
 | `scat:tableHeading` | contracts and code |  | Stated so the loader needs no other source. | authored |
 | `scat:targetType` | ontology |  | Kept from the earlier vocabulary; brought back for attributed_to. | authored |
-| `scat:valueSet` | ontology |  | Used for status and timeframe (and kind). | authored |
+| `scat:valueSet` | ontology |  | Used for status and claim type (and kind). | authored |
 | `scat:verb` | ontology |  |  | authored |
 | `scat:verification` | docs |  |  | authored |

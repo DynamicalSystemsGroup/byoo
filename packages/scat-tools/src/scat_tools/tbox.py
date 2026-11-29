@@ -6,7 +6,7 @@ by hand) and is read with rdflib when this module is imported.
 The file holds the model only: the page types, their fields, the edge types and the value sets. Three
 things the tool needs besides are constants here, stated once in ``contracts/page-contracts.md`` (11), and
 ``tests/test_r7_tbox_equality.py`` holds the two equal: the narrative's table (its heading and columns),
-the generated ``index`` page type, and which page types carry no status.
+the generated ``index`` page type, the ``link`` page type's key, and which page types carry no status.
 """
 
 from dataclasses import dataclass
@@ -35,7 +35,8 @@ INDEX_DEFINITION = (
     "and of narrative; it has no frontmatter and no fields, and the loader ignores it."
 )
 INDEX_DESCRIPTION = "An index: a generated Obsidian Base listing the pages of one type."
-NO_STATUS_TYPES = frozenset({INDEX_TYPE})  # the page types that carry no status
+LINK_TYPE = "link"  # the optional page for one narrative's account of one node
+NO_STATUS_TYPES = frozenset({INDEX_TYPE, LINK_TYPE})  # the page types that carry no status
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,7 @@ class Field:
     key: str  # the frontmatter key
     definition: str
     required_from: str  # status from which the field is required when listed as required
-    value_set: tuple[str, ...] | None  # allowed values, in order (status, timeframe, kind)
+    value_set: tuple[str, ...] | None  # allowed values, in order (status, claim_type, kind)
     target_type: str | None = (
         None  # a link field (attributed_to): the page type its links must reach
     )

@@ -1,5 +1,10 @@
 """The `scat` command: a thin layer over the Python API (`scat_tools`). Same operations, same messages.
 
+A command the project's stage does not offer is refused, with no write, as the MCP server refuses it
+(`lifecycle.toml`; `scat which-stage`, `scat set-stage`). `check`, `status`, `guide`, `which-stage`, `set-stage`
+and the one-off `migrate-stakeholder` are not refused for the stage, except that, with no stage recorded, `check`
+and `status` are refused as the server refuses them.
+
 Exit code 0 when there is no error and no refusal (warnings alone are 0), 1 otherwise, 2 for a command
 line that cannot be read. Every command takes `--root` (the vault folder; default: the current directory).
 """
@@ -8,9 +13,11 @@ import argparse
 import json
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 import scat_tools
 from scat_tools import draw
+from scat_tools.marks import CLAIM_TYPES, KINDS
 from scat_tools.ops.names import STUBBABLE
 from scat_tools.tbox import TBOX
 
@@ -42,6 +49,23 @@ def _parser() -> argparse.ArgumentParser:
         )
         return p
 
+    def marks(p):
+        """The two filters of the analysis views: asked for, never applied on their own."""
+        p.add_argument(
+            "--claim-type",
+            action="append",
+            metavar="VALUE",
+            help=f"limit the view to narratives with this claim type, one of: {', '.join(CLAIM_TYPES)}; "
+            "repeat it for more than one (no filter unless you give it)",
+        )
+        p.add_argument(
+            "--kind",
+            action="append",
+            metavar="VALUE",
+            help=f"limit the view to narratives of this kind, one of: {', '.join(KINDS)}; "
+            "repeat it for more than one (no filter unless you give it)",
+        )
+
     scope = "PAGE is a page name or its path from the vault folder; without it, the whole vault"
     p = command(
         "check",
@@ -64,6 +88,31 @@ def _parser() -> argparse.ArgumentParser:
         "--neighborhood",
         action="store_true",
         help="show PAGE and every page one link away, in either direction",
+    )
+    command(
+        "which-stage",
+        "Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it "
+        "with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it "
+        "lists the six stages. Writes nothing.",
+        "`scat_tools.which_stage()`",
+    )
+    p = command(
+        "set-stage",
+        "Move the project to the stage TO, signed with the name of the person who said so. Only a move the "
+        "current stage lists is made; any other is refused and nothing is written. A move that opens by itself "
+        "and does not hold now is reported and still made. Writes `lifecycle.toml`.",
+        '`scat_tools.set_stage("<stage>", "<name>")`',
+    )
+    p.add_argument(
+        "--to",
+        required=True,
+        metavar="STAGE",
+        help="the stage to move to: plan, capture, code, synthesise, analyse or report",
+    )
+    p.add_argument(
+        "--by",
+        metavar="NAME",
+        help="the name of the person who said so; without it the move is refused",
     )
     p = command(
         "set-status",
@@ -134,18 +183,44 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "merge",
-        "Fold node page A into node page B, two pages of one type: every link to A in the narratives and node "
-        "pages becomes a link to B, A's body is added to B under a heading that names A, A's description is "
-        "dropped, and A's page is removed. A is folded into B, never the other way round. Refuses, and writes "
-        "nothing, for a pair of different types, a page that is not a node page, a contributor page that links A, "
-        "or a merge that would give a narrative two rows for one edge. With --plan it writes nothing and shows "
-        "what the merge would do.",
+        "Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in "
+        "the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is "
+        "not copied (git keeps its history), B's body and description are unchanged, and no link page is made. "
+        "A becomes B, never the other way round. Refuses, and writes nothing, for a pair of different types, a "
+        "page that is not a node page, a contributor page that links A, or a merge that would give a narrative two "
+        "rows for one edge. With --plan it writes nothing and shows what the merge would do.",
         '`scat_tools.merge("<a>", "<b>")`, `scat_tools.merge("<a>", "<b>", plan=True)`',
     )
-    p.add_argument("a", metavar="A", help="the node page that is folded in, and removed")
+    p.add_argument("a", metavar="A", help="the node page that becomes B, and is removed")
     p.add_argument("b", metavar="B", help="the node page that stays")
     p.add_argument(
         "--plan", action="store_true", help="show what the merge would do and write nothing"
+    )
+    p = command(
+        "rename",
+        "Give node page A the new name C: the page moves to C, and every link to A in the narratives and node pages, "
+        "every `from` and `to` cell of a narrative's table, and the `node` of each link page is rewritten to C. The "
+        "title is kept unless --title is given. Refuses, and writes nothing, for a name that is taken (two pages that "
+        "are one node are made one by merge), a name that is not legal, a page that is not a node page, or a "
+        "contributor page that links A. With --plan it writes nothing and shows what the rename would do.",
+        '`scat_tools.rename("<a>", "<c>")`, `scat_tools.rename("<a>", "<c>", plan=True)`',
+    )
+    p.add_argument("a", metavar="A", help="the node page to rename")
+    p.add_argument("c", metavar="C", help="its new name: a-z, 0-9 and hyphens")
+    p.add_argument("--title", metavar="TITLE", help="also set the page's title (default: keep it)")
+    p.add_argument(
+        "--plan", action="store_true", help="show what the rename would do and write nothing"
+    )
+    p = command(
+        "link-page",
+        "Create the optional link page for one narrative's account of one node: a page with the two links and room for "
+        "notes. Nothing requires it. Refuses, and writes nothing, when the narrative or the node does not exist or "
+        "the node is not an end of a row of the narrative. An existing page is never written.",
+        '`scat_tools.link_page("<narrative>", "<node>")`',
+    )
+    p.add_argument("narrative", metavar="NARRATIVE", help="the narrative's name")
+    p.add_argument(
+        "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     p = command(
         "migrate-stakeholder",
@@ -160,12 +235,13 @@ def _parser() -> argparse.ArgumentParser:
         "--plan", action="store_true", help="show what the migration would do and write nothing"
     )
     p = command(
-        "split-plan",
-        "Show what you must re-link to split node page A in two: each narrative that links A, with every link and "
-        "every Edges told row that names A. You assign each narrative to A or to a new page. Writes nothing.",
-        '`scat_tools.split_plan("<a>")`',
+        "where-used",
+        "Show where node page A is used: each narrative or node page that links A, with every link and every Edges "
+        "told row that names A, and the link pages of A. It is what you read to split A in two, or to move detail "
+        "out of it. Writes nothing.",
+        '`scat_tools.where_used("<a>")`',
     )
-    p.add_argument("a", metavar="A", help="the node page to split")
+    p.add_argument("a", metavar="A", help="the node page to look up")
     scope = "Writes nothing"
     p = command(
         "fingerprint",
@@ -179,6 +255,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also show the candidates: pairs of nodes the account links that no row joins",
     )
+    marks(p)
     p = command(
         "edges",
         f"Show every edge of one type, with the narratives that tell it and its status. {scope}.",
@@ -190,6 +267,7 @@ def _parser() -> argparse.ArgumentParser:
         help="one of: "
         + ", ".join(f"{s} ({e.from_type} then {e.to_type})" for s, e in TBOX.edge_types.items()),
     )
+    marks(p)
     p = command(
         "layered",
         "Show the layered view: the union of the fingerprints of the narratives named by --narrative, "
@@ -208,6 +286,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also show the candidates: pairs of nodes the account links that no row joins",
     )
+    marks(p)
     p = command(
         "trace",
         "Follow edges from a node: up toward the stakeholders, down toward the technologies, or both. "
@@ -223,6 +302,7 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DIRECTION",
         help="up, down or both (default: both)",
     )
+    marks(p)
     p = command(
         "evidence",
         "Show everything the vault says of one node page: the narratives that link it, each with the "
@@ -233,28 +313,24 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
-    p = command(
-        "copy-share",
-        "Show, for each node page, the share of its five-word runs that appear word for word in a narrative, "
-        "and the narratives they come from; the most repeated pages first. A high share is a prompt to look "
-        "(`scat evidence`), not a fault. NODE is a name; without it, every node page. "
-        f"{scope}.",
-        '`scat_tools.copy_share()`, `scat_tools.copy_share("<node>")`',
-    )
-    p.add_argument(
-        "node",
-        nargs="?",
-        metavar="NODE",
-        help="the name of a stakeholder, concern, affordance or technology; without it, every node page",
-    )
+    marks(p)
     command(
         "review",
-        "Show where to look next: pairs of node pages of one type that may be one node (with the shared "
-        "adjacent nodes, hubs marked, and the link texts coders used), and pages whose accounts tell them "
-        "to different other ends, with the narratives grouped. A prompt to read, not a finding. "
-        f"{scope}.",
+        "Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells "
+        "the same edge type for both to one other node) or an adjacent node, the pairs with the most shared "
+        "adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. A "
+        f"prompt to read, not a finding. {scope}.",
         "`scat_tools.review()`",
     )
+    p = command(
+        "recurrence",
+        "Show how often each node and edge recurs: for every node the number of narratives whose rows end at it "
+        "and of stakeholders that reach it; for every edge the number of narratives that tell it and of "
+        "stakeholders that reach its first end. A count of zero or one is marked a singleton. "
+        f"{scope}.",
+        '`scat_tools.recurrence()`, `scat_tools.recurrence(claim_type="actual")`',
+    )
+    marks(p)
     command(
         "attribution",
         "Show the narratives by contributor: each contributor page with the narratives that name it, and "
@@ -274,8 +350,8 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "guide",
-        "Show the guide of a lifecycle stage (plan, capture, code, analyse or report), or, without STAGE, "
-        "the index of the stages and their moves. Needs no vault. Writes nothing.",
+        "Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without "
+        "STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.",
         '`scat_tools.guide()`, `scat_tools.guide("<stage>")`',
     )
     p.add_argument("stage", nargs="?", metavar="STAGE", help="the stage; without it, the index")
@@ -291,7 +367,7 @@ def _parser() -> argparse.ArgumentParser:
     out_help = "the image file to write, ending in `.png` or `.svg` (no default)"
     p = command(
         "fingerprint",
-        "Draw a narrative's fingerprint: its nodes and edges in columns that follow the narrative's kind; with --candidates, the "
+        "Draw a narrative's fingerprint: its nodes and edges in four columns, one per layer; with --candidates, the "
         "candidates dashed. Refuses where `scat fingerprint` would, and then writes nothing.",
         '`draw.fingerprint("<narrative>", candidates=True).save("<file>")`',
         which,
@@ -302,6 +378,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also draw the candidates: pairs the account links that no row joins, dashed",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     p = command(
         "layered",
@@ -322,6 +399,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also draw the candidates: pairs the account links that no row joins, dashed",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     p = command(
         "trace",
@@ -339,8 +417,14 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DIRECTION",
         help="up, down or both (default: both)",
     )
+    marks(p)
     p.add_argument("--out", required=True, metavar="FILE", help=out_help)
     return top
+
+
+def _marks(args: argparse.Namespace) -> dict:
+    """The filters the person gave, as the keyword arguments of a view; none given, none passed."""
+    return {"claim_type": args.claim_type, "kind": args.kind}
 
 
 def run(args: argparse.Namespace):
@@ -366,45 +450,84 @@ def run(args: argparse.Namespace):
             return scat_tools.merge(args.a, args.b, plan=args.plan, root=root)
         case "migrate-stakeholder":
             return scat_tools.migrate_stakeholder(plan=args.plan, root=root)
-        case "split-plan":
-            return scat_tools.split_plan(args.a, root=root)
+        case "rename":
+            return scat_tools.rename(args.a, args.c, title=args.title, plan=args.plan, root=root)
+        case "link-page":
+            return scat_tools.link_page(args.narrative, args.node, root=root)
+        case "where-used":
+            return scat_tools.where_used(args.a, root=root)
         case "stub-links":
             return scat_tools.stub_links(args.page, root=root)
         case "fingerprint":
-            return scat_tools.fingerprint(args.narrative, candidates=args.candidates, root=root)
+            return scat_tools.fingerprint(
+                args.narrative, candidates=args.candidates, root=root, **_marks(args)
+            )
         case "edges":
-            return scat_tools.edge_table(args.type, root=root)
+            return scat_tools.edge_table(args.type, root=root, **_marks(args))
         case "layered":
-            return scat_tools.layered(args.narrative, candidates=args.candidates, root=root)
+            return scat_tools.layered(
+                args.narrative, candidates=args.candidates, root=root, **_marks(args)
+            )
         case "trace":
-            return scat_tools.trace(args.node, args.direction, root=root)
+            return scat_tools.trace(args.node, args.direction, root=root, **_marks(args))
         case "evidence":
-            return scat_tools.evidence(args.node, root=root)
-        case "copy-share":
-            return scat_tools.copy_share(args.node, root=root)
+            return scat_tools.evidence(args.node, root=root, **_marks(args))
         case "review":
             return scat_tools.review(root=root)
+        case "recurrence":
+            return scat_tools.recurrence(root=root, **_marks(args))
         case "attribution":
             return scat_tools.attribution(root=root)
         case "export-edges":
             return scat_tools.export_edges(args.out, root=root)
         case "guide":
             return scat_tools.guide(args.stage)
+        case "which-stage":
+            return scat_tools.which_stage(root=root)
+        case "set-stage":
+            return scat_tools.set_stage(args.to, args.by, root=root)
         case "draw":
             match args.drawing:
                 case "fingerprint":
-                    made = draw.fingerprint(args.narrative, candidates=args.candidates, root=root)
+                    made = draw.fingerprint(
+                        args.narrative, candidates=args.candidates, root=root, **_marks(args)
+                    )
                 case "layered":
-                    made = draw.layered(args.narrative, candidates=args.candidates, root=root)
+                    made = draw.layered(
+                        args.narrative, candidates=args.candidates, root=root, **_marks(args)
+                    )
                 case "trace":
-                    made = draw.trace(args.node, args.direction, root=root)
+                    made = draw.trace(args.node, args.direction, root=root, **_marks(args))
             return made.save(args.out) if isinstance(made, draw.Drawing) else made
     raise AssertionError(args.command)  # argparse requires a command
 
 
+# Commands the stage does not gate: the stage commands, the guide (it needs no vault) and the one-off migration
+# of an old vault, which may come before any `lifecycle.toml`. Every other command is a tool of the lifecycle.
+UNGATED = ("guide", "which-stage", "set-stage", "migrate-stakeholder")
+_TOOL = {"edges": "edge_table"}
+
+
+def _tool(args: argparse.Namespace) -> str:
+    """The lifecycle's name for the tool a command runs."""
+    name = args.drawing if args.command == "draw" else args.command
+    return _TOOL.get(name, name.replace("-", "_"))
+
+
+def stage_refusal(args: argparse.Namespace):
+    """The refusal the vault's stage gives for this command, or None: the same one the MCP server gives."""
+    if args.command in UNGATED:
+        return None
+    from scat_tools.mcp_server import stage  # needs no `mcp`
+
+    return stage.refusal_for(Path(args.root), _tool(args))
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    result = run(args)
+    result = stage_refusal(args)
+    if result is None:
+        result = run(args)
     if args.json:
         print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
     else:

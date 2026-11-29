@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Members and the data set"
 description: "The two views read beneficiary members differently, while the members share a data set whose integrity matters to all of them."
-timeframe: past
+claim_type: actual
 ---
 
 Source: research/range/koi/inputs/koi-06-beneficiary-members-and-the-data-set.md

@@ -11,9 +11,10 @@ The shape of the model, in one paragraph. The four node types are pages: `stakeh
 `technology`. A `narrative` is one page: the account, with links where names appear, and a table under the heading `Edges told` with one row for each edge the account tells.
 An edge is no page and no field: it is a row. The tool builds the knowledge graph from the pages on every call; it
 holds one edge per (type, from, to) and names every narrative with a row for it. An index is a generated Obsidian
-Base file, not a page. Where the vault's attribution mode allows it (10), a fifth kind of page, the `contributor`,
+Base file, not a page. Where the vault's attribution mode allows it (10), a further kind of page, the `contributor`,
 names a person a narrative is attributed to: it is in the knowledge graph, so a narrative's `attributed_to` links
-resolve to it, and it is outside the four layers, never a node, an edge, a fingerprint or part of a cap.
+resolve to it, and it is outside the four layers, never a node, an edge, a fingerprint or part of a cap. An optional
+`link` page holds notes on one narrative's account of one node (8).
 
 ## 1. Pages
 
@@ -24,7 +25,7 @@ is one of the TBox's types.
 
 **Layout.** The tools put each page they create in the folder named for its type, at the vault root: `stakeholder/`,
 `concern/`, `affordance/`, `technology/` and `narrative/` (a contributor page, where the mode allows it, goes in
-`contributor/`); the generated index files go in `index/`. A page by hand may
+`contributor/`, a link page in `link/`); the generated index files go in `index/`. A page by hand may
 go in any folder: the folder is never checked, and the `type` key alone says what the page is.
 
 **Shape of a file.**
@@ -47,12 +48,12 @@ Free text in Markdown. Nothing in it is required.
 - `title` and `description` are on one line. The tools always write them in double quotes; by hand the quotes are
   required only when the text contains `:` or `#`, starts with a quote, or has other characters YAML treats
   specially (a bare colon or `#` in an unquoted value breaks the YAML). Unquoted plain text is accepted. Inside
-  quotes, `"` is written `\"` and `\` is written `\\`. `type`, `status`, `kind` and `timeframe` are written bare.
+  quotes, `"` is written `\"` and `\` is written `\\`. `type`, `status`, `kind` and `claim_type` are written bare.
 - Keys that the TBox does not list for the type are ignored, whatever they hold (you may add your own note
-  keys). One field is a link field, a narrative's `attributed_to` (8); a link in any other frontmatter field is
-  never read (3).
+  keys). One field is a link field, a narrative's `attributed_to` (8); the `narrative` and `node` of a link page each hold
+  one link as text (8); a link in any other frontmatter field is never read (3).
 
-**Status.** Every page has `status`: `stub`, `draft` or `done`, in that order.
+**Status.** Every page but a link page has `status`: `stub`, `draft` or `done`, in that order.
 - `stub`: the page exists because something links to it, or has just been started. Only `type`, `status` and `title`
   are required.
 - `draft`: being written. The required fields are the same as for `stub`; the fields that `done` requires are the
@@ -67,7 +68,7 @@ Free text in Markdown. Nothing in it is required.
 | Type | `stub` | `draft` | `done` |
 |---|---|---|---|
 | `stakeholder`, `concern`, `affordance`, `technology` | `type`, `status`, `title` | the same | and `description` |
-| `narrative` | `type`, `status`, `title` | the same | and `description`, `timeframe`; every row of its table conformant (4) |
+| `narrative` | `type`, `status`, `title` | the same | and `description`; every row of its table conformant (4) |
 | `contributor` | `type`, `status`, `title` | the same | the same: nothing else is required |
 | `index` | not a page: no fields | | |
 
@@ -123,7 +124,7 @@ briefing]]`), is a bad link: the fix is to write the exact slug name. The stub o
 **A link is `[[page-name]]`**, optionally `[[page-name|text to show]]` or `[[page-name#Heading]]`; the tools strip
 `|...`, `#...` and `^...` (a block reference) and read the page name, which must exist. In the frontmatter, links are
 never read, with one exception: the entries of a narrative's `attributed_to` (8), a list of text each written as a
-link, `"[[ada-quill]]"` (quoted, as YAML needs). They are read as text and are no link of the page: in no backlink,
+link, `"[[ada-quill]]"` (quoted, as YAML needs), and the `narrative` and `node` of a link page (8), each one link written the same way. They are read as text and are no link of the page: in no backlink,
 no fingerprint and no edge, and a link to a contributor page anywhere in the body is a link like any other, to a page
 that is not a node, so it never codes a narrative. A link in any other frontmatter field is ignored. In the body, which is what is meant by a link
 below, what is and is not a link:
@@ -236,8 +237,15 @@ The other disagreement, an account that links both ends of a pair with no row fo
 affordances and technologies. A narrative that is neither leaves `kind` out. The tool does not check the layers of its
 rows against `kind`.
 
-**`timeframe`** says whether the narrative tells what happened (`past`), what would or will happen (`future`), or both
-(`mixed`). It is required at `done`.
+**`claim_type`** says whether the narrative claims what could be checked in the world (`actual`), what is only
+conjectured (`hypothetical`), or has not been sorted either way (`unclassified`, the default: a narrative without the field
+is unclassified). It is required at no status. A narrative cannot always be forced into one of the three, and nothing
+asks it to be. The tool never infers the value; the coder writes it.
+
+**The marks are filters.** `claim_type` and `kind` gate nothing and change no output of any tool unasked. The analysis
+views (fingerprint, edge table, layered view, trace, evidence, recurrence) take each as an option; a view asked for
+one keeps the narratives with one of the values, says which filter it applied, and names the narratives it left out.
+Drawings keep all four layers whatever a narrative's `kind`.
 
 ## 5. The edge, and its status
 
@@ -279,7 +287,7 @@ later operation the attribution mode gates). It also refuses a name that is ille
 already taken (any existing `.md` file name counts), when the name is given directly and not derived: it creates
 nothing and says why. With no type, it creates nothing and reports the link. The usual way to give such a link a type
 is to add the row that tells the edge, which entails the stub with that type and makes the link resolve. A stub of a
-`narrative` has the line `timeframe:` after `title`, with no value, for the author to fill.
+`narrative` has no further line: its marks (`claim_type`, `kind`) are written when the coder sorts it.
 
 **Other cases.**
 - A link that is not an exact slug name (2) entails nothing: it is corrected in the link.
@@ -303,7 +311,7 @@ is read first; it is not repeated on the other.
 
 ## 8. Types: fields
 
-The folder the tools create a page in is the type's slug. Every type here that is a page has `type`, `status`, `title` and
+The folder the tools create a page in is the type's slug. Every type here that is a page, but the link page, has `type`, `status`, `title` and
 `description`. Every field table below is the TBox's, field for field (11).
 
 ### `stakeholder`
@@ -404,8 +412,7 @@ What "what the node is" holds depends on the type (a norm the tool does not chec
 - **An affordance:** what it offers, and which technologies provide it.
 - **A technology:** what it is as the narratives tell it, and which affordances rest on it.
 
-`scat evidence <node>` shows what the narratives say of the node. `scat copy-share` reports how much of a page repeats a
-narrative word for word: a prompt to look, not a check. The coder writes the page; the assistant may offer a draft as
+`scat evidence <node>` shows what the narratives say of the node. `scat recurrence` shows how many narratives and stakeholders reach each node and edge. The coder writes the page; the assistant may offer a draft as
 text.
 
 ### `narrative`
@@ -418,7 +425,7 @@ One account on one page: the account and the table of edges it tells (4).
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
-| `timeframe` | `past`, `future` or `mixed` | done |
+| `claim_type` | `actual`, `hypothetical` or `unclassified` | optional |
 | `kind` | `scenario` or `architecture` | optional |
 | `attributed_to` | a list of links to contributor pages, each written `"[[name]]"` | optional |
 
@@ -442,7 +449,7 @@ kind: scenario
 status: done
 title: "Saturday at the lending desk"
 description: "Notes from the volunteer session on a busy open day."
-timeframe: past
+claim_type: actual
 ---
 
 The queue was out of the door by ten. A [[borrowers|borrower]] wanted [[quick-checkout|a quick checkout]].
@@ -479,6 +486,31 @@ title: "Ada Quill"
 
 A narrative names her with `attributed_to: ["[[ada-quill]]"]`.
 
+### `link`
+
+An optional page for one narrative's account of one node, with room for notes: it reifies the link between the
+narrative and the node. It is a slot for notes, never a required page: no narrative or node needs one, and no
+check fires because one is absent. It is outside the four layers (no node, no edge, no fingerprint, no cap), it holds no
+structure (the edge stays the row of the narrative's table), and it carries no status, `title` or `description`. It is
+made by `scat link-page NARRATIVE NODE`, which writes the two links and an empty body, and the coder writes the notes.
+The node must be an end of a row of the narrative (SCAT-LINKPAGE). A merge or a rename of the node rewrites its `node`.
+
+| Key | Value | Required from |
+|---|---|---|
+| `type` | `link` | stub |
+| `narrative` | one link to a narrative page, written `"[[name]]"` | stub |
+| `node` | one link to a node page, written `"[[name]]"` | stub |
+
+```
+---
+type: link
+narrative: "[[desk-day]]"
+node: "[[staff]]"
+---
+
+Only this account says the desk staff keep the keys.
+```
+
 ### `index`
 
 Not a page and no fields: the Obsidian Base file the tool generates for a type (9). It is held by the loader, not the
@@ -487,7 +519,7 @@ TBox (11).
 - Label: `Index`
 - Definition: The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node and of narrative; it has no frontmatter and no fields, and the loader ignores it.
 - Description: An index: a generated Obsidian Base listing the pages of one type.
-- Carries a status: no. Every other type does.
+- Carries a status: no. Every other type does, but the `link` page.
 
 ## 9. Index pages
 
@@ -522,7 +554,7 @@ views:
 
 For another type, replace `concern` in the first filter and the view's name with the type and its plural title: `stakeholder`
 and "Stakeholders", `affordance` and "Affordances", `technology` and "Technologies". The narrative's file has two more columns
-after `description`: `kind` and `timeframe`. The second filter names the vault's
+after `description`: `kind` and `claim_type`. The second filter names the vault's
 `templates_folder` (10), here the default `templates`.
 
 ## 10. Vault configuration: the attribution mode and the caps
@@ -571,10 +603,10 @@ stakeholder = 3
 
 Every key in the field tables is a `scat:key` of a field of that type in the TBox, and every field the TBox lists
 for a type is in its table, with the TBox's level (`requiredField` with its `requiredFrom`, `optionalField`).
-The types are the TBox's six `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative` and
-`contributor`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
-`contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `timeframe` takes `past`, `future`,
-`mixed` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
+The types are the TBox's seven `scat:key` values: `stakeholder`, `concern`, `affordance`, `technology`, `narrative`,
+`contributor` and `link`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
+`contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `claim_type` takes `actual`, `hypothetical`,
+`unclassified` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
 and the node types of their two ends, are the table in 4, and the TBox's three `scat:EdgeType` properties
 (`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). Things in this document that the TBox does not state (names, folders, how the table's cells are read,
 the form of the Base files, the cap file, what a link entails, how an edge's status is derived) are the contract's own.
@@ -593,7 +625,7 @@ constants in `scat_tools.tbox`; `tests/test_r7_tbox_equality.py` fails if the tw
 | `note` | `note` |
 
 - The `index` type (its label, definition and description are in 8) is the one that is not a page of frontmatter.
-- The type that carries no status is `index`; every other type carries one.
+- The types that carry no status are `index` and `link`; every other type carries one.
 
 ## 12. Needs from the TBox and the catalogue
 
@@ -605,6 +637,8 @@ constants in `scat_tools.tbox`; `tests/test_r7_tbox_equality.py` fails if the tw
 - A link that reaches no page (3, 6); at a row's end it is a mismatch, graded by status.
 - The mismatches and other problems of 4, and a narrative that is `done` while one is left; setting `done` is judged as the page would stand
   at `done`.
+- A link page whose `narrative` or `node` is no link to the right page, or whose node no row of the narrative ends at
+  (SCAT-LINKPAGE); nothing is checked for the absence of one.
 - The attribution mode rule (8, `contributor`, 10): `attributed_to` and contributor pages per mode, and an entry that
   is no link to a contributor page.
 - A missing or invalid `scat.toml`, a missing or unknown attribution mode, a cap that is not a whole number of 1 or more, and a layer over its cap (10).

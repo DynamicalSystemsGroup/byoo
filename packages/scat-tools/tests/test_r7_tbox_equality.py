@@ -71,7 +71,7 @@ def rdf_list(g, head):
 
 def test__r7__page_type_slugs_and_descriptions_equal_the_ttl(g):
     types = ttl_types(g)
-    assert set(TBOX.page_types) == set(types) | {tbox.INDEX_TYPE} and len(types) == 6
+    assert set(TBOX.page_types) == set(types) | {tbox.INDEX_TYPE} and len(types) == 7
     for slug, node in types.items():
         t = TBOX.page_types[slug]
         assert t.slug == slug
@@ -112,7 +112,9 @@ def test__r7__each_field_carries_its_required_from_and_value_set(g):
                 assert f.required_from == want_from, (slug, key)
                 assert (f.value_set is not None) == (one(g, fnode, "scat:valueSet") is not None)
                 seen += 1
-    assert seen == 4 * 4 + 5 + 1 + 1 + 3  # nodes, narrative, kind, attributed_to, contributor
+    assert (
+        seen == 4 * 4 + 5 + 1 + 1 + 3 + 3
+    )  # nodes, narrative, kind, attributed_to, contributor, link
 
 
 def test__r7__status_values_in_lifecycle_order_equal_the_ttl(g):
@@ -204,17 +206,23 @@ def test__wp42__the_index_type_and_the_types_without_a_status_are_the_contracts(
     assert f"- Label: `{index.label}`\n" in entry
     assert f"- Definition: {index.definition}\n" in entry
     assert f"- Description: {index.description}\n" in entry
-    assert "- Carries a status: no. Every other type does." in entry
-    assert {s for s, t in TBOX.page_types.items() if not t.carries_status} == {tbox.INDEX_TYPE}
-    assert tbox.NO_STATUS_TYPES == {tbox.INDEX_TYPE}
+    assert "- Carries a status: no. Every other type does, but the `link` page." in entry
+    assert {s for s, t in TBOX.page_types.items() if not t.carries_status} == {
+        tbox.INDEX_TYPE,
+        tbox.LINK_TYPE,
+    }
+    assert tbox.NO_STATUS_TYPES == {tbox.INDEX_TYPE, tbox.LINK_TYPE}
     assert (index.fields, index.required, index.optional, index.table) == ((), (), (), None)
     assert tbox.INDEX_TYPE not in ttl_types(g)  # the file has no index type
-    assert "- The type that carries no status is `index`; every other type carries one." in CONTRACT
+    assert (
+        "- The types that carry no status are `index` and `link`; every other type carries one."
+        in CONTRACT
+    )
 
 
-def test__r7__the_timeframe_and_kind_value_sets_and_pages_equal_the_ttl(g):
+def test__r7__the_claim_type_and_kind_value_sets_and_pages_equal_the_ttl(g):
     for field, want, pages in [
-        ("timeframe", ("past", "future", "mixed"), {"narrative"}),
+        ("claim_type", ("actual", "hypothetical", "unclassified"), {"narrative"}),
         ("kind", ("scenario", "architecture"), {"narrative"}),
     ]:
         (row,) = q(g, f"SELECT ?l WHERE {{ scat:field-{field} scat:valueSet ?l }}")
@@ -246,8 +254,12 @@ def test__r7__the_models_are_the_ttls_fields_and_value_sets(g):
             literal = [a for a in get_args(field.annotation) if get_origin(a) is Literal]
             if key == "status":
                 assert literal and get_args(literal[0]) == ("stub", "draft", "done")
-            elif key == "timeframe":
-                assert literal and get_args(literal[0]) == ("past", "future", "mixed")
+            elif key == "claim_type":
+                assert literal and get_args(literal[0]) == (
+                    "actual",
+                    "hypothetical",
+                    "unclassified",
+                )
             elif key == "kind":
                 assert literal and get_args(literal[0]) == ("scenario", "architecture")
             elif key != "type":

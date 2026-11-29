@@ -54,10 +54,10 @@ def contributor(title, status="done"):
 
 
 def named(page, *links):
-    """`page` with an `attributed_to` list of the links (names of contributor pages) after `timeframe`."""
+    """`page` with an `attributed_to` list of the links (names of contributor pages) after `claim_type`."""
     line = "attributed_to: [" + ", ".join(f'"[[{n}]]"' for n in links) + "]\n"
-    return page.replace("timeframe: past\n", "timeframe: past\n" + line, 1).replace(
-        "timeframe: future\n", "timeframe: future\n" + line, 1
+    return page.replace("claim_type: actual\n", "claim_type: actual\n" + line, 1).replace(
+        "claim_type: hypothetical\n", "claim_type: hypothetical\n" + line, 1
     )
 
 
@@ -69,7 +69,7 @@ def desk(mode, status, field, *, pages=True):
     """
     page = narrative(status=status)
     if field is not None:
-        page = page.replace("timeframe: past\n", f"timeframe: past\n{field}\n", 1)
+        page = page.replace("claim_type: actual\n", f"claim_type: actual\n{field}\n", 1)
     files = {"scat.toml": toml(mode), DESK: page}
     if pages and mode != "disallowed":
         files[ADA], files[BO] = contributor("Ada Quill"), contributor("Bo Marsh")

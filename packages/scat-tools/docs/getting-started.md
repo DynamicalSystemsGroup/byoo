@@ -152,9 +152,14 @@ Do not run `scat index` to fix this: it would write five files into the wrong fo
 
 If your vault still has a `group/` folder, run `uv run scat migrate-stakeholder` once. It renames the folder, the page types, the index file and the cap setting, and changes nothing else. The [CLI reference](reference/cli.md#scat-migrate-stakeholder) has the details.
 
+The project is in one **stage** at a time, and each `scat` command works only in the stages that offer it; the others are refused, nothing is changed, and the refusal says how to move on. The template starts in `plan`. `uv run scat which-stage` says the stage, and `uv run scat set-stage --to STAGE --by "Your Name"` moves it, to a stage the current one lists. [Coding](coding.md) says which stage offers what.
+
 `scat index` writes the index pages, one Obsidian Base for each type, in the `index` folder, and only the ones that are missing. It never rewrites one. The template already holds all five, so on the untouched example every line says `unchanged`, and that is correct:
 
+Writing the index pages belongs to the `code` stage, so move the project there first:
+
 ```bash
+uv run scat set-stage --to code --by "Your Name"
 uv run scat index
 ```
 
@@ -219,7 +224,7 @@ digits and single hyphens, so a command run with a capitalised name is refused a
 template; a layer over its cap gets a warning), so name a broad stakeholder such as `workshop-participants`, never a person.
 
 **1. Set up.** Do steps 1 to 5 above: create your private repository, run `uv sync`, run `uv run scat check`, open the
-folder in Obsidian, and remove the example. Stay in your vault folder in Terminal for everything below.
+folder in Obsidian, and remove the example. The project must be in the `code` stage, which `uv run scat which-stage` shows; if it is still in `plan`, run `uv run scat set-stage --to code --by "Your Name"`. Stay in your vault folder in Terminal for everything below.
 
 **2. Make the page for your narrative.** One command makes the empty page:
 
@@ -231,7 +236,7 @@ For the made-up account it prints `created narrative/saturday-at-the-tool-librar
 The `narrative` folder did not exist after step 5, and this command makes it.
 
 **3. Write the account.** Open that page in Obsidian and write one account from your notes, as it was told, under the
-front matter. Set `kind` to `scenario`, set `timeframe` to `past`, set `status` to `draft` and add a one-sentence
+front matter. Set `kind` to `scenario`, set `claim_type` to `actual`, set `status` to `draft` and add a one-sentence
 `description`. The page then reads:
 
 ```text
@@ -241,7 +246,7 @@ kind: scenario
 status: draft
 title: "Saturday at the tool library"
 description: "Loans go unrecorded when the sheet runs out."
-timeframe: past
+claim_type: actual
 ---
 
 From the point of view of Workshop participants (about 10:20)
@@ -281,7 +286,7 @@ uv run scat fingerprint NARRATIVE
 For the made-up account it prints:
 
 ```text
-fingerprint saturday-at-the-tool-library (scenario, draft)
+fingerprint saturday-at-the-tool-library (draft)
   stakeholder
     workshop-participants [stub]
   concern

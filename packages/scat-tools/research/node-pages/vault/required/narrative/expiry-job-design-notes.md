@@ -4,7 +4,7 @@ kind: architecture
 status: draft
 title: "Expiry job design notes"
 description: "Notes on how the platform removes records that pass their age limit."
-timeframe: future
+claim_type: hypothetical
 attributed_to: ["[[lab-member-a]]"]
 ---
 

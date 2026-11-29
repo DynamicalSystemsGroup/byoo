@@ -2,7 +2,7 @@
 
     scat_tools.evidence("community-members")   # narratives, paragraphs, edges and adjacent nodes of one node
 
-For one node page it returns the narratives that link it (name, status, kind, timeframe); for each, the paragraphs
+For one node page it returns the narratives that link it (name, status); for each, the paragraphs
 around its links, as written, with the linking sentence marked; whether the narrative tells an edge for the node;
 the node's edges, each with the narratives that tell it and the row's note; and the adjacent nodes (one edge away),
 by layer. It is a view of the four layers: it never reads a narrative's `attributed_to` and never lists a
@@ -32,11 +32,13 @@ from scat_tools.views import (
     _edge_line,
     _excluded,
     _excluded_lines,
+    _marks,
     _node,
     _node_line,
     _nodes,
     _open,
     _page_named,
+    filter_lines,
 )
 from scat_tools.views import (
     _text as _guard,
@@ -131,8 +133,6 @@ def _entry(g: Graph, nar: Narrative, name: str, pages: dict) -> dict:
     return {
         "name": nar.name,
         "status": nar.status,
-        "kind": nar.kind,
-        "timeframe": nar.timeframe,
         "tells_edge": any(name in (k.from_node, k.to_node) for k in nar.edges),
         "paragraphs": _paragraphs(nar, name, page.body, page.body_line),
     }
@@ -143,15 +143,22 @@ class EvidenceView(View):
 
     def __str__(self) -> str:
         head = f"attribution mode: {self.mode or 'not declared'}"
-        return "\n".join([head, *_lines(self.data)])
+        return "\n".join([head, *filter_lines(self.data), *_lines(self.data)])
 
     __repr__ = __str__
 
 
 @reports_mode
-def evidence(node: str, *, root: str | Path = ".") -> View | Refused:
+def evidence(
+    node: str,
+    *,
+    claim_type: str | list[str] | None = None,
+    kind: str | list[str] | None = None,
+    root: str | Path = ".",
+) -> View | Refused:
     """Everything the vault says of one node page: the narratives that link it with the paragraph of each
-    link, its edges with the narratives that tell them, and its adjacent nodes."""
+    link, its edges with the narratives that tell them, and its adjacent nodes. With `claim_type` or `kind`, only
+    the chosen narratives, and the edges they tell."""
     op = "evidence"
     if bad := _guard(op, node, "a node name"):
         return bad
@@ -160,6 +167,9 @@ def evidence(node: str, *, root: str | Path = ".") -> View | Refused:
         return bad
     if bad := _page_named(op, g, node, "node"):
         return bad
+    if isinstance(marked := _marks(op, g, claim_type, kind), Refused):
+        return marked
+    _, g, said = marked
     pages = {p.path: p for p in g.vault.pages}
     linking = [n for n in g.narratives if node in n.nodes]
     edges = [e for e in g.edges if node in (e.from_node, e.to_node)]
@@ -188,6 +198,7 @@ def evidence(node: str, *, root: str | Path = ".") -> View | Refused:
                 layer: [_node(n) for n in adjacent if n.type == layer] for layer in TBOX.layers
             },
             "excluded": _excluded(g),
+            **said,
         },
     )
 
@@ -212,7 +223,7 @@ def _lines(d: dict) -> list[str]:
     out = [f"evidence {d['node']} ({says}): {counts}"]
     out.append("  narratives (the sentence with the link is between >> and <<)")
     for n in d["narratives"]:
-        says = ", ".join(x for x in (n["status"], n["kind"], n["timeframe"]) if x)
+        says = n["status"] or ""
         flag = "" if n["tells_edge"] else "; tells no edge for this node"
         out.append(f"    {n['name']} [{says}]{flag}")
         for p in n["paragraphs"]:

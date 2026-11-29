@@ -18,7 +18,7 @@
       "enum": ["required", "optional", "disallowed", null]
     },
     "OperationName": {
-      "description": "The command name as typed after scat (check, status, set-status, index, stub, stub-links, record-edge, remove-edge, merge, split-plan, migrate-stakeholder, fingerprint, edges, layered, trace, evidence, copy-share, review, attribution, export-edges, draw; draw covers the fingerprint, layered and trace drawings). New commands may appear, so the names are not enumerated.",
+      "description": "The command name as typed after scat (check, status, set-status, index, stub, stub-links, record-edge, remove-edge, merge, rename, link-page, where-used, migrate-stakeholder, fingerprint, edges, layered, trace, evidence, review, recurrence, attribution, export-edges, draw; draw covers the fingerprint, layered and trace drawings). New commands may appear, so the names are not enumerated.",
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$"
     },
@@ -106,7 +106,7 @@
         "operation": { "const": "guide" },
         "ok": { "const": true },
         "mode": { "const": null },
-        "stage": { "type": "string", "minLength": 1, "description": "index, or one of the stages of the lifecycle (plan, capture, code, analyse, report)." },
+        "stage": { "type": "string", "minLength": 1, "description": "index, or one of the stages of the lifecycle (plan, capture, code, synthesise, analyse, report)." },
         "text": { "type": "string", "minLength": 1, "description": "The guide as `scat guide` prints it, without the final newline." },
         "docs": { "type": ["string", "null"], "description": "The repository-relative docs page of the stage; null for the index." },
         "tools": { "$ref": "#/$defs/StringList", "description": "The stage's tools; for the index, the stage tools." },
@@ -165,7 +165,7 @@
         "exits": { "type": "array", "items": { "$ref": "#/$defs/StageExit" } },
         "stages": {
           "type": "array",
-          "description": "which-stage in unknown: the five stages with their work.",
+          "description": "which-stage in unknown: the six stages with their work.",
           "items": {
             "type": "object",
             "required": ["name", "work"],
@@ -216,13 +216,14 @@
         "edge": { "$ref": "#/$defs/EdgeRef" },
         "rows_added": { "type": "array", "items": { "$ref": "#/$defs/RowRef" }, "description": "The rows the call wrote. Both rows_added and rows_removed are empty when the call found nothing to do: ok is then true and the narratives are in unchanged." },
         "rows_removed": { "type": "array", "items": { "$ref": "#/$defs/RowRef" }, "description": "The rows the call deleted." },
-        "plan": { "type": "boolean", "description": "merge: true when the call only showed what a merge would do and wrote nothing. changed, created and removed then list what a real merge would write." },
-        "removed": { "$ref": "#/$defs/PathList", "description": "merge: the pages the merge removed (or would remove): the one folded in." },
-        "done_narratives": { "$ref": "#/$defs/StringList", "description": "merge: the names of the narratives that are done and whose text changes. They stay done." },
-        "links_rewritten": { "type": "array", "items": { "$ref": "#/$defs/LinkCount" }, "description": "merge: for each file that holds a link to the page folded in, how many links were (or would be) rewritten, in path order. A link in a contributor page is never rewritten: the merge refuses instead." },
-        "node": { "type": "string", "minLength": 1, "description": "split-plan: the page name of the node page to split." },
-        "node_type": { "type": "string", "description": "split-plan: the layer of that node page." },
-        "pages": { "type": "array", "items": { "$ref": "#/$defs/SplitPage" }, "description": "split-plan: every page that links the node page, in path order, with its links and the Edges told rows that name it. A contributor page is never listed." }
+        "plan": { "type": "boolean", "description": "merge, rename: true when the call only showed what it would do and wrote nothing. changed, created and removed then list what a real call would write." },
+        "removed": { "$ref": "#/$defs/PathList", "description": "merge: the pages the merge removed (or would remove): the one that became the other." },
+        "done_narratives": { "$ref": "#/$defs/StringList", "description": "merge, rename: the names of the narratives that are done and whose text changes. They stay done." },
+        "links_rewritten": { "type": "array", "items": { "$ref": "#/$defs/LinkCount" }, "description": "merge, rename: for each file that holds a link to the page that goes, how many links were (or would be) rewritten, in path order. A link in a contributor page is never rewritten: the merge refuses instead." },
+        "moved": { "type": "object", "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/VaultPath" }, "to": { "$ref": "#/$defs/VaultPath" } }, "description": "rename: the page's path before and after." },
+        "node": { "type": "string", "minLength": 1, "description": "where-used: the page name of the node page looked up." },
+        "node_type": { "type": "string", "description": "where-used: the layer of that node page." },
+        "pages": { "type": "array", "items": { "$ref": "#/$defs/UsedPage" }, "description": "where-used: every page that links the node page, in path order, with its links and the Edges told rows that name it. A contributor page is never listed." }
       },
       "allOf": [
         {
@@ -244,8 +245,13 @@
           "then": { "required": ["plan", "removed", "done_narratives", "links_rewritten"] }
         },
         {
-          "description": "split-plan, when it ran, names the node page and every page to re-link. It writes nothing.",
-          "if": { "properties": { "operation": { "const": "split-plan" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
+          "description": "rename, when it ran or was planned, says which, where the page moved, which done narratives change and how many links it rewrites. A refusal wrote nothing and these fields may be absent.",
+          "if": { "properties": { "operation": { "const": "rename" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
+          "then": { "required": ["plan", "moved", "done_narratives", "links_rewritten"] }
+        },
+        {
+          "description": "where-used, when it ran, names the node page and every page that uses it. It writes nothing.",
+          "if": { "properties": { "operation": { "const": "where-used" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
           "then": { "required": ["node", "node_type", "pages"] }
         },
         {
@@ -293,10 +299,9 @@
     "ViewNarrative": {
       "description": "One narrative's fingerprint: nodes flat in layer order then name; edges are the narrative's own rows; candidates are pairs the account links that no row joins, present only when the view was asked for them (absent by default).",
       "type": "object",
-      "required": ["name", "kind", "status", "nodes", "edges"],
+      "required": ["name", "status", "nodes", "edges"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
-        "kind": { "type": ["string", "null"], "description": "scenario or architecture, as written." },
         "status": { "type": ["string", "null"] },
         "nodes": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
         "edges": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" } },
@@ -304,14 +309,14 @@
       }
     },
     "ViewResult": {
-      "description": "What fingerprint, edges, layered, trace, evidence, copy-share, review and attribution return when they ran: the data of one view, deterministic (layer order, then name; edges in graph order; narratives in path order). A view that cannot run (unknown name, an error in a page it draws, no vault) is an OperationResult with ok false and its problems. fingerprint: narratives. edges: edge_type, from_layer, to_layer, rows. layered: narratives (names), nodes (by layer), edges. trace: node, direction, up and down (nodes in layer order then name; empty for a direction not asked), edges (those walked); the node itself is in neither list. evidence: node, node_type, node_status, narratives (EvidenceNarrative: every narrative that links the node, with the paragraphs around its links), edges (those of the node, each with its tellings), adjacent (the nodes one edge away, by layer), excluded; it reads no contributor page and no attributed_to. copy-share: pages (CopyShareEntry: each node page, or the one named, with the share of its five-word runs found word for word in a narrative; highest share first), excluded; it reads no contributor page and no attributed_to. review: proposals (ReviewProposal: pairs of node pages of one type that may be one node), reread (ReviewReread: pages whose accounts tell them to different other ends), excluded; a place to look, never a finding; it reads no contributor page and no attributed_to. attribution: contributors (each contributor page with the narratives that name it), unattributed (the narratives that name none), excluded. It is a view of the knowledge graph, not of the layered graph: a contributor page is in no other view. Where the vault's mode is disallowed, or declares none, it is an OperationResult with ok false, not an empty list.",
+      "description": "What fingerprint, edges, layered, trace, evidence, review, recurrence and attribution return when they ran: the data of one view, deterministic (layer order, then name; edges in graph order; narratives in path order). A view asked for a filter by `claim_type` or `kind` says which (filter) and which narratives it left out (left_out). A view that cannot run (unknown name, an error in a page it draws, no vault) is an OperationResult with ok false and its problems. fingerprint: narratives. edges: edge_type, from_layer, to_layer, rows. layered: narratives (names), nodes (by layer), edges. trace: node, direction, up and down (nodes in layer order then name; empty for a direction not asked), edges (those walked); the node itself is in neither list. evidence: node, node_type, node_status, narratives (EvidenceNarrative: every narrative that links the node, with the paragraphs around its links), edges (those of the node, each with its tellings), adjacent (the nodes one edge away, by layer), excluded; it reads no contributor page and no attributed_to. review: pairs (ReviewPair: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first), excluded; a place to look, never a finding; it reads no contributor page and no attributed_to. recurrence: nodes and edges (RecurrenceNode, RecurrenceEdge: each with narrative_count, stakeholder_count and the two singleton marks), excluded. attribution: contributors (each contributor page with the narratives that name it), unattributed (the narratives that name none), excluded. It is a view of the knowledge graph, not of the layered graph: a contributor page is in no other view. Where the vault's mode is disallowed, or declares none, it is an OperationResult with ok false, not an empty list.",
       "type": "object",
       "required": ["schema_version", "kind", "operation", "ok", "mode"],
       "properties": {
         "schema_version": { "$ref": "#/$defs/SchemaVersion" },
         "mode": { "$ref": "#/$defs/Mode" },
         "kind": { "const": "view" },
-        "operation": { "enum": ["fingerprint", "edges", "layered", "trace", "evidence", "copy-share", "review", "attribution"] },
+        "operation": { "enum": ["fingerprint", "edges", "layered", "trace", "evidence", "review", "recurrence", "attribution"] },
         "ok": { "const": true },
         "narratives": { "type": "array", "description": "fingerprint: the fingerprints (ViewNarrative), one per narrative asked, or every narrative in path order. layered: the names of the narratives drawn." },
         "edge_type": { "$ref": "#/$defs/EdgeType" },
@@ -319,8 +324,8 @@
         "to_layer": { "type": "string" },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" }, "description": "edges: every edge of the type, in graph order." },
         "nodes": {
-          "type": "object",
-          "description": "layered: the nodes the fingerprints link, keyed by layer, in layer order.",
+          "type": ["object", "array"],
+          "description": "layered: the nodes the fingerprints link, keyed by layer, in layer order. recurrence: an array, every node page with its counts (RecurrenceCounts).",
           "required": ["stakeholder", "concern", "affordance", "technology"],
           "properties": {
             "stakeholder": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
@@ -329,14 +334,22 @@
             "technology": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } }
           }
         },
-        "edges": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" } },
+        "edges": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/ViewEdge" }, { "$ref": "#/$defs/RecurrenceEdge" }] }, "description": "recurrence: every edge with its counts (RecurrenceEdge); the other views give ViewEdge." },
         "orphans": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "layered: the node pages that are an end of no edge anywhere in the vault, whichever narratives are drawn, in layer order then name; present only when there are some." },
         "candidates": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/ViewCandidate" }, { "type": "object", "required": ["narrative"], "properties": { "narrative": { "type": "string", "minLength": 1 } } }] }, "description": "layered: the rule-4 candidates of the narratives drawn, each with its narrative; present only when candidates were asked for." },
         "excluded": { "type": "array", "items": { "$ref": "#/$defs/ViewExcluded" }, "description": "The uncoded narratives (they link no node page), which every view leaves out: all of them for a view that draws every narrative, none for a view of named narratives (which refuses an excluded name). Present on fingerprint, edges, layered and trace; absent from a document written before it was added." },
+        "filter": {
+          "type": "object",
+          "description": "Present only when the person asked for a filter (fingerprint, edges, layered, trace, evidence, recurrence): the values of each mark asked for. The view keeps the narratives with one of the values of each mark given. Absent from an unfiltered view, so that two vaults that differ only in the marks give the same document.",
+          "properties": {
+            "claim_type": { "type": "array", "items": { "enum": ["actual", "hypothetical", "unclassified"] }, "minItems": 1 },
+            "kind": { "type": "array", "items": { "enum": ["scenario", "architecture"] }, "minItems": 1 }
+          },
+          "additionalProperties": false
+        },
+        "left_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Present with `filter`: the names of the narratives the filter left out, in path order (the uncoded narratives are under `excluded`, as always)." },
         "node": { "type": "string", "minLength": 1 },
-        "pages": { "type": "array", "items": { "$ref": "#/$defs/CopyShareEntry" }, "description": "copy-share: one entry for each node page." },
-        "proposals": { "type": "array", "items": { "$ref": "#/$defs/ReviewProposal" }, "description": "review: pairs that may be one node, the largest overlap first." },
-        "reread": { "type": "array", "items": { "$ref": "#/$defs/ReviewReread" }, "description": "review: pages to re-read, the fewest shared other ends first." },
+        "pairs": { "type": "array", "items": { "$ref": "#/$defs/ReviewPair" }, "description": "review: every pair of node pages of one type that share a twin row or an adjacent node, the most shared adjacent nodes first." },
         "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node." },
         "node_status": { "type": ["string", "null"], "description": "evidence: the node page's status, as written." },
         "adjacent": {
@@ -367,7 +380,7 @@
         },
         {
           "if": { "properties": { "operation": { "const": "layered" } }, "required": ["operation"] },
-          "then": { "required": ["narratives", "nodes", "edges"], "properties": { "narratives": { "items": { "type": "string" } } } }
+          "then": { "required": ["narratives", "nodes", "edges"], "properties": { "narratives": { "items": { "type": "string" } }, "nodes": { "type": "object" } } }
         },
         {
           "if": { "properties": { "operation": { "const": "trace" } }, "required": ["operation"] },
@@ -384,12 +397,12 @@
           }
         },
         {
-          "if": { "properties": { "operation": { "const": "copy-share" } }, "required": ["operation"] },
-          "then": { "required": ["pages", "excluded"] }
+          "if": { "properties": { "operation": { "const": "review" } }, "required": ["operation"] },
+          "then": { "required": ["pairs", "excluded"] }
         },
         {
-          "if": { "properties": { "operation": { "const": "review" } }, "required": ["operation"] },
-          "then": { "required": ["proposals", "reread", "excluded"] }
+          "if": { "properties": { "operation": { "const": "recurrence" } }, "required": ["operation"] },
+          "then": { "required": ["nodes", "edges", "excluded"], "properties": { "nodes": { "type": "array", "items": { "$ref": "#/$defs/RecurrenceNode" } }, "edges": { "items": { "$ref": "#/$defs/RecurrenceEdge" } } } }
         },
         {
           "if": { "properties": { "operation": { "const": "attribution" } }, "required": ["operation"] },
@@ -397,23 +410,10 @@
         }
       ]
     },
-    "CopyShareEntry": {
-      "description": "One node page (copy-share): its words (description and body, without an Edges told section), the share of its five-word runs found word for word in a narrative (null when it has fewer than five words), and the narratives those runs come from, the one with most runs first.",
+    "ReviewPair": {
+      "description": "Two node pages of one type that share an adjacent node or a twin row (review): both pages with the link texts coders wrote for each, the count of adjacent nodes they share, those nodes, and the twin rows (a narrative tells the same edge type to the same other end for both pages; lines gives the row of each page). Link text is shown, never scored; names are never compared; there is no cut-off.",
       "type": "object",
-      "required": ["name", "type", "status", "words", "share", "narratives"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
-        "status": { "type": ["string", "null"] },
-        "words": { "type": "integer", "minimum": 0 },
-        "share": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-        "narratives": { "$ref": "#/$defs/StringList" }
-      }
-    },
-    "ReviewProposal": {
-      "description": "Two node pages of one type that may be one node (review): both pages with the link texts coders wrote for each, the narrative, adjacent-node and description overlaps (0 to 1), the twin rows (a narrative tells the same edge type to the same other end for both pages; lines gives the row of each page), the adjacent nodes both pages share with the hubs marked, and a one-line reason. Link text is shown, never scored; names are never compared.",
-      "type": "object",
-      "required": ["type", "pages", "narrative_jaccard", "adjacent_jaccard", "description_cosine", "twin_rows", "shared_adjacent", "reason"],
+      "required": ["type", "pages", "shared", "shared_adjacent", "twin_rows"],
       "properties": {
         "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
         "pages": {
@@ -429,9 +429,8 @@
             }
           }
         },
-        "narrative_jaccard": { "type": "number", "minimum": 0, "maximum": 1 },
-        "adjacent_jaccard": { "type": "number", "minimum": 0, "maximum": 1 },
-        "description_cosine": { "type": "number", "minimum": 0, "maximum": 1 },
+        "shared": { "type": "integer", "minimum": 0 },
+        "shared_adjacent": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
         "twin_rows": {
           "type": "array",
           "items": {
@@ -439,52 +438,40 @@
             "required": ["narrative", "file", "edge_type", "other_end", "lines"],
             "properties": {
               "narrative": { "type": "string", "minLength": 1 },
-              "file": { "type": "string", "minLength": 1 },
+              "file": { "$ref": "#/$defs/VaultPath" },
               "edge_type": { "$ref": "#/$defs/EdgeType" },
               "other_end": { "type": "string", "minLength": 1 },
               "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } }
             }
           }
-        },
-        "shared_adjacent": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "required": ["name", "type", "status", "hub"],
-            "properties": {
-              "name": { "type": "string", "minLength": 1 },
-              "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
-              "status": { "type": ["string", "null"] },
-              "hub": { "type": "boolean" }
-            }
-          }
-        },
-        "reason": { "type": "string", "minLength": 1 }
+        }
       }
     },
-    "ReviewReread": {
-      "description": "A node page to re-read (review): told by 4 or more narratives, at most 0.3 of whose pairs tell it to a common other end. groups: the narratives, joined when they tell the page to a common other end, directly or through others; largest group first.",
+    "RecurrenceCounts": {
+      "description": "How often a node or an edge recurs (recurrence): narrative_count is the narratives whose rows end at the node (or tell the edge); stakeholder_count is the stakeholders that reach the node (or the edge's first end) by the layered edges, a stakeholder reaching itself. A count of zero or one is a singleton, marked by its boolean.",
       "type": "object",
-      "required": ["name", "type", "status", "narratives", "common_end_share", "groups", "reason"],
+      "required": ["narrative_count", "stakeholder_count", "narrative_singleton", "stakeholder_singleton"],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
-        "status": { "type": ["string", "null"] },
-        "narratives": { "type": "integer", "minimum": 4 },
-        "common_end_share": { "type": "number", "minimum": 0, "maximum": 1 },
-        "groups": { "type": "array", "items": { "$ref": "#/$defs/StringList" } },
-        "reason": { "type": "string", "minLength": 1 }
+        "narrative_count": { "type": "integer", "minimum": 0 },
+        "stakeholder_count": { "type": "integer", "minimum": 0 },
+        "narrative_singleton": { "type": "boolean" },
+        "stakeholder_singleton": { "type": "boolean" }
       }
+    },
+    "RecurrenceNode": { "allOf": [{ "$ref": "#/$defs/ViewNode" }, { "$ref": "#/$defs/RecurrenceCounts" }] },
+    "RecurrenceEdge": {
+      "allOf": [
+        { "$ref": "#/$defs/RecurrenceCounts" },
+        { "type": "object", "required": ["type", "from", "to", "status"], "properties": { "type": { "$ref": "#/$defs/EdgeType" }, "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 }, "status": { "type": ["string", "null"] } } }
+      ]
     },
     "EvidenceNarrative": {
-      "description": "A narrative that links the node (evidence): its name, status, kind and timeframe as written; whether it tells an edge for the node (false: it links the node and tells no edge for it); and the paragraphs around the node's links in its account, in file order. A link inside the Edges told table is in no paragraph (the table's rows show through the node's edges), so a narrative that links the node only there has none.",
+      "description": "A narrative that links the node (evidence): its name and status as written; whether it tells an edge for the node (false: it links the node and tells no edge for it); and the paragraphs around the node's links in its account, in file order. A link inside the Edges told table is in no paragraph (the table's rows show through the node's edges), so a narrative that links the node only there has none.",
       "type": "object",
-      "required": ["name", "status", "kind", "timeframe", "tells_edge", "paragraphs"],
+      "required": ["name", "status", "tells_edge", "paragraphs"],
       "properties": {
         "name": { "type": "string", "minLength": 1 },
         "status": { "type": ["string", "null"] },
-        "kind": { "type": ["string", "null"] },
-        "timeframe": { "type": ["string", "null"] },
         "tells_edge": { "type": "boolean" },
         "paragraphs": { "type": "array", "items": { "$ref": "#/$defs/EvidenceParagraph" } }
       }
@@ -582,8 +569,8 @@
       "required": ["file", "links"],
       "properties": { "file": { "$ref": "#/$defs/VaultPath" }, "links": { "type": "integer", "minimum": 1 } }
     },
-    "SplitPage": {
-      "description": "A page that links the node page a split plan is for: where each link is, and the Edges told rows that name the node page.",
+    "UsedPage": {
+      "description": "A page that uses the node page where-used is for: where each link is, and the Edges told rows that name the node page.",
       "type": "object",
       "required": ["file", "name", "type", "links", "rows"],
       "properties": {
@@ -643,7 +630,7 @@
       "required": ["kind", "text"],
       "properties": {
         "kind": { "enum": ["exact", "slot", "advisory", "manual"] },
-        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the missing timeframe of a page (SCAT-FIELD); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
+        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the three values of an invalid claim type (SCAT-FM-CLAIMTYPE); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
         "command": { "$ref": "#/$defs/Command" },
         "edits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Edit" }, "description": "Apply in order, then run command if there is one. In a fix with sequence true, each option is one step." }
       },

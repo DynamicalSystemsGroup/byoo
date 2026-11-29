@@ -4,6 +4,8 @@ unseen: every row end that is not a node or not a link has a message of the righ
 message is given for an end that is a link to a node. The oracle (`indep_kit.oracle_ends`) reads the table by the page
 contracts and never calls the tool."""
 
+import re
+
 import pytest
 from indep_kit import Vault, oracle_ends, page_text, unseen_mismatches
 
@@ -38,12 +40,14 @@ def drop_row(v, narrative, row):
 
 
 def account(v, narrative, body, status="draft"):
-    """Give a stubbed narrative its account, description and timeframe, keeping any table."""
+    """Give a stubbed narrative its account, description and claim_type, keeping any table."""
     path = f"narrative/{narrative}.md"
     text = v.read(path)
-    text = text.replace(
-        "timeframe:\n",
-        f'description: "The {narrative} account."\ntimeframe: past\n',
+    text = re.sub(
+        r"(?m)^(title: .*\n)",
+        lambda m: m.group(1) + f'description: "The {narrative} account."\nclaim_type: actual\n',
+        text,
+        count=1,
     )
     text = text.replace("status: stub", f"status: {status}")
     head, sep, rest = text.partition("\n---\n")

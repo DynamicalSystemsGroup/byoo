@@ -4,7 +4,7 @@ kind: scenario
 status: done
 title: "Self-infrastructuring against vendor lock-in"
 description: "Members of the technical team came to KOI along parallel tracks, what made vendor tools untenable differed by use case, and uptake was uneven."
-timeframe: past
+claim_type: actual
 ---
 
 Source: research/range/koi/inputs/koi-04-self-infrastructuring-against-vendor-lock-in.md

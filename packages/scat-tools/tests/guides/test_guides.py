@@ -22,7 +22,7 @@ SCHEMA = json.loads(
     (ROOT / "contracts" / "machine-interface.schema.json").read_text(encoding="utf-8")
 )
 VALIDATOR = Draft202012Validator(SCHEMA)
-FIVE = ("plan", "capture", "code", "analyse", "report")
+SIX = ("plan", "capture", "code", "synthesise", "analyse", "report")
 INST = guides.instance()
 
 
@@ -38,7 +38,7 @@ def scat(*argv: str) -> tuple[int, str]:
 
 
 def test_the_names_exist_and_the_stages_are_the_instances():
-    assert guides.STAGES == FIVE == tuple(INST["stages"])
+    assert guides.STAGES == SIX == tuple(INST["stages"])
     assert scat_tools.guide is guides.guide
     assert guides.guide_text("index")
     assert guides.instance() is not guides.instance()  # a fresh copy each call
@@ -83,7 +83,7 @@ def test_the_wheel_holds_the_lifecycle_file_and_the_guides(wheel):
     with zipfile.ZipFile(wheel) as z:
         names = set(z.namelist())
         assert "scat_tools/guides/lifecycle.md" in names
-        for stage in FIVE:
+        for stage in SIX:
             assert f"scat_tools/guides/{stage}.md" in names
         assert (
             z.read("scat_tools/guides/lifecycle.md")
@@ -109,14 +109,14 @@ def test_the_installed_reader_finds_the_instance_through_the_package_data(wheel,
     here, found, stages, n = run.stdout.split("\n")[:4]
     assert here.startswith(str(tmp_path))  # the unpacked wheel, not the source tree
     assert found == str(tmp_path / "scat_tools" / "guides" / "lifecycle.md")
-    assert stages == ",".join(FIVE)
+    assert stages == ",".join(SIX)
     assert int(n) == words(guides.guide_text("code"))
 
 
 # --- each guide ----------------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("stage", FIVE)
+@pytest.mark.parametrize("stage", SIX)
 def test_a_stage_guide_is_at_most_400_words(stage):
     assert words(guides.guide_text(stage)) <= 400
 
@@ -125,7 +125,7 @@ def test_the_index_is_at_most_500_words():
     assert words(guides.guide_text("index")) <= 500
 
 
-@pytest.mark.parametrize("stage", FIVE)
+@pytest.mark.parametrize("stage", SIX)
 def test_a_stage_guide_names_only_what_exists_and_all_of_it(stage):
     spec, text = INST["stages"][stage], guides.guide_text(stage)
     for t in spec["tools"]:
@@ -151,7 +151,7 @@ def test_a_stage_guide_names_only_what_exists_and_all_of_it(stage):
     assert not (every_prompt - set(spec["prompts"])) & set(re.findall(r"`([^`]+)`", text))
 
 
-@pytest.mark.parametrize("stage", FIVE)
+@pytest.mark.parametrize("stage", SIX)
 def test_a_stage_guide_has_a_real_docs_page_and_says_what_mode_means(stage):
     parts = guides.guide(stage).to_dict()
     assert parts["docs"].startswith("docs/") and parts["docs"].endswith(".md")
@@ -161,7 +161,7 @@ def test_a_stage_guide_has_a_real_docs_page_and_says_what_mode_means(stage):
     assert "SHALL NOT" in parts["text"] and "MAY" in parts["text"]
 
 
-@pytest.mark.parametrize("stage", FIVE)
+@pytest.mark.parametrize("stage", SIX)
 def test_a_stage_guide_covers_every_transition_out_of_the_stage(stage):
     text = guides.guide_text(stage)
     outs = [t for t in INST["transitions"] if t["from"] == stage]
@@ -179,7 +179,7 @@ def test_the_index_covers_every_stage_and_every_transition():
     text = guides.guide_text("index")
     for name, spec in INST["stages"].items():
         assert f"- {name}: {spec['work']}" in text
-    assert [t["id"] for t in INST["transitions"]] == [f"L{i}" for i in range(1, 13)]
+    assert [t["id"] for t in INST["transitions"]] == [f"L{i}" for i in range(1, 16)]
     for t in INST["transitions"]:
         p = t["predicate"]
         line = next(ln for ln in text.splitlines() if ln.startswith(f"- {t['id']} "))
@@ -213,8 +213,37 @@ def test_the_analyse_guide_names_the_drawing_tools_and_hands_revisits_back():
     assert "Never change a narrative, node or contributor page" in text
 
 
+def test_the_synthesise_guide_hands_the_apply_to_the_coder_and_names_its_exits():
+    text = " ".join(guides.guide_text("synthesise").split())
+    for tool in ("merge", "rename", "where_used", "link_page", "review", "evidence", "recurrence"):
+        assert f"`{tool}`" in text
+    assert "the coder reads the plan and runs it, and you never apply one" in text
+    assert "never decide that two pages are one node" in text
+    to_code = next(
+        t["id"] for t in INST["transitions"] if (t["from"], t["to"]) == ("synthesise", "code")
+    )
+    to_analyse = next(
+        t["id"] for t in INST["transitions"] if (t["from"], t["to"]) == ("synthesise", "analyse")
+    )
+    assert f"({to_code} below)" in text and f"({to_analyse} below)" in text
+    assert "`merge`" not in " ".join(guides.guide_text("code").split())
+    assert "`merge`" not in " ".join(guides.guide_text("analyse").split())
+
+
+def test_scat_guide_synthesise_prints_the_guide_and_the_index_lists_six_stages():
+    code, out = scat("guide", "synthesise")
+    assert code == 0 and out == guides.guide_text("synthesise") + "\n"
+    code, out = scat("guide")
+    assert code == 0
+    lines = [f"- {n}: {s['work']}" for n, s in INST["stages"].items()]
+    assert len(lines) == 6
+    positions = [out.index(ln) for ln in lines]
+    assert positions == sorted(positions)
+    assert "- L13 synthesise to analyse" in out and "- L15 analyse to synthesise" in out
+
+
 def test_the_words_are_the_glossarys():
-    for name in (*FIVE, "index"):
+    for name in (*SIX, "index"):
         text = guides.guide_text(name)
         assert not re.search(r"\blinks? (is|are) (an? )?edges?\b", text)
         assert "vertex" not in text and "vertices" not in text
@@ -227,13 +256,13 @@ def test_the_hand_written_files_name_no_tool_prompt_or_transition_except_by_plac
     tools = {t for s in INST["stages"].values() for t in s["tools"]} | set(INST["stage_tools"])
     prompts = {p for s in INST["stages"].values() for p in s["prompts"]}
     ids = {t["id"] for t in INST["transitions"]}
-    for stage in FIVE:
+    for stage in SIX:
         raw = (ROOT / "src" / "scat_tools" / "guides" / f"{stage}.md").read_text(encoding="utf-8")
         for ticked in re.findall(r"`([^`]+)`", raw):
             assert ticked not in tools | prompts, (stage, ticked)
         assert not set(re.findall(r"\bL\d+\b", raw)) & ids, stage
         for kind, name in re.findall(r"\{(tool|prompt|exit):([^}]+)\}", raw):
-            assert name in tools | prompts | set(FIVE), (stage, name)
+            assert name in tools | prompts | set(SIX), (stage, name)
 
 
 def renamed(old: str, new: str) -> dict:
@@ -246,9 +275,9 @@ def renamed(old: str, new: str) -> dict:
 
 
 def test_changing_a_tool_name_in_the_instance_changes_the_text():
-    for old in ("attribution", "merge", "export_edges", "copy_share"):
+    for old in ("attribution", "set_status", "export_edges", "edge_table"):
         inst = renamed(old, "zz_" + old)
-        for stage in FIVE:
+        for stage in SIX:
             before = guides._build(stage, INST)["text"]
             after = guides._build(stage, inst)["text"]
             if old in INST["stages"][stage]["tools"]:
@@ -279,7 +308,7 @@ def test_changing_a_prompt_or_an_exit_in_the_instance_changes_the_text():
 # --- one text everywhere ------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", [None, "index", *FIVE])
+@pytest.mark.parametrize("name", [None, "index", *SIX])
 def test_cli_and_api_give_byte_identical_text(name):
     expect = guides.guide_text(name or "index")
     code, out = scat("guide", *([name] if name else []))
@@ -301,10 +330,10 @@ def test_the_installed_command_gives_the_same_text():
     assert run.stdout == guides.guide_text("code") + "\n"
 
 
-def test_an_unknown_stage_is_a_refusal_naming_the_five_stages(tmp_path):
+def test_an_unknown_stage_is_a_refusal_naming_the_six_stages(tmp_path):
     code, out = scat("guide", "nope")
     assert code == 1
-    for stage in FIVE:
+    for stage in SIX:
         assert stage in out
     assert "nope" in out
     refusal = scat_tools.guide("nope")
@@ -314,10 +343,10 @@ def test_an_unknown_stage_is_a_refusal_naming_the_five_stages(tmp_path):
     doc = json.loads(out)
     assert (doc["kind"], doc["operation"], doc["ok"]) == ("operation", "guide", False)
     assert VALIDATOR.is_valid(doc)
-    assert all(s in doc["refused"][0]["why"] for s in FIVE)
+    assert all(s in doc["refused"][0]["why"] for s in SIX)
 
 
-@pytest.mark.parametrize("name", [None, "index", *FIVE])
+@pytest.mark.parametrize("name", [None, "index", *SIX])
 def test_the_json_document_validates_against_the_schema(name):
     code, out = scat("guide", *([name] if name else []), "--json")
     assert code == 0

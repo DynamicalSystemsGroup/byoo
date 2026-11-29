@@ -279,9 +279,9 @@ def test__a_warning_alone_exits_zero_and_an_error_exits_nonzero(tmp_path, capsys
     assert cli.main(["check", "--root", str(bad)]) == 1
     assert "error [SCAT-LINK-DANGLING-BODY]" in capsys.readouterr().out
     assert scat_tools.check(root=clean).ok and not scat_tools.check(root=bad).ok
-    # the draft narrative has no `description` and no `timeframe`: two warnings, no error
+    # the draft narrative has no `description`: one warning, no error
     assert (
-        len(scat_tools.check(root=clean).warnings) == 2 and not scat_tools.check(root=clean).errors
+        len(scat_tools.check(root=clean).warnings) == 1 and not scat_tools.check(root=clean).errors
     )
 
 
@@ -396,6 +396,11 @@ def test__a_command_line_that_cannot_be_read_exits_two(capsys):
 
 def test__a_real_scat_invocation_gives_the_same_message_and_exit_code(tmp_path):
     api, real = make(tmp_path, "api", True), make(tmp_path, "real", True)
+    for vault in (
+        api,
+        real,
+    ):  # the real command enforces the stage; `code` offers `check` and `set-status`
+        (vault / "lifecycle.toml").write_text('stage = "code"\n', encoding="utf-8")
     expected = str(scat_tools.check(root=api))
     done = subprocess.run(
         ["uv", "run", "--locked", "scat", "check", "--root", str(real)],

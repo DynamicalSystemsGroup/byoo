@@ -1,8 +1,8 @@
-"""split-plan: what a coder must re-link to split one node page in two. A plan only: it writes nothing.
+"""where-used: where one node page is used, so a coder can split it in two or move detail out of it. Writes nothing.
 
 For each narrative (and node page) that links the page it gives every link (file, line) and, for a narrative, every
 `Edges told` row that names the page. The coder assigns each narrative to the page or to a new page and edits by
-hand. A contributor page is never listed. The plan notes the layer's cap; a cap refuses nothing.
+hand. A contributor page is never listed. The output notes the layer's cap; a cap refuses nothing.
 """
 
 from dataclasses import dataclass
@@ -10,14 +10,20 @@ from pathlib import Path
 
 from scat_tools.graph import load
 from scat_tools.ops.common import open_vault
-from scat_tools.ops.merge import NARRATIVE, error_refusals, linking_pages, resolve_node
+from scat_tools.ops.merge import (
+    NARRATIVE,
+    error_refusals,
+    link_pages_of,
+    linking_pages,
+    resolve_node,
+)
 from scat_tools.ops.result import Result, reports_mode
 
-OP = "split-plan"
+OP = "where-used"
 
 
 @dataclass(frozen=True)
-class SplitPage:
+class UsedPage:
     file: str
     name: str
     type: str
@@ -39,10 +45,10 @@ class SplitPage:
 
 
 @dataclass(frozen=True)
-class SplitPlan(Result):
+class WhereUsed(Result):
     node: str = ""
     node_type: str = ""
-    pages: tuple[SplitPage, ...] = ()
+    pages: tuple[UsedPage, ...] = ()
 
     def to_dict(self) -> dict:
         out = super().to_dict()
@@ -59,9 +65,9 @@ class SplitPlan(Result):
         rows = sum(len(p.rows) for p in self.pages)
         out = [
             (
-                f"split plan for `{self.node}` ({self.node_type}): {len(self.pages)} "
-                f"page{'' if len(self.pages) == 1 else 's'}, {links} link{'' if links == 1 else 's'}, "
-                f"{rows} row{'' if rows == 1 else 's'} to re-link; nothing is written"
+                f"where used: `{self.node}` ({self.node_type}) in {len(self.pages)} "
+                f"page{'' if len(self.pages) == 1 else 's'}: {links} link{'' if links == 1 else 's'}, "
+                f"{rows} row{'' if rows == 1 else 's'}; nothing is written"
             )
         ]
         for p in self.pages:
@@ -73,8 +79,8 @@ class SplitPlan(Result):
 
 
 @reports_mode
-def split_plan(a: str, *, root: str | Path = ".") -> Result:
-    """The places to re-link to split node page `a`. Writes nothing."""
+def where_used(a: str, *, root: str | Path = ".") -> Result:
+    """Every place node page `a` is used: each page that links it, with the links and rows. Writes nothing."""
     vault, bad = open_vault(OP, root)
     if bad:
         return bad
@@ -97,7 +103,7 @@ def split_plan(a: str, *, root: str | Path = ".") -> Result:
             if any(page.name in c.links for c in r.cells)
         )
         links = tuple((link.line, link.column) for link in p.links if link.target == page.name)
-        out.append(SplitPage(p.path, p.name, p.type, p.fields.get("status"), links, rows))
+        out.append(UsedPage(p.path, p.name, p.type, p.fields.get("status"), links, rows))
     notes = [
         (
             f"you assign each narrative to `{page.name}` or to a new page: make the new page with "
@@ -109,6 +115,12 @@ def split_plan(a: str, *, root: str | Path = ".") -> Result:
         notes.append(
             "a contributor page links this page and is never changed by the tool: "
             + ", ".join(people)
+        )
+    links = link_pages_of(vault, page.name)
+    if links:
+        notes.append(
+            "link pages for this node (their `node` field names it): "
+            + ", ".join(p.path for p in links)
         )
     done = [p.name for p in out if p.type == NARRATIVE and p.status == "done"]
     if done:
@@ -128,4 +140,4 @@ def split_plan(a: str, *, root: str | Path = ".") -> Result:
                 else ""
             )
         )
-    return SplitPlan(OP, notes=tuple(notes), node=page.name, node_type=page.type, pages=tuple(out))
+    return WhereUsed(OP, notes=tuple(notes), node=page.name, node_type=page.type, pages=tuple(out))

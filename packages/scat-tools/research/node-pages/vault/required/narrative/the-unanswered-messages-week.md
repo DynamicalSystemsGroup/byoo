@@ -4,7 +4,7 @@ kind: scenario
 status: draft
 title: "The unanswered messages week"
 description: "One week in which the opening messages of a round went unanswered and the reminder was tried for the first time."
-timeframe: past
+claim_type: actual
 attributed_to: ["[[lab-member-c]]"]
 ---
 

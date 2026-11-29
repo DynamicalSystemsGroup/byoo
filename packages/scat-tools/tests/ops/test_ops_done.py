@@ -12,11 +12,11 @@ from scat_tools.ops import set_status
 from scat_tools.vault import read_vault
 
 DESC = 'description: "d"\n'
-NARR_OK = 'description: "d"\ntimeframe: past\n'
+NARR_OK = 'description: "d"\nclaim_type: actual\n'
 
 
 def seed(make_vault, rows):
-    """A draft narrative with `rows` and no description and no timeframe, with a stakeholder and a concern."""
+    """A draft narrative with `rows` and no description and no claim_type, with a stakeholder and a concern."""
     return make_vault(
         {
             **CAP3,
@@ -40,7 +40,7 @@ def test_a_draft_with_an_end_that_is_no_link_and_no_description_is_refused_and_u
     assert all(p.severity == "error" for p in ref.problems)
     text = str(r)
     assert text.startswith(
-        "refused [SCAT-DONE-REFUSED] narrative/n.md: 3 error(s) would stand at status done; status unchanged\n"
+        "refused [SCAT-DONE-REFUSED] narrative/n.md: 2 error(s) would stand at status done; status unchanged\n"
     )
     assert "  error [SCAT-FIELD] narrative/n.md field `description`" in text
     assert text.endswith(
@@ -56,7 +56,7 @@ def test_the_same_narrative_with_both_fixed_is_set(make_vault):
     page = root / "narrative/n.md"
     page.write_text(
         page.read_text(encoding="utf-8").replace(
-            'title: "N"\n', 'title: "N"\ndescription: "d"\ntimeframe: past\n'
+            'title: "N"\n', 'title: "N"\ndescription: "d"\nclaim_type: actual\n'
         ),
         encoding="utf-8",
     )
@@ -127,7 +127,7 @@ def test_the_refusal_data_and_the_cli_say_the_same(make_vault, capsys):
     doc = r.to_dict()
     assert VALIDATOR.is_valid(doc), list(VALIDATOR.iter_errors(doc))[:1]
     (ref,) = doc["refused"]
-    assert ref["rule"] == "SCAT-DONE-REFUSED" and len(ref["problems"]) == 3
+    assert ref["rule"] == "SCAT-DONE-REFUSED" and len(ref["problems"]) == 2
     assert ref["fix"]["kind"] == "options"
     adv, cmd = ref["fix"]["options"]
     assert adv["kind"] == "advisory" and cmd["kind"] == "exact"

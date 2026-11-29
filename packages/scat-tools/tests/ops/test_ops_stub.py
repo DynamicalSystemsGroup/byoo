@@ -140,19 +140,19 @@ def test_stub_without_a_type_creates_nothing_and_says_what_to_give(make_vault, s
     assert snap(root) == before
 
 
-def test_stub_of_a_narrative_has_the_timeframe_line_after_the_title(make_vault):
+def test_stub_of_a_narrative_has_no_mark_line(make_vault):
     root = make_vault(CAP3)
     stub("story", "narrative", root=root)
     assert (root / "narrative/story.md").read_text() == (
-        '---\ntype: narrative\nstatus: stub\ntitle: "Story"\ntimeframe:\n---\n'
+        '---\ntype: narrative\nstatus: stub\ntitle: "Story"\n---\n'
     )
 
 
 @pytest.mark.parametrize("slug", ["stakeholder", "concern", "affordance", "technology"])
-def test_stub_of_a_node_has_no_timeframe_line(make_vault, slug):
+def test_stub_of_a_node_has_no_mark_line(make_vault, slug):
     root = make_vault({**CAP3})
     stub("story", slug, root=root)
-    assert "timeframe" not in (root / f"{slug}/story.md").read_text()
+    assert "claim_type" not in (root / f"{slug}/story.md").read_text()
 
 
 def test_stub_refusals_name_the_command_that_does_it_and_carry_it_as_data(make_vault):
