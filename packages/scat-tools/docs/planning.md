@@ -1,6 +1,6 @@
 # Planning
 
-Stage: plan. Done by: organiser, participant liaison and event coordinator.
+Stage: plan. Done by: organiser, participant liaison, event coordinator and facilitator.
 
 !!! tip "Your next step"
     Cluster the people you expect into stakeholders that fit under your cap.
