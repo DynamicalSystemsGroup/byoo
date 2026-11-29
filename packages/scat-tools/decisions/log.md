@@ -4065,3 +4065,43 @@ attempt, a bulk edit that also rewrote the actor sections of the contracts (WP47
 roles, as D-166 allows. WP50's G5, R6 and R7 (pointers from the actant tables to the roles page) move to WP47, which
 owns those tables. The ACE accepts WP50 (`check_metrics.py --accept WP50` passes, iteration 71). Carried to WP45: the
 glossary and `lifecycle.md` still say five stages; to WP48: the glossary's `cap` entry names stakeholders only.
+
+## D-266 | 2026-11-28 | WP44 accepted (the ACE)
+
+WP44 landed: tools ab5fbb8 (CI, Pages, Image green), template b8e70f9 (CI green; notebook recurrence section; pins
+tools 934e891, an ancestor of the landed commit differing only in the glossary). `merge` synthesizes one node and
+carries no body; `rename` rewrites every link and row; `where-used` replaces `split-plan`; `copy-share` is gone; `review`
+lists same-type pairs by shared neighbours or twin rows with the count shown (JSON key `pairs`); the `recurrence` view
+counts the narratives and stakeholders reaching each node and edge, from rows only, singletons marked; an optional
+`link` page (`narrative`, `node`, no status, rule `SCAT-LINKPAGE`) and the assistant's guidance on every note slot
+(A21). The ACE re-ran all 358 docs tests against the template before landing. A fresh review's two must-fixes were
+fixed. Calls accepted: `rename` applies only from the CLI and REPL, with a plan on the chat path, like `merge`; the
+stage lists changed tool names only (D-264). The ACE accepts WP44 (`check_metrics.py --accept WP44` passes, iteration 72).
+
+## D-267 | 2026-11-28 | WP46 accepted (the ACE)
+
+WP46 landed: tools ca244d9 (CI, Pages, Image green), template 4be3e78 (CI green). `claim_type` (actual, hypothetical,
+unclassified; absent reads as unclassified) replaces `timeframe` and gates no status; the rule is `SCAT-FM-CLAIMTYPE`.
+Fingerprint, edge tables, layered, trace, evidence and recurrence filter by `kind` and `claim_type` only when asked (a
+filtered view states its filter and what it left out); unfiltered output no longer depends on the marks; drawings
+keep all four layers. The facilitation page is `facilitate-claim-type.md`. The terms page stays at its 940-word cap by
+trimming. The ACE ran the full suite against the template before landing (4,165 passed). Call: an old vault's
+`timeframe:` key would be silently ignored; `SCAT-OLD-SHAPE` will flag it with the fix to rename the key and choose a
+value (added to WP47; no new rule id). Known weakness for the reviewer's guide: one local-LLM walkthrough screenshot is
+stale. The ACE accepts WP46 (`check_metrics.py --accept WP46` passes, iteration 73).
+
+## D-268 | 2026-11-28 | WP45 accepted (the ACE)
+
+WP45 landed: tools 2c1e562 (CI, Pages green), template 8bca3d9 (CI green; `lifecycle.toml` at `plan`). Six stages;
+`synthesise` offers check, status, merge, rename, where_used, link_page, review, evidence and recurrence; moves L1 to
+L15 with code to analyse dropped and L13 to L15 added; L7's trigger is a cap warning or a change of attribution mode or
+terms. The CLI refuses out-of-stage commands with the server's own refusal (`scat which-stage`, `scat set-stage --to
+--by`; REPL twins); with no stage file everything but the stage commands, `guide` and `migrate-stakeholder` gets the
+unknown-stage answer; the Python API is not gated. Full suite 4,257 passed against the template; a fresh review's
+must-fixes fixed.
+
+The Image job failed on 2c1e562: the new autouse test fixture imported the package in a run that does not install it.
+The ACE fixed the fixture (a0505f8, CI green) and reproduced the image job's condition locally (the test now skips at
+setup instead of erroring); the next server change re-runs Image in CI. Carried to WP48: the CLI refusal's wording for a
+person at the command line, and docs lines that set a stage already set. The ACE accepts WP45 (`check_metrics.py
+--accept WP45` passes, iteration 74).
