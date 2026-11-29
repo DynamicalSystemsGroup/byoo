@@ -1420,7 +1420,7 @@ options:
 REPL: `scat_tools.where_used("<a>")`
 ```
 
-Shows where node page A is used, when you want to split it in two or to move detail out of it. It writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written; the link pages of A are named in a note. To split A you assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. A narrative that is `done` is yours to reopen first. For a node the output notes the layer's cap in `scat.toml` and whether a new page would go over it; it does not refuse for that. A contributor page is never listed.
+Shows where node page A is used, when you want to split it in two or to move detail out of it. It writes nothing. For each narrative (or node page) that links A it gives every link, by line and column, and every `Edges told` row that names A, as written; the link pages of A are named in a note. To split A you assign each narrative to A or to a new page (made with `scat stub`), then edit each link and row by hand. Merge and rename keep done narratives done; to edit a done narrative by hand, set it to draft first. For a node the output notes the layer's cap in `scat.toml` and whether a new page would go over it; it does not refuse for that. A contributor page is never listed.
 
 It refuses a name that is no page, a page that is not a node page, and a page it reads that has an error in the check.
 
@@ -1437,8 +1437,8 @@ Exit codes: 0, or 1 for a refusal.
       narrative/false-start-and-clean-restart.md (narrative, done): links at line 13, 28
         row 1, line 28: | [[project-leads]] | holds | [[intent-without-drift]] | The project leads hold these as the concerns of the false-start story. |
     note: you assign each narrative to `project-leads` or to a new page: make the new page with `scat stub <name> --type stakeholder`, then edit each link and row by hand
-    note: narratives that are `done` are yours to reopen before you edit them: false-start-and-clean-restart
-    note: the vault's cap for stakeholder pages is 6 and it has 3; a new stakeholder page makes 4
+    note: merge and rename keep done narratives done; to edit a done narrative by hand, set it to draft first: false-start-and-clean-restart
+    note: the vault's cap for stakeholder pages: cap 6, now 3
     ```
 
 === "CLI"

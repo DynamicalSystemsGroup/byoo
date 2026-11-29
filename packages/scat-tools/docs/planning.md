@@ -13,7 +13,7 @@ Have a rough list of who might come by role, and the nine choices answered ([Dat
 
 ## Two kinds of session
 
-Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one. Take actual and hypothetical apart too: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either bucket. Keep one prompt for each stakeholder in `plan.txt`, in one line: "From where <stakeholder> sit, ..." and a first question. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
+Scenarios hear people in a situation, doing things over time. Architectures hear how tools are assembled to give people something to do. Keep the two apart, in separate sessions or halves of one. Take actual and hypothetical apart too: see [Facilitating claim type](facilitate-claim-type.md). A narrative cannot be forced into either bucket. Keep one prompt for each stakeholder in `plan.txt`, in one line: "From where the tutors sit, ..." and a first question. In architecture sessions, stakeholders that pitch nothing still say what concerns a design needs to meet.
 
 ## Stakeholders and the cap
 

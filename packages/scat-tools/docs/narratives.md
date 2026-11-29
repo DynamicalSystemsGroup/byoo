@@ -49,7 +49,7 @@ Trustees and funders: no account offered.
 
 ## Where the notes live
 
-Field notes are inputs, and stay outside the vault. Keep one file per session, named by date and session. The note-taker, or one note-taker the plan names, compiles the files of all note-takers into one file for each story, keeping every account (where two differ, both wordings, marked), dropping what was withdrawn with a line saying so, and asking the note-takers to read it. Then hand it to the coder.
+Field notes are inputs, and stay outside the vault, in a folder the organiser names in `plan.txt`. Keep one file per session, named by date and session. The note-taker, or one note-taker the plan names, compiles the files of all note-takers into one file for each story, keeping every account (where two differ, both wordings, marked), dropping what was withdrawn with a line saying so, and asking the note-takers to read it. Then put it in that folder for the coder.
 
 ## Who is named
 

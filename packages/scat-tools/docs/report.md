@@ -15,7 +15,7 @@ Sends each participant what they are owed, and when, as choice 9 set it.
 
 ## Event coordinator and facilitator
 
-If a findings session was promised, they arrange and run it.
+If a findings session was promised, they arrange and run it. Participants are shown the findings and the views, never the raw notes, and their response is heard; it is not a capture session.
 
 ## Analyst
 
