@@ -4089,3 +4089,19 @@ trimming. The ACE ran the full suite against the template before landing (4,165 
 `timeframe:` key would be silently ignored; `SCAT-OLD-SHAPE` will flag it with the fix to rename the key and choose a
 value (added to WP47; no new rule id). Known weakness for the reviewer's guide: one local-LLM walkthrough screenshot is
 stale. The ACE accepts WP46 (`check_metrics.py --accept WP46` passes, iteration 73).
+
+## D-268 | 2026-11-28 | WP45 accepted (the ACE)
+
+WP45 landed: tools 2c1e562 (CI, Pages green), template 8bca3d9 (CI green; `lifecycle.toml` at `plan`). Six stages;
+`synthesise` offers check, status, merge, rename, where_used, link_page, review, evidence and recurrence; moves L1 to
+L15 with code to analyse dropped and L13 to L15 added; L7's trigger is a cap warning or a change of attribution mode or
+terms. The CLI refuses out-of-stage commands with the server's own refusal (`scat which-stage`, `scat set-stage --to
+--by`; REPL twins); with no stage file everything but the stage commands, `guide` and `migrate-stakeholder` gets the
+unknown-stage answer; the Python API is not gated. Full suite 4,257 passed against the template; a fresh review's
+must-fixes fixed.
+
+The Image job failed on 2c1e562: the new autouse test fixture imported the package in a run that does not install it.
+The ACE fixed the fixture (a0505f8, CI green) and reproduced the image job's condition locally (the test now skips at
+setup instead of erroring); the next server change re-runs Image in CI. Carried to WP48: the CLI refusal's wording for a
+person at the command line, and docs lines that set a stage already set. The ACE accepts WP45 (`check_metrics.py
+--accept WP45` passes, iteration 74).
