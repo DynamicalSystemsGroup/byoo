@@ -4130,3 +4130,14 @@ the move is written only when the assistant passes the name the person gave; wit
 refusing every move on such a client would break the chat path as run on screen on 28 November (inference.coop shows
 no forms) and gain nothing the coder's typed answer does not already give. This amends WP31's requirement; the
 on-screen check of both client kinds is WP51's.
+
+## D-271 | 2026-11-28 | WP31 accepted (the ACE)
+
+WP31 landed: tools 185ce14 (CI, Pages, Image green), template ce352d4 (CI green). Habits A22 to A28 in
+`contracts/assistant.md`, synced to the skill and the server's rules: true reports from `status`; the coder decides;
+declining by whose act it is; drafts from the notes only; the question reaches the person (D-270); PNG to show, SVG to
+save; no more detail than the notes hold. Six stage guides carry the per-stage wording. `set_stage` asks through
+`ctx.elicit` where the client shows a form (decline, cancel, timeout or error writes nothing). Thirteen scripted probes
+(`acceptance/probes/plan.md`, `tests/skills/test_wp31_probes.py`); the probe messages were re-derived from the inputs'
+findings, and the on-screen runs are WP51's. The ACE ran the full suite against the template before landing (4,325
+passed). The ACE accepts WP31 (`check_metrics.py --accept WP31` passes, iteration 76).

@@ -60,7 +60,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
-| WP31 | The assistant's habits, stage by stage, tested by the probes (depends on WP30) | approved (D-163) | `WP31.md` |
+| WP31 | The assistant's habits, stage by stage (A22 to A28), asking the person through the chat (Amendment 1; D-270) | accepted (D-271) | `WP31.md` |
 | WP32 | Fingerprints follow the narrative's kind; columns read stakeholder, concern, affordance, technology (D-172, D-175) | accepted by the ACE (D-189) | `WP32.md` |
 | WP33 | One query, rendered as a plot, a table or both; one tool per view (D-174, D-175) | accepted by the ACE (D-189) | `WP33.md` |
 | WP34 | What the figures hide, shown: orphans, layered candidates, the no-account flag (D-175) | accepted (D-190) | `WP34.md` |
