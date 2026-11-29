@@ -35,8 +35,8 @@ Your activity is **Take and organise the field notes**. By stage:
 ## What done looks like, in your words
 
 - **Plan.** You can say how you will head each account in your notes, and where the notes are kept.
-- **Capture.** The spoken account is written up as field notes in the vault, headed the way the docs say, and you have
-  read them back and found nothing missing.
+- **Capture.** The spoken account is written up as field notes where the docs say notes are kept, headed the way the
+  docs say, and you have read them back and found nothing missing.
 - **Code.** The notes are ready for the coder, and you can say how the coder will find them and who to ask.
 
 ## Interfaces you use
