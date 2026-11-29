@@ -163,8 +163,8 @@ CASES = [
 ]
 
 
-def test_the_cases_cover_l1_to_l12():
-    assert {c[0] for c in CASES} == {f"L{n}" for n in range(1, 13)} and len(CASES) == 16
+def test_the_cases_cover_l1_to_l15():
+    assert {c[0] for c in CASES} == {f"L{n}" for n in range(1, 16)} and len(CASES) == 20
 
 
 @pytest.mark.parametrize(("tid", "frm", "to"), CASES)
@@ -192,18 +192,22 @@ def test_code_to_plan_is_l7_on_a_persons_word_with_or_without_the_cap(tmp_path, 
 
 def test_a_failed_detect_gives_an_advisory_and_the_move_is_still_made(tmp_path):
     root = vault(tmp_path / "v", stage="code")  # one narrative is a draft: L5 does not hold
-    doc = call_one(root, "set_stage", {"to": "analyse", "by": "Dana"})
-    _check_made(root, doc, "code", "analyse", "L5", by="Dana")
+    doc = call_one(root, "set_stage", {"to": "synthesise", "by": "Dana"})
+    _check_made(root, doc, "code", "synthesise", "L5", by="Dana")
     assert len(doc["advisory"]) == 1 and "2 of 3 narratives done" in doc["advisory"][0]
     assert "L5" in doc["advisory"][0] and "anyway" in doc["advisory"][0]
     ready = vault(tmp_path / "w", stage="code")
     all_done(ready)
-    doc = call_one(ready, "set_stage", {"to": "analyse", "by": "Dana"})
+    doc = call_one(ready, "set_stage", {"to": "synthesise", "by": "Dana"})
     assert doc["moved"] is True and doc["advisory"] == []
 
 
 def test_a_move_without_a_name_is_refused_and_writes_nothing(tmp_path):
-    asks = ({"to": "analyse"}, {"to": "analyse", "by": ""}, {"to": "analyse", "by": "  \t "})
+    asks = (
+        {"to": "synthesise"},
+        {"to": "synthesise", "by": ""},
+        {"to": "synthesise", "by": "  \t "},
+    )
     for n, args in enumerate(asks):
         root = vault(tmp_path / f"v{n}", stage="code")
         _in(root, "code")
@@ -264,15 +268,15 @@ def test_an_old_file_with_set_at_and_pending_is_read_and_stray_keys_are_dropped_
     _lifecycle(
         root,
         'stage = "code"\nset_by = "Ada"\nset_at = "2026-02-03T04:05:06Z"\nextra = 1\n\n'
-        '[pending]\nto = "analyse"\nrequested_at = "2026-02-03T05:00:00Z"\n',
+        '[pending]\nto = "synthesise"\nrequested_at = "2026-02-03T05:00:00Z"\n',
     )
     assert (_state(root).stage, _state(root).set_by) == ("code", "Ada")
     doc = call_one(root, "which_stage")
     assert valid(doc) and doc["stage"] == "code" and doc["set_by"] == "Ada"
     assert "set_at" not in doc and "pending" not in doc
-    call_one(root, "set_stage", {"to": "analyse", "by": "Dana"})
+    call_one(root, "set_stage", {"to": "synthesise", "by": "Dana"})
     assert tomllib.loads((root / "lifecycle.toml").read_text("utf-8")) == {
-        "stage": "analyse",
+        "stage": "synthesise",
         "set_by": "Dana",
     }
 
@@ -383,7 +387,7 @@ def test_the_stage_documents_and_refusals_validate_against_the_schema(tmp_path):
             ("set_stage", {"to": "analyse", "by": "D"}),
             ("set_stage", {"to": "capture"}),
             ("set_stage", {"to": "code", "by": "D"}),
-            ("set_stage", {"to": "analyse", "by": "D"}),
+            ("set_stage", {"to": "synthesise", "by": "D"}),
             ("stub", {"name": "a", "type": "concern"}),
             ("which_stage", {}),
         ],
@@ -399,5 +403,5 @@ def test_the_stage_documents_and_refusals_validate_against_the_schema(tmp_path):
 
 
 def test_the_guide_names_every_move_the_server_can_make():
-    assert {t["id"] for t in INST["transitions"]} == {f"L{n}" for n in range(1, 13)}
+    assert {t["id"] for t in INST["transitions"]} == {f"L{n}" for n in range(1, 16)}
     assert guides.STAGES == tuple(STAGES)

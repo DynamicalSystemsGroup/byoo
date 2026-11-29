@@ -102,16 +102,16 @@ stages:
     allowed_outputs:
       - output: merged and renamed node pages
         produced_by: merge, rename
-        review: the coder reads the plan the tool shows (plan true) and then runs the merge or the rename; the assistant never applies one
+        review: the coder reads the plan the tool shows, then runs the merge or the rename; the assistant never applies one
       - output: node pages' descriptions
         produced_by: the coder, or offered by the assistant from the evidence view
-        review: the coder reads each description against the narratives it cites; an offered description is accepted, edited or declined by the coder
-      - output: optional link pages (what one narrative says of one node that no other account does)
+        review: the coder reads each against the narratives it cites; an offered one is accepted, edited or declined
+      - output: optional link pages
         produced_by: link_page; the coder writes in them
-        review: the coder reads each page against the narrative it belongs to
-      - output: tables and lists of where codes recur and what may be one
+        review: the coder reads each against its narrative
+      - output: lists of where codes recur and what may be one
         produced_by: where_used, review, evidence, recurrence
-        review: the coder reads them as prompts to look; a finding that two pages are one node is the coder's
+        review: the coder reads them as prompts to look; that two pages are one node is the coder's finding
     tools: [check, status, merge, rename, where_used, link_page, review, evidence, recurrence]
     prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]

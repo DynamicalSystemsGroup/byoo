@@ -71,6 +71,31 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="show PAGE and every page one link away, in either direction",
     )
+    command(
+        "which-stage",
+        "Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it "
+        "with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it "
+        "lists the six stages. Writes nothing.",
+        "`scat_tools.which_stage()`",
+    )
+    p = command(
+        "set-stage",
+        "Move the project to the stage TO, signed with the name of the person who said so. Only a move the "
+        "current stage lists is made; any other is refused and nothing is written. A move that opens by itself "
+        "and does not hold now is reported and still made. Writes `lifecycle.toml`.",
+        '`scat_tools.set_stage("<stage>", "<name>")`',
+    )
+    p.add_argument(
+        "--to",
+        required=True,
+        metavar="STAGE",
+        help="the stage to move to: plan, capture, code, synthesise, analyse or report",
+    )
+    p.add_argument(
+        "--by",
+        metavar="NAME",
+        help="the name of the person who said so; without it the move is refused",
+    )
     p = command(
         "set-status",
         "Set a page's status to stub, draft or done.",
@@ -298,31 +323,6 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--out", required=True, metavar="DIR", help="the folder the tables go in (no default)"
-    )
-    command(
-        "which-stage",
-        "Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it "
-        "with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it "
-        "lists the six stages. Writes nothing.",
-        "`scat_tools.which_stage()`",
-    )
-    p = command(
-        "set-stage",
-        "Move the project to the stage TO, signed with the name of the person who said so. Only a move the "
-        "current stage lists is made; any other is refused and nothing is written. A move that opens by itself "
-        "and does not hold now is reported and still made. Writes `lifecycle.toml`.",
-        '`scat_tools.set_stage("<stage>", "<name>")`',
-    )
-    p.add_argument(
-        "--to",
-        required=True,
-        metavar="STAGE",
-        help="the stage to move to: plan, capture, code, synthesise, analyse or report",
-    )
-    p.add_argument(
-        "--by",
-        metavar="NAME",
-        help="the name of the person who said so; without it the move is refused",
     )
     p = command(
         "guide",

@@ -308,6 +308,62 @@ As data:
 }
 ```
 
+## scat_tools.which_stage
+
+```text
+which_stage(*, root=".")
+```
+
+Returns the project's stage, kept in `lifecycle.toml` at the vault's root: its name, who set it, its work, its tools and each move out of it, with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. With no usable `lifecycle.toml` the stage is `unknown`, and the result lists the six stages. CLI twin: [`scat which-stage`](cli.md#scat-which-stage).
+
+The functions of this page do not look at the stage: the REPL is a library. The `scat` command does, and so does the MCP server.
+
+| Parameter | Meaning |
+|---|---|
+| `root` | The vault folder (default: the current directory). |
+
+`str(result)` is the text `scat which-stage` prints. `result.to_dict()` is the document, of `kind` `stage`; its `stage` is `plan`, `capture`, `code`, `synthesise`, `analyse`, `report` or `unknown`.
+
+=== "Python"
+
+    ```python
+    scat_tools.which_stage().to_dict()["stage"]
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat which-stage
+    ```
+
+## scat_tools.set_stage
+
+```text
+set_stage(to, by=None, *, root=".")
+```
+
+Moves the project to the stage `to` and writes it, signed with `by`, the name of the person who said so, to `lifecycle.toml`. Only a move the current stage lists is made. A stage that is not one of the six, the stage the project is already in, a move the model does not list, and a missing or blank `by` are each a refusal, with `ok` set to `False` and nothing written. A move the tool can read from the vault and that does not yet hold is reported in `advisory` and is still made. CLI twin: [`scat set-stage`](cli.md#scat-set-stage).
+
+| Parameter | Meaning |
+|---|---|
+| `to` | The stage to move to. |
+| `by` | The name of the person who said so. A signature, not proof of consent. |
+| `root` | The vault folder (default: the current directory). |
+
+`str(result)` is the text `scat set-stage` prints. The two tabs are two moves in turn: the project goes from plan to capture, then from capture to code.
+
+=== "Python"
+
+    ```python
+    scat_tools.set_stage("capture", "Ada Lovelace").ok
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat set-stage --to code --by "Ada Lovelace"
+    ```
+
 ## scat_tools.index
 
 ```text
@@ -608,7 +664,191 @@ As data:
 }
 ```
 
+## scat_tools.stub_links
+
+```text
+stub_links(ref=None, *, root=".")
+```
+
+Creates the node pages that the ends of rows link and the vault lacks. Each new page has the type its layer fixes. It creates nothing for a link to an existing page, and nothing for a link outside a row, which has no layer: that is reported as a note, and you make the page with `stub`.
+
+| Parameter | Meaning |
+|---|---|
+| `ref` | A page name or path: look at that page's rows only. Without it, every page. (The CLI calls this `PAGE`.) |
+| `root` | The vault folder. |
+
+It prints `created <path>` for each page made, or `stub-links: nothing to do`. 
+
+=== "Python"
+
+    ```python
+    scat_tools.stub_links()
+    ```
+
+    ```text
+    stub-links: nothing to do
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat stub-links
+    ```
+
+    ```text
+    stub-links: nothing to do
+    ```
+
+As data:
+
+```text
+>>> print(json.dumps(scat_tools.stub_links().to_dict(), indent=2))
+```
+
+```json
+{
+  "schema_version": 3,
+  "kind": "operation",
+  "operation": "stub-links",
+  "ok": true,
+  "created": [],
+  "changed": [],
+  "unchanged": [],
+  "refused": [],
+  "notes": []
+}
+```
+
+## scat_tools.set_status
+
+```text
+set_status(name, status, *, root=".")
+```
+
+Sets the `status:` line in a page's frontmatter and changes nothing else in the file. The lifecycle is `stub`, then `draft`, then `done`.
+
+| Parameter | Meaning |
+|---|---|
+| `name` | A page name or path. (The CLI calls this `PAGE`.) |
+| `status` | `stub`, `draft` or `done`. |
+| `root` | The vault folder. |
+
+It prints `changed <path>` and a note with the old status. When the page already has that status, it prints `unchanged <path>` and writes nothing. It refuses when `status` is not one of the three, when the page is not there, and when the frontmatter cannot be read. Setting `done` is judged as the page would stand at `done`, and refused while it would have an error (see below).
+
+=== "Python"
+
+    ```python
+    scat_tools.set_status("reading-group", "draft")
+    ```
+
+    ```text
+    changed concern/reading-group.md
+    note: `status` set to draft (was stub)
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat set-status study-circle draft
+    ```
+
+    ```text
+    changed concern/study-circle.md
+    note: `status` set to draft (was stub)
+    ```
+
+A status that does not exist refuses, and the CLI exits with 1:
+
+```text
+refused status `finished`: this is not a status
+  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)
+```
+
+Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSED`. The page is not written, and the refusal lists each error with its fix, as `check` prints it at `done`. Here the narrative has neither a `description` nor a `timeframe`:
+
+```text
+refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 2 error(s) would stand at status done; status unchanged
+  error [SCAT-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
+    Fix, choose one:
+      1. add the line `description: "<one sentence you write>"` (author)
+      2. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
+  error [SCAT-FIELD] narrative/desk-notes-one.md field `timeframe`: missing on a page with status: done
+    Fix, choose one:
+      1. replace the line `timeframe:` with `timeframe: past` (author)
+      2. replace the line `timeframe:` with `timeframe: future` (author)
+      3. replace the line `timeframe:` with `timeframe: mixed` (author)
+      4. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
+  Fix, choose one:
+    1. fix the problems above, then run `scat set-status desk-notes-one done` again
+    2. leave the page at `draft`: run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`)
+```
+
+As data:
+
+```text
+>>> print(json.dumps(scat_tools.set_status("reading-group", "draft").to_dict(), indent=2))
+```
+
+```json
+{
+  "schema_version": 3,
+  "kind": "operation",
+  "operation": "set-status",
+  "ok": true,
+  "created": [],
+  "changed": [],
+  "unchanged": [
+    "concern/reading-group.md"
+  ],
+  "refused": [],
+  "notes": [
+    "status is already draft"
+  ]
+}
+```
+
+A refusal has the same shape, with `ok` false and the reason in `refused` (the CLI exits with 1):
+
+```text
+>>> print(json.dumps(scat_tools.set_status("reading-group", "finished").to_dict(), indent=2))
+```
+
+```json
+{
+  "schema_version": 3,
+  "kind": "operation",
+  "operation": "set-status",
+  "ok": false,
+  "created": [],
+  "changed": [],
+  "unchanged": [],
+  "refused": [
+    {
+      "subject": "status `finished`",
+      "why": "this is not a status",
+      "fix": {
+        "kind": "manual",
+        "options": [
+          {
+            "kind": "manual",
+            "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+          }
+        ],
+        "notes": []
+      }
+    }
+  ],
+  "notes": []
+}
+```
+
 ## scat_tools.merge
+
+Merging, renaming and looking up where a node is used are the work of the `synthesise` stage, and the `scat` commands for them are refused in the others. The REPL calls are not. Move the project there before the command-line examples that follow:
+
+```bash
+uv run scat set-stage --to synthesise --by "Ada Lovelace"
+```
 
 ```text
 merge(a, b, *, plan=False, root=".")
@@ -815,184 +1055,6 @@ The returned `WhereUsed` has `node`, `node_type` and `pages` (each with `file`, 
 
     The same text.
 
-## scat_tools.stub_links
-
-```text
-stub_links(ref=None, *, root=".")
-```
-
-Creates the node pages that the ends of rows link and the vault lacks. Each new page has the type its layer fixes. It creates nothing for a link to an existing page, and nothing for a link outside a row, which has no layer: that is reported as a note, and you make the page with `stub`.
-
-| Parameter | Meaning |
-|---|---|
-| `ref` | A page name or path: look at that page's rows only. Without it, every page. (The CLI calls this `PAGE`.) |
-| `root` | The vault folder. |
-
-It prints `created <path>` for each page made, or `stub-links: nothing to do`. 
-
-=== "Python"
-
-    ```python
-    scat_tools.stub_links()
-    ```
-
-    ```text
-    stub-links: nothing to do
-    ```
-
-=== "CLI"
-
-    ```bash
-    uv run scat stub-links
-    ```
-
-    ```text
-    stub-links: nothing to do
-    ```
-
-As data:
-
-```text
->>> print(json.dumps(scat_tools.stub_links().to_dict(), indent=2))
-```
-
-```json
-{
-  "schema_version": 3,
-  "kind": "operation",
-  "operation": "stub-links",
-  "ok": true,
-  "created": [],
-  "changed": [],
-  "unchanged": [],
-  "refused": [],
-  "notes": []
-}
-```
-
-## scat_tools.set_status
-
-```text
-set_status(name, status, *, root=".")
-```
-
-Sets the `status:` line in a page's frontmatter and changes nothing else in the file. The lifecycle is `stub`, then `draft`, then `done`.
-
-| Parameter | Meaning |
-|---|---|
-| `name` | A page name or path. (The CLI calls this `PAGE`.) |
-| `status` | `stub`, `draft` or `done`. |
-| `root` | The vault folder. |
-
-It prints `changed <path>` and a note with the old status. When the page already has that status, it prints `unchanged <path>` and writes nothing. It refuses when `status` is not one of the three, when the page is not there, and when the frontmatter cannot be read. Setting `done` is judged as the page would stand at `done`, and refused while it would have an error (see below).
-
-=== "Python"
-
-    ```python
-    scat_tools.set_status("reading-group", "draft")
-    ```
-
-    ```text
-    changed concern/reading-group.md
-    note: `status` set to draft (was stub)
-    ```
-
-=== "CLI"
-
-    ```bash
-    uv run scat set-status study-circle draft
-    ```
-
-    ```text
-    changed concern/study-circle.md
-    note: `status` set to draft (was stub)
-    ```
-
-A status that does not exist refuses, and the CLI exits with 1:
-
-```text
-refused status `finished`: this is not a status
-  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)
-```
-
-Setting `done` on a page that would fail refuses with the rule `SCAT-DONE-REFUSED`. The page is not written, and the refusal lists each error with its fix, as `check` prints it at `done`. Here the narrative has neither a `description` nor a `timeframe`:
-
-```text
-refused [SCAT-DONE-REFUSED] narrative/desk-notes-one.md: 2 error(s) would stand at status done; status unchanged
-  error [SCAT-FIELD] narrative/desk-notes-one.md field `description`: missing on a page with status: done
-    Fix, choose one:
-      1. add the line `description: "<one sentence you write>"` (author)
-      2. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
-  error [SCAT-FIELD] narrative/desk-notes-one.md field `timeframe`: missing on a page with status: done
-    Fix, choose one:
-      1. replace the line `timeframe:` with `timeframe: past` (author)
-      2. replace the line `timeframe:` with `timeframe: future` (author)
-      3. replace the line `timeframe:` with `timeframe: mixed` (author)
-      4. run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`) if the page is not finished
-  Fix, choose one:
-    1. fix the problems above, then run `scat set-status desk-notes-one done` again
-    2. leave the page at `draft`: run `scat set-status desk-notes-one draft` (REPL: `scat_tools.set_status("desk-notes-one", "draft")`)
-```
-
-As data:
-
-```text
->>> print(json.dumps(scat_tools.set_status("reading-group", "draft").to_dict(), indent=2))
-```
-
-```json
-{
-  "schema_version": 3,
-  "kind": "operation",
-  "operation": "set-status",
-  "ok": true,
-  "created": [],
-  "changed": [],
-  "unchanged": [
-    "concern/reading-group.md"
-  ],
-  "refused": [],
-  "notes": [
-    "status is already draft"
-  ]
-}
-```
-
-A refusal has the same shape, with `ok` false and the reason in `refused` (the CLI exits with 1):
-
-```text
->>> print(json.dumps(scat_tools.set_status("reading-group", "finished").to_dict(), indent=2))
-```
-
-```json
-{
-  "schema_version": 3,
-  "kind": "operation",
-  "operation": "set-status",
-  "ok": false,
-  "created": [],
-  "changed": [],
-  "unchanged": [],
-  "refused": [
-    {
-      "subject": "status `finished`",
-      "why": "this is not a status",
-      "fix": {
-        "kind": "manual",
-        "options": [
-          {
-            "kind": "manual",
-            "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
-          }
-        ],
-        "notes": []
-      }
-    }
-  ],
-  "notes": []
-}
-```
-
 ## scat_tools.load
 
 ```text
@@ -1016,6 +1078,12 @@ scat_tools.load().summary()
 ```
 
 ## Views
+
+The command-line views belong to the `analyse` stage:
+
+```bash
+uv run scat set-stage --to analyse --by "Ada Lovelace"
+```
 
 A view is a purposeful picture or table made from a conformant vault, and the calls below make the views. Each returns a `View`, or a refusal. Each takes `root=`, writes nothing, and gives the same output for the same vault.
 

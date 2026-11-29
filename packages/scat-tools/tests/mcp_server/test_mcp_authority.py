@@ -287,7 +287,7 @@ def test_a16_a17_the_prompts_say_it():
 
 def test_r6_the_merge_plan_is_shown_and_applying_is_refused(tmp_path):
     """WP24-R6: through MCP a merge is a plan; applying one is refused, as `done` is, and nothing is written."""
-    vault = copy_vault(tmp_path / "v")
+    vault = copy_vault(tmp_path / "v", stage="synthesise")
     with serve(vault) as url:
         files = snapshot(vault)
         plan = call(

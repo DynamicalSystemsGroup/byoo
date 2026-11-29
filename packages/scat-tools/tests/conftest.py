@@ -13,3 +13,24 @@ def make_vault(tmp_path):
         return tmp_path
 
     return make
+
+
+@pytest.fixture(autouse=True)
+def stage_gate_off(request, monkeypatch):
+    """Most tests drive the command line to test an operation, on vaults that carry no `lifecycle.toml`; the gate
+    would refuse them for their stage. They run with the gate off. The tests of the gate itself
+    (`tests/test_wp45_cli_stage.py`, or any test marked `stage_gate`) run with it on."""
+    if request.node.get_closest_marker("stage_gate") or request.module.__name__.endswith(
+        "test_wp45_cli_stage"
+    ):
+        return
+    from scat_tools import cli
+
+    monkeypatch.setattr(cli, "stage_refusal", lambda args: None)
+
+
+def pytest_configure(config):
+    config.addinivalue_line(
+        "markers",
+        "stage_gate: run with the command line's stage gate on (it is off in other tests)",
+    )

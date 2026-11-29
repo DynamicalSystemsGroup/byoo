@@ -3,7 +3,7 @@ import subprocess
 import pytest
 
 TEMPLATE_URL = "https://github.com/DynamicalSystemsGroup/scat-template"
-TEMPLATE_COMMIT = "b8e70f9eadc1e5fe3993aa82dd54eb7248f40174"  # pins tools 934e891
+TEMPLATE_COMMIT = "fd46dfa06e5e974170ab1d8d8809ecc9d182f06e"  # pins tools 767a990
 
 
 @pytest.fixture(scope="session")

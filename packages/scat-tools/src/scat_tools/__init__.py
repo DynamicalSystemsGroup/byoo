@@ -27,8 +27,8 @@
     scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
     scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
 
-The functions above are not gated by the stage: the REPL is a library. The `scat` command is: it refuses a command the
-project's stage does not offer, as the MCP server does (`scat which-stage`, `scat set-stage`).
+The functions above do not look at the project's stage: the REPL is a library. The `scat` command does: it refuses a
+command the stage does not offer, as the MCP server does (`scat which-stage`, `scat set-stage`).
 
 Each call takes `root=` (the vault folder; default: the current directory) and returns an object whose
 `str()` is the message the `scat` command prints, and which prints as that message. `.ok` is False when

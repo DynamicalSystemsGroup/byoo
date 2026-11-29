@@ -7,6 +7,7 @@
 
 - A vault folder with a `scat.toml` file in it, for example a copy of the template. [Getting started](../getting-started.md) makes one.
 - You type every command in that folder, starting with `uv run`, as in `uv run scat check`. The `--help` blocks below show `scat` alone, which is what the program calls itself.
+- A command runs only in the stages that offer it, and the project's stage is in `lifecycle.toml`: [`scat which-stage`](#scat-which-stage) reads it and [`scat set-stage`](#scat-set-stage) moves it. Each command's section below says what it does, and the [stage guides](#scat-guide) say which stage offers what.
 - Every command has a twin you call from Python: `import scat_tools` in `uv run python`. The twins are in the [Python API reference](api.md), and they give the same messages.
 
 The blocks below hold the exact output of `--help`. If your window is narrower or wider than 80 columns, your own `--help` wraps the lines differently.
@@ -35,6 +36,17 @@ positional arguments:
     status              Show each page's status and the counts. PAGE is a page
                         name or its path from the vault folder; without it,
                         the whole vault.
+    which-stage         Show the project's stage, from `lifecycle.toml`: who
+                        set it, its work, its tools, and each move out of it
+                        with who decides and, for a move that opens by itself,
+                        whether it holds now. With no stage recorded it lists
+                        the six stages. Writes nothing.
+    set-stage           Move the project to the stage TO, signed with the name
+                        of the person who said so. Only a move the current
+                        stage lists is made; any other is refused and nothing
+                        is written. A move that opens by itself and does not
+                        hold now is reported and still made. Writes
+                        `lifecycle.toml`.
     set-status          Set a page's status to stub, draft or done.
     index               Write the index page `index/<type>.base` of each type
                         that has none. Never rewrites one.
@@ -138,9 +150,9 @@ positional arguments:
                         differs; makes DIR if it is not there. Refuses where
                         `scat edges` would, and then writes nothing.
     guide               Show the guide of a lifecycle stage (plan, capture,
-                        code, analyse or report), or, without STAGE, the index
-                        of the stages and their moves. Needs no vault. Writes
-                        nothing.
+                        code, synthesise, analyse or report), or, without
+                        STAGE, the index of the stages and their moves. Needs
+                        no vault. Writes nothing.
     draw                Draw a view as an image (needs the extra `draw`):
                         `.png` or `.svg`.
 
@@ -195,6 +207,11 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
         scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
         scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
+        scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
+        scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
+
+    The functions above do not look at the project's stage: the REPL is a library. The `scat` command does: it refuses a
+    command the stage does not offer, as the MCP server does (`scat which-stage`, `scat set-stage`).
 
     Each call takes `root=` (the vault folder; default: the current directory) and returns an object whose
     `str()` is the message the `scat` command prints, and which prints as that message. `.ok` is False when
@@ -440,6 +457,100 @@ $ uv run scat status anonymity --json
   "notes": []
 }
 ```
+
+## scat which-stage
+
+```text
+usage: scat which-stage [-h] [--root ROOT] [--json]
+
+Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it lists the six stages. Writes nothing.
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+
+REPL: `scat_tools.which_stage()`
+```
+
+Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the six stages, one line each, and every other command except `scat set-stage` and `scat guide` is refused until a person names one (see [Stages](mcp.md#stages)).
+
+Exit codes: 0.
+
+=== "Python"
+
+    ```python
+    scat_tools.which_stage()
+    ```
+
+    ```text
+    Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
+    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
+    Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat which-stage
+    ```
+
+    ```text
+    Stage: plan. Set the terms of the elicitation, set up the vault, and plan the sessions and the stakeholders.
+    Tools: check, status, stub, attribution, which_stage, set_stage.
+    Exit L2 to capture (organiser decides): the sessions are planned; person: the organiser says the sessions are planned.
+    Exit L3 to code (organiser decides): field notes already exist (solo trial, or notes from elsewhere); person: field notes are ready.
+    ```
+
+## scat set-stage
+
+```text
+usage: scat set-stage [-h] [--root ROOT] [--json] --to STAGE [--by NAME]
+
+Move the project to the stage TO, signed with the name of the person who said so. Only a move the current stage lists is made; any other is refused and nothing is written. A move that opens by itself and does not hold now is reported and still made. Writes `lifecycle.toml`.
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+  --to STAGE   the stage to move to: plan, capture, code, synthesise, analyse
+               or report
+  --by NAME    the name of the person who said so; without it the move is
+               refused
+
+REPL: `scat_tools.set_stage("<stage>", "<name>")`
+```
+
+Moves the project to the stage `--to`, and writes it, with the name after `--by`, to `lifecycle.toml`. The name is the person who said the move: the tool records it as a signature and cannot check it. Only a move the current stage lists is made (the moves are in [the stage guides](#scat-guide)); any other move, a stage that is not one of the six, the stage the project is already in, and a move with no `--by` are refused, and nothing is written. A move the tool can read from the vault, such as the move from `code` to `synthesise` once every narrative is `done`, is reported when it does not yet hold and is still made, because the person decides. A vault with no stage may be given any stage.
+
+Exit codes: 0, or 1 for a refusal.
+
+The two tabs are two moves in turn: the project goes from plan to capture, then from capture to code.
+
+=== "Python"
+
+    ```python
+    scat_tools.set_stage("capture", "Ada Lovelace")
+    ```
+
+    ```text
+    Moved from plan to capture (L2, organiser decides), set by Ada Lovelace.
+    ```
+
+=== "CLI"
+
+    ```bash
+    uv run scat set-stage --to code --by "Ada Lovelace"
+    ```
+
+    ```text
+    Moved from capture to code (L4, organiser decides), set by Ada Lovelace.
+    ```
+
+From here the page's commands run in the stages that offer them. The next stage is `synthesise`, for `merge`, `rename`, `where-used` and `link-page`.
 
 ## scat set-status
 
@@ -957,6 +1068,12 @@ $ uv run scat remove-edge study-circle reading-shelf --json
 
 ## scat merge
 
+Merging, renaming and looking up where a node is used are the work of the `synthesise` stage: a vault in the `code` stage refuses them. When every narrative is coded, move the project there. The tool reports whether the move is open, and the person decides:
+
+```bash
+uv run scat set-stage --to synthesise --by "Ada Lovelace"
+```
+
 ```text
 usage: scat merge [-h] [--root ROOT] [--json] [--plan] A B
 
@@ -1331,6 +1448,12 @@ Exit codes: 0, or 1 for a refusal.
 With `--json` the document adds `node`, `node_type` and `pages`. Each page has `file`, `name`, `type`, `status`, `links` (`line`, `column`) and `rows` (`row`, `line`, `text`).
 
 ## scat fingerprint
+
+The views are the work of the `analyse` stage, and `synthesise` does not offer them. When the codes are consolidated, move the project on:
+
+```bash
+uv run scat set-stage --to analyse --by "Ada Lovelace"
+```
 
 ```text
 usage: scat fingerprint [-h] [--root ROOT] [--json] [--candidates] [NARRATIVE]

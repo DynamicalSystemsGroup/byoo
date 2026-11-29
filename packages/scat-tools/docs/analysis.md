@@ -58,6 +58,14 @@ scat_tools.layered()
 scat_tools.trace("anonymity", "up")
 ```
 
+The command line holds the stage as the server does: the views are the work of the `analyse` stage (`code` and `report` offer them too). Move the project there first, in the order the stages list:
+
+```bash
+uv run scat set-stage --to code --by "Your Name"
+uv run scat set-stage --to synthesise --by "Your Name"
+uv run scat set-stage --to analyse --by "Your Name"
+```
+
 ```bash
 uv run scat fingerprint groups-under-a-cap-pitch
 uv run scat edges holds
