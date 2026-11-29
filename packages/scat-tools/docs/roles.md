@@ -22,7 +22,7 @@ One person. Accountable for the whole project: that every activity below is comp
 
 ### Participant liaison
 
-Invites participants and tells them what to expect: what will be collected, how it will be used and what happens afterwards.
+Invites participants and tells them what to expect: what will be collected, how it will be used and what happens afterwards. The organiser gives the liaison the answers to choices 1, 3, 4, 6 and 9, which the invitation and follow-up rest on.
 
 ### Setup person
 

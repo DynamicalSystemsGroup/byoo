@@ -4,7 +4,7 @@ provider: Claude
 
 # The chat path
 
-Stage: code. Done by: coder.
+Stage: code. Done by: coder, setup person and analyst.
 
 !!! tip "Your next step"
     A technical helper has set this up once (see "Install once"). Start a session, use it, stop. Each chat is

@@ -1,6 +1,6 @@
 # Narratives
 
-Stage: capture. Done by: note-taker.
+Stage: capture. Done by: note-taker and coder.
 
 !!! tip "Your next step"
     Before the first session, decide how you will head each account in your notes. The attribution mode, set at [planning](planning.md#choose-the-attribution-mode), settles it.

@@ -7,7 +7,7 @@ Stage: report. Done by: organiser, participant liaison, event coordinator, facil
 
 ## Organiser
 
-Releases the material at the level and under the licence chosen (choices 6 and 7), keeps the promises of choices 6 to 9 ([Data, rights and consent](data-and-consent.md)), and accepts the report.
+Releases the material at the level and under the licence chosen (choices 6 and 7), keeps the promises of choices 6 to 9 ([Data, rights and consent](data-and-consent.md)), and accepts the report: reads it against choices 4, 6 and 7, then tells the analyst it is accepted, or what to change.
 
 ## Participant liaison
 

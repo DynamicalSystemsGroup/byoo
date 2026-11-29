@@ -1,6 +1,6 @@
 # Pros and cons of each path
 
-Stage: plan. Done by: organiser.
+Stage: plan. Done by: organiser and setup person.
 
 !!! tip "Your next step"
     Read the row for each path that fits your data policy, then open its page from [Coding paths](coding-paths.md).

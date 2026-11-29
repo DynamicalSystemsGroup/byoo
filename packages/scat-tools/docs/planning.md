@@ -1,6 +1,6 @@
 # Planning
 
-Stage: plan. Done by: organiser.
+Stage: plan. Done by: organiser, participant liaison and event coordinator.
 
 !!! tip "Your next step"
     Cluster the people you expect into stakeholders that fit under your cap.
@@ -9,7 +9,7 @@ Planning settles who takes part, in which session, who writes the notes and what
 
 A **concern** is something a stakeholder cares about. An **affordance** is something a tool or arrangement lets someone do. The [home page](index.md) defines these and the other two node types.
 
-Have a rough list of who might come by role, and the nine choices answered ([Data, rights and consent](data-and-consent.md)).
+Have a rough list of who might come by role, and the nine choices answered ([Data, rights and consent](data-and-consent.md)). The organiser decides here whether a findings session is promised (choice 9), so the event coordinator can plan it.
 
 ## Two kinds of session
 

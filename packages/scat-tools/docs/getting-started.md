@@ -1,6 +1,6 @@
 # Getting started
 
-Stage: plan. Done by: setup person.
+Stage: plan. Done by: setup person and coder.
 
 !!! tip "Your next step"
     Create your private repository from the template, as the next section shows.

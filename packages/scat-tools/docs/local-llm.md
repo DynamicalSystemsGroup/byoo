@@ -4,7 +4,7 @@ provider: Ollama
 
 # A local LLM
 
-Stage: code. Done by: coder.
+Stage: code. Done by: coder and setup person.
 
 !!! tip "Your next step"
     Read "What this path needs", then check your setup with `scat check`.

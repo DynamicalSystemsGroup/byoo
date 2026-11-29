@@ -7,7 +7,9 @@ Stage: analyse. Done by: analyst.
 
 Analysis reads the abstract patterns the coding made from many concrete accounts; it asks nobody for more detail. A **view** is a picture or table made from a conformant vault. The tool generates it. You interpret it: a view never says that a story, a stakeholder or an architecture is better.
 
-The organiser sees that findings use contributions only as choice 4 allows ([Data, rights and consent](data-and-consent.md)).
+The organiser sees that findings use contributions only as choice 4 allows ([Data, rights and consent](data-and-consent.md)), and before a finding is released checks that it names or quotes contributors only as choice 4 allows.
+
+The views are reached through the coding path the project chose ([Coding paths](coding-paths.md)), and the coder confirms the check passes.
 
 ## Before you trust a view
 

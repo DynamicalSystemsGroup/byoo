@@ -1,6 +1,6 @@
 # Capture
 
-Stage: capture. Done by: facilitator and note-taker.
+Stage: capture. Done by: facilitator, note-taker and event coordinator.
 
 !!! tip "Your next step"
     Read [Narratives](../narratives.md), then work through the list at the foot of this page before the first session.

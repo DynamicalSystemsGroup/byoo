@@ -4,7 +4,7 @@ provider: inference.coop
 
 # Leave no trace
 
-Stage: code. Done by: coder.
+Stage: code. Done by: coder and setup person.
 
 !!! note "For a strict data policy"
     This page is for projects whose data policy asks that nothing stays on the chat platform. If yours does not, you

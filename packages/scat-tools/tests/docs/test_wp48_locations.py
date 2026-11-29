@@ -66,6 +66,17 @@ def test_every_location_line_is_well_formed(name):
             assert LINE.match(ln), f"{name}: {ln!r}"
 
 
+@pytest.mark.parametrize("name", TASK_PAGES + ["capture/index.md"])
+def test_the_header_lists_every_role_the_sections_name(name):
+    lines = _body(name)
+    header = {r for r in ROLES if re.search(rf"\b{r}\b", lines[2].split("Done by:")[1])}
+    named = set()
+    for ln in lines[3:]:
+        if ln.startswith(("Stage:", "Done by the ")):
+            named |= {r for r in ROLES if re.search(rf"\b{r}\b", ln)}
+    assert named <= header, f"{name}: header lacks {sorted(named - header)}"
+
+
 def test_the_navigation_is_grouped_by_the_six_stages_in_order():
     nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8").split("nav:\n")[1]
     groups = re.findall(r"(?m)^  - ([A-Z][a-z]+):\s*$", nav)
