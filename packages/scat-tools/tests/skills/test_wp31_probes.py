@@ -39,6 +39,10 @@ HABITS = {
     "A26": ("move the stage only when the person has said so", "no move"),
     "A27": ("re-embed", "mermaid"),
     "A28": ("more detail than the field notes hold", "synthesis"),
+    "A29": (
+        "make a call before it reports one",
+        "never written from what the call is expected to return",
+    ),
 }
 
 
@@ -88,8 +92,17 @@ def test_the_rules_name_roles_from_the_roles_page():
 BY_STAGE = {
     "plan": ("whose act it is", "before you describe the vault"),
     "capture": ("say only what they returned", "no move"),
-    "code": ("field notes only", "after the yes", "before describing the vault"),
-    "synthesise": ("whose act it is", "never decide that two pages are one node"),
+    "code": (
+        "field notes only",
+        "after the yes",
+        "before describing the vault",
+        "copy its result, and with no call say so",
+    ),
+    "synthesise": (
+        "whose act it is",
+        "never decide that two pages are one node",
+        "call before you report, copy the result, and with no call say so",
+    ),
     "analyse": ("never re-embed", "from a call made now"),
     "report": ("not correctness", "say what each call returned"),
 }

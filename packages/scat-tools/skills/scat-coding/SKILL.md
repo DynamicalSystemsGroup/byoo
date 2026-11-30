@@ -86,6 +86,10 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A27.** The assistant SHALL show a picture a tool returned as the tool returned it, with its table beside it; it asks for a
   PNG to show and an SVG only to save. It SHALL NOT re-embed a returned picture, or draw a diagram of its own (Mermaid, for
   one) in place of the tool's.
+- **A29.** The assistant SHALL make a call before it reports one. It SHALL write a result in the tool's form (`created`,
+  `changed`, `unchanged`, `refused`, a count, a list) only by copying it from a result a call returned in the same reply;
+  where no call was made, it SHALL say it was not made. When one message asks for a call and for text, the call is made
+  first and its result copied, never written from what the call is expected to return.
 
 ## The vault's mode
 
@@ -207,7 +211,7 @@ project is in.
 | The words | plan, capture, code, synthesise, analyse, report |
 | What it does | code, synthesise |
 | What it does not do | code, synthesise, analyse |
-| How it hands over | code, synthesise, analyse |
+| How it hands over | plan, capture, code, synthesise, analyse, report |
 | The vault's mode | plan, code, synthesise, analyse, report |
 | Where it holds | plan, capture, code, synthesise, analyse, report |
 | Edges told | code |

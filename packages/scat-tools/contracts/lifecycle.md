@@ -63,7 +63,7 @@ stages:
         review: the organiser reads each stub and renames, merges or removes it
     tools: [check, status, stub, attribution, index]
     prompts: [explain-a-problem]
-    skill_sections: [The words, The vault's mode, Where it holds, One step per reply, Norms]
+    skill_sections: [The words, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   capture:
     work: Facilitate the sessions and gather field notes; nothing is coded yet.
     required_inputs: [the plan's sessions and stakeholders]
@@ -73,7 +73,7 @@ stages:
         review: the note-taker reads them back after each session and corrects them
     tools: [check, status, index]
     prompts: [explain-a-problem]
-    skill_sections: [The words, Where it holds, One step per reply, Norms]
+    skill_sections: [The words, How it hands over, Where it holds, One step per reply, Norms]
   code:
     work: Go round the coding loop for each narrative (interpreting, authoring, coding, reviewing), using the views to see what was coded and to find what is missing.
     required_inputs: ["field notes (from capture, or the organiser's own)", a set-up vault]
@@ -146,7 +146,7 @@ stages:
         review: the coder writes and signs them
     tools: [check, status, index, export_edges, fingerprint, edge_table, layered, trace, attribution]
     prompts: [explain-a-problem]
-    skill_sections: [The words, The vault's mode, Where it holds, At the end of a session, Norms]
+    skill_sections: [The words, How it hands over, The vault's mode, Where it holds, At the end of a session, Norms]
 
 detects:   # each detect predicate and the reader that evaluates it
   every narrative is done and the whole-vault check has no errors: {reader: status and check (a count over status; WP30)}
