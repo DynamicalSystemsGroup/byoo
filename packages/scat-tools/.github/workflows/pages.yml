@@ -2,7 +2,7 @@ name: Pages
 
 on:
   push:
-    branches: [dev]
+    branches: [main]
     # Deploy only when what the site is built from changes (the chief engineer asked to save runner minutes).
     paths:
       - "docs/**"

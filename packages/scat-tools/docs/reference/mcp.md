@@ -128,4 +128,4 @@ A refusal is a result, not an error, and says what to do instead.
 
 A result is the document the same call returns from the command line with `--json` or from Python. The server adds
 nothing to it and takes nothing away. The two stage tools return their own documents, of kind `stage`. The fields are in the
-[machine interface contract](https://github.com/DynamicalSystemsGroup/scat-tools/blob/dev/contracts/machine-interface.md).
+[machine interface contract](https://github.com/DynamicalSystemsGroup/scat-tools/blob/main/contracts/machine-interface.md).

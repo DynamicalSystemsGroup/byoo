@@ -65,7 +65,7 @@ Stage: plan. Done by: setup person.
     before you delete the entry and add it again.
 14. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
 15. **In a web browser:** open the skill file,
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>, select all
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/main/skills/scat-coding/SKILL.md>, select all
     (Cmd-A) and copy (Cmd-C). Keep the tab open.
 16. **In the chat:** look for **Skills**, choose to create a new skill and name it `scat-coding`.
 17. **In the chat:** fill in the **Description**, which the form requires, with the text after `description:` in the

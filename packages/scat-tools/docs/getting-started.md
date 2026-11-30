@@ -59,13 +59,6 @@ You should see `scat.toml` in the list, with folders such as `concern` and `narr
     The folder is named after the repository you created. These pages say `my-vault`. If you chose another name,
     use that name wherever you see `my-vault`.
 
-!!! note "If you see only `README.md`"
-    The template's working branch is `dev`; `main` holds only a README. If `ls` shows nothing but `README.md`, you are on `main`. Run this, then `ls` again:
-
-    ```text
-    git checkout dev
-    ```
-
 ## Install what you need
 
 You need `git` (you used it above; macOS offers to install it the first time you run it) and `uv`, a tool that

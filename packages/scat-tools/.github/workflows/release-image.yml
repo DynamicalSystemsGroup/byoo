@@ -1,8 +1,6 @@
 name: Release image
 
-# GATED: every job runs only when the repository variable SCAT_PUBLISH_IMAGE is 'true' (unset by default). Publishing
-# the image is a release step the chief engineer has not yet approved (MISSION, Release step 3 must be amended to
-# include it). If the amendment is declined, delete this file; the launcher then always builds.
+# Publishes the MCP server's image from a release tag (MISSION, Governance, "Release", step 3).
 on:
   push:
     tags: ["v*"]
@@ -11,7 +9,6 @@ permissions: {}
 
 jobs:
   publish:
-    if: ${{ vars.SCAT_PUBLISH_IMAGE == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read

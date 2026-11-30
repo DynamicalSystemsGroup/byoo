@@ -9,7 +9,6 @@ README = (ROOT / "README.md").read_text(encoding="utf-8")
 STEPS = [
     "git clone https://github.com/DynamicalSystemsGroup/scat-tools.git",
     "cd scat-tools",
-    "git switch dev",
     "uv sync --group docs",
     "uv run mkdocs serve",
 ]

@@ -2,12 +2,11 @@
 
 ## Preview the documentation on your computer
 
-You need `git` and [`uv`](https://docs.astral.sh/uv/). The current version is on the `dev` branch.
+You need `git` and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/DynamicalSystemsGroup/scat-tools.git
 cd scat-tools
-git switch dev
 uv sync --group docs
 uv run mkdocs serve
 ```

@@ -78,8 +78,7 @@ reference](reference/cli.md#scat-draw)).
     **Local path** to a folder outside Documents, Desktop, Downloads and iCloud, and choose **Clone**.
 
 Your vault is the cloned folder. It holds `scat.toml`, the vault's settings (the caps on the layers and the
-attribution mode). The setup person writes them; the assistant cannot. The template's default branch
-is `dev`; if GitHub Desktop shows `main`, choose `dev`.
+attribution mode). The setup person writes them; the assistant cannot.
 
 **Remove the example: your hands do it.** The assistant never deletes anything, and the server has no operation that
 deletes a page or a folder.
@@ -87,14 +86,14 @@ deletes a page or a folder.
 3. **In GitHub Desktop:** choose **Repository** > **Show in Finder**.
 4. **In Finder:** drag these five folders to the Trash: `affordance`, `concern`, `stakeholder`, `narrative` and
     `technology`. Keep `index` and everything else.
-5. **In GitHub Desktop:** type `Remove the example` in the **Summary** box, choose **Commit to dev**, then **Push
+5. **In GitHub Desktop:** type `Remove the example` in the **Summary** box, choose **Commit to main**, then **Push
     origin**.
 
 Then, once a chat run has started, ask the assistant to run the check. It should say there are no problems.
 
 **Commit and push your work in small commits.** Commit one page or one merge at a time, after the check has no
 errors, so the history is useful and each difference is small enough to read. In the **Changes** list, tick only the
-file you mean to commit, type a summary such as `Code the notes from my first session`, choose **Commit to dev**, then
+file you mean to commit, type a summary such as `Code the notes from my first session`, choose **Commit to main**, then
 **Push origin**. GitHub Desktop shows new changes only after you bring it to the front or reopen the **Changes** tab. A
 move to another stage shows as a changed `lifecycle.toml`: commit it by itself. The assistant does not commit or push.
 
@@ -221,7 +220,7 @@ chats you started before, so start a new chat.
 **Load the rules, once.** Claude takes a skill as a zip of its folder.
 
 31. **In a web browser:** open
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md> and save it
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/main/skills/scat-coding/SKILL.md> and save it
     as `SKILL.md` into a new folder named `scat-coding`.
 32. **In Finder:** right-click the `scat-coding` folder and choose **Compress**.
 33. **In Claude:** click **Plugins**, then **Add**, then **Upload plugin**; choose `scat-coding.zip`, then **Upload**.
@@ -280,7 +279,7 @@ do this once; it stays in the chat after Stop (see "Clean up"). This example use
 Skills and an Agent Builder.
 
 48. **In a web browser:** open the skill file,
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>, select all
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/main/skills/scat-coding/SKILL.md>, select all
     (Cmd-A) and copy (Cmd-C). Keep the tab open.
 49. **In the chat:** look for **Skills** (in the chat's menus or settings), choose to create a new skill and name it
     `scat-coding`.
