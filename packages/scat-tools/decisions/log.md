@@ -4270,3 +4270,21 @@ The ACE's calls, with their reasons:
   decides whether UA-A reruns.
 
 `work-packages/WP54.md` is approved.
+
+## D-280 | 2026-11-30 | WP54 amended: three files the rule's copies depend on join the blast radius (the ACE)
+
+The PM stopped WP54 before any unit, on the impact map (`work-packages/impact/WP54.md`): a new rule id in
+`contracts/assistant.md` cannot land with CI green inside the approved radius. The sync check reports "A29 is in the
+contract and has no phrase in RULE_PHRASES", and the stage table in the skill must equal `contracts/lifecycle.md`. The
+ACE checked the three places in the worktree: `scripts/sync_assistant.py` holds `RULE_PHRASES` with one phrase per
+rule; `src/scat_tools/mcp_server/prompts.py` holds `RULES`, the plain-words rules text the chat path serves, with A13
+and A22 in it; `contracts/lifecycle.md` holds the `skill_sections` lists the skill's stage table is built from.
+
+Ruling: the radius widens by exactly these three, each to the one thing named: one entry in `RULE_PHRASES`; the new
+rule in plain words in `prompts.RULES`; the `skill_sections` lists, so that the section carrying the rule is listed for
+every stage in which the assistant may call a tool. Reasons: the contract is the rule's one source and its copies must
+follow it or CI is red; `prompts.RULES` is the text an assistant on the chat path is given, so it is where the fix has
+force; each edit is one line or one list. The alternative, placing the rule in a section already listed for all stages,
+still needs two of the three files and puts the rule where it does not belong. No operation, field or record is added.
+Because `prompts.py` is under `src/`, the template's pin moves when the branch lands, which the ACE does after the chief
+engineer's test. His word, "keep it purposeful and blast radius small", is kept: nothing beyond these is touched.
