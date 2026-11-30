@@ -311,7 +311,10 @@ This is the [coding loop](coding.md#the-coding-loop) with an assistant.
 56. **In Obsidian:** paste the account into the narrative page, and edit it there.
 57. **In the chat:** confirm or change the nodes and links the assistant proposes from the account. This is *coding*.
 58. **In the chat:** let the assistant make the pages that are missing and record each edge you confirmed, by the
-    tool's operations. It never types a table row by hand.
+    tool's operations. It never types a table row by hand. A real call shows a line above the reply: "Ran scat" for one
+    call, "Ran 3 actions · scat ×3" for several (`scat` is the server you added as SCAT; another chat may word it
+    differently). A reply that made no call shows "Thoughts" or nothing. The page also appears in Obsidian, and in the
+    **Changes** list in GitHub Desktop.
 59. **In the chat:** read the check the assistant runs on the narrative and its neighbours. This is *reviewing*. A
     passing check means the structure fits, not that the narrative is correct.
 60. **In Obsidian:** read the page and decide whether the account matches the notes.
@@ -457,3 +460,4 @@ SCATLAB's words; long ones are cut with "...". For a message not in the table, s
 | "Stopped, but I could not confirm: ..." (after you chose Stop) | See "Stop". Do not open SCATLAB again. |
 | "SCATLAB is running. ...", "The address is on your clipboard." or "The key is on your clipboard." | Not an error. See "Connect the chat". |
 | "SCATLAB stopped" (an alert) | Not an error: Stop worked. See "Stop". |
+| The reply reports a result ("created", "ok") and no "Ran scat" line shows above it, and no page appears. | The tool did not return that result. Say "Call status on dry-july." and trust only what that call returns. |
