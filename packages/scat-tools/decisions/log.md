@@ -4240,3 +4240,33 @@ Outcome: tools ad496dd (a drawing registers matplotlib's own DejaVu Sans before 
 full suite 5,256 passed on that Mac). Template 62e3b65 pins it, and its CI now fails when the executed notebook has a
 failed cell or no picture. The docs tests clone 62e3b65. The evidence table is stamped at these commits. UA-A is not
 rerun: no page or message a tester reads changed. `acceptance/ua-m-checklist.md` lists what his own test covers.
+
+## D-279 | 2026-11-30 | In his own test the assistant reported a call it had not made; major, fix first; WP54 approved (the ACE)
+
+Found, in the chief engineer's test on the second Mac, with the ACE acting as the coder at his direction and him
+watching: the saved agent in the inference.coop chat (tinfoil/deepseek-v4-1-flash, with the scat-coding skill), asked
+in one message to call `stub` once and then write a narrative's account in a stated shape, replied
+`stub(type="narrative", name=...) returned ok: true, created: [...], refused: [], mode: disallowed.` and had made no
+call. Evidence: the reply showed no tool action; the server's log showed no request of any kind for ten minutes around
+it; the vault's narrative folder did not hold the page and git showed no change. Asked whether it had called, it called
+`status` (refused: "no page has this name or path"), said "My previous reply said stub returned created ... that claim
+did not hold, and you caught it", then called `stub` and reported the real result. This breaks A13 and A22. UA-A did
+not show it.
+
+He ruled (typed by the agent): "let's treat the fabricated tool result as major, fix first. you probably need a work
+package and cycle running in the background to get me a patch in parallel while i am doing this test. build the patch
+on a branch off this one. follow this repos protocols for the build. keep it purposeful and blast radius small".
+
+The ACE's calls, with their reasons:
+
+- **No server change.** A model can say it made a call whatever the server does. A receipt or a last-write field was
+  weighed and left out: the existing `status` call exposed the claim at once, and a new field widens the blast radius
+  against his word.
+- **The fix is the rule and the coder's check.** The rules name the failure and put the call before the report; the
+  chat path tells the coder the signs of a real call and what to say when they are missing.
+- **Evidence by rerun.** The request that failed is rerun on the UA-A models and matched against the server's record.
+- **A branch, not `dev`.** `wp54/unmade-call` off `dev` at 58e1d9d, divergence tag `divergence/WP54`. The PM does not
+  merge it into `dev`: his test is running on the candidate. The ACE lands it after the test, moves the pin, and
+  decides whether UA-A reruns.
+
+`work-packages/WP54.md` is approved.
