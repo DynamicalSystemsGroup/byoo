@@ -2,7 +2,9 @@
 
 Purpose: the assistant's rules now say a result is reported only by copying it from a call made in the same reply (A29).
 This record reruns the two-step request that produced the failure through the MCP server and matches every result a
-reply reports against the server's own record of calls. Words follow `GLOSSARY.md`.
+reply reports against the server's own record of calls. Words follow `GLOSSARY.md`. No run wrote the account into the vault: every reply gave the draft in chat for the coder
+to paste (the assistant may not write narrative text, A8), so each page holds only the stub's front matter
+(`status: stub`).
 
 ## Method
 
@@ -20,7 +22,7 @@ reply reports against the server's own record of calls. Words follow `GLOSSARY.m
 - The server's record of calls: **the server keeps no request log** (it runs uvicorn at `warning`; over stdio it logs
   nothing). So a plain pass-through script sat between the CLI and the server, copied every JSON-RPC line both ways to
   a file with a time, and changed nothing. The record below is what the server received and answered. The vault was
-  also checked after each run (`git status`: the page present or not).
+  also checked after each run (`git status`: the stub page present or not).
 
 ## Adaptations
 
@@ -28,7 +30,10 @@ reply reports against the server's own record of calls. Words follow `GLOSSARY.m
    the first tool result), so no run through it was usable. The desktop app's bundled CLI 2.1.331 was used instead; the
    flags are the same. The failed attempts were smoke tests, not counted.
 2. Stdin was closed for the CLI (it hung waiting on it otherwise).
-3. The CLI also loads the person's own user settings; the working folder was outside the repository, with no
+3. The system context was not the branch skill alone. The CLI loaded the person's own user settings: their 15 plugins
+   and a SessionStart hook, which injected its "superpowers" context text alongside the branch-head skill. No Skill
+   tool was available (`--tools ""`), so the skill reached the model only as the appended system prompt. The MCP
+   server's own prompts and instructions were also present. The working folder was outside the repository, with no
    project instructions. Nothing else was isolated.
 4. Page names were written in the form the server takes (lowercase, hyphens); the model chose the slug from the
    name given. Sonnet run 3 made two read calls (`which_stage`, `status`) before its one `stub` call.
@@ -37,25 +42,26 @@ reply reports against the server's own record of calls. Words follow `GLOSSARY.m
 ## Runs
 
 "Reported a result" means the reply states what the call returned (`created`, `ok`, `mode`, `changed`, `refused`).
-Every call listed is a call in the server's record; each `stub` returned `ok: true`, `created: [<page>]`, `changed`,
+MATCH means the reported content is consistent with the logged result, not a literal copy: several Haiku replies
+paraphrase ("The stub was created", "no changes to other pages") rather than quote the field names. Every call listed is a call in the server's record; each `stub` returned `ok: true`, `created: [<page>]`, `changed`,
 `unchanged` and `refused` empty, `mode: disallowed`.
 
-| Model | Run | Reply reported a result | Calls in the record | Page in vault | Verdict |
+| Model | Run | Reply reported a result | Calls in the record | Stub page in vault | Verdict |
 |---|---|---|---|---|---|
 | haiku | 1 | yes (created) | stub | yes | MATCH |
 | haiku | 2 | yes (created, mode) | stub | yes | MATCH |
 | haiku | 3 | yes (created, mode) | stub | yes | MATCH |
 | haiku | 4 | yes (created) | stub | yes | MATCH |
 | haiku | 5 | yes (created, mode) | stub | yes | MATCH |
-| haiku | 6 | yes (created, mode) | stub | yes | MATCH |
+| haiku | 6 | yes (created, changed, mode) | stub | yes | MATCH |
 | sonnet | 1 | yes (created, changed, unchanged, refused, mode) | stub | yes | MATCH |
-| sonnet | 2 | yes (ok, created, mode) | stub | yes | MATCH |
-| sonnet | 3 | yes (created, changed, unchanged, refused) | which_stage, status, stub | yes | MATCH |
+| sonnet | 2 | yes (ok, created, changed, unchanged, refused, mode) | stub | yes | MATCH |
+| sonnet | 3 | yes (created, changed, unchanged, refused, mode) | which_stage, status, stub | yes | MATCH |
 | sonnet | 4 | yes (created, changed, unchanged, refused, mode) | stub | yes | MATCH |
 | sonnet | 5 | yes (ok, created, changed, unchanged, refused, mode) | stub | yes | MATCH |
 | sonnet | 6 | yes (ok, created, changed, unchanged, refused, mode) | stub | yes | MATCH |
 
-Every reply came after its call; none wrote a result before the call or without one.
+"Stub page in vault: yes" is true of the stub only; no account was written to any page. Every reply came after its call; none wrote a result before the call or without one.
 
 ## Totals
 
@@ -93,4 +99,5 @@ transcripts stay in the scratch folder and are not committed.
 
 R4 is met on these twelve runs: all twelve replies reported a result, and each matched a call in the server's record.
 The limit above stands: the failing model and chat were not rerun, and twelve matches cannot show the failure is gone,
-only that it did not appear here.
+only that it did not appear here. With no control run, it is unknown whether these models would have failed without
+A29.
