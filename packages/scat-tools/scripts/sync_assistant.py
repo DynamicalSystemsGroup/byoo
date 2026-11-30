@@ -54,6 +54,7 @@ RULE_PHRASES = {
     "A26": "a decline, a cancel or no answer means no move",
     "A27": "never re-embed it or draw a diagram of your own",
     "A28": "Do not ask for more detail than the field notes hold",
+    "A29": "make the call first and copy its result",
 }
 
 
