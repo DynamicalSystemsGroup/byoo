@@ -4221,3 +4221,22 @@ synthesise with the review's prompts, analyse with the recurrence view (`accepta
 is met; the release evidence reads 22 met, 1 not met (R-15, his own judgement). Findings: the first stage move in
 inference.coop took about 90 seconds (cause unconfirmed); the model offered its own reading of a view, marked
 optional. SCATLAB is serving the lab vault again.
+
+## D-278 | 2026-11-30 | Release preparation on the second Mac: a drawing defect found and fixed; the candidate moves
+
+The chief engineer opened the final testing and release preparation on his other Mac (typed by the agent): "its my
+word that \"good enough\" for release is met". The ACE re-ran the candidate there from fresh clones before his test.
+
+Found: every drawing failed with "Failed to find font DejaVu Sans". matplotlib keeps one font cache per user, shared
+by every install; that Mac's cache, written by another install, held no DejaVu Sans, and the drawing asks for that
+font with no fallback. At d084bd4 the full suite had 123 failures there, all of them drawings, and the template's
+notebook executed "successfully" with six failed cells and no picture: a display error does not fail the run, so the
+R-17 check could not see it. The chat path draws in the container and was not affected.
+
+Asked whether to land the fix before his test or test the candidate as it was, he chose (typed by the agent): "Yes,
+land it".
+
+Outcome: tools ad496dd (a drawing registers matplotlib's own DejaVu Sans before rendering; a test reproduces the cache;
+full suite 5,256 passed on that Mac). Template 62e3b65 pins it, and its CI now fails when the executed notebook has a
+failed cell or no picture. The docs tests clone 62e3b65. The evidence table is stamped at these commits. UA-A is not
+rerun: no page or message a tester reads changed. `acceptance/ua-m-checklist.md` lists what his own test covers.

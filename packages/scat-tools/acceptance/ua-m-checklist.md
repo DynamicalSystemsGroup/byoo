@@ -1,8 +1,7 @@
 # UA-M checklist (the chief engineer's test)
 
 One page. It lists only what the chief engineer's own judgement covers (`MISSION.md`, "User acceptance", UA-M). The
-candidate is tools `dev` at d084bd4 (its `src/` and `docs/` are those of 5fa5588, which the template pins) and
-template `dev` at ea90341.
+candidate is tools `dev` at ad496dd, which the template pins, and template `dev` at 62e3b65.
 
 **Rules of the test.** Follow only the docs. Say, in a sentence, anything that stops you, that you had to guess, or
 that reads wrong. The ACE writes each remark on `ua-a-dispositions.md` and gives no hint; a hint you ask for is a
