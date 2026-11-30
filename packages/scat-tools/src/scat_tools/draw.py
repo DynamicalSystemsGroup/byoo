@@ -303,6 +303,18 @@ def _tint(colour: str, keep: float = 0.22) -> str:
     return "#" + "".join(f"{round(255 - (255 - c) * keep):02x}" for c in rgb)
 
 
+def _own_fonts() -> None:
+    """Register matplotlib's own DejaVu Sans. The font cache is one per user, shared by every install, and may lack it."""
+    import matplotlib
+    from matplotlib import font_manager
+
+    manager = font_manager.fontManager
+    known = {Path(f.fname).name for f in manager.ttflist if f.name == "DejaVu Sans"}
+    for name in ("DejaVuSans.ttf", "DejaVuSans-Bold.ttf"):  # the two faces a drawing uses
+        if name not in known:
+            manager.addfont(Path(matplotlib.get_data_path(), "fonts", "ttf", name))
+
+
 def _render(mark: _Mark, fmt: str) -> bytes:
     import matplotlib
     from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -337,6 +349,7 @@ def _render(mark: _Mark, fmt: str) -> bytes:
         "svg.fonttype": "none",  # text stays text: a name in the image is a name in the file
         "svg.hashsalt": "scat-tools",
     }
+    _own_fonts()
     with matplotlib.rc_context(rc):
         fig = Figure(figsize=(width, height), dpi=DPI, facecolor="white")
         FigureCanvasAgg(fig)
