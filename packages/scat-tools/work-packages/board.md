@@ -510,6 +510,8 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | WP55-U3b | technical writer (synthesis, report, analysis, getting started, ide, coding, architecture, walkthroughs: corrections 8, 11, 14, habits, commit guidance, picture links), sonnet | 5 | 7 | `-` | done | | 2026-12-01 | an extension to four sentences in other units' pages, then one push-back round on four defects |
 | WP55-R3b | reviewer (fresh, U3b: rendered pages at desktop and 375 px, the analysis reproduction), sonnet | 2 | 2 | `-` | done | | 2026-12-01 | page commands run in scratch vaults, tag check on both tag kinds; PASS with minor items |
 | WP55-C1 | change consultant (re-run sweep, R7), sonnet | 2 |  | `-` | queued | the ACE spawns it after every unit is in |  |  |
+| WP55-U5 | technical writer (three one-line ripples found by the re-sweep: a walkthrough sentence, a schema description, a picture link), sonnet | 1 |  | `-` | queued | nothing |  |  |
+| WP55-R5 | reviewer (fresh, U5), sonnet | 1 |  | `-` | queued | U5 |  |  |
 
 ## Iterations and velocity
 
