@@ -102,9 +102,10 @@ BY_STAGE = {
         "whose act it is",
         "never decide that two pages are one node",
         "call before you report, copy the result, and with no call say so",
+        "told in other words",
     ),
     "analyse": ("never re-embed", "from a call made now"),
-    "report": ("not correctness", "say what each call returned"),
+    "report": ("not correctness", "say what each call returned", "does not stop the hand-over"),
 }
 
 

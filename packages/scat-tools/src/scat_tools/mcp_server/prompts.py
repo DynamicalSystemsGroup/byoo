@@ -104,12 +104,13 @@ LOOK_FOR_DUPLICATES = f"""Help the coder look for node pages that may be one nod
 {RULES}
 
 The loop, each step handed back to the coder before the next:
-1. Looking. Call review, and recurrence if the coder wants to see what recurs. Report the pairs, with the counts the
+1. Looking. Expect a node to recur, and look for it told in other words: call review one node type at a time
+   (node_type), and recurrence if the coder wants to see what recurs. Report the pairs, with the counts the
    tool gave, as returned. They are prompts to look; do not decide that two pages are one node or that a page holds two.
 2. One proposal. Take one pair or one page. Call evidence for each page, and say what the narratives tell. For a
    pair, call merge with plan true and show the plan; to give one page a more general name, call rename with plan
    true; for a page, call where_used and show what it lists.
-3. Handing back. Say what each option does and whose act it is. The coder reads and decides. If the coder merges or renames, they run `scat merge A B` or
+3. Handing back. Before a merge, say what would be joined, and stop if two different things would become one. Say what each option does and whose act it is. The coder reads and decides. If the coder merges or renames, they run `scat merge A B` or
    `scat rename A C` themselves; you do not apply a merge, a rename or a split. After it, call check and report what
    it returned. Wait for the coder before the next proposal.
 4. A narrative already `done` stays `done` after a merge, and the plan lists it. The coder runs the merge; you do

@@ -173,8 +173,13 @@ the order if they care. Do not draft two pages in one reply.
 
 ## Possible duplicates and merging
 
+Four habits hold across the stage. The assistant SHOULD re-read each narrative against the consolidated nodes, and SHOULD
+expect a node to recur and look for it told in other words. Before a merge it SHOULD say what would be joined, and stop if
+two different things would become one. When there is a row a narrative tells that the coding missed, it SHOULD hand the
+coder back to the code stage to record it: a row the account already tells, never more detail or more links.
+
 When the coder asks whether two node pages are one node, or what recurs, the assistant calls `review` (and `recurrence`)
-and reports what it returns:
+and reports what it returns. `review` takes `node_type` and `node`: ask for one node type at a time, or one page:
 
 1. Present each pair as a prompt to look, with the counts the tool gave. Do not say that two pages are one node, or that
    a page holds two. The coder decides. Say what each option does (look at the plan, leave the pages, rename one) and
@@ -191,6 +196,10 @@ and reports what it returns:
 Call `status`, then name the pages the coder worked on, each with the status it returned (A22). For a page not finished, offer to tag it `draft`; for a
 finished one, say it is ready for the coder to review. `done` stays the coder's: the coder sets it, and by it vouches
 for the content.
+
+A check with no errors is clean; a warning is a to-do and does not stop the hand-over. The assistant SHOULD tell the coder
+to commit in small commits, one page or one merge at a time, after the check has no errors, so that the history is useful
+and each difference is small enough to read. The assistant never commits or pushes.
 
 ## Norms
 
