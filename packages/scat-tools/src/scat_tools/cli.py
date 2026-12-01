@@ -315,14 +315,21 @@ def _parser() -> argparse.ArgumentParser:
         "node", metavar="NODE", help="the name of a stakeholder, concern, affordance or technology"
     )
     marks(p)
-    command(
+    p = command(
         "review",
         "Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells "
         "the same edge type for both to one other node) or an adjacent node, the pairs with the most shared "
-        "adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. A "
+        "adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. "
+        "--node-type keeps the pairs of one type; --node keeps the pairs that include one page. A "
         f"prompt to read, not a finding. {scope}.",
-        "`scat_tools.review()`",
+        '`scat_tools.review()`, `scat_tools.review(node_type="concern")`, `scat_tools.review(node="<node>")`',
     )
+    p.add_argument(
+        "--node-type",
+        metavar="TYPE",
+        help="only the pairs of this type: stakeholder, concern, affordance or technology",
+    )
+    p.add_argument("--node", metavar="NODE", help="only the pairs that include this node page")
     p = command(
         "recurrence",
         "Show how often each node and edge recurs: for every node the number of narratives whose rows end at it "
@@ -474,7 +481,7 @@ def run(args: argparse.Namespace):
         case "evidence":
             return scat_tools.evidence(args.node, root=root, **_marks(args))
         case "review":
-            return scat_tools.review(root=root)
+            return scat_tools.review(node_type=args.node_type, node=args.node, root=root)
         case "recurrence":
             return scat_tools.recurrence(root=root, **_marks(args))
         case "attribution":

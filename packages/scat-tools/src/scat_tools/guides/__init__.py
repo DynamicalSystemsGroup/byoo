@@ -111,7 +111,7 @@ def _stage_text(stage: str, inst: dict) -> tuple[str, str]:
     docs, hand = _hand(stage, inst)
     lines = [f"# {stage}", spec["work"], "", f"Docs: {docs}", ""]
     lines += [f"Recognise: {hand['Recognise']}", ""]
-    lines += ["Needs: " + "; ".join(spec["required_inputs"]) + ".", "", "Makes:"]
+    lines += ["Starts from: " + "; ".join(spec["required_inputs"]) + ".", "", "Makes:"]
     lines += [
         f"- {o['output']}: {o['produced_by']}. Review: {o['review']}."
         for o in spec["allowed_outputs"]

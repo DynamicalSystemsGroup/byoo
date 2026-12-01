@@ -38,12 +38,12 @@
 | [`scat_tools.layered`](#scat_toolslayered) | [`scat layered`](cli.md#scat-layered) | View: the union of fingerprints, in four layers. |
 | [`scat_tools.trace`](#scat_toolstrace) | [`scat trace`](cli.md#scat-trace) | View: what a node reaches, up or down the layers. |
 | [`scat_tools.evidence`](#scat_toolsevidence) | [`scat evidence`](cli.md#scat-evidence) | View: one node's narratives with the paragraph around each link, its edges and its adjacent nodes. |
-| [`scat_tools.review`](#scat_toolsreview) | [`scat review`](cli.md#scat-review) | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first. |
+| [`scat_tools.review`](#scat_toolsreview) | [`scat review`](cli.md#scat-review) | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first; narrowed to one type or one node on request. |
 | [`scat_tools.recurrence`](#scat_toolsrecurrence) | [`scat recurrence`](cli.md#scat-recurrence) | View: how many narratives and stakeholders reach each node and edge. |
 | [`scat_tools.attribution`](#scat_toolsattribution) | [`scat attribution`](cli.md#scat-attribution) | View: the narratives by contributor (where the vault's attribution mode allows it). |
 | [`scat_tools.export_edges`](#scat_toolsexport_edges) | [`scat export-edges`](cli.md#scat-export-edges) | Write the edge tables as CSV and Markdown. |
 | [`scat_tools.guide`](#scat_toolsguide) | [`scat guide`](cli.md#scat-guide) | Show the guide of a lifecycle stage, or the index of the stages. Needs no vault. |
-| [`scat_tools.draw.render`](#scat_toolsdrawrender), [`scat_tools.draw.fingerprint`](#scat_toolsdrawfingerprint), [`scat_tools.draw.layered`](#scat_toolsdrawlayered), [`scat_tools.draw.trace`](#scat_toolsdrawtrace) | [`scat draw`](cli.md#scat-draw) | Draw a view, or a view's result, as an image (needs the extra `draw`). |
+| [`scat_tools.draw.render`](#scat_toolsdrawrender), [`scat_tools.draw.fingerprint`](#scat_toolsdrawfingerprint), [`scat_tools.draw.layered`](#scat_toolsdrawlayered), [`scat_tools.draw.trace`](#scat_toolsdrawtrace) | [`scat draw`](cli.md#scat-draw) | Draw a view, or a view's result, as an image (needs the extra `draw`); the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture) are examples. |
 
 ## Machine-readable output
 
@@ -1073,13 +1073,13 @@ scat_tools.load().summary()
 
 ## Views
 
-The command-line views belong to the `analyse` stage:
+The command-line views are offered in the `code`, `synthesise`, `analyse` and `report` stages. Reading the views of the whole graph is the work of `analyse`:
 
 ```bash
 uv run scat set-stage --to analyse --by "Ada Lovelace"
 ```
 
-A view is a purposeful picture or table made from a conformant vault, and the calls below make the views. Each returns a `View`, or a refusal. Each takes `root=`, writes nothing, and gives the same output for the same vault.
+A view is a purposeful picture or table made from a conformant vault (see the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)), and the calls below make the views. Each returns a `View`, or a refusal. Each takes `root=`, writes nothing, and gives the same output for the same vault.
 
 - `str(view)` is a short text, one line per node or edge. At the REPL the view prints as that text.
 - `view.ok` is `True`. `view.to_dict()` is the document.
@@ -1366,16 +1366,18 @@ refused nobody: no node has this name
 ## scat_tools.review
 
 ```text
-review(*, root=".")
+review(*, node_type=None, node=None, root=".")
 ```
 
 Returns the pairs of node pages of one type to read from, never findings. `pairs` holds every pair that shares a twin row (one narrative tells the same edge type between each of the pages and one other node) or an adjacent node (a node one edge away from both). There is no cut-off and no score: the pairs that share most adjacent nodes come first, and each pair shows its count (`shared`), its `twin_rows`, its `shared_adjacent` nodes and the `link_texts` coders gave each page. Names and descriptions are never compared.
 
 | Parameter | Meaning |
 |---|---|
+| `node_type` | `stakeholder`, `concern`, `affordance` or `technology`: only the pairs of that type. Without it, every type. CLI: `--node-type`. |
+| `node` | The name of a node page: only the pairs that include it. Without it, every pair. With `node_type` too, the page must be of that type. CLI: `--node`. |
 | `root` | The vault folder. |
 
-A narrative that links no node page is excluded: it is listed under `excluded` and not used. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses where the other views do.
+With neither `node_type` nor `node`, the result is the full list. A narrowed view carries `node_type` and `node` in its document and says so in its summary line. A type that is not one of the four, and a name that is not a node page, are refused. A narrative that links no node page is excluded: it is listed under `excluded` and not used. `str(view)` begins with the vault's attribution mode. The view reads no `attributed_to` field and lists no contributor page. It refuses where the other views do.
 
 === "Python"
 
@@ -1584,9 +1586,9 @@ Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`
 
 ## Drawings
 
-A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `stakeholder` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
+A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them; the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture) are examples. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `stakeholder` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
 
-A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold; `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
+A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold (its pictures are the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)); `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
 
 ### scat_tools.draw.render
 
@@ -1594,7 +1596,7 @@ A view's query returns a result: its document is the table of nodes and edges. A
 draw.render(result, *, mark_narratives=False)
 ```
 
-Draws a query result you already hold, without running any query: a fingerprint of one narrative, a layered view or a trace, as returned by [`scat_tools.fingerprint`](#scat_toolsfingerprint), [`scat_tools.layered`](#scat_toolslayered) or [`scat_tools.trace`](#scat_toolstrace). With `mark_narratives=True` each edge of a layered view is marked by the narrative that tells it, as in [`draw.layered`](#scat_toolsdrawlayered); it has no effect on a fingerprint or a trace. Returns a `Drawing`. A refusal passed in comes back unchanged. Any other result (an edge table, for example), or a fingerprint of more than one narrative, is refused with what to pass instead.
+Draws a query result you already hold, without running any query (the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture) are drawn this way): a fingerprint of one narrative, a layered view or a trace, as returned by [`scat_tools.fingerprint`](#scat_toolsfingerprint), [`scat_tools.layered`](#scat_toolslayered) or [`scat_tools.trace`](#scat_toolstrace). With `mark_narratives=True` each edge of a layered view is marked by the narrative that tells it, as in [`draw.layered`](#scat_toolsdrawlayered); it has no effect on a fingerprint or a trace. Returns a `Drawing`. A refusal passed in comes back unchanged. Any other result (an edge table, for example), or a fingerprint of more than one narrative, is refused with what to pass instead.
 
 ### scat_tools.draw.fingerprint
 
@@ -1602,7 +1604,7 @@ Draws a query result you already hold, without running any query: a fingerprint 
 draw.fingerprint(narrative, *, candidates=False, claim_type=None, kind=None, root=".")
 ```
 
-Draws a narrative's fingerprint, in all four columns whatever the narrative's marks. With `candidates=True` its candidates are added as dashed lines. Returns a `Drawing`. `narrative` is required: one name. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw fingerprint`](cli.md#scat-draw-fingerprint).
+Draws a narrative's fingerprint ([an example](../analysis.md#fingerprint-picture)), in all four columns whatever the narrative's marks. With `candidates=True` its candidates are added as dashed lines. Returns a `Drawing`. `narrative` is required: one name. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw fingerprint`](cli.md#scat-draw-fingerprint).
 
 ### scat_tools.draw.layered
 
@@ -1610,7 +1612,7 @@ Draws a narrative's fingerprint, in all four columns whatever the narrative's ma
 draw.layered(narratives=None, *, candidates=False, mark_narratives=False, claim_type=None, kind=None, root=".")
 ```
 
-Draws the layered view of the named narratives, or of every narrative. It keeps all four columns, because it mixes narratives. With `candidates=True` the candidates are added as dashed lines. The footer also names the node pages no row tells, at most ten, then "and N more". Parts of the graph that share no node are drawn as separate bands, and nodes are ordered within each column to cut crossing lines. With `mark_narratives=True` each solid edge is drawn in the mark (colour and line style) of the narrative that tells it, black and thicker where more than one tells it, with a key under the figure; candidates stay grey and dashed. `mark_narratives` is `False` unless you pass `True`; the CLI and the server do not offer it. Returns a `Drawing`. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw layered`](cli.md#scat-draw-layered).
+Draws the layered view ([an example](../analysis.md#layered-picture)) of the named narratives, or of every narrative. It keeps all four columns, because it mixes narratives. With `candidates=True` the candidates are added as dashed lines. The footer also names the node pages no row tells, at most ten, then "and N more". Parts of the graph that share no node are drawn as separate bands, and nodes are ordered within each column to cut crossing lines. With `mark_narratives=True` each solid edge is drawn in the mark (colour and line style) of the narrative that tells it, black and thicker where more than one tells it, with a key under the figure; candidates stay grey and dashed. `mark_narratives` is `False` unless you pass `True`; the CLI and the server do not offer it. Returns a `Drawing`. `candidates` is `False` unless you pass `True` (CLI: `--candidates`). CLI twin: [`scat draw layered`](cli.md#scat-draw-layered).
 
 ### scat_tools.draw.trace
 
@@ -1618,7 +1620,7 @@ Draws the layered view of the named narratives, or of every narrative. It keeps 
 draw.trace(node, direction="both", *, claim_type=None, kind=None, root=".")
 ```
 
-Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node: up toward the stakeholders, down toward the technologies, or both. The node itself is drawn too, in its own layer's column, and the title names it, its type and the direction (`trace of concern water, up and down`). It keeps all four columns. Returns a `Drawing`. `node` is required: the name of a stakeholder, concern, affordance or technology. `direction` is `up`, `down` or `both` (the default; CLI: `--direction`). CLI twin: [`scat draw trace`](cli.md#scat-draw-trace).
+Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node ([an example](../analysis.md#trace-picture)): up toward the stakeholders, down toward the technologies, or both. The node itself is drawn too, in its own layer's column, and the title names it, its type and the direction (`trace of concern water, up and down`). It keeps all four columns. Returns a `Drawing`. `node` is required: the name of a stakeholder, concern, affordance or technology. `direction` is `up`, `down` or `both` (the default; CLI: `--direction`). CLI twin: [`scat draw trace`](cli.md#scat-draw-trace).
 
 ### Drawing
 

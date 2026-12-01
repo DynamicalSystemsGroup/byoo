@@ -60,6 +60,10 @@ SYNTHESISE_TOOLS = {
     "where_used",
     "link_page",
     "index",
+    "fingerprint",
+    "edge_table",
+    "layered",
+    "trace",
     "review",
     "evidence",
     "recurrence",
@@ -260,7 +264,7 @@ def test_the_cap_move_is_triggered_by_a_warning_not_a_refusal():
     assert "cap warning" in l7["trigger"] and "refuses" not in l7["trigger"]
 
 
-def test_synthesise_offers_the_consolidating_tools_and_code_and_analyse_do_not():
+def test_synthesise_offers_the_consolidating_tools_and_the_views_and_code_and_analyse_do_not():
     stages = instance()["stages"]
     assert set(stages["synthesise"]["tools"]) == SYNTHESISE_TOOLS
     assert {"draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"} <= set(

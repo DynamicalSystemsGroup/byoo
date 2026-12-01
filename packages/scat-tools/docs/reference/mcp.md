@@ -24,7 +24,7 @@ address and refuses to start on any other.
 
 ## Tools
 
-Twenty-three tools. Twenty-one are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings)).
+Twenty-three tools. Twenty-one are the operations; `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each returns the operation's own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings), and the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)).
 
 | Tool | What it does |
 |---|---|
@@ -40,12 +40,12 @@ Twenty-three tools. Twenty-one are the operations; `which_stage` and `set_stage`
 | `where_used` | Show where node page `a` is used: the narratives and node pages that link it, with every link and every `Edges told` row that names it, and its link pages. Lists no contributor page. Writes nothing. |
 | `link_page` | Create the optional link page for one `narrative`'s account of one `node`: a page with the two links and an empty body, which you write in. Nothing requires one. Refused when the node is no end of a row of the narrative. |
 | `index` | Write the index page of each type that has none. |
-| `fingerprint` | View: a narrative's fingerprint, or every narrative's. Takes `output` (`table`, `plot` or `both`) and `format` (`png` or `svg`). |
+| `fingerprint` | View: a narrative's fingerprint, or every narrative's. Takes `output` (`table`, `plot` or `both`; the plot is a [picture](../analysis.md#fingerprint-picture)) and `format` (`png` or `svg`). |
 | `edge_table` | View: every edge of one type, with the narratives that tell it. |
-| `layered` | View: the layered view of some narratives, or all. Takes `candidates` (also the candidates; default false), `output` and `format`. The document lists the orphans (node pages no row tells) and, with `candidates`, the candidates. |
-| `trace` | View: follow edges up, down or both from a node. Takes `output` and `format`. |
+| `layered` | View: the layered view of some narratives, or all. Takes `candidates` (also the candidates; default false), `output` (the plot is a [picture](../analysis.md#layered-picture)) and `format`. The document lists the orphans (node pages no row tells) and, with `candidates`, the candidates. |
+| `trace` | View: follow edges up, down or both from a node. Takes `output` (the plot is a [picture](../analysis.md#trace-picture)) and `format`. |
 | `evidence` | View: one node page's narratives with the paragraph around each link, its edges with the narratives that tell them, and its adjacent nodes. Reads no `attributed_to` and lists no contributor page. |
-| `review` | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first, each with the count, the twin rows, the shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
+| `review` | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first, each with the count, the twin rows, the shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. With `node_type` (`stakeholder`, `concern`, `affordance` or `technology`), only the pairs of that type; with `node`, only the pairs that include that page. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `recurrence` | View: how many narratives and how many stakeholders reach each node and edge, a count of zero or one marked a singleton. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `attribution` | View: the narratives by contributor, and the narratives that name none. Refused where the attribution mode is `disallowed`. |
 | `export_edges` | Write the three edge tables as CSV and Markdown into `views/`. |
@@ -56,21 +56,21 @@ Every tool's description ends with the stages that offer it, for example `Stages
 
 ## Drawings
 
-`fingerprint`, `layered` and `trace` each take two arguments besides their own (`fingerprint` and `layered` also take `candidates`, which draws the candidates dashed):
+`fingerprint`, `layered` and `trace` each take two arguments besides their own, and draw the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture) as pictures when asked (`fingerprint` and `layered` also take `candidates`, which draws the candidates dashed):
 
 - `output`: `table` (the default), `plot` or `both`.
 - `format`: `png` (the default) or `svg`; it applies to the plot.
 
-One call runs the view's query once and gives what `output` asks of that one result. `table` is the view's document, exactly what the tool returns without `output`. `plot` is only the picture `scat draw` and the notebook make for the same vault and arguments, byte for byte: a `png` is MCP image content, so a client shows or passes on the picture as it does any image, and an `svg` is the drawing's text. `both` is two items: the plot first, then the table as text, the JSON of the same document `table` returns. The plot and the table of one call tell the same nodes and edges, since both come from the one result.
+One call runs the view's query once and gives what `output` asks of that one result. `table` is the view's document, exactly what the tool returns without `output`. `plot` is only the picture `scat draw` and the notebook make for the same vault and arguments, byte for byte (see the [fingerprint](../analysis.md#fingerprint-picture), [layered](../analysis.md#layered-picture) and [trace](../analysis.md#trace-picture) pictures): a `png` is MCP image content, so a client shows or passes on the picture as it does any image, and an `svg` is the drawing's text. `both` is two items: the plot first, then the table as text, the JSON of the same document `table` returns. The plot and the table of one call tell the same nodes and edges, since both come from the one result.
 
 These three tools declare no output schema, since a plot is not JSON: their table comes as text content, the JSON of
 the view's document.
 
-A drawing is never written to the vault. To keep a picture as a file, the coder runs `scat draw ... --out`, or saves it from the notebook.
+A drawing is never written to the vault. To keep a picture as a file (the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) or the [trace](../analysis.md#trace-picture)), the coder runs `scat draw ... --out`, or saves it from the notebook.
 
 A refusal is returned as the refusal document, as for every other tool, and no image, for every `output`: a name that is not a page, a narrative given to `trace`, a narrative that is excluded, a `direction`, `output` or `format` that is not offered, a plot of no narrative (or of every narrative) from `fingerprint`, which draws one narrative, a vault whose pages the view refuses (the document lists the problems), and a server without the `draw` extra (the document says how to install it). `fingerprint` as a `table` with no `narrative` still returns every narrative's view.
 
-`draw_fingerprint`, `draw_layered` and `draw_trace` are not offered. Ask for the plot from the view tool: `fingerprint` with `output` set to `plot`, `layered` with `output` set to `plot`, and `trace` with `output` set to `plot`.
+`draw_fingerprint`, `draw_layered` and `draw_trace` are not offered. Ask for the plot from the view tool: `fingerprint` with `output` set to `plot` ([picture](../analysis.md#fingerprint-picture)), `layered` with `output` set to `plot` ([picture](../analysis.md#layered-picture)), and `trace` with `output` set to `plot` ([picture](../analysis.md#trace-picture)).
 
 ## Prompts and the rules
 

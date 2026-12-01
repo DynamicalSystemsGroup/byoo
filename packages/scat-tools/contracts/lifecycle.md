@@ -15,7 +15,7 @@ The smallest form that holds (WP29-G1):
 
 | Element | What it is |
 |---|---|
-| **Stage** | A named state of the project. It lists the person's work in it; its **required inputs**, what must exist before the work makes sense (the stage's guide names them; the server checks them only through predicates); its **allowed outputs**, what may be produced or changed, each with what produces it and its **review loop** (who reviews it and how it is revised); and the **tools**, **prompts** and **skill sections** offered. |
+| **Stage** | A named state of the project. It lists the person's work in it; its **required inputs**, what the stage's work usually starts from (the stage's guide names them; they advise and do not block, and the server looks only at the predicates of the moves); its **allowed outputs**, what may be produced or changed, each with what produces it and its **review loop** (who reviews it and how it is revised); and the **tools**, **prompts** and **skill sections** offered. |
 | **Transition** | A move from one stage to another, forward or backward. It names its **trigger** (what prompts the move), its **predicate** and **who decides**. Only listed transitions can be made. |
 | **Predicate** | A condition on a transition, of one of two kinds. **Detect**: the server evaluates it from the vault's present state through a named reader; when it holds, the server says the move is open. **Person**: only a person can say it holds; the server asks. (RS5 and WP29-G1 call these "detect" and "request".) A predicate is advice: no predicate moves the stage by itself, and a failed detect predicate does not stop a person's move. |
 | **Who decides** | The role whose say-so makes the move: the organiser, the coder or the setup person. The assistant may propose a move; it never decides one. |
@@ -76,7 +76,7 @@ stages:
     skill_sections: [The words, How it hands over, Where it holds, One step per reply, Norms]
   code:
     work: Go round the coding loop for each narrative (interpreting, authoring, coding, reviewing), using the views to see what was coded and to find what is missing.
-    required_inputs: ["field notes (from capture, or the organiser's own)", a set-up vault]
+    required_inputs: ["field notes (from capture or the organiser)", a set-up vault]
     allowed_outputs:
       - output: narrative pages (the account and its links)
         produced_by: the coder in Obsidian, or the assistant proposing text the coder accepts
@@ -115,7 +115,10 @@ stages:
       - output: lists of where codes recur and what may be one
         produced_by: where_used, review, evidence, recurrence
         review: the coder reads them as prompts to look; that two pages are one node is the coder's finding
-    tools: [check, status, set_status, remove_edge, merge, rename, where_used, link_page, index, review, evidence, recurrence]
+      - output: drawings and tables of the views
+        produced_by: fingerprint, edge_table, layered, trace
+        review: the coder reads them as prompts to look
+    tools: [check, status, set_status, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, review, evidence, recurrence]
     prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]
   analyse:
@@ -132,7 +135,7 @@ stages:
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   report:
-    work: Hand the model over (a clean check, the index pages, a commit, the coder's statement and a tag) and report findings.
+    work: Hand the model over (a clean check, the index pages, a commit and a tag) and report findings.
     required_inputs: [a conformant vault, the organiser's findings]
     allowed_outputs:
       - output: index pages
@@ -141,9 +144,9 @@ stages:
       - output: exported edges and figures for the report
         produced_by: export_edges, fingerprint, layered, trace
         review: the organiser checks each figure against its table before release
-      - output: the hand-over statement and tag
+      - output: the commit and the tag
         produced_by: the coder, in git
-        review: the coder writes and signs them
+        review: the coder checks that the tag pins the commit
     tools: [check, status, index, export_edges, fingerprint, edge_table, layered, trace, attribution]
     prompts: [explain-a-problem]
     skill_sections: [The words, How it hands over, The vault's mode, Where it holds, At the end of a session, Norms]

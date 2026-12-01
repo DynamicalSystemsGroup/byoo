@@ -20,7 +20,7 @@
     scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
     scat_tools.evidence("node")            # one node: its narratives, paragraphs, edges and adjacent nodes
     scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
-    scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node
+    scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node (node_type=, node= narrow it)
     scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
     scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
     scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
