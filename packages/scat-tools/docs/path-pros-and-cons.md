@@ -45,7 +45,7 @@ model that cannot see the picture can read the same drawing as a table or as SVG
   data policy has to allow it; the server's
   address is public during a chat run, and only the session key lets a request through; the key is pasted into each
   chat once, and stays the same until you reset it.
-- **Drawings:** the chat shows you the picture the tool returns; whether its model sees it depends on the chat's
+- **Drawings:** the chat shows you the [picture](analysis.md#fingerprint-picture) the tool returns; whether its model sees it depends on the chat's
   model, so ask for the table or `format` svg if not.
 
 ## An AI chatbot, leave no trace

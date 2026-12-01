@@ -212,7 +212,7 @@ them in a form the chat can take as an attachment (the mission calls this a coll
 Obsidian"](../docs/chat-path.md#the-coding-loop-in-the-chat-and-in-obsidian), with [`coding.md`, "The coding
 loop"](../docs/coding.md#the-coding-loop).
 
-**Steps.** Start a session (J5 steps 4 and 5); start a chat with your saved agent. Attach the field notes and ask the assistant to help you code the
+**Steps.** Start a session (J5 steps 4 and 5); open a new chat, then pick your saved agent in the Agent Builder and choose Select. Attach the field notes and ask the assistant to help you code the
 narrative, naming it. Then, for each narrative:
 1. Interpreting: tell the assistant what the notes say and answer what it asks. It decides nothing.
 2. Authoring: it drafts the account in its reply; you edit it and paste it into the narrative page in Obsidian.
