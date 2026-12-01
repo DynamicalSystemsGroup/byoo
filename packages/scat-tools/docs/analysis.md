@@ -18,7 +18,7 @@ The views are reached through the coding path the project chose ([Coding paths](
 
 ## The four views
 
-**Fingerprint.** What does this narrative touch? It shows the nodes the narrative links and the edges it tells, in columns, one for each layer. The columns follow the narrative's kind: an architecture has concern, affordance and technology, with no stakeholder column; a scenario has stakeholder, concern and affordance, with no technology column; a narrative with no kind has all four. A missing column is the kind's, not a gap in the coding; a note under the drawing says which column is not drawn and how many linked nodes of that layer it leaves out. It does not mean the narrative is complete or wrong.
+**Fingerprint.** What does this narrative touch? It shows the nodes the narrative links and the edges it tells, in columns, one for each layer. The table lists a layer only where the narrative links a node of it. The drawing always has all four columns, and a layer with no node stays an empty column under its heading, with no note. An empty column means only that the narrative links no node of that layer. It does not mean the narrative is complete or wrong.
 
 ![The fingerprint of one scenario: two stakeholders on the left joined to three concerns, one of which is joined to one affordance, with the technology column empty.](assets/fingerprint-case-study.png){ #fingerprint-picture }
 
@@ -34,7 +34,7 @@ The picture hides two things, and the view shows each. **Orphans:** a node page 
 
 ![The trace of one affordance, up and down: it reaches one concern and one stakeholder above it, and two technologies below it.](assets/trace-case-study.png){ #trace-picture }
 
-Two more views serve the node pages, and are the coder's in the synthesise stage. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding.
+Two more views serve the node pages, and are the coder's in the synthesise stage. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding. It can be narrowed to one node type or one node (`--node-type`, `--node`).
 
 **Recurrence.** What shows up again? `scat recurrence` gives, for every node, how many narratives have a row that ends at it and how many stakeholders reach it, and for every edge how many narratives tell it and how many stakeholders reach its first end. A count of zero or one is marked a singleton: one account, one voice, or none. A singleton is a place to ask whether more accounts would say the same, not a fault; a node that recurs across narratives and stakeholders is a pattern the page can rest on.
 
@@ -68,7 +68,7 @@ scat_tools.layered()
 scat_tools.trace("anonymity", "up")
 ```
 
-The views are the work of the `analyse` stage (`code` and `report` offer them too). Check the stage with `uv run scat which-stage`. To move on, run `uv run scat set-stage --to <stage> --by <name>`. From a new vault, in `plan`, three moves reach `analyse`:
+The views are the work of the `analyse` stage (`code`, `synthesise` and `report` offer them too). Check the stage with `uv run scat which-stage`. To move on, run `uv run scat set-stage --to <stage> --by <name>`. From a new vault, in `plan`, three moves reach `analyse`:
 
 ```bash
 uv run scat set-stage --to code --by "Your Name"
@@ -95,15 +95,15 @@ draw.fingerprint("groups-under-a-cap-pitch").save("fingerprint.png")
 draw.layered().save("layered.png")
 ```
 
-Both `draw.fingerprint` and `draw.layered` take `candidates=True` (CLI: `--candidates`), which adds the candidates as dashed lines. A drawing is made from a view's result. To have the picture and the table from one query, run the view once and draw that result: `draw.render(scat_tools.layered())`.
+Both `draw.fingerprint` and `draw.layered` take `candidates=True` (CLI: `--candidates`), which adds the candidates as dashed lines. A drawing is made from a view's result. To have the [picture](#layered-picture) and the table from one query, run the view once and draw that result: `draw.render(scat_tools.layered())`.
 
 Within each column, a drawing orders the nodes to reduce the number of crossing lines, not alphabetically; the order is the same every time for the same vault. Parts of the graph that share no node are drawn as separate bands, one above the other, largest first; the nodes that no line reaches are together in the last band. A drawing with one connected part and no node that no line reaches is one band. Read each band on its own: nothing in one band is joined to anything in another.
 
 In the layered drawing the lines can be marked by the narrative that tells each edge. From Python, call `draw.layered(mark_narratives=True)`, or `draw.render(result, mark_narratives=True)` for a result you hold. It is off by default. There are nine marks, three colours by three line styles, chosen to be told apart by colour-blind readers, and each narrative that tells a drawn edge takes the next one in name order; with ten or more narratives the marks repeat, so two narratives can share a mark; an edge that several narratives tell has one shared mark; a key under the drawing names each narrative that tells a drawn edge. Dashed lines still mean candidates. The command line and the chat tools do not offer this option.
 
-Every drawing labels its columns stakeholder, concern, affordance and technology, in that order. A fingerprint drawing follows its narrative's kind and leaves out one column (see Fingerprint above); the layered and trace drawings mix narratives and keep all four. SVG and PNG are the same drawing in two formats.
+Every drawing labels its columns stakeholder, concern, affordance and technology, in that order. Every drawing keeps all four columns, an empty one under its heading (see Fingerprint above). SVG and PNG are the same drawing in two formats.
 
-In chat, the tools `fingerprint`, `layered` and `trace` each take `output`: `table` (the default), `plot` or `both`. A plot comes as `png` (the default) or, with `format`, as `svg`. One call asks the vault one question and returns the picture, the table or both, and they always agree. In `both`, the picture comes first, then the table. `fingerprint` and `layered` also take `candidates`. Ask for one by naming the view and what it shows, for example "plot the fingerprint of groups-under-a-cap-pitch". A plot of a fingerprint needs the name of one narrative. The picture comes back in the chat and is not saved in your vault. If your chat does not show the image, ask for `format` svg, which returns the plot as text, or for the table, or save the picture from Terminal with `uv run scat draw fingerprint --out fingerprint.png NARRATIVE`, or from the notebook. A name the vault does not have, or an error in the pages drawn, comes back as the same refusal the CLI gives, with what to do.
+In chat, the tools `fingerprint`, `layered` and `trace` each take `output`: `table` (the default), `plot` or `both`. A plot ([a picture like these](#fingerprint-picture)) comes as `png` (the default) or, with `format`, as `svg`. One call asks the vault one question and returns the picture, the table or both, and they always agree. In `both`, the picture comes first, then the table. `fingerprint` and `layered` also take `candidates`. Ask for one by naming the view and what it shows, for example "plot the fingerprint of groups-under-a-cap-pitch". A plot of a fingerprint needs the name of one narrative. The picture comes back in the chat and is not saved in your vault. If your chat does not show the image, ask for `format` svg, which returns the plot as text, or for the table, or save the [picture](#fingerprint-picture) from Terminal with `uv run scat draw fingerprint --out fingerprint.png NARRATIVE`, or from the notebook. A name the vault does not have, or an error in the pages drawn, comes back as the same refusal the CLI gives, with what to do.
 
 ### When the assistant cannot see the drawing
 

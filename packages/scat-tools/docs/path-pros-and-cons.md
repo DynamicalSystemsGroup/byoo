@@ -34,12 +34,12 @@ model that cannot see the picture can read the same drawing as a table or as SVG
   commands; no setup beyond [Getting started](getting-started.md).
 - **Cons:** all the drafting, linking and edge recording is yours, which takes longer across many narratives; you type
   the tool's commands in a terminal.
-- **Drawings:** you look at the picture yourself, from the notebook or `uv run scat draw`; there is no model.
+- **Drawings:** you look at the picture yourself, from the notebook or `uv run scat draw` ([an example picture](analysis.md#layered-picture)); there is no model.
 
 ## An AI chatbot
 
-- **Pros:** you code in a chat window, with no terminal (setting up, in [Install once](chat-path.md#install-once),
-  uses one); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
+- **Pros:** you code in a chat window (setting up, in [Install once](chat-path.md#install-once), uses a terminal, and
+  so do a merge, a rename and a [picture](analysis.md#fingerprint-picture) file); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
 - **Cons:** a technical helper sets the chat path up once (Terminal, Colima, Tailscale, building SCATLAB) and the
   organiser works from there; what you share in the chat, such as field notes and narrative text, goes to the chat's provider, so your
   data policy has to allow it; the server's
@@ -63,7 +63,7 @@ Stage: plan. Done by: setup person.
 - **Pros:** little to set up: an editor with an agent, and no server, public address or key.
 - **Cons:** nothing enforces the rules, as above, so you review every change; the files the agent reads go to its
   provider, so your data policy has to allow it.
-- **Drawings:** `uv run scat draw` writes a PNG or an SVG file you name; for a model that cannot see a PNG, ask for the
+- **Drawings:** `uv run scat draw` writes a PNG or an SVG file you name ([an example picture](analysis.md#fingerprint-picture)); for a model that cannot see a PNG, ask for the
   table or an SVG file ([MCP reference](reference/mcp.md#drawings)).
 
 ## A local LLM
@@ -73,5 +73,5 @@ Stage: plan. Done by: setup person.
 - **Pros:** nothing leaves your computer; the server holds the rules, as above.
 - **Cons:** you supply the model and the hardware; a small model may answer from its own guesses instead of calling the
   tool.
-- **Drawings:** the server returns a plot as image content (`png`) or text (`svg`), and the table as JSON text. If the
+- **Drawings:** the server returns a plot as image content (`png`, [an example](analysis.md#trace-picture)) or text (`svg`), and the table as JSON text. If the
   model cannot see a PNG, ask for `output` `table` or `both`, or for `format` svg.

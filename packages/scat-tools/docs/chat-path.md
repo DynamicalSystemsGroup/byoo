@@ -62,7 +62,7 @@ Stage: plan. Done by: setup person.
 
 Getting started types its git commands in Terminal. Here you do the same jobs, clone, remove the example, commit and
 push, with [GitHub Desktop](https://desktop.github.com) and Finder. If a name here is not on your screen, use the
-nearest one. The chat cannot apply a merge or a rename, or write a picture file into the vault: you do those with a
+nearest one. The chat cannot apply a merge or a rename, or write a [picture](analysis.md#fingerprint-picture) file into the vault: you do those with a
 command in Terminal, in the vault folder (`uv run scat merge A B`, `uv run scat rename A C`, `uv run scat draw
 fingerprint --out fingerprint.png NARRATIVE`, and `scat draw layered` or `scat draw trace` the same way; see the [CLI
 reference](reference/cli.md#scat-draw)).
@@ -378,7 +378,7 @@ Stage: analyse. Done by: analyst.
 
 Ask the assistant for a view: a fingerprint ([picture](analysis.md#fingerprint-picture)), an edge table, the layered
 view ([picture](analysis.md#layered-picture)) or a trace ([picture](analysis.md#trace-picture)). A picture comes back in
-the chat and is not saved; to save it as a file, run `scat draw` in Terminal (see [Your vault with no
+the chat and is not saved ([an example](analysis.md#layered-picture)); to save it as a file, run `scat draw` in Terminal (see [Your vault with no
 terminal](#your-vault-with-no-terminal-github-desktop)). To keep the edge tables, ask the assistant to export them: CSV
 and Markdown files in the `views/` folder of your vault.
 

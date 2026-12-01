@@ -21,8 +21,8 @@ not a new finding; once it is, it is.
 2. The command to run the notebook, `uv run jupyter lab analysis.ipynb`, is in [analysis](../docs/analysis.md#the-notebook),
    with a headless form (`jupyter nbconvert --to html --execute`) (J9 step 2).
 3. The solo trial has a section of its own: [The solo trial](../docs/getting-started.md#the-solo-trial) (J2).
-4. [See which commit a tag pins](../docs/coding.md#see-which-commit-a-tag-pins): `git rev-parse v1^{commit}`,
-   `git show --stat v1` and `git ls-remote --tags origin v1` (J10 step 4).
+4. [See which commit a tag pins](../docs/report.md#see-which-commit-a-tag-pins): `git rev-parse v1^{commit}`,
+   `git show --stat v1` and `git ls-remote --tags origin v1 'v1^{}'` (J10 step 4).
 5. A no-terminal route (GitHub Desktop) is on the chat path: [Your vault with no
    terminal](../docs/chat-path.md#your-vault-with-no-terminal-github-desktop); see the chat script.
 
@@ -416,15 +416,16 @@ then [Commit and push](../docs/coding.md#commit-and-push) and [Lock a version](.
    ```
 
    Then see which commit the tag pins, and that GitHub holds the same one
-   ([See which commit a tag pins](../docs/coding.md#see-which-commit-a-tag-pins), docs fix 4):
+   ([See which commit a tag pins](../docs/report.md#see-which-commit-a-tag-pins), docs fix 4):
 
    ```text
    git rev-parse v1^{commit}
    git show --stat v1
-   git ls-remote --tags origin v1
+   git ls-remote --tags origin v1 'v1^{}'
    ```
 
-   The first and third print the same hash.
+   The first prints the commit. The last line of the third prints the same hash; a tag made in GitHub Desktop adds the
+   tag's own line before it.
 5. Hand it over to the recipient the case names, at the release level your J4 answers set.
 
 **Done.** The final whole-vault check ends `0 errors`, with the five index pages unchanged or created; `git status`
