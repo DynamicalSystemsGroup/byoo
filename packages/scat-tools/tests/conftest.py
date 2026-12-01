@@ -43,6 +43,7 @@ def short_fix_heads(request, monkeypatch):
         or "docs" in request.node.path.parts
         or "mcp_server"
         in request.node.path.parts  # a server and a real process print the heads as they are
+        or "deploy" in request.node.path.parts  # the image test runs without the package installed
         or request.module.__name__.endswith("test_paths")
     ):
         return
