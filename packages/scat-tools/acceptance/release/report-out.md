@@ -2,7 +2,7 @@
 
 What was done between the candidate the chief engineer tested (tools ad496dd, template 62e3b65) and the release
 candidate (tools 9f43a30, template 5033afe), and why; and what was left for later, and why. The decisions are D-279 to
-D-285 in `decisions/log.md`. The page to sign from is `sign-off.md`.
+D-286 in `decisions/log.md`. The page to sign from is `sign-off.md`.
 
 ## The diff
 
@@ -41,7 +41,8 @@ straightforward or a ripple of a recent edit (D-283).
 | Applying a merge or rename, and writing a picture file, from the chat | New server operations with safety questions of their own; the docs now state the Terminal step. It is a known weakness against MISSION G14 | Issue 29 |
 | Narrow git commands in the chat server | The same; GitHub Desktop covers it | Issue 23 |
 | A picture-only result reads as empty to the assistant | A change to what a view returns; the docs say to ask for the picture with its table | Issue 20 |
-| A reused node name silently shares one node; recurrence marks every stakeholder a singleton; the evidence view with no links; a whole tool as one affordance | Each needs a design decision, not a wording fix | Issues 24 to 27 |
+| A reused node name silently shares one node; the evidence view with no links; recurrence marks every stakeholder a singleton | Each needs a design decision, not a wording fix | Issues 24 to 26 |
+| How to unbundle a product or infrastructure that an account names as one item | An open design area in the method, not a tooling gap: how far to take a named item apart, at which stage, and what keeps its name are not yet understood (D-286) | Issue 27 |
 | The assistant's reply habits | Model behaviour; narrow asks with a stated shape are the documented practice | Issue 28 |
 | Status labels on pictures; placing a fingerprint picture on a narrative's page | Raised by the chief engineer as issues | Issues 30, 31 |
 | Thirteen small gaps (a sentence, a link, test-kit pages that describe earlier steps, word caps with no headroom) | Found after the ruling; none changes what a coder does | `acceptance/ua-m-dispositions.md` |

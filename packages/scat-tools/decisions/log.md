@@ -4429,3 +4429,23 @@ template's default branch, the public smoke test.
 
 By D-253 the two release pull requests state that the ACE believes v0.1 is ready. The chief engineer's merge is the
 acceptance.
+
+## D-286 | 2026-12-01 | Issue 27 is an open design area: unbundling a named product or infrastructure (the chief engineer)
+
+The chief engineer, reading the sign-off page, asked what "A whole tool coded as one affordance has no home" meant.
+On the explanation he ruled (typed by the agent): "let's rename it and i think we have more work to do to understand
+how we want to approach unbundling products (or infrastructures) if/when they appear as single named items. my
+previous attempt to mute the coverage of technologies in scenario type narratives came from an initial approach to
+deal with this. it stays deferred but just lets make it an open design area not just a tooling gap".
+
+What this sets:
+
+- Issue 27 is renamed "How to unbundle a product or infrastructure that an account names as one item (open design
+  area)" and its text now states the question and not a fix. It stays deferred; it does not hold v0.1.
+- It is a question about the method before the tools: when a named item is taken apart, how far, at which stage, and
+  what keeps the name. No answer is chosen, and none is to be proposed as a tooling change until the approach is
+  understood.
+- The scenario heuristic of D-017 (in a scenario the technologies are fixed and out of view; the affordances are
+  what is legible) is recorded as his first approach to the same question. It is not changed.
+- The records carry the new name: the sign-off page, the report-out and `acceptance/ua-m-dispositions.md`. These are
+  records only; the candidate's code, docs and workflows are as at 9f43a30.

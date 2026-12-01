@@ -56,7 +56,7 @@ Ruled as issues by the chief engineer (D-281) or recorded as gaps under D-283. N
 | 24 | A node name reused across narratives silently shares one node |
 | 25 | The evidence view returns no paragraphs when the accounts carry no links |
 | 26 | Recurrence marks every stakeholder a singleton |
-| 27 | A whole tool coded as one affordance has no home |
+| 27 | How to unbundle a product or infrastructure that an account names as one item. An open design area, not a tooling gap (D-286) |
 | 28 | Assistant reply habits |
 | 29 | Apply a merge or rename, and write a picture file, from the chat |
 | 30, 31 | Status labels on drawn pictures; placing a narrative's fingerprint picture on its page |

@@ -44,7 +44,7 @@ with a reason.
 | A node name reused across narratives silently shares one node | 24 |
 | The evidence view returns no paragraphs when the accounts carry no links; the form of a narrative page is not visible once the example is removed | 25 |
 | Recurrence marks every stakeholder a singleton | 26 |
-| A whole tool coded as one affordance has no home | 27 |
+| How to unbundle a product or infrastructure that an account names as one item: an open design area (D-286) | 27 |
 | Assistant replies: raw field names, claims wider than the view, one-word summaries, a status read and change out of order | 28 |
 | Applying a merge or rename, and writing a picture file, from the chat | 29 |
 
