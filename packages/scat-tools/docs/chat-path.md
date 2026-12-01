@@ -305,7 +305,7 @@ Deleting the entry breaks it: add the new entry as the agent's tool again, and s
 Stage: code. Done by: coder.
 
 56. **In the chat:** open a new chat. A new chat does not start with the saved agent.
-57. **In the chat:** open the **Agent Builder**, pick your saved agent and choose **Select**. The message box shows the
+57. **In the chat:** open the **Agent Builder**, pick your saved agent and click **Select Agent**. The message box shows the
     agent's name while it is in use.
 58. **In the chat:** attach your field notes with the paperclip (or drag and drop), name the narrative and send, for
     example:

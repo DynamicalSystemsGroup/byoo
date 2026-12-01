@@ -62,3 +62,23 @@ with a reason.
 - No narrative was set to `done`; the report stage's lock was exercised on draft pages.
 - The coder's statement was not written.
 - All assistant work was on one model on one platform. The A29 rerun was on other models.
+
+## Gaps recorded after the ruling of 1 December (D-283)
+
+Found while the fixes were made and swept. Each is documented and not fixed; none holds the release.
+
+| Gap | Where |
+|---|---|
+| A sentence calls a check clean and "no problems" beside a warning that would print | `docs/getting-started.md`, the first check |
+| The chat-path test plan and walkthrough still start a chat "from the saved agent" and tag through the website's Releases page; the chat-path page now selects the agent in each new chat and tags in GitHub Desktop | `acceptance/chat-path/plan.md`, `acceptance/walkthrough-chat.md` |
+| The walkthrough says "no terminal" from its fifth journey on; a merge, a rename and a picture file need Terminal (issue 29) | `acceptance/walkthrough-chat.md` |
+| The report stage guide's `docs:` line points at the coding page | `src/scat_tools/guides/report.md` |
+| The CLI reference says a drawing's nodes are in order of name; the analysis page says they are ordered to reduce crossings | `docs/reference/cli.md`, `docs/analysis.md` |
+| The "Starts from:" line for synthesise reads close to a gate; it is a label and blocks nothing | `contracts/lifecycle.md` |
+| The code and synthesise stage guides are at the 400-word cap exactly; a later edit must cut words | `src/scat_tools/guides/` |
+| At phone width the node labels in the example pictures are very small; the picture opens full size | `docs/assets/` |
+| The chat-path page grew by about 500 words | `docs/chat-path.md` |
+| The Claude worked example was not rechecked against Claude's screens | `docs/chat-path.md` |
+| The invented-results failure appeared late in one long chat; the rerun on that model was in new chats | `acceptance/chat-path/wp54-unmade-call-rerun.md` |
+| The assistant gave a count one too high when asked only for a number; listed by name the items were right (issue 28) | the chat path |
+| Tailscale and GitHub Desktop labels are as recorded on 30 November and were not rechecked on screen | `docs/chat-path.md` |

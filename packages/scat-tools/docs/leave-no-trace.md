@@ -85,7 +85,7 @@ Stage: code. Done by: coder.
 
 22. **In the chat:** turn on the Temporary Chat setting (look for the control) and check that its note says the chat
     will not appear in your history and will be deleted automatically.
-23. **In the chat:** open the **Agent Builder**, pick the saved agent and choose **Select**. The message box shows the
+23. **In the chat:** open the **Agent Builder**, pick the saved agent and click **Select Agent**. The message box shows the
     agent's name while it is in use. (If the saved agent cannot be chosen inside a temporary chat, start the chat with
     the model and the server entry instead.) The model menu may still say **Select a model**: leave it, since choosing
     a model there replaces the agent.

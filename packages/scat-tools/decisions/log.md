@@ -4383,3 +4383,29 @@ holds the work of his test, while the vault stays the populated one. Each run us
 
 On the same evening the server was rebuilt from `dev` and started from the menu-bar app with him present; an existing
 chat and a new chat each reached it with no key entered again.
+
+## D-284 | 2026-12-01 | WP55 accepted; the label check on screen; the rerun on the failing model (the ACE)
+
+The ACE accepts WP55 on `dev`. Units U0 to U5 are merged (the last at 4ee0e25); CI is green on 4467f76;
+`check_metrics.py --accept WP55` passes; an independent run of the full suite on a fresh clone gave 5,364 passed, 26
+skipped. The change consultant re-ran the sweep (R7): three one-line ripples, fixed as U5; four gaps, recorded. The
+review records are under `acceptance/wp55/`.
+
+Checked on screen by the ACE in the chat app on 1 December (corrections 3 and 4): the builder's required model and
+category; the tools and skills parts of the form; that a new chat does not start with the saved agent; the Agent
+Builder, the pick, the button, and the agent's name in the message box. The button reads "Select Agent", and the three
+places that said "Select" now say so (a ripple, fixed with this entry). Correction 2 (the connect steps) and the
+Tailscale and GitHub Desktop labels stand as recorded on 30 November; they were not rechecked.
+
+The server was rebuilt from `dev` and started from the menu-bar app with the chief engineer present; its code has not
+changed since. With his say ("yes, update the skill and run the reruns", typed by the agent) the skill saved in his
+chat app was replaced with the one from `dev`, and the invented-results case was rerun on the model that failed: five
+new chats, five matches (`acceptance/chat-path/wp54-unmade-call-rerun.md`). The limit is stated there: a long chat was
+not rerun.
+
+Gaps found on the way are in `acceptance/ua-m-dispositions.md`, under D-283. One is a known cause of a local test
+failure and not a defect: a build folder left in a checkout by a local build of the app fails the test that the build
+writes nothing outside its folder.
+
+Next, in order (D-282 point 10): the template's pin and skill copy, the docs tests' template commit, the release flip
+rebased on `dev`, the evidence stamps, the sign-off page.
