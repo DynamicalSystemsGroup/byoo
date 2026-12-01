@@ -59,70 +59,76 @@ Stage: plan. Done by: setup person.
 8. **In the chat:** choose the header format the form offers for the key (`X-API-Key` or `Authorization: Bearer`).
 9. **In the menu bar:** open SCATLAB's menu and click **Copy key**.
 10. **In the chat:** paste the key into the API key field.
-11. **In the chat:** tick the consent **I trust this application**, save, and click **Connect** on the new entry.
-12. **In the chat:** check that the entry "SCAT" shows connected.
-13. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
-14. **In a web browser:** open the skill file,
+11. **In the chat:** tick the consent **I trust this application** and click **Create** to save the entry.
+12. **In the chat:** click **Connect** on the new entry. Connecting can take about half a minute: wait.
+13. **In the chat:** check that the entry "SCAT" shows connected. If it does not, click **Connect** again and wait again
+    before you delete the entry and add it again.
+14. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
+15. **In a web browser:** open the skill file,
     <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md>, select all
     (Cmd-A) and copy (Cmd-C). Keep the tab open.
-15. **In the chat:** look for **Skills**, choose to create a new skill and name it `scat-coding`.
-16. **In the chat:** fill in the **Description**, which the form requires, with the text after `description:` in the
+16. **In the chat:** look for **Skills**, choose to create a new skill and name it `scat-coding`.
+17. **In the chat:** fill in the **Description**, which the form requires, with the text after `description:` in the
     skill file's first lines (it begins "Rules and habits for the assistant").
-17. **In the chat:** paste the text you copied into the skill's text field (or upload the file), and save the skill.
-18. **In the chat:** open the **Agent Builder**, name the agent (for example "SCAT coder") and choose a model.
-19. **In the chat:** add the server "SCAT" as a tool of the agent, and the chat's Ask User tool if it offers one. (If
-    you delete the server entry and add it again, the agent's tool does not survive: add the tool again.)
-20. **In the chat:** choose the `scat-coding` skill as the agent's only skill, and save the agent.
+18. **In the chat:** paste the text you copied into the skill's text field (or upload the file), and click **Create**.
+19. **In the chat:** open the **Agent Builder**, name the agent (for example "SCAT coder") and choose a provider, a model
+    and a category.
+20. **In the chat:** open the tool library and add the server, which shows in lower case as `scat`, as a tool of the
+    agent, and the chat's Ask User tool if it offers one. (If you delete the server entry and add it again, the agent's
+    tool does not survive: add the tool again.)
+21. **In the chat:** switch on **Skills** (it is off by default), choose the `scat-coding` skill as the agent's only
+    skill, and click **Create** to save the agent.
 
 #### Open the temporary chat
 
 Stage: code. Done by: coder.
 
-21. **In the chat:** turn on the Temporary Chat setting (look for the control) and check that its note says the chat
+22. **In the chat:** turn on the Temporary Chat setting (look for the control) and check that its note says the chat
     will not appear in your history and will be deleted automatically.
-22. **In the chat:** open the Agent Builder and use its **Select** control to pick the agent; a new chat starts with
-    it. (If the saved agent cannot be chosen inside a temporary chat, start the chat with the model and the server
-    entry instead.) The model menu may still say **Select a model**: leave it, since choosing a model there replaces
-    the agent.
-23. **In the chat:** attach your field notes to this chat: the paperclip in the message box, then the file from your
+23. **In the chat:** open the **Agent Builder**, pick the saved agent and choose **Select**. The message box shows the
+    agent's name while it is in use. (If the saved agent cannot be chosen inside a temporary chat, start the chat with
+    the model and the server entry instead.) The model menu may still say **Select a model**: leave it, since choosing
+    a model there replaces the agent.
+24. **In the chat:** attach your field notes to this chat: the paperclip in the message box, then the file from your
     field notes folder.
 
 #### Do the coding
 
-24. **In the chat:** name the narrative and ask the assistant to help you code it from the notes attached to this
+25. **In the chat:** name the narrative and ask the assistant to help you code it from the notes attached to this
     chat.
-25. **In the chat:** answer the assistant's questions, one step per reply, as in [the coding
+26. **In the chat:** answer the assistant's questions, one step per reply, as in [the coding
     loop](chat-path.md#the-coding-loop-in-the-chat-and-in-obsidian).
-26. **In the chat:** confirm or change the nodes and links the assistant proposes.
-27. **In Obsidian:** paste the account the assistant drafted into the narrative's page, and read it against your
+27. **In the chat:** confirm or change the nodes and links the assistant proposes.
+28. **In Obsidian:** paste the account the assistant drafted into the narrative's page, and read it against your
     notes.
-28. **In Obsidian:** set `status` yourself (`done` or `draft`).
-29. **In the chat:** ask the assistant to check the whole vault and to name the pages you worked on with their status.
-30. **In GitHub Desktop:** commit your work. This is your local copy of the result; it stays.
+29. **In Obsidian:** set `status` yourself (`done` or `draft`).
+30. **In the chat:** ask the assistant to check the whole vault and to name the pages you worked on with their status.
+31. **In GitHub Desktop:** commit your work in small commits, one page or one merge at a time, once the check has no
+    errors. This is your local copy of the result; it stays.
 
 #### Tear everything down
 
-31. **In the menu bar:** open SCATLAB's menu and click **Stop**.
-32. **In SCATLAB:** read the alert titled "SCATLAB stopped" and click **OK**: SCATLAB quits. If the alert is titled
+32. **In the menu bar:** open SCATLAB's menu and click **Stop**.
+33. **In SCATLAB:** read the alert titled "SCATLAB stopped" and click **OK**: SCATLAB quits. If the alert is titled
     "SCATLAB has a problem" instead, the stop was not confirmed: see "Stop" on the chat path, and do not go on until
     it is.
-33. **In a web browser:** open the address that ended in `/mcp`. It should not load.
-34. **In the chat:** end the temporary chat (close it or leave it). It is deleted automatically.
-35. **In the chat:** open your history list and check the temporary chat is not there. If it is, delete it from its
+34. **In a web browser:** open the address that ended in `/mcp`. It should not load.
+35. **In the chat:** end the temporary chat (close it or leave it). It is deleted automatically.
+36. **In the chat:** open your history list and check the temporary chat is not there. If it is, delete it from its
     menu.
-36. **In the chat:** in **MCP Settings**, next to the server "SCAT", click **Edit**, then the red **delete** button,
+37. **In the chat:** in **MCP Settings**, next to the server "SCAT", click **Edit**, then the red **delete** button,
     and confirm.
-37. **In the chat:** delete the saved agent. (The Agent Builder holds it.)
-38. **In the chat:** delete the skill `scat-coding`. (Look where you created it.)
-39. **In the chat:** in the file library, delete the notes you attached: they stay after the temporary chat is deleted.
-40. **In the chat:** check that the file library holds no other file from this chat run, and delete any that is
+38. **In the chat:** delete the saved agent. (The Agent Builder holds it.)
+39. **In the chat:** delete the skill `scat-coding`. (Look where you created it.)
+40. **In the chat:** in the file library, delete the notes you attached: they stay after the temporary chat is deleted.
+41. **In the chat:** check that the file library holds no other file from this chat run, and delete any that is
     there. Delete any prompt you saved for this chat run.
-41. **In the chat:** look once more at each place you set something up (MCP Settings, the Agent Builder, the skills,
+42. **In the chat:** look once more at each place you set something up (MCP Settings, the Agent Builder, the skills,
     the files, the history) and check that nothing from this chat run remains.
 
 #### Check what stays on your Mac
 
-42. **In Finder:** check that your field notes folder and your vault are still there, with your work in them.
+43. **In Finder:** check that your field notes folder and your vault are still there, with your work in them.
 
 ### What is removed and what stays
 
