@@ -62,6 +62,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP52 | Release preparation: evidence, issues, README preview, reviewer's guide, release PRs (D-252, D-253) | accepted (D-275) | `WP52.md` |
 | WP51 | UA-A by role through the interfaces: three rounds, three fix rounds (D-250, D-251) | accepted (D-274) | `WP51.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
+| WP54 | A result the assistant reports is a result a tool returned (D-279, D-280) | all units done on `wp54/unmade-call` (not merged into `dev`; the ACE lands it); R4 rerun met on 12 of 12 | `WP54.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
 | WP31 | The assistant's habits, stage by stage (A22 to A28), asking the person through the chat (Amendment 1; D-270) | accepted (D-271) | `WP31.md` |
@@ -489,6 +490,12 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | WP30-U5 | Python developer and test engineer (trim of the lifecycle model and build, D-209), sonnet | 5 | 5 | `wp30/trim` | done |  | 2026-11-27 | one worker, one consistent change over model, code, tests and docs; full suite green first time; two review nits in a follow-up commit; planned and recorded at close |
 | WP30-U5r | reviewer (fresh, WP30-U5), sonnet | 3 | 2 | `-` | done |  | 2026-11-27 | real stdio server, 10 mutations (one harmless survivor), schema validation, docs built; PASS with two nits; planned and recorded at close |
 | WP30-U6 | the ACE as coder with the chief engineer's accounts (R6 on-screen check) | 3 |  | `-` | queued | a sitting with the chief engineer and the ACE | | plan: `acceptance/walkthroughs/stages-run.md` |
+| WP54-C1 | change consultant (impact map), sonnet | 2 | 2 | `wp54/unmade-call` | done |  | 2026-11-30 | three files outside the radius found; D-280 |
+| WP54-U1 | Python developer and technical writer (rule A29, rules text, stage table, guides, tests), sonnet | 5 | 5 | `wp54/u1` | done |  | 2026-11-30 | no push-back; guides trimmed to stay under the word cap |
+| WP54-U2 | technical writer (chat path: three signs of a real call), sonnet | 3 | 3 | `wp54/u2` | done |  | 2026-11-30 | folded into step 58 and one table row; no renumbering |
+| WP54-U3 | test engineer (rerun, 12 runs on Haiku and Sonnet), sonnet | 5 | 6 | `wp54/u3` | done |  | 2026-11-30 | one push-back on what the record left unsaid |
+| WP54-R1 | reviewer (fresh, U1 and U2, rendered page) | 3 | 3 | `-` | done |  | 2026-11-30 | PASS |
+| WP54-R2 | reviewer (fresh, U3 against raw logs) | 2 | 2 | `-` | done |  | 2026-11-30 | one push-back, fixed |
 
 ## Iterations and velocity
 
@@ -549,6 +556,7 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | 61 | WP38-U1 to WP38-U1r | 19 | 19 | 1.00 | 0.9 h | 21.1 |
 | 62 | WP30-U5, WP30-U5r | 8 | 7 | 0.88 | 1.0 h | 7.0 |
 | 65 | WP39-U1 to WP39-R3 | 39 | 44 | 1.13 | 4.3 h | 10.2 |
+| 81 | WP54-C1 to WP54-R2 | 20 | 21 | 1.05 | 1.25 h | 16.8 |
 
 ## Velocity and forecast
 
@@ -559,6 +567,8 @@ the unit lands, from what it actually took. The two are expected to differ, and 
   that weights recent iterations most, v̂ₙ = α·vₙ + (1 − α)·v̂ₙ₋₁, with α = 0.5 *(default)* and v̂₁ = v₁.
 - **A forecast** to the candidate only once the smoothed velocity exists: (remaining estimated points × the running
   realized-to-estimated ratio) ÷ v̂. Before then, the board says so instead of forcing a number.
+
+Current: WP54 all units done on `wp54/unmade-call` (iteration 81: 20 est, 21 realized, ratio 1.05, 1.25 h; U3 ran over by one for a push-back on what the record left unsaid). `check_metrics.py --accept WP54` passes. Not merged into `dev`; the ACE lands it and moves the template pin. R4 rerun: 12 of 12 replies matched the server's record; the original provider's model was out of reach.
 
 Current: WP39 all units done (iteration 65: 39 est, 44 realized, ratio 1.13, 4.3 h; U5, U8 and R2 ran over: a permission refusal, then Amendment 1 (D-220) reversed the rule after the first build, so U7 redid the rule and U8 replayed the coding guide three times; lesson: when a rule's direction can change a guide's shown outputs, plan the guide's replay against the template as its own unit after the rule is settled). Landed on `dev`; template `dev` b6eeb8f pins tools 087e733. `check_metrics.py --accept WP39` passes. Waiting on the ACE: acceptance.
 

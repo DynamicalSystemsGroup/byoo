@@ -4240,3 +4240,51 @@ Outcome: tools ad496dd (a drawing registers matplotlib's own DejaVu Sans before 
 full suite 5,256 passed on that Mac). Template 62e3b65 pins it, and its CI now fails when the executed notebook has a
 failed cell or no picture. The docs tests clone 62e3b65. The evidence table is stamped at these commits. UA-A is not
 rerun: no page or message a tester reads changed. `acceptance/ua-m-checklist.md` lists what his own test covers.
+
+## D-279 | 2026-11-30 | In his own test the assistant reported a call it had not made; major, fix first; WP54 approved (the ACE)
+
+Found, in the chief engineer's test on the second Mac, with the ACE acting as the coder at his direction and him
+watching: the saved agent in the inference.coop chat (tinfoil/deepseek-v4-1-flash, with the scat-coding skill), asked
+in one message to call `stub` once and then write a narrative's account in a stated shape, replied
+`stub(type="narrative", name=...) returned ok: true, created: [...], refused: [], mode: disallowed.` and had made no
+call. Evidence: the reply showed no tool action; the server's log showed no request of any kind for ten minutes around
+it; the vault's narrative folder did not hold the page and git showed no change. Asked whether it had called, it called
+`status` (refused: "no page has this name or path"), said "My previous reply said stub returned created ... that claim
+did not hold, and you caught it", then called `stub` and reported the real result. This breaks A13 and A22. UA-A did
+not show it.
+
+He ruled (typed by the agent): "let's treat the fabricated tool result as major, fix first. you probably need a work
+package and cycle running in the background to get me a patch in parallel while i am doing this test. build the patch
+on a branch off this one. follow this repos protocols for the build. keep it purposeful and blast radius small".
+
+The ACE's calls, with their reasons:
+
+- **No server change.** A model can say it made a call whatever the server does. A receipt or a last-write field was
+  weighed and left out: the existing `status` call exposed the claim at once, and a new field widens the blast radius
+  against his word.
+- **The fix is the rule and the coder's check.** The rules name the failure and put the call before the report; the
+  chat path tells the coder the signs of a real call and what to say when they are missing.
+- **Evidence by rerun.** The request that failed is rerun on the UA-A models and matched against the server's record.
+- **A branch, not `dev`.** `wp54/unmade-call` off `dev` at 58e1d9d, divergence tag `divergence/WP54`. The PM does not
+  merge it into `dev`: his test is running on the candidate. The ACE lands it after the test, moves the pin, and
+  decides whether UA-A reruns.
+
+`work-packages/WP54.md` is approved.
+
+## D-280 | 2026-11-30 | WP54 amended: three files the rule's copies depend on join the blast radius (the ACE)
+
+The PM stopped WP54 before any unit, on the impact map (`work-packages/impact/WP54.md`): a new rule id in
+`contracts/assistant.md` cannot land with CI green inside the approved radius. The sync check reports "A29 is in the
+contract and has no phrase in RULE_PHRASES", and the stage table in the skill must equal `contracts/lifecycle.md`. The
+ACE checked the three places in the worktree: `scripts/sync_assistant.py` holds `RULE_PHRASES` with one phrase per
+rule; `src/scat_tools/mcp_server/prompts.py` holds `RULES`, the plain-words rules text the chat path serves, with A13
+and A22 in it; `contracts/lifecycle.md` holds the `skill_sections` lists the skill's stage table is built from.
+
+Ruling: the radius widens by exactly these three, each to the one thing named: one entry in `RULE_PHRASES`; the new
+rule in plain words in `prompts.RULES`; the `skill_sections` lists, so that the section carrying the rule is listed for
+every stage in which the assistant may call a tool. Reasons: the contract is the rule's one source and its copies must
+follow it or CI is red; `prompts.RULES` is the text an assistant on the chat path is given, so it is where the fix has
+force; each edit is one line or one list. The alternative, placing the rule in a section already listed for all stages,
+still needs two of the three files and puts the rule where it does not belong. No operation, field or record is added.
+Because `prompts.py` is under `src/`, the template's pin moves when the branch lands, which the ACE does after the chief
+engineer's test. His word, "keep it purposeful and blast radius small", is kept: nothing beyond these is touched.
