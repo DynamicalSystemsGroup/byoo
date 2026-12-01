@@ -20,15 +20,19 @@ The views are reached through the coding path the project chose ([Coding paths](
 
 **Fingerprint.** What does this narrative touch? It shows the nodes the narrative links and the edges it tells, in columns, one for each layer. The columns follow the narrative's kind: an architecture has concern, affordance and technology, with no stakeholder column; a scenario has stakeholder, concern and affordance, with no technology column; a narrative with no kind has all four. A missing column is the kind's, not a gap in the coding; a note under the drawing says which column is not drawn and how many linked nodes of that layer it leaves out. It does not mean the narrative is complete or wrong.
 
+![The fingerprint of one scenario: two stakeholders on the left joined to three concerns, one of which is joined to one affordance, with the technology column empty.](assets/fingerprint-case-study.png){ #fingerprint-picture }
+
 **Edge table.** Which edges of one type exist, and who tells them? Read it as a table, one row per edge. Exported as CSV, it feeds documents. It does not rank the edges.
 
 **Layered view.** What is the big picture across several narratives? It joins their fingerprints in the four layers. Read across a column to see what is shared. It does not weigh a node by how many lines meet it.
 
 The picture hides two things, and the view shows each. **Orphans:** a node page that no row tells has no line, so no column shows it; the view names it in the footer (at most ten, then "and N more") and lists it in the table, whichever narratives you chose. **Candidates:** a pair of nodes that the account links, with no row joining them, has no line either; with `candidates`, the picture draws it dashed and the table lists it, so you see what is left to code.
 
-![The layered view of four narratives, as four columns: stakeholders, concerns, affordances and technologies, with a line for each edge between neighbouring columns.](assets/layered-case-study.png)
+![The layered view of three narratives, as four columns: stakeholders, concerns, affordances and technologies, with a line for each edge between neighbouring columns.](assets/layered-case-study.png){ #layered-picture }
 
 **Trace.** What does this node reach? Following edges up goes toward stakeholders, down toward technologies. It does not say how strongly a node depends on what it reaches.
+
+![The trace of one affordance, up and down: it reaches one concern and one stakeholder above it, and two technologies below it.](assets/trace-case-study.png){ #trace-picture }
 
 Two more views serve the node pages, and are the coder's in the synthesise stage. **Evidence** (`scat evidence <node>`) shows every narrative that links one node, with the paragraph around each link, its edges and its adjacent nodes: read it before you write the page. **Review** (`scat review`) lists every pair of node pages of one type that shares a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs that share most first, with the count shown; it is a prompt to look, not a finding.
 
