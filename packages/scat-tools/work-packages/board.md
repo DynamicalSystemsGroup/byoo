@@ -63,7 +63,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP51 | UA-A by role through the interfaces: three rounds, three fix rounds (D-250, D-251) | accepted (D-274) | `WP51.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP54 | A result the assistant reports is a result a tool returned (D-279, D-280) | accepted (D-281); merged into `dev` (df7c473) | `WP54.md` |
-| WP55 | What the chief engineer's test asks for before release (D-281, D-282) | all units merged into `dev` (iteration 82: 43 est, 48 realized, 1.59 h); waits for the sweep (R7, WP55-C1) and the ACE | `WP55.md` |
+| WP55 | What the chief engineer's test asks for before release (D-281, D-282) | all units merged into `dev` (iterations 82 to 84: 47 est, 52 realized); `check_metrics.py --accept WP55` passes; waits for the ACE's acceptance | `WP55.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
 | WP31 | The assistant's habits, stage by stage (A22 to A28), asking the person through the chat (Amendment 1; D-270) | accepted (D-271) | `WP31.md` |
@@ -509,9 +509,9 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | WP55-R3a | reviewer (fresh, U3a: rendered pages at desktop and 375 px), sonnet | 3 | 4 | `-` | done | | 2026-12-01 | two review rounds (FAIL then PASS) |
 | WP55-U3b | technical writer (synthesis, report, analysis, getting started, ide, coding, architecture, walkthroughs: corrections 8, 11, 14, habits, commit guidance, picture links), sonnet | 5 | 7 | `-` | done | | 2026-12-01 | an extension to four sentences in other units' pages, then one push-back round on four defects |
 | WP55-R3b | reviewer (fresh, U3b: rendered pages at desktop and 375 px, the analysis reproduction), sonnet | 2 | 2 | `-` | done | | 2026-12-01 | page commands run in scratch vaults, tag check on both tag kinds; PASS with minor items |
-| WP55-C1 | change consultant (re-run sweep, R7), sonnet | 2 |  | `-` | queued | the ACE spawns it after every unit is in |  |  |
-| WP55-U5 | technical writer (three one-line ripples found by the re-sweep: a walkthrough sentence, a schema description, a picture link), sonnet | 1 |  | `-` | queued | nothing |  |  |
-| WP55-R5 | reviewer (fresh, U5), sonnet | 1 |  | `-` | queued | U5 |  |  |
+| WP55-C1 | change consultant (re-run sweep, R7), sonnet | 2 | 2 | `-` | done | | 2026-12-01 | re-sweep by the change consultant: three ripples fixed, four gaps documented |
+| WP55-U5 | technical writer (three one-line ripples found by the re-sweep: a walkthrough sentence, a schema description, a picture link), sonnet | 1 | 1 | `-` | done | | 2026-12-01 | three one-line edits; the worker pasted no output, so the PM re-ran the checks; no push-back |
+| WP55-R5 | reviewer (fresh, U5), sonnet | 1 | 1 | `-` | done | | 2026-12-01 | diff, JSON validity, labels, anchors checked; PASS |
 
 ## Iterations and velocity
 
@@ -574,6 +574,8 @@ the unit lands, from what it actually took. The two are expected to differ, and 
 | 65 | WP39-U1 to WP39-R3 | 39 | 44 | 1.13 | 4.3 h | 10.2 |
 | 81 | WP54-C1 to WP54-R2 | 20 | 21 | 1.05 | 1.25 h | 16.8 |
 | 82 | WP55-U0 to WP55-R3b (the change consultant's sweep WP55-C1 is queued for the ACE) | 43 | 48 | 1.12 | 1.59 h | 30.2 |
+| 83 | WP55-U5, WP55-R5 | 2 | 2 | 1.00 | 0.22 h | 9.1 |
+| 84 | WP55-C1 | 2 | 2 | 1.00 | 0.3 h | 6.7 |
 
 ## Velocity and forecast
 
