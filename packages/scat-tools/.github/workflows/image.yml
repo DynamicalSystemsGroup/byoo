@@ -8,6 +8,7 @@ on:
       - "deploy/**"
       - "src/scat_tools/mcp_server/**"
       - "tests/deploy/test_image.py"
+      - "tests/conftest.py"
       - ".github/workflows/image.yml"
 
 permissions:
