@@ -1588,7 +1588,7 @@ Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`
 
 A drawing shows a view as columns, one for each layer, in layer order, with the edges as lines between them; the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture) are examples. The columns are labelled stakeholder, concern, affordance and technology; the first holds the nodes of the `stakeholder` layer. SVG and PNG are the same drawing in two formats. It needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the call returns a refusal that says so. In the vault template it is already installed. Import the module with `from scat_tools import draw`. Where a view refuses, the drawing refuses with the same refusal.
 
-A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold (its pictures are the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)); `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the picture and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
+A view's query returns a result: its document is the table of nodes and edges. A drawing and a table are two renderings of one result, and drawing never runs the query again. [`draw.render`](#scat_toolsdrawrender) draws a result you already hold (its pictures are the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)); `draw.fingerprint`, `draw.layered` and `draw.trace` run the query once and render it. To have the [picture](../analysis.md#layered-picture) and the table from one query, run the view once and pass its result to `draw.render`. A drawing's `.nodes()` and `.edges()` always equal the table of the result it was drawn from, except that a trace's drawing includes the starting node, which the trace's table names (`node`) but lists in neither `up` nor `down`.
 
 ### scat_tools.draw.render
 
@@ -1630,7 +1630,7 @@ Draws what [`scat_tools.trace`](#scat_toolstrace) follows from a node ([an examp
 | `.svg()` | The image, as text. |
 | `.nodes()` | The nodes drawn, as `(name, layer)` pairs: column by column, each from the top down as drawn, bands included. |
 | `.edges()` | The edges drawn, as `(from, to, dashed)`, the lines whose two ends are both drawn. |
-| `.save(path)` | Writes the image to `path` and returns a `Result`. It is the only call here that writes a drawing. |
+| `.save(path)` | Writes the image (a [picture](../analysis.md#fingerprint-picture)) to `path` and returns a `Result`. It is the only call here that writes a drawing. |
 
 In Jupyter, a drawing shows itself. `.save` makes the folder if needed, rewrites a file only when its content differs, and refuses a name that does not end in `.png` or `.svg`, or that is a folder. The same view gives the same bytes.
 

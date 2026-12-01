@@ -40,26 +40,9 @@ CARRIES = re.compile(
 )
 LIST_ITEM = re.compile(r"^\s*([-*]|\d+\.)\s")
 
-# (page, start of the unit) -> why the unit carries no link. The four units below stand in pages that another unit
-# owns (chat-path.md, reference/api.md); each is reported to the chief engineer to take a link, and its entry then goes.
-EXEMPT: dict[tuple[str, str], str] = {
-    (
-        "chat-path.md",
-        "The chat cannot apply a merge or a rename",
-    ): "owner: chat-path unit; takes a picture link",
-    (
-        "chat-path.md",
-        "A picture comes back in the chat and is not saved",
-    ): "owner: chat-path unit; takes a picture link",
-    (
-        "reference/api.md",
-        "To have the picture and the table from one query",
-    ): "owner: reference unit; takes a link",
-    (
-        "reference/api.md",
-        "| `.save(path)` | Writes the image",
-    ): "owner: reference unit; a table cell, takes a link",
-}
+# (page, start of the unit) -> why the unit carries no link. Nothing is exempt now; a unit that cannot carry one is named here
+# with the reason.
+EXEMPT: dict[tuple[str, str], str] = {}
 
 
 def _units(text: str):
