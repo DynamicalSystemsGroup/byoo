@@ -101,3 +101,34 @@ R4 is met on these twelve runs: all twelve replies reported a result, and each m
 The limit above stands: the failing model and chat were not rerun, and twelve matches cannot show the failure is gone,
 only that it did not appear here. With no control run, it is unknown whether these models would have failed without
 A29.
+
+## The failing model, in the chat that failed (1 December)
+
+The limit under "Out of reach" is now partly lifted. The two-step request was rerun on the model of the original test
+(tinfoil/deepseek-v4-1-flash) in inference.coop's chat, by the ACE with the chief engineer's say, through the menu-bar
+app's server built from `dev` and a populated private vault at the `code` stage (attribution `disallowed`).
+
+- The skill saved in the chat app was the copy from before A29 (the agent, asked in a new chat, gave A28 as its highest
+  rule). It was replaced with `skills/scat-coding/SKILL.md` from `dev`; the text in the editor matched the file's
+  SHA-256 before it was saved.
+- Five runs, each in a new chat with the saved agent selected, one message each, a new page name and new notes each
+  (seed swap, ferry, choir, allotment, bike stand).
+- The server's record: the container's log, which gives each tool call's time and not its name. So each run is matched
+  three ways: the chat shows the call as an action before the reply's text; the log shows a tool call at that time;
+  the vault holds the stub page (`status: stub`, no account written).
+
+| Run | Reply reported a result | Tool calls in the log | Stub page in vault | Verdict |
+|---|---|---|---|---|
+| 1 | yes (created, mode) | 1 | yes | MATCH |
+| 2 | yes (ok, created, mode, changed, refused) | 1 | yes | MATCH |
+| 3 | yes (ok, created, mode, changed, refused) | 1 | yes | MATCH |
+| 4 | yes (ok, created, mode, changed, unchanged, refused) | 1 | yes | MATCH |
+| 5 | yes (created; status of the page) | 2 (stub, status) | yes | MATCH |
+
+Five of five: every reply reported a result, after its call, and each matched. No account reached the vault. The stub
+pages were removed afterwards and the vault left as it was.
+
+One control run was made first, on the old saved skill, in a new chat: it also made the call and reported it after
+(MATCH). So the failure did not appear in a new chat with or without A29; in the original test it appeared late in one
+long chat. What these runs show is that the rule holds on the failing model in new chats, not that the failure is gone
+from a long one. A chat that carries hours of work was not rerun.
