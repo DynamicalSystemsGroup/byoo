@@ -47,3 +47,33 @@ def test_the_tool_writes_nothing(served):
     before = snapshot(vault)
     call(url, "review", {})
     assert snapshot(vault) == before
+
+
+# ---- WP55-G2: the arguments of the tool are the Python and CLI ones ------------------------------------------
+
+
+def test_the_tool_takes_node_type_and_node_and_gives_the_python_document(served, capsys):
+    url, vault = served
+    first = scat_tools.review(root=vault).to_dict()["pairs"][0]
+    kind, name = first["type"], first["pages"][0]["name"]
+    for args, flags in (
+        ({"node_type": kind}, ["--node-type", kind]),
+        ({"node": name}, ["--node", name]),
+        ({"node_type": kind, "node": name}, ["--node-type", kind, "--node", name]),
+    ):
+        got = call(url, "review", args)
+        assert got == scat_tools.review(root=vault, **args).to_dict()
+        assert main(["review", "--root", str(vault), "--json", *flags]) == 0
+        assert json.loads(capsys.readouterr().out) == got
+    assert call(url, "review", {"node_type": kind})["node_type"] == kind
+    assert call(url, "review", {}) == scat_tools.review(root=vault).to_dict()
+
+
+def test_the_tool_refuses_an_unknown_type_or_node_as_the_other_paths_do(served):
+    url, vault = served
+    before = snapshot(vault)
+    for args in ({"node_type": "team"}, {"node": "no-such-page"}):
+        got = call(url, "review", args)
+        assert got["ok"] is False
+        assert got == scat_tools.review(root=vault, **args).to_dict()
+    assert snapshot(vault) == before

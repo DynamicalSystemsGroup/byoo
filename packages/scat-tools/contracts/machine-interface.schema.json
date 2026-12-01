@@ -348,9 +348,9 @@
           "additionalProperties": false
         },
         "left_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Present with `filter`: the names of the narratives the filter left out, in path order (the uncoded narratives are under `excluded`, as always)." },
-        "node": { "type": "string", "minLength": 1 },
-        "pairs": { "type": "array", "items": { "$ref": "#/$defs/ReviewPair" }, "description": "review: every pair of node pages of one type that share a twin row or an adjacent node, the most shared adjacent nodes first." },
-        "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node." },
+        "node": { "type": "string", "minLength": 1, "description": "review: present only when the review was narrowed to one node page; the pairs all include it." },
+        "pairs": { "type": "array", "items": { "$ref": "#/$defs/ReviewPair" }, "description": "review: every pair of node pages of one type that share a twin row or an adjacent node, the most shared adjacent nodes first (the pairs of one node type or that include one node, when narrowed)." },
+        "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node. review: present only when the review was narrowed to one node type or one node; the pairs are all of this layer." },
         "node_status": { "type": ["string", "null"], "description": "evidence: the node page's status, as written." },
         "adjacent": {
           "type": "object",

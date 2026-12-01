@@ -135,8 +135,10 @@ positional arguments:
                         the same edge type for both to one other node) or an
                         adjacent node, the pairs with the most shared adjacent
                         nodes first, with the count, the twin rows, the shared
-                        nodes and the link texts coders used. A prompt to
-                        read, not a finding. Writes nothing.
+                        nodes and the link texts coders used. --node-type
+                        keeps the pairs of one type; --node keeps the pairs
+                        that include one page. A prompt to read, not a
+                        finding. Writes nothing.
     recurrence          Show how often each node and edge recurs: for every
                         node the number of narratives whose rows end at it and
                         of stakeholders that reach it; for every edge the
@@ -205,7 +207,7 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.fingerprint("narrative-name")   # views: also edge_table("holds"), layered(), trace("node")
         scat_tools.evidence("node")            # one node: its narratives, paragraphs, edges and adjacent nodes
         scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
-        scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node
+        scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node (node_type=, node= narrow it)
         scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
         scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
         scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
@@ -1453,7 +1455,7 @@ With `--json` the document adds `node`, `node_type` and `pages`. Each page has `
 
 ## scat fingerprint
 
-The views are the work of the `analyse` stage, and `synthesise` does not offer them. When the codes are consolidated, move the project on:
+The views are offered in the `code`, `synthesise`, `analyse` and `report` stages. When the codes are consolidated, the project moves on to `analyse`, where reading the views of the whole graph is the work:
 
 ```bash
 uv run scat set-stage --to analyse --by "Ada Lovelace"
@@ -2165,17 +2167,21 @@ In the document, `paragraphs[].line` is the file line of the paragraph's first l
 ## scat review
 
 ```text
-usage: scat review [-h] [--root ROOT] [--json]
+usage: scat review [-h] [--root ROOT] [--json] [--node-type TYPE]
+                   [--node NODE]
 
-Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs with the most shared adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. A prompt to read, not a finding. Writes nothing.
+Show where to look next: every pair of node pages of one type that share a twin row (one narrative tells the same edge type for both to one other node) or an adjacent node, the pairs with the most shared adjacent nodes first, with the count, the twin rows, the shared nodes and the link texts coders used. --node-type keeps the pairs of one type; --node keeps the pairs that include one page. A prompt to read, not a finding. Writes nothing.
 
 options:
-  -h, --help   show this help message and exit
-  --root ROOT  the vault folder, the one with scat.toml (default: here)
-  --json       print the result as one JSON document (machine-interface
-               contract), nothing else
+  -h, --help        show this help message and exit
+  --root ROOT       the vault folder, the one with scat.toml (default: here)
+  --json            print the result as one JSON document (machine-interface
+                    contract), nothing else
+  --node-type TYPE  only the pairs of this type: stakeholder, concern,
+                    affordance or technology
+  --node NODE       only the pairs that include this node page
 
-REPL: `scat_tools.review()`
+REPL: `scat_tools.review()`, `scat_tools.review(node_type="concern")`, `scat_tools.review(node="<node>")`
 ```
 
 Shows where to look next. It prints the vault's attribution mode first, then every pair of node pages of one type that shares a twin row or an adjacent node.
@@ -2185,9 +2191,11 @@ Shows where to look next. It prints the vault's attribution mode first, then eve
 
 There is no cut-off and no score: every such pair is listed, the pairs that share most adjacent nodes first, then by name, and the count is shown beside the pair. Each pair shows its twin rows with the file and the line of the row for each page, the adjacent nodes the two pages share, and the link texts coders gave each page (`[[node|text]]` in a narrative). Link texts are shown and take no part in choosing a pair, and names and descriptions are never compared: a pair is listed for what the vault says around its pages, not for how it is worded.
 
+`--node-type TYPE` keeps only the pairs of that type (`stakeholder`, `concern`, `affordance` or `technology`), and `--node NODE` keeps only the pairs that include that page; with both, the page must be of that type. With neither, every pair is listed. A narrowed list says what it was narrowed to in its summary line, and `--json` carries `node_type` and `node` to match. A type that is not one of the four and a name that is not a node page are refused.
+
 The list is a prompt to read, not a finding: you decide whether two pages are one node, and `scat evidence <node>` shows what the narratives say. `scat recurrence` shows how many narratives reach each page. A narrative that links no node page is excluded, and listed at the end, as in the other views. The command reads no `attributed_to` field and lists no contributor page. It writes nothing.
 
-Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that tells no edge, a missing vault folder).
+Exit codes: 0, or 1 for a refusal (a page it draws that has an error, a row that tells no edge, a type or a name it does not know, a missing vault folder).
 
 === "Python"
 
@@ -2618,7 +2626,7 @@ options:
 REPL: `from scat_tools import draw`, then `draw.fingerprint(...)`, `draw.layered(...)` or `draw.trace(...)`
 ```
 
-Draws a view as an image in columns, one for each layer, in layer order, labelled stakeholder, concern, affordance and technology at the top. Every drawing keeps all four columns, whatever a narrative's marks; `--claim-type` and `--kind` limit the drawing to narratives with one of the values given, and a note under the drawing names the filter and the narratives it left out. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node, up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
+Draws a view as an image in columns, one for each layer (see the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)), in layer order, labelled stakeholder, concern, affordance and technology at the top. Every drawing keeps all four columns, whatever a narrative's marks; `--claim-type` and `--kind` limit the drawing to narratives with one of the values given, and a note under the drawing names the filter and the narratives it left out. SVG and PNG are the same drawing in two formats. Each node is a box labelled with its name, and with its status in brackets when that is not `done`; each edge is a line between neighbouring columns. Within a column the nodes are in order of name. `scat draw fingerprint` draws one narrative's fingerprint ([an example](../analysis.md#fingerprint-picture)) and shows no candidates unless you add `--candidates`, which draws the candidates as dashed lines. `scat draw layered` draws the layered view ([an example](../analysis.md#layered-picture)) of the narratives you name with `--narrative`, or of every narrative, and with `--candidates` draws the candidates as dashed lines too. `scat draw trace` draws what `scat trace` follows from a node ([an example](../analysis.md#trace-picture)), up, down or both (`--direction`, both unless you say), with the node itself in its own layer's column and the title naming it.
 
 Drawing needs the extra `draw`: `pip install "scat-tools[draw]"`. Without it, the command refuses and says so. The same command gives the same image, byte for byte.
 

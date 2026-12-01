@@ -422,3 +422,41 @@ def test__a_real_scat_invocation_gives_the_same_message_and_exit_code(tmp_path):
     assert ok.returncode == 0, ok.stderr
     assert ok.stdout == str(scat_tools.set_status("quick-checkout", "draft", root=api)) + "\n"
     assert tree(api) == tree(real)
+
+
+# WP55-G2: `review` takes `node_type` and `node` on the Python call and `--node-type` and `--node` on the command.
+REVIEW_NARROWED = {
+    "review-node-type": (
+        lambda r: scat_tools.review(node_type="concern", root=r),
+        ["review", "--node-type", "concern"],
+        0,
+    ),
+    "review-node": (
+        lambda r: scat_tools.review(node="quick-checkout", root=r),
+        ["review", "--node", "quick-checkout"],
+        0,
+    ),
+    "review-both": (
+        lambda r: scat_tools.review(node_type="concern", node="quick-checkout", root=r),
+        ["review", "--node-type", "concern", "--node", "quick-checkout"],
+        0,
+    ),
+    "review-no-such-type": (
+        lambda r: scat_tools.review(node_type="team", root=r),
+        ["review", "--node-type", "team"],
+        1,
+    ),
+    "review-no-such-node": (
+        lambda r: scat_tools.review(node="ghost", root=r),
+        ["review", "--node", "ghost"],
+        1,
+    ),
+}
+
+
+@pytest.mark.parametrize("case", REVIEW_NARROWED)
+def test__review_narrowed_gives_the_same_message_on_both_paths(case, tmp_path, capsys):
+    api, argv, exit_code = REVIEW_NARROWED[case]
+    result, code, out, a, b = run_both(tmp_path, capsys, api, argv, False)
+    assert out == str(result) + "\n" and code == exit_code == (0 if result.ok else 1)
+    assert tree(a) == tree(b)

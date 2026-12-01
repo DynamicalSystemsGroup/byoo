@@ -350,11 +350,12 @@ def build(vault: str | Path, **settings) -> FastMCP:
         description=_OWN
         + "View: where to look next. Every pair of node pages of one type that share a twin row or an adjacent "
         "node, the pairs with the most shared adjacent nodes first, each with the count, the twin rows, the "
-        "shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. Writes "
-        "nothing. Returns the view document."
+        "shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. With "
+        "`node_type` (stakeholder, concern, affordance or technology), only the pairs of that type; with "
+        "`node`, only the pairs that include that node page. Writes nothing. Returns the view document."
     )
-    def review() -> dict[str, Any]:
-        return _doc(scat_tools.review(root=root))
+    def review(node_type: str | None = None, node: str | None = None) -> dict[str, Any]:
+        return _doc(scat_tools.review(node_type=node_type, node=node, root=root))
 
     @mcp.tool(
         description=_OWN

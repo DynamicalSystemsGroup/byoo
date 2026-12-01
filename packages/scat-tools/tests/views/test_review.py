@@ -6,8 +6,10 @@ score and no re-read list; the view reads no `attributed_to`.
 
 import json
 import re
+import shutil
 from pathlib import Path
 
+import pytest
 from jsonschema import Draft202012Validator
 from viewutil import narrative, page, write
 
@@ -137,3 +139,114 @@ def test_the_cli_prints_the_same_document(tmp_path, capsys):
     root = build(tmp_path, {"n": [("c1", "a1"), ("c2", "a1")]})
     assert main(["review", "--root", str(root), "--json"]) == 0
     assert json.loads(capsys.readouterr().out) == scat_tools.review(root=root).to_dict()
+
+
+# ---- WP55-G2: review narrowed to one node type, one node, or both ---------------------------------------------
+
+
+def _example(tmp_path):
+    """A copy of the case-study vault."""
+    root = tmp_path / "case-study"
+    shutil.copytree(ROOT / "contracts" / "examples", root)
+    return root
+
+
+def test_narrowed_to_a_type_keeps_only_the_pairs_of_that_type(tmp_path):
+    root = _example(tmp_path)
+    full = doc(root)
+    kinds = {p["type"] for p in full["pairs"]}
+    assert len(kinds) > 1
+    for kind in kinds:
+        d = scat_tools.review(node_type=kind, root=root).to_dict()
+        assert VALIDATOR.is_valid(d)
+        assert d["node_type"] == kind and "node" not in d
+        assert d["pairs"] == [p for p in full["pairs"] if p["type"] == kind]
+        assert d["excluded"] == full["excluded"]
+
+
+def test_narrowed_to_a_node_keeps_only_the_pairs_that_include_it(tmp_path):
+    root = _example(tmp_path)
+    full = doc(root)
+    name = full["pairs"][0]["pages"][0]["name"]
+    d = scat_tools.review(node=name, root=root).to_dict()
+    assert VALIDATOR.is_valid(d)
+    assert d["node"] == name and d["node_type"] == full["pairs"][0]["type"]
+    want = [p for p in full["pairs"] if name in {x["name"] for x in p["pages"]}]
+    assert want and d["pairs"] == want
+
+
+def test_narrowed_to_a_type_and_a_node_of_that_type(tmp_path):
+    root = _example(tmp_path)
+    first = doc(root)["pairs"][0]
+    both = scat_tools.review(node_type=first["type"], node=first["pages"][1]["name"], root=root)
+    assert both.ok and first in both.to_dict()["pairs"]
+
+
+def test_a_node_with_no_pair_gives_an_empty_list_not_a_refusal(tmp_path):
+    root = _example(tmp_path)
+    listed = {x["name"] for p in doc(root)["pairs"] for x in p["pages"]}
+    alone = next(
+        n.name for ns in scat_tools.load(root).nodes.values() for n in ns if n.name not in listed
+    )
+    d = scat_tools.review(node=alone, root=root).to_dict()
+    assert d["pairs"] == [] and d["node"] == alone
+
+
+def test_the_text_says_what_the_list_was_narrowed_to(tmp_path):
+    root = _example(tmp_path)
+    kind = doc(root)["pairs"][0]["type"]
+    assert f" of type {kind}," in str(scat_tools.review(node_type=kind, root=root))
+    name = doc(root)["pairs"][0]["pages"][0]["name"]
+    assert f" including {name}," in str(scat_tools.review(node=name, root=root))
+
+
+def test_unnarrowed_calls_carry_neither_key(tmp_path):
+    d = doc(_example(tmp_path))
+    assert "node_type" not in d and "node" not in d
+    same = scat_tools.review(node_type=None, node=None, root=_example(tmp_path / "again"))
+    assert same.to_dict() == d and str(same) == str(scat_tools.review(root=tmp_path / "case-study"))
+
+
+@pytest.mark.parametrize(
+    ("args", "subject", "why"),
+    [
+        ({"node_type": "team"}, "team", "not a node type"),
+        ({"node_type": ""}, "", "not a node type"),
+        ({"node": "no-such-page"}, "no-such-page", "no node has this name"),
+        ({"node": "saturday-at-the-lending-desk"}, "saturday-at-the-lending-desk", "no node"),
+        ({"node": 3}, "3", "must be a string"),
+        ({"node_type": ["concern"]}, "['concern']", "must be a string"),
+        ({"node": "borrowers", "node_type": "concern"}, "borrowers", "not a concern"),
+    ],
+)
+def test_an_unknown_type_or_node_is_refused_in_the_usual_form(tmp_path, args, subject, why):
+    root = _example(tmp_path)
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    refused = scat_tools.review(root=root, **args)
+    assert not refused.ok
+    (r,) = refused.refused
+    assert r.subject == subject and why in r.why and r.fix
+    assert refused.to_dict()["ok"] is False
+    assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
+
+
+def test_the_cli_takes_the_same_names_as_the_function(tmp_path, capsys):
+    root = _example(tmp_path)
+    full = doc(root)
+    kind, name = full["pairs"][0]["type"], full["pairs"][0]["pages"][0]["name"]
+    for args, want in (
+        (["--node-type", kind], scat_tools.review(node_type=kind, root=root)),
+        (["--node", name], scat_tools.review(node=name, root=root)),
+        (
+            ["--node-type", kind, "--node", name],
+            scat_tools.review(node_type=kind, node=name, root=root),
+        ),
+    ):
+        assert main(["review", "--root", str(root), "--json", *args]) == 0
+        assert json.loads(capsys.readouterr().out) == want.to_dict()
+        assert main(["review", "--root", str(root), *args]) == 0
+        assert capsys.readouterr().out == str(want) + "\n"
+    assert main(["review", "--root", str(root), "--node-type", "team"]) == 1
+    assert "not a node type" in capsys.readouterr().out
+    assert main(["review", "--root", str(root), "--node", "no-such-page"]) == 1
+    assert "no node has this name" in capsys.readouterr().out

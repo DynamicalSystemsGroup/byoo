@@ -54,6 +54,8 @@ Nothing else is promised.
 
 Filtered views (page contracts 4) add `filter` and `left_out`.
 
+A narrowed `review` adds `node_type`, `node`.
+
 `attribution` is a view of the knowledge graph, not the layered graph. Where the mode is `disallowed` it is a refusal, not an empty list.
 
 ## The word `kind`
