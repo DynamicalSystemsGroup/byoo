@@ -368,7 +368,7 @@ error [SCAT-ATTR-DISALLOWED] narrative/saturday-at-the-tool-library.md field `at
 
 Stage: synthesise. Done by: coder.
 
-Looking across narratives is the synthesise stage's work: `merge`, `rename`, `where-used` and `review` belong to it, not to code. See [the synthesis guide](synthesis.md) and the [CLI reference](reference/cli.md). `scat evidence <node>` shows every narrative that links the node, with the paragraph around each link.
+Looking across narratives is the synthesise stage's work: `merge`, `rename`, `where-used` and `review` belong to it, not to code, and it offers the views `fingerprint`, `edges`, `layered` and `trace` and `draw`, which writes a [picture](analysis.md#layered-picture). See [the synthesis guide](synthesis.md) and the [CLI reference](reference/cli.md). `scat evidence <node>` shows every narrative that links the node, with the paragraph around each link.
 
 ## The operations
 
@@ -450,7 +450,7 @@ Obsidian shows the vault. Only the tool checks it.
 
 Stage: report. Done by: coder.
 
-When every narrative you made is `done` and the whole-vault check is clean, go on to [Hand over and report](report.md).
+The usual sign that the model is ready is that every narrative you made is `done` and the whole-vault check is clean. You decide; then go on to [Hand over and report](report.md).
 
 ## Where next
 

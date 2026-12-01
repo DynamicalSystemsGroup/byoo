@@ -240,7 +240,7 @@ fingerprint saturday-at-the-tool-library (draft)
     addressed-by: tools-come-back-in-good-order -> sign-out-sheet [draft; told by saturday-at-the-tool-library]
 ```
 
-To see it in Obsidian, draw it into your vault and open the picture there:
+To see it in Obsidian, draw it into your vault and open the picture there (this is [what a fingerprint picture looks like](analysis.md#fingerprint-picture)):
 
 ```text
 uv run scat draw fingerprint --out fingerprint.png NARRATIVE
@@ -262,7 +262,7 @@ The first prints `changed narrative/saturday-at-the-tool-library.md`, a note tha
 second prints `attribution mode: disallowed`, then `no problems`. The stakeholder, concern and affordance pages are still stubs. That does not stop a clean check,
 and you fill them in as you code more narratives.
 
-**7. Save it.** Commit the work in your vault folder:
+**7. Save it.** Commit the work in your vault folder, now that the check ends with no errors. From here on, commit in small steps, one page or one merge at a time:
 
 ```text
 git add .

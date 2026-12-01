@@ -41,7 +41,8 @@ A page left at `stub` or `draft` does not stop a clean check, because an unfinis
 
 ### Commit and push
 
-Your vault is a git repository, and it is private. Save the work as a commit, then push it:
+Your vault is a git repository, and it is private. Save the work in small commits, one page or one merge at a time, each
+after the check ends with no errors, then push:
 
 ```text
 git status
@@ -50,7 +51,7 @@ git commit -m "Code the notes from my first session"
 git push
 ```
 
-`git status` shows what the commit will hold. `git add .` stages every change git does not ignore, including a drawing such as `fingerprint.png`; to leave a file out, name the files you want or list it in `.gitignore`. Commit when the whole-vault check ends with zero errors. If `git status` says there is nothing to commit, go on to `git push`, or to the lock below.
+`git status` shows what the commit will hold. `git add .` stages every change git does not ignore, including a drawing such as `fingerprint.png`; to leave a file out, name the files you want or list it in `.gitignore`. If `git status` says there is nothing to commit, go on to `git push`, or to the lock below.
 
 ### Lock a version
 
@@ -68,11 +69,13 @@ The tag name is yours to choose, and any name that is not already a tag will do.
 ```text
 $ git rev-parse v1^{commit}
 31da04dc8bf6416a2328384572727a044a58fbf1
-$ git ls-remote --tags origin v1
+$ git ls-remote --tags origin v1 'v1^{}'
 31da04dc8bf6416a2328384572727a044a58fbf1	refs/tags/v1
 ```
 
-The two hashes match when the tag you pushed is the tag you locked. `git show --stat v1` shows that commit's message and files.
+A tag made with `git tag` prints one line. A tag made in GitHub Desktop prints two: the tag itself, then the commit on
+the line that ends `v1^{}`. The last line is the commit. It matches the first hash when the tag you pushed is the tag
+you locked. `git show --stat v1` shows that commit's message and files.
 
 ## Where next
 

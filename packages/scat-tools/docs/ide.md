@@ -35,15 +35,15 @@ Stage: code. Done by: coder.
 
 Run `uv run scat check` in the vault. The tool, not the model, decides whether the vault conforms; you own the
 interpretation. Nothing stops the assistant writing what only you or the tool should write, such as `status: done`, so
-read `git diff` before every commit.
+read `git diff` before every commit. Commit in small steps, one page or one merge at a time, after the check has no errors.
 
 ## The stage on this path
 
 Stage: code. Done by: coder.
 
 The project is in one stage at a time, recorded in `lifecycle.toml`; a command the stage does not offer is refused.
-`uv run scat which-stage` shows it and `uv run scat guide code` prints this stage's guide. When the coding is done, you
-move on:
+`uv run scat which-stage` shows it and `uv run scat guide code` prints this stage's guide. The usual sign that the coding is done is that every narrative is `done` and the check has no errors; you
+decide, and then move on:
 
 ```text
 uv run scat set-stage --to synthesise --by "Your Name"

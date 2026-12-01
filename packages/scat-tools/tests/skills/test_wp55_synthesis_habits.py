@@ -58,3 +58,9 @@ def test_the_prompt_and_the_skill_ask_for_review_one_node_type_at_a_time():
     assert "one node type at a time" in flat(prompts.LOOK_FOR_DUPLICATES)
     assert "one node type at a time" in skill_section()
     assert "`node_type` and `node`" in skill_section()
+
+
+@pytest.mark.parametrize("habit", HABITS)
+def test_the_docs_page_names_the_habit(habit):
+    page = (ROOT / "docs" / "synthesis.md").read_text(encoding="utf-8")
+    assert HABITS[habit] in flat(page)

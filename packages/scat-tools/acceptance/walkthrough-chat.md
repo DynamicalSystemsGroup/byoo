@@ -20,8 +20,8 @@ new finding; once it is, it is.
 2. The command to run the notebook is in [analysis](../docs/analysis.md#the-notebook). The chat path does not use the
    notebook; it matters on the manual path (J9).
 3. The solo trial has a section of its own: [The solo trial](../docs/getting-started.md#the-solo-trial) (J2).
-4. [See which commit a tag pins](../docs/coding.md#see-which-commit-a-tag-pins) uses `git rev-parse v1^{commit}`,
-   `git show --stat v1` and `git ls-remote --tags origin v1`, all terminal commands; on the chat path read the commit
+4. [See which commit a tag pins](../docs/report.md#see-which-commit-a-tag-pins) uses `git rev-parse v1^{commit}`,
+   `git show --stat v1` and `git ls-remote --tags origin v1 'v1^{}'`, all terminal commands; on the chat path read the commit
    from the release on github.com (J10 step 4).
 5. The no-terminal route is [Your vault with no
    terminal](../docs/chat-path.md#your-vault-with-no-terminal-github-desktop): clone, remove the example, commit and push
@@ -273,7 +273,7 @@ release, licence and rights answers.
    that the model is finished. On github.com, open your repository, choose **Releases**, then **Draft a new release**,
    type a tag name such as `v1`, create the new tag, add a title and choose **Publish release**.
    Note the commit the release page shows for the tag, if it shows one. With a terminal at hand, the commands in [See
-   which commit a tag pins](../docs/coding.md#see-which-commit-a-tag-pins) give it (docs fix 4).
+   which commit a tag pins](../docs/report.md#see-which-commit-a-tag-pins) give it (docs fix 4).
 5. Hand it over to the recipient the case names.
 6. Choose **Stop** in SCAT Chat's menu, then clean up the chat platform as [Clean up](../docs/chat-path.md#clean-up)
    says (delete the server entry; the rest is optional). Under a strict data policy, run [Leave
