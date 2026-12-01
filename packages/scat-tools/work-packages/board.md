@@ -63,7 +63,7 @@ Kept current by the PM. Units: one tight scope and one set of files each. Points
 | WP51 | UA-A by role through the interfaces: three rounds, three fix rounds (D-250, D-251) | accepted (D-274) | `WP51.md` |
 | WP53 | SCATLAB keeps its key until the person resets it (D-257, under D-242 and D-254) | accepted (D-258) | `WP53.md` |
 | WP54 | A result the assistant reports is a result a tool returned (D-279, D-280) | accepted (D-281); merged into `dev` (df7c473) | `WP54.md` |
-| WP55 | What the chief engineer's test asks for before release (D-281, D-282) | all units merged into `dev` (iterations 82 to 84: 47 est, 52 realized); `check_metrics.py --accept WP55` passes; waits for the ACE's acceptance | `WP55.md` |
+| WP55 | What the chief engineer's test asks for before release (D-281, D-282) | all units merged into `dev` (iterations 82 to 84: 47 est, 52 realized); `check_metrics.py --accept WP55` passes; accepted by the ACE (D-284) | `WP55.md` |
 | WP29 | Design: the lifecycle model and its instance (depends on RS5; his gate) | accepted (D-186, D-187); model locked; `contracts/lifecycle.md` | `WP29.md` |
 | WP30 | Implementation: tools and skills organised and constrained by stage (depends on WP29, WP28) | accepted (D-255) | `WP30.md` |
 | WP31 | The assistant's habits, stage by stage (A22 to A28), asking the person through the chat (Amendment 1; D-270) | accepted (D-271) | `WP31.md` |

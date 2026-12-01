@@ -4409,3 +4409,23 @@ writes nothing outside its folder.
 
 Next, in order (D-282 point 10): the template's pin and skill copy, the docs tests' template commit, the release flip
 rebased on `dev`, the evidence stamps, the sign-off page.
+
+## D-285 | 2026-12-01 | The release candidate: the flip is on `dev`; the evidence is stamped; the sign-off page (the ACE)
+
+The release flip is rebased on the accepted `dev` and landed last (9f43a30): public content names `main`, the
+pre-release banner goes, Pages deploys from `main`, the image publishes from the tag. Two pages conflicted with WP55's
+edits; WP55's text was kept and the flip's branch names reapplied. On 9f43a30: the full suite, 5,364 passed and 26
+skipped; lint, format, the lock check and the strict docs build clean; CI green. The template's `dev` is 5033afe: it
+pins tools e6a6647 and its IDE skill carries A29; a locked sync and a whole-vault check on a fresh clone gave no
+problems; its CI is green. The docs tests clone that template commit (51b2fd2).
+
+`acceptance/release/evidence.md` and `acceptance/ua-m-checklist.md` are stamped at these commits. Two new pages:
+`acceptance/release/sign-off.md`, the one page to sign from, with the known weaknesses and what was left for later;
+and `acceptance/release/report-out.md`, what was done since the candidate he tested and why, and what was deferred and
+why. Evidence reads 22 met, 1 not met: R-15 is the chief engineer's judgement, made with the merge.
+
+Not done, because they follow the merge: the tag `v0.1.0`, the docs site on `main`, the published image, the
+template's default branch, the public smoke test.
+
+By D-253 the two release pull requests state that the ACE believes v0.1 is ready. The chief engineer's merge is the
+acceptance.
