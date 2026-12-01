@@ -4361,3 +4361,25 @@ The ACE approves `work-packages/WP55.md`. Its blast radius comes from the change
     tests' template commit, the evidence stamps, and the SCATLAB rebuild for the A29 rerun.
 
 No divergence from a recorded direction; `divergence/WP55` is set as the package's revert point.
+
+## D-283 | 2026-12-01 | From here to release, gaps are documented and not fixed (the chief engineer)
+
+The chief engineer, as WP55's last unit was being written and the release is due on 1 December (typed by the agent):
+"at this point we're more in the document gaps than try to address them. you can do very minor patch work packages if
+the solution is straightforward or you are cleaning up ripples from your recent edits but anything you cannot resolve
+easily through reverting or minor revision just gets documented as gap for after the first release".
+
+What this sets for the rest of the run:
+
+- A finding made from here on is fixed only when the fix is straightforward, or when it is a ripple of an edit made
+  in WP54 or WP55. Such a fix is a very small patch package, a revert, or a minor revision.
+- Anything else is written down as a gap for after v0.1: an issue, and a line on the sign-off page under known
+  weaknesses. It does not hold the release.
+- WP55 finishes as scoped. A unit of it that cannot be closed by a minor revision is reverted or narrowed, and what
+  is left out is recorded as a gap.
+
+He also asked that the invented-results rerun (A29) on the chat path be made in a clean chat, not in the chat that
+holds the work of his test, while the vault stays the populated one. Each run uses a new chat with the saved agent.
+
+On the same evening the server was rebuilt from `dev` and started from the menu-bar app with him present; an existing
+chat and a new chat each reached it with no key entered again.
