@@ -98,56 +98,6 @@ file you mean to commit, type a summary such as `Code the notes from my first se
 **Push origin**. GitHub Desktop shows new changes only after you bring it to the front or reopen the **Changes** tab. A
 move to another stage shows as a changed `lifecycle.toml`: commit it by itself. The assistant does not commit or push.
 
-## Worked example: Claude
-
-Stage: plan. Done by: setup person.
-
-Claude in the browser (claude.ai) is one example; another chat that meets the needs above works the same way. Every
-Claude plan can add a connector and a skill. On Free, Pro and Max you add them yourself; on Team and Enterprise an
-owner adds the connector and turns on what skills need (below).
-
-The connector's address is public during a chat run, and only the key lets a request through. The address and the key
-stay the same from one chat run to the next, so you add the connector once.
-
-Come back here when the dot is green.
-
-**Add the connector, once.** Claude cannot edit a connector. If you reset the key, remove the connector (**Plugins**,
-choose it, the three dots, **Remove**) and add it again with the new key; a connector you add again is not in the
-chats you started before, so start a new chat.
-
-6. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your clipboard.
-7. **In Claude:** click **Plugins** in the left sidebar, then **Add**, then **Add custom connector**. Give it a short name in lower case,
-    such as `scat`, paste the address as the **MCP server URL**, and click **Continue**.
-8. **In Claude:** under **Authentication**, choose **No sign-in**. Claude may warn that the server required sign-in:
-    that is expected, because the key goes in a header.
-9. **In the menu bar:** click the dot, then **Copy key**.
-10. **In Claude:** under **Request headers**, click **Add header**, choose `x-api-key`, and paste the key alone into
-    **Value**.
-11. **In Claude:** click **Add**. SCAT shows as **Connected**, with its tools listed.
-12. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
-
-**Load the rules, once.** Claude takes a skill as a zip of its folder.
-
-13. **In a web browser:** open
-    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md> and save it
-    as `SKILL.md` into a new folder named `scat-coding`.
-14. **In Finder:** right-click the `scat-coding` folder and choose **Compress**.
-15. **In Claude:** click **Plugins**, then **Add**, then **Upload plugin**; choose `scat-coding.zip`, then **Upload**.
-    Claude lists the plugin **Scat coding**.
-
-Skills need code execution. On Free, Pro and Max, switch on **Run code in the cloud** under **Settings** >
-**Capabilities** > **Code execution and file creation**. On Team and Enterprise an owner switches it on under
-**Organization settings** > **Plugins & skills** > **Policy**; on Enterprise the owner also switches on **Skills**
-there.
-
-**Start a chat and check.**
-
-16. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **scat** on.
-17. **In Claude:** type `Run the SCAT check on my vault and tell me what it says.` and send it. The check decides, not
-    the model.
-
-From here, [Use](#use) shows the coding loop. The connector stays; it only works while SCATLAB runs.
-
 ## Install once
 
 Stage: plan. Done by: setup person.
@@ -166,12 +116,12 @@ sh deploy/build-app.sh
 
 The app lands in `deploy/build/SCATLAB.app`.
 
-18. **In Finder:** open `deploy/build/SCATLAB.app` and choose **Move to Applications**. If it cannot move itself, drag it into
+6. **In Finder:** open `deploy/build/SCATLAB.app` and choose **Move to Applications**. If it cannot move itself, drag it into
     Applications.
 
 SCATLAB is not signed with an Apple developer certificate, so macOS stops it the first time.
 
-19. **In Finder:** right-click (or Control-click) SCATLAB, choose **Open**, and choose **Open** again. If there is no
+7. **In Finder:** right-click (or Control-click) SCATLAB, choose **Open**, and choose **Open** again. If there is no
     **Open** button, use **Open Anyway** under System Settings > Privacy and Security.
 
 ### A container runtime: Colima
@@ -180,15 +130,15 @@ This page uses Colima, the default. If Docker Desktop is already installed and C
 Desktop instead: open it and wait until it says it is running before each chat run, and skip the rest of this section.
 If both are installed, SCATLAB uses Colima. SCATLAB starts Colima itself.
 
-20. **In a terminal:** with Homebrew installed (<https://brew.sh>), run `brew install colima docker`, then
+8. **In a terminal:** with Homebrew installed (<https://brew.sh>), run `brew install colima docker`, then
     `colima version`. You should see a version number.
 
 ### Tailscale
 
 Tailscale makes the public address. SCATLAB needs the app and its command line tool.
 
-21. **In Tailscale:** install the app from <https://tailscale.com/download>, open it and sign in.
-22. **In Tailscale:** in the menu bar icon's menu, choose the item that installs the command line tool.
+9. **In Tailscale:** install the app from <https://tailscale.com/download>, open it and sign in.
+10. **In Tailscale:** in the menu bar icon's menu, choose the item that installs the command line tool.
 
 ### Two settings in your Tailscale account
 
@@ -200,10 +150,10 @@ SCATLAB never changes these. If one is missing, it stops, says which, and offers
 
 To see the Mac's current name and change it:
 
-23. **In Tailscale:** click the menu bar icon; the Mac's name is shown next to **This device**.
-24. **In a web browser:** open <https://login.tailscale.com/admin/machines> and sign in. The **Machines** page lists each
+11. **In Tailscale:** click the menu bar icon; the Mac's name is shown next to **This device**.
+12. **In a web browser:** open <https://login.tailscale.com/admin/machines> and sign in. The **Machines** page lists each
     machine by name.
-25. **In a web browser:** click the three dots at the end of your Mac's row, choose **Edit machine name...**, type a name
+13. **In a web browser:** click the three dots at the end of your Mac's row, choose **Edit machine name...**, type a name
     with nothing private in it, and choose **Update name**.
 
 ## Start a session
@@ -213,18 +163,18 @@ Stage: code. Done by: coder.
 The first start on a Mac has no remembered vault, so it differs from the later ones; the steps say which. (With Docker
 Desktop, open it and wait until it says running first.)
 
-26. **In Finder:** open SCATLAB from Applications.
-27. **In SCATLAB:** at the first start on this Mac only, read the note that SCATLAB lives in the menu bar, and click
+14. **In Finder:** open SCATLAB from Applications.
+15. **In SCATLAB:** at the first start on this Mac only, read the note that SCATLAB lives in the menu bar, and click
     **OK**. The dot is grey while SCATLAB starts, green while it runs and red when there is a problem.
-28. **In SCATLAB:** at the first start, a folder picker opens: choose the folder that holds `scat.toml`. If macOS asks
+16. **In SCATLAB:** at the first start, a folder picker opens: choose the folder that holds `scat.toml`. If macOS asks
     for permission to access it, click **Allow**.
-29. **In SCATLAB:** at every later start it asks `Serve <vault>?`. Click **Use it**, or **Choose another** and choose a
+17. **In SCATLAB:** at every later start it asks `Serve <vault>?`. Click **Use it**, or **Choose another** and choose a
     different folder that holds `scat.toml`. It never serves a vault you have not just confirmed.
-30. **In SCATLAB:** wait. The first time it needs the internet to fetch the server (or to build it, which takes a few
+18. **In SCATLAB:** wait. The first time it needs the internet to fetch the server (or to build it, which takes a few
     minutes); later chat runs reuse it.
-31. **In the menu bar:** check that the dot is green. A problem shows as a red dot, a **Problem:** line in the menu and
+19. **In the menu bar:** check that the dot is green. A problem shows as a red dot, a **Problem:** line in the menu and
     one alert, "SCATLAB has a problem" (see "When something goes wrong").
-32. **In the menu bar:** click the dot to open its menu: State, Vault and Address lines, and **Copy address**,
+20. **In the menu bar:** click the dot to open its menu: State, Vault and Address lines, and **Copy address**,
     **Copy key**, **Reset key**, **Change vault** and **Stop**. It never shows the key.
 
 If your vault is in Documents, Desktop, Downloads or iCloud, SCATLAB offers to copy it to `~/SCAT/vault`. Work in the
@@ -235,12 +185,60 @@ copy and bring edits back through git.
 **Change vault** stops the server and starts it again with the folder picker. The key and the address stay the same,
 so the chat needs nothing.
 
-33. **In the menu bar:** click the dot, then **Change vault**.
-34. **In SCATLAB:** choose the folder that holds `scat.toml`.
-35. **In the menu bar:** check that the dot is green.
+21. **In the menu bar:** click the dot, then **Change vault**.
+22. **In SCATLAB:** choose the folder that holds `scat.toml`.
+23. **In the menu bar:** check that the dot is green.
 
 If the stop inside Change vault could not be confirmed, the dot turns red and the alert says "Stopped, but I could not
 confirm:" and what. Choose **Stop** in the menu to try again (see "Stop").
+
+## Worked example: Claude
+
+Stage: plan. Done by: setup person.
+
+Claude in the browser (claude.ai) is one example; another chat that meets the needs above works the same way. Every
+Claude plan can add a connector and a skill. On Free, Pro and Max you add them yourself; on Team and Enterprise an
+owner adds the connector and turns on what skills need (below).
+
+The connector's address is public during a chat run, and only the key lets a request through. The address and the key
+stay the same from one chat run to the next, so you add the connector once.
+
+**Add the connector, once.** Claude cannot edit a connector. If you reset the key, remove the connector (**Plugins**,
+choose it, the three dots, **Remove**) and add it again with the new key; a connector you add again is not in the
+chats you started before, so start a new chat.
+
+24. **In the menu bar:** click the dot, then **Copy address**. The address, which ends in `/mcp`, is on your clipboard.
+25. **In Claude:** click **Plugins** in the left sidebar, then **Add**, then **Add custom connector**. Give it a short name in lower case,
+    such as `scat`, paste the address as the **MCP server URL**, and click **Continue**.
+26. **In Claude:** under **Authentication**, choose **No sign-in**. Claude may warn that the server required sign-in:
+    that is expected, because the key goes in a header.
+27. **In the menu bar:** click the dot, then **Copy key**.
+28. **In Claude:** under **Request headers**, click **Add header**, choose `x-api-key`, and paste the key alone into
+    **Value**.
+29. **In Claude:** click **Add**. SCAT shows as **Connected**, with its tools listed.
+30. **In any app:** copy a word from anywhere, so your clipboard no longer holds the key.
+
+**Load the rules, once.** Claude takes a skill as a zip of its folder.
+
+31. **In a web browser:** open
+    <https://raw.githubusercontent.com/DynamicalSystemsGroup/scat-tools/dev/skills/scat-coding/SKILL.md> and save it
+    as `SKILL.md` into a new folder named `scat-coding`.
+32. **In Finder:** right-click the `scat-coding` folder and choose **Compress**.
+33. **In Claude:** click **Plugins**, then **Add**, then **Upload plugin**; choose `scat-coding.zip`, then **Upload**.
+    Claude lists the plugin **Scat coding**.
+
+Skills need code execution. On Free, Pro and Max, switch on **Run code in the cloud** under **Settings** >
+**Capabilities** > **Code execution and file creation**. On Team and Enterprise an owner switches it on under
+**Organization settings** > **Plugins & skills** > **Policy**; on Enterprise the owner also switches on **Skills**
+there.
+
+**Start a chat and check.**
+
+34. **In Claude:** start a new chat, click **+** at the lower left, choose **Plugins**, and switch **scat** on.
+35. **In Claude:** type `Run the SCAT check on my vault and tell me what it says.` and send it. The check decides, not
+    the model.
+
+From here, [Use](#use) shows the coding loop. The connector stays; it only works while SCATLAB runs.
 
 ## Connect the chat
 
@@ -277,7 +275,7 @@ session key".
 Stage: plan. Done by: setup person.
 
 A **saved agent** is the chat's feature that keeps an assistant set up for a purpose (its instructions, skills and
-tools), so a new chat starts from it. The skill carries the assistant's rules from `skills/scat-coding/SKILL.md`. You
+tools) for reuse: you select it in each new chat. The skill carries the assistant's rules from `skills/scat-coding/SKILL.md`. You
 do this once; it stays in the chat after Stop (see "Clean up"). This example uses inference.coop's chat, which has
 Skills and an Agent Builder.
 
