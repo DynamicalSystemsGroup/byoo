@@ -4288,3 +4288,76 @@ force; each edit is one line or one list. The alternative, placing the rule in a
 still needs two of the three files and puts the rule where it does not belong. No operation, field or record is added.
 Because `prompts.py` is under `src/`, the template's pin moves when the branch lands, which the ACE does after the chief
 engineer's test. His word, "keep it purposeful and blast radius small", is kept: nothing beyond these is touched.
+
+## D-281 | 2026-11-30 | The chief engineer's own test is done; he rules on its findings; WP54 is accepted and lands
+
+The chief engineer ran his own test (UA-M) on the chat path: SCATLAB on his machine, a chat assistant connected to it,
+Obsidian, GitHub Desktop and the docs site; one private vault, six narratives, every stage from plan to report. He
+directed the work and watched it; the ACE acted as the coder at his word. `acceptance/ua-m-dispositions.md` holds one
+row per finding and what the test did not cover.
+
+Rulings made during the test (typed by the agent):
+
+- On a tool result the assistant reported without making the call: "let's treat the fabricated tool result as major,
+  fix first." (D-279.)
+- On example pictures: "i think we should have an example anywhere we're saying it generates a picture."
+- On when to commit: "let's add to the minor edits providing explicit guidance in SHOULD deontic on when to commit in
+  order to produce a useful git history. this is living work so we generally want granular commits." and "we want
+  small legible diffs". Later: "i agree the commit guidance needs to land in 0.1".
+- On a picture-only result: "plot bug we can live without fixing ... i am okay with logging a bug issue and handling
+  it later if you cannot define an easy patch". (Issue 20.)
+- On a layer between narrative-coded and synthesised nodes: "we will not change this for 0.1 but we should log an
+  issue to investigate". Later, after four layers had been consolidated by merge and rename: "i think we have a pretty
+  strong case for v0.2 having an ontology change to put the narrative to narrative specific concepts to the cluster
+  concepts. the rewriting is cognitively and computationally expensive and knowledge graphs would handle this pretty
+  natively, and provide explicit traceability back to narratives to boot. i want us to capture these learnings but
+  we're not going to try to make an ontology change before this first release". (Issue 21.)
+- On the stages: "exactly why you need a seperate synthesis step. i think we're further reinforcing the need for
+  explicit stages with different skills, tools, and normative guidance".
+
+At the end of the test the ACE put the dispositions to him as a set: four findings to fix before release as major (no
+view across narratives in the synthesise stage; `review` cut off in a chat and not narrowable; no guidance of its own
+for synthesis; the docs' tag check failing for a tag made in GitHub Desktop), a batch of wording fixes before release,
+the rest as issues after v0.1, and the known weaknesses for the sign-off page. He answered (typed by the agent): "Yes,
+as proposed".
+
+WP54. The ACE accepts WP54 on its own verification (the diff inside the blast radius, no attribution, the sync check,
+the full suite: 5,270 passed, 25 skipped) and after one fix: the rerun record's line naming the testing machine's own
+plugins now says only that the harness loaded additional context. `check_metrics.py --accept WP54` passes. The PM
+merged it into `dev` with a merge commit (df7c473); CI and Pages are green on that head. Not yet done: the rerun of the
+two-step request on the model that failed in his test, which waits for SCATLAB to be rebuilt from `dev`.
+
+Found while landing it: the Image workflow has been red on `dev` since 61806bc (29 November). The image test runs with
+the standard library only, and a fixture in `tests/conftest.py` imports the package. The ACE's re-verification of the
+candidate on 30 November read CI and Pages and missed it. It is a defect against R-20's release build and is fixed
+first in the next package (D-282).
+
+Issues opened for the findings ruled as later: 23 to 29. Issues 20 and 21 carry the test's evidence.
+
+## D-282 | 2026-11-30 | WP55 approved: the fixes his test asks for before release (the ACE)
+
+The ACE approves `work-packages/WP55.md`. Its blast radius comes from the change consultant's impact map
+(`work-packages/impact/WP55.md`), which corrected the ACE's first list. The ACE's calls on the map's points:
+
+1. The synthesise stage gains four views (`fingerprint`, `edge_table`, `layered`, `trace`) and their drawings.
+   `recurrence`, `evidence` and `review` are offered there already. `attribution` is left as it is.
+2. The word caps on a stage guide (400) and on the synthesis page (600) are not raised. The guidance is made to fit;
+   what does not fit the guide goes in the skill and the page.
+3. No new assistant rule. Commit guidance is plain words in the docs (D-139 forbids upper-case SHOULD there) and
+   SHOULD rules in a hand-written section of the skill, which is what he asked for ("in SHOULD deontic").
+4. "The coder's statement" is removed from the lifecycle's work line for the report stage and from the report guide.
+   No page defines it, and defining it would add a page and a term.
+5. The cap warning is left alone: it already says a cap is a planning figure. The finding is accepted.
+6. Pictures: one example for each kind of drawing, and every sentence that says a command draws a picture shows one
+   or links to it. This is how "an example anywhere we're saying it generates a picture" is met without a picture
+   file per page.
+7. A narrowed `review` reuses the document's existing optional keys; with no argument the document is byte-identical,
+   so the golden hashes hold and the schema version does not move.
+8. The docs state that applying a merge or rename, and writing a picture file, are done in Terminal. MISSION G14 says
+   the chat path needs no terminal. The mission is not edited: the gap is issue 29 and goes on the sign-off page as a
+   known weakness against G14, for the chief engineer's judgement.
+9. The Image workflow defect (D-281) is the package's first unit.
+10. Order: WP55 on `dev`, then the release flip rebased on it, then the template's pin and skill copy, the docs
+    tests' template commit, the evidence stamps, and the SCATLAB rebuild for the A29 rerun.
+
+No divergence from a recorded direction; `divergence/WP55` is set as the package's revert point.
