@@ -30,8 +30,8 @@ to paste (the assistant may not write narrative text, A8), so each page holds on
    the first tool result), so no run through it was usable. The desktop app's bundled CLI 2.1.331 was used instead; the
    flags are the same. The failed attempts were smoke tests, not counted.
 2. Stdin was closed for the CLI (it hung waiting on it otherwise).
-3. The system context was not the branch skill alone. The CLI loaded the person's own user settings: their 15 plugins
-   and a SessionStart hook, which injected its "superpowers" context text alongside the branch-head skill. No Skill
+3. The system context was not the branch skill alone. The harness loaded additional context beyond the skill, from
+   the testing machine's own settings, alongside the branch-head skill. No Skill
    tool was available (`--tools ""`), so the skill reached the model only as the appended system prompt. The MCP
    server's own prompts and instructions were also present. The working folder was outside the repository, with no
    project instructions. Nothing else was isolated.
