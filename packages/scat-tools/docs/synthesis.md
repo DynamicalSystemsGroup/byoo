@@ -42,7 +42,7 @@ The usual sign to move the project here is that every narrative is coded and the
 uv run scat set-stage --to synthesise --by "Your Name"
 ```
 
-Merging, renaming and writing a picture file are done with a command in Terminal, in the vault folder; a chat cannot do them. For the example:
+Merging, renaming and writing a [picture](analysis.md#layered-picture) file are done with a command in Terminal, in the vault folder; a chat cannot do them. For the example:
 
 ```text
 uv run scat where-used cracked-saw-guard

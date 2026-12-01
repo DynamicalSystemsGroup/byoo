@@ -39,7 +39,7 @@ model that cannot see the picture can read the same drawing as a table or as SVG
 ## An AI chatbot
 
 - **Pros:** you code in a chat window (setting up, in [Install once](chat-path.md#install-once), uses a terminal, and
-  so do a merge, a rename and a picture file); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
+  so do a merge, a rename and a [picture](analysis.md#fingerprint-picture) file); the assistant drafts, proposes links and records edges for you; the server holds the rules, as above.
 - **Cons:** a technical helper sets the chat path up once (Terminal, Colima, Tailscale, building SCATLAB) and the
   organiser works from there; what you share in the chat, such as field notes and narrative text, goes to the chat's provider, so your
   data policy has to allow it; the server's

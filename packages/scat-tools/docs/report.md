@@ -51,7 +51,7 @@ git commit -m "Code the notes from my first session"
 git push
 ```
 
-`git status` shows what the commit will hold. `git add .` stages every change git does not ignore, including a drawing such as `fingerprint.png`; to leave a file out, name the files you want or list it in `.gitignore`. If `git status` says there is nothing to commit, go on to `git push`, or to the lock below.
+`git status` shows what the commit will hold. `git add .` stages every change git does not ignore, including a drawing such as `fingerprint.png`. For one page at a time, name it instead (`git add concern/unsafe-equipment.md`), or list a file in `.gitignore`. If `git status` says there is nothing to commit, go on to `git push`, or to the lock below.
 
 ### Lock a version
 
@@ -73,9 +73,15 @@ $ git ls-remote --tags origin v1 'v1^{}'
 31da04dc8bf6416a2328384572727a044a58fbf1	refs/tags/v1
 ```
 
-A tag made with `git tag` prints one line. A tag made in GitHub Desktop prints two: the tag itself, then the commit on
-the line that ends `v1^{}`. The last line is the commit. It matches the first hash when the tag you pushed is the tag
-you locked. `git show --stat v1` shows that commit's message and files.
+```text
+$ git ls-remote --tags origin v1 'v1^{}'
+<hash of the tag itself>	refs/tags/v1
+<hash of the commit>	refs/tags/v1^{}     <- compare this one
+```
+
+A tag made with `git tag` prints one line. A tag made in GitHub Desktop (an annotated tag) prints two, as in the second block: the tag
+itself, then the commit on the line that ends `v1^{}`. The last line is the one to compare. It matches the hash `git
+rev-parse v1^{commit}` printed when the tag you pushed is the tag you locked. `git show --stat v1` shows that commit's message and files.
 
 ## Where next
 

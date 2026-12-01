@@ -246,7 +246,7 @@ To see it in Obsidian, draw it into your vault and open the picture there (this 
 uv run scat draw fingerprint --out fingerprint.png NARRATIVE
 ```
 
-It prints `created fingerprint.png`. In Obsidian, open `fingerprint.png` from the file list. The narrative page's
+It prints `created fingerprint.png`, the [picture](analysis.md#fingerprint-picture) file. In Obsidian, open `fingerprint.png` from the file list. The narrative page's
 Outgoing links panel shows the same nodes as a list. A dashed line in the picture would be a pair of nodes the account links with no row joining them; this
 narrative has none.
 

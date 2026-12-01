@@ -21,7 +21,9 @@ NAMES_A_DRAWING_CALL = re.compile(r"scat draw|`draw\.\w+|\.save\(")
 SAYS_DRAWS_IN_WORDS = re.compile(
     r"\bdraws?\b[^.]{0,60}\b(picture|drawing|image|plot|png|svg)\b"
     r"|\bwrites? (a|the|an|each)\b[^.]{0,30}\b(picture|drawing|image|png|svg)\b"
-    r"|\bplots?\b[^.]{0,40}\b(png|svg)\b",
+    r"|\bplots?\b[^.]{0,40}\b(png|svg)\b"
+    r"|\bpicture files?\b"
+    r"|\bcreated\b[^.]{0,60}\.(png|svg)\b",
     re.IGNORECASE,
 )
 
@@ -106,3 +108,15 @@ def test_the_rule_sees_a_sentence_without_the_picture():
     sentence = "Run `uv run scat draw layered --out layered.png` to write the picture."
     assert SAYS_DRAWS.search(sentence) and not CARRIES.search(sentence)
     assert CARRIES.search("Run `scat draw layered` ([picture](analysis.md#layered-picture)).")
+
+
+@pytest.mark.parametrize(
+    "sentence",
+    [
+        "A merge, a rename and a picture file take a command in Terminal.",
+        "A picture file is written with a command in Terminal.",
+        "It prints `created fingerprint.png`.",
+    ],
+)
+def test_the_rule_sees_the_forms_that_name_a_picture_file(sentence):
+    assert SAYS_DRAWS.search(sentence) and not CARRIES.search(sentence)
