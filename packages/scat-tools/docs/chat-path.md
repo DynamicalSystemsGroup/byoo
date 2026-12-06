@@ -174,14 +174,13 @@ Desktop, open it and wait until it says running first.)
 19. **In the menu bar:** check that the dot is green. A problem shows as a red dot, a **Problem:** line in the menu and
     one alert, "SCATLAB has a problem" (see "When something goes wrong").
 20. **In the menu bar:** click the dot to open its menu: State, Vault and Address lines, and **Copy address**,
-    **Copy key**, **Reset key**, **Change vault** and **Stop**. It never shows the key.
+    **Copy key**, **Reset key**, **Change vault**, **Stage** and **Stop**. It never shows the key.
 
 If your vault is in Documents, Desktop, Downloads or iCloud, SCATLAB offers to copy it to `~/SCAT/vault`. Work in the
 copy and bring edits back through git.
 
-After the vault, SCATLAB asks how it will be used. **Code** is the coding this page describes. **Read only** serves a
-vault that is already coded for exploring, and the chat can change nothing in it (see
-[Validate a coded vault](validation.md)).
+**Stage** shows the project's stage and sets it when you choose another (see [Stages](#stages)). Nothing needs it
+set: the tools that only read answer in every stage (see [Validate a coded vault](validation.md)).
 
 ### Change vault
 
@@ -367,6 +366,7 @@ a page's status (`stub`, `draft`, `done`). Each stage offers the tools its work 
   show a question, the server asks you itself, with a yes and your name; say no, close it or leave it, and nothing
   moves. Where it cannot, the assistant asks you once in chat and signs with the name you give. It never moves the
   stage on its own.
+- **Set it yourself.** In SCATLAB's menu, **Stage** shows the stage with a tick and sets the one you choose.
 - **It is kept in the vault**, in `lifecycle.toml`, the same in every chat on this vault.
 - **Moving on.** A stage's usual condition for moving on is advice and blocks nothing: you decide when to move, and tell
   the assistant which stage to move to. A call the stage does not offer changes nothing, and the assistant says so.

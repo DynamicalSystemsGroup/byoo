@@ -18,10 +18,10 @@ Take them in this order.
    did not say in words. Follow the link to the account and read it there.
 2. **Read the built report site.** Each section asks a question, shows its plots and gives the author's readings under
    them. A reading is the author's interpretation of a plot.
-3. **Ask questions in a chat, through SCATLAB.** At the start SCATLAB asks how the vault will be used: choose
-   **Read only**. The chat can then explore the vault and can change nothing in it. On a vault that is served for
-   coding, the organiser sets the stage to validate instead ([Stages](chat-path.md#stages)). The chat is connected as
-   [The chat path](chat-path.md) says.
+3. **Ask questions in a chat, through SCATLAB.** The chat is connected as [The chat path](chat-path.md) says. The
+   reading tools below answer in every stage, so nothing has to be set first. Setting the stage to validate, in
+   SCATLAB's **Stage** menu, leaves the chat the reading tools and the check, and nothing that changes a page
+   ([Stages](chat-path.md#stages)).
 
 ## The eight tools
 

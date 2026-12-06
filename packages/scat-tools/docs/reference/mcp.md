@@ -59,7 +59,7 @@ Every tool's description ends with the stages that offer it, for example `Stages
 
 ## Reading tools
 
-Eight tools explore a coded vault and change nothing. They are offered in the `analyse`, `report` and `validate` stages. Each answers in text a chat can show as it is, not in a document; a refusal for the stage is the refusal document, as for every other tool. [Validate a coded vault](../validation.md) says how a reader uses them.
+Eight tools explore a coded vault and change nothing. They are offered in every stage, and in a vault with no stage recorded. Each answers in text a chat can show as it is, not in a document. [Validate a coded vault](../validation.md) says how a reader uses them.
 
 | Tool | What it does |
 |---|---|

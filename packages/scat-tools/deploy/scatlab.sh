@@ -461,21 +461,6 @@ Make the copy now?" "Copy" "Cancel")
     printf '%s\n' "$VAULT" >"$STATE/vault"
 }
 
-step_mode() { # how the vault is served: for coding (the default), or for reading only
-    MODE=code
-    if [ "$UI" = plain ]; then
-        [ "$(plain_answer_env MODE)" = read ] && MODE=read
-    else
-        ans=$(ui_choice MODE "How will this vault be used?
-
-Code: the chat can help code narratives and can write to the vault through the tool.
-
-Read only: the chat can explore a vault that is already coded. Nothing in the vault can be changed." "Code" "Read only")
-        [ "$ans" = "Read only" ] && MODE=read
-    fi
-    printf '%s\n' "$MODE" >"$STATE/mode"
-}
-
 src_tag() { # a tag that changes when the source changes (the image runs as any user: --user is set at run time)
     st_hash=$(
         cd "$CTX" || exit 1
@@ -521,17 +506,10 @@ Check that you are online, then choose Stop in the SCATLAB menu, then open SCATL
 
 run_container() { # the server, with the key in the keychain now, on stdin only
     "$DOCKER" rm -f "$CONTAINER" >/dev/null 2>&1
-    mode=${MODE:-$(cat "$STATE/mode" 2>/dev/null)}
-    mount="$VAULT:/vault"
-    [ "$mode" = read ] && mount="$VAULT:/vault:ro" # a reader's server cannot write the vault at all
-    {
-        printf 'SCAT_MCP_KEY=%s\n' "$(key_get)"
-        [ "$mode" = read ] && printf 'SCAT_MCP_MODE=read\n'
-        :
-    } |
+    printf 'SCAT_MCP_KEY=%s\n' "$(key_get)" |
         "$DOCKER" run -d --name "$CONTAINER" --read-only --tmpfs /tmp --user "$HOST_UID:$HOST_GID" \
         --security-opt no-new-privileges --cap-drop ALL \
-        -p "127.0.0.1:$PORT:8765" -v "$mount" --env-file /dev/stdin "$TAG" >/dev/null 2>"$STATE/run.log" ||
+        -p "127.0.0.1:$PORT:8765" -v "$VAULT:/vault" --env-file /dev/stdin "$TAG" >/dev/null 2>"$STATE/run.log" ||
         die "The server would not start: $(tail -n 3 "$STATE/run.log" | tr '\n' ' ')
 Make sure no other SCATLAB is open and port $PORT is free, then choose Stop in the SCATLAB menu, then open SCATLAB again."
 }
@@ -630,7 +608,6 @@ cmd_start() {
     step_tools
     retire_old
     step_vault
-    step_mode
     step_image
     step_server
     step_tunnel
@@ -646,7 +623,6 @@ $URL
 3. Choose API key as the authentication. Click Copy key in the SCATLAB menu, then paste the key in the chat. The key is never shown on screen. You do this once per chat: the key stays the same until you choose Reset key.
 
 Vault: $VAULT
-Use: $([ "$MODE" = read ] && printf 'read only' || printf 'coding')
 Your Mac stays awake while SCATLAB is open. Click Stop in its menu when you are done: that switches everything off. The key is kept, so your chats stay connected the next time."
 }
 
@@ -695,6 +671,7 @@ cmd_status() {
     fi
     if [ -n "$sp" ] || [ -n "$cm" ]; then
         if [ -f "$STATE/session" ] && [ -f "$STATE/session.txt" ]; then
+            stage_note
             printf 'SCATLAB is running at %s\n' "$(cat "$STATE/session.txt")"
         else
             printf 'SCATLAB is starting.\n'
@@ -744,6 +721,34 @@ cmd_reset_key() { # a new key, replacing the kept one; the running server (if an
     ui_note "SCATLAB has a new key. Every chat you connected needs it: click Copy key in the SCATLAB menu, then paste it into that chat's server entry (the old key no longer works). A chat where you re-add the connector needs a new conversation."
 }
 
+stage_note() { # the project's stage, read from the vault, for the menu's Stage item
+    sn_v=${VAULT:-$(cat "$STATE/vault" 2>/dev/null)}
+    sn=$(sed -n 's/^stage *= *"\([a-z]*\)".*/\1/p' "$sn_v/lifecycle.toml" 2>/dev/null | head -n 1)
+    printf '%s\n' "$sn" >"$STATE/stage.tmp" && mv -f "$STATE/stage.tmp" "$STATE/stage"
+}
+
+cmd_set_stage() { # the person chose a stage in the menu (the app leaves its name in the state folder); it is written as the project's stage
+    ss=$(plain_answer_env STAGE)
+    [ -n "$ss" ] || ss=$(cat "$STATE/stage.want" 2>/dev/null)
+    rm -f "$STATE/stage.want"
+    case "$ss" in
+    plan | capture | code | synthesise | analyse | report | validate) ;;
+    *)
+        printf 'No stage was chosen: it is one of plan, capture, code, synthesise, analyse, report, validate.\n' >&2
+        exit 2
+        ;;
+    esac
+    if [ ! -f "$STATE/session.txt" ] || ! container_running; then
+        printf 'SCATLAB is not running.\n'
+        exit 1
+    fi
+    if ! "$DOCKER" exec "$CONTAINER" python -c 'import sys; from pathlib import Path; from scat_tools.mcp_server import stage; stage.write_state(Path("/vault"), sys.argv[1], "the SCATLAB menu")' "$ss" >/dev/null 2>&1; then
+        ui_note "SCATLAB could not set the stage. Check that the vault folder can be written, then choose the stage again."
+        exit 1
+    fi
+    stage_note
+}
+
 cmd_change_vault() { # stop, then start again with the vault chooser; the key is kept, so the chats stay connected
     mkdir -p "$STATE" || exit 1
     printf '%s\n' "$$" >"$STATE/changing" # this process's pid: a marker whose process is gone is stale
@@ -763,8 +768,9 @@ copy-key) cmd_copy_key ;;
 copy-address) cmd_copy_address ;;
 reset-key) cmd_reset_key ;;
 change-vault) cmd_change_vault ;;
+set-stage) cmd_set_stage ;;
 *)
-    printf 'usage: %s start | stop | status | copy-key | copy-address | change-vault | reset-key\n' "$0" >&2
+    printf 'usage: %s start | stop | status | copy-key | copy-address | change-vault | reset-key | set-stage\n' "$0" >&2
     exit 2
     ;;
 esac
