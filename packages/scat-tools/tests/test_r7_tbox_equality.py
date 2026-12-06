@@ -113,7 +113,7 @@ def test__r7__each_field_carries_its_required_from_and_value_set(g):
                 assert (f.value_set is not None) == (one(g, fnode, "scat:valueSet") is not None)
                 seen += 1
     assert (
-        seen == 4 * 4 + 5 + 1 + 1 + 3 + 3
+        seen == 4 * 5 + 5 + 1 + 1 + 3 + 3
     )  # nodes, narrative, kind, attributed_to, contributor, link
 
 
@@ -131,19 +131,28 @@ def test__r7__status_values_in_lifecycle_order_equal_the_ttl(g):
 def test__r7__the_edge_types_equal_the_ttl(g):
     rows = q(g, "SELECT ?e ?l ?s ?v ?o WHERE { ?e a scat:EdgeType ; rdfs:label ?l ; scat:slug ?s ; "
                 "scat:verb ?v ; scat:endpointOrder ?o }")  # fmt: skip
-    want = {}
-    for r in rows:
+    want, ends = {}, {}
+    for r in rows:  # one row for each pair of node types an edge type may join
         first, second = (str(one(g, n, "scat:key")) for n in rdf_list(g, r.o))
-        want[str(r.s)] = (str(r.l), str(r.v), first, second, str(r.e).rsplit("#", 1)[1])
-    assert len(want) == 3
-    assert {
-        s: (e.label, e.verb, e.from_type, e.to_type, e.name) for s, e in TBOX.edge_types.items()
-    } == want
-    for e in TBOX.edge_types.values():
-        assert {e.from_type, e.to_type} <= set(TBOX.page_types)
-    assert set(TBOX.layers) == {
-        t for e in TBOX.edge_types.values() for t in (e.from_type, e.to_type)
+        want[str(r.s)] = (str(r.l), str(r.v), str(r.e).rsplit("#", 1)[1])
+        ends.setdefault(str(r.s), set()).add((first, second))
+    assert len(want) == 8
+    assert {s: (e.label, e.verb, e.name) for s, e in TBOX.edge_types.items()} == want
+    assert {s: set(e.ends) for s, e in TBOX.edge_types.items()} == ends
+    assert all(len(e.ends) == len(ends[s]) for s, e in TBOX.edge_types.items())
+    against = {
+        str(r.s) for r in q(g, "SELECT ?s WHERE { ?e a scat:ConflictEdgeType ; scat:slug ?s }")
     }
+    assert {s for s, e in TBOX.edge_types.items() if e.conflict} == against and len(against) == 4
+    opposes = {
+        str(r.s): str(r.t)
+        for r in q(g, "SELECT ?s ?t WHERE { ?e scat:slug ?s ; scat:opposes ?o . ?o scat:slug ?t }")
+    }
+    assert {s: e.opposes for s, e in TBOX.edge_types.items() if e.opposes} == opposes
+    assert set(opposes) == against
+    for e in TBOX.edge_types.values():
+        assert {t for pair in e.ends for t in pair} <= set(TBOX.page_types)
+    assert set(TBOX.layers) == {t for e in TBOX.edge_types.values() for pair in e.ends for t in pair}
 
 
 TERMS_THE_TTL_NO_LONGER_HOLDS = (

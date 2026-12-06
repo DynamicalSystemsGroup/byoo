@@ -8,7 +8,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs"
-STAGES = ("plan", "capture", "code", "synthesise", "analyse", "report")
+STAGES = ("plan", "capture", "code", "synthesise", "analyse", "report", "validate")
 ROLES = (
     "organiser",
     "participant liaison",
@@ -42,6 +42,7 @@ TASK_PAGES = [
     "synthesis.md",
     "analysis.md",
     "report.md",
+    "validation.md",
 ]
 
 
@@ -77,7 +78,7 @@ def test_the_header_lists_every_role_the_sections_name(name):
     assert named <= header, f"{name}: header lacks {sorted(named - header)}"
 
 
-def test_the_navigation_is_grouped_by_the_six_stages_in_order():
+def test_the_navigation_is_grouped_by_the_seven_stages_in_order():
     nav = (ROOT / "mkdocs.yml").read_text(encoding="utf-8").split("nav:\n")[1]
     groups = re.findall(r"(?m)^  - ([A-Z][a-z]+):\s*$", nav)
     assert [g.lower() for g in groups if g.lower() in STAGES] == list(STAGES)

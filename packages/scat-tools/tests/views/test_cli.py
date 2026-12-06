@@ -82,7 +82,7 @@ def test_export_edges_json_equals_to_dict(tmp_path, vault, capsys):
     out = tmp_path / "tables"
     code, text = run(capsys, ["export-edges", "--out", str(out), "--root", str(vault), "--json"])
     first = json.loads(text)
-    assert code == 0 and len(first["created"]) == 6
+    assert code == 0 and len(first["created"]) == 16
     # the same call again, through the REPL: nothing is written, and the document is the CLI's
     again = scat_tools.export_edges(out, root=vault)
     code, text = run(capsys, ["export-edges", "--out", str(out), "--root", str(vault), "--json"])

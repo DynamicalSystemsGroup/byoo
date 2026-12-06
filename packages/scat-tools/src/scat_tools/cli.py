@@ -93,7 +93,7 @@ def _parser() -> argparse.ArgumentParser:
         "which-stage",
         "Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it "
         "with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it "
-        "lists the six stages. Writes nothing.",
+        "lists the seven stages. Writes nothing.",
         "`scat_tools.which_stage()`",
     )
     p = command(
@@ -107,7 +107,7 @@ def _parser() -> argparse.ArgumentParser:
         "--to",
         required=True,
         metavar="STAGE",
-        help="the stage to move to: plan, capture, code, synthesise, analyse or report",
+        help="the stage to move to: plan, capture, code, synthesise, analyse, report or validate",
     )
     p.add_argument(
         "--by",
@@ -155,7 +155,7 @@ def _parser() -> argparse.ArgumentParser:
         "type",
         metavar="TYPE",
         help="one of: "
-        + ", ".join(f"{s} ({e.from_type} then {e.to_type})" for s, e in TBOX.edge_types.items()),
+        + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
     )
     p.add_argument("from_node", metavar="FROM", help="the name of the node at the first end")
     p.add_argument("to_node", metavar="TO", help="the name of the node at the second end")
@@ -266,7 +266,7 @@ def _parser() -> argparse.ArgumentParser:
         "type",
         metavar="TYPE",
         help="one of: "
-        + ", ".join(f"{s} ({e.from_type} then {e.to_type})" for s, e in TBOX.edge_types.items()),
+        + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
     )
     marks(p)
     p = command(
@@ -358,7 +358,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     p = command(
         "guide",
-        "Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without "
+        "Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse, report or validate), or, without "
         "STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.",
         '`scat_tools.guide()`, `scat_tools.guide("<stage>")`',
     )

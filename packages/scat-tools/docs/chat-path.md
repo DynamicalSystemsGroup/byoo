@@ -179,6 +179,10 @@ Desktop, open it and wait until it says running first.)
 If your vault is in Documents, Desktop, Downloads or iCloud, SCATLAB offers to copy it to `~/SCAT/vault`. Work in the
 copy and bring edits back through git.
 
+After the vault, SCATLAB asks how it will be used. **Code** is the coding this page describes. **Read only** serves a
+vault that is already coded for exploring, and the chat can change nothing in it (see
+[Validate a coded vault](validation.md)).
+
 ### Change vault
 
 **Change vault** stops the server and starts it again with the folder picker. The key and the address stay the same,
@@ -355,8 +359,8 @@ A broad ask gives a slow, long reply. Ask from a narrow source and say the shape
 
 ### Stages
 
-A project is in one **stage** at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's
-status (`stub`, `draft`, `done`). Each stage offers the tools its work needs.
+A project is in one **stage** at a time: plan, capture, code, synthesise, analyse, report or validate. A stage is not
+a page's status (`stub`, `draft`, `done`). Each stage offers the tools its work needs.
 
 - **Ask which stage it is.** Say "what stage are we in?" The assistant calls `which_stage`.
 - **Name a stage.** Say it plainly, for example "we are coding". The assistant calls `set_stage`. Where your chat can

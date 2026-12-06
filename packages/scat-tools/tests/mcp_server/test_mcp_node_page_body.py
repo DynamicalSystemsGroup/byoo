@@ -52,7 +52,17 @@ CALLS: list[tuple[str, dict]] = [
     ("recurrence", {}),
     ("attribution", {}),
     ("export_edges", {}),
+    ("overview", {}),
+    ("find", {"text": "ethnographers"}),
+    ("item", {"name": "ethnographers"}),
+    ("account", {"name": NARRATIVE}),
+    ("statements", {"through": "ethnographers"}),
+    ("plot", {"plot": "size"}),
+    ("follow", {"name": "ethnographers"}),
+    ("report_section", {"section": "summary"}),
 ]
+# The reading tools answer in text, not in a document.
+READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
 
 
 def _split(text: str) -> tuple[str, str]:
@@ -87,7 +97,10 @@ def run(tmp_path_factory):
         names = _tool_names(url)
         for tool, args in CALLS:
             offer(vault, tool)
-            call(url, tool, args)
+            if tool in READERS:
+                with_session(url, lambda s, tool=tool, args=args: s.call_tool(tool, args))
+            else:
+                call(url, tool, args)
     return names, before, _node_pages(vault)
 
 

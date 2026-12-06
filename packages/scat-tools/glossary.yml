@@ -84,9 +84,11 @@ entries:
   - term: edge
     section: core
     definition: >-
-      A typed connection between two nodes in neighbouring layers: `holds`, `is addressed by` or `is provided by`.
-      The three types read as "holds" (stakeholder to concern), "is addressed by" (concern to affordance) and "is
-      provided by" (affordance to technology). There is at most one edge per pair.
+      A typed connection between two nodes, of one of eight types: `holds`, `is addressed by`, `is provided by`,
+      `threatens`, `is raised by`, `is undermined by`, `reinforces` or `pulls against`. The first three join
+      neighbouring layers in favour (stakeholder to concern, concern to affordance, affordance to technology); the
+      next three join the same layers against; the last two join nodes of one type, in favour and against.
+      There is at most one edge of a type per pair.
     example: Farm irrigators *hold* guaranteed irrigation allocation.
     formal: Edge (graph theory); a 1-simplex (knowledge complex); in the TBox, Heldby, Addresses and ProvidedBy
   - term: layer
@@ -160,7 +162,7 @@ entries:
   - term: stage
     section: core
     definition: >-
-      Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report.
+      Where a project is in its lifecycle: plan, capture, code, synthesise, analyse, report or validate.
       A person decides it; the tool offers the tools that stage's work needs and refuses the rest. Not a status:
       a page changes status many times within one stage.
     example: The vault is in the code stage.

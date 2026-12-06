@@ -10,7 +10,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **concern**: What a stakeholder cares about, in the stakeholder's own words: a need, a worry or a goal.
 - **affordance**: What a technology offers that addresses a concern.
 - **technology**: A tool, device or service that provides an affordance.
-- **edge**: A typed connection between two nodes in neighbouring layers: `holds`, `is addressed by` or `is provided by`.
+- **edge**: A typed connection between two nodes, of one of eight types: `holds`, `is addressed by`, `is provided by`, `threatens`, `is raised by`, `is undermined by`, `reinforces` or `pulls against`.
 - **layer**: All the nodes of one type, in the order `stakeholder`, `concern`, `affordance`, `technology`.
 - **narrative**: One story drawn from the field notes, on one `narrative` page.
 - **synthesis**: The common patterns found across narratives, drawn out by the coder's judgement.
@@ -21,7 +21,7 @@ Each word in one sense, as the glossary fixes it. See [Coding](../coding.md).
 - **field**: One key in a page's frontmatter, such as `status` or `kind`.
 - **type**: A defined category of page, named in the page's `type` field.
 - **status**: How far a page has got: `stub` (a name), `draft` (content, incomplete) or `done` (complete and signed off by the coder).
-- **stage**: Where a project is in its lifecycle: plan, capture, code, synthesise, analyse or report.
+- **stage**: Where a project is in its lifecycle: plan, capture, code, synthesise, analyse, report or validate.
 - **transition**: A move from one stage to another, made on a person's word.
 - **organiser**: The one person accountable for the elicitation, from plan to report.
 - **actant**: A type of party that acts on a vault: the human user, the AI assistant or the CLI tools.

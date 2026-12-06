@@ -461,6 +461,21 @@ Make the copy now?" "Copy" "Cancel")
     printf '%s\n' "$VAULT" >"$STATE/vault"
 }
 
+step_mode() { # how the vault is served: for coding (the default), or for reading only
+    MODE=code
+    if [ "$UI" = plain ]; then
+        [ "$(plain_answer_env MODE)" = read ] && MODE=read
+    else
+        ans=$(ui_choice MODE "How will this vault be used?
+
+Code: the chat can help code narratives and can write to the vault through the tool.
+
+Read only: the chat can explore a vault that is already coded. Nothing in the vault can be changed." "Code" "Read only")
+        [ "$ans" = "Read only" ] && MODE=read
+    fi
+    printf '%s\n' "$MODE" >"$STATE/mode"
+}
+
 src_tag() { # a tag that changes when the source changes (the image runs as any user: --user is set at run time)
     st_hash=$(
         cd "$CTX" || exit 1
@@ -506,10 +521,17 @@ Check that you are online, then choose Stop in the SCATLAB menu, then open SCATL
 
 run_container() { # the server, with the key in the keychain now, on stdin only
     "$DOCKER" rm -f "$CONTAINER" >/dev/null 2>&1
-    printf 'SCAT_MCP_KEY=%s\n' "$(key_get)" |
+    mode=${MODE:-$(cat "$STATE/mode" 2>/dev/null)}
+    mount="$VAULT:/vault"
+    [ "$mode" = read ] && mount="$VAULT:/vault:ro" # a reader's server cannot write the vault at all
+    {
+        printf 'SCAT_MCP_KEY=%s\n' "$(key_get)"
+        [ "$mode" = read ] && printf 'SCAT_MCP_MODE=read\n'
+        :
+    } |
         "$DOCKER" run -d --name "$CONTAINER" --read-only --tmpfs /tmp --user "$HOST_UID:$HOST_GID" \
         --security-opt no-new-privileges --cap-drop ALL \
-        -p "127.0.0.1:$PORT:8765" -v "$VAULT:/vault" --env-file /dev/stdin "$TAG" >/dev/null 2>"$STATE/run.log" ||
+        -p "127.0.0.1:$PORT:8765" -v "$mount" --env-file /dev/stdin "$TAG" >/dev/null 2>"$STATE/run.log" ||
         die "The server would not start: $(tail -n 3 "$STATE/run.log" | tr '\n' ' ')
 Make sure no other SCATLAB is open and port $PORT is free, then choose Stop in the SCATLAB menu, then open SCATLAB again."
 }
@@ -608,6 +630,7 @@ cmd_start() {
     step_tools
     retire_old
     step_vault
+    step_mode
     step_image
     step_server
     step_tunnel
@@ -623,6 +646,7 @@ $URL
 3. Choose API key as the authentication. Click Copy key in the SCATLAB menu, then paste the key in the chat. The key is never shown on screen. You do this once per chat: the key stays the same until you choose Reset key.
 
 Vault: $VAULT
+Use: $([ "$MODE" = read ] && printf 'read only' || printf 'coding')
 Your Mac stays awake while SCATLAB is open. Click Stop in its menu when you are done: that switches everything off. The key is kept, so your chats stay connected the next time."
 }
 

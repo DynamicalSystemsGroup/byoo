@@ -85,13 +85,13 @@ def test_the_server_sets_stub_and_draft_and_refuses_done(tmp_path):
         assert doc["ok"] is False and doc["refused"]
 
 
-# R3: `kind` is a filter. The narrative's `kind` is read in one place.
+# R3: `kind` is a filter (marks.py); a plot prints it as a label beside a narrative's name (plots.py).
 def test_src_reads_a_narratives_kind_only_in_the_filter():
     readers = []
     for f in (ROOT / "src" / "scat_tools").rglob("*.py"):
         if re.search(r"\b(nar|narrative|n)\.kind\b", f.read_text(encoding="utf-8")):
             readers.append(f.name)
-    assert readers == ["marks.py"]
+    assert sorted(readers) == ["marks.py", "plots.py"]
 
 
 def test_the_page_contract_says_a_mark_is_a_filter():

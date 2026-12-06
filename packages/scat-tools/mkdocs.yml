@@ -68,6 +68,8 @@ nav:
       - Analysis: analysis.md
   - Report:
       - Hand over and report: report.md
+  - Validate:
+      - Validate a coded vault: validation.md
   - Reference:
       - Python API: reference/api.md
       - CLI: reference/cli.md

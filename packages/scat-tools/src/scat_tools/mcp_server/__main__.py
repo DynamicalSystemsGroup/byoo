@@ -18,6 +18,18 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--vault", default=os.environ.get("SCAT_VAULT"), help="the vault folder (env SCAT_VAULT)"
     )
+    ap.add_argument(
+        "--read",
+        action="store_true",
+        default=os.environ.get("SCAT_MCP_MODE") == "read",
+        help="serve the vault for reading only: the tools explore a coded vault and none changes it "
+        "(env SCAT_MCP_MODE=read)",
+    )
+    ap.add_argument(
+        "--outline",
+        default=os.environ.get("SCAT_OUTLINE"),
+        help="with --read: the report outline, a path in the vault (default: the only views/*/report.yaml)",
+    )
     ap.add_argument("--stdio", action="store_true", help="serve over stdio (no key)")
     ap.add_argument("--host", default="127.0.0.1", help="HTTP host (default: %(default)s)")
     ap.add_argument("--port", type=int, default=8765, help="HTTP port (default: %(default)s)")
@@ -39,14 +51,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"scat-mcp: {why}", file=sys.stderr)
             return 2
     try:
-        from scat_tools.mcp_server.server import build
+        if a.read:
+            from scat_tools.mcp_server.reader import build as build_reader
+        else:
+            from scat_tools.mcp_server.server import build
     except ImportError as e:
         print(
             f'scat-mcp: the extra is missing ({e}); install it: pip install "scat-tools[mcp]"',
             file=sys.stderr,
         )
         return 2
-    server = build(a.vault, host=a.host, port=a.port)
+    if a.read:
+        server = build_reader(a.vault, outline=a.outline, host=a.host, port=a.port)
+    else:
+        server = build(a.vault, host=a.host, port=a.port)
     if a.stdio:
         server.run("stdio")
         return 0

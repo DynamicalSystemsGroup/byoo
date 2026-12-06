@@ -198,6 +198,7 @@ gone is not listed: the decision log records it.
 | SCAT-ATTR | by status | stub, draft: warning; done: error | all | `attributed_to` names nobody on a narrative, and the mode is `required` | slot |
 | SCAT-LINK-DANGLING-BODY | error | every status | all | a link outside a table end reaches no page | options |
 | SCAT-LINKPAGE | error | every status | all | a link page's `narrative` or `node` is missing or is no link to a narrative or a node page, or the node is no end of a row of the narrative | options |
+| SCAT-BROADER | error | every status | all | a node page's `broader` is no link to one other node page of its own type, or following `broader` comes back to the page | options |
 | SCAT-CAP | warning | vault | vault; all when a node page is in the set | a layer has more pages than its cap (`caps.<layer>`) | options |
 | SCAT-MODE-CONFIG | error | vault | as SCAT-CAP-CONFIG | `attribution` in `scat.toml` is missing, or not `required`, `optional` or `disallowed` | options |
 | SCAT-CAP-CONFIG | error | vault | vault; all when a node page is in the set | `scat.toml` is missing or not valid TOML, `caps` is not a table, or an entry of it is not a whole number of at least 1 | manual |
@@ -212,6 +213,8 @@ gone is not listed: the decision log records it.
 | SCAT-END-NOPAGE | by status | stub, draft: warning; done: error | all | a row end links a name that is no page | options |
 | SCAT-END-NOTNODE | by status | stub, draft: warning; done: error | all | a row end links a page that is not a node | options |
 | SCAT-LINK-NOTINTABLE | by status | stub, draft: warning; done: error | all | the account links a node page that is no end of a row of the table | options |
+| SCAT-STATEMENT | by status | stub, draft: warning; done: error | all | a list item under a narrative's `Statements` heading is no statement, so it tells no edge | advisory |
+| SCAT-NARRATIVE-PARTS | warning | every status | all | a narrative's statements make more than one part that no hop joins | options |
 
 The Fix kind column is the least exact kind any variant of the rule has, in the order exact, slot, options, advisory,
 manual. The variants, where they differ:
@@ -459,6 +462,19 @@ error [SCAT-LINKPAGE] <file> field `<narrative|node>`: <missing | is not one lin
 - **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-file`).
 - **Seed:** a link page with no `narrative`; with `narrative: "[[ghost]]"`; with `narrative` naming a node page; with `node` naming a narrative; with a node that no row of the narrative ends at; a good link page gives none; a vault with no link page, a narrative with none and a node with none give none.
 
+### SCAT-BROADER
+- **Severity:** error. **Fires:** every status. **Runs at:** all; reads its page and the vault's pages.
+- **Trigger:** a node page (stakeholder, concern, affordance or technology) whose optional `broader` field is not one link written as text, `"[[name]]"`, to exactly one other page of the page's own type, or whose `broader` chain comes back to the page. A page with no `broader` field is a top-level node and gives nothing. A page whose chain leads into a loop it is not part of gives nothing.
+- **Message:**
+```
+error [SCAT-BROADER] <file> field `broader`: <is not one link in text | `<value>` is not a link | `[[<target>]]` reaches no page | the page names itself | `[[<target>]]` reaches a page that is not a <type> page (its type is <other>) | following `broader` from `[[<target>]]` comes back to this page>
+  Fix, choose one:
+    1. <write `broader: "[[<name>]]"` with the name of one <type> page that this one is a narrower case of | point `broader` at a <type> page outside the loop>
+    2. or delete the line `broader`, which makes this a top-level <type>
+```
+- **Fix kind:** options. Option 1 is manual; option 2 is exact (`delete-field`).
+- **Seed:** `broader` reaching no page; reaching a page of another type; naming its own page; written without link brackets; written as a list; two pages naming each other, with a third page under one of them (the two give one each, the third none); a page under a page of its type gives none.
+
 ### SCAT-CAP
 - **Severity:** warning, at every status; never an error, and no operation (`stub`, `merge`, `record-edge`) refuses because of it (D-245). **Fires:** vault level. **Runs at:** vault; at page and one link away when a node page is in the set. Reads `scat.toml` and every page.
 - **Trigger:** the vault holds more pages of a layer's type (`stakeholder`, `concern`, `affordance` or `technology`), at any status, than the integer that layer has in the `[caps]` table of `scat.toml` at the vault root (the field `caps.<layer>`; page contracts 10). One message for each layer over its cap. A layer with no entry has no cap and gets none.
@@ -676,6 +692,38 @@ Variant (b) replaces option 2 by the lines that make the typeless file a page of
 ```
 - **Fix kind:** options; both options advisory and without edits: whether the account tells an edge at this node is the coder's reading.
 - **Seed:** `| [[a]] | holds | [[c]] | |` with an account that links `a`, `c` and `d` (one message, at `d`; warning at `stub` and `draft`, error at `done`); an account that links only `a` and `c` (none); an account that links `a` and not `c` (none: a row end need not be linked); an alias link `[[d|the cooperative]]` (one message, for `d`); a link to `d` only in a code span or a fence (none: not a link); a link to `d` twice in the account (one message, at the first); a node linked only in the table, in a note cell or in another row (none); a link to a page that is not a node, or to no page (none: other rules); a malformed table (none).
+
+### The statements (SCAT-STATEMENT and SCAT-NARRATIVE-PARTS)
+
+A narrative may tell its edges as statements: list items under the heading `Statements`, each a path of page links with
+an edge type's verb between each pair, and an indented line under an item as its note. Each hop of a statement tells one
+edge. A node that an item of the section links counts as told for SCAT-LINK-NOTINTABLE, and a narrative with such an item
+gets nothing from SCAT-NOEDGES. Both rules report only on narratives, and say nothing on a narrative with no `Statements`
+section.
+
+### SCAT-STATEMENT
+- **Severity:** by status: a warning on a `stub` or `draft` narrative, an error at `done`. *Needs status.* **Runs at:** all; reads its page and the pages its links name (to know which are node pages).
+- **Trigger:** a top-level list item of the `Statements` section that is no statement, so it tells no edge. One message for each fault of the item. A nested item and an indented line are part of the note of the item above and are not judged.
+- **Message:**
+```
+<warning|error> [SCAT-STATEMENT] <file>:<line>:1 statement: <a statement names at least two nodes, with an edge type's verb between them | a statement begins and ends with a page link; put a note on an indented line under it | `<name>` is not a node page | `<words>` (between `<from>` and `<to>`) is not an edge type; the edge types read `holds`, `is addressed by`, `is provided by`, `threatens`, `is raised by`, `is undermined by`, `reinforces`, `pulls against` | `<from>` <verb> `<to>` joins a <type> to a <type>; `<verb>` joins <the types the verb joins> | `<from>` <verb> `<to>` joins a <type> to a <type>: a layer jump. No hop skips a layer; name the hidden <layer> between them. <what to ask> | `<from>` <verb> `<to>`: a hop joins two different pages | the statement tells `<a>` and `<b>` both in favour and against; a statement has one reading: write the two as two statements>
+  Fix: write the item as a path: page links with an edge type's verb between each pair (`holds`, `is addressed by`, `is provided by`, `threatens`, `is raised by`, `is undermined by`, `reinforces`, `pulls against`), each link a node page, each hop between the node types its verb joins; the nodes and the verbs are the coder's
+```
+- **Fix kind:** advisory, without edits: which nodes the path names and which verbs join them is the coder's reading.
+- **Seed:** an item with one link; with words before its first link; with a verb that is no edge type; with a link to a page that is not a node; with a hop the wrong way round; with a hop that skips a layer; with a hop from a page to itself; with one pair told in favour and against; statements of one hop and of three hops with a note (none, and their edges are told); a line that is no statement (it tells no edge); a narrative with a table and no section (none).
+
+### SCAT-NARRATIVE-PARTS
+- **Severity:** warning, at every status; never an error. **Runs at:** all; reads its page.
+- **Trigger:** the statements of a narrative, taken together, make more than one connected part: no hop, between layers or within one, joins a node of one part to a node of another. One message for the narrative, at the line of the first statement of the second part. A narrative need not be connected, so the rule never blocks: the coder decides.
+- **Message:**
+```
+warning [SCAT-NARRATIVE-PARTS] <file>:<line>:1 statements: the statements make <n> parts that no hop joins: <statement <k> (`<node>`, `<node>`< and <m> more>); ...>
+  Fix, choose one:
+    1. write the statement that joins them, if the account relates a node of one part to a node of another (often two concerns or two affordances that reinforce or pull against each other)
+    2. or leave the page as it is: a narrative need not be connected, and this warning does not block; nothing to change
+```
+- **Fix kind:** options; both options advisory and without edits.
+- **Seed:** two statements that share no node, at each status (one warning); the same with a third statement that joins them by a hop within a layer (none); one statement (none).
 
 ## 4. Rule 4 has no rule
 

@@ -106,7 +106,7 @@
         "operation": { "const": "guide" },
         "ok": { "const": true },
         "mode": { "const": null },
-        "stage": { "type": "string", "minLength": 1, "description": "index, or one of the stages of the lifecycle (plan, capture, code, synthesise, analyse, report)." },
+        "stage": { "type": "string", "minLength": 1, "description": "index, or one of the stages of the lifecycle (plan, capture, code, synthesise, analyse, report, validate)." },
         "text": { "type": "string", "minLength": 1, "description": "The guide as `scat guide` prints it, without the final newline." },
         "docs": { "type": ["string", "null"], "description": "The repository-relative docs page of the stage; null for the index." },
         "tools": { "$ref": "#/$defs/StringList", "description": "The stage's tools; for the index, the stage tools." },
@@ -165,7 +165,7 @@
         "exits": { "type": "array", "items": { "$ref": "#/$defs/StageExit" } },
         "stages": {
           "type": "array",
-          "description": "which-stage in unknown: the six stages with their work.",
+          "description": "which-stage in unknown: the seven stages with their work.",
           "items": {
             "type": "object",
             "required": ["name", "work"],

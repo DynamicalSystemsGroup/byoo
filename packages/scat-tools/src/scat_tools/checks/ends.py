@@ -9,6 +9,7 @@ from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.dangling import classify, derive, fix_of, repairs
 from scat_tools.checks.noedges import account_nodes, record_phrase, through_draft
+from scat_tools import statements
 from scat_tools.checks.rows import (
     End,
     candidates,
@@ -207,6 +208,7 @@ def link_notintable(ctx: Ctx, page: Page):
         for end in ends_of(row)
         if end.cell.target is not None
     }
+    ends |= statements.section_links(page)  # a node a statement names is told there
     out = []
     for link in account_nodes(ctx, page):
         if link.target not in ends:

@@ -211,7 +211,9 @@ def _open(op: str, root: str | Path) -> tuple[Graph | None, Refused | None]:
     g = load(root)
     if g.refusal is not None:
         return None, Refused(op, refused=(g.refusal,))
-    return g, None
+    from scat_tools import tiers  # not at import: tiers reads the graph module this one also reads
+
+    return tiers.rolled(g, tiers.current()), None
 
 
 def _marks(op: str, g: Graph, claim_type, kind) -> tuple[MarkFilter, Graph, dict] | Refused:
@@ -549,8 +551,8 @@ def recurrence(
                     todo.append(far)
     ends: dict[str, set[str]] = {n.name: set() for n in nodes}
     for x in g.narratives:  # a row ends at a node: a mention in the account alone does not count
-        for row in x.rows:
-            for end in (row.from_target, row.to_target):
+        for k in x.edges:  # the edges it tells, by a statement or a row, at the tier being read
+            for end in (k.from_node, k.to_node):
                 if end in ends:
                     ends[end].add(x.name)
     told = {name: len(found) for name, found in ends.items()}

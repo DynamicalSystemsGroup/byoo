@@ -201,7 +201,7 @@ class Ctx:
                         (row.from_target, et.from_type),
                         (row.to_target, et.to_type),
                     ):
-                        if target:
+                        if target and layer:
                             found[target].add(layer)
             self._row_layers = dict(found)
         return self._row_layers

@@ -106,13 +106,21 @@ here blocks a step, hand the step to the coder and say why.
 ## Edges told
 
 A narrative's "Edges told" table has the columns `from | type | to | note`. One row reads as a sentence: from, type, to
-(`stakeholder holds concern`). Three edge types, no others:
+(`stakeholder holds concern`). Eight edge types, no others:
 
 | type | from | to |
 |---|---|---|
 | holds | stakeholder | concern |
 | is addressed by | concern | affordance |
 | is provided by | affordance | technology |
+| threatens | stakeholder | concern |
+| is raised by | concern | affordance |
+| is undermined by | affordance | technology |
+| reinforces | any | same |
+| pulls against | any | same |
+
+`reinforces` and `pulls against` join two nodes of one type. `threatens`, `is raised by`, `is undermined by` and
+`pulls against` tell a link against; the other four tell it in favour.
 
 A row that does not read as a true sentence of this form is wrong: "stakeholder holds technology" is. The assistant SHALL propose edges in this
 grammar, and record them with the tool once the coder has said yes to each (A23). Nodes and edges come out of the drafted account, after it, never before
@@ -208,7 +216,7 @@ helps and decides nothing; the human user owns interpretation; the CLI tools own
 
 ## Stages
 
-The project is in one stage at a time: plan, capture, code, synthesise, analyse or report. A stage is not a page's status. Ask the
+The project is in one stage at a time: plan, capture, code, synthesise, analyse, report or validate. A stage is not a page's status. Ask the
 server which stage it is (`which_stage`) or ask the coder. The stage is enforced the same way on every path: the server refuses a call the stage does not offer, and so does the
 `scat` command (`scat which-stage` says the stage). The assistant relays the refusal in full, says whose act the move is (the organiser's, or the coder's, as the exit says) and does not work around it. Only a person moves the stage (A26). When the person says which stage, the assistant calls
 `set_stage`: where the client can show a question, the server asks the person itself and the assistant relays the answer as returned; if the person declines, cancels or does not answer, nothing moved, and the assistant does not call again for it. Where the client cannot show it, the assistant asks once in chat for the stage and the name to sign with, and the move is made only after the person says so (`scat set-stage --to <stage> --by <name>` does the same). It never moves the stage on its own. The server's guide for each stage says what to do
@@ -217,18 +225,18 @@ project is in.
 
 | Section | Stages |
 |---|---|
-| The words | plan, capture, code, synthesise, analyse, report |
+| The words | plan, capture, code, synthesise, analyse, report, validate |
 | What it does | code, synthesise |
-| What it does not do | code, synthesise, analyse |
-| How it hands over | plan, capture, code, synthesise, analyse, report |
-| The vault's mode | plan, code, synthesise, analyse, report |
-| Where it holds | plan, capture, code, synthesise, analyse, report |
+| What it does not do | code, synthesise, analyse, validate |
+| How it hands over | plan, capture, code, synthesise, analyse, report, validate |
+| The vault's mode | plan, code, synthesise, analyse, report, validate |
+| Where it holds | plan, capture, code, synthesise, analyse, report, validate |
 | Edges told | code |
 | Kind | code |
-| One step per reply | plan, capture, code, synthesise, analyse |
+| One step per reply | plan, capture, code, synthesise, analyse, validate |
 | Offering a description | synthesise |
 | Drafting a node page | synthesise |
 | Sweeping the stub node pages | synthesise |
 | Possible duplicates and merging | synthesise |
 | At the end of a session | code, report |
-| Norms | plan, capture, code, synthesise, analyse, report |
+| Norms | plan, capture, code, synthesise, analyse, report, validate |

@@ -1,4 +1,4 @@
-"""WP30-R4, R5, R6, R7: the detect readers, which_stage, set_stage (every transition L1 to L12), persistence, schema."""
+"""WP30-R4, R5, R6, R7: the detect readers, which_stage, set_stage (every transition), persistence, schema."""
 
 import tomllib
 
@@ -163,8 +163,8 @@ CASES = [
 ]
 
 
-def test_the_cases_cover_l1_to_l15():
-    assert {c[0] for c in CASES} == {f"L{n}" for n in range(1, 16)} and len(CASES) == 20
+def test_the_cases_cover_l1_to_l20():
+    assert {c[0] for c in CASES} == {f"L{n}" for n in range(1, 21)} and len(CASES) == 26
 
 
 @pytest.mark.parametrize(("tid", "frm", "to"), CASES)
@@ -403,5 +403,5 @@ def test_the_stage_documents_and_refusals_validate_against_the_schema(tmp_path):
 
 
 def test_the_guide_names_every_move_the_server_can_make():
-    assert {t["id"] for t in INST["transitions"]} == {f"L{n}" for n in range(1, 16)}
+    assert {t["id"] for t in INST["transitions"]} == {f"L{n}" for n in range(1, 21)}
     assert guides.STAGES == tuple(STAGES)

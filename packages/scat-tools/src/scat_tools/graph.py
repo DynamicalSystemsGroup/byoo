@@ -25,6 +25,7 @@ from typing import Any
 
 from scat_tools.fix import Edit
 from scat_tools.tbox import TBOX
+from scat_tools import statements as _statements
 from scat_tools.vault import (
     _BODY_LINK,
     _CODE_SPAN,
@@ -430,6 +431,8 @@ class Narrative:
     attributed_to: tuple[
         str, ...
     ] = ()  # the contributor pages its `attributed_to` links, as written
+    statements: tuple = ()  # the paths it writes under `Statements` (statements.Statement), in the order written
+    statement_problems: tuple = ()  # the lines of that section that are no statement
 
     @property
     def rows(self) -> tuple[Row, ...]:
@@ -657,7 +660,12 @@ def load(root: str | Path) -> Graph:
             et = TBOX.edge_types.get(row.edge_type or "")
             a = b = None
             why = None
-            if not row.well_formed:
+            if vault.config.statements_only:
+                why = (
+                    "this vault tells its edges in statements only (`edges = \"statements\"` in scat.toml): "
+                    "write the row as a statement under `Statements`"
+                )
+            elif not row.well_formed:
                 why = "the row is not well-formed (four cells and a closing bar)"
             elif et is None:
                 why = f"`{row.type_text}` is not an edge type"
@@ -668,20 +676,35 @@ def load(root: str | Path) -> Graph:
                         break
                 if why is None:
                     a, b = node_of(row.from_target), node_of(row.to_target)
-                    if (a.type, b.type) != (et.from_type, et.to_type):
+                    if not et.joins(a.type, b.type):
                         why = (
                             f"the ends are a {a.type} and a {b.type}, in the wrong direction or "
-                            f"between layers that do not neighbour; `{et.slug}` joins a "
-                            f"{et.from_type} to a {et.to_type}"
+                            f"between layers that do not neighbour; `{et.slug}` joins {et.reads}"
                         )
+                    elif et.within_layer and a.name == b.name:
+                        why = (
+                            f"both ends are `{a.name}`; `{et.slug}` joins two different pages"
+                        )
+                    elif et.within_layer and b.name < a.name:
+                        a, b = b, a  # no direction: one edge per pair, whichever way round a row gives it
             if why:
                 fix = RENAME_FIX if "is carried by more than one page" in why else None
                 skipped.append(Skipped(p.name, p.path, row.n, row.line, why, fix))
                 continue
             key = EdgeKey(et.slug, a.name, b.name)
             own.setdefault(key, Telling(p.name, p.path, row.n, row.line, row.note, status))
+        # the statements: each hop of each path tells one edge (an edge is written once, in a statement)
+        stated, stated_problems = _statements.parse(
+            p, lambda name: n.type if (n := node_of(name)) is not None else None
+        )
+        # A multigraph: every statement that passes through an edge is one telling of it, so an edge counts the
+        # paths it appears in (a path that passes through it twice counts once).
         for key, telling in own.items():
             told.setdefault(key, []).append(telling)
+        for st in stated:
+            for key in dict.fromkeys(EdgeKey(*_statements.key(t_, a_, b_)) for a_, t_, b_ in st.hops):
+                own.setdefault(key, None)
+                told.setdefault(key, []).append(Telling(p.name, p.path, st.n, st.line, st.note, status))
         fingerprint = sorted(linked.values(), key=lambda n: (layer_index[n.type], n.name))
         edge_keys = tuple(sorted(own, key=lambda k: (type_index[k.type], k.from_node, k.to_node)))
         narratives.append(
@@ -698,14 +721,19 @@ def load(root: str | Path) -> Graph:
                 nodes=tuple(n.name for n in fingerprint),
                 edges=edge_keys,
                 attributed_to=attributed(p),
+                statements=stated,
+                statement_problems=stated_problems,
             )
         )
         # rule 4: both ends of a pair linked by the account, no row for it (a row of the pair, either way
         # round, is a row)
         account = {n.name for l in account_links(p) if (n := node_of(l.target)) is not None}
         rowed = {(r.from_target, r.to_target) for r in (table.rows if table else ())}
+        rowed |= {(a_, b_) for st in stated for a_, _, b_ in st.hops}
         rowed |= {(b, a) for a, b in rowed}
         for et in TBOX.edge_types.values():
+            if not et.chains:
+                continue  # only the chain's edge types are suggested from links alone
             for a in (n for n in fingerprint if n.type == et.from_type and n.name in account):
                 for b in (n for n in fingerprint if n.type == et.to_type and n.name in account):
                     if (

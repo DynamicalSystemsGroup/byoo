@@ -53,6 +53,8 @@ COMMANDS: dict[str, list[str]] = {
     "export_edges": ["export-edges", "--out", "tables"],
 }
 SAMPLE_TOOLS = sorted(COMMANDS)
+# The reading tools are the chat's: the command line has no command for them.
+CHAT_ONLY = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
 
 
 def refusal_for(argv: list[str], root: Path):
@@ -68,7 +70,8 @@ def run(capsys, argv: list[str], root: Path, *flags: str):
 
 def test_the_samples_cover_every_tool_the_cli_runs():
     offered = {t for s in INST["stages"].values() for t in s["tools"]}
-    assert offered == set(COMMANDS)
+    assert offered - CHAT_ONLY == set(COMMANDS)
+    assert not CHAT_ONLY & set(cli._parser()._subparsers._group_actions[0].choices)
 
 
 @pytest.mark.parametrize("stage_name", STAGES)
@@ -159,7 +162,7 @@ def test_the_stage_commands_and_guide_run_with_no_lifecycle_file(tmp_path, capsy
         doc
     )
     if argv[0] == "which-stage":
-        assert code == 0 and doc["stage"] == "unknown" and len(doc["stages"]) == 6
+        assert code == 0 and doc["stage"] == "unknown" and len(doc["stages"]) == 7
 
 
 def test_a_malformed_lifecycle_file_is_unknown_and_says_why(tmp_path, capsys):

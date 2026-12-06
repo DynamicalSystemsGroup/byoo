@@ -30,7 +30,10 @@ from scat_tools.vault import Page, Vault, _lines, _split
 
 NARRATIVE = TBOX.table_type.slug
 SLUGS = ", ".join(TBOX.edge_types)
-LAYERS = "; ".join(f"{s}: {e.from_type} to {e.to_type}" for s, e in TBOX.edge_types.items())
+LAYERS = "; ".join(
+    f"{s}: {e.from_type} to {e.to_type}" if e.chains else f"{s}: {e.reads}"
+    for s, e in TBOX.edge_types.items()
+)
 
 
 def _names(value: str | Sequence[str] | None) -> list[str]:
@@ -142,12 +145,29 @@ def _ends_refusals(vault: Vault, et, from_: str, to: str) -> tuple[list[Refusal]
             )
         elif found:
             pages[name] = found[0]
-            if found[0].type != layer:
+            if layer is not None and found[0].type != layer:
                 refusals.append(_layer_refusal(vault, et, label, name, found[0], from_, to))
         elif bad := name_refusal(vault, name, f"{label} `{name}`"):
             refusals.append(bad)
+        elif layer is None:
+            refusals.append(
+                Refusal(
+                    f"{label} `{name}`",
+                    f"no page has this name, and `{et.slug}` does not say what type of page it would be",
+                    f"make the page first with `scat stub {name} --type <type>`, then run this again",
+                )
+            )
         else:
             new[name] = layer
+    a, b = pages.get(from_), pages.get(to)
+    if not refusals and a is not None and b is not None and not et.joins(a.type, b.type):
+        refusals.append(
+            Refusal(
+                f"`{from_}` and `{to}`",
+                f"{a.path} is {_what(a)} and {b.path} is {_what(b)}, and `{et.slug}` joins {et.reads}",
+                "give two pages this edge type joins",
+            )
+        )
     return refusals, new
 
 

@@ -1,6 +1,6 @@
 # The flow
 
-The path from a first conversation to a finished model, in the six stages of a project. Each stage names the pages to
+The path from a first conversation to a finished model, in the seven stages of a project. Each stage names the pages to
 read and the role that does the work ([Roles](roles.md)).
 
 ## First try
@@ -9,7 +9,7 @@ SCAT (Stakeholders, Concerns, Affordances and Technologies) is built for an **or
 elicitation with participants. An organiser trying it alone, on their own notes, sets up and codes one narrative in
 [the solo trial](getting-started.md#the-solo-trial); with no participants there is nothing to capture.
 
-## The six stages
+## The seven stages
 
 | Stage | What happens | Read | Done by |
 |---|---|---|---|
@@ -19,6 +19,7 @@ elicitation with participants. An organiser trying it alone, on their own notes,
 | **Synthesise** | The coder finds what is the same under different names, and merges and renames until the nodes are the patterns. | [Synthesis](synthesis.md) | Coder |
 | **Analyse** | [Views](reference/terms.md) of the vault's nodes and edges are read. A doubt can send the coder back to code. | [Analysis](analysis.md) | Analyst |
 | **Report** | A clean whole-vault check, index pages, a commit and a tag; the report is written from the findings and handed to the organiser. | [Hand over and report](report.md) | Coder, analyst |
+| **Validate** | The organiser, and colleagues given a copy of the vault and its built report, explore both and check them against the accounts. A doubt sends the work back to code, synthesise or report; the organiser signs off. | [Validate a coded vault](validation.md) | Organiser |
 
 The commitments made to participants are kept to the end, at the level the nine choices set.
 

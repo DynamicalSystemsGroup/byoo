@@ -201,18 +201,26 @@ def _layers(ctx: Ctx, page: Page, rule: str, row: Row):
     et = TBOX.edge_types[row.edge_type]
     want = {"from": et.from_type, "to": et.to_type}
     have = {"from": node_layer(ctx, row.from_target), "to": node_layer(ctx, row.to_target)}
-    wrong = [h for h in ("from", "to") if have[h] is not None and have[h] != want[h]]
+    if have["from"] is not None and have["to"] is not None:
+        if et.joins(have["from"], have["to"]):
+            return None
+        wrong = [h for h in ("from", "to") if have[h] != want[h]]
+    else:
+        wrong = [
+            h
+            for h in ("from", "to")
+            if have[h] is not None and not any(have[h] == pair[h == "to"] for pair in et.ends)
+        ]
     if not wrong:
         return None
     ends = {"from": row.from_target, "to": row.to_target}
     said = [f"[[{ends[h]}]] is {article(have[h])} {have[h]} page" for h in wrong]
     what = (
-        f"`{et.verb}` joins {article(et.from_type)} {et.from_type} to {article(et.to_type)} "
-        f"{et.to_type}, but {', and '.join(said)}"
+        f"`{et.verb}` joins {et.reads}, but {', and '.join(said)}"
     )
     opts: list[FixOption] = []
     a, b = have["from"], have["to"]
-    swap = (a is None or a == want["to"]) and (b is None or b == want["from"])
+    swap = et.chains and (a is None or a == want["to"]) and (b is None or b == want["from"])
     f_cell, t_cell = row.cell("from"), row.cell("to")
     if swap:
         find = row.text[f_cell.start : t_cell.end]

@@ -40,7 +40,7 @@ positional arguments:
                         set it, its work, its tools, and each move out of it
                         with who decides and, for a move that opens by itself,
                         whether it holds now. With no stage recorded it lists
-                        the six stages. Writes nothing.
+                        the seven stages. Writes nothing.
     set-stage           Move the project to the stage TO, signed with the name
                         of the person who said so. Only a move the current
                         stage lists is made; any other is refused and nothing
@@ -154,9 +154,9 @@ positional arguments:
                         differs; makes DIR if it is not there. Refuses where
                         `scat edges` would, and then writes nothing.
     guide               Show the guide of a lifecycle stage (plan, capture,
-                        code, synthesise, analyse or report), or, without
-                        STAGE, the index of the stages and their moves. Needs
-                        no vault. Writes nothing.
+                        code, synthesise, analyse, report or validate), or,
+                        without STAGE, the index of the stages and their
+                        moves. Needs no vault. Writes nothing.
     draw                Draw a view as an image (needs the extra `draw`):
                         `.png` or `.svg`.
 
@@ -467,7 +467,7 @@ $ uv run scat status anonymity --json
 ```text
 usage: scat which-stage [-h] [--root ROOT] [--json]
 
-Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it lists the six stages. Writes nothing.
+Show the project's stage, from `lifecycle.toml`: who set it, its work, its tools, and each move out of it with who decides and, for a move that opens by itself, whether it holds now. With no stage recorded it lists the seven stages. Writes nothing.
 
 options:
   -h, --help   show this help message and exit
@@ -478,7 +478,7 @@ options:
 REPL: `scat_tools.which_stage()`
 ```
 
-Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the six stages, one line each, and every other command except `scat set-stage`, `scat guide` and the one-off `scat migrate-stakeholder` is refused until a person names one (see [Stages](mcp.md#stages)).
+Shows the project's stage, kept in `lifecycle.toml` at the vault's root: the stage's name, who set it, its work, the commands it offers, and each move out of it with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. A vault that has no usable `lifecycle.toml` has no stage yet: the command says so and lists the seven stages, one line each, and every other command except `scat set-stage`, `scat guide` and the one-off `scat migrate-stakeholder` is refused until a person names one (see [Stages](mcp.md#stages)).
 
 Exit codes: 0.
 
@@ -520,15 +520,15 @@ options:
   --root ROOT  the vault folder, the one with scat.toml (default: here)
   --json       print the result as one JSON document (machine-interface
                contract), nothing else
-  --to STAGE   the stage to move to: plan, capture, code, synthesise, analyse
-               or report
+  --to STAGE   the stage to move to: plan, capture, code, synthesise, analyse,
+               report or validate
   --by NAME    the name of the person who said so; without it the move is
                refused
 
 REPL: `scat_tools.set_stage("<stage>", "<name>")`
 ```
 
-Moves the project to the stage `--to`, and writes it, with the name after `--by`, to `lifecycle.toml`. The name is the person who said the move: the tool records it as a signature and cannot check it. Only a move the current stage lists is made (the moves are in [the stage guides](#scat-guide)); any other move, a stage that is not one of the six, the stage the project is already in, and a move with no `--by` are refused, and nothing is written. A move the tool can read from the vault, such as the move from `code` to `synthesise` once every narrative is `done`, is reported when it does not yet hold and is still made, because the person decides. A vault with no stage may be given any stage.
+Moves the project to the stage `--to`, and writes it, with the name after `--by`, to `lifecycle.toml`. The name is the person who said the move: the tool records it as a signature and cannot check it. Only a move the current stage lists is made (the moves are in [the stage guides](#scat-guide)); any other move, a stage that is not one of the seven, the stage the project is already in, and a move with no `--by` are refused, and nothing is written. A move the tool can read from the vault, such as the move from `code` to `synthesise` once every narrative is `done`, is reported when it does not yet hold and is still made, because the person decides. A vault with no stage may be given any stage.
 
 Exit codes: 0, or 1 for a refusal.
 
@@ -890,7 +890,10 @@ Record an edge: add its row to each narrative named by --told-by that has none, 
 positional arguments:
   TYPE                 one of: holds (stakeholder then concern), addressed-by
                        (concern then affordance), provided-by (affordance then
-                       technology)
+                       technology), threatens (stakeholder then concern),
+                       raised-by (concern then affordance), undermined-by
+                       (affordance then technology), reinforces (two nodes of
+                       one type), pulls-against (two nodes of one type)
   FROM                 the name of the node at the first end
   TO                   the name of the node at the second end
 
@@ -1609,7 +1612,10 @@ Show every edge of one type, with the narratives that tell it and its status. Wr
 positional arguments:
   TYPE                one of: holds (stakeholder then concern), addressed-by
                       (concern then affordance), provided-by (affordance then
-                      technology)
+                      technology), threatens (stakeholder then concern),
+                      raised-by (concern then affordance), undermined-by
+                      (affordance then technology), reinforces (two nodes of
+                      one type), pulls-against (two nodes of one type)
 
 options:
   -h, --help          show this help message and exit
@@ -2564,7 +2570,7 @@ $ uv run scat export-edges --out edge-tables --json
 ```text
 usage: scat guide [-h] [--root ROOT] [--json] [STAGE]
 
-Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse or report), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
+Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse, report or validate), or, without STAGE, the index of the stages and their moves. Needs no vault. Writes nothing.
 
 positional arguments:
   STAGE        the stage; without it, the index
@@ -2578,7 +2584,7 @@ options:
 REPL: `scat_tools.guide()`, `scat_tools.guide("<stage>")`
 ```
 
-Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the six stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse or report); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the six.
+Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the seven stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse, report or validate); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the six.
 
 The MCP server sends the same text as its resources `scat://guide/index` and `scat://guide/<stage>` (see the [MCP server reference](mcp.md#stages)), and the assistant on the IDE path reads it with this command.
 
@@ -2596,7 +2602,7 @@ Exit codes: 0, or 1 for a refusal.
     uv run scat guide analyse
     ```
 
-Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the six stages and their moves.
+Both print the guide as text: a heading with the stage's name, then what it is for, how to recognise it, what it needs and makes, its tools and prompts, the coder's acts, its exits, and what `mode` means. With no `STAGE` they print the index of the seven stages and their moves.
 
 ## scat draw
 

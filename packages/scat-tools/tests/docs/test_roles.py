@@ -1,4 +1,4 @@
-"""WP50: docs/roles.md holds the eight roles, the organiser as one person, the six stages and the two tables
+"""WP50: docs/roles.md holds the eight roles, the organiser as one person, the seven stages and the two tables
 (roles to activities, activities to stages), and no tool reads a role."""
 
 import re
@@ -17,7 +17,7 @@ ROLES = [
     "Coder",
     "Analyst",
 ]
-STAGES = ["Plan", "Capture", "Code", "Synthesise", "Analyse", "Report"]
+STAGES = ["Plan", "Capture", "Code", "Synthesise", "Analyse", "Report", "Validate"]
 ACTIVITIES = [
     "Set the rules and keep the promises",
     "Invite participants and set expectations",
@@ -94,7 +94,7 @@ def test_roles_to_activities_covers_each_activity_under_exactly_one_role():
     assert sorted(listed) == sorted(ACTIVITIES)
 
 
-def test_activities_to_stages_has_an_entry_in_each_of_the_six_stages():
+def test_activities_to_stages_has_an_entry_in_each_of_the_seven_stages():
     block = section("Activities by stage")
     header = [
         c.strip()
@@ -104,5 +104,5 @@ def test_activities_to_stages_has_an_entry_in_each_of_the_six_stages():
     table = rows(block)
     assert [r[0] for r in table] == ACTIVITIES
     for r in table:
-        assert len(r) == 7 and all(r[1:]), r[0]
+        assert len(r) == 8 and all(r[1:]), r[0]
         assert any(c != "-" for c in r[1:]), f"{r[0]} does nothing in any stage"

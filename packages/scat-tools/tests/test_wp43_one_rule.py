@@ -33,6 +33,7 @@ MERGED = (
     "SCAT-END-NOPAGE",
     "SCAT-END-NOTNODE",
     "SCAT-LINK-NOTINTABLE",
+    "SCAT-STATEMENT",  # new with the statements: one id from the start, its severity follows status
 )
 
 

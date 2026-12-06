@@ -13,7 +13,7 @@ from mcp.types import CallToolResult, TextContent
 
 import scat_tools
 from scat_tools import draw, views
-from scat_tools.mcp_server import prompts, stage
+from scat_tools.mcp_server import prompts, reader, stage
 from scat_tools.ops.result import refused, stamp
 
 CITE = prompts.CITE
@@ -458,5 +458,9 @@ def build(vault: str | Path, **settings) -> FastMCP:
     def assistant_rules() -> str:
         return prompts.RULES
 
+    reader.register(mcp, root)
+    for name in reader.TOOLS:  # on the coder's server the reading tools say who owns what, as every tool does
+        tool = mcp._tool_manager._tools[name]
+        tool.description = _OWN + tool.description
     stage.apply(mcp, root)
     return mcp

@@ -182,6 +182,8 @@ def _wants(vault: Vault, pages: tuple[Page, ...]):
                 if et is None or not row.well_formed:
                     continue  # an unknown type entails nothing; a malformed row is graded by the check
                 for holds, layer in (("from", et.from_type), ("to", et.to_type)):
+                    if layer is None:
+                        continue  # this edge type does not say what type the end is
                     cell = row.cell(holds)
                     if cell is None or cell.target is None:
                         continue  # an end that is not one link entails nothing

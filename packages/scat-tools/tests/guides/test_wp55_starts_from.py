@@ -1,6 +1,7 @@
 """WP55 (correction 10, 12): a stage's inputs read as where it usually starts, not as a gate; the report stage's
-hand-over names no 'statement'."""
+hand-over names no 'statement' (the reading tool `statements` apart)."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -25,4 +26,5 @@ def test_the_contract_says_the_inputs_advise():
 
 
 def test_the_contract_speaks_of_no_statement():
-    assert "statement" not in LIFECYCLE.read_text(encoding="utf-8").lower()
+    text = LIFECYCLE.read_text(encoding="utf-8").lower()
+    assert "statement" not in re.sub(r"\bstatements\b", "", text)  # `statements` is a reading tool's name

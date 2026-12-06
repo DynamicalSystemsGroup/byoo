@@ -16,6 +16,9 @@ WP49 corrected (the hashes of the `check` outputs that carry them were regenerat
 WP46 made the narrative marks filters: a fingerprint and an evidence document no longer carry `kind` or `timeframe`,
 the vaults write `claim_type` for `timeframe`, and the examples' check has no `timeframe` warning, so those hashes
 (`fingerprint`, `evidence`, `files-after` and the examples' `check`) were regenerated; every other hash is as before.
+
+The edge types grew from three to eight: each vault has an `edge_table` entry for each of the five new types (new
+keys); every hash that was there is as before.
 """
 
 import hashlib

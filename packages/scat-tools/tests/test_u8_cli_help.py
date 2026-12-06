@@ -31,7 +31,8 @@ def test_attribution_help_names_the_view_and_its_twin(capsys):
 def test_record_edge_help_lists_the_edge_types(capsys):
     out = help_of("record-edge", capsys)
     for slug, e in TBOX.edge_types.items():
-        assert f"{slug} ({e.from_type} then {e.to_type})" in out
+        ends = f"{e.from_type} then {e.to_type}" if e.from_type else "two nodes of one type"
+        assert f"{slug} ({ends})" in " ".join(out.split())
     assert "--told-by" in out and "--note" in out and "REPL: " in out
 
 
