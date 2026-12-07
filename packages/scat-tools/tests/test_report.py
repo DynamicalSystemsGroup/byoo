@@ -361,3 +361,36 @@ def test__data_gives_every_plot_as_rows_and_export_writes_csv_and_json(tmp_path,
         assert len(back) == len(rows) and json.loads(report.as_json(rows)) == rows, item.name
     made = report.export(path, tmp_path / "data")
     assert len(made) == 2 * len(items) and {p.suffix for p in made} == {".csv", ".json"}
+
+
+def test__a_chat_gets_a_plot_of_the_report_as_a_picture_in_one_call(tmp_path, make_vault):
+    import asyncio
+
+    from mcp.shared.memory import create_connected_server_and_client_session as connected
+
+    from scat_tools.mcp_server import reader
+
+    root = vault(make_vault)
+    p = outline(tmp_path, root)
+
+    def ask(args, tool="report_section"):
+        async def run():
+            async with connected(reader.build(root, outline=str(p))._mcp_server) as s:
+                return (await s.call_tool(tool, args)).content
+
+        return asyncio.run(run())
+
+    got = ask({"section": "all", "plot": 2, "picture": True})
+    assert [c.type for c in got] == ["image", "text"] and "attached to this result" in got[1].text
+    assert "no link and no file name" in got[1].text and "plot 2, Network" in got[1].text
+    got = ask({"section": "all", "plot": 1, "picture": True})  # a plot that is text
+    assert [c.type for c in got] == ["text"] and "has no picture" in got[0].text
+    for tool, args in (
+        ("report_section", {"section": "all", "plot": 2, "picture": True, "at_least": 99}),
+        ("plot", {"plot": "network", "tier": 1, "picture": True, "at_least": 99}),
+    ):
+        got = ask(args, tool)
+        assert [c.type for c in got] == ["text"], tool
+        assert "told by 99 statements or more (the most is " in got[0].text
+        assert "lower `at_least`" in got[0].text
+    assert "add `picture` true" in ask({"section": "all"})[0].text
