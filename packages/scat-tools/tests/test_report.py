@@ -184,7 +184,7 @@ def test__a_prompt_carries_the_brief_the_ontology_the_scope_the_guide_and_the_nu
     for part in (
         "A day at a library desk.",  # the brief
         "*is raised by* (concern → affordance; told against)",  # the ontology, from the TBox
-        "Every statement coded in the project (all narratives): ",  # the scope
+        "Every statement coded in the project: ",  # the scope
         "This plot reads it at: widest categories.",
         "a purple border marks a pair told both ways",  # how this kind of plot is read
         "Look at the file `img/all.grid.concern.png`",
@@ -304,7 +304,8 @@ def test__the_site_is_myst_pages_with_a_glossary_of_what_they_point_at(tmp_path,
     assert (
         "signed" not in page
         and "Draft" not in page
-        and "![Network](img/all.network.png)" in (folder / "01-all.md").read_text()
+        and "```{image} img/all.network.png\n:alt: Network\n:class: col-page-right\n```"
+        in (folder / "01-all.md").read_text()
     )
     assert (
         "\nimputed\n: " in (folder / "glossary.md").read_text() and (folder / "myst.yml").exists()

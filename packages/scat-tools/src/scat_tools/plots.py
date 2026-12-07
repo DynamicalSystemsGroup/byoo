@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import collections
 import math
+import re
 from pathlib import Path
 
 from scat_tools import matrices, tiers
@@ -139,7 +140,6 @@ def layered(scope: Scope, *, at_least: int = 1):
         for j, n in enumerate(cols[L]):
             pos[(L, n)] = (i * 3.0, -(j + offset))
     big = max((c for *_, c, _ in lines), default=1)
-    numbered = 0
     most = 45  # lines that can carry their count and stay readable; past that, only the heaviest do
     floor = (
         sorted((c for *_, c, _ in lines), reverse=True)[most - 1] + 1 if len(lines) > most else 0
@@ -156,20 +156,33 @@ def layered(scope: Scope, *, at_least: int = 1):
             solid_capstyle="round",
             zorder=1,
         )
-        if count >= floor:  # spread along the line so crossings stay apart
-            at = (0.3, 0.5, 0.7)[numbered % 3]
-            numbered += 1
-            ax.text(
-                x0 + (x1 - x0) * at,
-                y0 + (y1 - y0) * at + shift,
-                str(count),
-                fontsize=6.5,
-                color=colour,
-                ha="center",
-                va="center",
-                zorder=2,
-                bbox={"boxstyle": "round,pad=0.1", "facecolor": "white", "edgecolor": "none"},
+    placed: list[
+        tuple[float, float]
+    ] = []  # the counts, heaviest first, each clear of those already placed
+    for la, a, lb, b, count, colour in sorted(lines, key=lambda x: -x[4]):
+        if count < floor:
+            continue
+        (x0, y0), (x1, y1) = pos[(la, a)], pos[(lb, b)]
+        shift = 0.07 if colour == FOR else -0.07
+
+        def clear(at, x0=x0, y0=y0, x1=x1, y1=y1, shift=shift):
+            x, y = x0 + (x1 - x0) * at, y0 + (y1 - y0) * at + shift
+            return min(
+                (max(abs(x - px) / 0.16, abs(y - py) / 0.34) for px, py in placed), default=9
             )
+
+        at = max((0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73), key=lambda t: min(clear(t), 1.0))
+        placed.append((x0 + (x1 - x0) * at, y0 + (y1 - y0) * at + shift))
+        ax.text(
+            *placed[-1],
+            str(count),
+            fontsize=6.5,
+            color=colour,
+            ha="center",
+            va="center",
+            zorder=2,
+            bbox={"boxstyle": "round,pad=0.1", "facecolor": "white", "edgecolor": "none"},
+        )
     for (L, n), (x, y) in pos.items():
         ax.text(
             x,
@@ -193,7 +206,7 @@ def layered(scope: Scope, *, at_least: int = 1):
         ax.text(x, 1.12, b["for_verb"], ha="center", va="center", fontsize=8.5, color=FOR)
         ax.text(x, 0.82, b["against_verb"], ha="center", va="center", fontsize=8.5, color=AGAINST)
     ax.set_xlim(-1.3, 10.3)
-    ax.set_ylim(-max(rows, 1) + 0.3, 1.6)
+    ax.set_ylim(-max(rows, 1) + 0.3, 1.3)
     inside = sum(1 for b in scope.blocks if b["rows"] == b["cols"] for _ in matrices.entries([b]))
     said = (
         f"links told by {at_least} statements or more"
@@ -203,11 +216,11 @@ def layered(scope: Scope, *, at_least: int = 1):
     if not lines:
         ax.text(4.5, -0.3, "no link between two layers to draw", ha="center", fontsize=9)
     fig.suptitle(
-        f"{scope.title}: {said} ({len(lines)} lines). read left to right; a line's colour is the word "
-        "above it; width and number: statements."
-        + (f" only lines of {floor} statements or more carry their number." if floor else "")
+        f"{scope.title}: {said} ({len(lines)} lines)\n"
+        "read left to right; a line's colour is the word above it; width and number: statements"
+        + (f"; only lines of {floor} statements or more carry their number" if floor else "")
         + (
-            " not drawn: "
+            "\nnot drawn: "
             + " and ".join(
                 x
                 for x in (
@@ -224,7 +237,7 @@ def layered(scope: Scope, *, at_least: int = 1):
         x=0.01,
         ha="left",
     )
-    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    fig.tight_layout(rect=(0, 0, 1, 1 - 0.5 / fig.get_figheight()))
     return fig
 
 
@@ -295,7 +308,7 @@ def heatmap(scope, layer=None, *, tier: int | None = 1, root: str | Path = "."):
         f"{scope.label}: {b['rows']} (rows) × {b['cols']} (columns), {scope.tier_text}\n"
         f"+ statements where the row {b['for_verb']} the column (grey)\n"
         f"− statements where the row {b['against_verb']} the column (orange)\n"
-        "darker: larger count in favour less against   purple border: told both ways   blank: not told",
+        "darker: bigger difference between the two   purple border: told both ways   blank: not told",
         fontsize=8.5,
         x=0.01,
         ha="left",
@@ -364,7 +377,7 @@ def balance(scope, layer=None, *, tier: int | None = 1, root: str | Path = "."):
                     -a - 0.02 * reach, y, str(a), va="center", ha="right", fontsize=7, color=AGAINST
                 )
         ax.set_xlim(-1.15 * reach - 0.5, 1.15 * reach + 0.5)
-        gap = max(1, math.ceil(reach / 4))
+        gap = next(g for g in (1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000) if reach / g <= 5)
         ticks = [v for k in range(0, reach + 1, gap) for v in ({k, -k})]
         ax.set_xticks(ticks, [abs(v) for v in ticks], fontsize=7)
         ax.set_title(f"← {bad}", fontsize=8, color=AGAINST, loc="left")
@@ -461,8 +474,8 @@ def within(scope, layer=None, *, tier: int | None = 1, root: str | Path = "."):
             x * 1.08,
             y * 1.08,
             n,
-            ha="left" if x > 0.1 else "right" if x < -0.1 else "center",
-            va="bottom" if y > 0 else "top",
+            ha="left" if x > 0.05 else "right" if x < -0.05 else "center",
+            va="center" if abs(y) < 0.93 else "bottom" if y > 0 else "top",
             fontsize=7.5,
         )
     if names:
@@ -517,7 +530,7 @@ def shapes(scope=None, *, top: int = 14, root: str | Path = "."):
     fig.suptitle(
         f"{scope.title}: {sum(d.values())} statements, each counted once, in {len(d)} kinds"
         + (
-            f" (the {len(d) - len(items)} rarest kinds, {rest} statements, are not shown)"
+            f"\n(the {len(d) - len(items)} rarest kinds, {rest} statements, are not shown)"
             if rest
             else ""
         )
@@ -603,6 +616,7 @@ def account(scope: Scope, *, limit: int = 3) -> str:
         n = scope.g.narrative(name)
         text = (Path(scope.g.root) / n.path).read_text(encoding="utf-8")
         body = text.split("---", 2)[2].strip() if text.startswith("---") else text.strip()
+        body = re.sub(r"(?m)^(#+ )", r"##\1", body)  # the account's own headings sit under its name
         out += [f"### {name}", "", body, ""]
     if len(names) > limit:
         out.append(f"_{len(names) - limit} more narratives are not shown._")
@@ -612,7 +626,8 @@ def account(scope: Scope, *, limit: int = 3) -> str:
 def listing(scope: Scope, *, limit: int = 30) -> str:
     """The statements as sentences, as coded, each with its note and its narrative."""
     out = [
-        f"**{scope.label}**: {len(scope.statements)} {'links told' if scope.links else 'statements'}",
+        f"**{scope.label}**: {len(scope.statements)} {'links told' if scope.links else 'statements'}"
+        + ("; under each link is the note of the statement it comes from" if scope.links else ""),
         "",
     ]
     for s in scope.statements[:limit]:
@@ -621,7 +636,8 @@ def listing(scope: Scope, *, limit: int = 30) -> str:
             out.append(f"  {s.note}")
         out.append(f"  in [[{s.narrative}]]")
     if len(scope.statements) > limit:
-        out += ["", f"_{len(scope.statements) - limit} more statements are not shown._"]
+        what = "links" if scope.links else "statements"
+        out += ["", f"_{len(scope.statements) - limit} more {what} are not shown._"]
     return Text("\n".join(out))
 
 

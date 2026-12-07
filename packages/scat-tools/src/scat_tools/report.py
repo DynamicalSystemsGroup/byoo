@@ -724,6 +724,7 @@ def _scope_says(spec, s) -> str:
     )
     kind, arg = next(iter(spec.items()), ("whole", None))
     size = f"{_n(len(s.statements), 'statement')} from {_n(len(s.narratives), 'narrative')}"
+    more = ""
     if kind == "whole":
         said = "Every statement coded in the project"
     elif kind == "narrative":
@@ -742,16 +743,16 @@ def _scope_says(spec, s) -> str:
     elif kind == "trace":
         size = f"{_n(len(s.statements), 'link')} told, from {_n(len(s.narratives), 'narrative')}"
         said = (
-            f"The knowledge graph around the {s.type_of(arg)} `{arg}`: every link reached by following links from it, "
-            "layer by layer, toward the stakeholders and toward the technologies. The whole coding is taken apart "
-            "into links first, so a link counts wherever it was told, also in a statement that does not mention "
-            f"`{arg}`"
+            f"The knowledge graph around the {s.type_of(arg)} `{arg}`, every link reached by following links from it, "
+            "layer by layer, toward the stakeholders and toward the technologies"
+        )
+        more = (
+            " The whole coding is taken apart into links first, so a link counts wherever it was told, also in a "
+            f"statement that does not mention `{arg}`."
         )
     elif kind == "branch":
-        said = (
-            f"Every statement that passes through the {s.type_of(arg)} category `{arg}` or anything under it. "
-            "Statements are kept whole, so items from outside the category appear where a statement links them"
-        )
+        said = f"Every statement that passes through the {s.type_of(arg)} category `{arg}` or anything under it"
+        more = " Statements are kept whole, so items from outside the category appear where a statement links them."
     elif kind == "evidence":
         said = {
             "told": "The statements whose note does not say the coder supplied anything",
@@ -759,12 +760,13 @@ def _scope_says(spec, s) -> str:
         }.get(arg, f"The statements whose note carries the mark {arg}")
     else:
         said = {
-            "against": "The statements with at least one step told against. Statements are kept whole, so their "
-            "steps in favour appear too",
+            "against": "The statements with at least one step told against",
             "for": "The statements with at least one step told in favour",
             "contested": "The statements on a pair of items that is told both in favour and against",
         }[arg]
-    return f"{said} ({s.label}): {size}."
+        if arg == "against":
+            more = " Statements are kept whole, so their steps in favour appear too."
+    return f"{said}: {size}.{more}"
 
 
 def facts(item: Item, s) -> str:
@@ -1526,7 +1528,7 @@ def method() -> str:
         [
             "## How this report was made",
             "",
-            "This is how the material was coded. It is the context for reading every plot below.",
+            "This is how the material was coded. It is the context for reading every plot in the sections that follow.",
             "",
             (
                 "1. **Narratives.** What was said was written out as narratives: one account each, with the speaker's own "
@@ -1629,6 +1631,9 @@ class _Terms:
         verbs = "|".join(re.escape(v) for v in self.verbs)
         long_verbs = "|".join(re.escape(v) for v in self.verbs if " " in v)
         # inside a statement the link word stays plain italics: the items carry the definitions there
+        text = re.sub(
+            rf"`({verbs})`", r"\1", text
+        )  # a link word written as code reads as a plain word
         text = re.sub(rf"\*({verbs})\*", lambda m: keep(f"*{m[1]}*"), text)
         text = re.sub(rf"\]\] ({verbs}) (?=\[\[)", lambda m: "]] " + keep(f"*{m[1]}*") + " ", text)
         text = re.sub(
@@ -1770,7 +1775,17 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
             terms.heading()
             out_lines += [f"## {item.heading}", "", item.plot.purpose, ""]
             for file in got["shows"]:
-                if file.endswith(".png"):
+                if file.endswith(
+                    ".network.png"
+                ):  # four columns of names: wider than the text column
+                    out_lines += [
+                        f"```{{image}} img/{Path(file).name}",
+                        f":alt: {item.heading}",
+                        ":class: col-page-right",
+                        "```",
+                        "",
+                    ]
+                elif file.endswith(".png"):
                     out_lines += [f"![{item.heading}](img/{Path(file).name})", ""]
                 else:
                     text = Path(file).read_text(encoding="utf-8")
