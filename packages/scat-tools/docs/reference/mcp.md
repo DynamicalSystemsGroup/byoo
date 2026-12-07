@@ -70,7 +70,7 @@ Eight tools explore a coded vault and change nothing. They are offered in every 
 | `statements` | Statements as sentences, each with its note and its account. Narrow with `through` (an item the statement names), `under` (a category), `narrative` (one account), `link` (a link word), `sense` (`for` or `against`), `imputed` (true: the coder supplied something; false: told in the words) or `text`. `offset` and `limit` page through a long list. |
 | `plot` | One plot of one scope, as the numbers behind it, and its picture with `picture` true. Takes `plot`, `scope` with `value`, `tier` and `layer`. |
 | `follow` | One item followed through the layers: every link reached from it, up toward the stakeholders and down toward the technologies, as counts between items read at `tier`. |
-| `report_section` | One section of the vault's report: the section's question and the author's readings under each plot, including what the author judged was not said. `section` is an id from `overview`. |
+| `report_section` | One section of the vault's report. Without `plot`: the section's question and, for each numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a number from that list): the numbers that plot was built from, exactly as the report drew it. `section` is an id from `overview`. |
 
 Started with `--read`, the server offers these eight tools and no other, has no stage tools, prompts or guides, and answers whatever stage the vault records. Its instructions are the rules for reading: report only what a tool returned, keep item names and link words as returned, say when a note is marked `Imputed:`, and present a reading as the author's interpretation.
 

@@ -354,11 +354,12 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
 
     @mcp.tool(
         structured_output=False,
-        description="One section of the vault's report: its plots' facts are not repeated here, only the "
-        "section's question and the author's readings under each plot, including what the author judged was "
-        "not said. `section` is an id from `overview`. Reads only."
+        description="One section of the vault's report. Without `plot`: the section's question and, for each "
+        "numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a "
+        "number from that list): the numbers that plot was built from, exactly as the report drew it, to hold a "
+        "reading against. `section` is an id from `overview`. Reads only."
     )
-    def report_section(section: str) -> str:
+    def report_section(section: str, plot: int | None = None) -> str:
         def run():
             o = find_outline(root, outline)
             if o is None:
@@ -367,15 +368,32 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             sec = next((x for x in doc["sections"] if x["id"] == section), None)
             if sec is None:
                 raise ValueError(f"no section `{section}`; the sections are: {', '.join(x['id'] for x in doc['sections'])}")
+            items = [i for i in report.plan(doc) if i.section["id"] == section]
+            if plot is not None:
+                if not 1 <= plot <= len(items):
+                    raise ValueError(f"section `{section}` has plots 1 to {len(items)}")
+                it = items[plot - 1]
+                s, read_at = report._scope_of(o, doc, it)
+                numbers = report.facts(it, read_at)
+                out = [f"# {sec['title']}: plot {plot}, {it.heading}", "", report._scope_says(it.section.get("scope"), s), ""]
+                if read_at.title not in numbers:
+                    out += [f"Read at: {read_at.title}.", ""]
+                out.append(numbers)
+                if len(it.slots) > 1:
+                    out += ["", "What the plot leaves out, as the report counted it:", "", report.absent_facts(it, read_at, s)]
+                return plots.dress("\n".join(out))
             got = report.readings(o)
             out = [f"# {sec['title']}", "", sec.get("question", ""), ""]
-            for it in (i for i in report.plan(doc) if i.section["id"] == section):
-                out += [f"## {it.heading}", "", it.plot.purpose, ""]
+            for n, it in enumerate(items, 1):
+                out += [f"## Plot {n}: {it.heading}", "", it.plot.purpose, ""]
                 for slot in it.slots:
                     r = got.get(slot)
                     if r and r.text.strip():
                         out += ["What the author judged was not said:" if slot != it.slot else "The author's reading:", "", r.text.strip(), ""]
-            out.append("For the numbers behind a plot, call `plot` with the same scope.")
+            out.append(
+                "For the numbers behind one of these plots, exactly as the report drew it, call `report_section` "
+                "again with `plot` set to its number."
+            )
             return plots.dress("\n".join(out))
 
         return _say(run)

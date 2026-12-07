@@ -38,7 +38,7 @@ sentence.
 | `statements` | Statements as sentences, each with its note and its account, narrowed by an item, a category, an account, a link word, for or against, imputed or told, or words. |
 | `plot` | One plot of one scope, as the numbers behind it, and its picture when asked. |
 | `follow` | One item followed through the layers: every link reached from it, up toward the stakeholders and down toward the technologies, as counts. |
-| `report_section` | One section of the report: its question and the author's readings under each plot, including what the author judged was not said. |
+| `report_section` | One section of the report: its question and the author's readings under each numbered plot, including what the author judged was not said. Asked for one plot by its number, it gives the numbers that plot was built from. |
 
 The assistant reports only what a tool returned, keeps names and link words as returned, and says when a note is
 marked `Imputed:`. The exact arguments are in the [MCP server reference](reference/mcp.md#reading-tools).
@@ -48,8 +48,8 @@ marked `Imputed:`. The exact arguments are in the [MCP server reference](referen
 - **A node page's line against its account.** Open the account the line names and read whether it says that.
 - **An account's statements against its text.** `account` shows both. Each statement is told by the text, or its note
   is marked `Imputed:`.
-- **A reading against its plot's numbers.** `plot` gives the numbers behind a plot. The reading says no more than they
-  show.
+- **A reading against its plot's numbers.** `report_section` with a plot's number gives the numbers that plot was
+  built from. The reading says no more than they show.
 - **An account's source reference**, if you have the source files. Open the file the account cites and read the
   account against it.
 
