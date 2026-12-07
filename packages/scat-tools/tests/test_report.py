@@ -411,3 +411,33 @@ def test__a_chat_gets_a_plot_of_the_report_as_a_picture_in_one_call(tmp_path, ma
         assert "told by 99 statements or more (the most is " in got[0].text
         assert "lower `at_least`" in got[0].text
     assert "add `picture` true" in ask({"section": "all"})[0].text
+
+
+def test__a_count_of_one_is_said_in_the_singular():
+    assert (
+        report._n(1, "narrative") == "1 narrative" and report._n(2, "narrative") == "2 narratives"
+    )
+    assert report._n(0, "link") == "0 links"
+
+
+def test__a_step_inside_one_layer_is_counted_once_for_each_of_its_two_items():
+    from types import SimpleNamespace
+
+    inside = {  # inside one layer every pair sits in both cells
+        "rows": "concern",
+        "cols": "concern",
+        "row_names": ["a", "b"],
+        "col_names": ["a", "b"],
+        "for": [[0, 2], [2, 0]],
+        "against": [[0, 1], [1, 0]],
+    }
+    across = {
+        "rows": "concern",
+        "cols": "affordance",
+        "row_names": ["a", "b"],
+        "col_names": ["x"],
+        "for": [[4], [0]],
+        "against": [[0], [0]],
+    }
+    got = report._totals(SimpleNamespace(blocks=[inside, across]))
+    assert got["concern"] == {"a": 7, "b": 3} and got["affordance"] == {"x": 4}

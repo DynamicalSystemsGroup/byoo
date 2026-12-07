@@ -291,6 +291,8 @@ def draw_trees(trees: list[dict], *, tier: int | None = None, under: str | None 
             textcoords="offset points",
             va="center",
             fontsize=7.5,
+            zorder=3,
+            bbox={"boxstyle": "square,pad=0.1", "facecolor": "white", "edgecolor": "none"},
         )
     ax.set_xlim(base - 0.15, deepest + 0.95)
     ax.set_ylim(next_y[0], -1.0)

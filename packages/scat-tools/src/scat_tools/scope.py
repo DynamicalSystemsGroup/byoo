@@ -499,7 +499,7 @@ def sense(which: str, *, tier: int | None = None, root: str | Path = ".") -> Sco
     if which in SENSES:
         return s.where(
             sense=which,
-            label=f"statements with a hop {'against' if which == 'against' else 'in favour'}",
+            label=f"statements with a step {'against' if which == 'against' else 'in favour'}",
         )
     if which != "contested":
         raise ValueError("give one of: for, against, contested")

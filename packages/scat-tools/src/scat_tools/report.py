@@ -353,6 +353,11 @@ class Reading:
     text: str
 
 
+def _n(count: int, word: str) -> str:
+    """A count with its word: 1 narrative, 2 narratives."""
+    return f"{count} {word}" if count == 1 else f"{count} {plural(word)}"
+
+
 def _folder(outline_path: str | Path) -> Path:
     return Path(outline_path).parent / "readings"
 
@@ -718,7 +723,7 @@ def _scope_says(spec, s) -> str:
         else {k: v for k, v in spec.items() if k not in ("label", "widen")}
     )
     kind, arg = next(iter(spec.items()), ("whole", None))
-    size = f"{len(s.statements)} statements from {len(s.narratives)} narratives"
+    size = f"{_n(len(s.statements), 'statement')} from {_n(len(s.narratives), 'narrative')}"
     if kind == "whole":
         said = "Every statement coded in the project"
     elif kind == "narrative":
@@ -735,7 +740,7 @@ def _scope_says(spec, s) -> str:
     elif kind == "through":
         said = f"Every statement that passes through the {s.type_of(arg)} `{arg}`"
     elif kind == "trace":
-        size = f"{len(s.statements)} links told, from {len(s.narratives)} narratives"
+        size = f"{_n(len(s.statements), 'link')} told, from {_n(len(s.narratives), 'narrative')}"
         said = (
             f"The knowledge graph around the {s.type_of(arg)} `{arg}`: every link reached by following links from it, "
             "layer by layer, toward the stakeholders and toward the technologies. The whole coding is taken apart "
@@ -1101,7 +1106,9 @@ def _totals(s) -> dict[str, dict[str, int]]:
                 n = b["for"][i][j] + b["against"][i][j]
                 if n:
                     out[b["rows"]][r] = out[b["rows"]].get(r, 0) + n
-                    if not (b["rows"] == b["cols"] and r == c):
+                    if (
+                        b["rows"] != b["cols"]
+                    ):  # inside one layer each pair is in both cells already
                         out[b["cols"]][c] = out[b["cols"]].get(c, 0) + n
     return out
 

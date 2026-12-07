@@ -45,9 +45,12 @@ Rules for the assistant:
   attached and the chat shows it: write no link or file name for it, and say what it shows from the numbers
   returned with it. When the reader asks to draw, show or plot something, make the picture call first; rows as
   CSV or JSON are a further call with `data`, and they come without a picture.
-- A part of the data is a scope of `plot`: one item (`through` or `trace`), a category and all under it
-  (`branch`), or one account (`narrative`). Find the item or category with `find` and pass its name. Do not pick
-  accounts by hand and do not put rows together yourself: the rows come from `plot` with `data`.
+- A part of the data is a scope of `plot`. For one item, or one category and all under it, use `trace`: the graph
+  around it, every link reached from it, in whichever statement the link was told. `through` (an item) and
+  `branch` (a category and all under it) keep only the statements that name it, so a link told in another
+  statement is left out: use them only when the reader asks for the statements that name something. One account
+  is `narrative`. Find the item or category with `find` and pass its name. Do not pick accounts by hand and do
+  not put rows together yourself: the rows come from `plot` with `data`.
 - Start with `overview`. Use `find` to turn the reader's words into item names before calling other tools.
 """
 
@@ -485,9 +488,10 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         structured_output=False,
         description="One plot of one scope, as the numbers behind it (and its picture with `picture` true). "
         f"`plot`: one of {', '.join(report.PLOTS)}. The scope is `scope` with `value`: `whole`; `narrative` "
-        "(an account's name); `through` (an item: statements that name it); `trace` (an item: every link "
-        "reached from it up to the stakeholders and down to the technologies); `branch` (a category and all "
-        "under it); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
+        "(an account's name); `trace` (an item, or a category and all under it: every link reached from it "
+        "up to the stakeholders and down to the technologies, in whichever statement it was told); `through` "
+        "(an item: only the statements that name it); `branch` (a category and all under it: only the "
+        "statements that name one of them); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
         "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
