@@ -322,6 +322,8 @@ def test__the_site_is_myst_pages_with_a_glossary_of_what_they_point_at(tmp_path,
     (tmp_path / "other" / "notes.txt").write_text("mine")
     with pytest.raises(report.OutlineError, match="holds something else"):
         report.site(p, tmp_path / "other")
+    (tmp_path / "served" / "_build").mkdir(parents=True)  # what serving the pages leaves behind
+    assert (report.site(p, tmp_path / "served") / "index.md").exists()
 
 
 def test__vault_text_is_dressed_for_reading():

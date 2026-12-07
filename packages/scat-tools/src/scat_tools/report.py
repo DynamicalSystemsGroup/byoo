@@ -1745,7 +1745,9 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
 
     outline = read(outline_path)
     folder = Path(out) if out else _built(outline_path) / "site"
-    if folder.exists() and any(folder.iterdir()) and not (folder / SITE_MARK).exists():
+    # `_build` is what serving the pages leaves behind; a folder holding only that is still ours to write in
+    other = folder.exists() and any(p.name != "_build" for p in folder.iterdir())
+    if other and not (folder / SITE_MARK).exists():
         raise OutlineError(f"`{folder}` holds something else; name an empty folder with --out")
     folder.mkdir(parents=True, exist_ok=True)
     for old in list(folder.glob("*.md")):
