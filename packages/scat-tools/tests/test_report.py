@@ -444,3 +444,24 @@ def test__a_step_inside_one_layer_is_counted_once_for_each_of_its_two_items():
     }
     got = report._totals(SimpleNamespace(blocks=[inside, across]))
     assert got["concern"] == {"a": 7, "b": 3} and got["affordance"] == {"x": 4}
+
+
+def test__a_view_of_the_statements_that_name_an_item_says_so_and_points_to_the_trace(make_vault):
+    import asyncio
+
+    from mcp.shared.memory import create_connected_server_and_client_session as connected
+
+    from scat_tools.mcp_server import reader
+
+    root = vault(make_vault)
+
+    def ask(scope):
+        async def run():
+            async with connected(reader.build(root)._mcp_server) as s:
+                args = {"plot": "network", "scope": scope, "value": "quick-checkout"}
+                return (await s.call_tool("plot", args)).content[0].text
+
+        return asyncio.run(run())
+
+    assert "call again with scope `trace`" in ask("through")
+    assert "call again with scope" not in ask("trace")

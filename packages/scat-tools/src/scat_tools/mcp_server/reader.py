@@ -453,10 +453,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             {"sections": [{"id": "q", "title": "q", "scope": spec, "plots": [entry]}]}
         )[0]
         at = s.at(tier if tier and name != "categories" else None)
+        named = (
+            " This is the statement view: only the statements that name it. For the graph around it, with links "
+            "told in any statement, call again with scope `trace`."
+            if kind in ("branch", "through")
+            else ""
+        )
         text = "\n\n".join(
             [
                 f"## {it.heading}",
-                report._scope_says(spec, s) + f" Read at: {at.tier_text}.",
+                report._scope_says(spec, s) + f" Read at: {at.tier_text}." + named,
                 f"{it.plot.purpose} How to read it: {report.GUIDES[it.name]}",
                 report.facts(it, at),
             ]
