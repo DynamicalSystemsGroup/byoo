@@ -4,9 +4,16 @@
 
 The data is the view's (`edge_table`), so an export refuses where the view refuses and then writes nothing. A file
 that exists is rewritten only when its content differs; repeating the call changes nothing. Names are plain text,
-so an export made a page, a link or a row in no vault. With `links`, the Markdown names are `[[links]]`: an index
-of the edges to keep inside the vault, in a folder the tool does not read as pages (`views/edges`). An uncoded narrative is excluded, as in
+never `[[links]]`, so an export made a page, a link or a row in no vault. An uncoded narrative is excluded, as in
 the view, and the result carries a note for each.
+
+    scat_tools.export_edges(index=True)    # an index of the edges inside the vault; never written unless asked for
+
+With `index` the edges are indexed in the vault as the pages are: one Obsidian Base for each edge type
+(`index/edges/<type>.base`), each row one edge. A Base lists files, so each edge gets a small generated note,
+`index/edges/notes/<type>/<from> <verb> <to>.md`: its ends and the narratives that tell it as properties, and the edge as one
+sentence. A note has no `type`, so it is a page, a link and a row in no check and no view. A
+note is rewritten only when it differs, and the note of an edge no longer told is removed; a Base is written once.
 """
 
 import csv
@@ -36,12 +43,8 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
-def _markdown(d: dict, links: bool = False) -> str:
+def _markdown(d: dict) -> str:
     slug = d["edge_type"]
-
-    def name(text: str) -> str:
-        return f"[[{text}]]" if links else _cell(text)
-
     lines = [
         f"# Edges: {slug}",
         "",
@@ -54,9 +57,122 @@ def _markdown(d: dict, links: bool = False) -> str:
         "|---|---|---|---|",
     ]
     for r in d["rows"]:
-        told = "; ".join(name(n) for n in r["narratives"])
-        lines.append(f"| {name(r['from'])} | {name(r['to'])} | {told} | {r['status']} |")
+        told = "; ".join(r["narratives"])
+        lines.append(f"| {_cell(r['from'])} | {_cell(r['to'])} | {_cell(told)} | {r['status']} |")
     return "\n".join(lines) + "\n"
+
+
+EDGES = "index/edges"  # the index of the edges: a Base for each type, and the notes it lists in a folder beside it
+NOTES = f"{EDGES}/notes"  # one folder for every generated note, folded away from the Bases
+
+
+def _link(name: str) -> str:
+    return f'"[[{name}]]"'
+
+
+def _note(slug: str, row: dict) -> str:
+    """One edge as a note: properties for the Base, and the edge as a sentence for a person who opens it."""
+    told = [f"[[{n}]]" for n in row["narratives"]]
+    said = told[0] if len(told) == 1 else ", ".join(told[:-1]) + " and " + told[-1]
+    return "\n".join(
+        [
+            "---",
+            f"edge: {slug}",
+            f"from: {_link(row['from'])}",
+            f"to: {_link(row['to'])}",
+            "narratives:",
+            *(f"  - {_link(n)}" for n in row["narratives"]),
+            f"told: {len(row['narratives'])}",
+            "---",
+            "",
+            f"[[{row['from']}]] *{TBOX.edge_types[slug].verb}* [[{row['to']}]].",
+            "",
+            f"Told in {said}.",
+            "",
+        ]
+    )
+
+
+def _base(slug: str) -> str:
+    """The Base of one edge type, in the form Obsidian saves it (as the Base of a page type is)."""
+    lines = [
+        "filters:",
+        "  and:",
+        f'    - note.edge == "{slug}"',
+        f"    - 'file.inFolder(\"{NOTES}/{slug}\")'",
+        "views:",
+        "  - type: table",
+        f"    name: {TBOX.edge_types[slug].verb}",
+        "    order:",
+        *(f"      - {c}" for c in ("file.name", "from", "to", "told", "narratives")),
+        "    sort:",
+        "      - property: file.name",
+        "        direction: ASC",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _index_edges(vault, root) -> Result:
+    notes: tuple[str, ...] = ()
+    files: dict[str, str] = {}
+    for slug in TBOX.edge_types:
+        view = edge_table(slug, root=root)
+        if not isinstance(view, View):
+            return dataclasses.replace(view, operation=OPERATION)
+        notes = tuple(
+            f"excluded {x['name']} ({x['file']}): it links no node page, so no index has its edges; "
+            "link one node page in it to include it"
+            for x in view.data["excluded"]
+        )
+        for r in view.data["rows"]:
+            verb = TBOX.edge_types[slug].verb
+            files[f"{NOTES}/{slug}/{r['from']} {verb} {r['to']}.md"] = _note(slug, r)
+    created, changed, unchanged, removed = [], [], [], []
+    try:
+        for rel, text in files.items():
+            path, data = vault.root / rel, text.encode("utf-8")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if not path.exists():
+                path.write_bytes(data)
+                created.append(rel)
+            elif path.read_bytes() == data:
+                unchanged.append(rel)
+            else:
+                replace_file(path, data)
+                changed.append(rel)
+        for slug in (
+            TBOX.edge_types
+        ):  # the note of an edge no longer told: only a note this operation wrote
+            for old in sorted((vault.root / NOTES / slug).glob("*.md")):
+                rel = f"{NOTES}/{slug}/{old.name}"
+                if rel not in files and old.read_bytes().startswith(
+                    f"---\nedge: {slug}\n".encode()
+                ):
+                    old.unlink()
+                    removed.append(rel)
+            base = vault.root / "index" / "edges" / f"{slug}.base"
+            if base.exists():
+                unchanged.append(f"index/edges/{slug}.base")
+            else:
+                base.parent.mkdir(parents=True, exist_ok=True)
+                base.write_bytes(_base(slug).encode("utf-8"))
+                created.append(f"index/edges/{slug}.base")
+    except OSError as e:
+        return Result(
+            OPERATION,
+            created=tuple(created),
+            changed=tuple(changed),
+            unchanged=tuple(unchanged),
+            notes=notes,
+            refused=(Refusal(EDGES, f"could not write: {e}", "check the folder's permissions"),),
+        )
+    return Result(
+        OPERATION,
+        created=tuple(created),
+        changed=tuple(changed),
+        unchanged=tuple(unchanged),
+        notes=notes + tuple(f"removed {r}: no narrative tells this edge" for r in removed),
+    )
 
 
 def _shown(out: Path, name: str, vault_root: Path) -> str:
@@ -68,11 +184,18 @@ def _shown(out: Path, name: str, vault_root: Path) -> str:
 
 
 @reports_mode
-def export_edges(out: str | Path, *, links: bool = False, root: str | Path = ".") -> Result:
-    """Write each edge type's table to `<out>/<slug>.csv` and `<out>/<slug>.md`; with `links`, names are links."""
+def export_edges(
+    out: str | Path | None = None, *, index: bool = False, root: str | Path = "."
+) -> Result:
+    """Write each edge type's table to `<out>/<slug>.csv` and `<out>/<slug>.md`; or, with `index`, index the edges in
+    the vault: a Base for each edge type in `index/edges`, and under `index/edges/notes` a note for each edge."""
     vault, bad = open_vault(OPERATION, root)
     if bad:
         return bad
+    if index:
+        return _index_edges(vault, root)
+    if out is None:
+        raise TypeError("export_edges needs `out`, the folder the tables go in, or `index=True`")
     out = Path(out)
     files: list[tuple[str, str]] = []
     notes: tuple[str, ...] = ()
@@ -85,10 +208,7 @@ def export_edges(out: str | Path, *, links: bool = False, root: str | Path = "."
             "link one node page in it to include it"
             for x in view.data["excluded"]
         )
-        files += [
-            (f"{slug}.csv", _csv(view.data["rows"])),
-            (f"{slug}.md", _markdown(view.data, links)),
-        ]
+        files += [(f"{slug}.csv", _csv(view.data["rows"])), (f"{slug}.md", _markdown(view.data))]
     if out.exists() and not out.is_dir():
         return Result(
             OPERATION,

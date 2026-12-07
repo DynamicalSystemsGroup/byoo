@@ -45,14 +45,48 @@ def test_the_files_are_what_a_hand_computation_gives(vault, tmp_path):
         assert "[[" not in md.read_text(encoding="utf-8")
 
 
-def test_with_links_the_names_are_links_and_the_vault_checks_as_before(vault):
-    before = str(scat_tools.check(root=vault))
-    r = scat_tools.export_edges(vault / "views" / "edges", links=True, root=vault)
-    assert r.ok
-    md = (vault / "views" / "edges" / "holds.md").read_text(encoding="utf-8")
-    assert "| [[farmers]] | [[water]] | [[dry]]; [[wet]] | stub |" in md
-    assert (vault / "views" / "edges" / "holds.csv").read_text(encoding="utf-8") == HOLDS_CSV
-    assert str(scat_tools.check(root=vault)) == before
+def test_the_index_is_a_note_for_each_edge_and_a_base_for_each_type(vault):
+    check = str(scat_tools.check(root=vault))
+    r = scat_tools.export_edges(index=True, root=vault)
+    assert r.ok and not r.changed
+    assert (
+        "index/edges/notes/holds/farmers holds water.md" in r.created
+        and "index/edges/holds.base" in r.created
+    )
+    assert (vault / "index/edges/notes/holds/farmers holds water.md").read_text(
+        encoding="utf-8"
+    ) == (
+        '---\nedge: holds\nfrom: "[[farmers]]"\nto: "[[water]]"\nnarratives:\n  - "[[dry]]"\n  - "[[wet]]"\n'
+        "told: 2\n---\n\n[[farmers]] *holds* [[water]].\n\nTold in [[dry]] and [[wet]].\n"
+    )
+    base = (vault / "index/edges/holds.base").read_text(encoding="utf-8")
+    assert '    - note.edge == "holds"\n' in base and "index/edges/notes/holds" in base
+    assert {p.name for p in (vault / "index/edges").glob("*.base")} == {f"{s}.base" for s in SLUGS}
+    assert str(scat_tools.check(root=vault)) == check  # the notes are pages in no check
+    again = scat_tools.export_edges(index=True, root=vault)
+    assert again.ok and not again.created and not again.changed
+
+
+def test_the_index_drops_the_note_of_an_edge_no_longer_told_and_keeps_a_base(vault):
+    scat_tools.export_edges(index=True, root=vault)
+    stale = vault / "index/edges/notes/holds/nobody holds nothing.md"
+    stale.write_text('---\nedge: holds\nfrom: "[[nobody]]"\n---\n', encoding="utf-8")
+    mine = vault / "index/edges/notes/holds/my-note.md"
+    mine.write_text("mine\n", encoding="utf-8")
+    (vault / "index/edges/holds.base").write_text("edited\n", encoding="utf-8")
+    r = scat_tools.export_edges(index=True, root=vault)
+    assert (
+        r.ok
+        and not stale.exists()
+        and "removed index/edges/notes/holds/nobody holds nothing.md" in str(r)
+    )
+    assert mine.read_text(encoding="utf-8") == "mine\n"
+    assert (vault / "index/edges/holds.base").read_text(encoding="utf-8") == "edited\n"
+
+
+def test_without_a_folder_or_the_index_there_is_nothing_to_write(vault):
+    with pytest.raises(TypeError):
+        scat_tools.export_edges(root=vault)
 
 
 def test_outside_the_vault_the_paths_are_as_given_and_the_folder_is_made(vault, tmp_path):

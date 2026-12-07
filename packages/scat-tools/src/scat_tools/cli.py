@@ -387,16 +387,15 @@ def _parser() -> argparse.ArgumentParser:
         "export-edges",
         "Write each edge table to DIR as `<type>.csv` and `<type>.md`. Overwrites a file only when its "
         "content differs; makes DIR if it is not there. Refuses where `scat edges` would, and then writes "
-        "nothing.",
+        "nothing. With `--index`, writes the index of the edges inside the vault instead.",
         '`scat_tools.export_edges("<dir>")`',
     )
+    p.add_argument("--out", metavar="DIR", help="the folder the tables go in (no default)")
     p.add_argument(
-        "--out", required=True, metavar="DIR", help="the folder the tables go in (no default)"
-    )
-    p.add_argument(
-        "--links",
+        "--index",
         action="store_true",
-        help="write the Markdown names as `[[links]]`, for an index kept inside the vault (`views/edges`)",
+        help="in place of the tables, index the edges in the vault: a Base for each edge type in `index/edges`, "
+        "and under `index/edges/notes` a generated note for each edge, for the Base to list. Off unless asked for",
     )
     p = command(
         "guide",
@@ -537,7 +536,7 @@ def run(args: argparse.Namespace):
         case "attribution":
             return scat_tools.attribution(root=root)
         case "export-edges":
-            return scat_tools.export_edges(args.out, links=args.links, root=root)
+            return scat_tools.export_edges(args.out, index=args.index, root=root)
         case "guide":
             return scat_tools.guide(args.stage)
         case "which-stage":
@@ -582,7 +581,12 @@ def stage_refusal(args: argparse.Namespace):
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = _parser().parse_args(argv)
+    parser = _parser()
+    args = parser.parse_args(argv)
+    if args.command == "export-edges" and bool(args.out) == args.index:
+        parser.error(
+            "export-edges needs one of `--out DIR` (the tables) or `--index` (the index in the vault)"
+        )
     result = stage_refusal(args)
     if result is None:
         result = run(args)
