@@ -169,7 +169,9 @@ positional arguments:
     export-edges        Write each edge table to DIR as `<type>.csv` and
                         `<type>.md`. Overwrites a file only when its content
                         differs; makes DIR if it is not there. Refuses where
-                        `scat edges` would, and then writes nothing.
+                        `scat edges` would, and then writes nothing. With
+                        `--index`, writes the index of the edges inside the
+                        vault instead.
     guide               Show the guide of a lifecycle stage (plan, capture,
                         code, synthesise, analyse, report or validate), or,
                         without STAGE, the index of the stages and their
@@ -2586,9 +2588,9 @@ $ uv run scat attribution --json
 ## scat export-edges
 
 ```text
-usage: scat export-edges [-h] [--root ROOT] [--json] --out DIR
+usage: scat export-edges [-h] [--root ROOT] [--json] [--out DIR] [--index]
 
-Write each edge table to DIR as `<type>.csv` and `<type>.md`. Overwrites a file only when its content differs; makes DIR if it is not there. Refuses where `scat edges` would, and then writes nothing.
+Write each edge table to DIR as `<type>.csv` and `<type>.md`. Overwrites a file only when its content differs; makes DIR if it is not there. Refuses where `scat edges` would, and then writes nothing. With `--index`, writes the index of the edges inside the vault instead.
 
 options:
   -h, --help   show this help message and exit
@@ -2596,6 +2598,10 @@ options:
   --json       print the result as one JSON document (machine-interface
                contract), nothing else
   --out DIR    the folder the tables go in (no default)
+  --index      in place of the tables, index the edges in the vault: a Base
+               for each edge type in `index/edges`, and under
+               `index/edges/notes` a generated note for each edge, for the
+               Base to list. Off unless asked for
 
 REPL: `scat_tools.export_edges("<dir>")`
 ```

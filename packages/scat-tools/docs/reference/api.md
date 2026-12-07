@@ -1517,14 +1517,15 @@ attribution: narratives by contributor
 ## scat_tools.export_edges
 
 ```text
-export_edges(out, *, root=".")
+export_edges(out=None, *, index=False, root=".")
 ```
 
-Writes each edge table to `<out>/<type>.csv` and `<out>/<type>.md`, and returns a `Result`. `out` is required. CLI twin: [`scat export-edges --out`](cli.md#scat-export-edges).
+Writes each edge table to `<out>/<type>.csv` and `<out>/<type>.md`, and returns a `Result`. Give `out`, or `index=True`. CLI twin: [`scat export-edges --out`](cli.md#scat-export-edges).
 
 | Parameter | Meaning |
 |---|---|
 | `out` | The folder to write in; made if it is not there. |
+| `index` | In place of the tables, index the edges inside the vault: a Base for each edge type in `index/edges`, each row one edge, and for the Base to list, a small generated note for each edge in `index/edges/notes/<type>/`, named as the edge reads (its ends and its narratives as properties, and the edge as one sentence). A note is rewritten only when it differs, the note of an edge no longer told is removed, and a Base is written once. A note has no `type`, so the tool reads it as no page. Nothing else writes this index: Obsidian lists every note in its quick switcher, backlinks and graph view, and a folder left out with Obsidian's "Excluded files" setting is left out of a Base too. |
 | `root` | The vault folder. |
 
 The CSV has the columns `from`, `to`, `narratives` (joined by `;`) and `status`. A file that is there is rewritten only when its content differs, so a second call prints `unchanged`. It refuses where `edge_table` would, and when `out` is a file; it then writes nothing.

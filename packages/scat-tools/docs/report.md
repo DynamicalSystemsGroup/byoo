@@ -41,6 +41,11 @@ uv run python -m scat_tools.report check views/report/report.yaml
 `myst start` from that folder), and two folders. `built/data` holds each plot's picture and the rows behind it as CSV
 and JSON, named by the plot. `built/prompts` holds, for each reading, the facts its plot shows and how that kind of
 plot is read; it is working material for whoever writes the reading, and git ignores it. `fill` stores a reading.
+The outline's `after:` is text put at the end of every section's page, under the plots (a section can give its
+own); `{id}` and `{title}` in it stand for the section's.
+The outline's `built:` names another folder for everything `make` writes, from the outline's folder (`built: ../out`);
+without it the folder is `built`, beside the outline.
+
 `check` lists readings that use a number or an item name their plot does not have. The outline's form, with an
 example, is at the top of `scat_tools/report.py` (`uv run python -c "import scat_tools.report as r; print(r.__doc__)"`).
 

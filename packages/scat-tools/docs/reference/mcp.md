@@ -20,7 +20,7 @@ not include it. The chat path's launcher runs it inside a container for you; you
 | `SCAT_MCP_KEY` | The key. When set, every HTTP request must carry it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. |
 | `--stdio` | Serve over standard input and output instead, with no key, for a local agent. |
 | `--read` or `SCAT_MCP_MODE=read` | Serve the vault for reading only: the server offers the eight [reading tools](#reading-tools) and nothing else, whatever the stage. |
-| `--outline PATH` or `SCAT_OUTLINE` | With `--read`: the report outline, a path in the vault. Default: the only `views/*/report.yaml`. |
+| `--outline PATH` or `SCAT_OUTLINE` | With `--read`: the report outline, a path in the vault. Default: `report/report.yaml`, else the only `views/*/report.yaml`. |
 
 The transport is streamable HTTP at the path `/mcp`. Without a key, the server serves HTTP only on the local
 address and refuses to start on any other.
@@ -71,9 +71,9 @@ Eight tools explore a coded vault and change nothing. They are offered in every 
 | `item` | One item, or a category of items: its definition, the categories above it, what sits under it, what each account says about it, and the items it is linked to, with counts. |
 | `account` | One account as written: where it comes from, its text, and the statements it was coded into, each with the note it rests on. |
 | `statements` | Statements as sentences, each with its note and its account. Narrow with `through` (an item the statement names), `under` (a category), `narrative` (one account), `link` (a link word), `sense` (`for` or `against`), `imputed` (true: the coder supplied something; false: told in the words) or `text`. `offset` and `limit` page through a long list. |
-| `plot` | One plot of one scope, as the numbers behind it, and its picture with `picture` true, or its rows as data with `data` (`csv` or `json`). Takes `plot`, `scope` with `value`, `tier` and `layer`. |
+| `plot` | One plot of one scope, as the numbers behind it, and its picture with `picture` true, or its rows as data with `data` (`csv` or `json`). Takes `plot`, `scope` with `value`, `tier` and `layer`; for a network, `at_least` leaves out links told by fewer statements. A picture comes back attached, one a call, with the numbers as text; where no link reaches `at_least`, the answer says the most any link is told and what to change. |
 | `follow` | One item followed through the layers: every link reached from it, up toward the stakeholders and down toward the technologies, as counts between items read at `tier`. |
-| `report_section` | One section of the vault's report. Without `plot`: the section's question and, for each numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a number from that list): the numbers that plot was built from, exactly as the report drew it, and with `data` (`csv` or `json`) those numbers as rows. `section` is an id from `overview`. |
+| `report_section` | One section of the vault's report. Without `plot`: the section's question and, for each numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a number from that list): the numbers that plot was built from, exactly as the report drew it, and with `data` (`csv` or `json`) those numbers as rows; with `picture` true, the plot's picture as the report drew it, attached, with its numbers (for a network, `at_least` draws it again with only the links told that many times or more). `section` is an id from `overview`. |
 
 Started with `--read`, the server offers these eight tools and no other, has no stage tools, prompts or guides, and answers whatever stage the vault records. Its instructions are the rules for reading: report only what a tool returned, keep item names and link words as returned, say when a note is marked `Imputed:`, and present a reading as the author's interpretation.
 

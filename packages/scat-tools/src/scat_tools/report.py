@@ -27,6 +27,10 @@ is what the repository's history is for.
         at: {tier: 1, concern: 2}
         plots: [{plot: network, at_least: 2}]
 
+`after:` is text put at the end of every section's page, under the plots; a section can give its own. In it
+`{id}` and `{title}` stand for the section's. `built:` names the folder everything made goes in, from the outline's
+folder, when `built` is not the place for it; `make` empties it first, and refuses a folder it did not make.
+
 A scope is one of: `whole`; `{narrative: name}`; `{narratives: {names: [...], kind: ..., claim_type: ...,
 cites: text}}`; `{through: node}` (add `widen: true` for what the same narratives join to it); `{branch:
 category}`; `{evidence: told | imputed | a tag}`; `{sense: for | against | contested}`. Add `label:` to a scope to
@@ -222,6 +226,10 @@ def read(path: str | Path) -> dict:
         or not data["sections"]
     ):
         raise OutlineError("an outline needs `sections`, a list with at least one section")
+    if not isinstance(data.get("after", ""), str):
+        raise OutlineError("`after` is text")
+    if not isinstance(data.get("built", BUILT), str) or not str(data.get("built", BUILT)).strip():
+        raise OutlineError("`built` is a folder, given from the outline's folder")
     seen = set()
     for i, sec in enumerate(data["sections"], 1):
         where = f"section {i}"
@@ -235,6 +243,8 @@ def read(path: str | Path) -> dict:
         seen.add(sec["id"])
         _scope(sec.get("scope"), where)
         _at(sec.get("at", "coded"), where)
+        if not isinstance(sec.get("after", ""), str):
+            raise OutlineError(f"{where}: `after` is text")
         if not isinstance(sec.get("plots"), list) or not sec["plots"]:
             raise OutlineError(f"{where}: a section needs `plots`, a list with at least one plot")
         for entry in sec["plots"]:
@@ -343,20 +353,50 @@ class Reading:
     text: str
 
 
+def _n(count: int, word: str) -> str:
+    """A count with its word: 1 narrative, 2 narratives."""
+    return f"{count} {word}" if count == 1 else f"{count} {plural(word)}"
+
+
 def _folder(outline_path: str | Path) -> Path:
     return Path(outline_path).parent / "readings"
 
 
-BUILT = "built"  # everything Python makes goes here, beside the outline; it can be deleted and made again
+BUILT = (
+    "built"  # where everything Python makes goes unless the outline's `built:` names another folder
+)
 
 
 def _built(outline_path: str | Path) -> Path:
-    return Path(outline_path).parent / BUILT
+    """The folder everything made goes in: the outline's `built:`, from the outline's folder; `built` if not given.
+    It can be deleted and made again, so it is never the outline's folder, one above it, or the readings."""
+    here = Path(outline_path).parent
+    try:
+        named = yaml.safe_load(Path(outline_path).read_text(encoding="utf-8")).get("built", BUILT)
+    except (OSError, AttributeError, yaml.YAMLError):
+        named = BUILT
+    if not isinstance(named, str) or not named.strip():
+        raise OutlineError("`built` is a folder, given from the outline's folder")
+    folder = here / named
+    at, home = folder.resolve(), here.resolve()
+    if at == home or at in home.parents or _folder(outline_path).resolve() in (at, *at.parents):
+        raise OutlineError(
+            f"`built: {named}` is the outline's folder, a folder above it, or its readings; "
+            "name a folder of its own, since it is emptied and made again"
+        )
+    return folder
 
 
-def _from_built(path: str) -> str:
-    """A path given from the outline's folder, as seen from `built/`, where the notebook runs."""
-    return path if Path(path).is_absolute() else (Path("..") / path).as_posix()
+def _from_built(path: str, built: str = BUILT) -> str:
+    """A path given from the outline's folder, as seen from the built folder, where the notebook runs."""
+    if Path(path).is_absolute():
+        return path
+    try:
+        return Path(path).relative_to(Path(built), walk_up=True).as_posix()
+    except ValueError:
+        raise OutlineError(
+            f"`{path}` cannot be found from `built: {built}` by its name alone; give it as a full path"
+        ) from None
 
 
 def _notebook_path(outline_path: str | Path) -> Path:
@@ -468,7 +508,7 @@ def notebook(outline: dict, keep: dict[str, Reading] | None = None) -> dict:
         _cell(
             "code",
             "setup",
-            f"from scat_tools import plots, scope\n\nROOT = {_py(_from_built(str(outline.get('vault', '.'))))}  # the vault",
+            f"from scat_tools import plots, scope\n\nROOT = {_py(_from_built(str(outline.get('vault', '.')), str(outline.get('built', BUILT))))}  # the vault",
         )
     )
     section = None
@@ -533,7 +573,7 @@ def build(outline_path: str | Path) -> Path:
     outline = read(outline_path)
     _take_back(outline_path)
     out = _notebook_path(outline_path)
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     nb = notebook(outline, readings(outline_path))
     out.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
@@ -683,7 +723,8 @@ def _scope_says(spec, s) -> str:
         else {k: v for k, v in spec.items() if k not in ("label", "widen")}
     )
     kind, arg = next(iter(spec.items()), ("whole", None))
-    size = f"{len(s.statements)} statements from {len(s.narratives)} narratives"
+    size = f"{_n(len(s.statements), 'statement')} from {_n(len(s.narratives), 'narrative')}"
+    more = ""
     if kind == "whole":
         said = "Every statement coded in the project"
     elif kind == "narrative":
@@ -700,18 +741,18 @@ def _scope_says(spec, s) -> str:
     elif kind == "through":
         said = f"Every statement that passes through the {s.type_of(arg)} `{arg}`"
     elif kind == "trace":
-        size = f"{len(s.statements)} links told, from {len(s.narratives)} narratives"
+        size = f"{_n(len(s.statements), 'link')} told, from {_n(len(s.narratives), 'narrative')}"
         said = (
-            f"The knowledge graph around the {s.type_of(arg)} `{arg}`: every link reached by following links from it, "
-            "layer by layer, toward the stakeholders and toward the technologies. The whole coding is taken apart "
-            "into links first, so a link counts wherever it was told, also in a statement that does not mention "
-            f"`{arg}`"
+            f"The knowledge graph around the {s.type_of(arg)} `{arg}`, every link reached by following links from it, "
+            "layer by layer, toward the stakeholders and toward the technologies"
+        )
+        more = (
+            " The whole coding is taken apart into links first, so a link counts wherever it was told, also in a "
+            f"statement that does not mention `{arg}`."
         )
     elif kind == "branch":
-        said = (
-            f"Every statement that passes through the {s.type_of(arg)} category `{arg}` or anything under it. "
-            "Statements are kept whole, so items from outside the category appear where a statement links them"
-        )
+        said = f"Every statement that passes through the {s.type_of(arg)} category `{arg}` or anything under it"
+        more = " Statements are kept whole, so items from outside the category appear where a statement links them."
     elif kind == "evidence":
         said = {
             "told": "The statements whose note does not say the coder supplied anything",
@@ -719,12 +760,13 @@ def _scope_says(spec, s) -> str:
         }.get(arg, f"The statements whose note carries the mark {arg}")
     else:
         said = {
-            "against": "The statements with at least one step told against. Statements are kept whole, so their "
-            "steps in favour appear too",
+            "against": "The statements with at least one step told against",
             "for": "The statements with at least one step told in favour",
             "contested": "The statements on a pair of items that is told both in favour and against",
         }[arg]
-    return f"{said} ({s.label}): {size}."
+        if arg == "against":
+            more = " Statements are kept whole, so their steps in favour appear too."
+    return f"{said}: {size}.{more}"
 
 
 def facts(item: Item, s) -> str:
@@ -1066,7 +1108,9 @@ def _totals(s) -> dict[str, dict[str, int]]:
                 n = b["for"][i][j] + b["against"][i][j]
                 if n:
                     out[b["rows"]][r] = out[b["rows"]].get(r, 0) + n
-                    if not (b["rows"] == b["cols"] and r == c):
+                    if (
+                        b["rows"] != b["cols"]
+                    ):  # inside one layer each pair is in both cells already
                         out[b["cols"]][c] = out[b["cols"]].get(c, 0) + n
     return out
 
@@ -1484,7 +1528,7 @@ def method() -> str:
         [
             "## How this report was made",
             "",
-            "This is how the material was coded. It is the context for reading every plot below.",
+            "This is how the material was coded. It is the context for reading every plot in the sections that follow.",
             "",
             (
                 "1. **Narratives.** What was said was written out as narratives: one account each, with the speaker's own "
@@ -1587,6 +1631,9 @@ class _Terms:
         verbs = "|".join(re.escape(v) for v in self.verbs)
         long_verbs = "|".join(re.escape(v) for v in self.verbs if " " in v)
         # inside a statement the link word stays plain italics: the items carry the definitions there
+        text = re.sub(
+            rf"`({verbs})`", r"\1", text
+        )  # a link word written as code reads as a plain word
         text = re.sub(rf"\*({verbs})\*", lambda m: keep(f"*{m[1]}*"), text)
         text = re.sub(rf"\]\] ({verbs}) (?=\[\[)", lambda m: "]] " + keep(f"*{m[1]}*") + " ", text)
         text = re.sub(
@@ -1698,7 +1745,9 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
 
     outline = read(outline_path)
     folder = Path(out) if out else _built(outline_path) / "site"
-    if folder.exists() and any(folder.iterdir()) and not (folder / SITE_MARK).exists():
+    # `_build` is what serving the pages leaves behind; a folder holding only that is still ours to write in
+    other = folder.exists() and any(p.name != "_build" for p in folder.iterdir())
+    if other and not (folder / SITE_MARK).exists():
         raise OutlineError(f"`{folder}` holds something else; name an empty folder with --out")
     folder.mkdir(parents=True, exist_ok=True)
     for old in list(folder.glob("*.md")):
@@ -1728,7 +1777,17 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
             terms.heading()
             out_lines += [f"## {item.heading}", "", item.plot.purpose, ""]
             for file in got["shows"]:
-                if file.endswith(".png"):
+                if file.endswith(
+                    ".network.png"
+                ):  # four columns of names: wider than the text column
+                    out_lines += [
+                        f"```{{image}} img/{Path(file).name}",
+                        f":alt: {item.heading}",
+                        ":class: col-page-right",
+                        "```",
+                        "",
+                    ]
+                elif file.endswith(".png"):
                     out_lines += [f"![{item.heading}](img/{Path(file).name})", ""]
                 else:
                     text = Path(file).read_text(encoding="utf-8")
@@ -1743,6 +1802,10 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
                     terms(shown[f"{item.slot}.absent"]["text"]),
                     "",
                 ]
+        after = str(sec.get("after", outline.get("after", ""))).strip()
+        if after:
+            after = after.replace("{id}", str(sec["id"])).replace("{title}", str(sec["title"]))
+            out_lines += [after, ""]
         name = f"{n:02d}-{sec['id']}.md"
         (folder / name).write_text("\n".join(out_lines), encoding="utf-8")
         pages.append(name)
@@ -1877,7 +1940,7 @@ def make(outline_path: str | Path) -> dict:
     if folder.exists() and not (folder / SITE_MARK).exists() and any(folder.iterdir()):
         raise OutlineError(f"`{folder}` holds something this tool did not make; move it away first")
     shutil.rmtree(folder, ignore_errors=True)
-    folder.mkdir()
+    folder.mkdir(parents=True)
     (folder / SITE_MARK).write_text("made by scat_tools.report; safe to delete\n", encoding="utf-8")
     build(outline_path)
     run(outline_path)

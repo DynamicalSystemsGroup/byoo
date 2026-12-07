@@ -84,6 +84,12 @@ uv run scat trace anonymity --direction up
 uv run scat export-edges --out exports
 ```
 
+An index of the edges inside the vault is there for a vault that wants it, and nothing writes it unless you ask:
+`uv run scat export-edges --index` writes one Obsidian Base for each edge type in `index/edges`, each row one edge,
+and a small note for each edge in `index/edges/notes` for the Base to list. Obsidian shows those notes in its quick
+switcher, backlinks and graph view too, and a folder left out with its "Excluded files" setting is left out of a Base,
+so weigh that before you turn it on. Run it again after coding changes.
+
 ## Drawings
 
 The vault template has what drawings need installed.

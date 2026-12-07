@@ -41,6 +41,16 @@ Rules for the assistant:
   the world.
 - Readings in the report are the author's interpretation of a plot. Quote or summarise them as such.
 - Where the vault forbids naming contributors, name no person.
+- For a picture, call `plot` or `report_section` with `picture` true, one picture a call. The picture comes back
+  attached and the chat shows it: write no link or file name for it, and say what it shows from the numbers
+  returned with it. When the reader asks to draw, show or plot something, make the picture call first; rows as
+  CSV or JSON are a further call with `data`, and they come without a picture.
+- A part of the data is a scope of `plot`. For one item, or one category and all under it, use `trace`: the graph
+  around it, every link reached from it, in whichever statement the link was told. `through` (an item) and
+  `branch` (a category and all under it) keep only the statements that name it, so a link told in another
+  statement is left out: use them only when the reader asks for the statements that name something. One account
+  is `narrative`. Find the item or category with `find` and pass its name. Do not pick accounts by hand and do
+  not put rows together yourself: the rows come from `plot` with `data`.
 - Start with `overview`. Use `find` to turn the reader's words into item names before calling other tools.
 """
 
@@ -66,6 +76,24 @@ def _body(path: Path) -> str:
     return (text.split("---", 2)[2] if text.startswith("---") else text).strip()
 
 
+SHOWN = (
+    "The picture is attached to this result and the chat shows it as it is. It has no link and no file name: "
+    "write none, and do not draw it again yourself.\n\n"
+)
+NO_PICTURE = ("size", "start-and-end", "account", "statements")  # these plots are text
+
+
+def _nothing(rows, at_least) -> str:
+    """Why a network has no line to draw, and what to change."""
+    most = max((int(r["in_favour"]) + int(r["against"]) for r in rows), default=0)
+    if not most:
+        return "There is nothing to draw here, so no picture was made.\n\n"
+    return (
+        f"No link here is told by {at_least} statements or more (the most is {most}), so no picture was made. "
+        "Call again with a lower `at_least`, or read wider categories (`tier` 1), where links add up.\n\n"
+    )
+
+
 def _cap(text: str, limit: int = LIMIT) -> str:
     if len(text) <= limit:
         return text
@@ -77,11 +105,13 @@ def _cap(text: str, limit: int = LIMIT) -> str:
 
 
 def find_outline(root: Path, given: str | None = None) -> Path | None:
-    """The report outline of a vault: the one named, or the only `views/*/report.yaml`."""
+    """The report outline of a vault: the one named, else `report/report.yaml`, else the only `views/*/report.yaml`."""
     if given:
         p = Path(given)
         p = p if p.is_absolute() else root / p
         return p if p.is_file() else None
+    if (root / "report" / "report.yaml").is_file():
+        return root / "report" / "report.yaml"
     found = sorted(root.glob("views/*/report.yaml"))
     return found[0] if len(found) == 1 else None
 
@@ -423,10 +453,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             {"sections": [{"id": "q", "title": "q", "scope": spec, "plots": [entry]}]}
         )[0]
         at = s.at(tier if tier and name != "categories" else None)
+        named = (
+            " This is the statement view: only the statements that name it. For the graph around it, with links "
+            "told in any statement, call again with scope `trace`."
+            if kind in ("branch", "through")
+            else ""
+        )
         text = "\n\n".join(
             [
                 f"## {it.heading}",
-                report._scope_says(spec, s) + f" Read at: {at.tier_text}.",
+                report._scope_says(spec, s) + f" Read at: {at.tier_text}." + named,
                 f"{it.plot.purpose} How to read it: {report.GUIDES[it.name]}",
                 report.facts(it, at),
             ]
@@ -437,12 +473,13 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 opts_data,
                 f"{it.heading}. {report._scope_says(spec, s)} Read at: {at.tier_text}.",
             ), None
-        if not picture or it.name in ("size", "start-and-end", "account", "statements"):
+        if not picture:
             return _cap(plots.dress(text)), None
-        if it.name == "network" and not any(r["drawn"] for r in report.data(it, at)):
-            return _cap(
-                plots.dress("There is nothing to draw here, so no picture was made.\n\n" + text)
-            ), None
+        if it.name in NO_PICTURE:
+            return _cap(plots.dress("This plot is text, so it has no picture.\n\n" + text)), None
+        rows = report.data(it, at) if it.name == "network" else []
+        if it.name == "network" and not any(r["drawn"] for r in rows):
+            return _cap(plots.dress(_nothing(rows, opts.get("at_least")) + text)), None
         args = [at] + ([layer] if it.plot.layer else [])
         more = (
             {"at_least": opts["at_least"]} if it.name == "network" and opts.get("at_least") else {}
@@ -451,19 +488,24 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             more = {"depth": entry["depth"]}
         fig = getattr(plots, it.plot.call)(*args, **more)
         png = fig._repr_png_() if hasattr(fig, "_repr_png_") else None
-        return _cap(plots.dress(text)), png
+        return _cap(plots.dress(SHOWN + text)), png
 
     @mcp.tool(
         structured_output=False,
         description="One plot of one scope, as the numbers behind it (and its picture with `picture` true). "
         f"`plot`: one of {', '.join(report.PLOTS)}. The scope is `scope` with `value`: `whole`; `narrative` "
-        "(an account's name); `through` (an item: statements that name it); `trace` (an item: every link "
-        "reached from it up to the stakeholders and down to the technologies); `branch` (a category and all "
-        "under it); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
+        "(an account's name); `trace` (an item, or a category and all under it: every link reached from it "
+        "up to the stakeholders and down to the technologies, in whichever statement it was told); `through` "
+        "(an item: only the statements that name it); `branch` (a category and all under it: only the "
+        "statements that name one of them); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
         "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
-        "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture. `data`: `csv` or `json` gives the plot's rows as data, in place of the description. Reads only.",
+        "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture; as coded few "
+        "links are told more than once or twice, so use it with `tier` 1 or 2. `data`: `csv` or `json` gives the "
+        "plot's rows as data, in place of the description. For a picture pass `picture` true, one picture a call; "
+        "it comes back attached, with the numbers as text. To draw a plot of the report as the report drew it, "
+        "use `report_section` with `picture`. Reads only.",
     )
     def plot(
         plot: str,
@@ -512,10 +554,20 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         description="One section of the vault's report. Without `plot`: the section's question and, for each "
         "numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a "
         "number from that list): the numbers that plot was built from, exactly as the report drew it, to hold a "
-        "reading against; with `data` (`csv` or `json`) too, those numbers as rows of data. `section` is an id "
-        "from `overview`. Reads only.",
+        "reading against; with `data` (`csv` or `json`) too, those numbers as rows of data; with `picture` true, "
+        "the plot's picture as the report drew it, attached, with its numbers (for a network, `at_least` draws "
+        "it again with only the links told that many times or more). `section` is an id from `overview`. "
+        "Reads only.",
     )
-    def report_section(section: str, plot: int | None = None, data: str | None = None) -> str:
+    def report_section(
+        section: str,
+        plot: int | None = None,
+        data: str | None = None,
+        picture: bool = False,
+        at_least: int | None = None,
+    ) -> CallToolResult:
+        shot: list[bytes] = []
+
         def run():
             o = find_outline(root, outline)
             if o is None:
@@ -531,6 +583,8 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 if not 1 <= plot <= len(items):
                     raise ValueError(f"section `{section}` has plots 1 to {len(items)}")
                 it = items[plot - 1]
+                if at_least and it.name == "network":
+                    it = replace(it, given=it.given | {"at_least": at_least})
                 s, read_at = report._scope_of(o, doc, it)
                 if data:
                     about = f"{sec['title']}: plot {plot}, {it.heading}. {report._scope_says(it.section.get('scope'), s)} Read at: {read_at.title}."
@@ -544,6 +598,25 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 ]
                 if read_at.title not in numbers:
                     out += [f"Read at: {read_at.title}.", ""]
+                if picture and it.name in NO_PICTURE:
+                    out[:0] = ["This plot is text, so it has no picture.", ""]
+                elif (
+                    picture
+                    and it.name == "network"
+                    and not any(r["drawn"] for r in report.data(it, read_at))
+                ):
+                    rows = report.data(it, read_at)
+                    out[:0] = [_nothing(rows, it.given.get("at_least")).strip(), ""]
+                elif picture:
+                    more = {
+                        k: it.given[k] for k in it.plot.options if k in it.given and k != "absent"
+                    }
+                    layer = [it.given["layer"]] if it.plot.layer else []
+                    fig = getattr(plots, it.plot.call)(read_at, *layer, **more)
+                    png = fig._repr_png_() if hasattr(fig, "_repr_png_") else None
+                    if png:
+                        shot.append(png)
+                        out[:0] = [SHOWN.strip(), ""]
                 out.append(numbers)
                 if len(it.slots) > 1:
                     out += [
@@ -555,6 +628,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 return plots.dress("\n".join(out))
             got = report.readings(o)
             out = [f"# {sec['title']}", "", sec.get("question", ""), ""]
+            out += [f"Its {len(items)} plots, by number:", ""]
+            out += [f"{n}. {it.heading}" for n, it in enumerate(items, 1)]
+            out += [
+                "",
+                (
+                    "For the numbers behind one of these plots, exactly as the report drew it, call "
+                    "`report_section` again with `plot` set to its number; add `picture` true for its picture."
+                ),
+                "",
+            ]
             for n, it in enumerate(items, 1):
                 out += [f"## Plot {n}: {it.heading}", "", it.plot.purpose, ""]
                 for slot in it.slots:
@@ -568,10 +651,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                             r.text.strip(),
                             "",
                         ]
-            out.append(
-                "For the numbers behind one of these plots, exactly as the report drew it, call `report_section` "
-                "again with `plot` set to its number."
-            )
             return plots.dress("\n".join(out))
 
-        return _say(run)
+        content = [TextContent(type="text", text=_say(run))]
+        if shot:
+            content.insert(0, Image(data=shot[0], format="png").to_image_content())
+        return CallToolResult(content=content)
