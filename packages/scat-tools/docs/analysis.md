@@ -84,6 +84,10 @@ uv run scat trace anonymity --direction up
 uv run scat export-edges --out exports
 ```
 
+The node pages have their indexes in `index/`. For an index of the edges, one table for each edge type with every
+name a link, write the same tables inside the vault: `uv run scat export-edges --out views/edges --links`. Run it
+again after coding changes; a table is rewritten only when it differs.
+
 ## Drawings
 
 The vault template has what drawings need installed.

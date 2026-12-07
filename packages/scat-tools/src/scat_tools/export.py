@@ -4,7 +4,8 @@
 
 The data is the view's (`edge_table`), so an export refuses where the view refuses and then writes nothing. A file
 that exists is rewritten only when its content differs; repeating the call changes nothing. Names are plain text,
-never `[[links]]`, so an export made a page, a link or a row in no vault. An uncoded narrative is excluded, as in
+so an export made a page, a link or a row in no vault. With `links`, the Markdown names are `[[links]]`: an index
+of the edges to keep inside the vault, in a folder the tool does not read as pages (`views/edges`). An uncoded narrative is excluded, as in
 the view, and the result carries a note for each.
 """
 
@@ -35,8 +36,12 @@ def _cell(text: str) -> str:
     return text.replace("|", "\\|")
 
 
-def _markdown(d: dict) -> str:
+def _markdown(d: dict, links: bool = False) -> str:
     slug = d["edge_type"]
+
+    def name(text: str) -> str:
+        return f"[[{text}]]" if links else _cell(text)
+
     lines = [
         f"# Edges: {slug}",
         "",
@@ -49,8 +54,8 @@ def _markdown(d: dict) -> str:
         "|---|---|---|---|",
     ]
     for r in d["rows"]:
-        told = "; ".join(r["narratives"])
-        lines.append(f"| {_cell(r['from'])} | {_cell(r['to'])} | {_cell(told)} | {r['status']} |")
+        told = "; ".join(name(n) for n in r["narratives"])
+        lines.append(f"| {name(r['from'])} | {name(r['to'])} | {told} | {r['status']} |")
     return "\n".join(lines) + "\n"
 
 
@@ -63,8 +68,8 @@ def _shown(out: Path, name: str, vault_root: Path) -> str:
 
 
 @reports_mode
-def export_edges(out: str | Path, *, root: str | Path = ".") -> Result:
-    """Write each edge type's table to `<out>/<slug>.csv` and `<out>/<slug>.md`."""
+def export_edges(out: str | Path, *, links: bool = False, root: str | Path = ".") -> Result:
+    """Write each edge type's table to `<out>/<slug>.csv` and `<out>/<slug>.md`; with `links`, names are links."""
     vault, bad = open_vault(OPERATION, root)
     if bad:
         return bad
@@ -80,7 +85,10 @@ def export_edges(out: str | Path, *, root: str | Path = ".") -> Result:
             "link one node page in it to include it"
             for x in view.data["excluded"]
         )
-        files += [(f"{slug}.csv", _csv(view.data["rows"])), (f"{slug}.md", _markdown(view.data))]
+        files += [
+            (f"{slug}.csv", _csv(view.data["rows"])),
+            (f"{slug}.md", _markdown(view.data, links)),
+        ]
     if out.exists() and not out.is_dir():
         return Result(
             OPERATION,

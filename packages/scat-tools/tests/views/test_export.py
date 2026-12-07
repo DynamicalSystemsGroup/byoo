@@ -45,6 +45,16 @@ def test_the_files_are_what_a_hand_computation_gives(vault, tmp_path):
         assert "[[" not in md.read_text(encoding="utf-8")
 
 
+def test_with_links_the_names_are_links_and_the_vault_checks_as_before(vault):
+    before = str(scat_tools.check(root=vault))
+    r = scat_tools.export_edges(vault / "views" / "edges", links=True, root=vault)
+    assert r.ok
+    md = (vault / "views" / "edges" / "holds.md").read_text(encoding="utf-8")
+    assert "| [[farmers]] | [[water]] | [[dry]]; [[wet]] | stub |" in md
+    assert (vault / "views" / "edges" / "holds.csv").read_text(encoding="utf-8") == HOLDS_CSV
+    assert str(scat_tools.check(root=vault)) == before
+
+
 def test_outside_the_vault_the_paths_are_as_given_and_the_folder_is_made(vault, tmp_path):
     out = tmp_path / "a" / "b"
     r = scat_tools.export_edges(out, root=vault)

@@ -2586,7 +2586,7 @@ $ uv run scat attribution --json
 ## scat export-edges
 
 ```text
-usage: scat export-edges [-h] [--root ROOT] [--json] --out DIR
+usage: scat export-edges [-h] [--root ROOT] [--json] --out DIR [--links]
 
 Write each edge table to DIR as `<type>.csv` and `<type>.md`. Overwrites a file only when its content differs; makes DIR if it is not there. Refuses where `scat edges` would, and then writes nothing.
 
@@ -2596,6 +2596,8 @@ options:
   --json       print the result as one JSON document (machine-interface
                contract), nothing else
   --out DIR    the folder the tables go in (no default)
+  --links      write the Markdown names as `[[links]]`, for an index kept
+               inside the vault (`views/edges`)
 
 REPL: `scat_tools.export_edges("<dir>")`
 ```

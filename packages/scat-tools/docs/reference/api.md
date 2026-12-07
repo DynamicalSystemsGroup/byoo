@@ -1517,7 +1517,7 @@ attribution: narratives by contributor
 ## scat_tools.export_edges
 
 ```text
-export_edges(out, *, root=".")
+export_edges(out, *, links=False, root=".")
 ```
 
 Writes each edge table to `<out>/<type>.csv` and `<out>/<type>.md`, and returns a `Result`. `out` is required. CLI twin: [`scat export-edges --out`](cli.md#scat-export-edges).
@@ -1525,6 +1525,7 @@ Writes each edge table to `<out>/<type>.csv` and `<out>/<type>.md`, and returns 
 | Parameter | Meaning |
 |---|---|
 | `out` | The folder to write in; made if it is not there. |
+| `links` | Write the Markdown names as `[[links]]`: an index of the edges kept inside the vault, in a folder the tool does not read as pages (`views/edges`). The CSV is the same. |
 | `root` | The vault folder. |
 
 The CSV has the columns `from`, `to`, `narratives` (joined by `;`) and `status`. A file that is there is rewritten only when its content differs, so a second call prints `unchanged`. It refuses where `edge_table` would, and when `out` is a file; it then writes nothing.

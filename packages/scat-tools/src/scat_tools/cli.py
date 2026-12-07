@@ -393,6 +393,11 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--out", required=True, metavar="DIR", help="the folder the tables go in (no default)"
     )
+    p.add_argument(
+        "--links",
+        action="store_true",
+        help="write the Markdown names as `[[links]]`, for an index kept inside the vault (`views/edges`)",
+    )
     p = command(
         "guide",
         "Show the guide of a lifecycle stage (plan, capture, code, synthesise, analyse, report or validate), or, without "
@@ -532,7 +537,7 @@ def run(args: argparse.Namespace):
         case "attribution":
             return scat_tools.attribution(root=root)
         case "export-edges":
-            return scat_tools.export_edges(args.out, root=root)
+            return scat_tools.export_edges(args.out, links=args.links, root=root)
         case "guide":
             return scat_tools.guide(args.stage)
         case "which-stage":
