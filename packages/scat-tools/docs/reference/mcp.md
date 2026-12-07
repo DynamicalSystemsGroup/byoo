@@ -27,7 +27,7 @@ address and refuses to start on any other.
 
 ## Tools
 
-Thirty-one tools. Twenty-one are the operations; eight are the reading tools (see [Reading tools](#reading-tools)); `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each operation returns its own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings), and the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)).
+Thirty-three tools. Twenty-three are the operations; eight are the reading tools (see [Reading tools](#reading-tools)); `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each operation returns its own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings), and the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)).
 
 | Tool | What it does |
 |---|---|
@@ -36,12 +36,14 @@ Thirty-one tools. Twenty-one are the operations; eight are the reading tools (se
 | `set_status` | Set a page to `stub` or `draft`. |
 | `stub` | Create a stub page of a type, never a narrative's text. A contributor page only where the vault's attribution mode is `required` or `optional`. |
 | `stub_links` | Create the node pages that links name and the vault lacks. |
-| `record_edge` | Record an edge by adding its row to each narrative that tells it. |
-| `remove_edge` | Remove an edge by deleting its rows from the narratives that tell it. |
+| `record_statement` | Record a statement of a narrative: a path of two or more `nodes` with one of `verbs` between each pair, and an optional `note`. Makes the page of a node the vault lacks when a hop says its layer. Refuses a hop that skips a layer, and then names nodes that could sit between. |
+| `remove_statement` | Remove a narrative's statement by its number `n`, with its note. `account` shows the statements numbered. |
+| `record_edge` | Record an edge by adding its row to each narrative that tells it. Not offered in a vault that reads statements only (`edges = "statements"` in `scat.toml`). |
+| `remove_edge` | Remove an edge by deleting its rows from the narratives that tell it. Not offered in a vault that reads statements only. |
 | `merge` | Show the plan of making node page `a` into node page `b`, two pages of one type, one node: the files that would change, the links that would be rewritten, the `done` narratives whose text would change, or why it is refused. A merge moves no text. Writes nothing. Applying a merge (`plan` false) is refused, and the refusal names the coder's command, `scat merge a b`. |
 | `rename` | Show the plan of giving node page `a` the new name `c`: the page that would move, the links and table rows that would be rewritten, the `done` narratives whose text would change, or why it is refused (a name that is taken is a merge). Writes nothing. Applying a rename (`plan` false) is refused, and the refusal names the coder's command, `scat rename a c`. |
 | `where_used` | Show where node page `a` is used: the narratives and node pages that link it, with every link and every `Edges told` row that names it, and its link pages. Lists no contributor page. Writes nothing. |
-| `link_page` | Create the optional link page for one `narrative`'s account of one `node`: a page with the two links and an empty body, which you write in. Nothing requires one. Refused when the node is no end of a row of the narrative. |
+| `link_page` | Create the optional link page for one `narrative`'s account of one `node`: a page with the two links and an empty body, which you write in. Nothing requires one. Refused when the narrative does not tell the node. |
 | `index` | Write the index page of each type that has none. |
 | `fingerprint` | View: a narrative's fingerprint, or every narrative's. Takes `output` (`table`, `plot` or `both`; the plot is a [picture](../analysis.md#fingerprint-picture)) and `format` (`png` or `svg`). |
 | `edge_table` | View: every edge of one type, with the narratives that tell it. |
@@ -137,7 +139,7 @@ A refusal is a result, not an error, and says what to do instead.
 
 - **A request without the key** gets HTTP status 401 with a short "unauthorised" message and nothing else, when a key is set.
 - **`done`.** `set_status` refuses to set a page to `done` and refuses to move a page out of `done`. No other tool
-  does either. The coder sets `done` in Obsidian. `record_edge` and `remove_edge` refuse a narrative that is `done`.
+  does either. The coder sets `done` in Obsidian. `record_statement`, `remove_statement`, `record_edge` and `remove_edge` refuse a narrative that is `done`.
 - **Paths outside the vault.** A page is named by its name or its path from the vault folder; anything else is
   refused ("no page has this name or path"). `export_edges` writes only inside `views/`, and refuses any other
   folder.

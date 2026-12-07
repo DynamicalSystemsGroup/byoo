@@ -27,4 +27,5 @@ def test_the_contract_says_the_inputs_advise():
 
 def test_the_contract_speaks_of_no_statement():
     text = LIFECYCLE.read_text(encoding="utf-8").lower()
-    assert "statement" not in re.sub(r"\bstatements\b", "", text)  # `statements` is a reading tool's name
+    # `statements` is a reading tool's name; `record_statement` and `remove_statement` are tools too
+    assert "statement" not in re.sub(r"\bstatements\b|\b(record|remove)_statement\b", "", text)

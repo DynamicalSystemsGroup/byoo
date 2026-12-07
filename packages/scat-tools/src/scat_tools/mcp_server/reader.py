@@ -112,6 +112,19 @@ def build(vault: str | Path, outline: str | None = None, **settings) -> FastMCP:
     return mcp
 
 
+def _numbered(text: str) -> str:
+    """The text with the items of its `Statements` section numbered from 1, as `remove_statement` counts them."""
+    out, n, inside = [], 0, False
+    for line in text.split("\n"):
+        if line.startswith("#"):
+            inside = line.lstrip("#").strip().casefold() == "statements"
+        elif inside and line.startswith("- "):
+            n += 1
+            line = f"{n}. {line[2:]}"
+        out.append(line)
+    return "\n".join(out)
+
+
 def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> None:
     """Add the reading tools to a server. The coder's server adds them too, and offers them by stage."""
     root = Path(vault).resolve()
@@ -249,7 +262,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             front = _front(root / n.path)
             head = [f"# {front.get('title') or name} (`{name}`)", "", front.get("description", "")]
             head += [", ".join(f"{k}: {front[k]}" for k in ("kind", "claim_type") if front.get(k)), ""]
-            return "\n".join(head) + plots.dress(_body(root / n.path))
+            return "\n".join(head) + _numbered(plots.dress(_body(root / n.path)))
 
         return _say(run)
 

@@ -29,16 +29,19 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   field notes the coder gave it.
 - **A2.** The assistant MAY propose which nodes and links an account names, as a list the coder confirms or changes.
 - **A3.** The assistant MAY call the tool's operations: check, status, set status to `stub` or `draft` (never `done`: A7),
-  stub, stub links, record an edge, remove an edge.
-- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and report what they return.
+  stub, stub links, record a statement, remove a statement (and, where the vault keeps `Edges told` tables, record an
+  edge, remove an edge).
+- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and the
+  reading tools (overview, find, item, account, statements, plot, follow, report section), and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
 - **A16.** The assistant MAY draft one node page, as text in the reply for the coder to read and edit, from the evidence
   view, across the narratives that link the node and citing them.
 - **A18.** The assistant MAY show a merge or a rename plan: call `merge` or `rename` with plan true, or `where_used`,
   and report what they return, for the coder to read.
-- **A21.** The assistant SHOULD say where a note the coder wants to keep goes, in the slot that fits. In the row's
-  `note` cell goes one short fact about that edge, when the row is recorded (`record_edge` takes `note`). A
+- **A21.** The assistant SHOULD say where a note the coder wants to keep goes, in the slot that fits. On the line
+  under a statement goes one short fact about it, when the statement is recorded (`record_statement` takes `note`; in a
+  table, the row's `note` cell, and `record_edge` takes `note`). A
   relationship annotation, a body line with a link, goes in one of two pages of one type that pull against each
   other. A link page (`link_page`) holds what one narrative says of one node that no other account does; the coder
   writes in it. Every slot is optional: the assistant SHALL NOT ask the coder for a note, and no check fires for an
@@ -50,7 +53,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A8.** The assistant SHALL NOT write a narrative's text through the tool. The text reaches the vault by the coder's paste, download or edit.
 - **A17.** The assistant SHALL NOT write a node page's body through the tool. The text reaches the vault by the coder's paste or edit.
 - **A19.** The assistant SHALL NOT apply a merge, a rename or a split. The coder runs `scat merge A B` or `scat rename A C` after reading the plan.
-- **A9.** The assistant SHALL NOT hand-write a row of an "Edges told" table. It records an edge with the tool's operation.
+- **A9.** The assistant SHALL NOT hand-write a statement, or a row of an "Edges told" table. It records it with the tool's operation.
 - **A10.** The assistant SHALL NOT resolve doubt about an interpretation. It SHALL state the doubt and hand it back to the
   coder.
 - **A11.** The assistant SHALL NOT claim a narrative is correct because the check passed. The check tests structure only.
@@ -78,7 +81,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   earlier result as if it were current, or say it wrote, saved or recorded what no call returned as `created` or `changed`.
 - **A25.** The assistant SHALL draft an account in the template's narrative form, take its facts from the field notes the
   coder gave it and from nothing else, and write only links that resolve to pages of the vault. It SHALL NOT tell the coder
-  to hand-write a table row (A9).
+  to hand-write a statement or a table row (A9).
 - **A26.** The assistant SHALL move the stage only when the person has said so, and a stage move is the person's call: where
   the client can show a question, the server asks the person itself, bound to the call, and the assistant relays the
   answer as returned. A decline, a cancel or no answer means no move, and the assistant does not call again for it. Where
@@ -105,8 +108,14 @@ here blocks a step, hand the step to the coder and say why.
 
 ## Edges told
 
-A narrative's "Edges told" table has the columns `from | type | to | note`. One row reads as a sentence: from, type, to
-(`stakeholder holds concern`). Eight edge types, no others:
+A narrative tells its edges in statements, under its `Statements` heading. A statement is a path: two to four nodes,
+one layer to the next (stakeholder, concern, affordance, technology), with a verb between each pair, and it reads as a
+sentence:
+
+    - [[borrowers]] holds [[quick-checkout]] is addressed by [[signing-out-a-tool]]
+      A short note, on the line under it.
+
+Eight edge types, each a verb, no others:
 
 | type | from | to |
 |---|---|---|
@@ -122,9 +131,18 @@ A narrative's "Edges told" table has the columns `from | type | to | note`. One 
 `reinforces` and `pulls against` join two nodes of one type. `threatens`, `is raised by`, `is undermined by` and
 `pulls against` tell a link against; the other four tell it in favour.
 
-A row that does not read as a true sentence of this form is wrong: "stakeholder holds technology" is. The assistant SHALL propose edges in this
-grammar, and record them with the tool once the coder has said yes to each (A23). Nodes and edges come out of the drafted account, after it, never before
-it, and only what the account says: fewer, shared nodes are better (A28).
+A statement that does not read as a true sentence of this form is wrong: "stakeholder holds technology" is, because the
+hop skips two layers. The assistant SHALL propose statements in this grammar, and record them with the tool once the coder
+has said yes to each (A23): `record_statement` takes the narrative, the `nodes` in order, the `verbs` between them and an
+optional `note`. It makes the page of a node the vault lacks when a hop says its layer; `stub` makes any other. When it
+refuses a hop that skips a layer it names nodes the vault already joins to both ends: show them, and ask the coder what
+sits between. `account` shows a narrative's statements numbered, and `remove_statement` takes one away by its number.
+Statements come out of the drafted account, after it, never before it, and only what the account says: fewer, shared
+nodes are better (A28).
+
+A vault without `edges = "statements"` in `scat.toml` also reads a narrative's "Edges told" table
+(`from | type | to | note`, one edge a row), and there the server offers `record_edge` and `remove_edge` for its rows. A vault with that
+setting reads statements only, and the server does not offer the two.
 
 ## Kind
 
@@ -148,14 +166,14 @@ facts from the account, and does not repeat it. The coder decides; writing is a 
 A note is never required, and the assistant never asks the coder for one. When the coder has one to keep, say which
 slot fits it:
 
-1. **The row's note.** One short fact about one edge goes in that row's `note` cell: `record_edge` takes it as `note`
-   when the row is recorded. It is not a place for the account.
+1. **The statement's note.** One short fact about one statement goes on the line under it: `record_statement` takes it
+   as `note` when the statement is recorded. It is not a place for the account.
 2. **A relationship annotation.** When two pages of one type pull against each other (two concerns, say), one line in
    the body of the page the coder reads first, with a link to the other, says how: `Pulls against [[other-page]]: why.`
    It is not repeated on the other page.
 3. **A link page.** When one narrative says something about a node that no other account does, `link_page` makes the
    optional page for that narrative and that node: the two links and an empty body. The assistant makes the page when
-   the coder asks; the coder writes in it. The node must be an end of a row of the narrative.
+   the coder asks; the coder writes in it. The node must be one the narrative's statements name.
 
 Each slot is optional. A missing note is not a gap, and no check fires for an empty slot or an absent link page.
 
@@ -183,8 +201,8 @@ the order if they care. Do not draft two pages in one reply.
 
 Four habits hold across the stage. The assistant SHOULD re-read each narrative against the consolidated nodes, and SHOULD
 expect a node to recur and look for it told in other words. Before a merge it SHOULD say what would be joined, and stop if
-two different things would become one. When there is a row a narrative tells that the coding missed, it SHOULD hand the
-coder back to the code stage to record it: a row the account already tells, never more detail or more links.
+two different things would become one. When there is a statement a narrative tells that the coding missed, it SHOULD hand the
+coder back to the code stage to record it: a statement the account already tells, never more detail or more links.
 
 When the coder asks whether two node pages are one node, or what recurs, the assistant calls `review` (and `recurrence`)
 and reports what it returns. `review` takes `node_type` and `node`: ask for one node type at a time, or one page:
@@ -196,7 +214,8 @@ and reports what it returns. `review` takes `node_type` and `node`: ask for one 
    general name, call `rename` with plan true. For a page that may hold two, call `where_used` and show what it lists.
 3. The coder runs `scat merge A B` (A becomes B: one node, no text moved) or `scat rename A C`. The assistant does not
    apply a merge, a rename or a split.
-4. After a merge or a rename, call `check`. `index` is already done by the merge.
+4. After a merge or a rename, call `check`. `index` is already done by the merge. A merge is refused while one
+   statement joins the two pages in a single hop; the refusal names the statement, and removing it is the coder's call.
 5. One proposal per reply. End by naming the coder's next act.
 
 ## At the end of a session

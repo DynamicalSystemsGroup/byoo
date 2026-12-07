@@ -86,16 +86,16 @@ stages:
       - output: stub node pages for the nodes a narrative names
         produced_by: stub, stub_links
         review: the coder reads each page; the descriptions and any consolidation wait for synthesise
-      - output: rows of a narrative's Edges told table
-        produced_by: record_edge, remove_edge
-        review: the coder reads each proposed row against the account; the tool records only rows the coder accepts
+      - output: the statements of a narrative
+        produced_by: record_statement, remove_statement (record_edge, remove_edge where the vault keeps tables)
+        review: the coder reads the proposed statements against the account; the tool records only those the coder accepts
       - output: page status (stub, draft)
         produced_by: set_status (done is the coder's, in Obsidian)
         review: the coder sets done; the server refuses to set it
       - output: drawings and tables of the views
         produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution
         review: the coder reads them and decides what to revise
-    tools: [check, status, set_status, stub, stub_links, record_edge, remove_edge, link_page, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution]
+    tools: [check, status, set_status, stub, stub_links, record_statement, remove_statement, record_edge, remove_edge, link_page, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution]
     prompts: [code-a-narrative, explain-a-problem, review-before-done]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, At the end of a session, Norms]
   synthesise:
@@ -111,8 +111,8 @@ stages:
       - output: optional link pages
         produced_by: link_page; the coder writes in them
         review: the coder reads each against its narrative
-      - output: a row removed, a status set (stub, draft)
-        produced_by: remove_edge, set_status
+      - output: statements removed, a status set (stub, draft)
+        produced_by: remove_statement, set_status
         review: the coder reads each; done is the coder's
       - output: lists of where codes recur and what may be one
         produced_by: where_used, review, evidence, recurrence
@@ -120,7 +120,7 @@ stages:
       - output: drawings and tables of the views
         produced_by: fingerprint, edge_table, layered, trace
         review: the coder reads them as prompts to look
-    tools: [check, status, set_status, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, review, evidence, recurrence]
+    tools: [check, status, set_status, remove_statement, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, review, evidence, recurrence]
     prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]
   analyse:

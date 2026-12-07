@@ -19,7 +19,7 @@ HABITS = {
     "other_words": "told in other words",
     "joined": "say what would be joined",
     "two_into_one": "two different things would become one",
-    "missed_row": "a row a narrative tells",
+    "missed_row": "a statement a narrative tells",
     "back_to_code": "back to code",
 }
 # the habits the duplicates prompt carries

@@ -65,6 +65,16 @@ positional arguments:
                         named by --told-by or, without it, from every
                         narrative that tells it. Leaves the links. Refuses a
                         narrative that is done.
+    record-statement    Record a statement of NARRATIVE: a path of two or more
+                        nodes with one verb between each pair, written as one
+                        item under the page's `Statements` heading with --note
+                        on the line under it. Stubs a node page the vault
+                        lacks when a hop says its layer. Refuses a narrative
+                        that is done, a verb that is no edge type and a hop
+                        that skips a layer.
+    remove-statement    Remove statement N of NARRATIVE, with its note.
+                        Statements count from 1 in the order the page lists
+                        them. Refuses a narrative that is done.
     merge               Synthesise node page A into node page B, two pages of
                         one type, so there is one node: every link to A in the
                         narratives and node pages becomes a link to B, and A's
@@ -197,7 +207,9 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.index()
         scat_tools.stub("x", type="concern")
         scat_tools.stub_links()                # or stub_links("x")
-        scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
+        scat_tools.record_statement("narrative-name", ["a", "b", "c"], ["holds", "is addressed by"], note="")
+        scat_tools.remove_statement("narrative-name", 2)   # the narrative's second statement
+        scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")   # a row of an `Edges told` table
         scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
         scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
         scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
@@ -878,6 +890,35 @@ $ uv run scat stub-links --json
 }
 ```
 
+## scat record-statement
+
+```text
+usage: scat record-statement [-h] [--root ROOT] [--json] [--note TEXT]
+                             NARRATIVE PART [PART ...]
+
+Record a statement of NARRATIVE: a path of two or more nodes with one verb between each pair, written as one item under the page's `Statements` heading with --note on the line under it. Stubs a node page the vault lacks when a hop says its layer. Refuses a narrative that is done, a verb that is no edge type and a hop that skips a layer.
+
+positional arguments:
+  NARRATIVE    the narrative that tells the statement
+  PART         the path, node and verb in turn: A VERB B [VERB C ...]; quote a
+               verb of more than one word. The verbs: holds, is addressed by,
+               is provided by, threatens, is raised by, is undermined by,
+               reinforces, pulls against
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+  --note TEXT  the statement's note (default: none)
+
+REPL: `scat_tools.record_statement("<narrative>", ["<a>", "<b>", "<c>"], ["<verb>", "<verb>"], note="<text>")`
+```
+
+For example:
+
+    scat record-statement desk-notes-one project-leads holds reading-group "is addressed by" reading-shelf --note "Said twice."
+
 ## scat record-edge
 
 ```text
@@ -979,6 +1020,30 @@ $ uv run scat record-edge addressed-by study-circle reading-shelf --told-by desk
   "rows_removed": []
 }
 ```
+
+## scat remove-statement
+
+```text
+usage: scat remove-statement [-h] [--root ROOT] [--json] NARRATIVE N
+
+Remove statement N of NARRATIVE, with its note. Statements count from 1 in the order the page lists them. Refuses a narrative that is done.
+
+positional arguments:
+  NARRATIVE    the narrative that tells the statement
+  N            the statement's number, from 1
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the vault folder, the one with scat.toml (default: here)
+  --json       print the result as one JSON document (machine-interface
+               contract), nothing else
+
+REPL: `scat_tools.remove_statement("<narrative>", <n>)`
+```
+
+For example:
+
+    scat remove-statement desk-notes-one 2
 
 ## scat remove-edge
 

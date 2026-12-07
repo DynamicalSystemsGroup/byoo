@@ -15,6 +15,8 @@ TOOLS = {
     "set_status",
     "stub",
     "stub_links",
+    "record_statement",
+    "remove_statement",
     "record_edge",
     "remove_edge",
     "merge",
@@ -103,6 +105,8 @@ def test_the_reference_page_states_the_number_of_tools(url):
         "twenty-nine",
         "thirty",
         "thirty-one",
+        "thirty-two",
+        "thirty-three",
     ]
     page = (Path(__file__).parents[2] / "docs" / "reference" / "mcp.md").read_text("utf-8")
     said = re.search(r"^(\w[\w-]*) tools\.", page, re.MULTILINE)
@@ -242,6 +246,23 @@ SEQUENCE = [
         lambda r: scat_tools.record_edge(
             "holds", "funders", "new-concern", ["funders-meeting"], root=r
         ),
+    ),
+    (
+        "record_statement",
+        {
+            "narrative": "funders-meeting",
+            "nodes": ["funders", "stated-concern"],
+            "verbs": ["holds"],
+            "note": "from the call",
+        },
+        lambda r: scat_tools.record_statement(
+            "funders-meeting", ["funders", "stated-concern"], ["holds"], "from the call", root=r
+        ),
+    ),
+    (
+        "remove_statement",
+        {"narrative": "funders-meeting", "n": 1},
+        lambda r: scat_tools.remove_statement("funders-meeting", 1, root=r),
     ),
     (
         "remove_edge",

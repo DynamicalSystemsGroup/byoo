@@ -182,6 +182,31 @@ def _parser() -> argparse.ArgumentParser:
         help="remove the rows of this narrative only; repeat it for each narrative",
     )
     p = command(
+        "record-statement",
+        "Record a statement of NARRATIVE: a path of two or more nodes with one verb between each pair, written as "
+        "one item under the page's `Statements` heading with --note on the line under it. Stubs a node page the "
+        "vault lacks when a hop says its layer. Refuses a narrative that is done, a verb that is no edge type and a "
+        "hop that skips a layer.",
+        '`scat_tools.record_statement("<narrative>", ["<a>", "<b>", "<c>"], ["<verb>", "<verb>"], note="<text>")`',
+    )
+    p.add_argument("narrative", metavar="NARRATIVE", help="the narrative that tells the statement")
+    p.add_argument(
+        "path",
+        nargs="+",
+        metavar="PART",
+        help="the path, node and verb in turn: A VERB B [VERB C ...]; quote a verb of more than one word. "
+        "The verbs: " + ", ".join(e.verb for e in TBOX.edge_types.values()),
+    )
+    p.add_argument("--note", default="", metavar="TEXT", help="the statement's note (default: none)")
+    p = command(
+        "remove-statement",
+        "Remove statement N of NARRATIVE, with its note. Statements count from 1 in the order the page lists them. "
+        "Refuses a narrative that is done.",
+        '`scat_tools.remove_statement("<narrative>", <n>)`',
+    )
+    p.add_argument("narrative", metavar="NARRATIVE", help="the narrative that tells the statement")
+    p.add_argument("n", type=int, metavar="N", help="the statement's number, from 1")
+    p = command(
         "merge",
         "Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in "
         "the narratives and node pages becomes a link to B, and A's page is removed. No text is moved: A's body is "
@@ -452,6 +477,12 @@ def run(args: argparse.Namespace):
             return scat_tools.record_edge(
                 args.type, args.from_node, args.to_node, args.told_by, args.note, root=root
             )
+        case "record-statement":
+            return scat_tools.record_statement(
+                args.narrative, args.path[0::2], args.path[1::2], args.note, root=root
+            )
+        case "remove-statement":
+            return scat_tools.remove_statement(args.narrative, args.n, root=root)
         case "remove-edge":
             return scat_tools.remove_edge(args.from_node, args.to_node, args.told_by, root=root)
         case "merge":

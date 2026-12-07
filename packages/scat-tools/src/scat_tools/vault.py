@@ -391,6 +391,14 @@ def read_mode(root: str | Path) -> str | None:
         return None
 
 
+def read_statements_only(root: str | Path) -> bool:
+    """Whether the vault tells its edges in statements only (`edges = "statements"`). Reads only `scat.toml`."""
+    try:
+        return _read_config(Path(root)).statements_only
+    except OSError:
+        return False
+
+
 def read_vault(root: str | Path) -> Vault:
     root = Path(root)
     config = _read_config(root)

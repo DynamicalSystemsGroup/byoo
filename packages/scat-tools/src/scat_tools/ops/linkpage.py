@@ -3,11 +3,12 @@
 `link_page(narrative, node)` writes `link/<name>.md` with the two frontmatter links and an empty body. The page is
 optional: nothing requires it, and no check fires because it is absent. The operation refuses, writing nothing, when
 the check's rule for a link page (SCAT-LINKPAGE) would fire on the page it would make: the narrative or the node
-does not exist, or the node is no end of a row of that narrative. It never writes an existing page.
+does not exist, or the narrative does not tell the node. It never writes an existing page.
 """
 
 from pathlib import Path
 
+from scat_tools import statements
 from scat_tools.graph import read_table
 from scat_tools.ops.common import find_page, open_vault, taken_names
 from scat_tools.ops.names import derive_name
@@ -77,15 +78,15 @@ def link_page(narrative: str, node: str, *, root: str | Path = ".") -> Result:
     table = read_table(nar.body.split("\n"), nar.body_line).table
     ends = {
         t for row in (table.rows if table else ()) for t in (row.from_target, row.to_target) if t
-    }
+    } | statements.section_links(nar)
     if nod.name not in ends:
         return Result(
             OP,
             refused=(
                 Refusal(
                     nod.path,
-                    f"`{nod.name}` is not an end of a row of `{nar.name}`",
-                    "record the edge in the narrative first (`scat record-edge`), or name a node the "
+                    f"`{nod.name}` is not a node that `{nar.name}` tells",
+                    "record the statement in the narrative first (`scat record-statement`), or name a node the "
                     "narrative tells",
                 ),
             ),

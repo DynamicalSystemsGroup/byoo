@@ -371,22 +371,25 @@ def _snapshot(g: Graph, a: str, b: str, rename: bool) -> dict:
     def r(n: str) -> str:
         return b if rename and n == a else n
 
+    stated = {(n.name, st.line) for n in g.narratives for st in n.statements}  # a statement is never joined
     told: dict[tuple, dict[str, list]] = {}
     for e in g.edges:
         for t in e.tellings:
             told.setdefault((e.type, r(e.from_node), r(e.to_node)), {}).setdefault(
                 t.narrative, []
-            ).append((t.row, (e.from_node, e.to_node), _plain(t.note, a, b)))
+            ).append((t.row, (e.from_node, e.to_node), _plain(t.note, a, b), (t.narrative, t.line) in stated))
     edges: dict[tuple, set] = {}
     for key, by_narrative in told.items():
         tellings = edges.setdefault(key, set())
         for narrative, items in by_narrative.items():
             items.sort()
             # rows that become one: the notes are joined
-            if len({ends for _, ends, _ in items}) > 1:
-                tellings.add((narrative, "; ".join(n for _, _, n in items if n)))
+            tellings.update((narrative, n) for _, _, n, of_statement in items if of_statement)
+            items = [x for x in items if not x[3]]
+            if len({ends for _, ends, _, _ in items}) > 1:
+                tellings.add((narrative, "; ".join(n for _, _, n, _ in items if n)))
             else:
-                tellings.update((narrative, n) for _, _, n in items)
+                tellings.update((narrative, n) for _, _, n, _ in items)
     return {
         "nodes": {r(n.name) for ns in g.nodes.values() for n in ns},
         "edges": edges,
@@ -544,6 +547,17 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
     ]
     refusals += error_refusals(vault, {pa.path, pb.path} | {p.path for p in pages})
     before = load(root)
+    refusals += [
+        Refusal(
+            f"{n.path} line {st.line}",
+            f"statement {st.n} joins `{pa.name}` and `{pb.name}` in one hop: merged, the hop would join "
+            f"`{pb.name}` to itself and tell nothing",
+            f"remove or rewrite that statement first (`scat remove-statement {n.name} {st.n}`), then run this again",
+        )
+        for n in before.narratives
+        for st in n.statements
+        if any({x, y} == {pa.name, pb.name} for x, _, y in st.hops)
+    ]
     if refusals:
         return Result(OP, refused=tuple(refusals))
     built = _build(vault, pa, pb, _joins(before, pa.name, pb.name))

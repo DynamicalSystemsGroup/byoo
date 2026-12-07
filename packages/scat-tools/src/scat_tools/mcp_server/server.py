@@ -15,6 +15,8 @@ import scat_tools
 from scat_tools import draw, views
 from scat_tools.mcp_server import prompts, reader, stage
 from scat_tools.ops.result import refused, stamp
+from scat_tools.tbox import TBOX
+from scat_tools.vault import read_statements_only
 
 CITE = prompts.CITE
 VIEWS_FOLDER = "views"
@@ -105,6 +107,28 @@ def build(vault: str | Path, **settings) -> FastMCP:
     )
     def stub_links(page: str | None = None) -> dict[str, Any]:
         return _doc(scat_tools.stub_links(page, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Record a statement of `narrative`: a path of two or more `nodes` with one of `verbs` between each pair "
+        "(nodes `[a, b, c]`, verbs `[holds, is addressed by]` reads `a holds b is addressed by c`), with `note` "
+        "under it. The verbs: " + ", ".join(e.verb for e in TBOX.edge_types.values()) + ". Stubs a node page the "
+        "vault lacks when a hop says its layer. Refuses a narrative that is `done`, and a hop that skips a layer: "
+        "then it names nodes that could sit between. Returns the operation document."
+    )
+    def record_statement(
+        narrative: str, nodes: list[str], verbs: list[str], note: str = ""
+    ) -> dict[str, Any]:
+        return _doc(scat_tools.record_statement(narrative, nodes, verbs, note, root=root))
+
+    @mcp.tool(
+        description=_OWN
+        + "Remove statement number `n` of `narrative`, with its note. Statements count from 1 in the order the "
+        "page lists them (`account` shows them numbered). Refuses a narrative that is `done`. Returns the "
+        "operation document."
+    )
+    def remove_statement(narrative: str, n: int) -> dict[str, Any]:
+        return _doc(scat_tools.remove_statement(narrative, n, root=root))
 
     @mcp.tool(
         description=_OWN
@@ -458,6 +482,9 @@ def build(vault: str | Path, **settings) -> FastMCP:
     def assistant_rules() -> str:
         return prompts.RULES
 
+    if read_statements_only(root):  # a row of an `Edges told` table tells no edge here: offer the statement tools only
+        for name in ("record_edge", "remove_edge"):
+            mcp._tool_manager._tools.pop(name, None)
     reader.register(mcp, root)
     for name in reader.TOOLS:  # on the coder's server the reading tools say who owns what, as every tool does
         tool = mcp._tool_manager._tools[name]

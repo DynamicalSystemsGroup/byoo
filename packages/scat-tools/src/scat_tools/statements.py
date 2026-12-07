@@ -183,6 +183,36 @@ def section_links(page: Page) -> set[str]:
     return out
 
 
+def hop_layers(names: list[str | None], words: list[str]) -> dict[str, set[str]]:
+    """The layers a path's hops give each name: only a verb whose two ends have one layer each says one."""
+    verbs = {s.casefold(): e for e in TBOX.edge_types.values() for s in e.spellings}
+    out: dict[str, set[str]] = {}
+    for a, word, b in zip(names, words, names[1:]):
+        et = verbs.get(" ".join(word.split()).casefold())
+        for name, layer in ((a, et.from_type), (b, et.to_type)) if et else ():
+            if name and layer:
+                out.setdefault(name, set()).add(layer)
+    return out
+
+
+def section_wants(page: Page) -> list[tuple[str, int, set[str]]]:
+    """(name, line, layers) for each name an item of the page's `Statements` section links: the layers its hops
+    give the name there (none when no hop says). The line is the file's."""
+    lines = blank_code(page.body).split("\n")
+    found = section(lines)
+    out = []
+    for i in range(*found) if found else ():
+        m = _ITEM.match(lines[i])
+        if not m or m.group(1):
+            continue
+        item = m.group(2)
+        links = list(_LINK.finditer(item))
+        names = [link_target(k.group(1)) for k in links]
+        layers = hop_layers(names, [item[a.end() : b.start()] for a, b in zip(links, links[1:])])
+        out += [(n, page.body_line + i, layers.get(n, set())) for n in dict.fromkeys(names) if n]
+    return out
+
+
 def parse(
     page: Page, type_of: Callable[[str], str | None]
 ) -> tuple[tuple[Statement, ...], tuple[StatementProblem, ...]]:

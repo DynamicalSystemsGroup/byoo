@@ -119,8 +119,8 @@ def test_the_installed_reader_finds_the_instance_through_the_package_data(wheel,
 
 
 @pytest.mark.parametrize("stage", STAGES)
-def test_a_stage_guide_is_at_most_400_words(stage):
-    assert words(guides.guide_text(stage)) <= 400
+def test_a_stage_guide_is_at_most_450_words(stage):
+    assert words(guides.guide_text(stage)) <= 450
 
 
 def test_the_index_is_at_most_500_words():

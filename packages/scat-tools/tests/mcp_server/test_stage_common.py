@@ -35,6 +35,8 @@ SAMPLES: dict[str, dict] = {
         "to_node": "quick-checkout",
         "told_by": ["funders-meeting"],
     },
+    "record_statement": {"narrative": "funders-meeting", "nodes": ["funders", "quick-checkout"], "verbs": ["holds"]},
+    "remove_statement": {"narrative": "funders-meeting", "n": 1},
     "remove_edge": {"from_node": "funders", "to_node": "quick-checkout"},
     "merge": {"a": "funders", "b": "borrowers"},
     "rename": {"a": "funders", "c": "backers"},

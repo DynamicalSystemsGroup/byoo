@@ -704,15 +704,15 @@ def _(v, st):
             E_,
             "link/saturday-volunteers.md",
             "field `node`",
-            "`[[volunteers]]` is not an end of a row of `[[saturday]]`",
+            "`[[volunteers]]` is not a node that `[[saturday]]` tells",
             fix=(
                 "Fix, choose one:",
                 [
                     (
-                        "point `node` at a node that is an end of a row of `saturday`, or record the "
-                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`"
+                        "point `node` at a node that `saturday` tells, or record the "
+                        "statement that names `volunteers` in `saturday` (`scat record-statement`"
                         + (
-                            "; `saturday` is `done` and `record-edge` refuses a `done` narrative, so run "
+                            "; `saturday` is `done` and `record-statement` refuses a `done` narrative, so run "
                             '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) '
                             'first and `scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
                             if st == "done"

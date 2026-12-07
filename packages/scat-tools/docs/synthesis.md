@@ -60,7 +60,7 @@ unsafe-equipment` shows the narratives to read. Afterwards run the check.
 
 Re-read each narrative against the consolidated nodes. Expect a node to recur, told in other words: `review` and
 `recurrence` prompt you to look, and you decide. Before a merge, say what would be joined, and stop if two different
-things would become one. A row a narrative tells that was missed goes back to code, not into a merge.
+things would become one. A statement a narrative tells that was missed goes back to code, not into a merge.
 
 The [CLI reference](reference/cli.md) has the exact form of each command.
 

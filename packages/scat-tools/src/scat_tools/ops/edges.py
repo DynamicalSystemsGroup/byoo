@@ -202,6 +202,29 @@ def _layer_refusal(
     )
 
 
+def _statements_only(op: str, vault: Vault) -> Result | None:
+    """The refusal of a row operation where the vault tells its edges in statements only (else None)."""
+    if not vault.config.statements_only:
+        return None
+    twin = "record-statement" if op == "record-edge" else "remove-statement"
+    return Result(
+        op,
+        refused=(
+            Refusal(
+                "scat.toml field `edges`",
+                "this vault tells its edges in statements only (`edges = \"statements\"`), so a row of an "
+                "`Edges told` table tells no edge here and none was written",
+                f"use `scat {twin}`: "
+                + (
+                    "an edge is a statement of two nodes"
+                    if op == "record-edge"
+                    else "remove the statement that tells the edge, by its number in the narrative"
+                ),
+            ),
+        ),
+    )
+
+
 @reports_mode
 def record_edge(
     type: str,
@@ -217,6 +240,8 @@ def record_edge(
     vault, bad = open_vault(op, root)
     if bad:
         return bad
+    if only := _statements_only(op, vault):
+        return only
     et = TBOX.edge_type_named(type) if isinstance(type, str) else None
     if et is None:
         return Result(
@@ -346,6 +371,8 @@ def remove_edge(
     vault, bad = open_vault(op, root)
     if bad:
         return bad
+    if only := _statements_only(op, vault):
+        return only
     refusals: list[Refusal] = []
     pages: list[Page] = []
     for label, name in (("from", from_), ("to", to)):

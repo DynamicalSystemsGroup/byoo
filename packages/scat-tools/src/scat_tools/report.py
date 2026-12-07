@@ -1433,7 +1433,8 @@ def run(outline_path: str | Path) -> Path:
 
 def make(outline_path: str | Path) -> dict:
     """Make everything Python makes for a report, from nothing, into `built/` beside the outline: the notebook
-    with its plots drawn, a prompt and picture for every slot, and the MyST pages. Then write `built/MANIFEST.json`:
+    with its plots drawn, each plot's picture and rows in `data`, a prompt for every slot in `prompts` (a folder git
+    ignores), and the MyST pages. Then write `built/MANIFEST.json`:
     a fingerprint of each input and of each file made. The same inputs give the same manifest, so a change in it
     is a change in an input."""
     import shutil
@@ -1448,7 +1449,7 @@ def make(outline_path: str | Path) -> dict:
     (folder / SITE_MARK).write_text("made by scat_tools.report; safe to delete\n", encoding="utf-8")
     build(outline_path)
     run(outline_path)
-    prompts(outline_path, folder / "prompts", every=True)
+    prompts(outline_path, folder / "prompts", every=True, pictures=folder / "data")
     export(outline_path)
     site(outline_path)
     made = {str(f.relative_to(folder)): _sha(f.read_bytes()) for f in sorted(folder.rglob("*"))
@@ -1458,16 +1459,29 @@ def make(outline_path: str | Path) -> dict:
     return manifest
 
 
-def prompts(outline_path: str | Path, folder: str | Path, every: bool = False) -> int:
-    """Write one prompt per empty slot (per slot, with `every`) into `folder`, each plot's picture beside it."""
+def prompts(outline_path: str | Path, folder: str | Path, every: bool = False, pictures: str | Path | None = None) -> int:
+    """Write one prompt per empty slot (per slot, with `every`) into `folder`, each plot's picture beside it, or
+    in the folder `pictures` when given. The folder ignores itself in git: a prompt is working material, made again
+    from the outline at any time."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
+    (folder / ".gitignore").write_text("*\n", encoding="utf-8")
+    if pictures is not None:
+        pictures = Path(pictures)
+        pictures.mkdir(parents=True, exist_ok=True)
     n = 0
     for s in slots(outline_path, folder):
+        picture = next((p for p in s["shows"] if p.endswith(".png")), None)
+        if picture and pictures is not None:
+            kept = pictures / Path(picture).name
+            if Path(picture).exists():  # a plot with two slots shows one picture: moved once
+                Path(picture).replace(kept)
+            picture = str(kept)
         if s["text"] and not every:
             continue
-        picture = next((p for p in s["shows"] if p.endswith(".png")), None)
-        text = prompt(outline_path, s["slot"], Path(picture).name if picture else None)  # the picture is beside it
+        # as the prompt's reader finds it, from the prompt's folder
+        where = Path(picture).resolve().relative_to(folder.resolve(), walk_up=True).as_posix() if picture else None
+        text = prompt(outline_path, s["slot"], where)
         (folder / f"{s['slot']}.prompt.md").write_text(text, encoding="utf-8")
         n += 1
     return n
@@ -1476,7 +1490,7 @@ def prompts(outline_path: str | Path, folder: str | Path, every: bool = False) -
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     usage = ("usage: report make OUTLINE | build OUTLINE | slots OUTLINE [--images DIR] [--empty] | prompt OUTLINE SLOT [--picture FILE]"
-             " | prompts OUTLINE --out DIR [--all] | fill OUTLINE SLOT [--replace] < text | check OUTLINE | site OUTLINE [--out DIR]"
+             " | prompts OUTLINE --out DIR [--all] [--pictures DIR] | fill OUTLINE SLOT [--replace] < text | check OUTLINE | site OUTLINE [--out DIR]"
              " | data OUTLINE [--out DIR]")
 
     def opt(name):
@@ -1523,8 +1537,9 @@ def main(argv: list[str] | None = None) -> int:
             print(prompt(argv[1], argv[2], opt("--picture")))
         elif len(argv) >= 2 and argv[0] == "prompts" and opt("--out"):
             folder = Path(opt("--out"))
-            n = prompts(argv[1], folder, every="--all" in argv)
-            print(f"wrote {n} prompts to {folder}, one per {'slot' if '--all' in argv else 'empty slot'}, with each plot's picture beside it")
+            n = prompts(argv[1], folder, every="--all" in argv, pictures=opt("--pictures"))
+            where = f"in {opt('--pictures')}" if opt("--pictures") else "beside it"
+            print(f"wrote {n} prompts to {folder}, one per {'slot' if '--all' in argv else 'empty slot'}, with each plot's picture {where}")
         elif len(argv) >= 3 and argv[0] == "fill":
             fill(argv[1], argv[2], sys.stdin.read(), replace="--replace" in argv)
             print(f"wrote the reading for {argv[2]}")

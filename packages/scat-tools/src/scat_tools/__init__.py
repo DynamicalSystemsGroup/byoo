@@ -10,7 +10,9 @@
     scat_tools.index()
     scat_tools.stub("x", type="concern")
     scat_tools.stub_links()                # or stub_links("x")
-    scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")
+    scat_tools.record_statement("narrative-name", ["a", "b", "c"], ["holds", "is addressed by"], note="")
+    scat_tools.remove_statement("narrative-name", 2)   # the narrative's second statement
+    scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")   # a row of an `Edges told` table
     scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
     scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
     scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
@@ -52,7 +54,9 @@ from scat_tools.ops import (
     merge,
     migrate_stakeholder,
     record_edge,
+    record_statement,
     remove_edge,
+    remove_statement,
     rename,
     set_status,
     stub,
@@ -196,8 +200,10 @@ __all__ = [
     "merge",
     "migrate_stakeholder",
     "record_edge",
+    "record_statement",
     "recurrence",
     "remove_edge",
+    "remove_statement",
     "rename",
     "review",
     "set_stage",
