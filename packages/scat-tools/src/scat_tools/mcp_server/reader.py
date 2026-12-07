@@ -23,7 +23,7 @@ from scat_tools.vault import read_mode
 DATA_LIMIT = 30000  # characters of data rows in one answer; the built report holds every row
 LIMIT = 14000  # characters of one answer; a chat with a small context still has room to think
 TOOLS = ("overview", "find", "item", "account", "statements", "plot", "follow", "report_section")
-SCOPES = ("whole", "narrative", "through", "trace", "branch", "evidence", "sense", "cites")
+SCOPES = ("whole", "narrative", "trace", "evidence", "sense", "cites")
 
 RULES = """This server lets a reader explore a coded vault. It cannot change anything.
 
@@ -45,11 +45,11 @@ Rules for the assistant:
   attached and the chat shows it: write no link or file name for it, and say what it shows from the numbers
   returned with it. When the reader asks to draw, show or plot something, make the picture call first; rows as
   CSV or JSON are a further call with `data`, and they come without a picture.
-- A part of the data is a scope of `plot`. For one item, or one category and all under it, use `trace`: the graph
-  around it, every link reached from it, in whichever statement the link was told. `through` (an item) and
-  `branch` (a category and all under it) keep only the statements that name it, so a link told in another
-  statement is left out: use them only when the reader asks for the statements that name something. One account
-  is `narrative`. Find the item or category with `find` and pass its name. Do not pick accounts by hand and do
+- A part of the data is a scope of `plot`. One item, or one category and all under it, is `trace`: the graph
+  around it, every link reached from it, in whichever statement the link was told. The data is the graph, so
+  this is the answer to "show me X" and to "X and everything under it". `statements_only` cuts a trace down to
+  the statements that name the item: pass it only when the reader asks, in those words, for only the statements
+  that name something. One account is `narrative`. Find the item or category with `find` and pass its name. Do not pick accounts by hand and do
   not put rows together yourself: the rows come from `plot` with `data`.
 - Start with `overview`. Use `find` to turn the reader's words into item names before calling other tools.
 """
@@ -118,7 +118,12 @@ def find_outline(root: Path, given: str | None = None) -> Path | None:
 
 def _scope(root: Path, kind: str, value: str | None):
     """(an outline's scope spec, the scope) from a kind and a value."""
-    if kind not in SCOPES:
+    if kind in ("through", "branch"):
+        raise ValueError(
+            f"`{kind}` is not a scope of `plot`; an item or a category is `trace`, with `statements_only` true "
+            "only when the reader asked for only the statements that name it"
+        )
+    if kind not in (*SCOPES, "named"):
         raise ValueError(f"`{kind}` is not a scope; the scopes are: {', '.join(SCOPES)}")
     if kind == "whole":
         return "whole", scope.whole(root)
@@ -128,13 +133,12 @@ def _scope(root: Path, kind: str, value: str | None):
         return {"narratives": {"cites": value}}, scope.narratives(cites=value, root=root)
     made = {
         "narrative": lambda: scope.narrative(value, root),
-        "through": lambda: scope.neighbourhood(value, root=root),
         "trace": lambda: scope.trace(value, root),
-        "branch": lambda: scope.branch(value, root),
+        "named": lambda: scope.branch(value, root),
         "evidence": lambda: scope.evidence(value, root),
         "sense": lambda: scope.sense(value, root=root),
     }
-    return {kind: value}, made[kind]()
+    return {"branch" if kind == "named" else kind: value}, made[kind]()
 
 
 def build(vault: str | Path, outline: str | None = None, **settings) -> FastMCP:
@@ -455,8 +459,8 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         at = s.at(tier if tier and name != "categories" else None)
         named = (
             " This is the statement view: only the statements that name it. For the graph around it, with links "
-            "told in any statement, call again with scope `trace`."
-            if kind in ("branch", "through")
+            "told in any statement, call again without `statements_only`."
+            if kind == "named"
             else ""
         )
         text = "\n\n".join(
@@ -495,16 +499,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         description="One plot of one scope, as the numbers behind it (and its picture with `picture` true). "
         f"`plot`: one of {', '.join(report.PLOTS)}. The scope is `scope` with `value`: `whole`; `narrative` "
         "(an account's name); `trace` (an item, or a category and all under it: every link reached from it "
-        "up to the stakeholders and down to the technologies, in whichever statement it was told); `through` "
-        "(an item: only the statements that name it); `branch` (a category and all under it: only the "
-        "statements that name one of them); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
+        "up to the stakeholders and down to the technologies, in whichever statement it was told); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
         "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
         "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture; as coded few "
         "links are told more than once or twice, so use it with `tier` 1 or 2. `data`: `csv` or `json` gives the "
         "plot's rows as data, in place of the description. For a picture pass `picture` true, one picture a call; "
-        "it comes back attached, with the numbers as text. To draw a plot of the report as the report drew it, "
+        "it comes back attached, with the numbers as text. `statements_only` (with `trace`): leave it false; true "
+        "keeps only the statements that name the item or something under it and drops links told elsewhere, for "
+        "a reader who asks for exactly that. To draw a plot of the report as the report drew it, "
         "use `report_section` with `picture`. Reads only.",
     )
     def plot(
@@ -516,11 +520,14 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         picture: bool = False,
         data: str | None = None,
         at_least: int | None = None,
+        statements_only: bool = False,
     ) -> CallToolResult:
         try:
+            if statements_only and scope != "trace":
+                raise ValueError("`statements_only` goes with the scope `trace`")
             text, png = _plot(
                 plot,
-                scope,
+                "named" if statements_only else scope,
                 value,
                 tier,
                 layer,
