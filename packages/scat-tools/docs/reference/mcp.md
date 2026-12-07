@@ -20,7 +20,7 @@ not include it. The chat path's launcher runs it inside a container for you; you
 | `SCAT_MCP_KEY` | The key. When set, every HTTP request must carry it as `Authorization: Bearer <key>` or `X-API-Key: <key>`. |
 | `--stdio` | Serve over standard input and output instead, with no key, for a local agent. |
 | `--read` or `SCAT_MCP_MODE=read` | Serve the vault for reading only: the server offers the eight [reading tools](#reading-tools) and nothing else, whatever the stage. |
-| `--outline PATH` or `SCAT_OUTLINE` | With `--read`: the report outline, a path in the vault. Default: the only `views/*/report.yaml`. |
+| `--outline PATH` or `SCAT_OUTLINE` | With `--read`: the report outline, a path in the vault. Default: `report/report.yaml`, else the only `views/*/report.yaml`. |
 
 The transport is streamable HTTP at the path `/mcp`. Without a key, the server serves HTTP only on the local
 address and refuses to start on any other.

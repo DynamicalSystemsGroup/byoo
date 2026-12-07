@@ -43,7 +43,11 @@ Rules for the assistant:
 - Where the vault forbids naming contributors, name no person.
 - For a picture, call `plot` or `report_section` with `picture` true, one picture a call. The picture comes back
   attached and the chat shows it: write no link or file name for it, and say what it shows from the numbers
-  returned with it.
+  returned with it. When the reader asks to draw, show or plot something, make the picture call first; rows as
+  CSV or JSON are a further call with `data`, and they come without a picture.
+- A part of the data is a scope of `plot`: one item (`through` or `trace`), a category and all under it
+  (`branch`), or one account (`narrative`). Find the item or category with `find` and pass its name. Do not pick
+  accounts by hand and do not put rows together yourself: the rows come from `plot` with `data`.
 - Start with `overview`. Use `find` to turn the reader's words into item names before calling other tools.
 """
 
@@ -98,11 +102,13 @@ def _cap(text: str, limit: int = LIMIT) -> str:
 
 
 def find_outline(root: Path, given: str | None = None) -> Path | None:
-    """The report outline of a vault: the one named, or the only `views/*/report.yaml`."""
+    """The report outline of a vault: the one named, else `report/report.yaml`, else the only `views/*/report.yaml`."""
     if given:
         p = Path(given)
         p = p if p.is_absolute() else root / p
         return p if p.is_file() else None
+    if (root / "report" / "report.yaml").is_file():
+        return root / "report" / "report.yaml"
     found = sorted(root.glob("views/*/report.yaml"))
     return found[0] if len(found) == 1 else None
 
@@ -612,6 +618,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 return plots.dress("\n".join(out))
             got = report.readings(o)
             out = [f"# {sec['title']}", "", sec.get("question", ""), ""]
+            out += [f"Its {len(items)} plots, by number:", ""]
+            out += [f"{n}. {it.heading}" for n, it in enumerate(items, 1)]
+            out += [
+                "",
+                (
+                    "For the numbers behind one of these plots, exactly as the report drew it, call "
+                    "`report_section` again with `plot` set to its number; add `picture` true for its picture."
+                ),
+                "",
+            ]
             for n, it in enumerate(items, 1):
                 out += [f"## Plot {n}: {it.heading}", "", it.plot.purpose, ""]
                 for slot in it.slots:
@@ -625,10 +641,6 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                             r.text.strip(),
                             "",
                         ]
-            out.append(
-                "For the numbers behind one of these plots, exactly as the report drew it, call `report_section` "
-                "again with `plot` set to its number; add `picture` true for its picture."
-            )
             return plots.dress("\n".join(out))
 
         content = [TextContent(type="text", text=_say(run))]

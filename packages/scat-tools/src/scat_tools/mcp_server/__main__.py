@@ -28,7 +28,7 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--outline",
         default=os.environ.get("SCAT_OUTLINE"),
-        help="with --read: the report outline, a path in the vault (default: the only views/*/report.yaml)",
+        help="with --read: the report outline, a path in the vault (default: report/report.yaml, else the only views/*/report.yaml)",
     )
     ap.add_argument("--stdio", action="store_true", help="serve over stdio (no key)")
     ap.add_argument("--host", default="127.0.0.1", help="HTTP host (default: %(default)s)")
