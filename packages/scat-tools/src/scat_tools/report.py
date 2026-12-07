@@ -27,6 +27,9 @@ is what the repository's history is for.
         at: {tier: 1, concern: 2}
         plots: [{plot: network, at_least: 2}]
 
+`after:` is text put at the end of every section's page, under the plots; a section can give its own. In it
+`{id}` and `{title}` stand for the section's.
+
 A scope is one of: `whole`; `{narrative: name}`; `{narratives: {names: [...], kind: ..., claim_type: ...,
 cites: text}}`; `{through: node}` (add `widen: true` for what the same narratives join to it); `{branch:
 category}`; `{evidence: told | imputed | a tag}`; `{sense: for | against | contested}`. Add `label:` to a scope to
@@ -222,6 +225,8 @@ def read(path: str | Path) -> dict:
         or not data["sections"]
     ):
         raise OutlineError("an outline needs `sections`, a list with at least one section")
+    if not isinstance(data.get("after", ""), str):
+        raise OutlineError("`after` is text")
     seen = set()
     for i, sec in enumerate(data["sections"], 1):
         where = f"section {i}"
@@ -235,6 +240,8 @@ def read(path: str | Path) -> dict:
         seen.add(sec["id"])
         _scope(sec.get("scope"), where)
         _at(sec.get("at", "coded"), where)
+        if not isinstance(sec.get("after", ""), str):
+            raise OutlineError(f"{where}: `after` is text")
         if not isinstance(sec.get("plots"), list) or not sec["plots"]:
             raise OutlineError(f"{where}: a section needs `plots`, a list with at least one plot")
         for entry in sec["plots"]:
@@ -1743,6 +1750,10 @@ def site(outline_path: str | Path, out: str | Path | None = None) -> Path:
                     terms(shown[f"{item.slot}.absent"]["text"]),
                     "",
                 ]
+        after = str(sec.get("after", outline.get("after", ""))).strip()
+        if after:
+            after = after.replace("{id}", str(sec["id"])).replace("{title}", str(sec["title"]))
+            out_lines += [after, ""]
         name = f"{n:02d}-{sec['id']}.md"
         (folder / name).write_text("\n".join(out_lines), encoding="utf-8")
         pages.append(name)

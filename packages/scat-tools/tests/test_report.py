@@ -228,6 +228,7 @@ def test__check_finds_a_number_or_an_item_the_plot_does_not_have(tmp_path, make_
         (("layer: concern, depth: 2", "layer: people, depth: 2"), "needs `layer`"),
         (("at_least: 1", "depth: 2"), "does not take depth"),
         (("scope: whole", "scope: {{shelf: four}}"), "a scope names exactly one of"),
+        (("title: A report", "title: A report\nafter: 3"), "`after` is text"),
         (("id: yard", "id: all"), "used once"),
         (("at: 1\n", "at: {{tier: 1, people: 2}}\n"), "not a layer"),
     ],
@@ -291,7 +292,14 @@ def test__the_site_is_myst_pages_with_a_glossary_of_what_they_point_at(tmp_path,
     assert (
         "\nimputed\n: " in (folder / "glossary.md").read_text() and (folder / "myst.yml").exists()
     )
-    report.site(p)  # again, over its own folder
+    p.write_text(p.read_text() + "after: |\n  ## More\n\n  Ask for `{id}`: {title}.\n")
+    folder = report.site(p)  # again, over its own folder
+    assert (
+        (folder / "02-yard.md")
+        .read_text()
+        .rstrip()
+        .endswith("## More\n\nAsk for `yard`: One account.")
+    )
     (tmp_path / "other").mkdir()
     (tmp_path / "other" / "notes.txt").write_text("mine")
     with pytest.raises(report.OutlineError, match="holds something else"):
