@@ -229,6 +229,7 @@ def test__check_finds_a_number_or_an_item_the_plot_does_not_have(tmp_path, make_
         (("at_least: 1", "depth: 2"), "does not take depth"),
         (("scope: whole", "scope: {{shelf: four}}"), "a scope names exactly one of"),
         (("title: A report", "title: A report\nafter: 3"), "`after` is text"),
+        (("title: A report", "title: A report\nbuilt: 3"), "`built` is a folder"),
         (("id: yard", "id: all"), "used once"),
         (("at: 1\n", "at: {{tier: 1, people: 2}}\n"), "not a layer"),
     ],
@@ -236,6 +237,22 @@ def test__check_finds_a_number_or_an_item_the_plot_does_not_have(tmp_path, make_
 def test__an_outline_the_tool_cannot_build_is_refused_with_the_reason(tmp_path, change, says):
     with pytest.raises(report.OutlineError, match=says):
         report.read(outline(tmp_path, text=OUTLINE.replace(*change)))
+
+
+def test__the_outline_names_the_folder_everything_made_goes_in(tmp_path):
+    (tmp_path / "plan").mkdir()
+    text = OUTLINE.replace("title: A report", "title: A report\nbuilt: ../out/made")
+    p = outline(tmp_path / "plan", "../vault", text)
+    nb = report.build(p)
+    assert nb == tmp_path / "plan" / "../out/made" / "outline.ipynb" and nb.exists()
+    assert (
+        "ROOT = " in nb.read_text() and "../../vault" in nb.read_text()
+    )  # the vault, as seen from the folder named
+    assert not (tmp_path / "plan" / "built").exists()
+    for bad in ("..", ".", "readings", "readings/made"):
+        p.write_text(text.replace("../out/made", bad).format(root="../vault"))
+        with pytest.raises(report.OutlineError, match="a folder of its own"):
+            report.build(p)
 
 
 def test__from_the_shell(tmp_path, capsys, make_vault):

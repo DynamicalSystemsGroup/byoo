@@ -28,7 +28,8 @@ is what the repository's history is for.
         plots: [{plot: network, at_least: 2}]
 
 `after:` is text put at the end of every section's page, under the plots; a section can give its own. In it
-`{id}` and `{title}` stand for the section's.
+`{id}` and `{title}` stand for the section's. `built:` names the folder everything made goes in, from the outline's
+folder, when `built` is not the place for it; `make` empties it first, and refuses a folder it did not make.
 
 A scope is one of: `whole`; `{narrative: name}`; `{narratives: {names: [...], kind: ..., claim_type: ...,
 cites: text}}`; `{through: node}` (add `widen: true` for what the same narratives join to it); `{branch:
@@ -227,6 +228,8 @@ def read(path: str | Path) -> dict:
         raise OutlineError("an outline needs `sections`, a list with at least one section")
     if not isinstance(data.get("after", ""), str):
         raise OutlineError("`after` is text")
+    if not isinstance(data.get("built", BUILT), str) or not str(data.get("built", BUILT)).strip():
+        raise OutlineError("`built` is a folder, given from the outline's folder")
     seen = set()
     for i, sec in enumerate(data["sections"], 1):
         where = f"section {i}"
@@ -354,16 +357,41 @@ def _folder(outline_path: str | Path) -> Path:
     return Path(outline_path).parent / "readings"
 
 
-BUILT = "built"  # everything Python makes goes here, beside the outline; it can be deleted and made again
+BUILT = (
+    "built"  # where everything Python makes goes unless the outline's `built:` names another folder
+)
 
 
 def _built(outline_path: str | Path) -> Path:
-    return Path(outline_path).parent / BUILT
+    """The folder everything made goes in: the outline's `built:`, from the outline's folder; `built` if not given.
+    It can be deleted and made again, so it is never the outline's folder, one above it, or the readings."""
+    here = Path(outline_path).parent
+    try:
+        named = yaml.safe_load(Path(outline_path).read_text(encoding="utf-8")).get("built", BUILT)
+    except (OSError, AttributeError, yaml.YAMLError):
+        named = BUILT
+    if not isinstance(named, str) or not named.strip():
+        raise OutlineError("`built` is a folder, given from the outline's folder")
+    folder = here / named
+    at, home = folder.resolve(), here.resolve()
+    if at == home or at in home.parents or _folder(outline_path).resolve() in (at, *at.parents):
+        raise OutlineError(
+            f"`built: {named}` is the outline's folder, a folder above it, or its readings; "
+            "name a folder of its own, since it is emptied and made again"
+        )
+    return folder
 
 
-def _from_built(path: str) -> str:
-    """A path given from the outline's folder, as seen from `built/`, where the notebook runs."""
-    return path if Path(path).is_absolute() else (Path("..") / path).as_posix()
+def _from_built(path: str, built: str = BUILT) -> str:
+    """A path given from the outline's folder, as seen from the built folder, where the notebook runs."""
+    if Path(path).is_absolute():
+        return path
+    try:
+        return Path(path).relative_to(Path(built), walk_up=True).as_posix()
+    except ValueError:
+        raise OutlineError(
+            f"`{path}` cannot be found from `built: {built}` by its name alone; give it as a full path"
+        ) from None
 
 
 def _notebook_path(outline_path: str | Path) -> Path:
@@ -475,7 +503,7 @@ def notebook(outline: dict, keep: dict[str, Reading] | None = None) -> dict:
         _cell(
             "code",
             "setup",
-            f"from scat_tools import plots, scope\n\nROOT = {_py(_from_built(str(outline.get('vault', '.'))))}  # the vault",
+            f"from scat_tools import plots, scope\n\nROOT = {_py(_from_built(str(outline.get('vault', '.')), str(outline.get('built', BUILT))))}  # the vault",
         )
     )
     section = None
@@ -540,7 +568,7 @@ def build(outline_path: str | Path) -> Path:
     outline = read(outline_path)
     _take_back(outline_path)
     out = _notebook_path(outline_path)
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     nb = notebook(outline, readings(outline_path))
     out.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return out
@@ -1888,7 +1916,7 @@ def make(outline_path: str | Path) -> dict:
     if folder.exists() and not (folder / SITE_MARK).exists() and any(folder.iterdir()):
         raise OutlineError(f"`{folder}` holds something this tool did not make; move it away first")
     shutil.rmtree(folder, ignore_errors=True)
-    folder.mkdir()
+    folder.mkdir(parents=True)
     (folder / SITE_MARK).write_text("made by scat_tools.report; safe to delete\n", encoding="utf-8")
     build(outline_path)
     run(outline_path)
