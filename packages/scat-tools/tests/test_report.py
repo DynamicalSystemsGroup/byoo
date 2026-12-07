@@ -455,13 +455,17 @@ def test__a_view_of_the_statements_that_name_an_item_says_so_and_points_to_the_t
 
     root = vault(make_vault)
 
-    def ask(scope):
+    def ask(scope, **more):
         async def run():
             async with connected(reader.build(root)._mcp_server) as s:
-                args = {"plot": "network", "scope": scope, "value": "quick-checkout"}
+                args = {"plot": "network", "scope": scope, "value": "quick-checkout"} | more
                 return (await s.call_tool("plot", args)).content[0].text
 
         return asyncio.run(run())
 
-    assert "call again with scope `trace`" in ask("through")
-    assert "call again with scope" not in ask("trace")
+    assert "statement view" not in ask("trace")
+    only = ask("trace", statements_only=True)
+    assert "statement view" in only and "call again without `statements_only`" in only
+    for old in ("through", "branch"):  # a chat reaches the statement view only by asking for it
+        assert f"`{old}` is not a scope of `plot`" in ask(old)
+    assert "`statements_only` goes with the scope `trace`" in ask("whole", statements_only=True)
