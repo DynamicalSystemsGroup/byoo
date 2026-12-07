@@ -36,7 +36,7 @@ sentence.
 | `item` | One item, or a category of items: its definition, the categories above it, what sits under it, what each account says about it, and the items it is linked to, with counts. |
 | `account` | One account as written: where it comes from, its text, and the statements it was coded into, each with the note it rests on. |
 | `statements` | Statements as sentences, each with its note and its account, narrowed by an item, a category, an account, a link word, for or against, imputed or told, or words. |
-| `plot` | One plot of one scope, as the numbers behind it, and its picture when asked. |
+| `plot` | One plot of one scope, as the numbers behind it, its picture when asked, or its rows as CSV or JSON. |
 | `follow` | One item followed through the layers: every link reached from it, up toward the stakeholders and down toward the technologies, as counts. |
 | `report_section` | One section of the report: its question and the author's readings under each numbered plot, including what the author judged was not said. Asked for one plot by its number, it gives the numbers that plot was built from. |
 

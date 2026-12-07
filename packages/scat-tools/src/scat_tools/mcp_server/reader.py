@@ -20,6 +20,7 @@ from scat_tools import plots, report, scope, tiers
 from scat_tools.tbox import TBOX
 from scat_tools.vault import read_mode
 
+DATA_LIMIT = 30000  # characters of data rows in one answer; the built report holds every row
 LIMIT = 14000  # characters of one answer; a chat with a small context still has room to think
 TOOLS = ("overview", "find", "item", "account", "statements", "plot", "follow", "report_section")
 SCOPES = ("whole", "narrative", "through", "trace", "branch", "evidence", "sense", "cites")
@@ -290,22 +291,46 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
 
         return _say(run)
 
-    def _plot(name: str, kind: str, value: str | None, tier: int | None, layer: str | None, picture: bool, **opts):
+    def _data(rows: list[dict], form: str, about: str) -> str:
+        """Rows as CSV or JSON text under one line saying what they are; cut at whole rows when too long for a chat."""
+        if form not in ("csv", "json"):
+            raise ValueError("`data` is `csv` or `json`")
+        keep = rows
+        while keep and len(report.as_csv(keep) if form == "csv" else report.as_json(keep)) > DATA_LIMIT:
+            keep = keep[: max(1, len(keep) * 3 // 4)]
+        body = report.as_csv(keep) if form == "csv" else report.as_json(keep)
+        note = f"{len(rows)} rows." if len(keep) == len(rows) else (
+            f"The first {len(keep)} of {len(rows)} rows: the rest are too long for a chat. The built "
+            "report holds every row, in its `data` folder."
+        )
+        return f"{about} {note}\n\n```{form}\n{body}```"
+
+    def _plot(name: str, kind: str, value: str | None, tier: int | None, layer: str | None, picture: bool, data: str | None = None, **opts):
         spec, s = _scope(root, kind, value)
         entry = {"plot": name, "at": tier if tier else "coded"}
         if layer:
             entry["layer"] = layer
         entry |= {k: v for k, v in opts.items() if v is not None}
+        if name == "categories":  # a tree of every item is too tall to read: draw down to one level under `tier`
+            entry["depth"] = (tier or 1) + 1
+            entry["at"] = "coded"
         it = report.plan({"sections": [{"id": "q", "title": "q", "scope": spec, "plots": [entry]}]})[0]
-        at = s.at(tier if tier else None)
+        at = s.at(tier if tier and name != "categories" else None)
         text = "\n\n".join([
             f"## {it.heading}", report._scope_says(spec, s) + f" Read at: {at.tier_text}.",
             f"{it.plot.purpose} How to read it: {report.GUIDES[it.name]}", report.facts(it, at),
         ])
+        if opts_data := (data or "").strip().lower():
+            return _data(report.data(it, at), opts_data, f"{it.heading}. {report._scope_says(spec, s)} Read at: {at.tier_text}."), None
         if not picture or it.name in ("size", "start-and-end", "account", "statements"):
             return _cap(plots.dress(text)), None
+        if it.name == "network" and not any(r["drawn"] for r in report.data(it, at)):
+            return _cap(plots.dress("There is nothing to draw here, so no picture was made.\n\n" + text)), None
         args = [at] + ([layer] if it.plot.layer else [])
-        fig = getattr(plots, it.plot.call)(*args)
+        more = {"at_least": opts["at_least"]} if it.name == "network" and opts.get("at_least") else {}
+        if it.name == "categories":
+            more = {"depth": entry["depth"]}
+        fig = getattr(plots, it.plot.call)(*args, **more)
         png = fig._repr_png_() if hasattr(fig, "_repr_png_") else None
         return _cap(plots.dress(text)), png
 
@@ -319,7 +344,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
-        "technology). Reads only."
+        "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture. `data`: `csv` or `json` gives the plot's rows as data, in place of the description. Reads only."
     )
     def plot(
         plot: str,
@@ -328,9 +353,11 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         tier: int | None = None,
         layer: str | None = None,
         picture: bool = False,
+        data: str | None = None,
+        at_least: int | None = None,
     ) -> CallToolResult:
         try:
-            text, png = _plot(plot, scope, value, tier, layer, picture)
+            text, png = _plot(plot, scope, value, tier, layer, picture, data, at_least=at_least if plot == "network" else None)
         except (ValueError, report.OutlineError, KeyError) as e:
             text, png = f"No answer: {e}. Call `overview` for the scopes, plots and layers.", None
         content = [TextContent(type="text", text=text)]
@@ -357,9 +384,10 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         description="One section of the vault's report. Without `plot`: the section's question and, for each "
         "numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a "
         "number from that list): the numbers that plot was built from, exactly as the report drew it, to hold a "
-        "reading against. `section` is an id from `overview`. Reads only."
+        "reading against; with `data` (`csv` or `json`) too, those numbers as rows of data. `section` is an id "
+        "from `overview`. Reads only."
     )
-    def report_section(section: str, plot: int | None = None) -> str:
+    def report_section(section: str, plot: int | None = None, data: str | None = None) -> str:
         def run():
             o = find_outline(root, outline)
             if o is None:
@@ -374,6 +402,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                     raise ValueError(f"section `{section}` has plots 1 to {len(items)}")
                 it = items[plot - 1]
                 s, read_at = report._scope_of(o, doc, it)
+                if data:
+                    about = f"{sec['title']}: plot {plot}, {it.heading}. {report._scope_says(it.section.get('scope'), s)} Read at: {read_at.title}."
+                    return plots.dress(_data(report.data(it, read_at), data.strip().lower(), about))
                 numbers = report.facts(it, read_at)
                 out = [f"# {sec['title']}: plot {plot}, {it.heading}", "", report._scope_says(it.section.get("scope"), s), ""]
                 if read_at.title not in numbers:

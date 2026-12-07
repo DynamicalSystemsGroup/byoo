@@ -128,12 +128,14 @@ def layered(scope: Scope, *, at_least: int = 1):
             pos[(L, n)] = (i * 3.0, -(j + offset))
     big = max((c for *_, c, _ in lines), default=1)
     numbered = 0
+    most = 45  # lines that can carry their count and stay readable; past that, only the heaviest do
+    floor = sorted((c for *_, c, _ in lines), reverse=True)[most - 1] + 1 if len(lines) > most else 0
     for la, a, lb, b, count, colour in sorted(lines, key=lambda x: x[4]):
         (x0, y0), (x1, y1) = pos[(la, a)], pos[(lb, b)]
         shift = 0.07 if colour == FOR else -0.07
         ax.plot([x0, x1], [y0 + shift, y1 + shift], color=colour,
                 linewidth=0.7 + 6.5 * count / big, alpha=0.75, solid_capstyle="round", zorder=1)
-        if len(lines) <= 45:  # few enough lines to carry their counts; spread along the line so crossings stay apart
+        if count >= floor:  # spread along the line so crossings stay apart
             at = (0.3, 0.5, 0.7)[numbered % 3]
             numbered += 1
             ax.text(x0 + (x1 - x0) * at, y0 + (y1 - y0) * at + shift, str(count), fontsize=6.5, color=colour,
@@ -158,6 +160,7 @@ def layered(scope: Scope, *, at_least: int = 1):
         ax.text(4.5, -0.3, "no link between two layers to draw", ha="center", fontsize=9)
     fig.suptitle(f"{scope.title}: {said} ({len(lines)} lines). read left to right; a line's colour is the word "
                  "above it; width and number: statements."
+                 + (f" only lines of {floor} statements or more carry their number." if floor else "")
                  + (f" not drawn: {inside} links inside one layer." if inside else ""),
                  fontsize=9, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.97))
@@ -338,8 +341,8 @@ def shapes(scope=None, *, top: int = 14, root: str | Path = "."):
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.tick_params(length=0, labelsize=7)
-    fig.suptitle(f"{scope.title}: {sum(d.values())} statements, each counted once, in {len(d)} shapes"
-                 + (f" (the {len(d) - len(items)} rarest shapes, {rest} statements, are not shown)" if rest else "")
+    fig.suptitle(f"{scope.title}: {sum(d.values())} statements, each counted once, in {len(d)} kinds"
+                 + (f" (the {len(d) - len(items)} rarest kinds, {rest} statements, are not shown)" if rest else "")
                  + "; orange: at least one of its links is told against", fontsize=8.5, x=0.01, ha="left")
     fig.tight_layout(rect=(0, 0, 1, 0.95))
     return fig

@@ -270,3 +270,21 @@ def test__the_second_slot_says_what_is_not_there(tmp_path, make_vault):
     assert cell(report._notebook_path(p), "all.grid.concern.absent")["source"]
     with pytest.raises(report.OutlineError, match="true or false"):
         report.read(outline(tmp_path, text=OUTLINE.replace("- size", "- {{plot: size, absent: maybe}}")))
+
+
+def test__data_gives_every_plot_as_rows_and_export_writes_csv_and_json(tmp_path, make_vault):
+    import csv
+    import io
+
+    root = vault(make_vault)
+    path = outline(tmp_path, root)
+    doc = report.read(path)
+    items = report.plan(doc)
+    for item in items:
+        _, at = report._scope_of(path, doc, item)
+        rows = report.data(item, at)
+        assert isinstance(rows, list) and all(isinstance(x, dict) for x in rows), item.name
+        back = list(csv.DictReader(io.StringIO(report.as_csv(rows))))
+        assert len(back) == len(rows) and json.loads(report.as_json(rows)) == rows, item.name
+    made = report.export(path, tmp_path / "data")
+    assert len(made) == 2 * len(items) and {p.suffix for p in made} == {".csv", ".json"}

@@ -668,7 +668,8 @@ def facts(item: Item, s) -> str:
         out = [f"Links between two layers told by {least} statements or more ({len(drawn)} pairs, drawn as {lines} lines: "
                f"a pair told both ways has one line per link word; "
                f"{len(every) - len(drawn)} thinner pairs are not drawn, nor are {inside} links inside one layer). "
-               "Each line: the two items, then the count per link word."]
+               "Each line: the two items, then the count per link word. Read it as a sentence: the first item, the "
+               "link word, the second item."]
         for a, b in [(x, y) for (x, y) in verbs if x != y]:
             rows = [e for e in drawn if (e["rows"], e["cols"]) == (a, b)]
             out += [f"\n{a} / {b}:"] + [link(e) for e in rows[:40]]
@@ -680,7 +681,8 @@ def facts(item: Item, s) -> str:
         b = s.block(layer)
         rows = matrices.entries([b])
         return "\n".join([f"{b['rows']} (rows) / {b['cols']} (columns): {len(rows)} pairs told, "
-                          f"{sum(e['contested'] for e in rows)} of them both ways."] + [link(e) for e in rows[:60]]
+                          f"{sum(e['contested'] for e in rows)} of them both ways. Read a line as a sentence: the first "
+                          "item, the link word, the second item."] + [link(e) for e in rows[:60]]
                          + ([f"- ({len(rows) - 60} more pairs, each told less often)"] if len(rows) > 60 else []))
     if key == "inside-a-layer":
         b = s.block(layer, layer)
@@ -725,6 +727,125 @@ def facts(item: Item, s) -> str:
             walk(t, 0)
         return "\n".join(out[:150] + ([f"- ({len(out) - 150} more items, each reached by few narratives)"] if len(out) > 150 else []))
     raise OutlineError(f"no facts for `{key}`")
+
+
+# ---- the data behind a plot: rows, for a spreadsheet or a program ---------------------------------------------
+
+
+def data(item: Item, s) -> list[dict]:
+    """The data behind one plot as rows, every row (no row is left out for length): what `facts` says in words."""
+    import collections
+
+    from scat_tools import matrices, plots
+    from scat_tools.scope import IMPUTED
+
+    def pairs(blocks, least: int | None = None) -> list[dict]:
+        verbs = {(b["rows"], b["cols"]): (b["for_verb"], b["against_verb"]) for b in s.blocks}
+        out = []
+        for e in matrices.entries(blocks):
+            good, bad = verbs[(e["rows"], e["cols"])]
+            row = {"from_layer": e["rows"], "from": e["from"], "to_layer": e["cols"], "to": e["to"],
+                   "in_favour_word": good, "in_favour": e["for"], "against_word": bad, "against": e["against"]}
+            if least is not None:
+                row["drawn"] = max(e["for"], e["against"]) >= least
+            out.append(row)
+        return out
+
+    key, given = item.name, item.given
+    if key == "size":
+        found = re.findall(r"^\| (.+?) \| (\d+) \|$", str(plots.size(s)), re.MULTILINE)
+        return [{"what": k, "count": int(v)} for k, v in found]
+    if key == "start-and-end":
+        c = collections.Counter((s.type_of(p.nodes[0]), s.type_of(p.nodes[-1])) for p in s.paths)
+        return [{"starts_at": a, "ends_at": b, "statements": c[(a, b)]} for a in TBOX.layers for b in TBOX.layers if c[(a, b)]]
+    if key == "account":
+        out = []
+        for name in s.narratives:
+            n = s.g.narrative(name)
+            text = (Path(s.g.root) / n.path).read_text(encoding="utf-8")
+            out.append({"narrative": name, "text": text.split("---", 2)[2].strip() if text.startswith("---") else text.strip()})
+        return out
+    if key == "statements":
+        return [{"narrative": x.narrative, "statement": plots.dress(x.sentence), "note": x.note,
+                 "imputed": IMPUTED in x.note} for x in s.statements]
+    if key == "kinds":
+        return [{"kind": k, "statements": n} for k, n in plots._shape_counts(s).items()]
+    if key == "network":
+        return pairs([b for b in s.blocks if b["rows"] != b["cols"]], given.get("at_least", 1))
+    layer = given["layer"]
+    if key == "grid":
+        return pairs([s.block(layer)])
+    if key == "inside-a-layer":
+        return pairs([s.block(layer, layer)])
+    if key == "balance":
+        out = []
+        for b in s.blocks:
+            if b["rows"] == b["cols"] or layer not in (b["rows"], b["cols"]):
+                continue
+            mine = b["cols"] == layer
+            for i, n in enumerate(b["col_names"] if mine else b["row_names"]):
+                f = sum(r[i] for r in b["for"]) if mine else sum(b["for"][i])
+                a = sum(r[i] for r in b["against"]) if mine else sum(b["against"][i])
+                if f or a:
+                    out.append({"item": n, "linked_layer": b["rows"] if mine else b["cols"], "in_favour_word": b["for_verb"],
+                                "in_favour": f, "against_word": b["against_verb"], "against": a})
+        return out
+    if key == "categories":
+        depth, under, out = given.get("depth"), given.get("under"), []
+
+        def walk(node, parent):
+            out.append({"item": node["name"], "under": parent, "tier": node["tier"], "narratives": len(node["narratives"])})
+            if depth is None or node["tier"] < depth:
+                for c in node["children"]:
+                    walk(c, node["name"])
+
+        def find(nodes):
+            for n in nodes:
+                if n["name"] == under:
+                    return [n]
+                if got := find(n["children"]):
+                    return got
+            return []
+
+        tops = s.forest(layer)
+        for top in find(tops) if under else tops:
+            walk(top, "")
+        return out
+    raise OutlineError(f"no data for `{key}`")
+
+
+def as_csv(rows: list[dict]) -> str:
+    """Rows as CSV text, with a header line; an empty list gives an empty text."""
+    import csv
+    import io
+
+    if not rows:
+        return ""
+    out = io.StringIO()
+    w = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    return out.getvalue()
+
+
+def as_json(rows: list[dict]) -> str:
+    return json.dumps(rows, indent=1, ensure_ascii=False) + "\n"
+
+
+def export(outline_path: str | Path, folder: str | Path | None = None) -> list[Path]:
+    """Write the data behind every plot of the report, a CSV and a JSON file each, into `folder` (default: `data`
+    in the built folder). The files are named by the plot's slot."""
+    outline = read(outline_path)
+    folder = Path(folder) if folder else _built(outline_path) / "data"
+    folder.mkdir(parents=True, exist_ok=True)
+    made = []
+    for item in plan(outline):
+        _, read_at = _scope_of(outline_path, outline, item)
+        rows = data(item, read_at)
+        for name, text in ((f"{item.slot}.csv", as_csv(rows)), (f"{item.slot}.json", as_json(rows))):
+            (folder / name).write_text(text, encoding="utf-8")
+            made.append(folder / name)
+    return made
 
 
 # ---- what is not there: the second slot ----------------------------------------------------------------------
@@ -1328,6 +1449,7 @@ def make(outline_path: str | Path) -> dict:
     build(outline_path)
     run(outline_path)
     prompts(outline_path, folder / "prompts", every=True)
+    export(outline_path)
     site(outline_path)
     made = {str(f.relative_to(folder)): _sha(f.read_bytes()) for f in sorted(folder.rglob("*"))
             if f.is_file() and f.name != "MANIFEST.json"}
@@ -1354,7 +1476,8 @@ def prompts(outline_path: str | Path, folder: str | Path, every: bool = False) -
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     usage = ("usage: report make OUTLINE | build OUTLINE | slots OUTLINE [--images DIR] [--empty] | prompt OUTLINE SLOT [--picture FILE]"
-             " | prompts OUTLINE --out DIR [--all] | fill OUTLINE SLOT [--replace] < text | check OUTLINE | site OUTLINE [--out DIR]")
+             " | prompts OUTLINE --out DIR [--all] | fill OUTLINE SLOT [--replace] < text | check OUTLINE | site OUTLINE [--out DIR]"
+             " | data OUTLINE [--out DIR]")
 
     def opt(name):
         return argv[argv.index(name) + 1] if name in argv else None
@@ -1393,6 +1516,9 @@ def main(argv: list[str] | None = None) -> int:
                 print("  " + s["code"].replace("\n", "; "))
                 for p in s["shows"]:
                     print(f"  shows: {p}")
+        elif len(argv) >= 2 and argv[0] == "data":
+            made = export(argv[1], opt("--out"))
+            print(f"wrote {len(made)} files in {made[0].parent}" if made else "the outline has no plots")
         elif len(argv) >= 3 and argv[0] == "prompt":
             print(prompt(argv[1], argv[2], opt("--picture")))
         elif len(argv) >= 2 and argv[0] == "prompts" and opt("--out"):
