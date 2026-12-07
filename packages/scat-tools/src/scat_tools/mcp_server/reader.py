@@ -592,7 +592,11 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                     rows = report.data(it, read_at)
                     out[:0] = [_nothing(rows, it.given.get("at_least")).strip(), ""]
                 elif picture:
-                    fig = eval(it.call, {"plots": plots, "s": s})
+                    more = {
+                        k: it.given[k] for k in it.plot.options if k in it.given and k != "absent"
+                    }
+                    layer = [it.given["layer"]] if it.plot.layer else []
+                    fig = getattr(plots, it.plot.call)(read_at, *layer, **more)
                     png = fig._repr_png_() if hasattr(fig, "_repr_png_") else None
                     if png:
                         shot.append(png)
