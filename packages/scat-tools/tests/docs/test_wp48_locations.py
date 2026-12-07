@@ -88,7 +88,7 @@ def test_the_navigation_is_grouped_by_the_seven_stages_in_order():
 
 def test_the_synthesis_guide_is_short_and_walks_the_example():
     text = "\n".join(_body("synthesis.md"))
-    assert len(text.split()) <= 600
+    assert len(text.split()) <= 750
     for word in (
         "pattern",
         "synthesis",

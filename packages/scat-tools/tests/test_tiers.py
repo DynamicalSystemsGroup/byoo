@@ -21,7 +21,6 @@ def clustered(make_vault):
     return make_vault(files)
 
 
-
 def test__rolled__as_coded_when_no_tier_is_set(make_vault):
     root = clustered(make_vault)
     g = load(root)
@@ -50,9 +49,8 @@ def test__at__makes_a_view_read_the_wider_tier(make_vault):
     assert "safe-handling" in str(fine.data) and "safe-handling" not in str(wide.data)
     assert "handling" in str(wide.data)
     assert tiers.current() is None
-    with pytest.raises(ValueError):
-        with tiers.at(0):
-            pass
+    with pytest.raises(ValueError), tiers.at(0):
+        pass
 
 
 def test__forest__gives_each_tree_with_the_narratives_it_reaches(make_vault):

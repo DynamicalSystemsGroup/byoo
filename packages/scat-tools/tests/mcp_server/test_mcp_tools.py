@@ -15,6 +15,7 @@ TOOLS = {
     "set_status",
     "stub",
     "stub_links",
+    "set_broader",
     "record_statement",
     "remove_statement",
     "record_edge",
@@ -107,6 +108,7 @@ def test_the_reference_page_states_the_number_of_tools(url):
         "thirty-one",
         "thirty-two",
         "thirty-three",
+        "thirty-four",
     ]
     page = (Path(__file__).parents[2] / "docs" / "reference" / "mcp.md").read_text("utf-8")
     said = re.search(r"^(\w[\w-]*) tools\.", page, re.MULTILINE)
@@ -247,6 +249,12 @@ SEQUENCE = [
             "holds", "funders", "new-concern", ["funders-meeting"], root=r
         ),
     ),
+    (
+        "set_broader",
+        {"page": "funders", "under": "borrowers"},
+        lambda r: scat_tools.set_broader("funders", "borrowers", root=r),
+    ),
+    ("set_broader", {"page": "funders"}, lambda r: scat_tools.set_broader("funders", root=r)),
     (
         "record_statement",
         {

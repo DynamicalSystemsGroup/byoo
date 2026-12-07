@@ -21,7 +21,7 @@ NARRATIVE = TBOX.table_type.slug
 VERBS = ", ".join(f"`{e.verb}`" for e in TBOX.edge_types.values())
 SHAPE = (
     "a statement is a path of two or more nodes with one verb between each pair, e.g. nodes "
-    "`[\"a\", \"b\", \"c\"]` and verbs `[\"holds\", \"is addressed by\"]`"
+    '`["a", "b", "c"]` and verbs `["holds", "is addressed by"]`'
 )
 
 
@@ -102,15 +102,29 @@ def record_statement(
     for name in dict.fromkeys(n for n in names if n not in vault.by_name):
         said = layers.get(name, set())
         if problem := name_problem(name):
-            refusals.append(Refusal(f"node `{name}`", f"this is not a legal name ({problem})", "give the name of a node page"))
+            refusals.append(
+                Refusal(
+                    f"node `{name}`",
+                    f"this is not a legal name ({problem})",
+                    "give the name of a node page",
+                )
+            )
         elif held := holders(vault, name):
-            refusals.append(Refusal(f"node `{name}`", f"the name is taken by {', '.join(held)}", "give another name"))
+            refusals.append(
+                Refusal(
+                    f"node `{name}`", f"the name is taken by {', '.join(held)}", "give another name"
+                )
+            )
         elif len(said) != 1:
             refusals.append(
                 Refusal(
                     f"node `{name}`",
                     "no page has this name, and "
-                    + ("its hops give it two layers" if said else "no hop says its layer (the verb joins two nodes of one layer)"),
+                    + (
+                        "its hops give it two layers"
+                        if said
+                        else "no hop says its layer (the verb joins two nodes of one layer)"
+                    ),
                     f"make the page first, `scat stub {name} --type <type>`, with one of: {', '.join(TBOX.layers)}",
                 )
             )
@@ -128,7 +142,9 @@ def record_statement(
     done = statements.record(narrative, names, words, note, root=root)
     path = next(p.path for p in vault.by_name[narrative] if p.type_key == NARRATIVE)
     if done["result"] == "created":
-        return Result(op, created=created, changed=(path,), notes=(f"added `- {done['sentence']}` to {path}",))
+        return Result(
+            op, created=created, changed=(path,), notes=(f"added `- {done['sentence']}` to {path}",)
+        )
     if done["result"] == "unchanged":
         return Result(
             op,
@@ -161,7 +177,12 @@ def remove_statement(narrative: str, n: int, *, root: str | Path = ".") -> Resul
     if refusal := _narrative(op, vault, narrative):
         return Result(op, refused=(refusal,))
     if not isinstance(n, int) or isinstance(n, bool):
-        return Result(op, refused=(Refusal("n", "a statement is named by its number", "give a whole number, from 1"),))
+        return Result(
+            op,
+            refused=(
+                Refusal("n", "a statement is named by its number", "give a whole number, from 1"),
+            ),
+        )
     done = statements.remove(narrative, n, root=root)
     path = next(p.path for p in vault.by_name[narrative] if p.type_key == NARRATIVE)
     if done["result"] == "removed":

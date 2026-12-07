@@ -30,4 +30,6 @@ def test__recurrence_counts_the_narratives_that_tell_a_node_in_a_statement(make_
     text = str(got)
     assert "quick-checkout" in text, text[:900]
     line = next(ln for ln in text.split("\n") if "quick-checkout" in ln and "->" not in ln)
-    assert "narratives 2" in line, line  # the desk narrative, by a statement, and the fixture's other narrative
+    assert "narratives 2" in line, (
+        line
+    )  # the desk narrative, by a statement, and the fixture's other narrative

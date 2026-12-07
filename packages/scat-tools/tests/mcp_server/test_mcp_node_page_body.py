@@ -34,8 +34,13 @@ CALLS: list[tuple[str, dict]] = [
             "told_by": [NARRATIVE],
         },
     ),
-    ("record_statement", {"narrative": NARRATIVE, "nodes": ["ethnographers", "stated-concern"], "verbs": ["holds"]}),
+    (
+        "record_statement",
+        {"narrative": NARRATIVE, "nodes": ["ethnographers", "stated-concern"], "verbs": ["holds"]},
+    ),
     ("remove_statement", {"narrative": NARRATIVE, "n": 1}),
+    ("set_broader", {"page": "forum-bot", "under": "scheduler"}),
+    ("set_broader", {"page": "forum-bot"}),
     ("remove_edge", {**EXISTING, "told_by": [NARRATIVE]}),
     ("remove_edge", {"from_node": "ethnographers", "to_node": "fresh-concern"}),
     ("merge", {"a": "forum-bot", "b": "scheduler", "plan": True}),  # a plan: nothing is written

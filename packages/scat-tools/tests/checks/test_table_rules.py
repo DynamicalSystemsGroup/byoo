@@ -24,9 +24,7 @@ from helpers import (
 
 STATUSES = pytest.mark.parametrize("status", ["stub", "draft", "done"])
 F = DESK + ":"
-VERBS = (
-    "(holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)"
-)
+VERBS = "(holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)"
 DELETE = "delete the row"
 
 
@@ -487,7 +485,7 @@ def test__scat_table_layers__layers_that_are_not_neighbours_have_no_exact_fix(ma
                 "`holds` joins a stakeholder to a concern, but [[self-checkout]] is an affordance page",
             ),
             *choose(
-                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows "
+                "none of the edge types joins a stakeholder to an affordance: tell it as two rows "
                 "through a node between them",
                 DELETE,
             ),

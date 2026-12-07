@@ -99,10 +99,13 @@ stages:
     prompts: [code-a-narrative, explain-a-problem, review-before-done]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, Edges told, Kind, One step per reply, At the end of a session, Norms]
   synthesise:
-    work: Consolidate the codes across narratives (review, where-used, merge, rename, drafting node-page definitions); each narrative stays as it was coded.
+    work: Consolidate the codes across narratives by grouping narrow nodes under wider ones; each narrative stays as it was coded.
     required_inputs: [every narrative coded, a conformant vault]
     allowed_outputs:
-      - output: merged and renamed node pages
+      - output: tiers (narrow nodes grouped under a wider node of their type)
+        produced_by: stub (the wider page), set_broader
+        review: the coder accepts each grouping; what each narrative said stays on the narrow node
+      - output: merged and renamed node pages, when two pages are one node
         produced_by: merge, rename
         review: the coder reads the plan the tool shows, then runs the merge or the rename; the assistant never applies one
       - output: node pages' descriptions
@@ -120,7 +123,7 @@ stages:
       - output: drawings and tables of the views
         produced_by: fingerprint, edge_table, layered, trace
         review: the coder reads them as prompts to look
-    tools: [check, status, set_status, remove_statement, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, review, evidence, recurrence]
+    tools: [check, status, set_status, stub, set_broader, remove_statement, remove_edge, merge, rename, where_used, link_page, index, fingerprint, edge_table, layered, trace, review, evidence, recurrence]
     prompts: [explain-a-problem, draft-a-node-page, fill-in-node-pages, look-for-duplicates]
     skill_sections: [The words, What it does, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Offering a description, Drafting a node page, Sweeping the stub node pages, Possible duplicates and merging, Norms]
   analyse:

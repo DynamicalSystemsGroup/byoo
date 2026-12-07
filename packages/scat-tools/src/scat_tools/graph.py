@@ -23,9 +23,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from scat_tools import statements as _statements
 from scat_tools.fix import Edit
 from scat_tools.tbox import TBOX
-from scat_tools import statements as _statements
 from scat_tools.vault import (
     _BODY_LINK,
     _CODE_SPAN,
@@ -662,7 +662,7 @@ def load(root: str | Path) -> Graph:
             why = None
             if vault.config.statements_only:
                 why = (
-                    "this vault tells its edges in statements only (`edges = \"statements\"` in scat.toml): "
+                    'this vault tells its edges in statements only (`edges = "statements"` in scat.toml): '
                     "write the row as a statement under `Statements`"
                 )
             elif not row.well_formed:
@@ -682,11 +682,12 @@ def load(root: str | Path) -> Graph:
                             f"between layers that do not neighbour; `{et.slug}` joins {et.reads}"
                         )
                     elif et.within_layer and a.name == b.name:
-                        why = (
-                            f"both ends are `{a.name}`; `{et.slug}` joins two different pages"
-                        )
+                        why = f"both ends are `{a.name}`; `{et.slug}` joins two different pages"
                     elif et.within_layer and b.name < a.name:
-                        a, b = b, a  # no direction: one edge per pair, whichever way round a row gives it
+                        a, b = (
+                            b,
+                            a,
+                        )  # no direction: one edge per pair, whichever way round a row gives it
             if why:
                 fix = RENAME_FIX if "is carried by more than one page" in why else None
                 skipped.append(Skipped(p.name, p.path, row.n, row.line, why, fix))
@@ -702,9 +703,13 @@ def load(root: str | Path) -> Graph:
         for key, telling in own.items():
             told.setdefault(key, []).append(telling)
         for st in stated:
-            for key in dict.fromkeys(EdgeKey(*_statements.key(t_, a_, b_)) for a_, t_, b_ in st.hops):
+            for key in dict.fromkeys(
+                EdgeKey(*_statements.key(t_, a_, b_)) for a_, t_, b_ in st.hops
+            ):
                 own.setdefault(key, None)
-                told.setdefault(key, []).append(Telling(p.name, p.path, st.n, st.line, st.note, status))
+                told.setdefault(key, []).append(
+                    Telling(p.name, p.path, st.n, st.line, st.note, status)
+                )
         fingerprint = sorted(linked.values(), key=lambda n: (layer_index[n.type], n.name))
         edge_keys = tuple(sorted(own, key=lambda k: (type_index[k.type], k.from_node, k.to_node)))
         narratives.append(

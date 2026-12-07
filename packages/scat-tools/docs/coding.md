@@ -267,6 +267,37 @@ note: removed the row at line 20 of narrative/saturday-at-the-tool-library.md
 note: the links stay in the narratives; remove one by hand if the account no longer names it
 ```
 
+## Statements
+
+A narrative can tell its edges as **statements** instead of table rows. A statement is a path: two to four nodes, one
+layer to the next, with an edge type's verb between each pair. It reads as a sentence, and a short note sits on the
+line under it:
+
+```text
+## Statements
+
+- [[workshop-participants]] holds [[tools-come-back-in-good-order]] is addressed by [[sign-out-sheet]]
+  Said twice in the first hour.
+- [[sign-out-sheet]] is provided by [[paper-ledger]]
+```
+
+One statement tells every hop on its path, so an account's chain of who, why, what and how stays together as it was
+told. The verbs are the eight edge types: `holds`, `is addressed by`, `is provided by`, `threatens`, `is raised by`,
+`is undermined by`, `reinforces` and `pulls against`. No hop skips a layer: a stakeholder never joins a technology
+directly, and the tool asks for the concern and the affordance between them.
+
+`record-statement` writes one, node and verb in turn, and makes the page of a node the vault lacks when a hop says its
+layer. `remove-statement` takes one away by its number, counted from 1 in the order the page lists them:
+
+```text
+uv run scat record-statement saturday-at-the-tool-library workshop-participants holds tools-come-back-in-good-order "is addressed by" sign-out-sheet --note "Said twice in the first hour."
+uv run scat remove-statement saturday-at-the-tool-library 2
+```
+
+A vault reads both forms unless `scat.toml` says `edges = "statements"`. With that line a table row tells no edge,
+`record-edge` and `remove-edge` are refused, and the chat is offered the statement tools only. Choose one form for a
+vault and keep to it.
+
 ## Coding in increments
 
 You stub something, fill it in, stub more, and the tool tells you what disagrees after every step. **Depth first** codes one narrative at a time, as above. **Breadth first** makes the nodes first (`scat stub late-returns --type concern`), links them in the account, then records the edges. Each link is reported, as a warning at `draft`, until a row ends at it:

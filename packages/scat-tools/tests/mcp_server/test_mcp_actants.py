@@ -182,7 +182,9 @@ def test_A8_no_tool_takes_a_narratives_text(tools):
         "field_notes",
     }
     for t in tools:
-        if t.name in READERS:  # a reading tool's `text` is words to look for, and `account` is a tool, not a field
+        if (
+            t.name in READERS
+        ):  # a reading tool's `text` is words to look for, and `account` is a tool, not a field
             assert "Reads only." in t.description, t.name
             continue
         assert not set(t.inputSchema.get("properties", {})) & banned, t.name

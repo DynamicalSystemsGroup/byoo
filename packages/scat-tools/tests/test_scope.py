@@ -133,7 +133,11 @@ def test__a_word_the_ontology_does_not_have_is_refused(make_vault):
 def test__an_uncoded_narrative_is_known_and_gives_nothing(make_vault):
     files_root = vault(make_vault)
     (Path(files_root) / "narrative" / "blank.md").write_text(
-        (Path(files_root) / OTHER).read_text().split("## Statements")[0].replace("[[", "").replace("]]", "")
+        (Path(files_root) / OTHER)
+        .read_text()
+        .split("## Statements")[0]
+        .replace("[[", "")
+        .replace("]]", "")
     )
     w = scope.whole(files_root)
     assert "blank" in {x.narrative for x in w.g.excluded}
@@ -171,7 +175,10 @@ def test__a_layer_can_be_read_at_a_tier_of_its_own(make_vault):
     w = scope.whole(vault(make_vault))
     s = w.at(None, concern=1)
     assert "handling" in s.nodes["concern"] and "safe-handling" not in s.nodes["concern"]
-    assert s.nodes["technology"] == w.nodes["technology"] and s.tier_text == "as coded (concerns: widest categories)"
+    assert (
+        s.nodes["technology"] == w.nodes["technology"]
+        and s.tier_text == "as coded (concerns: widest categories)"
+    )
     assert w.at(1, concern=1) == w.at(1)
     assert w.at(1, concern=None).nodes["concern"] == w.nodes["concern"]
     with pytest.raises(ValueError):
@@ -240,17 +247,25 @@ def test__every_plot_draws_on_every_scope(make_vault):
             assert isinstance(text, str) and text
 
 
-def test__a_trace_follows_links_through_the_whole_graph_not_only_the_statements_that_name_the_node(make_vault):
+def test__a_trace_follows_links_through_the_whole_graph_not_only_the_statements_that_name_the_node(
+    make_vault,
+):
     root = vault(make_vault)
     everything = scope.whole(root)
     node = everything.nodes["technology"][0]
     through = scope.neighbourhood(node, root=root)
     traced = scope.trace(node, root)
     assert all(len(s.nodes) == 2 for s in traced.statements)  # the coding taken apart into links
-    assert traced.nodes["technology"] == (node,)  # links are followed layer by layer, never back down
+    assert traced.nodes["technology"] == (
+        node,
+    )  # links are followed layer by layer, never back down
     layers = list(scope.TBOX.layers)
-    cross = lambda s: {frozenset((a, b)) for x in s.statements for a, _, b in x.hops
-                       if s.type_of(a) != s.type_of(b)}
+    cross = lambda s: {
+        frozenset((a, b))
+        for x in s.statements
+        for a, _, b in x.hops
+        if s.type_of(a) != s.type_of(b)
+    }
     # every link in a statement through the node that lies above it is in the trace
     reached = {n for ns in traced.nodes.values() for n in ns}
     assert {k for k in cross(through) if k <= reached} <= cross(traced)

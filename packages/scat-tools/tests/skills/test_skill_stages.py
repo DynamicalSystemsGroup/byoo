@@ -54,7 +54,9 @@ def test_every_section_the_instance_names_is_in_the_skill():
 
 def test_a_changed_row_is_caught():
     text = SKILL.read_text().replace(
-        "| Norms | plan, capture, code, synthesise, analyse, report, validate |", "| Norms | plan, code |", 1
+        "| Norms | plan, capture, code, synthesise, analyse, report, validate |",
+        "| Norms | plan, code |",
+        1,
     )
     assert problems(text)
 

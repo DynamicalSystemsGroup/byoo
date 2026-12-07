@@ -199,6 +199,13 @@ the order if they care. Do not draft two pages in one reply.
 
 ## Possible duplicates and merging
 
+Codes are consolidated by grouping, and a merge is the rare case. When several nodes of one type are cases of one
+wider thing, the assistant proposes the wider node and, after the coder's yes (A23), calls `stub` for the wider page
+if the vault lacks it and `set_broader` to put each narrow node under it. Each narrow node keeps what its narratives
+said; the views and plots read the graph at a tier (`plot` takes `tier`, and the `categories` plot shows the tree), so
+nothing is coded twice and nothing is lost. `set_broader` with no `under` makes a node top-level again. A merge is
+only for two pages that are one node under two names.
+
 Four habits hold across the stage. The assistant SHOULD re-read each narrative against the consolidated nodes, and SHOULD
 expect a node to recur and look for it told in other words. Before a merge it SHOULD say what would be joined, and stop if
 two different things would become one. When there is a statement a narrative tells that the coding missed, it SHOULD hand the

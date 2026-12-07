@@ -50,8 +50,15 @@ def test__a_narrative_with_no_table_tells_its_edges_in_statements(make_vault):
     # the narrative's subgraph is the union of its paths: one edge per distinct hop
     assert set(n.edges) == {e for s in n.statements for e in s.edges} and len(n.edges) == 7
     told = {(e.type, e.from_node, e.to_node): e for e in g.edges if "desk-day" in e.narratives}
-    assert ("pulls-against", "quick-checkout", "safe-handling") in told  # within a layer: ends in name order
-    assert told[("holds", "borrowers", "quick-checkout")].tellings[-1].note == "Said at the desk, twice."
+    assert (
+        "pulls-against",
+        "quick-checkout",
+        "safe-handling",
+    ) in told  # within a layer: ends in name order
+    assert (
+        told[("holds", "borrowers", "quick-checkout")].tellings[-1].note
+        == "Said at the desk, twice."
+    )
     d = statements.listing(root=root)
     assert d["shapes"]["stakeholder holds concern is raised by affordance"] == 1
     assert "desk-day" not in d["outside"]
@@ -80,14 +87,20 @@ def test__a_line_that_is_no_statement_tells_no_edge_and_is_reported(make_vault):
     found = [p for p in scat_tools.check(root=root).problems if p.rule == "SCAT-STATEMENT"]
     assert len(found) == 4 and {p.severity for p in found} == {"error"}
     draft = vault(make_vault, "[[staff]] worries about [[safe-handling]]", status="draft")
-    assert {p.severity for p in scat_tools.check(root=draft).problems if p.rule == "SCAT-STATEMENT"} == {"warning"}
+    assert {
+        p.severity for p in scat_tools.check(root=draft).problems if p.rule == "SCAT-STATEMENT"
+    } == {"warning"}
 
 
 def test__a_statement_rolls_up_with_the_tiers(make_vault):
     extra = {
         "concern/handling.md": doc("concern", "Handling"),
-        "concern/safe-handling.md": doc("concern", "Safe handling", extra='broader: "[[handling]]"'),
-        "concern/quick-checkout.md": doc("concern", "Quick checkout", extra='broader: "[[handling]]"'),
+        "concern/safe-handling.md": doc(
+            "concern", "Safe handling", extra='broader: "[[handling]]"'
+        ),
+        "concern/quick-checkout.md": doc(
+            "concern", "Quick checkout", extra='broader: "[[handling]]"'
+        ),
     }
     root = vault(
         make_vault,
@@ -102,12 +115,16 @@ def test__a_statement_rolls_up_with_the_tiers(make_vault):
 
 
 def test__the_export_writes_each_statement_as_an_ordered_path(make_vault):
-    root = vault(make_vault, "[[borrowers]] holds [[quick-checkout]] is addressed by [[self-checkout]]")
+    root = vault(
+        make_vault, "[[borrowers]] holds [[quick-checkout]] is addressed by [[self-checkout]]"
+    )
     g = rdf.build(root)
     (st,) = g.subjects(rdf.RDF.type, rdf.SCAT.Statement)
     nodes = [str(x).rsplit("/", 1)[-1] for x in rdf.Collection(g, g.value(st, rdf.SCAT.pathNodes))]
     assert nodes == ["borrowers", "quick-checkout", "self-checkout"]
-    types = [str(x).rsplit("#", 1)[-1] for x in rdf.Collection(g, g.value(st, rdf.SCAT.pathEdgeTypes))]
+    types = [
+        str(x).rsplit("#", 1)[-1] for x in rdf.Collection(g, g.value(st, rdf.SCAT.pathEdgeTypes))
+    ]
     assert types == ["Heldby", "Addresses"]
 
 
@@ -122,10 +139,14 @@ def test__in_a_statements_only_vault_the_edges_are_the_hops_and_a_table_row_tell
     )
     g = load(make_vault(files))
     n = desk(g)
-    assert [(k.type, k.from_node, k.to_node) for k in n.edges] == [("holds", "borrowers", "quick-checkout")]
+    assert [(k.type, k.from_node, k.to_node) for k in n.edges] == [
+        ("holds", "borrowers", "quick-checkout")
+    ]
     assert any(s.narrative == "desk-day" and "statements only" in s.reason for s in g.skipped)
     every = {(e.type, e.from_node, e.to_node) for e in g.edges}
-    assert every == {tuple(k.__dict__.values()) for m in g.narratives for st in m.statements for k in st.edges}
+    assert every == {
+        tuple(k.__dict__.values()) for m in g.narratives for st in m.statements for k in st.edges
+    }
 
 
 def test__a_statement_has_one_reading_and_a_narrative_may_hold_conflicting_statements(make_vault):
@@ -148,14 +169,31 @@ def test__record__writes_a_statement_once_and_refuses_what_is_none(make_vault):
     files["scat.toml"] = "attribution = 'disallowed'\nedges = 'statements'\n"
     files[DESK] = narrative(account=ACCOUNT, section="", status="draft")
     root = make_vault(files)
-    made = statements.record("desk-day", ["borrowers", "quick-checkout", "self-checkout"], ["holds", "addressed-by"],
-                             "Said at the desk.", root=root)
+    made = statements.record(
+        "desk-day",
+        ["borrowers", "quick-checkout", "self-checkout"],
+        ["holds", "addressed-by"],
+        "Said at the desk.",
+        root=root,
+    )
     assert made["result"] == "created"
-    assert made["sentence"] == "[[borrowers]] holds [[quick-checkout]] is addressed by [[self-checkout]]"
-    again = statements.record("desk-day", ["borrowers", "quick-checkout", "self-checkout"],
-                              ["holds", "is addressed by"], root=root)
+    assert (
+        made["sentence"]
+        == "[[borrowers]] holds [[quick-checkout]] is addressed by [[self-checkout]]"
+    )
+    again = statements.record(
+        "desk-day",
+        ["borrowers", "quick-checkout", "self-checkout"],
+        ["holds", "is addressed by"],
+        root=root,
+    )
     assert again["result"] == "unchanged"
-    assert statements.record("desk-day", ["staff", "quick-checkout"], ["threatens"], root=root)["result"] == "created"
+    assert (
+        statements.record("desk-day", ["staff", "quick-checkout"], ["threatens"], root=root)[
+            "result"
+        ]
+        == "created"
+    )
     n = desk(load(root))
     assert [s.types for s in n.statements] == [("holds", "addressed-by"), ("threatens",)]
     assert n.statements[0].note == "Said at the desk."
@@ -174,18 +212,30 @@ def test__a_layer_jump_is_named_and_the_vault_suggests_the_hidden_node(make_vaul
     files = base()
     files["scat.toml"] = "attribution = 'disallowed'\nedges = 'statements'\n"
     files[DESK] = narrative(
-        account=ACCOUNT + "\n## Statements\n\n- [[quick-checkout]] is addressed by [[self-checkout]]\n"
+        account=ACCOUNT
+        + "\n## Statements\n\n- [[quick-checkout]] is addressed by [[self-checkout]]\n"
         "- [[self-checkout]] is provided by [[booking-app]]\n- [[safe-handling]] is raised by [[self-checkout]]\n",
-        section="", status="draft")
+        section="",
+        status="draft",
+    )
     root = make_vault(files)
-    got = statements.record("desk-day", ["quick-checkout", "booking-app"], ["is addressed by"], root=root)
-    assert got["result"] == "refused" and "a layer jump" in got["why"] and "hidden affordance" in got["why"]
+    got = statements.record(
+        "desk-day", ["quick-checkout", "booking-app"], ["is addressed by"], root=root
+    )
+    assert (
+        got["result"] == "refused"
+        and "a layer jump" in got["why"]
+        and "hidden affordance" in got["why"]
+    )
     assert "what the technology lets someone do" in got["why"]
     (found,) = got["bridges"].values()
     assert found["affordance"][0] == {"name": "self-checkout", "joins": "both", "paths": 2}
     far = statements.record("desk-day", ["staff", "booking-app"], ["holds"], root=root)
     assert "hidden concern and affordance" in far["why"]
-    assert statements.jump("stakeholder", "affordance") == ("concern",) and statements.jump("concern", "affordance") == ()
+    assert (
+        statements.jump("stakeholder", "affordance") == ("concern",)
+        and statements.jump("concern", "affordance") == ()
+    )
 
 
 def test__remove__takes_one_statement_and_its_note_off_the_page(make_vault):
@@ -202,11 +252,18 @@ def test__remove__takes_one_statement_and_its_note_off_the_page(make_vault):
     assert statements.remove("desk-day", 5, root=root)["result"] == "refused"
 
 
-def test__a_narrative_whose_statements_make_two_parts_is_warned_and_a_hop_within_a_layer_joins_them(make_vault):
+def test__a_narrative_whose_statements_make_two_parts_is_warned_and_a_hop_within_a_layer_joins_them(
+    make_vault,
+):
     two = ["[[borrowers]] holds [[quick-checkout]]", "[[staff]] holds [[safe-handling]]"]
     root = vault(make_vault, *two)
     found = [p for p in scat_tools.check(root=root).problems if p.rule == "SCAT-NARRATIVE-PARTS"]
     assert len(found) == 1 and found[0].severity == "warning"
-    assert "2 parts" in found[0].what and "statement 1 (`borrowers`, `quick-checkout`)" in found[0].what
+    assert (
+        "2 parts" in found[0].what
+        and "statement 1 (`borrowers`, `quick-checkout`)" in found[0].what
+    )
     joined = vault(make_vault, *two, "[[quick-checkout]] pulls against [[safe-handling]]")
-    assert not [p for p in scat_tools.check(root=joined).problems if p.rule == "SCAT-NARRATIVE-PARTS"]
+    assert not [
+        p for p in scat_tools.check(root=joined).problems if p.rule == "SCAT-NARRATIVE-PARTS"
+    ]

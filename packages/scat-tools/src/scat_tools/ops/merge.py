@@ -371,13 +371,22 @@ def _snapshot(g: Graph, a: str, b: str, rename: bool) -> dict:
     def r(n: str) -> str:
         return b if rename and n == a else n
 
-    stated = {(n.name, st.line) for n in g.narratives for st in n.statements}  # a statement is never joined
+    stated = {
+        (n.name, st.line) for n in g.narratives for st in n.statements
+    }  # a statement is never joined
     told: dict[tuple, dict[str, list]] = {}
     for e in g.edges:
         for t in e.tellings:
             told.setdefault((e.type, r(e.from_node), r(e.to_node)), {}).setdefault(
                 t.narrative, []
-            ).append((t.row, (e.from_node, e.to_node), _plain(t.note, a, b), (t.narrative, t.line) in stated))
+            ).append(
+                (
+                    t.row,
+                    (e.from_node, e.to_node),
+                    _plain(t.note, a, b),
+                    (t.narrative, t.line) in stated,
+                )
+            )
     edges: dict[tuple, set] = {}
     for key, by_narrative in told.items():
         tellings = edges.setdefault(key, set())

@@ -27,7 +27,7 @@ address and refuses to start on any other.
 
 ## Tools
 
-Thirty-three tools. Twenty-three are the operations; eight are the reading tools (see [Reading tools](#reading-tools)); `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each operation returns its own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings), and the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)).
+Thirty-four tools. Twenty-four are the operations; eight are the reading tools (see [Reading tools](#reading-tools)); `which_stage` and `set_stage` are the stage tools (see [Stages](#stages)). Each operation returns its own document. The three view tools `fingerprint`, `layered` and `trace` can return a picture, or both, instead (see [Drawings](#drawings), and the pictures of the [fingerprint](../analysis.md#fingerprint-picture), the [layered view](../analysis.md#layered-picture) and the [trace](../analysis.md#trace-picture)).
 
 | Tool | What it does |
 |---|---|
@@ -36,6 +36,7 @@ Thirty-three tools. Twenty-three are the operations; eight are the reading tools
 | `set_status` | Set a page to `stub` or `draft`. |
 | `stub` | Create a stub page of a type, never a narrative's text. A contributor page only where the vault's attribution mode is `required` or `optional`. |
 | `stub_links` | Create the node pages that links name and the vault lacks. |
+| `set_broader` | Group node page `page` under the wider node page `under`, a page of the same type, or with no `under` make it top-level. This is how codes are consolidated: narrow nodes keep what each narrative said, and the views read the graph at a tier. Refuses a page of another type and a loop. |
 | `record_statement` | Record a statement of a narrative: a path of two or more `nodes` with one of `verbs` between each pair, and an optional `note`. Makes the page of a node the vault lacks when a hop says its layer. Refuses a hop that skips a layer, and then names nodes that could sit between. |
 | `remove_statement` | Remove a narrative's statement by its number `n`, with its note. `account` shows the statements numbered. |
 | `record_edge` | Record an edge by adding its row to each narrative that tells it. Not offered in a vault that reads statements only (`edges = "statements"` in `scat.toml`). |
@@ -53,7 +54,7 @@ Thirty-three tools. Twenty-three are the operations; eight are the reading tools
 | `review` | View: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first, each with the count, the twin rows, the shared adjacent nodes and the link texts coders used. A prompt to read, not a finding. With `node_type` (`stakeholder`, `concern`, `affordance` or `technology`), only the pairs of that type; with `node`, only the pairs that include that page. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `recurrence` | View: how many narratives and how many stakeholders reach each node and edge, a count of zero or one marked a singleton. Reads no `attributed_to` and lists no contributor page. Writes nothing. |
 | `attribution` | View: the narratives by contributor, and the narratives that name none. Refused where the attribution mode is `disallowed`. |
-| `export_edges` | Write the three edge tables as CSV and Markdown into `views/`. |
+| `export_edges` | Write the edge tables as CSV and Markdown into `views/`. |
 | `which_stage` | Show the project's stage, who set it, the stage's work, tools and prompts, and each move out of it with whether its predicate holds now. Works in every stage. Writes nothing. |
 | `set_stage` | Move the project to a stage, only when a person has said so. Takes `to` and `by`. Writes `lifecycle.toml` and nothing else. |
 

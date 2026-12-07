@@ -152,7 +152,9 @@ def test__r7__the_edge_types_equal_the_ttl(g):
     assert set(opposes) == against
     for e in TBOX.edge_types.values():
         assert {t for pair in e.ends for t in pair} <= set(TBOX.page_types)
-    assert set(TBOX.layers) == {t for e in TBOX.edge_types.values() for pair in e.ends for t in pair}
+    assert set(TBOX.layers) == {
+        t for e in TBOX.edge_types.values() for pair in e.ends for t in pair
+    }
 
 
 TERMS_THE_TTL_NO_LONGER_HOLDS = (

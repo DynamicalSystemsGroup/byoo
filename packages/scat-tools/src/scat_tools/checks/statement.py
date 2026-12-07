@@ -32,7 +32,10 @@ def statement(ctx: Ctx, page: Page):
         )
     )
     found, problems = statements.parse(page, type_of)
-    out = [ctx.problem(rule, page.path, "statement", p.what, fix, line=p.line, column=1) for p in problems]
+    out = [
+        ctx.problem(rule, page.path, "statement", p.what, fix, line=p.line, column=1)
+        for p in problems
+    ]
     parts = statements.components(found)
     if len(parts) > 1:
         said = "; ".join(

@@ -110,9 +110,22 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
+        + "Group node page `page` under the wider node page `under`, a page of the same type (make it with `stub` "
+        "when the vault lacks it); with no `under`, make `page` top-level again. This is how codes are "
+        "consolidated: narrow nodes keep what each narrative said, and the views read the graph at a tier (`plot` "
+        "with `tier`, `categories`). No narrative changes, and one call undoes it. Refuses a page of another type "
+        "and a loop. Returns the operation document."
+    )
+    def set_broader(page: str, under: str | None = None) -> dict[str, Any]:
+        return _doc(scat_tools.set_broader(page, under, root=root))
+
+    @mcp.tool(
+        description=_OWN
         + "Record a statement of `narrative`: a path of two or more `nodes` with one of `verbs` between each pair "
         "(nodes `[a, b, c]`, verbs `[holds, is addressed by]` reads `a holds b is addressed by c`), with `note` "
-        "under it. The verbs: " + ", ".join(e.verb for e in TBOX.edge_types.values()) + ". Stubs a node page the "
+        "under it. The verbs: "
+        + ", ".join(e.verb for e in TBOX.edge_types.values())
+        + ". Stubs a node page the "
         "vault lacks when a hop says its layer. Refuses a narrative that is `done`, and a hop that skips a layer: "
         "then it names nodes that could sit between. Returns the operation document."
     )
@@ -404,7 +417,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
 
     @mcp.tool(
         description=_OWN
-        + f"Write the three edge tables as CSV and Markdown view files into `{VIEWS_FOLDER}/` of the vault "
+        + f"Write the edge tables as CSV and Markdown view files into `{VIEWS_FOLDER}/` of the vault "
         f"(or a folder under it, `folder`), through the tool's export operation only. Refuses where "
         f"edge_table would. Returns the operation document."
     )
@@ -482,11 +495,15 @@ def build(vault: str | Path, **settings) -> FastMCP:
     def assistant_rules() -> str:
         return prompts.RULES
 
-    if read_statements_only(root):  # a row of an `Edges told` table tells no edge here: offer the statement tools only
+    if read_statements_only(
+        root
+    ):  # a row of an `Edges told` table tells no edge here: offer the statement tools only
         for name in ("record_edge", "remove_edge"):
             mcp._tool_manager._tools.pop(name, None)
     reader.register(mcp, root)
-    for name in reader.TOOLS:  # on the coder's server the reading tools say who owns what, as every tool does
+    for name in (
+        reader.TOOLS
+    ):  # on the coder's server the reading tools say who owns what, as every tool does
         tool = mcp._tool_manager._tools[name]
         tool.description = _OWN + tool.description
     stage.apply(mcp, root)

@@ -13,6 +13,7 @@
     scat_tools.record_statement("narrative-name", ["a", "b", "c"], ["holds", "is addressed by"], note="")
     scat_tools.remove_statement("narrative-name", 2)   # the narrative's second statement
     scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")   # a row of an `Edges told` table
+    scat_tools.set_broader("a", "wider")   # group node page a under a wider node of its type; set_broader("a") makes it top-level
     scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
     scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
     scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
@@ -24,7 +25,7 @@
     scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
     scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node (node_type=, node= narrow it)
     scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
-    scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
+    scat_tools.export_edges("tables")      # the edge tables, as CSV and Markdown, into this folder
     scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
     scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
     scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
@@ -58,6 +59,7 @@ from scat_tools.ops import (
     remove_edge,
     remove_statement,
     rename,
+    set_broader,
     set_status,
     stub,
     stub_links,
@@ -206,6 +208,7 @@ __all__ = [
     "remove_statement",
     "rename",
     "review",
+    "set_broader",
     "set_stage",
     "set_status",
     "status",

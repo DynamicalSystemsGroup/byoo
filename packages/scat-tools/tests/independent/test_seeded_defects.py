@@ -1489,10 +1489,14 @@ def _(v, st):
             fix=(
                 "Fix, choose one:",
                 [
-                    "write the statement that joins them, if the account relates a node of one part to a node "
-                    "of another (often two concerns or two affordances that reinforce or pull against each other)",
-                    "or leave the page as it is: a narrative need not be connected, and this warning does not "
-                    "block; nothing to change",
+                    (
+                        "write the statement that joins them, if the account relates a node of one part to a node "
+                        "of another (often two concerns or two affordances that reinforce or pull against each other)"
+                    ),
+                    (
+                        "or leave the page as it is: a narrative need not be connected, and this warning does not "
+                        "block; nothing to change"
+                    ),
                 ],
             ),
         )
@@ -1861,7 +1865,7 @@ def _(v, st):
                 r"^`holds` joins a stakeholder to a concern, but \[\[self-checkout\]\] is an? affordance page$"
             ),
             fix_has=(
-                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows through a node between them",
+                "none of the edge types joins a stakeholder to an affordance: tell it as two rows through a node between them",
                 "delete the row",
             ),
         )

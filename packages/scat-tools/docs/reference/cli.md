@@ -75,6 +75,13 @@ positional arguments:
     remove-statement    Remove statement N of NARRATIVE, with its note.
                         Statements count from 1 in the order the page lists
                         them. Refuses a narrative that is done.
+    set-broader         Group node page PAGE under the wider node page given
+                        by --under, a page of the same type, by writing
+                        `broader` in PAGE's frontmatter; with --top, make PAGE
+                        top-level again. The views read the graph at a tier by
+                        following `broader`. No narrative changes, and one
+                        call undoes it. Refuses a page of another type and a
+                        loop.
     merge               Synthesise node page A into node page B, two pages of
                         one type, so there is one node: every link to A in the
                         narratives and node pages becomes a link to B, and A's
@@ -210,6 +217,7 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.record_statement("narrative-name", ["a", "b", "c"], ["holds", "is addressed by"], note="")
         scat_tools.remove_statement("narrative-name", 2)   # the narrative's second statement
         scat_tools.record_edge("holds", "a", "b", ["narrative-name"], note="")   # a row of an `Edges told` table
+        scat_tools.set_broader("a", "wider")   # group node page a under a wider node of its type; set_broader("a") makes it top-level
         scat_tools.merge("a", "b", plan=True)  # make node page a into b (plan=False applies it); where_used("a")
         scat_tools.rename("a", "c", plan=True) # give node page a the name c, rewriting every link and row (plan=False applies it)
         scat_tools.link_page("narrative", "node")  # the optional page for one narrative's account of one node
@@ -221,7 +229,7 @@ Every command takes `--root ROOT`, the vault folder (default: the current folder
         scat_tools.recurrence()                # how many narratives and stakeholders reach each node and edge
         scat_tools.review()                    # pairs of pages that share a twin row or an adjacent node (node_type=, node= narrow it)
         scat_tools.attribution()               # narratives by contributor (where the vault's mode allows attribution)
-        scat_tools.export_edges("tables")      # the three edge tables, as CSV and Markdown, into this folder
+        scat_tools.export_edges("tables")      # the edge tables, as CSV and Markdown, into this folder
         scat_tools.guide("code")               # a lifecycle stage's guide (no stage: the index); no vault needed
         scat_tools.which_stage()               # the project's stage, from `lifecycle.toml`, and its exits
         scat_tools.set_stage("synthesise", "Ada")  # a move the stage lists, signed with the name of the person who said so
@@ -1137,6 +1145,32 @@ $ uv run scat remove-edge study-circle reading-shelf --json
   ]
 }
 ```
+
+## scat set-broader
+
+```text
+usage: scat set-broader [-h] [--root ROOT] [--json] (--under WIDER | --top)
+                        PAGE
+
+Group node page PAGE under the wider node page given by --under, a page of the same type, by writing `broader` in PAGE's frontmatter; with --top, make PAGE top-level again. The views read the graph at a tier by following `broader`. No narrative changes, and one call undoes it. Refuses a page of another type and a loop.
+
+positional arguments:
+  PAGE           the node page to group
+
+options:
+  -h, --help     show this help message and exit
+  --root ROOT    the vault folder, the one with scat.toml (default: here)
+  --json         print the result as one JSON document (machine-interface
+                 contract), nothing else
+  --under WIDER  the wider node page PAGE sits under
+  --top          make PAGE top-level: remove its `broader`
+
+REPL: `scat_tools.set_broader("<page>", "<wider>")`, `scat_tools.set_broader("<page>")`
+```
+
+For example:
+
+    scat set-broader broken-drill --under unsafe-equipment
 
 ## scat merge
 
@@ -2566,7 +2600,7 @@ options:
 REPL: `scat_tools.export_edges("<dir>")`
 ```
 
-Writes the three edge tables, one CSV and one Markdown file each, into `DIR`. The CSV file has the columns `from`, `to`, `narratives` (joined by `;`) and `status`. The Markdown file is a generated heading, one sentence and a table. Names are plain text, so the files add no page, link or row to a vault, even when `DIR` is inside it. Of the six commands here, it and `scat draw` are the only ones that write.
+Writes the edge tables, one CSV and one Markdown file each, into `DIR`. The CSV file has the columns `from`, `to`, `narratives` (joined by `;`) and `status`. The Markdown file is a generated heading, one sentence and a table. Names are plain text, so the files add no page, link or row to a vault, even when `DIR` is inside it. Of the six commands here, it and `scat draw` are the only ones that write.
 
 A file that is there is rewritten only when its content differs, so running it again changes nothing. It refuses, writing nothing, where `scat edges` would, and when `DIR` is a file. Paths inside the vault folder are shown from it; a folder outside it is shown as you gave it.
 
@@ -2649,7 +2683,7 @@ options:
 REPL: `scat_tools.guide()`, `scat_tools.guide("<stage>")`
 ```
 
-Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the seven stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse, report or validate); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the six.
+Shows the guide of one stage of the project's lifecycle, or, with no `STAGE`, the index: the seven stages, one line each, and the moves between them. A stage is where the project is (plan, capture, code, synthesise, analyse, report or validate); it is not a page's status. The guide says what the stage is for, how to recognise it, what it needs and makes, which tools and prompts it offers, what the coder does, and where it can go next. It needs no vault, so it works in any folder. An unknown stage is a refusal that names the seven.
 
 The MCP server sends the same text as its resources `scat://guide/index` and `scat://guide/<stage>` (see the [MCP server reference](mcp.md#stages)), and the assistant on the IDE path reads it with this command.
 

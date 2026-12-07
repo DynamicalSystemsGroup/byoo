@@ -87,6 +87,8 @@ def test_edge_grammar_agrees_with_the_tbox():
     assert f"`{columns}`" in section, f"column order is not the TBox's: {columns}"
     rows = re.findall(r"^\| (.+?) \| (\w+) \| (\w+) \|$", section, re.MULTILINE)
     rows = [r for r in rows if r[0] not in ("type", "---")]
-    found = {verb: (None, None) if (frm, to) == ("any", "same") else (frm, to) for verb, frm, to in rows}
+    found = {
+        verb: (None, None) if (frm, to) == ("any", "same") else (frm, to) for verb, frm, to in rows
+    }
     expected = {e.verb: (e.from_type, e.to_type) for e in tbox.edge_types.values()}
     assert found == expected

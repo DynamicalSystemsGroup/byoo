@@ -5,11 +5,11 @@ not one link, one that reaches no page, or one that reaches a page that is not a
 the converse: a node the account links that no row ends at. Rule 4 (an account that links both ends of a pair and has no row for it) has no rule: nothing here, or anywhere, reports it (section 4).
 """
 
+from scat_tools import statements
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.dangling import classify, derive, fix_of, repairs
 from scat_tools.checks.noedges import account_nodes, record_phrase, through_draft
-from scat_tools import statements
 from scat_tools.checks.rows import (
     End,
     candidates,

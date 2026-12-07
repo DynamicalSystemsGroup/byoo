@@ -619,7 +619,7 @@ For an empty cell the message reads `row <n> cell `type`: the value is empty, wh
   Fix, choose one:
     1. swap the two ends: replace `[[<from>]] | [[<to>]]` with `[[<to>]] | [[<from>]]`        (only when each resolved end is of the layer the other end should have: the pair is written the wrong way round)
     2. replace `<verb>` with `<verb of the type whose layers are these>`        (only when the two layers, in this order, are those of another edge type)
-    3. none of the three edge types joins a <actual> to a <actual>: tell it as two rows through a node between them (advisory)      (only when neither 1 nor 2 applies)
+    3. none of the edge types joins a <actual> to a <actual>: tell it as two rows through a node between them (advisory)      (only when neither 1 nor 2 applies)
     n. delete the row
 ```
 Options 1 and 2 cannot both apply. The swap's `find` is the text from the first character of the `from` cell's content to the last of the `to` cell's content, as written (the padding and the bar between them included, kept in place).

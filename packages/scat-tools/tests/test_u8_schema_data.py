@@ -29,7 +29,9 @@ def test_edge_types_equal_the_contract_section_4_table():
         re.MULTILINE,
     )
     same = re.findall(
-        r"^ *\| ([a-z ]+) \| `([a-z-]+)` \| `([a-z ]+)` \| any node \| a node of the same type \|$", body, re.MULTILINE
+        r"^ *\| ([a-z ]+) \| `([a-z-]+)` \| `([a-z ]+)` \| any node \| a node of the same type \|$",
+        body,
+        re.MULTILINE,
     )
     rows += [(label, slug, verb, None, None) for label, slug, verb in same]
     assert len(rows) == 8

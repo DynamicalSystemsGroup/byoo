@@ -215,9 +215,7 @@ def _layers(ctx: Ctx, page: Page, rule: str, row: Row):
         return None
     ends = {"from": row.from_target, "to": row.to_target}
     said = [f"[[{ends[h]}]] is {article(have[h])} {have[h]} page" for h in wrong]
-    what = (
-        f"`{et.verb}` joins {et.reads}, but {', and '.join(said)}"
-    )
+    what = f"`{et.verb}` joins {et.reads}, but {', and '.join(said)}"
     opts: list[FixOption] = []
     a, b = have["from"], have["to"]
     swap = et.chains and (a is None or a == want["to"]) and (b is None or b == want["from"])
@@ -247,7 +245,7 @@ def _layers(ctx: Ctx, page: Page, rule: str, row: Row):
         opts.append(
             FixOption(
                 "advisory",
-                f"none of the three edge types joins {article(x)} {x} to {article(y)} {y}: "
+                f"none of the edge types joins {article(x)} {x} to {article(y)} {y}: "
                 "tell it as two rows through a node between them",
             )
         )

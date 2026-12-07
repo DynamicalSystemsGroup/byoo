@@ -388,14 +388,14 @@ def test_the_stage_documents_and_refusals_validate_against_the_schema(tmp_path):
             ("set_stage", {"to": "capture"}),
             ("set_stage", {"to": "code", "by": "D"}),
             ("set_stage", {"to": "synthesise", "by": "D"}),
-            ("stub", {"name": "a", "type": "concern"}),
+            ("stub_links", {}),
             ("which_stage", {}),
         ],
     )
     kinds = [(d["kind"], d["operation"], d["ok"]) for d in docs]
     assert ("stage", "which-stage", True) in kinds and ("stage", "set-stage", True) in kinds
     assert ("operation", "set-stage", False) in kinds and ("operation", "check", False) in kinds
-    assert ("operation", "stub", False) in kinds
+    assert ("operation", "stub-links", False) in kinds
     for d in docs:
         assert valid(d), d
     assert any(d.get("moved") is True and d["advisory"] for d in docs)

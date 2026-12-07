@@ -66,7 +66,11 @@ SAMPLE = 0.45  # inches: the line sample in the key
 # A line's style: (colour, line style, width). The plain line is what a drawing has without marking.
 PLAIN = ("#4d4d4d", "-", 0.9)
 CANDIDATE = ("#4d4d4d", DASH, 0.9)
-AGAINST = ("#D55E00", "-", 1.1)  # an edge that tells the sense against (threatens, is raised by, ...)
+AGAINST = (
+    "#D55E00",
+    "-",
+    1.1,
+)  # an edge that tells the sense against (threatens, is raised by, ...)
 # Marks for the narratives: colours other than the layers' that stay apart for the common kinds of colour
 # blindness (Okabe-Ito vermillion and sky blue, Tol indigo), times three line styles; none is plain dashed.
 LINE_COLOURS = ("#D55E00", "#56B4E9", "#332288")
@@ -90,7 +94,9 @@ class _Mark:
     keys: tuple[
         tuple[str, tuple], ...
     ] = ()  # (what it names, line style): the narrative key under the figure
-    against: frozenset = frozenset()  # the indices of `lines` that tell the sense against (drawn in AGAINST)
+    against: frozenset = (
+        frozenset()
+    )  # the indices of `lines` that tell the sense against (drawn in AGAINST)
 
 
 def _label(node: dict) -> str:
@@ -166,10 +172,14 @@ def _layered_mark(data: dict, mark_narratives: bool = False) -> _Mark:
         title = f"layered view of {len(names)} narratives"
     drawn = _between(data["edges"])
     lines = [(e["from"], e["to"], False) for e in drawn]
-    against = frozenset(i for i, e in enumerate(drawn) if TBOX.edge_types[e["type"]].sense == "against")
+    against = frozenset(
+        i for i, e in enumerate(drawn) if TBOX.edge_types[e["type"]].sense == "against"
+    )
     lines += [(c["from"], c["to"], True) for c in data.get("candidates", ())]
-    legend = "grey line: an edge told in favour. orange line: an edge told against." + _left_out(data["edges"]) + (
-        " dashed line: a link with no row (a candidate)." if "candidates" in data else ""
+    legend = (
+        "grey line: an edge told in favour. orange line: an edge told against."
+        + _left_out(data["edges"])
+        + (" dashed line: a link with no row (a candidate)." if "candidates" in data else "")
     )
     if data.get("excluded"):
         legend += (
@@ -209,7 +219,8 @@ def _trace_mark(data: dict, me: dict) -> _Mark:
         f"grey line: an edge told in favour. orange line: an edge told against. walked from {me['name']}."
         + _filtered(data),
         against=frozenset(
-            i for i, e in enumerate(_between(data["edges"]))
+            i
+            for i, e in enumerate(_between(data["edges"]))
             if "type" in e and TBOX.edge_types[e["type"]].sense == "against"
         ),
     )
@@ -387,8 +398,12 @@ def _render(mark: _Mark, fmt: str) -> bytes:
                 xs, ys = [pos[a][0], pos[b][0]], [pos[a][1], pos[b][1]]
                 if i in mark.against and not mark.styles:
                     colour, ls, lw = AGAINST
-                    ys = [y - 0.035 for y in ys]  # beside a line in favour between the same two nodes
-                if xs[0] == xs[1]:  # two nodes of one column: a curve that bows out beside the column
+                    ys = [
+                        y - 0.035 for y in ys
+                    ]  # beside a line in favour between the same two nodes
+                if (
+                    xs[0] == xs[1]
+                ):  # two nodes of one column: a curve that bows out beside the column
                     bow = min(0.46, 0.2 + 0.03 * abs(ys[0] - ys[1]) / ROW)
                     ts = [k / 16 for k in range(17)]
                     xs = [xs[0] + 4 * bow * t * (1 - t) for t in ts]

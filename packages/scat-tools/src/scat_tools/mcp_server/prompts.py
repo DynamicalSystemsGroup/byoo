@@ -102,9 +102,11 @@ The loop, each step handed back to the coder before the next:
    coder's next act at the end of every step."""
 
 
-LOOK_FOR_DUPLICATES = f"""Help the coder look for node pages that may be one node. Rules: `{CITE}`.
+LOOK_FOR_DUPLICATES = f"""Help the coder consolidate the codes: put nodes that are cases of one wider thing under it, and look for node pages that may be one node. Rules: `{CITE}`.
 
 {RULES}
+
+Tiers are the usual way: propose a wider node of the same type, and after the coder's yes call stub for the wider page if the vault lacks it and set_broader to put each narrow node under it. Narrow nodes keep what each narrative said; plot with tier, and the categories plot, read the graph at the wider level. A merge is the rare case of one node under two names.
 
 The loop, each step handed back to the coder before the next:
 1. Looking. Expect a node to recur, and look for it told in other words: call review one node type at a time

@@ -37,8 +37,15 @@ COMMANDS: dict[str, list[str]] = {
         "--told-by",
         "funders-meeting",
     ],
-    "record_statement": ["record-statement", "funders-meeting", "funders", "holds", "quick-checkout"],
+    "record_statement": [
+        "record-statement",
+        "funders-meeting",
+        "funders",
+        "holds",
+        "quick-checkout",
+    ],
     "remove_statement": ["remove-statement", "funders-meeting", "1"],
+    "set_broader": ["set-broader", "funders", "--under", "borrowers"],
     "remove_edge": ["remove-edge", "funders", "quick-checkout"],
     "merge": ["merge", "funders", "borrowers", "--plan"],
     "rename": ["rename", "funders", "backers", "--plan"],
@@ -56,7 +63,16 @@ COMMANDS: dict[str, list[str]] = {
 }
 SAMPLE_TOOLS = sorted(COMMANDS)
 # The reading tools are the chat's: the command line has no command for them.
-CHAT_ONLY = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
+CHAT_ONLY = {
+    "overview",
+    "find",
+    "item",
+    "account",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+}
 
 
 def refusal_for(argv: list[str], root: Path):

@@ -77,10 +77,16 @@ class EdgeType:
     label: str  # the plain word (rdfs:label)
     slug: str  # its spelling in the command line and the API
     verb: str  # the verb a row's type cell may hold
-    ends: tuple[tuple[str, str], ...]  # the pairs of node types it may join: (from end, to end), by slug
+    ends: tuple[
+        tuple[str, str], ...
+    ]  # the pairs of node types it may join: (from end, to end), by slug
     definition: str
-    conflict: bool = False  # a conflict edge type (scat:ConflictEdgeType): no link of the chain of layers
-    opposes: str | None = None  # the slug of the edge type whose sense this one inverts (scat:opposes)
+    conflict: bool = (
+        False  # a conflict edge type (scat:ConflictEdgeType): no link of the chain of layers
+    )
+    opposes: str | None = (
+        None  # the slug of the edge type whose sense this one inverts (scat:opposes)
+    )
 
     @property
     def sense(self) -> str:
@@ -185,11 +191,7 @@ class TBox:
 
     def edge_type_between(self, from_type: str, to_type: str) -> EdgeType | None:
         return next(
-            (
-                e
-                for e in self.edge_types.values()
-                if e.joins(from_type, to_type)
-            ),
+            (e for e in self.edge_types.values() if e.joins(from_type, to_type)),
             None,
         )
 
@@ -222,7 +224,12 @@ def _table() -> TableSpec:
     return TableSpec(TABLE_HEADING, tuple(Column(name, holds) for name, holds in TABLE_COLUMNS))
 
 
-NODE_ORDER = ("stakeholder", "concern", "affordance", "technology")  # only to list an edge type's pairs in a fixed order
+NODE_ORDER = (
+    "stakeholder",
+    "concern",
+    "affordance",
+    "technology",
+)  # only to list an edge type's pairs in a fixed order
 
 
 def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
@@ -233,7 +240,10 @@ def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
             continue
         order = {t: i for i, t in enumerate(NODE_ORDER)}
         ends = sorted(
-            (tuple(key_of[n] for n in Collection(g, lst)) for lst in g.objects(e, SCAT.endpointOrder)),
+            (
+                tuple(key_of[n] for n in Collection(g, lst))
+                for lst in g.objects(e, SCAT.endpointOrder)
+            ),
             key=lambda pair: tuple(order.get(t, len(order)) for t in pair),
         )
         found.append(
@@ -244,7 +254,9 @@ def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
                 verb=_text(g, e, SCAT.verb),
                 ends=tuple(ends),
                 conflict=(e, RDF.type, SCAT.ConflictEdgeType) in g,
-                opposes=_text(g, g.value(e, SCAT.opposes), SCAT.slug) if g.value(e, SCAT.opposes) else None,
+                opposes=_text(g, g.value(e, SCAT.opposes), SCAT.slug)
+                if g.value(e, SCAT.opposes)
+                else None,
                 definition=_text(g, e, SKOS.definition),
             )
         )
@@ -268,7 +280,10 @@ def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
     # after the chain: the edge types against it, in the chain's order; then the ones within a layer, the one in
     # favour first
     place = {e.slug: i for i, e in enumerate(ordered)}
-    against = sorted((e for e in rest if not e.within_layer), key=lambda e: (place.get(e.opposes, len(place)), e.slug))
+    against = sorted(
+        (e for e in rest if not e.within_layer),
+        key=lambda e: (place.get(e.opposes, len(place)), e.slug),
+    )
     within = sorted((e for e in rest if e.within_layer), key=lambda e: (e.conflict, e.slug))
     return {e.slug: e for e in ordered + against + within}, tuple(layers)
 

@@ -3,7 +3,7 @@
 Stage: synthesise. Done by: coder.
 
 !!! tip "Your next step"
-    Read the example below, then look through your own node pages for two names that mean one thing.
+    Read the example below, then look through your own node pages for nodes that are cases of one wider thing.
 
 The people at the sessions supply the detail. Your work is not to gather more of it but to see what it has in common. A
 **pattern** is what recurs across narratives under different names. **Synthesis** is drawing those patterns out: a
@@ -22,19 +22,21 @@ Three narratives, three concrete concerns:
 - A third says "the drill's cord was frayed".
 
 Read together, they are one pattern: equipment that puts the crew at risk. Name it for the pattern, not for any one
-account:
+account, and group the three under it:
 
-1. **Rename** the first account's page so that it carries the abstract name. Every link and row that named it follows.
-2. **Merge** each other page that names the same thing into it. Every link to the merged page now points to the abstract
-   node, and the narratives still tell what each crew said.
+1. **Make the wider node**: a concern page named for the pattern, `unsafe-equipment`.
+2. **Group** each concrete concern under it. Each page keeps its own name and what its crew said; its `broader` field
+   now names the wider node.
 
-Then look at the **recurrence** view: three narratives now reach one concern. That count is the pattern the analyst reads.
+Then read the vault at the wider tier: three narratives reach one concern. That count is the pattern the analyst
+reads, and the three accounts are still there underneath when a reader asks what was said. A node may sit under a
+node that sits under another, so a vault can have several tiers.
 
 If two names only sound alike, leave them apart. "Broken drill" and "broken promise" share a word and nothing else.
 
 ## The commands
 
-The `synthesise` stage offers `merge`, `rename`, `where-used`, `link-page`, `review`, `evidence`, `recurrence`, `remove-edge`, `set-status` and `index`, and the views `fingerprint`, `edges`, `layered` and `trace`, with `draw`, which writes a [picture](analysis.md#layered-picture) of one. A `done` narrative stays `done` through `merge` and `rename`.
+The `synthesise` stage offers `stub`, `set-broader`, `where-used`, `link-page`, `review`, `evidence`, `recurrence`, `remove-statement`, `set-status` and `index`, with `merge` and `rename` for the rare case below, and the views `fingerprint`, `edges`, `layered` and `trace`, with `draw`, which writes a [picture](analysis.md#layered-picture) of one.
 
 The usual sign to move the project here is that every narrative is coded and the check has no errors. You decide:
 
@@ -42,19 +44,34 @@ The usual sign to move the project here is that every narrative is coded and the
 uv run scat set-stage --to synthesise --by "Your Name"
 ```
 
-Merging, renaming and writing a [picture](analysis.md#layered-picture) file are done with a command in Terminal, in the vault folder; a chat cannot do them. For the example:
+For the example:
+
+```text
+uv run scat stub unsafe-equipment --type concern
+uv run scat set-broader broken-drill --under unsafe-equipment
+uv run scat set-broader cracked-saw-guard --under unsafe-equipment
+uv run scat set-broader frayed-cord --under unsafe-equipment
+```
+
+`set-broader PAGE --top` takes a page out of its group again. No narrative changes in either direction. Afterwards run
+the check.
+
+## When two pages are one node
+
+Sometimes two pages are not two cases of a wider thing but one thing under two names. That is the rare case, and it
+is the only one a merge is for. A `done` narrative stays `done` through `merge` and `rename`.
 
 ```text
 uv run scat where-used cracked-saw-guard
-uv run scat rename broken-drill unsafe-equipment --plan
-uv run scat rename broken-drill unsafe-equipment
-uv run scat merge cracked-saw-guard unsafe-equipment
-uv run scat draw layered --out layered.png
+uv run scat merge cracked-saw-guard broken-saw-guard --plan
+uv run scat merge cracked-saw-guard broken-saw-guard
+uv run scat rename broken-drill drill-failure --plan
 ```
 
-`where-used` shows where a name appears. `rename` and `merge` take `--plan`, which writes nothing. A merge keeps the
-surviving page's own text; what only the merged page said is yours to write into it, and `scat evidence
-unsafe-equipment` shows the narratives to read. Afterwards run the check.
+`where-used` shows where a name appears. `rename` and `merge` take `--plan`, which writes nothing; they are run in
+Terminal, in the vault folder, and a chat cannot apply them. A merge keeps the surviving page's own text; what only the
+merged page said is yours to write into it, and `scat evidence broken-saw-guard` shows the narratives to read. A merge
+is refused while one statement joins the two pages in a single hop. Afterwards run the check.
 
 ## Four habits
 

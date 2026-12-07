@@ -50,12 +50,25 @@ def outline(tmp_path, root=".", text=OUTLINE):
 def test__an_outline_becomes_a_notebook_with_one_empty_slot_per_plot(tmp_path):
     nb = json.loads(report.build(outline(tmp_path)).read_text())
     found = report.slots(tmp_path / "outline.yaml")
-    assert [s["slot"] for s in found] == [
-        "all.size", "all.network", "all.network.absent", "all.grid.concern", "all.grid.concern.absent",
-        "all.grid.concern.2", "all.categories.concern",
-        "yard.account", "yard.statements", "yard.kinds", "yard.start-and-end",
-        "more.balance.concern", "more.balance.concern.absent", "more.inside-a-layer.concern",
-    ]  # fmt: skip  (relational plots get a second slot unless the outline says no; any plot can ask for one)
+    assert (
+        [s["slot"] for s in found]
+        == [
+            "all.size",
+            "all.network",
+            "all.network.absent",
+            "all.grid.concern",
+            "all.grid.concern.absent",
+            "all.grid.concern.2",
+            "all.categories.concern",
+            "yard.account",
+            "yard.statements",
+            "yard.kinds",
+            "yard.start-and-end",
+            "more.balance.concern",
+            "more.balance.concern.absent",
+            "more.inside-a-layer.concern",
+        ]
+    )  # fmt: skip  (relational plots get a second slot unless the outline says no; any plot can ask for one)
     assert all(s["text"] == "" and not s["ran"] for s in found)
     code = [c["source"] for c in nb["cells"] if c["cell_type"] == "code"]
     assert 'plots.heatmap(s.at(1), "concern")' in code and 'plots.heatmap(s, "concern")' in code
@@ -72,12 +85,12 @@ def test__the_code_cells_run_on_a_vault(tmp_path, make_vault):
         if c["cell_type"] == "code":
             # the cells are code this tool generated from the fixture outline above, run to prove they work
             *body, last = c["source"].splitlines()
-            exec("\n".join(body), space)
+            exec("\n".join(body), space)  # noqa: S102
             if last.startswith("plots."):
                 shown = eval(last, space)
                 assert hasattr(shown, "_repr_png_") or hasattr(shown, "_repr_markdown_")
             else:
-                exec(last, space)
+                exec(last, space)  # noqa: S102
 
 
 def cell(nb_path, slot):
@@ -93,7 +106,9 @@ def test__a_reading_is_a_plain_file_that_says_nothing_of_who_wrote_it(tmp_path):
     assert (tmp_path / "readings" / "all.network.md").read_text() == "People hold most worries.\n"
     assert cell(nb, "all.network")["source"] == "People hold most worries."
     with pytest.raises(report.OutlineError, match="--replace"):
-        report.fill(p, "all.network", "Something else.")  # a reading that is there is not written over
+        report.fill(
+            p, "all.network", "Something else."
+        )  # a reading that is there is not written over
     report.fill(p, "all.network", "Something else.", replace=True)
     assert report.readings(p)["all.network"].text == "Something else."
     with pytest.raises(report.OutlineError, match="no slot"):
@@ -120,15 +135,22 @@ def test__building_again_keeps_readings_and_takes_back_what_a_person_typed(tmp_p
     p.write_text(p.read_text().replace("      - size\n", "      - size\n      - kinds\n"))
     report.build(p)
     have = report.readings(p)
-    assert have["yard.account"].text == "Written while the notebook was not looking."  # a stale cell deletes nothing
+    assert (
+        have["yard.account"].text == "Written while the notebook was not looking."
+    )  # a stale cell deletes nothing
     assert have["all.network"].text == "A person rewrote this."
     assert have["all.size"].text == "Changed in the notebook."
     assert have["all.grid.concern"].text == "Typed into an empty slot."
     assert have["yard.kinds"].text == "A third."  # untouched
-    assert cell(nb_path, "all.kinds")["source"] == "" and cell(nb_path, "yard.kinds")["source"] == "A third."
+    assert (
+        cell(nb_path, "all.kinds")["source"] == ""
+        and cell(nb_path, "yard.kinds")["source"] == "A third."
+    )
     p.write_text(p.read_text().replace("      - {plot: network, at_least: 1}\n", ""))
     report.build(p)
-    assert report.spare(p) == ["all.network"] and "all.network" in report.readings(p)  # kept on disk, not shown
+    assert report.spare(p) == ["all.network"] and "all.network" in report.readings(
+        p
+    )  # kept on disk, not shown
 
 
 def test__slots_hand_out_what_each_plot_showed(tmp_path):
@@ -137,20 +159,28 @@ def test__slots_hand_out_what_each_plot_showed(tmp_path):
     nb = json.loads(nb_path.read_text())
     for c in nb["cells"]:
         if c["source"] == "plots.layered(s.at(1), at_least=1)":
-            c["outputs"] = [{"output_type": "execute_result", "data": {"image/png": "iVBORw0KGgo="}}]
+            c["outputs"] = [
+                {"output_type": "execute_result", "data": {"image/png": "iVBORw0KGgo="}}
+            ]
         if c["source"] == "plots.size(s.at(1))":
             c["outputs"] = [{"output_type": "execute_result", "data": {"text/markdown": "**all**"}}]
     nb_path.write_text(json.dumps(nb))
     by = {s["slot"]: s for s in report.slots(p, images=tmp_path / "img")}
-    assert by["all.network"]["ran"] and Path(by["all.network"]["shows"][0]).name == "all.network.png"
+    assert (
+        by["all.network"]["ran"] and Path(by["all.network"]["shows"][0]).name == "all.network.png"
+    )
     assert Path(by["all.size"]["shows"][0]).read_text() == "**all**"
     assert not by["all.grid.concern"]["ran"]
 
 
-def test__a_prompt_carries_the_brief_the_ontology_the_scope_the_guide_and_the_numbers(tmp_path, make_vault):
+def test__a_prompt_carries_the_brief_the_ontology_the_scope_the_guide_and_the_numbers(
+    tmp_path, make_vault
+):
     p = outline(tmp_path, vault(make_vault))
     text = report.prompt(p, "all.grid.concern", picture="img/all.grid.concern.png")
-    assert text == report.prompt(p, "all.grid.concern", picture="img/all.grid.concern.png")  # the same every time
+    assert text == report.prompt(
+        p, "all.grid.concern", picture="img/all.grid.concern.png"
+    )  # the same every time
     for part in (
         "A day at a library desk.",  # the brief
         "*is raised by* (concern → affordance; told against)",  # the ontology, from the TBox
@@ -163,9 +193,14 @@ def test__a_prompt_carries_the_brief_the_ontology_the_scope_the_guide_and_the_nu
     ):
         assert part in text, part
     for item in report.plan(report.read(p)):
-        assert report.GUIDES[item.name] in report.prompt(p, item.slot)  # every plot of the outline has a prompt
+        assert report.GUIDES[item.name] in report.prompt(
+            p, item.slot
+        )  # every plot of the outline has a prompt
     assert set(report.GUIDES) == set(report.PLOTS)
-    assert "`safe-handling`" in report.prompt(p, "all.grid.concern.2") and "`safe-handling`" not in text  # its own tier
+    assert (
+        "`safe-handling`" in report.prompt(p, "all.grid.concern.2")
+        and "`safe-handling`" not in text
+    )  # its own tier
 
 
 def test__check_finds_a_number_or_an_item_the_plot_does_not_have(tmp_path, make_vault):
@@ -174,7 +209,12 @@ def test__check_finds_a_number_or_an_item_the_plot_does_not_have(tmp_path, make_
     assert "`handling`: is addressed by" in facts
     report.fill(p, "more.balance.concern", "`handling` is addressed by 2 statements.")
     good = report.check(p)
-    report.fill(p, "more.balance.concern", "`handling` is addressed by 97 statements, and booking-app too.", replace=True)
+    report.fill(
+        p,
+        "more.balance.concern",
+        "`handling` is addressed by 97 statements, and booking-app too.",
+        replace=True,
+    )
     bad = report.check(p)
     assert ("more.balance.concern", "the number 97 is not in the plot's facts") in bad
     assert any("booking-app" in what for _, what in bad) and len(bad) > len(good)
@@ -199,7 +239,10 @@ def test__an_outline_the_tool_cannot_build_is_refused_with_the_reason(tmp_path, 
 
 def test__from_the_shell(tmp_path, capsys, make_vault):
     p = outline(tmp_path, vault(make_vault))
-    assert report.main(["build", str(p)]) == 0 and "14 slots, 0 with a reading" in capsys.readouterr().out
+    assert (
+        report.main(["build", str(p)]) == 0
+        and "14 slots, 0 with a reading" in capsys.readouterr().out
+    )
     assert report.main(["slots", str(p), "--empty"]) == 0
     assert "all.network  [empty; not run yet]" in capsys.readouterr().out
     assert report.main(["prompts", str(p), "--out", str(tmp_path / "prompts")]) == 0
@@ -215,25 +258,39 @@ def test__the_site_is_myst_pages_with_a_glossary_of_what_they_point_at(tmp_path,
         report.site(p, tmp_path / "early")
     nb_path = report.build(p)
     nb = json.loads(nb_path.read_text())
-    listing = "**all**: 1 statements\n\n- [[handling]] is addressed by [[booking-app]]\n  Imputed: x. [later check]\n  in [[yard-day]]"
+    listing = "**all**: 1 statements\n\n- [[handling]] is addressed by [[booking-app]]\n  Imputed: x.\n  in [[yard-day]]"
     for c in nb["cells"]:
         if c["source"].endswith("plots.listing(s)"):
             c["outputs"] = [{"output_type": "execute_result", "data": {"text/markdown": listing}}]
         if c["source"] == "plots.layered(s.at(1), at_least=1)":
-            c["outputs"] = [{"output_type": "execute_result", "data": {"image/png": "iVBORw0KGgo="}}]
+            c["outputs"] = [
+                {"output_type": "execute_result", "data": {"image/png": "iVBORw0KGgo="}}
+            ]
     nb_path.write_text(json.dumps(nb))
     report.fill(p, "yard.statements", "`handling` is addressed by 1 statement.")
     folder = report.site(p)
     page = (folder / "02-yard.md").read_text()
-    names = {n.name for layer in report.TBOX.layers for n in __import__("scat_tools.graph", fromlist=["load"]).load(root).nodes[layer]}
+    names = {
+        n.name
+        for layer in report.TBOX.layers
+        for n in __import__("scat_tools.graph", fromlist=["load"]).load(root).nodes[layer]
+    }
     known = "handling" in names
     if known:
-        assert "{term}`handling` *is addressed by*" in page  # underlined once under a heading, then plain
+        assert (
+            "{term}`handling` *is addressed by*" in page
+        )  # underlined once under a heading, then plain
         assert "handling {term}`is addressed by` 1" in page and ":::{note} Key" in page
         assert "\nhandling\n: A concern." in (folder / "glossary.md").read_text()
-    assert "{term}`Imputed <imputed>`: x. ({term}`later check`)  \n" in page and "[[" not in page
-    assert "signed" not in page and "Draft" not in page and "![Network](img/all.network.png)" in (folder / "01-all.md").read_text()
-    assert "\nimputed\n: " in (folder / "glossary.md").read_text() and (folder / "myst.yml").exists()
+    assert "{term}`Imputed <imputed>`: x.  \n" in page and "[[" not in page
+    assert (
+        "signed" not in page
+        and "Draft" not in page
+        and "![Network](img/all.network.png)" in (folder / "01-all.md").read_text()
+    )
+    assert (
+        "\nimputed\n: " in (folder / "glossary.md").read_text() and (folder / "myst.yml").exists()
+    )
     report.site(p)  # again, over its own folder
     (tmp_path / "other").mkdir()
     (tmp_path / "other" / "notes.txt").write_text("mine")
@@ -249,7 +306,11 @@ def test__vault_text_is_dressed_for_reading():
 
 
 def test__the_second_slot_says_what_is_not_there(tmp_path, make_vault):
-    p = outline(tmp_path, vault(make_vault), OUTLINE.replace("      - size\n", "      - {{plot: size, absent: true}}\n"))
+    p = outline(
+        tmp_path,
+        vault(make_vault),
+        OUTLINE.replace("      - size\n", "      - {{plot: size, absent: true}}\n"),
+    )
     slots = [s["slot"] for s in report.slots(p)]
     assert "all.size.absent" in slots  # any plot can ask for one
     text = report.prompt(p, "all.grid.concern.absent")
@@ -264,12 +325,16 @@ def test__the_second_slot_says_what_is_not_there(tmp_path, make_vault):
         assert part in text, part
     assert "### Could have been told" not in report.prompt(p, "all.grid.concern")
     report.fill(p, "all.grid.concern.absent", "Nothing links 97 of them.")
-    assert ("all.grid.concern.absent", "the number 97 is not in the plot's facts") in report.check(p)
+    assert ("all.grid.concern.absent", "the number 97 is not in the plot's facts") in report.check(
+        p
+    )
     nb = json.loads(report.build(p).read_text())
     assert report.NOT_HERE in [c["source"] for c in nb["cells"]]
     assert cell(report._notebook_path(p), "all.grid.concern.absent")["source"]
     with pytest.raises(report.OutlineError, match="true or false"):
-        report.read(outline(tmp_path, text=OUTLINE.replace("- size", "- {{plot: size, absent: maybe}}")))
+        report.read(
+            outline(tmp_path, text=OUTLINE.replace("- size", "- {{plot: size, absent: maybe}}"))
+        )
 
 
 def test__data_gives_every_plot_as_rows_and_export_writes_csv_and_json(tmp_path, make_vault):

@@ -71,14 +71,23 @@ def test_edge_types_with_slug_verb_and_ends():
         "threatens": ("threatens", "stakeholder", "concern", "threatens"),
         "raised-by": ("is raised by", "concern", "affordance", "is raised by"),
         "undermined-by": ("is undermined by", "affordance", "technology", "is undermined by"),
-        "reinforces": ("reinforces", None, None, "reinforces"),  # within a layer: no one type at an end
+        "reinforces": (
+            "reinforces",
+            None,
+            None,
+            "reinforces",
+        ),  # within a layer: no one type at an end
         "pulls-against": ("pulls against", None, None, "pulls against"),
     }
     # in layer order: the chain, then the types against it, then the two within a layer
     assert list(TBOX.edge_types) == [
         "holds", "addressed-by", "provided-by", "threatens", "raised-by", "undermined-by", "reinforces", "pulls-against",
     ]  # fmt: skip
-    assert [s for s, e in TBOX.edge_types.items() if e.chains] == ["holds", "addressed-by", "provided-by"]
+    assert [s for s, e in TBOX.edge_types.items() if e.chains] == [
+        "holds",
+        "addressed-by",
+        "provided-by",
+    ]
     assert {s: e.opposes for s, e in TBOX.edge_types.items() if e.conflict} == {
         "threatens": "holds",
         "raised-by": "addressed-by",

@@ -44,7 +44,11 @@ def blocks(*, root: str | Path = ".", tier: int | None = None) -> list[dict]:
             order.append((layer, layers[i + 1]))
     for a, b in order:
         out[(a, b)] = {
-            "rows": a, "cols": b, "row_names": names[a], "col_names": names[b], "for_verb": None,
+            "rows": a,
+            "cols": b,
+            "row_names": names[a],
+            "col_names": names[b],
+            "for_verb": None,
             "against_verb": None,
             "for": [[0] * len(names[b]) for _ in names[a]],
             "against": [[0] * len(names[b]) for _ in names[a]],
@@ -76,8 +80,17 @@ def entries(found: list[dict]) -> list[dict]:
             for j, c in enumerate(b["col_names"]):
                 f, a = b["for"][i][j], b["against"][i][j]
                 if (f or a) and not (square and j < i):
-                    out.append({"rows": b["rows"], "cols": b["cols"], "from": r, "to": c, "for": f, "against": a,
-                                "contested": bool(f and a)})
+                    out.append(
+                        {
+                            "rows": b["rows"],
+                            "cols": b["cols"],
+                            "from": r,
+                            "to": c,
+                            "for": f,
+                            "against": a,
+                            "contested": bool(f and a),
+                        }
+                    )
     return sorted(out, key=lambda x: (-(x["for"] + x["against"]), x["from"], x["to"]))
 
 
@@ -86,8 +99,10 @@ def lines(found: list[dict]) -> list[str]:
     for b in found:
         n = sum(1 for x in entries([b]))
         mixed = sum(1 for x in entries([b]) if x["contested"])
-        out.append(f"{b['rows']} x {b['cols']}  ({len(b['row_names'])} x {len(b['col_names'])}): "
-                   f"+ {b['for_verb']}, - {b['against_verb']}; {n} entries, {mixed} contested")
+        out.append(
+            f"{b['rows']} x {b['cols']}  ({len(b['row_names'])} x {len(b['col_names'])}): "
+            f"+ {b['for_verb']}, - {b['against_verb']}; {n} entries, {mixed} contested"
+        )
         for x in entries([b]):
             mark = "  contested" if x["contested"] else ""
             out.append(f"    +{x['for']} -{x['against']}  {x['from']} / {x['to']}{mark}")

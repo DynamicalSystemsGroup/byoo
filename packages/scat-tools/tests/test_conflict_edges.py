@@ -25,7 +25,14 @@ def told(make_vault, *rows, extra=None, account=None):
 
 def test__tbox__has_the_two_conflict_edge_types_after_the_chain():
     assert list(TBOX.edge_types) == [
-        "holds", "addressed-by", "provided-by", "threatens", "raised-by", "undermined-by", "reinforces", "pulls-against",
+        "holds",
+        "addressed-by",
+        "provided-by",
+        "threatens",
+        "raised-by",
+        "undermined-by",
+        "reinforces",
+        "pulls-against",
     ]
     pulls, raised = TBOX.edge_types["pulls-against"], TBOX.edge_types["raised-by"]
     assert pulls.within_layer and not pulls.chains and len(pulls.ends) == 4
@@ -39,7 +46,12 @@ def test__tbox__has_the_two_conflict_edge_types_after_the_chain():
         assert TBOX.edge_types[chain].sense == "for"
     assert pulls.sense == "against" and pulls.opposes == "reinforces"
     with_ = TBOX.edge_types["reinforces"]
-    assert with_.sense == "for" and with_.within_layer and not with_.chains and with_.ends == pulls.ends
+    assert (
+        with_.sense == "for"
+        and with_.within_layer
+        and not with_.chains
+        and with_.ends == pulls.ends
+    )
     assert TBOX.edge_type_between("stakeholder", "concern").slug == "holds"
     assert TBOX.edge_type_between("affordance", "technology").slug == "provided-by"
     assert TBOX.edge_type_between("concern", "affordance").slug == "addressed-by"
@@ -49,14 +61,23 @@ def test__pulls_against__joins_two_nodes_of_any_one_layer_without_direction(make
     root = told(
         make_vault,
         row("pulls against", "safe-handling", "quick-checkout", "A written loan takes time."),
-        row("pulls against", "quick-checkout", "safe-handling", "The same pair, the other way round."),
+        row(
+            "pulls against",
+            "quick-checkout",
+            "safe-handling",
+            "The same pair, the other way round.",
+        ),
         row("pulls against", "staff", "borrowers"),
         row("pulls against", "self-checkout", "briefing"),
     )
     g = load(root)
     assert not g.skipped
     keys = {(e.type, e.from_node, e.to_node) for e in g.edges}
-    assert ("pulls-against", "quick-checkout", "safe-handling") in keys  # one edge, ends in name order
+    assert (
+        "pulls-against",
+        "quick-checkout",
+        "safe-handling",
+    ) in keys  # one edge, ends in name order
     assert ("pulls-against", "borrowers", "staff") in keys
     assert ("pulls-against", "briefing", "self-checkout") in keys
     assert sum(e.type == "pulls-against" for e in g.edges) == 3
@@ -124,22 +145,38 @@ def test__threatens_and_is_undermined_by__sit_beside_the_edge_they_oppose(make_v
     assert ("threatens", "borrowers", "safe-handling") in keys
     assert ("undermined-by", "briefing", "booking-app") in keys
     # one pair may be told in both senses: two edges
-    assert {("provided-by", "self-checkout", "booking-app"), ("undermined-by", "self-checkout", "booking-app")} <= keys
-    assert len(g.skipped) == 1  # a stakeholder does not threaten a technology: no edge skips a layer
+    assert {
+        ("provided-by", "self-checkout", "booking-app"),
+        ("undermined-by", "self-checkout", "booking-app"),
+    } <= keys
+    assert (
+        len(g.skipped) == 1
+    )  # a stakeholder does not threaten a technology: no edge skips a layer
 
 
 def test__reinforces__mirrors_pulls_against_within_a_layer(make_vault):
     root = told(
         make_vault,
-        row("reinforces", "safe-handling", "careful-keeping", "Kit that is kept well is handled well."),
+        row(
+            "reinforces",
+            "safe-handling",
+            "careful-keeping",
+            "Kit that is kept well is handled well.",
+        ),
         row("reinforces", "careful-keeping", "safe-handling"),
         row("pulls against", "safe-handling", "careful-keeping", "Told both ways: two edges."),
         row("reinforces", "staff", "safe-handling"),
     )
     g = load(root)
     keys = {(e.type, e.from_node, e.to_node) for e in g.edges}
-    assert ("reinforces", "careful-keeping", "safe-handling") in keys  # no direction: ends in name order
+    assert (
+        "reinforces",
+        "careful-keeping",
+        "safe-handling",
+    ) in keys  # no direction: ends in name order
     assert sum(e.type == "reinforces" for e in g.edges) == 1
     assert ("pulls-against", "careful-keeping", "safe-handling") in keys
     assert len(g.skipped) == 1  # two layers: refused
-    assert not g.candidates or all(c.type != "reinforces" for c in g.candidates)  # never suggested from links alone
+    assert not g.candidates or all(
+        c.type != "reinforces" for c in g.candidates
+    )  # never suggested from links alone

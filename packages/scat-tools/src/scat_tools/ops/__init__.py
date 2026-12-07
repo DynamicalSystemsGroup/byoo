@@ -1,5 +1,6 @@
 """The operations that write to a vault (R-4), and read its status. Each returns a `Result`."""
 
+from scat_tools.ops.broader import set_broader
 from scat_tools.ops.edges import record_edge, remove_edge
 from scat_tools.ops.index import index
 from scat_tools.ops.linkpage import link_page
@@ -32,6 +33,7 @@ __all__ = [
     "remove_edge",
     "remove_statement",
     "rename",
+    "set_broader",
     "set_status",
     "stub",
     "stub_links",

@@ -203,7 +203,9 @@ def _wants(vault: Vault, pages: tuple[Page, ...]):
                         )
                     else:
                         wants.setdefault(target, {}).setdefault(layer, []).append(where)
-        for target, line, layers in statements.section_wants(page) if page.type == NARRATIVE else ():
+        for target, line, layers in (
+            statements.section_wants(page) if page.type == NARRATIVE else ()
+        ):
             if target in vault.by_name or len(layers) != 1:
                 continue  # a page that exists is the check's business; no layer, or two, entails nothing
             typed.add(target)
@@ -213,7 +215,9 @@ def _wants(vault: Vault, pages: tuple[Page, ...]):
                     f"{where}: [[{target}]] is not a legal name ({problem}); correct the link, nothing created"
                 )
             elif held := holders(vault, target):
-                notes.append(f"{where}: [[{target}]] is taken by {', '.join(held)}; nothing created")
+                notes.append(
+                    f"{where}: [[{target}]] is taken by {', '.join(held)}; nothing created"
+                )
             else:
                 wants.setdefault(target, {}).setdefault(next(iter(layers)), []).append(where)
         for link in page.links:

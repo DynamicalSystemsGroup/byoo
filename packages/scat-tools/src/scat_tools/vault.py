@@ -115,7 +115,9 @@ class VaultConfig:
         None  # "key-missing" or "bad-value"; None when usable, or no file
     )
     attribution_detail: str | None = None  # the value as TOML shows it (bad-value)
-    statements_only: bool = False  # `edges = "statements"`: a row of an `Edges told` table tells no edge here
+    statements_only: bool = (
+        False  # `edges = "statements"`: a row of an `Edges told` table tells no edge here
+    )
 
 
 @dataclass(frozen=True)

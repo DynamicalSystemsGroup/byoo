@@ -27,21 +27,29 @@ def vault(make_vault, extra=None):
     files = base()
     files["scat.toml"] = "attribution = 'disallowed'\nedges = 'statements'\n"
     files.update(extra or {})
-    files[DESK] = narrative(account=ACCOUNT + "\n## Statements\n\n" + "\n".join(f"- {i}" for i in ITEMS) + "\n",
-                            section="")
+    files[DESK] = narrative(
+        account=ACCOUNT + "\n## Statements\n\n" + "\n".join(f"- {i}" for i in ITEMS) + "\n",
+        section="",
+    )
     return make_vault(files)
 
 
 def entry(found, a, b):
-    return next((x["for"], x["against"]) for x in matrices.entries(found) if {x["from"], x["to"]} == {a, b})
+    return next(
+        (x["for"], x["against"]) for x in matrices.entries(found) if {x["from"], x["to"]} == {a, b}
+    )
 
 
 def test__seven_blocks_count_the_paths_through_each_signed_edge(make_vault):
     root = vault(make_vault)
     found = matrices.blocks(root=root)
     assert [(b["rows"], b["cols"]) for b in found] == [
-        ("stakeholder", "stakeholder"), ("stakeholder", "concern"), ("concern", "concern"),
-        ("concern", "affordance"), ("affordance", "affordance"), ("affordance", "technology"),
+        ("stakeholder", "stakeholder"),
+        ("stakeholder", "concern"),
+        ("concern", "concern"),
+        ("concern", "affordance"),
+        ("affordance", "affordance"),
+        ("affordance", "technology"),
         ("technology", "technology"),
     ]
     assert (found[1]["for_verb"], found[1]["against_verb"]) == ("holds", "threatens")
@@ -53,15 +61,21 @@ def test__seven_blocks_count_the_paths_through_each_signed_edge(make_vault):
     square = found[2]
     i, j = square["row_names"].index("safe-handling"), square["row_names"].index("quick-checkout")
     assert square["against"][i][j] == square["against"][j][i] == 1 and square["for"][i][i] == 0
-    edge = next(e for e in load(root).edges if (e.type, e.to_node) == ("addressed-by", "self-checkout"))
+    edge = next(
+        e for e in load(root).edges if (e.type, e.to_node) == ("addressed-by", "self-checkout")
+    )
     assert len(edge.tellings) == 2 and edge.narratives == ("desk-day",)
 
 
 def test__a_roll_up_adds_the_counts_and_may_be_mixed(make_vault):
     extra = {
         "concern/handling.md": doc("concern", "Handling"),
-        "concern/safe-handling.md": doc("concern", "Safe handling", extra='broader: "[[handling]]"'),
-        "concern/quick-checkout.md": doc("concern", "Quick checkout", extra='broader: "[[handling]]"'),
+        "concern/safe-handling.md": doc(
+            "concern", "Safe handling", extra='broader: "[[handling]]"'
+        ),
+        "concern/quick-checkout.md": doc(
+            "concern", "Quick checkout", extra='broader: "[[handling]]"'
+        ),
     }
     found = matrices.blocks(root=vault(make_vault, extra), tier=1)
     assert entry(found, "staff", "handling") == (2, 1)

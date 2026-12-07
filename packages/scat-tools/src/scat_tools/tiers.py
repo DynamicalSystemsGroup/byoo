@@ -37,7 +37,9 @@ _TIER: ContextVar[int | None] = ContextVar("scat_tier", default=None)
 def at(tier: int | None):
     """Read the graph at this tier inside the block: 1 is the widest; None is the graph as coded."""
     if tier is not None and (not isinstance(tier, int) or isinstance(tier, bool) or tier < 1):
-        raise ValueError("a tier is a whole number from 1 (the widest), or None for the graph as coded")
+        raise ValueError(
+            "a tier is a whole number from 1 (the widest), or None for the graph as coded"
+        )
     token = _TIER.set(tier)
     try:
         yield
@@ -127,11 +129,15 @@ def rolled(g: Graph, tier: int | None) -> Graph:
     candidates = []
     for c in g.candidates:
         m = Candidate(c.narrative, c.type, to[c.from_node], to[c.to_node])
-        if m.from_node != m.to_node and m not in candidates:
-            if (c.narrative, EdgeKey(m.type, m.from_node, m.to_node)) not in has:
-                candidates.append(m)
+        told = (c.narrative, EdgeKey(m.type, m.from_node, m.to_node)) in has
+        if m.from_node != m.to_node and m not in candidates and not told:
+            candidates.append(m)
     return replace(
-        g, nodes=nodes, edges=tuple(edges), narratives=tuple(narratives), candidates=tuple(candidates)
+        g,
+        nodes=nodes,
+        edges=tuple(edges),
+        narratives=tuple(narratives),
+        candidates=tuple(candidates),
     )
 
 
@@ -156,7 +162,9 @@ def forest(kind: str, *, root: str | Path = ".") -> list[dict]:
     """
     g = load(root)
     if not g.ok:
-        raise ValueError(g.refusal.why if hasattr(g.refusal, "why") else "the vault could not be read")
+        raise ValueError(
+            g.refusal.why if hasattr(g.refusal, "why") else "the vault could not be read"
+        )
     if kind not in g.nodes:
         raise ValueError(f"`{kind}` is not a node type; the node types are {', '.join(g.nodes)}")
     up = parents(g)
@@ -171,7 +179,11 @@ def forest(kind: str, *, root: str | Path = ".") -> list[dict]:
 
     def build(name: str, tier: int, seen: frozenset) -> dict:
         n = by_name[name]
-        children = [build(c, tier + 1, seen | {name}) for c in kids.get(name, ()) if c in by_name and c not in seen]
+        children = [
+            build(c, tier + 1, seen | {name})
+            for c in kids.get(name, ())
+            if c in by_name and c not in seen
+        ]
         reach = set(own.get(name, ()))
         for c in children:
             reach |= set(c["narratives"])
@@ -198,7 +210,9 @@ def forest_lines(trees: list[dict], *, tier: int | None = None) -> list[str]:
 
     def walk(node: dict) -> None:
         under = f", {node['leaves']} under it" if node["children"] else ""
-        out.append(f"{'  ' * (node['tier'] - 1)}{node['name']} ({len(node['narratives'])} narratives{under})")
+        out.append(
+            f"{'  ' * (node['tier'] - 1)}{node['name']} ({len(node['narratives'])} narratives{under})"
+        )
         if tier is None or node["tier"] < tier:
             for c in node["children"]:
                 walk(c)
@@ -267,7 +281,9 @@ def draw_trees(trees: list[dict], *, tier: int | None = None, under: str | None 
         ax.plot([x0, mid, mid, x1], [y0, y0, y1, y1], color="#b8b8b8", linewidth=0.7, zorder=1)
     for node, y in rows:
         n = len(node["narratives"])
-        ax.scatter([node["tier"]], [y], s=14 + 9 * n, color="#3b6ea5", alpha=0.85, zorder=2, linewidths=0)
+        ax.scatter(
+            [node["tier"]], [y], s=14 + 9 * n, color="#3b6ea5", alpha=0.85, zorder=2, linewidths=0
+        )
         ax.annotate(
             f"{node.get('label') or node['name']}  {n}",
             (node["tier"], y),

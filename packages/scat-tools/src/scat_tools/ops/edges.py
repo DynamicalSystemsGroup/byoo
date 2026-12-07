@@ -212,7 +212,7 @@ def _statements_only(op: str, vault: Vault) -> Result | None:
         refused=(
             Refusal(
                 "scat.toml field `edges`",
-                "this vault tells its edges in statements only (`edges = \"statements\"`), so a row of an "
+                'this vault tells its edges in statements only (`edges = "statements"`), so a row of an '
                 "`Edges told` table tells no edge here and none was written",
                 f"use `scat {twin}`: "
                 + (

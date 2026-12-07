@@ -28,6 +28,7 @@ This module reads pages and the TBox only; the graph module reads it, so it impo
 
 from __future__ import annotations
 
+import itertools
 import re
 import sys
 from collections.abc import Callable
@@ -92,8 +93,13 @@ class StatementProblem:
 
 JUMP_HINT = {
     ("affordance",): "Ask what the technology lets someone do: that is the affordance.",
-    ("concern",): "A stakeholder reaches an affordance only through a concern. Ask what is at stake for them in being able to do it: that is the concern.",
-    ("concern", "affordance"): "Ask what the technology lets someone do, and what is at stake in that for the stakeholder.",
+    (
+        "concern",
+    ): "A stakeholder reaches an affordance only through a concern. Ask what is at stake for them in being able to do it: that is the concern.",
+    (
+        "concern",
+        "affordance",
+    ): "Ask what the technology lets someone do, and what is at stake in that for the stakeholder.",
 }
 
 
@@ -126,7 +132,11 @@ def bridges(a: str, b: str, *, root: str | Path = ".") -> dict[str, list[dict]]:
                     d["ends"].add(end)
                     d["paths"] += len({(t.narrative, t.row) for t in e.tellings})
         found = [
-            {"name": d["name"], "joins": "both" if len(d["ends"]) == 2 else next(iter(d["ends"])), "paths": d["paths"]}
+            {
+                "name": d["name"],
+                "joins": "both" if len(d["ends"]) == 2 else next(iter(d["ends"])),
+                "paths": d["paths"],
+            }
             for d in near.values()
         ]
         out[layer] = sorted(found, key=lambda d: (d["joins"] != "both", -d["paths"], d["name"]))
@@ -165,7 +175,11 @@ def components(found: list[Statement]) -> list[tuple[tuple[int, ...], tuple[str,
 def section(lines: list[str]) -> tuple[int, int] | None:
     """(start, end) line indices of a body's `Statements` section, heading excluded, end exclusive."""
     fenced = fenced_lines(lines)
-    heads = [(i, len(m.group(1)), m.group(2)) for i, ln in enumerate(lines) if not fenced[i] and (m := _HEAD.match(ln))]
+    heads = [
+        (i, len(m.group(1)), m.group(2))
+        for i, ln in enumerate(lines)
+        if not fenced[i] and (m := _HEAD.match(ln))
+    ]
     for i, level, text in heads:
         if text.casefold() == HEADING.casefold():
             return i + 1, next((j for j, lv, _ in heads if j > i and lv <= level), len(lines))
@@ -181,6 +195,10 @@ def section_links(page: Page) -> set[str]:
         if m := _ITEM.match(lines[i]):
             out |= {t for k in _LINK.finditer(m.group(2)) if (t := link_target(k.group(1)))}
     return out
+
+
+def _a(word: str | None) -> str:
+    return f"{'an' if str(word)[:1] in 'aeiou' else 'a'} {word}"
 
 
 def hop_layers(names: list[str | None], words: list[str]) -> dict[str, set[str]]:
@@ -208,7 +226,9 @@ def section_wants(page: Page) -> list[tuple[str, int, set[str]]]:
         item = m.group(2)
         links = list(_LINK.finditer(item))
         names = [link_target(k.group(1)) for k in links]
-        layers = hop_layers(names, [item[a.end() : b.start()] for a, b in zip(links, links[1:])])
+        layers = hop_layers(
+            names, [item[a.end() : b.start()] for a, b in itertools.pairwise(links)]
+        )
         out += [(n, page.body_line + i, layers.get(n, set())) for n in dict.fromkeys(names) if n]
     return out
 
@@ -239,10 +259,15 @@ def parse(
             bad(i, "a statement names at least two nodes, with an edge type's verb between them")
             continue
         if item[: links[0].start()].strip() or item[links[-1].end() :].strip():
-            bad(i, "a statement begins and ends with a page link; put a note on an indented line under it")
+            bad(
+                i,
+                "a statement begins and ends with a page link; put a note on an indented line under it",
+            )
             continue
         names = [link_target(k.group(1)) for k in links]
-        between = [" ".join(item[a.end() : b.start()].split()) for a, b in zip(links, links[1:])]
+        between = [
+            " ".join(item[a.end() : b.start()].split()) for a, b in itertools.pairwise(links)
+        ]
         ok, types = True, []
         for name in names:
             if name is None or type_of(name) is None:
@@ -253,20 +278,29 @@ def parse(
         for a, word, b in zip(names, between, names[1:]):
             slug = verbs.get(word.casefold())
             if slug is None:
-                bad(i, f"`{word}` (between `{a}` and `{b}`) is not an edge type; the edge types read "
-                       + ", ".join(f"`{e.verb}`" for e in TBOX.edge_types.values()))
+                bad(
+                    i,
+                    f"`{word}` (between `{a}` and `{b}`) is not an edge type; the edge types read "
+                    + ", ".join(f"`{e.verb}`" for e in TBOX.edge_types.values()),
+                )
                 ok = False
                 continue
             et = TBOX.edge_types[slug]
             if not et.joins(type_of(a), type_of(b)):
                 hidden = jump(type_of(a), type_of(b))
                 if hidden:
-                    bad(i, f"`{a}` {et.verb} `{b}` joins a {type_of(a)} to a {type_of(b)}: a layer jump. "
-                           f"No hop skips a layer; name the hidden {' and '.join(hidden)} between them. "
-                           + JUMP_HINT.get(hidden, ""))
+                    bad(
+                        i,
+                        f"`{a}` {et.verb} `{b}` joins {_a(type_of(a))} to {_a(type_of(b))}: a layer jump. "
+                        f"No hop skips a layer; name the hidden {' and '.join(hidden)} between them. "
+                        + JUMP_HINT.get(hidden, ""),
+                    )
                 else:
-                    bad(i, f"`{a}` {et.verb} `{b}` joins a {type_of(a)} to a {type_of(b)}; "
-                           f"`{et.verb}` joins {et.reads}")
+                    bad(
+                        i,
+                        f"`{a}` {et.verb} `{b}` joins {_a(type_of(a))} to {_a(type_of(b))}; "
+                        f"`{et.verb}` joins {et.reads}",
+                    )
                 ok = False
             elif a == b:
                 bad(i, f"`{a}` {et.verb} `{b}`: a hop joins two different pages")
@@ -278,8 +312,11 @@ def parse(
             for a, t, b in zip(names, types, names[1:]):
                 pair = frozenset((a, b))
                 if sense.setdefault(pair, TBOX.edge_types[t].sense) != TBOX.edge_types[t].sense:
-                    bad(i, f"the statement tells `{a}` and `{b}` both in favour and against; a statement has one "
-                           "reading: write the two as two statements")
+                    bad(
+                        i,
+                        f"the statement tells `{a}` and `{b}` both in favour and against; a statement has one "
+                        "reading: write the two as two statements",
+                    )
                     ok = False
                     break
         if not ok:
@@ -289,7 +326,16 @@ def parse(
             if not lines[j].strip() or not lines[j][:1].isspace():
                 break
             note.append(lines[j].strip())
-        out.append(Statement(page.name, len(out) + 1, page.body_line + i, tuple(names), tuple(types), " ".join(note)))
+        out.append(
+            Statement(
+                page.name,
+                len(out) + 1,
+                page.body_line + i,
+                tuple(names),
+                tuple(types),
+                " ".join(note),
+            )
+        )
     return tuple(out), tuple(problems)
 
 
@@ -308,7 +354,9 @@ def rolled(s: Statement, to: dict[str, str]) -> Statement | None:
         if b != nodes[-1]:
             nodes.append(b)
             types.append(t)
-    return Statement(s.narrative, s.n, s.line, tuple(nodes), tuple(types), s.note) if types else None
+    return (
+        Statement(s.narrative, s.n, s.line, tuple(nodes), tuple(types), s.note) if types else None
+    )
 
 
 def listing(*, root: str | Path = ".", tier: int | None = None) -> dict:
@@ -352,7 +400,12 @@ def listing(*, root: str | Path = ".", tier: int | None = None) -> dict:
     return {
         "tier": tier,
         "statements": [
-            {"narrative": s.narrative, "line": s.line, "sentence": s.sentence, "shape": s.shape(type_of)}
+            {
+                "narrative": s.narrative,
+                "line": s.line,
+                "sentence": s.sentence,
+                "shape": s.shape(type_of),
+            }
             for s in shown
         ],
         "paths": [
@@ -367,19 +420,28 @@ def listing(*, root: str | Path = ".", tier: int | None = None) -> dict:
 
 def lines(d: dict) -> list[str]:
     """The listing as text."""
-    out = [f"{len(d['statements'])} statements" + (f", read at tier {d['tier']}" if d["tier"] else "")]
+    out = [
+        f"{len(d['statements'])} statements" + (f", read at tier {d['tier']}" if d["tier"] else "")
+    ]
     out += ["", "By shape:"] + [f"  {n:4d}  {shape}" for shape, n in d["shapes"].items()]
     out += ["", "Paths, most stated first:"]
     out += [f"  {len(p['narratives']):4d}  {p['sentence']}" for p in d["paths"]]
     if d["outside"]:
-        out += ["", f"{len(d['outside'])} narratives tell edges in an `Edges told` table and in no statement "
-                    f"({sum(d['outside'].values())} edges)."]
+        out += [
+            "",
+            (
+                f"{len(d['outside'])} narratives tell edges in an `Edges told` table and in no statement "
+                f"({sum(d['outside'].values())} edges)."
+            ),
+        ]
     if d["problems"]:
         out += ["", "Lines that are no statement:"] + ["  " + p for p in d["problems"]]
     return out
 
 
-def record(narrative: str, nodes: list[str], verbs: list[str], note: str = "", *, root: str | Path = ".") -> dict:
+def record(
+    narrative: str, nodes: list[str], verbs: list[str], note: str = "", *, root: str | Path = "."
+) -> dict:
     """Write one statement on a narrative: `nodes` in order, `verbs` between them (an edge type's verb or slug).
 
     The line goes under the narrative's `Statements` heading (made at the end of the page when there is none).
@@ -413,19 +475,35 @@ def record(narrative: str, nodes: list[str], verbs: list[str], note: str = "", *
         return refused(f"`{narrative}` is not one narrative page")
     page = pages[0]
     if page.fields.get("status") == "done":
-        return refused("the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step")
+        return refused(
+            "the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step"
+        )
     missing = [n for n in nodes if type_of(n) is None]
     if missing:
-        return refused("no node page for " + ", ".join(f"`{n}`" for n in missing) + "; stub each with `scat stub`")
+        return refused(
+            "no node page for "
+            + ", ".join(f"`{n}`" for n in missing)
+            + "; stub each with `scat stub`"
+        )
     had, _ = parse(page, type_of)
-    wanted = (tuple(nodes), tuple(next(e.slug for e in TBOX.edge_types.values() if e.verb == w) if w in by_slug.values() else w for w in words))
+    wanted = (
+        tuple(nodes),
+        tuple(
+            next(e.slug for e in TBOX.edge_types.values() if e.verb == w)
+            if w in by_slug.values()
+            else w
+            for w in words
+        ),
+    )
     if any((s.nodes, s.types) == wanted for s in had):
         return {"result": "unchanged", "narrative": narrative, "sentence": sentence}
     item = [f"- {sentence}"] + ([f"  {' '.join(note.split())}"] if note.strip() else [])
     path = Path(root) / page.path
     text = path.read_bytes().decode("utf-8")
     lines_ = text.split("\n")
-    head = len(lines_) - len(page.body.split("\n"))  # the body's first line, as an index into the file's lines
+    head = len(lines_) - len(
+        page.body.split("\n")
+    )  # the body's first line, as an index into the file's lines
     found = section(blank_code(page.body).split("\n"))
     if found is None:
         while lines_ and not lines_[-1].strip():
@@ -443,7 +521,7 @@ def record(narrative: str, nodes: list[str], verbs: list[str], note: str = "", *
     if not any((s.nodes, s.types) == wanted for s in after):
         mine = [p.what for p in problems if p.what not in {q.what for q in parse(page, type_of)[1]}]
         out = refused("; ".join(mine) or "the line would be no statement")
-        jumps = [(a, b) for a, b in zip(nodes, nodes[1:]) if jump(type_of(a), type_of(b))]
+        jumps = [(a, b) for a, b in itertools.pairwise(nodes) if jump(type_of(a), type_of(b))]
         if jumps:
             out["bridges"] = {f"{a} / {b}": bridges(a, b, root=root) for a, b in jumps}
         return out
@@ -468,7 +546,10 @@ def remove(narrative: str, n: int, *, root: str | Path = ".") -> dict:
         return {"result": "refused", "why": f"`{narrative}` is not one narrative page"}
     page = pages[0]
     if page.fields.get("status") == "done":
-        return {"result": "refused", "why": "the narrative is `done`; changing it is the coder's step"}
+        return {
+            "result": "refused",
+            "why": "the narrative is `done`; changing it is the coder's step",
+        }
     found = [s for s in parse(page, type_of)[0] if s.n == n]
     if not found:
         return {"result": "refused", "why": f"the narrative has no statement {n}"}

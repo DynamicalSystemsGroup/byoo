@@ -154,8 +154,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "type",
         metavar="TYPE",
-        help="one of: "
-        + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
+        help="one of: " + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
     )
     p.add_argument("from_node", metavar="FROM", help="the name of the node at the first end")
     p.add_argument("to_node", metavar="TO", help="the name of the node at the second end")
@@ -197,7 +196,9 @@ def _parser() -> argparse.ArgumentParser:
         help="the path, node and verb in turn: A VERB B [VERB C ...]; quote a verb of more than one word. "
         "The verbs: " + ", ".join(e.verb for e in TBOX.edge_types.values()),
     )
-    p.add_argument("--note", default="", metavar="TEXT", help="the statement's note (default: none)")
+    p.add_argument(
+        "--note", default="", metavar="TEXT", help="the statement's note (default: none)"
+    )
     p = command(
         "remove-statement",
         "Remove statement N of NARRATIVE, with its note. Statements count from 1 in the order the page lists them. "
@@ -206,6 +207,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     p.add_argument("narrative", metavar="NARRATIVE", help="the narrative that tells the statement")
     p.add_argument("n", type=int, metavar="N", help="the statement's number, from 1")
+    p = command(
+        "set-broader",
+        "Group node page PAGE under the wider node page given by --under, a page of the same type, by writing "
+        "`broader` in PAGE's frontmatter; with --top, make PAGE top-level again. The views read the graph at a "
+        "tier by following `broader`. No narrative changes, and one call undoes it. Refuses a page of another "
+        "type and a loop.",
+        '`scat_tools.set_broader("<page>", "<wider>")`, `scat_tools.set_broader("<page>")`',
+    )
+    p.add_argument("page", metavar="PAGE", help="the node page to group")
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--under", metavar="WIDER", help="the wider node page PAGE sits under")
+    g.add_argument("--top", action="store_true", help="make PAGE top-level: remove its `broader`")
     p = command(
         "merge",
         "Synthesise node page A into node page B, two pages of one type, so there is one node: every link to A in "
@@ -290,8 +303,7 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument(
         "type",
         metavar="TYPE",
-        help="one of: "
-        + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
+        help="one of: " + ", ".join(f"{s} ({e.layers_text})" for s, e in TBOX.edge_types.items()),
     )
     marks(p)
     p = command(
@@ -485,6 +497,8 @@ def run(args: argparse.Namespace):
             return scat_tools.remove_statement(args.narrative, args.n, root=root)
         case "remove-edge":
             return scat_tools.remove_edge(args.from_node, args.to_node, args.told_by, root=root)
+        case "set-broader":
+            return scat_tools.set_broader(args.page, None if args.top else args.under, root=root)
         case "merge":
             return scat_tools.merge(args.a, args.b, plan=args.plan, root=root)
         case "migrate-stakeholder":

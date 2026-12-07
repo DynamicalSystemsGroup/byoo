@@ -70,7 +70,10 @@ def _cap(text: str, limit: int = LIMIT) -> str:
     if len(text) <= limit:
         return text
     cut = text.rfind("\n", 0, limit)
-    return text[: cut if cut > 0 else limit] + "\n\n_The answer was cut here to keep it short. Narrow the question, or ask for the next part with `offset`._"
+    return (
+        text[: cut if cut > 0 else limit]
+        + "\n\n_The answer was cut here to keep it short. Narrow the question, or ask for the next part with `offset`._"
+    )
 
 
 def find_outline(root: Path, given: str | None = None) -> Path | None:
@@ -155,24 +158,42 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         structured_output=False,
         description="Start here. What this vault holds: how many accounts and statements, the four layers and "
         "the widest categories of each with how many accounts reach them, the link words, the sections of the "
-        "report, and the rules for reading. Reads only."
+        "report, and the rules for reading. Reads only.",
     )
     def overview() -> str:
         def run():
             s = _whole()
-            out = [RULES, f"Naming contributors in this vault: {read_mode(root) or 'not declared'}.", "", str(plots.size(s)), ""]
-            out += ["## How the coding works", "", report.ontology_says(), "", "## The widest categories", ""]
+            out = [
+                RULES,
+                f"Naming contributors in this vault: {read_mode(root) or 'not declared'}.",
+                "",
+                str(plots.size(s)),
+                "",
+            ]
+            out += [
+                "## How the coding works",
+                "",
+                report.ontology_says(),
+                "",
+                "## The widest categories",
+                "",
+            ]
             for layer in TBOX.layers:
                 out.append(f"**{layer}**")
                 for t in tiers.forest(layer, root=root):
                     if t["narratives"]:
-                        out.append(f"- `{t['name']}` ({len(t['narratives'])} accounts): {t.get('title') or ''}")
+                        out.append(
+                            f"- `{t['name']}` ({len(t['narratives'])} accounts): {t.get('title') or ''}"
+                        )
                 out.append("")
             o = find_outline(root, outline)
             if o:
                 out += ["## The report", ""]
                 for sec in report.read(o)["sections"]:
-                    out.append(f"- `{sec['id']}`: {sec['title']}" + (f" {sec['question']}" if sec.get("question") else ""))
+                    out.append(
+                        f"- `{sec['id']}`: {sec['title']}"
+                        + (f" {sec['question']}" if sec.get("question") else "")
+                    )
                 out += ["", "Read a section with `report_section`."]
             return "\n".join(out)
 
@@ -182,7 +203,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         structured_output=False,
         description="Look up names. Finds items (stakeholders, concerns, affordances, technologies) and accounts "
         "whose name, title or one-line description contains every word of `text`. `layer` limits it to one "
-        "layer, or to `narrative` for accounts. Returns names to pass to the other tools. Reads only."
+        "layer, or to `narrative` for accounts. Returns names to pass to the other tools. Reads only.",
     )
     def find(text: str, layer: str | None = None, limit: int = 25) -> str:
         def run():
@@ -191,14 +212,21 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             if not words:
                 raise ValueError("give some text to look for")
             hits = []
-            pages = [(n.name, n.type, n.title, n.path) for ns in s.g.nodes.values() for n in ns] if layer != "narrative" else []
+            pages = (
+                [(n.name, n.type, n.title, n.path) for ns in s.g.nodes.values() for n in ns]
+                if layer != "narrative"
+                else []
+            )
             if layer in (None, "narrative"):
                 pages += [(n.name, "narrative", n.title, n.path) for n in s.g.narratives]
             for name, kind, title, path in pages:
                 if layer and kind != layer:
                     continue
                 desc = _front(root / path).get("description", "")
-                hay_name, hay = name.replace("-", " "), f"{name.replace('-', ' ')} {title or ''} {desc}".lower()
+                hay_name, hay = (
+                    name.replace("-", " "),
+                    f"{name.replace('-', ' ')} {title or ''} {desc}".lower(),
+                )
                 if all(w in hay for w in words):
                     hits.append((0 if all(w in hay_name for w in words) else 1, kind, name, desc))
             hits.sort()
@@ -214,7 +242,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         structured_output=False,
         description="One item (a stakeholder, concern, affordance or technology, or a category of them): its "
         "definition, the categories above it, what sits under it, what each account says about it, and the "
-        "items it is linked to with counts. Reads only."
+        "items it is linked to with counts. Reads only.",
     )
     def item(name: str) -> str:
         def run():
@@ -224,13 +252,31 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             chain = s._chains.get(name, (name,))
             kids = sorted(k for k, c in s._chains.items() if len(c) > 1 and c[-2] == name)
             near = scope.neighbourhood(name, root=root)
-            out = [f"# {n.title or name} (`{name}`, {n.type})", "", front.get("description", ""), ""]
-            out.append("Sits under: " + (" > ".join(f"`{c}`" for c in chain[:-1]) or "nothing; it is a widest category"))
+            out = [
+                f"# {n.title or name} (`{name}`, {n.type})",
+                "",
+                front.get("description", ""),
+                "",
+            ]
+            out.append(
+                "Sits under: "
+                + (" > ".join(f"`{c}`" for c in chain[:-1]) or "nothing; it is a widest category")
+            )
             if kids:
-                out.append(f"Under it ({len(kids)}): " + ", ".join(f"`{k}`" for k in kids[:40]) + (" ..." if len(kids) > 40 else ""))
+                out.append(
+                    f"Under it ({len(kids)}): "
+                    + ", ".join(f"`{k}`" for k in kids[:40])
+                    + (" ..." if len(kids) > 40 else "")
+                )
             under = scope.branch(name, root=root) if kids else near
-            out.append(f"Named itself in {len(near.statements)} statements of {len(near.narratives)} accounts"
-                       + (f"; with everything under it, {len(under.statements)} statements of {len(under.narratives)} accounts." if kids else "."))
+            out.append(
+                f"Named itself in {len(near.statements)} statements of {len(near.narratives)} accounts"
+                + (
+                    f"; with everything under it, {len(under.statements)} statements of {len(under.narratives)} accounts."
+                    if kids
+                    else "."
+                )
+            )
             links = collections.Counter()
             for x in near.statements:
                 for a, t, b in x.hops:
@@ -242,7 +288,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             if links:
                 out += ["", "## Linked to", ""] + [f"- {k}: {v}" for k, v in links.most_common(30)]
                 if len(links) > 30:
-                    out.append(f"_{len(links) - 30} more links; see them with `statements` and `through`._")
+                    out.append(
+                        f"_{len(links) - 30} more links; see them with `statements` and `through`._"
+                    )
             body = _body(root / n.path)
             if body:
                 out += ["", "## On its page", "", plots.dress(body)]
@@ -253,7 +301,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
     @mcp.tool(
         structured_output=False,
         description="One account as written: where it comes from, its text, and the statements it was coded "
-        "into, each with the note it rests on. Reads only."
+        "into, each with the note it rests on. Reads only.",
     )
     def account(name: str) -> str:
         def run():
@@ -261,7 +309,10 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             n = _narrative(s, name)
             front = _front(root / n.path)
             head = [f"# {front.get('title') or name} (`{name}`)", "", front.get("description", "")]
-            head += [", ".join(f"{k}: {front[k]}" for k in ("kind", "claim_type") if front.get(k)), ""]
+            head += [
+                ", ".join(f"{k}: {front[k]}" for k in ("kind", "claim_type") if front.get(k)),
+                "",
+            ]
             return "\n".join(head) + _numbered(plots.dress(_body(root / n.path)))
 
         return _say(run)
@@ -272,7 +323,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         "`through` (an item the statement names), `under` (a category: anything under it), `narrative` (one "
         "account), `link` (a link word such as `threatens` or `is addressed by`), `sense` (`for` or `against`), "
         "`imputed` (true: the coder supplied something; false: told in the words), `text` (words the sentence "
-        "or its note contains). `offset` and `limit` page through a long list. Reads only."
+        "or its note contains). `offset` and `limit` page through a long list. Reads only.",
     )
     def statements(
         through: str | None = None,
@@ -289,18 +340,41 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             s = _whole()
             if narrative:
                 _narrative(s, narrative)
-            said = [f"{k} {v}" for k, v in (("through", through), ("under", under), ("in", narrative), ("link", link),
-                                            ("sense", sense), ("imputed", imputed), ("text", text)) if v is not None]
-            s = s.where(through=through, under=under, narrative=narrative, verb=link, sense=sense, imputed=imputed,
-                        label=", ".join(said) or "all statements")
+            said = [
+                f"{k} {v}"
+                for k, v in (
+                    ("through", through),
+                    ("under", under),
+                    ("in", narrative),
+                    ("link", link),
+                    ("sense", sense),
+                    ("imputed", imputed),
+                    ("text", text),
+                )
+                if v is not None
+            ]
+            s = s.where(
+                through=through,
+                under=under,
+                narrative=narrative,
+                verb=link,
+                sense=sense,
+                imputed=imputed,
+                label=", ".join(said) or "all statements",
+            )
             found = s.statements
             if text:
                 words = text.lower().split()
-                found = tuple(x for x in found if all(w in f"{x.sentence} {x.note}".lower() for w in words))
+                found = tuple(
+                    x for x in found if all(w in f"{x.sentence} {x.note}".lower() for w in words)
+                )
             total, start = len(found), max(0, offset)
             page = replace(s, statements=found[start : start + max(1, limit)])
             out = str(plots.listing(page, limit=max(1, limit))).split("\n", 1)[1]
-            return f"**{s.label}**: {total} statements; showing {start + 1} to {min(total, start + max(1, limit))}.\n" + plots.dress(out)
+            return (
+                f"**{s.label}**: {total} statements; showing {start + 1} to {min(total, start + max(1, limit))}.\n"
+                + plots.dress(out)
+            )
 
         return _say(run)
 
@@ -309,38 +383,70 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         if form not in ("csv", "json"):
             raise ValueError("`data` is `csv` or `json`")
         keep = rows
-        while keep and len(report.as_csv(keep) if form == "csv" else report.as_json(keep)) > DATA_LIMIT:
+        while (
+            keep
+            and len(report.as_csv(keep) if form == "csv" else report.as_json(keep)) > DATA_LIMIT
+        ):
             keep = keep[: max(1, len(keep) * 3 // 4)]
         body = report.as_csv(keep) if form == "csv" else report.as_json(keep)
-        note = f"{len(rows)} rows." if len(keep) == len(rows) else (
-            f"The first {len(keep)} of {len(rows)} rows: the rest are too long for a chat. The built "
-            "report holds every row, in its `data` folder."
+        note = (
+            f"{len(rows)} rows."
+            if len(keep) == len(rows)
+            else (
+                f"The first {len(keep)} of {len(rows)} rows: the rest are too long for a chat. The built "
+                "report holds every row, in its `data` folder."
+            )
         )
         return f"{about} {note}\n\n```{form}\n{body}```"
 
-    def _plot(name: str, kind: str, value: str | None, tier: int | None, layer: str | None, picture: bool, data: str | None = None, **opts):
+    def _plot(
+        name: str,
+        kind: str,
+        value: str | None,
+        tier: int | None,
+        layer: str | None,
+        picture: bool,
+        data: str | None = None,
+        **opts,
+    ):
         spec, s = _scope(root, kind, value)
         entry = {"plot": name, "at": tier if tier else "coded"}
         if layer:
             entry["layer"] = layer
         entry |= {k: v for k, v in opts.items() if v is not None}
-        if name == "categories":  # a tree of every item is too tall to read: draw down to one level under `tier`
+        if (
+            name == "categories"
+        ):  # a tree of every item is too tall to read: draw down to one level under `tier`
             entry["depth"] = (tier or 1) + 1
             entry["at"] = "coded"
-        it = report.plan({"sections": [{"id": "q", "title": "q", "scope": spec, "plots": [entry]}]})[0]
+        it = report.plan(
+            {"sections": [{"id": "q", "title": "q", "scope": spec, "plots": [entry]}]}
+        )[0]
         at = s.at(tier if tier and name != "categories" else None)
-        text = "\n\n".join([
-            f"## {it.heading}", report._scope_says(spec, s) + f" Read at: {at.tier_text}.",
-            f"{it.plot.purpose} How to read it: {report.GUIDES[it.name]}", report.facts(it, at),
-        ])
+        text = "\n\n".join(
+            [
+                f"## {it.heading}",
+                report._scope_says(spec, s) + f" Read at: {at.tier_text}.",
+                f"{it.plot.purpose} How to read it: {report.GUIDES[it.name]}",
+                report.facts(it, at),
+            ]
+        )
         if opts_data := (data or "").strip().lower():
-            return _data(report.data(it, at), opts_data, f"{it.heading}. {report._scope_says(spec, s)} Read at: {at.tier_text}."), None
+            return _data(
+                report.data(it, at),
+                opts_data,
+                f"{it.heading}. {report._scope_says(spec, s)} Read at: {at.tier_text}.",
+            ), None
         if not picture or it.name in ("size", "start-and-end", "account", "statements"):
             return _cap(plots.dress(text)), None
         if it.name == "network" and not any(r["drawn"] for r in report.data(it, at)):
-            return _cap(plots.dress("There is nothing to draw here, so no picture was made.\n\n" + text)), None
+            return _cap(
+                plots.dress("There is nothing to draw here, so no picture was made.\n\n" + text)
+            ), None
         args = [at] + ([layer] if it.plot.layer else [])
-        more = {"at_least": opts["at_least"]} if it.name == "network" and opts.get("at_least") else {}
+        more = (
+            {"at_least": opts["at_least"]} if it.name == "network" and opts.get("at_least") else {}
+        )
         if it.name == "categories":
             more = {"depth": entry["depth"]}
         fig = getattr(plots, it.plot.call)(*args, **more)
@@ -357,7 +463,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
-        "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture. `data`: `csv` or `json` gives the plot's rows as data, in place of the description. Reads only."
+        "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture. `data`: `csv` or `json` gives the plot's rows as data, in place of the description. Reads only.",
     )
     def plot(
         plot: str,
@@ -370,7 +476,16 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         at_least: int | None = None,
     ) -> CallToolResult:
         try:
-            text, png = _plot(plot, scope, value, tier, layer, picture, data, at_least=at_least if plot == "network" else None)
+            text, png = _plot(
+                plot,
+                scope,
+                value,
+                tier,
+                layer,
+                picture,
+                data,
+                at_least=at_least if plot == "network" else None,
+            )
         except (ValueError, report.OutlineError, KeyError) as e:
             text, png = f"No answer: {e}. Call `overview` for the scopes, plots and layers.", None
         content = [TextContent(type="text", text=text)]
@@ -383,7 +498,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         description="Follow one item through the layers: every link reached from it, up toward the stakeholders "
         "and down toward the technologies, as counts between items read at `tier` (1 is the widest categories; "
         "leave it out for items as coded, which can be long). For the statements themselves use `statements` "
-        "with `through`. Reads only."
+        "with `through`. Reads only.",
     )
     def follow(name: str, tier: int | None = 1) -> str:
         def run():
@@ -398,7 +513,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         "numbered plot, the author's reading under it and what the author judged was not said. With `plot` (a "
         "number from that list): the numbers that plot was built from, exactly as the report drew it, to hold a "
         "reading against; with `data` (`csv` or `json`) too, those numbers as rows of data. `section` is an id "
-        "from `overview`. Reads only."
+        "from `overview`. Reads only.",
     )
     def report_section(section: str, plot: int | None = None, data: str | None = None) -> str:
         def run():
@@ -408,7 +523,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
             doc = report.read(o)
             sec = next((x for x in doc["sections"] if x["id"] == section), None)
             if sec is None:
-                raise ValueError(f"no section `{section}`; the sections are: {', '.join(x['id'] for x in doc['sections'])}")
+                raise ValueError(
+                    f"no section `{section}`; the sections are: {', '.join(x['id'] for x in doc['sections'])}"
+                )
             items = [i for i in report.plan(doc) if i.section["id"] == section]
             if plot is not None:
                 if not 1 <= plot <= len(items):
@@ -419,12 +536,22 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                     about = f"{sec['title']}: plot {plot}, {it.heading}. {report._scope_says(it.section.get('scope'), s)} Read at: {read_at.title}."
                     return plots.dress(_data(report.data(it, read_at), data.strip().lower(), about))
                 numbers = report.facts(it, read_at)
-                out = [f"# {sec['title']}: plot {plot}, {it.heading}", "", report._scope_says(it.section.get("scope"), s), ""]
+                out = [
+                    f"# {sec['title']}: plot {plot}, {it.heading}",
+                    "",
+                    report._scope_says(it.section.get("scope"), s),
+                    "",
+                ]
                 if read_at.title not in numbers:
                     out += [f"Read at: {read_at.title}.", ""]
                 out.append(numbers)
                 if len(it.slots) > 1:
-                    out += ["", "What the plot leaves out, as the report counted it:", "", report.absent_facts(it, read_at, s)]
+                    out += [
+                        "",
+                        "What the plot leaves out, as the report counted it:",
+                        "",
+                        report.absent_facts(it, read_at, s),
+                    ]
                 return plots.dress("\n".join(out))
             got = report.readings(o)
             out = [f"# {sec['title']}", "", sec.get("question", ""), ""]
@@ -433,7 +560,14 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 for slot in it.slots:
                     r = got.get(slot)
                     if r and r.text.strip():
-                        out += ["What the author judged was not said:" if slot != it.slot else "The author's reading:", "", r.text.strip(), ""]
+                        out += [
+                            "What the author judged was not said:"
+                            if slot != it.slot
+                            else "The author's reading:",
+                            "",
+                            r.text.strip(),
+                            "",
+                        ]
             out.append(
                 "For the numbers behind one of these plots, exactly as the report drew it, call `report_section` "
                 "again with `plot` set to its number."

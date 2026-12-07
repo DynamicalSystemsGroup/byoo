@@ -29,6 +29,7 @@ from scat_tools.graph import Graph, load
 from scat_tools.statements import Statement
 from scat_tools.tbox import TBOX
 
+
 def plural(word: str) -> str:
     """A layer's name for more than one: concerns, technologies."""
     return word[:-1] + "ies" if word.endswith("y") else word + "s"
@@ -76,7 +77,9 @@ class Scope:
         of its own: `at(1, concern=2)` reads concerns at tier 2 and the other layers at tier 1."""
         for x in (tier, *by_layer.values()):
             if x is not None and (not isinstance(x, int) or isinstance(x, bool) or x < 1):
-                raise ValueError("a tier is a whole number from 1 (the widest), or None for as coded")
+                raise ValueError(
+                    "a tier is a whole number from 1 (the widest), or None for as coded"
+                )
         own = tuple((_layer(k), v) for k, v in by_layer.items() if v != tier)
         return replace(self, tier=tier, layer_tiers=own)
 
@@ -131,7 +134,10 @@ class Scope:
             said = {
                 n.name
                 for n in self.g.narratives
-                if cites in (Path(self.g.root) / n.path).read_text(encoding="utf-8").split("## Statements")[0]
+                if cites
+                in (Path(self.g.root) / n.path)
+                .read_text(encoding="utf-8")
+                .split("## Statements")[0]
             }
             tests.append(lambda s: s.narrative in said)
         if verb is not None:
@@ -252,7 +258,9 @@ class Scope:
 
     @property
     def tier_text(self) -> str:
-        said = lambda x: "as coded" if not x else "widest categories" if x == 1 else f"tier-{x} categories"
+        said = lambda x: (
+            "as coded" if not x else "widest categories" if x == 1 else f"tier-{x} categories"
+        )
         own = "; ".join(f"{plural(k)}: {said(v)}" for k, v in self.layer_tiers)
         return said(self.tier) + (f" ({own})" if own else "")
 
@@ -398,7 +406,11 @@ def narratives(
         if x
     )
     return whole(root).where(
-        narrative=names, kind=kind, claim_type=claim_type, cites=cites, label=said or "all narratives"
+        narrative=names,
+        kind=kind,
+        claim_type=claim_type,
+        cites=cites,
+        label=said or "all narratives",
     )
 
 
@@ -427,7 +439,9 @@ def trace(node: str, root: str | Path = ".") -> Scope:
     s._nodes(node)
     layers = list(TBOX.layers)
     start = {n for n, chain in s._chains.items() if node in chain}
-    links: dict[tuple[str, str], list[Statement]] = {}  # (upper node, lower node) -> the one-link statements telling it
+    links: dict[
+        tuple[str, str], list[Statement]
+    ] = {}  # (upper node, lower node) -> the one-link statements telling it
     level: list[Statement] = []  # the links inside one layer
     for x in s.statements:
         for a, t, b in x.hops:
@@ -436,7 +450,9 @@ def trace(node: str, root: str | Path = ".") -> Scope:
                 level.append(Statement(x.narrative, x.n, x.line, (a, b), (t,), x.note))
                 continue
             upper, lower = (a, b) if la < lb else (b, a)
-            links.setdefault((upper, lower), []).append(Statement(x.narrative, x.n, x.line, (a, b), (t,), x.note))
+            links.setdefault((upper, lower), []).append(
+                Statement(x.narrative, x.n, x.line, (a, b), (t,), x.note)
+            )
     kept: set[tuple[str, str]] = set()
     for way in ("down", "up"):
         frontier, seen = set(start), set(start)
@@ -446,9 +462,14 @@ def trace(node: str, root: str | Path = ".") -> Scope:
             frontier = {(k[1] if way == "down" else k[0]) for k in found} - seen
             seen |= frontier
     reached = start | {n for k in kept for n in k}
-    found = [x for k in kept for x in links[k]] + [x for x in level if set(x.nodes) <= reached or set(x.nodes) & start]
+    found = [x for k in kept for x in links[k]] + [
+        x for x in level if set(x.nodes) <= reached or set(x.nodes) & start
+    ]
     atoms = {(x.narrative, x.n, x.nodes, x.types): x for x in found}
-    order = {(n.name, x.n): i for i, (n, x) in enumerate((n, x) for n in s.g.narratives for x in n.statements)}
+    order = {
+        (n.name, x.n): i
+        for i, (n, x) in enumerate((n, x) for n in s.g.narratives for x in n.statements)
+    }
     out = sorted(atoms.values(), key=lambda x: (order.get((x.narrative, x.n), 0), x.nodes))
     return replace(s, statements=tuple(out), label=f"traced from {node}", links=True)
 
