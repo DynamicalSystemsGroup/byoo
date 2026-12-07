@@ -62,14 +62,23 @@ CALLS: list[tuple[str, dict]] = [
     ("overview", {}),
     ("find", {"text": "ethnographers"}),
     ("item", {"name": "ethnographers"}),
-    ("account", {"name": NARRATIVE}),
+    ("narrative", {"name": NARRATIVE}),
     ("statements", {"through": "ethnographers"}),
     ("plot", {"plot": "size"}),
     ("follow", {"name": "ethnographers"}),
     ("report_section", {"section": "summary"}),
 ]
 # The reading tools answer in text, not in a document.
-READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
+READERS = {
+    "overview",
+    "find",
+    "item",
+    "narrative",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+}
 
 
 def _split(text: str) -> tuple[str, str]:

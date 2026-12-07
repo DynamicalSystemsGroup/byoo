@@ -33,7 +33,16 @@ FILE = "lifecycle.toml"
 UNKNOWN = "unknown"
 STAGE_TOOLS = ("which_stage", "set_stage")
 # The reading tools change nothing, so every stage offers them, and so does a vault with no stage recorded.
-READING = ("overview", "find", "item", "account", "statements", "plot", "follow", "report_section")
+READING = (
+    "overview",
+    "find",
+    "item",
+    "narrative",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+)
 _OWN = (
     "The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing "
     f"({prompts.CITE}). "

@@ -28,9 +28,9 @@ sections:
       - {{plot: grid, layer: concern, at: coded, absent: false}}
       - {{plot: categories, layer: concern, depth: 2, at: coded}}
   - id: yard
-    title: One account
+    title: One narrative
     scope: {{narrative: yard-day}}
-    plots: [account, statements, kinds, start-and-end]
+    plots: [narrative, statements, kinds, start-and-end]
   - id: more
     title: The other scopes
     scope: {{branch: handling, label: handling}}
@@ -60,7 +60,7 @@ def test__an_outline_becomes_a_notebook_with_one_empty_slot_per_plot(tmp_path):
             "all.grid.concern.absent",
             "all.grid.concern.2",
             "all.categories.concern",
-            "yard.account",
+            "yard.narrative",
             "yard.statements",
             "yard.kinds",
             "yard.start-and-end",
@@ -131,12 +131,14 @@ def test__building_again_keeps_readings_and_takes_back_what_a_person_typed(tmp_p
         if slot == "all.grid.concern":
             c["source"] = "Typed into an empty slot."
     nb_path.write_text(json.dumps(nb))
-    report._write(p, "yard.account", report.Reading("Written while the notebook was not looking."))
+    report._write(
+        p, "yard.narrative", report.Reading("Written while the notebook was not looking.")
+    )
     p.write_text(p.read_text().replace("      - size\n", "      - size\n      - kinds\n"))
     report.build(p)
     have = report.readings(p)
     assert (
-        have["yard.account"].text == "Written while the notebook was not looking."
+        have["yard.narrative"].text == "Written while the notebook was not looking."
     )  # a stale cell deletes nothing
     assert have["all.network"].text == "A person rewrote this."
     assert have["all.size"].text == "Changed in the notebook."
@@ -316,7 +318,7 @@ def test__the_site_is_myst_pages_with_a_glossary_of_what_they_point_at(tmp_path,
         (folder / "02-yard.md")
         .read_text()
         .rstrip()
-        .endswith("## More\n\nAsk for `yard`: One account.")
+        .endswith("## More\n\nAsk for `yard`: One narrative.")
     )
     (tmp_path / "other").mkdir()
     (tmp_path / "other" / "notes.txt").write_text("mine")

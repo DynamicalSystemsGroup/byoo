@@ -27,7 +27,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   stub, stub links, record a statement, remove a statement (and, where the vault keeps `Edges told` tables, record an
   edge, remove an edge).
 - **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and the
-  reading tools (overview, find, item, account, statements, plot, follow, report section), and report what they return.
+  reading tools (overview, find, item, narrative, statements, plot, follow, report section), and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
 - **A16.** The assistant MAY draft one node page, as text in the reply for the coder to read and edit, from the evidence

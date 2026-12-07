@@ -45,7 +45,7 @@ The loop, one pass, each step handed back to the coder before the next:
    to the next, with a verb between each pair. Wait for the coder's yes to each. Then call record_statement for each statement the coder
    confirmed; it stubs a missing node page when a hop says its layer, and stub makes any other. Where it refuses a hop that skips a layer, show the nodes it
    names and ask the coder what sits between. Never type a statement or a table row by hand (the server offers record_edge only where the vault keeps tables).
-4. Reviewing. Call check on the narrative (neighborhood too) and account, which shows the statements numbered; quote each problem as reported, and say what each call
+4. Reviewing. Call check on the narrative (neighborhood too) and narrative, which shows the statements numbered; quote each problem as reported, and say what each call
    returned. A statement the coder takes back goes with remove_statement, by its number.
 5. Done is the coder's. A passing check is structure, not correctness. The coder sets `done`, in Obsidian, after reading what
    you point at. You cannot, and must not try."""
@@ -65,7 +65,7 @@ REVIEW_BEFORE_DONE = f"""Review a narrative with the coder before they set it to
 Narrative: {{narrative}}
 
 1. Call check with the narrative and neighborhood true, and status for it. Quote every problem as reported.
-2. Call fingerprint with candidates true, and account. Report the statements, the nodes, the edges and the candidates, as returned.
+2. Call fingerprint with candidates true, and narrative. Report the statements, the nodes, the edges and the candidates, as returned.
 3. List what only the coder can judge: does the account match the field notes; are the nodes and edges the right
    reading. The check passing means the structure conforms, not that the narrative is correct. State any doubt
    and hand it back to the coder.

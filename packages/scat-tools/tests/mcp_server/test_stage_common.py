@@ -60,14 +60,23 @@ SAMPLES: dict[str, dict] = {
     "overview": {},
     "find": {"text": "funders"},
     "item": {"name": "funders"},
-    "account": {"name": "funders-meeting"},
+    "narrative": {"name": "funders-meeting"},
     "statements": {},
     "plot": {"plot": "size"},
     "follow": {"name": "borrowers"},
     "report_section": {"section": "summary"},
 }
 # The reading tools answer in text a chat shows as it is, not in a document; their refusals are documents.
-READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
+READERS = {
+    "overview",
+    "find",
+    "item",
+    "narrative",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+}
 
 
 def vault(dest: Path, stage: str | None = "code", cap: int | None = 10) -> Path:

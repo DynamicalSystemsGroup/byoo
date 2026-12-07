@@ -32,7 +32,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   stub, stub links, record a statement, remove a statement (and, where the vault keeps `Edges told` tables, record an
   edge, remove an edge).
 - **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and the
-  reading tools (overview, find, item, account, statements, plot, follow, report section), and report what they return.
+  reading tools (overview, find, item, narrative, statements, plot, follow, report section), and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
 - **A16.** The assistant MAY draft one node page, as text in the reply for the coder to read and edit, from the evidence
@@ -136,7 +136,7 @@ hop skips two layers. The assistant SHALL propose statements in this grammar, an
 has said yes to each (A23): `record_statement` takes the narrative, the `nodes` in order, the `verbs` between them and an
 optional `note`. It makes the page of a node the vault lacks when a hop says its layer; `stub` makes any other. When it
 refuses a hop that skips a layer it names nodes the vault already joins to both ends: show them, and ask the coder what
-sits between. `account` shows a narrative's statements numbered, and `remove_statement` takes one away by its number.
+sits between. `narrative` shows a narrative's statements numbered, and `remove_statement` takes one away by its number.
 Statements come out of the drafted account, after it, never before it, and only what the account says: fewer, shared
 nodes are better (A28).
 
