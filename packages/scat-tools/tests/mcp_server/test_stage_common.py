@@ -22,7 +22,7 @@ STAGES = list(INST["stages"])
 STAGE_TOOLS = list(INST["stage_tools"])
 UNION = sorted({t for s in INST["stages"].values() for t in s["tools"]})
 
-# A valid call of each of the 22 tools on the example vault (with its cap raised, see `vault`).
+# A valid call of each tool on the example vault (with its cap raised, see `vault`).
 SAMPLES: dict[str, dict] = {
     "check": {},
     "status": {},
@@ -35,6 +35,13 @@ SAMPLES: dict[str, dict] = {
         "to_node": "quick-checkout",
         "told_by": ["funders-meeting"],
     },
+    "record_statement": {
+        "narrative": "funders-meeting",
+        "nodes": ["funders", "quick-checkout"],
+        "verbs": ["holds"],
+    },
+    "remove_statement": {"narrative": "funders-meeting", "n": 1},
+    "set_broader": {"page": "funders", "under": "borrowers"},
     "remove_edge": {"from_node": "funders", "to_node": "quick-checkout"},
     "merge": {"a": "funders", "b": "borrowers"},
     "rename": {"a": "funders", "c": "backers"},
@@ -50,7 +57,17 @@ SAMPLES: dict[str, dict] = {
     "recurrence": {},
     "attribution": {},
     "export_edges": {},
+    "overview": {},
+    "find": {"text": "funders"},
+    "item": {"name": "funders"},
+    "account": {"name": "funders-meeting"},
+    "statements": {},
+    "plot": {"plot": "size"},
+    "follow": {"name": "borrowers"},
+    "report_section": {"section": "summary"},
 }
+# The reading tools answer in text a chat shows as it is, not in a document; their refusals are documents.
+READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
 
 
 def vault(dest: Path, stage: str | None = "code", cap: int | None = 10) -> Path:
@@ -94,14 +111,19 @@ def go(vault_root: Path, steps):
 
 
 def call_all(vault_root: Path, calls: list[tuple[str, dict]]) -> list[dict]:
-    """Each call's document, in order. Nothing may set isError."""
+    """Each call's document, in order. Nothing may set isError. A reading tool's answer is text: it comes back
+    as `{"kind": "text", "text": ...}`."""
 
     async def steps(s):
         out = []
         for tool, args in calls:
             res = await s.call_tool(tool, args)
             assert not res.isError, (tool, res.content)
-            out.append(json.loads(res.content[0].text))
+            text = res.content[0].text
+            if tool in READERS and not text.lstrip().startswith("{"):
+                out.append({"kind": "text", "text": text})
+            else:
+                out.append(json.loads(text))
         return out
 
     return go(vault_root, steps)

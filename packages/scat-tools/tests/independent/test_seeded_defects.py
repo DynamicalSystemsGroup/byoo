@@ -704,15 +704,15 @@ def _(v, st):
             E_,
             "link/saturday-volunteers.md",
             "field `node`",
-            "`[[volunteers]]` is not an end of a row of `[[saturday]]`",
+            "`[[volunteers]]` is not a node that `[[saturday]]` tells",
             fix=(
                 "Fix, choose one:",
                 [
                     (
-                        "point `node` at a node that is an end of a row of `saturday`, or record the "
-                        "edge that ends at `volunteers` in `saturday` (`scat record-edge`"
+                        "point `node` at a node that `saturday` tells, or record the "
+                        "statement that names `volunteers` in `saturday` (`scat record-statement`"
                         + (
-                            "; `saturday` is `done` and `record-edge` refuses a `done` narrative, so run "
+                            "; `saturday` is `done` and `record-statement` refuses a `done` narrative, so run "
                             '`scat set-status saturday draft` (REPL: `scat_tools.set_status("saturday", "draft")`) '
                             'first and `scat set-status saturday done` (REPL: `scat_tools.set_status("saturday", "done")`) after'
                             if st == "done"
@@ -721,6 +721,35 @@ def _(v, st):
                         + "), then run the check again"
                     ),
                     "delete the file link/saturday-volunteers.md: a link page is optional, and nothing needs this one",
+                ],
+            ),
+        )
+    ]
+
+
+# ======================================================================================= broader
+@seed("BROADER-reaches-no-page", ALL)
+def _(v, st):
+    v.write(
+        "stakeholder/night-volunteers.md",
+        f'---\ntype: stakeholder\nstatus: {st}\ntitle: "Night volunteers"\ndescription: "D"\n'
+        'broader: "[[ghost]]"\n---\n',
+    )
+    return [
+        Exp(
+            "SCAT-BROADER",
+            E_,
+            "stakeholder/night-volunteers.md",
+            "field `broader`",
+            "`[[ghost]]` reaches no page",
+            fix=(
+                "Fix, choose one:",
+                [
+                    (
+                        'write `broader: "[[<name>]]"` with the name of one stakeholder page that '
+                        "this one is a narrower case of"
+                    ),
+                    "or delete the line `broader`, which makes this a top-level stakeholder",
                 ],
             ),
         )
@@ -1388,6 +1417,104 @@ def _(v, st):
     return []
 
 
+# ======================================================================================= statements
+STATEMENT_VERBS = (
+    "`holds`, `is addressed by`, `is provided by`, `threatens`, `is raised by`, `is undermined by`, "
+    "`reinforces`, `pulls against`"
+)
+PATH = "- [[borrowers]] holds [[quick-checkout]] is addressed by [[self-checkout]]"
+
+
+def _state(v, st, *items):
+    """The base narrative with a `Statements` section in place of its table: item n is on line 12 + n."""
+    text = narrative_text(st)
+    v.write(NF, text[: text.index("## Edges told")] + "## Statements\n\n" + "\n".join(items) + "\n")
+
+
+@seed("STATEMENT-a-path-of-two-hops-is-silent", ALL)
+def _(v, st):
+    _state(v, st, PATH)
+    return []
+
+
+@seed("STATEMENT-a-verb-that-is-no-edge-type", ALL)
+def _(v, st):
+    _state(v, st, PATH, "- [[borrowers]] owns [[quick-checkout]]")
+    return [
+        narr_exp(
+            "STATEMENT",
+            st,
+            where="statement",
+            line=14,
+            col=1,
+            what=(
+                "`owns` (between `borrowers` and `quick-checkout`) is not an edge type; the edge types read "
+                + STATEMENT_VERBS
+            ),
+            fix=(
+                "write the item as a path: page links with an edge type's verb between each pair "
+                f"({STATEMENT_VERBS}), each link a node page, each hop between the node types its verb joins; "
+                "the nodes and the verbs are the coder's"
+            ),
+        )
+    ]
+
+
+@seed("STATEMENT-an-item-with-one-link", ("draft",))
+def _(v, st):
+    _state(v, st, PATH, "- [[borrowers]]")
+    return [
+        narr_exp(
+            "STATEMENT",
+            st,
+            where="statement",
+            line=14,
+            what="a statement names at least two nodes, with an edge type's verb between them",
+        )
+    ]
+
+
+@seed("NARRATIVE-PARTS-two-parts-no-hop-joins", ALL)
+def _(v, st):
+    _state(v, st, PATH, "- [[volunteers]] holds [[safe-handling]]")
+    return [
+        Exp(
+            "SCAT-NARRATIVE-PARTS",
+            W_,
+            NF,
+            "statements",
+            "the statements make 2 parts that no hop joins: statement 1 (`borrowers`, `quick-checkout`, "
+            "`self-checkout`); statement 2 (`volunteers`, `safe-handling`)",
+            line=14,
+            fix=(
+                "Fix, choose one:",
+                [
+                    (
+                        "write the statement that joins them, if the account relates a node of one part to a node "
+                        "of another (often two concerns or two affordances that reinforce or pull against each other)"
+                    ),
+                    (
+                        "or leave the page as it is: a narrative need not be connected, and this warning does not "
+                        "block; nothing to change"
+                    ),
+                ],
+            ),
+        )
+    ]
+
+
+@seed("NARRATIVE-PARTS-a-hop-within-a-layer-joins-them", ("done",))
+def _(v, st):
+    _state(
+        v,
+        st,
+        PATH,
+        "- [[volunteers]] holds [[safe-handling]]",
+        "- [[safe-handling]] pulls against [[quick-checkout]]",
+    )
+    return []
+
+
 # ======================================================================================= table pairs
 def _tbl(name, st, **kw):
     return narr_exp(name, st, **kw)
@@ -1606,7 +1733,7 @@ def _(v, st):
             where="row 1 cell `type`",
             line=15,
             col=19,
-            what="`owns` is not an edge type (holds, is addressed by, is provided by)",
+            what="`owns` is not an edge type (holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)",
             fix=("Fix, choose one:", ["replace `owns` with `holds`", "delete the row"]),
         )
     ]
@@ -1622,7 +1749,7 @@ def _(v, st):
             where="row 1 cell `type`",
             line=15,
             col=24,
-            what="`holdz` is not an edge type (holds, is addressed by, is provided by)",
+            what="`holdz` is not an edge type (holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)",
             fix=("Fix, choose one:", ["replace `holdz` with `holds`", "delete the row"]),
         )
     ]
@@ -1637,7 +1764,7 @@ def _(v, st):
             st,
             where="row 1 cell `type`",
             line=15,
-            what="the value is empty, which is not an edge type (holds, is addressed by, is provided by)",
+            what="the value is empty, which is not an edge type (holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)",
             fix=("Fix, choose one:", ["replace the empty cell with `holds`", "delete the row"]),
         )
     ]
@@ -1652,13 +1779,18 @@ def _(v, st):
             st,
             where="row 1 cell `type`",
             line=15,
-            what="`owns` is not an edge type (holds, is addressed by, is provided by)",
+            what="`owns` is not an edge type (holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)",
             fix=(
                 "Fix, choose one:",
                 [
                     "replace `owns` with `holds`",
                     "replace `owns` with `is addressed by`",
                     "replace `owns` with `is provided by`",
+                    "replace `owns` with `threatens`",
+                    "replace `owns` with `is raised by`",
+                    "replace `owns` with `is undermined by`",
+                    "replace `owns` with `reinforces`",
+                    "replace `owns` with `pulls against`",
                     "delete the row",
                 ],
             ),
@@ -1733,7 +1865,7 @@ def _(v, st):
                 r"^`holds` joins a stakeholder to a concern, but \[\[self-checkout\]\] is an? affordance page$"
             ),
             fix_has=(
-                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows through a node between them",
+                "none of the edge types joins a stakeholder to an affordance: tell it as two rows through a node between them",
                 "delete the row",
             ),
         )

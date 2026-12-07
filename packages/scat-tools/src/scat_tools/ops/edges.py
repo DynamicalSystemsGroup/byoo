@@ -30,7 +30,10 @@ from scat_tools.vault import Page, Vault, _lines, _split
 
 NARRATIVE = TBOX.table_type.slug
 SLUGS = ", ".join(TBOX.edge_types)
-LAYERS = "; ".join(f"{s}: {e.from_type} to {e.to_type}" for s, e in TBOX.edge_types.items())
+LAYERS = "; ".join(
+    f"{s}: {e.from_type} to {e.to_type}" if e.chains else f"{s}: {e.reads}"
+    for s, e in TBOX.edge_types.items()
+)
 
 
 def _names(value: str | Sequence[str] | None) -> list[str]:
@@ -142,12 +145,29 @@ def _ends_refusals(vault: Vault, et, from_: str, to: str) -> tuple[list[Refusal]
             )
         elif found:
             pages[name] = found[0]
-            if found[0].type != layer:
+            if layer is not None and found[0].type != layer:
                 refusals.append(_layer_refusal(vault, et, label, name, found[0], from_, to))
         elif bad := name_refusal(vault, name, f"{label} `{name}`"):
             refusals.append(bad)
+        elif layer is None:
+            refusals.append(
+                Refusal(
+                    f"{label} `{name}`",
+                    f"no page has this name, and `{et.slug}` does not say what type of page it would be",
+                    f"make the page first with `scat stub {name} --type <type>`, then run this again",
+                )
+            )
         else:
             new[name] = layer
+    a, b = pages.get(from_), pages.get(to)
+    if not refusals and a is not None and b is not None and not et.joins(a.type, b.type):
+        refusals.append(
+            Refusal(
+                f"`{from_}` and `{to}`",
+                f"{a.path} is {_what(a)} and {b.path} is {_what(b)}, and `{et.slug}` joins {et.reads}",
+                "give two pages this edge type joins",
+            )
+        )
     return refusals, new
 
 
@@ -182,6 +202,29 @@ def _layer_refusal(
     )
 
 
+def _statements_only(op: str, vault: Vault) -> Result | None:
+    """The refusal of a row operation where the vault tells its edges in statements only (else None)."""
+    if not vault.config.statements_only:
+        return None
+    twin = "record-statement" if op == "record-edge" else "remove-statement"
+    return Result(
+        op,
+        refused=(
+            Refusal(
+                "scat.toml field `edges`",
+                'this vault tells its edges in statements only (`edges = "statements"`), so a row of an '
+                "`Edges told` table tells no edge here and none was written",
+                f"use `scat {twin}`: "
+                + (
+                    "an edge is a statement of two nodes"
+                    if op == "record-edge"
+                    else "remove the statement that tells the edge, by its number in the narrative"
+                ),
+            ),
+        ),
+    )
+
+
 @reports_mode
 def record_edge(
     type: str,
@@ -197,6 +240,8 @@ def record_edge(
     vault, bad = open_vault(op, root)
     if bad:
         return bad
+    if only := _statements_only(op, vault):
+        return only
     et = TBOX.edge_type_named(type) if isinstance(type, str) else None
     if et is None:
         return Result(
@@ -326,6 +371,8 @@ def remove_edge(
     vault, bad = open_vault(op, root)
     if bad:
         return bad
+    if only := _statements_only(op, vault):
+        return only
     refusals: list[Refusal] = []
     pages: list[Page] = []
     for label, name in (("from", from_), ("to", to)):

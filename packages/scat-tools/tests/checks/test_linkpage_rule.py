@@ -70,7 +70,7 @@ def test__scat_linkpage__a_node_no_row_ends_at_is_an_error(make_vault):
     report = report_of(make_vault, {LINK: page(node='"[[briefing]]"')})
     (p,) = report.problems
     assert p.rule == "SCAT-LINKPAGE" and p.where == "field `node`"
-    assert p.what == "`[[briefing]]` is not an end of a row of `[[desk-day]]`"
+    assert p.what == "`[[briefing]]` is not a node that `[[desk-day]]` tells"
 
 
 def test__scat_linkpage__the_delete_option_removes_the_file(make_vault):

@@ -2,9 +2,10 @@
 
 A link page is optional and nothing is checked for its absence: no rule fires on a narrative or a node because it has
 no link page. A page that exists must name one narrative in `narrative` and one node in `node`, each as one link, and
-the node must be an end of a row of that narrative's table.
+the node must be one the narrative tells: named by a statement, or an end of a row of its table.
 """
 
+from scat_tools import statements
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NARRATIVE, NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.text import is_missing
@@ -85,13 +86,13 @@ def link_page(ctx: Ctx, page: Page):
         for row in (reading.table.rows if reading and reading.table else ())
         for t in (row.from_target, row.to_target)
         if t
-    }
+    } | statements.section_links(narrative)
     if node.name not in ends:
         text = (
-            f"point `node` at a node that is an end of a row of `{narrative.name}`, or record the edge "
-            f"that ends at `{node.name}` in `{narrative.name}` (`scat record-edge`"
+            f"point `node` at a node that `{narrative.name}` tells, or record the statement "
+            f"that names `{node.name}` in `{narrative.name}` (`scat record-statement`"
             + (
-                f"; `{narrative.name}` is `done` and `record-edge` refuses a `done` narrative, so run "
+                f"; `{narrative.name}` is `done` and `record-statement` refuses a `done` narrative, so run "
                 f"{fixes.phrase(fixes.set_status(narrative.name, 'draft'))} first and "
                 f"{fixes.phrase(fixes.set_status(narrative.name, 'done'))} after"
                 if ctx.status_of(narrative) == "done"
@@ -104,7 +105,7 @@ def link_page(ctx: Ctx, page: Page):
                 RULE,
                 page.path,
                 "field `node`",
-                f"`[[{node.name}]]` is not an end of a row of `[[{narrative.name}]]`",
+                f"`[[{node.name}]]` is not a node that `[[{narrative.name}]]` tells",
                 _fix(page, text),
                 pos=ctx.pos(page, "node"),
                 on="node",

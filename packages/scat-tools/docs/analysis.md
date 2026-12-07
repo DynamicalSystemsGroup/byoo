@@ -40,7 +40,7 @@ Two more views serve the node pages, and are the coder's in the synthesise stage
 
 ## The notebook
 
-The vault template holds `analysis.ipynb` at its root. It shows each view with a short paragraph and exports the three edge tables. `uv sync` has installed what it needs. Run it from your vault folder, in Terminal:
+The vault template holds `analysis.ipynb` at its root. It shows each view with a short paragraph and exports the edge tables. `uv sync` has installed what it needs. Run it from your vault folder, in Terminal:
 
 ```text
 uv run jupyter lab analysis.ipynb

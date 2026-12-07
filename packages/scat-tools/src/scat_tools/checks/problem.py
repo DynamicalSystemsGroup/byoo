@@ -22,6 +22,7 @@ SEVERITY = {
     "SCAT-ATTR": BY_STATUS,
     "SCAT-LINK-DANGLING-BODY": "error",
     "SCAT-LINKPAGE": "error",
+    "SCAT-BROADER": "error",
     "SCAT-CAP": "warning",
     "SCAT-MODE-CONFIG": "error",
     "SCAT-CAP-CONFIG": "error",
@@ -36,6 +37,8 @@ SEVERITY = {
     "SCAT-END-NOPAGE": BY_STATUS,
     "SCAT-END-NOTNODE": BY_STATUS,
     "SCAT-LINK-NOTINTABLE": BY_STATUS,
+    "SCAT-STATEMENT": BY_STATUS,
+    "SCAT-NARRATIVE-PARTS": "warning",
 }
 
 

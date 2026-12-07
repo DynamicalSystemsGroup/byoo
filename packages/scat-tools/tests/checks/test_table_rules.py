@@ -24,7 +24,7 @@ from helpers import (
 
 STATUSES = pytest.mark.parametrize("status", ["stub", "draft", "done"])
 F = DESK + ":"
-VERBS = "(holds, is addressed by, is provided by)"
+VERBS = "(holds, is addressed by, is provided by, threatens, is raised by, is undermined by, reinforces, pulls against)"
 DELETE = "delete the row"
 
 
@@ -322,7 +322,7 @@ def test__scat_table_type__a_stakeholder_and_a_concern_give_the_verb_of_that_typ
 
 
 @STATUSES
-def test__scat_table_type__a_near_match_among_the_six_spellings(make_vault, status):
+def test__scat_table_type__a_near_match_among_the_spellings(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | addresed-by | [[safe-handling]] | |"),
@@ -362,7 +362,7 @@ def test__scat_table_type__an_empty_cell_takes_the_whole_row_line(make_vault, st
 
 
 @STATUSES
-def test__scat_table_type__ends_that_fit_no_type_offer_the_three_verbs(make_vault, status):
+def test__scat_table_type__ends_that_fit_no_type_offer_every_verb(make_vault, status):
     seeded(
         make_vault,
         with_rows(status, "| [[staff]] | owns | [[self-checkout]] | |"),
@@ -372,6 +372,11 @@ def test__scat_table_type__ends_that_fit_no_type_offer_the_three_verbs(make_vaul
                 "replace `owns` with `holds`",
                 "replace `owns` with `is addressed by`",
                 "replace `owns` with `is provided by`",
+                "replace `owns` with `threatens`",
+                "replace `owns` with `is raised by`",
+                "replace `owns` with `is undermined by`",
+                "replace `owns` with `reinforces`",
+                "replace `owns` with `pulls against`",
                 DELETE,
             ),
         ),
@@ -379,13 +384,18 @@ def test__scat_table_type__ends_that_fit_no_type_offer_the_three_verbs(make_vaul
 
 
 @STATUSES
-def test__scat_table_type__a_row_of_two_unresolved_ends_offers_the_three_verbs(make_vault, status):
+def test__scat_table_type__a_row_of_two_unresolved_ends_offers_every_verb(make_vault, status):
     r = report_of(make_vault, with_rows(status, "| [[ghost]] | owns | [[nowhere]] | |"))
     types = [p for p in r.problems if p.rule.endswith("TABLE-TYPE")]
     assert [o.text for o in types[0].fix_data.options] == [
         "replace `owns` with `holds`",
         "replace `owns` with `is addressed by`",
         "replace `owns` with `is provided by`",
+        "replace `owns` with `threatens`",
+        "replace `owns` with `is raised by`",
+        "replace `owns` with `is undermined by`",
+        "replace `owns` with `reinforces`",
+        "replace `owns` with `pulls against`",
         DELETE,
     ]
     # the row's ends are still checked by the end rules; its layers are not judged
@@ -475,7 +485,7 @@ def test__scat_table_layers__layers_that_are_not_neighbours_have_no_exact_fix(ma
                 "`holds` joins a stakeholder to a concern, but [[self-checkout]] is an affordance page",
             ),
             *choose(
-                "none of the three edge types joins a stakeholder to an affordance: tell it as two rows "
+                "none of the edge types joins a stakeholder to an affordance: tell it as two rows "
                 "through a node between them",
                 DELETE,
             ),

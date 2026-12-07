@@ -5,6 +5,7 @@ import re
 import tomllib
 
 from scat_tools.checks import fixes
+from scat_tools.checks.broader import top_level
 from scat_tools.checks.ctx import Ctx, vault_rule
 from scat_tools.fix import FixOption
 from scat_tools.vault import ATTRIBUTION_KEY, CAP_KEY, CAP_LAYERS, MODES, cap_field
@@ -164,8 +165,11 @@ def cap(ctx: Ctx):
     """A layer with more pages than its cap: one warning for each such layer, never an error."""
     out = []
     for layer in CAP_LAYERS:
-        cap_value, pages = ctx.vault.config.caps.get(layer), ctx.by_type[layer]
+        # a cap counts top-level nodes: a node with a `broader` node is already clustered under it
+        every = ctx.by_type[layer]
+        cap_value, pages = ctx.vault.config.caps.get(layer), top_level(ctx, every)
         n = len(pages)
+        top = "top-level " if n < len(every) else ""
         if cap_value is None or n <= cap_value:
             continue
         names = ", ".join(sorted(p.name for p in pages))
@@ -198,7 +202,7 @@ def cap(ctx: Ctx):
             ]
         )
         what = (
-            f"the vault holds {n} {layer} pages, over the cap of {cap_value}: {names}. A cap is an "
+            f"the vault holds {n} {top}{layer} pages, over the cap of {cap_value}: {names}. A cap is an "
             "upper bound and a planning figure, not a target: fewer nodes is better, and nobody adds "
             "nodes to reach a cap"
         )

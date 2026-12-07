@@ -45,7 +45,8 @@ scat:Stakeholder a owl:Class ;
     skos:closeMatch <https://sebokwiki.org/wiki/Stakeholder_(glossary)> ;
     scat:key "stakeholder" ;
     scat:pageDescription "One page per stakeholder: who the stakeholder is, in its own terms. The concerns it holds are told by narratives." ;
-    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description .
+    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
+    scat:optionalField scat:field-broader .
 
 scat:Concern a owl:Class ;
     rdfs:subClassOf skos:Concept ;
@@ -54,7 +55,8 @@ scat:Concern a owl:Class ;
     skos:closeMatch <http://www.iso-architecture.org/ieee-1471/cm/> ;
     scat:key "concern" ;
     scat:pageDescription "One page per concern: what the interest is. Who holds it and what addresses it are told by narratives." ;
-    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description .
+    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
+    scat:optionalField scat:field-broader .
 
 scat:Affordance a owl:Class ;
     rdfs:subClassOf skos:Concept ;
@@ -64,7 +66,8 @@ scat:Affordance a owl:Class ;
     rdfs:seeAlso <https://www.w3.org/2019/wot/td#InteractionAffordance> ;
     scat:key "affordance" ;
     scat:pageDescription "One page per affordance: what is offered. The technologies that provide it are told by narratives." ;
-    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description .
+    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
+    scat:optionalField scat:field-broader .
 
 scat:Technology a owl:Class ;
     rdfs:subClassOf skos:Concept ;
@@ -73,7 +76,8 @@ scat:Technology a owl:Class ;
     skos:closeMatch <https://sebokwiki.org/wiki/System_Element_(glossary)> ;
     scat:key "technology" ;
     scat:pageDescription "One page per technology: what the part is." ;
-    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description .
+    scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
+    scat:optionalField scat:field-broader .
 
 ##############################################################################
 # The three edge types. Each joins two nodes in neighbouring layers,
@@ -83,7 +87,7 @@ scat:Technology a owl:Class ;
 
 scat:EdgeType a owl:Class ;
     rdfs:label "Edge type" ;
-    skos:definition "One of the three types of edge. Its rdfs:label is the plain word for it; scat:slug is its spelling in the command line and the API; scat:verb is the verb a row's type cell may hold; scat:endpointOrder gives the node types of its from end and its to end, in that order." .
+    skos:definition "One of the types of edge. Its rdfs:label is the plain word for it; scat:slug is its spelling in the command line and the API; scat:verb is the verb a row's type cell may hold; scat:endpointOrder gives the node types of its from end and its to end, in that order; an edge type that may join more than one pair of node types has one such list for each pair." .
 
 scat:Heldby a owl:ObjectProperty, scat:EdgeType ;
     rdfs:label "holds" ;
@@ -112,17 +116,78 @@ scat:ProvidedBy a owl:ObjectProperty, scat:EdgeType ;
     scat:verb "is provided by" ;
     scat:endpointOrder ( scat:Affordance scat:Technology ) .
 
+scat:ConflictEdgeType a owl:Class ;
+    rdfs:subClassOf scat:EdgeType ;
+    rdfs:label "Conflict edge type" ;
+    skos:definition "An edge type that tells a relation against, not in favour. There are four relations, each with one edge type in favour and one against, read in the same order between the same ends; the one against names the one in favour by scat:opposes. Three relations run between neighbouring layers, one bipartite graph each, and chain the four node types: holds and threatens, is addressed by and is raised by, is provided by and is undermined by. The fourth joins two nodes of one layer and has no direction: reinforces and pulls against. So every relation is signed, and no layer and no pair of layers is added." .
+
+scat:Reinforces a owl:ObjectProperty, owl:SymmetricProperty, scat:EdgeType ;
+    rdfs:label "reinforces" ;
+    skos:definition "Pairs two nodes of one node type that work in the same direction, as a narrative tells it: two concerns where serving one serves the other, two stakeholders who act together, two affordances or two technologies where having one strengthens the other. The opposite sense of pulls against. It is told only where the narrative says it: two nodes that share a neighbour in the next layer are already joined through it, and that alone is no such edge. It is not dependency: that one thing is built on or needs another is not told by it. It has no direction: the pair (a, b) is the pair (b, a). The two nodes differ. At most one edge per pair." ;
+    scat:slug "reinforces" ;
+    scat:verb "reinforces" ;
+    scat:endpointOrder ( scat:Stakeholder scat:Stakeholder ) ,
+                       ( scat:Concern scat:Concern ) ,
+                       ( scat:Affordance scat:Affordance ) ,
+                       ( scat:Technology scat:Technology ) .
+
+scat:PullsAgainst a owl:ObjectProperty, owl:SymmetricProperty, scat:EdgeType, scat:ConflictEdgeType ;
+    rdfs:label "pulls against" ;
+    skos:definition "Pairs two nodes of one node type that are in tension, as a narrative tells it: two concerns where serving one costs the other, two stakeholders at odds, two affordances that cannot both be had, two technologies where one defeats or shuts out the other. It has no direction: the pair (a, b) is the pair (b, a). The two nodes differ. At most one edge per pair." ;
+    scat:slug "pulls-against" ;
+    scat:verb "pulls against" ;
+    scat:opposes scat:Reinforces ;
+    scat:endpointOrder ( scat:Stakeholder scat:Stakeholder ) ,
+                       ( scat:Concern scat:Concern ) ,
+                       ( scat:Affordance scat:Affordance ) ,
+                       ( scat:Technology scat:Technology ) .
+
+scat:RaisedBy a owl:ObjectProperty, scat:EdgeType, scat:ConflictEdgeType ;
+    rdfs:label "is raised by" ;
+    rdfs:domain scat:Concern ;
+    rdfs:range scat:Affordance ;
+    skos:definition "Pairs a concern with an affordance that creates or worsens it, as a narrative tells it: the opposite sense of the affordance addressing the concern. A concern is about what is done, so the pair is with an affordance, never with a technology. Many-to-many. Read the pair as (concern, affordance). At most one edge per pair." ;
+    scat:slug "raised-by" ;
+    scat:verb "is raised by" ;
+    scat:opposes scat:Addresses ;
+    scat:endpointOrder ( scat:Concern scat:Affordance ) .
+
+scat:Threatens a owl:ObjectProperty, scat:EdgeType, scat:ConflictEdgeType ;
+    rdfs:label "threatens" ;
+    rdfs:domain scat:Stakeholder ;
+    rdfs:range scat:Concern ;
+    skos:definition "Pairs a stakeholder with a concern that the stakeholder works against, as a narrative tells it: the stakeholder is who the concern is held against, the party whose acts or interests put at risk what the concern is about. The opposite sense of holds. A stakeholder who only dismisses a concern does not threaten it; say that in the note of a row. Many-to-many. Read the pair as (stakeholder, concern). At most one edge per pair." ;
+    scat:slug "threatens" ;
+    scat:verb "threatens" ;
+    scat:opposes scat:Heldby ;
+    scat:endpointOrder ( scat:Stakeholder scat:Concern ) .
+
+scat:UnderminedBy a owl:ObjectProperty, scat:EdgeType, scat:ConflictEdgeType ;
+    rdfs:label "is undermined by" ;
+    rdfs:domain scat:Affordance ;
+    rdfs:range scat:Technology ;
+    skos:definition "Pairs an affordance with a technology that undermines or degrades it where it is introduced, as a narrative tells it: the opposite sense of the technology providing the affordance. Many-to-many. Read the pair as (affordance, technology). At most one edge per pair." ;
+    scat:slug "undermined-by" ;
+    scat:verb "is undermined by" ;
+    scat:opposes scat:ProvidedBy ;
+    scat:endpointOrder ( scat:Affordance scat:Technology ) .
+
 ##############################################################################
 # The narrative and the contributor (the two page types that are not nodes)
 ##############################################################################
 
 scat:Narrative a owl:Class ;
     rdfs:label "Narrative" ;
-    skos:definition "One account drawn from the field notes, on one page: the account in the page body with links where names appear and a table of the edges it tells. Usually a scenario (people doing things over time) or an architecture (how parts are put together into tools that offer affordances), sometimes neither." ;
+    skos:definition "One account drawn from the field notes, on one page: the account in the page body with links where names appear, and the statements it tells, each a path of edges. The edges a narrative tells are its subgraph of the knowledge graph: the union of its statements. Usually a scenario (people doing things over time) or an architecture (how parts are put together into tools that offer affordances), sometimes neither. A table under the heading Edges told, one row for each edge, is the older way to tell an edge and is still read." ;
     scat:key "narrative" ;
     scat:pageDescription "A narrative: the account in the page body, with links where names appear, and under the heading Edges told a table with one row for each edge the account tells." ;
     scat:requiredField scat:field-type, scat:field-status, scat:field-title, scat:field-description ;
     scat:optionalField scat:field-claim_type, scat:field-kind, scat:field-attributed_to .
+
+scat:Statement a owl:Class ;
+    rdfs:label "Statement" ;
+    skos:definition "A path one narrative tells, written as one sentence: a chain of nodes with an edge type between each pair, read from, type, to (stakeholder holds concern is addressed by affordance is provided by technology, or any part of that, in either sense, with pulls against where the narrative tells it). It is how a narrative tells its edges: each hop of a statement tells one edge, an edge is written once, and an edge that stands alone is a statement of one hop. A statement may start and end at any layer. A concern needs no named holder: a statement may start at a concern, and such statements are expected in architectures. A statement is connected; a narrative need not be, though its statements are expected to make one connected subgraph once hops within a layer are counted. It is no page. Containment: a narrative is a subgraph, the union of its statements; a statement is a path; a path is made of edges; an edge joins two nodes. A narrative writes its statements as list items under the heading Statements; indented lines under an item are its note." ;
+    scat:heading "Statements" .
 
 scat:Contributor a owl:Class ;
     rdfs:label "Contributor" ;
@@ -181,6 +246,12 @@ scat:field-attributed_to a scat:Field ;
     skos:definition "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here." ;
     scat:key "attributed_to" ; scat:targetType "contributor" .
 
+scat:field-broader a scat:Field ;
+    rdfs:label "broader" ;
+    skos:definition "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity." ;
+    skos:closeMatch skos:broader ;
+    scat:key "broader" .
+
 scat:field-narrative a scat:Field ;
     rdfs:label "narrative" ;
     skos:definition "On a link page: the narrative the page is about, as one link to a narrative page in text (`\"[[name]]\"`). The field is a link and not an edge." ;
@@ -235,6 +306,20 @@ scat:optionalField a owl:AnnotationProperty ;
 
 scat:endpointOrder a owl:AnnotationProperty ;
     skos:definition "Stated on an edge type: an RDF list of two node types, the type of the from end and then the type of the to end. A tool that names or fills an edge's ends takes the order from here." .
+
+scat:heading a owl:AnnotationProperty ;
+    skos:definition "On scat:Statement: the heading of the section of a narrative's body where its statements are written, one list item each." .
+
+scat:pathNodes a owl:ObjectProperty ;
+    rdfs:domain scat:Statement ;
+    skos:definition "The nodes of a statement's path, as an RDF list, in the order the sentence names them." .
+
+scat:pathEdgeTypes a owl:ObjectProperty ;
+    rdfs:domain scat:Statement ;
+    skos:definition "The edge type of each hop of a statement's path, as an RDF list: the n-th is the edge type between the n-th node and the next." .
+
+scat:opposes a owl:AnnotationProperty ;
+    skos:definition "On an edge type that tells the sense against: the edge type between the same ends that tells the sense in favour." .
 
 scat:verb a owl:AnnotationProperty ;
     skos:definition "On an edge type: the verb that reads between its two ends, and that a row's type cell may hold in place of the slug." .

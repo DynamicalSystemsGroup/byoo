@@ -24,16 +24,19 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   field notes the coder gave it.
 - **A2.** The assistant MAY propose which nodes and links an account names, as a list the coder confirms or changes.
 - **A3.** The assistant MAY call the tool's operations: check, status, set status to `stub` or `draft` (never `done`: A7),
-  stub, stub links, record an edge, remove an edge.
-- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and report what they return.
+  stub, stub links, record a statement, remove a statement (and, where the vault keeps `Edges told` tables, record an
+  edge, remove an edge).
+- **A4.** The assistant MAY call the view calls (fingerprint, edges, layered, trace, evidence, review, recurrence) and the
+  reading tools (overview, find, item, account, statements, plot, follow, report section), and report what they return.
 - **A5.** The assistant SHOULD explain a problem and the fix the tool offers for it.
 - **A6.** The assistant MAY propose edits for the coder to apply, in the form the tool's fix gives them or as plain text.
 - **A16.** The assistant MAY draft one node page, as text in the reply for the coder to read and edit, from the evidence
   view, across the narratives that link the node and citing them.
 - **A18.** The assistant MAY show a merge or a rename plan: call `merge` or `rename` with plan true, or `where_used`,
   and report what they return, for the coder to read.
-- **A21.** The assistant SHOULD say where a note the coder wants to keep goes, in the slot that fits. In the row's
-  `note` cell goes one short fact about that edge, when the row is recorded (`record_edge` takes `note`). A
+- **A21.** The assistant SHOULD say where a note the coder wants to keep goes, in the slot that fits. On the line
+  under a statement goes one short fact about it, when the statement is recorded (`record_statement` takes `note`; in a
+  table, the row's `note` cell, and `record_edge` takes `note`). A
   relationship annotation, a body line with a link, goes in one of two pages of one type that pull against each
   other. A link page (`link_page`) holds what one narrative says of one node that no other account does; the coder
   writes in it. Every slot is optional: the assistant SHALL NOT ask the coder for a note, and no check fires for an
@@ -45,7 +48,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
 - **A8.** The assistant SHALL NOT write a narrative's text through the tool. The text reaches the vault by the coder's paste, download or edit.
 - **A17.** The assistant SHALL NOT write a node page's body through the tool. The text reaches the vault by the coder's paste or edit.
 - **A19.** The assistant SHALL NOT apply a merge, a rename or a split. The coder runs `scat merge A B` or `scat rename A C` after reading the plan.
-- **A9.** The assistant SHALL NOT hand-write a row of an "Edges told" table. It records an edge with the tool's operation.
+- **A9.** The assistant SHALL NOT hand-write a statement, or a row of an "Edges told" table. It records it with the tool's operation.
 - **A10.** The assistant SHALL NOT resolve doubt about an interpretation. It SHALL state the doubt and hand it back to the
   coder.
 - **A11.** The assistant SHALL NOT claim a narrative is correct because the check passed. The check tests structure only.
@@ -73,7 +76,7 @@ expected, unless the assistant has a reason it can state. MAY: allowed, never re
   earlier result as if it were current, or say it wrote, saved or recorded what no call returned as `created` or `changed`.
 - **A25.** The assistant SHALL draft an account in the template's narrative form, take its facts from the field notes the
   coder gave it and from nothing else, and write only links that resolve to pages of the vault. It SHALL NOT tell the coder
-  to hand-write a table row (A9).
+  to hand-write a statement or a table row (A9).
 - **A26.** The assistant SHALL move the stage only when the person has said so, and a stage move is the person's call: where
   the client can show a question, the server asks the person itself, bound to the call, and the assistant relays the
   answer as returned. A decline, a cancel or no answer means no move, and the assistant does not call again for it. Where

@@ -8,12 +8,14 @@ vault scope, and at the other two when a node page is in the set. `check_page_at
 
 from scat_tools.checks import (  # noqa: F401  (register the rules)
     attribution,
+    broader,
     completeness,
     dangling,
     ends,
     frontmatter,
     linkpage,
     noedges,
+    statement,
     table,
     vaultwide,
 )

@@ -1,5 +1,6 @@
 """WP18-R1: every MCP tool returns the same data as the tool's own call, over a real HTTP server with a key."""
 
+import asyncio
 import re
 from pathlib import Path
 
@@ -14,6 +15,9 @@ TOOLS = {
     "set_status",
     "stub",
     "stub_links",
+    "set_broader",
+    "record_statement",
+    "remove_statement",
     "record_edge",
     "remove_edge",
     "merge",
@@ -30,8 +34,18 @@ TOOLS = {
     "recurrence",
     "attribution",
     "export_edges",
+    "overview",
+    "find",
+    "item",
+    "account",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
 }
 
+# The reading tools answer in text and have no call of the tool's own to compare with.
+READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
 STAGE_TOOLS = {"which_stage", "set_stage"}  # the stage layer's two tools, tested in test_stage_*.py
 
 
@@ -85,6 +99,16 @@ def test_the_reference_page_states_the_number_of_tools(url):
         "twenty-two",
         "twenty-three",
         "twenty-four",
+        "twenty-five",
+        "twenty-six",
+        "twenty-seven",
+        "twenty-eight",
+        "twenty-nine",
+        "thirty",
+        "thirty-one",
+        "thirty-two",
+        "thirty-three",
+        "thirty-four",
     ]
     page = (Path(__file__).parents[2] / "docs" / "reference" / "mcp.md").read_text("utf-8")
     said = re.search(r"^(\w[\w-]*) tools\.", page, re.MULTILINE)
@@ -226,6 +250,29 @@ SEQUENCE = [
         ),
     ),
     (
+        "set_broader",
+        {"page": "funders", "under": "borrowers"},
+        lambda r: scat_tools.set_broader("funders", "borrowers", root=r),
+    ),
+    ("set_broader", {"page": "funders"}, lambda r: scat_tools.set_broader("funders", root=r)),
+    (
+        "record_statement",
+        {
+            "narrative": "funders-meeting",
+            "nodes": ["funders", "stated-concern"],
+            "verbs": ["holds"],
+            "note": "from the call",
+        },
+        lambda r: scat_tools.record_statement(
+            "funders-meeting", ["funders", "stated-concern"], ["holds"], "from the call", root=r
+        ),
+    ),
+    (
+        "remove_statement",
+        {"narrative": "funders-meeting", "n": 1},
+        lambda r: scat_tools.remove_statement("funders-meeting", 1, root=r),
+    ),
+    (
         "remove_edge",
         {"from_node": "funders", "to_node": "new-concern"},
         lambda r: scat_tools.remove_edge("funders", "new-concern", None, root=r),
@@ -277,8 +324,42 @@ def test_every_tool_returns_the_data_of_the_tools_own_call(url, vaults):
         want = own_call(own).to_dict()
         assert got == want, (tool, args)
         seen.add(tool)
-    assert seen == TOOLS
+    assert seen == TOOLS - READERS
     assert snapshot(served) == snapshot(own)
+
+
+def test_the_reading_tools_answer_as_the_readers_server_does_and_write_nothing(tmp_path):
+    from mcp.shared.memory import create_connected_server_and_client_session as connected
+
+    from scat_tools.mcp_server import reader, server
+
+    assert set(reader.TOOLS) == READERS
+    vault = copy_vault(tmp_path / "v", stage="validate")
+    before = snapshot(vault)
+    calls = [
+        ("overview", {}),
+        ("find", {"text": "funders"}),
+        ("item", {"name": "funders"}),
+        ("account", {"name": "funders-meeting"}),
+        ("statements", {"narrative": "funders-meeting"}),
+        ("plot", {"plot": "size"}),
+        ("follow", {"name": "borrowers"}),
+        ("report_section", {"section": "summary"}),
+    ]
+
+    async def answers(mcp):
+        async with connected(mcp._mcp_server) as s:
+            out = []
+            for tool, args in calls:
+                res = await s.call_tool(tool, args)
+                assert not res.isError, (tool, res.content)
+                out.append(res.content[0].text)
+            return out
+
+    coder = asyncio.run(answers(server.build(vault)))
+    assert coder == asyncio.run(answers(reader.build(vault)))
+    assert all(text.strip() and not text.lstrip().startswith("{") for text in coder)
+    assert snapshot(vault) == before
 
 
 def test_a_refusal_is_a_result_not_an_error(url):

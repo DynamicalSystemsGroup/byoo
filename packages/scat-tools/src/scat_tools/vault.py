@@ -115,6 +115,9 @@ class VaultConfig:
         None  # "key-missing" or "bad-value"; None when usable, or no file
     )
     attribution_detail: str | None = None  # the value as TOML shows it (bad-value)
+    statements_only: bool = (
+        False  # `edges = "statements"`: a row of an `Edges told` table tells no edge here
+    )
 
 
 @dataclass(frozen=True)
@@ -352,6 +355,7 @@ def _read_config(root: Path) -> VaultConfig:
         folder = DEFAULT_TEMPLATES_FOLDER
     folder = folder.strip("/ ")
     mode: dict[str, Any] = {
+        "statements_only": data.get("edges") == "statements",
         "attribution": None,
         "attribution_problem": None,
         "attribution_detail": None,
@@ -387,6 +391,14 @@ def read_mode(root: str | Path) -> str | None:
         return _read_config(Path(root)).attribution
     except OSError:
         return None
+
+
+def read_statements_only(root: str | Path) -> bool:
+    """Whether the vault tells its edges in statements only (`edges = "statements"`). Reads only `scat.toml`."""
+    try:
+        return _read_config(Path(root)).statements_only
+    except OSError:
+        return False
 
 
 def read_vault(root: str | Path) -> Vault:

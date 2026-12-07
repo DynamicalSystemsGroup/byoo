@@ -215,13 +215,15 @@ def test_the_cli_takes_each_filter_and_repeats_it(marked, capsys):
 
 def test_no_code_branches_on_a_mark_but_the_value_check_and_the_filter():
     """R7: a narrative's mark is read in the graph (to hold it), checked against its value set (frontmatter), listed
-    as an index column and compared in the filter (marks.py); nowhere else is it read."""
+    as an index column and compared in the filter (marks.py), and printed as a label beside a narrative's name in
+    one plot (plots.py); nowhere else is it read."""
     src = Path(scat_tools.__file__).parent
     allowed = {
         "marks.py",
         "graph.py",
         "frontmatter.py",
         "index.py",
+        "plots.py",
     }  # the cli only passes the option on
     reads = re.compile(
         r"(?<!args)\.claim_type\b|\b(?:nar|narr|narrative|n|x|item|entry|t)\.kind\b|fields\.get\([\"'](?:kind|claim_type)"

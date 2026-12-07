@@ -28,7 +28,7 @@ def applet_launcher_lines():
     ]
 
 
-def test_the_launcher_accepts_the_seven_verbs():
+def test_the_launcher_accepts_the_eight_verbs():
     assert accepted_verbs() == {
         "start",
         "stop",
@@ -37,6 +37,7 @@ def test_the_launcher_accepts_the_seven_verbs():
         "copy-address",
         "change-vault",
         "reset-key",
+        "set-stage",
     }
 
 

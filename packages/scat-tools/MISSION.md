@@ -336,8 +336,8 @@ matters without claiming to be exhaustive. No particular project's choices appea
   it should not be linked. Coding is incremental: stub, fill in, stub further, fill in again, breadth first for some
   people and depth first for others. The tool makes each step's mismatches visible with a fix: a warning while a
   narrative is a draft, an error once it is `done`.
-- **G18. A project lifecycle.** A SCAT project moves through six stages: plan, capture, code, synthesise, analyse and
-  report. Each stage names its work, what it needs, what it may produce and who decides each move out of it; the stage
+- **G18. A project lifecycle.** A SCAT project moves through seven stages: plan, capture, code, synthesise, analyse,
+  report and validate. Each stage names its work, what it needs, what it may produce and who decides each move out of it; the stage
   is recorded in the vault, and every path (the CLI, the MCP server, the IDE) respects it at the same strength. A
   stage is a project's state; a page's status (stub, draft, done) is a different, smaller state machine. The lifecycle
   is the scaffolding that breaks the work into simple pieces and keeps an assistant's behaviour stable, and every

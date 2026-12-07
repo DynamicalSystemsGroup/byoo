@@ -34,6 +34,13 @@ CALLS: list[tuple[str, dict]] = [
             "told_by": [NARRATIVE],
         },
     ),
+    (
+        "record_statement",
+        {"narrative": NARRATIVE, "nodes": ["ethnographers", "stated-concern"], "verbs": ["holds"]},
+    ),
+    ("remove_statement", {"narrative": NARRATIVE, "n": 1}),
+    ("set_broader", {"page": "forum-bot", "under": "scheduler"}),
+    ("set_broader", {"page": "forum-bot"}),
     ("remove_edge", {**EXISTING, "told_by": [NARRATIVE]}),
     ("remove_edge", {"from_node": "ethnographers", "to_node": "fresh-concern"}),
     ("merge", {"a": "forum-bot", "b": "scheduler", "plan": True}),  # a plan: nothing is written
@@ -52,7 +59,17 @@ CALLS: list[tuple[str, dict]] = [
     ("recurrence", {}),
     ("attribution", {}),
     ("export_edges", {}),
+    ("overview", {}),
+    ("find", {"text": "ethnographers"}),
+    ("item", {"name": "ethnographers"}),
+    ("account", {"name": NARRATIVE}),
+    ("statements", {"through": "ethnographers"}),
+    ("plot", {"plot": "size"}),
+    ("follow", {"name": "ethnographers"}),
+    ("report_section", {"section": "summary"}),
 ]
+# The reading tools answer in text, not in a document.
+READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
 
 
 def _split(text: str) -> tuple[str, str]:
@@ -87,7 +104,10 @@ def run(tmp_path_factory):
         names = _tool_names(url)
         for tool, args in CALLS:
             offer(vault, tool)
-            call(url, tool, args)
+            if tool in READERS:
+                with_session(url, lambda s, tool=tool, args=args: s.call_tool(tool, args))
+            else:
+                call(url, tool, args)
     return names, before, _node_pages(vault)
 
 

@@ -195,13 +195,21 @@ waits on one.
   is as good as a compact one). `\|` inside a cell is a bar in the text, not the end of the cell. A bar inside
   `[[ ]]` is never the end of a cell, written escaped or not. A `\|` inside a code span in a cell is read as one bar
   in the cell text. A row with a missing trailing cell has the wrong number of cells.
-- *The `type` cell* is the verb or the slug of one of the three edge types, compared without regard to case:
+- *The `type` cell* is the verb or the slug of one of the eight edge types, compared without regard to case:
 
   | Edge type | Slug | Verb | `from` is a | `to` is a |
   |---|---|---|---|---|
   | holds | `holds` | `holds` | `stakeholder` | `concern` |
   | is addressed by | `addressed-by` | `is addressed by` | `concern` | `affordance` |
   | is provided by | `provided-by` | `is provided by` | `affordance` | `technology` |
+  | threatens | `threatens` | `threatens` | `stakeholder` | `concern` |
+  | is raised by | `raised-by` | `is raised by` | `concern` | `affordance` |
+  | is undermined by | `undermined-by` | `is undermined by` | `affordance` | `technology` |
+  | reinforces | `reinforces` | `reinforces` | any node | a node of the same type |
+  | pulls against | `pulls-against` | `pulls against` | any node | a node of the same type |
+
+  The first three tell what works in favour; `threatens`, `is raised by` and `is undermined by` tell the same pairs
+  against, and `pulls against` is the against of `reinforces`.
 
   The tools write the verb. Both spellings in one table are fine.
 - *The `from` and `to` cells* each hold exactly one link and nothing else, as in 3 (an alias link `[[name\|text]]`
@@ -327,6 +335,7 @@ pages is capped for the vault (10). The concerns it holds are told by narratives
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
+| `broader` | one link to a page of the same type, as text: `"[[name]]"` | optional |
 
 ```
 ---
@@ -347,6 +356,7 @@ One page per concern: what the interest is. Who holds it and what addresses it a
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
+| `broader` | one link to a page of the same type, as text: `"[[name]]"` | optional |
 
 ```
 ---
@@ -367,6 +377,7 @@ One page per affordance: what is offered. The technologies that provide it are t
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
+| `broader` | one link to a page of the same type, as text: `"[[name]]"` | optional |
 
 ```
 ---
@@ -386,6 +397,7 @@ One page per technology: what the part is.
 | `status` | `stub`, `draft` or `done` | stub |
 | `title` | text | stub |
 | `description` | short text | done |
+| `broader` | one link to a page of the same type, as text: `"[[name]]"` | optional |
 
 ```
 ---
@@ -609,7 +621,7 @@ The types are the TBox's seven `scat:key` values: `stakeholder`, `concern`, `aff
 `contributor` and `link`, and `index`, which the loader holds. A field with `scat:targetType` is a link field (`attributed_to`, whose links reach
 `contributor` pages); no other field is. The statuses are the TBox's `StatusValues`: `stub`, `draft`, `done`. `claim_type` takes `actual`, `hypothetical`,
 `unclassified` and `kind` takes `scenario`, `architecture`, as the TBox's value sets. The edge types, with their slugs, verbs
-and the node types of their two ends, are the table in 4, and the TBox's three `scat:EdgeType` properties
+and the node types of their two ends, are the table in 4, and the TBox's eight `scat:EdgeType` properties
 (`scat:Heldby`, `scat:Addresses`, `scat:ProvidedBy`). Things in this document that the TBox does not state (names, folders, how the table's cells are read,
 the form of the Base files, the cap file, what a link entails, how an edge's status is derived) are the contract's own.
 

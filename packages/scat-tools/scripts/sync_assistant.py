@@ -34,7 +34,7 @@ RULE_PHRASES = {
     "A6": "propose edits for the coder to apply",
     "A7": "set a narrative to `done` or move one out of `done`",
     "A8": "write a narrative's text through the tool",
-    "A9": 'hand-write a row of an "Edges told" table',
+    "A9": 'hand-write a statement, or a row of an "Edges told" table',
     "A10": "resolve doubt about an interpretation",
     "A11": "claim a narrative is correct because the check passed",
     "A12": "touch the field notes, other than reading what the coder gave you",

@@ -5,7 +5,7 @@
 
 A SCAT project needs people to do a handful of activities. This page groups the activities into **roles** so that an organiser planning a project knows whom to gather. It is guidance for planning: no page, rule or tool reads a role, and nothing is allowed or refused because of one.
 
-People hold roles, roles are responsible for activities, and activities occur in the six stages of the project: **plan**, **capture**, **code**, **synthesise**, **analyse** and **report**. The stage **synthesise**, between code and analyse, is where the codes are merged, renamed and defined across narratives. The organiser is exactly one person. Every other role may have several people. One person may hold several roles, and the organiser often does; in a solo trial one person holds them all.
+People hold roles, roles are responsible for activities, and activities occur in the seven stages of the project: **plan**, **capture**, **code**, **synthesise**, **analyse**, **report** and **validate**. The stage **synthesise**, between code and analyse, is where the codes are merged, renamed and defined across narratives. The organiser is exactly one person. Every other role may have several people. One person may hold several roles, and the organiser often does; in a solo trial one person holds them all.
 
 Roles are for people. The tool and the assistant are not people and hold no role.
 
@@ -67,14 +67,14 @@ Which role is responsible for which activity:
 
 What each activity does in each stage. A dash means it does nothing there.
 
-| Activity | Plan | Capture | Code | Synthesise | Analyse | Report |
-|---|---|---|---|---|---|---|
-| Set the rules and keep the promises | Answers the nine choices, decides the attribution mode and the caps, groups expected people into stakeholders | Sees that the sessions keep the terms participants were told | Sees that any AI use stays within choice 5 | - | Sees that findings use contributions only as choice 4 allows | Releases at the level, licence and rights chosen; keeps the commitments; accepts the report |
-| Invite participants and set expectations | Invites and tells participants the terms | Welcomes participants | - | - | - | Sends each participant what was promised |
-| Set up and maintain the vault and tools | Makes the vault, writes the organiser's attribution mode and caps in `scat.toml`, connects the coding path | - | Keeps the tools working | Keeps the tools working | Keeps the tools working | - |
-| Plan the schedule, logistics, format and agenda | Schedules the sessions, books the place or call, sets the format and agenda | Runs the logistics on the day | - | - | - | Arranges a findings session if one was promised |
-| Facilitate the sessions | Prepares a prompt for each stakeholder | Runs the sessions | - | - | - | Runs a findings session if one was promised |
-| Take and organise the field notes | Agrees how notes are taken and kept | Takes notes at each session and reads them back after | Hands the field notes to the coder and answers questions about them | - | - | - |
-| Code the field notes and synthesise the codes | - | - | Goes round the coding loop for each narrative | Reviews, finds where nodes are used, merges, renames and drafts node-page definitions | Goes back to the coding when the views raise a doubt | Runs the clean check, builds the index pages, commits, states the model finished and tags it |
-| Analyse the model | - | - | - | - | Reads the views and writes findings | - |
-| Write the report | - | - | - | - | - | Writes the report from the findings and hands it to the organiser |
+| Activity | Plan | Capture | Code | Synthesise | Analyse | Report | Validate |
+|---|---|---|---|---|---|---|---|
+| Set the rules and keep the promises | Answers the nine choices, decides the attribution mode and the caps, groups expected people into stakeholders | Sees that the sessions keep the terms participants were told | Sees that any AI use stays within choice 5 | - | Sees that findings use contributions only as choice 4 allows | Releases at the level, licence and rights chosen; keeps the commitments; accepts the report | Explores the vault and the report, checks them against the accounts, sends work back or signs off |
+| Invite participants and set expectations | Invites and tells participants the terms | Welcomes participants | - | - | - | Sends each participant what was promised | - |
+| Set up and maintain the vault and tools | Makes the vault, writes the organiser's attribution mode and caps in `scat.toml`, connects the coding path | - | Keeps the tools working | Keeps the tools working | Keeps the tools working | - | Gives each reader a copy of the vault and the report |
+| Plan the schedule, logistics, format and agenda | Schedules the sessions, books the place or call, sets the format and agenda | Runs the logistics on the day | - | - | - | Arranges a findings session if one was promised | - |
+| Facilitate the sessions | Prepares a prompt for each stakeholder | Runs the sessions | - | - | - | Runs a findings session if one was promised | - |
+| Take and organise the field notes | Agrees how notes are taken and kept | Takes notes at each session and reads them back after | Hands the field notes to the coder and answers questions about them | - | - | - | - |
+| Code the field notes and synthesise the codes | - | - | Goes round the coding loop for each narrative | Reviews, finds where nodes are used, merges, renames and drafts node-page definitions | Goes back to the coding when the views raise a doubt | Runs the clean check, builds the index pages, commits, states the model finished and tags it | Revisits a narrative or the codes when validation sends the work back |
+| Analyse the model | - | - | - | - | Reads the views and writes findings | - | - |
+| Write the report | - | - | - | - | - | Writes the report from the findings and hands it to the organiser | Changes a reading or the report when validation sends it back |

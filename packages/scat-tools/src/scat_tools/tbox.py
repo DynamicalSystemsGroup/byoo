@@ -77,13 +77,69 @@ class EdgeType:
     label: str  # the plain word (rdfs:label)
     slug: str  # its spelling in the command line and the API
     verb: str  # the verb a row's type cell may hold
-    from_type: str  # slug of the node type at the first end
-    to_type: str  # slug of the node type at the second end
+    ends: tuple[
+        tuple[str, str], ...
+    ]  # the pairs of node types it may join: (from end, to end), by slug
     definition: str
+    conflict: bool = (
+        False  # a conflict edge type (scat:ConflictEdgeType): no link of the chain of layers
+    )
+    opposes: str | None = (
+        None  # the slug of the edge type whose sense this one inverts (scat:opposes)
+    )
+
+    @property
+    def sense(self) -> str:
+        """`for` (in favour) or `against`: every relation has one edge type of each sense."""
+        return "against" if self.conflict else "for"
 
     @property
     def spellings(self) -> tuple[str, str]:
         return (self.verb, self.slug)
+
+    @property
+    def from_type(self) -> str | None:
+        """The node type at the first end, when every pair agrees on it; else None (the type does not fix it)."""
+        found = {a for a, _ in self.ends}
+        return next(iter(found)) if len(found) == 1 else None
+
+    @property
+    def to_type(self) -> str | None:
+        """The node type at the second end, when every pair agrees on it; else None."""
+        found = {b for _, b in self.ends}
+        return next(iter(found)) if len(found) == 1 else None
+
+    @property
+    def chains(self) -> bool:
+        """One of the edge types that chain the layers: in favour, between two neighbouring layers."""
+        return not self.conflict and not self.within_layer
+
+    @property
+    def within_layer(self) -> bool:
+        """Both ends are one node type: the edge joins two nodes of a layer and has no direction."""
+        return all(a == b for a, b in self.ends)
+
+    def joins(self, from_type: str | None, to_type: str | None) -> bool:
+        return (from_type, to_type) in self.ends
+
+    @property
+    def reads(self) -> str:
+        """What it joins, in words: `a stakeholder to a concern`."""
+
+        def a(word: str) -> str:
+            return f"an {word}" if word[:1] in "aeiou" else f"a {word}"
+
+        if self.within_layer:
+            return "two pages of one node type"
+        tos = [b for _, b in self.ends]
+        return f"{a(self.ends[0][0])} to " + " or ".join(a(b) for b in tos)
+
+    @property
+    def layers_text(self) -> str:
+        """The ends as the command line names them: `stakeholder then concern`."""
+        if self.within_layer:
+            return "two nodes of one type"
+        return f"{self.ends[0][0]} then " + " or ".join(b for _, b in self.ends)
 
 
 @dataclass(frozen=True)
@@ -135,11 +191,7 @@ class TBox:
 
     def edge_type_between(self, from_type: str, to_type: str) -> EdgeType | None:
         return next(
-            (
-                e
-                for e in self.edge_types.values()
-                if (e.from_type, e.to_type) == (from_type, to_type)
-            ),
+            (e for e in self.edge_types.values() if e.joins(from_type, to_type)),
             None,
         )
 
@@ -172,25 +224,47 @@ def _table() -> TableSpec:
     return TableSpec(TABLE_HEADING, tuple(Column(name, holds) for name, holds in TABLE_COLUMNS))
 
 
+NODE_ORDER = (
+    "stakeholder",
+    "concern",
+    "affordance",
+    "technology",
+)  # only to list an edge type's pairs in a fixed order
+
+
 def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
     key_of = {c: _text(g, c, SCAT.key) for c in g.subjects(SCAT.key, None)}
     found = []
     for e in g.subjects(RDF.type, SCAT.EdgeType):
         if e == SCAT.EdgeType:
             continue
-        first, second = (key_of[n] for n in Collection(g, g.value(e, SCAT.endpointOrder)))
+        order = {t: i for i, t in enumerate(NODE_ORDER)}
+        ends = sorted(
+            (
+                tuple(key_of[n] for n in Collection(g, lst))
+                for lst in g.objects(e, SCAT.endpointOrder)
+            ),
+            key=lambda pair: tuple(order.get(t, len(order)) for t in pair),
+        )
         found.append(
             EdgeType(
                 name=str(e).removeprefix(str(SCAT)),
                 label=str(g.value(e, RDFS.label)),
                 slug=_text(g, e, SCAT.slug),
                 verb=_text(g, e, SCAT.verb),
-                from_type=first,
-                to_type=second,
+                ends=tuple(ends),
+                conflict=(e, RDF.type, SCAT.ConflictEdgeType) in g,
+                opposes=_text(g, g.value(e, SCAT.opposes), SCAT.slug)
+                if g.value(e, SCAT.opposes)
+                else None,
                 definition=_text(g, e, SKOS.definition),
             )
         )
-    # layer order: the edge types chain the node types, the one that is never a `to` comes first
+    # layer order: the edge types chain the node types, the one that is never a `to` comes first.
+    # An edge type whose two ends are one node type joins nodes within a layer: it is no link of the chain,
+    # and comes after the chain's edge types.
+    rest = [e for e in found if not e.chains]
+    found = [e for e in found if e.chains]
     by_from = {e.from_type: e for e in found}
     tos = {e.to_type for e in found}
     layers: list[str] = []
@@ -203,7 +277,15 @@ def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
             ordered.append(by_from[t])
             t = by_from[t].to_type
             layers.append(t)
-    return {e.slug: e for e in ordered}, tuple(layers)
+    # after the chain: the edge types against it, in the chain's order; then the ones within a layer, the one in
+    # favour first
+    place = {e.slug: i for i, e in enumerate(ordered)}
+    against = sorted(
+        (e for e in rest if not e.within_layer),
+        key=lambda e: (place.get(e.opposes, len(place)), e.slug),
+    )
+    within = sorted((e for e in rest if e.within_layer), key=lambda e: (e.conflict, e.slug))
+    return {e.slug: e for e in ordered + against + within}, tuple(layers)
 
 
 def parse(g: Graph) -> TBox:

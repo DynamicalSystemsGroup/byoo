@@ -25,14 +25,17 @@ WRITERS = {
     "set_status",
     "stub",
     "stub_links",
+    "record_statement",
+    "remove_statement",
     "record_edge",
     "remove_edge",
+    "set_broader",
     "merge",
     "rename",
     "link_page",
 }
-NO_EDIT_STAGES = {"capture", "analyse", "report"}
-STAGES = ["plan", "capture", "code", "synthesise", "analyse", "report"]
+NO_EDIT_STAGES = {"capture", "analyse", "report", "validate"}
+STAGES = ["plan", "capture", "code", "synthesise", "analyse", "report", "validate"]
 GLOSSARY = ROOT / "GLOSSARY.md"
 TERMS = ROOT / "docs" / "reference" / "terms.md"
 # The backward moves WP29-G2 requires: Analyse to Code, and Code to Plan (L7, on the organiser's word).
@@ -49,11 +52,15 @@ MOVES = {
     ("synthesise", "code"): ("L14", "person", "coder"),
     ("analyse", "synthesise"): ("L15", "person", "coder"),
     ("analyse", "code"): ("L6", "person", "coder"),
+    ("validate", "synthesise"): ("L19", "person", "coder"),
 }
 SYNTHESISE_TOOLS = {
     "check",
     "status",
     "set_status",
+    "stub",
+    "set_broader",
+    "remove_statement",
     "remove_edge",
     "merge",
     "rename",
@@ -68,7 +75,7 @@ SYNTHESISE_TOOLS = {
     "evidence",
     "recurrence",
 }
-# Prose that must not survive in any file a person reads (the model has six stages).
+# Prose that must not survive in any file a person reads (the model has seven stages).
 FIVE = re.compile(r"\b(five|5)[- ]stages?\b|stages? (one|1) to (five|5)", re.IGNORECASE)
 READ_BY_PEOPLE = ("docs", "contracts", "src", "skills", "README.md", "GLOSSARY.md", "glossary.yml")
 
@@ -270,7 +277,9 @@ def test_synthesise_offers_the_consolidating_tools_and_the_views_and_code_and_an
     assert {"draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"} <= set(
         stages["synthesise"]["prompts"]
     )
-    assert all("index" in stages[s]["tools"] for s in stages)  # index is offered in every stage
+    # index is offered in every stage that may change the vault; validate changes nothing
+    assert all("index" in stages[s]["tools"] for s in stages if s != "validate")
+    assert "index" not in stages["validate"]["tools"]
     for gone in ("merge", "rename", "where_used"):
         assert gone not in stages["code"]["tools"], gone
     for gone in ("draft-a-node-page", "fill-in-node-pages", "look-for-duplicates"):
@@ -287,6 +296,8 @@ def test_synthesise_offers_the_consolidating_tools_and_the_views_and_code_and_an
         "rename",
         "stub",
         "stub_links",
+        "record_statement",
+        "remove_statement",
         "record_edge",
         "remove_edge",
         "set_status",

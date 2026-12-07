@@ -25,6 +25,9 @@ property copyAddrItem : missing value
 property copyKeyItem : missing value
 property resetItem : missing value
 property changeItem : missing value
+property stageItem : missing value
+property stageMenu : missing value
+property stagePath : ""
 property stopItem : missing value
 property ticks : 0
 property alerted : false
@@ -96,6 +99,7 @@ on run
 	set stateDir to my envOf("SCATLAB_HOME")
 	if stateDir is "" then set stateDir to (POSIX path of (path to application support folder from user domain)) & "SCATLAB"
 	set uiPath to stateDir & "/ui"
+	set stagePath to stateDir & "/stage"
 
 	current application's NSApplication's sharedApplication()
 	set sItem to current application's NSStatusBar's systemStatusBar()'s statusItemWithLength:(current application's NSVariableStatusItemLength)
@@ -110,6 +114,15 @@ on run
 	set copyKeyItem to my addAction("Copy key", "copyKey:")
 	set resetItem to my addAction("Reset key", "resetKey:")
 	set changeItem to my addAction("Change vault", "changeVault:")
+	-- The project's stage: shown, and set by choosing one. Nothing needs it set; it is there for the person who wants to.
+	set stageItem to theMenu's addItemWithTitle:"Stage" action:(missing value) keyEquivalent:""
+	set stageMenu to current application's NSMenu's alloc()'s initWithTitle:"Stage"
+	stageMenu's setAutoenablesItems:false
+	repeat with s in {"plan", "capture", "code", "synthesise", "analyse", "report", "validate"}
+		set mi to stageMenu's addItemWithTitle:(s as text) action:"setStage:" keyEquivalent:""
+		mi's setTarget:me
+	end repeat
+	stageItem's setSubmenu:stageMenu
 	set stopItem to my addAction("Stop", "stopIt:")
 	sItem's setMenu:theMenu
 	my render("starting", "", "", "")
@@ -140,7 +153,27 @@ on render(theState, theVault, theAddr, theProb)
 	copyAddrItem's setEnabled:(theState is "running")
 	copyKeyItem's setEnabled:(theState is "running")
 	resetItem's setEnabled:(theState is "running")
-	set dump to theState & "|" & theVault & "|" & theAddr & "|" & theProb
+	stageItem's setEnabled:(theState is "running")
+	set theStage to ""
+	if theState is "running" then
+		try
+			set theStage to do shell script "cat " & quoted form of stagePath
+		end try
+	end if
+	if theStage is "" then
+		stageItem's setTitle:"Stage"
+	else
+		stageItem's setTitle:("Stage: " & theStage)
+	end if
+	repeat with i from 0 to ((stageMenu's numberOfItems()) as integer) - 1
+		set mi to stageMenu's itemAtIndex:i
+		if (mi's title() as text) is theStage then
+			mi's setState:1
+		else
+			mi's setState:0
+		end if
+	end repeat
+	set dump to theState & "|" & theVault & "|" & theAddr & "|" & theProb & "|" & theStage
 	if dump is not lastDump then
 		set lastDump to dump
 		my logline("menu (dot " & theState & "):")
@@ -193,6 +226,15 @@ on resetKey_(sender)
 		do shell script launcher & " reset-key > /dev/null 2>&1 &"
 	end try
 end resetKey_
+
+on setStage_(sender)
+	-- the stage chosen goes to the launcher by a file in the state folder, never as an argument; the launcher
+	-- takes it only if it is one of the seven names
+	try
+		do shell script "printf '%s' " & quoted form of ((sender's title()) as text) & " > " & quoted form of (stagePath & ".want")
+		do shell script launcher & " set-stage > /dev/null 2>&1"
+	end try
+end setStage_
 
 on changeVault_(sender)
 	try

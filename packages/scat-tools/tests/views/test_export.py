@@ -25,7 +25,10 @@ The edges of type `holds`, from stakeholder to concern, as the narratives tell t
 | farmers | water | dry; wet | stub |
 | towns | cost | split | draft |
 """
-NAMES = [f"{s}.{x}" for s in ("holds", "addressed-by", "provided-by") for x in ("csv", "md")]
+SLUGS = (
+    "holds", "addressed-by", "provided-by", "threatens", "raised-by", "undermined-by", "reinforces", "pulls-against",
+)  # fmt: skip
+NAMES = [f"{s}.{x}" for s in SLUGS for x in ("csv", "md")]
 
 
 def test_the_files_are_what_a_hand_computation_gives(vault, tmp_path):
@@ -60,7 +63,7 @@ def test_repeating_changes_nothing(vault, tmp_path):
     before = tree_hash(out)
     r = scat_tools.export_edges(out, root=vault)
     assert r.created == () and r.changed == ()
-    assert len(r.unchanged) == 6
+    assert len(r.unchanged) == 16
     assert tree_hash(out) == before  # not rewritten: the modification times stand
 
 
@@ -71,7 +74,7 @@ def test_a_file_is_rewritten_only_when_its_content_differs(vault, tmp_path):
     r = scat_tools.export_edges(out, root=vault)
     assert [Path(p).name for p in r.changed] == ["holds.csv"]
     assert (out / "holds.csv").read_text(encoding="utf-8") == HOLDS_CSV
-    assert len(r.unchanged) == 5
+    assert len(r.unchanged) == 15
 
 
 def test_a_new_edge_changes_only_its_tables(vault, tmp_path):
@@ -119,7 +122,7 @@ def test_an_export_inside_the_vault_changes_neither_check_nor_the_graph(vault):
     check = str(scat_tools.check(root=vault))
     before = scat_tools.load(vault)
     r = scat_tools.export_edges(vault / "tables", root=vault)
-    assert r.ok and len(r.created) == 6
+    assert r.ok and len(r.created) == 16
     assert str(scat_tools.check(root=vault)) == check
     after = scat_tools.load(vault)
     assert {t: [n.name for n in ns] for t, ns in after.nodes.items()} == {

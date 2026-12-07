@@ -31,7 +31,7 @@ def test_descriptions_come_from_the_ttl_but_the_indexs():
 def test_required_and_optional_fields():
     concern = TBOX.page_types["concern"]
     assert [f.key for f in concern.required] == ["description", "status", "title", "type"]
-    assert concern.optional == ()
+    assert [f.key for f in concern.optional] == ["broader"]
     narrative = TBOX.page_types["narrative"]
     assert [f.key for f in narrative.required] == ["description", "status", "title", "type"]
     assert [f.key for f in narrative.optional] == ["attributed_to", "claim_type", "kind"]
@@ -68,8 +68,34 @@ def test_edge_types_with_slug_verb_and_ends():
         "holds": ("holds", "stakeholder", "concern", "holds"),
         "addressed-by": ("is addressed by", "concern", "affordance", "is addressed by"),
         "provided-by": ("is provided by", "affordance", "technology", "is provided by"),
+        "threatens": ("threatens", "stakeholder", "concern", "threatens"),
+        "raised-by": ("is raised by", "concern", "affordance", "is raised by"),
+        "undermined-by": ("is undermined by", "affordance", "technology", "is undermined by"),
+        "reinforces": (
+            "reinforces",
+            None,
+            None,
+            "reinforces",
+        ),  # within a layer: no one type at an end
+        "pulls-against": ("pulls against", None, None, "pulls against"),
     }
-    assert list(TBOX.edge_types) == ["holds", "addressed-by", "provided-by"]  # in layer order
+    # in layer order: the chain, then the types against it, then the two within a layer
+    assert list(TBOX.edge_types) == [
+        "holds", "addressed-by", "provided-by", "threatens", "raised-by", "undermined-by", "reinforces", "pulls-against",
+    ]  # fmt: skip
+    assert [s for s, e in TBOX.edge_types.items() if e.chains] == [
+        "holds",
+        "addressed-by",
+        "provided-by",
+    ]
+    assert {s: e.opposes for s, e in TBOX.edge_types.items() if e.conflict} == {
+        "threatens": "holds",
+        "raised-by": "addressed-by",
+        "undermined-by": "provided-by",
+        "pulls-against": "reinforces",
+    }
+    within = tuple((t, t) for t in ("stakeholder", "concern", "affordance", "technology"))
+    assert TBOX.edge_types["reinforces"].ends == TBOX.edge_types["pulls-against"].ends == within
     assert TBOX.layers == ("stakeholder", "concern", "affordance", "technology")
     assert TBOX.edge_type_named("IS  addressed by") is None  # a spelling is exact but for case
     assert TBOX.edge_type_named("Is Addressed By").slug == "addressed-by"

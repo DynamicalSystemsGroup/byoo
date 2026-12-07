@@ -52,7 +52,7 @@ def test_a_node_no_row_of_the_narrative_ends_at_is_refused(vault):
     )
     before = tree(vault)
     r = scat_tools.link_page(nar, other, root=vault)
-    assert not r.ok and "not an end of a row" in str(r)
+    assert not r.ok and "is not a node that" in str(r)
     assert tree(vault) == before
 
 

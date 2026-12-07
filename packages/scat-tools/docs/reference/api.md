@@ -314,7 +314,7 @@ As data:
 which_stage(*, root=".")
 ```
 
-Returns the project's stage, kept in `lifecycle.toml` at the vault's root: its name, who set it, its work, its tools and each move out of it, with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. With no usable `lifecycle.toml` the stage is `unknown`, and the result lists the six stages. CLI twin: [`scat which-stage`](cli.md#scat-which-stage).
+Returns the project's stage, kept in `lifecycle.toml` at the vault's root: its name, who set it, its work, its tools and each move out of it, with who decides and, for a move the tool can read from the vault, whether it holds now. It writes nothing. With no usable `lifecycle.toml` the stage is `unknown`, and the result lists the seven stages. CLI twin: [`scat which-stage`](cli.md#scat-which-stage).
 
 The functions of this page do not look at the stage: the REPL is a library. The `scat` command does, and so does the MCP server.
 
@@ -342,7 +342,7 @@ The functions of this page do not look at the stage: the REPL is a library. The 
 set_stage(to, by=None, *, root=".")
 ```
 
-Moves the project to the stage `to` and writes it, signed with `by`, the name of the person who said so, to `lifecycle.toml`. Only a move the current stage lists is made. A stage that is not one of the six, the stage the project is already in, a move the model does not list, and a missing or blank `by` are each a refusal, with `ok` set to `False` and nothing written. A move the tool can read from the vault and that does not yet hold is reported in `advisory` and is still made. CLI twin: [`scat set-stage`](cli.md#scat-set-stage).
+Moves the project to the stage `to` and writes it, signed with `by`, the name of the person who said so, to `lifecycle.toml`. Only a move the current stage lists is made. A stage that is not one of the seven, the stage the project is already in, a move the model does not list, and a missing or blank `by` are each a refusal, with `ok` set to `False` and nothing written. A move the tool can read from the vault and that does not yet hold is reported in `advisory` and is still made. CLI twin: [`scat set-stage`](cli.md#scat-set-stage).
 
 | Parameter | Meaning |
 |---|---|
@@ -1558,13 +1558,13 @@ The CSV has the columns `from`, `to`, `narratives` (joined by `;`) and `status`.
 guide(stage=None)
 ```
 
-Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`, `"code"`, `"synthesise"`, `"analyse"` or `"report"`). With no `stage`, or `"index"`, it returns the index: the six stages and the moves between them. It needs no vault and has no `root`. A stage is where the project is; it is not a page's status. CLI twin: [`scat guide`](cli.md#scat-guide).
+Returns the guide of one stage of the project's lifecycle (`"plan"`, `"capture"`, `"code"`, `"synthesise"`, `"analyse"`, `"report"` or `"validate"`). With no `stage`, or `"index"`, it returns the index: the seven stages and the moves between them. It needs no vault and has no `root`. A stage is where the project is; it is not a page's status. CLI twin: [`scat guide`](cli.md#scat-guide).
 
 | Parameter | Meaning |
 |---|---|
 | `stage` | The stage's name, or `"index"`. Without it, the index. |
 
-`str(result)` is the text `scat guide` prints, and the result prints as that text. Besides `ok` (always `True` for a stage or the index), it holds `stage`, `text`, `docs` (the stage's docs page, or `None` for the index), `tools` (the stage's tools) and `exits` (the ids of its moves). A name that is not a stage returns a `Result` that is a refusal naming the six stages, with `ok` set to `False`.
+`str(result)` is the text `scat guide` prints, and the result prints as that text. Besides `ok` (always `True` for a stage or the index), it holds `stage`, `text`, `docs` (the stage's docs page, or `None` for the index), `tools` (the stage's tools) and `exits` (the ids of its moves). A name that is not a stage returns a `Result` that is a refusal naming the seven stages, with `ok` set to `False`.
 
 === "Python"
 

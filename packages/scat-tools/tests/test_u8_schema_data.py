@@ -28,7 +28,13 @@ def test_edge_types_equal_the_contract_section_4_table():
         body,
         re.MULTILINE,
     )
-    assert len(rows) == 3
+    same = re.findall(
+        r"^ *\| ([a-z ]+) \| `([a-z-]+)` \| `([a-z ]+)` \| any node \| a node of the same type \|$",
+        body,
+        re.MULTILINE,
+    )
+    rows += [(label, slug, verb, None, None) for label, slug, verb in same]
+    assert len(rows) == 8
     assert {slug: (verb, a, b) for _, slug, verb, a, b in rows} == {
         s: (e.verb, e.from_type, e.to_type) for s, e in TBOX.edge_types.items()
     }

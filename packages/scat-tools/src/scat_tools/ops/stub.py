@@ -8,6 +8,7 @@ a page but not its type, so `stub` makes it only when it is given the type.
 
 from pathlib import Path
 
+from scat_tools import statements
 from scat_tools.fix import FixOption
 from scat_tools.graph import read_table
 from scat_tools.ops.common import find_page, open_vault, taken_names
@@ -182,6 +183,8 @@ def _wants(vault: Vault, pages: tuple[Page, ...]):
                 if et is None or not row.well_formed:
                     continue  # an unknown type entails nothing; a malformed row is graded by the check
                 for holds, layer in (("from", et.from_type), ("to", et.to_type)):
+                    if layer is None:
+                        continue  # this edge type does not say what type the end is
                     cell = row.cell(holds)
                     if cell is None or cell.target is None:
                         continue  # an end that is not one link entails nothing
@@ -200,6 +203,23 @@ def _wants(vault: Vault, pages: tuple[Page, ...]):
                         )
                     else:
                         wants.setdefault(target, {}).setdefault(layer, []).append(where)
+        for target, line, layers in (
+            statements.section_wants(page) if page.type == NARRATIVE else ()
+        ):
+            if target in vault.by_name or len(layers) != 1:
+                continue  # a page that exists is the check's business; no layer, or two, entails nothing
+            typed.add(target)
+            where = f"{page.path}:{line} statement"
+            if problem := name_problem(target):
+                notes.append(
+                    f"{where}: [[{target}]] is not a legal name ({problem}); correct the link, nothing created"
+                )
+            elif held := holders(vault, target):
+                notes.append(
+                    f"{where}: [[{target}]] is taken by {', '.join(held)}; nothing created"
+                )
+            else:
+                wants.setdefault(target, {}).setdefault(next(iter(layers)), []).append(where)
         for link in page.links:
             if link.target not in vault.by_name and (link.line, link.column) not in ends:
                 untyped.append((link.target, page.path, link.line))

@@ -32,6 +32,8 @@ if TYPE_CHECKING:
 FILE = "lifecycle.toml"
 UNKNOWN = "unknown"
 STAGE_TOOLS = ("which_stage", "set_stage")
+# The reading tools change nothing, so every stage offers them, and so does a vault with no stage recorded.
+READING = ("overview", "find", "item", "account", "statements", "plot", "follow", "report_section")
 _OWN = (
     "The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing "
     f"({prompts.CITE}). "
@@ -211,6 +213,8 @@ def _as_result(doc: dict) -> "CallToolResult":
 
 def refusal_for(root: Path, tool: str) -> Result | None:
     """The refusal for a call to `tool` in the vault's stage now, or None when it may run. Both paths give it."""
+    if tool in READING:
+        return None
     inst = guides.instance()
     state = read_state(root)
     if state.stage is None:
@@ -500,7 +504,7 @@ def apply(mcp: "FastMCP", root: Path) -> None:
     tools = mcp._tool_manager._tools
     for name, tool in list(tools.items()):
         tool.fn = _guarded(root, name, tool.fn)
-        offered = _stages_phrase(_stages_of(inst, name), inst)
+        offered = "all" if name in READING else _stages_phrase(_stages_of(inst, name), inst)
         tool.description = f"{tool.description.rstrip()} Stages: {offered}."
     for name, prompt in mcp._prompt_manager._prompts.items():
         offered = _stages_phrase(

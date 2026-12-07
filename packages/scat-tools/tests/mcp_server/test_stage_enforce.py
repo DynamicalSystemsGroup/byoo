@@ -23,11 +23,14 @@ from test_stage_common import (
 
 from scat_tools import guides
 from scat_tools.mcp_server import server, stage
+
+# The reading tools change nothing and are offered in every stage; the stage guard is tested on the others.
+GATED = [t for t in UNION if t not in stage.READING]
 from scat_tools.mcp_server.server import build
 
 
 def test_the_samples_cover_every_tool():
-    assert set(SAMPLES) == set(UNION) and len(SAMPLES) == 21
+    assert set(SAMPLES) == set(UNION) and len(SAMPLES) == 32
 
 
 # ---- R1: no stage recorded
@@ -54,9 +57,12 @@ def test_with_no_usable_stage_every_tool_gives_the_clarification_and_writes_noth
     root = vault(tmp_path / "v", stage=None)
     make(root)
     before = snapshot(root)
-    docs = call_all(root, [(t, SAMPLES[t]) for t in UNION])
+    docs = call_all(root, [(t, SAMPLES[t]) for t in GATED])
     assert snapshot(root) == before
-    for tool, doc in zip(UNION, docs, strict=True):
+    for tool in stage.READING:  # a reading tool answers with no stage recorded, and writes nothing
+        assert not is_stage_refusal(call_one(root, tool, SAMPLES[tool]), tool), tool
+    assert snapshot(root) == before
+    for tool, doc in zip(GATED, docs, strict=True):
         assert is_stage_refusal(doc, tool), (tool, doc)
         assert valid(doc), tool
         text = json.dumps(doc)
@@ -97,7 +103,7 @@ def test_the_lists_are_the_same_in_every_stage_and_equal_the_instances_union(lis
     }
     assert len({json.dumps(v) for v in names.values()}) == 1
     tools, prompts, resources = names[STAGES[0]]
-    assert sorted(tools) == sorted([*UNION, *STAGE_TOOLS]) and len(tools) == 23
+    assert sorted(tools) == sorted([*UNION, *STAGE_TOOLS]) and len(tools) == 34
     assert sorted(prompts) == sorted({p for s in INST["stages"].values() for p in s["prompts"]})
     assert "scat://assistant-rules" in resources
     assert "scat://guide/index" in resources
@@ -118,7 +124,7 @@ def _said(description):
 def test_each_description_names_exactly_the_stages_that_offer_it(listings):
     tools, prompts, _, _ = listings["code"]
     for t in tools:
-        want = STAGES if t.name in STAGE_TOOLS else _offered("tools", t.name)
+        want = STAGES if t.name in (*STAGE_TOOLS, *stage.READING) else _offered("tools", t.name)
         assert _said(t.description) == want, t.name
     for p in prompts:
         assert _said(p.description) == _offered("prompts", p.name), p.name
@@ -141,12 +147,12 @@ def test_the_guides_are_resources_and_the_instructions_are_the_index(listings, t
 @pytest.mark.parametrize("name", STAGES)
 def test_in_each_stage_the_instances_tools_run_and_every_other_is_refused(tmp_path, name):
     root = vault(tmp_path / "v", stage=name)
-    offered = set(INST["stages"][name]["tools"])
+    offered = set(INST["stages"][name]["tools"]) | set(stage.READING)
     for tool in UNION:
         if tool in offered:
             doc = call_one(root, tool, SAMPLES[tool])
             assert not is_stage_refusal(doc, tool), (name, tool, doc)
-            assert valid(doc) or doc["kind"] == "view", (name, tool)
+            assert valid(doc) or doc["kind"] in ("view", "text"), (name, tool)
         else:
             before = snapshot(root)
             doc = call_one(root, tool, SAMPLES[tool])
@@ -170,7 +176,7 @@ def test_the_input_schemas_are_byte_identical_before_and_after_apply(tmp_path, m
         m.setattr(stage, "apply", lambda mcp, root: None)
         before = schemas(server.build(root))
     after = schemas(build(root))
-    assert before and before == after and len(after) == 21
+    assert before and before == after and len(after) == 32
 
 
 # ---- R3: out of stage
@@ -180,7 +186,7 @@ def test_the_input_schemas_are_byte_identical_before_and_after_apply(tmp_path, m
 def test_an_out_of_stage_call_writes_nothing_and_names_the_stages_and_exits(tmp_path, name):
     root = vault(tmp_path / "v", stage=name)
     before = snapshot(root)
-    out = [t for t in UNION if t not in INST["stages"][name]["tools"]]
+    out = [t for t in GATED if t not in INST["stages"][name]["tools"]]
     docs = call_all(root, [(t, SAMPLES[t]) for t in out])
     assert changed(before, snapshot(root)) == set()
     exits = [t["id"] for t in INST["transitions"] if t["from"] == name]

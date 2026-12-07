@@ -72,7 +72,7 @@ pages are written for that.
 
 ## The journey
 
-Six stages, each done by a role ([Roles](roles.md)). The first time through, take them in order, from the top.
+Seven stages, each done by a role ([Roles](roles.md)). The first time through, take them in order, from the top.
 
 | Stage | What you do | Page |
 | --- | --- | --- |
@@ -82,6 +82,7 @@ Six stages, each done by a role ([Roles](roles.md)). The first time through, tak
 | Synthesise | Find what is the same under different names, and make it one node. | [Synthesis](synthesis.md) |
 | Analyse | Read the views of the finished model. | [Analysis](analysis.md) |
 | Report | Reach a clean check, tag the version and write the report. | [Hand over and report](report.md) |
+| Validate | Explore the coded vault and its report, and check them against the accounts. | [Validate a coded vault](validation.md) |
 
 Within the first stage you set up your own private vault: that is [Getting started](getting-started.md). To try SCAT alone first, on your own notes and in one sitting, follow [the solo trial](getting-started.md#the-solo-trial): set up, code one narrative, see its fingerprint and set it `done`. When you
 need the exact form of a command, the reference has it: the [Python API](reference/api.md) and the
