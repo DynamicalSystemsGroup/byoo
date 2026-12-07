@@ -37,7 +37,7 @@ TOOLS = {
     "overview",
     "find",
     "item",
-    "account",
+    "narrative",
     "statements",
     "plot",
     "follow",
@@ -45,7 +45,16 @@ TOOLS = {
 }
 
 # The reading tools answer in text and have no call of the tool's own to compare with.
-READERS = {"overview", "find", "item", "account", "statements", "plot", "follow", "report_section"}
+READERS = {
+    "overview",
+    "find",
+    "item",
+    "narrative",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+}
 STAGE_TOOLS = {"which_stage", "set_stage"}  # the stage layer's two tools, tested in test_stage_*.py
 
 
@@ -340,7 +349,7 @@ def test_the_reading_tools_answer_as_the_readers_server_does_and_write_nothing(t
         ("overview", {}),
         ("find", {"text": "funders"}),
         ("item", {"name": "funders"}),
-        ("account", {"name": "funders-meeting"}),
+        ("narrative", {"name": "funders-meeting"}),
         ("statements", {"narrative": "funders-meeting"}),
         ("plot", {"plot": "size"}),
         ("follow", {"name": "borrowers"}),

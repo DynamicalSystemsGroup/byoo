@@ -34,7 +34,7 @@ sentence.
 | `overview` | Where to start: how many accounts and statements the vault holds, the four layers and the widest categories of each, the link words, the sections of the report, and the rules for reading. |
 | `find` | Names: the items and accounts whose name, title or one-line description contains the words you give. The other tools take these names. |
 | `item` | One item, or a category of items: its definition, the categories above it, what sits under it, what each account says about it, and the items it is linked to, with counts. |
-| `account` | One account as written: where it comes from, its text, and the statements it was coded into, each with the note it rests on. |
+| `narrative` | One narrative as written: where it comes from, its text, and the statements it was coded into, each with the note it rests on. |
 | `statements` | Statements as sentences, each with its note and its account, narrowed by an item, a category, an account, a link word, for or against, imputed or told, or words. |
 | `plot` | One plot of one scope, as the numbers behind it, its picture when asked, or its rows as CSV or JSON. |
 | `follow` | One item followed through the layers: every link reached from it, up toward the stakeholders and down toward the technologies, as counts. |
@@ -46,7 +46,7 @@ marked `Imputed:`. The exact arguments are in the [MCP server reference](referen
 ## What to check
 
 - **A node page's line against its account.** Open the account the line names and read whether it says that.
-- **An account's statements against its text.** `account` shows both. Each statement is told by the text, or its note
+- **A narrative's statements against its text.** `narrative` shows both. Each statement is told by the text, or its note
   is marked `Imputed:`.
 - **A reading against its plot's numbers.** `report_section` with a plot's number gives the numbers that plot was
   built from. The reading says no more than they show.

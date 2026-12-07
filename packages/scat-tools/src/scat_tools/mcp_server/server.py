@@ -137,7 +137,7 @@ def build(vault: str | Path, **settings) -> FastMCP:
     @mcp.tool(
         description=_OWN
         + "Remove statement number `n` of `narrative`, with its note. Statements count from 1 in the order the "
-        "page lists them (`account` shows them numbered). Refuses a narrative that is `done`. Returns the "
+        "page lists them (`narrative` shows them numbered). Refuses a narrative that is `done`. Returns the "
         "operation document."
     )
     def remove_statement(narrative: str, n: int) -> dict[str, Any]:

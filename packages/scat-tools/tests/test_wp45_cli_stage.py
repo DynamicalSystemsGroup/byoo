@@ -67,7 +67,7 @@ CHAT_ONLY = {
     "overview",
     "find",
     "item",
-    "account",
+    "narrative",
     "statements",
     "plot",
     "follow",

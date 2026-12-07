@@ -22,12 +22,12 @@ from scat_tools.vault import read_mode
 
 DATA_LIMIT = 30000  # characters of data rows in one answer; the built report holds every row
 LIMIT = 14000  # characters of one answer; a chat with a small context still has room to think
-TOOLS = ("overview", "find", "item", "account", "statements", "plot", "follow", "report_section")
+TOOLS = ("overview", "find", "item", "narrative", "statements", "plot", "follow", "report_section")
 SCOPES = ("whole", "narrative", "trace", "evidence", "sense", "cites")
 
 RULES = """This server lets a reader explore a coded vault. It cannot change anything.
 
-How the vault is built: people's accounts (narratives) were written up from source material, and each account was
+How the vault is built: what people said was written up from source material as narratives, and each narrative was
 coded into statements. A statement is a short path through four layers: stakeholder (who), concern (why),
 affordance (what someone can do), technology (how). Items sit under wider categories.
 
@@ -35,9 +35,9 @@ Rules for the assistant:
 - Report only what a tool returned in this conversation. Do not answer from memory of the subject.
 - Keep item names exactly as returned, and keep the link words (holds, threatens, is addressed by, ...) as they
   are. "Told against" describes a link; it never means someone argued against a statement.
-- A note that says "Imputed:" marks something the coder supplied and the account did not say in words. Say so
+- A note that says "Imputed:" marks something the coder supplied and the narrative did not say in words. Say so
   when you report it.
-- A count is a count of statements or accounts in this vault. It is not a measure of how common something is in
+- A count is a count of statements or narratives in this vault. It is not a measure of how common something is in
   the world.
 - Readings in the report are the author's interpretation of a plot. Quote or summarise them as such.
 - Where the vault forbids naming contributors, name no person.
@@ -49,7 +49,7 @@ Rules for the assistant:
   around it, every link reached from it, in whichever statement the link was told. The data is the graph, so
   this is the answer to "show me X" and to "X and everything under it". `statements_only` cuts a trace down to
   the statements that name the item: pass it only when the reader asks, in those words, for only the statements
-  that name something. One account is `narrative`. Find the item or category with `find` and pass its name. Do not pick accounts by hand and do
+  that name something. One narrative is the scope `narrative`. Find the item or category with `find` and pass its name. Do not pick narratives by hand and do
   not put rows together yourself: the rows come from `plot` with `data`.
 - Start with `overview`. Use `find` to turn the reader's words into item names before calling other tools.
 """
@@ -80,7 +80,7 @@ SHOWN = (
     "The picture is attached to this result and the chat shows it as it is. It has no link and no file name: "
     "write none, and do not draw it again yourself.\n\n"
 )
-NO_PICTURE = ("size", "start-and-end", "account", "statements")  # these plots are text
+NO_PICTURE = ("size", "start-and-end", "narrative", "statements")  # these plots are text
 
 
 def _nothing(rows, at_least) -> str:
@@ -171,7 +171,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         try:
             return _cap(str(run()))
         except (ValueError, report.OutlineError, KeyError, FileNotFoundError) as e:
-            return f"No answer: {e}. Use `find` to look up an item or account name, or `overview` to see what there is."
+            return f"No answer: {e}. Use `find` to look up an item or narrative name, or `overview` to see what there is."
 
     def _whole():
         return scope.whole(root)
@@ -185,13 +185,13 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
     def _narrative(s, name: str):
         n = s.g.narrative(name)
         if n is None:
-            raise ValueError(f"no account is named `{name}`")
+            raise ValueError(f"no narrative is named `{name}`")
         return n
 
     @mcp.tool(
         structured_output=False,
-        description="Start here. What this vault holds: how many accounts and statements, the four layers and "
-        "the widest categories of each with how many accounts reach them, the link words, the sections of the "
+        description="Start here. What this vault holds: how many narratives and statements, the four layers and "
+        "the widest categories of each with how many narratives reach them, the link words, the sections of the "
         "report, and the rules for reading. Reads only.",
     )
     def overview() -> str:
@@ -217,7 +217,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 for t in tiers.forest(layer, root=root):
                     if t["narratives"]:
                         out.append(
-                            f"- `{t['name']}` ({len(t['narratives'])} accounts): {t.get('title') or ''}"
+                            f"- `{t['name']}` ({len(t['narratives'])} narratives): {t.get('title') or ''}"
                         )
                 out.append("")
             o = find_outline(root, outline)
@@ -235,9 +235,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
 
     @mcp.tool(
         structured_output=False,
-        description="Look up names. Finds items (stakeholders, concerns, affordances, technologies) and accounts "
+        description="Look up names. Finds items (stakeholders, concerns, affordances, technologies) and narratives "
         "whose name, title or one-line description contains every word of `text`. `layer` limits it to one "
-        "layer, or to `narrative` for accounts. Returns names to pass to the other tools. Reads only.",
+        "layer, or to `narrative` for narratives. Returns names to pass to the other tools. Reads only.",
     )
     def find(text: str, layer: str | None = None, limit: int = 25) -> str:
         def run():
@@ -275,7 +275,7 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
     @mcp.tool(
         structured_output=False,
         description="One item (a stakeholder, concern, affordance or technology, or a category of them): its "
-        "definition, the categories above it, what sits under it, what each account says about it, and the "
+        "definition, the categories above it, what sits under it, what each narrative says about it, and the "
         "items it is linked to with counts. Reads only.",
     )
     def item(name: str) -> str:
@@ -304,9 +304,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
                 )
             under = scope.branch(name, root=root) if kids else near
             out.append(
-                f"Named itself in {len(near.statements)} statements of {len(near.narratives)} accounts"
+                f"Named itself in {len(near.statements)} statements of {len(near.narratives)} narratives"
                 + (
-                    f"; with everything under it, {len(under.statements)} statements of {len(under.narratives)} accounts."
+                    f"; with everything under it, {len(under.statements)} statements of {len(under.narratives)} narratives."
                     if kids
                     else "."
                 )
@@ -334,10 +334,10 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
 
     @mcp.tool(
         structured_output=False,
-        description="One account as written: where it comes from, its text, and the statements it was coded "
+        description="One narrative as written: where it comes from, its text, and the statements it was coded "
         "into, each with the note it rests on. Reads only.",
     )
-    def account(name: str) -> str:
+    def narrative(name: str) -> str:
         def run():
             s = _whole()
             n = _narrative(s, name)
@@ -353,9 +353,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
 
     @mcp.tool(
         structured_output=False,
-        description="List statements as sentences, each with its note and its account. Narrow with any of: "
+        description="List statements as sentences, each with its note and its narrative. Narrow with any of: "
         "`through` (an item the statement names), `under` (a category: anything under it), `narrative` (one "
-        "account), `link` (a link word such as `threatens` or `is addressed by`), `sense` (`for` or `against`), "
+        "narrative), `link` (a link word such as `threatens` or `is addressed by`), `sense` (`for` or `against`), "
         "`imputed` (true: the coder supplied something; false: told in the words), `text` (words the sentence "
         "or its note contains). `offset` and `limit` page through a long list. Reads only.",
     )
@@ -498,9 +498,9 @@ def register(mcp: FastMCP, vault: str | Path, outline: str | None = None) -> Non
         structured_output=False,
         description="One plot of one scope, as the numbers behind it (and its picture with `picture` true). "
         f"`plot`: one of {', '.join(report.PLOTS)}. The scope is `scope` with `value`: `whole`; `narrative` "
-        "(an account's name); `trace` (an item, or a category and all under it: every link reached from it "
+        "(a narrative's name); `trace` (an item, or a category and all under it: every link reached from it "
         "up to the stakeholders and down to the technologies, in whichever statement it was told); `evidence` (`told`, `imputed`, or a mark in the notes); `sense` (`for`, `against` or "
-        "`contested`); `cites` (text an account's source line contains, such as a file name). `tier`: 1 reads "
+        "`contested`); `cites` (text a narrative's source line contains, such as a file name). `tier`: 1 reads "
         "items as their widest categories, 2 one step narrower; leave it out for items as coded. "
         "grid, balance, inside-a-layer and categories need `layer` (stakeholder, concern, affordance or "
         "technology). categories shows the widest categories and one level under them (with `tier` 2, two levels). For network, `at_least` leaves out lines told by fewer statements, to thin a crowded picture; as coded few "

@@ -243,7 +243,7 @@ def test__every_plot_draws_on_every_scope(make_vault):
             plots.tree(s, "concern"),
         ):
             assert fig.axes
-        for text in (plots.size(s), plots.account(s), plots.listing(s), plots.reach(s)):
+        for text in (plots.size(s), plots.narrative(s), plots.listing(s), plots.reach(s)):
             assert isinstance(text, str) and text
 
 

@@ -12,7 +12,7 @@ Pictures (each returns a matplotlib Figure):
 Text (each returns Markdown):
 
     size(scope)             how much is there?
-    account(scope)          the narratives as written
+    narrative(scope)        the narratives as written
     listing(scope)          the statements as sentences, with their notes
     reach(scope)            at which layer do statements start and end?
 
@@ -608,15 +608,17 @@ def size(scope: Scope) -> str:
     )
 
 
-def account(scope: Scope, *, limit: int = 3) -> str:
-    """The narratives as written: each account and, under it, its statements with their notes."""
+def narrative(scope: Scope, *, limit: int = 3) -> str:
+    """The narratives as written: each narrative and, under it, its statements with their notes."""
     out = []
     names = scope.narratives
     for name in names[:limit]:
         n = scope.g.narrative(name)
         text = (Path(scope.g.root) / n.path).read_text(encoding="utf-8")
         body = text.split("---", 2)[2].strip() if text.startswith("---") else text.strip()
-        body = re.sub(r"(?m)^(#+ )", r"##\1", body)  # the account's own headings sit under its name
+        body = re.sub(
+            r"(?m)^(#+ )", r"##\1", body
+        )  # the narrative's own headings sit under its name
         out += [f"### {name}", "", body, ""]
     if len(names) > limit:
         out.append(f"_{len(names) - limit} more narratives are not shown._")

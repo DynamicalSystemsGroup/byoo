@@ -8,12 +8,12 @@ is what the repository's history is for.
 
     title: A year at the tool library
     brief: |                          # a few sentences on the project, given to whoever writes the readings
-      Accounts from the people who run and use a tool library ...
+      Narratives from the people who run and use a tool library ...
     vault: ../..                      # from the outline's folder to the vault
     sections:
       - id: all
-        title: Every account
-        question: What do the accounts say, taken together?
+        title: Every narrative
+        question: What do the narratives say, taken together?
         scope: whole
         at: 1                         # the tier the plots read at, unless a plot gives its own
         plots:
@@ -81,10 +81,10 @@ PLOTS = {
         "How much is here",
         "Narratives, statements, the items touched in each layer, and the steps of each kind.",
     ),
-    "account": Plot(
-        "account",
+    "narrative": Plot(
+        "narrative",
         "The narrative as written",
-        "The account and, under it, its statements with their notes.",
+        "The narrative and, under it, its statements with their notes.",
         options=("limit",),
     ),
     "statements": Plot(
@@ -640,8 +640,8 @@ def slots(outline_path: str | Path, images: str | Path | None = None) -> list[di
 GUIDES = {
     "size": "A table of counts. Say how large this set is and anything lopsided in it (for example far more steps "
     "in favour than against, or a layer barely touched). Do not list every row.",
-    "account": "The narrative as the coder wrote it, with its statements. Say in plain words what the account is "
-    "about and what its statements claim. Do not quote the account at length.",
+    "narrative": "The narrative as the coder wrote it, with its statements. Say in plain words what the narrative is "
+    "about and what its statements claim. Do not quote the narrative at length.",
     "statements": "A list of statements as sentences, each with its note. Say what they have in common and name one "
     "or two that stand for the rest. The list may be cut short; the facts say how many there are. A short list "
     "is the first few in the vault's order, not a sample of the rest: speak only for the ones shown.",
@@ -786,10 +786,10 @@ def facts(item: Item, s) -> str:
     key, given = item.name, item.given
     if key in ("size", "start-and-end"):
         return str(getattr(plots, item.plot.call)(s))
-    if key in ("account", "statements"):
+    if key in ("narrative", "statements"):
         return str(
             getattr(plots, item.plot.call)(
-                s, limit=given.get("limit", 3 if key == "account" else 30)
+                s, limit=given.get("limit", 3 if key == "narrative" else 30)
             )
         )
     if key == "kinds":
@@ -947,7 +947,7 @@ def data(item: Item, s) -> list[dict]:
             for b in TBOX.layers
             if c[(a, b)]
         ]
-    if key == "account":
+    if key == "narrative":
         out = []
         for name in s.narratives:
             n = s.g.narrative(name)
@@ -1399,7 +1399,7 @@ def prompt(outline_path: str | Path, slot: str, picture: str | Path | None = Non
         + f"\n\n{_scope_says(sec.get('scope'), s)} "
         + (
             "This plot shows the items as coded."
-            if item.name in ("account", "statements")
+            if item.name in ("narrative", "statements")
             else "This plot shows every tier of categories, widest first."
             if item.name == "categories"
             else f"This plot reads it at: {read_at.tier_text}."
@@ -1410,7 +1410,7 @@ def prompt(outline_path: str | Path, slot: str, picture: str | Path | None = Non
             f"Look at the file `{picture}` before you write."
             if picture
             else "This plot is text, not a drawing: the reader sees the facts below as they are."
-            if item.name in ("size", "start-and-end", "account", "statements")
+            if item.name in ("size", "start-and-end", "narrative", "statements")
             else "No picture file was given; work from the facts."
         ),
         "## The facts behind the plot\n\n" + facts(item, read_at),
@@ -1464,9 +1464,9 @@ def check(outline_path: str | Path) -> list[tuple[str, str]]:
 # ---- the site: the report as MyST pages, with a definition under the pointer ---------------------------------
 
 WORDS = {
-    "narrative": "One account taken from the source material: what was said about one thing, written out with "
+    "narrative": "What was said about one thing, taken from the source material and written out with "
     "the speaker's own words in quotes.",
-    "statement": "One thing an account says, written as a chain. For example: a stakeholder holds a concern, the "
+    "statement": "One thing a narrative says, written as a chain. For example: a stakeholder holds a concern, the "
     "concern is addressed by something people can do, and that is provided by a technology. A statement "
     "can be a whole chain or a part of one.",
     "step": "One link in a statement, between two items. A statement with three items has two steps, so there are "
@@ -1531,7 +1531,7 @@ def method() -> str:
             "This is how the material was coded. It is the context for reading every plot in the sections that follow.",
             "",
             (
-                "1. **Narratives.** What was said was written out as narratives: one account each, with the speaker's own "
+                "1. **Narratives.** What was said was written out as narratives, each with the speaker's own "
                 "words in quotes."
             ),
             "2. **Paths.** Each narrative was decoded into statements. A statement is a path: items joined by link words, "

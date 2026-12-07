@@ -131,12 +131,12 @@ stages:
     required_inputs: [a conformant vault]
     allowed_outputs:
       - output: drawings, tables and exports of the views
-        produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges, overview, find, item, account, statements, plot, follow, report_section
+        produced_by: fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges, overview, find, item, narrative, statements, plot, follow, report_section
         review: the organiser reads them; a doubt about one narrative's coding sends the work back to code, and codes that should be consolidated send it back to synthesise
       - output: findings written from the views
         produced_by: the organiser, or the assistant proposing text in chat that the organiser accepts
         review: the organiser reads each finding against the views and the narratives it cites, and revises it
-    tools: [check, status, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges, overview, find, item, account, statements, plot, follow, report_section]
+    tools: [check, status, index, fingerprint, edge_table, layered, trace, evidence, review, recurrence, attribution, export_edges, overview, find, item, narrative, statements, plot, follow, report_section]
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
   report:
@@ -152,7 +152,7 @@ stages:
       - output: the commit and the tag
         produced_by: the coder, in git
         review: the coder checks that the tag pins the commit
-    tools: [check, status, index, export_edges, fingerprint, edge_table, layered, trace, attribution, overview, find, item, account, statements, plot, follow, report_section]
+    tools: [check, status, index, export_edges, fingerprint, edge_table, layered, trace, attribution, overview, find, item, narrative, statements, plot, follow, report_section]
     prompts: [explain-a-problem]
     skill_sections: [The words, How it hands over, The vault's mode, Where it holds, At the end of a session, Norms]
   validate:
@@ -160,7 +160,7 @@ stages:
     required_inputs: [a conformant vault, the built report]
     allowed_outputs:
       - output: answers to a reader's questions, as text, tables and plots
-        produced_by: overview, find, item, account, statements, plot, follow, report_section
+        produced_by: overview, find, item, narrative, statements, plot, follow, report_section
         review: the reader checks an answer against the account it cites; a doubt goes to the organiser
       - output: the list of what must change before sign-off
         produced_by: the organiser and the readers, outside the tool
@@ -168,7 +168,7 @@ stages:
       - output: the sign-off
         produced_by: the organiser, in git
         review: the organiser checks that what is signed is what was validated
-    tools: [check, status, overview, find, item, account, statements, plot, follow, report_section]
+    tools: [check, status, overview, find, item, narrative, statements, plot, follow, report_section]
     prompts: [explain-a-problem]
     skill_sections: [The words, What it does not do, How it hands over, The vault's mode, Where it holds, One step per reply, Norms]
 
