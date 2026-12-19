@@ -1,0 +1,11 @@
+# Directions (an index)
+
+Items raised that are outside the mission or planned for later. None has a priority or a release; the order is a later decision of the supervisor's.
+
+| Item | Status | Source |
+|---|---|---|
+| **Corpus catalogue as a third pairing**: a domain of artifacts tagged by subject (field site), object (phenomenon) and method, with SCAT's process or a variant. See `corpus-catalogue.md`. | direction; next consumer after the mission | MISSION non-goals; the chat of 2026-12-19 |
+| **e-bike / AICC lifecycle as a process-ontology instance** | direction; repository names to be supplied | MISSION non-goals |
+| **`dsg-governed-*` architecture**: relation to the base not yet established | raised, not spiked | the chat of 2026-12-19 |
+| **Gaps from the commonality review**: waivers, coupling a validation to the guidance version it was judged against | raised; in scope only where the SCAT and ANT pairings need them | `notes/inputs/commonality-review-process-logic.md` §4 |
+| **Shared conformance engine** (Python rule catalogue vs SHACL tiers) | raised; see the trade study's trigger (c) | `notes/inputs/trade-study-abstract-vs-fork.md` §7 |
