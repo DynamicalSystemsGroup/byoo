@@ -198,9 +198,8 @@ def test_a_pair_with_no_status_bearing_type_is_accepted():
 
 
 def test_message_form_names_found_where_required():
-    r = only(
-        "RR-48", proc=replace(process(), status_schemes=(StatusScheme(("T5",), ("s0",), "s0"),))
-    )[0]
+    schemes = process().status_schemes + (StatusScheme(("T5",), ("s0",), "s0"),)
+    r = only("RR-48", proc=replace(process(), status_schemes=schemes))[0]
     text = str(r)
     assert text.startswith("RR-48: found ") and "check 3, pair" in r.where and "T5" in r.where
     assert "; required " in text
