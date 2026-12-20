@@ -54,13 +54,13 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U0 | systems analyst / test engineer | WP5c-U0 | merged | | build map, golden captures |
 | WP5c-U1 | Python developer | WP5c-U1 | merged | | tiers, waivers, ledger interface |
 | WP5c-U2 | Python developer | WP5c-U2 | merged | | coupling form, evaluator |
-| WP5c-U7 | Python developer | WP5c-U7 | review | ACE's review and gate | completeness checkers |
+| WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
-| WP5c-U12 | test engineer | WP5c-U12 | active | | R-11 independence checks (R-28, R-29) |
+| WP5c-U12 | test engineer | WP5c-U12 | review | fresh reviewer | R-11 independence checks (R-28, R-29) |
 | WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
-| WP5d-U2 | Python developer | WP5d-U2 | active | push-back D1 (ordinal tests) | deterministic export |
+| WP5d-U2 | Python developer | WP5d-U2 | review | merged-tree --full gate running | deterministic export |
 | WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
 | WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
 | WP5c-U3 | Python developer | WP5c-U3 | active | | derived aggregate |
@@ -72,5 +72,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
 | WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
 | WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
-| WP5c-F1 | Python developer | WP5c-F1 | active | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
+| WP5c-F1 | Python developer | WP5c-F1 | merged | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
 | WP5d-U3 | trade analyst | WP5d-U3 | active | | TS-5 |
+| WP3-F2 | technical writer | WP3-F2 | merged | | refusal in glossary.yaml |
+| WP5b-F1 | Python test engineer | WP5b-F1 | merged | | guard word rule on data files |
