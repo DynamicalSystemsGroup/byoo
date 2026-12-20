@@ -60,12 +60,12 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
-| WP5d-U2 | Python developer | WP5d-U2 | review | merged-tree --full gate running | deterministic export |
+| WP5d-U2 | Python developer | WP5d-U2 | merged | | deterministic export; ordinal tests added | deterministic export |
 | WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
 | WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
 | WP5c-U3 | Python developer | WP5c-U3 | active | | derived aggregate |
 | WP5c-U4 | Python developer | WP5c-U4 | active | | SCAT adopts thresholds and ladders |
-| WP5c-U9 | Python developer | WP5c-U9 | active | RR-60, RR-67 wait on U3 | check 3, tier half of check 1 |
+| WP5c-U9 | Python developer | WP5c-U9 | review | fresh reviewer; RR-67 and RR-60 aggregation half wait on U3 | check 3, tier half of check 1 |
 | WP5e-U2 | ontology engineer | WP5e-U2 | active | | the eight rules classified by run |
 | WP5a-U5 | Python developer | WP5a-U5 | merged | | done refusal, roles, permissions |
 | WP5a-U6 | Python developer | WP5a-U6 | merged | | vocabulary script, process assembly, trace test |
@@ -73,6 +73,8 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
 | WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
 | WP5c-F1 | Python developer | WP5c-F1 | merged | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
-| WP5d-U3 | trade analyst | WP5d-U3 | active | | TS-5 |
+| WP5d-U3 | trade analyst | WP5d-U3 | review | joint-consistency TS-5 section (ACE decided TS-5), fresh reviewer | TS-5 |
 | WP3-F2 | technical writer | WP3-F2 | merged | | refusal in glossary.yaml |
 | WP5b-F1 | Python test engineer | WP5b-F1 | merged | | guard word rule on data files |
+| WP5c-U13 | test engineer | WP5c-U13 | review | fresh reviewer; SCAT clause skipped until U4 | R-11 with a coupling (R-30) |
+| WP5d-U4 | Python developer | WP5d-U4 | active | | records core, L3 one file per record, W1 |
