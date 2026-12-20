@@ -14,4 +14,5 @@ STATUS_SCHEME = StatusScheme(
     initial="stub",
 )
 
-NO_STATUS_TYPES = frozenset({"index", "link"})  # the page types that carry no status
+PAGE_TYPES_WITHOUT_STATUS = frozenset({"index", "link"})  # the page types that carry no status
+NO_STATUS_TYPES = PAGE_TYPES_WITHOUT_STATUS
