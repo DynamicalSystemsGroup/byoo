@@ -4,7 +4,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
-| WP0 | ACE (PM: pm agent) | dev | review | WP0-U1, WP0-U2, WP0-U3 | WP0 scope R-1 to R-12 checked and the acceptance review recorded |
+| WP0 | ACE (PM: pm agent) | dev | review | WP0-U1, WP0-U2, WP0-U3 | WP0 scope R-1 to R-11 checked and the acceptance review recorded |
 | WP0-U1 | Python developer | WP0-U1 | merged | | its deliverables committed on its branch and checked |
 | WP0-U2 | release engineer | WP0-U2 | merged | | D-4 and D-5 committed; R-7 and R-8 checks pasted |
 | WP0-U3 | technical writer | WP0-U3 | merged | | its deliverables committed on its branch and checked |
