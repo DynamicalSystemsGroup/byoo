@@ -1,0 +1,65 @@
+# A small fixture domain ontology that shares no name with SCAT's (WP5b R-2). It uses the loader's
+# meta-vocabulary under a namespace of its own.
+@prefix lib:  <https://example.org/shelf#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+lib:Book a owl:Class ;
+    rdfs:label "Book" ;
+    skos:definition "A volume on a shelf." ;
+    lib:key "book" ;
+    lib:pageDescription "One record per book." ;
+    lib:requiredField lib:f-title, lib:f-genre ;
+    lib:optionalField lib:f-shelf, lib:f-reviewer .
+
+lib:Shelf a owl:Class ;
+    rdfs:label "Shelf" ;
+    skos:prefLabel "Bookshelf" ;
+    skos:definition "A place books stand." ;
+    lib:key "shelf" ;
+    lib:pageDescription "One record per shelf." ;
+    lib:requiredField lib:f-title .
+
+lib:Reader a owl:Class ;
+    rdfs:label "Reader" ;
+    skos:definition "A person who reads." ;
+    lib:key "reader" ;
+    lib:pageDescription "One record per reader." ;
+    lib:requiredField lib:f-title .
+
+lib:Field a owl:Class ;
+    rdfs:label "Field" .
+
+lib:f-title a lib:Field ; skos:definition "The name." ; lib:key "title" .
+lib:f-genre a lib:Field ; skos:definition "The kind of book." ;
+    lib:key "genre" ; lib:valueSet ( "novel" "poetry" "essay" ) .
+lib:f-shelf a lib:Field ; skos:definition "Where it stands." ;
+    lib:key "shelf" ; lib:targetType "shelf" .
+lib:f-reviewer a lib:Field ; skos:definition "Who reviewed it." ;
+    lib:key "reviewer" ; lib:targetType "reader" ; lib:requiredFrom lib:rf-late .
+
+lib:rf-late skos:notation "late" .
+
+lib:EdgeType a owl:Class ; rdfs:label "Edge type" .
+lib:ConflictEdgeType a owl:Class ; rdfs:subClassOf lib:EdgeType .
+
+lib:StandsOn a owl:ObjectProperty, lib:EdgeType ;
+    rdfs:label "stands on" ;
+    lib:slug "stands-on" ; lib:verb "stands on" ;
+    skos:definition "A book stands on a shelf." ;
+    lib:endpointOrder ( lib:Book lib:Shelf ) .
+
+lib:Dislikes a owl:ObjectProperty, lib:EdgeType, lib:ConflictEdgeType ;
+    rdfs:label "dislikes" ;
+    lib:slug "dislikes" ; lib:verb "dislikes" ;
+    skos:definition "A reader dislikes a book or a shelf." ;
+    lib:opposes lib:Likes ;
+    lib:endpointOrder ( lib:Reader lib:Book ) , ( lib:Reader lib:Shelf ) .
+
+lib:Likes a owl:ObjectProperty, lib:EdgeType ;
+    rdfs:label "likes" ;
+    lib:slug "likes" ; lib:verb "likes" ;
+    skos:definition "A reader likes a book or a shelf." ;
+    lib:endpointOrder ( lib:Reader lib:Book ) , ( lib:Reader lib:Shelf ) .

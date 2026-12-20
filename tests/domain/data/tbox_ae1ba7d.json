@@ -1,0 +1,1969 @@
+{
+ "names": {
+  "Collection": {
+   "kind": "class",
+   "members": [
+    "append",
+    "clear",
+    "index",
+    "n3"
+   ]
+  },
+  "Column": {
+   "kind": "class",
+   "members": []
+  },
+  "EdgeType": {
+   "kind": "class",
+   "members": [
+    "chains",
+    "conflict",
+    "from_type",
+    "joins",
+    "layers_text",
+    "opposes",
+    "reads",
+    "sense",
+    "spellings",
+    "to_type",
+    "within_layer"
+   ]
+  },
+  "Field": {
+   "kind": "class",
+   "members": [
+    "target_type"
+   ]
+  },
+  "Graph": {
+   "kind": "class",
+   "members": [
+    "absolutize",
+    "add",
+    "addN",
+    "all_nodes",
+    "bind",
+    "cbd",
+    "close",
+    "collection",
+    "commit",
+    "compute_qname",
+    "connected",
+    "de_skolemize",
+    "destroy",
+    "identifier",
+    "isomorphic",
+    "items",
+    "n3",
+    "namespace_manager",
+    "namespaces",
+    "objects",
+    "open",
+    "parse",
+    "predicate_objects",
+    "predicates",
+    "print",
+    "qname",
+    "query",
+    "remove",
+    "resource",
+    "rollback",
+    "serialize",
+    "set",
+    "skolemize",
+    "store",
+    "subject_objects",
+    "subject_predicates",
+    "subjects",
+    "toPython",
+    "transitiveClosure",
+    "transitive_objects",
+    "transitive_subjects",
+    "triples",
+    "triples_choices",
+    "update",
+    "value"
+   ]
+  },
+  "INDEX_DEFINITION": {
+   "kind": "value",
+   "value": "The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node and of narrative; it has no frontmatter and no fields, and the loader ignores it."
+  },
+  "INDEX_DESCRIPTION": {
+   "kind": "value",
+   "value": "An index: a generated Obsidian Base listing the pages of one type."
+  },
+  "INDEX_LABEL": {
+   "kind": "value",
+   "value": "Index"
+  },
+  "INDEX_TYPE": {
+   "kind": "value",
+   "value": "index"
+  },
+  "LINK_TYPE": {
+   "kind": "value",
+   "value": "link"
+  },
+  "NODE_ORDER": {
+   "kind": "value",
+   "value": [
+    "stakeholder",
+    "concern",
+    "affordance",
+    "technology"
+   ]
+  },
+  "NO_STATUS_TYPES": {
+   "kind": "value",
+   "value": [
+    "index",
+    "link"
+   ]
+  },
+  "Namespace": {
+   "kind": "class",
+   "members": [
+    "capitalize",
+    "casefold",
+    "center",
+    "count",
+    "encode",
+    "endswith",
+    "expandtabs",
+    "find",
+    "format",
+    "format_map",
+    "index",
+    "isalnum",
+    "isalpha",
+    "isascii",
+    "isdecimal",
+    "isdigit",
+    "isidentifier",
+    "islower",
+    "isnumeric",
+    "isprintable",
+    "isspace",
+    "istitle",
+    "isupper",
+    "join",
+    "ljust",
+    "lower",
+    "lstrip",
+    "maketrans",
+    "partition",
+    "removeprefix",
+    "removesuffix",
+    "replace",
+    "rfind",
+    "rindex",
+    "rjust",
+    "rpartition",
+    "rsplit",
+    "rstrip",
+    "split",
+    "splitlines",
+    "startswith",
+    "strip",
+    "swapcase",
+    "term",
+    "title",
+    "translate",
+    "upper",
+    "zfill"
+   ]
+  },
+  "PageType": {
+   "kind": "class",
+   "members": [
+    "field",
+    "fields",
+    "table"
+   ]
+  },
+  "Path": {
+   "kind": "class",
+   "members": [
+    "absolute",
+    "anchor",
+    "as_posix",
+    "as_uri",
+    "chmod",
+    "cwd",
+    "drive",
+    "exists",
+    "expanduser",
+    "glob",
+    "group",
+    "hardlink_to",
+    "home",
+    "is_absolute",
+    "is_block_device",
+    "is_char_device",
+    "is_dir",
+    "is_fifo",
+    "is_file",
+    "is_junction",
+    "is_mount",
+    "is_relative_to",
+    "is_reserved",
+    "is_socket",
+    "is_symlink",
+    "iterdir",
+    "joinpath",
+    "lchmod",
+    "lstat",
+    "match",
+    "mkdir",
+    "name",
+    "open",
+    "owner",
+    "parent",
+    "parents",
+    "parts",
+    "read_bytes",
+    "read_text",
+    "readlink",
+    "relative_to",
+    "rename",
+    "replace",
+    "resolve",
+    "rglob",
+    "rmdir",
+    "root",
+    "samefile",
+    "stat",
+    "stem",
+    "suffix",
+    "suffixes",
+    "symlink_to",
+    "touch",
+    "unlink",
+    "walk",
+    "with_name",
+    "with_segments",
+    "with_stem",
+    "with_suffix",
+    "write_bytes",
+    "write_text"
+   ]
+  },
+  "RDF": {
+   "kind": "class",
+   "members": [
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Alt",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Bag",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#CompoundLiteral",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#List",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#PlainLiteral",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Seq",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#Statement",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#XMLLiteral",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#direction",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#first",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#langString",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#language",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#nil",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#object",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#rest",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#subject",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#type",
+    "http://www.w3.org/1999/02/22-rdf-syntax-ns#value"
+   ]
+  },
+  "RDFS": {
+   "kind": "class",
+   "members": [
+    "http://www.w3.org/2000/01/rdf-schema#Class",
+    "http://www.w3.org/2000/01/rdf-schema#Container",
+    "http://www.w3.org/2000/01/rdf-schema#ContainerMembershipProperty",
+    "http://www.w3.org/2000/01/rdf-schema#Datatype",
+    "http://www.w3.org/2000/01/rdf-schema#Literal",
+    "http://www.w3.org/2000/01/rdf-schema#Resource",
+    "http://www.w3.org/2000/01/rdf-schema#comment",
+    "http://www.w3.org/2000/01/rdf-schema#domain",
+    "http://www.w3.org/2000/01/rdf-schema#isDefinedBy",
+    "http://www.w3.org/2000/01/rdf-schema#label",
+    "http://www.w3.org/2000/01/rdf-schema#member",
+    "http://www.w3.org/2000/01/rdf-schema#range",
+    "http://www.w3.org/2000/01/rdf-schema#seeAlso",
+    "http://www.w3.org/2000/01/rdf-schema#subClassOf",
+    "http://www.w3.org/2000/01/rdf-schema#subPropertyOf"
+   ]
+  },
+  "SCAT": {
+   "kind": "Namespace"
+  },
+  "SKOS": {
+   "kind": "class",
+   "members": [
+    "http://www.w3.org/2004/02/skos/core#Collection",
+    "http://www.w3.org/2004/02/skos/core#Concept",
+    "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+    "http://www.w3.org/2004/02/skos/core#OrderedCollection",
+    "http://www.w3.org/2004/02/skos/core#altLabel",
+    "http://www.w3.org/2004/02/skos/core#broadMatch",
+    "http://www.w3.org/2004/02/skos/core#broader",
+    "http://www.w3.org/2004/02/skos/core#broaderTransitive",
+    "http://www.w3.org/2004/02/skos/core#changeNote",
+    "http://www.w3.org/2004/02/skos/core#closeMatch",
+    "http://www.w3.org/2004/02/skos/core#definition",
+    "http://www.w3.org/2004/02/skos/core#editorialNote",
+    "http://www.w3.org/2004/02/skos/core#exactMatch",
+    "http://www.w3.org/2004/02/skos/core#example",
+    "http://www.w3.org/2004/02/skos/core#hasTopConcept",
+    "http://www.w3.org/2004/02/skos/core#hiddenLabel",
+    "http://www.w3.org/2004/02/skos/core#historyNote",
+    "http://www.w3.org/2004/02/skos/core#inScheme",
+    "http://www.w3.org/2004/02/skos/core#mappingRelation",
+    "http://www.w3.org/2004/02/skos/core#member",
+    "http://www.w3.org/2004/02/skos/core#memberList",
+    "http://www.w3.org/2004/02/skos/core#narrowMatch",
+    "http://www.w3.org/2004/02/skos/core#narrower",
+    "http://www.w3.org/2004/02/skos/core#narrowerTransitive",
+    "http://www.w3.org/2004/02/skos/core#notation",
+    "http://www.w3.org/2004/02/skos/core#note",
+    "http://www.w3.org/2004/02/skos/core#prefLabel",
+    "http://www.w3.org/2004/02/skos/core#related",
+    "http://www.w3.org/2004/02/skos/core#relatedMatch",
+    "http://www.w3.org/2004/02/skos/core#scopeNote",
+    "http://www.w3.org/2004/02/skos/core#semanticRelation",
+    "http://www.w3.org/2004/02/skos/core#topConceptOf"
+   ]
+  },
+  "TABLE_COLUMNS": {
+   "kind": "value",
+   "value": [
+    [
+     "from",
+     "from"
+    ],
+    [
+     "type",
+     "edge-type"
+    ],
+    [
+     "to",
+     "to"
+    ],
+    [
+     "note",
+     "note"
+    ]
+   ]
+  },
+  "TABLE_HEADING": {
+   "kind": "value",
+   "value": "Edges told"
+  },
+  "TABLE_TYPE": {
+   "kind": "value",
+   "value": "narrative"
+  },
+  "TBOX": {
+   "kind": "value",
+   "value": {
+    "__class__": "TBox",
+    "edge_types": [
+     [
+      "holds",
+      {
+       "__class__": "EdgeType",
+       "chains": true,
+       "conflict": false,
+       "definition": "Pairs a stakeholder with a concern that the stakeholder holds. Many-to-many: one concern may be held by several stakeholders, and one stakeholder may hold several concerns. Read the pair as (stakeholder, concern). At most one edge per pair.",
+       "ends": [
+        [
+         "stakeholder",
+         "concern"
+        ]
+       ],
+       "from_type": "stakeholder",
+       "label": "holds",
+       "layers_text": "stakeholder then concern",
+       "name": "Heldby",
+       "opposes": null,
+       "reads": "a stakeholder to a concern",
+       "sense": "for",
+       "slug": "holds",
+       "spellings": [
+        "holds",
+        "holds"
+       ],
+       "to_type": "concern",
+       "verb": "holds",
+       "within_layer": false
+      }
+     ],
+     [
+      "addressed-by",
+      {
+       "__class__": "EdgeType",
+       "chains": true,
+       "conflict": false,
+       "definition": "Pairs a concern with an affordance that addresses it. Many-to-many. Read the pair as (concern, affordance). At most one edge per pair.",
+       "ends": [
+        [
+         "concern",
+         "affordance"
+        ]
+       ],
+       "from_type": "concern",
+       "label": "is addressed by",
+       "layers_text": "concern then affordance",
+       "name": "Addresses",
+       "opposes": null,
+       "reads": "a concern to an affordance",
+       "sense": "for",
+       "slug": "addressed-by",
+       "spellings": [
+        "is addressed by",
+        "addressed-by"
+       ],
+       "to_type": "affordance",
+       "verb": "is addressed by",
+       "within_layer": false
+      }
+     ],
+     [
+      "provided-by",
+      {
+       "__class__": "EdgeType",
+       "chains": true,
+       "conflict": false,
+       "definition": "Pairs an affordance with a technology that provides it. Many-to-many. Read the pair as (affordance, technology). At most one edge per pair.",
+       "ends": [
+        [
+         "affordance",
+         "technology"
+        ]
+       ],
+       "from_type": "affordance",
+       "label": "is provided by",
+       "layers_text": "affordance then technology",
+       "name": "ProvidedBy",
+       "opposes": null,
+       "reads": "an affordance to a technology",
+       "sense": "for",
+       "slug": "provided-by",
+       "spellings": [
+        "is provided by",
+        "provided-by"
+       ],
+       "to_type": "technology",
+       "verb": "is provided by",
+       "within_layer": false
+      }
+     ],
+     [
+      "threatens",
+      {
+       "__class__": "EdgeType",
+       "chains": false,
+       "conflict": true,
+       "definition": "Pairs a stakeholder with a concern that the stakeholder works against, as a narrative tells it: the stakeholder is who the concern is held against, the party whose acts or interests put at risk what the concern is about. The opposite sense of holds. A stakeholder who only dismisses a concern does not threaten it; say that in the note of a row. Many-to-many. Read the pair as (stakeholder, concern). At most one edge per pair.",
+       "ends": [
+        [
+         "stakeholder",
+         "concern"
+        ]
+       ],
+       "from_type": "stakeholder",
+       "label": "threatens",
+       "layers_text": "stakeholder then concern",
+       "name": "Threatens",
+       "opposes": "holds",
+       "reads": "a stakeholder to a concern",
+       "sense": "against",
+       "slug": "threatens",
+       "spellings": [
+        "threatens",
+        "threatens"
+       ],
+       "to_type": "concern",
+       "verb": "threatens",
+       "within_layer": false
+      }
+     ],
+     [
+      "raised-by",
+      {
+       "__class__": "EdgeType",
+       "chains": false,
+       "conflict": true,
+       "definition": "Pairs a concern with an affordance that creates or worsens it, as a narrative tells it: the opposite sense of the affordance addressing the concern. A concern is about what is done, so the pair is with an affordance, never with a technology. Many-to-many. Read the pair as (concern, affordance). At most one edge per pair.",
+       "ends": [
+        [
+         "concern",
+         "affordance"
+        ]
+       ],
+       "from_type": "concern",
+       "label": "is raised by",
+       "layers_text": "concern then affordance",
+       "name": "RaisedBy",
+       "opposes": "addressed-by",
+       "reads": "a concern to an affordance",
+       "sense": "against",
+       "slug": "raised-by",
+       "spellings": [
+        "is raised by",
+        "raised-by"
+       ],
+       "to_type": "affordance",
+       "verb": "is raised by",
+       "within_layer": false
+      }
+     ],
+     [
+      "undermined-by",
+      {
+       "__class__": "EdgeType",
+       "chains": false,
+       "conflict": true,
+       "definition": "Pairs an affordance with a technology that undermines or degrades it where it is introduced, as a narrative tells it: the opposite sense of the technology providing the affordance. Many-to-many. Read the pair as (affordance, technology). At most one edge per pair.",
+       "ends": [
+        [
+         "affordance",
+         "technology"
+        ]
+       ],
+       "from_type": "affordance",
+       "label": "is undermined by",
+       "layers_text": "affordance then technology",
+       "name": "UnderminedBy",
+       "opposes": "provided-by",
+       "reads": "an affordance to a technology",
+       "sense": "against",
+       "slug": "undermined-by",
+       "spellings": [
+        "is undermined by",
+        "undermined-by"
+       ],
+       "to_type": "technology",
+       "verb": "is undermined by",
+       "within_layer": false
+      }
+     ],
+     [
+      "reinforces",
+      {
+       "__class__": "EdgeType",
+       "chains": false,
+       "conflict": false,
+       "definition": "Pairs two nodes of one node type that work in the same direction, as a narrative tells it: two concerns where serving one serves the other, two stakeholders who act together, two affordances or two technologies where having one strengthens the other. The opposite sense of pulls against. It is told only where the narrative says it: two nodes that share a neighbour in the next layer are already joined through it, and that alone is no such edge. It is not dependency: that one thing is built on or needs another is not told by it. It has no direction: the pair (a, b) is the pair (b, a). The two nodes differ. At most one edge per pair.",
+       "ends": [
+        [
+         "stakeholder",
+         "stakeholder"
+        ],
+        [
+         "concern",
+         "concern"
+        ],
+        [
+         "affordance",
+         "affordance"
+        ],
+        [
+         "technology",
+         "technology"
+        ]
+       ],
+       "from_type": null,
+       "label": "reinforces",
+       "layers_text": "two nodes of one type",
+       "name": "Reinforces",
+       "opposes": null,
+       "reads": "two pages of one node type",
+       "sense": "for",
+       "slug": "reinforces",
+       "spellings": [
+        "reinforces",
+        "reinforces"
+       ],
+       "to_type": null,
+       "verb": "reinforces",
+       "within_layer": true
+      }
+     ],
+     [
+      "pulls-against",
+      {
+       "__class__": "EdgeType",
+       "chains": false,
+       "conflict": true,
+       "definition": "Pairs two nodes of one node type that are in tension, as a narrative tells it: two concerns where serving one costs the other, two stakeholders at odds, two affordances that cannot both be had, two technologies where one defeats or shuts out the other. It has no direction: the pair (a, b) is the pair (b, a). The two nodes differ. At most one edge per pair.",
+       "ends": [
+        [
+         "stakeholder",
+         "stakeholder"
+        ],
+        [
+         "concern",
+         "concern"
+        ],
+        [
+         "affordance",
+         "affordance"
+        ],
+        [
+         "technology",
+         "technology"
+        ]
+       ],
+       "from_type": null,
+       "label": "pulls against",
+       "layers_text": "two nodes of one type",
+       "name": "PullsAgainst",
+       "opposes": "reinforces",
+       "reads": "two pages of one node type",
+       "sense": "against",
+       "slug": "pulls-against",
+       "spellings": [
+        "pulls against",
+        "pulls-against"
+       ],
+       "to_type": null,
+       "verb": "pulls against",
+       "within_layer": true
+      }
+     ]
+    ],
+    "layers": [
+     "stakeholder",
+     "concern",
+     "affordance",
+     "technology"
+    ],
+    "node_types": [
+     "stakeholder",
+     "concern",
+     "affordance",
+     "technology"
+    ],
+    "page_types": [
+     [
+      "affordance",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "What a technology offers to those in an action situation, for good or ill: a possibility of action it provides, taken as a relation between the technology and its would-be users and not as a property of either alone.",
+       "description": "One page per affordance: what is offered. The technologies that provide it are told by narratives.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Affordance",
+       "optional": [
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "affordance",
+       "table": null
+      }
+     ],
+     [
+      "concern",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "Any interest in a system.",
+       "description": "One page per concern: what the interest is. Who holds it and what addresses it are told by narratives.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Concern",
+       "optional": [
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "concern",
+       "table": null
+      }
+     ],
+     [
+      "contributor",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "A person a narrative may be attributed to, with a page of their own: a name or handle as the organiser records it. A contributor page is in the knowledge graph, so a narrative's attributed_to link resolves to it, and outside the four layers: it is no node, takes part in no edge, in no fingerprint and not in the stakeholder cap. Whether a vault may have contributor pages is the vault's attribution mode, not the ontology's.",
+       "description": "A contributor: the name or handle of a person narratives are attributed to, outside the four layers. Only where the vault's attribution mode allows it.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Contributor",
+       "optional": [],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "contributor",
+       "table": null
+      }
+     ],
+     [
+      "index",
+      {
+       "__class__": "PageType",
+       "carries_status": false,
+       "definition": "The page the tool generates for a type, listing its entries. It is one Obsidian Base file per type of node and of narrative; it has no frontmatter and no fields, and the loader ignores it.",
+       "description": "An index: a generated Obsidian Base listing the pages of one type.",
+       "fields": [],
+       "label": "Index",
+       "optional": [],
+       "required": [],
+       "slug": "index",
+       "table": null
+      }
+     ],
+     [
+      "link",
+      {
+       "__class__": "PageType",
+       "carries_status": false,
+       "definition": "An optional page for one narrative's account of one node, with room for notes: it names the narrative and the node in two frontmatter fields. It is outside the four layers: it is no node, takes part in no edge and in no fingerprint, and carries no status. The edge stays the row of the narrative's table; the link page holds no structure. No page is required to have one, and nothing is checked for its absence.",
+       "description": "A link: one narrative's account of one node, with room for notes. It names the narrative and the node in its frontmatter. Optional; nothing requires it.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "On a link page: the narrative the page is about, as one link to a narrative page in text (`\"[[name]]\"`). The field is a link and not an edge.",
+         "key": "narrative",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a link page: the node the page is about, as one link to a node page in text (`\"[[name]]\"`). The node is an end of a row of the narrative. The field is a link and not an edge.",
+         "key": "node",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Link",
+       "optional": [],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "On a link page: the narrative the page is about, as one link to a narrative page in text (`\"[[name]]\"`). The field is a link and not an edge.",
+         "key": "narrative",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a link page: the node the page is about, as one link to a node page in text (`\"[[name]]\"`). The node is an end of a row of the narrative. The field is a link and not an edge.",
+         "key": "node",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "link",
+       "table": null
+      }
+     ],
+     [
+      "narrative",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "One account drawn from the field notes, on one page: the account in the page body with links where names appear, and the statements it tells, each a path of edges. The edges a narrative tells are its subgraph of the knowledge graph: the union of its statements. Usually a scenario (people doing things over time) or an architecture (how parts are put together into tools that offer affordances), sometimes neither. A table under the heading Edges told, one row for each edge, is the older way to tell an edge and is still read.",
+       "description": "A narrative: the account in the page body, with links where names appear, and under the heading Edges told a table with one row for each edge the account tells.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here.",
+         "key": "attributed_to",
+         "required_from": "done",
+         "target_type": "contributor",
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: whether it claims what could be checked in the world (actual), what is only conjectured (hypothetical), or has not been sorted either way (unclassified, the default when the field is absent). A filter on the analysis views; it gates no status.",
+         "key": "claim_type",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": [
+          "actual",
+          "hypothetical",
+          "unclassified"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out. A filter on the analysis views.",
+         "key": "kind",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": [
+          "scenario",
+          "architecture"
+         ]
+        }
+       ],
+       "label": "Narrative",
+       "optional": [
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here.",
+         "key": "attributed_to",
+         "required_from": "done",
+         "target_type": "contributor",
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: whether it claims what could be checked in the world (actual), what is only conjectured (hypothetical), or has not been sorted either way (unclassified, the default when the field is absent). A filter on the analysis views; it gates no status.",
+         "key": "claim_type",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": [
+          "actual",
+          "hypothetical",
+          "unclassified"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out. A filter on the analysis views.",
+         "key": "kind",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": [
+          "scenario",
+          "architecture"
+         ]
+        }
+       ],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "narrative",
+       "table": {
+        "__class__": "TableSpec",
+        "columns": [
+         {
+          "__class__": "Column",
+          "holds": "from",
+          "name": "from"
+         },
+         {
+          "__class__": "Column",
+          "holds": "edge-type",
+          "name": "type"
+         },
+         {
+          "__class__": "Column",
+          "holds": "to",
+          "name": "to"
+         },
+         {
+          "__class__": "Column",
+          "holds": "note",
+          "name": "note"
+         }
+        ],
+        "heading": "Edges told",
+        "names": [
+         "from",
+         "type",
+         "to",
+         "note"
+        ]
+       }
+      }
+     ],
+     [
+      "stakeholder",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "A group of individuals or organizations that have a right, share, claim or interest in a system, or in its possession of characteristics that meet their needs and expectations. The type is a collective, not a named person; how many stakeholders a vault may hold is set in the vault's configuration, not here.",
+       "description": "One page per stakeholder: who the stakeholder is, in its own terms. The concerns it holds are told by narratives.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Stakeholder",
+       "optional": [
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "stakeholder",
+       "table": null
+      }
+     ],
+     [
+      "technology",
+      {
+       "__class__": "PageType",
+       "carries_status": true,
+       "definition": "A discrete part of a system that can be implemented to fulfil specified requirements.",
+       "description": "One page per technology: what the part is.",
+       "fields": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "label": "Technology",
+       "optional": [
+        {
+         "__class__": "Field",
+         "definition": "On a node page: the one node of the same type that this node is a narrower case of, as one link in text (`\"[[name]]\"`), in the skos:broader sense. A node with no broader node is a top-level node. The field is a link and not an edge: it tells no edge and is no part of a fingerprint. It lets the same graph be read at more than one granularity.",
+         "key": "broader",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "required": [
+        {
+         "__class__": "Field",
+         "definition": "A short description of what the page is about; the short description shown in an index.",
+         "key": "description",
+         "required_from": "done",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's lifecycle status, one of stub, draft and done.",
+         "key": "status",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": [
+          "stub",
+          "draft",
+          "done"
+         ]
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's name as a person reads it.",
+         "key": "title",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        },
+        {
+         "__class__": "Field",
+         "definition": "The page's type: the scat:key of its page type.",
+         "key": "type",
+         "required_from": "stub",
+         "target_type": null,
+         "value_set": null
+        }
+       ],
+       "slug": "technology",
+       "table": null
+      }
+     ]
+    ],
+    "statuses": [
+     "stub",
+     "draft",
+     "done"
+    ],
+    "table": {
+     "__class__": "TableSpec",
+     "columns": [
+      {
+       "__class__": "Column",
+       "holds": "from",
+       "name": "from"
+      },
+      {
+       "__class__": "Column",
+       "holds": "edge-type",
+       "name": "type"
+      },
+      {
+       "__class__": "Column",
+       "holds": "to",
+       "name": "to"
+      },
+      {
+       "__class__": "Column",
+       "holds": "note",
+       "name": "note"
+      }
+     ],
+     "heading": "Edges told",
+     "names": [
+      "from",
+      "type",
+      "to",
+      "note"
+     ]
+    },
+    "table_type": {
+     "__class__": "PageType",
+     "carries_status": true,
+     "definition": "One account drawn from the field notes, on one page: the account in the page body with links where names appear, and the statements it tells, each a path of edges. The edges a narrative tells are its subgraph of the knowledge graph: the union of its statements. Usually a scenario (people doing things over time) or an architecture (how parts are put together into tools that offer affordances), sometimes neither. A table under the heading Edges told, one row for each edge, is the older way to tell an edge and is still read.",
+     "description": "A narrative: the account in the page body, with links where names appear, and under the heading Edges told a table with one row for each edge the account tells.",
+     "fields": [
+      {
+       "__class__": "Field",
+       "definition": "A short description of what the page is about; the short description shown in an index.",
+       "key": "description",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's lifecycle status, one of stub, draft and done.",
+       "key": "status",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": [
+        "stub",
+        "draft",
+        "done"
+       ]
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's name as a person reads it.",
+       "key": "title",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's type: the scat:key of its page type.",
+       "key": "type",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here.",
+       "key": "attributed_to",
+       "required_from": "done",
+       "target_type": "contributor",
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: whether it claims what could be checked in the world (actual), what is only conjectured (hypothetical), or has not been sorted either way (unclassified, the default when the field is absent). A filter on the analysis views; it gates no status.",
+       "key": "claim_type",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": [
+        "actual",
+        "hypothetical",
+        "unclassified"
+       ]
+      },
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out. A filter on the analysis views.",
+       "key": "kind",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": [
+        "scenario",
+        "architecture"
+       ]
+      }
+     ],
+     "label": "Narrative",
+     "optional": [
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: the people the narrative is attributed to, as a list of links to contributor pages (the prov:wasAttributedTo sense). The field is a link field and not an edge: it tells no edge, names no node and is no part of the narrative's fingerprint. Whether a narrative must, may or may not have it is the vault's attribution mode, and the rule for each lives in the checks, not here.",
+       "key": "attributed_to",
+       "required_from": "done",
+       "target_type": "contributor",
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: whether it claims what could be checked in the world (actual), what is only conjectured (hypothetical), or has not been sorted either way (unclassified, the default when the field is absent). A filter on the analysis views; it gates no status.",
+       "key": "claim_type",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": [
+        "actual",
+        "hypothetical",
+        "unclassified"
+       ]
+      },
+      {
+       "__class__": "Field",
+       "definition": "On a narrative: whether it is a scenario or an architecture. A narrative that is neither leaves it out. A filter on the analysis views.",
+       "key": "kind",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": [
+        "scenario",
+        "architecture"
+       ]
+      }
+     ],
+     "required": [
+      {
+       "__class__": "Field",
+       "definition": "A short description of what the page is about; the short description shown in an index.",
+       "key": "description",
+       "required_from": "done",
+       "target_type": null,
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's lifecycle status, one of stub, draft and done.",
+       "key": "status",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": [
+        "stub",
+        "draft",
+        "done"
+       ]
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's name as a person reads it.",
+       "key": "title",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": null
+      },
+      {
+       "__class__": "Field",
+       "definition": "The page's type: the scat:key of its page type.",
+       "key": "type",
+       "required_from": "stub",
+       "target_type": null,
+       "value_set": null
+      }
+     ],
+     "slug": "narrative",
+     "table": {
+      "__class__": "TableSpec",
+      "columns": [
+       {
+        "__class__": "Column",
+        "holds": "from",
+        "name": "from"
+       },
+       {
+        "__class__": "Column",
+        "holds": "edge-type",
+        "name": "type"
+       },
+       {
+        "__class__": "Column",
+        "holds": "to",
+        "name": "to"
+       },
+       {
+        "__class__": "Column",
+        "holds": "note",
+        "name": "note"
+       }
+      ],
+      "heading": "Edges told",
+      "names": [
+       "from",
+       "type",
+       "to",
+       "note"
+      ]
+     }
+    }
+   }
+  },
+  "TBox": {
+   "kind": "class",
+   "members": [
+    "edge_type_between",
+    "edge_type_named",
+    "node_types",
+    "table",
+    "table_type"
+   ]
+  },
+  "TableSpec": {
+   "kind": "class",
+   "members": [
+    "index_of",
+    "names"
+   ]
+  },
+  "dataclass": {
+   "kind": "callable"
+  },
+  "load": {
+   "kind": "callable"
+  },
+  "parse": {
+   "kind": "callable"
+  },
+  "resources": {
+   "kind": "module"
+  },
+  "ttl_text": {
+   "kind": "callable"
+  }
+ },
+ "probes": {
+  "between:affordance:affordance": "reinforces",
+  "between:affordance:technology": "provided-by",
+  "between:concern:affordance": "addressed-by",
+  "between:concern:concern": "reinforces",
+  "between:none": null,
+  "between:stakeholder:concern": "holds",
+  "between:stakeholder:stakeholder": "reinforces",
+  "between:technology:technology": "reinforces",
+  "field:affordance": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:concern": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:contributor": [
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:index": [
+   null
+  ],
+  "field:link": [
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:narrative": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:stakeholder": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   null
+  ],
+  "field:technology": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   null
+  ],
+  "joins:addressed-by": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "joins:holds": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "joins:provided-by": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "joins:pulls-against": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true
+  ],
+  "joins:raised-by": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "joins:reinforces": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true
+  ],
+  "joins:threatens": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "joins:undermined-by": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   true,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "named:HOLDS": "holds",
+  "named:IS ADDRESSED BY": "addressed-by",
+  "named:IS PROVIDED BY": "provided-by",
+  "named:IS RAISED BY": "raised-by",
+  "named:IS UNDERMINED BY": "undermined-by",
+  "named:PULLS AGAINST": "pulls-against",
+  "named:REINFORCES": "reinforces",
+  "named:THREATENS": "threatens",
+  "named:addressed-by": "addressed-by",
+  "named:holds": "holds",
+  "named:is addressed by": "addressed-by",
+  "named:is provided by": "provided-by",
+  "named:is raised by": "raised-by",
+  "named:is undermined by": "undermined-by",
+  "named:none": null,
+  "named:provided-by": "provided-by",
+  "named:pulls against": "pulls-against",
+  "named:pulls-against": "pulls-against",
+  "named:raised-by": "raised-by",
+  "named:reinforces": "reinforces",
+  "named:threatens": "threatens",
+  "named:undermined-by": "undermined-by"
+ }
+}

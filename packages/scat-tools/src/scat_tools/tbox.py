@@ -1,5 +1,8 @@
 """The TBox, read from ontology/scat.ttl: the single source the models are built from (R-13).
 
+The reading itself is the base's generic domain loader (``byoo.domain``); this module is its facade: it names
+SCAT's vocabulary to the loader, and keeps SCAT's page model, its constants and its chain of layers.
+
 The file ships inside the wheel as ``scat_tools/scat.ttl`` (built from ``ontology/scat.ttl``, never copied
 by hand) and is read with rdflib when this module is imported.
 
@@ -13,9 +16,10 @@ from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
 
-from rdflib import RDFS, Graph, Namespace
+from byoo.domain import EdgeTypeDecl, FieldDecl, load_domain
+from rdflib import Graph, Namespace
 from rdflib.collection import Collection
-from rdflib.namespace import RDF, SKOS
+from rdflib.namespace import SKOS
 
 SCAT = Namespace("https://w3id.org/scat#")
 
@@ -196,27 +200,14 @@ class TBox:
         )
 
 
-def _text(g: Graph, s, p) -> str | None:
-    o = g.value(s, p)
-    return None if o is None else str(o)
-
-
-def _field(g: Graph, node) -> Field:
-    vs = g.value(node, SCAT.valueSet)
-    values = None
-    if vs is not None:
-        if (vs, RDF.type, SKOS.OrderedCollection) in g:
-            members = Collection(g, g.value(vs, SKOS.memberList))
-            values = tuple(str(g.value(m, SKOS.notation)) for m in members)
-        else:
-            values = tuple(str(v) for v in Collection(g, vs))
-    required_from = g.value(node, SCAT.requiredFrom)
+def _field(decl: FieldDecl) -> Field:
+    required_from = decl.required_from
     return Field(
-        key=_text(g, node, SCAT.key),
-        definition=_text(g, node, SKOS.definition),
-        required_from="done" if required_from is None else _text(g, required_from, SKOS.notation),
-        value_set=values,
-        target_type=_text(g, node, SCAT.targetType),
+        key=decl.key,
+        definition=decl.definition,
+        required_from="done" if required_from is None else required_from,
+        value_set=decl.value_set,
+        target_type=decl.target_type,
     )
 
 
@@ -232,34 +223,23 @@ NODE_ORDER = (
 )  # only to list an edge type's pairs in a fixed order
 
 
-def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
-    key_of = {c: _text(g, c, SCAT.key) for c in g.subjects(SCAT.key, None)}
-    found = []
-    for e in g.subjects(RDF.type, SCAT.EdgeType):
-        if e == SCAT.EdgeType:
-            continue
-        order = {t: i for i, t in enumerate(NODE_ORDER)}
-        ends = sorted(
-            (
-                tuple(key_of[n] for n in Collection(g, lst))
-                for lst in g.objects(e, SCAT.endpointOrder)
+def _edge_types(decls: dict[str, EdgeTypeDecl]) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
+    order = {t: i for i, t in enumerate(NODE_ORDER)}
+    found = [
+        EdgeType(
+            name=d.name,
+            label=d.label,
+            slug=d.slug,
+            verb=d.verb,
+            ends=tuple(
+                sorted(d.ends, key=lambda pair: tuple(order.get(t, len(order)) for t in pair))
             ),
-            key=lambda pair: tuple(order.get(t, len(order)) for t in pair),
+            conflict=d.conflict,
+            opposes=d.opposes,
+            definition=d.definition,
         )
-        found.append(
-            EdgeType(
-                name=str(e).removeprefix(str(SCAT)),
-                label=str(g.value(e, RDFS.label)),
-                slug=_text(g, e, SCAT.slug),
-                verb=_text(g, e, SCAT.verb),
-                ends=tuple(ends),
-                conflict=(e, RDF.type, SCAT.ConflictEdgeType) in g,
-                opposes=_text(g, g.value(e, SCAT.opposes), SCAT.slug)
-                if g.value(e, SCAT.opposes)
-                else None,
-                definition=_text(g, e, SKOS.definition),
-            )
-        )
+        for d in decls.values()
+    ]
     # layer order: the edge types chain the node types, the one that is never a `to` comes first.
     # An edge type whose two ends are one node type joins nodes within a layer: it is no link of the chain,
     # and comes after the chain's edge types.
@@ -290,24 +270,18 @@ def _edge_types(g: Graph) -> tuple[dict[str, EdgeType], tuple[str, ...]]:
 
 def parse(g: Graph) -> TBox:
     """Build the TBox from a parsed scat.ttl."""
-
-    def fields(cls, prop) -> tuple[Field, ...]:
-        return tuple(sorted((_field(g, f) for f in g.objects(cls, prop)), key=lambda f: f.key))
-
+    domain = load_domain(g, SCAT)
     page_types = {}
-    for cls in g.subjects(SCAT.key, None):
-        if (cls, RDF.type, None) not in g or SCAT.Field in g.objects(cls, RDF.type):
-            continue
-        slug = _text(g, cls, SCAT.key)
-        page_types[slug] = PageType(
-            slug=slug,
-            label=_text(g, cls, SKOS.prefLabel) or str(g.value(cls, RDFS.label)),
-            definition=_text(g, cls, SKOS.definition),
-            description=_text(g, cls, SCAT.pageDescription),
-            carries_status=slug not in NO_STATUS_TYPES,
-            required=fields(cls, SCAT.requiredField),
-            optional=fields(cls, SCAT.optionalField),
-            table=_table() if slug == TABLE_TYPE else None,
+    for rt in domain.record_types.values():
+        page_types[rt.key] = PageType(
+            slug=rt.key,
+            label=rt.label,
+            definition=rt.definition,
+            description=rt.description,
+            carries_status=rt.key not in NO_STATUS_TYPES,
+            required=tuple(_field(f) for f in rt.required),
+            optional=tuple(_field(f) for f in rt.optional),
+            table=_table() if rt.key == TABLE_TYPE else None,
         )
     page_types[INDEX_TYPE] = PageType(
         slug=INDEX_TYPE,
@@ -322,7 +296,7 @@ def parse(g: Graph) -> TBox:
     statuses = tuple(
         str(g.value(m, SKOS.notation)) for m in Collection(g, g.value(status_set, SKOS.memberList))
     )
-    edge_types, layers = _edge_types(g)
+    edge_types, layers = _edge_types(domain.edge_types)
     return TBox(
         page_types=dict(sorted(page_types.items())),
         edge_types=edge_types,
