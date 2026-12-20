@@ -12,10 +12,12 @@ skipped.
 
 | Role | Who | Model |
 |---|---|---|
-| **Chief engineer** (the supervisor, accountable) | Michael Zargham, `mzargham` | — |
-| **ACE** (assistant to the chief engineer; the driver) | The main Claude session | the main session's model |
-| **PM** | One persistent subagent (`.claude/agents/pm.md`), spawned and managed by the ACE. It is swapped for a fresh PM when it slows or its context grows large | Sonnet |
+| **Chief engineer** (the supervisor, accountable; the product owner) | Michael Zargham, `mzargham` | — |
+| **ACE** (assistant to the chief engineer; the driver; the product manager) | The main Claude session | the main session's model |
+| **PM** (the scrum master) | Its own session in the app (`byoo-pm`), started by the ACE, following `.claude/agents/pm.md`; replaced by a fresh session when its context grows large. Until 2026-12-20 16:55 the PM ran as a subagent of the ACE (see below) | Sonnet |
 | **Activity-specific agents** | Fresh subagents the PM instantiates per unit, each bound to one task and one scope: researcher, trade analyst, ontology designer, developer, test engineer, writer, reviewer | Sonnet, or Haiku for mechanical work. Opus only on the ACE's word, for a named reason |
+
+In the chief engineer's words (2026-12-20, `work-packages/MISSION-decisions.md`): "i am the product owner (Chief Engineer), you the ACE are the product manager and the PM is a scrum master". The product owner decides what is built (the mission and its amendments) and accepts each milestone by merging its PR; the product manager holds scopes, priorities and package acceptance and is the owner's interface; the scrum master runs delivery: the pipeline of units, the merge gate and the board, clearing blockers.
 
 Acceptance reviews run in a fresh context, never the one that built the work.
 
