@@ -3,7 +3,7 @@
 This follows tradespace's organisation (`DynamicalSystemsGroup/tradespace`, `work-packages/PM-BRIEF.md`) as scat-tools
 made it leaner (`scat-tools/ORG.md`). The chief engineer, 2026-12-20, verbatim: "another aspect is the organization of
 actors, from me to the ace, to PMs, to activity specific agents. i am not saying you need to force all this other stuff
-into the mission but it is still constitutive for this project". Details here are *(default)* until WP0 confirms them.
+into the mission but it is still constitutive for this project".
 
 ## The chain
 
@@ -14,7 +14,7 @@ skipped.
 |---|---|---|
 | **Chief engineer** (the supervisor, accountable) | Michael Zargham, `mzargham` | — |
 | **ACE** (assistant to the chief engineer; the driver) | The main Claude session | the main session's model |
-| **PM** | One persistent subagent (`.claude/agents/pm.md`, written in WP0), spawned and managed by the ACE. It is swapped for a fresh PM when it slows or its context grows large | Sonnet |
+| **PM** | One persistent subagent (`.claude/agents/pm.md`), spawned and managed by the ACE. It is swapped for a fresh PM when it slows or its context grows large | Sonnet |
 | **Activity-specific agents** | Fresh subagents the PM instantiates per unit, each bound to one task and one scope: researcher, trade analyst, ontology designer, developer, test engineer, writer, reviewer | Sonnet, or Haiku for mechanical work. Opus only on the ACE's word, for a named reason |
 
 Acceptance reviews run in a fresh context, never the one that built the work.
