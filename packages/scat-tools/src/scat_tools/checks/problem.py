@@ -1,45 +1,26 @@
 """The record a check returns, and the catalogue's message format (section 1, "Order and format")."""
 
 from dataclasses import dataclass, replace
+from pathlib import Path
+
+from byoo.domain import load_domain, load_registry, parse_declarations
+from rdflib import Graph
 
 from scat_tools.fix import Fix
+from scat_tools.tbox import SCAT, ttl_text
 
-# Every rule of the catalogue (section 3) and its severity. A rule marked `BY_STATUS` is one condition whose severity
-# follows the narrative's status: a warning while it is a `stub` or `draft`, an error once it is `done`.
+# Every rule of the catalogue (section 3) is declared as data in `rules.ini`, and the base's registry checks the
+# declarations against the TBox when this module is imported. A rule marked `BY_STATUS` is one condition whose
+# severity follows the narrative's status: a warning while it is a `stub` or `draft`, an error once it is `done`.
 BY_STATUS = "by status"
-SEVERITY = {
-    "SCAT-FM-PARSE": "error",
-    "SCAT-FM-REQUIRED": "error",
-    "SCAT-FM-TYPE": "error",
-    "SCAT-FM-STATUS": "error",
-    "SCAT-FM-CLAIMTYPE": "error",
-    "SCAT-FM-KIND": "error",
-    "SCAT-FM-SHAPE": "error",
-    "SCAT-NAME": "error",
-    "SCAT-FIELD": BY_STATUS,
-    "SCAT-ATTR-DISALLOWED": "error",
-    "SCAT-ATTR-LINK": "error",
-    "SCAT-ATTR": BY_STATUS,
-    "SCAT-LINK-DANGLING-BODY": "error",
-    "SCAT-LINKPAGE": "error",
-    "SCAT-BROADER": "error",
-    "SCAT-CAP": "warning",
-    "SCAT-MODE-CONFIG": "error",
-    "SCAT-CAP-CONFIG": "error",
-    "SCAT-OLD-SHAPE": "error",
-    "SCAT-NOEDGES": "warning",
-    "SCAT-UNCODED": "warning",
-    "SCAT-TABLE-HEADER": BY_STATUS,
-    "SCAT-TABLE-ROW": BY_STATUS,
-    "SCAT-TABLE-TYPE": BY_STATUS,
-    "SCAT-TABLE-LAYERS": BY_STATUS,
-    "SCAT-END-NOLINK": BY_STATUS,
-    "SCAT-END-NOPAGE": BY_STATUS,
-    "SCAT-END-NOTNODE": BY_STATUS,
-    "SCAT-LINK-NOTINTABLE": BY_STATUS,
-    "SCAT-STATEMENT": BY_STATUS,
-    "SCAT-NARRATIVE-PARTS": "warning",
-}
+RULES_FILE = Path(__file__).with_name("rules.ini")
+REGISTRY = load_registry(
+    parse_declarations(RULES_FILE.read_text(encoding="utf-8")),
+    load_domain(Graph().parse(data=ttl_text(), format="turtle"), SCAT),
+    tiers=("error", "warning"),
+)
+# id -> "error", "warning" or BY_STATUS, derived from the declarations, in their order
+SEVERITY = REGISTRY.tier_table(BY_STATUS)
 
 
 @dataclass(frozen=True)
