@@ -51,6 +51,23 @@ Reading the first-conversion diff: it is `git diff --no-index` of the source pag
 trip, frontmatter only; the converter copies bodies from the source (OD2, structure only), so the diff shows no
 table change. The table figures come from `losses.py` ("TABLES").
 
+## Computed figures used in the readout (not printed by any script)
+
+Sums of the per-vault figures printed in section 1 (order: examples, spike20, koi36, node-pages210):
+
+| Figure | Arithmetic | Result |
+|---|---|---|
+| Pages | 13 + 20 + 36 + 210 | 279 |
+| Pages byte-identical on first trip | 0 + 4 + 0 + 0 | 4 |
+| Pages that differ | 13 + 16 + 36 + 210 | 275 |
+| Lines added in the first-conversion diff | 23 + 26 + 39 + 333 | 421 |
+| Lines removed | 23 + 26 + 39 + 298 | 386 |
+| Diff bytes (hunks only) | 3,330 + 3,568 + 10,151 + 71,231 | 88,280 |
+| Evidence outputs that differ as is | 44 (required) + 18 (optional) | 62 |
+| Store bytes | 26,431 + 36,697 + 76,864 + 643,952 | 783,944 |
+| Body bytes (loss B1) | 2,573 + 316 + 21,276 + 113,337 | 137,502 (17.5 percent of 783,944) |
+| Store against SCAT export, triples | 524/159, 786/54, 1,475/445, 10,877/523 | 3.3, 14.6, 3.3, 20.8 |
+
 ## 1. `roundtrip.py` (R-1, R-2, R-3)
 
 The sample set with page counts, the byte-exact and canonical-stability counts, the first-conversion diff as git would show it, meaning kept, and behaviour (SCAT's golden digest) for each vault.

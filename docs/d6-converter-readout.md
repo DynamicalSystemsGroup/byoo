@@ -19,7 +19,7 @@ What the spike found, on 279 pages in four sample vaults (13, 20, 36 and 210 pag
 4. **What the store does not hold**: page prose (by decision OD2, only a digest is held), comments in the frontmatter, the first of a duplicated key, the alias text of links, the Markdown tables (as tables), and files that are not pages. Status is held as a single fact per page, so a hand edit of `status` overwrites it: no earlier value, no actor, no time.
 5. **Process records with several participants (a sign-off, an ANT-style waiver) can be written on a page and survive the round trip** if they are written as a `records:` list in the frontmatter (convention A). Written as table rows in the body (convention B) they lose information on three of four boundary cases.
 6. **Effort**: a maintained converter that closes these gaps is about 32 person-days to build (low 19, high 55) and about 10 person-days a year to maintain (low 5, high 20). These are estimates, not measurements. Making it byte-exact would add about 10 more (low 5, high 20).
-7. **A better option than the three named appears to exist** (option iv-a in section 6): pages stay canonical for what authors write; process records (X_P: status changes, sign-offs, waivers) are canonical in the Turtle store and are written by a command, not by hand; the store of structure is a one-way export. It changes 0 existing pages. It is supported by the measures but not measured end to end.
+7. **A further option appears in the evidence** (option iv-a in section 6): pages stay canonical for what authors write; process records (X_P: status changes, sign-offs, waivers) are canonical in the Turtle store and are written by a command, not by hand; the store of structure is a one-way export. It changes 0 existing pages. The measures bear on it but it was not measured end to end.
 
 ## 2. What was measured, and on what
 
@@ -66,7 +66,7 @@ The first conversion is the only one that shows: the second trip changed 0 bytes
 | spike | 16 (20) | 26, 26 | 3,568 | quoting |
 | koi | 36 (36) | 39, 39 | 10,151 | quoting |
 | node-pages | 210 (210) | 333, 298 | 71,231 | quoting on 182 pages; quoting plus list style on 28 |
-| all | 275 (279) | 421, 386 | 88,280 | |
+| all (computed from the per-vault rows) | 275 (279) | 421, 386 | 88,280 | |
 
 Example hunks as the script printed them: `-title: "Safety briefing"` / `+title: Safety briefing`; and `-attributed_to: ["[[lab-member-a]]"]` / `+attributed_to:` / `+  - "[[lab-member-a]]"`.
 
@@ -199,7 +199,7 @@ Each option is stated without a lean. The converter's first-conversion diff of s
 ### Option (i): Turtle canonical, pages by converter
 
 - **What an author does differently.** Writes pages as today; a conversion step (a command or a hook) takes the pages into the store, and pages are regenerated from the store. Titles lose their quotes and some lists become block lists the first time; after that nothing changes. Frontmatter comments and duplicate keys are not kept. A hand edit of `status` is a change the store must either refuse or record.
-- **What SCAT's users notice on Monday.** 275 of 279 pages in the sample show a diff in git once (421 lines added, 386 removed); about 40 tables would also be re-padded if tables are regenerated; SCAT's evidence output shows moved line numbers on 62 outputs in the node-pages vault (44 and 18, 3.3).
+- **What SCAT's users notice on Monday.** 275 of 279 pages in the sample show a diff in git once (421 lines added, 386 removed; sums computed from the per-vault outputs, arithmetic in `results.md`); about 40 tables would also be re-padded if tables are regenerated; SCAT's evidence output shows moved line numbers on 62 outputs in the node-pages vault (44 and 18, 3.3; the sum 62 is computed).
 - **What is lost.** Items in 3.5. With prose left on the pages (OD2 main case) the store cannot regenerate a page alone: it needs the page's body. In that reading the store is canonical for fields and records and the page is canonical for prose; that is the hybrid called (iv-b) below.
 - **What a reviewer or the engine reads.** The store (Turtle) for structure; the converter's output pages for prose. The engine can read the graph directly.
 - **What it costs.** About 32 person-days to build (19 to 55) and 10 a year (5 to 20), plus 10 (5 to 20) for byte-exact.
@@ -212,7 +212,7 @@ Each option is stated without a lean. The converter's first-conversion diff of s
 - **What is lost.** Hand editing, the Obsidian authoring surface; everything in 3.5 that depends on pages (comments, key order as text).
 - **What a reviewer or the engine reads.** The store and generated views.
 - **What it costs.** About 20 person-days (10 to 36) plus 4 (2 to 7) if prose is held as text, and 6 a year (3 to 12). No authoring command was prototyped, so the build figure is the roughest of the four.
-- **What it makes possible.** Everything in (i), with the fewest moving parts: one writer, byte-checkable in CI as ant-rdf's store is; no converter to maintain after the one-off import.
+- **What it makes possible.** One writer and no page-to-store converter to maintain after the one-off import; the store can be byte-checked in CI as ant-rdf's is. Process records and X_P history with actor and time would exist only once the authoring command is built; it was not built or prototyped here, so none of this was measured for (ii).
 
 ### Option (iii): SCAT's Markdown vault canonical
 
@@ -225,7 +225,7 @@ Each option is stated without a lean. The converter's first-conversion diff of s
 
 ### Option (iv): options the evidence shows
 
-Two further options appeared. The first is the better supported.
+Two further options appeared in the evidence. They are stated here as candidates; any lean is in the Recommendation section.
 
 **(iv-a) Pages canonical for what authors write; process records canonical in the store; the structure export is one way.**
 
