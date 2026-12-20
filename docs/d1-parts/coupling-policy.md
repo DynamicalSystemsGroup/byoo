@@ -9,8 +9,9 @@ State X = X_D x X_P. X_D is the domain record (pages, fields, tables). X_P is th
 ## Counts
 
 - `grep -c requiredFrom ontology/scat.ttl` = 9 lines (15, 217, 222, 227, 232, 258, 263, 302, 333), equal to the nine of the scope. Six are uses on fields (X-1 to X-6: type, status, title, description, narrative, node); three are prose or declaration (X-7 header comment, X-8 definition of `scat:requiredField`, X-9 declaration of the property). Only `description` has threshold `done`; the other five have threshold `stub`, so they are required at every status and carry no live coupling. A field with no `requiredFrom` defaults to `done` (`tbox.py:217`); no field currently relies on that default.
-- `"done"` string literals under `checks/` and `ops/`: 20 lines in 11 files (attribution 1, completeness 2, ctx 2, frontmatter 2, linkpage 1, noedges 5, edges 2, merge 1, statement 1, status 2, where_used 1). Others outside those directories: `statements.py:477,548`, `draw.py:104`, `mcp_server/detects.py:20`, `mcp_server/server.py:70,81`, `tbox.py:217`. All are covered by rows.
-- Coupling rows: 40 (domain 10, process 15, mixed 15). Policy rows: 53 (mechanism 3, domain 3, process 28, mixed 19).
+- `"done"` string literals under `checks/` and `ops/`: 22 lines (20 double-quoted, 2 single-quoted: `noedges.py:69`, `70`) in 11 files (attribution 1, completeness 2, ctx 2, frontmatter 2, linkpage 1, noedges 5, edges 2, merge 1, statement 1, status 2, where_used 1). Others outside those directories: `statements.py:477,548`, `draw.py:104`, `mcp_server/detects.py:20`, `mcp_server/server.py:70,81`, `tbox.py:217`. All are covered by rows.
+- Coupling rows: 41. Policy rows: 54. Coverage script `scratchpad/u5cov.py` (every quoted `done` literal line in `checks/` and `ops/` inside a row range): 22 of 22 covered.
+- Note: noedges.py:69-70 (SCAT-UNCODED fix text, rows X-41 and P-54) was missed in the first pass; STAGE_TOOLS (P-33) is kept as mechanism with the reason in the row.
 
 ## Coupling inventory
 
