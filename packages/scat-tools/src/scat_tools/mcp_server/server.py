@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pydantic_core
+from byoo.process import Refusal
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import CallToolResult, TextContent
 
@@ -15,6 +16,7 @@ import scat_tools
 from scat_tools import draw, views
 from scat_tools.mcp_server import prompts, reader, stage
 from scat_tools.ops.result import refused, stamp
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import TBOX
 from scat_tools.vault import read_statements_only
 
@@ -23,6 +25,11 @@ VIEWS_FOLDER = "views"
 OUTPUTS = ("table", "plot", "both")
 FORMATS = ("png", "svg")
 _OWN = f"The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing ({CITE}). "
+
+
+def _not_permitted(page: str, no: Refusal):
+    """The refusal the base issued for the assistant, in SCAT's words (the rule carries them)."""
+    return refused("set-status", page, no.detail.reason, f"{no.detail.remedy} (see {CITE}, A7)")
 
 
 def build(vault: str | Path, **settings) -> FastMCP:
@@ -67,27 +74,18 @@ def build(vault: str | Path, **settings) -> FastMCP:
         "(A7). Returns the operation document."
     )
     def set_status(page: str, status: str) -> dict[str, Any]:
-        if status == "done":
-            return _doc(
-                refused(
-                    "set-status",
-                    page,
-                    "this server never sets a page to `done`: that is the coder's act",
-                    "the coder reads the narrative, then sets `status: done` in Obsidian "
-                    f"(see {CITE}, A7)",
-                )
-            )
+        perms = process_instance.permissions()
+        no = perms.check(process_instance.ASSISTANT, process_instance.SET_STATUS, status=status)
+        if isinstance(no, Refusal):
+            return _doc(_not_permitted(page, no))
         now = scat_tools.status(page, root=root)
-        if now.ok and any(r.status == "done" for r in getattr(now, "rows", ())):
-            return _doc(
-                refused(
-                    "set-status",
-                    page,
-                    "this page is `done`, and this server never moves a page out of `done`: "
-                    "that is the coder's act",
-                    f"the coder sets `status: draft` in Obsidian to reopen it (see {CITE}, A7)",
+        if now.ok:
+            for r in getattr(now, "rows", ()):
+                no = perms.check(
+                    process_instance.ASSISTANT, process_instance.SET_STATUS, from_status=r.status
                 )
-            )
+                if isinstance(no, Refusal):
+                    return _doc(_not_permitted(page, no))
         return _doc(scat_tools.set_status(page, status, root=root))
 
     @mcp.tool(

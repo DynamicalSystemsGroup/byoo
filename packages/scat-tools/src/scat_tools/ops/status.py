@@ -6,8 +6,11 @@ and nothing else in the file; line endings stay as they were.
 
 import re
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+from byoo.process import GuardRegistry, GuardVerdict, StatusGate
 
 from scat_tools.checks import check_page, check_page_at_done, fixes
 from scat_tools.contract import SCHEMA_VERSION
@@ -15,6 +18,7 @@ from scat_tools.fix import FixOption
 from scat_tools.ops.common import find_page, open_vault
 from scat_tools.ops.files import NotUtf8, join_lines, line_ending, read_lines, replace_file
 from scat_tools.ops.result import Refusal, Result, refused, reports_mode
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import Page, Vault, read_vault
 
@@ -137,9 +141,29 @@ def _continues(lines: list[tuple[str, str]], first: int, stop: int) -> bool:
     return any(t.strip() and not t.lstrip().startswith("#") for t, _ in lines[first:stop])
 
 
-def _done_refusal(page: Page, errors) -> Refusal:
+def _done_check(subject: tuple[Vault, Page]) -> GuardVerdict:
+    """The guard on the top status (PC-17): SCAT's existing check of the page as if it were `done`."""
+    vault, page = subject
+    errors = tuple(check_page_at_done(vault, page).errors)
+    return GuardVerdict(
+        not errors,
+        f"{len(errors)} error(s) would stand at status {process_instance.TOP}; status unchanged",
+        "no error at that status",
+        errors,
+    )
+
+
+GUARDS = GuardRegistry({process_instance.DONE_CHECK: _done_check})
+"""The guard functions this pairing supplies to the base, by the names its process instance gives."""
+
+
+@lru_cache(maxsize=1)
+def _gate() -> StatusGate:
+    return process_instance.status_gate(GUARDS)
+
+
+def _done_refusal(page: Page, found: str, errors) -> Refusal:
     """SCAT-DONE-REFUSED (catalogue section 5): the errors the page would have at `done`, and the two ways on."""
-    n = len(errors)
     draft = fixes.set_status(page.name, "draft")
     fix = fixes.alternatives(
         [
@@ -152,7 +176,7 @@ def _done_refusal(page: Page, errors) -> Refusal:
     )
     return Refusal(
         page.path,
-        f"{n} error(s) would stand at status done; status unchanged",
+        found,
         fix.render(),
         fix,
         "SCAT-DONE-REFUSED",
@@ -204,10 +228,9 @@ def set_status(name: str, status: str, *, root: str | Path = ".") -> Result:
             f"its `type` is {page.type!r}, which is not the type of a page",
             f"set `type:` to one of: {types}, then run this again",
         )
-    if status == "done" and page.status != "done":
-        report = check_page_at_done(vault, page)
-        if report.errors:
-            return Result(op, refused=(_done_refusal(page, report.errors),))
+    no = _gate().guard(page.status, status, (vault, page))
+    if no is not None:
+        return Result(op, refused=(_done_refusal(page, no.found, no.detail),))
     try:
         lines, bom = read_lines(path)
     except NotUtf8 as e:
