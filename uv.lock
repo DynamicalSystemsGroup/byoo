@@ -78,6 +78,7 @@ version = "0.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "pyshacl" },
+    { name = "rdflib" },
 ]
 
 [package.dev-dependencies]
@@ -87,7 +88,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "pyshacl", specifier = "==0.40.2" }]
+requires-dist = [
+    { name = "pyshacl", specifier = "==0.40.2" },
+    { name = "rdflib", specifier = ">=7.6,<8" },
+]
 
 [package.metadata.requires-dev]
 dev = [

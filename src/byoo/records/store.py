@@ -6,15 +6,13 @@ record appended in both is one file of identical bytes, which git takes once. Th
 removes a record. The directory is a parameter: the base knows no vault; `default_directory` gives the
 conventional place under a scope's root.
 
-Read order is `(at, id)`: the same in every clone. `arrivals` gives the local arrival of each record
-(the file's modification time, kept strictly increasing by `append`) for a reader that wants to break ties
-between records of one instant by when this working copy saw them.
+Read order is `(at, id)`: the id derives from content, so the order is total and the same in every clone.
+Nothing local (a file's time, which a clone resets) takes part in it.
 """
 
 from __future__ import annotations
 
 import os
-import time
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -66,7 +64,6 @@ class RecordStore:
         self._clock = clock if clock is not None else system_clock
         self._hooks = tuple(hooks)
         self._cache: dict[str, tuple[tuple[int, int], Record]] = {}
-        self._last_ns: int | None = None
 
     # ---- append
 
@@ -256,10 +253,6 @@ class RecordStore:
     def __contains__(self, record_id: object) -> bool:
         return any(r.id == record_id for r in self.records())
 
-    def arrivals(self) -> dict[str, int]:
-        """For each record id, when this working copy got the file (nanoseconds; local, not part of the record)."""
-        return {p.stem: p.stat().st_mtime_ns for p in self._files()}
-
     def verify(self) -> tuple[Problem, ...]:
         """Every file that is not a readable record named by its own id, as data (nothing is raised)."""
         return self._load()[1]
@@ -320,8 +313,3 @@ class RecordStore:
             os.replace(tmp, path)
         finally:
             tmp.unlink(missing_ok=True)
-        if self._last_ns is None:
-            self._last_ns = max((p.stat().st_mtime_ns for p in self._files()), default=0)
-        stamp = max(time.time_ns(), self._last_ns + 1)
-        os.utime(path, ns=(stamp, stamp))
-        self._last_ns = stamp

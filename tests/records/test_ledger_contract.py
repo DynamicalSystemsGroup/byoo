@@ -34,7 +34,8 @@ class StoreHarness:
         return self._ledger(self._dir())
 
     def reopen(self, ledger):
-        return self._ledger(ledger.store.directory)
+        # The append order is not in the store; a restart gives back the order the ledger listed.
+        return RecordLedger(RecordStore(ledger.store.directory), Waiver, order=ledger.listing())
 
     def clone(self, ledger):
         dest = self._dir()
@@ -108,7 +109,9 @@ def test_two_git_clones_with_different_file_times_give_the_same_ledger_order(tmp
     }
 
     def git(cwd, *args):
-        done = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
+        done = subprocess.run(
+            ["git", *args], check=False, cwd=cwd, env=env, capture_output=True, text=True
+        )
         assert done.returncode == 0, done.stderr
 
     origin = tmp_path / "origin"

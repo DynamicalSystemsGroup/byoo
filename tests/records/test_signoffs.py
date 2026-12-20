@@ -66,3 +66,10 @@ def test_a_participation_of_a_signoff_in_another_clone_that_is_missing_is_not_at
     store.append("SignOff", over="r")
     assert all(v.participations == () for v in signoffs(store))
     assert so.id not in {r.id for r in store.records()}
+
+
+def test_the_constraint_of_a_signoff_is_part_of_its_id(store):
+    at = "2026-01-01T00:00:00+00:00"
+    plain = store.append("SignOff", over="r", at=at, by="x")
+    with_constraint = store.append("SignOff", over="r", constraint="c-1", at=at, by="x")
+    assert plain.id != with_constraint.id
