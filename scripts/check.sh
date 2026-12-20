@@ -10,6 +10,7 @@ cd "$(dirname "$0")/.." || exit 1
 ATTRIBUTION_EXCLUDE=(
   work-packages/WP0-scope-of-work.md # quotes the rule's patterns (R-5, default 5)
   work-packages/WP0-decisions.md     # quotes the approval amendment that restates the rule
+  work-packages/WP0-review.md        # records the attribution trial strings it was reviewed with
 )
 
 step() {

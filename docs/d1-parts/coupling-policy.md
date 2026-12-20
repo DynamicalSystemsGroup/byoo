@@ -1,5 +1,7 @@
 # WP1-U5: coupling inventory (R-5) and policy-in-code inventory (R-6)
 
+Direction convention: `X_P -> X_D` means process state (status, stage) constrains or determines domain records, and `X_D -> X_P` the reverse (domain content gates a status move).
+
 Source: scat-tools at ae1ba7d (`ontology/scat.ttl`, `contracts/`, `src/scat_tools`). Rows: `rows-coupling.csv` (ids `X-n`) and `rows-policy.csv` (ids `P-n`). In the coupling file the `reason` field holds `direction`, `declared_at`, `enforced_at` and `expressible` as semicolon-separated key=value pairs, then a sentence.
 
 ## Frame
@@ -9,8 +11,8 @@ State X = X_D x X_P. X_D is the domain record (pages, fields, tables). X_P is th
 ## Counts
 
 - `grep -c requiredFrom ontology/scat.ttl` = 9 lines (15, 217, 222, 227, 232, 258, 263, 302, 333), equal to the nine of the scope. Six are uses on fields (X-1 to X-6: type, status, title, description, narrative, node); three are prose or declaration (X-7 header comment, X-8 definition of `scat:requiredField`, X-9 declaration of the property). Only `description` has threshold `done`; the other five have threshold `stub`, so they are required at every status and carry no live coupling. A field with no `requiredFrom` defaults to `done` (`tbox.py:217`); no field currently relies on that default.
-- `"done"` string literals under `checks/` and `ops/`: 22 lines (20 double-quoted, 2 single-quoted: `noedges.py:69`, `70`) in 11 files (attribution 1, completeness 2, ctx 2, frontmatter 2, linkpage 1, noedges 5, edges 2, merge 1, statement 1, status 2, where_used 1). Others outside those directories: `statements.py:477,548`, `draw.py:104`, `mcp_server/detects.py:20`, `mcp_server/server.py:70,81`, `tbox.py:217`. All are covered by rows.
-- Coupling rows: 41. Policy rows: 54. Coverage script `scratchpad/u5cov.py` (every quoted `done` literal line in `checks/` and `ops/` inside a row range): 22 of 22 covered.
+- `"done"` string literals under `checks/` and `ops/`: 23 `Constant` nodes equal to `'done'` on 22 distinct lines (a line holds two), counted with Python `ast` over every `.py` under `checks/` and `ops/` at ae1ba7d (script `scratchpad/u5ast.py`; a quoted-literal regex finds the same 22 lines); in 11 files (attribution 1, completeness 2, ctx 2, frontmatter 2, linkpage 1, noedges 5, edges 2, merge 1, statement 1, status 2, where_used 1). Others outside those directories: `statements.py:477,548`, `draw.py:104`, `mcp_server/detects.py:20`, `mcp_server/server.py:70,81`, `tbox.py:217`. All are covered by rows.
+- Coupling rows: 42 (X-42 is the derived edge status, `graph.py:543-551`, added after review). Policy rows: 54. Coverage script `scratchpad/u5cov.py` (every quoted `done` literal line in `checks/` and `ops/` inside a row range): all 22 lines (23 nodes) are inside a row range, 0 uncovered.
 - Note: noedges.py:69-70 (SCAT-UNCODED fix text, rows X-41 and P-54) was missed in the first pass; STAGE_TOOLS (P-33) is kept as mechanism with the reason in the row.
 
 ## Coupling inventory
@@ -18,6 +20,7 @@ State X = X_D x X_P. X_D is the domain record (pages, fields, tables). X_P is th
 Cross terms found, by kind.
 
 1. Status threshold on required fields (X_P -> X_D). `scat:requiredFrom` (X-1 to X-9), read at `tbox.py:213-218`, enforced by `checks/completeness.py` (done threshold, SCAT-FIELD) and `checks/frontmatter.py:45-95` (stub threshold). Code compares the status by equality with the literals `done` and `stub`; the status order in `scat.ttl:271-277` is never used to compare, so a `draft` threshold would not work without a code change (X-11, X-12). Expressible as a declared coupling constraint of a pairing: yes, if the base provides an ordered status set and a "required from status s" constraint kind.
+1b. Derived edge status (X_P -> X_D): an edge's status is the least advanced status of the narratives that tell it (`graph.py:543-551`, X-42); a cross term from record status into a derived record property.
 2. Severity follows status (X_P -> X_D). 11 rules are marked BY_STATUS (`problem.py:19,22,32-40`) and `ctx.py:95-101` makes them warnings until `done`, errors at `done` (X-13, X-14); table, end, statement and attribution rules call `ctx.by_status` (X-17 to X-21). Expressible: yes. The rule list is data of the pairing; the ladder is generic.
 3. Rule applies only from a status (X_P -> X_D): SCAT-NOEDGES at `done` (X-22). Expressible: yes, same constraint family.
 4. Status hypothesis (X_P -> X_D, counterfactual): `ctx.as_done` and `check_page_at_done` (X-15, X-16). Expressible with base support: the base must run the domain checks under a hypothetical status.
