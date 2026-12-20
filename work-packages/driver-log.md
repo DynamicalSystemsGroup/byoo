@@ -35,4 +35,5 @@ None.
 | 2026-12-20 08:15 | AC-10 moved to `notes/directions/` as outside the mission | D-1 §9.1; mission non-goals |
 | 2026-12-20 08:15 | Milestone PRs come from a branch cut from `dev` (`milestone/m1`), so work continuing on `dev` does not enter the PR under review. A departure in form from "main receives only merges of PRs from dev": the branch is `dev` at a commit | The mandate ("work continues on dev while each waits for him") |
 | 2026-12-20 08:15 | WP2, WP3, WP4 scopes approved; WP4 OD1 = carry only the files SCAT's suite reads; two verification tiers (`check.sh` fast, `check.sh --full` with SCAT's suite at the merge gate and in CI) | `WP2-decisions.md` to `WP4-decisions.md`; mission R-4; tradespace's tiers (`notes/verification-strategy.md` there) |
+| 2026-12-20 09:00 | The PM was running in waves (finished units unmerged for up to 35 minutes; one agent working). Directed: a pipeline, merge on pass, dispatch on clearance, 4 to 8 agents working; added to `pm.md` | The chief engineer's observation (08:59); the PM's transcript: ~20 background dispatches with unit contracts, but dev unchanged since 08:15 |
 
