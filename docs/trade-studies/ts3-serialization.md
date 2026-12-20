@@ -89,7 +89,7 @@ Reading of the output. (1) With named records only, Turtle and canonical N-Quads
 | D | Canonical N-Quads: any RDF written as canonical N-Quads (URDNA2015, the algorithm RDFC-1.0 standardises) by PyLD | PyLD 3.3.0 | reuse as is |
 | E | Authoring surface plus canonical exchange form: people edit SCAT's pages (A); records are exchanged and hashed as canonical N-Quads (D); an adapter between them is built, reusing rdflib 7.6.0 for the graph | scat-tools@ae1ba7d; PyLD 3.3.0; rdflib 7.6.0 | build |
 
-E is the build alternative: SCAT and ANT pull opposite ways (hand editing against byte determinism), which suggests two forms with two jobs, so the combination is scored here and not left to the joint study. E is scored on the evidence of A and D, since its adapter is unbuilt, so its scores carry the least confidence of the five. The seed alternatives of the D-1 record (section 9.2) are all kept: frontmatter plus Markdown tables is A, deterministic Turtle is B, and "another declared exchange form" is C (JSON-LD, a W3C Recommendation with a maintained processor) and D (a canonical form, added because the spike showed the blank-node weakness of B and C). Not offered: RDF/XML and N3 (no advantage over B and C), and a binary form (no hand review). TriG, Turtle's dataset form, is a variant of B and D for a graph per scope; it is noted for the joint study, not scored.
+E is the build alternative: SCAT and ANT pull opposite ways (hand editing against byte determinism), which suggests two forms with two jobs, so the combination is scored here and not left to the joint study. E is scored on the evidence of A and D, since its adapter is unbuilt and no spike measured it, so its scores carry the least confidence of the five. The seed alternatives of the D-1 record (section 9.2) are all kept: frontmatter plus Markdown tables is A, deterministic Turtle is B, and "another declared exchange form" is C (JSON-LD, a W3C Recommendation with a maintained processor) and D (a canonical form, added because the spike showed the blank-node weakness of B and C). Not offered: RDF/XML and N3 (no advantage over B and C), and a binary form (no hand review). TriG, Turtle's dataset form, is a variant of B and D for a graph per scope; it is noted for the joint study, not scored.
 
 ## Criteria and weights
 
@@ -114,7 +114,7 @@ The weights are the analyst's proposals, each with its reason, and are the ACE's
 | Criterion | Weight | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form |
 |---|---|---|---|---|---|---|
 | C1 Fit to SCAT's behaviour | 0.150 | 5: SCAT's own page form; the oracle already runs on it | 2: not SCAT's form and not for hand editing; SCAT's own export is Turtle but unstable with blank nodes | 2: not SCAT's form; hand-editable but unfamiliar to its users | 1: unreadable to SCAT's users and no part of its behaviour | 4: SCAT's pages stay as they are; only an adapter to the exchange form is added |
-| C2 Fit to ANT's needs | 0.150 | 2: table rows are binary; n-ary waivers and scopes need new conventions | 5: ANT's form: per case and perspective files, named records, byte determinism enforced in CI | 4: complete for RDF and has named graphs in 1.1, but ANT's tools work on Turtle | 3: carries every ANT record and gives CI byte stability, but ANT's review artefact needs text a person reads | 4: ANT's records go out in a canonical form, but the authoring surface is not one ANT uses |
+| C2 Fit to ANT's needs | 0.150 | 2: table rows are binary; n-ary waivers and scopes need new conventions | 5: ANT's form: per case and perspective files, named records, byte determinism enforced in CI | 4: complete for RDF and has named graphs in 1.1, but ANT's tools work on Turtle | 3: carries every ANT record and gives CI byte stability, but ANT's review artefact needs text a person reads | 3: ANT's records go out canonically, but a waiver or a scope is authored as its own page with frontmatter and list fields, a convention E must add as A would |
 | C3 Determinism and byte round trip | 0.200 | 3: the writer is deterministic (spike M1, M2, M3), but 4 of 4 hand-edited variants are rewritten or refused on first save; lower confidence, since the spike used a surrogate writer, not scat-tools' own | 3: 1 distinct output with named records, but with blank nodes the builds and the hash seeds give different bytes (spike M1, M3) | 2: the spec has no canonical form; output differed across hash seeds even with keys sorted (spike M3) | 5: 1 distinct output in every spike measurement, with and without blank nodes | 4: the exchange form is byte-stable (spike, D); pages are normalised on first save as in A |
 | C4 Diff-ability for review | 0.100 | 5: line oriented; one edited description changes 2 lines (spike M4) | 4: 2 lines per edit, but with fresh blank nodes every rebuild differs, so a rebuilt file is all noise (spike M1) | 3: 2 lines per edit (spike M4), but 2959 bytes against 1375 for the same model, nested, and unstable across hash seeds (spike M3) | 4: one line per triple and 2 lines per edit, but sorted lines move when names change | 4: pages diff as lines; the canonical form diffs as one line per triple; two forms to review |
 | C5 Hand-editing and readability | 0.100 | 5: written to be edited by hand in Obsidian (page-contracts) | 2: readable to a trained reader; ANT forbids hand edits of Turtle | 3: plain JSON in any editor, but verbose and nested | 1: not meant to be read or edited | 5: people edit the page form; the exchange form is never edited |
@@ -128,83 +128,107 @@ The weights are the analyst's proposals, each with its reason, and are the ACE's
 <!-- result:begin -->
 | Alternative | Weighted score | Rank |
 |---|---|---|
-| A Frontmatter with Markdown tables | 3.55 | 2 |
+| **A Frontmatter with Markdown tables** | **3.55** | 1 |
 | B Deterministic Turtle | 3.45 | 3 |
 | C JSON-LD 1.1 | 3.10 | 4 |
 | D Canonical N-Quads | 3.10 | 4 |
-| **E Authoring surface plus canonical exchange form** | **3.65** | 1 |
+| E Authoring surface plus canonical exchange form | 3.50 | 2 |
 <!-- result:end -->
 
 ## Robustness
 
 <!-- robustness:begin -->
-Winner at the base weights: E Authoring surface plus canonical exchange form.
+Winner at the base weights: A Frontmatter with Markdown tables.
 
 One weight at a time (the weight of one criterion from 0.00 to 0.80 in steps of 0.001, the others rescaled in proportion); the winner from each weight on:
 
-- C1 Fit to SCAT's behaviour: 0.00 B; 0.06 E; 0.23 A
-- C2 Fit to ANT's needs: 0.00 A; 0.11 E; 0.29 B
-- C3 Determinism and byte round trip: 0.00 A; 0.11 E; 0.48 D
-- C4 Diff-ability for review: 0.00 E; 0.18 A
-- C5 Hand-editing and readability: 0.00 B; 0.04 E
-- C6 Reuse, stability and maintenance: 0.00 E; 0.23 B
-- C7 Reversibility: 0.00 E; 0.25 B
-- C8 Carrying X_P beside X_D and a coupling constraint: 0.00 E; 0.21 B
+- C1 Fit to SCAT's behaviour: 0.00 B; 0.12 A
+- C2 Fit to ANT's needs: 0.00 A; 0.18 B
+- C3 Determinism and byte round trip: 0.00 A; 0.24 E; 0.43 D
+- C4 Diff-ability for review: 0.00 E; 0.05 A
+- C5 Hand-editing and readability: 0.00 B; 0.07 A
+- C6 Reuse, stability and maintenance: 0.00 E; 0.11 A; 0.23 B
+- C7 Reversibility: 0.00 A; 0.18 B
+- C8 Carrying X_P beside X_D and a coupling constraint: 0.00 A; 0.14 B
 
-Random weights (Dirichlet(1), 50000 draws, seed 0): A 39.0%; B 32.6%; C 0.9%; D 4.3%; E 23.2%.
-Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): A 24.4%; B 20.5%; C 4.1%; D 2.4%; E 48.6%.
-Both perturbed (50000 draws, seed 2): A 26.1%; B 24.4%; C 11.7%; D 6.2%; E 31.6%.
+Random weights (Dirichlet(1), 50000 draws, seed 0): A 45.6%; B 37.3%; C 1.0%; D 4.9%; E 11.2%.
+Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): A 31.6%; B 26.4%; C 5.6%; D 3.5%; E 33.0%.
+Both perturbed (50000 draws, seed 2): A 29.1%; B 27.4%; C 13.0%; D 6.9%; E 23.6%.
 
 Most uncertain cell (E Authoring surface plus canonical exchange form on C6 Reuse, stability and maintenance), varied over 1 to 3:
 
 | Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
 |---|---|---|---|---|---|---|
-| 1 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
-| 2 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
-| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.80 | E |
+| 1 | 3.55 | 3.45 | 3.10 | 3.10 | 3.35 | A |
+| 2 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+
+Also varied: E Authoring surface plus canonical exchange form on C2 Fit to ANT's needs, over 2 to 4:
+
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 2 | 3.55 | 3.45 | 3.10 | 3.10 | 3.35 | A |
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 4 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+
+Also varied: E Authoring surface plus canonical exchange form on C3 Determinism and byte round trip, over 3 to 5:
+
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.30 | A |
+| 4 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 5 | 3.55 | 3.45 | 3.10 | 3.10 | 3.70 | E |
+
+Also varied: E Authoring surface plus canonical exchange form on C4 Diff-ability for review, over 3 to 5:
+
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.40 | A |
+| 4 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 5 | 3.55 | 3.45 | 3.10 | 3.10 | 3.60 | E |
 
 Also varied: A Frontmatter with Markdown tables on C1 Fit to SCAT's behaviour, over 3 to 5:
 
 | Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
 |---|---|---|---|---|---|---|
-| 3 | 3.25 | 3.45 | 3.10 | 3.10 | 3.65 | E |
-| 4 | 3.40 | 3.45 | 3.10 | 3.10 | 3.65 | E |
-| 5 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+| 3 | 3.25 | 3.45 | 3.10 | 3.10 | 3.50 | E |
+| 4 | 3.40 | 3.45 | 3.10 | 3.10 | 3.50 | E |
+| 5 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
 
 Also varied: B Deterministic Turtle on C3 Determinism and byte round trip, over 2 to 5:
 
 | Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
 |---|---|---|---|---|---|---|
-| 2 | 3.55 | 3.25 | 3.10 | 3.10 | 3.65 | E |
-| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
-| 4 | 3.55 | 3.65 | 3.10 | 3.10 | 3.65 | B |
-| 5 | 3.55 | 3.85 | 3.10 | 3.10 | 3.65 | B |
+| 2 | 3.55 | 3.25 | 3.10 | 3.10 | 3.50 | A |
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 4 | 3.55 | 3.65 | 3.10 | 3.10 | 3.50 | B |
+| 5 | 3.55 | 3.85 | 3.10 | 3.10 | 3.50 | B |
 <!-- robustness:end -->
 
-Robustness verdict: not robust: E leads A by 0.10 and wins only 23.2% of random weightings (A 39.0%, B 32.6%); a one-point drop in E's score on C6 (to 1) flips the winner to A, and a one-point rise in B's score on C3 (to 4) ties B with E; E stops leading if the weight of C4 exceeds 0.18 (A leads), of C6 exceeds 0.23, of C7 exceeds 0.25 or of C8 exceeds 0.21 (B leads), and D leads if the weight of C3 exceeds 0.48. A one-point change in A's score on C1 does not flip the winner, because A is behind E already.
+Robustness verdict: not robust: A leads E by only 0.05 and wins 45.6% of random weightings (B 37.3%, E 11.2%, D 4.9%, C 1.0%); E leads if one of its cells rises by one point on C2 (to 4), C3 (to 4), C6 (to 3) or C4 (to 5), and E, A and the rest swap places under both perturbed (E 23.6%, A 29.1%); a one-point drop in A's score on C1 (to 4) lets E lead (3.50 against 3.40); B leads if its score on C3 rises to 4 (3.65 against 3.55), or if the weight of C2 exceeds 0.18, C6 exceeds 0.23, C7 exceeds 0.18 or C8 exceeds 0.14; D leads if the weight of C3 exceeds 0.43.
 
 ## Assumptions about the other studies
 
 The studies run in parallel, so this one assumes only the seed alternatives of the D-1 record (section 9.2).
 
-- Serialization is separate from the store. If TS-2 keeps the Markdown vault with a derived graph (SCAT as is), A is the store's own form and the question left for TS-3 is the exchange form of the derived graph, where B or D leads on determinism; E reduces to A as the authoring surface with the exchange form of the derived graph. If TS-2 keeps deterministic Turtle per scope (ant-rdf as is), B is the store and TS-3 reduces to confirming it; the recommendation changes to B, since E's second form is then the store itself. If TS-2 picks a quad store with a graph per scope, the exchange form is TriG or N-Quads, which favours D, and E over A. If TS-2 picks an event log with projections, the log's own record form is settled there and this study scores only the projections.
+- Serialization is separate from the store. If TS-2 keeps the Markdown vault with a derived graph (SCAT as is), A is the store's own form and the question left for TS-3 is the exchange form of the derived graph, where B or D leads on determinism; E reduces to A as the authoring surface with the exchange form of the derived graph, and the choice between A and E becomes whether to add that exchange form. If TS-2 keeps deterministic Turtle per scope (ant-rdf as is), B is the store and TS-3 reduces to confirming it; the recommendation changes to B, since E's second form is then the store itself. If TS-2 picks a quad store with a graph per scope, the exchange form is TriG or N-Quads, which favours D, and E over A. If TS-2 picks an event log with projections, the log's own record form is settled there and this study scores only the projections.
 - TS-4 (where process state lives): a separate file or records in the store mean the same form is written twice, which A and B handle and which the criteria do not separate; fields in the record favour A (status already sits in frontmatter, X-38).
 - TS-1 (conformance engine): an engine that reads a graph (SHACL via a validator) reads any form after a parse, so TS-1 does not change this ranking; a rule catalogue in code reads A directly, which helps A a little on C1. Neither changes which alternative leads.
 - Under the leading alternative of each other study, the recommendation here changes only if TS-2 chooses Turtle or a quad store, as stated; the joint study reconciles this.
 
 ## Recommendation to the ACE
 
-This is a recommendation, not a decision: the ACE decides, and records the decision in `WP2-decisions.md`. The recommendation is E, the authoring surface of A plus a canonical exchange form (D), with A as the fallback if the ACE does not want an adapter to build. The margin is small and E's scores rest on A's and D's evidence, because its adapter is unbuilt: with E's reuse score at 1 instead of 2, A leads. SCAT and ANT pull opposite ways (SCAT edits by hand and tolerates normalisation; ANT forbids hand edits and demands byte determinism), so a single form is a compromise, and the two-form answer is where the scores point.
+This is a recommendation, not a decision: the ACE decides, and records the decision in `WP2-decisions.md`. The recommendation is A, with E offered beside it as the ACE's choice: A is the default if the adapter that E needs is not wanted. The two are within 0.05 (A 3.55, E 3.50, B 3.45), and under random weights A wins 45.6%, B 37.3% and E 11.2%; with scores perturbed as well, E rises to 23.6% against A's 29.1%. E's cells that matter (C2, C3, C4, C6) rest on A's and D's evidence and on no measurement of the adapter itself: its round trip between pages and canonical N-Quads was not run, so E's position is the least certain of the five. SCAT and ANT pull opposite ways (SCAT edits by hand and tolerates normalisation; ANT forbids hand edits and demands byte determinism), so a single form is a compromise; E is the answer if the ACE wants both properties, and its added cost is the adapter and a second form to maintain.
 
 | Alternative | Outcome | Why | Revisit trigger |
 |---|---|---|---|
-| A Frontmatter with Markdown tables | not recommended | second (3.55); the only form SCAT's oracle runs on, but weak on n-ary records and on byte determinism after hand edits | the ACE declines the adapter of E; or scat-tools still has no release (it has the tag v0.1.0 and no GitHub release) and no licence file when the base takes a dependency on its reader |
+| A Frontmatter with Markdown tables | recommended | highest weighted score (3.55); the only form SCAT's oracle runs on, but weak on n-ary records and on byte determinism after hand edits; the default if no adapter is wanted | scat-tools still has no GitHub release (it has the tag v0.1.0) and no licence file when the base takes a dependency on its reader; or ANT needs n-ary record kinds the page conventions cannot carry |
 | B Deterministic Turtle | not recommended | third (3.45); ANT's own form, but not hand-editable and unstable once blank nodes are used | TS-2 selects deterministic Turtle per scope as the store; or the spike is repeated on the base's own blank-node model and gives one distinct output |
 | C JSON-LD 1.1 | not recommended | joint fourth (3.10); no canonical form, verbose, unstable across hash seeds | a pairing needs a web or JSON-only consumer of the records; or rdflib's JSON-LD output stays the same over five hash seeds |
-| D Canonical N-Quads | not recommended | joint fourth (3.10); the only form stable with blank nodes, but no hand reading, so it is half of E | the joint study keeps an exchange form separate from the authoring surface and rejects an adapter; or PyLD 4.0.0, now unreleased and listed in its changelog as adding RDFC-1.0 and an rdflib dependency, is released and breaks the N-Quads interface the spike used |
-| E Authoring surface plus canonical exchange form | recommended | highest weighted score (3.65), by 0.10; two jobs, two forms | the adapter between pages and canonical N-Quads is built and its round trip on SCAT's regression vault is not byte-stable; or the measured cost of maintaining it exceeds that of A alone |
+| D Canonical N-Quads | not recommended | joint fourth (3.10); the only form stable with blank nodes, but no hand reading, so it is half of E | the joint study keeps an exchange form separate from the authoring surface and rejects an adapter; or PyLD 4.0.0, unreleased and listed in its changelog as adding RDFC-1.0 and an rdflib dependency, is released and breaks the N-Quads interface the spike used |
+| E Authoring surface plus canonical exchange form | not recommended | second (3.50), 0.05 behind A and offered with A as the ACE's choice; its lead cells rest on no measurement of the adapter | the ACE wants byte determinism and hand editing together; or the adapter is built and its round trip on SCAT's regression vault is byte-stable; or ANT's dry-run review needs a canonical file in CI |
 
-Consequences for the other studies: if the ACE chooses E or A, the process state of TS-4 shares the page form; the base must define a reader contract for the status field and the table (mission D-2), since SCAT's code reads it today. If TS-2 stores deterministic Turtle, E collapses to B. For the mission: scat-tools has no licence file, which blocks any reuse of its reader in this public repository until one is added (proposed amendment candidate under mission R-10, for the chief engineer).
+Consequences for the other studies: if the ACE chooses A or E, the process state of TS-4 shares the page form; the base must define a reader contract for the status field and the table (mission D-2), since SCAT's code reads it today. If TS-2 stores deterministic Turtle, E collapses to B. For the mission: scat-tools has no licence file, which blocks any reuse of its reader in this public repository until one is added (proposed amendment candidate under mission R-10, for the chief engineer).
 
 ## Checks on this study
 

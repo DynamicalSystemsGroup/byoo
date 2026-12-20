@@ -113,8 +113,8 @@ STUDY = tradelib.make_study(
         "E": [
             (4, "SCAT's pages stay as they are; only an adapter to the exchange form is added"),
             (
-                4,
-                "ANT's records go out in a canonical form, but the authoring surface is not one ANT uses",
+                3,
+                "ANT's records go out canonically, but a waiver or a scope is authored as its own page with frontmatter and list fields, a convention E must add as A would",
             ),
             (
                 4,
@@ -135,13 +135,20 @@ STUDY = tradelib.make_study(
     },
 )
 
-_ORIGINAL = tradelib.render_robustness
-MORE_CELLS = [("A", "C1", [3, 4, 5]), ("B", "C3", [2, 3, 4, 5])]
+UNCERTAIN = ("E", "C6", [1, 2, 3])
+MORE_CELLS = [
+    ("E", "C2", [2, 3, 4]),
+    ("E", "C3", [3, 4, 5]),
+    ("E", "C4", [3, 4, 5]),
+    ("A", "C1", [3, 4, 5]),
+    ("B", "C3", [2, 3, 4, 5]),
+]
 
 
-def _render(study, uncertain=None, draws=tradelib.DEFAULT_DRAWS, seed=tradelib.DEFAULT_SEED):
-    out = [_ORIGINAL(study, uncertain, draws, seed)]
+def extra_sweeps(study):
+    """The cells varied beside the primary uncertain cell, as Markdown."""
     names = {a.id: a.name for a in study.alternatives}
+    out = []
     for alt_id, crit_id, values in MORE_CELLS:
         crit = next(c for c in study.criteria if c.id == crit_id)
         head = ["Score"] + [f"{a.id} {a.name}" for a in study.alternatives] + ["Winner"]
@@ -159,11 +166,41 @@ def _render(study, uncertain=None, draws=tradelib.DEFAULT_DRAWS, seed=tradelib.D
     return "\n".join(out)
 
 
-tradelib.render_robustness = _render
+def main(argv):
+    """Like tradelib.run_cli, with the extra sweeps appended to the robustness block."""
+    try:
+        tradelib.validate(STUDY)
+    except tradelib.ValidationError as e:
+        print(f"invalid study: {e}", file=sys.stderr)
+        return 1
+    blocks = tradelib.build_blocks(STUDY, UNCERTAIN)
+    blocks["robustness"] += "\n" + extra_sweeps(STUDY)
+    path = Path(__file__).resolve().parent / "ts3-serialization.md"
+    if not argv:
+        for name in tradelib.BLOCKS:
+            b, e = tradelib.markers(name)
+            print(f"{b}\n{blocks[name]}\n{e}")
+        return 0
+    text = path.read_text()
+    if argv == ["--check"]:
+        bad = 0
+        for name in tradelib.BLOCKS:
+            have = tradelib.extract(text, name)
+            if have != blocks[name]:
+                print(f"{path.name}: {name} differs from the script output", file=sys.stderr)
+                bad = 1
+        if not bad:
+            print(f"{path.name}: tables equal the script output")
+        return bad
+    if argv == ["--write"]:
+        for name in tradelib.BLOCKS:
+            text = tradelib.splice(text, name, blocks[name])
+        path.write_text(text)
+        print(f"{path.name}: tables written")
+        return 0
+    print("usage: ts3_scoring.py [--check | --write]", file=sys.stderr)
+    return 2
+
 
 if __name__ == "__main__":
-    sys.exit(
-        tradelib.run_cli(
-            STUDY, "ts3-serialization.md", uncertain=("E", "C6", [1, 2, 3]), draws=50_000
-        )
-    )
+    sys.exit(main(sys.argv[1:]))
