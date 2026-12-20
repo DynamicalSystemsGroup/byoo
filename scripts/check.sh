@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
+# The one check (uv run --frozen so only the lock step touches the lock): tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere: ./scripts/check.sh
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -59,9 +59,9 @@ attribution() {
   return $bad
 }
 
-step "tests" uv run pytest
-step "lint" uv run ruff check .
-step "format" uv run ruff format --check .
+step "tests" uv run --frozen pytest
+step "lint" uv run --frozen ruff check .
+step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
 echo "check passed"
