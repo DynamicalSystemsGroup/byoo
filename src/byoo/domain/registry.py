@@ -23,6 +23,7 @@ import configparser
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 
+from byoo.domain import completeness
 from byoo.domain.loader import Domain
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
@@ -47,7 +48,7 @@ BASE_EXCEPTIONS = {
 SENSES = ("hard", "soft")
 STATUS_FORMS = ("threshold", "ladder", "only-from")
 _FOLLOWING = ("threshold", "ladder")  # the forms whose tier changes with status
-_RULE_KEYS = {"kind", "tier", "sense", "types", "fields", "edge_types", "status", "note"}
+_RULE_KEYS = {"kind", "tier", "sense", "types", "fields", "edge_types", "status", "note", "count"}
 _STATUS_KEYS = {"form", "from", "tier_from", "sense_from"}
 
 
@@ -95,6 +96,7 @@ class Rule:
     edge_types: tuple[str, ...] = ()
     status: StatusBehaviour | None = None
     note: str | None = None
+    count: int | None = None  # DC-11: the least number a connectivity or coverage rule asks for
 
     @property
     def follows_status(self) -> bool:
@@ -238,10 +240,14 @@ def load_registry(
                 )
 
         status = _status(raw.get("status"), refuse, tier_ok, sense_ok)
+        for key, reason, required in completeness.refusals(
+            kind, types, fields, raw.get("count"), domain
+        ):
+            refuse(key, reason, required)
         if kind is not None and tier is not None and sense is not None:
             rules[rid] = Rule(
                 rid, kind, tier, sense, tuple(types), tuple(fields), tuple(edges), status,
-                _text(raw.get("note")),
+                _text(raw.get("note")), completeness.read_count(raw.get("count"))[0],
             )  # fmt: skip
     if bad:
         raise DeclarationError(bad)
@@ -401,6 +407,7 @@ CHECKERS: dict[str, Callable] = {
     "value-in-set": _value_in_set,
     "reference-resolves": _reference_resolves,
     "identity-unique": _identity_unique,
+    **completeness.CHECKERS,  # DC-11: the three completeness families
 }
 
 
