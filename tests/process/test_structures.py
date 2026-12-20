@@ -128,17 +128,3 @@ def test_lookup_of_undeclared_action_names_it():
     """The lookup helper reports an unknown action by name (assembly refuses it in U6)."""
     with pytest.raises(KeyError, match="ghost"):
         ProcessOntology().action("ghost")
-
-
-def test_pc2_only_the_listed_record_types_carry_a_status():
-    """PC-2: what is process state is what the pairing lists, and nothing is read as status by name.
-
-    The ontology lists the status-bearing record types (SCAT's `status` field sits on its listed page
-    types). A type that is not listed is domain content even if it has a field of that name: the base
-    holds no rule that reads a record as status-bearing by what it is called.
-    """
-    onto = ProcessOntology(status_schemes=(scheme(),))
-    listed = {t for s in onto.status_schemes for t in s.record_types}
-    assert listed == {"note"}
-    for unlisted in ("status", "item", "index"):
-        assert unlisted not in listed

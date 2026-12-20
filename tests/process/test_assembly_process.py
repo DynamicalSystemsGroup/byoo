@@ -106,12 +106,15 @@ def test_assembly_accepts_a_well_formed_process_ontology_and_returns_it():
     assert assemble(GOOD, READERS) is GOOD
 
 
-def test_assembly_accepts_scats_instance():
-    """SCAT's instance as it stands, and with its status scheme attached, is accepted."""
-    names = scat_readers.REGISTRY.names()
-    assert check_process(scat.ontology(), names) == ()
-    with_scheme = dataclasses.replace(scat.ontology(), status_schemes=(SCAT_SCHEME,))
-    assert assemble(with_scheme, names) is with_scheme
+def test_assembly_accepts_scats_instance_as_shipped():
+    """SCAT's instance, with its status scheme as it ships, is accepted: its status names are checked."""
+    shipped = scat.ontology()
+    assert shipped.status_schemes == (SCAT_SCHEME,)
+    assert assemble(shipped, scat_readers.REGISTRY.names()) is shipped
+    foreign = dataclasses.replace(shipped, always_admissible=frozenset({"nope"}))
+    assert [r.id for r in check_process(foreign, scat_readers.REGISTRY.names())] == ["RR-22"]
+    bad = dataclasses.replace(shipped, status_changes=(StatusChange("x", "stub", "gone", "coder"),))
+    assert [r.id for r in check_process(bad, scat_readers.REGISTRY.names())] == ["RR-17"]
 
 
 def test_assembly_accepts_the_test_pairing():

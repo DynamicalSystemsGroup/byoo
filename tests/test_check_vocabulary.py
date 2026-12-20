@@ -149,3 +149,27 @@ def test_imports_of_a_pairing_or_of_the_domain_from_the_process_are_hits(copy):
 def test_the_domain_may_import_the_domain(copy):
     plant(copy, "from byoo.domain import conform", "domain/registry.py")
     assert run("--imports", base=copy).returncode == 0
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "def run_draft_check():\n    return 1",
+        "class DraftMaker:\n    pass",
+        "def synthesise_report():\n    return 1",
+        "FOLLOW_UP_INDEX = 1",
+        "class Base:\n    def merge_all(self):\n        return 1",
+    ],
+    ids=["snake function", "camel class", "two words", "upper constant", "method"],
+)
+def test_an_ordinary_word_inside_a_compound_declared_name_is_a_hit(copy, text):
+    plant(copy, text)
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    assert "declared name" in got.stdout
+
+
+def test_an_ordinary_word_in_a_local_or_an_attribute_is_still_not_a_hit(copy):
+    plant(copy, "def f(x):\n    draft_copy = x.merge_all\n    return draft_copy")
+    got = run(base=copy)
+    assert got.returncode == 0, got.stdout + got.stderr

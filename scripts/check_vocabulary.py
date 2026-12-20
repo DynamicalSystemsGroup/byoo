@@ -13,7 +13,8 @@ instance). The base, `src/byoo/`, is scanned as whole words; a name is split at 
 
 Ordinary English words. Some terms are also ordinary words (`plan`, `done`, `report`, `index`...). The base
 may write them in prose, so for those the scan reads code only: string values (not docstrings) and the names
-the base declares (functions, classes, module-level and class-level names), and not comments, docstrings or
+the base declares (functions, classes, module-level and class-level names, split at underscores and
+capitals like the others), and not comments, docstrings or
 local variables and attributes. The list is `ORDINARY` below.
 
 The base's own words. A few SCAT tool names are words the base itself is built of (`status` is PC-6,
@@ -45,6 +46,11 @@ PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 
 BASE_WORDS = frozenset({"status", "check", "attribution"})
 """SCAT tool names that are also the base's own words (PC-6, the assembly check, PC-23): never scanned."""
+
+BASE_NAMES = frozenset({"PLAN_WITHOUT_PERSON", "MovePlan", "plan_move"})
+"""Declared names of the base that hold the ordinary word `plan` and are not SCAT's stage: PC-30 plan mode
+(`PLAN_WITHOUT_PERSON`) and a planned stage move (`MovePlan`, `plan_move`, which SCAT's MCP stage module still
+calls, so a rename waits for U7). Exact names only; a new one needs a reason."""
 
 ORDINARY = frozenset(
     {
@@ -223,8 +229,12 @@ def scan_file(path: Path, rel: Path, terms: dict[str, str]) -> list[Hit]:
                     add(tok.start[0], t, source, "string value")
     for line, names in _declared(tree).items():
         for name in names:
-            if name.lower() in ordinary:
-                add(line, name.lower(), ordinary[name.lower()], "declared name")
+            if name in BASE_NAMES:
+                continue
+            words = set(_snake(name).split("_"))
+            for t, source in ordinary.items():
+                if t in words or t == name.lower():
+                    add(line, t, source, "declared name")
     return hits
 
 
