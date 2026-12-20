@@ -1,0 +1,291 @@
+"""The process half of assembly (mission R-3): is a process ontology, taken alone, well formed?
+
+Holds check 1 of `docs/contracts/assembly-checks.md` (AX-1 to AX-6) for the reasons RR-1 to RR-10,
+RR-12 to RR-22, RR-24 and RR-25, over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20, PC-22 and
+PC-23. RR-11 is withdrawn (C-9); RR-23 and RR-26 to RR-28 (plan mode, tiers, waivers) and the checks that
+need a domain ontology are part (c). The check judges form and not policy: any set of stages, statuses,
+roles and rules is accepted if it is well formed.
+
+Every reason found is reported, not the first. A rejection has the form of a refusal (PC-25): what was
+found, where, and what is required, with its code. A status named by a declaration is checked against the
+declared status sets only when at least one set is declared: with none, there is nothing to check it
+against. A signature (PC-26) is not in the structures yet, so the signature half of RR-8 is part (c).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection
+from dataclasses import dataclass
+from enum import Enum
+
+from byoo.process.ontology import (
+    Attribution,
+    Direction,
+    Enforcement,
+    PredicateKind,
+    ProcessOntology,
+    RoleKind,
+)
+from byoo.process.stage import ANY
+
+WHERE = "check 1, process ontology, "
+
+
+@dataclass(frozen=True)
+class Rejection:
+    """One reason an assembly is refused: its id (an RR id), what was found, where, and what is required."""
+
+    id: str
+    found: str
+    where: str
+    required: str
+
+    def __str__(self) -> str:
+        return f"{self.id}: found {self.found}; at {WHERE}{self.where}; required {self.required}."
+
+
+class AssemblyError(ValueError):
+    """Assembly refused a process ontology; `rejections` holds every reason found."""
+
+    def __init__(self, rejections: tuple[Rejection, ...]):
+        self.rejections = rejections
+        super().__init__("\n".join(str(r) for r in rejections))
+
+
+def _is(value: object, kind: type[Enum]) -> bool:
+    try:
+        kind(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _dupes(values: tuple) -> list:
+    seen: set = set()
+    return [v for v in values if v in seen or seen.add(v)]
+
+
+def check_process(
+    ontology: ProcessOntology, readers: Collection[str] = ()
+) -> tuple[Rejection, ...]:
+    """Every reason `ontology` is refused, in the order of the checks; empty when it is accepted.
+
+    `readers` are the names of the reader functions the pairing supplies (PC-11).
+    """
+    o = ontology
+    out: list[Rejection] = []
+
+    def reject(code: str, found: str, where: str, required: str) -> None:
+        out.append(Rejection(code, found, where, required))
+
+    roles = {r.name: r.kind for r in o.roles}
+    stages = set(o.stages)
+    stage_names = stages | ({o.unrecorded} if o.unrecorded else set())
+    set_values = {v for s in o.status_schemes for v in s.values}
+    actions = {a.name for a in o.actions}
+
+    def decider_roles(decider: str) -> list[str]:
+        return list(roles) if decider == ANY else [decider]
+
+    def check_decider(code_id: str, what: str, decider: str, person_only: bool) -> None:
+        where = f"{what} {code_id}"
+        if not decider:
+            reject(
+                "RR-7",
+                f"{what} {code_id} with no decider",
+                where,
+                "one decider role per transition",
+            )
+        elif decider != ANY and decider not in roles:
+            reject("RR-6", f"decider {decider!r}", where, "a declared role")
+        elif person_only:
+            kinds = [roles[r] for r in decider_roles(decider)]
+            if kinds and all(k == RoleKind.MACHINE for k in kinds):
+                reject(
+                    "RR-8",
+                    f"a person predicate whose deciders are all machine roles ({decider!r})",
+                    where,
+                    "at least one person role as decider",
+                )
+
+    # AX-1 and AX-2: stages, transitions, deciders (PC-7, PC-8, PC-10, PC-12)
+    for i, t in enumerate(o.transitions):
+        where = f"transition {t.id}"
+        if stages:
+            ends = (("from", t.from_, stage_names | {ANY}), ("to", t.to, stages | {ANY}))
+            for end, value, ok in ends:
+                if value not in ok:
+                    reject(
+                        "RR-1", f"{end} stage {value!r}", where, "from and to each a declared stage"
+                    )
+        if t.id in [u.id for u in o.transitions[:i]]:
+            reject("RR-2", f"transition id {t.id!r} again", where, "transition ids unique")
+        for what, value, kind in (
+            ("kind", t.trigger, PredicateKind),
+            ("direction", t.direction, Direction),
+        ):
+            if not _is(value, kind):
+                reject("RR-5", f"predicate {what} {value!r}", where, "values from the closed sets")
+        check_decider(t.id, "transition", t.decider, t.trigger == PredicateKind.PERSON)
+        if t.trigger == PredicateKind.DETECT and t.predicate not in readers:
+            reject(
+                "RR-10",
+                f"reader {t.predicate!r}",
+                f"{where}, reader {t.predicate}",
+                "a supplied reader function of that name",
+            )
+    if o.transitions and not stages:
+        reject(
+            "RR-4",
+            f"{len(o.transitions)} transition(s) and no stage",
+            "the stage set",
+            "a non-empty stage set whenever a transition is declared",
+        )
+    if stages and o.transitions:
+        reached: set[str] = {o.unrecorded} if o.unrecorded else set()
+        grew = True
+        while grew:
+            grew = False
+            for t in o.transitions:
+                if t.from_ in reached or t.from_ == ANY:
+                    new = stages if t.to == ANY else {t.to} & stages
+                    if not new <= reached:
+                        reached |= new
+                        grew = True
+        for s in o.stages:
+            if s not in reached:
+                reject(
+                    "RR-3",
+                    f"stage {s!r} that no listed transition enters",
+                    f"stage {s}",
+                    "every declared stage reachable by listed transitions from the unrecorded stage",
+                )
+    for i, c in enumerate(o.status_changes):
+        where = f"status change {c.id}"
+        if c.id in [u.id for u in o.status_changes[:i]]:
+            reject("RR-2", f"status change id {c.id!r} again", where, "transition ids unique")
+        check_decider(c.id, "status change", c.decider, False)
+    for r in o.roles:
+        if not _is(r.kind, RoleKind):
+            reject(
+                "RR-9",
+                f"role {r.name!r} with kind {r.kind!r}",
+                f"role {r.name}",
+                "a kind in {person, machine}",
+            )
+
+    # AX-4: status sets (PC-3 to PC-6)
+    for s in o.status_schemes:
+        types = ", ".join(s.record_types) or "no type"
+        where = f"status set of {types}"
+        ordered = isinstance(s.values, tuple | list)
+        if not s.values and s.record_types:
+            reject(
+                "RR-16",
+                f"status-bearing type(s) {types} with no status set",
+                where,
+                "status sets exactly for the status-bearing types",
+            )
+        if s.values and not s.record_types:
+            reject(
+                "RR-16",
+                f"a status set {tuple(s.values)!r} for no status-bearing type",
+                where,
+                "status sets exactly for the status-bearing types",
+            )
+        if not s.values:
+            continue
+        if not ordered:
+            reject(
+                "RR-12",
+                f"status values {sorted(s.values)!r} with no order",
+                where,
+                "a total order over the values",
+            )
+        else:
+            for v in _dupes(tuple(s.values)):
+                reject("RR-14", f"value {v!r} repeated", where, "each value once")
+        least = s.declared_least
+        if least is not None and (least not in s.values or (ordered and s.values[0] != least)):
+            reject("RR-13", f"least element {least!r}", where, "a least element that is a member")
+        if s.initial not in s.values:
+            reject(
+                "RR-15",
+                f"initial status {s.initial!r}",
+                where,
+                "an initial status that is a member of the type's set",
+            )
+    for c in o.status_changes:
+        for value in (c.from_, c.to):
+            if set_values and value != ANY and value not in set_values:
+                reject(
+                    "RR-17",
+                    f"status {value!r}",
+                    f"status change {c.id}",
+                    "both statuses members of the set",
+                )
+
+    # AX-5: actions and admissibility (PC-13 to PC-16)
+    for e in o.admissibility:
+        where = f"admissibility entry for {e.action}"
+        if e.action not in actions:
+            reject("RR-18", f"action {e.action!r}", where, "a declared action")
+        if set_values and e.status not in (None, ANY) and e.status not in set_values:
+            reject("RR-19", f"status {e.status!r}", where, "a member of the set (or any)")
+        if e.stage not in (None, ANY) and e.stage not in stage_names:
+            reject("RR-20", f"stage {e.stage!r}", where, "a declared stage (or any)")
+    for x in o.exemptions:
+        where = f"exemption for {x.action}"
+        if x.action not in actions:
+            reject("RR-21", f"action {x.action!r}", where, "a declared action and a member status")
+        if set_values and x.status not in set_values:
+            reject("RR-21", f"status {x.status!r}", where, "a declared action and a member status")
+    for name in sorted(o.always_admissible - actions):
+        reject(
+            "RR-22",
+            f"{name!r} among the always-admissible actions",
+            "the always-admissible set",
+            "declared actions only",
+        )
+
+    # AX-6: permissions, enforcement, attribution (PC-12, PC-22, PC-23)
+    for p in o.permissions:
+        where = f"permission rule {p.role} {p.action}"
+        names = (
+            ("role", p.role, p.role == ANY or p.role in roles),
+            ("action", p.action, p.action in actions),
+            ("stage", p.stage, p.stage in (None, ANY) or p.stage in stage_names),
+        )
+        for what, value, ok in names:
+            if not ok:
+                reject("RR-24", f"{what} {value!r}", where, "declared names only")
+        for what, value in (("status", p.status), ("status left", p.from_status)):
+            if set_values and value not in (None, ANY) and value not in set_values:
+                reject("RR-24", f"{what} {value!r}", where, "declared names only")
+        if not _is(p.enforcement, Enforcement):
+            reject(
+                "RR-25",
+                f"enforcement {p.enforcement!r}",
+                where,
+                "enforced by the base or enforced outside it",
+            )
+    for a in o.actions:
+        if not _is(a.attribution, Attribution):
+            reject(
+                "RR-25",
+                f"attribution {a.attribution!r}",
+                f"action {a.name}",
+                "required, optional or none",
+            )
+    return tuple(out)
+
+
+def assemble(ontology: ProcessOntology, readers: Collection[str] = ()) -> ProcessOntology:
+    """Accept `ontology` and return it, or refuse it with every reason found (`AssemblyError`).
+
+    This is the process half only (check 1); the pair check joins it in part (c).
+    """
+    found = check_process(ontology, readers)
+    if found:
+        raise AssemblyError(found)
+    return ontology

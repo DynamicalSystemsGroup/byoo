@@ -68,7 +68,7 @@ def complete(subject) -> GuardVerdict:
         subject["missing"] == 0,
         found=f"{subject['missing']} section(s) missing",
         required="every section written",
-        evidence=subject["missing"],
+        account=subject["missing"],
     )
 
 
@@ -92,7 +92,7 @@ def test_pc6_a_status_change_is_found_by_its_ends_in_declared_order():
     assert gate.change("open", "open") is None  # no change
 
 
-def test_pc17_a_failing_guard_is_a_typed_refusal_with_the_guards_evidence():
+def test_pc17_a_failing_guard_is_a_typed_refusal_with_the_guards_account():
     gate = StatusGate(pairing(), GUARDS)
     r = gate.guard("open", "sealed", {"missing": 3})
     assert isinstance(r, Refusal) and r.kind is RefusalKind.GUARD_FAILED
@@ -217,4 +217,24 @@ def test_r13_deciding_writes_nothing_to_the_state():
         "set_status", port.read_status("n"), "sealed", role=port.acting_role(), subject=None
     )
     gate.guard("open", "sealed", {"missing": 1})
+    assert (port.stage, port.records) == before
+
+
+def test_pc18_the_guard_is_handed_the_subject_only_and_its_asking_writes_nothing():
+    """PC-18 (the part SCAT's guard uses): the base gives a guard the subject the pairing supplies and
+    nothing else, no port and no state, so that the guard can only read what it was handed; the question
+    itself is the pairing's own function over the domain side (as SCAT's done check is)."""
+    port = InMemoryPort("s1", {"n": ("note", "open")}, role="editor")
+    before = (port.stage, dict(port.records))
+    seen: list[tuple] = []
+
+    def ask(*args, **kwargs):
+        seen.append((args, kwargs))
+        return GuardVerdict(True)
+
+    subject = {"missing": 0}
+    gate = StatusGate(pairing(), GuardRegistry({"complete": ask}))
+    got = gate.decide("set_status", "open", "sealed", role="editor", subject=subject)
+    assert not isinstance(got, Refusal)
+    assert seen == [((subject,), {})] and seen[0][0][0] is subject
     assert (port.stage, port.records) == before

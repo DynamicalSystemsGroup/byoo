@@ -13,12 +13,12 @@ from typing import Any, NamedTuple
 
 class GuardVerdict(NamedTuple):
     """What a guard answers: whether the change may go on, and, when not, what was found and what is
-    required. `evidence` is the pairing's own account (it rides on the refusal as `detail`)."""
+    required. `account` is the pairing's own record of why (it rides on the refusal as `detail`)."""
 
     passes: bool
     found: str = ""
     required: str = ""
-    evidence: Any = None
+    account: Any = None
 
 
 Guard = Callable[[Any], GuardVerdict]

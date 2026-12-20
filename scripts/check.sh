@@ -148,6 +148,7 @@ step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
 step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
+step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen --all-packages python scripts/check_vocabulary.py
 if [ "$full" -eq 1 ]; then
   step "scat-tools tests (packages/scat-tools, full suite)" scat_suite
   step "scat-tools lint (member configuration)" bash -c \

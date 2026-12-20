@@ -3,6 +3,7 @@ port the engine reaches process state through. The stage engine, admissibility, 
 changes and permissions; nothing here names a pairing."""
 
 from byoo.process.admissibility import Admissibility, AdmissibilityCause, Admission
+from byoo.process.assembly import AssemblyError, Rejection, assemble, check_process
 from byoo.process.detect import Advice, DetectRegistry, Reader
 from byoo.process.guard import Guard, GuardRegistry, GuardVerdict
 from byoo.process.ontology import (
@@ -36,6 +37,7 @@ __all__ = [
     "AdmissibilityEntry",
     "Admission",
     "Advice",
+    "AssemblyError",
     "Attribution",
     "DetectRegistry",
     "Direction",
@@ -57,6 +59,7 @@ __all__ = [
     "Reader",
     "Refusal",
     "RefusalKind",
+    "Rejection",
     "Role",
     "RoleKind",
     "StageEngine",
@@ -66,4 +69,6 @@ __all__ = [
     "StatusGate",
     "StatusScheme",
     "Transition",
+    "assemble",
+    "check_process",
 ]

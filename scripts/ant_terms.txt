@@ -1,0 +1,44 @@
+# ANT's words for the vocabulary script (scripts/check_vocabulary.py): one term per line, '#' starts a comment.
+#
+# Hand-seeded (WP5a decisions, 20 Dec 2026, "F-2 and the ANT term file") from D-1 section 7
+# (docs/d1-commonality-variability.md) and, read-only, from ant-rdf's ontology commitments, its facilitation
+# guide and its ADRs (/Users/z/Documents/GitHub/ant-rdf). WP6 replaces this file with a read of ANT's process
+# instance. The words are the ones a base must not name: ANT's roles, its record kinds, and the states of its
+# practice that no other pairing has. Words the base uses for itself (a "recorded" rule, a "waiver", a "tier")
+# are the base's own and are not listed.
+#
+# The script scans every term here in all text of the base, except the ordinary English words among them
+# (its ORDINARY list), which are scanned in code only.
+
+# the pairing's names
+ant-rdf
+ant_rdf
+
+# roles (D-1 section 7; the facilitation guide)
+ethnographer
+ethnographers
+facilitator
+scribe
+
+# record kinds and the vocabulary of the method (ONTOLOGICAL_COMMITMENTS, the ADRs)
+actant
+actants
+inscription
+inscriptions
+characterization
+characterisation
+characterizations
+perspective
+practice
+translation
+invariance
+
+# states and moments of an ingest batch and of a translation
+ingest
+proposed
+reviewed
+confirmed
+committed
+surfaced
+lapsed
+forming
