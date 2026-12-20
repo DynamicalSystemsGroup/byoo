@@ -235,7 +235,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/guides/plan.md` | 2 | 0 | guide prose (the `stub` tool) |
 | `src/scat_tools/guides/synthesise.md` | 1 | 0 | guide prose (the `stub` tool) |
 | `src/scat_tools/mcp_server/prompts.py` | 19 | 0 | role voice: what the assistant may and may not do at `done` and `stub` (process side, WP5a) |
-| `src/scat_tools/tbox.py` | 13 | 13 | - |
+| `src/scat_tools/tbox.py` | 14 | 14 | - |
 | `src/scat_tools/tbox_view.py` | 2 | 2 | - |
 
 ### Counts
@@ -243,7 +243,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 <!-- readers-counts:begin -->
 ```
 domain files scanned: 36, with a hit: 25
-token hits: 205 (at listed reader places 89, other 116)
+token hits: 206 (at listed reader places 90, other 116)
 reader places listed: 66
 by form: F1 19, F2 3, F3 1, F4 4, F5 12, F6 2, F7 1, F8 2, F9 7, F10 6, F11 5, F12 4
 ```

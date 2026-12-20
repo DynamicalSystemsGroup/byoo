@@ -40,7 +40,7 @@ INDEX_DEFINITION = (
 )
 INDEX_DESCRIPTION = "An index: a generated Obsidian Base listing the pages of one type."
 LINK_TYPE = "link"  # the optional page for one narrative's account of one node
-NO_STATUS_TYPES = _status.PAGE_TYPES_WITHOUT_STATUS  # the status seam
+NO_STATUS_TYPES = _status.NO_STATUS_TYPES  # the status seam
 
 
 @dataclass(frozen=True)
