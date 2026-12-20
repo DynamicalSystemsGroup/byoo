@@ -12,3 +12,4 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 3 | The contracts, logical (D-2; D-7 logical part) | accepted by the ACE 2026-12-20 | a718d77 | a1469a3a | `WP3-scope-of-work.md`, `WP3-decisions.md`, `WP3-review.md`; `docs/contracts/`, `docs/architecture/logical.md` |
 | 4 | SCAT brought in | accepted by the ACE 2026-12-20 | a718d77 | a1469a3a | `WP4-scope-of-work.md`, `WP4-decisions.md`, `WP4-review.md`; `packages/scat-tools/`, `baselines/scat-tools.md` |
 | 2b | Converter spike for D-6 | accepted by the ACE 2026-12-20; D-6 decided by the chief engineer (iv-a) | 1a4eecc1 | 883caa8c | `WP2b-scope-of-work.md`, `WP2b-decisions.md`, `WP2b-review.md`; `docs/d6-converter-readout.md`, `spikes/wp2b/` |
+| 5b | Base carved out, part (b): domain | accepted by the ACE 2026-12-20 | 1a4eecc1 | 6aa27be6 | `WP5b-scope-of-work.md`, `WP5b-decisions.md`, `WP5b-review.md`; `src/byoo/domain/`, `docs/domain-rules.md` |
