@@ -1,7 +1,7 @@
 """SCAT-UNCODED: a narrative that links no node page, so it is excluded; SCAT-NOEDGES: a `done` coded
 narrative whose fingerprint has no edges. Catalogue, "SCAT-UNCODED" and "SCAT-NOEDGES"."""
 
-from scat_tools import statements
+from scat_tools import coupling, statements
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.fix import FixOption
@@ -91,8 +91,11 @@ def uncoded(ctx: Ctx, page: Page):
 
 @page_rule
 def no_edges(ctx: Ctx, page: Page):
-    if not ctx.is_narrative(page) or ctx.status_of(page) != "done" or not coded(ctx, page):
+    if not ctx.is_narrative(page) or not coded(ctx, page):
         return []  # an uncoded narrative is reported once, by SCAT-UNCODED
+    status = ctx.status_of(page)
+    if status is None or coupling.tier_at("SCAT-NOEDGES", status) is None:
+        return []  # the rule exists only from the status its declaration names
     reading = ctx.reading(page)
     table = reading.table if reading else None
     if table is not None and (not table.well_formed or table.rows):
