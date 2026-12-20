@@ -8,14 +8,14 @@ Status: a joint view for the ACE (WP2 D-4). It recommends and records no decisio
 
 ## What the ACE decides jointly
 
-Four choices are in play: the conformance engine (TS-1), the canonical store (TS-2), where process state lives (TS-4) and the serialization (TS-3). The studies each recommend one alternative. The decision that cannot be made one study at a time is **the pair of the store and the serialization** (TS-2 with TS-3): the recommended store and the recommended serialization contradict each other (see "The recommended set, pair by pair"). The other choices can be made on their own studies: TS-1 and TS-4 are compatible with every recommended alternative of the others, or costly only in ways that do not change which alternative leads.
+Four choices are in play: the conformance engine (TS-1), the canonical store (TS-2), where process state lives (TS-4) and the serialization (TS-3). The studies each recommend one alternative. The decision that cannot be made one study at a time is **the pair of the store and the serialization** (TS-2 with TS-3): the recommended Turtle store (ant-rdf as it is) and the recommended pages form pull in opposite directions (see "The recommended set, pair by pair"). Whether that pair is merely costly or cannot stand depends on one judgement the ACE holds: whether SCAT's pages must remain the canonical, hand-written form of the records. The other choices can be made on their own studies: TS-1 and TS-4 are compatible with every recommended alternative of the others, or costly only in ways that do not change which alternative leads.
 
 ## The studies' own recommendations
 
 | Study | Recommended | Score | Runner-up | Robustness (the study's verdict) |
 |---|---|---|---|---|
 | TS-1 conformance engine | C Mixture: pySHACL plus one declared rule form | 3.74 | A pySHACL as is, 3.64 | not robust: C and A are the same engine; the lead rests on a runner that is not built |
-| TS-2 canonical store | B Deterministic Turtle per scope | 3.58 | E Event files in git with projections, 3.36 | not robust: B wins 43.6% of random weightings |
+| TS-2 canonical store | B Deterministic Turtle per scope (ant-rdf as it is) | 3.58 | E Event files in git with projections, 3.36 | not robust: B wins 43.6% of random weightings |
 | TS-3 serialization | A Frontmatter with Markdown tables, with E beside it | 3.55 | E Authoring surface plus canonical exchange form, 3.50 | not robust: A leads E by 0.05 and wins 45.6% of random weightings |
 | TS-4 process state (under TS-2 B) | R Records in the store | 3.62 | P Separate file, 3.34 | robust to its uncertain cell, 47.6% of random weightings |
 
@@ -62,7 +62,7 @@ TS-1 (rows) by TS-3 (columns):
 | TS-1 A pySHACL as is | compatible | compatible | compatible | compatible | compatible |
 | TS-1 B SCAT rule catalogue as is | compatible | costly | costly | costly | costly |
 | TS-1 C Mixture: pySHACL plus one declared rule form | compatible | compatible | compatible | compatible | compatible |
-| TS-1 D rudof (pyrudof) | costly | compatible | costly | costly | costly |
+| TS-1 D rudof (pyrudof) | compatible | compatible | costly | costly | costly |
 | TS-1 E Apache Jena SHACL | costly | compatible | costly | costly | costly |
 
 TS-1 (rows) by TS-4 (columns):
@@ -80,8 +80,8 @@ TS-2 (rows) by TS-3 (columns):
 | TS-2 \ TS-3 | TS-3 A Frontmatter with Markdown tables | TS-3 B Deterministic Turtle | TS-3 C JSON-LD 1.1 | TS-3 D Canonical N-Quads | TS-3 E Authoring surface plus canonical exchange form |
 |---|---|---|---|---|---|
 | TS-2 A Markdown vault with derived graph | compatible | costly | costly | costly | compatible |
-| TS-2 B Deterministic Turtle per scope | incompatible | compatible | costly | costly | costly |
-| TS-2 C Quad store, graph per scope | costly | costly | costly | compatible | compatible |
+| TS-2 B Deterministic Turtle per scope | costly | compatible | costly | costly | costly |
+| TS-2 C Quad store, graph per scope | costly | costly | costly | compatible | costly |
 | TS-2 D Event log with projections | costly | compatible | costly | compatible | costly |
 | TS-2 E Event files in git with projections | costly | compatible | costly | compatible | costly |
 
@@ -112,12 +112,12 @@ TS-3 (rows) by TS-4 (columns):
 | Pair of studies | Cells | Compatible | Costly | Incompatible |
 |---|---|---|---|---|
 | TS-1 by TS-2 | 25 | 12 | 13 | 0 |
-| TS-1 by TS-3 | 25 | 13 | 12 | 0 |
+| TS-1 by TS-3 | 25 | 14 | 11 | 0 |
 | TS-1 by TS-4 | 20 | 8 | 12 | 0 |
-| TS-2 by TS-3 | 25 | 9 | 15 | 1 |
+| TS-2 by TS-3 | 25 | 8 | 17 | 0 |
 | TS-2 by TS-4 | 20 | 8 | 12 | 0 |
 | TS-3 by TS-4 | 20 | 15 | 5 | 0 |
-| All | 135 | 65 | 69 | 1 |
+| All | 135 | 65 | 70 | 0 |
 <!-- counts:end -->
 
 ### Every cell with its reason
@@ -165,7 +165,7 @@ TS-3 (rows) by TS-4 (columns):
 | TS-1 C | TS-3 C | compatible | the runner reads the parsed graph |
 | TS-1 C | TS-3 D | compatible | the runner reads the parsed graph |
 | TS-1 C | TS-3 E | compatible | the runner reads pages and the parsed exchange form alike |
-| TS-1 D | TS-3 A | costly | pages derive to a graph and a file is written for the engine; not run on it |
+| TS-1 D | TS-3 A | compatible | reads the graph that SCAT derives from pages, once the binding installs |
 | TS-1 D | TS-3 B | compatible | Turtle is read directly by an RDF engine |
 | TS-1 D | TS-3 C | costly | a Turtle file is written from JSON-LD first; TS-1 did not check rudof on it |
 | TS-1 D | TS-3 D | costly | a Turtle file is written from N-Quads first; TS-1 did not check rudof on it |
@@ -200,7 +200,7 @@ TS-3 (rows) by TS-4 (columns):
 | TS-2 A | TS-3 C | costly | an exchange export of the derived graph, with no canonical form |
 | TS-2 A | TS-3 D | costly | an exchange export with canonicalisation that the vault itself never uses |
 | TS-2 A | TS-3 E | compatible | pages stay the authoring surface and the derived graph is exchanged canonically: E's premise |
-| TS-2 B | TS-3 A | incompatible | both would be the form in which records are written and read back: Turtle that only ant-rdf's CLI writes (TS-2 B) and pages that people edit by hand; one record set cannot have two canonical forms, and TS-3 E is the alternative that joins them |
+| TS-2 B | TS-3 A | costly | TS-3 A beside a Turtle store needs a converter (TS-2, Assumptions): pages are hand-edited and the store is written only by ant-rdf's CLI, so every edit is converted and regenerated; it is incompatible only if pages must be the canonical hand-written form of the same records |
 | TS-2 B | TS-3 B | compatible | it is the store's own form: TS-3 reduces to confirming it |
 | TS-2 B | TS-3 C | costly | a second form derived from the Turtle files, with no canonical form |
 | TS-2 B | TS-3 D | costly | a second form derived from the Turtle files, by a PyLD step beside rdflib |
@@ -209,17 +209,17 @@ TS-3 (rows) by TS-4 (columns):
 | TS-2 C | TS-3 B | costly | Turtle holds one graph; TriG for a graph per scope is noted in TS-3 and not scored |
 | TS-2 C | TS-3 C | costly | JSON-LD can carry named graphs, but it is written from the quads with no canonical form |
 | TS-2 C | TS-3 D | compatible | N-Quads is the quad store's own dump form |
-| TS-2 C | TS-3 E | compatible | the exchange half is N-Quads; the pages adapter is the cost TS-3 already priced into E |
+| TS-2 C | TS-3 E | costly | the exchange half is N-Quads, but the pages adapter over a store with no pages is the cost TS-3 priced into E |
 | TS-2 D | TS-3 A | costly | pages would be a projection of the log, written and then edited back through events |
 | TS-2 D | TS-3 B | compatible | a Turtle projection of the log is the natural reviewable form |
 | TS-2 D | TS-3 C | costly | a second projection, with no canonical form |
 | TS-2 D | TS-3 D | compatible | canonical N-Quads of a projection, hashable and stable |
-| TS-2 D | TS-3 E | costly | pages as authoring surface over events is an adapter that TS-2 did not score |
+| TS-2 D | TS-3 E | costly | the exchange half is N-Quads, but the pages adapter over a log with no pages is the cost TS-3 priced into E and TS-2 did not score |
 | TS-2 E | TS-3 A | costly | pages would be a projection beside the event files, edited back through events |
 | TS-2 E | TS-3 B | compatible | TS-2 E projects to deterministic Turtle, committed |
 | TS-2 E | TS-3 C | costly | a second projection, with no canonical form |
 | TS-2 E | TS-3 D | compatible | canonical N-Quads of the projection, hashable and stable |
-| TS-2 E | TS-3 E | costly | pages as authoring surface over event files is an adapter that TS-2 did not score |
+| TS-2 E | TS-3 E | costly | the exchange half is N-Quads, but the pages adapter over event files with no pages is the cost TS-3 priced into E and TS-2 did not score |
 | TS-2 A | TS-4 P | compatible | lifecycle.toml beside the vault, SCAT as it is |
 | TS-2 A | TS-4 Q | compatible | status in page frontmatter, SCAT as it is |
 | TS-2 A | TS-4 R | costly | the vault has no process record type; a records file beside the pages is new |
@@ -324,11 +324,11 @@ Recommended set: TS-1 C TS-2 B TS-3 A TS-4 R.
 | TS-1 C with TS-2 B | compatible | the runner reads the parsed Turtle of each scope |
 | TS-1 C with TS-3 A | compatible | the runner applies code rules to page data and shapes to the derived graph |
 | TS-1 C with TS-4 R | compatible | the runner joins process records to domain records through one interface |
-| TS-2 B with TS-3 A | incompatible | both would be the form in which records are written and read back: Turtle that only ant-rdf's CLI writes (TS-2 B) and pages that people edit by hand; one record set cannot have two canonical forms, and TS-3 E is the alternative that joins them |
+| TS-2 B with TS-3 A | costly | TS-3 A beside a Turtle store needs a converter (TS-2, Assumptions): pages are hand-edited and the store is written only by ant-rdf's CLI, so every edit is converted and regenerated; it is incompatible only if pages must be the canonical hand-written form of the same records |
 | TS-2 B with TS-4 R | compatible | ANT's waiver records are the model, and TS-4 is scored under B |
 | TS-3 A with TS-4 R | costly | table rows are binary: ANT's n-ary waivers and process records need new conventions |
 
-Weighted scores: TS-1 3.74; TS-2 3.58; TS-3 3.55; TS-4 3.62; sum 14.49; costly pairs 1; incompatible pairs 1 (TS-2 with TS-3).
+Weighted scores: TS-1 3.74; TS-2 3.58; TS-3 3.55; TS-4 3.62; sum 14.49; costly pairs 2; incompatible pairs 0.
 
 Recommended set with TS-3 E in place of A: TS-1 C TS-2 B TS-3 E TS-4 R.
 
@@ -346,32 +346,32 @@ Weighted scores: TS-1 3.74; TS-2 3.58; TS-3 3.50; TS-4 3.62; sum 14.44; costly p
 
 Findings on the recommended set:
 
-1. **Incompatible: TS-2 B with TS-3 A.** The store that TS-2 recommends writes deterministic Turtle that only ant-rdf's CLI writes; the serialization that TS-3 recommends is SCAT's pages, which people edit by hand. TS-3 says so itself ("if TS-2 keeps deterministic Turtle per scope, B is the store and TS-3 reduces to confirming it; the recommendation changes to B"), and TS-2 says the same from the other side (under B, SCAT's authors lose hand editing of pages). The two studies were written in parallel and each reads correctly; read together, the pair cannot both stand.
+1. **Costly, and incompatible on a strict reading: TS-2 B with TS-3 A.** The store that TS-2 recommends writes deterministic Turtle that only ant-rdf's CLI writes; the serialization that TS-3 recommends is SCAT's pages, which people edit by hand. TS-2's own Assumptions say that if frontmatter with Markdown tables leads, "B needs a converter for it, but the recommended store does not change", so the matrix marks the pair `costly`: every page edit is converted into the store and regenerated, and TS-2 could not score that read-back. TS-3 reads the pair more strictly ("if TS-2 keeps deterministic Turtle per scope (ant-rdf as is), B is the store and TS-3 reduces to confirming it; the recommendation changes to B"), and TS-2 says that under B SCAT's authors lose hand editing of pages. The two readings differ in one thing: on the matrix reading the pages are a converted authoring form, on the strict reading they must be the canonical hand-written form of the same records, which a store written only by a CLI cannot be. The headline verdict below rests on this one judgement, and the ranking gives both readings.
 2. **Costly: TS-3 A with TS-4 R.** Records in the store are append-only, attributable and n-ary (ANT's waivers); a Markdown table row is binary, so the pages form needs new conventions for them (TS-3 C2 scores A at 2). The cost is the conventions.
 3. **Costly: TS-2 B with TS-3 E, and TS-3 E with TS-4 R.** E is the alternative that joins hand editing to byte determinism, so with a Turtle store its N-Quads half is redundant (TS-3 says E collapses to B) and its pages half is a read-back into the store that TS-2 could not score. With records in the store, the pages half also has to carry n-ary process records. These two costs are the price of keeping SCAT's authors on pages.
 4. **Compatible:** TS-1 C with TS-2 B, TS-3 A or E and TS-4 R, and TS-2 B with TS-4 R. TS-1 C is compatible with the recommended store: the runner reads the parsed Turtle of each scope, and joins process records to domain records. It is costly with TS-2 C (quad store) and TS-2 D (event log), where it must assemble a graph per run.
 
 ## Combinations and their ranking
 
-Every alternative of each study is combined with every alternative of each other study (500 combinations, not only the top ones, so that no near-leader is missed). A combination with an incompatible pair is removed. The rest are ranked by the sum of their four weighted scores; TS-4 is scored under the TS-2 alternative of the combination where the TS-4 study has a conditional run (B, E and C) and otherwise by its base totals, which are scored under B (so TS-4's totals under TS-2 A and D carry that assumption). The sum is a reading aid: the four weighted scores are on one 1 to 5 scale but come from four sets of weights, each the ACE's to change, so differences of a few hundredths are not distinctions.
+Every alternative of each study is combined with every alternative of each other study (500 combinations, not only the top ones, so that no near-leader is missed). A combination with an incompatible pair is removed; on the matrix reading none is, and the strict reading, which removes the combinations that hold TS-2 B with TS-3 A, is shown beside it. The rest are ranked by the sum of their four weighted scores; TS-4 is scored under the TS-2 alternative of the combination where the TS-4 study has a conditional run (B, E and C) and otherwise by its base totals, which are scored under B (so TS-4's totals under TS-2 A and D carry that assumption). The sum is a reading aid: the four weighted scores are on one 1 to 5 scale but come from four sets of weights, each the ACE's to change, so differences of a few hundredths are not distinctions.
 
 <!-- ranking:begin -->
-Combinations: 500 (every alternative of each study with every other). Removed for an incompatible pair: 20. Surviving: 480.
+Combinations: 500 (every alternative of each study with every other). Removed for an incompatible pair: 0. Surviving: 500.
 
 The 10 highest sums of the surviving combinations (sum of the four weighted scores; the penalised column subtracts 0.10 per costly pair and is a sensitivity, not part of the ranking):
 
 | Rank | TS-1 | TS-2 | TS-3 | TS-4 | Sum | Costly pairs | Penalised |
 |---|---|---|---|---|---|---|---|
-| 1 | C | B | E | R | 14.44 | 2 | 14.24 |
-| 2 | C | E | A | R | 14.43 | 2 | 14.23 |
-| 3 | C | B | B | R | 14.39 | 0 | 14.39 |
-| 4 | C | E | E | R | 14.38 | 2 | 14.18 |
-| 5 | A | B | E | R | 14.34 | 3 | 14.04 |
-| 6 | C | E | B | R | 14.33 | 0 | 14.33 |
-| 7 | A | E | A | R | 14.33 | 3 | 14.03 |
-| 8 | A | B | B | R | 14.29 | 1 | 14.19 |
-| 9 | A | E | E | R | 14.28 | 3 | 13.98 |
-| 10 | A | E | B | R | 14.23 | 1 | 14.13 |
+| 1 | C | B | A | R | 14.49 | 2 | 14.29 |
+| 2 | C | B | E | R | 14.44 | 2 | 14.24 |
+| 3 | C | E | A | R | 14.43 | 2 | 14.23 |
+| 4 | C | B | B | R | 14.39 | 0 | 14.39 |
+| 5 | A | B | A | R | 14.39 | 3 | 14.09 |
+| 6 | C | E | E | R | 14.38 | 2 | 14.18 |
+| 7 | A | B | E | R | 14.34 | 3 | 14.04 |
+| 8 | C | E | B | R | 14.33 | 0 | 14.33 |
+| 9 | A | E | A | R | 14.33 | 3 | 14.03 |
+| 10 | A | B | B | R | 14.29 | 1 | 14.19 |
 
 The five highest penalised sums:
 
@@ -379,16 +379,24 @@ The five highest penalised sums:
 |---|---|---|---|---|---|---|---|
 | 1 | C | B | B | R | 14.39 | 0 | 14.39 |
 | 2 | C | E | B | R | 14.33 | 0 | 14.33 |
-| 3 | C | B | E | R | 14.44 | 2 | 14.24 |
-| 4 | C | E | A | R | 14.43 | 2 | 14.23 |
-| 5 | A | B | B | R | 14.29 | 1 | 14.19 |
+| 3 | C | B | A | R | 14.49 | 2 | 14.29 |
+| 4 | C | B | E | R | 14.44 | 2 | 14.24 |
+| 5 | C | E | A | R | 14.43 | 2 | 14.23 |
+
+Strict reading (pages must be the canonical hand-written form, so TS-2 B with TS-3 A is incompatible): 480 combinations survive; the highest sums are:
+
+| Rank | TS-1 | TS-2 | TS-3 | TS-4 | Sum | Costly pairs | Penalised |
+|---|---|---|---|---|---|---|---|
+| 1 | C | B | E | R | 14.44 | 2 | 14.24 |
+| 2 | C | E | A | R | 14.43 | 2 | 14.23 |
+| 3 | C | B | B | R | 14.39 | 0 | 14.39 |
 
 Where the sets of this study stand among the surviving combinations:
 
 | Set | Rank by sum | Sum | Costly pairs |
 |---|---|---|---|
-| Recommended set (TS-1 C TS-2 B TS-3 A TS-4 R) | removed | 14.49 | 1 |
-| Recommended set with TS-3 E in place of A (TS-1 C TS-2 B TS-3 E TS-4 R) | 1 | 14.44 | 2 |
+| Recommended set (TS-1 C TS-2 B TS-3 A TS-4 R) | 1 | 14.49 | 2 |
+| Recommended set with TS-3 E in place of A (TS-1 C TS-2 B TS-3 E TS-4 R) | 2 | 14.44 | 2 |
 <!-- ranking:end -->
 
 ## What changes if a study's leading option changes
@@ -396,63 +404,66 @@ Where the sets of this study stand among the surviving combinations:
 For each alternative of each study, the best surviving combination that holds it. Where the row of the leading alternative equals the best overall, a change of that study's lead moves the joint view by the figure in the column "Behind the best by".
 
 <!-- lead-change:begin -->
-The best surviving combination (by sum) that holds each alternative of each study, and what it changes in the others. Best overall: TS-1 C TS-2 B TS-3 E TS-4 R, sum 14.44.
+The best surviving combination (by sum) that holds each alternative of each study, and what it changes in the others. Best overall: TS-1 C TS-2 B TS-3 A TS-4 R, sum 14.49.
 
 | Study | Held alternative | Best surviving combination | Sum | Behind the best by | Costly pairs |
 |---|---|---|---|---|---|
-| TS-1 | A pySHACL as is | TS-2 B TS-3 E TS-4 R | 14.34 | 0.10 | 3 |
-| TS-1 | B SCAT rule catalogue as is | TS-2 B TS-3 E TS-4 R | 13.12 | 1.32 | 5 |
-| TS-1 | C Mixture: pySHACL plus one declared rule form | TS-2 B TS-3 E TS-4 R | 14.44 | 0.00 | 2 |
-| TS-1 | D rudof (pyrudof) | TS-2 B TS-3 E TS-4 R | 13.22 | 1.22 | 4 |
-| TS-1 | E Apache Jena SHACL | TS-2 B TS-3 E TS-4 R | 14.02 | 0.42 | 4 |
-| TS-2 | A Markdown vault with derived graph | TS-1 C TS-3 A TS-4 R | 13.97 | 0.47 | 2 |
-| TS-2 | B Deterministic Turtle per scope | TS-1 C TS-3 E TS-4 R | 14.44 | 0.00 | 2 |
-| TS-2 | C Quad store, graph per scope | TS-1 C TS-3 A TS-4 R | 14.02 | 0.42 | 4 |
-| TS-2 | D Event log with projections | TS-1 C TS-3 A TS-4 R | 14.21 | 0.23 | 4 |
-| TS-2 | E Event files in git with projections | TS-1 C TS-3 A TS-4 R | 14.43 | 0.01 | 2 |
-| TS-3 | A Frontmatter with Markdown tables | TS-1 C TS-2 E TS-4 R | 14.43 | 0.01 | 2 |
-| TS-3 | B Deterministic Turtle | TS-1 C TS-2 B TS-4 R | 14.39 | 0.05 | 0 |
-| TS-3 | C JSON-LD 1.1 | TS-1 C TS-2 B TS-4 R | 14.04 | 0.40 | 2 |
-| TS-3 | D Canonical N-Quads | TS-1 C TS-2 B TS-4 R | 14.04 | 0.40 | 1 |
-| TS-3 | E Authoring surface plus canonical exchange form | TS-1 C TS-2 B TS-4 R | 14.44 | 0.00 | 2 |
-| TS-4 | P Separate file | TS-1 C TS-2 B TS-3 E | 14.16 | 0.28 | 1 |
-| TS-4 | Q Fields in the record | TS-1 C TS-2 B TS-3 E | 13.62 | 0.82 | 1 |
-| TS-4 | R Records in the store | TS-1 C TS-2 B TS-3 E | 14.44 | 0.00 | 2 |
-| TS-4 | S Version-control history | TS-1 C TS-2 B TS-3 E | 13.78 | 0.66 | 3 |
+| TS-1 | A pySHACL as is | TS-2 B TS-3 A TS-4 R | 14.39 | 0.10 | 3 |
+| TS-1 | B SCAT rule catalogue as is | TS-2 B TS-3 A TS-4 R | 13.17 | 1.32 | 4 |
+| TS-1 | C Mixture: pySHACL plus one declared rule form | TS-2 B TS-3 A TS-4 R | 14.49 | 0.00 | 2 |
+| TS-1 | D rudof (pyrudof) | TS-2 B TS-3 A TS-4 R | 13.27 | 1.22 | 3 |
+| TS-1 | E Apache Jena SHACL | TS-2 B TS-3 A TS-4 R | 14.07 | 0.42 | 4 |
+| TS-2 | A Markdown vault with derived graph | TS-1 C TS-3 A TS-4 R | 13.97 | 0.52 | 2 |
+| TS-2 | B Deterministic Turtle per scope | TS-1 C TS-3 A TS-4 R | 14.49 | 0.00 | 2 |
+| TS-2 | C Quad store, graph per scope | TS-1 C TS-3 A TS-4 R | 14.02 | 0.47 | 4 |
+| TS-2 | D Event log with projections | TS-1 C TS-3 A TS-4 R | 14.21 | 0.28 | 4 |
+| TS-2 | E Event files in git with projections | TS-1 C TS-3 A TS-4 R | 14.43 | 0.06 | 2 |
+| TS-3 | A Frontmatter with Markdown tables | TS-1 C TS-2 B TS-4 R | 14.49 | 0.00 | 2 |
+| TS-3 | B Deterministic Turtle | TS-1 C TS-2 B TS-4 R | 14.39 | 0.10 | 0 |
+| TS-3 | C JSON-LD 1.1 | TS-1 C TS-2 B TS-4 R | 14.04 | 0.45 | 2 |
+| TS-3 | D Canonical N-Quads | TS-1 C TS-2 B TS-4 R | 14.04 | 0.45 | 1 |
+| TS-3 | E Authoring surface plus canonical exchange form | TS-1 C TS-2 B TS-4 R | 14.44 | 0.05 | 2 |
+| TS-4 | P Separate file | TS-1 C TS-2 B TS-3 A | 14.21 | 0.28 | 1 |
+| TS-4 | Q Fields in the record | TS-1 C TS-2 B TS-3 A | 13.67 | 0.82 | 1 |
+| TS-4 | R Records in the store | TS-1 C TS-2 B TS-3 A | 14.49 | 0.00 | 2 |
+| TS-4 | S Version-control history | TS-1 C TS-2 B TS-3 A | 13.83 | 0.66 | 3 |
 <!-- lead-change:end -->
 
 Reading the table:
 
 - **TS-1.** Holding TS-1 A in place of C costs 0.10 and changes nothing in the other studies (B, E, R remain): the engine choice is separable, and the study's own advice stands that A and C are one engine and the question is whether to build the runner. TS-1 B, D and E cost 1.32, 1.22 and 0.42 respectively and force costly pairs with every store that holds no pages.
-- **TS-2.** The store is the choice that moves TS-3. Holding TS-2 B leaves TS-3 at E or B. Holding TS-2 E (event files) brings TS-3 A back, only 0.01 behind the best, with two costly pairs. Holding TS-2 A (vault) or TS-2 C or D also brings A back, at 0.47, 0.42 and 0.23 behind.
-- **TS-3.** Holding TS-3 A forces TS-2 away from B (to E, by sum). Holding TS-3 B or E leaves the store at B.
+- **TS-2.** Holding TS-2 B leaves TS-3 at A (costly) on the matrix reading, or at E or B on the strict one. Holding TS-2 E (event files) is 0.06 behind the best, with two costly pairs and TS-3 A; TS-2 A, C and D trail by 0.52, 0.47 and 0.28.
+- **TS-3.** Holding TS-3 A keeps the store at B on the matrix reading; on the strict reading A forces the store away from B (to event files, 14.43). Holding TS-3 B is 0.10 behind on the sum and has no costly pair; E is 0.05 behind.
 - **TS-4.** R leads under every best combination; P is the next at 0.28 behind. No change of the other three leads moves it.
 
 ## Joint verdict
 
-Joint verdict: the individually recommended alternatives (TS-1 C, TS-2 B, TS-3 A, TS-4 R) are not jointly feasible, because TS-2 B with TS-3 A is incompatible (and TS-3 A with TS-4 R is costly), and the joint recommendation differs: keep TS-1 C, TS-2 B and TS-4 R, and replace TS-3 A by E (sum 14.44, first among the surviving combinations, with two costly pairs) or by B (sum 14.39, no costly pair, first by the penalised sensitivity); the ACE chooses between those two as one decision with the store.
+Joint verdict: on the matrix reading the individually recommended alternatives (TS-1 C, TS-2 B, TS-3 A, TS-4 R) are jointly feasible but costly: two pairs are costly (TS-2 B with TS-3 A, a converter; TS-3 A with TS-4 R, n-ary records) and none is incompatible, and that set is first by sum (14.49); on the strict reading (pages must be the canonical hand-written form) TS-2 B with TS-3 A is incompatible, the recommended set is not jointly feasible and the joint recommendation differs, to TS-3 B or E; the clean reading is TS-1 C, TS-2 B, TS-3 B and TS-4 R (14.39, no costly pair, first by the penalised sensitivity), and the ACE chooses between that and the costly set as one decision with the store.
 
-The choice between them is the choice the studies could not make alone. The sums are 0.05 apart and both TS-3 and TS-2 are not robust, so the figures settle nothing:
+Two cautions on the figures. First, the sum of a combination with TS-2 B and TS-3 E is not meaningful: TS-3 itself says that under a Turtle store E collapses to B, so B alone (14.39, no costly pair) is the honest reading of that region, and E's 14.44 is not a distinct, better option. Second, the margins are 0.05 to 0.10 while TS-2 and TS-3 are both not robust, so the sums settle nothing; they only show that no combination with fewer costly pairs gives up more than 0.10.
 
-- **TS-3 E with TS-2 B** keeps SCAT's authors on hand-edited pages (the mission's definition of good, that SCAT's users notice nothing) at the price of an adapter that is built, a second form, and two costly pairs. Neither study measured the adapter; TS-3's E cells rest on A's and D's evidence, so this combination has the least evidence behind it.
-- **TS-3 B with TS-2 B** is the store alone, ANT's own form, with no adapter and no costly pair. Its cost is the one TS-2 names as an amendment candidate (mission R-10): SCAT's authors lose hand editing of pages, unless a later study or the SCAT pairing supplies an authoring surface.
-- **A third reading, TS-2 E with TS-3 A** (event files, 14.43, 0.01 behind), keeps pages as the authoring form with a Turtle projection for review and exchange. It is a near-tie, not a recommendation: TS-2 E scored second, two costly pairs remain, and it is code we own that nothing yet uses.
+What the choices are:
 
-What the ACE decides jointly, then: (1) whether SCAT's hand editing of Markdown pages is part of the first release (E or the event-file reading) or is deferred (B alone); (2) given that, TS-2 and TS-3 together; (3) TS-1 and TS-4 on their own studies, with the engine's runner as the only code the base adds on that side.
+- **TS-1 C, TS-2 B, TS-3 B, TS-4 R** (14.39, no costly pair) is the store alone, ANT's own form, with no adapter. Its cost is the one TS-2 names as an amendment candidate (mission R-10): SCAT's authors lose hand editing of pages, unless a later study or the SCAT pairing supplies an authoring surface.
+- **TS-1 C, TS-2 B, TS-3 A, TS-4 R** (14.49, two costly pairs) keeps SCAT's authors on hand-edited pages with a converter into the Turtle store, and conventions for n-ary process records on pages. Neither study measured the converter or the conventions.
+- **TS-3 E in place of A** keeps pages as the authoring surface with a canonical exchange form, at the cost of an adapter we build, with a Turtle store it collapses to the converter above, and its cells rest on A's and D's evidence, so it has the least evidence behind it.
+- **TS-2 E with TS-3 A** (event files, 14.43) is a near-tie with two costly pairs, a code base we would own and nothing yet uses it; it is not a recommendation.
+
+What the ACE decides jointly, then: (1) whether SCAT's hand editing of Markdown pages is part of the first release (a converter or adapter, costly) or is deferred (TS-3 B alone); (2) given that, TS-2 and TS-3 together; (3) TS-1 and TS-4 on their own studies, with the engine's runner as the only code the base adds on that side.
 
 ## The joint recommendation against the mission
 
-Checked for the joint set TS-1 C, TS-2 B, TS-3 E, TS-4 R (and, in brackets, where TS-3 B instead changes the answer).
+Checked for the joint reading TS-1 C, TS-2 B, TS-4 R with TS-3 B or with TS-3 A or E through a converter or adapter (where the answer differs, the row says which).
 
 | Mission item | Holds? | How, and what is not shown |
 |---|---|---|
 | mission R-3 (assembly rejects a malformed ontology or an incompatible pair, with a reason) | holds as a design, not measured | the runner of TS-1 C applies declared rules to shapes and to code rules alike and reports each with its tier; an incompatible pair is a rule of the same kind. The runner is not built; the spike measured only the SHACL half of `requiredFrom` (10 of 10 cases) |
-| mission R-5 (the ANT pairing is assembled with no change to the base's code) | holds with TS-3 E or B; at risk with TS-3 A | ANT's own form is TS-2 B (Turtle per scope, scopes as files), its shapes run unchanged on pySHACL (TS-1), its waivers are TS-4 R's records, and n-ary records are native to RDF forms. Under TS-3 A the n-ary records and waivers need new conventions (costly pair above) |
+| mission R-5 (the ANT pairing is assembled with no change to the base's code) | holds with TS-3 B; at risk with TS-3 A or E | ANT's own form is TS-2 B (Turtle per scope, scopes as files), its shapes run unchanged on pySHACL (TS-1), its waivers are TS-4 R's records, and n-ary records are native to RDF forms. Under TS-3 A or E the n-ary records and waivers need new conventions on pages (costly pair above) |
 | mission R-7 (storage from recorded trade-offs; the base does not hard-wire SCAT's vault unless D-6 justifies it) | holds | TS-2 B does not hard-wire the vault (the interface is records in scopes). Pages come in only as an authoring surface of the SCAT pairing (TS-3 E), behind the store interface, not as the base's form. TS-2 A and TS-1 B, which are written against the vault, are the alternatives that would hard-wire it |
 | mission R-11 (X = X_D x X_P; separate by default; a declared coupling constraint checked by the generic mechanism) | holds as a design, partly measured | TS-4 R keeps process state in records of its own, so the factors are separate by default (OD-8). SCAT's `requiredFrom` is the one declared coupling: a rule record names the threshold on the ordered status set, and the runner of TS-1 C reads X_D and X_P together through one interface and applies it. The SHACL form of the rule was measured; the declared threshold, the runner and the join of two graphs were not |
 | mission R-12 (reuse first; build only what no stable tool does well enough) | holds, with three builds named | reused as they are: pySHACL, rdflib, ant-rdf's form and waiver records, PyLD for canonical N-Quads. Built: the runner and the rule record (TS-1 C), the process record types (TS-4 R), and, under TS-3 E, the pages adapter. Each study says why; the studies find no stable tool that already does the coupling (TS-2, default 19) |
 
-**The SCAT coupling and the ANT needs, traced through the joint set.** `requiredFrom` is a threshold on the status order (X-1 to X-12): in the joint set the status is a process record (TS-4 R) in a graph of its own, the page's required fields are domain data (X_D) in the record (TS-2 B, TS-3), and the runner (TS-1 C) joins them to check the rule. ANT's scopes are per-scope files or graphs (TS-2 B), its n-ary records and waivers are RDF records (TS-3 B or E, TS-4 R), and its tiers are shape severities plus the rule record's tier and waivability (TS-1 C). Nothing in the chain is SCAT's or ANT's vocabulary; each is declared by a pairing.
+**The SCAT coupling and the ANT needs, traced through the joint reading.** `requiredFrom` is a threshold on the status order (X-1 to X-12): in the joint reading the status is a process record (TS-4 R) in a graph of its own, the page's required fields are domain data (X_D) in the record (TS-2 B, TS-3), and the runner (TS-1 C) joins them to check the rule. ANT's scopes are per-scope files or graphs (TS-2 B), its n-ary records and waivers are RDF records (TS-3 B, TS-4 R), and its tiers are shape severities plus the rule record's tier and waivability (TS-1 C). Nothing in the chain is SCAT's or ANT's vocabulary; each is declared by a pairing.
 
 **Not scored by any study, and carried to the ACE.** SCAT keeps a page's status in frontmatter, where authors set it; under TS-4 R the status is a process record. Whether the pages adapter (TS-3 E) maps a page's status field to a process record on every write, and what a hand edit of that field then means for attributable writes (review K5), is an open piece of the SCAT pairing. TS-2 and TS-4 scored where records live, TS-3 scored the form; none scored the write path from a hand-edited page into a store of process records. It is the largest cost hidden under the pair TS-3 E with TS-4 R, and the reason that pair is marked costly.
 
@@ -468,7 +479,7 @@ Checked for the joint set TS-1 C, TS-2 B, TS-3 E, TS-4 R (and, in brackets, wher
 |---|---|---|
 | Tables equal the script output; the verdict line agrees with the matrix | `uv run python docs/trade-studies/joint_scoring.py --check` | pass |
 | Every alternative of every study appears; a `Joint verdict:` line; R-11 | `uv run python docs/trade-studies/check_studies.py --root docs/trade-studies --require-joint` | pass |
-| The checker does not itself compare pairs of recommended alternatives with the matrix | `joint_scoring.py --check` requires the verdict to say `not jointly feasible` or `differs` when the recommended set holds an incompatible pair, and to name `costly` when it holds a costly one | pass |
+| The checker does not itself compare pairs of recommended alternatives with the matrix | `joint_scoring.py --check` requires the verdict to say `not jointly feasible` and `differs` when the recommended set holds an incompatible pair, to name `costly` when it holds a costly one, and to give the `strict reading` when it holds none | pass |
 
 ## Sources
 

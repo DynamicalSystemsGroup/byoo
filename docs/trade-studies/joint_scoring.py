@@ -129,7 +129,7 @@ MATRIX = {
             (c, "the runner reads pages and the parsed exchange form alike"),
         ],
         "D": [
-            (k, "pages derive to a graph and a file is written for the engine; not run on it"),
+            (c, "reads the graph that SCAT derives from pages, once the binding installs"),
             (c, "Turtle is read directly by an RDF engine"),
             (k, "a Turtle file is written from JSON-LD first; TS-1 did not check rudof on it"),
             (k, "a Turtle file is written from N-Quads first; TS-1 did not check rudof on it"),
@@ -200,8 +200,8 @@ MATRIX = {
         ],
         "B": [
             (
-                x,
-                "both would be the form in which records are written and read back: Turtle that only ant-rdf's CLI writes (TS-2 B) and pages that people edit by hand; one record set cannot have two canonical forms, and TS-3 E is the alternative that joins them",
+                k,
+                "TS-3 A beside a Turtle store needs a converter (TS-2, Assumptions): pages are hand-edited and the store is written only by ant-rdf's CLI, so every edit is converted and regenerated; it is incompatible only if pages must be the canonical hand-written form of the same records",
             ),
             (c, "it is the store's own form: TS-3 reduces to confirming it"),
             (k, "a second form derived from the Turtle files, with no canonical form"),
@@ -223,8 +223,8 @@ MATRIX = {
             ),
             (c, "N-Quads is the quad store's own dump form"),
             (
-                c,
-                "the exchange half is N-Quads; the pages adapter is the cost TS-3 already priced into E",
+                k,
+                "the exchange half is N-Quads, but the pages adapter over a store with no pages is the cost TS-3 priced into E",
             ),
         ],
         "D": [
@@ -235,7 +235,10 @@ MATRIX = {
             (c, "a Turtle projection of the log is the natural reviewable form"),
             (k, "a second projection, with no canonical form"),
             (c, "canonical N-Quads of a projection, hashable and stable"),
-            (k, "pages as authoring surface over events is an adapter that TS-2 did not score"),
+            (
+                k,
+                "the exchange half is N-Quads, but the pages adapter over a log with no pages is the cost TS-3 priced into E and TS-2 did not score",
+            ),
         ],
         "E": [
             (k, "pages would be a projection beside the event files, edited back through events"),
@@ -244,7 +247,7 @@ MATRIX = {
             (c, "canonical N-Quads of the projection, hashable and stable"),
             (
                 k,
-                "pages as authoring surface over event files is an adapter that TS-2 did not score",
+                "the exchange half is N-Quads, but the pages adapter over event files with no pages is the cost TS-3 priced into E and TS-2 did not score",
             ),
         ],
     },
@@ -502,6 +505,17 @@ def render_recommended():
     return "\n".join(out).rstrip()
 
 
+STRICT = {(("TS-2", "B"), ("TS-3", "A"))}  # incompatible if pages must be the canonical form
+
+
+def strict_survivors():
+    return [
+        r
+        for r in survivors()
+        if not any(r[0][a] == x and r[0][b] == y for (a, x), (b, y) in STRICT)
+    ]
+
+
 def render_ranking():
     surv = survivors()
     n_all = len(list(all_combos()))
@@ -531,6 +545,21 @@ def render_ranking():
         "|---|---|---|---|---|---|---|---|",
     ]
     for i, (combo, total, costly) in enumerate(pen[:5], 1):
+        row = [str(i)] + [combo[s] for s in ORDER]
+        row += [f"{total:.2f}", str(costly), f"{total - PENALTY * costly:.2f}"]
+        out.append("| " + " | ".join(row) + " |")
+    strict = strict_survivors()
+    out += [
+        "",
+        (
+            "Strict reading (pages must be the canonical hand-written form, so TS-2 B with TS-3 A "
+            f"is incompatible): {len(strict)} combinations survive; the highest sums are:"
+        ),
+        "",
+        "| Rank | TS-1 | TS-2 | TS-3 | TS-4 | Sum | Costly pairs | Penalised |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for i, (combo, total, costly) in enumerate(strict[:3], 1):
         row = [str(i)] + [combo[s] for s in ORDER]
         row += [f"{total:.2f}", str(costly), f"{total - PENALTY * costly:.2f}"]
         out.append("| " + " | ".join(row) + " |")
@@ -610,10 +639,8 @@ def check_verdict(text):
         problems.append(
             "the recommended set holds an incompatible pair, so the verdict must say it is not jointly feasible and that the joint recommendation differs"
         )
-    if not bad and "not jointly feasible" in verdict:
-        problems.append(
-            "the recommended set holds no incompatible pair, but the verdict says it is not jointly feasible"
-        )
+    if not bad and "strict reading" not in verdict:
+        problems.append("the verdict must give the strict reading beside the matrix reading")
     if costly and "costly" not in verdict:
         problems.append("the recommended set holds a costly pair, which the verdict must name")
     for pr in problems:
