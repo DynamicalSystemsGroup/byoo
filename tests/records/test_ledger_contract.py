@@ -88,3 +88,44 @@ def test_an_instant_not_in_the_utc_form_is_refused_rather_than_changed(tmp_path)
     with pytest.raises(Refused):
         ledger.append(waiver(at="2026-01-01T05:00:00+05:00"))
     assert ledger.records() == ()
+
+
+def test_two_git_clones_with_different_file_times_give_the_same_ledger_order(tmp_path):
+    """File times are local (a clone resets them); the order of held records must not depend on them."""
+    import os
+    import subprocess
+
+    if shutil.which("git") is None:
+        pytest.skip("git is not installed")
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@example.org",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@example.org",
+        "GIT_CONFIG_GLOBAL": os.devnull,
+        "GIT_CONFIG_SYSTEM": os.devnull,
+    }
+
+    def git(cwd, *args):
+        done = subprocess.run(["git", *args], cwd=cwd, env=env, capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+
+    origin = tmp_path / "origin"
+    origin.mkdir()
+    git(origin, "init", "-q", "-b", "main")
+    ledger = RecordLedger(RecordStore(origin / "records"), Waiver)
+    for i in range(8):  # one instant for all: only the id can order them
+        ledger.append(waiver(constraint=f"c-{i}"))
+    git(origin, "add", "-A")
+    git(origin, "commit", "-q", "-m", "seed")
+    orders = []
+    for name, sign in (("one", 1), ("two", -1)):
+        dest = tmp_path / name
+        git(tmp_path, "clone", "-q", str(origin), str(dest))
+        files = sorted((dest / "records").glob("*.ttl"))
+        for n, path in enumerate(files[::sign]):
+            os.utime(path, ns=(10**18 + n * 10**9, 10**18 + n * 10**9))
+        orders.append([w.id for w in RecordLedger(RecordStore(dest / "records"), Waiver).records()])
+    assert orders[0] == orders[1]
+    assert len(orders[0]) == 8
