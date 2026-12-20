@@ -17,15 +17,15 @@ State X = X_D x X_P. X_D is the domain record (pages, fields, tables). X_P is th
 Cross terms found, by kind.
 
 1. Status threshold on required fields (X_P -> X_D). `scat:requiredFrom` (X-1 to X-9), read at `tbox.py:213-218`, enforced by `checks/completeness.py` (done threshold, SCAT-FIELD) and `checks/frontmatter.py:45-95` (stub threshold). Code compares the status by equality with the literals `done` and `stub`; the status order in `scat.ttl:271-277` is never used to compare, so a `draft` threshold would not work without a code change (X-11, X-12). Expressible as a declared coupling constraint of a pairing: yes, if the base provides an ordered status set and a "required from status s" constraint kind.
-2. Severity follows status (X_P -> X_D). 11 rules are marked BY_STATUS (`problem.py:19,22,32-40`) and `ctx.py:95-101` makes them warnings until `done`, errors at `done` (X-13, X-14); table, end, statement and attribution rules call `ctx.by_status` (X-17 to X-20). Expressible: yes. The rule list is data of the pairing; the ladder is generic.
+2. Severity follows status (X_P -> X_D). 11 rules are marked BY_STATUS (`problem.py:19,22,32-40`) and `ctx.py:95-101` makes them warnings until `done`, errors at `done` (X-13, X-14); table, end, statement and attribution rules call `ctx.by_status` (X-17 to X-21). Expressible: yes. The rule list is data of the pairing; the ladder is generic.
 3. Rule applies only from a status (X_P -> X_D): SCAT-NOEDGES at `done` (X-22). Expressible: yes, same constraint family.
 4. Status hypothesis (X_P -> X_D, counterfactual): `ctx.as_done` and `check_page_at_done` (X-15, X-16). Expressible with base support: the base must run the domain checks under a hypothetical status.
-5. Done guard (X_D -> X_P): `set_status` refuses `done` while errors at `done` stand, SCAT-DONE-REFUSED (X-29, X-30). The only place where the domain record gates a status transition. Expressible: yes, as a transition guard whose predicate calls the domain checker; the base needs a guard hook.
+5. Done guard (X_D -> X_P): `set_status` refuses `done` while errors at `done` stand, SCAT-DONE-REFUSED (X-30, X-31). The only place where the domain record gates a status transition. Expressible: yes, as a transition guard whose predicate calls the domain checker; the base needs a guard hook.
 6. Done lock (X_P -> X_D admissibility): `record_edge`, `remove_edge`, `record_statement`, `remove_statement` refuse a `done` narrative (X-23 to X-27, hard-coded in four places, `statements.py` twice). Merge and rename rewrite a `done` narrative's text and keep its status (X-28), a permissive cross term. Expressible: yes, as an action x status admissibility table in the process ontology plus a declared exemption for merge and rename; the guard hook is base.
-7. Stage gates actions (X_P stage -> admissible actions that write X_D): `stage.py:223-233` and the per-stage tools lists in `contracts/lifecycle.md:50-171` (X-32, X-33). The table is already data; only `READING` (see P-35) is a code constant. No domain term appears, so this is process-internal gating of the action set. Expressible: yes.
-8. Status to stage advice (X_P -> X_P): `detects.py` narratives_done reads page statuses and the check result to say the move to synthesise is open (X-34). Advice only: `lifecycle.md:9` states stage never sets status and status never sets stage (X-35). Expressible: partly; a declared detect needs a reader function from the pairing.
-9. Where X_P lives: the status value set sits in the domain TBox (`scat.ttl:271-295`) and the status field is a domain field (X-38); new pages are born `stub` (X-36, `ops/stub.py:35`, `dangling.py:56`); `NO_STATUS_TYPES` says which record types carry a status (X-39). This is not a constraint but the placement the mission's factor separation (OD-8) has to undo. Expressible: yes, by declaring status vocabulary, initial status and status-bearing types in the process ontology.
-10. Non-constraints listed to show they were checked: the assistant's refusal to set or leave `done` (role x transition, inside X_P, X-31), `where_used` note (X-30), node labels in `draw.py` (X-40).
+7. Stage gates actions (X_P stage -> admissible actions that write X_D): `stage.py:223-233` and the per-stage tools lists in `contracts/lifecycle.md:50-171` (X-33, X-34). The table is already data; only `READING` (see P-34) is a code constant. No domain term appears, so this is process-internal gating of the action set. Expressible: yes.
+8. Status to stage advice (X_P -> X_P): `detects.py` narratives_done reads page statuses and the check result to say the move to synthesise is open (X-35). Advice only: `lifecycle.md:9` states stage never sets status and status never sets stage (X-36). Expressible: partly; a declared detect needs a reader function from the pairing.
+9. Where X_P lives: the status value set sits in the domain TBox (`scat.ttl:271-295`) and the status field is a domain field (X-38); new pages are born `stub` (X-37, `ops/stub.py:35`, `dangling.py:56`); `NO_STATUS_TYPES` says which record types carry a status (X-39). This is not a constraint but the placement the mission's factor separation (OD-8) has to undo. Expressible: yes, by declaring status vocabulary, initial status and status-bearing types in the process ontology.
+10. Non-constraints listed to show they were checked: the assistant's refusal to set or leave `done` (role x transition, inside X_P, X-32), `where_used` note (X-29), node labels in `draw.py` (X-40).
 
 Not found: no check or operation reads the project stage to change the validity of a record; stage reaches the domain only through the action table.
 
@@ -37,12 +37,12 @@ Every location named in `notes/inputs/prior-art-survey.md` appears in `rows-poli
 |---|---|---|
 | refusal of done, `mcp_server/server.py` | P-1 | process |
 | refusal of done, `ops/status.py` | P-2, P-3, P-4 (split), P-6 | process; value check mechanism; line editing mechanism |
-| literal `"done"` across `checks/` and `ops/` | P-7 to P-27 | process literals; mixed where the module holds both domain rule and threshold |
+| literal `"done"` across `checks/` and `ops/` | P-8 to P-32 | process literals; mixed where the module holds both domain rule and threshold |
 | `STAGE_TOOLS` (`stage.py:34`) | P-33 | mechanism |
 | `READING` (`stage.py:35-45`) | P-34 | process |
-| attribution `MODES` (`vault.py:43`) | P-39 | domain |
-| role names in prose, `prompts.py` | P-41 to P-46 | mixed (role voice is process, narrative and node guidance is domain) |
-| role names in prose, `checks/vaultwide.py` | P-40, P-41 | process wording; MODE_CHOICES domain |
+| attribution `MODES` (`vault.py:43`) | P-38 | domain |
+| role names in prose, `prompts.py` | P-42 to P-47 | mixed (role voice is process, narrative and node guidance is domain) |
+| role names in prose, `checks/vaultwide.py` | P-39 to P-41 | MODE_CHOICES domain; fix text and comment process wording |
 
 Hardest calls: `STAGE_TOOLS` is mechanism (the two tools that read and write the stage; `lifecycle.md:50` repeats them as data), whereas `READING` is an admissibility rule over SCAT tool names, so process. `MODES` is classed domain: it states what a narrative must carry, not a lifecycle fact; its dependence on `done` is a coupling (X-20). The prompts mix roles (process) with narrative and node guidance (domain), so each is mixed with a line split.
 
