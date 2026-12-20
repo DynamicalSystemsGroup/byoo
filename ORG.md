@@ -59,3 +59,5 @@ escalate to me only once there is no path forward that you can stand behind."
 - **Hygiene.** A worktree is removed once its unit is pushed. A branch is deleted once it is merged. No scratch is left in the tree.
 - **Limits.** Nothing outside this repository and the session scratchpad is changed. No merge to `main`, no tag and no
   publishing except by the chief engineer or as his mandate allows. No test or record is weakened. No AI attribution.
+
+**Merge gate (from 2026-12-20 16:48, WP5c onward).** The PM dispatches implementers and keeps the board; the ACE dispatches the fresh reviewers and runs the merge gate into `dev`. A PM that idles while its agents run cannot act on hand-backs promptly; the ACE, woken by every report, can. See `work-packages/driver-log.md`.
