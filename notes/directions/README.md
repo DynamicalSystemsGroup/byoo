@@ -9,3 +9,4 @@ Items raised that are outside the mission or planned for later. None has a prior
 | **`dsg-governed-*` architecture**: relation to the base not yet established | raised, not spiked | the chat of 2026-12-19 |
 | **Gaps from the commonality review**: waivers, coupling a validation to the guidance version it was judged against | raised; in scope only where the SCAT and ANT pairings need them | `notes/inputs/commonality-review-process-logic.md` §4 |
 | **Shared conformance engine** (Python rule catalogue vs SHACL tiers) | raised; see the trade study's trigger (c) | `notes/inputs/trade-study-abstract-vs-fork.md` §7 |
+| **A change to the domain ontology as a governed action** (D-1 AC-10: ant-rdf's ant-gvrn practice of stated change, diff, validation, atomic change, ADR) | raised by D-1; outside the mission | `docs/d1-commonality-variability.md` §9.1 |

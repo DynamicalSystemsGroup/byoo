@@ -1,6 +1,6 @@
 # BYOO: instructions for agents
 
-Method and author: Michael Zargham (`mzargham`), who is the accountable supervisor. Before doing anything substantial, read `MISSION.md` (the mission-level scope of work, still a draft), `work-packages/README.md` and `work-packages/MISSION-decisions.md`. The inputs the mission was drawn from are in `notes/inputs/`; future directions are in `notes/directions/`.
+Method and author: Michael Zargham (`mzargham`), who is the accountable supervisor. Before doing anything substantial, read `ORG.md` (who answers what), `notes/architecture-practice.md` (functional, logical and physical architecture; reuse of stable tools), `MISSION.md` (the mission-level scope of work, still a draft), `work-packages/README.md` and `work-packages/MISSION-decisions.md`. The inputs the mission was drawn from are in `notes/inputs/`; future directions are in `notes/directions/`.
 
 ## What this repository is for
 
@@ -18,8 +18,8 @@ It holds an abstract base for ontology-governed models: a generalised dynamical 
 
 ## Branching
 
-`dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`. *(Default, following tradespace; to be confirmed in WP0.)*
+`dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`.
 
 ## Tooling
 
-Scientific Python for prototyping and analysis, using uv (`uv run ...`, `uv.lock` committed); Rust where strict type safety or performance is needed. Test-driven: tests are written against explicit, documented requirements. *(Pinned in WP0.)*
+Scientific Python for prototyping and analysis, using uv (`uv run ...`, `uv.lock` committed); Rust where strict type safety or performance is needed. Test-driven: tests are written against explicit, documented requirements. *(Pinned: Python 3.12, uv, ruff, pytest; the check command is `scripts/check.sh`.)*
