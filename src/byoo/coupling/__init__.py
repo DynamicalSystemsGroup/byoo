@@ -2,6 +2,7 @@
 validation, and their evaluation, including under a hypothetical status. Nothing here names a pairing or
 imports either factor: a status is read through the ordered set the caller hands in."""
 
+from byoo.coupling.aggregate import derive_status
 from byoo.coupling.declaration import (
     DIRECTION,
     KINDS,
@@ -34,6 +35,7 @@ __all__ = [
     "StatusSet",
     "TierSet",
     "check",
+    "derive_status",
     "evaluate_as_if",
     "overlay",
     "verify_couplings",
