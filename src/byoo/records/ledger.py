@@ -82,7 +82,8 @@ class RecordLedger:
 
     def _sync(self) -> dict[str, Record]:
         held = {r.id: r for r in self.store.records() if r.kind == "Waiver" and r.get("by")}
-        new = [i for i in held if i not in set(self._order)]
+        listed = set(self._order)
+        new = [i for i in held if i not in listed]
         new.sort(key=lambda i: (held[i]["at"], i))
         self._order = [i for i in self._order if i in held] + new
         return held

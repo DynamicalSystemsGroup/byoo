@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta, timezone
 import pytest
 
 from byoo.process import Attribution, Refusal, RefusalKind
-from byoo.records import Actor, Declaration, Refused, resolve_actor, system_clock
+from byoo.records import Actor, Declaration, Record, Refused, resolve_actor, system_clock
 
 REQUIRED = Declaration(attribution={"Waiver": Attribution.REQUIRED})
 
@@ -119,3 +119,26 @@ def test_resolve_actor_takes_the_first_source_that_answers_and_names_it():
     assert order == ["flag", "env", "git"]
     assert resolve_actor([src("flag", None)]) is None
     assert resolve_actor([]) is None
+
+
+def test_append_record_without_an_actor_on_a_required_kind_is_refused_and_writes_nothing(
+    make_store,
+):
+    store = make_store(
+        REQUIRED, actor=lambda: "alice"
+    )  # an actor source does not matter here: no resolving
+    bare = Record(
+        "Waiver",
+        {
+            "constraint": "c",
+            "subject": "s",
+            "justification": "j",
+            "at": "2026-01-01T00:00:00+00:00",
+        },
+    )
+    with pytest.raises(Refused) as err:
+        store.append_record(bare)
+    assert err.value.kind is RefusalKind.ACTOR_MISSING
+    assert list(store.directory.glob("*")) == []
+    named = Record("Waiver", {**bare.fields, "by": "alice"})
+    assert store.append_record(named) == named

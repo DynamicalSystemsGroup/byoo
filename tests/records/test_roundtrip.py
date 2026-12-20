@@ -60,6 +60,12 @@ def test_each_kind_writes_reads_and_rewrites_byte_identical(store):
     assert len({r.kind for r in written}) == 5
     for rec in written:
         first = (store.directory / f"{rec.id}.ttl").read_bytes()
+        text = first.decode("utf-8")
+        # the written text itself: `at` typed xsd:dateTime in +00:00 form, never Z
+        assert re.search(r'T\d\d:\d\d:\d\d\+00:00"\^\^xsd:dateTime', text), rec.kind
+        assert not re.search(r"T\d\d:\d\d:\d\dZ", text), rec.kind
+        if rec.kind == "Waiver":
+            assert '"2027-01-01T00:00:00+00:00"^^xsd:dateTime' in text  # `expires`
         back = from_turtle(first.decode("utf-8"))
         assert back == rec
         assert record_id(back) == rec.id == (store.directory / f"{rec.id}.ttl").stem

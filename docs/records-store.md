@@ -20,15 +20,16 @@ its six fields. The store's record id is another function of the same content: 3
 the kind and every field of the record, the actor and the time among them, and it names the file
 (`<id>.ttl`). They are two names for one record. `RecordLedger.append` returns the waiver's own id, as the
 `WaiverLedger` interface and its contract suite require; the store's id is what `RecordStore` returns and
-what other records (`after`, `signoff`) cite.
+what other records (`after`, `signoff`) cite. So `store.get(waiver.id)`, asked with the waiver's own id, returns
+`None`: ask the store with its record id, or ask the ledger.
 
-**Instants are refused unless they are UTC to the second.** A record's `at` and a waiver's `expires` are
-written as typed `xsd:dateTime` in the `+00:00` form, which rdflib reads back unchanged, so that a value read
-back equals the value written and the id recomputes. `RecordStore.append` converts an aware instant to that
-form (`Z` or another offset is written as `+00:00`); an instant with no offset or below the second is
-refused. `RecordLedger.append` does not convert: a waiver whose `at` or `expires` is not already in the
-`+00:00` form is refused, because converting would give back a waiver that is not equal to the one appended
-(and whose own id differs).
+**Instants are written in one form.** A record's `at` and a waiver's `expires` are written as typed
+`xsd:dateTime` in the `+00:00` form, which rdflib reads back unchanged, so that a value read back equals the
+value written and the id recomputes. `RecordStore` converts any aware instant (`Z`, `+05:00`, any offset) to
+that form and refuses only a naive instant (no offset) and one below the second. `RecordLedger` converts
+nothing: it refuses any instant that is not already in the `+00:00` form to the second, because converting would
+give back a waiver that is not equal to the one appended (and whose own id differs). A caller must normalise a
+`tiers.Waiver` before handing it to the ledger.
 
 **Read order is `(at, id)`.** The store lists records by their instant and then their id. The id derives from
 the content, so the order is total and the same in every clone. A file's modification time is not used: a
@@ -36,7 +37,8 @@ clone resets it, so two clones would order the same records differently. The wai
 records the same way. A record the ledger appends itself goes after those it already lists, in the order
 appended, because the ledger contract requires it (`test_records_iterate_in_append_order`: instants 3, 1, 2
 appended to one ledger come back 3, 1, 2). The order of appends is not stored, so a ledger opened afresh on
-the same files lists same-instant records by id. A caller that needs the append order across a restart keeps
+the same files lists same-instant records by id. Ledger order: records are ordered by (at, id) in a fresh or
+reopened ledger (a reopened ledger given `order=` lists in that order, as above). A caller that needs the append order across a restart keeps
 `RecordLedger.listing()` and gives it back as `order=`; the contract's reopen test needs exactly that.
 
 **`via` is inside the id.** `via`, where an actor's name came from (flag, environment, git configuration,
