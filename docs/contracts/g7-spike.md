@@ -47,7 +47,7 @@ The question is asked about ant-rdf at `d71b34e`, and about what the contracts m
 
 - The ontology carries a version: `owl:versionInfo "0.1.0-draft"` on the core vocabulary and on the alignment module (`ant:ontology/material-semiotics-core.ttl:28-34`, `ant:ontology/ant-prov-align.ttl:34`), and the package has a version (`ant:src/ant_rdf/__init__.py:10`).
 - The three shapes files declare no ontology header and no version: the search for `owl:Ontology`, `owl:versionInfo` and any date or version property in `ontology/shapes/` returns only the lint shapes' targeting of owl classes and properties (`ant:ontology/shapes/ant-shapes-lint.ttl:8-9`, `20-48`), which are not version statements.
-- The verification run checks data against whichever shapes are in the working tree (`ant:src/ant_rdf/verify.py:100-107`; run in CI at `ant:.github/workflows/verify.yml:36-39`), and writes nothing back about which shapes it used.
+- The verification run checks data against whichever shapes are in the working tree (`ant:src/ant_rdf/verify.py:81-107`; run in CI at `ant:.github/workflows/verify.yml:36-39`), and its report names findings, not a shapes version (`ant:src/ant_rdf/verify.py:109-124`).
 - No written-at-confirmation field, file or record exists anywhere in the tracked tree: every hit of the search of step 1 is prose, a creator argument, a waiver term or generated pages that restate them.
 
 ## 4. Finding
