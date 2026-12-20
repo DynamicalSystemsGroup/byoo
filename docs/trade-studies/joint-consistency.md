@@ -467,10 +467,47 @@ Checked for the joint reading TS-1 C, TS-2 B, TS-4 R with TS-3 B or with TS-3 A 
 
 **Not scored by any study, and carried to the ACE.** SCAT keeps a page's status in frontmatter, where authors set it; under TS-4 R the status is a process record. Whether the pages adapter (TS-3 E) maps a page's status field to a process record on every write, and what a hand edit of that field then means for attributable writes (review K5), is an open piece of the SCAT pairing. TS-2 and TS-4 scored where records live, TS-3 scored the form; none scored the write path from a hand-edited page into a store of process records. It is the largest cost hidden under the pair TS-3 E with TS-4 R, and the reason that pair is marked costly.
 
+## TS-5 against the joint reading
+
+Added by WP5d unit U3 (2026-12-20). TS-5 (`ts5-records-store-layout-serialisation-and-command.md`) is not a row of the matrix above: its three questions, the layout of the records store, the serialisation of its records and the command's interface, sit inside the choices the ACE made for D-6 (iv-a), which is TS-2 B for the records, TS-4 R, and pages (TS-3 A) for X_D. This section checks the ACE's decisions on TS-5 (`work-packages/WP5d-decisions.md`, the three TS-5 rows of 17:55) against D-6 (iv-a), TS-1 and TS-3, pair by pair, and says where the letter of an earlier text differs. It adds no generated table, so `joint_scoring.py` is unchanged.
+
+The alternatives, as TS-5 names them (the layout (a), the serialisation (b), the command (c)):
+
+- (a) One canonical file `.byoo/records.ttl`, records sorted by time and id, rewritten on append, git's default merge
+- (a) One append-only file, new records at the end, git's built-in `merge=union` committed in `.gitattributes`
+- (a) One file per record, `.byoo/records/<id>.ttl`, never rewritten
+- (a) ant-rdf's layout as it is: one file per date and target, `<date>-<slug>.ttl`, written by its writer
+- (a) One canonical sorted file with a sorting merge driver named in `.gitattributes` and configured in each clone
+- (a) One file, one line per record, sorted by id alone (hash order), git's default merge
+- (b) rdflib's Turtle serializer as it is (`Graph.serialize(format="turtle")`)
+- (b) ant-rdf's writer (`write_turtle`: rdflib's serializer, then right-stripped lines and one trailing newline)
+- (b) A writer of our own, one block per record, predicates in sorted order, own escaping
+- (b) A line-based form: one statement per record, still valid Turtle
+- (c) Subcommands of the base's own `python -m byoo.records`, the command being the interface
+- (c) A subcommand of SCAT's `scat` (`scat records ...`)
+- (c) An MCP tool in SCAT's `scat-mcp` server
+- (c) A Python API in `byoo.records`, with `python -m byoo.records` as a thin command over it
+
+The ACE's decisions: (a) one file per record under `<vault>/.byoo/records/`; (b) rdflib's serializer as it is, with instants as typed `xsd:dateTime` in the `+00:00` form rdflib reads back (this departs from the study's lead, its own block writer); (c) a Python API with `python -m byoo.records` as a thin command.
+
+| Pair | What TS-5's decision says | Consistent? | How, and what is not shown |
+|---|---|---|---|
+| D-6 (iv-a) with (a) | records of one scope are deterministic Turtle in git, appended by a command, one directory per vault | yes, in intent; the letter differs | D-6 says "a Turtle file per scope"; a directory of one file per record is still Turtle in git beside the pages, appended only, with no converter and no page rewritten. The scope's text that follows from it is R-12's "the file is plain UTF-8 Turtle" and its parse test, the default path `records.ttl` and "the file is tracked", D-6's "a Turtle file per scope" and R-8's `init` (a marker file for an empty store); the scope's defaults already allow "a layout of several files under `.byoo/`". Not shown: the load time at ten times the largest real vault's record count (the ACE's trigger: revisit if loading a vault's records takes over 1 s at ten times the largest real vault's record count; WP5d-U5 measures that count on SCAT's sample vaults and states the figure, and loads all records once per check run, with no index). Measured at 5000 files: loading 1.4 to 7.2 s across runs on two machines, `git status` under 0.1 s |
+| TS-2 B with (a) | TS-2 B is "deterministic Turtle per scope (ant-rdf as it is)" | consistent as a form, not as "as it is" | the form holds (per-scope Turtle, files in git, a command as the only writer, no hand edits). The layout is not ant-rdf's: TS-5 measured ant-rdf's layout as it is and found a same-day same-target conflict (10 of 10) and a writer that overwrites (`write_text`), so TS-2's reuse claim for B holds for the form and the serializer, not for the waiver layout or writer. This qualifies TS-2 B; it does not change which store TS-2 recommends. The ACE recorded the overwrite for WP6 |
+| TS-4 R with (a) and (c) | process records in the store, append-only, attributable, one writer | yes | one file per record is never rewritten, so an append-only store is visible to git and the API is the one append path with no edit or remove. TS-4's trigger, two clones moving a stage that leave a fork a check cannot detect, was measured by U1 and did not occur: every clean merge of same-subject appends gave exactly one fork finding, in every layout that merges |
+| TS-1 with (b) | the engine reads an rdflib graph; the store is read by the same rdflib | yes | pySHACL (TS-1 A and C) requires rdflib, which is also the serializer and the reader of the store, so one library carries the engine, the export and the store; the ACE kept the instants typed so that shapes can compare dates. Not shown: that a shape over the joined graph compares the typed instants as the ACE expects (part (c) of WP5, not built) |
+| TS-3 with (b) | TS-3 scored forms for the whole model: pages (A) or deterministic Turtle (B); D-6 (iv-a) keeps pages for X_D and Turtle for X_P | yes | the store's form is TS-3 B restricted to X_P, and pages stay TS-3 A for X_D, so the costly pair of this study (TS-2 B with TS-3 A, a converter) does not arise: nothing converts between them and the structure graph is a one-way export. TS-5 measured that ant-rdf's writer changes nothing on rdflib's output on these records (same 11304 bytes), so TS-3's B (ant-rdf's writer over rdflib) and TS-5's (b) are the same bytes here |
+| TS-3 B's blank-node finding with (b) | TS-3 found rdflib's Turtle unstable once blank nodes are used | yes | every store record is a named node (no blank node), and TS-5 measured one output over 5 hash seeds with shuffled input. The export's own blank nodes (tellings) are WP5d unit U2's, outside the store |
+| (b) with ANT's instants | ANT's records carry `xsd:date` and instants from Python's `isoformat` | yes | ant-rdf's `_lit` writes an aware datetime with `isoformat`, which for UTC is the `+00:00` form the ACE chose, so an ANT instant and a store instant read alike. ANT's day-granular `date` and `expires` (`xsd:date`) against the store's seconds is a mapping for the ANT pairing (WP6), not shown here |
+| (c) with the mission | the base has a command and an API and holds no SCAT code; SCAT calls the API | yes | mission R-1 and R-5 hold: the API and the command run for any pairing with no SCAT import; a `scat records` command is not added now (it would be refused at every stage until WP5a's admissibility table declares it), and U7 may propose that |
+
+Where the decisions and the earlier texts differ in letter, they do not conflict in intent: (1) D-6 "a Turtle file per scope" against a directory of files (amended by the ACE); (2) TS-2 B "ant-rdf as it is" against a layout of our own (TS-5's measurements qualify B's reuse score; the store is the same kind); (3) the scope's "an instant in UTC to the second" against the notation `+00:00` instead of `Z` (the same instant; the id hashes the form written). No inconsistency with TS-1 or TS-3 was found. What is not shown: rdflib's byte stability across versions (the ACE's test covers the locked version), the GitHub web merge (it does not matter under one file per record), and the load time of records at ten times the largest real vault's count (the ACE's trigger for L3; WP5d-U5 states the count).
+
 ## Proposed amendment candidates and findings (for the ACE, mission R-10 and WP2 default 19)
 
 - The SCAT authors' hand-editing path (above) is a candidate for a later study or an addition to the SCAT pairing; it is not a change to the mission here.
 - TS-3 found that scat-tools has no licence file, which blocks reuse of its reader in this public repository until one is added; it is for the chief engineer through the ACE.
+- TS-5 found that ant-rdf's `write_turtle` replaces a file (`write_text`), so a second waiver of one target on one day overwrites the first; the ACE recorded it for WP6 (the ANT pairing) in `WP5d-decisions.md`, and ant-rdf is read only here.
 - No tool-level finding changes a mission item.
 
 ## Checks on this joint view
@@ -484,4 +521,5 @@ Checked for the joint reading TS-1 C, TS-2 B, TS-4 R with TS-3 B or with TS-3 A 
 ## Sources
 
 - docs/trade-studies/ts1-conformance-engine.md, ts2-ts4-canonical-store-and-process-state.md and ts3-serialization.md on this branch, with their scripts `ts1_scoring.py`, `ts2_ts4_scoring.py` and `ts3_scoring.py`: the scores, weights, assumptions and spikes this view reads.
+- `docs/trade-studies/ts5-records-store-layout-serialisation-and-command.md` and `ts5_scoring.py` (WP5d unit U3), and the TS-5 rows of `work-packages/WP5d-decisions.md`: the decisions read in the section on TS-5.
 - `work-packages/WP2-scope-of-work.md` (R-11, default 14), `MISSION.md` (D-6, R-3, R-5, R-7, R-11, R-12) and `work-packages/MISSION-decisions.md` (OD-8 and its follow-up): the requirements the view is checked against.
