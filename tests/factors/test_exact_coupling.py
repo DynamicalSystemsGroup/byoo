@@ -22,8 +22,10 @@ The SCAT clause (same check on SCAT's declarations over the corpus, with the fin
 goldens of U0) waits on WP5c-U4 and is skipped until `scat_tools/coupling.py` exists; see the end of this file.
 """
 
+import configparser
 import gzip
 import json
+import os
 import random
 import subprocess
 import sys
@@ -283,7 +285,15 @@ SCAT_COUPLING = SCAT_SRC / "scat_tools" / "coupling.py"
 GOLDEN = TESTS / "coupling" / "golden"
 CAPTURE = TESTS / "coupling" / "capture_findings.py"
 U4_MERGED = SCAT_COUPLING.is_file()
-needs_u4 = pytest.mark.skipif(not U4_MERGED, reason="WP5c-U4 has not merged")
+FULL_TIER = os.environ.get("BYOO_FULL") == "1"
+SCAT_SKIP = (
+    "WP5c-U4 has not merged"
+    if not U4_MERGED
+    else None
+    if FULL_TIER
+    else "slow (about 74 s): runs under scripts/check.sh --full, BYOO_FULL=1"
+)
+needs_u4 = pytest.mark.skipif(SCAT_SKIP is not None, reason=SCAT_SKIP or "")
 
 # The rules SCAT's status behaviour names at the baseline (`rules.ini` status_form keys at `dev` 770df442:
 # eleven graded by status and the one that exists only from the top status; `SCAT-FIELD` also carries the
@@ -365,17 +375,40 @@ def differing_rules(base: list[Counter], other: list[Counter]) -> Counter:
     return out
 
 
-def scat_declared_rules() -> set[str]:
-    inis = list((SCAT_SRC / "scat_tools").rglob("coupling.ini"))
-    assert len(inis) == 1, f"expected one coupling.ini under scat_tools, found {inis}"
-    import re
+def read_ini(path: Path) -> configparser.ConfigParser:
+    """`coupling.ini` read the way SCAT's reader does: `=` only, `#` comments, no interpolation."""
+    ini = configparser.ConfigParser(
+        interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
+    )
+    ini.optionxform = str
+    ini.read(path, encoding="utf-8")
+    return ini
 
-    return set(re.findall(r"SCAT-[A-Z][A-Z-]*[A-Z]", inis[0].read_text()))
+
+def scat_coupling_ini(src: Path) -> Path:
+    inis = list((src / "scat_tools").rglob("coupling.ini"))
+    assert len(inis) == 1, f"expected one coupling.ini under scat_tools, found {inis}"
+    return inis[0]
+
+
+def scat_declared_rules() -> set[str]:
+    """The rule ids the declarations name: the `constraint` of each section that is a rule and not a `field:`
+    requirement (the field requirements are the rule SCAT-FIELD's, which a ladder names as well)."""
+    ini = read_ini(scat_coupling_ini(SCAT_SRC))
+    return {
+        sec["constraint"]
+        for sec in ini.values()
+        if "constraint" in sec and not sec["constraint"].startswith("field:")
+    }
 
 
 def scat_without_declarations(dest: Path) -> Path:
-    """A scratch copy of scat_tools whose `coupling.ini` declares nothing; returns the root to put first on
-    `sys.path`. The package on `dev` is never written."""
+    """A scratch copy of scat_tools in which no coupling is in force; returns the root to put first on
+    `sys.path`. The package on `dev` is never written.
+
+    `coupling.ini` keeps `[fields]` (the own tier of a field requirement, which the TBox needs) and the
+    section of every field requirement, each moved to the least status (`stub`), which is "in force at every
+    status" and so no coupling; every other section (the ladders, the thresholds of rules) is removed."""
     import shutil
 
     root = dest / "src"
@@ -385,8 +418,18 @@ def scat_without_declarations(dest: Path) -> Path:
     shutil.copytree(
         SCAT_SRC.parent / "ontology", dest / "ontology"
     )  # the TBox is read from beside src/
-    (ini,) = (root / "scat_tools").rglob("coupling.ini")
-    ini.write_text("# declarations removed by tests/factors/test_exact_coupling.py\n")
+    path = scat_coupling_ini(root)
+    ini = read_ini(path)
+    for name in ini.sections():
+        if name == "fields":
+            continue
+        if "field" in ini[name]:
+            ini[name]["from"] = "stub"
+        else:
+            ini.remove_section(name)
+    with path.open("w", encoding="utf-8") as f:
+        f.write("# declarations removed by tests/factors/test_exact_coupling.py\n")
+        ini.write(f)
     return root
 
 
