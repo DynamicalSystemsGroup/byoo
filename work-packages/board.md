@@ -36,17 +36,17 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP3-U9 | technical writer | WP3-U9 | merged | | review gaps G-1, G-2 |
 | WP4-F1 | release engineer | WP4-F1 | merged | | skips pinned per platform; contracts check in the fast tier; reviewer ran --full (5741 passed, 26 skipped) |
 | WP2b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (01f41430); D-6 decided (iv-a) | spike units U1 to U5 merged; WP2b-review.md |
-| WP5a | ACE (PM: pm agent) | dev | active | U3 (rebased, ACE gate), U4 to U7 | process carve-out; U1, U2 merged |
-| WP5b | ACE (PM: pm agent) | dev | active | U4 (review passed, minor fixes), U7 | domain carve-out; U0, U1, U2, U3, U5, U6 merged |
+| WP5a | ACE (PM: pm agent) | dev | review | ACE's acceptance (WP5a-review.md written) | process carve-out; U1 to U7 merged; baseline 5746/26/5772 |
+| WP5b | ACE (PM: pm agent) | dev | review | ACE's acceptance (WP5b-review.md written) | domain carve-out; U0 to U7 merged |
 | WP5a-U1 | Python developer | WP5a-U1 | merged | | wiring, skeleton, process structures, ports |
 | WP5a-U2 | Python developer | WP5a-U2 | merged | | stage engine (ACE ran review and gate; baseline +4) |
-| WP5a-U3 | Python developer | WP5a-U3 | review | ACE's gate (rebased onto dev; baseline +2 rule) | status set and seam |
-| WP5a-U4 | Python developer | WP5a-U4 | active | | admissibility table, exemptions, always-open set |
+| WP5a-U3 | Python developer | WP5a-U3 | merged | ACE's gate (rebased onto dev; baseline +2 rule) | status set and seam |
+| WP5a-U4 | Python developer | WP5a-U4 | merged | | admissibility table, exemptions, always-open set |
 | WP5b-U0 | Python developer | WP5b-U0 | merged | | domain skeleton, pySHACL pin |
 | WP5b-U1 | ontology engineer | WP5b-U1 | merged | | D-1 classification and script |
 | WP5b-U2 | Python developer | WP5b-U2 | merged | | loader and tbox facade |
 | WP5b-U3 | Python developer | WP5b-U3 | merged | | registry, runner, rules as data |
-| WP5b-U4 | Python developer | WP5b-U4 | review | two minor fixes from the review | conformance adapter, 23 of 31 rules proven as shapes |
+| WP5b-U4 | Python developer | WP5b-U4 | merged | two minor fixes from the review | conformance adapter, 23 of 31 rules proven as shapes |
 | WP5b-U5 | Python developer | WP5b-U5 | merged | | guidance and role-voice split |
 | WP5b-U6 | systems analyst | WP5b-U6 | merged | | status-reader locator (ACE ran review and gate) |
 | WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
@@ -67,3 +67,8 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U4 | Python developer | WP5c-U4 | active | | SCAT adopts thresholds and ladders |
 | WP5c-U9 | Python developer | WP5c-U9 | active | RR-60, RR-67 wait on U3 | check 3, tier half of check 1 |
 | WP5e-U2 | ontology engineer | WP5e-U2 | active | | the eight rules classified by run |
+| WP5a-U5 | Python developer | WP5a-U5 | merged | | done refusal, roles, permissions |
+| WP5a-U6 | Python developer | WP5a-U6 | merged | | vocabulary script, process assembly, trace test |
+| WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
+| WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
+| WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
