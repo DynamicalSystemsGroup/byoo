@@ -1,0 +1,317 @@
+"""Mission R-1: no SCAT or ANT word in the base, and (R-11) the base imports no pairing.
+
+    uv run python scripts/check_vocabulary.py             both checks
+    uv run python scripts/check_vocabulary.py --words     the vocabulary only
+    uv run python scripts/check_vocabulary.py --imports   the import rule only
+    options: --base DIR (default src/byoo), --ant-terms FILE (default scripts/ant_terms.txt)
+
+The vocabulary. SCAT's terms (its stage names, status values, record types, role names and action or tool
+names, and the name of its guard) are read from SCAT's process instance, so the list cannot drift from it.
+ANT's are read from the listed term file, scripts/ant_terms.txt (hand-seeded until WP6 supplies ANT's
+instance). The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
+`coder_role` holds the word `coder`. Every hit is named with its file and line and the script exits 1.
+
+Ordinary English words. Some terms are also ordinary words (`plan`, `done`, `report`, `index`...). The base
+may write them in prose, so for those the scan reads code only: string values (not docstrings) and the names
+the base declares (functions, classes, module-level and class-level names, split at underscores and
+capitals like the others), and not comments, docstrings or
+local variables and attributes. The list is `ORDINARY` below.
+
+The base's own words. A few SCAT tool names are words the base itself is built of (`status` is PC-6,
+`attribution` is PC-23, `check` is the assembly check). They are not policy and are not scanned
+(`BASE_WORDS`). The list is short on purpose; adding to it needs a reason.
+
+The import rule. `src/byoo/` imports nothing from a pairing (`scat_tools`), and `byoo.process` imports
+nothing from `byoo.domain` (the process side is checked on its own, PH-1).
+
+Exit status: 0 clean, 1 a hit, 2 a usage or setup error.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import io
+import re
+import sys
+import tokenize
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_BASE = ROOT / "src" / "byoo"
+DEFAULT_ANT_TERMS = ROOT / "scripts" / "ant_terms.txt"
+
+PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
+"""The names of SCAT itself; the base does not name the pairing it is derived from."""
+
+BASE_WORDS = frozenset({"status", "check", "attribution"})
+"""SCAT tool names that are also the base's own words (PC-6, the assembly check, PC-23): never scanned."""
+
+BASE_NAMES = frozenset({"PLAN_WITHOUT_PERSON", "MovePlan", "plan_move"})
+"""Declared names of the base that hold the ordinary word `plan` and are not SCAT's stage: PC-30 plan mode
+(`PLAN_WITHOUT_PERSON`) and a planned stage move (`MovePlan`, `plan_move`, which SCAT's MCP stage module still
+calls, so a rename waits for U7). Exact names only; a new one needs a reason."""
+
+ORDINARY = frozenset(
+    {
+        # SCAT stages, statuses and the unrecorded stage
+        "plan", "capture", "code", "synthesise", "analyse", "report", "validate", "unknown",
+        "stub", "draft", "done",
+        # SCAT record types
+        "concern", "technology", "narrative",
+        # SCAT tool names
+        "find", "item", "index", "follow", "plot", "trace", "evidence", "review", "overview",
+        "statements", "merge", "rename", "layered", "link", "fingerprint", "recurrence",
+        # ANT's states and method words
+        "practice", "perspective", "translation", "ingest", "proposed", "reviewed", "confirmed",
+        "committed", "surfaced", "lapsed", "forming",
+    }
+)  # fmt: skip
+"""Terms that are ordinary English words: scanned in string values and declared names, not in prose."""
+
+
+class Hit:
+    def __init__(self, path: Path, line: int, term: str, source: str, kind: str, text: str):
+        self.path, self.line, self.term, self.source, self.kind = path, line, term, source, kind
+        self.text = text.strip()[:100]
+
+    def __str__(self) -> str:
+        return f"{self.path}:{self.line}: {self.term!r} ({self.source}) in {self.kind}: {self.text}"
+
+
+# ---- the terms ----
+
+
+def _import_scat():
+    try:
+        from scat_tools.process import instance, status
+    except ImportError:
+        sys.path.insert(0, str(ROOT / "packages" / "scat-tools" / "src"))
+        try:
+            from scat_tools.process import instance, status
+        except ImportError as err:
+            raise SystemExit(
+                f"cannot read SCAT's process instance ({err}); run with uv run --all-packages"
+            ) from err
+    return instance, status
+
+
+def scat_terms() -> dict[str, str]:
+    """SCAT's terms, read from its process instance: term -> where it comes from."""
+    instance, status = _import_scat()
+    onto = instance.ontology()
+    got: dict[str, str] = {}
+
+    def add(words, what: str) -> None:
+        for w in words:
+            if w and w.lower() not in BASE_WORDS:
+                got.setdefault(w.lower(), f"SCAT {what}")
+
+    add(onto.stages, "stage")
+    add([onto.unrecorded], "stage")
+    add(status.STATUS_SCHEME.values, "status")
+    add(status.STATUS_SCHEME.record_types, "record type")
+    add(status.NO_STATUS_TYPES, "record type")
+    add((r.name for r in onto.roles), "role")
+    add((a.name for a in onto.actions), "tool")
+    add([instance.DONE_CHECK], "guard")
+    add(PAIRING_NAMES, "pairing name")
+    return got
+
+
+def ant_terms(path: Path) -> dict[str, str]:
+    """ANT's terms, read from the listed term file."""
+    got: dict[str, str] = {}
+    for raw in path.read_text().splitlines():
+        word = raw.split("#", 1)[0].strip()
+        if word:
+            got[word.lower()] = "ANT term file"
+    return got
+
+
+# ---- the scan ----
+
+
+def _snake(text: str) -> str:
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", text).lower()
+
+
+def _word(term: str) -> re.Pattern[str]:
+    body = re.escape(term).replace(r"\-", "[-_]").replace("_", "[-_]")
+    return re.compile(rf"(?<![a-z0-9]){body}(?![a-z0-9])")
+
+
+def _ordinary_word(term: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![\w-]){re.escape(term)}(?![\w-])")
+
+
+def _declared(tree: ast.Module) -> dict[int, list[str]]:
+    """The names the module declares (functions, classes, module-level and class-level names), by line."""
+    out: dict[int, list[str]] = {}
+
+    def targets(node: ast.AST) -> list[str]:
+        if isinstance(node, ast.Name):
+            return [node.id]
+        if isinstance(node, ast.Tuple | ast.List):
+            return [n for e in node.elts for n in targets(e)]
+        return []
+
+    def visit(body: list[ast.stmt]) -> None:
+        for node in body:
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                out.setdefault(node.lineno, []).append(node.name)
+            elif isinstance(node, ast.ClassDef):
+                out.setdefault(node.lineno, []).append(node.name)
+                visit(node.body)
+            elif isinstance(node, ast.Assign):
+                names = [n for t in node.targets for n in targets(t)]
+                out.setdefault(node.lineno, []).extend(names)
+            elif isinstance(node, ast.AnnAssign):
+                out.setdefault(node.lineno, []).extend(targets(node.target))
+            elif isinstance(node, ast.If | ast.Try | ast.With | ast.For | ast.While):
+                for field in ("body", "orelse", "finalbody", "handlers"):
+                    for sub in getattr(node, field, []):
+                        visit(sub.body if isinstance(sub, ast.ExceptHandler) else [sub])
+
+    visit(tree.body)
+    return out
+
+
+def _docstring_starts(tree: ast.Module) -> set[tuple[int, int]]:
+    starts = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
+            first = node.body[0] if node.body else None
+            if (
+                isinstance(first, ast.Expr)
+                and isinstance(first.value, ast.Constant)
+                and isinstance(first.value.value, str)
+            ):
+                starts.add((first.value.lineno, first.value.col_offset))
+    return starts
+
+
+def scan_file(path: Path, rel: Path, terms: dict[str, str]) -> list[Hit]:
+    text = path.read_text(errors="replace")
+    lines = text.splitlines()
+    distinct = {t: s for t, s in terms.items() if t not in ORDINARY}
+    ordinary = {t: s for t, s in terms.items() if t in ORDINARY}
+    hits: list[Hit] = []
+    seen: set[tuple[int, str, str]] = set()
+
+    def add(line: int, term: str, source: str, kind: str) -> None:
+        if (line, term, kind) not in seen:
+            seen.add((line, term, kind))
+            hits.append(
+                Hit(rel, line, term, source, kind, lines[line - 1] if line <= len(lines) else "")
+            )
+
+    patterns = {t: _word(t) for t in distinct}
+    for n, line in enumerate(lines, 1):
+        norm = _snake(line)
+        for t, source in distinct.items():
+            if patterns[t].search(norm):
+                add(n, t, source, "text")
+    if path.suffix != ".py":
+        return hits
+    try:
+        tree = ast.parse(text)
+        tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    except (SyntaxError, tokenize.TokenError):
+        return hits
+    docs = _docstring_starts(tree)
+    for tok in tokens:
+        is_string = tok.type == tokenize.STRING and tok.start not in docs
+        if is_string or tok.type == tokenize.FSTRING_MIDDLE:
+            low = tok.string.lower()
+            for t, source in ordinary.items():
+                if _ordinary_word(t).search(low):
+                    add(tok.start[0], t, source, "string value")
+    for line, names in _declared(tree).items():
+        for name in names:
+            if name in BASE_NAMES:
+                continue
+            words = set(_snake(name).split("_"))
+            for t, source in ordinary.items():
+                if t in words or t == name.lower():
+                    add(line, t, source, "declared name")
+    return hits
+
+
+def scan_vocabulary(base: Path, terms: dict[str, str]) -> list[Hit]:
+    hits: list[Hit] = []
+    for path in sorted(base.rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            continue
+        hits += scan_file(path, path.relative_to(base.parent), terms)
+    return hits
+
+
+def scan_imports(base: Path) -> list[str]:
+    problems: list[str] = []
+    for path in sorted(base.rglob("*.py")):
+        rel = path.relative_to(base.parent)
+        in_process = "process" in path.relative_to(base).parts[:1]
+        for node in ast.walk(ast.parse(path.read_text())):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [a.name for a in node.names]
+            elif isinstance(node, ast.ImportFrom):
+                mod = node.module or ""
+                if node.level == 2 and in_process:  # `from ..domain import x` inside byoo.process
+                    mod = f"byoo.{mod}"
+                elif node.level:
+                    mod = ""
+                names = [mod] + ([f"{mod}.{a.name}" for a in node.names] if mod == "byoo" else [])
+            for name in names:
+                top = name.split(".")[0]
+                if top == "scat_tools":
+                    problems.append(
+                        f"{rel}:{node.lineno}: imports {name} (the base imports no pairing)"
+                    )
+                elif in_process and (name == "byoo.domain" or name.startswith("byoo.domain.")):
+                    problems.append(
+                        f"{rel}:{node.lineno}: byoo.process imports {name} (byoo.domain)"
+                    )
+    return problems
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
+    ap.add_argument("--ant-terms", type=Path, default=DEFAULT_ANT_TERMS)
+    ap.add_argument("--words", action="store_true", help="the vocabulary check only")
+    ap.add_argument("--imports", action="store_true", help="the import rule only")
+    args = ap.parse_args(argv)
+    both = not (args.words or args.imports)
+    failed = False
+    if args.words or both:
+        if not args.ant_terms.is_file():
+            print(f"cannot read the ANT term file {args.ant_terms}", file=sys.stderr)
+            return 2
+        terms = {**ant_terms(args.ant_terms), **scat_terms()}
+        hits = scan_vocabulary(args.base, terms)
+        for h in hits:
+            print(h)
+        if hits:
+            print(
+                f"vocabulary: {len(hits)} hit(s) of SCAT or ANT words in {args.base}",
+                file=sys.stderr,
+            )
+            failed = True
+        else:
+            print(f"vocabulary: no SCAT or ANT word in {args.base} ({len(terms)} terms)")
+    if args.imports or both:
+        problems = scan_imports(args.base)
+        for p in problems:
+            print(p)
+        if problems:
+            print(f"imports: {len(problems)} forbidden import(s) in {args.base}", file=sys.stderr)
+            failed = True
+        else:
+            print(f"imports: none forbidden in {args.base}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

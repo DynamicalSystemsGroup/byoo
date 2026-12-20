@@ -38,6 +38,7 @@ from byoo.process import (
 )
 
 from scat_tools import guides
+from scat_tools.process.status import STATUS_SCHEME
 
 UNKNOWN = "unknown"
 """The unrecorded stage: no stage is recorded in `lifecycle.toml` (contracts/lifecycle.md, section 3)."""
@@ -189,6 +190,7 @@ def build(inst: dict) -> ProcessOntology:
             for a in REWRITES
         ),
         always_admissible=frozenset(READING),
+        status_schemes=(STATUS_SCHEME,),
         status_changes=STATUS_CHANGES,
         permissions=PERMISSIONS,
     )

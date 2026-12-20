@@ -49,3 +49,22 @@ def test_tbox_py_no_longer_hard_codes_the_status_words():
 def test_a_value_outside_the_set_has_no_rank(bad):
     with pytest.raises(ValueError):
         status.STATUS_SCHEME.rank(bad)
+
+
+def test_pc2_scats_listed_status_bearing_types_cover_the_domains_page_types_exactly():
+    """PC-2 (and PC-3): what is process state is what the pairing lists. The ontology lists the record
+    types that carry a status; SCAT's domain description (read from `scat.ttl` by the TBox, a source the
+    listing does not come from) names every page type. The listed types and the declared no-status types
+    must partition the domain's page types: none is left unclassified and none is invented.
+
+    The field name itself (`status`) is not a structure of the process ontology yet (the field stays where
+    it is stored, WP5a scope), so nothing about the field's name can be checked here; the pair check that
+    a listed field exists in the domain type is part (c) (RR-49).
+    """
+    from scat_tools.process.status import NO_STATUS_TYPES, STATUS_SCHEME
+    from scat_tools.tbox import TBOX
+
+    listed = set(STATUS_SCHEME.record_types)
+    assert listed and not listed & set(NO_STATUS_TYPES)
+    assert listed | set(NO_STATUS_TYPES) == set(TBOX.page_types)
+    assert {k for k, t in TBOX.page_types.items() if t.carries_status} == listed

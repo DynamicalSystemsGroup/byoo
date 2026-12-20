@@ -73,12 +73,14 @@ class StatusScheme:
     """PC-3, PC-4, PC-5: status-bearing record types, their ordered statuses and the initial one.
 
     `values` runs from the least element upward, so the order is the tuple's order and the least
-    element is its first value. Values are opaque to the base.
+    element is its first value. Values are opaque to the base. A pairing may also name the least element
+    it means (`declared_least`); assembly refuses one that is not the first member (RR-13).
     """
 
     record_types: tuple[str, ...]
     values: tuple[str, ...]
     initial: str
+    declared_least: str | None = None
 
     @property
     def least(self) -> str:

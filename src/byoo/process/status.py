@@ -72,7 +72,7 @@ class StatusGate:
             where=f"status change {c.id}: {current} to {to}",
             required=verdict.required,
             cause=c.guard,
-            detail=verdict.evidence,
+            detail=verdict.account,
         )
 
     def decide(
