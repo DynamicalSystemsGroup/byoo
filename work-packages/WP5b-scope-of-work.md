@@ -41,7 +41,7 @@ It does not touch the process side (WP5a), the coupling mechanism, waivers and a
 
 ## Blast radius and the split with WP5a
 
-WP5a (process: stage engine, ordered status set, admissibility table, `done` refusal and locks, the mission R-1 vocabulary script, the R-2 test pairing) is drafted in parallel by another author and is not read here. The convention below makes the two packages disjoint by files and says where they cannot be. *(default: the convention, and the split of each file below.)*
+WP5a (process: stage engine, ordered status set, admissibility table, `done` refusal and locks, the mission R-1 vocabulary script, the R-2 test pairing; `work-packages/WP5a-scope-of-work.md`) is drafted in parallel. The convention below, reconciled with its draft, makes the two packages disjoint by files and says where they cannot be. *(default: the convention, and the split of each file below.)*
 
 **WP5b owns** (it alone edits these):
 
@@ -53,27 +53,30 @@ WP5a (process: stage engine, ordered status set, admissibility table, `done` ref
 | `packages/scat-tools/src/scat_tools/checks/**` except the status methods of `ctx.py` | the rule modules and the registry wiring |
 | `packages/scat-tools/src/scat_tools/mcp_server/prompts.py`, `guides/**` | the prompt text and guides, to be split |
 | `packages/scat-tools/ontology/` (new files for the rule declarations, templates and guidance) | SCAT's domain instance data |
+| `docs/domain-rules.md`, `docs/domain-rules.py` | D-1 and D-6 |
+| `work-packages/WP5b-*` | the package's records (D-8) |
 | `packages/scat-tools/tests/checks/**`, `tests/test_tbox.py`, `tests/test_r7_tbox_equality.py`, `tests/guides/test_guides.py` | the tests of the above (changed only for a listed reason: mission R-4) |
 
 **WP5a owns** (WP5b never edits): `src/byoo/process/**` and the other process modules, `tests/process/**`, `packages/scat-tools/src/scat_tools/ops/status.py`, `ops/merge.py` and `ops/rename.py` for the refusal logic, `mcp_server/{stage,gate,detects,reader,server}.py`, `lifecycle.md` and its tests, the vocabulary script of mission R-1 and the process test pairing of mission R-2.
 
-**Shared files, and the rule for who edits them.** A shared file is edited by one package at a time, region by region, and the PM's merge gate serialises the merges *(default)*. The rule: edit only your own region; leave the other's untouched byte for byte; the second to merge rebases and reruns `scripts/check.sh --full`.
+**Shared files, and the rule for who edits them.** Reconciled with WP5a's draft *(default)*. Order: WP5a U1 (wiring: both pyproject member dependency on `byoo`, `src/byoo/__init__.py`, `check.sh`) merges first; WP5b units start after it. Otherwise a shared file is edited region by region, serialised by the PM's merge gate, and the second to merge rebases.
 
-| Shared file | WP5b's region | WP5a's region |
+| Shared file | WP5b | WP5a |
 |---|---|---|
-| `packages/scat-tools/ontology/scat.ttl` | page types, fields, value sets `claim_type` and `kind`, edge types. `scat:requiredFrom` stays in place and unread by new code (OD1) | `scat:StatusValues`, the status field's value set, the born-with status, the status-bearing types (X-37 to X-39, T-033 to T-036) |
-| `packages/scat-tools/src/scat_tools/tbox.py` | the loader half, the facade, the field and edge-type dataclasses | `NO_STATUS_TYPES`, `TBOX.statuses` and the `required_from` default. These are *read* through the facade by WP5b and the facade's names do not change (R-3), so WP5a can change their source in either order |
-| `packages/scat-tools/src/scat_tools/checks/ctx.py` | the registry wiring only | `status_of`, `by_status`, `severity` and `as_done` (the hypothetical-status entry, PC-19), which WP5b leaves byte-identical. The by-status severity is then still decided where it is today |
-| `packages/scat-tools/pyproject.toml` (the member's dependency on `byoo`: WP4-F2 left it to the first WP5 scope) | one line, `byoo` as a workspace dependency | the same line |
-| root `pyproject.toml`, `uv.lock` | the pySHACL dependency (R-8) | none expected; any change by WP5a is its own |
-| `scripts/check.sh`, `.github/` | none expected; a change needs a reason in the commit and a note in `board.md` | none expected |
-| `glossary.yaml` | proposals only, listed in the review; the ACE edits it | proposals only |
-| `src/byoo/__init__.py` | exports of `byoo.domain` (one line each) | exports of `byoo.process` |
-| `work-packages/board.md`, `INDEX.md` | the PM's | the PM's |
+| `scripts/check.sh` | none: WP5b's own scripts are run by pytest tests, not by new `check.sh` steps | the only editor |
+| `packages/scat-tools/pyproject.toml`, the `byoo` dependency line | none (no U0 write) | U1 only |
+| root `pyproject.toml` | afterwards, only its pySHACL dependency line, in a hunk of its own | U1 |
+| `src/byoo/__init__.py` | later, only its own export lines for `byoo.domain` | creates it in U1 |
+| `uv.lock` | none; the PM regenerates it at the merge gate | none |
+| `glossary.yaml` | append-only: one block, appended by WP5b for its own terms | append-only: its own block |
+| `packages/scat-tools/src/scat_tools/tbox.py` | the rest (loader, facade, dataclasses); it keeps the three names `statuses`, `NO_STATUS_TYPES`, `carries_status`. The `required_from` default (`"done"` when `requiredFrom` is absent, lines 213 to 217) lies outside WP5a's seam and WP5b leaves it byte-identical: it is coupling for part (c) | only the status seam: `statuses`, `NO_STATUS_TYPES`, `carries_status` |
+| `packages/scat-tools/src/scat_tools/guides/__init__.py` | the rest of `guides/**` | only the lifecycle part |
+| `packages/scat-tools/src/scat_tools/checks/ctx.py` | the rest of `checks/**`, the registry wiring | only the status methods (`status_of`, `by_status`, `severity`, `as_done`) |
+| `packages/scat-tools/ontology/scat.ttl` | the rest (types, fields, value sets `claim_type` and `kind`, edge types); `scat:requiredFrom` stays in place and unread by new code (OD1) | only the status values and the status-bearing types |
+| `mcp_server/gate.py`, `reader.py` | untouched (checked: `gate.py` is HTTP gating and `reader.py` the reading tools; neither is status or stage logic) | its if status or stage related; otherwise untouched |
+| `.github/`, `work-packages/board.md`, `INDEX.md` | the PM's | the PM's |
 
-The dependency line for the member's `byoo` dependency and the exports are written identically by both packages, so a rebase is a no-op *(default)*.
-
-**Disjointness verdict.** Disjoint by files, with the shared files above, each split by region. Not disjoint in meaning at one point: a rule that follows status reads the status. The convention keeps WP5b off that read: it uses `status_of` as it is and leaves the order to the process side (R-3, R-6). So neither package waits for the other, and either may merge first. The one thing that would force an order is a WP5a unit that changes the **facade names** (`TBOX.statuses`, `Field.required_from`); the rule is that it keeps them, or lands first and WP5b rebases. If the author of WP5a plans to rename them, say so before approval.
+**Disjointness verdict.** Disjoint by files, with the shared files above, each split by region. Not disjoint in meaning at one point: a rule that follows status reads the status. The convention keeps WP5b off that read: it uses `status_of` as it is and leaves the order to the process side (R-3, R-6). The order is fixed by the wiring: WP5a U1 first, then WP5b's units; after that neither waits for the other. Evaluation under a hypothetical status (PC-19) is built in neither part: it is deferred to part (c).
 
 ## Deliverables
 
@@ -86,7 +89,7 @@ The dependency line for the member's `byoo` dependency and the exports are writt
 | D-5 | **Templates and guidance** as domain data (per record type, opaque content with a delivery call), and the role voice separated into its own named artifact, left in place. | G4 |
 | D-6 | **The coupling locator**: a table of every status-reading place in the domain files, with its CC- home, and the regression tests that pin the present behaviour. In `docs/domain-rules.md`. | G5, G6 |
 | D-7 | **Regression evidence**: `scripts/check.sh --full` output at the last unit, a list of every changed test with its reason (mission R-4), and the differential test of D-4. | G6 |
-| D-8 | **Records**: `WP5b-decisions.md`, `WP5b-review.md`, and the board and index rows. | process |
+| D-8 | **Records**: `WP5b-decisions.md` (the approval and each call, verbatim) and `WP5b-review.md` (the evidence for R-16 and the acceptance), so that the goals' evidence is kept. | G6 |
 
 ## Requirements
 
@@ -101,7 +104,7 @@ Requirements state behaviour and logic. Choices that are hard to undo (the engin
 | R-5 | Which rules follow status, and from which status, is declared per rule as data (the eleven `BY_STATUS` rules plus the rule that exists only from the top status: D-1 input 2). The list in the registry equals the present list. A status is a string the registry does not interpret. | `tests/domain/test_registry.py::test_by_status_list` against the eleven ids; a grep test that `src/byoo/domain/` holds no status literal |
 | R-6 | Judging a record under a hypothetical status still works exactly as today (PC-19, input 5): the registry path calls the existing `as_done` entry and does not replace it. | `packages/scat-tools/tests/checks/test_done_check.py` and `tests/ops/test_ops_done.py` pass unchanged; `git diff` shows the status methods of `ctx.py` byte-identical |
 | R-7 | Each rule has a stated route to the engine. A rule D-1 marks "plain shape" runs through pySHACL and, on every fixture and test input of SCAT's suite, returns the same findings (rule id, file, location, severity) as the code it replaces. A rule marked otherwise names why a plain shape does not express it. The TS-1 trigger is stated with the real count. | `uv run pytest tests/domain/test_differential.py` (old check and shape over the corpus); `uv run python docs/domain-rules.py` prints the counts and exits 0; the reviewer reads the reasons in `docs/domain-rules.md` |
-| R-8 | The engine enters as a declared dependency at the version TS-1 evaluated, resolved in `uv.lock`; the engine is called only in the adapter module. No engine type appears in the registry's or the loader's interface. | `uv lock --check`; `grep -rn "pyshacl" src/byoo` lists one module; `uv run pytest tests/domain/test_adapter_isolated.py` |
+| R-8 | The engine enters as a declared dependency at the version TS-1 evaluated, resolved in `uv.lock` (regenerated by the PM at the merge gate); the engine is called only in the adapter module. No engine type appears in the registry's or the loader's interface. | `uv lock --check`; `grep -rn "pyshacl" src/byoo` lists one module; `uv run pytest tests/domain/test_adapter_isolated.py` |
 | R-9 | A pairing's rule is data. A fixture domain with a different rule set and a different tier is run by the base with no change to base code, and reports accordingly. | `tests/domain/test_second_rules.py` (a different rule changes the report; no source file of `src/byoo/` is edited by the test) |
 | R-10 | A malformed declaration (a rule naming a field or type the domain does not declare; a rule of a kind outside DC-10 with no recorded exception; a rule with no tier or sense) is refused when the registry is loaded, with the reason, the place and what was required. This is the domain half only; the pair-level assembly checks are part (c). | `tests/domain/test_malformed.py`: one broken fixture per reason, each rejected with a stated reason |
 | R-11 | Templates and guidance are held per record type as opaque content and delivered by one call; the base interprets neither. Every guide and template the SCAT tests read is delivered byte for byte. | `tests/domain/test_guidance.py`; `packages/scat-tools/tests/guides/test_guides.py` and `tests/test_read_templates.py` unchanged |
@@ -110,7 +113,7 @@ Requirements state behaviour and logic. Choices that are hard to undo (the engin
 | R-14 | The base writes no file and opens no store: the loader and the runner take a graph or a path and return values. Nothing under `src/byoo/domain/` imports `vault`, `rdf` or an I/O module of SCAT. | `grep` test in `tests/domain/test_no_storage.py`; `git diff --stat` shows no change to `vault.py`, `rdf.py`, `export.py` or any WP2b path |
 | R-15 | The blast radius holds: no file of WP5a's list is edited, and a shared file changes only in the region of the table above. | `git diff --name-only dev...HEAD` read by the reviewer against the table; the review lists every shared-file hunk |
 | R-16 | SCAT's behaviour is preserved at every unit's merge and at the end: `scripts/check.sh --full` exits 0 with 5741 passed and 26 skipped on macOS (5767 in all; 33 skipped on Linux) per `baselines/scat-tools.md`, and `scripts/check.sh` exits 0. Any changed test is listed with its reason (mission R-4). | the output of both commands kept in `WP5b-review.md`; CI green on `dev`; the list of changed tests in D-7 |
-| R-17 | The package's own checks run from the one command: new tests are in `tests/` and run under `scripts/check.sh`; the scripts of D-1 and D-6 run with `uv run` and exit non-zero on a mismatch. | `scripts/check.sh` runs them; a seeded mismatch in a scratch copy fails each script |
+| R-17 | The package's own checks run from the one command without editing it: new tests are in `tests/`, and a pytest test (`tests/domain/test_domain_rules_docs.py`) runs the scripts of D-1 and D-6, which exit non-zero on a mismatch. | `uv run pytest tests/domain/test_domain_rules_docs.py`, which `scripts/check.sh` runs with the rest of `tests/`; a seeded mismatch in a scratch copy fails it |
 | R-18 | Needs found outside these goals are raised as amendments, not built (mission R-10). Where a rule or a template cannot be separated without changing SCAT's behaviour, it is left in SCAT and listed. | `WP5b-review.md` lists each, none built silently |
 
 ## Definition of good
@@ -138,7 +141,7 @@ The supervisor's approval of this list is one item. Each is marked *(default)* w
 - **Module paths**: `src/byoo/domain/` and `tests/domain/`, with `docs/domain-rules.md` and `docs/domain-rules.py` for D-1 and D-6, and rule declarations beside `scat.ttl` under `packages/scat-tools/ontology/`. Names and paths may change inside the scope.
 - **The facade stays.** `scat_tools.tbox` keeps its names and becomes a thin layer over the base's loader, because 37 modules import it (R-3). Removing the facade is not in this package.
 - **The unit split (the PM may regroup):**
-  - **U0** wiring: the member's `byoo` dependency line, the engine dependency in the lock, empty `byoo.domain` and tests directory, the no-vocabulary and no-storage tests (R-1, R-8, R-14).
+  - **U0** (after WP5a U1 is on `dev`) the pySHACL dependency line in the root `pyproject.toml`, an empty `byoo.domain` and tests directory, the no-vocabulary and no-storage tests (R-1, R-8, R-14). The `byoo` dependency of the member and `check.sh` are WP5a's.
   - **U1** D-1, the classification and its script (R-7 counts, R-4 ids), before any code moves.
   - **U2** the loader and facade (R-2, R-3).
   - **U3** the registry and runner, SCAT's declarations, derived `SEVERITY` (R-4, R-5, R-6, R-9, R-10).
@@ -152,12 +155,12 @@ The supervisor's approval of this list is one item. Each is marked *(default)* w
 - **The differential test** runs the old check and the shape over the corpus of SCAT's own test fixtures and over generated broken variants, comparing rule id, file, location and severity; message wording is compared where the fix text is data (K-021).
 - **Role voice stays in place.** The split produces two named artifacts in `prompts.py` and `guides/`; the voice artifact is not moved into any process ontology in this package. Guide frontmatter that names a stage (`starts_from`) is process content and stays in the voice side.
 - **Templates are the record skeletons and narrative form the prompts and guides give** (for example the stub skeleton of `ops/stub.py` with its born-with status line, which is process content and stays). Which texts are templates and which are guidance is decided in U5 from the files; anything doubtful stays in SCAT and is listed (R-18).
-- **The check for R-15** is a reviewer's reading of the diff against the table; a script is optional.
+- **The check for R-15** is a reviewer's reading of the diff against the table.
 - **Test location**: new base tests under `tests/domain/`; SCAT's tests stay under `packages/scat-tools/tests/` and are changed only for a listed reason.
 
 ## Open decisions (for the supervisor)
 
 - **OD1. Where the coupling that SCAT's domain files carry is built.** `scat:requiredFrom` (required fields depend on status) and the by-status severity cross X_D and X_P, and the contract form (CC-3, CC-4) puts them in a declaration of the pairing, not in either ontology. `breakdown.md` gives that mechanism to part (c) and "rules by status as declared data" to part (b). Options: **(a)** WP5b declares each rule's and field's status behaviour as data and locates every reader (G5), and leaves the evaluation in SCAT's code as it is; part (c) builds the evaluator and moves the reads. **(b)** WP5b also builds the evaluator for threshold and ladder in the base, reading the order through an interface WP5a supplies, so part (c) is left with waivers, assembly checks and the test pairings; this couples the two packages and sets an order (WP5a's ordered status set first). **(c)** Part (c) is brought before (b), so (b) never meets the coupling.
-  *The default of this draft is (a): it keeps the packages disjoint and the oracle untouched, but it changes what "rules by status as declared data" delivers, so it is the ACE's.*
+  *PC-19 (evaluation under a hypothetical status) is built in neither WP5a nor WP5b under any option: it is deferred to part (c). The default of this draft is (a): it keeps the packages disjoint and the oracle untouched, but it changes what "rules by status as declared data" delivers, so it is the ACE's.*
 - **OD2. How far the engine port goes in this package.** The classification (D-1) tells how many of the 31 rules are plain shapes; part of them are written-form rules that wait for storage. Options: **(a)** every rule D-1 marks plain shape is ported and differential-tested (the good-enough bar of this draft). **(b)** the classification and the trigger are the bar, and the port is done for a representative set (one rule of each DC-10 kind) with the rest registered as code. **(c)** all 31 move to the engine or a declared form, written-form rules included, and part (d) is brought before this.
   *The draft's bar is (a). Under (b) good enough is smaller; under (c) the package is blocked on D-6.*
