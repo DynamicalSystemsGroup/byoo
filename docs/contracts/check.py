@@ -808,7 +808,8 @@ def check_table_b(m):
 
 
 def check_glossary(m):
-    """R-11: the section 'Proposed glossary additions' lists the terms; glossary.yaml lacks them."""
+    """R-11: each term is proposed (listed under 'Proposed glossary additions', absent from glossary.yaml)
+    or adopted (in glossary.yaml); a term that is neither fails."""
     _, _, G, errs = parse_trace(m)
     p = [e for e in errs if "glossary" in e or "missing" in e]
     titles = [t for _, _, t in headings(m.t.read(TRACE) or "")]
@@ -816,17 +817,17 @@ def check_glossary(m):
         p.append(f"{TRACE}: no section 'Proposed glossary additions'")
     if G is None:
         return p
+    gl = m.t.read(GLOSSARY) or ""
+    have = {k.strip().lower() for k in re.findall(r"^([^\s#:][^:]*):", gl, re.MULTILINE)}
     terms = [clean(r[col(G, "term")]).lower() for r in G["rows"]]
     for t in GLOSSARY_TERMS:
-        if t not in terms:
-            p.append(f"glossary additions: no row for '{t}'")
+        if t not in terms and t not in have:
+            p.append(f"glossary additions: no row for '{t}', and it is not in {GLOSSARY}")
     for r in G["rows"]:
         if not clean(r[col(G, "proposed sense")]):
             p.append(f"glossary additions: '{clean(r[0])}' has no proposed sense")
-    gl = m.t.read(GLOSSARY) or ""
-    have = {k.strip().lower() for k in re.findall(r"^([^\s#:][^:]*):", gl, re.MULTILINE)}
     for t in terms:
-        if t in have:
+        if t in have and t not in GLOSSARY_TERMS:
             p.append(f"glossary additions: '{t}' is already in {GLOSSARY}")
     if "flagged" not in " ".join(t.lower() for t in titles):
         p.append(f"{TRACE}: no 'Flagged' section")
@@ -1096,6 +1097,11 @@ DEFECTS = {  # fixture name -> the checks it must fail (and no others)
     "element-not-in-b": "R-9",  # an element with no row in table B
     "broken-table": "parse",  # a blank line inside a table of logical.md
     "seam-unresolved": "ids R-9",  # table B cites a seam id that D-1 does not have
+    "glossary-neither": "R-11",  # a term neither listed as proposed nor in glossary.yaml
+}
+PASSING = {  # fixture name -> why it must pass (besides good, where every term is proposed only)
+    "glossary-adopted": "a term is in glossary.yaml and no longer listed as proposed",
+    "glossary-adopted-listed": "a term is in glossary.yaml and still listed as proposed",
 }
 
 
@@ -1110,14 +1116,14 @@ def overlaid(name):
 
 def selftest():
     bad = 0
-    for name in ["good", *DEFECTS]:
+    for name in ["good", *PASSING, *DEFECTS]:
         tmp = overlaid(name)
         try:
             lines = []
             failed = run(Tree(tmp), out=lines.append)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        want = [] if name == "good" else DEFECTS[name].split()
+        want = DEFECTS[name].split() if name in DEFECTS else []
         ok = sorted(failed) == sorted(want)
         print(
             f"{'ok  ' if ok else 'FAIL'} fixture {name:<24} fails {failed or 'nothing'}"
