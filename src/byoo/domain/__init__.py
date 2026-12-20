@@ -1,5 +1,6 @@
 """The domain side of the base: the domain ontology's loader, rules and conformance (WP5b)."""
 
+from byoo.domain.conform import CONFORM, conform
 from byoo.domain.loader import (
     REFERENCE,
     TEXT,
@@ -29,6 +30,7 @@ from byoo.domain.registry import (
 
 __all__ = [
     "BASE_EXCEPTIONS",
+    "CONFORM",
     "KINDS",
     "REFERENCE",
     "SENSES",
@@ -46,6 +48,7 @@ __all__ = [
     "Registry",
     "Rule",
     "StatusBehaviour",
+    "conform",
     "load_domain",
     "load_registry",
     "parse_declarations",
