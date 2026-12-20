@@ -1,7 +1,7 @@
 """WP5-R7 (R-13): the TBox and the models built from it equal ontology/scat.ttl.
 
 The TTL is parsed here, separately, with rdflib and SPARQL, and not through `scat_tools.tbox`. It is compared
-with `TBOX` (slugs, descriptions, definitions, fields, requiredFrom, status values, edge types with their
+with `TBOX` (slugs, descriptions, definitions, fields, their thresholds (declared in `coupling.ini`), status values, edge types with their
 slugs, verbs and ends, value sets) and with the pydantic models built from it. What the file no longer holds is
 held equal to the page contracts instead (WP42-R2): the table's heading and columns, the `index` type and which types
 carry a status are constants in `scat_tools.tbox`, and the contracts' section 11 and the `index` entry state them.
@@ -15,6 +15,7 @@ import pytest
 from rdflib import RDF, Graph
 
 from scat_tools import tbox
+from scat_tools.coupling import FIELD_THRESHOLDS
 from scat_tools.models import MODELS
 from scat_tools.tbox import TBOX
 
@@ -107,9 +108,9 @@ def test__r7__each_field_carries_its_required_from_and_value_set(g):
         for prop in ("requiredField", "optionalField"):
             for key, fnode in ttl_fields(g, node, prop).items():
                 f = TBOX.page_types[slug].field(key)
-                from_ = one(g, fnode, "scat:requiredFrom")
-                want_from = "done" if from_ is None else str(one(g, from_, "skos:notation"))
-                assert f.required_from == want_from, (slug, key)
+                # the threshold is the pairing's: `coupling.ini` declares it, the ontology does not
+                assert one(g, fnode, "scat:requiredFrom") is None, (slug, key)
+                assert f.required_from == FIELD_THRESHOLDS[key], (slug, key)
                 assert (f.value_set is not None) == (one(g, fnode, "scat:valueSet") is not None)
                 seen += 1
     assert (

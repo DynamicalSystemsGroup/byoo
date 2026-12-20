@@ -52,7 +52,7 @@ the value sets.
 | `scat:optionalField` | ontology |  |  | authored |
 | `scat:pageDescription` | ontology |  | Distinct from skos:definition, which defines the type itself and may be adopted wording. | authored |
 | `scat:requiredField` | ontology |  | The full contract applies at done. | authored |
-| `scat:requiredFrom` | ontology |  | Needed because type, status and title are required at every status while the rest are required at done. | authored |
+| `scat:requiredFrom` | contracts and code |  | Needed because type, status and title are required at every status while the rest are required at done. | authored |
 | `scat:slug` | ontology |  |  | authored |
 | `scat:source` | docs |  | Provenance of adopted wording. | authored |
 | `scat:status` | ontology |  | Authored in place of adopting schema:creativeWorkStatus, which schema.org keeps in its pending area and may change; the tools read the key and gain nothing from the adopted IRI, while the instability is a risk. The closeMatch keeps the link for any export. Source for the pending status: schema.org v30.1 as read in the ontology trade study. | authored |

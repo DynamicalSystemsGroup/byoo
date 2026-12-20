@@ -25,7 +25,6 @@ import gzip
 import importlib
 import importlib.util
 import json
-import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -162,10 +161,12 @@ def test_the_field_thresholds_are_declared(coupling):
     assert {k: v for k, v in got.items() if k in OPTIONAL_FIELDS} == dict.fromkeys(
         OPTIONAL_FIELDS, top
     )
-    ttl = (SCAT / "ontology/scat.ttl").read_text(encoding="utf-8")
-    assert set(got) == set(
-        re.findall(r'scat:key "(\w+)"', ttl)
-    )  # every field of the TBox, no other
+    from rdflib import RDF, Graph, Namespace
+
+    ns = Namespace("https://w3id.org/scat#")
+    g = Graph().parse(SCAT / "ontology/scat.ttl", format="turtle")
+    keys = {str(g.value(f, ns.key)) for f in g.subjects(RDF.type, ns.Field)}
+    assert set(got) == keys  # every field of the TBox, no other
 
 
 def test_the_eleven_graded_rules_are_ladders_with_a_reason(coupling):
@@ -227,11 +228,12 @@ def make_vault(tmp_path, status: str):
         "stakeholder/a.md": "---\ntype: stakeholder\nstatus: done\ntitle: A\ndescription: d\n---\n",
         "narrative/n.md": (
             f"---\ntype: narrative\nstatus: {status}\ntitle: N\ndescription: d\n---\n\n"
-            "## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| a | holds | nowhere | |\n"
+            "## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[a]] | holds | [[nowhere]] | |\n"
         ),
         "narrative/m.md": (
             f"---\ntype: narrative\nstatus: {status}\ntitle: M\ndescription: d\n---\n\n"
-            "Tells [[a]].\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n"
+            "The desk was busy.\n\n## Edges told\n\nNothing is recorded yet for [[a]].\n\n"
+            "| from | type | to | note |\n|---|---|---|---|\n"
         ),
     }.items():
         p = tmp_path / rel
