@@ -549,7 +549,6 @@ def test_no_oracle_input_the_stub_stops_the_standin(recorded, monkeypatch):
     """Control: with `Ctx` stubbed, the stand-in cannot build a graph (it is the oracle's input); so the stub is live."""
     prep, _, _ = recorded
     monkeypatch.setattr(Ctx, "__init__", refuse)
-    monkeypatch.setattr(Ctx, "__new__", refuse, raising=False)
     gkey = next(iter(prep.ns))
     vault = read_vault(prep.roots[gkey[0]])
     with pytest.raises(AssertionError, match="check context was constructed"):
@@ -560,9 +559,15 @@ def test_no_oracle_input_the_graph_is_built_without_the_check_context(recorded, 
     prep, oracle, _ruled = recorded
     assert oracle and any(oracle), "the oracle's findings are recorded before the stub is installed"
     monkeypatch.setattr(Ctx, "__init__", refuse)
-    monkeypatch.setattr(Ctx, "__new__", refuse, raising=False)
     graphs = adapter_graphs(prep, scat_vault_adapter.load)
     assert len(graphs) == len(prep.ns) >= 1000
     assert all(len(g) > 0 for g in graphs.values())
     # the findings recorded before are untouched by it
     assert sum(len(f) for f in oracle) > 0
+
+
+def test_no_oracle_input_the_stub_leaves_the_check_context_whole(recorded):
+    """The stub is undone with its test (a patched `__new__` once broke SCAT's own `Ctx` for the tests after)."""
+    prep, _, _ = recorded
+    vault = read_vault(prep.roots[next(iter(prep.roots))])
+    assert Ctx(vault).vault is vault
