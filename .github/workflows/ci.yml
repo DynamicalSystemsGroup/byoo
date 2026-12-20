@@ -17,4 +17,4 @@ jobs:
         with:
           fetch-depth: 0 # the attribution step reads the commit range
       - uses: astral-sh/setup-uv@v6
-      - run: scripts/check.sh
+      - run: scripts/check.sh --full

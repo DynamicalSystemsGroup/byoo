@@ -1,0 +1,141 @@
+Passed: 5741
+Skipped: 26
+Failed: 0
+
+# Baseline: scat-tools at ae1ba7d, under byoo's tooling
+
+The regression oracle of mission R-4. `scripts/check.sh --full` fails if the passed count differs from the `Passed:` line above (a lower count means a test was lost; a higher one means this record needs a new run).
+
+| | |
+|---|---|
+| Date | Sun 20 Dec 2026, 08:37 to 08:45 New York |
+| byoo commit | `26c3a2820673ad8cf73d0298d6766c894dcf3319` (branch WP4-U1; the commit before this file was added) |
+| Source | `DynamicalSystemsGroup/scat-tools` `dev` at `ae1ba7defb2afe9e5aba1fcb3bcc5cda911e86a4` |
+| Command | `PYTEST_ADDOPTS=-rs ./scripts/check.sh --full` (runs, among other steps, `cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p no:cacheprovider`; `PYTEST_ADDOPTS=-rs` only adds the skip reasons to the summary) |
+| Result | exit 0; 5741 passed, 26 skipped, 0 failed, 0 errors |
+| Wall time | pytest 439.59 s (0:07:19); the whole `--full` run 7:23.64 (`time`: 213.81 s user, 62.77 s system) |
+| Machine | macOS (Darwin 25.5.0, arm64), Python 3.12.12, pytest 9.2.0, uv 0.9.18 |
+| Resolution | the root `uv.lock` (the member resolves there, not in its own lock) |
+| Failing or erroring tests | none |
+
+An earlier run of the same suite at the same tree, before the baseline file existed (the run that checked the step fails when the baseline line is missing), gave the same count: 5741 passed, 26 skipped in 438.04 s.
+
+## Skips and their reasons
+
+26 skipped (from the `-rs` summary below): the image test needs `SCAT_IMAGE_TEST=1` and a running docker (1); the menu-bar applet Stop path cannot run hermetically (1); an empty parameter set in `test_wp55_draw_sentences.py:101` (1); tests that skip by design for the old shape or disallowed modes (13 + 2 + 3 + 2 + 3 = 23). None is caused by byoo's tooling.
+
+## Resolved versions that differ from the member's own lock (for information)
+
+19 of the 70 packages in `packages/scat-tools/uv.lock` resolve differently in the root `uv.lock` (no test failed because of it): babel 2.18.0 to 2.19.0, backrefs 8.3.1 to 8.3.3, cryptography 50.0.2 to 51.0.1, fonttools 4.68.0 to 4.69.1, httpx 0.28.1 to 0.29.0, idna 3.20 to 3.22, markdown 3.11.3 to 3.11.4, mkdocs-material 9.8.2 to 9.8.3, platformdirs 4.14.8 to 4.16.0, pydantic-settings 2.16.3 to 2.16.4, pymdown-extensions 13.1.2 to 14.0.1, pyparsing 3.3.3 to 3.3.4, python-multipart 0.0.34 to 0.0.37, pyyaml 6.0.4 to 6.0.5, ruff 0.17.6 to 0.17.8, sse-starlette 3.7.1 to 4.0.1, starlette 1.10.0 to 1.11.2, urllib3 2.8.0 to 2.8.1, uvicorn 0.54.0 to 0.58.0. pydantic, rdflib, matplotlib and mcp resolve as in the member's lock.
+
+## Output
+
+The dot-progress rows of pytest (83 lines of `.` and `s` with a percentage) are omitted; everything else is as printed.
+
+```
+Sun Dec 20 08:37:34 EST 2026
+==> tests
+   Building byoo @ file:///Users/z/Documents/GitHub/byoo-wt/WP4-U1
+      Built byoo @ file:///Users/z/Documents/GitHub/byoo-wt/WP4-U1
+Uninstalled 1 package in 0.60ms
+Installed 1 package in 1ms
+============================= test session starts ==============================
+platform darwin -- Python 3.12.12, pytest-9.2.0, pluggy-1.7.0
+rootdir: /Users/z/Documents/GitHub/byoo-wt/WP4-U1
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 1 item
+
+tests/test_smoke.py .                                                    [100%]
+
+============================== 1 passed in 0.01s ===============================
+==> lint
+All checks passed!
+==> format
+39 files already formatted
+==> lock
+Resolved 71 packages in 5ms
+==> attribution
+==> scat-tools tests (packages/scat-tools, full suite)
+   Building scat-tools @ file:///Users/z/Documents/GitHub/byoo-wt/WP4-U1/packages/scat-tools
+      Built scat-tools @ file:///Users/z/Documents/GitHub/byoo-wt/WP4-U1/packages/scat-tools
+Uninstalled 1 package in 1ms
+Installed 1 package in 2ms
+
+R-5 on a generated vault of 500 pages (best of 3, whole call)
+  page             102.5 ms   limit 1000 ms
+  neighborhood     125.0 ms   limit 2000 ms
+  vault            149.9 ms   limit 5000 ms
+  problems in the neighborhood of concern-000 : 0
+rule ids in the catalogue: 31
+rule ids with a seeded-defect test: 31
+  SCAT-FM-PARSE                        5 test(s)
+  SCAT-FM-REQUIRED                    10 test(s)
+  SCAT-FM-TYPE                         9 test(s)
+  SCAT-FM-STATUS                       5 test(s)
+  SCAT-FM-CLAIMTYPE                   19 test(s)
+  SCAT-FM-KIND                         6 test(s)
+  SCAT-FM-SHAPE                        7 test(s)
+  SCAT-NAME                           10 test(s)
+  SCAT-FIELD                          17 test(s)
+  SCAT-ATTR-DISALLOWED                15 test(s)
+  SCAT-ATTR-LINK                      27 test(s)
+  SCAT-ATTR                           10 test(s)
+  SCAT-LINK-DANGLING-BODY             30 test(s)
+  SCAT-LINKPAGE                       13 test(s)
+  SCAT-BROADER                         8 test(s)
+  SCAT-CAP                            12 test(s)
+  SCAT-MODE-CONFIG                    13 test(s)
+  SCAT-CAP-CONFIG                     14 test(s)
+  SCAT-OLD-SHAPE                       6 test(s)
+  SCAT-NOEDGES                        14 test(s)
+  SCAT-UNCODED                        13 test(s)
+  SCAT-TABLE-HEADER                   36 test(s)
+  SCAT-TABLE-ROW                      21 test(s)
+  SCAT-TABLE-TYPE                     21 test(s)
+  SCAT-TABLE-LAYERS                   18 test(s)
+  SCAT-END-NOLINK                     27 test(s)
+  SCAT-END-NOPAGE                     18 test(s)
+  SCAT-END-NOTNODE                    12 test(s)
+  SCAT-LINK-NOTINTABLE                30 test(s)
+  SCAT-STATEMENT                      31 test(s)
+  SCAT-NARRATIVE-PARTS                 5 test(s)
+without a test: []
+harness: 31 of 31 rule ids validated; 697 problems validated; fix commands: 19 run, 4 parsed; closing guards: 31 rules, 697 problems, 943 options with edits, 12 named kind deviations
+=============================== warnings summary ===============================
+tests/contracts/test_wp47_consistency.py: 3 warnings
+tests/mcp_server/test_mcp_actants.py: 40 warnings
+tests/mcp_server/test_mcp_draw.py: 92 warnings
+tests/mcp_server/test_mcp_evidence.py: 7 warnings
+tests/mcp_server/test_mcp_gate.py: 8 warnings
+tests/mcp_server/test_mcp_node_page_body.py: 40 warnings
+tests/mcp_server/test_mcp_review.py: 10 warnings
+tests/mcp_server/test_mcp_synthesise_views.py: 8 warnings
+tests/mcp_server/test_mcp_tools.py: 84 warnings
+tests/test_wp23_attribution_view.py: 5 warnings
+tests/views/test_layered_parity.py: 7 warnings
+  /Users/z/.local/share/uv/python/cpython-3.12.12-macos-aarch64-none/lib/python3.12/contextlib.py:105: DeprecationWarning: Use `streamable_http_client` instead.
+    self.gen = func(*args, **kwds)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/deploy/test_image.py:69: set SCAT_IMAGE_TEST=1 (and SCAT_IMAGE) with a running docker to test the built image
+SKIPPED [1] tests/deploy/test_review_defects.py:258: The applet's Stop path cannot run hermetically: it needs a window server and puts a status item in the real menu bar (no existing test starts the applet; test_menubar.py drives the launcher only). Its text is checked above.
+SKIPPED [1] tests/docs/test_wp55_draw_sentences.py:101: got empty parameter set for (key)
+SKIPPED [13] tests/test_stakeholder_guard.py:88: names the old shape on purpose
+SKIPPED [2] tests/views/test_evidence_attribution.py:161: a required-mode narrative that names no one is an error, and a view refuses on it
+SKIPPED [3] tests/views/test_evidence_attribution.py:174: a disallowed-mode narrative cannot name a contributor
+SKIPPED [2] tests/views/test_review_attribution.py:76: a required-mode narrative that names no one is an error
+SKIPPED [3] tests/views/test_review_attribution.py:87: a disallowed-mode narrative cannot name a contributor
+5741 passed, 26 skipped, 304 warnings in 439.59s (0:07:19)
+scat-tools passed count 5741 equals the baseline
+==> scat-tools lint (member configuration)
+All checks passed!
+==> scat-tools format (member configuration)
+260 files already formatted
+check passed
+PYTEST_ADDOPTS=-rs ./scripts/check.sh --full  213.81s user 62.77s system 62% cpu 7:23.64 total
+EXIT 0
+Sun Dec 20 08:44:57 EST 2026
+```

@@ -1,0 +1,15 @@
+filters:
+  and:
+    - note.type == "concern"
+    - '!file.inFolder("templates")'
+views:
+  - type: table
+    name: Concerns
+    order:
+      - file.name
+      - title
+      - status
+      - description
+    sort:
+      - property: file.name
+        direction: ASC
