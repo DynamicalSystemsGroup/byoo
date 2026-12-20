@@ -50,3 +50,15 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5b-U5 | Python developer | WP5b-U5 | merged | | guidance and role-voice split |
 | WP5b-U6 | systems analyst | WP5b-U6 | merged | | status-reader locator (ACE ran review and gate) |
 | WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
+| WP5c | ACE (PM: PM4 session) | dev | active | U3, U9, U4 to U6, U10, U11, U12, U13 | coupling, tiers, assembly, test pairings, R-11 checks |
+| WP5c-U0 | systems analyst / test engineer | WP5c-U0 | merged | | build map, golden captures |
+| WP5c-U1 | Python developer | WP5c-U1 | review | ACE's review and gate | tiers, waivers, ledger interface |
+| WP5c-U2 | Python developer | WP5c-U2 | review | ACE's review and gate | coupling form, evaluator |
+| WP5c-U7 | Python developer | WP5c-U7 | review | ACE's review and gate | completeness checkers |
+| WP5c-U8 | Python developer | WP5c-U8 | review | ACE's review and gate | assembly reason type, check 2 |
+| WP5c-U12 | test engineer | WP5c-U12 | active | | R-11 independence checks (R-28, R-29) |
+| WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
+| WP5d-U0 | technical writer | WP5d-U0 | review | ACE's review and gate | five glossary terms |
+| WP5d-U1 | prototype engineer | WP5d-U1 | active | uncommitted at 16:57; agent of an earlier PM still running | end-to-end prototype, readout |
+| WP5d-U2 | Python developer | WP5d-U2 | review | fresh reviewer (dispatched 16:58) | deterministic export |
+| WP5e | ACE (PM: PM4 session) | dev | todo | WP5c-U2 on dev | declared rule form, real-loader differential |
