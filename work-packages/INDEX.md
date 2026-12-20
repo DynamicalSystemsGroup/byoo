@@ -11,3 +11,4 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 2 | Trade studies TS-1 to TS-4 | accepted by the ACE 2026-12-20; TS-1 decided; D-6 decision in WP2b | a718d77 | a1469a3a | `WP2-scope-of-work.md`, `WP2-decisions.md`, `WP2-review.md`; `docs/trade-studies/` |
 | 3 | The contracts, logical (D-2; D-7 logical part) | accepted by the ACE 2026-12-20 | a718d77 | a1469a3a | `WP3-scope-of-work.md`, `WP3-decisions.md`, `WP3-review.md`; `docs/contracts/`, `docs/architecture/logical.md` |
 | 4 | SCAT brought in | accepted by the ACE 2026-12-20 | a718d77 | a1469a3a | `WP4-scope-of-work.md`, `WP4-decisions.md`, `WP4-review.md`; `packages/scat-tools/`, `baselines/scat-tools.md` |
+| 2b | Converter spike for D-6 | accepted by the ACE 2026-12-20; D-6 decided by the chief engineer (iv-a) | 1a4eecc1 | 883caa8c | `WP2b-scope-of-work.md`, `WP2b-decisions.md`, `WP2b-review.md`; `docs/d6-converter-readout.md`, `spikes/wp2b/` |
