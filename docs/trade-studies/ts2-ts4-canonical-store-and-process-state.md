@@ -46,7 +46,7 @@ Thresholds (WP2 default 8, the ACE's to change): a release within 12 months, a c
 
 | Alternative | Released | Maintained | Licensed | User base | Accessed | Install |
 |---|---|---|---|---|---|---|
-| A | FAILS: no release and no PyPI package (404); one tag v0.1.0; version 0.2.0.dev0 | last commit 2026-12-01; most recent issue 38 updated 2026-12-07 | FAILS: no licence file; the GitHub licence endpoint returns 404 | FAILS: no stars, no forks, no adopter beyond us | 2026-12-20 | n/a |
+| A | FAILS: no release and no PyPI package (404); one tag v0.1.0; version 0.2.0.dev0 | last push 2026-12-07 (pushed_at); latest commit on the default branch 2026-12-01; most recent issue 38 updated 2026-12-07 | FAILS: no licence file; the GitHub licence endpoint returns 404 | FAILS: no stars, no forks, no adopter beyond us | 2026-12-20 | n/a |
 | B | FAILS for ant-rdf: no release, no tag, no PyPI package (404), version 0.1.0; rdflib 7.6.0 released 2026-02-13, five releases between 2025-09-19 and that date | last commit 2026-09-16 (ant-rdf); rdflib commit 2026-12-20 | code Apache-2.0, ontology CC0, docs CC-BY (three licence files); rdflib BSD-3-Clause; both permit a public repository | FAILS for ant-rdf: 3 stars, 2 forks, one author; rdflib 20,283,029 downloads in the last month | 2026-12-20 | `uv run --with rdflib==7.6.0 python -c "import rdflib"` |
 | C | pyoxigraph 0.5.14 on 2026-12-09, 58 releases, last five 2026-08-30 to 2026-12-09 (pre-1.0) | last commit 2026-12-19; most recent issue 2133 updated 2026-12-19 | MIT or Apache-2.0, permits a public repository | 2,126 stars; 1,364,534 downloads in the last month; named sponsors including Zazuko and Field 33; third-party oxrdflib 0.5.0 (BSD-3) | 2026-12-20 | `uv run --with pyoxigraph==0.5.14 python -c "import pyoxigraph"` |
 | D | eventsourcing 9.5.10 on 2026-12-11, 165 releases, last five 2026-12-09 to 2026-12-17; a 10.0.0b3 pre-release is also out | last commit 2026-12-17; most recent issue 318 updated 2026-12-17 | BSD-3-Clause, permits a public repository | 1,694 stars; 166,187 downloads in the last month; third-party extension packages for Django, SQLAlchemy and DynamoDB | 2026-12-20 | `uv run --with eventsourcing==9.5.10 python -c "import eventsourcing"` |
@@ -66,13 +66,16 @@ Revisit these if the ACE wants history of the store itself (TerminusDB, Dolt) an
 
 ### Spike: two clones moving a stage (R-10)
 
-Evidence missing for D5 and for three cells of TS-2 was how git behaves when two clones each move a stage, for each way of holding process state, and whether SSH-signed commits attribute a write. One measurement, standard library and the real git and `ssh-keygen` on this machine, no installed package. Command: `uv run python docs/trade-studies/spikes/ts2-ts4/two_clones.py`. Output, quoted:
+Evidence missing for D5 and for several cells of TS-2 was how git behaves when two clones each move a stage, for each way of holding process state, and whether SSH-signed commits attribute a write. One measurement, standard library and the real git and `ssh-keygen` on this machine, no installed package. Command: `uv run python docs/trade-studies/spikes/ts2-ts4/two_clones.py`. Output, quoted:
 
 ```
 stage held in one state file (a field or a separate file), different stages: merge conflict, a person must resolve
 stage held in one state file (a field or a separate file), same stage, different signer: merge conflict, a person must resolve
 stage held in one state file (a field or a separate file), same stage, same signer: merged clean
 one sorted triples file, one clone moves the stage and the other adds an unrelated record sorted next to it: merged clean
+one sorted triples file, both clones change the same stage triple to different values: merge conflict, a person must resolve
+status held as a field of each page, both clones set a status on different pages: merged clean
+status held as a field of each page, both clones set a status on the same page: merge conflict, a person must resolve
 one event per file, named by event, both clones move the stage from the same stage: merged clean; the projection then reads 3 events and finds 1 fork(s) (code against check)
 one append-only log file, both clones append an event: merge conflict, a person must resolve
 a binary store file (a quad store's data directory is of this kind), both clones change it: merge conflict, a person must resolve
@@ -81,7 +84,7 @@ SSH-signed commit by a key not in the allowed-signers file: does not verify
 unsigned commit: does not verify
 ```
 
-Reading it: a state file turns two competing moves into a loud conflict, which is a safe failure. Event files merge clean and leave a fork that only a check on the projection can see, so that check is a requirement of any event design. A binary store cannot be merged by git at all. Signed commits attribute and verify, but they attest a commit, not one move. The measurement does not say how any alternative performs; it covers only the merge and signature properties.
+Reading it: a state file, a sorted triples file and a status field on one page each turn two competing moves of the same value into a loud conflict, which is a safe failure; moves on different pages, or changes in hunks that do not touch, merge clean. Event files merge clean and leave a fork that only a check on the projection can see, so that check is a requirement of any event design. A binary store cannot be merged by git at all. Signed commits attribute and verify, but they attest a commit, not one move. It measures only git's merge and signature behaviour on small files; it says nothing about how any alternative performs, and an append-only record per move in B was measured only in its event-file form.
 
 ## Alternatives
 
@@ -123,7 +126,7 @@ The four seeds are kept. They are scored as the primary home of the current proc
 | Alternative | Where stage, statuses and signatures live | Attributable writes (review K5) | Two clones moving a stage (spike) |
 |---|---|---|---|
 | A | Stage in `lifecycle.toml`; statuses in page frontmatter; a signature is the `set_by` value | Commit authorship and `attributed_to` on narratives; a hand edit leaves no event | One state file: a conflict unless both moves are identical |
-| B | No stage in ant-rdf; waivers as records in files per date and target; statuses are domain (G-9); a stage and signatures would be new process records in a graph or file of their own | Commit authorship and `waivedBy`; CLI is the only writer | A sorted file merges clean unless the hunks touch; two moves of one triple conflict |
+| B | No stage in ant-rdf; waivers as records in files per date and target; statuses are domain (G-9); a stage and signatures would be new process records in a graph or file of their own | Commit authorship and `waivedBy`; CLI is the only writer | A sorted file merges clean unless the hunks touch; two moves of one triple conflict (spike); moves written as appended records merge clean and leave a fork |
 | C | A graph of its own for X_P | None in the store; needs a log or commit authorship | Binary store: cannot be merged, one clone wins by hand |
 | D | Events StageMoved, StatusSet, Signed in the log | Every write is an event with actor and position | The SQLite recorder is a binary file, so two clones cannot merge it (spike); the log would need an export to files |
 | E | Event files | One signed file per write | Merges clean, leaves a fork a check must flag |
@@ -188,9 +191,9 @@ Scores are integers 1 to 5, higher better, each with its reason, produced by `ts
 |---|---|---|---|---|---|
 | D1 Independence of the process factor X_P | 0.180 | 5: stage, statuses and signatures sit in their own file, a factor apart from every domain record | 1: status sits in the domain record, which is the mixing of X_D and X_P that OD-8 undoes (X-38) | 4: process records in a graph or file of their own, so the factors stay apart if the pairing keeps them so | 4: state lives outside the data in commits and tags, so the factors cannot mix |
 | D2 Fit to SCAT behaviour | 0.140 | 3: stage is already a separate file in SCAT, but page statuses would leave their pages, a migration | 4: it is how SCAT keeps statuses; the stage would need a project record instead of lifecycle.toml | 3: the stage and statuses become records, and the oracle's behaviour is reproducible after a migration | 2: SCAT reads the stage from a file on each call; reading history on each call is a different mechanism |
-| D3 Fit to ANT needs | 0.140 | 3: waivers and confirmations fit as entries, but an append-only file per date and target is what ANT does and that is a record | 2: a waiver as a field of the finding's target is overwritable, not append-only, and mixes the factors | 5: it is ANT's own form: a waiver is an append-only record with its author, justification and expiry | 3: who confirmed is in history, but a waiver the engine must read is not a commit |
+| D3 Fit to ANT needs | 0.140 | 2: an overwritten file cannot hold append-only waivers; making it append-only turns it into the process records of R | 2: a waiver as a field of the finding's target is overwritable, not append-only, and mixes the factors | 5: it is ANT's own form: a waiver is an append-only record with its author, justification and expiry | 3: who confirmed is in history, but a waiver the engine must read is not a commit |
 | D4 Attributable writes and signatures | 0.160 | 2: one set_by value is overwritten at each move, so the trail is only in history | 2: a status field holds a value, not who set it or why, so history must carry attribution | 4: each move is a record naming actor, time and reason, but a signature needs more than a name | 4: an SSH-signed commit by a listed key verifies and others do not (spike), but it attests a commit, not a move |
-| D5 Two clones moving a stage | 0.120 | 3: the spike shows a loud merge conflict when both clones move the stage, which a person resolves | 3: two clones changing the same page conflict loudly; changes to different pages merge clean | 3: either a conflict on the stage triple, or a clean merge with a fork that a check must detect (spike) | 2: git merges two divergent commits without knowing they are two moves from one stage |
+| D5 Two clones moving a stage | 0.120 | 4: the spike shows a loud merge conflict when both clones move the stage, which a person resolves: a safe failure | 4: the spike shows the same page conflicts loudly and different pages merge clean, a safe failure | 3: moves written as append-only records merge clean and leave a fork that a check must detect (spike); a rewritten triple would conflict loudly | 2: git merges two divergent commits without knowing they are two moves from one stage, so the fork is silent |
 | D6 Reuse and stability | 0.080 | 4: TOML or Turtle with the standard library, and SCAT's lifecycle.toml is the worked example | 4: nothing new: frontmatter or Turtle fields that exist today | 3: needs our process record types on top of the store the study chose | 5: git is released, licensed, maintained and ubiquitous, and signing is documented |
 | D7 Reversibility | 0.080 | 4: a small file, so moving its content elsewhere is cheap | 2: status is spread over every record, so moving it out means rewriting all of them | 3: records are data in the store, so they move with it, but the vocabulary is ours | 2: state derived from history cannot be rewritten without rewriting history |
 | D8 Readability for a coupling check | 0.100 | 3: the coupling check reads two sources, records and the process file, behind one interface | 5: a coupling check reads the status beside the fields it governs, in one source | 3: a join across the process records and the domain records, in one store but two graphs | 1: a check would walk history to learn a status |
@@ -215,8 +218,8 @@ Scores are integers 1 to 5, higher better, each with its reason, produced by `ts
 <!-- ts4-result:begin -->
 | Alternative | Weighted score | Rank |
 |---|---|---|
-| P Separate file | 3.36 | 2 |
-| Q Fields in the record | 2.68 | 4 |
+| P Separate file | 3.34 | 2 |
+| Q Fields in the record | 2.80 | 4 |
 | **R Records in the store** | **3.62** | 1 |
 | S Version-control history | 2.96 | 3 |
 <!-- ts4-result:end -->
@@ -260,37 +263,37 @@ Winner at the base weights: R Records in the store.
 
 One weight at a time (the weight of one criterion from 0.00 to 0.80 in steps of 0.001, the others rescaled in proportion); the winner from each weight on:
 
-- D1 Independence of the process factor X_P: 0.00 R; 0.35 P
-- D2 Fit to SCAT behaviour: 0.00 R; 0.56 Q
-- D3 Fit to ANT needs: 0.00 P; 0.01 R
-- D4 Attributable writes and signatures: 0.00 P; 0.04 R
-- D5 Two clones moving a stage: 0.00 R
-- D6 Reuse and stability: 0.00 R; 0.27 P; 0.34 S
-- D7 Reversibility: 0.00 R; 0.27 P
-- D8 Readability for a coupling check: 0.00 R; 0.39 Q
+- D1 Independence of the process factor X_P: 0.00 R; 0.36 P
+- D2 Fit to SCAT behaviour: 0.00 R; 0.53 Q
+- D3 Fit to ANT needs: 0.00 P; 0.05 R
+- D4 Attributable writes and signatures: 0.00 P; 0.02 R
+- D5 Two clones moving a stage: 0.00 R; 0.31 P
+- D6 Reuse and stability: 0.00 R; 0.28 P; 0.33 S
+- D7 Reversibility: 0.00 R; 0.28 P
+- D8 Readability for a coupling check: 0.00 R; 0.36 Q
 
-Random weights (Dirichlet(1), 50000 draws, seed 0): P 33.0%; Q 11.4%; R 52.1%; S 3.6%.
-Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): P 24.1%; Q 0.4%; R 72.0%; S 3.5%.
-Both perturbed (50000 draws, seed 2): P 33.2%; Q 12.1%; R 47.3%; S 7.5%.
+Random weights (Dirichlet(1), 50000 draws, seed 0): P 34.2%; Q 14.9%; R 47.6%; S 3.4%.
+Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): P 22.2%; Q 1.1%; R 73.1%; S 3.6%.
+Both perturbed (50000 draws, seed 2): P 32.6%; Q 15.8%; R 44.6%; S 7.0%.
 
 Most uncertain cell (R Records in the store on D5 Two clones moving a stage), varied over 2 to 4:
 
 | Score | P Separate file | Q Fields in the record | R Records in the store | S Version-control history | Winner |
 |---|---|---|---|---|---|
-| 2 | 3.36 | 2.68 | 3.50 | 2.96 | R |
-| 3 | 3.36 | 2.68 | 3.62 | 2.96 | R |
-| 4 | 3.36 | 2.68 | 3.74 | 2.96 | R |
+| 2 | 3.34 | 2.80 | 3.50 | 2.96 | R |
+| 3 | 3.34 | 2.80 | 3.62 | 2.96 | R |
+| 4 | 3.34 | 2.80 | 3.74 | 2.96 | R |
 <!-- ts4-robustness:end -->
 
 ### TS-4 under each runner-up TS-2 alternative
 
 <!-- ts4-conditional:begin -->
-Under TS-2 alternative E the cells that change are: R on D4 to 5; R on D5 to 4. Totals: P 3.36, Q 2.68, R 3.90, S 2.96. Winner: R Records in the store.
+Under TS-2 alternative E the cells that change are: R on D4 to 5. Totals: P 3.34, Q 2.80, R 3.78, S 2.96. Winner: R Records in the store.
 
-Under TS-2 alternative C the cells that change are: R on D5 to 1; R on D8 to 4; R on D7 to 2; P on D8 to 2; P on D5 to 4. Totals: P 3.38, Q 2.68, R 3.40, S 2.96. Winner: R Records in the store.
+Under TS-2 alternative C the cells that change are: R on D5 to 1; R on D8 to 4; R on D7 to 2; P on D8 to 2. Totals: P 3.24, Q 2.80, R 3.40, S 2.96. Winner: R Records in the store.
 <!-- ts4-conditional:end -->
 
-Robustness verdict: TS-2 is not robust: B leads at the base weights (3.58 against 3.36 for E) but wins only 43.6% of random-weight draws and 35.5% of draws with both perturbed; a weight above 0.31 on C1 or 0.29 on C5 puts A first, above 0.31 on C2, 0.30 on C3 or 0.25 on C6 puts C first, and above 0.21 on C8 puts E first, while the most uncertain cell (B on C2, 3 to 5) does not flip it. TS-4 is robust to its uncertain cell and R leads under all three TS-2 conditions, but under C by only 0.02 over P.
+Robustness verdict: TS-2 is not robust: B leads at the base weights (3.58 against 3.36 for E) but wins only 43.6% of random-weight draws and 35.5% of draws with both perturbed; a weight above 0.31 on C1 or 0.29 on C5 puts A first, above 0.31 on C2, 0.30 on C3 or 0.25 on C6 puts C first, and above 0.21 on C8 puts E first, while the most uncertain cell (B on C2, 3 to 5) does not flip it. TS-4 is robust to its uncertain cell (R on D5, 2 to 4) and R leads under both runner-up TS-2 conditions (3.78 under E, 3.40 under C against 3.24 for P), but only 47.6% of random-weight draws, and a weight above 0.31 on D5, 0.36 on D1 or 0.28 on D6 or D7 puts P first.
 
 ## Assumptions about the other studies
 
@@ -321,8 +324,8 @@ This is a recommendation, not a decision: the ACE decides, and records the decis
 
 | Alternative | Outcome | Why | Revisit trigger |
 |---|---|---|---|
-| P | not recommended | scores 3.36, second: independent and merges loudly, but it carries no per-move record; under C it trails R by 0.02 only | the TS-2 decision is C, or ant-rdf's process records are not adopted |
-| Q | not recommended | scores 2.68: it is SCAT's present mixing of the factors, which the ACE's OD-8 mandate undoes (X-38) | reading status from a separate process source makes the SCAT done check differ from SCAT's output on any regression fixture |
+| P | not recommended | scores 3.34, second: independent, and two moves conflict loudly (a safe failure), but an overwritten file cannot hold append-only waivers or a record per move; it leads if the weight of D5 passes 0.31, and under C it trails R by 0.16 | the weight of D5 is set above 0.31, or ANT's waivers are dropped from the mission |
+| Q | not recommended | scores 2.80: it is SCAT's present mixing of the factors, which the ACE's OD-8 mandate undoes (X-38) | the ACE amends OD-8 to allow status in the record, or a SCAT regression test fails only when status is read from a source apart from the record |
 | R | recommended | scores 3.62: process records in a graph or file of their own, append-only and attributable, as ANT already writes waivers; it keeps the factors separate and the coupling check reads them through one interface | two clones moving a stage produce a fork a check cannot detect, or a process record is edited rather than appended |
 | S | not recommended | scores 2.96: signed commits attribute a commit and verify, but a check cannot read a status from history | the base holds only X_P and no store, or git's signing is withdrawn from the hosting |
 
@@ -336,6 +339,7 @@ This is a recommendation, not a decision: the ACE decides, and records the decis
 | Sections, alternatives, stability, criteria, evidence ids, scores, robustness, recommendation, sources, D-6 content | `uv run python docs/trade-studies/check_studies.py --root docs/trade-studies` | pass for this study |
 | Spike reproduces the quoted output | `uv run python docs/trade-studies/spikes/ts2-ts4/two_clones.py` | pass |
 | Lint | `uv run ruff check .` and `uv run ruff format --check .` | pass |
+| Index `README.md` (R-13) | `check_studies.py` | pending: the index is U4b's file and does not exist yet, so the checker reports R-13 until it lands |
 
 ## Sources
 

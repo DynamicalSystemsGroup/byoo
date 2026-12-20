@@ -247,13 +247,13 @@ TS4 = tradelib.make_study(
                 "stage is already a separate file in SCAT, but page statuses would leave their pages, a migration",
             ),
             (
-                3,
-                "waivers and confirmations fit as entries, but an append-only file per date and target is what ANT does and that is a record",
+                2,
+                "an overwritten file cannot hold append-only waivers; making it append-only turns it into the process records of R",
             ),
             (2, "one set_by value is overwritten at each move, so the trail is only in history"),
             (
-                3,
-                "the spike shows a loud merge conflict when both clones move the stage, which a person resolves",
+                4,
+                "the spike shows a loud merge conflict when both clones move the stage, which a person resolves: a safe failure",
             ),
             (
                 4,
@@ -283,8 +283,8 @@ TS4 = tradelib.make_study(
                 "a status field holds a value, not who set it or why, so history must carry attribution",
             ),
             (
-                3,
-                "two clones changing the same page conflict loudly; changes to different pages merge clean",
+                4,
+                "the spike shows the same page conflicts loudly and different pages merge clean, a safe failure",
             ),
             (4, "nothing new: frontmatter or Turtle fields that exist today"),
             (2, "status is spread over every record, so moving it out means rewriting all of them"),
@@ -309,7 +309,7 @@ TS4 = tradelib.make_study(
             ),
             (
                 3,
-                "either a conflict on the stage triple, or a clean merge with a fork that a check must detect (spike)",
+                "moves written as append-only records merge clean and leave a fork that a check must detect (spike); a rewritten triple would conflict loudly",
             ),
             (3, "needs our process record types on top of the store the study chose"),
             (3, "records are data in the store, so they move with it, but the vocabulary is ours"),
@@ -331,7 +331,7 @@ TS4 = tradelib.make_study(
             ),
             (
                 2,
-                "git merges two divergent commits without knowing they are two moves from one stage",
+                "git merges two divergent commits without knowing they are two moves from one stage, so the fork is silent",
             ),
             (5, "git is released, licensed, maintained and ubiquitous, and signing is documented"),
             (2, "state derived from history cannot be rewritten without rewriting history"),
@@ -350,12 +350,6 @@ TS4_CONDITIONAL = {
             5,
             "each move is an event file naming actor, time and reason, signable in git",
         ),
-        (
-            "R",
-            "D5",
-            4,
-            "event files never conflict as text, and the projection detects a fork (spike)",
-        ),
     ],
     "C": [
         (
@@ -372,12 +366,6 @@ TS4_CONDITIONAL = {
             "process records would sit in an engine directory, so leaving costs a dump and a load",
         ),
         ("P", "D8", 2, "one source is a store and the other a file, joined in code"),
-        (
-            "P",
-            "D5",
-            4,
-            "a small text file beside the store merges and conflicts as text, which the store cannot",
-        ),
     ],
 }
 

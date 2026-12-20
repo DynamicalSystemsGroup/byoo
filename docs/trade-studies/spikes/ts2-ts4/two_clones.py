@@ -137,6 +137,34 @@ def projection_forks(events):
     return forks
 
 
+def scenario_same_triple_and_fields():
+    start = (
+        '<p/project> <p/stage> "read" .\n'
+        '<p/project> <p/stageSetBy> "alice" .\n'
+        '<p/waiver/1> <p/waivedBy> "alice" .\n'
+    )
+    x, y = setup("same-triple", {"process.nt": start})
+    edit(x, "process.nt", start.replace('"read"', '"code"'), "alice", "x moves stage")
+    edit(y, "process.nt", start.replace('"read"', '"check"'), "bob", "y moves stage")
+    out = [
+        "one sorted triples file, both clones change the same stage triple to different values: "
+        + ("merged clean" if merge_outcome(x, y) else "merge conflict, a person must resolve")
+    ]
+    pages = {
+        "pages/a.md": "---\nstatus: stub\n---\nbody a\n",
+        "pages/b.md": "---\nstatus: stub\n---\nbody b\n",
+    }
+    for label, xp, yp in (("different pages", "a", "b"), ("the same page", "a", "a")):
+        x, y = setup("fields-" + label.replace(" ", "-"), pages)
+        edit(x, f"pages/{xp}.md", f"---\nstatus: draft\n---\nbody {xp}\n", "alice", "x sets")
+        edit(y, f"pages/{yp}.md", f"---\nstatus: done\n---\nbody {yp}\n", "bob", "y sets")
+        out.append(
+            f"status held as a field of each page, both clones set a status on {label}: "
+            + ("merged clean" if merge_outcome(x, y) else "merge conflict, a person must resolve")
+        )
+    return out
+
+
 def scenario_event_files():
     ev0 = {"from": "none", "to": "read", "actor": "alice"}
     x, y = setup("events-files", {"log/0001-start.json": json.dumps(ev0)})
@@ -249,6 +277,7 @@ def main():
         for fn in (
             scenario_state_file,
             scenario_turtle_neighbours,
+            scenario_same_triple_and_fields,
             scenario_event_files,
             scenario_event_single_log,
             scenario_binary_store,
