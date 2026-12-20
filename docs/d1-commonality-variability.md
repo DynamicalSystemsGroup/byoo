@@ -9,7 +9,7 @@
 
 **Citation form.** Ids are the row ids of the parts: `C-` core modules, `K-` checks, `O-` ops and mcp_server, `T-` TBox and lifecycle contracts, `X-` coupling, `P-` policy, `G-` ANT gaps, `AC-` amendment candidates, `TS-` trade-study candidates. `scat:<path>:<lines>` is scat-tools at `ae1ba7d`; `ant:<path>:<lines>` is ant-rdf at `d71b34e`; `byoo:<path>` is this repository. "Mission R-n" is `MISSION.md`; unprefixed R-n are WP1's. Terms follow `glossary.yaml`.
 
-**The classification and inventory tables.** `docs/d1-classification.csv`, `docs/d1-coupling-policy.csv` and `docs/d1-gaps.csv` are assembled from the parts by `docs/d1-checks/assemble.py`, which is being written by another unit (WP1-U7) and was not available when this record was written. This record cites the parts' ids; the assembled files are expected to carry the same ids. Whether they do is checked by U7's scripts, not here (item 12.14).
+**The classification and inventory tables.** `docs/d1-classification.csv`, `docs/d1-coupling-policy.csv` and `docs/d1-gaps.csv` are assembled from the parts by `docs/d1-checks/assemble.py` (written by WP1-U7). This record cites the parts' ids, and the assembled files carry the same ids (check results in 12.14). To re-run every check: `docs/d1-checks/run_all.sh` from the repository root.
 
 ## 1. Summary
 
@@ -76,7 +76,7 @@ Prior art repositories are outside the pinned references and are cited as `<repo
 
 **Classes.** `mechanism`: what the base would provide whatever the content. `domain`: content of a domain ontology (state-space vocabulary: types, fields, edges, constraints, templates, guidance, rules). `process`: content of a process ontology (stages, transitions, statuses, roles, permissions: policy). `mixed`: a row that holds more than one, with the split named in `reason` by line range. The unit is the module, the TBox class or property, the lifecycle stage and transition; inside a `mixed` module, the function or line range.
 
-**What the check scripts were not able to confirm** here: the term-coverage check of R-3 (string-literal hits against the table) and the path and line resolution of R-4 over every row are U7's scripts. This record relies on the parts' own checks, reported in each unit's report, and says so where it matters.
+**Re-running the checks.** `docs/d1-checks/run_all.sh` assembles the three CSVs from the parts and runs the checks of R-1 to R-8 and R-12 (see `docs/d1-checks/README.md`). Its result is in 12.14.
 
 ## 3. SCAT classification findings by area
 
@@ -356,6 +356,7 @@ Found when this record was first written, fixed in the parts afterwards (merged 
 | Derived edge status absent from the coupling inventory (was 12.4) | Row `X-42` added (`graph.py:543-551`, X_P -> X_D); coupling rows now 42 |
 | `contracts/examples/README.md` had no row (was 12.6) | Row `T-206` added; examples now 20 rows; classification total 518 |
 | Direction convention not stated | Stated in `coupling-policy.md` (item 12.5 stays open for the stray labels) |
+| Direction labels on `T-001`, `T-023`, `T-040`, `T-050`, `T-167` (was 12.5) | Now X_P -> X_D; the prose of `notes-checks.md` and of row `K-055` still says X_D to X_P (not a direction field) |
 | Count of `"done"` literals | Stated as 23 nodes on 22 distinct lines (an AST count; the earlier "22 lines" is the same set) |
 
 ### 12.1 Unknown verdict
@@ -392,7 +393,7 @@ Resolved during execution; see 12.0.
 
 ### 12.5 Direction labels
 
-`X-` rows use "X_P -> X_D" for `requiredFrom` and severity-by-status, and `coupling-policy.md` now states the convention (X_P -> X_D: process state constrains or determines domain records). Five `T-` rows (`T-001`, `T-023`, `T-040`, `T-050`, `T-167`) and one line of `notes-checks.md` still call the same coupling "X_D to X_P" or "X_D-X_P". Section 4 uses the stated convention. **What would settle it:** correcting those labels in the parts, or a direction column in the assembled table.
+Resolved during execution; see 12.0. Remaining wording only: `notes-checks.md` (a notes file, not a row) and the prose of row `K-055` still say "X_D to X_P"; no direction field is affected.
 
 ### 12.6 `README.md` of the examples
 
@@ -426,10 +427,27 @@ Q1 to Q6 rest in part on the survey alone (CAIE, dsg-governed-system) and `gds-c
 
 G-13 is "not needed by ANT", but AC-8 (atomic apply) is proposed from the base's own rule that an admissible action keeps the model in the state space or is refused (mission R-3 and Purpose). The verdict is about ANT; the candidate is about the base. Not a conflict, but the breakdown should not read G-13 as dropping atomicity.
 
-### 12.14 The assembled files
+### 12.14 The assembled files and the check scripts
 
-`docs/d1-classification.csv`, `docs/d1-coupling-policy.csv` and `docs/d1-gaps.csv` are assembled by U7's `docs/d1-checks/assemble.py`. This record cites part ids. If the assembler renumbers rows, the cites here must be reconciled. Every classification row has `ref_hash` `ae1ba7d`; `gaps.csv` has no `ref_hash` column, and its cells carry `ant:` and `scat:` prefixes instead.
+`docs/d1-classification.csv`, `docs/d1-coupling-policy.csv` and `docs/d1-gaps.csv` are assembled from the parts by `docs/d1-checks/assemble.py`. Ids are carried over unchanged. Section 1 counts were recomputed from the parts after the last change and did not move (518 classification rows; 42 coupling; 54 policy).
 
-### 12.15 Per the scope, what is left to the check scripts
+`docs/d1-checks/run_all.sh`, run at the time of this edit, printed:
 
-R-2 (every module has a row), R-3 (term coverage), R-4 (paths and lines resolve) and R-12 (ids resolve) are U7's scripts. This record's id check is a separate grep, reported with the unit.
+```
+PASS  assemble
+PASS  schema
+PASS  coverage
+PASS  terms
+PASS  resolve
+PASS  coupling
+PASS  policy
+PASS  gaps
+PASS  gap-refs
+PASS  breakdown
+```
+
+These cover R-1 to R-8 and R-12 (module coverage, term literals, path and line resolution, coupling and policy inventories, gap evidence, ids). The record's own id check (every C-, K-, O-, T-, X-, P-, G-, AC-, TS- id exists in the parts) is a separate script, reported with the unit.
+
+### 12.15 What the scripts do not cover
+
+R-9 (inputs), R-10 (`MISSION.md` unchanged), R-11 and R-13 are inspection items, not scripted here.
