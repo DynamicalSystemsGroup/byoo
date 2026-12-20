@@ -1,6 +1,6 @@
-Passed: 5741
+Passed: 5745
 Skipped: 26
-Total: 5767
+Total: 5771
 Environment-skips: 7
 Failed: 0
 
@@ -147,3 +147,7 @@ PYTEST_ADDOPTS=-rs ./scripts/check.sh --full  213.81s user 62.77s system 62% cpu
 EXIT 0
 Sun Dec 20 08:44:57 EST 2026
 ```
+
+## Sun 20 Dec 2026, WP5a-U2: +4 guard cases for new files
+
+WP5a-U2 adds four files under `packages/scat-tools/src/scat_tools/process/`: `__init__.py`, `instance.py`, `port.py` and `readers.py`. `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains four passing cases (one per file). `Passed:` goes from 5741 to 5745 and `Total:` from 5767 to 5771 (5745 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost, changed or turned into a skip. This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12). The record above stays as the run at `ae1ba7d`.
