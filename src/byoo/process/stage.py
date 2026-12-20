@@ -1,0 +1,150 @@
+"""The stage engine (PC-7 to PC-12, PC-21): read the stage, list exits, move it only by a listed transition.
+
+The base owns reading and moving the stage (C-3). It reaches the stage only through the state port. A
+move is made by a listed transition; any other is refused with a typed refusal that names the move. A
+detect predicate advises and never moves (PC-9, C-9): `advise` writes nothing, and a failed detect does
+not stop a move. The decider is enforced when the engine is built to enforce it, and only recorded as
+claimed otherwise (PC-12); a machine role never decides a person predicate (PC-10, PC-21).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any
+
+from byoo.process.detect import Advice, DetectRegistry
+from byoo.process.ontology import PredicateKind, ProcessOntology, RoleKind, Transition
+from byoo.process.port import StatePort
+from byoo.process.refusal import Refusal, RefusalKind
+
+ANY = "*"
+"""A transition's target that stands for every declared stage (PC-8: a start from the unrecorded stage)."""
+
+
+class MoveCause(StrEnum):
+    """Why an undeclared move is undeclared, for a pairing's wording."""
+
+    NOT_A_STAGE = "not-a-stage"
+    ALREADY_THERE = "already-there"
+    NO_TRANSITION = "no-transition"
+
+
+@dataclass(frozen=True)
+class MovePlan:
+    """A move that can be made: the listed transition, the stage it leaves and the one it enters."""
+
+    transition: Transition
+    from_: str
+    to: str
+
+
+@dataclass(frozen=True)
+class Moved:
+    """A move made. `decider` is the transition's decider; `decider_checked` says whether it was enforced
+    (True) or only claimed (False). `advice` is the detect's answer when the predicate is a detect."""
+
+    transition: Transition
+    from_: str
+    to: str
+    decider: str
+    decider_checked: bool
+    advice: Advice | None
+
+
+class StageEngine:
+    """Reads and moves the stage of one process state, under one process ontology."""
+
+    def __init__(
+        self,
+        ontology: ProcessOntology,
+        port: StatePort,
+        registry: DetectRegistry | None = None,
+        *,
+        enforce_deciders: bool = False,
+    ):
+        self.ontology = ontology
+        self.port = port
+        self.registry = registry
+        self.enforce_deciders = enforce_deciders
+
+    def current(self) -> str:
+        """The stage now, read through the port; the unrecorded stage when none is recorded."""
+        return self.port.read_stage()
+
+    def exits(self, stage: str | None = None) -> tuple[Transition, ...]:
+        """The listed transitions out of `stage` (default: the current stage), in declared order."""
+        frm = self.current() if stage is None else stage
+        return tuple(t for t in self.ontology.transitions if t.from_ == frm)
+
+    def advise(self, transition: Transition, subject: Any) -> Advice | None:
+        """The answer of a detect predicate's reader, or None for a person predicate. Writes nothing."""
+        if transition.trigger is not PredicateKind.DETECT:
+            return None
+        if self.registry is None:
+            raise KeyError(f"no reader registry: cannot evaluate {transition.predicate!r}")
+        return self.registry.evaluate(transition.predicate, subject)
+
+    def plan_move(self, to: str) -> MovePlan | Refusal:
+        """The move to `to` from the current stage, or the refusal that names it. Writes nothing."""
+        frm = self.current()
+        if to not in self.ontology.stages:
+            return Refusal(
+                RefusalKind.UNDECLARED_MOVE,
+                f"{to!r} is not a declared stage",
+                f"move {frm} to {to}",
+                f"one of {', '.join(self.ontology.stages) or 'no stage'}",
+                MoveCause.NOT_A_STAGE,
+            )
+        if to == frm:
+            return Refusal(
+                RefusalKind.UNDECLARED_MOVE,
+                f"already in {to}",
+                f"move {frm} to {to}",
+                "a different stage",
+                MoveCause.ALREADY_THERE,
+            )
+        for t in self.exits(frm):
+            if t.to in (to, ANY):
+                return MovePlan(t, frm, to)
+        return Refusal(
+            RefusalKind.UNDECLARED_MOVE,
+            f"no transition from {frm} to {to} is listed",
+            f"move {frm} to {to}",
+            "a listed transition",
+            MoveCause.NO_TRANSITION,
+        )
+
+    def check_decider(self, t: Transition, role: str | None) -> Refusal | None:
+        """PC-12, PC-21: refuse a move by a role that may not make it, else None."""
+        acting = self.port.acting_role() if role is None else role
+        kinds = {r.name: r.kind for r in self.ontology.roles}
+        where = f"move {t.from_} to {t.to} ({t.id})"
+        if t.trigger is PredicateKind.PERSON and kinds.get(acting) is RoleKind.MACHINE:
+            return Refusal(
+                RefusalKind.MACHINE_DECIDES_PERSON,
+                f"role {acting!r} is a machine role",
+                where,
+                f"a person to say: {t.predicate}",
+            )
+        if self.enforce_deciders and acting != t.decider:
+            return Refusal(
+                RefusalKind.DECIDER_NOT_ALLOWED,
+                f"role {acting!r} tried the move",
+                where,
+                f"the decider, role {t.decider!r}",
+            )
+        return None
+
+    def move(self, to: str, *, role: str | None = None, subject: Any = None) -> Moved | Refusal:
+        """Move to `to` by a listed transition and write the stage through the port; else a refusal."""
+        planned = self.plan_move(to)
+        if isinstance(planned, Refusal):
+            return planned
+        t = planned.transition
+        refusal = self.check_decider(t, role)
+        if refusal is not None:
+            return refusal
+        advice = self.advise(t, subject)  # advice never blocks (PC-9)
+        self.port.write_stage(to)
+        return Moved(t, planned.from_, to, t.decider, self.enforce_deciders, advice)

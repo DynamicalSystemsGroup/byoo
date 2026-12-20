@@ -19,10 +19,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from byoo.process import MoveCause, Moved, Refusal, StageEngine
+
 from scat_tools import guides
 from scat_tools.contract import SCHEMA_VERSION
 from scat_tools.mcp_server import detects, prompts
 from scat_tools.ops.result import Result, refused, stamp
+from scat_tools.process import instance as process_instance
+from scat_tools.process.port import LifecyclePort
+from scat_tools.process.readers import REGISTRY
 from scat_tools.vault import read_mode
 
 if TYPE_CHECKING:
@@ -30,7 +35,7 @@ if TYPE_CHECKING:
     from mcp.types import CallToolResult
 
 FILE = "lifecycle.toml"
-UNKNOWN = "unknown"
+UNKNOWN = process_instance.UNKNOWN
 STAGE_TOOLS = ("which_stage", "set_stage")
 # The reading tools change nothing, so every stage offers them, and so does a vault with no stage recorded.
 READING = (
@@ -318,36 +323,39 @@ def which_stage_doc(root: Path) -> dict:
     return doc
 
 
-def _pick_transition(inst: dict, frm: str, to: str) -> dict | None:
-    """The listed transition for a move: a move has one."""
-    found = [t for t in _transitions_out(inst, frm) if t["to"] in (to, "any")]
-    return found[0] if found else None
+def _engine(root: Path, inst: dict, by: str | None = None) -> StageEngine:
+    """The base's stage engine over this vault: the stage file behind the port, SCAT's stages, readers."""
+    port = LifecyclePort(root, lambda r: read_state(r), lambda r, st, b: write_state(r, st, b), by)
+    return StageEngine(process_instance.build(inst), port, REGISTRY)
 
 
-def _plan_move(root: Path, to: str) -> Result | tuple[dict, str, dict]:
-    """A move before it is made: the refusal when it cannot be made, else the instance, the stage it leaves, its transition."""
+def _plan_move(
+    root: Path, to: str, by: str | None = None
+) -> Result | tuple[dict, str, dict, StageEngine]:
+    """A move before it is made: the refusal when it cannot be made, else the instance, the stage it leaves,
+    its transition and the engine that makes it."""
     inst = guides.instance()
     names = ", ".join(inst["stages"])
-    state = read_state(root)
-    frm = state.stage or UNKNOWN
-    if to not in inst["stages"]:
-        return _refusal(
-            root,
-            "set_stage",
-            f"stage {to!r}",
-            f"{to!r} is not a stage; the stages are {names}",
-            f"call `set_stage` with one of {names}, once the person has said which",
-        )
-    if to == state.stage:
-        return _refusal(
-            root,
-            "set_stage",
-            f"stage `{to}`",
-            f"the project is already in the {to} stage",
-            f"from {frm} the exits are: {_exits_text(inst, frm)}",
-        )
-    t = _pick_transition(inst, frm, to)
-    if t is None:
+    engine = _engine(root, inst, by)
+    planned = engine.plan_move(to)
+    frm = engine.current()
+    if isinstance(planned, Refusal):
+        if planned.cause is MoveCause.NOT_A_STAGE:
+            return _refusal(
+                root,
+                "set_stage",
+                f"stage {to!r}",
+                f"{to!r} is not a stage; the stages are {names}",
+                f"call `set_stage` with one of {names}, once the person has said which",
+            )
+        if planned.cause is MoveCause.ALREADY_THERE:
+            return _refusal(
+                root,
+                "set_stage",
+                f"stage `{to}`",
+                f"the project is already in the {to} stage",
+                f"from {frm} the exits are: {_exits_text(inst, frm)}",
+            )
         return _refusal(
             root,
             "set_stage",
@@ -355,7 +363,8 @@ def _plan_move(root: Path, to: str) -> Result | tuple[dict, str, dict]:
             f"no transition from {frm} to {to} is listed, so nothing moved",
             f"from {frm} the exits are: {_exits_text(inst, frm)}",
         )
-    return inst, frm, t
+    t = next(x for x in inst["transitions"] if x["id"] == planned.transition.id)
+    return inst, frm, t, engine
 
 
 def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
@@ -363,7 +372,7 @@ def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
     planned = _plan_move(root, to)
     if isinstance(planned, Result):
         return planned
-    inst, frm, t = planned
+    inst, frm, t, _ = planned
     by = (by or "").strip()
     if not by:
         return _refusal(
@@ -375,17 +384,11 @@ def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
             f"the person says the move and gives the name to sign with; then call `set_stage(to={to!r}, by)` "
             "with that name",
         )
+    engine = _engine(root, inst, by)
     advisory = []
     p = t["predicate"]
-    if p["kind"] == "detect":
-        holds, detail = detects.evaluate(p["check"], root)
-        if not holds:
-            advisory.append(
-                f'{t["id"]}: "{p["check"]}" does not hold now ({detail}); the move was made anyway, '
-                "because a detect predicate only advises"
-            )
     try:
-        write_state(root, to, by)
+        moved = engine.move(to, subject=Path(root))
     except OSError as e:
         return _refusal(
             root,
@@ -393,6 +396,14 @@ def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
             f"`{FILE}`",
             f"could not write: {e}",
             "check the folder's permissions",
+        )
+    assert isinstance(
+        moved, Moved
+    )  # SCAT enforces no decider: only a refusal of the plan stops a move
+    if p["kind"] == "detect" and moved.advice is not None and not moved.advice.holds:
+        advisory.append(
+            f'{t["id"]}: "{p["check"]}" does not hold now ({moved.advice.detail}); the move was made anyway, '
+            "because a detect predicate only advises"
         )
     exits = [_exit_doc(x, root) for x in _transitions_out(inst, to)]
     text = f"Moved from {frm} to {to} ({t['id']}, {t['decides']} decides), set by {by}."
@@ -469,7 +480,7 @@ async def set_stage_asking(
     planned = _plan_move(root, to)
     if isinstance(planned, Result):
         return planned
-    _inst, frm, t = planned
+    _inst, frm, t, _ = planned
     if not _can_ask(getattr(ctx, "session", None)):
         return set_stage_result(root, to, by)
 
