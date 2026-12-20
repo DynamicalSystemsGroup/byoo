@@ -52,13 +52,18 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
 | WP5c | ACE (PM: PM4 session) | dev | active | U3, U9, U4 to U6, U10, U11, U12, U13 | coupling, tiers, assembly, test pairings, R-11 checks |
 | WP5c-U0 | systems analyst / test engineer | WP5c-U0 | merged | | build map, golden captures |
-| WP5c-U1 | Python developer | WP5c-U1 | review | ACE's review and gate | tiers, waivers, ledger interface |
-| WP5c-U2 | Python developer | WP5c-U2 | review | ACE's review and gate | coupling form, evaluator |
+| WP5c-U1 | Python developer | WP5c-U1 | merged | | tiers, waivers, ledger interface |
+| WP5c-U2 | Python developer | WP5c-U2 | merged | | coupling form, evaluator |
 | WP5c-U7 | Python developer | WP5c-U7 | review | ACE's review and gate | completeness checkers |
-| WP5c-U8 | Python developer | WP5c-U8 | review | ACE's review and gate | assembly reason type, check 2 |
+| WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
 | WP5c-U12 | test engineer | WP5c-U12 | active | | R-11 independence checks (R-28, R-29) |
 | WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
 | WP5d-U0 | technical writer | WP5d-U0 | review | ACE's review and gate | five glossary terms |
-| WP5d-U1 | prototype engineer | WP5d-U1 | active | uncommitted at 16:57; agent of an earlier PM still running | end-to-end prototype, readout |
+| WP5d-U1 | prototype engineer | WP5d-U1 | review | fresh reviewer | end-to-end prototype, readout |
 | WP5d-U2 | Python developer | WP5d-U2 | review | fresh reviewer (dispatched 16:58) | deterministic export |
-| WP5e | ACE (PM: PM4 session) | dev | todo | WP5c-U2 on dev | declared rule form, real-loader differential |
+| WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
+| WP3-F1 | Python test engineer | WP3-F1 | review | fresh reviewer | R-11 accepts a term proposed or adopted |
+| WP5c-U3 | Python developer | WP5c-U3 | active | | derived aggregate |
+| WP5c-U4 | Python developer | WP5c-U4 | active | | SCAT adopts thresholds and ladders |
+| WP5c-U9 | Python developer | WP5c-U9 | active | RR-60, RR-67 wait on U3 | check 3, tier half of check 1 |
+| WP5e-U2 | ontology engineer | WP5e-U2 | active | | the eight rules classified by run |
