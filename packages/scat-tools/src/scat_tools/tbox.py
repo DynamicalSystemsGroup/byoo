@@ -21,6 +21,8 @@ from rdflib import Graph, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import SKOS
 
+from scat_tools.process.status import NO_STATUS_TYPES, STATUS_SCHEME
+
 SCAT = Namespace("https://w3id.org/scat#")
 
 TABLE_TYPE = "narrative"  # the page type that tells edges
@@ -40,7 +42,6 @@ INDEX_DEFINITION = (
 )
 INDEX_DESCRIPTION = "An index: a generated Obsidian Base listing the pages of one type."
 LINK_TYPE = "link"  # the optional page for one narrative's account of one node
-NO_STATUS_TYPES = frozenset({INDEX_TYPE, LINK_TYPE})  # the page types that carry no status
 
 
 @dataclass(frozen=True)
@@ -292,10 +293,7 @@ def parse(g: Graph) -> TBox:
         required=(),
         optional=(),
     )
-    status_set = g.value(SCAT.status, SCAT.valueSet) or g.value(SCAT["field-status"], SCAT.valueSet)
-    statuses = tuple(
-        str(g.value(m, SKOS.notation)) for m in Collection(g, g.value(status_set, SKOS.memberList))
-    )
+    statuses = STATUS_SCHEME.values  # the status seam: read from SCAT's process instance
     edge_types, layers = _edge_types(domain.edge_types)
     return TBox(
         page_types=dict(sorted(page_types.items())),
