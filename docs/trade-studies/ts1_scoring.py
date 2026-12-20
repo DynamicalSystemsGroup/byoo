@@ -82,8 +82,8 @@ STUDY = tradelib.make_study(
                 "SCAT's rules move to rule records with the by-status severity declared once; the port is the risk",
             ),
             (
-                5,
-                "ANT's shapes run unchanged and its cross references and waivers become the base's one mechanism",
+                4,
+                "ANT's shapes run unchanged and its cross references and waivers become one mechanism; the mechanism is not built",
             ),
             (
                 3,
@@ -94,8 +94,8 @@ STUDY = tradelib.make_study(
                 "the engines swap behind the runner, but the declared rule form is ours and callers depend on it",
             ),
             (
-                5,
-                "the status order and the threshold are declared and one mechanism checks them, in SHACL or in code",
+                4,
+                "declared threshold and status order checked by one mechanism; the SHACL half is measured, the runner is not built",
             ),
             (
                 4,
@@ -103,7 +103,7 @@ STUDY = tradelib.make_study(
             ),
             (
                 5,
-                "tier and waiver sit on the rule record and apply to the results of either form, with Tier 1 refused",
+                "tier and waiver sit on the rule record for both forms; ANT's waiver logic exists to move (verify.py:201-240, 384-404)",
             ),
             (3, "adds the pySHACL stack and a runner of our own"),
         ],
@@ -118,7 +118,7 @@ STUDY = tradelib.make_study(
             ),
             (
                 2,
-                "58 releases in 12 months and a notice against 0.2.19 to 0.3.0; pre-1.0, the wheel fails to import here",
+                "58 releases in 12 months and a notice against 0.2.19 to 0.3.0; pre-1.0; the import failure here may be a fault of this host",
             ),
             (4, "shapes are W3C data, so the engine swaps as for A"),
             (2, "SHACL-SPARQL support is recent and the list walk of the spike was not run on it"),
@@ -126,7 +126,7 @@ STUDY = tradelib.make_study(
             (3, "severity as for A; no waiver form"),
             (
                 1,
-                "a Rust extension wheel that failed to import on this host (a missing Homebrew libssl.4)",
+                "a Rust extension wheel that failed to import on this host (it links a Homebrew libssl.4); a host or packaging fault, not shown to be a design fault",
             ),
         ],
         "E": [
@@ -154,6 +154,6 @@ STUDY = tradelib.make_study(
 if __name__ == "__main__":
     sys.exit(
         tradelib.run_cli(
-            STUDY, "ts1-conformance-engine.md", uncertain=("C", "C1", [3, 4, 5]), draws=50000
+            STUDY, "ts1-conformance-engine.md", uncertain=("C", "C5", [3, 4, 5]), draws=50000
         )
     )
