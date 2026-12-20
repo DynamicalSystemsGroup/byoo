@@ -1,22 +1,327 @@
-"""The append-only store, one file per record (stub)."""
+"""The append-only store: one file per record (TS-5 decision L3), in a directory the caller names.
+
+`<directory>/<id>.ttl` holds one record. A record is written once and never rewritten, so two clones that
+append different records add different files and git merges them with no conflict and no setting; the same
+record appended in both is one file of identical bytes, which git takes once. There is no call that edits or
+removes a record. The directory is a parameter: the base knows no vault; `default_directory` gives the
+conventional place under a scope's root.
+
+Read order is `(at, id)`: the same in every clone. `arrivals` gives the local arrival of each record
+(the file's modification time, kept strictly increasing by `append`) for a reader that wants to break ties
+between records of one instant by when this working copy saw them.
+"""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+import os
+import time
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
-from byoo.records.kinds import Declaration, Record
+from byoo.process import Attribution, Refusal, RefusalKind
+from byoo.records import history
+from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, system_clock
+from byoo.records.kinds import (
+    ID_PATTERN,
+    AlteredRecord,
+    Declaration,
+    Record,
+    Refused,
+    StoreError,
+    build,
+)
+from byoo.records.serialize import from_turtle, to_turtle
+
+SUFFIX = ".ttl"
+
+
+def default_directory(scope_root: Path | str) -> Path:
+    """Where a scope's records live by default: `<scope root>/.byoo/records`."""
+    return Path(scope_root) / ".byoo" / "records"
+
+
+@dataclass(frozen=True)
+class Problem:
+    """Something wrong in a store, or between a store and an earlier copy of it."""
+
+    kind: str  # altered, unreadable, foreign, removed, changed
+    record_id: str
+    detail: str = ""
 
 
 class RecordStore:
-    def __init__(self, directory: Path, declaration: Declaration | None = None, **kwargs):
-        raise NotImplementedError
+    def __init__(
+        self,
+        directory: Path | str,
+        declaration: Declaration | None = None,
+        *,
+        actor: ActorSource | None = None,
+        clock: Clock | None = None,
+        hooks: Sequence[AppendHook] = (),
+    ):
+        self.directory = Path(directory)
+        self.declaration = declaration if declaration is not None else Declaration()
+        self._actor = actor
+        self._clock = clock if clock is not None else system_clock
+        self._hooks = tuple(hooks)
+        self._cache: dict[str, tuple[tuple[int, int], Record]] = {}
+        self._last_ns: int | None = None
+
+    # ---- append
 
     def append(self, kind: str, /, **fields) -> Record:
-        raise NotImplementedError
+        """Make a record of `kind`, resolving `by`, `via` and `at` from the injected actor and clock when not
+        given, and append it. Returns the record (the one already held, if it was). A name ending in an
+        underscore stands for the name without it (`from_` is `from`)."""
+        given = {k.removesuffix("_"): v for k, v in fields.items()}
+        if given.get("at") is None:
+            given["at"] = self._clock().replace(microsecond=0)
+        record = build(self.declaration.registry, kind, given)
+        return self.append_record(self._attributed(record))
+
+    def append_record(self, record: Record) -> Record:
+        """Append a record already made (checked as `append` checks, but with no actor or time resolved)."""
+        registry = self.declaration.registry
+        record = build(registry, record.kind, record.fields)
+        if self.declaration.attribution_of(record.kind) is Attribution.REQUIRED and not record.get(
+            "by"
+        ):
+            raise self._actor_missing(record.kind)
+        text = to_turtle(record, registry)
+        path = self.directory / f"{record.id}{SUFFIX}"
+        if path.exists():
+            if path.read_text(encoding="utf-8") != text:
+                raise StoreError(f"{path.name} exists with other bytes than the record to write")
+            return record
+        try:
+            if from_turtle(text, registry) != record:
+                raise StoreError("does not read back equal")
+        except StoreError:
+            raise Refused(
+                "a value that does not survive the Turtle round trip",
+                f"{record.kind} record",
+                "values that read back equal to what was written",
+            ) from None
+        self._check_against_store(record)
+        for hook in self._hooks:
+            refusal = hook(record, self)
+            if refusal is not None:
+                if not isinstance(refusal, Refusal):
+                    raise TypeError(f"an append hook returns a Refusal or None, not {refusal!r}")
+                raise Refused.of(refusal)
+        self._write(path, text)
+        return record
+
+    def status_change(
+        self,
+        subject: str,
+        to: str,
+        *,
+        from_: str | None = None,
+        reason: str | None = None,
+        note: str | None = None,
+        role: str | None = None,
+        by: str | None = None,
+        at: str | None = None,
+    ) -> Record:
+        """Append a status change of `subject` that follows every head of its history (so it never forks).
+
+        `from` is the `to` of the one head unless given; there is none for a first change or a fork.
+        """
+        h = history.heads(self.records(), subject)
+        if from_ is None and len(h) == 1:
+            from_ = str(h[0]["to"])
+        return self.append(
+            "StatusChange",
+            subject=subject,
+            to=to,
+            from_=from_,
+            after=[r.id for r in h],
+            reason=reason,
+            note=note,
+            role=role,
+            by=by,
+            at=at,
+        )
+
+    def _attributed(self, record: Record) -> Record:
+        """Add the actor (and where it came from) as the kind's declared attribution says (PC-23)."""
+        mode = self.declaration.attribution_of(record.kind)
+        fields = dict(record.fields)
+        if mode is Attribution.NONE:
+            fields.pop("by", None)
+            fields.pop("via", None)
+            return Record(record.kind, fields)
+        if not str(fields.get("by", "")).strip():
+            fields.pop("by", None)
+            found = self._actor() if self._actor is not None else None
+            if isinstance(found, str):
+                found = Actor(found) if found.strip() else None
+            if found is not None and found.name.strip():
+                fields["by"] = found.name
+                if found.via and "via" not in fields:
+                    fields["via"] = found.via
+            elif mode is Attribution.REQUIRED:
+                raise self._actor_missing(record.kind)
+        return Record(record.kind, fields)
+
+    @staticmethod
+    def _actor_missing(kind: str) -> Refused:
+        return Refused(
+            "no actor",
+            f"{kind} record",
+            "an actor (`by`) that resolves, as the pairing declares this kind attributed",
+            RefusalKind.ACTOR_MISSING,
+        )
+
+    def _check_against_store(self, record: Record) -> None:
+        """What a record's references and the pairing's declarations need of what is already held."""
+        types = self.declaration.registry.field_types(record.kind)
+        held: dict[str, Record] | None = None
+        for name, spec in types.items():
+            if spec.refers is None or name not in record.fields:
+                continue
+            if held is None:
+                held = {r.id: r for r in self.records()}
+            value = record[name]
+            for ref in value if isinstance(value, tuple) else (value,):
+                target = held.get(ref)
+                if target is None or target.kind != spec.refers:
+                    raise Refused(
+                        f"{ref} is not a held {spec.refers} record",
+                        f"{record.kind} field `{name}`",
+                        f"the id of a {spec.refers} record held in this store",
+                    )
+        if record.kind == "StatusChange":
+            self._check_status_change(record, held)
+
+    def _check_status_change(self, record: Record, held: dict[str, Record] | None) -> None:
+        subject, to = str(record["subject"]), str(record["to"])
+        allowed = self.declaration.statuses(subject) if self.declaration.statuses else None
+        if allowed is not None and to not in allowed:
+            raise Refused(
+                f"status {to!r}",
+                f"StatusChange field `to` of {subject}",
+                f"one of {', '.join(sorted(allowed))}",
+            )
+        records = tuple(held.values()) if held is not None else self.records()
+        current = history.heads(records, subject)
+        after = set(record.get("after", ()))
+        wrong = [
+            i
+            for i in after
+            if next((r for r in records if r.id == i), None) is None
+            or next(r for r in records if r.id == i)["subject"] != subject
+        ]
+        if wrong:
+            raise Refused(
+                f"`after` names {wrong[0]}, which is no status change of {subject}",
+                "StatusChange field `after`",
+                f"ids of status changes of {subject}",
+            )
+        missing = [h.id for h in current if h.id not in after]
+        if missing:
+            raise Refused(
+                f"`after` does not list the head {missing[0]} of {subject}",
+                "StatusChange field `after`",
+                "every current head of the subject's history (a fork stays until one change follows all heads)",
+            )
+
+    # ---- read
 
     def records(self) -> tuple[Record, ...]:
-        raise NotImplementedError
+        """Every record, in `(at, id)` order. Raises `StoreError` if a file is altered or unreadable."""
+        found, problems = self._load()
+        if problems:
+            first = problems[0]
+            raise StoreError(
+                f"{len(problems)} problem(s) in {self.directory}; first: "
+                f"{first.kind} {first.record_id} {first.detail}".strip()
+            )
+        return tuple(sorted(found.values(), key=lambda r: (r["at"], r.id)))
+
+    def get(self, record_id: str) -> Record | None:
+        for r in self.records():
+            if r.id == record_id:
+                return r
+        return None
 
     def __iter__(self) -> Iterator[Record]:
-        raise NotImplementedError
+        return iter(self.records())
+
+    def __len__(self) -> int:
+        return len(self.records())
+
+    def __contains__(self, record_id: object) -> bool:
+        return any(r.id == record_id for r in self.records())
+
+    def arrivals(self) -> dict[str, int]:
+        """For each record id, when this working copy got the file (nanoseconds; local, not part of the record)."""
+        return {p.stem: p.stat().st_mtime_ns for p in self._files()}
+
+    def verify(self) -> tuple[Problem, ...]:
+        """Every file that is not a readable record named by its own id, as data (nothing is raised)."""
+        return self._load()[1]
+
+    def check_since(self, earlier: RecordStore | Path | str) -> tuple[Problem, ...]:
+        """Every record of an earlier copy of the store that is missing here (`removed`) or whose bytes differ (`changed`)."""
+        root = earlier.directory if isinstance(earlier, RecordStore) else Path(earlier)
+        out = []
+        for old in sorted(root.glob(f"*{SUFFIX}")):
+            now = self.directory / old.name
+            if not now.exists():
+                out.append(Problem("removed", old.stem))
+            elif now.read_bytes() != old.read_bytes():
+                out.append(Problem("changed", old.stem))
+        return tuple(out)
+
+    # ---- files
+
+    def _files(self) -> list[Path]:
+        return sorted(self.directory.glob(f"*{SUFFIX}")) if self.directory.is_dir() else []
+
+    def _load(self) -> tuple[dict[str, Record], tuple[Problem, ...]]:
+        registry = self.declaration.registry
+        found: dict[str, Record] = {}
+        problems: list[Problem] = []
+        seen = set()
+        for path in self._files():
+            seen.add(path.name)
+            st = path.stat()
+            key = (st.st_mtime_ns, st.st_size)
+            cached = self._cache.get(path.name)
+            if cached is not None and cached[0] == key:
+                found[cached[1].id] = cached[1]
+                continue
+            if not ID_PATTERN.fullmatch(path.stem):
+                problems.append(Problem("foreign", path.stem, "a file not named by a record id"))
+                continue
+            try:
+                record = from_turtle(path.read_text(encoding="utf-8"), registry)
+                if record.id != path.stem:
+                    raise AlteredRecord(f"the file is named {path.stem} and holds {record.id}")
+            except AlteredRecord as err:
+                problems.append(Problem("altered", path.stem, str(err)))
+            except (StoreError, UnicodeDecodeError) as err:
+                problems.append(Problem("unreadable", path.stem, str(err)))
+            else:
+                self._cache[path.name] = (key, record)
+                found[record.id] = record
+        for gone in set(self._cache) - seen:
+            del self._cache[gone]
+        return found, tuple(problems)
+
+    def _write(self, path: Path, text: str) -> None:
+        self.directory.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(path.name + ".tmp")
+        try:
+            tmp.write_bytes(text.encode("utf-8"))
+            os.replace(tmp, path)
+        finally:
+            tmp.unlink(missing_ok=True)
+        if self._last_ns is None:
+            self._last_ns = max((p.stat().st_mtime_ns for p in self._files()), default=0)
+        stamp = max(time.time_ns(), self._last_ns + 1)
+        os.utime(path, ns=(stamp, stamp))
+        self._last_ns = stamp

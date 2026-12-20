@@ -94,7 +94,6 @@ def test_a_z_form_is_written_in_the_plus_zero_form_and_the_value_read_back_equal
 @pytest.mark.parametrize(
     "value",
     [
-        "",
         " leading",
         "trailing ",
         "tab\there",
@@ -110,8 +109,6 @@ def test_a_z_form_is_written_in_the_plus_zero_form_and_the_value_read_back_equal
     ],
 )
 def test_awkward_text_survives_the_round_trip_byte_identical(store, value):
-    if value == "":
-        pytest.skip("empty text is refused by R-6 (see test_kinds)")
     rec = store.append("StatusChange", subject="s", to="t", note=value)
     first = (store.directory / f"{rec.id}.ttl").read_bytes()
     back = from_turtle(first.decode("utf-8"))

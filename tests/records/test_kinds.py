@@ -24,7 +24,12 @@ def statuses(subject: str):
 def test_the_registry_holds_the_five_kinds_of_the_table():
     assert {k.name for k in KINDS} == KIND_NAMES
     assert set(KINDS["StatusChange"].required) == {"subject", "to"}
-    assert set(KINDS["StatusChange"].optional) >= {"from", "after", "reason", "note"}
+    assert set(KINDS["StatusChange"].optional) >= {"from", "after", "reason"}
+    assert set(KINDS.field_types("StatusChange")) >= {"at", "by", "via", "role", "note"}
+    assert (
+        "role" in KINDS.field_types("SignOff")
+        and KINDS.field_types("Participation")["role"].type == "text"
+    )
     assert set(KINDS["SignOff"].required) == {"over"}
     assert set(KINDS["Participation"].required) == {"signoff", "who", "role"}
     assert set(KINDS["Waiver"].required) == {"constraint", "subject", "justification"}
