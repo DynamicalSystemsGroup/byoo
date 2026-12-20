@@ -303,6 +303,15 @@ def test_rr73_bi75_transition_or_status_change_names_a_guard_nobody_supplies():
     assert "c1" in reasons[0].where
 
 
+def test_rr53_without_a_status_type_the_status_must_be_in_some_set():
+    """With no type named, any type's set will do, and a status in none of them is foreign."""
+    foreign = Ask("findings-of-check", check="c1", status="s7")
+    only("RR-53", pr=with_pair(guards=(GuardDecl("g1", asks=(foreign,)),)))
+    for status in ("s1", "p1"):  # a member of T1's set, a member of T3's set
+        ask = Ask("findings-of-check", check="c1", status=status)
+        assert run(pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),))) == ()
+
+
 # ---- AX-18: tiers agree across the two sides ----
 
 
@@ -323,6 +332,14 @@ def test_rr55_bi57_hard_constraint_with_a_waivable_tier():
 
 def test_rr55_a_hard_constraint_with_an_advisory_tier():
     only("RR-55", dom=with_constraint(domain(), "c2", tier="t3"))
+
+
+def test_rr55_a_hard_constraint_on_a_tier_that_blocks_and_is_waivable():
+    """Blocking is not enough: a tier that blocks and can be waived could still hide a violation."""
+    t4 = TierDecl("t4", blocks=True, waivable=True, advisory=False)
+    tiers = TierDeclaration(tiers=(T1, T2, T3, t4), waiver_rules=("t2", "t4"))
+    assert check_tiers(tiers) == ()
+    only("RR-55", dom=with_constraint(domain(), "c2", tier="t4"), tiers=tiers)
 
 
 def test_rr55_a_soft_constraint_may_carry_a_blocking_tier_c1():
