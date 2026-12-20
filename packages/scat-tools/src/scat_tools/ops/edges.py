@@ -25,6 +25,7 @@ from scat_tools.ops.result import (
     run_option,
 )
 from scat_tools.ops.stub import name_refusal, stub_text
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import TBOX
 from scat_tools.vault import Page, Vault, _lines, _split
 
@@ -316,7 +317,7 @@ def record_edge(
         if _rows_for(text, et.slug, from_, to)[0]:
             unchanged.append(page.path)
             continue
-        if page.status == "done":
+        if process_instance.refuses_status("record_edge", page.status):
             refusals.append(_done_refusal(page, "this row"))
             continue
         made = add_row(text, page.path, et.slug, from_, to, note)
@@ -476,7 +477,7 @@ def remove_edge(
                 unchanged.append(page.path)
                 notes.append(f"{page.path} has no row for this edge, so nothing was written")
             continue
-        if page.status == "done":
+        if process_instance.refuses_status("remove_edge", page.status):
             refusals.append(_done_refusal(page, "removing this row"))
             continue
         made = remove_rows(text, page.path, [r.n for r in rows])

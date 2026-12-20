@@ -1,0 +1,131 @@
+"""Admissibility (PC-13 to PC-16): whether an action may be applied at a stage and a record's status.
+
+The evaluator reads the table, the exemptions and the always-admissible set of a process ontology and
+answers admit or a typed refusal (`RefusalKind.NOT_ADMISSIBLE`). It holds no rule of any pairing and
+words no refusal: a pairing turns the `Refusal` into its own text.
+
+The rule, for an action and a query (a stage, a status, or both; a dimension left `None` is not asked):
+
+1. An always-admissible action is admitted without consulting the table (PC-16).
+2. An action the ontology does not declare is refused (cause `UNDECLARED`).
+3. An entry is *in scope* when each dimension it fixes is asked, and *matches* when, in addition, each
+   dimension it fixes equals the query's. An entry's `None` means any.
+4. The action is *closed* when it has an in-scope admitting entry, or has no entry at all: then a
+   matching admitting entry is needed, else it is refused (cause `NO_ENTRY`, or `UNRECORDED_STAGE`
+   when the stage asked is the unrecorded one). An action open in the asked dimensions is not refused
+   for want of an entry.
+5. A matching refusing entry refuses the action (cause `REFUSED_BY_ENTRY`, its reason in `required`),
+   unless the ontology declares an exemption for the action at that status: then the action is
+   admitted and the admission says the status was kept (PC-15).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
+from byoo.process.refusal import Refusal, RefusalKind
+
+
+class AdmissibilityCause(StrEnum):
+    """Why an action is not admissible, for a pairing's wording (the kind is always NOT_ADMISSIBLE)."""
+
+    UNDECLARED = "undeclared"
+    UNRECORDED_STAGE = "unrecorded-stage"
+    NO_ENTRY = "no-entry"
+    REFUSED_BY_ENTRY = "refused-by-entry"
+
+
+@dataclass(frozen=True)
+class Admission:
+    """The action is admitted. `status_kept` is true when a declared exemption admitted it (PC-15)."""
+
+    status_kept: bool = False
+    reason: str = ""
+
+
+class Admissibility:
+    """The admissibility of the actions of one process ontology."""
+
+    def __init__(self, ontology: ProcessOntology):
+        self._onto = ontology
+        self._declared = {a.name for a in ontology.actions}
+
+    def check(
+        self, action: str, *, stage: str | None = None, status: str | None = None
+    ) -> Admission | Refusal:
+        """Admit `action` at `stage` and `status` (each optional), or refuse it with a typed refusal."""
+        onto = self._onto
+        if action in onto.always_admissible:
+            return Admission()
+        where = _where(stage, status)
+        if action not in self._declared:
+            return self._refuse(action, where, AdmissibilityCause.UNDECLARED, "a declared action")
+        entries = [e for e in onto.admissibility if e.action == action]
+        scoped = [e for e in entries if _in_scope(e, stage, status)]
+        matching = [e for e in scoped if _matches(e, stage, status)]
+        asked = stage is not None or status is not None
+        closed = asked and (not entries or any(e.admit for e in scoped))
+        if closed and not any(e.admit for e in matching):
+            cause = (
+                AdmissibilityCause.UNRECORDED_STAGE
+                if stage is not None and stage == onto.unrecorded
+                else AdmissibilityCause.NO_ENTRY
+            )
+            return self._refuse(action, where, cause, f"an entry admitting `{action}` {where}")
+        refusing = [e for e in matching if not e.admit]
+        if refusing:
+            for x in onto.exemptions:
+                if x.action == action and x.status == status:
+                    return Admission(status_kept=True, reason=x.reason)
+            return self._refuse(
+                action, where, AdmissibilityCause.REFUSED_BY_ENTRY, refusing[0].reason
+            )
+        return Admission()
+
+    def always_open(self, action: str) -> bool:
+        """PC-16: `action` is in the always-admissible set."""
+        return action in self._onto.always_admissible
+
+    def stages_admitting(self, action: str) -> tuple[str, ...]:
+        """The stages, in the ontology's order, in which `action` has an admitting entry (PC-14).
+
+        An always-admissible action is admitted in every stage; an entry whose stage is `None` admits
+        in every stage.
+        """
+        stages = self._onto.stages
+        if action in self._onto.always_admissible:
+            return stages
+        entries = [e for e in self._onto.admissibility if e.action == action and e.admit]
+        if any(e.stage is None for e in entries):
+            return stages
+        named = {e.stage for e in entries}
+        return tuple(s for s in stages if s in named)
+
+    @staticmethod
+    def _refuse(action: str, where: str, cause: AdmissibilityCause, required: str) -> Refusal:
+        return Refusal(
+            RefusalKind.NOT_ADMISSIBLE,
+            found=f"action `{action}` {where}",
+            where=where,
+            required=required,
+            cause=cause,
+        )
+
+
+def _where(stage: str | None, status: str | None) -> str:
+    parts = []
+    if stage is not None:
+        parts.append(f"at stage `{stage}`")
+    if status is not None:
+        parts.append(f"on a record with status `{status}`")
+    return " ".join(parts) if parts else "anywhere"
+
+
+def _in_scope(e: AdmissibilityEntry, stage: str | None, status: str | None) -> bool:
+    return (e.stage is None or stage is not None) and (e.status is None or status is not None)
+
+
+def _matches(e: AdmissibilityEntry, stage: str | None, status: str | None) -> bool:
+    return e.stage in (None, stage) and e.status in (None, status)

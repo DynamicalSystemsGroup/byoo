@@ -15,11 +15,12 @@ import json
 import os
 import tempfile
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from byoo.process import MoveCause, Moved, Refusal, StageEngine
+from byoo.process import Admission, MoveCause, Moved, Refusal, StageEngine
 
 from scat_tools import guides
 from scat_tools.contract import SCHEMA_VERSION
@@ -36,18 +37,6 @@ if TYPE_CHECKING:
 
 FILE = "lifecycle.toml"
 UNKNOWN = process_instance.UNKNOWN
-STAGE_TOOLS = ("which_stage", "set_stage")
-# The reading tools change nothing, so every stage offers them, and so does a vault with no stage recorded.
-READING = (
-    "overview",
-    "find",
-    "item",
-    "narrative",
-    "statements",
-    "plot",
-    "follow",
-    "report_section",
-)
 _OWN = (
     "The CLI tools own conformance, the human user owns interpretation, the AI assistant decides nothing "
     f"({prompts.CITE}). "
@@ -119,11 +108,7 @@ def write_state(root: Path, stage: str | None, set_by: str | None) -> None:
 # ---- the instance, read per call (it is cached and copied by `guides`)
 
 
-def _stages_of(inst: dict, tool: str) -> list[str]:
-    return [n for n, s in inst["stages"].items() if tool in s["tools"]]
-
-
-def _stages_phrase(names: list[str], inst: dict) -> str:
+def _stages_phrase(names: Sequence[str], inst: dict) -> str:
     if not names:
         return "none"
     return "all" if len(names) == len(inst["stages"]) else ", ".join(names)
@@ -188,7 +173,7 @@ def _unknown_refusal(root: Path, tool: str, inst: dict, state: State) -> Result:
 
 
 def _out_of_stage_refusal(root: Path, tool: str, inst: dict, stage: str) -> Result:
-    offered = _stages_of(inst, tool)
+    offered = process_instance.admissibility().stages_admitting(tool)
     where = ", ".join(offered) if offered else "no stage"
     return _refusal(
         root,
@@ -227,15 +212,16 @@ def _as_result(doc: dict) -> "CallToolResult":
 
 def refusal_for(root: Path, tool: str) -> Result | None:
     """The refusal for a call to `tool` in the vault's stage now, or None when it may run. Both paths give it."""
-    if tool in READING:
+    admissible = process_instance.admissibility()
+    if admissible.always_open(tool):
         return None
     inst = guides.instance()
     state = read_state(root)
+    if isinstance(admissible.check(tool, stage=state.stage or UNKNOWN), Admission):
+        return None
     if state.stage is None:
         return _unknown_refusal(root, tool, inst, state)
-    if tool not in inst["stages"][state.stage]["tools"]:
-        return _out_of_stage_refusal(root, tool, inst, state.stage)
-    return None
+    return _out_of_stage_refusal(root, tool, inst, state.stage)
 
 
 def check_call(root: Path, tool: str) -> dict | None:
@@ -521,10 +507,15 @@ def apply(mcp: "FastMCP", root: Path) -> None:
 
     root = Path(root)
     inst = guides.instance()
+    admissible = process_instance.admissibility()
     tools = mcp._tool_manager._tools
     for name, tool in list(tools.items()):
         tool.fn = _guarded(root, name, tool.fn)
-        offered = "all" if name in READING else _stages_phrase(_stages_of(inst, name), inst)
+        offered = (
+            "all"
+            if admissible.always_open(name)
+            else _stages_phrase(admissible.stages_admitting(name), inst)
+        )
         tool.description = f"{tool.description.rstrip()} Stages: {offered}."
     for name, prompt in mcp._prompt_manager._prompts.items():
         offered = _stages_phrase(

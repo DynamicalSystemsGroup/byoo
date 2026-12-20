@@ -23,9 +23,10 @@ from test_stage_common import (
 
 from scat_tools import guides
 from scat_tools.mcp_server import server, stage
+from scat_tools.process.instance import READING
 
 # The reading tools change nothing and are offered in every stage; the stage guard is tested on the others.
-GATED = [t for t in UNION if t not in stage.READING]
+GATED = [t for t in UNION if t not in READING]
 from scat_tools.mcp_server.server import build
 
 
@@ -59,7 +60,7 @@ def test_with_no_usable_stage_every_tool_gives_the_clarification_and_writes_noth
     before = snapshot(root)
     docs = call_all(root, [(t, SAMPLES[t]) for t in GATED])
     assert snapshot(root) == before
-    for tool in stage.READING:  # a reading tool answers with no stage recorded, and writes nothing
+    for tool in READING:  # a reading tool answers with no stage recorded, and writes nothing
         assert not is_stage_refusal(call_one(root, tool, SAMPLES[tool]), tool), tool
     assert snapshot(root) == before
     for tool, doc in zip(GATED, docs, strict=True):
@@ -124,7 +125,7 @@ def _said(description):
 def test_each_description_names_exactly_the_stages_that_offer_it(listings):
     tools, prompts, _, _ = listings["code"]
     for t in tools:
-        want = STAGES if t.name in (*STAGE_TOOLS, *stage.READING) else _offered("tools", t.name)
+        want = STAGES if t.name in (*STAGE_TOOLS, *READING) else _offered("tools", t.name)
         assert _said(t.description) == want, t.name
     for p in prompts:
         assert _said(p.description) == _offered("prompts", p.name), p.name
@@ -147,7 +148,7 @@ def test_the_guides_are_resources_and_the_instructions_are_the_index(listings, t
 @pytest.mark.parametrize("name", STAGES)
 def test_in_each_stage_the_instances_tools_run_and_every_other_is_refused(tmp_path, name):
     root = vault(tmp_path / "v", stage=name)
-    offered = set(INST["stages"][name]["tools"]) | set(stage.READING)
+    offered = set(INST["stages"][name]["tools"]) | set(READING)
     for tool in UNION:
         if tool in offered:
             doc = call_one(root, tool, SAMPLES[tool])
