@@ -36,3 +36,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP4-U2 | release engineer | WP4-U2 | merged | | CI count rule (environment skips) |
 | WP3-U8 | technical writer | WP3-U8 | merged | | check.py defects fixed |
 | WP3-U9 | technical writer | WP3-U9 | merged | | review gaps G-1, G-2 |
+| WP4-F1 | release engineer | WP4-F1 | merged | | skips pinned per platform; contracts check in the fast tier; reviewer ran --full (5741 passed, 26 skipped) |
+| WP2b | ACE (PM: pm agent) | dev | todo | ACE's approval in WP2b-decisions.md | scope drafted (spike: converter, D-6 evidence) |
+| WP5a | ACE (PM: pm agent) | dev | todo | ACE's approval in WP5a-decisions.md | scope drafted (process carve-out); WP5a U1 merges before any WP5b unit |
+| WP5b | ACE (PM: pm agent) | dev | todo | ACE's approval in WP5b-decisions.md; WP5a U1 | scope drafted (domain carve-out) |
