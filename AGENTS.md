@@ -20,6 +20,10 @@ It holds an abstract base for ontology-governed models: a generalised dynamical 
 
 `dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`.
 
+## The imported SCAT code
+
+`packages/scat-tools/` is scat-tools at `ae1ba7d`, brought in by WP4. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept because its tests read them. They are not instructions for byoo's agents.
+
 ## Tooling
 
 Scientific Python for prototyping and analysis, using uv (`uv run ...`, `uv.lock` committed); Rust where strict type safety or performance is needed. Test-driven: tests are written against explicit, documented requirements. *(Pinned: Python 3.12, uv, ruff, pytest; the check command is `scripts/check.sh`.)*

@@ -26,5 +26,6 @@
 | Sun 20 Dec 2026, 07:13 (New York) | Mandate: hand-off | Chose from plain options: "PR per milestone" (a PR at each milestone: D-1 and the breakdown; the base and the SCAT pairing; the ANT pairing and the architecture note; work continues on `dev` while each waits for him) | `ORG.md`; `work-packages/driver-log.md` |
 | Sun 20 Dec 2026, 08:57 (New York) | M1 acceptance | Merged PR #1 (milestone/m1 into main, merge commit 9e2f2496, by mzargham); in chat: "I merged PR 1." | M1 accepted: WP0, WP1 (D-1) and the breakdown |
 | Sun 20 Dec 2026, 08:59 (New York) | Observation on the team | "one thing i am noticing is only one active subagent which makes me wonder if you are correctly instantiating the subagents for for specific actions or if the PM is trying to do everything themselves" | `pm.md`: a pipeline, not waves (driver log, 09:00) |
+| Sun 20 Dec 2026, 10:22 (New York) | Licence | Asked, since byoo is public and now holds scat-tools' code and neither has a licence file. Chose from plain options: "Apache-2.0, DSG" | `LICENSE` (Apache-2.0), `NOTICE` (copyright Dynamical Systems Group; covers `packages/scat-tools/`), `pyproject.toml` |
 
 Records typed by the agent. Every item was resolved through the decision loop: OD-1 to OD-9 decided, the defaults approved, none deferred. The mission is approved.
