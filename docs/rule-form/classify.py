@@ -106,6 +106,9 @@ PROBES: dict[str, list[str]] = {
         "parts-cross",
         "parts-chain",
         "parts-three",
+        "parts-rev7",
+        "parts-chain-cross",
+        "parts-two-narratives",
     ],
 }
 CONTROLS = {"SCAT-STATEMENT": both("stmt-good"), "SCAT-TABLE-HEADER": [], "SCAT-TABLE-ROW": []}

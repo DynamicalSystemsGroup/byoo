@@ -15,19 +15,20 @@ The script fails if a registered id has no row, a row names an unknown id, an id
 rule ids: 31 (registered functions: 27)
 plain shape: 24 (SHACL Core 19, SHACL-SPARQL 5)
 plain shape with no loader dependency: 5
-plain shape only once new loader facts are stated: 4
-needs the declared rule form: 3 (relay of a loader verdict 2, no shape 1)
+of the plain shapes, a relay of a loader verdict: 1 (SCAT-MODE-CONFIG)
+plain shape only once new loader facts are stated: 5
+needs the declared rule form: 2 (relay of a loader verdict 2, no shape 0)
 engine route: shape 23 (proven equal by the differential test), function 8
 not on the engine: SCAT-CAP-CONFIG, SCAT-FM-PARSE, SCAT-FM-SHAPE, SCAT-NARRATIVE-PARTS, SCAT-OLD-SHAPE, SCAT-STATEMENT, SCAT-TABLE-HEADER, SCAT-TABLE-ROW
 severity: error 16, warning 4, by status 11
 status behaviour: none 19, threshold 10, ladder 1, done-only 1
-TS-1 trigger (all but at most two plain): not met (3 need the form)
+TS-1 trigger (all but at most two plain): met with 2 needing the form; not met with 3 if the shipped relay is counted too (whether a relay is a shape is the ACE's gate decision)
 ```
 <!-- counts:end -->
 
 ## How a rule is classified
 
-**Plain shape** means a W3C SHACL shape that pySHACL runs as it is (TS-1, alternative A), over a graph of the records of X_D: **S** uses SHACL Core only (`sh:minCount`, `sh:in`, `sh:class`, `sh:nodeKind`, `sh:pattern`, `sh:or`, `sh:not`, `sh:qualifiedMinCount`); **Q** needs `sh:sparql` (SHACL-SPARQL: a join, an aggregate, a path). Neither needs a registered function or a rule form of our own. A rule is **F** when its shapes are plain but only once the loader states raw facts that the stand-in loader does not state (L7 to L12; WP5e-U2 tried the eight by run, `docs/rule-form/classification.md`), **V** when a variant of it equals the check only as a relay of a verdict the loader gives (a parser's rejection), and **N** when no shape equals the check (a closure over one record's subgraph). A rule that is V or N needs the declared rule form. Before WP5e-U2 the eight were classed by reading as written form (W), configuration or environment (E) and registered function (R); the run replaced those classes.
+**Plain shape** means a W3C SHACL shape that pySHACL runs as it is (TS-1, alternative A), over a graph of the records of X_D: **S** uses SHACL Core only (`sh:minCount`, `sh:in`, `sh:class`, `sh:nodeKind`, `sh:pattern`, `sh:or`, `sh:not`, `sh:qualifiedMinCount`); **Q** needs `sh:sparql` (SHACL-SPARQL: a join, an aggregate, a path). Neither needs a registered function or a rule form of our own. A rule is **F** when its shapes are plain but only once the loader states raw facts that the stand-in loader does not state (L7 to L12; WP5e-U2 tried the eight by run, `docs/rule-form/classification.md`), **V** when a variant of it equals the check only as a relay of a verdict the loader gives (a parser's rejection), and **N** when no shape equals the check (none is, by run: SCAT-NARRATIVE-PARTS was classed N by the first run and F once the loader states a page as one narrative tells it, L12). A rule that is V or N needs the declared rule form. Before WP5e-U2 the eight were classed by reading as written form (W), configuration or environment (E) and registered function (R); the run replaced those classes.
 
 The test applied to each rule is: could the rule's findings be reproduced exactly, over the graph a loader builds from the records and nothing else, by a shape (or two shapes, one per severity)? The condition is read with its guards. Cascade guards that read only records (page is typed, status is valid) stay inside the shape. A guard that reads a fact about the source text (the table is malformed, a value was written as a list of one) is a dependency, listed in the "Needs from loader" column or, where it is the whole rule, makes the rule W.
 
@@ -45,7 +46,7 @@ The status literals and the as-done evaluation (`check_page_at_done` reads a pag
 | Code | Fact |
 |---|---|
 | L1 | the vault configuration (attribution mode, caps) is a record in the graph |
-| L2 | raw values are kept: a null or blank field and the unparsed text of a table cell stay as literals |
+| L2 | raw values are kept: a null or blank field and the unparsed text of a table cell stay as literals; a value that is not text is a `rec:Structured` literal (for the link-list field `attributed_to` that mark is the loader's verdict, `link_entries(...) is None`, which SCAT-FM-SHAPE's second variant relies on) |
 | L3 | table rows and statements are edge records told by their narrative |
 | L4 | the loader flags a narrative whose table is malformed (the rule is silent then) |
 | L5 | records are keyed by path, not by name (two files of one name stay two records), and a link whose target does not exist is kept as a reference; body links and row ends are different properties |
@@ -55,7 +56,7 @@ The status literals and the as-done evaluation (`check_page_at_done` reads a pag
 | L9 | `scat.toml` as a parser reads it: whether it parsed, its top-level keys, the kind of `caps`, each entry of `caps` with its TOML type (WP5e-U2, proposed) |
 | L10 | the layout of a narrative's table: the header cells in order, the cells of the line after the header, the cell count and closing bar of every row (WP5e-U2, proposed) |
 | L11 | the items of a narrative's `Statements` section: count of links, text outside the links, each link's name and what it reaches, the words between links (WP5e-U2, proposed) |
-| L12 | the statements the grammar accepts, with each hop between two pages (WP5e-U2, proposed) |
+| L12 | the statements the grammar accepts, with each hop between two occurrences: a node for a page as one narrative tells it (`rec:occurrenceIn` the narrative, `rec:occurrenceOf` the page); a path over the hops then cannot leave the narrative (WP5e-U2, proposed) |
 
 ## The table
 
@@ -93,11 +94,11 @@ Column "Route" is `shape` for a rule that the shapes of `packages/scat-tools/ont
 | `SCAT-END-NOTNODE` | each end of a row reaches a node page, not another page type | by status | threshold | reference resolves | S | `sh:class Node` (or `sh:or` over the four layers) on `from` and `to` | L3, L5 | `ends.py:185` | `test_end_rules.py` | shape |
 | `SCAT-LINK-NOTINTABLE` | a node the account links is an end of a row or statement of the same narrative | by status | threshold | completeness: coverage | Q | a SHACL-AF `sh:SPARQLTarget` that selects the first account link to a node page that no row end and no statement of the narrative names (`ends.py:204-215`), by status (one shape for each severity); the shape fails every link it selects (a `sh:sparql` constraint run for every link costs a query each) | L3, L5 | `ends.py:196` | `test_end_rules.py` | shape |
 | `SCAT-STATEMENT` | each list item under `Statements` is a statement (a path of node links joined by edge-type verbs) | by status | threshold | written form | F | by run, SHACL-SPARQL once the loader states the items of the `Statements` section, their links and the words between them (L11); the seven conditions and the order the code tests them in are in the constraint, and the count of findings equals SCAT's (`rule-form/classification.md`) | L11 | `statement.py:14` | `test_statement_rule.py` | function |
-| `SCAT-NARRATIVE-PARTS` | a narrative's statements make one connected part | warning | none | exception | N | by run, no shape equals the check: a path over the hops cannot be limited to the hops of one narrative, and a chain written out has no recursion (L12 supplies the hops); only SHACL-AF rules with `iterate_rules` equal it, which the adapter's call does not pass (`rule-form/classification.md`) | L12 | `statement.py:47` | `test_statement_rule.py` | function |
+| `SCAT-NARRATIVE-PARTS` | a narrative's statements make one connected part | warning | none | exception | F | by run, SHACL-SPARQL (`parts_scoped.shacl`) equals SCAT on 8 of 8 probes once the loader states each end of a hop as the occurrence of a page in the narrative that tells it (L12): a path over the hops cannot then leave the narrative. A path over the pages themselves is fooled by another narrative's hop and a chain written out has no recursion (both tried). A second route, SHACL-AF rules with `iterate_rules=True`, also equals it, which the adapter's call does not pass (`rule-form/classification.md`) | L12 | `statement.py:47` | `test_statement_rule.py` | function |
 
 ## The eight, classified by run (WP5e-U2)
 
-Eight of 31 ids were classed not plain by reading (WP5b: written form 5, configuration or environment 2, registered function 1). WP5e-U2 tried each of their 28 variants as a shape by run (`docs/rule-form/classification.md`, `docs/rule-form/classify.py`); the counts block has the totals. The result: SCAT-FM-SHAPE is a plain shape over today's graph (S); SCAT-OLD-SHAPE, SCAT-TABLE-HEADER, SCAT-TABLE-ROW and SCAT-STATEMENT are plain once the loader states the facts L8 to L11 (F); SCAT-FM-PARSE and SCAT-CAP-CONFIG have a variant that is only a relay of a parser's verdict (V), and SCAT-NARRATIVE-PARTS has no shape (N). Three ids need the declared rule form. Each row of the eight carries the class by run; `docs/domain-rules.py` fails if a row differs from the per-rule table of `classification.md`.
+Eight of 31 ids were classed not plain by reading (WP5b: written form 5, configuration or environment 2, registered function 1). WP5e-U2 tried each of their 28 variants as a shape by run (`docs/rule-form/classification.md`, `docs/rule-form/classify.py`); the counts block has the totals. The result: SCAT-FM-SHAPE is a plain shape over today's graph (S); SCAT-OLD-SHAPE, SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT and SCAT-NARRATIVE-PARTS are plain once the loader states the facts L8 to L12 (F); SCAT-FM-PARSE and SCAT-CAP-CONFIG have a variant that is only a relay of a parser's verdict (V). Two of the eight need the declared rule form (the first run also classed SCAT-NARRATIVE-PARTS as needing it; the review corrected that). Each row of the eight carries the class by run; `docs/domain-rules.py` fails if a row differs from the per-rule table of `classification.md`.
 
 ## Engine route (WP5b U4)
 
@@ -115,7 +116,7 @@ The route of each rule to the engine, and the evidence for it. 23 rules are on t
 
 ## TS-1 trigger
 
-TS-1 (`docs/trade-studies/ts1-conformance-engine.md`) revisits A (pySHACL alone) "if the port of SCAT's 31 rule ids shows that all but at most two are shapes". WP5b's port shows 23 of 31 rule ids as shapes that pySHACL runs as they are and that return the findings of the functions they replace over the corpus above (18 Core, 5 SPARQL). WP5e-U2 tried the other eight by run: one more is a plain shape (SCAT-FM-SHAPE), four are plain shapes once the loader states new raw facts, and three need the declared rule form (SCAT-FM-PARSE, SCAT-CAP-CONFIG, SCAT-NARRATIVE-PARTS). So the trigger is **not met** (3 need the form, more than two) and C (pySHACL plus the declared rule form) stands; the form is for a parser's relayed verdict and for one record's graph property, not for the five written-form and the two configuration rules as WP5b read them. By the same test SCAT-MODE-CONFIG is a relay (flagged in `classification.md`); the count would then be four.
+TS-1 (`docs/trade-studies/ts1-conformance-engine.md`) revisits A (pySHACL alone) "if the port of SCAT's 31 rule ids shows that all but at most two are shapes". By run the 31 ids split as follows. **23 judge over today's graph**: 22 of WP5b's 23 shapes (proved equal over the corpus above, 18 Core and 5 SPARQL counting SCAT-MODE-CONFIG) and SCAT-FM-SHAPE. **5 judge once the loader states facts** (SCAT-OLD-SHAPE, SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT, SCAT-NARRATIVE-PARTS). **3 are relays** of a loader's verdict: SCAT-MODE-CONFIG (`rules.shacl` `:ModeConfig` tests only `rec:attributionProblem`, so it is among the 23 shipped and proved over the corpus), SCAT-FM-PARSE, and SCAT-CAP-CONFIG's parse variant. If the two relays of the eight need the form and the shipped one is accepted, 2 of 31 need it and the trigger (at most two) is **met**; if the shipped relay is counted too, 3 of 31 and it is **not met**, by one. The run only says which ids are relays; whether a shape that repeats a parser's verdict is a shape is a decision for the ACE's gate, not a measurement. The form, if declared, is for a parser's relayed verdict, not for the five written-form and two configuration rules as WP5b read them and not for one record's graph property.
 
 ## Flags
 

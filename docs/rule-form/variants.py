@@ -286,7 +286,7 @@ VARIANTS = (
         "the statements of a narrative make more than one connected part",
         (ST, 47),
         (ST, 39, "statements.components"),
-        0,
+        1,
         1,
         ("L12",),
     ),

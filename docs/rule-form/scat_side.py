@@ -258,6 +258,48 @@ probe(
         ),
     },
 )
+# a chain of seven hops written in reverse and out of order: one part (the shape must reach 7 hops)
+CONCERNS8 = {f"concern/c{i}.md": H.doc("concern", f"C{i}") for i in range(1, 9)}
+probe(
+    "parts-rev7",
+    {
+        **CONCERNS8,
+        **stated("done", *[f"- [[c{i + 1}]] reinforces [[c{i}]]" for i in (7, 5, 3, 1, 2, 4, 6)]),
+    },
+)
+# a chain that needs five hops to join, and a hop of another narrative that joins two of its parts: two parts
+probe(
+    "parts-chain-cross",
+    {
+        **CONCERNS8,
+        **stated(
+            "done",
+            "- [[c1]] reinforces [[c2]]",
+            "- [[c3]] reinforces [[c4]]",
+            "- [[c5]] reinforces [[c6]]",
+            "- [[c2]] reinforces [[c3]]",
+            "- [[c4]] reinforces [[c5]]",
+            "- [[c7]] reinforces [[c8]]",
+        ),
+        H.KIOSK: H.narrative(
+            "Kiosk pitch",
+            status="done",
+            section="## Statements\n\n- [[c6]] reinforces [[c7]]\n",
+        ),
+    },
+)
+# two narratives, each of one part, telling hops between the same pages
+probe(
+    "parts-two-narratives",
+    {
+        **stated("done", "- [[staff]] holds [[safe-handling]]"),
+        H.KIOSK: H.narrative(
+            "Kiosk pitch",
+            status="done",
+            section="## Statements\n\n- [[staff]] holds [[safe-handling]]\n",
+        ),
+    },
+)
 
 # ---- the oracle
 
@@ -381,13 +423,24 @@ def extra_facts(g, vault, root: Path) -> None:
                 g.add((hn, REC.toLink, link_nodes[k + 1]))
                 g.add((hn, REC.word, Literal(" ".join(item[a.end() : b.start()].split()))))
 
-        # L12: the statements the grammar accepts, each with its hops between pages
+        # L12: the statements the grammar accepts, each with its hops between pages as the narrative tells them (an
+        # occurrence of a page in a narrative is a node of its own)
         def type_of(name, ctx=ctx):
             f = ctx.vault.by_name.get(name, ())
             if len(f) != 1 or f[0].frontmatter_error is not None:
                 return None
             kind = ctx.type_key(f[0])
             return kind if kind in NODE_TYPES else None
+
+        def occurrence(name, n=n, page=page, ctx=ctx):
+            """The page as this narrative tells it: one node for each (narrative, page), so that a path over the
+            hops cannot leave the narrative that tells them."""
+            target = scat_records.resolve(ctx, ids, name)
+            occ = ids._node("occ", f"{page.path}|{target}")
+            g.add((occ, scat_records.RDF.type, REC.Occurrence))
+            g.add((occ, REC.occurrenceIn, n))
+            g.add((occ, REC.occurrenceOf, target))
+            return occ
 
         accepted, _ = statements.parse(page, type_of)
         for s in accepted:
@@ -400,8 +453,8 @@ def extra_facts(g, vault, root: Path) -> None:
                 hn = ids._node("thop", f"{page.path}:{s.line}:{k}")
                 g.add((hn, scat_records.RDF.type, REC.ToldHop))
                 g.add((hn, REC.inStatement, sn))
-                g.add((hn, REC.hopFrom, scat_records.resolve(ctx, ids, a)))
-                g.add((hn, REC.hopTo, scat_records.resolve(ctx, ids, b)))
+                g.add((hn, REC.hopFrom, occurrence(a)))
+                g.add((hn, REC.hopTo, occurrence(b)))
 
 
 def main(out_path: str) -> None:

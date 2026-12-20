@@ -84,6 +84,9 @@ CLASSES = {
 PLAIN = {"S", "Q"}
 WITH_FACTS = {"F"}
 NEEDS_FORM = {"V", "N"}
+# a rule whose shipped shape is a relay (it repeats a verdict the loader gives and judges nothing; `rules.shacl`,
+# `:ModeConfig` tests only `rec:attributionProblem`): it is among the plain shapes and is counted apart
+SHIPPED_RELAYS = {"SCAT-MODE-CONFIG"}
 CLASSIFICATION = REPO / "docs/rule-form/classification.md"
 KINDS = {
     "field presence",
@@ -294,6 +297,7 @@ def counts(rows, emitters) -> str:
     facts = sum(cls[c] for c in WITH_FACTS)
     needs = sum(cls[c] for c in NEEDS_FORM)
     n = len(rows)
+    relays = SHIPPED_RELAYS & {r["id"] for r in rows if r["cls"] in PLAIN}
     sev = Counter(r["severity"] for r in rows)
     stat = Counter(r["status"] for r in rows)
     dep = sum(1 for r in rows if r["cls"] in PLAIN and r["loader"] != "-")
@@ -304,6 +308,9 @@ def counts(rows, emitters) -> str:
         f"rule ids: {n} (registered functions: {len(funcs)})",
         f"plain shape: {plain} (SHACL Core {cls['S']}, SHACL-SPARQL {cls['Q']})",
         f"plain shape with no loader dependency: {plain - dep}",
+        "of the plain shapes, a relay of a loader verdict: {} ({})".format(
+            len(relays), ", ".join(sorted(relays))
+        ),
         f"plain shape only once new loader facts are stated: {facts}",
         "needs the declared rule form: {} (relay of a loader verdict {}, no shape {})".format(
             needs, cls["V"], cls["N"]
@@ -316,8 +323,12 @@ def counts(rows, emitters) -> str:
         "status behaviour: none {}, threshold {}, ladder {}, done-only {}".format(
             stat["none"], stat["threshold"], stat["ladder"], stat["done-only"]
         ),
-        "TS-1 trigger (all but at most two plain): {} ({} need the form)".format(
-            "met" if needs <= 2 else "not met", needs
+        "TS-1 trigger (all but at most two plain): {} with {} needing the form; {} with {} if the shipped relay "
+        "is counted too (whether a relay is a shape is the ACE's gate decision)".format(
+            "met" if needs <= 2 else "not met",
+            needs,
+            "met" if needs + len(relays) <= 2 else "not met",
+            needs + len(relays),
         ),
     ]
     return "\n".join(lines)
