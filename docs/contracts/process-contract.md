@@ -97,17 +97,17 @@ No sentence of this document becomes false under any alternative of D-1 section 
 
 | Item | Where it goes | Reason | Owner |
 |---|---|---|---|
-| Input 2 (the rules whose severity follows status), input 7 (derived edge status) | The coupling form (`CC-n`) | They are cross terms between X_P and X_D, not process-contract elements | WP3-U3 |
+| Input 2 (the rules whose severity follows status), input 7 (derived edge status) | The coupling form (`CC-n`) | They are cross terms between X_P and X_D, not process-contract elements | `coupling-constraints.md` |
 | Input 8 (the coded stage constants) | PC-7, PC-16 | `READING` is PC-16; the two stage tools are base mechanism under a default (PC-7); the class disagreement of D-1 section 12.2 stays recorded | ACE, in the review |
-| Input 12, AC-1 to AC-3, G-1 to G-3, G-5, G-8 | The domain contract (`DC-n`) | Domain side | WP3-U2 |
+| Input 12, AC-1 to AC-3, G-1 to G-3, G-5, G-8 | The domain contract (`DC-n`) | Domain side | `domain-contract.md` |
 | Input 14, AC-5 (an item asserted by records, with a derived aggregate) | Deferred to WP5's scope | Tested against both pairings before it is a contract element (scope, Agent's defaults); the derived aggregate enters only through the coupling form | the ACE |
 | Input 16 (front-ends gate by command name) | `docs/architecture/logical.md`, interfaces | An interface of the base, not what a process ontology supplies | WP3 logical |
-| Input 17 | The domain contract | Completeness is domain data | WP3-U2 |
+| Input 17 | The domain contract | Completeness is domain data | `domain-contract.md` |
 | G-6 (nested process machines) | Deferred | Needed by neither pairing | the ACE |
 | G-14 (external material with provenance) | WP6 | Domain content; no base need | WP6 |
 | AC-10 (change to the domain ontology as a governed action) | `notes/directions/` | A direction, not a contract element | the ACE |
 | Input 19 and TS-1 to TS-4 | WP2 | Physical choices | WP2 |
-| Input 20 and G-7 (does ANT's practice record a confirmation) | `g7-spike.md` | PC-26 and PC-27 allow it and do not require it | WP3-U5 |
+| Input 20 and G-7 (does ANT's practice record a confirmation) | `g7-spike.md` | PC-26 and PC-27 allow it and do not require it | `g7-spike.md` |
 
 ## Conditions the assembly checks will test (for D-4)
 
