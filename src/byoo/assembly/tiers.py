@@ -93,7 +93,7 @@ def check_tiers(decl: TierDeclaration) -> tuple[Reason, ...]:
             "RR-28",
             f"a tier set of {len(tiers)} tier(s) with no order",
             "the tier set",
-            "an ordered set, each tier with the three statements",
+            "an ordered set, each tier saying whether it blocks, is waivable and is advisory",
         )
     for t in tiers:
         unsaid = [
@@ -110,6 +110,6 @@ def check_tiers(decl: TierDeclaration) -> tuple[Reason, ...]:
                 "RR-28",
                 f"tier {_q(t.name)} that does not say {' or '.join(unsaid)}",
                 f"tier {t.name}",
-                "an ordered set, each tier with the three statements",
+                "an ordered set, each tier saying whether it blocks, is waivable and is advisory",
             )
     return tuple(out)
