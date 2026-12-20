@@ -1,0 +1,2412 @@
+{
+ "api": {
+  "disallowed:a-second-look-at-consent-wording:bogus": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `bogus`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `bogus`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "disallowed:a-second-look-at-consent-wording:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already done"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "narrative/a-second-look-at-consent-wording.md"
+    ]
+   },
+   "text": "unchanged narrative/a-second-look-at-consent-wording.md\nnote: status is already done\ncheck of narrative/a-second-look-at-consent-wording.md: no problems"
+  },
+  "disallowed:a-second-look-at-consent-wording:draft": {
+   "doc": {
+    "changed": [
+     "narrative/a-second-look-at-consent-wording.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/a-second-look-at-consent-wording.md\nnote: `status` set to draft (was done)"
+  },
+  "disallowed:a-second-look-at-consent-wording:stub": {
+   "doc": {
+    "changed": [
+     "narrative/a-second-look-at-consent-wording.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/a-second-look-at-consent-wording.md\nnote: `status` set to stub (was done)"
+  },
+  "disallowed:ethnographers:bogus": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `bogus`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `bogus`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "disallowed:ethnographers:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already done"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "stakeholder/ethnographers.md"
+    ]
+   },
+   "text": "unchanged stakeholder/ethnographers.md\nnote: status is already done\ncheck of stakeholder/ethnographers.md: no problems"
+  },
+  "disallowed:ethnographers:draft": {
+   "doc": {
+    "changed": [
+     "stakeholder/ethnographers.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed stakeholder/ethnographers.md\nnote: `status` set to draft (was done)"
+  },
+  "disallowed:ethnographers:stub": {
+   "doc": {
+    "changed": [
+     "stakeholder/ethnographers.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed stakeholder/ethnographers.md\nnote: `status` set to stub (was done)"
+  },
+  "examples:examples-index:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:examples-index:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "examples-index",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused examples-index: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:examples-index:draft": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "examples-index",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused examples-index: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:examples-index:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:examples-index:stub": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "examples-index",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused examples-index: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:funders-meeting:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:funders-meeting:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "options",
+       "notes": [],
+       "options": [
+        {
+         "kind": "advisory",
+         "text": "fix the problems above, then run `scat set-status funders-meeting done` again"
+        },
+        {
+         "command": {
+          "argv": [
+           "set-status",
+           "funders-meeting",
+           "draft"
+          ],
+          "repl": "scat_tools.set_status(\"funders-meeting\", \"draft\")"
+         },
+         "kind": "exact",
+         "text": "leave the page at `draft`: run `scat set-status funders-meeting draft` (REPL: `scat_tools.set_status(\"funders-meeting\", \"draft\")`)"
+        }
+       ]
+      },
+      "problems": [
+       {
+        "column": null,
+        "field": "description",
+        "file": "narrative/funders-meeting.md",
+        "fix": {
+         "kind": "slot",
+         "notes": [],
+         "options": [
+          {
+           "edits": [
+            {
+             "action": "set-field",
+             "author_slot": "<one sentence you write>",
+             "field": "description",
+             "file": "narrative/funders-meeting.md",
+             "value": "<one sentence you write>"
+            }
+           ],
+           "kind": "slot",
+           "text": "add the line `description: \"<one sentence you write>\"` (author)"
+          },
+          {
+           "command": {
+            "argv": [
+             "set-status",
+             "funders-meeting",
+             "draft"
+            ],
+            "repl": "scat_tools.set_status(\"funders-meeting\", \"draft\")"
+           },
+           "kind": "exact",
+           "text": "run `scat set-status funders-meeting draft` (REPL: `scat_tools.set_status(\"funders-meeting\", \"draft\")`) if the page is not finished"
+          }
+         ]
+        },
+        "line": null,
+        "repeat": 1,
+        "rule": "SCAT-FIELD",
+        "severity": "error",
+        "text": "error [SCAT-FIELD] narrative/funders-meeting.md field `description`: missing on a page with status: done\n  Fix (the coder chooses one):\n    1. add the line `description: \"<one sentence you write>\"` (author)\n    2. run `scat set-status funders-meeting draft` (REPL: `scat_tools.set_status(\"funders-meeting\", \"draft\")`) if the page is not finished",
+        "what": "missing on a page with status: done",
+        "where": "field `description`"
+       }
+      ],
+      "rule": "SCAT-DONE-REFUSED",
+      "subject": "narrative/funders-meeting.md",
+      "why": "1 error(s) would stand at status done; status unchanged"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused [SCAT-DONE-REFUSED] narrative/funders-meeting.md: 1 error(s) would stand at status done; status unchanged\n  error [SCAT-FIELD] narrative/funders-meeting.md field `description`: missing on a page with status: done\n    Fix (the coder chooses one):\n      1. add the line `description: \"<one sentence you write>\"` (author)\n      2. run `scat set-status funders-meeting draft` (REPL: `scat_tools.set_status(\"funders-meeting\", \"draft\")`) if the page is not finished\n  Fix (the coder chooses one):\n    1. fix the problems above, then run `scat set-status funders-meeting done` again\n    2. leave the page at `draft`: run `scat set-status funders-meeting draft` (REPL: `scat_tools.set_status(\"funders-meeting\", \"draft\")`)"
+  },
+  "examples:funders-meeting:draft": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already draft"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "narrative/funders-meeting.md"
+    ]
+   },
+   "text": "unchanged narrative/funders-meeting.md\nnote: status is already draft"
+  },
+  "examples:funders-meeting:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:funders-meeting:stub": {
+   "doc": {
+    "changed": [
+     "narrative/funders-meeting.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was draft)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/funders-meeting.md\nnote: `status` set to stub (was draft)"
+  },
+  "examples:funders:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:funders:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "options",
+       "notes": [],
+       "options": [
+        {
+         "kind": "advisory",
+         "text": "fix the problems above, then run `scat set-status funders done` again"
+        },
+        {
+         "command": {
+          "argv": [
+           "set-status",
+           "funders",
+           "draft"
+          ],
+          "repl": "scat_tools.set_status(\"funders\", \"draft\")"
+         },
+         "kind": "exact",
+         "text": "leave the page at `draft`: run `scat set-status funders draft` (REPL: `scat_tools.set_status(\"funders\", \"draft\")`)"
+        }
+       ]
+      },
+      "problems": [
+       {
+        "column": null,
+        "field": "description",
+        "file": "stakeholder/funders.md",
+        "fix": {
+         "kind": "slot",
+         "notes": [],
+         "options": [
+          {
+           "edits": [
+            {
+             "action": "set-field",
+             "author_slot": "<one sentence you write>",
+             "field": "description",
+             "file": "stakeholder/funders.md",
+             "value": "<one sentence you write>"
+            }
+           ],
+           "kind": "slot",
+           "text": "add the line `description: \"<one sentence you write>\"` (author)"
+          },
+          {
+           "command": {
+            "argv": [
+             "set-status",
+             "funders",
+             "draft"
+            ],
+            "repl": "scat_tools.set_status(\"funders\", \"draft\")"
+           },
+           "kind": "exact",
+           "text": "run `scat set-status funders draft` (REPL: `scat_tools.set_status(\"funders\", \"draft\")`) if the page is not finished"
+          }
+         ]
+        },
+        "line": null,
+        "repeat": 1,
+        "rule": "SCAT-FIELD",
+        "severity": "error",
+        "text": "error [SCAT-FIELD] stakeholder/funders.md field `description`: missing on a page with status: done\n  Fix (the coder chooses one):\n    1. add the line `description: \"<one sentence you write>\"` (author)\n    2. run `scat set-status funders draft` (REPL: `scat_tools.set_status(\"funders\", \"draft\")`) if the page is not finished",
+        "what": "missing on a page with status: done",
+        "where": "field `description`"
+       }
+      ],
+      "rule": "SCAT-DONE-REFUSED",
+      "subject": "stakeholder/funders.md",
+      "why": "1 error(s) would stand at status done; status unchanged"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused [SCAT-DONE-REFUSED] stakeholder/funders.md: 1 error(s) would stand at status done; status unchanged\n  error [SCAT-FIELD] stakeholder/funders.md field `description`: missing on a page with status: done\n    Fix (the coder chooses one):\n      1. add the line `description: \"<one sentence you write>\"` (author)\n      2. run `scat set-status funders draft` (REPL: `scat_tools.set_status(\"funders\", \"draft\")`) if the page is not finished\n  Fix (the coder chooses one):\n    1. fix the problems above, then run `scat set-status funders done` again\n    2. leave the page at `draft`: run `scat set-status funders draft` (REPL: `scat_tools.set_status(\"funders\", \"draft\")`)"
+  },
+  "examples:funders:draft": {
+   "doc": {
+    "changed": [
+     "stakeholder/funders.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was stub)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed stakeholder/funders.md\nnote: `status` set to draft (was stub)"
+  },
+  "examples:funders:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:funders:stub": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already stub"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "stakeholder/funders.md"
+    ]
+   },
+   "text": "unchanged stakeholder/funders.md\nnote: status is already stub"
+  },
+  "examples:no-such-page:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:no-such-page:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "no-such-page",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused no-such-page: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:no-such-page:draft": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "no-such-page",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused no-such-page: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:no-such-page:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:no-such-page:stub": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+        }
+       ]
+      },
+      "subject": "no-such-page",
+      "why": "no page has this name or path"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused no-such-page: no page has this name or path\n  Fix: give the page's name (the file name without `.md`) or its path from the vault folder"
+  },
+  "examples:quick-checkout:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:quick-checkout:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already done"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "concern/quick-checkout.md"
+    ]
+   },
+   "text": "unchanged concern/quick-checkout.md\nnote: status is already done\ncheck of concern/quick-checkout.md: no problems"
+  },
+  "examples:quick-checkout:draft": {
+   "doc": {
+    "changed": [
+     "concern/quick-checkout.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed concern/quick-checkout.md\nnote: `status` set to draft (was done)"
+  },
+  "examples:quick-checkout:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:quick-checkout:stub": {
+   "doc": {
+    "changed": [
+     "concern/quick-checkout.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed concern/quick-checkout.md\nnote: `status` set to stub (was done)"
+  },
+  "examples:saturday-at-the-lending-desk:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:saturday-at-the-lending-desk:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already done"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "narrative/saturday-at-the-lending-desk.md"
+    ]
+   },
+   "text": "unchanged narrative/saturday-at-the-lending-desk.md\nnote: status is already done\ncheck of narrative/saturday-at-the-lending-desk.md: no problems"
+  },
+  "examples:saturday-at-the-lending-desk:done:reopened": {
+   "doc": {
+    "changed": [
+     "narrative/saturday-at-the-lending-desk.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to done (was draft)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/saturday-at-the-lending-desk.md\nnote: `status` set to done (was draft)\ncheck of narrative/saturday-at-the-lending-desk.md: no problems"
+  },
+  "examples:saturday-at-the-lending-desk:draft": {
+   "doc": {
+    "changed": [
+     "narrative/saturday-at-the-lending-desk.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/saturday-at-the-lending-desk.md\nnote: `status` set to draft (was done)"
+  },
+  "examples:saturday-at-the-lending-desk:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:saturday-at-the-lending-desk:stub": {
+   "doc": {
+    "changed": [
+     "narrative/saturday-at-the-lending-desk.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/saturday-at-the-lending-desk.md\nnote: `status` set to stub (was done)"
+  },
+  "examples:self-service-kiosk-pitch:": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status ``",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status ``: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:self-service-kiosk-pitch:done": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "status is already done"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": [
+     "narrative/self-service-kiosk-pitch.md"
+    ]
+   },
+   "text": "unchanged narrative/self-service-kiosk-pitch.md\nnote: status is already done\ncheck of narrative/self-service-kiosk-pitch.md: no problems"
+  },
+  "examples:self-service-kiosk-pitch:done:reopened": {
+   "doc": {
+    "changed": [
+     "narrative/self-service-kiosk-pitch.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to done (was draft)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/self-service-kiosk-pitch.md\nnote: `status` set to done (was draft)\ncheck of narrative/self-service-kiosk-pitch.md: no problems"
+  },
+  "examples:self-service-kiosk-pitch:draft": {
+   "doc": {
+    "changed": [
+     "narrative/self-service-kiosk-pitch.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to draft (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/self-service-kiosk-pitch.md\nnote: `status` set to draft (was done)"
+  },
+  "examples:self-service-kiosk-pitch:finished": {
+   "doc": {
+    "changed": [],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [],
+    "ok": false,
+    "operation": "set-status",
+    "refused": [
+     {
+      "fix": {
+       "kind": "manual",
+       "notes": [],
+       "options": [
+        {
+         "kind": "manual",
+         "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+        }
+       ]
+      },
+      "subject": "status `finished`",
+      "why": "this is not a status"
+     }
+    ],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "refused status `finished`: this is not a status\n  Fix: use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+  },
+  "examples:self-service-kiosk-pitch:stub": {
+   "doc": {
+    "changed": [
+     "narrative/self-service-kiosk-pitch.md"
+    ],
+    "created": [],
+    "kind": "operation",
+    "mode": "disallowed",
+    "notes": [
+     "`status` set to stub (was done)"
+    ],
+    "ok": true,
+    "operation": "set-status",
+    "refused": [],
+    "schema_version": 3,
+    "unchanged": []
+   },
+   "text": "changed narrative/self-service-kiosk-pitch.md\nnote: `status` set to stub (was done)"
+  }
+ },
+ "mcp": {
+  "disallowed:a-second-look-at-consent-wording:bogus": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "a-second-look-at-consent-wording",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:a-second-look-at-consent-wording:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "a-second-look-at-consent-wording",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:a-second-look-at-consent-wording:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "a-second-look-at-consent-wording",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:a-second-look-at-consent-wording:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "a-second-look-at-consent-wording",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:ethnographers:bogus": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "ethnographers",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:ethnographers:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "ethnographers",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:ethnographers:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "ethnographers",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "disallowed:ethnographers:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "ethnographers",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:examples-index:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status ``",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:examples-index:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "examples-index",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:examples-index:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+       }
+      ]
+     },
+     "subject": "examples-index",
+     "why": "no page has this name or path"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:examples-index:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status `finished`",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:examples-index:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+       }
+      ]
+     },
+     "subject": "examples-index",
+     "why": "no page has this name or path"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders-meeting:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status ``",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders-meeting:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "funders-meeting",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders-meeting:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "status is already draft"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": [
+    "narrative/funders-meeting.md"
+   ]
+  },
+  "examples:funders-meeting:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status `finished`",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders-meeting:stub": {
+   "changed": [
+    "narrative/funders-meeting.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "`status` set to stub (was draft)"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status ``",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "funders",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders:draft": {
+   "changed": [
+    "stakeholder/funders.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "`status` set to draft (was stub)"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status `finished`",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:funders:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "status is already stub"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": [
+    "stakeholder/funders.md"
+   ]
+  },
+  "examples:no-such-page:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status ``",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:no-such-page:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "no-such-page",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:no-such-page:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+       }
+      ]
+     },
+     "subject": "no-such-page",
+     "why": "no page has this name or path"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:no-such-page:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "use one of: stub, draft, done (stub: a name, perhaps some metadata; draft: content, not yet complete; done: complete, conformant and signed off by the coder)"
+       }
+      ]
+     },
+     "subject": "status `finished`",
+     "why": "this is not a status"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:no-such-page:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "give the page's name (the file name without `.md`) or its path from the vault folder"
+       }
+      ]
+     },
+     "subject": "no-such-page",
+     "why": "no page has this name or path"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:quick-checkout:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "quick-checkout",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:quick-checkout:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "quick-checkout",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:quick-checkout:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "quick-checkout",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:quick-checkout:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "quick-checkout",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:quick-checkout:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "quick-checkout",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:done:reopened": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:saturday-at-the-lending-desk:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "saturday-at-the-lending-desk",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:done": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:done:reopened": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder reads the narrative, then sets `status: done` in Obsidian (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this server never sets a page to `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:draft": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:finished": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "examples:self-service-kiosk-pitch:stub": {
+   "changed": [],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [],
+   "ok": false,
+   "operation": "set-status",
+   "refused": [
+    {
+     "fix": {
+      "kind": "manual",
+      "notes": [],
+      "options": [
+       {
+        "kind": "manual",
+        "text": "the coder sets `status: draft` in Obsidian to reopen it (see contracts/assistant.md, A7)"
+       }
+      ]
+     },
+     "subject": "self-service-kiosk-pitch",
+     "why": "this page is `done`, and this server never moves a page out of `done`: that is the coder's act"
+    }
+   ],
+   "schema_version": 3,
+   "unchanged": []
+  }
+ }
+}

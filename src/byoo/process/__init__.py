@@ -1,9 +1,10 @@
 """The process half of the base: the structures a process ontology is declared in, and the state
-port the engine reaches process state through. The stage engine, admissibility, guards and
-permissions are added by later units of WP5a; nothing here names a pairing."""
+port the engine reaches process state through. The stage engine, admissibility, the guard hook, status
+changes and permissions; nothing here names a pairing."""
 
 from byoo.process.admissibility import Admissibility, AdmissibilityCause, Admission
 from byoo.process.detect import Advice, DetectRegistry, Reader
+from byoo.process.guard import Guard, GuardRegistry, GuardVerdict
 from byoo.process.ontology import (
     Action,
     AdmissibilityEntry,
@@ -21,9 +22,11 @@ from byoo.process.ontology import (
     StatusScheme,
     Transition,
 )
+from byoo.process.permission import Permissions, Permitted
 from byoo.process.port import InMemoryPort, StatePort
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.process.stage import ANY, MoveCause, Moved, MovePlan, StageEngine
+from byoo.process.status import StatusAllowed, StatusGate
 
 __all__ = [
     "ANY",
@@ -39,11 +42,16 @@ __all__ = [
     "Effect",
     "Enforcement",
     "Exemption",
+    "Guard",
+    "GuardRegistry",
+    "GuardVerdict",
     "InMemoryPort",
     "MoveCause",
     "MovePlan",
     "Moved",
     "PermissionRule",
+    "Permissions",
+    "Permitted",
     "PredicateKind",
     "ProcessOntology",
     "Reader",
@@ -53,7 +61,9 @@ __all__ = [
     "RoleKind",
     "StageEngine",
     "StatePort",
+    "StatusAllowed",
     "StatusChange",
+    "StatusGate",
     "StatusScheme",
     "Transition",
 ]

@@ -1,0 +1,46 @@
+"""The registry of guard functions (PC-17): the predicate a transition or a status change names.
+
+A pairing registers a guard under a name; a declaration names it. A guard reads the subject it is given
+(whatever the pairing hands the engine) and answers with a verdict. It writes nothing. The base turns a
+failing verdict into a typed refusal (`RefusalKind.GUARD_FAILED`); it never words one.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any, NamedTuple
+
+
+class GuardVerdict(NamedTuple):
+    """What a guard answers: whether the change may go on, and, when not, what was found and what is
+    required. `evidence` is the pairing's own account (it rides on the refusal as `detail`)."""
+
+    passes: bool
+    found: str = ""
+    required: str = ""
+    evidence: Any = None
+
+
+Guard = Callable[[Any], GuardVerdict]
+
+
+class GuardRegistry:
+    """Guards by name."""
+
+    def __init__(self, guards: Mapping[str, Guard] | None = None):
+        self.guards: dict[str, Guard] = dict(guards or {})
+
+    def register(self, name: str, guard: Guard) -> None:
+        if name in self.guards:
+            raise ValueError(f"a guard named {name!r} is already registered")
+        self.guards[name] = guard
+
+    def names(self) -> tuple[str, ...]:
+        return tuple(self.guards)
+
+    def __contains__(self, name: object) -> bool:
+        return name in self.guards
+
+    def run(self, name: str, subject: Any) -> GuardVerdict:
+        """Run the guard `name` on `subject`; an unregistered name is a KeyError."""
+        return self.guards[name](subject)

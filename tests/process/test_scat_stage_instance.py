@@ -16,7 +16,7 @@ from scat_tools.process import instance
 from scat_tools.process.port import LifecyclePort
 from scat_tools.process.readers import REGISTRY
 
-from byoo.process import ANY, Moved, PredicateKind, Refusal, RefusalKind, StageEngine
+from byoo.process import ANY, Moved, PredicateKind, Refusal, RefusalKind, RoleKind, StageEngine
 
 EXAMPLES = Path(scat_tools.__file__).parents[2] / "contracts" / "examples"
 INST = guides.instance()
@@ -39,7 +39,10 @@ def test_pc7_the_instance_is_the_lifecycle_data():
     assert onto.stages == tuple(INST["stages"]) == guides.STAGES
     assert onto.unrecorded == "unknown"
     assert [t.id for t in onto.transitions] == [t["id"] for t in INST["transitions"]]
-    assert {r.name for r in onto.roles} == {t["decides"] for t in INST["transitions"]}
+    persons = {r.name for r in onto.roles if r.kind is RoleKind.PERSON}
+    assert persons == {
+        t["decides"] for t in INST["transitions"]
+    }  # the assistant is a machine role (U5)
 
 
 def test_pc8_the_start_transition_may_name_any_stage_and_only_it():

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Any
 
 
 class RefusalKind(StrEnum):
@@ -25,10 +26,15 @@ class RefusalKind(StrEnum):
 
 @dataclass(frozen=True)
 class Refusal:
-    """What was found, where, and what is required. `cause` refines a kind for a pairing's wording."""
+    """What was found, where, and what is required. `cause` refines a kind for a pairing's wording.
+
+    `detail` carries the evidence the refusal rests on (the permission rule that refused, or what a guard
+    function returned) so that a pairing can word the refusal from it; the base never reads it.
+    """
 
     kind: RefusalKind
     found: str
     where: str
     required: str
     cause: str | None = None
+    detail: Any = None

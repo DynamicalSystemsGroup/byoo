@@ -155,7 +155,12 @@ class Exemption:
 
 @dataclass(frozen=True)
 class PermissionRule:
-    """PC-22: role, action, optional status and stage, allow or deny, reason, enforcement."""
+    """PC-22: role, action, optional status and stage, allow or deny, reason, enforcement.
+
+    For an action that changes a status, `status` is the status it sets and `from_status` the status it
+    leaves; for any other action `status` is the status of the record it touches. `remedy` says what to do
+    instead, for the pairing's wording. A role of `*` is every role.
+    """
 
     role: str
     action: str
@@ -164,6 +169,8 @@ class PermissionRule:
     status: str | None = None
     stage: str | None = None
     enforcement: Enforcement = Enforcement.BASE
+    from_status: str | None = None
+    remedy: str = ""
 
 
 @dataclass(frozen=True)
