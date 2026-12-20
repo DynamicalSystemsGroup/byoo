@@ -1,0 +1,17 @@
+filters:
+  and:
+    - note.type == "narrative"
+    - '!file.inFolder("templates")'
+views:
+  - type: table
+    name: Narratives
+    order:
+      - file.name
+      - title
+      - status
+      - description
+      - kind
+      - claim_type
+    sort:
+      - property: file.name
+        direction: ASC
