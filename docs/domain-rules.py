@@ -21,6 +21,14 @@ id no function emits; when a row's severity differs from SEVERITY, its status be
 document defines, or a class is not backed by a reason; when the code line a row cites does not hold the
 id, or the test file it cites is missing or does not mention the id; and when the counts block of the
 document differs from the counts computed here.
+
+D-6 (WP5b U6, R-13): the same run also checks the section "Status readers" of the document. It scans the domain
+files of packages/scat-tools (checks/**, tbox.py, tbox_view.py, ontology/scat.ttl, guides/**, mcp_server/prompts.py)
+for the status tokens `done`, `stub`, `BY_STATUS`, `required_from`, `requiredFrom` and for the read calls
+`status_of`, `by_status`, `as_done`, `carries_status`, `NO_STATUS_TYPES`, `TBOX.statuses`, and fails when the
+hits differ from the tables of the section: a file with hits and no row (or a row and no hits), a total that
+differs, a listed reader place (file:line) that holds no token, a form or coupling element the document does
+not define, a test that is not in tests/domain/test_status_readers.py, or a counts block that differs.
 Standard library only.
 """
 
@@ -36,6 +44,10 @@ REPO = Path(__file__).resolve().parent.parent
 CHECKS = REPO / "packages/scat-tools/src/scat_tools/checks"
 TESTS = REPO / "packages/scat-tools/tests/checks"
 DOC = REPO / "docs/domain-rules.md"
+PKG = REPO / "packages/scat-tools"
+SCAT_SRC = PKG / "src/scat_tools"
+READER_TESTS = REPO / "tests/domain/test_status_readers.py"
+CONTRACTS = REPO / "docs/contracts"
 
 ID = re.compile(r"SCAT-[A-Z]+(?:-[A-Z]+)*")
 BEGIN, END = "<!-- counts:begin -->", "<!-- counts:end -->"
@@ -235,6 +247,179 @@ def counts(rows, emitters) -> str:
     return "\n".join(lines)
 
 
+# ---- D-6: the status readers (WP5b U6, R-13)
+
+READS = re.compile(
+    r"\b(done|stub|BY_STATUS|required_from|requiredFrom|status_of|by_status|as_done"
+    r"|carries_status|NO_STATUS_TYPES)\b|TBOX\.statuses"
+)
+R_BEGIN, R_END = "<!-- readers-counts:begin -->", "<!-- readers-counts:end -->"
+R_COLUMNS = ("id", "place", "form", "reads", "element", "test")
+H_COLUMNS = ("file", "hits", "listed", "other")
+FORMS = {
+    "F1": "declares a threshold (a field's requiredFrom, the marker, a rule's status behaviour)",
+    "F2": "reads a declared threshold",
+    "F3": "default threshold when none is declared",
+    "F4": "by-status grading (the marker, the derived table, the severity of a finding)",
+    "F5": "by-status gate (a rule judges a page only when its status is a valid one)",
+    "F6": "field required from the top status (above the least)",
+    "F7": "silent at the least status (the ladder's floor)",
+    "F8": "a rule that applies only from the top status",
+    "F9": "a page judged as if it had the top status (the substitution)",
+    "F10": "message or fix wording that follows status",
+    "F11": "reads the status vocabulary or the status of a page (process state)",
+    "F12": "which page types carry a status",
+}
+ELEMENT = re.compile(r"(?:CC|PC|DC)-\d+")
+
+
+def domain_files() -> list[Path]:
+    """The domain files of packages/scat-tools (not WP5a's process side), relative paths sorted."""
+    files = [p for p in (SCAT_SRC / "checks").rglob("*") if p.is_file()]
+    files += [SCAT_SRC / "tbox.py", SCAT_SRC / "tbox_view.py", PKG / "ontology/scat.ttl"]
+    files += [SCAT_SRC / "mcp_server/prompts.py"]
+    files += [p for p in (SCAT_SRC / "guides").rglob("*") if p.is_file()]
+    files = [p for p in files if "__pycache__" not in p.parts and p.suffix != ".pyc"]
+    return sorted(files, key=lambda p: p.relative_to(PKG).as_posix())
+
+
+def reader_hits() -> dict[str, dict[int, int]]:
+    """rel path -> {line: number of token hits}, for the files with at least one hit."""
+    out: dict[str, dict[int, int]] = {}
+    for p in domain_files():
+        lines = {}
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            k = len(READS.findall(line))
+            if k:
+                lines[n] = k
+        if lines:
+            out[p.relative_to(PKG).as_posix()] = lines
+    return out
+
+
+def read_tables(path: Path) -> tuple[list[dict[str, str]], list[dict[str, str]], str, list[str]]:
+    text = path.read_text(encoding="utf-8")
+    readers, files, problems = [], [], []
+    for line in text.splitlines():
+        if line.startswith("| SR-"):
+            cols, into = R_COLUMNS, readers
+        elif line.startswith(("| `src/", "| `ontology/")):
+            cols, into = H_COLUMNS, files
+        else:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != len(cols):
+            problems.append(f"readers: row has {len(cells)} cells, not {len(cols)}: {line[:60]}")
+            continue
+        into.append(dict(zip(cols, (c.replace("`", "") for c in cells), strict=True)))
+    return readers, files, text, problems
+
+
+def contract_elements() -> set[str]:
+    found: set[str] = set()
+    for f in CONTRACTS.glob("*.md"):
+        found |= set(
+            re.findall(r"^\| ((?:CC|PC|DC)-\d+) \|", f.read_text(encoding="utf-8"), re.MULTILINE)
+        )
+    return found
+
+
+def check_readers(readers, files, hits) -> list[str]:
+    out: list[str] = []
+    elements = contract_elements()
+    tests = set(
+        re.findall(r"^def (test_\w+)", READER_TESTS.read_text(encoding="utf-8"), re.MULTILINE)
+    )
+    ids = Counter(r["id"] for r in readers)
+    out += [f"readers: id {i} has {n} rows" for i, n in sorted(ids.items()) if n > 1]
+    places: Counter = Counter(r["place"] for r in readers)
+    out += [f"readers: place {p} is listed {n} times" for p, n in sorted(places.items()) if n > 1]
+    listed: Counter = Counter()
+    for r in readers:
+        m = re.fullmatch(r"(.+):(\d+)", r["place"])
+        if not m:
+            out.append(f"{r['id']}: place `{r['place']}` is not path:line")
+            continue
+        path, n = m.group(1), int(m.group(2))
+        if n not in hits.get(path, {}):
+            out.append(f"{r['id']}: {path}:{n} holds no status token (a moved or reworded line?)")
+        else:
+            listed[path] += hits[path][n]
+        if r["form"] not in FORMS:
+            out.append(f"{r['id']}: form `{r['form']}` is not one of {sorted(FORMS)}")
+        elems = [e.strip() for e in r["element"].split(",")]
+        for e in elems:
+            if not ELEMENT.fullmatch(e) or e not in elements:
+                out.append(f"{r['id']}: coupling element `{e}` is not an element of docs/contracts")
+        if len(r["reads"]) < 20:
+            out.append(f"{r['id']}: the row does not say which X_D facet reads which X_P value")
+        if r["test"] not in tests:
+            out.append(
+                f"{r['id']}: test `{r['test']}` is not in tests/domain/test_status_readers.py"
+            )
+    rows = {f["file"]: f for f in files}
+    nrows = Counter(f["file"] for f in files)
+    out += [f"hits table: file {f} has {n} rows" for f, n in sorted(nrows.items()) if n > 1]
+    for path in sorted(set(hits) - set(rows)):
+        out.append(f"hits table: {path} has {sum(hits[path].values())} hits and no row")
+    for path in sorted(set(rows) - set(hits)):
+        out.append(f"hits table: {path} has a row and no hits in the file")
+    for path, row in rows.items():
+        if path not in hits:
+            continue
+        total = sum(hits[path].values())
+        try:
+            want_total, want_listed = int(row["hits"]), int(row["listed"])
+        except ValueError:
+            out.append(f"hits table: {path}: hits and listed must be numbers")
+            continue
+        if want_total != total:
+            out.append(f"hits table: {path} has {total} hits, the table says {want_total}")
+        if want_listed != listed[path]:
+            out.append(
+                f"hits table: {path}: the listed readers hold {listed[path]} hits, "
+                f"the table says {want_listed}"
+            )
+        if total > listed[path] and len(row["other"]) < 10:
+            out.append(f"hits table: {path}: the hits that are not readers are not accounted for")
+    for path in sorted(set(listed) - set(rows)):
+        out.append(f"readers: {path} has listed readers and no row in the hits table")
+    return out
+
+
+def reader_counts(readers, files, hits) -> str:
+    forms = Counter(r["form"] for r in readers)
+    total = sum(sum(v.values()) for v in hits.values())
+    listed = sum(int(f["listed"]) for f in files if f["listed"].isdigit())
+    return "\n".join(
+        [
+            f"domain files scanned: {len(domain_files())}, with a hit: {len(hits)}",
+            f"token hits: {total} (at listed reader places {listed}, other {total - listed})",
+            f"reader places listed: {len(readers)}",
+            "by form: "
+            + ", ".join(f"{k} {forms[k]}" for k in sorted(forms, key=lambda k: int(k[1:]))),
+        ]
+    )
+
+
+def d6(table: Path, update: bool) -> tuple[list[str], str]:
+    readers, files, text, problems = read_tables(table)
+    hits = reader_hits()
+    problems += check_readers(readers, files, hits)
+    block = reader_counts(readers, files, hits)
+    m = re.search(rf"{R_BEGIN}\n```\n(.*?)\n```\n{R_END}", text, re.DOTALL)
+    if update and m:
+        text = text[: m.start(1)] + block + text[m.end(1) :]
+        table.write_text(text, encoding="utf-8")
+    elif not m:
+        problems.append(f"the readers counts block ({R_BEGIN} ... {R_END}) is missing")
+    elif m.group(1) != block:
+        problems.append(
+            "the readers counts block differs from the counts computed here; run --update"
+        )
+    return problems, block
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--table", type=Path, default=DOC, help="the table to check")
@@ -253,6 +438,9 @@ def main() -> int:
     elif m.group(1) != block:
         problems.append("the counts block differs from the counts computed here; run --update")
     print(block)
+    d6_problems, d6_block = d6(args.table, args.update)
+    problems += d6_problems
+    print("\nstatus readers (D-6)\n" + d6_block)
     for p in problems:
         print(f"FAIL {p}", file=sys.stderr)
     print("FAIL" if problems else "ok", f"({len(problems)} problems)" if problems else "")

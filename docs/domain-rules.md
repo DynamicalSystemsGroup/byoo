@@ -104,3 +104,154 @@ TS-1 (`docs/trade-studies/ts1-conformance-engine.md`) revisits A (pySHACL alone)
 - **SCAT-FM-STATUS reads process state** (DC-13): its value set is X_P. The shape is plain but its parameter comes from the process side.
 - **Mode- and config-dependent rules** (L1: the three attribution rules, SCAT-CAP, SCAT-MODE-CONFIG): shapes are chosen by the vault's declared configuration, which is a loader fact and a pairing parameter, not a domain constraint.
 - **Sense (hard or soft) is not declared by SCAT.** The mapping error = hard, warning = soft is a proposal for U3 and the assembly checks (`RR-55`).
+
+
+## Status readers
+
+*(WP5b D-6, requirement R-13. Added by unit U6; nothing here moves or rewords a status comparison.)*
+
+Every place in the domain files of SCAT that reads a status, listed against a coupling element of `docs/contracts/coupling-constraints.md` (the form of CC-3 to CC-5, in the direction X_P to X_D): which X_D facet (a field, a rule, a message) reads which X_P value (a status, the order of the status set, the status of a page) and how. Part (c) builds the coupling and carves these reads out of the domain files; until then each is held by a regression test of today's behaviour (`tests/domain/test_status_readers.py`, run by `scripts/check.sh` with the other tests of `tests/`).
+
+**What is a domain file.** `packages/scat-tools/`: `src/scat_tools/checks/**`, `tbox.py`, `tbox_view.py`, `ontology/scat.ttl` (`requiredFrom`), `src/scat_tools/guides/**`, `src/scat_tools/mcp_server/prompts.py`. The process side (stage engine, `ops/`, `lifecycle.md`, the other `mcp_server` modules) is WP5a's and is not scanned. The base's own loader (`src/byoo/domain/loader.py`) hands `requiredFrom` on as opaque text and never compares it: `tests/domain/test_no_status_literal.py` holds that.
+
+**How it is checked.** `uv run --frozen docs/domain-rules.py` (and `tests/domain/test_domain_rules_docs.py`, through pytest) scans those files for the tokens `done`, `stub`, `BY_STATUS`, `required_from`, `requiredFrom` and for the read calls `status_of`, `by_status`, `as_done`, `carries_status`, `NO_STATUS_TYPES` and `TBOX.statuses`. It fails when a file has hits and no row of the second table, when a total differs, when a listed place (file:line) holds no token, when a form, element or test named below does not exist, or when the counts block differs from the counts it computes. A hit that is not a reader (prose, a message, a fix that names an operation) is counted and accounted for in the second table, so that a new read has no place to hide.
+
+**Forms of a read.**
+
+| Code | Form |
+|---|---|
+| `F1` | declares a threshold (a field's requiredFrom, the marker, a rule's status behaviour) |
+| `F2` | reads a declared threshold |
+| `F3` | default threshold when none is declared |
+| `F4` | by-status grading (the marker, the derived table, the severity of a finding) |
+| `F5` | by-status gate (a rule judges a page only when its status is a valid one) |
+| `F6` | field required from the top status (above the least) |
+| `F7` | silent at the least status (the ladder's floor) |
+| `F8` | a rule that applies only from the top status |
+| `F9` | a page judged as if it had the top status (the substitution) |
+| `F10` | message or fix wording that follows status |
+| `F11` | reads the status vocabulary or the status of a page (process state) |
+| `F12` | which page types carry a status |
+
+**The two thresholds.** Of the six fields SCAT requires from a status (D-1 section 4.1 of the coupling inventory), five are required from the least status, `stub`, and so are degenerate (CC-3): `type`, `status`, `title`, `narrative`, `node`. One, `description`, is required from `done`. A field with no declared threshold defaults to `done` in `tbox.py` (the coupling form has no default, CC-3). SCAT-FM-REQUIRED reads the threshold for `status` and `title` (`frontmatter.py:52`); `type`, `narrative` and `node` are judged by SCAT-FM-TYPE and SCAT-LINKPAGE, which never read a status, so no reader of the threshold other than these two exists for them.
+
+### The readers
+
+| ID | Place | Form | X_D facet reads X_P value, and how | Element | Test |
+|---|---|---|---|---|---|
+| SR-01 | `ontology/scat.ttl:217` | F1 | field `type` is declared required from `stub`, the least status: in force at every status (degenerate) | CC-3 | test_five_fields_required_from_the_least_status_are_degenerate |
+| SR-02 | `ontology/scat.ttl:222` | F1 | field `status` is declared required from `stub`, the least status: in force at every status (degenerate) | CC-3 | test_five_fields_required_from_the_least_status_are_degenerate |
+| SR-03 | `ontology/scat.ttl:227` | F1 | field `title` is declared required from `stub`, the least status: in force at every status (degenerate) | CC-3 | test_five_fields_required_from_the_least_status_are_degenerate |
+| SR-04 | `ontology/scat.ttl:232` | F6 | field `description` is declared required from `done`, the one threshold above the least status | CC-3 | test_one_field_is_required_from_above_the_least_status |
+| SR-05 | `ontology/scat.ttl:258` | F1 | field `narrative` is declared required from `stub`, the least status: in force at every status (degenerate) | CC-3 | test_five_fields_required_from_the_least_status_are_degenerate |
+| SR-06 | `ontology/scat.ttl:263` | F1 | field `node` is declared required from `stub`, the least status: in force at every status (degenerate) | CC-3 | test_five_fields_required_from_the_least_status_are_degenerate |
+| SR-07 | `ontology/scat.ttl:333` | F1 | the annotation property `scat:requiredFrom` itself (the home of every threshold above) | CC-3 | test_required_from_table |
+| SR-08 | `src/scat_tools/checks/attribution.py:96` | F5 | SCAT-ATTR is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-09 | `src/scat_tools/checks/attribution.py:100` | F10 | SCAT-ATTR words its message and chooses its fix by whether the status is `done` | CC-7 | test_wording_follows_status |
+| SR-10 | `src/scat_tools/checks/completeness.py:15` | F5 | SCAT-FIELD reads the page's status; a missing or invalid one (None) means the page is not judged | CC-4 | test_a_bad_status_is_not_judged_for_description |
+| SR-11 | `src/scat_tools/checks/completeness.py:20` | F10 | SCAT-FIELD words its message and chooses its fix by whether the status is `done` | CC-7 | test_wording_follows_status |
+| SR-12 | `src/scat_tools/checks/completeness.py:23` | F6 | SCAT-FIELD takes the fields whose threshold is `done` (description) and skips the others | CC-3 | test_description_required_from_the_top_status |
+| SR-13 | `src/scat_tools/checks/completeness.py:25` | F7 | SCAT-FIELD is silent at `stub` for a field required from `done`: the floor of its ladder | CC-4 | test_description_silent_at_the_least_status |
+| SR-14 | `src/scat_tools/checks/ctx.py:45` | F9 | `Ctx(vault, as_done)`: the page to be judged as if it had the top status | CC-5 | test_status_of_as_done |
+| SR-15 | `src/scat_tools/checks/ctx.py:47` | F9 | `Ctx.as_done` holds the substituted page | CC-5 | test_status_of_as_done |
+| SR-16 | `src/scat_tools/checks/ctx.py:98` | F4 | `Ctx.severity` returns the fixed severity unless the rule is marked `BY_STATUS` | CC-4 | test_by_status_grading |
+| SR-17 | `src/scat_tools/checks/ctx.py:101` | F4 | `Ctx.severity` grades a by-status rule: an error at `done`, a warning below it, at a missing or invalid status or for an unknown file | CC-4 | test_by_status_grading |
+| SR-18 | `src/scat_tools/checks/ctx.py:139` | F11 | `Ctx.status_of`: the one read of a page's status for the rules; None when missing or invalid | PC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-19 | `src/scat_tools/checks/ctx.py:144` | F9 | `status_of` answers for the substituted page | CC-5 | test_status_of_as_done |
+| SR-20 | `src/scat_tools/checks/ctx.py:145` | F9 | `status_of` answers `done` for the substituted page, whatever it says | CC-5 | test_as_done_substitution |
+| SR-21 | `src/scat_tools/checks/ctx.py:147` | F11 | `status_of` accepts only a member of `TBOX.statuses` | PC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-22 | `src/scat_tools/checks/ctx.py:149` | F5 | `Ctx.by_status`: the rule for a page whose status is valid, None otherwise | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-23 | `src/scat_tools/checks/ctx.py:152` | F5 | `by_status` asks `status_of` whether the page has a valid status | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-24 | `src/scat_tools/checks/ends.py:171` | F5 | SCAT-END-NOLINK is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-25 | `src/scat_tools/checks/ends.py:177` | F5 | SCAT-END-NOPAGE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-26 | `src/scat_tools/checks/ends.py:185` | F5 | SCAT-END-NOTNODE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-27 | `src/scat_tools/checks/ends.py:196` | F5 | SCAT-LINK-NOTINTABLE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-28 | `src/scat_tools/checks/ends.py:229` | F10 | SCAT-LINK-NOTINTABLE words its fix steps by whether the narrative is `done` (record-edge refuses a `done` narrative) | PC-14 | test_wording_follows_status |
+| SR-29 | `src/scat_tools/checks/frontmatter.py:52` | F2 | SCAT-FM-REQUIRED judges the fields (status, title) whose threshold is the least status: they are required at every status | CC-3 | test_fm_required_fires_at_every_status |
+| SR-30 | `src/scat_tools/checks/frontmatter.py:148` | F11 | SCAT-FM-STATUS judges the `status` field against `TBOX.statuses` (the value set is process state, DC-13) | DC-13 | test_status_value_set |
+| SR-31 | `src/scat_tools/checks/frontmatter.py:150` | F11 | SCAT-FM-STATUS offers the nearest member of `TBOX.statuses` for a misspelt status | DC-13 | test_status_value_set |
+| SR-32 | `src/scat_tools/checks/linkpage.py:98` | F10 | SCAT-LINKPAGE words its fix by whether the narrative is `done` (record-statement refuses a `done` narrative) | PC-14 | test_wording_follows_status |
+| SR-33 | `src/scat_tools/checks/noedges.py:25` | F10 | the fix steps of a `done` narrative go through `draft` and back (`through_draft`) | PC-14 | test_wording_follows_status |
+| SR-34 | `src/scat_tools/checks/noedges.py:70` | F10 | SCAT-UNCODED words its fix the steps by whether the narrative is `done` | PC-14 | test_wording_follows_status |
+| SR-35 | `src/scat_tools/checks/noedges.py:94` | F8 | SCAT-NOEDGES exists only from `done`: it is silent at any lower or missing status | CC-3 | test_noedges_applies_only_from_done |
+| SR-36 | `src/scat_tools/checks/noedges.py:111` | F8 | SCAT-NOEDGES hands `done` to `through_draft` as the status its message speaks of (the rule knows it is at `done`) | CC-3 | test_noedges_applies_only_from_done |
+| SR-37 | `src/scat_tools/checks/problem.py:15` | F4 | `BY_STATUS = "by status"`: the marker of a rule whose severity follows status | CC-4 | test_by_status_rules_are_the_eleven |
+| SR-38 | `src/scat_tools/checks/problem.py:23` | F4 | `SEVERITY` is derived from the declarations; a rule with a status form is marked `BY_STATUS` | CC-4 | test_by_status_rules_are_the_eleven |
+| SR-39 | `src/scat_tools/checks/rules.ini:86` | F1 | SCAT-FIELD declares its status behaviour as a `ladder` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-40 | `src/scat_tools/checks/rules.ini:113` | F1 | SCAT-ATTR declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-41 | `src/scat_tools/checks/rules.ini:171` | F1 | SCAT-NOEDGES declares its status behaviour as a `only-from` from `done` (data; the check code is elsewhere) | CC-3 | test_declared_by_status_behaviour |
+| SR-42 | `src/scat_tools/checks/rules.ini:186` | F1 | SCAT-TABLE-HEADER declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-43 | `src/scat_tools/checks/rules.ini:197` | F1 | SCAT-TABLE-ROW declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-44 | `src/scat_tools/checks/rules.ini:208` | F1 | SCAT-TABLE-TYPE declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-45 | `src/scat_tools/checks/rules.ini:219` | F1 | SCAT-TABLE-LAYERS declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-46 | `src/scat_tools/checks/rules.ini:229` | F1 | SCAT-END-NOLINK declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-47 | `src/scat_tools/checks/rules.ini:239` | F1 | SCAT-END-NOPAGE declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-48 | `src/scat_tools/checks/rules.ini:249` | F1 | SCAT-END-NOTNODE declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-49 | `src/scat_tools/checks/rules.ini:259` | F1 | SCAT-LINK-NOTINTABLE declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-50 | `src/scat_tools/checks/rules.ini:269` | F1 | SCAT-STATEMENT declares its status behaviour as a `threshold` from `done` (data; the check code is elsewhere) | CC-4 | test_declared_by_status_behaviour |
+| SR-51 | `src/scat_tools/checks/run.py:43` | F9 | `_run(..., as_done=)`: the page judged as if it had the top status | CC-5 | test_as_done_substitution |
+| SR-52 | `src/scat_tools/checks/run.py:46` | F9 | `_run` hands `as_done` to the context | CC-5 | test_as_done_substitution |
+| SR-53 | `src/scat_tools/checks/run.py:97` | F9 | `check_page_at_done` runs the checks with the page as `as_done` | CC-5 | test_as_done_substitution |
+| SR-54 | `src/scat_tools/checks/statement.py:14` | F5 | SCAT-STATEMENT is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-55 | `src/scat_tools/checks/table.py:275` | F5 | SCAT-TABLE-HEADER and SCAT-TABLE-ROW is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-56 | `src/scat_tools/checks/table.py:290` | F5 | SCAT-TABLE-TYPE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-57 | `src/scat_tools/checks/table.py:294` | F5 | SCAT-TABLE-LAYERS is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-58 | `src/scat_tools/tbox.py:43` | F12 | `NO_STATUS_TYPES`: the page types (index, link) that carry no status | PC-3 | test_carries_status |
+| SR-59 | `src/scat_tools/tbox.py:50` | F1 | `Field.required_from`: each field of a page type carries the status from which it is required (a string the loader hands over) | CC-3 | test_required_from_table |
+| SR-60 | `src/scat_tools/tbox.py:155` | F12 | `PageType.carries_status`: whether pages of the type have a status | PC-3 | test_carries_status |
+| SR-61 | `src/scat_tools/tbox.py:204` | F2 | the field facet takes the declared `requiredFrom` of the ontology as the field's threshold | CC-3 | test_required_from_table |
+| SR-62 | `src/scat_tools/tbox.py:208` | F3 | a field with no `requiredFrom` is required from `done`, the top status (a default of the code; the form has none) | CC-3 | test_default_required_from_is_done |
+| SR-63 | `src/scat_tools/tbox.py:281` | F12 | `carries_status` set from `NO_STATUS_TYPES` for each record type | PC-3 | test_carries_status |
+| SR-64 | `src/scat_tools/tbox.py:291` | F12 | `carries_status` set from `NO_STATUS_TYPES` for the index type | PC-3 | test_carries_status |
+| SR-65 | `src/scat_tools/tbox_view.py:261` | F2 | the TBox view prints each required field with the status it is required from | CC-3 | test_tbox_view_prints_the_thresholds_and_the_order |
+| SR-66 | `src/scat_tools/tbox_view.py:263` | F11 | the TBox view prints the status set in order (`TBOX.statuses`) | PC-4 | test_tbox_view_prints_the_thresholds_and_the_order |
+
+### The hits, by file
+
+`hits` is every token hit in the file; `listed` is the hits that sit on the places above; the rest is accounted for in `other`.
+
+| File | hits | listed | other |
+|---|---|---|---|
+| `ontology/scat.ttl` | 35 | 13 | comments and definitions (15, 16, 149, 221, 302, 334); the status vocabulary: the property, the value set and its three members (271, 276, 277, 279 to 281, 287, 288: process side, WP5a) |
+| `src/scat_tools/checks/__init__.py` | 2 | 0 | docstring of the package (12) |
+| `src/scat_tools/checks/attribution.py` | 16 | 4 | docstring (8); message and fix text using the local `done` set at line 100 (108, 112, 114 to 116); the `stub` operation (168, 171, 200, 201) |
+| `src/scat_tools/checks/completeness.py` | 14 | 6 | docstring (1), comment (26); message and fix text using the local `done` set at line 20 (35, 38, 40 to 42) |
+| `src/scat_tools/checks/ctx.py` | 17 | 13 | the import of the marker (7); docstrings and a comment (96, 142) |
+| `src/scat_tools/checks/dangling.py` | 5 | 0 | docstrings and a comment (55, 109, 113); the `stub` operation (121); the born-with status `"stub"` written by a fix (56: process side, WP5a) |
+| `src/scat_tools/checks/ends.py` | 6 | 5 | the `stub` operation in a fix (75) |
+| `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (23, 25) |
+| `src/scat_tools/checks/frontmatter.py` | 9 | 4 | fix options that name each status, a copy of the status vocabulary (63, 66, 67, 160, 162) |
+| `src/scat_tools/checks/linkpage.py` | 5 | 2 | message text and the fix that sets `done` (95, 97) |
+| `src/scat_tools/checks/noedges.py` | 18 | 6 | docstrings (1, 23); message and fix text and local `done` (28, 30, 31, 67, 69, 128); the `stub` operation (77) |
+| `src/scat_tools/checks/problem.py` | 6 | 2 | comments (13, 14, 22) |
+| `src/scat_tools/checks/rules.ini` | 12 | 12 | - |
+| `src/scat_tools/checks/run.py` | 8 | 3 | docstrings (5, 6, 89, 90) |
+| `src/scat_tools/checks/statement.py` | 1 | 1 | - |
+| `src/scat_tools/checks/table.py` | 5 | 3 | docstring (3) |
+| `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (84, 101) |
+| `src/scat_tools/checks/vaultwide.py` | 1 | 0 | a configuration choice text (25) |
+| `src/scat_tools/guides/capture.md` | 1 | 0 | guide prose |
+| `src/scat_tools/guides/code.md` | 1 | 0 | guide prose |
+| `src/scat_tools/guides/plan.md` | 2 | 0 | guide prose (the `stub` tool) |
+| `src/scat_tools/guides/synthesise.md` | 1 | 0 | guide prose (the `stub` tool) |
+| `src/scat_tools/mcp_server/prompts.py` | 19 | 0 | role voice: what the assistant may and may not do at `done` and `stub` (process side, WP5a) |
+| `src/scat_tools/tbox.py` | 13 | 13 | - |
+| `src/scat_tools/tbox_view.py` | 2 | 2 | - |
+
+### Counts
+
+<!-- readers-counts:begin -->
+```
+domain files scanned: 36, with a hit: 25
+token hits: 205 (at listed reader places 89, other 116)
+reader places listed: 66
+by form: F1 19, F2 3, F3 1, F4 4, F5 12, F6 2, F7 1, F8 2, F9 7, F10 6, F11 5, F12 4
+```
+<!-- readers-counts:end -->
+
+### Flags
+
+- **Hard-coded status vocabulary in the domain files.** `frontmatter.py:63-67` and `:160-162` list the three statuses with a reason for each as fix options, and `dangling.py:56` writes the born-with status `"stub"`. They name statuses and compare none, so they are counted as "other", but part (c) and WP5a must find them when the status set is declared by the pairing.
+- **The `required_from` default is code, not data** (`tbox.py:208`). It stays byte-identical (scope, shared-file table) and is coupling for part (c).
+- **Wording that follows status** (form `F10`) is not a coupling of validity: `completeness.py:20` and `attribution.py:100` word the finding by whether the status is `done`; `noedges.py:25`, `:70`, `ends.py:229` and `linkpage.py:98` say whether the process refuses a move at `done`. The first group is the finding's reason (CC-7); the second reads the admissibility table of the process side (PC-14).
+- **Guides and prompts hold no reader.** The hits in `guides/**` and `prompts.py` are prose; `prompts.py` is role voice (WP5a).
