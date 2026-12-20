@@ -7,7 +7,7 @@ How a pairing declares a law that binds the domain factor X_D to the process fac
 | **Package** | WP3, deliverable D-3 (`work-packages/WP3-scope-of-work.md`), requirements R-3, R-7, R-9, R-10, R-15; goal G3 |
 | **Evidence** | `docs/d1-commonality-variability.md` section 4 (coupling inventory) and the three D-1 inventories (classification, coupling and policy, gaps; row ids `C-`, `K-`, `O-`, `T-`, `X-`, `P-`, `G-`); the ACE's calls OD-8 and its follow-up in `work-packages/MISSION-decisions.md`; the ACE's reading of AC-4 in `work-packages/WP1-decisions.md` |
 | **Companions** | The process contract (`PC-n`, `docs/contracts/process-contract.md`) and the domain contract (`DC-n`, `docs/contracts/domain-contract.md`) are cited by id and not repeated. The assembly checks (`AX-n`) are a separate document and turn the conditions of CC-9 into rejection reasons |
-| **Terms** | As in `glossary.yaml`. "Coupling constraint": a law declared by a pairing that binds X_D to X_P, none assumed, absent by default. "Hard" and "soft" follow the glossary's state-space entry: hard constraints bound X, soft constraints flag states inside it |
+| **Terms** | As in the repository glossary. "Coupling constraint": a law declared by a pairing that binds X_D to X_P, none assumed, absent by default. "Hard" and "soft" follow the glossary's state-space entry: hard constraints bound X, soft constraints flag states inside it |
 
 ## How to read this document
 
