@@ -4,7 +4,7 @@
 # Not part of scripts/check.sh or CI: the reference clone is outside the repository.
 #   scripts/check-scat-import.sh [pytest-output-file]
 # With a file holding the output of a full SCAT run (scripts/check.sh --full prints it), R-4 compares
-# its passed count to baselines/scat-tools.md. Writes nothing in the repository or the reference.
+# it to baselines/scat-tools.md by the rule of scripts/check.sh --scat-judge. Writes nothing in the repository or the reference.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
@@ -98,13 +98,12 @@ for e in "${EXCLUDED[@]}"; do
   else bad "R-3 $e: not readable from $tip"; fi
 done
 
-# R-4: the passed count of a given run output equals the baseline.
-want=$(sed -n 's/^Passed: \([0-9][0-9]*\)$/\1/p' "$BASELINE" | head -1)
+# R-4: a given run output meets the baseline by the same rule as scripts/check.sh --full (total,
+# failures, skips within the recorded range; the passed count alone differs by platform).
+want=$(sed -n 's/^Total: \([0-9][0-9]*\)$/\1/p' "$BASELINE" | head -1)
 if [ -n "$LOG" ]; then
-  got=$(grep -Eo '[0-9]+ passed' "$LOG" | tail -1 | cut -d' ' -f1)
-  [ -n "$want" ] && [ "${got-}" = "$want" ] && ok "R-4 passed count $got equals the baseline $want" ||
-    bad "R-4 passed ${got:-none}, baseline ${want:-none}"
-else echo "skip R-4: no run output given (baseline says ${want:-none})"; fi
+  if out=$(scripts/check.sh --scat-judge "$LOG" 2>&1); then ok "R-4 $out"; else bad "R-4 $out"; fi
+else echo "skip R-4: no run output given (baseline total ${want:-none})"; fi
 
 # R-6: nothing rewrote the member's files.
 [ -z "$(git status --porcelain -- "$P")" ] && ok "R-6 member tree clean against HEAD" || bad "R-6 member tree has changes"
