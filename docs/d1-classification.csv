@@ -516,3 +516,4 @@ T-202,config,research/node-pages/vault/optional/scat.toml,1-4,domain,Research va
 T-203,config,research/node-pages/vault/required/scat.toml,1-4,domain,Research vault node-pages (required) config: attribution mode required and [caps] stakeholder = 4; domain policy with no stage or status entry.,ae1ba7d
 T-204,config,research/range/koi/vault/scat.toml,1-4,domain,Research vault range/koi config: attribution mode disallowed and [caps] stakeholder = 4; domain policy with no stage or status entry.,ae1ba7d
 T-205,config,pyproject.toml,1-45,mechanism,"Project metadata, dependencies and build; independent of any domain or process.",ae1ba7d
+T-206,example,contracts/examples/README.md,1-31,domain,"README of the example tool-library vault: lists its 20 files by page type and six teaching points (edge tables, an edge told twice, a pair with no row, an edge not yet done, an annotation, an alias link); it names status only as a draft and a stub page.",ae1ba7d

@@ -320,14 +320,16 @@ def check_coupling():
         if not covered(idx, "ontology/scat.ttl", i):
             f.append(f"scat.ttl:{i} requiredFrom is in no coupling/policy row")
     n = 0
+    lines = set()
     for p in src_files():
         if not re.match(r"src/scat_tools/(checks|ops)/", p):
             continue
         for line, _ in literal_hits(p, {"done"}):
             n += 1
+            lines.add((p, line))
             if not covered(idx, p, line):
                 f.append(f'{p}:{line} "done" literal is in no coupling/policy row')
-    print(f'"done" literals under checks/ and ops/: {n}')
+    print(f'"done" literals under checks/ and ops/: {n} ast nodes on {len(lines)} distinct lines')
     return f
 
 
