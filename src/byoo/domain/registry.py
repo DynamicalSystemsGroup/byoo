@@ -1,15 +1,14 @@
 """The rule registry: a domain's rules as declared data, and the runner that applies them (DC-9, DC-10, DC-11).
 
 A rule is a declaration, not code: its id, its kind (DC-10, DC-11, or a recorded exception), its tier and sense
-(DC-9), the record types, fields and edge types it names, and how it behaves along the status axis. The
+(DC-9), and the record types, fields and edge types it names. The
 registry checks every declaration against the domain ontology it was written for when it is loaded, and
 refuses a malformed one with the reason, the place and what was required (R-10). It reports every refusal of
 a declaration at once.
 
-Status is opaque here. A rule that follows status, or exists only from some status, says so with a form
-(`threshold`, `ladder` or `only-from`) and the name of a status that it stores as the text it is. The
-registry never orders, compares or looks up a status: reading a record's status and judging whether it has
-reached the named one is the pairing's, and the pairing hands the outcome to the runner through `tier_of`.
+A rule declares no behaviour along the status axis: what a status does to a rule is the pairing's, declared as a
+coupling constraint (the base's coupling part) and handed to the runner through `tier_of`. The registry holds the
+rule's own tier and sense (DC-9) and never reads, orders or compares a status.
 
 The base holds the checkers of a few kinds of constraint (the ones that need only the records and the domain).
 A rule of any other kind, or a rule a pairing wants to check its own way, is run through a function the pairing
@@ -46,10 +45,7 @@ BASE_EXCEPTIONS = {
     "form that storage chooses (domain contract, open point 1)",
 }
 SENSES = ("hard", "soft")
-STATUS_FORMS = ("threshold", "ladder", "only-from")
-_FOLLOWING = ("threshold", "ladder")  # the forms whose tier changes with status
-_RULE_KEYS = {"kind", "tier", "sense", "types", "fields", "edge_types", "status", "note", "count"}
-_STATUS_KEYS = {"form", "from", "tier_from", "sense_from"}
+_RULE_KEYS = {"kind", "tier", "sense", "types", "fields", "edge_types", "note", "count"}
 
 
 @dataclass(frozen=True)
@@ -76,31 +72,16 @@ class DeclarationError(ValueError):
 
 
 @dataclass(frozen=True)
-class StatusBehaviour:
-    """How a rule behaves along the status axis. Every status is a name this module never compares."""
-
-    form: str  # one of STATUS_FORMS
-    from_status: str  # the status the behaviour starts from, as written
-    tier_from: str | None = None  # the tier at and above that status (threshold, ladder)
-    sense_from: str | None = None  # the sense at and above it
-
-
-@dataclass(frozen=True)
 class Rule:
     id: str
     kind: str
-    tier: str  # the tier of a finding; for a rule that follows status, the tier below its status
+    tier: str  # the tier of a finding (DC-9): the rule's own tier, which a coupling constraint may lower
     sense: str  # hard or soft, at that tier
     types: tuple[str, ...] = ()
     fields: tuple[str, ...] = ()
     edge_types: tuple[str, ...] = ()
-    status: StatusBehaviour | None = None
     note: str | None = None
     count: int | None = None  # DC-11: the least number a connectivity or coverage rule asks for
-
-    @property
-    def follows_status(self) -> bool:
-        return self.status is not None and self.status.form in _FOLLOWING
 
 
 @dataclass(frozen=True)
@@ -108,17 +89,9 @@ class Registry:
     rules: dict[str, Rule]  # by id, in the order declared
     exceptions: dict[str, str]  # exception kind -> reason, the base's and the declaration's
 
-    def following_status(self) -> tuple[str, ...]:
-        """The ids of the rules whose tier follows status."""
-        return tuple(i for i, r in self.rules.items() if r.follows_status)
-
-    def with_status_behaviour(self) -> tuple[str, ...]:
-        """The ids of every rule that declares a behaviour along the status axis."""
-        return tuple(i for i, r in self.rules.items() if r.status is not None)
-
-    def tier_table(self, follows_status: str) -> dict[str, str]:
-        """id -> tier, in declared order; `follows_status` stands for the tier of a rule that follows status."""
-        return {i: (follows_status if r.follows_status else r.tier) for i, r in self.rules.items()}
+    def tier_table(self) -> dict[str, str]:
+        """id -> tier, in declared order."""
+        return {i: r.tier for i, r in self.rules.items()}
 
 
 def _text(v) -> str | None:
@@ -139,8 +112,7 @@ def load_registry(
     """Read declared rules against the domain ontology they are written for.
 
     `declarations` is `{"rules": {id: {...}}, "exceptions": {kind: reason}}`; the keys of a rule are `kind`,
-    `tier`, `sense`, `types`, `fields`, `edge_types`, `status` (`form`, `from`, `tier_from`, `sense_from`)
-    and `note`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
+    `tier`, `sense`, `types`, `fields`, `edge_types` and `note`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
     bad: list[Refusal] = []
@@ -239,14 +211,13 @@ def load_registry(
                     "a declared edge type",
                 )
 
-        status = _status(raw.get("status"), refuse, tier_ok, sense_ok)
         for key, reason, required in completeness.refusals(
             kind, types, fields, raw.get("count"), domain
         ):
             refuse(key, reason, required)
         if kind is not None and tier is not None and sense is not None:
             rules[rid] = Rule(
-                rid, kind, tier, sense, tuple(types), tuple(fields), tuple(edges), status,
+                rid, kind, tier, sense, tuple(types), tuple(fields), tuple(edges),
                 _text(raw.get("note")), completeness.read_count(raw.get("count"))[0],
             )  # fmt: skip
     if bad:
@@ -254,49 +225,15 @@ def load_registry(
     return Registry(rules, exceptions)
 
 
-def _status(raw, refuse, tier_ok, sense_ok) -> StatusBehaviour | None:
-    if raw is None:
-        return None
-    if not isinstance(raw, Mapping):
-        refuse(
-            "status",
-            "not a mapping",
-            "form, from, and for a threshold or ladder tier_from, sense_from",
-        )
-        return None
-    for k in sorted(set(raw) - _STATUS_KEYS):
-        refuse(
-            f"status.{k}",
-            f"`{k}` is not a key of a status behaviour",
-            f"keys among {sorted(_STATUS_KEYS)}",
-        )
-    form = _text(raw.get("form"))
-    if form is None or form not in STATUS_FORMS:
-        refuse("status.form", f"form `{form}` is not known", f"one of {', '.join(STATUS_FORMS)}")
-        return None
-    frm = _text(raw.get("from"))
-    if frm is None:
-        refuse("status.from", "no status named", "the name of the status the behaviour starts from")
-    tier_from = sense_from = None
-    if form in _FOLLOWING:
-        tier_from = tier_ok("status.tier_from", raw.get("tier_from"))
-        sense_from = sense_ok("status.sense_from", raw.get("sense_from"))
-    if frm is None or (form in _FOLLOWING and (tier_from is None or sense_from is None)):
-        return None
-    return StatusBehaviour(form, frm, tier_from, sense_from)
-
-
 _LISTS = ("types", "fields", "edge_types")
-_STATUS_OPTIONS = {"status_form": "form", "status_from": "from", "status_tier_from": "tier_from",
-                   "status_sense_from": "sense_from"}  # fmt: skip
 
 
 def parse_declarations(text: str) -> dict:
     """Read declarations written as INI text into the mapping `load_registry` takes.
 
     A section is a rule id; the section `exceptions` holds `kind = reason` lines. In a rule, `types`,
-    `fields` and `edge_types` are comma-separated lists and the `status_*` options form its `status`.
-    An option the form does not know is passed on as it is, to be refused by the loader.
+    `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
+    is, to be refused by the loader.
     """
     cp = configparser.ConfigParser(
         interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
@@ -310,17 +247,9 @@ def parse_declarations(text: str) -> dict:
             out["exceptions"] = {k: " ".join(v.split()) for k, v in items.items()}
             continue
         rule: dict = {}
-        status: dict = {}
         for k, v in items.items():
             v = " ".join(v.split())
-            if k in _LISTS:
-                rule[k] = [x.strip() for x in v.split(",") if x.strip()]
-            elif k in _STATUS_OPTIONS:
-                status[_STATUS_OPTIONS[k]] = v
-            else:
-                rule[k] = v
-        if status:
-            rule["status"] = status
+            rule[k] = [x.strip() for x in v.split(",") if x.strip()] if k in _LISTS else v
         out["rules"][section] = rule
     return out
 
@@ -422,8 +351,8 @@ def run(
 
     `checks` maps a rule id to a function `(rule, domain, records) -> iterable of (record id, message)` that the
     pairing supplies in place of the base's checker of the rule's kind. `tier_of(rule, record)` is where a
-    pairing evaluates status behaviour: it returns the tier to report, or None to report nothing; the default
-    reports the declared tier. A rule with neither a checker of its kind nor a supplied function raises
+    pairing applies its coupling constraints: it returns the tier to report, or None to report nothing; the
+    default reports the declared tier. A rule with neither a checker of its kind nor a supplied function raises
     LookupError before anything is checked.
     """
     records = list(records)
@@ -445,7 +374,5 @@ def run(
             tier = rule.tier if tier_of is None else tier_of(rule, rec)
             if tier is None:
                 continue
-            high = rule.status is not None and tier == rule.status.tier_from
-            sense = rule.status.sense_from if high and tier != rule.tier else rule.sense
-            out.append(Finding(rule.id, tier, sense, rid, message, place))
+            out.append(Finding(rule.id, tier, rule.sense, rid, message, place))
     return tuple(out)

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from byoo.domain import DeclarationError, load_domain, load_registry
+from byoo.domain import DeclarationError, load_domain, load_registry, parse_declarations
 
 DATA = Path(__file__).resolve().parent / "data"
 SHELF = "https://example.org/shelf#"
@@ -126,25 +126,27 @@ def test_an_unknown_key_is_refused(shelf):
     assert "tire" in r.reason
 
 
-def test_a_status_form_the_base_does_not_know_is_refused(shelf):
-    bad = good(status={"form": "cliff", "from": "x", "tier_from": "strict", "sense_from": "hard"})
+def test_a_status_behaviour_is_refused_as_an_unknown_key(shelf):
+    """The registry holds no behaviour along the status axis: a pairing declares it as a coupling constraint."""
+    bad = good(
+        status={"form": "threshold", "from": "late", "tier_from": "strict", "sense_from": "hard"}
+    )
     r = only(refusal(shelf, bad))
-    assert "status" in r.place and "cliff" in r.reason
+    assert "status" in r.reason and "not a key" in r.reason
 
 
 def places(err):
     return {x.place.rsplit(",", 1)[-1].strip() for x in err.refusals}
 
 
-def test_a_threshold_without_its_status_or_tier_is_refused(shelf):
-    err = refusal(shelf, good(status={"form": "threshold"}))
-    assert places(err) == {
-        "key `status.from`",
-        "key `status.tier_from`",
-        "key `status.sense_from`",
-    }
-    err = refusal(shelf, good(status={"form": "threshold", "from": "late"}))
-    assert places(err) == {"key `status.tier_from`", "key `status.sense_from`"}
+def test_the_status_options_of_the_ini_form_are_refused(shelf):
+    """`status_form` and its options are no longer read: the INI text passes them on and the loader refuses each."""
+    decl = parse_declarations(
+        "[LIB-X]\nkind = field-presence\ntier = strict\nsense = hard\ntypes = book\nfields = title\n"
+        "status_form = threshold\nstatus_from = late\n"
+    )
+    err = refusal(shelf, decl["rules"]["LIB-X"])
+    assert places(err) == {"key `status_form`", "key `status_from`"}
 
 
 def test_all_reasons_are_reported_together(shelf):

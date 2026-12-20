@@ -29,5 +29,5 @@ def test_the_scan_catches_a_seeded_literal():
 
 def test_no_comparison_of_statuses_in_the_registry():
     src = (DOMAIN / "registry.py").read_text(encoding="utf-8")
-    assert "from_status" in src  # the opaque name is stored
-    assert not re.search(r"from_status\s*(<|>|<=|>=)", src)
+    assert "from_status" not in src  # the registry stores no status at all (OD1(a))
+    assert not re.search(r"\bstatus\w*\s*(<|>|<=|>=|==|!=)", src)

@@ -73,9 +73,6 @@ def _sense(registry: Registry | None, rule: str, tier: str) -> str:
     r = registry.rules.get(rule)
     if r is None:
         raise LookupError(f"rule {rule} is not in the registry")
-    st = r.status
-    if st is not None and tier == st.tier_from and tier != r.tier and st.sense_from:
-        return st.sense_from
     return r.sense
 
 
