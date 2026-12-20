@@ -540,15 +540,17 @@ class Graph:
         }
 
 
-def _rank(status: Any) -> int:
-    """Position in the lifecycle; a missing or invalid status is the least advanced."""
-    return TBOX.statuses.index(status) if status in TBOX.statuses else -1
-
-
 def derived_status(statuses: Iterable[Any]) -> str:
-    """`done` when every status is `done`, else the least advanced (an invalid one counts as `stub`)."""
-    least = min(statuses, key=_rank)
-    return least if _rank(least) >= 0 else TBOX.statuses[0]
+    """`done` when every status is `done`, else the least advanced (an invalid one counts as `stub`).
+
+    The edge status is the base's derived aggregate (CC-6) over SCAT's status order."""
+    from byoo.coupling import StatusSet, derive_status
+
+    order = StatusSet(TBOX.statuses)
+    least = derive_status(order, (s if s in order else order.names[0] for s in statuses))
+    if least is None:
+        raise ValueError("an edge is told by at least one narrative")
+    return least
 
 
 def _text_field(page: Page, key: str) -> str | None:
