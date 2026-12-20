@@ -114,7 +114,7 @@ def test_a_pairing_supplies_the_check_of_a_kind_the_base_has_no_checker_for():
     decl = {
         "rules": {
             "LIB-LOOP": {
-                "kind": "completeness-connectivity",
+                "kind": "edge-ends",
                 "tier": "advisory",
                 "sense": "soft",
                 "types": ["reader"],
@@ -125,7 +125,7 @@ def test_a_pairing_supplies_the_check_of_a_kind_the_base_has_no_checker_for():
     try:
         run(reg, DOMAIN, RECORDS)
     except LookupError as e:
-        assert "LIB-LOOP" in str(e) and "completeness-connectivity" in str(e)
+        assert "LIB-LOOP" in str(e) and "edge-ends" in str(e)
     else:
         raise AssertionError("a rule with no checker must be refused, not skipped")
 
