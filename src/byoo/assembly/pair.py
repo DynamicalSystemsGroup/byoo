@@ -1,0 +1,276 @@
+"""Check 3 of assembly: is a process ontology compatible with a domain ontology? (AX-15 to AX-20, with the amendments RR-71 and RR-73)
+
+The check runs only on a process ontology and a domain ontology that checks 1 and 2 have accepted (the
+composing entry decides that); it judges the pair. It reads the two ontologies, the tiers (`TierDeclaration`)
+and a `PairDeclaration` for what a pairing declares beside them: the fields listed as process state (PC-2),
+the operations the domain side supplies (PC-13), the guards and readers and what they ask of the domain
+(PC-11, PC-17 to PC-19), the coupling constraints (CC-2) and the derived values with the actions that write
+them (CC-6). It judges form and not policy, and every reason found is reported, not the first.
+
+The reasons RR-56 to RR-68 are those of `byoo.coupling.validate` (R-5 of WP5c): this check builds the facts a
+declaration is read against and calls it, and adds no rule of its own for them. RR-71 is its own: the
+evaluator reads at most one law of a kind on a domain constraint and one status type for them all.
+
+Limits of what the structures hold. An action does not name a record type, nor a status change, so RR-70
+asks only that some status change (or some transition) is declared for an action that changes a status (or a
+stage). A record-changing action is one with the effect `record`; the actions that change a status or a
+stage are the engine's, and AX-20 covers them. The domain checks a guard may name are the constraints and
+the completeness rules the domain declares; a completeness rule is a domain constraint of the soft sense for
+a law that acts on it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from byoo.assembly.domain import DomainDeclaration
+from byoo.assembly.reason import Reason
+from byoo.assembly.tiers import TierDeclaration
+from byoo.coupling import (
+    KINDS,
+    Coupling,
+    Facts,
+    OwnConstraint,
+    StatusSet,
+    verify_couplings,
+)
+from byoo.coupling import TierSet as CouplingTiers
+from byoo.process import Effect, ProcessOntology
+
+WHERE = "check 3, pair, "
+QUESTIONS = ("findings-of-check", "findings-of-scope", "count-by-status", "finding-at-severity")
+
+
+@dataclass(frozen=True)
+class Ask:
+    """One question a guard or reader puts to the domain side (PC-18, PC-19)."""
+
+    question: str | None
+    check: str | None = None
+    status: str | None = None
+    status_type: str | None = None
+
+
+@dataclass(frozen=True)
+class GuardDecl:
+    """A guard (PC-17) or a reader (PC-11) and what it asks of the domain side."""
+
+    name: str
+    kind: str = "guard"
+    asks: tuple[Ask, ...] = ()
+    writes: bool = False
+
+
+@dataclass(frozen=True)
+class PairDeclaration:
+    """What check 3 reads beside the two ontologies and the tiers."""
+
+    state_fields: tuple[tuple[str, str], ...] = ()
+    operations: frozenset[str] = frozenset()
+    guards: tuple[GuardDecl, ...] = ()
+    couplings: tuple[Coupling, ...] = ()
+    derived: frozenset[str] = frozenset()
+    written_by: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+
+def _q(v: object) -> str:
+    return f"`{v}`"
+
+
+def _reason_of(r) -> Reason:
+    """A reason of byoo.coupling as an assembly reason (the one place that reads its id field)."""
+    return Reason(r.id, r.found, WHERE + r.where, r.required)
+
+
+def check_pair(
+    process: ProcessOntology,
+    domain: DomainDeclaration,
+    tiers: TierDeclaration,
+    pair: PairDeclaration = PairDeclaration(),
+) -> tuple[Reason, ...]:
+    """Every reason the pair is refused, in the order of the requirements; empty when it is accepted."""
+    out: list[Reason] = []
+
+    def reject(rr: str, found: str, where: str, required: str) -> None:
+        out.append(Reason(rr, found, WHERE + where, required))
+
+    domain_types = {t.key: {f.key for f in t.fields} for t in domain.types}
+    actions = {a.name: a for a in process.actions}
+    sets = {t: s.values for s in process.status_schemes for t in s.record_types}
+    supplied = {g.name for g in pair.guards}
+    checks = {c.id for c in domain.constraints} | {k.id for k in domain.completeness}
+    tier_by_name = {t.name: t for t in tiers.tiers}
+
+    # AX-15: process names exist in the domain (RR-48, RR-49)
+    for s in process.status_schemes:
+        for t in s.record_types:
+            if t not in domain_types:
+                reject(
+                    "RR-48",
+                    f"status-bearing type {_q(t)}, which the domain ontology does not declare",
+                    f"process declaration of type {t}",
+                    "every status-bearing type a declared domain type",
+                )
+    for t, f in pair.state_fields:
+        if f not in domain_types.get(t, set()):
+            reject(
+                "RR-49",
+                f"field {_q(f)} of type {_q(t)} listed as process state, not a field of the type",
+                f"process-state listing of {t}.{f}",
+                "a field the domain type has",
+            )
+
+    # AX-16: actions have operations (RR-50)
+    for a in process.actions:
+        if a.effect == Effect.RECORD and a.name not in pair.operations:
+            reject(
+                "RR-50",
+                f"action {_q(a.name)} that changes a record and has no operation on the domain side",
+                f"action {a.name}",
+                "one domain operation per such action",
+            )
+
+    # AX-17: guards and readers ask what the domain offers (RR-51 to RR-53)
+    for g in pair.guards:
+        where = f"{g.kind} {g.name}"
+        if g.writes:
+            reject(
+                "RR-52",
+                f"{g.kind} {_q(g.name)} that writes",
+                where,
+                "only the permitted questions, read only",
+            )
+        for ask in g.asks:
+            if ask.question not in QUESTIONS:
+                reject(
+                    "RR-52",
+                    f"{g.kind} {_q(g.name)} asking {_q(ask.question)}",
+                    where,
+                    f"only the permitted questions ({', '.join(QUESTIONS)}), read only",
+                )
+            if ask.question == "findings-of-check" and ask.check is None:
+                reject(
+                    "RR-51",
+                    f"{g.kind} {_q(g.name)} asking for the findings of a check and naming none",
+                    where,
+                    "a domain check the domain ontology offers",
+                )
+            elif ask.check is not None and ask.check not in checks:
+                reject(
+                    "RR-51",
+                    f"{g.kind} {_q(g.name)} naming the check {_q(ask.check)}",
+                    where,
+                    "a domain check the domain ontology offers",
+                )
+            if ask.status is not None:
+                allowed = (
+                    sets.get(ask.status_type, ())
+                    if ask.status_type is not None
+                    else tuple(v for values in sets.values() for v in values)
+                )
+                if ask.status not in allowed:
+                    reject(
+                        "RR-53",
+                        f"{g.kind} {_q(g.name)} asking under status {_q(ask.status)}",
+                        where,
+                        f"a member of the set {list(allowed)}",
+                    )
+
+    for what, items in (
+        ("transition", process.transitions),
+        ("status change", process.status_changes),
+    ):
+        for item in items:
+            if item.guard is not None and item.guard not in supplied:
+                reject(
+                    "RR-73",
+                    f"guard {_q(item.guard)} named by {what} {_q(item.id)}, which the pairing does not supply",
+                    f"{what} {item.id}",
+                    "a guard the pairing supplies",
+                )
+
+    # AX-18: tiers agree across the two sides (RR-54, RR-55)
+    judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
+    judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
+    for id_, tier, sense, what in judged:
+        if tier is None or not str(tier).strip():
+            continue  # no tier is RR-42 of check 2
+        declared = tier_by_name.get(tier)
+        if declared is None:
+            reject(
+                "RR-54",
+                f"{what} {_q(id_)} with tier {_q(tier)}, which the process ontology does not declare",
+                f"{what} {id_}",
+                f"a tier of the process ontology ({', '.join(tier_by_name)})",
+            )
+        elif sense == "hard" and not (declared.blocks and not declared.waivable):
+            reject(
+                "RR-55",
+                f"hard constraint {_q(id_)} with tier {_q(tier)}, declared "
+                + ("waivable" if declared.waivable else "not blocking"),
+                f"constraint {id_}",
+                "a tier declared blocking and not waivable",
+            )
+
+    # AX-19: coupling constraints (RR-56 to RR-68 through byoo.coupling, RR-71)
+    own = {c.id: OwnConstraint(c.tier or "", c.sense or "soft") for c in domain.constraints} | {
+        k.id: OwnConstraint(k.tier or "", "soft") for k in domain.completeness
+    }
+    facts = Facts(
+        statuses={t: StatusSet(tuple(v)) for t, v in sets.items()},
+        tiers=CouplingTiers(tuple(tier_by_name)),
+        constraints=own,
+        derived=pair.derived,
+        written_by=pair.written_by,
+    )
+    out.extend(_reason_of(r) for r in verify_couplings(pair.couplings, facts))
+    laws: dict[tuple[str, str], list[Coupling]] = {}
+    for c in pair.couplings:
+        if c.kind in KINDS:
+            laws.setdefault((c.constraint, c.kind), []).append(c)
+    for (constraint, kind), same in laws.items():
+        for second in same[1:]:
+            reject(
+                "RR-71",
+                f"a second {kind} law {_q(second.id)} on {_q(constraint)} (first {_q(same[0].id)})",
+                f"coupling constraint {second.id}",
+                "one law of each kind per domain constraint",
+            )
+    for constraint in {c for c, _ in laws}:
+        a, b = (laws.get((constraint, k), [None])[0] for k in ("threshold", "ladder"))
+        if a is not None and b is not None and a.status_type != b.status_type:
+            reject(
+                "RR-71",
+                f"threshold {_q(a.id)} reading the status of {_q(a.status_type)} and ladder "
+                f"{_q(b.id)} reading the status of {_q(b.status_type)} on {_q(constraint)}",
+                f"coupling constraint {b.id}",
+                "one status-bearing type read by every law on a domain constraint",
+            )
+
+    # AX-20: closure, the part decidable from the declarations (RR-69, RR-70)
+    for x in process.exemptions:
+        a = actions.get(x.action)
+        if a is not None and a.effect in (Effect.STATUS, Effect.STAGE):
+            reject(
+                "RR-69",
+                f"an exemption naming action {_q(x.action)}, declared to change a {a.effect.value}",
+                f"exemption for {x.action}",
+                "an action declared to change a record only",
+            )
+    for a in process.actions:
+        if a.effect == Effect.STATUS and not process.status_changes:
+            reject(
+                "RR-70",
+                f"action {_q(a.name)} declared to change a status and no declared status change",
+                f"action {a.name}",
+                "a declared change for every such action",
+            )
+        if a.effect == Effect.STAGE and not process.transitions:
+            reject(
+                "RR-70",
+                f"action {_q(a.name)} declared to change a stage and no declared transition",
+                f"action {a.name}",
+                "a declared change for every such action",
+            )
+    return tuple(out)
