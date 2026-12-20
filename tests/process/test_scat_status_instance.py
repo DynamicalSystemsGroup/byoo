@@ -4,11 +4,11 @@ tbox.py (`statuses`, `NO_STATUS_TYPES`, `carries_status`) reads it."""
 import inspect
 
 import pytest
-from byoo.process import StatusScheme
-
 from scat_tools import tbox
 from scat_tools.process import status
 from scat_tools.tbox import TBOX
+
+from byoo.process import StatusScheme
 
 
 def test_the_instance_is_a_base_status_scheme_with_the_ordered_set():
