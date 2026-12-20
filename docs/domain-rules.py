@@ -8,7 +8,8 @@ Run from anywhere:
 
 What it reads (read only; nothing is imported from scat_tools, so nothing needs installing):
 
-- the registry: the ids of `SEVERITY` in `packages/scat-tools/src/scat_tools/checks/problem.py`, and the
+- the registry: the ids of `SEVERITY`, which `checks/problem.py` derives from `checks/rules.ini` (read here
+  from the file), and the
   functions registered with `@page_rule` / `@vault_rule` in the modules `checks/run.py` imports, with the
   ids each emits (string literals and module constants in the function body);
 - the table: every row of `docs/domain-rules.md` that starts with a rule id.
@@ -25,6 +26,7 @@ Standard library only.
 
 import argparse
 import ast
+import configparser
 import re
 import sys
 from collections import Counter
@@ -92,20 +94,22 @@ def reach(name: str, funcs: dict, consts: dict[str, str], seen: set[str]) -> set
 def registry() -> tuple[dict[str, str], dict[str, set[str]], list[str]]:
     """(id -> severity in SEVERITY, id -> the registered functions that emit it, problems)."""
     problems: list[str] = []
-    tree = ast.parse((CHECKS / "problem.py").read_text(encoding="utf-8"))
-    by_status = None
+    # SEVERITY is derived (WP5b U3): read the declarations it is derived from, the way problem.py does
+    cp = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
+    cp.optionxform = str
+    cp.read_string((CHECKS / "rules.ini").read_text(encoding="utf-8"))
     sev: dict[str, str] = {}
-    for n in tree.body:
-        if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name):
-            if n.targets[0].id == "BY_STATUS":
-                by_status = ast.literal_eval(n.value)
-            if n.targets[0].id == "SEVERITY" and isinstance(n.value, ast.Dict):
-                for k, v in zip(n.value.keys, n.value.values, strict=True):
-                    sev[ast.literal_eval(k)] = (
-                        by_status if isinstance(v, ast.Name) else ast.literal_eval(v)
-                    )
-    if not sev or by_status != "by status":
-        problems.append("problem.py: SEVERITY or BY_STATUS not found in the expected form")
+    for rid in cp.sections():
+        if rid != "exceptions":
+            follows = cp[rid].get("status_form") in {"threshold", "ladder"}
+            sev[rid] = "by status" if follows else cp[rid]["tier"]
+    src = (CHECKS / "problem.py").read_text(encoding="utf-8")
+    if (
+        not sev
+        or 'BY_STATUS = "by status"' not in src
+        or "SEVERITY = REGISTRY.tier_table" not in src
+    ):
+        problems.append("problem.py: SEVERITY is not derived from rules.ini in the expected form")
     run = ast.parse((CHECKS / "run.py").read_text(encoding="utf-8"))
     modules = [
         a.name
