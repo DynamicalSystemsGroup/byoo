@@ -18,10 +18,8 @@ from pathlib import Path
 
 from byoo.domain import EdgeTypeDecl, FieldDecl, load_domain
 from rdflib import Graph, Namespace
-from rdflib.collection import Collection
-from rdflib.namespace import SKOS
 
-from scat_tools.process.status import NO_STATUS_TYPES, STATUS_SCHEME
+from scat_tools.process import status as _status
 
 SCAT = Namespace("https://w3id.org/scat#")
 
@@ -42,6 +40,7 @@ INDEX_DEFINITION = (
 )
 INDEX_DESCRIPTION = "An index: a generated Obsidian Base listing the pages of one type."
 LINK_TYPE = "link"  # the optional page for one narrative's account of one node
+NO_STATUS_TYPES = _status.NO_STATUS_TYPES  # the status seam: the page types that carry no status
 
 
 @dataclass(frozen=True)
@@ -293,7 +292,7 @@ def parse(g: Graph) -> TBox:
         required=(),
         optional=(),
     )
-    statuses = STATUS_SCHEME.values  # the status seam: read from SCAT's process instance
+    statuses = _status.STATUS_SCHEME.values  # the status seam: read from SCAT's process instance
     edge_types, layers = _edge_types(domain.edge_types)
     return TBox(
         page_types=dict(sorted(page_types.items())),
