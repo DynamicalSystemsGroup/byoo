@@ -27,7 +27,7 @@ Stability records (access date 2026-12-20, from the pages listed under Sources).
 
 | Alternative | Released | Maintained | Licensed | User base | Accessed | Install |
 |---|---|---|---|---|---|---|
-| A Frontmatter with Markdown tables | PyYAML 6.0.5, 2026-12-15 (PyPI); scat-tools has no GitHub release or tag (API list empty; version 0.2.0.dev0): MARKED, no release of the reuse-as-is part | PyYAML last commit 2026-12-14; scat-tools last commit 2026-12-01 on the default branch (ae1ba7d, 2026-12-07 on dev); issue response not fetched for either | PyYAML MIT; scat-tools: no licence file in the checkout and none reported by GitHub: MARKED, a public repository needs one | PyYAML is used across the ecosystem (3.0k stars; also a dependency of ant-rdf and scat-tools); scat-tools has no user beyond us: MARKED | 2026-12-20 | `uv run --with PyYAML==6.0.5 python -c "import yaml"` |
+| A Frontmatter with Markdown tables | PyYAML 6.0.5, 2026-12-15 (PyPI); scat-tools has tags (v0.1.0 is the first of the list) but no GitHub release (releases list empty; version 0.2.0.dev0): MARKED, no release of the reuse-as-is part | PyYAML last commit 2026-12-14; scat-tools last commit 2026-12-01 on the default branch (ae1ba7d, 2026-12-07 on dev); issue response not fetched for either | PyYAML MIT; scat-tools: no licence file in the checkout and none reported by GitHub: MARKED, a public repository needs one | PyYAML is used across the ecosystem (3.0k stars; also a dependency of ant-rdf and scat-tools); scat-tools has no user beyond us: MARKED | 2026-12-20 | `uv run --with PyYAML==6.0.5 python -c "import yaml"` |
 | B Deterministic Turtle | rdflib 7.6.0, 2026-02-13, eight releases from 2025-01 to 2026-02 (PyPI); ant-rdf has no release (tags are checkpoints; version 0.1.0): MARKED | rdflib last commit 2026-12-20, issues answered the same day; ant-rdf last commit 2026-09-16 | rdflib BSD-3-Clause; ant-rdf code Apache-2.0 (LICENSE-CODE); both permit a public repository | rdflib: pySHACL 0.40.2 requires it, 2.6k stars; ant-rdf: no user beyond us: MARKED | 2026-12-20 | `uv run --with rdflib==7.6.0 python -c "import rdflib"` |
 | C JSON-LD 1.1 | rdflib 7.6.0 (as B) and PyLD 3.3.0, 2026-09-02, four releases in 2026 after 2.0.4 in 2024-02 | PyLD last commit 2026-12-14; rdflib as B | PyLD BSD-3-Clause; rdflib BSD-3-Clause | PyLD: 1,684 dependent repositories and 192 dependent packages on GitHub (approximate); W3C Recommendation of 2020-07-16 | 2026-12-20 | `uv run --with rdflib==7.6.0 --with PyLD==3.3.0 python -c "import rdflib, pyld"` |
 | D Canonical N-Quads | PyLD 3.3.0, 2026-09-02; W3C RDF Dataset Canonicalization Recommendation of 2024-05-21 | PyLD last commit 2026-12-14 | PyLD BSD-3-Clause | PyLD as C; one maintained Python implementation found, others not searched | 2026-12-20 | `uv run --with PyLD==3.3.0 python -c "import pyld"` |
@@ -36,7 +36,7 @@ A measurement spike (R-10), the only one in this study, supplies the evidence th
 
 ### Spike: round trip and determinism
 
-Evidence was missing for a score that carries 0.20 of the weight (C3) and bears on C4: no source states whether the candidate serializers give the same bytes for the same model, with and without blank nodes. The spike builds one small model (four nodes, three edges with an `rdf:Statement` per telling as in SCAT's export, an `rdf:List` path, an n-ary waiver record) and measures: M1 the distinct outputs over 20 builds in shuffled order with fresh blank nodes; M2 whether parse then serialize reproduces the bytes; M3 the distinct outputs over five `PYTHONHASHSEED` values in separate processes; M4 the lines changed by editing one description. For A it measures SCAT's page form with an own writer and PyYAML for the frontmatter (not scat-tools' code), and five hand-edited variants.
+Evidence was missing for a score that carries 0.20 of the weight (C3) and bears on C4: no source states whether the candidate serializers give the same bytes for the same model, with and without blank nodes. The spike builds one small model (four nodes, three edges with an `rdf:Statement` per telling as in SCAT's export, an `rdf:List` path, an n-ary waiver record) and measures: M1 the distinct outputs over 20 builds in shuffled order with fresh blank nodes; M2 whether parse then serialize reproduces the bytes; M3 the distinct outputs over five `PYTHONHASHSEED` values in separate processes; M4 the lines changed by editing one description. For A it measures SCAT's page form with an own writer and PyYAML for the frontmatter (not scat-tools' code), and four hand-edited variants.
 
 Command (the packages come through uv for this run only; nothing is added to `pyproject.toml`):
 
@@ -77,7 +77,7 @@ D Canonical N-Quads, URDNA2015 (PyLD)
   M1 distinct over 20 shuffled builds: 1; M2 parse then serialize reproduces bytes: True (triple count kept: True); M3 distinct over 5 hash seeds: 1; M4 lines changed by one edit: 2; size 3191 bytes
 ```
 
-Reading of the output. (1) With named records only, Turtle and canonical N-Quads are byte-stable in every measurement, and JSON-LD is stable across builds but not across hash seeds, though its keys are sorted. (2) With blank nodes, as in SCAT's own Turtle export, rdflib's Turtle and JSON-LD give different bytes for the same model across builds and across hash seeds; only the canonicalised N-Quads stay at 1. With fixed blank-node labels, parse then serialize reproduces the bytes for all three and one edit changes 2 lines in all four forms, so the weakness is the labels, not the syntax. (3) The page form is byte-stable when the tool writes it, but every hand-edited variant tried was rewritten on the first save or refused by the parser: SCAT's design accepts this (a hand edit is normalised once, and the second pass is stable). (4) PyLD 3.3.0 refused `RDFC10`, the name its README gives, and accepted `URDNA2015`, the algorithm RDFC-1.0 standardises; the spike uses URDNA2015. (5) Limit of the spike: it measures one small model and rdflib 7.6.0 only; the page form was written by an own writer, not by scat-tools' code.
+Reading of the output. (1) With named records only, Turtle and canonical N-Quads are byte-stable in every measurement, and JSON-LD is stable across builds but not across hash seeds, though its keys are sorted. (2) With blank nodes, as in SCAT's own Turtle export, rdflib's Turtle and JSON-LD give different bytes for the same model across builds and across hash seeds; only the canonicalised N-Quads stay at 1. With fixed blank-node labels, parse then serialize reproduces the bytes for all three and one edit changes 2 lines in all four forms, so the weakness is the labels, not the syntax. (3) The page form is byte-stable when the tool writes it, but every hand-edited variant tried was rewritten on the first save or refused by the parser: SCAT's design accepts this (a hand edit is normalised once, and the second pass is stable). (4) PyLD 3.3.0 refused `RDFC10`, the name the README on its main branch gives, and accepted `URDNA2015`, the algorithm RDFC-1.0 standardises; the changelog lists RDFC-1.0 under an unreleased 4.0.0; the spike uses URDNA2015. (5) Limit of the spike: it measures one small model and rdflib 7.6.0 only; the page form was written by an own writer, not by scat-tools' code, so A's determinism rests on a surrogate and carries lower confidence.
 
 ## Alternatives
 
@@ -86,9 +86,10 @@ Reading of the output. (1) With named records only, Turtle and canonical N-Quads
 | A | Frontmatter with Markdown tables: SCAT's page form, read and written by SCAT's own code, with PyYAML | scat-tools@ae1ba7d; PyYAML 6.0.5 | reuse as is |
 | B | Deterministic Turtle: ant-rdf's writer over rdflib's Turtle serializer, with named records | ant-rdf@d71b34e; rdflib 7.6.0 | reuse as is |
 | C | JSON-LD 1.1 written by rdflib's JSON-LD serializer, with PyLD for processing | rdflib 7.6.0; PyLD 3.3.0 | reuse as is |
-| D | Canonical N-Quads: any RDF written as RDFC-1.0 (URDNA2015) N-Quads by PyLD | PyLD 3.3.0 | reuse as is |
+| D | Canonical N-Quads: any RDF written as canonical N-Quads (URDNA2015, the algorithm RDFC-1.0 standardises) by PyLD | PyLD 3.3.0 | reuse as is |
+| E | Authoring surface plus canonical exchange form: people edit SCAT's pages (A); records are exchanged and hashed as canonical N-Quads (D); an adapter between them is built, reusing rdflib 7.6.0 for the graph | scat-tools@ae1ba7d; PyLD 3.3.0; rdflib 7.6.0 | build |
 
-No build alternative: each candidate form has a maintained library and a standard behind it, and a form written from scratch would have nothing the candidates lack; the one weakness found, unstable blank nodes, is closed by D. The seed alternatives of the D-1 record (section 9.2) are all kept: frontmatter plus Markdown tables is A, deterministic Turtle is B, and "another declared exchange form" is C (JSON-LD, which the research supports as a W3C Recommendation with a maintained processor) and D (a canonical form, added because the spike showed the blank-node weakness of B and C). Not offered: RDF/XML and N3 (no advantage over B and C), and a binary form (no hand review). TriG, Turtle's dataset form, is a variant of B and D for a graph per scope; it is noted for the joint study, not scored.
+E is the build alternative: SCAT and ANT pull opposite ways (hand editing against byte determinism), which suggests two forms with two jobs, so the combination is scored here and not left to the joint study. E is scored on the evidence of A and D, since its adapter is unbuilt, so its scores carry the least confidence of the five. The seed alternatives of the D-1 record (section 9.2) are all kept: frontmatter plus Markdown tables is A, deterministic Turtle is B, and "another declared exchange form" is C (JSON-LD, a W3C Recommendation with a maintained processor) and D (a canonical form, added because the spike showed the blank-node weakness of B and C). Not offered: RDF/XML and N3 (no advantage over B and C), and a binary form (no hand review). TriG, Turtle's dataset form, is a variant of B and D for a graph per scope; it is noted for the joint study, not scored.
 
 ## Criteria and weights
 
@@ -110,16 +111,16 @@ The weights are the analyst's proposals, each with its reason, and are the ACE's
 ## Scores and reasons
 
 <!-- scores:begin -->
-| Criterion | Weight | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads |
-|---|---|---|---|---|---|
-| C1 Fit to SCAT's behaviour | 0.150 | 5: SCAT's own page form; the oracle already runs on it | 2: not SCAT's form and not for hand editing; SCAT's own export is Turtle but unstable with blank nodes | 2: not SCAT's form; hand-editable but unfamiliar to its users | 1: unreadable to SCAT's users and no part of its behaviour |
-| C2 Fit to ANT's needs | 0.150 | 2: table rows are binary; n-ary waivers and scopes need new conventions | 5: ANT's form: per case and perspective files, named records, byte determinism enforced in CI | 4: complete for RDF and has named graphs in 1.1, but ANT's tools work on Turtle | 3: carries every ANT record and gives CI byte stability, but ANT's review artefact needs text a person reads |
-| C3 Determinism and byte round trip | 0.200 | 3: the writer is deterministic (spike M1, M2, M3), but 4 of 4 hand-edited variants are rewritten or refused on first save | 3: 1 distinct output with named records, but with blank nodes the builds and the hash seeds give different bytes (spike M1, M3) | 2: the spec has no canonical form; output differed across hash seeds even with keys sorted (spike M3) | 5: 1 distinct output in every spike measurement, with and without blank nodes |
-| C4 Diff-ability for review | 0.100 | 5: line oriented; one edited description changes 2 lines (spike M4) | 4: 2 lines per edit, but with fresh blank nodes every rebuild differs, so a rebuilt file is all noise (spike M1) | 3: 2 lines per edit (spike M4), but 2959 bytes against 1375 for the same model, nested, and unstable across hash seeds (spike M3) | 4: one line per triple and 2 lines per edit, but sorted lines move when names change |
-| C5 Hand-editing and readability | 0.100 | 5: written to be edited by hand in Obsidian (page-contracts) | 2: readable to a trained reader; ANT forbids hand edits of Turtle | 3: plain JSON in any editor, but verbose and nested | 1: not meant to be read or edited |
-| C6 Reuse, stability and maintenance | 0.150 | 3: PyYAML is stable, but scat-tools has no release, no licence file and no user beyond us | 4: rdflib is released, active, BSD-3 and a pySHACL dependency; ant-rdf has no release | 4: rdflib and PyLD are released and active; PyLD has 1,684 dependent repositories | 3: a W3C Recommendation, but PyLD 3.3.0 offers URDNA2015 only, while its README names RDFC-1.0 |
-| C7 Reversibility | 0.100 | 3: the form is bespoke; leaving it means rewriting the reader and the writer | 4: a W3C standard that any RDF tool reads; leaving it costs a parse and a write | 4: a W3C Recommendation and plain JSON; leaving it is a parse and a write | 4: the simplest RDF syntax; leaving it is a parse and a write |
-| C8 Carrying X_P beside X_D and a coupling constraint | 0.050 | 3: status sits beside the domain fields, so requiredFrom reads in one place, but the format does not keep X_P apart | 4: status is a triple on the record; X_P can sit in its own file or graph | 4: named graphs can hold X_P apart from X_D | 3: quads give a graph per scope or per factor, with no support for a field's required status |
+| Criterion | Weight | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form |
+|---|---|---|---|---|---|---|
+| C1 Fit to SCAT's behaviour | 0.150 | 5: SCAT's own page form; the oracle already runs on it | 2: not SCAT's form and not for hand editing; SCAT's own export is Turtle but unstable with blank nodes | 2: not SCAT's form; hand-editable but unfamiliar to its users | 1: unreadable to SCAT's users and no part of its behaviour | 4: SCAT's pages stay as they are; only an adapter to the exchange form is added |
+| C2 Fit to ANT's needs | 0.150 | 2: table rows are binary; n-ary waivers and scopes need new conventions | 5: ANT's form: per case and perspective files, named records, byte determinism enforced in CI | 4: complete for RDF and has named graphs in 1.1, but ANT's tools work on Turtle | 3: carries every ANT record and gives CI byte stability, but ANT's review artefact needs text a person reads | 4: ANT's records go out in a canonical form, but the authoring surface is not one ANT uses |
+| C3 Determinism and byte round trip | 0.200 | 3: the writer is deterministic (spike M1, M2, M3), but 4 of 4 hand-edited variants are rewritten or refused on first save; lower confidence, since the spike used a surrogate writer, not scat-tools' own | 3: 1 distinct output with named records, but with blank nodes the builds and the hash seeds give different bytes (spike M1, M3) | 2: the spec has no canonical form; output differed across hash seeds even with keys sorted (spike M3) | 5: 1 distinct output in every spike measurement, with and without blank nodes | 4: the exchange form is byte-stable (spike, D); pages are normalised on first save as in A |
+| C4 Diff-ability for review | 0.100 | 5: line oriented; one edited description changes 2 lines (spike M4) | 4: 2 lines per edit, but with fresh blank nodes every rebuild differs, so a rebuilt file is all noise (spike M1) | 3: 2 lines per edit (spike M4), but 2959 bytes against 1375 for the same model, nested, and unstable across hash seeds (spike M3) | 4: one line per triple and 2 lines per edit, but sorted lines move when names change | 4: pages diff as lines; the canonical form diffs as one line per triple; two forms to review |
+| C5 Hand-editing and readability | 0.100 | 5: written to be edited by hand in Obsidian (page-contracts) | 2: readable to a trained reader; ANT forbids hand edits of Turtle | 3: plain JSON in any editor, but verbose and nested | 1: not meant to be read or edited | 5: people edit the page form; the exchange form is never edited |
+| C6 Reuse, stability and maintenance | 0.150 | 3: PyYAML is stable, but scat-tools has a tag (v0.1.0) and no release, no licence file and no user beyond us | 4: rdflib is released, active, BSD-3 and a pySHACL dependency; ant-rdf has no release | 4: rdflib and PyLD are released and active; PyLD has 1,684 dependent repositories | 3: a W3C Recommendation, but PyLD 3.3.0 offers URDNA2015 only; RDFC-1.0 is in an unreleased 4.0.0 that adds an rdflib dependency and breaks the N-Quads interface | 2: two forms and our own adapter to maintain, on top of A's marks (no licence) and D's PyLD limit |
+| C7 Reversibility | 0.100 | 3: the form is bespoke; leaving it means rewriting the reader and the writer | 4: a W3C standard that any RDF tool reads; leaving it costs a parse and a write | 4: a W3C Recommendation and plain JSON; leaving it is a parse and a write | 4: the simplest RDF syntax; leaving it is a parse and a write | 3: either half can be dropped alone, but the adapter binds them |
+| C8 Carrying X_P beside X_D and a coupling constraint | 0.050 | 3: status sits beside the domain fields, so requiredFrom reads in one place, but the format does not keep X_P apart | 4: status is a triple on the record; X_P can sit in its own file or graph | 4: named graphs can hold X_P apart from X_D | 3: quads give a graph per scope or per factor, with no support for a field's required status | 3: status stays a frontmatter field; the exchange form carries X_P as its own graph |
 <!-- scores:end -->
 
 ## Result
@@ -127,65 +128,83 @@ The weights are the analyst's proposals, each with its reason, and are the ACE's
 <!-- result:begin -->
 | Alternative | Weighted score | Rank |
 |---|---|---|
-| **A Frontmatter with Markdown tables** | **3.55** | 1 |
-| B Deterministic Turtle | 3.45 | 2 |
-| C JSON-LD 1.1 | 3.10 | 3 |
-| D Canonical N-Quads | 3.10 | 3 |
+| A Frontmatter with Markdown tables | 3.55 | 2 |
+| B Deterministic Turtle | 3.45 | 3 |
+| C JSON-LD 1.1 | 3.10 | 4 |
+| D Canonical N-Quads | 3.10 | 4 |
+| **E Authoring surface plus canonical exchange form** | **3.65** | 1 |
 <!-- result:end -->
 
 ## Robustness
 
 <!-- robustness:begin -->
-Winner at the base weights: A Frontmatter with Markdown tables.
+Winner at the base weights: E Authoring surface plus canonical exchange form.
 
 One weight at a time (the weight of one criterion from 0.00 to 0.80 in steps of 0.001, the others rescaled in proportion); the winner from each weight on:
 
-- C1 Fit to SCAT's behaviour: 0.00 B; 0.12 A
-- C2 Fit to ANT's needs: 0.00 A; 0.18 B
-- C3 Determinism and byte round trip: 0.00 A; 0.35 D
-- C4 Diff-ability for review: 0.00 A
-- C5 Hand-editing and readability: 0.00 B; 0.07 A
-- C6 Reuse, stability and maintenance: 0.00 A; 0.23 B
-- C7 Reversibility: 0.00 A; 0.18 B
-- C8 Carrying X_P beside X_D and a coupling constraint: 0.00 A; 0.14 B
+- C1 Fit to SCAT's behaviour: 0.00 B; 0.06 E; 0.23 A
+- C2 Fit to ANT's needs: 0.00 A; 0.11 E; 0.29 B
+- C3 Determinism and byte round trip: 0.00 A; 0.11 E; 0.48 D
+- C4 Diff-ability for review: 0.00 E; 0.18 A
+- C5 Hand-editing and readability: 0.00 B; 0.04 E
+- C6 Reuse, stability and maintenance: 0.00 E; 0.23 B
+- C7 Reversibility: 0.00 E; 0.25 B
+- C8 Carrying X_P beside X_D and a coupling constraint: 0.00 E; 0.21 B
 
-Random weights (Dirichlet(1), 50000 draws, seed 0): A 54.0%; B 38.9%; C 1.1%; D 6.0%.
-Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): A 46.6%; B 38.0%; C 9.0%; D 6.3%.
-Both perturbed (50000 draws, seed 2): A 41.8%; B 33.4%; C 15.5%; D 9.4%.
+Random weights (Dirichlet(1), 50000 draws, seed 0): A 39.0%; B 32.6%; C 0.9%; D 4.3%; E 23.2%.
+Random score error (plus or minus 1 per cell, base weights, 50000 draws, seed 1): A 24.4%; B 20.5%; C 4.1%; D 2.4%; E 48.6%.
+Both perturbed (50000 draws, seed 2): A 26.1%; B 24.4%; C 11.7%; D 6.2%; E 31.6%.
 
-Most uncertain cell (B Deterministic Turtle on C3 Determinism and byte round trip), varied over 2 to 5:
+Most uncertain cell (E Authoring surface plus canonical exchange form on C6 Reuse, stability and maintenance), varied over 1 to 3:
 
-| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | Winner |
-|---|---|---|---|---|---|
-| 2 | 3.55 | 3.25 | 3.10 | 3.10 | A |
-| 3 | 3.55 | 3.45 | 3.10 | 3.10 | A |
-| 4 | 3.55 | 3.65 | 3.10 | 3.10 | B |
-| 5 | 3.55 | 3.85 | 3.10 | 3.10 | B |
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 1 | 3.55 | 3.45 | 3.10 | 3.10 | 3.50 | A |
+| 2 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.80 | E |
+
+Also varied: A Frontmatter with Markdown tables on C1 Fit to SCAT's behaviour, over 3 to 5:
+
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 3 | 3.25 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+| 4 | 3.40 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+| 5 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+
+Also varied: B Deterministic Turtle on C3 Determinism and byte round trip, over 2 to 5:
+
+| Score | A Frontmatter with Markdown tables | B Deterministic Turtle | C JSON-LD 1.1 | D Canonical N-Quads | E Authoring surface plus canonical exchange form | Winner |
+|---|---|---|---|---|---|---|
+| 2 | 3.55 | 3.25 | 3.10 | 3.10 | 3.65 | E |
+| 3 | 3.55 | 3.45 | 3.10 | 3.10 | 3.65 | E |
+| 4 | 3.55 | 3.65 | 3.10 | 3.10 | 3.65 | B |
+| 5 | 3.55 | 3.85 | 3.10 | 3.10 | 3.65 | B |
 <!-- robustness:end -->
 
-Robustness verdict: not robust: A leads B by 0.10 and wins 54.0% of random weightings, and B leads if the weight of C1 falls below 0.12, of C2 rises above 0.18, of C6 above 0.23, of C7 above 0.18 or of C8 above 0.14, or if B's score on C3 is 4 or more instead of 3; D leads if the weight of C3 exceeds 0.35.
+Robustness verdict: not robust: E leads A by 0.10 and wins only 23.2% of random weightings (A 39.0%, B 32.6%); a one-point drop in E's score on C6 (to 1) flips the winner to A, and a one-point rise in B's score on C3 (to 4) ties B with E; E stops leading if the weight of C4 exceeds 0.18 (A leads), of C6 exceeds 0.23, of C7 exceeds 0.25 or of C8 exceeds 0.21 (B leads), and D leads if the weight of C3 exceeds 0.48. A one-point change in A's score on C1 does not flip the winner, because A is behind E already.
 
 ## Assumptions about the other studies
 
 The studies run in parallel, so this one assumes only the seed alternatives of the D-1 record (section 9.2).
 
-- Serialization is separate from the store. If TS-2 keeps the Markdown vault with a derived graph (SCAT as is), A is the store's own form and the question left for TS-3 is the exchange form of the derived graph, where B or D leads on determinism; the recommendation of A would then stand only as the authoring surface. If TS-2 keeps deterministic Turtle per scope (ant-rdf as is), B is the store and TS-3 reduces to confirming it; the recommendation changes to B. If TS-2 picks a quad store with a graph per scope, the exchange form is TriG or N-Quads, which favours D over A. If TS-2 picks an event log with projections, the log's own record form is settled there and this study scores only the projections.
+- Serialization is separate from the store. If TS-2 keeps the Markdown vault with a derived graph (SCAT as is), A is the store's own form and the question left for TS-3 is the exchange form of the derived graph, where B or D leads on determinism; E reduces to A as the authoring surface with the exchange form of the derived graph. If TS-2 keeps deterministic Turtle per scope (ant-rdf as is), B is the store and TS-3 reduces to confirming it; the recommendation changes to B, since E's second form is then the store itself. If TS-2 picks a quad store with a graph per scope, the exchange form is TriG or N-Quads, which favours D, and E over A. If TS-2 picks an event log with projections, the log's own record form is settled there and this study scores only the projections.
 - TS-4 (where process state lives): a separate file or records in the store mean the same form is written twice, which A and B handle and which the criteria do not separate; fields in the record favour A (status already sits in frontmatter, X-38).
 - TS-1 (conformance engine): an engine that reads a graph (SHACL via a validator) reads any form after a parse, so TS-1 does not change this ranking; a rule catalogue in code reads A directly, which helps A a little on C1. Neither changes which alternative leads.
 - Under the leading alternative of each other study, the recommendation here changes only if TS-2 chooses Turtle or a quad store, as stated; the joint study reconciles this.
 
 ## Recommendation to the ACE
 
-This is a recommendation, not a decision: the ACE decides, and records the decision in `WP2-decisions.md`. The recommendation is A, with the caveat the robustness verdict makes: the margin is small and B or D lead under moderate shifts of weight. What the study finds in plain terms is that SCAT and ANT pull opposite ways (SCAT edits by hand and tolerates normalisation; ANT forbids hand edits and demands byte determinism), so a single form is a compromise; the joint study may find that the better design is A as the authoring surface with a canonical form (D, or B with named records) as the exchange form, which this study neither scores nor excludes.
+This is a recommendation, not a decision: the ACE decides, and records the decision in `WP2-decisions.md`. The recommendation is E, the authoring surface of A plus a canonical exchange form (D), with A as the fallback if the ACE does not want an adapter to build. The margin is small and E's scores rest on A's and D's evidence, because its adapter is unbuilt: with E's reuse score at 1 instead of 2, A leads. SCAT and ANT pull opposite ways (SCAT edits by hand and tolerates normalisation; ANT forbids hand edits and demands byte determinism), so a single form is a compromise, and the two-form answer is where the scores point.
 
 | Alternative | Outcome | Why | Revisit trigger |
 |---|---|---|---|
-| A Frontmatter with Markdown tables | recommended | highest weighted score (3.55) and the only form SCAT's oracle runs on; losing points on n-ary records and determinism after hand edits | scat-tools has no tagged release, or still has no licence file, when the base takes a dependency on its reader; or the ANT pairing needs more than one n-ary record kind that the table cannot carry |
-| B Deterministic Turtle | not recommended | second (3.45); ANT's own form, but not hand-editable and unstable once blank nodes are used | TS-2 selects deterministic Turtle per scope as the store; or the spike is repeated on the base's own model with blank nodes and gives one distinct output |
-| C JSON-LD 1.1 | not recommended | joint third (3.10); no canonical form, verbose, unstable across hash seeds | a pairing needs a web or JSON-only consumer of the records; or rdflib's JSON-LD output gives one distinct output over five hash seeds |
-| D Canonical N-Quads | not recommended | joint third (3.10); the only form stable with blank nodes, but no hand reading | the joint study keeps an exchange form separate from the authoring surface; or PyLD publishes RDFC10 support as its README states |
+| A Frontmatter with Markdown tables | not recommended | second (3.55); the only form SCAT's oracle runs on, but weak on n-ary records and on byte determinism after hand edits | the ACE declines the adapter of E; or scat-tools still has no release (it has the tag v0.1.0 and no GitHub release) and no licence file when the base takes a dependency on its reader |
+| B Deterministic Turtle | not recommended | third (3.45); ANT's own form, but not hand-editable and unstable once blank nodes are used | TS-2 selects deterministic Turtle per scope as the store; or the spike is repeated on the base's own blank-node model and gives one distinct output |
+| C JSON-LD 1.1 | not recommended | joint fourth (3.10); no canonical form, verbose, unstable across hash seeds | a pairing needs a web or JSON-only consumer of the records; or rdflib's JSON-LD output stays the same over five hash seeds |
+| D Canonical N-Quads | not recommended | joint fourth (3.10); the only form stable with blank nodes, but no hand reading, so it is half of E | the joint study keeps an exchange form separate from the authoring surface and rejects an adapter; or PyLD 4.0.0, now unreleased and listed in its changelog as adding RDFC-1.0 and an rdflib dependency, is released and breaks the N-Quads interface the spike used |
+| E Authoring surface plus canonical exchange form | recommended | highest weighted score (3.65), by 0.10; two jobs, two forms | the adapter between pages and canonical N-Quads is built and its round trip on SCAT's regression vault is not byte-stable; or the measured cost of maintaining it exceeds that of A alone |
 
-Consequences for the other studies: if the ACE chooses A, the process state of TS-4 shares its form; the base must define a reader contract for the status field and the table (mission D-2), since SCAT's code reads it today. For the mission: scat-tools has no licence file, which blocks any reuse of its reader in this public repository until one is added (proposed amendment candidate under mission R-10, for the chief engineer).
+Consequences for the other studies: if the ACE chooses E or A, the process state of TS-4 shares the page form; the base must define a reader contract for the status field and the table (mission D-2), since SCAT's code reads it today. If TS-2 stores deterministic Turtle, E collapses to B. For the mission: scat-tools has no licence file, which blocks any reuse of its reader in this public repository until one is added (proposed amendment candidate under mission R-10, for the chief engineer).
 
 ## Checks on this study
 
@@ -197,10 +216,11 @@ Consequences for the other studies: if the ACE chooses A, the process state of T
 
 ## Sources
 
-- [A] scat-tools@ae1ba7d:contracts/page-contracts.md accessed 2026-12-20 - page form, frontmatter, the Edges told table
+- [A, E] scat-tools@ae1ba7d:contracts/page-contracts.md accessed 2026-12-20 - page form, frontmatter, the Edges told table
 - [A] scat-tools@ae1ba7d:src/scat_tools/vault.py accessed 2026-12-20 - the reader of frontmatter with PyYAML
 - [A] scat-tools@ae1ba7d:pyproject.toml accessed 2026-12-20 - version 0.2.0.dev0, no licence field
 - [A] https://api.github.com/repos/DynamicalSystemsGroup/scat-tools/releases accessed 2026-12-20 - no releases
+- [A] https://api.github.com/repos/DynamicalSystemsGroup/scat-tools/tags?per_page=5 accessed 2026-12-20 - tags exist, v0.1.0 first
 - [A] https://api.github.com/repos/DynamicalSystemsGroup/scat-tools/commits?per_page=1 accessed 2026-12-20 - last commit on the default branch
 - [A] https://pypi.org/project/PyYAML/ accessed 2026-12-20 - release 6.0.5 of 2026-12-15, MIT
 - [A] https://api.github.com/repos/yaml/pyyaml/commits?per_page=1 accessed 2026-12-20 - last commit 2026-12-14
@@ -217,11 +237,12 @@ Consequences for the other studies: if the ACE chooses A, the process state of T
 - [B, C] https://api.github.com/repos/RDFLib/rdflib/issues?state=all&per_page=3&sort=updated accessed 2026-12-20 - issue activity
 - [B, C] https://github.com/RDFLib/rdflib accessed 2026-12-20 - licence, stars, 8.0.0 in development
 - [B] https://pypi.org/pypi/pyshacl/json accessed 2026-12-20 - pySHACL requires rdflib, an independent adopter
-- [C, D] https://pypi.org/pypi/PyLD/json accessed 2026-12-20 - 3.3.0 of 2026-09-02, BSD-3-Clause
-- [C, D] https://github.com/digitalbazaar/pyld accessed 2026-12-20 - JSON-LD 1.1 and canonicalization, BSD-3-Clause
+- [C, D, E] https://pypi.org/pypi/PyLD/json accessed 2026-12-20 - 3.3.0 of 2026-09-02, BSD-3-Clause
+- [C, D, E] https://github.com/digitalbazaar/pyld accessed 2026-12-20 - README describes version 4 with RDFC10 default; BSD-3-Clause
+- [C, D, E] https://raw.githubusercontent.com/digitalbazaar/pyld/master/CHANGELOG.md accessed 2026-12-20 - 4.0.0 unreleased (RDFC10, rdflib dependency, breaking N-Quads change); 3.3.0 of 2026-09-02
 - [C, D] https://api.github.com/repos/digitalbazaar/pyld/commits?per_page=1 accessed 2026-12-20 - last commit 2026-12-14
 - [C, D] https://github.com/digitalbazaar/pyld/network/dependents accessed 2026-12-20 - 1,684 repositories, 192 packages
 - [C] https://www.w3.org/TR/json-ld11/ accessed 2026-12-20 - Recommendation of 2020-07-16
 - [C] https://rdflib.readthedocs.io/en/stable/ accessed 2026-12-20 - the formats rdflib parses and serializes
-- [D] https://www.w3.org/TR/rdf-canon/ accessed 2026-12-20 - Recommendation of 2024-05-21, deterministic blank node labels
+- [D, E] https://www.w3.org/TR/rdf-canon/ accessed 2026-12-20 - Recommendation of 2024-05-21, deterministic blank node labels
 - [general] https://www.w3.org/TR/rdf12-turtle/ accessed 2026-12-20 - Turtle 1.2 is a Working Draft, no canonical form stated

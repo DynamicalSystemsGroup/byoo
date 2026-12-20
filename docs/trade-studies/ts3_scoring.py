@@ -25,6 +25,7 @@ STUDY = tradelib.make_study(
         ("B", "Deterministic Turtle"),
         ("C", "JSON-LD 1.1"),
         ("D", "Canonical N-Quads"),
+        ("E", "Authoring surface plus canonical exchange form"),
     ],
     scores={
         "A": [
@@ -32,13 +33,13 @@ STUDY = tradelib.make_study(
             (2, "table rows are binary; n-ary waivers and scopes need new conventions"),
             (
                 3,
-                "the writer is deterministic (spike M1, M2, M3), but 4 of 4 hand-edited variants are rewritten or refused on first save",
+                "the writer is deterministic (spike M1, M2, M3), but 4 of 4 hand-edited variants are rewritten or refused on first save; lower confidence, since the spike used a surrogate writer, not scat-tools' own",
             ),
             (5, "line oriented; one edited description changes 2 lines (spike M4)"),
             (5, "written to be edited by hand in Obsidian (page-contracts)"),
             (
                 3,
-                "PyYAML is stable, but scat-tools has no release, no licence file and no user beyond us",
+                "PyYAML is stable, but scat-tools has a tag (v0.1.0) and no release, no licence file and no user beyond us",
             ),
             (3, "the form is bespoke; leaving it means rewriting the reader and the writer"),
             (
@@ -101,7 +102,7 @@ STUDY = tradelib.make_study(
             (1, "not meant to be read or edited"),
             (
                 3,
-                "a W3C Recommendation, but PyLD 3.3.0 offers URDNA2015 only, while its README names RDFC-1.0",
+                "a W3C Recommendation, but PyLD 3.3.0 offers URDNA2015 only; RDFC-1.0 is in an unreleased 4.0.0 that adds an rdflib dependency and breaks the N-Quads interface",
             ),
             (4, "the simplest RDF syntax; leaving it is a parse and a write"),
             (
@@ -109,12 +110,60 @@ STUDY = tradelib.make_study(
                 "quads give a graph per scope or per factor, with no support for a field's required status",
             ),
         ],
+        "E": [
+            (4, "SCAT's pages stay as they are; only an adapter to the exchange form is added"),
+            (
+                4,
+                "ANT's records go out in a canonical form, but the authoring surface is not one ANT uses",
+            ),
+            (
+                4,
+                "the exchange form is byte-stable (spike, D); pages are normalised on first save as in A",
+            ),
+            (
+                4,
+                "pages diff as lines; the canonical form diffs as one line per triple; two forms to review",
+            ),
+            (5, "people edit the page form; the exchange form is never edited"),
+            (
+                2,
+                "two forms and our own adapter to maintain, on top of A's marks (no licence) and D's PyLD limit",
+            ),
+            (3, "either half can be dropped alone, but the adapter binds them"),
+            (3, "status stays a frontmatter field; the exchange form carries X_P as its own graph"),
+        ],
     },
 )
+
+_ORIGINAL = tradelib.render_robustness
+MORE_CELLS = [("A", "C1", [3, 4, 5]), ("B", "C3", [2, 3, 4, 5])]
+
+
+def _render(study, uncertain=None, draws=tradelib.DEFAULT_DRAWS, seed=tradelib.DEFAULT_SEED):
+    out = [_ORIGINAL(study, uncertain, draws, seed)]
+    names = {a.id: a.name for a in study.alternatives}
+    for alt_id, crit_id, values in MORE_CELLS:
+        crit = next(c for c in study.criteria if c.id == crit_id)
+        head = ["Score"] + [f"{a.id} {a.name}" for a in study.alternatives] + ["Winner"]
+        out += [
+            "",
+            f"Also varied: {alt_id} {names[alt_id]} on {crit.id} {crit.name}, "
+            + f"over {min(values)} to {max(values)}:",
+            "",
+            "| " + " | ".join(head) + " |",
+            "|" + "---|" * len(head),
+        ]
+        for v, t, win in tradelib.cell_variation(study, alt_id, crit_id, values):
+            row = [str(v)] + [f"{t[a.id]:.2f}" for a in study.alternatives] + [win]
+            out.append("| " + " | ".join(row) + " |")
+    return "\n".join(out)
+
+
+tradelib.render_robustness = _render
 
 if __name__ == "__main__":
     sys.exit(
         tradelib.run_cli(
-            STUDY, "ts3-serialization.md", uncertain=("B", "C3", [2, 3, 4, 5]), draws=50_000
+            STUDY, "ts3-serialization.md", uncertain=("E", "C6", [1, 2, 3]), draws=50_000
         )
     )
