@@ -21,5 +21,6 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-# notes/ holds input material, not project code; it is not linted.
+# notes/ holds input material (e.g. notes/inputs/trade_study_scoring.py), not project code; it is not
+# linted. Accepted by the reviewer.
 extend-exclude = ["notes"]

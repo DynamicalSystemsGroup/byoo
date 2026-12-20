@@ -5,21 +5,11 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-# Files that state the attribution rule itself; the AI-attribution-line scan skips them.
-# Adding a file here needs a reason in the commit message.
+# Files that quote the rule's own wording and would match the scan. Only files that match today are
+# listed; every other file is scanned. Adding a file needs a reason in the commit message.
 ATTRIBUTION_EXCLUDE=(
-  AGENTS.md
-  ORG.md
-  work-packages/README.md
-  work-packages/MISSION-decisions.md
-  work-packages/WP0-scope-of-work.md
-  work-packages/WP0-decisions.md
-  work-packages/WP0-review.md
-  work-packages/WP1-scope-of-work.md
-  work-packages/WP1-decisions.md
-  work-packages/driver-log.md
-  .claude/agents/pm.md
-  scripts/check.sh
+  work-packages/WP0-scope-of-work.md # quotes the rule's patterns (R-5, default 5)
+  work-packages/WP0-decisions.md     # quotes the approval amendment that restates the rule
 )
 
 step() {
