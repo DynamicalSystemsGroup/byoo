@@ -4,18 +4,18 @@ from dataclasses import replace
 
 import pytest
 
-from byoo.coupling import Coupling, CouplingError, Evaluator, validate
+from byoo.coupling import Coupling, CouplingError, Evaluator, verify_couplings
 
 from .shelf import FACTS, TYPE, ladder, threshold
 
 
 def codes(couplings, facts=FACTS):
-    return sorted({r.code for r in validate(couplings, facts)})
+    return sorted({r.id for r in verify_couplings(couplings, facts)})
 
 
 def test_a_valid_declaration_has_no_reasons():
     assert (
-        validate(
+        verify_couplings(
             (threshold("c1", "bud"), ladder("c1", [("sprout", "note"), ("bloom", "flag")])), FACTS
         )
         == ()
@@ -52,8 +52,8 @@ FACTS_BY_CASE = {"RR-67": replace(FACTS, written_by={"d1": ("a1",)})}
 @pytest.mark.parametrize("code", CASES)
 def test_one_case_per_reason_rejected_with_that_code_and_no_other(code):
     facts = FACTS_BY_CASE.get(code, FACTS)
-    reasons = validate(CASES[code], facts)
-    assert {r.code for r in reasons} == {code}, reasons
+    reasons = verify_couplings(CASES[code], facts)
+    assert {r.id for r in reasons} == {code}, reasons
     for r in reasons:
         assert r.found and r.where and r.required
 
@@ -63,13 +63,13 @@ def test_every_reason_of_the_range_is_covered():
 
 
 def test_aggregate_without_a_writer_is_valid():
-    assert validate((AGG,), FACTS) == ()
+    assert verify_couplings((AGG,), FACTS) == ()
 
 
 def test_invalid_declaration_refuses_evaluation_with_the_reasons():
     with pytest.raises(CouplingError) as info:
         Evaluator(CASES["RR-64"], FACTS)
-    assert [r.code for r in info.value.reasons] == ["RR-64"]
+    assert [r.id for r in info.value.reasons] == ["RR-64"]
     assert "RR-64" in str(info.value)
 
 
@@ -80,6 +80,8 @@ def test_all_reasons_reported_at_once():
 
 def test_rung_below_the_threshold_with_a_tier_is_not_a_contradiction():
     assert (
-        validate((threshold("c1", "bud", id="t"), ladder("c1", [("seed", "note")], id="l")), FACTS)
+        verify_couplings(
+            (threshold("c1", "bud", id="t"), ladder("c1", [("seed", "note")], id="l")), FACTS
+        )
         == ()
     )

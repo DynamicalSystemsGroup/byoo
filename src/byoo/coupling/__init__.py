@@ -16,7 +16,7 @@ from byoo.coupling.declaration import (
 )
 from byoo.coupling.evaluate import Evaluator, Finding, Graded
 from byoo.coupling.hypothetical import HypotheticalRefused, evaluate_as_if, overlay
-from byoo.coupling.validate import check, validate
+from byoo.coupling.validate import check, verify_couplings
 
 __all__ = [
     "DIRECTION",
@@ -36,5 +36,5 @@ __all__ = [
     "check",
     "evaluate_as_if",
     "overlay",
-    "validate",
+    "verify_couplings",
 ]

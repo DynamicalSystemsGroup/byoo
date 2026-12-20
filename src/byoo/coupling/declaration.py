@@ -20,13 +20,13 @@ DIRECTION = "process-to-domain"  # CC-2: the only direction (X_P to X_D)
 class Reason:
     """One reason a declaration is refused, in the message form of the assembly checks."""
 
-    code: str  # RR-n
+    id: str  # RR-n
     found: str
     where: str
     required: str
 
     def __str__(self) -> str:
-        return f"{self.code}: found {self.found}; where {self.where}; required {self.required}"
+        return f"{self.id}: found {self.found}; where {self.where}; required {self.required}"
 
 
 class CouplingError(ValueError):
