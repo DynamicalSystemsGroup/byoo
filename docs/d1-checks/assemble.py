@@ -8,6 +8,7 @@ Standard library only. A test tool for the record, not base code.
 
 Usage: assemble.py [--docs DIR]   (default: the docs/ directory of this repository)
 """
+
 import csv
 import sys
 from pathlib import Path
