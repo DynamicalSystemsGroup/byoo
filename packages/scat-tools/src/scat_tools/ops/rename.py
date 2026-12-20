@@ -242,7 +242,7 @@ def rename(
         return Result(OP, refused=tuple(refusals))
     todo = {p.path: p for p in [*pages, *link_pages]} | {pa.path: pa}
     try:
-        built = rewrite_pages(vault, list(todo.values()), pa.name, c)
+        built = rewrite_pages(vault, list(todo.values()), pa.name, c, "rename")
         if isinstance(built, Refusal):
             return Result(OP, refused=(built,))
         c_path = f"{pa.path.rsplit('/', 1)[0]}/{c}.md"

@@ -2,6 +2,7 @@
 port the engine reaches process state through. The stage engine, admissibility, guards and
 permissions are added by later units of WP5a; nothing here names a pairing."""
 
+from byoo.process.admissibility import Admissibility, AdmissibilityCause, Admission
 from byoo.process.detect import Advice, DetectRegistry, Reader
 from byoo.process.ontology import (
     Action,
@@ -27,7 +28,10 @@ from byoo.process.stage import ANY, MoveCause, Moved, MovePlan, StageEngine
 __all__ = [
     "ANY",
     "Action",
+    "Admissibility",
+    "AdmissibilityCause",
     "AdmissibilityEntry",
+    "Admission",
     "Advice",
     "Attribution",
     "DetectRegistry",

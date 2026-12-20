@@ -12,6 +12,7 @@ from scat_tools.ops.common import open_vault
 from scat_tools.ops.names import name_problem, title_from_name
 from scat_tools.ops.result import Refusal, Result, reports_mode
 from scat_tools.ops.stub import holders, stub_text, write_new
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import TBOX
 from scat_tools.vault import Vault
 
@@ -41,7 +42,7 @@ def _narrative(op: str, vault: Vault, narrative: str) -> Refusal | None:
             "this is not one narrative page",
             "name the narrative that tells the statement; `scat stub <name> --type narrative` makes a new one",
         )
-    if pages[0].fields.get("status") == "done":
+    if process_instance.refuses_status(op.replace("-", "_"), pages[0].fields.get("status")):
         return Refusal(
             pages[0].path,
             f"the narrative is `done`, so `{op}` did not change it",

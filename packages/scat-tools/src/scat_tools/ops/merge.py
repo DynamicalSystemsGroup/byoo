@@ -30,6 +30,7 @@ from scat_tools.ops.common import find_page, open_vault
 from scat_tools.ops.files import NotUtf8, join_lines, read_lines, replace_file
 from scat_tools.ops.index import index
 from scat_tools.ops.result import Refusal, Result, refused, reports_mode
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import LINK_TYPE, TBOX
 from scat_tools.vault import (
     _BODY_LINK,
@@ -269,7 +270,9 @@ class Rewrites:
     ]  # (path, file line, heading) of each rewritten link that names a heading
 
 
-def rewrite_pages(vault: Vault, pages: list[Page], a: str, b: str) -> Rewrites | Refusal:
+def rewrite_pages(
+    vault: Vault, pages: list[Page], a: str, b: str, action: str = "merge"
+) -> Rewrites | Refusal:
     """The new text of every page in `pages` with each link to `a` pointed at `b`: the body links, and the `node`
     of a link page. A page whose text does not change is left out of `old` and `new`."""
     old, new, counts, done = {}, {}, {}, []
@@ -291,7 +294,7 @@ def rewrite_pages(vault: Vault, pages: list[Page], a: str, b: str) -> Rewrites |
         if n:
             old[path] = (vault.root / path).read_bytes()
             new[path] = join_lines(lines, bom)
-            if page.type == NARRATIVE and page.status == "done":
+            if page.type == NARRATIVE and process_instance.keeps_status(action, page.status):
                 done.append(page.name)
     return Rewrites(old, new, {p: n for p, n in counts.items() if n}, sorted(done), heads)
 
