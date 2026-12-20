@@ -132,3 +132,35 @@ def test_two_git_clones_with_different_file_times_give_the_same_ledger_order(tmp
         orders.append([w.id for w in RecordLedger(RecordStore(dest / "records"), Waiver).records()])
     assert orders[0] == orders[1]
     assert len(orders[0]) == 8
+
+
+def test_ledger_order_is_a_function_of_content_whatever_the_append_order(tmp_path):
+    """ACE decision (A): records()/query() list by (at, id); two stores holding the same records list alike."""
+    ws = [
+        waiver(constraint="c-1", at="2026-01-03T00:00:00+00:00"),
+        waiver(constraint="c-2", at="2026-01-01T00:00:00+00:00"),
+        waiver(constraint="c-3", at="2026-01-02T00:00:00+00:00"),
+        waiver(constraint="c-4", at="2026-01-02T00:00:00+00:00"),  # the same instant as c-3
+        waiver(constraint="c-5", at="2026-01-02T00:00:00+00:00"),  # and as c-3 and c-4
+    ]
+    listings = []
+    for n, order in enumerate((ws, ws[::-1], [ws[i] for i in (2, 4, 0, 3, 1)])):
+        store = RecordStore(tmp_path / f"s{n}")
+        ledger = RecordLedger(store, Waiver)
+        for w in order:
+            ledger.append(w)
+        listings.append([w.constraint for w in ledger.records()])
+        assert [w.constraint for w in ledger.query()] == listings[-1]
+        assert [
+            w.constraint for w in RecordLedger(RecordStore(store.directory), Waiver)
+        ] == listings[-1]
+        by_content = sorted(store.records(), key=lambda r: (r["at"], r.id))
+        assert listings[-1] == [r["constraint"] for r in by_content]
+    assert listings[0] == listings[1] == listings[2]
+    assert listings[0][0] == "c-2" and listings[0][-1] == "c-1"  # by instant first
+    middle = [r for r in listings[0][1:4]]
+    assert sorted(middle) == [
+        "c-3",
+        "c-4",
+        "c-5",
+    ]  # the three of one instant, ordered by id (not by append)
