@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere:
-#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check (seconds)
+#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check (about 75 seconds)
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
 #                              minutes); this is what CI and the PM's merge gate run
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
@@ -141,7 +141,8 @@ if [ -n "${SCAT_JUDGE_ONLY-}" ]; then
   exit $?
 fi
 
-step "tests" uv run --frozen pytest
+# --all-packages installs the workspace members (scat-tools), which the root tests import.
+step "tests" uv run --frozen --all-packages pytest
 step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
