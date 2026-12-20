@@ -34,4 +34,5 @@ None.
 | 2026-12-20 08:15 | The breakdown: carve the base out of imported SCAT (WP4 import, WP5 behaviour-preserving extraction); contracts designed for both pairings in WP3 because mission R-5 forbids changing the base for ANT; trade studies (WP2) before dependent code | `breakdown.md`; D-1 §1, §11; approved defaults; mission R-4, R-5, R-9, R-12 |
 | 2026-12-20 08:15 | AC-10 moved to `notes/directions/` as outside the mission | D-1 §9.1; mission non-goals |
 | 2026-12-20 08:15 | Milestone PRs come from a branch cut from `dev` (`milestone/m1`), so work continuing on `dev` does not enter the PR under review. A departure in form from "main receives only merges of PRs from dev": the branch is `dev` at a commit | The mandate ("work continues on dev while each waits for him") |
+| 2026-12-20 08:15 | WP2, WP3, WP4 scopes approved; WP4 OD1 = carry only the files SCAT's suite reads; two verification tiers (`check.sh` fast, `check.sh --full` with SCAT's suite at the merge gate and in CI) | `WP2-decisions.md` to `WP4-decisions.md`; mission R-4; tradespace's tiers (`notes/verification-strategy.md` there) |
 
