@@ -31,4 +31,7 @@ None.
 | 2026-12-20 08:02 | WP0 accepted; WP1 accepted, with dispositions of its open items (G-7 to a spike; STAGE_TOOLS split: stage-to-tool map is process content, refusal is mechanism; `docs/d1-parts/` kept as evidence) | Independent runs at 19acb02 (check.sh, check-refs.sh, run_all.sh 10/10); `WP0-decisions.md`, `WP1-decisions.md` |
 | 2026-12-20 08:02 | AC-4: waivers act on soft-constraint flags, not state-space membership, so they are not coupling constraints; mission R-11 unchanged. For his review at M1 | Glossary ("state space"); D-1 G-4, G-10; ant-rdf refuses Tier-1 waivers |
 | 2026-12-20 08:02 | Test-first evidence required in implementers' reports from WP2 on | WP0-review process note; mission R-9 |
+| 2026-12-20 08:15 | The breakdown: carve the base out of imported SCAT (WP4 import, WP5 behaviour-preserving extraction); contracts designed for both pairings in WP3 because mission R-5 forbids changing the base for ANT; trade studies (WP2) before dependent code | `breakdown.md`; D-1 §1, §11; approved defaults; mission R-4, R-5, R-9, R-12 |
+| 2026-12-20 08:15 | AC-10 moved to `notes/directions/` as outside the mission | D-1 §9.1; mission non-goals |
+| 2026-12-20 08:15 | Milestone PRs come from a branch cut from `dev` (`milestone/m1`), so work continuing on `dev` does not enter the PR under review. A departure in form from "main receives only merges of PRs from dev": the branch is `dev` at a commit | The mandate ("work continues on dev while each waits for him") |
 
