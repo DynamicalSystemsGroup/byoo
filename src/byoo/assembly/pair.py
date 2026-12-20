@@ -33,9 +33,9 @@ from byoo.coupling import (
     Facts,
     OwnConstraint,
     StatusSet,
+    verify_couplings,
 )
 from byoo.coupling import TierSet as CouplingTiers
-from byoo.coupling import verify_couplings
 from byoo.process import Effect, ProcessOntology
 
 WHERE = "check 3, pair, "
