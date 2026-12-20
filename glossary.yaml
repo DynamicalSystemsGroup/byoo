@@ -17,9 +17,12 @@ assembly: >-
 closure: >-
   The compatibility condition: every admissible action maps a state in the state space to a state in the state
   space, or is refused.
+coupling constraint: >-
+  A law declared by a pairing that binds the domain factor X_D to the process factor X_P (e.g. a field required only
+  from a given status). None is assumed; absent by default.
 concrete tool: Base[process, domain]; the result of a successful assembly.
 model instance: A trajectory of states produced by running a concrete tool's process, then maintained the same way.
-state space: The set of models that conform to the domain ontology. Hard constraints bound it; soft constraints flag states inside it.
+state space: X = X_D × X_P. X_D is the set of models that conform to the domain ontology; X_P is the process state (stage, statuses, signatures). Hard constraints bound it; soft constraints flag states inside it.
 admissible action: An action the process ontology permits in the current state, for the acting identity.
 mechanism: What the base provides and enforces, whatever the policy.
 policy: Who may do what, and when. It is declared in the process ontology, never in the base.

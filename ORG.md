@@ -1,0 +1,61 @@
+# How the team runs
+
+This follows tradespace's organisation (`DynamicalSystemsGroup/tradespace`, `work-packages/PM-BRIEF.md`) as scat-tools
+made it leaner (`scat-tools/ORG.md`). The chief engineer, 2026-12-20, verbatim: "another aspect is the organization of
+actors, from me to the ace, to PMs, to activity specific agents. i am not saying you need to force all this other stuff
+into the mission but it is still constitutive for this project". Details here are *(default)* until WP0 confirms them.
+
+## The chain
+
+**Chief engineer → ACE → PM → activity-specific agents.** Each level reports to the one above it, and no level is
+skipped.
+
+| Role | Who | Model |
+|---|---|---|
+| **Chief engineer** (the supervisor, accountable) | Michael Zargham, `mzargham` | — |
+| **ACE** (assistant to the chief engineer; the driver) | The main Claude session | the main session's model |
+| **PM** | One persistent subagent (`.claude/agents/pm.md`, written in WP0), spawned and managed by the ACE. It is swapped for a fresh PM when it slows or its context grows large | Sonnet |
+| **Activity-specific agents** | Fresh subagents the PM instantiates per unit, each bound to one task and one scope: researcher, trade analyst, ontology designer, developer, test engineer, writer, reviewer | Sonnet, or Haiku for mechanical work. Opus only on the ACE's word, for a named reason |
+
+Acceptance reviews run in a fresh context, never the one that built the work.
+
+## Who answers what
+
+- **Activity-specific agents** answer how their task is done inside its brief. They do not leave their brief without
+  the PM's approval.
+- **The PM** decides how a unit is built inside its scope, the order of units, which agent owns which files, fixes to
+  defects against a stated requirement, and procedural merge conflicts.
+- **The ACE** decides the rest inside the approved mission, and logs each call with its evidence in
+  `work-packages/driver-log.md` for the chief engineer's review. That covers details a scope leaves open, conflicts
+  between packages, dependencies (`pyproject.toml` and `uv.lock` are the ACE's), whether a problem is a defect or a
+  question about the bar, physical-architecture decisions (`notes/architecture-practice.md`), and spikes where
+  evidence is missing. Which gates the ACE holds is set by the chief engineer's mandate, recorded in
+  `MISSION-decisions.md`.
+- **The chief engineer** decides the mission and its amendments, the gates the mandate leaves with him, and acceptance.
+  Before then he hears only problem-level questions, one at a time, with what was tried and plain options.
+
+**Escalation** (his words, from tradespace): "don't just stop and complain to me. interrogate and resolve if possible,
+escalate to me only once there is no path forward that you can stand behind."
+
+## The loop
+
+1. The ACE writes a one-page scope (`scope-of-work` shape) with a **blast radius**: the files it owns and nothing else.
+   The PM checks it against the scope rules. It is approved by whoever holds that gate.
+2. The PM splits the package into units, each with one tight scope and one set of files. Units with disjoint files run in
+   parallel, each in its own worktree.
+3. An activity-specific agent builds each unit. A fresh reviewer checks it by running the stated checks and the thing
+   itself. Defects against a stated requirement are fixed and re-reviewed without asking anyone.
+4. The PM checks the unit against the rest, merges it into `dev`, and pushes. A red head on `dev` is fixed forward by
+   the unit that owns it.
+5. The ACE verifies the package independently and takes it to its acceptance gate. The ACE revises the breakdown if
+   the package taught something.
+
+## Rules carried from tradespace and scat-tools
+
+- **State lives in files**: scopes, the board, the decisions files and the driver log. A PM handover is this file, `pm.md`,
+  the board, the log and a one-page note. Briefs are kept short and current, not grown by appended handovers.
+- **Reviews run the thing.** Reading the code is not a review.
+- **Negative edits are welcome.** Everything must earn its place, including what is already there.
+- **Hygiene.** A worktree is removed once its unit is pushed. A branch is deleted once it is merged. No scratch is left in the tree.
+- **Limits.** Nothing outside this repository and the session scratchpad is changed. No merge to `main`, no tag and no
+  publishing except by the chief engineer or as his mandate allows. No test or record is weakened. No AI attribution.

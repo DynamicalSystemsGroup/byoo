@@ -1,6 +1,6 @@
 # BYOO: instructions for agents
 
-Method and author: Michael Zargham (`mzargham`), who is the accountable supervisor. Before doing anything substantial, read `MISSION.md` (the mission-level scope of work, still a draft), `work-packages/README.md` and `work-packages/MISSION-decisions.md`. The inputs the mission was drawn from are in `notes/inputs/`; future directions are in `notes/directions/`.
+Method and author: Michael Zargham (`mzargham`), who is the accountable supervisor. Before doing anything substantial, read `ORG.md` (who answers what), `notes/architecture-practice.md` (functional, logical and physical architecture; reuse of stable tools), `MISSION.md` (the mission-level scope of work, still a draft), `work-packages/README.md` and `work-packages/MISSION-decisions.md`. The inputs the mission was drawn from are in `notes/inputs/`; future directions are in `notes/directions/`.
 
 ## What this repository is for
 
