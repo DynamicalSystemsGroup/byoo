@@ -1,0 +1,55 @@
+id,kind,path,lines,class,reason,ref_hash
+P-1,function,src/scat_tools/mcp_server/server.py,63-91,process,set_status wrapper refuses setting done and leaving done: a role x transition permission (the coder's act); survey location 'refusal of done',ae1ba7d
+P-2,function,src/scat_tools/ops/status.py,207-210,process,guard: moving to done requires no errors at done (SCAT-DONE-REFUSED); survey location 'refusal of done'; the guard's predicate is domain conformance but the transition rule is process,ae1ba7d
+P-3,function,src/scat_tools/ops/status.py,140-169,process,"done refusal record and post-write check at done; names statuses stub, draft, done and the coder's sign-off in text",ae1ba7d
+P-4,function,src/scat_tools/ops/status.py,173-182,mixed,"set_status validation (SPLIT: lines 175-176 mechanism, membership in TBOX.statuses; lines 177-181 process, wording of what each status means and that done is signed off by the coder)",ae1ba7d
+P-5,function,src/scat_tools/ops/status.py,198-206,domain,"refuses a type that does not carry status, using TBOX page_types carries_status; which types carry a status is a domain declaration",ae1ba7d
+P-6,function,src/scat_tools/ops/status.py,211-260,mechanism,rewrites the one status line of the Markdown frontmatter in place and reports the result; storage-specific (Markdown) but independent of which statuses exist,ae1ba7d
+P-7,function,src/scat_tools/ops/status.py,1-132,mechanism,"reads status at vault, page and neighbourhood scope and counts pages per TBOX status; independent of status names",ae1ba7d
+P-8,function,src/scat_tools/checks/ctx.py,95-101,process,severity: error iff status == done else warning; the literal done at line 101 is a policy threshold,ae1ba7d
+P-9,function,src/scat_tools/checks/ctx.py,139-152,mixed,"SPLIT: lines 139-144 and 146-152 mechanism (None for missing or invalid status, skip the rule); line 145 process (as-done page reads the literal done)",ae1ba7d
+P-10,function,src/scat_tools/checks/run.py,88-97,process,check_page_at_done names done in the API and docstring; the as-done check is the done guard's predicate,ae1ba7d
+P-11,function,src/scat_tools/checks/completeness.py,10-55,mixed,"SPLIT: lines 10-19 and 21-22 mechanism (loop over required fields, skip missing status); lines 20,23,25 process literals done and stub; lines 26-55 domain (field requirement problem, fix and wording with status: done)",ae1ba7d
+P-12,function,src/scat_tools/checks/noedges.py,22-30,process,through_draft: the draft then done route for a done narrative; wording of the coder's route through statuses,ae1ba7d
+P-13,function,src/scat_tools/checks/noedges.py,92-115,mixed,SPLIT: line 94 process (gated on status done); lines 92-93 and 95-115 domain (an account with no edge),ae1ba7d
+P-14,function,src/scat_tools/checks/linkpage.py,85-100,mixed,SPLIT: lines 85-93 domain (node must be told in the narrative); lines 94-99 process (route through draft and done for a done narrative),ae1ba7d
+P-15,function,src/scat_tools/checks/attribution.py,92-114,mixed,"SPLIT: lines 93-99 domain (required mode, missing attributed_to); line 100 process literal done; lines 101-114 domain fix text with status wording",ae1ba7d
+P-16,function,src/scat_tools/checks/frontmatter.py,45-95,mixed,"SPLIT: line 52 process literal stub (threshold); lines 57-71 process wording (stub, draft, done meanings, the coder's claim); remaining lines domain (missing status or title)",ae1ba7d
+P-17,function,src/scat_tools/checks/frontmatter.py,143-175,mixed,"SPLIT: lines 143-152 mechanism (value not in TBOX.statuses); lines 154-165 process (status options with meanings stub just started, draft being written, done finished); lines 166-175 mechanism",ae1ba7d
+P-18,function,src/scat_tools/checks/ends.py,220-230,process,fix text routes a done narrative through draft and back via through_draft,ae1ba7d
+P-19,function,src/scat_tools/checks/problem.py,7-42,mixed,SPLIT: lines 7-9 mechanism (BY_STATUS marker); lines 10-42 domain (rule catalogue severities) with the BY_STATUS assignments being the coupling declaration,ae1ba7d
+P-20,function,src/scat_tools/ops/edges.py,79-93,process,_done_refusal: refusal text routing through draft and back; the coder's step,ae1ba7d
+P-21,function,src/scat_tools/ops/edges.py,312-321,process,record_edge refuses a done narrative (literal done at 319),ae1ba7d
+P-22,function,src/scat_tools/ops/edges.py,472-481,process,remove_edge refuses a done narrative (literal done at 479),ae1ba7d
+P-23,function,src/scat_tools/ops/statement.py,38-50,process,refuses a done narrative; says the coder sets it to draft first,ae1ba7d
+P-24,function,src/scat_tools/statements.py,470-480,process,"record_statement refuses a done narrative, text names the coder's step (further location not in the survey)",ae1ba7d
+P-25,function,src/scat_tools/statements.py,543-552,process,second done refusal in the statements core (further location not in the survey),ae1ba7d
+P-26,function,src/scat_tools/ops/merge.py,287-296,process,"collects done narratives whose text the merge would change, for the plan",ae1ba7d
+P-27,function,src/scat_tools/ops/where_used.py,118-130,process,note: merge and rename keep done narratives done; names the done status and the manual route,ae1ba7d
+P-28,function,src/scat_tools/draw.py,102-104,process,label shows status unless done; done is the unmarked state (further location not in the survey),ae1ba7d
+P-29,function,src/scat_tools/mcp_server/detects.py,11-37,mixed,"SPLIT: lines 11-29 process (the named detect: every narrative done, check with no errors); lines 30-37 mechanism (reader registry keyed by detect name)",ae1ba7d
+P-30,function,src/scat_tools/tbox.py,213-218,mixed,SPLIT: lines 213-216 and 218 mechanism (read the field); line 217 process literal default threshold done,ae1ba7d
+P-31,function,src/scat_tools/ops/stub.py,32-36,mixed,SPLIT: lines 32-34 and 36 mechanism (skeleton of a page); line 35 process literal initial status stub,ae1ba7d
+P-32,function,src/scat_tools/checks/dangling.py,54-58,mixed,SPLIT: line 56 process literal initial status stub; remaining lines mechanism (typeless file edits),ae1ba7d
+P-33,constant,src/scat_tools/mcp_server/stage.py,34-34,mechanism,"STAGE_TOOLS names the two stage tools (which_stage, set_stage) that read and write the stage; they are the stage machinery, and the instance block already lists them as stage_tools (lifecycle.md:50); survey location; KEPT mechanism: the survey lists it as policy to remove because it duplicates lifecycle.md:50 stage_tools, but the two tools are the stage machinery itself, so the defect is the duplication in code, not that it is policy",ae1ba7d
+P-34,constant,src/scat_tools/mcp_server/stage.py,35-45,process,READING: eight tool names always admissible in every stage and in unknown stage; an admissibility rule in code naming SCAT tools; survey location. Could become a tool property (reads only) plus a process rule,ae1ba7d
+P-35,function,src/scat_tools/mcp_server/stage.py,223-233,mixed,SPLIT: lines 225-226 process (READING always admissible); lines 227-233 mechanism (look up the stage's tools in the instance and refuse otherwise); survey location context,ae1ba7d
+P-36,constant,src/scat_tools/mcp_server/stage.py,46-49,process,"_OWN prose names three actors (CLI tools, human user, AI assistant) and what each owns; role names in prose",ae1ba7d
+P-37,function,src/scat_tools/mcp_server/stage.py,361-410,mixed,"SPLIT: lines 361-375 process (a move needs by, the signer's name); lines 376-410 mechanism (write the stage file, report the move); further location not in the survey",ae1ba7d
+P-38,constant,src/scat_tools/vault.py,43-43,domain,"MODES = required, optional, disallowed: the attribution modes of a narrative's attributed_to field; a rule about records (what a narrative must carry) held as a code constant while the TBox says only optional; survey location",ae1ba7d
+P-39,constant,src/scat_tools/checks/vaultwide.py,24-28,domain,"MODE_CHOICES: wording of each attribution mode, one line names a done narrative; role names: none, but states the done obligation; survey location 'role names in prose in checks/vaultwide.py' lands here and at 198",ae1ba7d
+P-40,function,src/scat_tools/checks/vaultwide.py,190-200,process,fix text names the organiser as the role who revisits a cap; role name in prose; survey location,ae1ba7d
+P-41,function,src/scat_tools/checks/vaultwide.py,68-75,process,comment names the coder as owner of the file; role name in prose (only a comment at line 72); survey location,ae1ba7d
+P-42,doc,src/scat_tools/mcp_server/prompts.py,5-34,mixed,"SPLIT: lines 5-6,13-19,25,27 process (roles coder, organiser, human user, AI assistant, may and may not); lines 7-12,26,28-33 domain (narrative, node, link page, edge guidance); line 23-24 mechanism-like discipline (state only what a tool returned); survey location",ae1ba7d
+P-43,doc,src/scat_tools/mcp_server/prompts.py,36-61,process,CODE_A_NARRATIVE and EXPLAIN_A_PROBLEM: the coding loop in the coder and assistant roles; Done is the coder's; survey location,ae1ba7d
+P-44,doc,src/scat_tools/mcp_server/prompts.py,63-73,process,REVIEW_BEFORE_DONE: review before the coder sets done; survey location,ae1ba7d
+P-45,doc,src/scat_tools/mcp_server/prompts.py,76-88,mixed,SPLIT: lines 76-86 domain (draft a node page: four parts); lines 87-88 process (Done is the coder's); survey location,ae1ba7d
+P-46,doc,src/scat_tools/mcp_server/prompts.py,90-102,mixed,SPLIT: lines 90-100 domain (fill in stub node pages); lines 101-102 process (Done is the coder's); survey location,ae1ba7d
+P-47,doc,src/scat_tools/mcp_server/prompts.py,105-122,mixed,"SPLIT: lines 105-120 domain (consolidate codes, merge and rename plans); lines 121-122 process (done stays done after a merge; the coder runs it); survey location",ae1ba7d
+P-48,doc,src/scat_tools/checks/attribution.py,50-77,process,messages name the coder as the one who changes the attribution mode; role name in prose (further location),ae1ba7d
+P-49,doc,src/scat_tools/checks/statement.py,28-35,process,fix text says the nodes and verbs are the coder's; role name in prose (further location),ae1ba7d
+P-50,doc,src/scat_tools/checks/table.py,148-153,process,fix text says the cells' content is the coder's; role name in prose (further location),ae1ba7d
+P-51,doc,src/scat_tools/checks/noedges.py,108-114,process,fix text says the coder chooses the edge; role name in prose (further location),ae1ba7d
+P-52,doc,src/scat_tools/checks/ends.py,220-224,process,fix text says the coder chooses the edge type; role name in prose (further location),ae1ba7d
+P-53,doc,contracts/lifecycle.md,50-171,process,"stage and tools per stage as data in the lifecycle instance: the same STAGE_TOOLS and per-stage admissibility, already a process-ontology table (further location, as the declaration side of stage.py)",ae1ba7d
+P-54,function,src/scat_tools/checks/noedges.py,57-82,mixed,"SPLIT: lines 57-65 and 71-82 domain (SCAT-UNCODED: a narrative that links no node page); lines 66-70 process (the fix text routes a done narrative through draft and back, literals draft and done at 69-70); same route as P-12 and P-14",ae1ba7d
