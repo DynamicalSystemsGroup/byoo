@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# The one check (uv run --frozen so only the lock step touches the lock): tests, lint, format, lock agreement, attribution rule. Stops at the first failure
+# The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere: ./scripts/check.sh
+# The uv run steps are --frozen so that only the lock step touches or checks the lock.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
