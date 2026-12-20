@@ -1,0 +1,188 @@
+id,kind,path,lines,class,reason,ref_hash
+T-001,doc,ontology/scat.ttl,1-22,mixed,"Header comment: SPLIT: lines 1-14 domain (page types, edges, fields); lines 15-17 process (requiredField/requiredFrom read against status done/stub: X_D-X_P coupling); lines 18-22 domain (terms left to contracts).",ae1ba7d
+T-002,constant,ontology/scat.ttl,24-30,mechanism,"Namespace prefix declarations (scat, rdf, rdfs, owl, skos, dcterms, schema); no content.",ae1ba7d
+T-003,ontology,ontology/scat.ttl,32-35,domain,"Ontology header scat 'SCAT ontology' v0.3.0; its comment names SCAT's four node types, three edge types and seven page types.",ae1ba7d
+T-004,class,ontology/scat.ttl,41-49,domain,"scat:Stakeholder a SCAT node-type class (skos:Concept subclass, scat:key, pageDescription); its requiredField list includes scat:field-status, whose status coupling is recorded on the field and requiredFrom rows.",ae1ba7d
+T-005,class,ontology/scat.ttl,51-59,domain,"scat:Concern a SCAT node-type class (skos:Concept subclass, scat:key, pageDescription); its requiredField list includes scat:field-status, whose status coupling is recorded on the field and requiredFrom rows.",ae1ba7d
+T-006,class,ontology/scat.ttl,61-70,domain,"scat:Affordance a SCAT node-type class (skos:Concept subclass, scat:key, pageDescription); its requiredField list includes scat:field-status, whose status coupling is recorded on the field and requiredFrom rows.",ae1ba7d
+T-007,class,ontology/scat.ttl,72-80,domain,"scat:Technology a SCAT node-type class (skos:Concept subclass, scat:key, pageDescription); its requiredField list includes scat:field-status, whose status coupling is recorded on the field and requiredFrom rows.",ae1ba7d
+T-008,class,ontology/scat.ttl,88-90,mechanism,"scat:EdgeType generic meta-class: an edge type with label, slug, verb and endpointOrder; no SCAT-specific content in the declaration.",ae1ba7d
+T-009,property,ontology/scat.ttl,92-99,domain,"scat:Heldby edge-type object property joining SCAT node layers (domain/range, slug, verb, endpointOrder).",ae1ba7d
+T-010,property,ontology/scat.ttl,101-108,domain,"scat:Addresses edge-type object property joining SCAT node layers (domain/range, slug, verb, endpointOrder).",ae1ba7d
+T-011,property,ontology/scat.ttl,110-117,domain,"scat:ProvidedBy edge-type object property joining SCAT node layers (domain/range, slug, verb, endpointOrder).",ae1ba7d
+T-012,class,ontology/scat.ttl,119-122,domain,scat:ConflictEdgeType subclass of EdgeType; defines SCAT's signed pairing of favour/against relations in its definition.,ae1ba7d
+T-013,property,ontology/scat.ttl,124-132,domain,scat:Reinforces symmetric edge-type property over same-layer SCAT node pairs.,ae1ba7d
+T-014,property,ontology/scat.ttl,134-143,domain,scat:PullsAgainst symmetric conflict edge type opposing Reinforces over SCAT node pairs.,ae1ba7d
+T-015,property,ontology/scat.ttl,145-153,domain,"scat:RaisedBy conflict edge type Concern to Affordance, opposes scat:Addresses.",ae1ba7d
+T-016,property,ontology/scat.ttl,155-163,domain,"scat:Threatens conflict edge type Stakeholder to Concern, opposes scat:Heldby.",ae1ba7d
+T-017,property,ontology/scat.ttl,165-173,domain,"scat:UnderminedBy conflict edge type Affordance to Technology, opposes scat:ProvidedBy.",ae1ba7d
+T-018,class,ontology/scat.ttl,179-185,domain,scat:Narrative page-type class (account plus Edges told table); its requiredField list includes scat:field-status (coupling recorded on field rows).,ae1ba7d
+T-019,class,ontology/scat.ttl,187-190,domain,"scat:Statement non-page class: a path of edges a narrative tells, written under the heading Statements.",ae1ba7d
+T-020,class,ontology/scat.ttl,192-197,domain,"scat:Contributor page-type class for people a narrative is attributed to; required fields type, status, title.",ae1ba7d
+T-021,class,ontology/scat.ttl,199-204,domain,scat:Link page-type class for one narrative's account of one node; carries no status.,ae1ba7d
+T-022,class,ontology/scat.ttl,210-212,mechanism,"scat:Field generic class: a frontmatter key with optional targetType (link field), valueSet or plain text; content-free.",ae1ba7d
+T-023,individual,ontology/scat.ttl,214-217,mixed,"scat:field-type (a scat:Field): SPLIT: lines 214-216 domain (the page-type key field); line 217 process (scat:requiredFrom scat:stub, the status threshold: coupling X_D to X_P).",ae1ba7d
+T-024,individual,ontology/scat.ttl,219-222,mixed,scat:field-status (a scat:Field): SPLIT: lines 219-221 domain (frontmatter field carrying the page's status); line 222 process (scat:valueSet scat:StatusValues and requiredFrom stub: the process-state value set bound into the page schema).,ae1ba7d
+T-025,individual,ontology/scat.ttl,224-227,mixed,"scat:field-title (a scat:Field): SPLIT: lines 224-226 domain (page name field); line 227 process (scat:requiredFrom scat:stub, status threshold).",ae1ba7d
+T-026,individual,ontology/scat.ttl,229-232,mixed,"scat:field-description (a scat:Field): SPLIT: lines 229-231 domain (short description field); line 232 process (scat:requiredFrom scat:done, status threshold).",ae1ba7d
+T-027,individual,ontology/scat.ttl,234-237,domain,scat:field-claim_type (a scat:Field): narrative claim type with value set actual/hypothetical/unclassified; says it gates no status.,ae1ba7d
+T-028,individual,ontology/scat.ttl,239-242,domain,scat:field-kind (a scat:Field): narrative scenario/architecture filter field.,ae1ba7d
+T-029,individual,ontology/scat.ttl,244-247,domain,scat:field-attributed_to (a scat:Field): narrative link field to contributor pages (targetType contributor).,ae1ba7d
+T-030,individual,ontology/scat.ttl,249-253,domain,scat:field-broader (a scat:Field): node page broader link (skos:broader sense) for granularity.,ae1ba7d
+T-031,individual,ontology/scat.ttl,255-258,mixed,"scat:field-narrative (a scat:Field): SPLIT: lines 255-257 domain (link page's narrative link field); line 258 process (scat:requiredFrom scat:stub, status threshold).",ae1ba7d
+T-032,individual,ontology/scat.ttl,260-263,mixed,"scat:field-node (a scat:Field): SPLIT: lines 260-262 domain (link page's node link field); line 263 process (scat:requiredFrom scat:stub, status threshold).",ae1ba7d
+T-033,property,ontology/scat.ttl,269-272,process,"scat:status object property relating a page to its lifecycle status value (stub, draft or done).",ae1ba7d
+T-034,class,ontology/scat.ttl,274-277,process,"scat:StatusValues skos:OrderedCollection holding the ordered status values stub, draft, done (the record-status value set).",ae1ba7d
+T-035,individual,ontology/scat.ttl,279-281,process,scat:stub status concept: page exists because linked or just started; never an error for being unfinished.,ae1ba7d
+T-036,individual,ontology/scat.ttl,283-285,process,"scat:draft status concept: page being written, contract not yet met.",ae1ba7d
+T-037,individual,ontology/scat.ttl,287-289,process,scat:done status concept: author judges page complete; full contract (every required field) applies.,ae1ba7d
+T-038,property,ontology/scat.ttl,295-296,mechanism,scat:key annotation property: the text a tool matches on (a page type slug or a field key); content-free.,ae1ba7d
+T-039,property,ontology/scat.ttl,298-299,mechanism,scat:pageDescription annotation property: short description of a page type; content-free.,ae1ba7d
+T-040,property,ontology/scat.ttl,301-302,mixed,"scat:requiredField annotation: SPLIT: line 301 mechanism (a page type lists a field it requires); line 302 process (required 'once its status is done': status-dependent requirement, X_D-X_P coupling).",ae1ba7d
+T-041,property,ontology/scat.ttl,304-305,mechanism,scat:optionalField annotation property: a field a page type may carry; content-free.,ae1ba7d
+T-042,property,ontology/scat.ttl,307-308,mechanism,scat:endpointOrder annotation property: ordered pair of node types for an edge type's ends; content-free.,ae1ba7d
+T-043,property,ontology/scat.ttl,310-311,domain,scat:heading annotation property: heading of the narrative body section where statements are written; specific to scat:Statement.,ae1ba7d
+T-044,property,ontology/scat.ttl,313-315,domain,scat:pathNodes object property with domain scat:Statement: the nodes of a statement's path.,ae1ba7d
+T-045,property,ontology/scat.ttl,317-319,domain,scat:pathEdgeTypes object property with domain scat:Statement: the edge type of each hop.,ae1ba7d
+T-046,property,ontology/scat.ttl,321-322,mechanism,scat:opposes annotation property: the edge type that tells the sense in favour of a conflict edge type; content-free.,ae1ba7d
+T-047,property,ontology/scat.ttl,324-325,mechanism,scat:verb annotation property: verb reading between an edge type's ends; content-free.,ae1ba7d
+T-048,property,ontology/scat.ttl,327-328,mechanism,scat:slug annotation property: spelling of an edge type in the command line and API; content-free.,ae1ba7d
+T-049,property,ontology/scat.ttl,330-331,mechanism,scat:targetType annotation property: page type a link field's targets must have; its presence makes a field a link field.,ae1ba7d
+T-050,property,ontology/scat.ttl,333-334,mixed,"scat:requiredFrom annotation: SPLIT: lines 333-334 domain (field-level requirement of a page type's field); lines 333-334 process (the status value from which it is required, default done): the X_D-X_P coupling carrier.",ae1ba7d
+T-051,property,ontology/scat.ttl,336-337,mixed,"scat:valueSet annotation: SPLIT: line 337 mechanism (ordered value list a field may take, RDF list of literals); line 337 process (names the status skos:OrderedCollection as one such set: link to StatusValues).",ae1ba7d
+T-052,doc,contracts/lifecycle.md,1-10,process,Status note and stage-vs-status statement: stage and status are separate machines; stage never sets a status and vice versa; a stage predicate may read statuses.,ae1ba7d
+T-053,doc,contracts/lifecycle.md,12-22,mechanism,"Section 1 model table (lines 16-22): Stage, Transition, Predicate (detect or person), Who decides, Unknown as generic statechart elements; role names appear only at line 21.",ae1ba7d
+T-054,doc,contracts/lifecycle.md,21-21,process,"Who-decides element names the roles organiser, coder, setup person and says the assistant may propose a move but never decides one.",ae1ba7d
+T-055,doc,contracts/lifecycle.md,24-26,mechanism,Rule: tools may be shared across stages; stages are not a partition of the tools.,ae1ba7d
+T-056,doc,contracts/lifecycle.md,27-28,process,"Rule: every allowed output names who reviews it and how it is revised (review loop: the person, not the assistant, is the author).",ae1ba7d
+T-057,doc,contracts/lifecycle.md,30-47,process,"Section 2 prose: the seven SCAT stages and steps of the flow (plan, capture, code, synthesise, analyse, report, validate) and the stage-vs-status independence.",ae1ba7d
+T-058,config,contracts/lifecycle.md,50-50,mechanism,"stage_tools: [which_stage, set_stage]: the two generic stage tools available in every stage and in unknown, content-free.",ae1ba7d
+T-059,stage,contracts/lifecycle.md,53-69,mixed,"Stage 'plan': SPLIT: lines 54-55 process (work and required inputs); lines 56-65 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 66-68 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-060,stage,contracts/lifecycle.md,69-79,mixed,"Stage 'capture': SPLIT: lines 70-71 process (work and required inputs); lines 72-75 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 76-78 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-061,stage,contracts/lifecycle.md,79-101,mixed,"Stage 'code': SPLIT: lines 80-81 process (work and required inputs); lines 82-97 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 98-100 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-062,stage,contracts/lifecycle.md,101-129,mixed,"Stage 'synthesise': SPLIT: lines 102-103 process (work and required inputs); lines 104-125 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 126-128 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-063,stage,contracts/lifecycle.md,129-142,mixed,"Stage 'analyse': SPLIT: lines 130-131 process (work and required inputs); lines 132-138 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 139-141 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-064,stage,contracts/lifecycle.md,142-158,mixed,"Stage 'report': SPLIT: lines 143-144 process (work and required inputs); lines 145-154 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 155-157 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-065,stage,contracts/lifecycle.md,158-173,mixed,"Stage 'validate': SPLIT: lines 159-160 process (work and required inputs); lines 161-170 domain (named SCAT outputs and review loops: narrative, node and index pages, field notes); lines 171-173 process (tool, prompt and skill-section list gated to this stage: what may be done when).",ae1ba7d
+T-066,config,contracts/lifecycle.md,175-176,mixed,"detects block: SPLIT: line 175 process (heading of the detect-predicate registry); line 176 domain (reader for 'every narrative is done and the whole-vault check has no errors': reads record statuses and check conformance, stage predicate reading status: coupling).",ae1ba7d
+T-067,transition,contracts/lifecycle.md,179-179,process,L1: unknown to any (start); person predicate; decided by coder.,ae1ba7d
+T-068,transition,contracts/lifecycle.md,180-180,process,L2: plan to capture (forward); person predicate; decided by organiser.,ae1ba7d
+T-069,transition,contracts/lifecycle.md,181-181,process,L3: plan to code (forward); person predicate; decided by organiser.,ae1ba7d
+T-070,transition,contracts/lifecycle.md,182-182,process,L4: capture to code (forward); person predicate; decided by organiser.,ae1ba7d
+T-071,transition,contracts/lifecycle.md,183-183,process,L5: code to synthesise (forward); detect predicate; decided by coder.,ae1ba7d
+T-072,transition,contracts/lifecycle.md,184-184,process,L6: analyse to code (backward); person predicate; decided by coder.,ae1ba7d
+T-073,transition,contracts/lifecycle.md,185-185,process,L7: code to plan (backward); person predicate; decided by organiser.,ae1ba7d
+T-074,transition,contracts/lifecycle.md,186-186,process,L8: code to capture (backward); person predicate; decided by organiser.,ae1ba7d
+T-075,transition,contracts/lifecycle.md,187-187,process,L9: analyse to report (forward); person predicate; decided by organiser.,ae1ba7d
+T-076,transition,contracts/lifecycle.md,188-188,process,L10: report to code (backward); person predicate; decided by coder.,ae1ba7d
+T-077,transition,contracts/lifecycle.md,189-189,process,L11: report to analyse (backward); person predicate; decided by organiser.,ae1ba7d
+T-078,transition,contracts/lifecycle.md,190-190,process,L12: capture to plan (backward); person predicate; decided by organiser.,ae1ba7d
+T-079,transition,contracts/lifecycle.md,191-191,process,L13: synthesise to analyse (forward); person predicate; decided by coder.,ae1ba7d
+T-080,transition,contracts/lifecycle.md,192-192,process,L14: synthesise to code (backward); person predicate; decided by coder.,ae1ba7d
+T-081,transition,contracts/lifecycle.md,193-193,process,L15: analyse to synthesise (backward); person predicate; decided by coder.,ae1ba7d
+T-082,transition,contracts/lifecycle.md,194-194,process,L16: report to validate (forward); person predicate; decided by organiser.,ae1ba7d
+T-083,transition,contracts/lifecycle.md,195-195,process,L17: validate to report (backward); person predicate; decided by organiser.,ae1ba7d
+T-084,transition,contracts/lifecycle.md,196-196,process,L18: validate to code (backward); person predicate; decided by coder.,ae1ba7d
+T-085,transition,contracts/lifecycle.md,197-197,process,L19: validate to synthesise (backward); person predicate; decided by coder.,ae1ba7d
+T-086,transition,contracts/lifecycle.md,198-198,process,L20: plan to validate (forward); person predicate; decided by organiser.,ae1ba7d
+T-087,doc,contracts/lifecycle.md,201-232,process,"Mermaid stateDiagram of unknown plus the seven stages and L1-L20, generated from the yaml data above; process only.",ae1ba7d
+T-088,doc,contracts/lifecycle.md,234-238,mechanism,Section 3 intro: how stage travels and how the server answers (design choices from RS5).,ae1ba7d
+T-089,doc,contracts/lifecycle.md,239-252,mixed,"Section 3 choices table: SPLIT: lines 241-244 mechanism (stage persistence in the vault, stable tool list, one server); lines 245-247 process (seven stages, only a person moves, stage and status independent machines); lines 248-249 mechanism (normal-result answers for unknown stage and out-of-stage call); line 250 process (set_stage with a 'by' signature slot, listed transitions only); lines 251-252 mechanism (prompts listed unscoped, one schema per tool name).",ae1ba7d
+T-090,config,contracts/lifecycle.md,242-242,process,"Describes lifecycle.toml at the vault root holding stage and set_by (the stage state file); no lifecycle.toml exists in the repo at this hash, only this description and the runtime server (git ls-tree finds none).",ae1ba7d
+T-091,doc,contracts/lifecycle.md,254-258,process,"How each actor uses which_stage and set_stage: the stage, who set it, its exits; coder, assistant and reviewer roles; stage history in git.",ae1ba7d
+T-092,doc,contracts/lifecycle.md,260-269,process,Worked examples L7 and L5/L13 of stage moves; they mention a cap warning and done narratives as triggers (domain facts) inside process moves.,ae1ba7d
+T-093,doc,contracts/lifecycle.md,271-273,mechanism,"Risks for WP30: one lifecycle file per project, conflicts between clones in git, check must accept the file; generic to a stage-state file.",ae1ba7d
+T-094,doc,contracts/lifecycle.md,275-279,process,"Words: stage and transition kept apart from status; predicate, required input, allowed output and review loop as builder contract words.",ae1ba7d
+T-095,role,contracts/lifecycle.md,21-21,process,"Roles named as deciders: organiser, coder, setup person (and the assistant that proposes but never decides).",ae1ba7d
+T-096,role,contracts/lifecycle.md,61-61,process,"Role 'the setup person' produces settings in scat.toml, 'the organiser' checks them (plan stage output).",ae1ba7d
+T-097,role,contracts/lifecycle.md,74-74,process,Role 'the note-taker' produces field notes and reads them back after each session (capture stage).,ae1ba7d
+T-098,role,contracts/lifecycle.md,164-164,process,Role 'the reader' (of the report) checks answers in the validate stage; readers and organiser sign off.,ae1ba7d
+T-099,doc,contracts/assistant.md,1-14,process,"Actant table and roles: human user, CLI tools and AI assistant, who owns and may edit what, only the human moves a narrative into or out of done; the organiser is accountable and roles are a second axis.",ae1ba7d
+T-100,doc,contracts/assistant.md,16-19,mechanism,"The words: RFC 2119 meaning of SHALL, SHALL NOT, SHOULD, MAY; content-free.",ae1ba7d
+T-101,doc,contracts/assistant.md,21-43,mixed,"What it does (A1-A6, A16, A18, A21): SPLIT: lines 23-25 domain (draft narrative text, propose nodes and links); lines 26-28 process (assistant may call stub/draft status ops, never done); lines 29-36 domain (view calls, node pages, merge or rename plans); lines 37-43 domain (where a note goes).",ae1ba7d
+T-102,doc,contracts/assistant.md,45-63,mixed,"What it does not do (A7-A12, A17, A19, A23, A24, A28): SPLIT: line 47 process (assistant never sets done); lines 48-49 domain (no writing of narrative or node bodies); line 50 process (assistant never applies merge, rename or split); lines 51-58 domain (statements, doubts, inputs, proposals); lines 59-61 process (say whose act by role); lines 62-63 domain (no more detail than field notes).",ae1ba7d
+T-103,doc,contracts/assistant.md,65-90,mixed,"How it hands over (A13-A15, A20, A22, A25-A27, A29): SPLIT: lines 67-79 domain (report tool results, quote problems, drafts in template form); lines 80-83 process (move the stage only when the person says so; a stage move is the person's call); lines 84-90 domain (show returned pictures; call before reporting).",ae1ba7d
+T-104,doc,contracts/assistant.md,92-96,domain,"The vault's mode: attribution required, disallowed or optional and how a narrative names contributors.",ae1ba7d
+T-105,doc,contracts/assistant.md,98-102,process,"Where it holds: which actant paths enforce A7-A12, A17 and A19 (MCP server, IDE path); who may cross done.",ae1ba7d
+T-106,doc,contracts/machine-interface.md,1-15,mechanism,"Machine interface preamble and versioning: JSON document per command, schema_version 3, rule id pattern, stdout/stderr/exit codes, python to_dict, vault-relative paths; content-free envelope.",ae1ba7d
+T-107,doc,contracts/machine-interface.md,17-51,mixed,"Fields you may rely on and view fields: SPLIT: lines 17-25,28,34-38 mechanism (every document, check, problem, operation, refusal, fix, option, command, edit envelopes); lines 26-27 process (status result and status row: record status read-out); lines 29-33,40-51 domain (edge, row, merge, rename, where-used, view and recurrence objects of the SCAT layers).",ae1ba7d
+T-108,doc,contracts/machine-interface.md,53-59,domain,"Version 2-to-3 changes and filtered/narrowed views, attribution view; SCAT view operations.",ae1ba7d
+T-109,doc,contracts/machine-interface.md,61-70,mixed,The word kind: SPLIT: lines 61-66 mechanism (intro and table header); line 67 domain (narrative kind scenario/architecture); lines 68-69 mechanism (result kind check/status/operation/view; fix kind); line 70 process (predicate kind person or detect of a lifecycle move).,ae1ba7d
+T-110,doc,contracts/machine-interface.md,72-85,mechanism,"Fixes: kinds exact, options, slot, advisory, manual; edits as set-field, delete-field, replace-text, delete-line, rename-file, delete-file; content-free repair data model.",ae1ba7d
+T-111,schema-def,contracts/machine-interface.schema.json,15-15,mechanism,SchemaVersion: constant 3 envelope version.,ae1ba7d
+T-112,schema-def,contracts/machine-interface.schema.json,16-19,domain,Mode: attribution mode enum required/optional/disallowed.,ae1ba7d
+T-113,schema-def,contracts/machine-interface.schema.json,20-24,mechanism,OperationName: command name pattern.,ae1ba7d
+T-114,schema-def,contracts/machine-interface.schema.json,25-30,mechanism,VaultPath: vault-relative path pattern.,ae1ba7d
+T-115,schema-def,contracts/machine-interface.schema.json,31-35,mechanism,RuleId: rule id pattern SCAT-....,ae1ba7d
+T-116,schema-def,contracts/machine-interface.schema.json,36-38,mechanism,PositiveIntOrNull: integer or null.,ae1ba7d
+T-117,schema-def,contracts/machine-interface.schema.json,39-39,mechanism,StringList: array of strings.,ae1ba7d
+T-118,schema-def,contracts/machine-interface.schema.json,40-40,mechanism,PathList: array of vault paths.,ae1ba7d
+T-119,schema-def,contracts/machine-interface.schema.json,41-41,mechanism,AnyPathList: array of path strings.,ae1ba7d
+T-120,schema-def,contracts/machine-interface.schema.json,43-65,mechanism,"CheckResult: envelope of a check run: problems list, ok iff no error severity.",ae1ba7d
+T-121,schema-def,contracts/machine-interface.schema.json,67-87,process,"StatusResult: status result: pages per status, rows, counts (record status read-out).",ae1ba7d
+T-122,schema-def,contracts/machine-interface.schema.json,88-97,mixed,"StatusRow: SPLIT: lines 88-96 domain (path, name and type of a page); line 95 process (the status value as written: record status).",ae1ba7d
+T-123,schema-def,contracts/machine-interface.schema.json,99-115,process,"GuideResult: guide for a lifecycle stage: stage text, docs, tools, exits.",ae1ba7d
+T-124,schema-def,contracts/machine-interface.schema.json,116-135,process,StagePredicate: transition predicate person or detect.,ae1ba7d
+T-125,schema-def,contracts/machine-interface.schema.json,136-148,process,"StageExit: a transition out of a stage: id L<n>, to, dir, trigger, decides, predicate.",ae1ba7d
+T-126,schema-def,contracts/machine-interface.schema.json,149-198,process,"StageResult: which-stage and set-stage result: stage, set_by, work, tools, prompts, exits, transition, decides.",ae1ba7d
+T-127,schema-def,contracts/machine-interface.schema.json,200-266,mixed,"OperationResult: SPLIT: lines 200-215 mechanism (created, changed, unchanged, refused, notes, problems envelope); lines 216-266 domain (edge, rows_added, merge, rename, where-used fields of SCAT operations).",ae1ba7d
+T-128,schema-def,contracts/machine-interface.schema.json,267-276,domain,"ViewNode: ViewNode: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-129,schema-def,contracts/machine-interface.schema.json,277-288,domain,"ViewEdge: ViewEdge: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-130,schema-def,contracts/machine-interface.schema.json,289-298,domain,"ViewCandidate: ViewCandidate: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-131,schema-def,contracts/machine-interface.schema.json,299-310,domain,"ViewNarrative: ViewNarrative: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-132,schema-def,contracts/machine-interface.schema.json,311-412,domain,"ViewResult: ViewResult: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-133,schema-def,contracts/machine-interface.schema.json,413-449,domain,"ReviewPair: ReviewPair: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-134,schema-def,contracts/machine-interface.schema.json,450-460,domain,"RecurrenceCounts: RecurrenceCounts: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-135,schema-def,contracts/machine-interface.schema.json,461-461,domain,"RecurrenceNode: RecurrenceNode: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-136,schema-def,contracts/machine-interface.schema.json,462-467,domain,"RecurrenceEdge: RecurrenceEdge: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-137,schema-def,contracts/machine-interface.schema.json,468-478,domain,"EvidenceNarrative: EvidenceNarrative: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-138,schema-def,contracts/machine-interface.schema.json,479-488,domain,"EvidenceParagraph: EvidenceParagraph: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-139,schema-def,contracts/machine-interface.schema.json,489-498,domain,"EvidenceSentence: EvidenceSentence: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-140,schema-def,contracts/machine-interface.schema.json,499-518,domain,"EvidenceEdge: EvidenceEdge: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-141,schema-def,contracts/machine-interface.schema.json,519-529,domain,"ViewContributor: ViewContributor: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-142,schema-def,contracts/machine-interface.schema.json,530-539,domain,"ViewExcluded: ViewExcluded: SCAT graph view object (nodes, edges, narratives, fingerprint, layered, review pairs).",ae1ba7d
+T-143,schema-def,contracts/machine-interface.schema.json,540-550,mechanism,"Refusal: refusal object: subject, why, fix, rule, problems.",ae1ba7d
+T-144,schema-def,contracts/machine-interface.schema.json,551-554,domain,EdgeType: closed enum holds/addressed-by/provided-by (the three SCAT edge slugs).,ae1ba7d
+T-145,schema-def,contracts/machine-interface.schema.json,555-565,domain,"EdgeRef: an edge of the knowledge graph (type, from, to, narratives).",ae1ba7d
+T-146,schema-def,contracts/machine-interface.schema.json,566-571,mechanism,LinkCount: file and count of links rewritten.,ae1ba7d
+T-147,schema-def,contracts/machine-interface.schema.json,572-584,domain,UsedPage: page using a node page for where-used.,ae1ba7d
+T-148,schema-def,contracts/machine-interface.schema.json,585-595,mechanism,RowRef: RowRef: generic schema element.,ae1ba7d
+T-149,schema-def,contracts/machine-interface.schema.json,597-613,mechanism,Problem: Problem: generic schema element.,ae1ba7d
+T-150,schema-def,contracts/machine-interface.schema.json,615-627,mechanism,Fix: Fix: generic schema element.,ae1ba7d
+T-151,schema-def,contracts/machine-interface.schema.json,628-662,mechanism,FixOption: FixOption: generic schema element.,ae1ba7d
+T-152,schema-def,contracts/machine-interface.schema.json,663-671,mechanism,Command: Command: generic schema element.,ae1ba7d
+T-153,schema-def,contracts/machine-interface.schema.json,673-683,mechanism,Edit: Edit: generic schema element.,ae1ba7d
+T-154,schema-def,contracts/machine-interface.schema.json,684-695,mechanism,SetField: SetField: generic schema element.,ae1ba7d
+T-155,schema-def,contracts/machine-interface.schema.json,696-705,mechanism,DeleteField: DeleteField: generic schema element.,ae1ba7d
+T-156,schema-def,contracts/machine-interface.schema.json,706-719,mechanism,ReplaceText: ReplaceText: generic schema element.,ae1ba7d
+T-157,schema-def,contracts/machine-interface.schema.json,720-730,mechanism,DeleteLine: DeleteLine: generic schema element.,ae1ba7d
+T-158,schema-def,contracts/machine-interface.schema.json,731-740,mechanism,RenameFile: RenameFile: generic schema element.,ae1ba7d
+T-159,schema-def,contracts/machine-interface.schema.json,741-748,mechanism,DeleteFile: DeleteFile: generic schema element.,ae1ba7d
+T-160,doc,contracts/page-contracts.md,1-18,domain,"Preamble: what each page looks like on disk; the TBox is authoritative; the model in one paragraph (node types, narrative, edge as row, contributor, link).",ae1ba7d
+T-161,doc,contracts/page-contracts.md,19-81,mixed,"Section 1 Pages: SPLIT: lines 19-55 domain (page, layout, file shape, frontmatter keys); lines 56-78 process (status stub/draft/done and what each type needs at each status: record status coupled to required fields); lines 79-81 domain (field tables' 'Required from').",ae1ba7d
+T-162,doc,contracts/page-contracts.md,82-121,domain,"Section 2 names and addresses: slug names, 64 character limit, reserved names, name-from-title rule.",ae1ba7d
+T-163,doc,contracts/page-contracts.md,122-146,domain,"Section 3 how links are written: wikilinks, aliases, links in frontmatter and body.",ae1ba7d
+T-164,doc,contracts/page-contracts.md,147-259,domain,"Section 4 narrative page and the Edges told table: heading, columns, rows, edge-type cells, mismatches.",ae1ba7d
+T-165,doc,contracts/page-contracts.md,260-269,mixed,"Section 5 edge and its status: SPLIT: lines 260-265 domain (an edge is no page, one per type/from/to, names its narratives); lines 266-269 process (an edge's status is derived: done when every narrative that tells it is done, else the least advanced).",ae1ba7d
+T-166,doc,contracts/page-contracts.md,270-321,domain,"Sections 6-7 the stub operation and the relationship annotation: what a link entails, stub pages, annotations in node pages.",ae1ba7d
+T-167,doc,contracts/page-contracts.md,322-537,mixed,"Section 8 types and fields: SPLIT: lines 322-331,339-352,360-373,381-393,401-435,445-486,492-511,517-537 domain (page types, field descriptions, body guidance); lines 332-338,353-359,374-380,394-400,436-444,487-491,512-516 process (field tables with the 'Required from' column: status threshold per field, the X_D-X_P coupling).",ae1ba7d
+T-168,doc,contracts/page-contracts.md,538-573,domain,"Section 9 index pages: Obsidian Base files per type, columns, filters.",ae1ba7d
+T-169,doc,contracts/page-contracts.md,574-615,domain,"Section 10 vault configuration (scat.toml): attribution mode, templates_folder, caps per layer, old-shape detection; per-vault policy of the SCAT domain.",ae1ba7d
+T-170,doc,contracts/page-contracts.md,616-658,mixed,"Sections 11-12 agreement with the TBox and needs: SPLIT: lines 616-621 and 623-658 domain (keys, types, edge types, loader constants, needs from the catalogue); line 622 process (the statuses are the TBox StatusValues: stub, draft, done).",ae1ba7d
+T-171,doc,contracts/rule-catalogue.md,1-15,domain,"Catalogue preamble: what a check looks at, severity and fix as data; structure only.",ae1ba7d
+T-172,doc,contracts/rule-catalogue.md,16-59,domain,"Section 1 conventions every rule shares: page terms, legal names, link, row end, fix wording.",ae1ba7d
+T-173,doc,contracts/rule-catalogue.md,60-143,mixed,"Rest of section 1: SPLIT: lines 60-63 domain (add-or-replace fix wording); lines 64-80 process (status behaviour table: stub, draft, done severity per rule kind: the coupling of record status to rule severity); lines 81-143 domain (order and format of messages, operations the fixes name).",ae1ba7d
+T-174,doc,contracts/rule-catalogue.md,144-182,domain,"Section 2 rule index: kept, adapted, new and merged rule ids with notes.",ae1ba7d
+T-175,doc,contracts/rule-catalogue.md,183-248,mixed,"Section 3 rule table and seed method: SPLIT: lines 183-194,196-197,199-207,217-248 domain (rule ids, triggers and fix kinds); lines 195,198,208-216 process (rows whose severity is by status: warning on stub/draft, error at done).",ae1ba7d
+T-176,doc,contracts/rule-catalogue.md,249-727,mixed,"Rule entries SCAT-FM-PARSE to SCAT-NARRATIVE-PARTS: SPLIT: lines 249-351,353-418,420-704,706-727 domain (conditions, messages, fixes on pages, fields, names, links, table); lines 352,419,705 process (Severity: by status, a warning on stub or draft and an error at done: coupling).",ae1ba7d
+T-177,doc,contracts/rule-catalogue.md,728-738,domain,Section 4 'Rule 4 has no rule': why a condition is not checked.,ae1ba7d
+T-178,doc,contracts/rule-catalogue.md,739-770,mixed,"Section 5 the done check (SCAT-DONE-REFUSED): SPLIT: lines 739-742 process (setting done is judged as the page would stand at done and refused while it would fail: a guarded status transition); lines 743-770 domain (the problems listed, message and fix options).",ae1ba7d
+T-179,doc,contracts/rule-catalogue.md,771-848,domain,"Section 6 coverage: which rules cover which requirements (NOEDGES, UNCODED, ...).",ae1ba7d
+T-180,doc,contracts/rule-catalogue.md,849-856,domain,Section 7 needs from the ontology and page contracts; points for the PM.,ae1ba7d
+T-181,doc,contracts/rule-catalogue.md,857-919,domain,"Section 8 machine interface: edge operations, table problems and changes from version 1; SCAT edge and table content.",ae1ba7d
+T-182,config,contracts/examples/scat.toml,1-4,domain,"Example vault config: attribution = disallowed and [caps] stakeholder = 3; per-vault domain policy, no stage or status.",ae1ba7d
+T-183,config,research/node-pages/vault/disallowed/scat.toml,1-4,domain,"Research vault scat.toml: attribution mode and [caps] stakeholder = 4; domain policy, no stage or status entry.",ae1ba7d
+T-184,config,research/node-pages/vault/optional/scat.toml,1-4,domain,"Research vault scat.toml: attribution mode and [caps] stakeholder = 4; domain policy, no stage or status entry.",ae1ba7d
+T-185,config,research/node-pages/vault/required/scat.toml,1-4,domain,"Research vault scat.toml: attribution mode and [caps] stakeholder = 4; domain policy, no stage or status entry.",ae1ba7d
+T-186,config,research/range/koi/vault/scat.toml,1-4,domain,"Research vault scat.toml: attribution mode and [caps] stakeholder = 4; domain policy, no stage or status entry.",ae1ba7d
+T-187,config,pyproject.toml,1-45,mechanism,"Project metadata, dependencies and build; independent of any domain or process.",ae1ba7d
