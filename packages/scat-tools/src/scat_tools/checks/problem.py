@@ -21,9 +21,7 @@ REGISTRY = load_registry(
     tiers=coupling.TIERS.names,
 )
 # id -> "error", "warning" or the marker (a rule with a declared ladder), derived from the declarations
-SEVERITY = {
-    i: BY_STATUS if i in coupling.LADDERED else t for i, t in REGISTRY.tier_table().items()
-}
+SEVERITY = {i: BY_STATUS if i in coupling.LADDERED else t for i, t in REGISTRY.tier_table().items()}
 
 
 @dataclass(frozen=True)

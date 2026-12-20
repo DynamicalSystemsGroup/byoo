@@ -21,7 +21,11 @@ def done_and_draft(ctx: Ctx, page: Page):
     done = status == "done"
     out = []
     for f in TBOX.page_types[page.type_key].required:
-        if f.key == "type" or not coupling.graded_field(f.key) or not is_missing(page.fields.get(f.key)):
+        if (
+            f.key == "type"
+            or not coupling.graded_field(f.key)
+            or not is_missing(page.fields.get(f.key))
+        ):
             continue
         if coupling.tier_at("SCAT-FIELD", status) is None:
             continue  # the ladder is silent at this status: a field it has not reached is not asked for

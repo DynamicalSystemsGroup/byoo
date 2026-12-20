@@ -1,4 +1,4 @@
-"""SCAT's coupling declarations, read from `coupling.ini` and evaluated by the base (WP5c U4; CC-3, CC-4, CC-8).
+"""SCAT's coupling declarations, read from `coupling.ini` and evaluated by the base (CC-3, CC-4, CC-8).
 
 What a page's status does to what SCAT's domain constraints ask is declared here and nowhere else: the status from
 which each field is required, the eleven rules whose severity follows status, and the rule that exists only from
@@ -16,7 +16,16 @@ import configparser
 from functools import cache
 from pathlib import Path
 
-from byoo.coupling import Coupling, Evaluator, Facts, Finding, OwnConstraint, Rung, StatusSet, TierSet
+from byoo.coupling import (
+    Coupling,
+    Evaluator,
+    Facts,
+    Finding,
+    OwnConstraint,
+    Rung,
+    StatusSet,
+    TierSet,
+)
 from byoo.domain import parse_declarations
 
 from scat_tools.process.status import STATUS_SCHEME
