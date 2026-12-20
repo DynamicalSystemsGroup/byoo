@@ -196,7 +196,17 @@ def test_a_pair_with_no_status_bearing_type_is_accepted():
     """PC-2 in the negative: a pairing may list no process-state field and no status-bearing type."""
     proc = replace(process(), status_schemes=(), status_changes=(), exemptions=())
     proc = replace(proc, actions=(Action("a1", Effect.RECORD), Action("a3", Effect.READ)))
-    assert run(proc=proc, pr=with_pair(state_fields=(), couplings=(), guards=())) == ()
+    assert (
+        run(
+            proc=proc,
+            pr=with_pair(
+                state_fields=(),
+                couplings=(),
+                guards=(GuardDecl("g1", asks=(Ask("findings-of-check", check="c1"),)),),
+            ),
+        )
+        == ()
+    )
 
 
 def test_message_form_names_found_where_required():
@@ -246,7 +256,7 @@ def test_rr51_bi53_guard_on_a_check_that_does_not_exist():
 
 def test_rr51_a_reader_is_judged_as_a_guard_is():
     ask = Ask("findings-of-check", check="c9")
-    only("RR-51", pr=with_pair(guards=(GuardDecl("r1", kind="reader", asks=(ask,)),)))
+    only("RR-51", pr=with_pair(guards=pair().guards + (GuardDecl("r1", "reader", (ask,)),)))
 
 
 def test_rr51_a_completeness_rule_is_a_check_the_domain_offers():

@@ -1,5 +1,5 @@
 """The tier half of check 1 of assembly: are the tiers and waivers of a pairing well formed?
-(AX-7, RR-26 to RR-28; PC-28, PC-29)
+(AX-7, RR-26 to RR-28 and the amendment RR-72; PC-28, PC-29)
 
 The check reads a `TierDeclaration`, a frozen in-memory value that can hold a malformed tier set (an
 unordered one, a tier that leaves a statement unsaid, a waiver rule for any tier), so that each can be
@@ -52,6 +52,18 @@ def check_tiers(decl: TierDeclaration) -> tuple[Reason, ...]:
     tiers = tuple(decl.tiers)
     by_name = {t.name: t for t in tiers}
     ruled = set(decl.waiver_rules)
+
+    # RR-72: tier names unique
+    seen: set[str] = set()
+    for t in tiers:
+        if t.name in seen:
+            reject(
+                "RR-72",
+                f"a second tier named {_q(t.name)}",
+                f"tier {t.name}",
+                "tier names unique",
+            )
+        seen.add(t.name)
 
     # RR-26: every waivable tier has a waiver rule
     for t in tiers:

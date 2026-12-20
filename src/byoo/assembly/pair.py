@@ -1,4 +1,4 @@
-"""Check 3 of assembly: is a process ontology compatible with a domain ontology? (AX-15 to AX-20)
+"""Check 3 of assembly: is a process ontology compatible with a domain ontology? (AX-15 to AX-20, with the amendments RR-71 and RR-73)
 
 The check runs only on a process ontology and a domain ontology that checks 1 and 2 have accepted (the
 composing entry decides that); it judges the pair. It reads the two ontologies, the tiers (`TierDeclaration`)
@@ -33,11 +33,12 @@ from byoo.coupling import (
     Facts,
     OwnConstraint,
     StatusSet,
-    validate,
 )
 from byoo.coupling import TierSet as CouplingTiers
+from byoo.coupling import validate as coupling_reasons
 from byoo.process import Effect, ProcessOntology
 
+# `coupling_reasons` is the one name for byoo.coupling's declaration check (WP5c-F1 renames it).
 WHERE = "check 3, pair, "
 QUESTIONS = ("findings-of-check", "findings-of-scope", "count-by-status", "finding-at-severity")
 
@@ -78,6 +79,11 @@ def _q(v: object) -> str:
     return f"`{v}`"
 
 
+def _reason_of(r) -> Reason:
+    """A reason of byoo.coupling as an assembly reason (the one place that reads its code field)."""
+    return Reason(r.code, r.found, WHERE + r.where, r.required)
+
+
 def check_pair(
     process: ProcessOntology,
     domain: DomainDeclaration,
@@ -93,6 +99,7 @@ def check_pair(
     domain_types = {t.key: {f.key for f in t.fields} for t in domain.types}
     actions = {a.name: a for a in process.actions}
     sets = {t: s.values for s in process.status_schemes for t in s.record_types}
+    supplied = {g.name for g in pair.guards}
     checks = {c.id for c in domain.constraints} | {k.id for k in domain.completeness}
     tier_by_name = {t.name: t for t in tiers.tiers}
 
@@ -171,6 +178,19 @@ def check_pair(
                         f"a member of the set {list(allowed)}",
                     )
 
+    for what, items in (
+        ("transition", process.transitions),
+        ("status change", process.status_changes),
+    ):
+        for item in items:
+            if item.guard is not None and item.guard not in supplied:
+                reject(
+                    "RR-73",
+                    f"guard {_q(item.guard)} named by {what} {_q(item.id)}, which the pairing does not supply",
+                    f"{what} {item.id}",
+                    "a guard the pairing supplies",
+                )
+
     # AX-18: tiers agree across the two sides (RR-54, RR-55)
     judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
     judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
@@ -205,10 +225,7 @@ def check_pair(
         derived=pair.derived,
         written_by=pair.written_by,
     )
-    out.extend(
-        Reason(r.code, r.found, WHERE + r.where, r.required)
-        for r in validate(pair.couplings, facts)
-    )
+    out.extend(_reason_of(r) for r in coupling_reasons(pair.couplings, facts))
     laws: dict[tuple[str, str], list[Coupling]] = {}
     for c in pair.couplings:
         if c.kind in KINDS:
