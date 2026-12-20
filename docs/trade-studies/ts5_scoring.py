@@ -93,7 +93,7 @@ LAYOUT = tradelib.make_study(
             ),
             (
                 3,
-                "a fresh clone honours it with no configuration (the spike's clones were fresh), but GitHub's web merge ignores user attributes (2017 staff reply quoted in community discussion 9288, open, last comment 2026-10-02), while GitLab reads the built-in union (issue 18830); today's GitHub behaviour is unmeasured, it needs a hosted repository",
+                "a fresh clone honours it with no configuration (the spike's clones were fresh), but GitHub's web merge ignores user attributes (2017 staff reply quoted in community discussion 9288, open, last comment 2026-10-02), while GitLab issue 18830 implies, without stating it, that GitLab reads the built-in union and not custom drivers; today's GitHub behaviour is unmeasured, it needs a hosted repository",
             ),
             (
                 3,

@@ -21,18 +21,30 @@ git version 2.50.1 (Apple Git-155); 10 trials per cell; store of 66 records, one
 
 ## writers.py: uv run python spikes/wp5d/ts5/writers.py
 
-rdflib 7.6.0; 66 records plus one Waiver with a hostile note; 1000 for the timings
+No timing column: times are machine-dependent (see load_scale.py below).
 
-| writer | `at` as | bytes at 67 records | distinct outputs over 5 hash seeds and shuffled input | reparsed records equal the written ones | ids recomputed from reparsed values equal | write, parse, write gives the same bytes | lines changed by appending one record | write 1000 records |
-|---|---|---|---|---|---|---|---|---|
-| rdflib serialiser as it is | xsd:dateTime | 12647 | 1 | no | NO | yes | 6 | 473 ms |
-| rdflib serialiser as it is | plain string | 11304 | 1 | yes | yes | yes | 6 | 399 ms |
-| rdflib longturtle | xsd:dateTime | 13039 | 1 | no | NO | yes | 8 | 332 ms |
-| rdflib longturtle | plain string | 11699 | 1 | yes | yes | yes | 8 | 304 ms |
-| sorted N-Triples (rdflib nt, lines sorted) | plain string | 28907 | 1 | yes | yes | yes | 5 | 262 ms |
-| ant-rdf write_turtle | xsd:dateTime | 12647 | 1 | no | NO | yes | 6 | 325 ms |
-| ant-rdf write_turtle | plain string | 11304 | 1 | yes | yes | yes | 6 | 356 ms |
-| own block writer | plain string | 11305 | 1 | yes | yes | yes | 6 | 15 ms |
-| own line writer | plain string | 9878 | 1 | yes | yes | yes | 1 | 16 ms |
+rdflib 7.6.0; 66 records plus one Waiver with a hostile note
+
+| writer | `at` as | bytes at 67 records | distinct outputs over 5 hash seeds and shuffled input | reparsed records equal the written ones | ids recomputed from reparsed values equal | write, parse, write gives the same bytes | lines changed by appending one record |
+|---|---|---|---|---|---|---|---|
+| rdflib serialiser as it is | xsd:dateTime | 12647 | 1 | no | NO | yes | 6 |
+| rdflib serialiser as it is | plain string | 11304 | 1 | yes | yes | yes | 6 |
+| rdflib longturtle | xsd:dateTime | 13039 | 1 | no | NO | yes | 8 |
+| rdflib longturtle | plain string | 11699 | 1 | yes | yes | yes | 8 |
+| sorted N-Triples (rdflib nt, lines sorted) | plain string | 28907 | 1 | yes | yes | yes | 5 |
+| ant-rdf write_turtle | xsd:dateTime | 12647 | 1 | no | NO | yes | 6 |
+| ant-rdf write_turtle | plain string | 11304 | 1 | yes | yes | yes | 6 |
+| own block writer | plain string | 11305 | 1 | yes | yes | yes | 6 |
+| own line writer | plain string | 9878 | 1 | yes | yes | yes | 1 |
 
 a typed instant written `2026-12-20T13:00:00Z` is read back by rdflib as: ['2026-12-20T13:00:00+00:00']
+
+## load_scale.py: uv run python spikes/wp5d/ts5/load_scale.py
+
+One file per record in the decided form (rdflib's serializer, typed xsd:dateTime instants), parsed into one Graph, and git on the clean tree. Times depend on the machine: this run was taken at a load average of about 60 on a shared machine (the reviewer of e457de87 measured 1.4 to 1.9 s for 5000 files on another run; the first run here gave 4.0 to 5.7 s at 5000 files). Read them as the order of magnitude, not as figures to the second.
+
+| records (files) | parse every file into one Graph, 3 runs | git status, clean tree | git add -A, nothing changed |
+|---|---|---|---|
+| 1000 | 0.41 s, 0.53 s, 0.54 s | 44 ms | 32 ms |
+| 5000 | 7.23 s, 6.95 s, 7.12 s | 51 ms | 64 ms |
+| 10000 | 5.92 s, 7.41 s, 11.89 s | 85 ms | 79 ms |

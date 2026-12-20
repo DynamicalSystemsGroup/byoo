@@ -20,7 +20,6 @@ import os
 import random
 import subprocess
 import sys
-import time
 from difflib import unified_diff
 
 from rdflib import RDF, Graph, Literal, Namespace
@@ -197,16 +196,14 @@ def main():
         return
     import rdflib
 
-    print(
-        f"rdflib {rdflib.__version__}; 66 records plus one Waiver with a hostile note; 1000 for the timings"
-    )
+    print(f"rdflib {rdflib.__version__}; 66 records plus one Waiver with a hostile note")
     print()
     print(
         "| writer | `at` as | bytes at 67 records | distinct outputs over 5 hash seeds and shuffled input "
         "| reparsed records equal the written ones | ids recomputed from reparsed values equal | "
-        "write, parse, write gives the same bytes | lines changed by appending one record | write 1000 records |"
+        "write, parse, write gives the same bytes | lines changed by appending one record |"
     )
-    print("|---|---|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|")
     recs = records(66)
     extra = {
         "kind": "StatusChange",
@@ -232,14 +229,10 @@ def main():
                 for d in unified_diff(text.splitlines(), more.splitlines(), lineterm="", n=0)
                 if d[:1] in "+-" and d[:3] not in ("+++", "---")
             )
-            big = records(1000)
-            t0 = time.perf_counter()
-            w(big, typed)
-            dt = time.perf_counter() - t0
             print(
                 f"| {name} | {'xsd:dateTime' if typed else 'plain string'} | {len(text.encode())} | "
                 f"{seeds_hash(name, typed)} | {'yes' if equal else 'no'} | {'yes' if ids_ok else 'NO'} | "
-                f"{'yes' if again else 'no'} | {changed} | {dt * 1000:.0f} ms |"
+                f"{'yes' if again else 'no'} | {changed} |"
             )
     # what the parser returns for a typed instant
     g = Graph().parse(
