@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 from rdflib import BNode, Graph, URIRef
 from rdflib.compare import isomorphic
+from rdflib.namespace import RDF, RDFS
 
 SCAT = Path(__file__).resolve().parents[1] / "packages" / "scat-tools"
 VAULTS = {"examples": SCAT / "contracts" / "examples", "koi": SCAT / "research/range/koi/vault"}
@@ -132,3 +133,84 @@ def test__export__is_the_old_graph_with_blank_nodes_named(name, tmp_path):
         back.add(tuple(renamed.get(x, x) for x in tr))
     assert len(back) == len(old)
     assert isomorphic(back, old)
+
+
+# The ordinal of a telling's name (R-13): two statements through one edge in one narrative are two tellings with
+# the same narrative, ends and type, so only their order among the identical ones tells them apart.
+
+
+def _helpers():
+    """The seeded-vault helpers of scat-tools' tests (`base`, `narrative`, `DESK`), loaded by path."""
+    path = SCAT / "tests" / "checks" / "helpers.py"
+    spec = importlib.util.spec_from_file_location("scat_test_helpers", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+STATEMENTS_ACCOUNT = (
+    "[[staff|Staff]] and [[borrowers]] disagree; [[safe-handling]] costs [[quick-checkout]]. "
+    "The [[booking-app|booking app]] gives [[self-checkout]].\n"
+)
+FIRST = "[[staff]] holds [[safe-handling]] is raised by [[self-checkout]]\n  Note A."
+SECOND = "[[staff]] holds [[safe-handling]] pulls against [[quick-checkout]]\n  Note B."
+OTHER_EDGE = "[[borrowers]] threatens [[safe-handling]]"
+
+
+def _statements_vault(root: Path, *items: str) -> Path:
+    """A vault whose one narrative has no table and tells `items` as its statements, in this order."""
+    h = _helpers()
+    files = h.base()
+    files["scat.toml"] = "attribution = 'disallowed'\n"
+    section = "\n## Statements\n\n" + "\n".join(f"- {i}" for i in items) + "\n"
+    files[h.DESK] = h.narrative(account=STATEMENTS_ACCOUNT + section, section="")
+    for rel, content in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    return root
+
+
+def _edge_tellings(g: Graph) -> dict[str, str]:
+    """{name: note} of the tellings of the edge `staff holds safe-handling`."""
+    found = {}
+    for t in _tellings(g):
+        s, o = g.value(t, RDF.subject), g.value(t, RDF.object)
+        if str(s).endswith("/staff") and str(o).endswith("/safe-handling"):
+            found[str(t)] = str(g.value(t, RDFS.comment))
+    return found
+
+
+def test__export__two_statements_through_one_edge_get_two_stable_names(tmp_path):
+    from scat_tools.rdf import build
+
+    root = _statements_vault(tmp_path / "v", FIRST, SECOND)
+    here = _edge_tellings(build(root, BASE))
+    assert len(here) == 2  # one telling per statement, two distinct names
+    assert sorted(here.values()) == ["Note A.", "Note B."]
+    for i, seed in enumerate(SEEDS):
+        out = Graph().parse(data=_run(root, tmp_path / f"{i}.ttl", seed), format="turtle")
+        assert _edge_tellings(out) == here  # the same names, with the same notes, in every process
+
+
+def test__export__a_statement_on_another_edge_above_does_not_rename_the_tellings(tmp_path):
+    from scat_tools.rdf import build
+
+    before = _edge_tellings(build(_statements_vault(tmp_path / "a", FIRST, SECOND), BASE))
+    above = _statements_vault(tmp_path / "b", OTHER_EDGE, FIRST, SECOND)
+    after = _edge_tellings(build(above, BASE))
+    assert len(before) == 2
+    assert after == before
+
+
+def test__export__reordering_the_two_statements_keeps_the_names_and_swaps_the_notes(tmp_path):
+    from scat_tools.rdf import build
+
+    before = _edge_tellings(build(_statements_vault(tmp_path / "a", FIRST, SECOND), BASE))
+    after = _edge_tellings(build(_statements_vault(tmp_path / "b", SECOND, FIRST), BASE))
+    assert len(before) == 2
+    assert set(after) == set(before)
+    # Documented (R-13): the note is not in the key, so among identical tellings the name follows the order and
+    # not the note. A reorder swaps which note carries which name; it does not rename or add a telling.
+    one, two = sorted(before)
+    assert after == {one: before[two], two: before[one]}
