@@ -1,4 +1,4 @@
-"""WP5c R-18, the tier half of check 1 (AX-7, RR-26 to RR-28).
+"""WP5c R-18, the tier half of check 1 (AX-7, RR-26 to RR-28 and the amendment RR-72).
 
 One test per reason, named by it and by the broken instance (`BI-n` of docs/contracts/assembly-checks.md)
 that raises it. Each broken instance is the accepted tier declaration with one change, so each test asserts
@@ -73,6 +73,11 @@ def test_rr28_bi29_tier_that_does_not_say_what_it_does():
     only(replace(base(), tiers=(T1, T2, T3, replace(T1, name="t4", waivable=None))), "RR-28")
     only(replace(base(), tiers=(T1, T2, T3, replace(T3, name="t4", advisory=None))), "RR-28")
     only(replace(base(), tiers=(T1, T2, T3, replace(T3, name="t4", blocks=None))), "RR-28")
+
+
+def test_rr72_bi74_two_tiers_with_one_name():
+    reasons = only(replace(base(), tiers=(T1, T2, T3, replace(T3, blocks=False))), "RR-72")
+    assert len(reasons) == 1 and "t3" in reasons[0].found
 
 
 def test_every_reason_is_reported_not_the_first():

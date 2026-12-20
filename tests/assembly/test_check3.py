@@ -1,4 +1,4 @@
-"""WP5c R-18: check 3 of assembly, the pair (AX-15 to AX-20, RR-48 to RR-70 and the amendment RR-71).
+"""WP5c R-18: check 3 of assembly, the pair (AX-15 to AX-20, RR-48 to RR-70 and the amendments RR-71, RR-73).
 
 One test per reason, named by it and by the broken instance (`BI-n` of docs/contracts/assembly-checks.md)
 that raises it. Each broken instance is the accepted pair with one change, so each test asserts that the
@@ -60,13 +60,15 @@ def process() -> ProcessOntology:
         stages=("A", "B"),
         transitions=(
             Transition("t0", "U", "A", PredicateKind.PERSON, "R1", Direction.START, "go"),
-            Transition("t1", "A", "B", PredicateKind.PERSON, "R1", Direction.FORWARD, "on"),
+            Transition(
+                "t1", "A", "B", PredicateKind.PERSON, "R1", Direction.FORWARD, "on", guard="g1"
+            ),
         ),
         status_schemes=(
             StatusScheme(("T1",), ("s0", "s1", "s2"), "s0"),
             StatusScheme(("T3",), ("p0", "p1"), "p0"),
         ),
-        status_changes=(StatusChange("c1", "s0", "s1", "R1"),),
+        status_changes=(StatusChange("c1", "s0", "s1", "R1", guard="g1"),),
         actions=(
             Action("a1", Effect.RECORD),
             Action("a2", Effect.STATUS),
@@ -279,6 +281,16 @@ def test_rr53_bi55_guard_under_a_foreign_status():
 def test_rr53_a_status_of_another_types_set_is_foreign():
     ask = Ask("findings-of-check", check="c1", status="p1", status_type="T1")
     only("RR-53", pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),)))
+
+
+def test_rr73_bi75_transition_or_status_change_names_a_guard_nobody_supplies():
+    tr = process().transitions
+    moved = (tr[0], replace(tr[1], guard="g9"))
+    reasons = only("RR-73", proc=replace(process(), transitions=moved))
+    assert "g9" in reasons[0].found and "t1" in reasons[0].where
+    sc = replace(process().status_changes[0], guard="g9")
+    reasons = only("RR-73", proc=replace(process(), status_changes=(sc,)))
+    assert "c1" in reasons[0].where
 
 
 # ---- AX-18: tiers agree across the two sides ----
