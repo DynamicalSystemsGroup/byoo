@@ -35,10 +35,9 @@ from byoo.coupling import (
     StatusSet,
 )
 from byoo.coupling import TierSet as CouplingTiers
-from byoo.coupling import validate as coupling_reasons
+from byoo.coupling import verify_couplings
 from byoo.process import Effect, ProcessOntology
 
-# `coupling_reasons` is the one name for byoo.coupling's declaration check (WP5c-F1 renames it).
 WHERE = "check 3, pair, "
 QUESTIONS = ("findings-of-check", "findings-of-scope", "count-by-status", "finding-at-severity")
 
@@ -80,8 +79,8 @@ def _q(v: object) -> str:
 
 
 def _reason_of(r) -> Reason:
-    """A reason of byoo.coupling as an assembly reason (the one place that reads its code field)."""
-    return Reason(r.code, r.found, WHERE + r.where, r.required)
+    """A reason of byoo.coupling as an assembly reason (the one place that reads its id field)."""
+    return Reason(r.id, r.found, WHERE + r.where, r.required)
 
 
 def check_pair(
@@ -225,7 +224,7 @@ def check_pair(
         derived=pair.derived,
         written_by=pair.written_by,
     )
-    out.extend(_reason_of(r) for r in coupling_reasons(pair.couplings, facts))
+    out.extend(_reason_of(r) for r in verify_couplings(pair.couplings, facts))
     laws: dict[tuple[str, str], list[Coupling]] = {}
     for c in pair.couplings:
         if c.kind in KINDS:
