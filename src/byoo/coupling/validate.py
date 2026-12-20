@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from byoo.coupling.declaration import DIRECTION, KINDS, Coupling, CouplingError, Facts, Reason
 
 
-def validate(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reason, ...]:
+def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reason, ...]:
     out: list[Reason] = []
     seen: set[str] = set()
     for c in couplings:
@@ -161,6 +161,6 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
 
 def check(couplings: Sequence[Coupling], facts: Facts) -> None:
     """Raise `CouplingError` carrying every reason when the declarations are invalid."""
-    reasons = validate(couplings, facts)
+    reasons = verify_couplings(couplings, facts)
     if reasons:
         raise CouplingError(reasons)
