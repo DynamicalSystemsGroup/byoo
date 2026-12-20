@@ -6,4 +6,4 @@ from byoo import process
 
 __version__ = version("byoo")
 
-__all__ = ["__version__", "process"]
+__all__ = ["__version__", "domain", "process"]

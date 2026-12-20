@@ -5,7 +5,9 @@ description = "Abstract base for ontology-governed models."
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = []
+dependencies = [
+    "pyshacl==0.40.2",
+]
 
 [dependency-groups]
 dev = [
