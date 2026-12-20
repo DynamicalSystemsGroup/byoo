@@ -78,3 +78,13 @@ attribution: >-
 state port: >-
   The small interface through which the base reads and writes the process state: the stage, the status of a record,
   the records of a type, the acting role. A pairing implements it over its own storage (PC-1).
+page: >-
+  One Markdown file with frontmatter and a body. It is one node or one narrative of a vault, and the unit in which authors write the domain factor X_D.
+vault: >-
+  A directory of pages with one `scat.toml`. It is the physical form of X_D for a pairing.
+store: >-
+  The Turtle file that holds the process records of one scope. It holds X_P only and is not the structure export. For SCAT, one scope is one vault.
+telling: >-
+  One row of a narrative's edge table: an edge as one narrative states it.
+process record: >-
+  A record of an action on X_P, with its actor and time: a status change, a sign-off, a waiver or a rename. It is always a record of X_P, never a domain record.
