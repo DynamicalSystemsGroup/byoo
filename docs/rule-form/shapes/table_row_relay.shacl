@@ -1,0 +1,40 @@
+# Scratch shapes of WP5e-U2 (SCAT-TABLE-ROW, relay). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries;
+# `x:relay true` marks a shape that only repeats a verdict the loader states.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-TABLE-ROW, variants 1 to 5, over today's graph alone. Today's loader marks a row that has four cells and a
+# closing bar as `rec:WellFormedRow` and gives no other fact of a row's cells. The only shape is a relay: a row
+# that is not marked is the finding. The loader has judged the row; the shape repeats the verdict.
+:TableRowRelayAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ; x:relay true ;
+    x:variant "SCAT-TABLE-ROW/1" , "SCAT-TABLE-ROW/2" , "SCAT-TABLE-ROW/3" , "SCAT-TABLE-ROW/4" , "SCAT-TABLE-ROW/5" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:class rec:WellFormedRow ] ) .
+
+:TableRowRelayAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ; x:relay true ;
+    x:variant "SCAT-TABLE-ROW/1" , "SCAT-TABLE-ROW/2" , "SCAT-TABLE-ROW/3" , "SCAT-TABLE-ROW/4" , "SCAT-TABLE-ROW/5" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:class rec:WellFormedRow ] ) .
