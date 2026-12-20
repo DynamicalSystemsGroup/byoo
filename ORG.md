@@ -29,9 +29,9 @@ Acceptance reviews run in a fresh context, never the one that built the work.
   `work-packages/driver-log.md` for the chief engineer's review. That covers details a scope leaves open, conflicts
   between packages, dependencies (`pyproject.toml` and `uv.lock` are the ACE's), whether a problem is a defect or a
   question about the bar, physical-architecture decisions (`notes/architecture-practice.md`), and spikes where
-  evidence is missing. Which gates the ACE holds is set by the chief engineer's mandate, recorded in
-  `MISSION-decisions.md`.
-- **The chief engineer** decides the mission and its amendments, the gates the mandate leaves with him, and acceptance.
+  evidence is missing. Under the chief engineer's mandate of 2026-12-20 (`MISSION-decisions.md`) the ACE holds every package's scope and
+  acceptance gates, and opens a PR from `dev` to `main` at each milestone (`driver-log.md`).
+- **The chief engineer** decides the mission and its amendments, and accepts each milestone by merging its PR.
   Before then he hears only problem-level questions, one at a time, with what was tried and plain options.
 
 **Escalation** (his words, from tradespace): "don't just stop and complain to me. interrogate and resolve if possible,
@@ -39,8 +39,8 @@ escalate to me only once there is no path forward that you can stand behind."
 
 ## The loop
 
-1. The ACE writes a one-page scope (`scope-of-work` shape) with a **blast radius**: the files it owns and nothing else.
-   The PM checks it against the scope rules. It is approved by whoever holds that gate.
+1. The PM, through a bounded scope agent, drafts a one-page scope (`scope-of-work` shape) with a **blast radius**: the files it owns and nothing else.
+   The PM checks it against the scope rules (`.claude/agents/pm.md`). The ACE approves it under the mandate and records the approval in `WPn-decisions.md`.
 2. The PM splits the package into units, each with one tight scope and one set of files. Units with disjoint files run in
    parallel, each in its own worktree.
 3. An activity-specific agent builds each unit. A fresh reviewer checks it by running the stated checks and the thing
