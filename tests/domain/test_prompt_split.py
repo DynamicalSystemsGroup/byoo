@@ -45,7 +45,7 @@ def test_every_prompt_is_rebuilt_from_the_two_artifacts_byte_for_byte(prompts, n
 
 
 def test_the_guidance_files_are_the_pieces_the_prompts_deliver(prompts):
-    files = sorted(GUIDANCE_DIR.glob("*.md"))
+    files = sorted(GUIDANCE_DIR.glob("*.txt"))
     assert files, "no record-type guidance files"
     delivered = {
         (rt, "guidance", topic): prompts.DOMAIN.deliver(rt, "guidance", topic)
@@ -58,7 +58,7 @@ def test_the_guidance_files_are_the_pieces_the_prompts_deliver(prompts):
 
 
 def test_the_guidance_artifact_holds_no_role_voice():
-    for path in sorted(GUIDANCE_DIR.glob("*.md")):
+    for path in sorted(GUIDANCE_DIR.glob("*.txt")):
         found = VOICE_WORDS.findall(path.read_text("utf-8"))
         assert found == [], (path.name, found)
 

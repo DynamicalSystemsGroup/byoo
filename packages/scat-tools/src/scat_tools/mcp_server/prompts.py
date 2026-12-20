@@ -3,7 +3,7 @@
 This file is the role voice, the process side's artifact: what the assistant may and may not do, and when the
 stage moves. The record-type guidance the prompts carry (how a node page is built, the shape of a statement,
 where a note goes) is not written here: it is held by the base's `byoo.domain.guidance.Guidance`, read from
-`guides/domain/<types>.<kind>.<topic>.md` (types joined by `+`; one final newline of a file is not text), and
+`guides/domain/<types>.<kind>.<topic>.txt` (types joined by `+`; one final newline of a file is not text), and
 delivered into the voice at the `{_g(...)}` places below. Text emitted is the same as before the split.
 """
 
@@ -30,7 +30,7 @@ _GUIDANCE_DIR = _guidance_dir()
 
 def _read_guidance() -> Guidance:
     store = Guidance()
-    for path in sorted(_GUIDANCE_DIR.glob("*.md")):
+    for path in sorted(_GUIDANCE_DIR.glob("*.txt")):
         types, kind, topic = path.stem.split(".")
         text = path.read_bytes().decode("utf-8").removesuffix("\n")
         for record_type in types.split("+"):
