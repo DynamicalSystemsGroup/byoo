@@ -27,3 +27,57 @@ admissible action: An action the process ontology permits in the current state, 
 mechanism: What the base provides and enforces, whatever the policy.
 policy: Who may do what, and when. It is declared in the process ontology, never in the base.
 trajectory: The sequence of states and the actions, with their actors, that produced them.
+
+# WP5a: terms the base's process code (src/byoo/process/) uses. Each is the sense the code gives it (PC-n of docs/contracts/process-contract.md).
+stage: >-
+  A named phase of a process, one of a closed set the process ontology declares, at most one current (PC-7).
+  The base reads it and moves it through the state port; it holds no stage name.
+unrecorded stage: >-
+  The pseudo-stage that stands for "no stage recorded". A transition may leave it; it is not one of the declared stages (PC-7).
+transition: >-
+  A listed move between stages, written as a tuple (id, from, to, predicate, decider, direction, optional guard).
+  Only listed transitions exist; any other move is refused as undeclared (PC-8).
+predicate: >-
+  The condition a transition names. A detect predicate is a reader function that advises and never moves state;
+  a person predicate is words a person attests (PC-9, PC-10).
+detect: A predicate evaluated by a registered reader function. Its answer advises; a failed detect does not refuse a move a person may make (PC-9).
+reader function: >-
+  A function a pairing registers under a name so that a transition can call it by name. It reads state and writes none (PC-11).
+decider: The role a transition or status change names as the one that makes it (PC-12).
+status: >-
+  The position of a record in an ordered set the process ontology declares. Values are opaque to the base.
+  A status is not a stage; neither sets the other (PC-3, PC-6).
+status scheme: >-
+  The status-bearing record types, the ordered status values with their least element, and the initial status (PC-3, PC-4, PC-5).
+status-bearing type: A record type whose records carry a status (PC-3).
+status change: >-
+  A permitted change of a record's status, with a decider and an optional guard, applied as a declared action (PC-6).
+action: >-
+  A named operation the process ontology declares, with what it changes (read, record, status or stage) and
+  whether it must carry its actor (PC-13).
+admissibility table: >-
+  The declared rows that say, for an action, which stage and which status of the record it touches admit it or refuse it.
+  An action with no admitting row is refused (PC-14).
+exemption: >-
+  A declared action that rewrites a record in a status the table refuses and keeps the status; the base reports
+  that the status was kept (PC-15).
+always-admissible set: The actions admitted without consulting the table (PC-16).
+guard: >-
+  A predicate named by a transition or a status change, supplied by the pairing as a function. A failing guard
+  refuses the change and returns its reason; it writes nothing (PC-17).
+role: A name with a kind (person or machine) that stands for who acts (PC-20).
+machine role: A role that stands for a program. It never decides a person predicate (PC-21).
+permission rule: >-
+  Data that allows or denies a role an action, optionally by status and stage, with a reason and an
+  enforcement mode (PC-22).
+enforcement mode: >-
+  Who enforces a permission rule: the base (a refusal is issued) or outside the base (the rule is recorded
+  and not refused) (PC-22).
+attribution: >-
+  Whether an action must carry its actor: required, optional or none (PC-23).
+state port: >-
+  The small interface through which the base reads and writes the process state: the stage, the status of a record,
+  the records of a type, the acting role. A pairing implements it over its own storage (PC-1).
+refusal: >-
+  A typed result of the base that says what was found, where, and what is required, and has one kind from a
+  closed set. A pairing words it; the base does not (PC-25).

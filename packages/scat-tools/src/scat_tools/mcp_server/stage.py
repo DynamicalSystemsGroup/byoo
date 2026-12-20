@@ -315,7 +315,7 @@ def _engine(root: Path, inst: dict, by: str | None = None) -> StageEngine:
     return StageEngine(process_instance.build(inst), port, REGISTRY)
 
 
-def _plan_move(
+def _resolve_move(
     root: Path, to: str, by: str | None = None
 ) -> Result | tuple[dict, str, dict, StageEngine]:
     """A move before it is made: the refusal when it cannot be made, else the instance, the stage it leaves,
@@ -323,7 +323,7 @@ def _plan_move(
     inst = guides.instance()
     names = ", ".join(inst["stages"])
     engine = _engine(root, inst, by)
-    planned = engine.plan_move(to)
+    planned = engine.resolve_move(to)
     frm = engine.current()
     if isinstance(planned, Refusal):
         if planned.cause is MoveCause.NOT_A_STAGE:
@@ -355,7 +355,7 @@ def _plan_move(
 
 def set_stage_result(root: Path, to: str, by: str | None) -> Result | StageDoc:
     """A move, as the command line prints it: a refusal (nothing written) or the stage document."""
-    planned = _plan_move(root, to)
+    planned = _resolve_move(root, to)
     if isinstance(planned, Result):
         return planned
     inst, frm, t, _ = planned
@@ -463,7 +463,7 @@ async def set_stage_asking(
 
     from pydantic import BaseModel, Field
 
-    planned = _plan_move(root, to)
+    planned = _resolve_move(root, to)
     if isinstance(planned, Result):
         return planned
     _inst, frm, t, _ = planned
