@@ -13,7 +13,7 @@
 
 ## 1. Summary
 
-SCAT at `ae1ba7d` was classified in 517 rows (66 Python modules, `ontology/scat.ttl`, `contracts/`, the examples). The counts below are computed from the parts by this command, run in `docs/d1-parts/`:
+SCAT at `ae1ba7d` was classified in 518 rows (66 Python modules, `ontology/scat.ttl`, `contracts/`, the examples). The counts below are computed from the parts by this command, run in `docs/d1-parts/` (recomputed after the part fixes merged from `dev`; its output is the table):
 
 ```
 python3 - <<'E'
@@ -36,9 +36,9 @@ E
 | core (`C-`) | 95 | 25 | 39 | 8 | 23 |
 | checks (`K-`) | 113 | 33 | 43 | 9 | 28 |
 | ops and mcp_server (`O-`) | 104 | 35 | 27 | 14 | 28 |
-| TBox and lifecycle (`T-`) | 205 | 42 | 66 | 45 | 52 |
-| **classification total** | **517** | **135** | **175** | **76** | **131** |
-| coupling inventory (`X-`, overlay) | 41 | 0 | 10 | 15 | 16 |
+| TBox and lifecycle (`T-`) | 206 | 42 | 67 | 45 | 52 |
+| **classification total** | **518** | **135** | **176** | **76** | **131** |
+| coupling inventory (`X-`, overlay) | 42 | 0 | 10 | 15 | 17 |
 | policy inventory (`P-`, overlay) | 54 | 3 | 3 | 28 | 20 |
 
 The `X-` and `P-` rows overlay the classification rows (same code, a second question), so they are not added to the total. The 66 modules named by the three code areas equal the 66 `.py` files of `git ls-tree -r --name-only ae1ba7d src/scat_tools` (`git ls-tree -r --name-only ae1ba7d src/scat_tools | grep -c '\.py$'` gives 66; U7's script is the check of record).
@@ -47,7 +47,7 @@ What the findings say, in order of weight for the breakdown:
 
 1. **The base is mostly there already.** About a quarter of the rows are mechanism, and the stage engine (`O-036`), the table reader (`C-008`), the TBox loader (`C-019`, `C-074`), the check registry (`K-006`) and the result and fix structures (`K-001`, `C-007`, `O-081`) are generic or nearly so. The big modules are `mixed`, so the work is splitting, not rewriting.
 2. **Process is thinly coded and widely scattered.** Only 76 rows are wholly process; another 131 are mixed, and in most of those the process line is a literal (`"done"`, `"stub"`, `"draft"`) or a role word inside domain code (X-11, P-8 to P-32).
-3. **Coupling is real but narrow.** `requiredFrom` is one declared coupling, and only `description` carries a live threshold (`done`); the rest of the nine occurrences are thresholds at `stub` or declarations (X-1 to X-9). Beyond it the code has further kinds of cross term (section 4.2, rows 2 to 9), and one the parts do not list (the derived edge status, item 12.4).
+3. **Coupling is real but narrow.** `requiredFrom` is one declared coupling, and only `description` carries a live threshold (`done`); the rest of the nine occurrences are thresholds at `stub` or declarations (X-1 to X-9). Beyond it the code has further kinds of cross term (section 4.2, rows 2 to 9), including the derived edge status (`X-42`, added to the coupling part during execution).
 4. **Policy sits in code in the places the survey names, plus more** (section 5): the refusal of `done`, the `done` locks, `READING`, role words in prompts and fix texts, the attribution modes.
 5. **ANT needs eleven things SCAT lacks or holds differently** (G-1 to G-5, G-8 to G-12, G-14 needed; G-6 and G-13 not needed; G-7 unknown). The narrative question has a finding: the record type that tells edges is domain vocabulary, with a seam candidate (AC-5).
 6. **Ten amendment candidates** (AC-1 to AC-10) and **four trade-study candidates** (TS-1 to TS-4) are proposed; none is a decision. `MISSION.md` is unchanged.
@@ -107,7 +107,7 @@ Per-row detail is in the parts. This section says what each area shows and names
 - **Duplication.** `merge` and `rename` repeat the temporary-copy trial and the write (`O-068`, `O-077`); the single frontmatter line edit appears in `O-054` and `O-090`.
 - **Reader.** `reader.TOOLS` and `stage.READING` hold the same eight names twice (`O-017`, `O-038`).
 
-### 3.4 TBox and lifecycle (`T-`, 205 rows)
+### 3.4 TBox and lifecycle (`T-`, 206 rows)
 
 Split by source (computed from `rows-tbox-lifecycle.csv`):
 
@@ -115,7 +115,7 @@ Split by source (computed from `rows-tbox-lifecycle.csv`):
 |---|---|---|---|---|---|
 | `ontology/scat.ttl` | 51 | 11 | 25 | 5 | 10 |
 | `contracts/lifecycle.md` | 47 | 5 | 0 | 33 | 9 |
-| `contracts/examples/` | 19 | 0 | 1 | 0 | 18 |
+| `contracts/examples/` | 20 | 0 | 2 | 0 | 18 |
 | other `contracts/` documents | 83 | 25 | 36 | 7 | 15 |
 | `pyproject.toml`, `research/` | 5 | 1 | 4 | 0 | 0 |
 
@@ -155,9 +155,10 @@ Split by source (computed from `rows-tbox-lifecycle.csv`):
 | 7 | Stage gates which actions may run, including those that write records | X_P (stage) -> action set | `X-33`, `X-34`, `O-044`, `P-35` | Yes: the table is already data (`T-059` to `T-065`); only `READING` is a code constant. No domain term appears, so this is process-internal |
 | 8 | Status to stage advice (`narratives_done` detect) | X_P -> X_P | `X-35`, `X-36`, `O-004`, `T-066` | Partly: a declared detect needs a reader function from the pairing. `lifecycle.md:9` states stage never sets status and status never sets stage |
 | 9 | Where X_P lives: status value set in the domain TBox; status is a domain field; new pages are born `stub`; `NO_STATUS_TYPES` | placement, not a constraint | `X-37`, `X-38`, `X-39`, `T-033` to `T-036`, `P-31`, `P-32` | Yes, by declaring status vocabulary, initial status and status-bearing types in the process ontology; this is the undoing OD-8 asks for |
+| 9a | Derived edge status from the narratives' statuses | X_P -> X_D | `X-42`, `C-044` | Yes in principle: a declared aggregate over the records that assert an item (AC-5); needs the pairing to name the aggregation |
 | 10 | Checked and found not to be cross terms | none | `X-29`, `X-32`, `X-40` | The assistant's refusal of `done` is role × transition inside X_P (`X-32`); the `where_used` note and the node label in `draw.py` are reports |
 
-**Not in the parts' coupling table.** An edge's status is derived from its narratives' statuses (`done` when every telling is done, else the least advanced): `scat:src/scat_tools/graph.py:543-551`, row `C-044` (classed process), described in `scat:contracts/page-contracts.md:266` and in `ant-findings.md` section 2 and Q4. It is a cross term from X_P (narrative status) into a domain item (edge status). No `X-` row covers it (item 12.4).
+**Derived edge status.** An edge's status is derived from its narratives' statuses (`done` when every telling is done, else the least advanced): `scat:src/scat_tools/graph.py:543-551`, row `X-42` (direction X_P -> X_D; `C-044` classes the same lines as process), described in `scat:contracts/page-contracts.md:266` and in `ant-findings.md` section 2 and Q4. It is a cross term from X_P (narrative status) into a domain item (edge status). It was missing from the first pass of the coupling part and was added as `X-42` during execution (section 12.0).
 
 **Where the status set lives in the TBox.** `scat:status` (`scat:ontology/scat.ttl:269`, `T-033`) and `scat:StatusValues`, an ordered collection stub, draft, done (`scat.ttl:271-295`, `T-034` to `T-036`), are declared in the domain TBox; `scat:field-status` (`scat.ttl:219-222`, `T-024`) is a domain field with `scat:valueSet` pointing at it. The code validates a page's status against `TBOX.statuses` (`K-015`, `O-090`). The stage, by contrast, is outside the TBox, in the lifecycle contract and `lifecycle.toml`. So SCAT mixes the factors in exactly the way OD-8 describes: stage separate, status in the domain TBox (`X-38`).
 
@@ -325,7 +326,7 @@ These are inputs (constraints, risks, candidate seams, spikes needed). None is a
 | 4 | An action × status admissibility table, with a declared exemption (merge and rename keep a `done` narrative's status), replaces four hard-coded refusals | candidate seam | X-23 to X-28, P-21 to P-27, O-058, O-086 |
 | 5 | The checker must run under a hypothetical status (the as-done evaluation) | constraint | X-15, X-16, K-002, K-015 |
 | 6 | The status vocabulary, the initial status and the status-bearing page types move from the domain TBox and from code literals into the process ontology; SCAT's behaviour is the oracle | constraint | X-37 to X-39, T-024, T-033 to T-036, P-30 to P-32, O-097, AC-9 |
-| 7 | The derived edge status is a cross term the coupling inventory does not hold; it must be added to the inventory before the SCAT pairing is sized | risk | C-044, C-045, AC-5 |
+| 7 | The derived edge status is a cross term (now `X-42`); the SCAT pairing must reproduce it, and it is the first test of the AC-5 seam | constraint | X-42, C-044, C-045, AC-5 |
 | 8 | The stage engine is already generic; `READING`, `STAGE_TOOLS`, `UNKNOWN`, `FILE` and the consent protocol are the coded parts to carve out as pairing data or declare mechanism; their class disagrees across parts | candidate seam | O-036 to O-038, O-044, P-33, P-34, P-35, T-058 |
 | 9 | The decider of a transition is recorded, not checked; a pairing that needs enforcement needs a contract for it | risk | O-049, P-37, K2, K3, AC-7, G-11 |
 | 10 | Detect predicates need a reader function the pairing supplies; the contract must say so | constraint | O-003 to O-005, X-35, P-29, T-066 |
@@ -345,6 +346,17 @@ These are inputs (constraints, risks, candidate seams, spikes needed). None is a
 | 24 | The mixed row line splits are approximate where split by sentence; before a module is sized for splitting, recheck its line ranges | risk | C-008, C-015, C-019, K-006, O-036 |
 
 ## 12. Open items and unknowns
+
+### 12.0 Resolved during execution
+
+Found when this record was first written, fixed in the parts afterwards (merged from `dev`), kept here as a trail:
+
+| Item | Resolution |
+|---|---|
+| Derived edge status absent from the coupling inventory (was 12.4) | Row `X-42` added (`graph.py:543-551`, X_P -> X_D); coupling rows now 42 |
+| `contracts/examples/README.md` had no row (was 12.6) | Row `T-206` added; examples now 20 rows; classification total 518 |
+| Direction convention not stated | Stated in `coupling-policy.md` (item 12.5 stays open for the stray labels) |
+| Count of `"done"` literals | Stated as 23 nodes on 22 distinct lines (an AST count; the earlier "22 lines" is the same set) |
 
 ### 12.1 Unknown verdict
 
@@ -374,17 +386,17 @@ Rows in the policy and coupling parts classify the same lines at a finer grain t
 
 These are differences of grain, not obviously errors; the effect is that a count taken from the classification rows alone understates the process content inside domain-classed rows. **What would settle it:** the assembly script's report of overlaps; the breakdown should size from the finer (overlay) class where they differ.
 
-### 12.4 Derived edge status absent from the coupling inventory
+### 12.4 Derived edge status
 
-Described in section 4.2. `C-044` classes `graph.py:543-551` as process and `ant-findings.md` (section 2, Q4) names it a cross term, but `rows-coupling.csv` has no row for it and `coupling-policy.md` lists "ten kinds" without it. **What would settle it:** a coupling row for `graph.py:543-551`, direction X_P -> X_D, and a check of whether `scat:contracts/page-contracts.md:266` is the declaration.
+Resolved during execution; see 12.0.
 
 ### 12.5 Direction labels
 
-`X-` rows and `coupling-policy.md` use direction "X_P -> X_D" for `requiredFrom` and severity-by-status. `T-023`, `T-001` and `T-040` call the same coupling "X_D to X_P" or "X_D-X_P", and `notes-checks.md` calls the BY_STATUS severity an "X_D to X_P coupling". Section 4 uses the cause-to-effect reading. **What would settle it:** a convention stated once in the assembled table (a direction column or a glossary entry).
+`X-` rows use "X_P -> X_D" for `requiredFrom` and severity-by-status, and `coupling-policy.md` now states the convention (X_P -> X_D: process state constrains or determines domain records). Five `T-` rows (`T-001`, `T-023`, `T-040`, `T-050`, `T-167`) and one line of `notes-checks.md` still call the same coupling "X_D to X_P" or "X_D-X_P". Section 4 uses the stated convention. **What would settle it:** correcting those labels in the parts, or a direction column in the assembled table.
 
 ### 12.6 `README.md` of the examples
 
-`notes-tbox-lifecycle.md` says all 20 files of `contracts/examples` have a row, with no exclusions, including `README.md`. `rows-tbox-lifecycle.csv` has 19 rows there (`T-200` is `scat.toml`; no row has `contracts/examples/README.md` as its path). `git ls-tree` of the reference lists 20 files. **What would settle it:** a row for the README or a stated exclusion; U7's R-2 check covers only `.py` modules and the TBox, so it will not catch this.
+Resolved during execution; see 12.0.
 
 ### 12.7 `lifecycle.toml` is not in the repository
 
