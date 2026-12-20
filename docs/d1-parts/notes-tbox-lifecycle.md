@@ -59,3 +59,7 @@ Source: scat-tools at ae1ba7d. Paths are relative to the scat-tools root; line n
 - scat:Field :210, scat:EdgeType :88, scat:key :295, scat:pageDescription :298, scat:optionalField :304, scat:endpointOrder :307, scat:opposes :321, scat:verb :324, scat:slug :327, scat:targetType :330, scat:valueSet :336
 - stage/transition/predicate model: contracts/lifecycle.md:12-22
 - machine-interface envelope (check, operation, refusal, fix, edit): contracts/machine-interface.md:17-38, contracts/machine-interface.schema.json:15-66, :540-550
+
+## Examples (contracts/examples, ae1ba7d)
+- All 20 files have a row: 13 sample pages and 5 Base index files (mixed: the `status` line or column is process, the rest domain), README.md (domain) and scat.toml (domain). No exclusions.
+- status lines in sample pages: line 3 of each stakeholder, concern, affordance and technology page and of funders-meeting.md; line 4 of the two narratives that carry `kind`; status columns of the Bases: line 11 of contracts/examples/index/*.base.
