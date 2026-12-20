@@ -15,6 +15,7 @@ Usage: check.py [--docs DIR] [--root DIR] SUBCOMMAND
 Exit status is non-zero on any failure. A missing record file makes `breakdown` print SKIP.
 Needs rdflib for coverage/terms/coupling (uv run --no-project --isolated --with rdflib python -I check.py ...).
 """
+
 import ast
 import csv
 import re
@@ -55,15 +56,21 @@ def show(repo, path):
     key = (repo, path)
     if key not in _cache:
         d, h = refs()[repo]
-        p = subprocess.run(["git", "-C", d, "show", f"{h}:{path}"], capture_output=True)
+        p = subprocess.run(
+            ["git", "-C", d, "show", f"{h}:{path}"], check=False, capture_output=True
+        )
         _cache[key] = p.stdout.decode("utf-8", "replace") if p.returncode == 0 else None
     return _cache[key]
 
 
 def ls_tree(repo, prefix):
     d, h = refs()[repo]
-    p = subprocess.run(["git", "-C", d, "ls-tree", "-r", "--name-only", h, prefix],
-                       capture_output=True, text=True, check=True)
+    p = subprocess.run(
+        ["git", "-C", d, "ls-tree", "-r", "--name-only", h, prefix],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     return p.stdout.split("\n")[:-1]
 
 
@@ -117,6 +124,7 @@ def ttl_text():
 
 def ttl_graph():
     from rdflib import Graph
+
     g = Graph()
     g.parse(data=ttl_text(), format="turtle")
     return g
@@ -127,8 +135,12 @@ def docstring_nodes(tree):
     for n in ast.walk(tree):
         if isinstance(n, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             b = n.body
-            if b and isinstance(b[0], ast.Expr) and isinstance(b[0].value, ast.Constant) \
-                    and isinstance(b[0].value.value, str):
+            if (
+                b
+                and isinstance(b[0], ast.Expr)
+                and isinstance(b[0].value, ast.Constant)
+                and isinstance(b[0].value.value, str)
+            ):
                 ids.add(id(b[0].value))
     return ids
 
@@ -140,9 +152,14 @@ def literal_hits(path, wanted):
         return []
     tree = ast.parse(src)
     skip = docstring_nodes(tree)
-    return [(n.lineno, n.value) for n in ast.walk(tree)
-            if isinstance(n, ast.Constant) and isinstance(n.value, str)
-            and id(n) not in skip and n.value in wanted]
+    return [
+        (n.lineno, n.value)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant)
+        and isinstance(n.value, str)
+        and id(n) not in skip
+        and n.value in wanted
+    ]
 
 
 def fmt(fails, limit=40):
@@ -180,7 +197,11 @@ def check_coverage():
     idx = index(cls)
     # modules, both ways
     files = set(src_files())
-    rowpy = {r["path"] for r in cls if r["path"].startswith("src/scat_tools") and r["path"].endswith(".py")}
+    rowpy = {
+        r["path"]
+        for r in cls
+        if r["path"].startswith("src/scat_tools") and r["path"].endswith(".py")
+    }
     for p in sorted(files - rowpy):
         f.append(f"uncovered module (no row): {p}")
     for p in sorted(rowpy - files):
@@ -196,13 +217,18 @@ def check_coverage():
     print(f"contracts files at hash: {len(cfiles)}")
     # scat.ttl terms
     from rdflib import RDF, Namespace
+
     g = ttl_graph()
     S = Namespace("https://w3id.org/scat#")
     text = ttl_text().splitlines()
-    terms = sorted({str(s)[len(S):] for s in g.subjects(RDF.type, None) if str(s).startswith(str(S))})
+    terms = sorted(
+        {str(s)[len(S) :] for s in g.subjects(RDF.type, None) if str(s).startswith(str(S))}
+    )
     print(f"scat.ttl typed terms: {len(terms)}")
     for t in terms:
-        line = next((i for i, l in enumerate(text, 1) if re.match(rf"scat:{re.escape(t)}\s", l)), None)
+        line = next(
+            (i for i, l in enumerate(text, 1) if re.match(rf"scat:{re.escape(t)}\s", l)), None
+        )
         if line is None:
             f.append(f"scat.ttl term {t}: definition line not found")
         elif not covered(idx, "ontology/scat.ttl", line):
@@ -219,26 +245,36 @@ def check_coverage():
         m = re.match(r"^  (\w+):\s*$", l)
         if m and sect == "stages":
             stages.append((m[1], i + 1))
-    trans = [(m[1], i + 1) for i in range(start + 1, block)
-             if (m := re.search(r"\{id: (L\d+),", life[i]))]
+    trans = [
+        (m[1], i + 1)
+        for i in range(start + 1, block)
+        if (m := re.search(r"\{id: (L\d+),", life[i]))
+    ]
     print(f"lifecycle stages: {len(stages)}; transitions: {len(trans)}")
     if len(trans) != 20:
         f.append(f"expected 20 transitions L1-L20, found {len(trans)}")
     lrows = [r for r in cls if r["path"] == "contracts/lifecycle.md"]
     for name, line in stages:
-        if not any(span(r) and span(r)[0] <= line <= span(r)[1] and r["kind"] == "stage" for r in lrows):
+        if not any(
+            span(r) and span(r)[0] <= line <= span(r)[1] and r["kind"] == "stage" for r in lrows
+        ):
             f.append(f"lifecycle stage {name} (line {line}) has no stage row")
     for tid, line in trans:
-        if not any(span(r) and span(r)[0] <= line <= span(r)[1] and r["kind"] == "transition"
-                   and re.search(rf"\b{tid}\b", r["reason"]) for r in lrows):
+        if not any(
+            span(r)
+            and span(r)[0] <= line <= span(r)[1]
+            and r["kind"] == "transition"
+            and re.search(rf"\b{tid}\b", r["reason"])
+            for r in lrows
+        ):
             f.append(f"lifecycle transition {tid} (line {line}) has no transition row naming it")
     return f
 
 
 def term_set():
-    from rdflib import RDF, RDFS, SKOS, Namespace
+    from rdflib import OWL, RDF, RDFS, SKOS, Namespace
     from rdflib.collection import Collection
-    from rdflib import OWL
+
     g = ttl_graph()
     S = Namespace("https://w3id.org/scat#")
     terms = {}
@@ -247,7 +283,7 @@ def term_set():
     block = life.index("```", start + 5)
     y = life[start:block]
     stage_block = y.split("\nstages:")[1].split("\ndetects:")[0]
-    for m in re.finditer(r"^  (\w+):\s*$", stage_block, re.M):
+    for m in re.finditer(r"^  (\w+):\s*$", stage_block, re.MULTILINE):
         terms[m[1]] = "stage"
     terms["unknown"] = "stage"
     for m in re.finditer(r"from: (\w+), to: (\w+)", y):
@@ -259,7 +295,7 @@ def term_set():
         terms[str(g.value(member, SKOS.notation))] = "status"
     for m in re.finditer(r"decides: (\w+)", y):
         terms[m[1]] = "role"
-    for m in re.finditer(r"produced_by: the ((?:[\w-]+)(?: person)?)\b", y, re.M):
+    for m in re.finditer(r"produced_by: the ((?:[\w-]+)(?: person)?)\b", y, re.MULTILINE):
         terms[m[1].strip()] = "role"
         terms[m[1].strip().split()[0]] = "role"
     for c in g.subjects(RDF.type, OWL.Class):
@@ -349,8 +385,14 @@ def check_policy():
             cands = [r for r in pol if r["path"].endswith("/" + m[1]) or r["path"] == m[1]]
             if m[2]:
                 ln = int(m[2])
-                cands = [r for r in allrows if (r["path"].endswith("/" + m[1])) and span(r)
-                         and span(r)[0] <= ln <= span(r)[1] and r in pol]
+                cands = [
+                    r
+                    for r in allrows
+                    if (r["path"].endswith("/" + m[1]))
+                    and span(r)
+                    and span(r)[0] <= ln <= span(r)[1]
+                    and r in pol
+                ]
             if not cands:
                 f.append(f"survey location {t}: no coupling/policy row")
         elif re.fullmatch(r"[A-Z_]+", t):
@@ -400,17 +442,22 @@ def check_gap_refs():
                 if text is None:
                     f.append(f"{r['id']} {col}: {m[1]}:{m[2]} not found at the recorded hash")
                     continue
-                a = int(m[3]); b = int(m[4] or a)
+                a = int(m[3])
+                b = int(m[4] or a)
                 if not (1 <= a <= b <= len(text.splitlines())):
-                    f.append(f"{r['id']} {col}: {m[0]} outside the file (1-{len(text.splitlines())})")
+                    f.append(
+                        f"{r['id']} {col}: {m[0]} outside the file (1-{len(text.splitlines())})"
+                    )
     print(f"gap citations checked: {n}")
     return f
 
 
 ID_RE = re.compile(r"\b(C|K|O|T|X|P|G|AC|TS)-(\d+)\b")
-INPUTS = ["notes/inputs/commonality-review-process-logic.md",
-          "notes/inputs/trade-study-abstract-vs-fork.md",
-          "notes/inputs/prior-art-survey.md"]
+INPUTS = [
+    "notes/inputs/commonality-review-process-logic.md",
+    "notes/inputs/trade-study-abstract-vs-fork.md",
+    "notes/inputs/prior-art-survey.md",
+]
 
 
 def check_breakdown():
@@ -434,7 +481,7 @@ def check_breakdown():
     for m in ID_RE.finditer(ftext):
         known[(m[1], int(m[2]))] = 1
     # AC-n and TS-n are defined by the record itself: a defining occurrence starts a line/table cell/heading
-    for m in re.finditer(r"^[\s|>*#\-]*\**\b(AC|TS)-(\d+)\b", text, re.M):
+    for m in re.finditer(r"^[\s|>*#\-]*\**\b(AC|TS)-(\d+)\b", text, re.MULTILINE):
         known[(m[1], int(m[2]))] = 1
     cited = {(m[1], int(m[2])): m[0] for m in ID_RE.finditer(text)}
     for key, shown in sorted(cited.items()):
