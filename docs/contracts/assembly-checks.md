@@ -52,7 +52,7 @@ Seams are the first rows of the seam lists of the elements named, not all of the
 
 | ID | Check | Requirement | Elements | Found | Where | Required |
 |---|---|---|---|---|---|---|
-| RR-1 | 1 | AX-1 | PC-7, PC-8 | a transition whose from or to is a stage the process ontology does not declare | the transition id | from and to each a declared stage (from may be the unrecorded stage) |
+| RR-1 | 1 | AX-1 | PC-7, PC-8 | a transition whose from or to is a stage the process ontology does not declare, while the stage set is non-empty (an empty set raises RR-4 alone) | the transition id | from and to each a declared stage (from may be the unrecorded stage) |
 | RR-2 | 1 | AX-1 | PC-8 | two transitions with the same id | the second transition | transition ids unique |
 | RR-3 | 1 | AX-1 | PC-7, PC-8 | a declared stage that no listed transition leads into, starting from the unrecorded stage | the stage | every declared stage reachable by listed transitions from the unrecorded stage |
 | RR-4 | 1 | AX-1 | PC-7 | transitions declared while the stage set is empty | the stage set | a non-empty stage set whenever a transition is declared |
@@ -134,9 +134,9 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | ID | Triggers | Check | Name | Description |
 |---|---|---|---|---|
 | BI-1 | RR-1 | 1 | transition into an undeclared stage | A process ontology with stages A and B and one transition from A to a stage C that is not in the stage set. The reason is that the move would leave the declared stage set, so the image of the action would not lie in X_P. |
-| BI-2 | RR-2 | 1 | repeated transition id | Two transitions both named t1, one from A to B and one from B to A. Ids are how a refusal names a move, so the second must be rejected. |
+| BI-2 | RR-2 | 1 | repeated transition id | Stages A and B, a start transition from the unrecorded stage to A, and two further transitions both named t1, one from A to B and one from B to A. Ids are how a refusal names a move, so the second must be rejected. |
 | BI-3 | RR-3 | 1 | orphan stage | Stages A, B and C with transitions unrecorded to A and A to B, and none leading into C. C can never be entered. |
-| BI-4 | RR-4 | 1 | transitions without stages | A process ontology with an empty stage set and one transition declared. A transition needs stages to move between. |
+| BI-4 | RR-4 | 1 | transitions without stages | A process ontology with an empty stage set and one transition declared. A transition needs stages to move between. Only RR-4 applies: RR-1 is raised only when the stage set is non-empty. |
 | BI-5 | RR-5 | 1 | predicate kind outside the closed set | A transition from A to B whose predicate kind is declared as automatic, and a second whose direction is sideways. Both values lie outside the closed sets. |
 | BI-6 | RR-6 | 1 | decider role undeclared | A transition from A to B whose decider is role R9, while the declared roles are R1 (person) and M1 (machine). |
 | BI-7 | RR-7 | 1 | transition without decider | A transition from A to B that states a predicate and no decider. |
@@ -172,7 +172,7 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | BI-37 | RR-36 | 2 | edge end outside the types | An edge type e1 whose admissible pair is (T1, T9), T9 undeclared. |
 | BI-38 | RR-37 | 2 | edge type without ends | An edge type e2 with a name and readings and no end pair. |
 | BI-39 | RR-38 | 2 | opposite edge undeclared | An edge type e1 that opposes edge type e8, which is not declared. |
-| BI-40 | RR-39 | 2 | scope used and not declared | A constraint whose reach is the scope perspective, while no scope dimension is declared. A record type also uses a dimension case that is not declared. |
+| BI-40 | RR-39 | 2 | scope used and not declared | A constraint whose reach is member m9 of a scope dimension D1, while no scope dimension is declared. A second case: a record type uses a dimension D2 that is not declared. |
 | BI-41 | RR-40 | 2 | shared identity with a missing field | A type T1 marked shareable between scopes with identity fields f1 and f9, where T1 has no field f9. |
 | BI-42 | RR-41 | 2 | constraint of unknown kind | A constraint of the kind sum-equals on field f1. The closed set of kinds does not contain it. |
 | BI-43 | RR-42 | 2 | constraint with no tier | A field-presence constraint on f1 of T1 stating its sense and no tier. A completeness rule with no tier is a second instance. |
@@ -186,7 +186,7 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | BI-51 | RR-49 | 3 | process-state field the type lacks | A process ontology that lists field status of type T1 as process state, and T1 in the domain has no field status. |
 | BI-52 | RR-50 | 3 | action without an operation | A declared action a3 that changes a record of T1, paired with a domain that supplies operations for a1 and a2 only. |
 | BI-53 | RR-51 | 3 | guard on a check that does not exist | A guard on the move to s2 that asks for the findings of the check c9, and the domain offers checks c1 and c2. |
-| BI-54 | RR-52 | 3 | guard that asks a forbidden question | A guard that asks whether a named record exists after it has been rewritten, which would require a write, and another that asks a question the domain offers no check for. |
+| BI-54 | RR-52 | 3 | guard that asks a forbidden question | A guard that rewrites the record it is asked to judge, which is a write, where a guard may only read. |
 | BI-55 | RR-53 | 3 | guard under a foreign status | A guard that asks for check c1 evaluated as if the record had status s7, and s7 is not in the set. |
 | BI-56 | RR-54 | 3 | constraint tier the process does not declare | A pair in which the domain constraint has tier t9, and the process ontology declares t1, t2 and t3. |
 | BI-57 | RR-55 | 3 | hard constraint with a waivable tier | A constraint declared hard with tier t2, which the process ontology declares waivable. A waiver of it would excuse a state outside X. |
@@ -208,7 +208,7 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 
 **Each of the eight instances the scope names (R-5)** is present: a transition into an undeclared stage (BI-1), a status set with no order (BI-13), a person predicate with a machine decider (BI-8), a dangling type reference (BI-34), a constraint with no tier (BI-43), a coupling that names a status not in the set (BI-61), a status-bearing type the domain lacks (BI-50) and a waiver declared for the top tier (BI-28). Each of the three checks has several. An instance that describes two cases of one reason does so because the reason is a disjunction in the contract; each case alone triggers it and is a test of its own.
 
-**What a broken instance must not be.** It breaks exactly one thing. Apart from the one declaration named, every instance is otherwise well formed, so that the reason it triggers is the only one reported. WP5 builds each as a copy of an accepted test pairing with one change.
+**What a broken instance must not be.** It breaks exactly one thing. Apart from the one declaration named, every instance is otherwise well formed, so that the reason it triggers is the only one reported. WP5 builds each as a copy of an accepted test pairing with one change. Every instance of check 1 is such a copy, and a start transition from the unrecorded stage to the first stage is always present in it, so that no instance raises the reason for an unreachable stage (RR-3) except the one built for it.
 
 ## What is decidable at assembly, and what is the base's check on each action
 
