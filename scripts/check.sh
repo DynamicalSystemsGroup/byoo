@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere:
-#   ./scripts/check.sh         the fast tier: byoo's own checks (seconds)
+#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check (seconds)
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
 #                              minutes); this is what CI and the PM's merge gate run
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
@@ -76,12 +76,16 @@ attribution() {
 #   - no failures and no errors (pytest's exit status, and the summary line itself);
 #   - passed + skipped equals `Total:` (a lower total means a test was lost; a higher one means the
 #     baseline needs a new record);
-#   - skipped is `Skipped:` (all environments) or up to `Environment-skips:` more (the tests that skip
-#     off macOS, see the baseline). A passed count is never judged alone: it differs by platform.
+#   - skipped equals exactly `Skipped:` on macOS (Darwin) and exactly `Skipped:` plus
+#     `Environment-skips:` on Linux (the tests that skip off macOS, see the baseline); any other
+#     platform fails. A passed count is never judged alone: it differs by platform.
+#     With --scat-judge only, SCAT_JUDGE_PLATFORM overrides `uname -s` so both can be tested on one machine.
 SCAT_BASELINE=baselines/scat-tools.md
 baseline_value() { sed -n "s/^$1: \([0-9][0-9]*\)\$/\1/p" "$SCAT_BASELINE" 2>/dev/null | head -1; }
 scat_judge() { # $1: file holding pytest's output
-  local line passed skipped total base_skips env_skips
+  local line passed skipped total base_skips env_skips plat want
+  plat=$(uname -s)
+  [ -z "${SCAT_JUDGE_ONLY-}" ] || plat=${SCAT_JUDGE_PLATFORM:-$plat}
   line=$(grep -E '^(=+ )?([0-9]+ [a-z]+(, )?)+ .*in [0-9.]+s' "$1" | tail -1)
   passed=$(echo "$line" | grep -Eo '[0-9]+ passed' | cut -d' ' -f1)
   skipped=$(echo "$line" | grep -Eo '[0-9]+ skipped' | cut -d' ' -f1)
@@ -102,8 +106,16 @@ scat_judge() { # $1: file holding pytest's output
     echo "scat-tools ran $((passed + skipped)) tests ($passed passed, $skipped skipped), baseline total is $total ($SCAT_BASELINE)" >&2
     return 1
   fi
-  if [ "$skipped" -lt "$base_skips" ] || [ "$skipped" -gt $((base_skips + env_skips)) ]; then
-    echo "scat-tools skipped $skipped tests, baseline allows $base_skips to $((base_skips + env_skips)) ($SCAT_BASELINE)" >&2
+  case "$plat" in
+    Darwin) want=$base_skips ;;
+    Linux) want=$((base_skips + env_skips)) ;;
+    *)
+      echo "scat-tools baseline has no skip count for platform '$plat' (only Darwin and Linux)" >&2
+      return 1
+      ;;
+  esac
+  if [ "$skipped" -ne "$want" ]; then
+    echo "scat-tools skipped $skipped tests, baseline requires exactly $want on $plat ($SCAT_BASELINE)" >&2
     return 1
   fi
   echo "scat-tools: $passed passed, $skipped skipped, total $total equals the baseline"
@@ -134,6 +146,7 @@ step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
+step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
 if [ "$full" -eq 1 ]; then
   step "scat-tools tests (packages/scat-tools, full suite)" scat_suite
   step "scat-tools lint (member configuration)" bash -c \
