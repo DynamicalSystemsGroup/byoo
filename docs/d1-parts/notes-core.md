@@ -97,3 +97,8 @@ Paths are under `src/scat_tools/`. Each line is a string literal (not a docstrin
 - attribution modes required, optional, disallowed: `views.py:592`, `views.py:594`
 - directions up, down, both: `views.py:50`
 - role "coder" (prose in refusal): `views.py:600`
+
+## `guides/*.md` (analyse, capture, code, plan, report, synthesise, validate)
+- Covered by rows C-089 to C-095. Stage guidance prose, one file per stage; each opens with a `docs:` pointer, then `## Recognise` and `## Acts`.
+- Roles named in prose: organiser (`plan.md`, `analyse.md`, `validate.md`), setup person (`plan.md`), note-taker (`capture.md`), coder (`code.md`, `synthesise.md`). Stage names are the file names; statuses are not named.
+- Tool placeholders `{tool:x}`, `{prompt:x}`, `{exit:stage}` are checked against the lifecycle instance by `guides/__init__.py`.
