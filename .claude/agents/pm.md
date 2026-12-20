@@ -53,6 +53,8 @@ Non-goals:  <what it must not do>
 Report:     commit, every check's pasted output, everything flagged and not fixed
 ```
 
+Test-driven: an implementer's report shows the new test failing before the change and passing after it (both outputs pasted). A report without the red run is pushed back.
+
 Every unit is checked by a separate fresh reviewer who runs the checks and the thing itself. Reading the code is not a
 review.
 
