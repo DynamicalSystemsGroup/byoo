@@ -13,16 +13,24 @@ Not run here: the converter itself, round trip, or page-file-order variation (th
 ## Headline
 
 1. rdflib's Turtle serializer is byte-deterministic for IRI-only graphs whatever the insertion order and hash
-   seed. It is **not** byte-deterministic once the graph has blank nodes: bnode labels are random per process.
-2. `scat_tools.rdf.export_rdf` inherits exactly that. It is byte-deterministic on the vaults with no blank
-   nodes (spike 20, node-pages 210: 0 bnodes) and **non-deterministic on the vaults with them** (contracts
-   examples: 10 bnodes; koi: 28 bnodes), because its statement paths use `rdf:List` collections and its
-   telling reifications use `BNode()`. Its output is canonical-stable (1 distinct hash on all four vaults)
-   after `to_canonical_graph`.
+   seed. Blank nodes are not uniformly a problem. A single blank node written inline (`[ ... ]`, a lone
+   `rdf:List` head, a lone top-level blank subject) stays deterministic (checked: 3 seeds, 1 hash each).
+   Output varies when the graph has several blank nodes that are top-level subjects or are referenced more than
+   once: their labels are random per process and the serializer's order follows them (checked: 3 top-level
+   blank subjects, differing hashes across seeds; 1 blank node referenced twice, 3 hashes for 3 seeds).
+2. `scat_tools.rdf.export_rdf` is byte-deterministic on the vaults with no blank nodes (spike 20, node-pages
+   210: 0 bnodes) and **non-deterministic on the two that have them** (contracts examples: 10 bnodes; koi: 28).
+   The construct that does it is the `rdf:Statement` reification of each telling (`BNode()`, subject only,
+   never an object): one per telling, so many top-level blank subjects. In koi all 28 blank nodes are of this
+   kind (counted: each has rdf:type rdf:Statement and no incoming reference). The `rdf:List` cells of
+   `scat:Statement` paths are blank nodes too, but each list is referenced once and is written inline, so by
+   the single-bnode check above they are not by themselves the cause; I did not isolate the contracts-examples
+   case (10 bnodes) into tellings versus lists. Its output is canonical-stable (1 distinct hash on all four
+   vaults) after `to_canonical_graph`.
 3. ant-rdf's `write_turtle` is byte-deterministic and idempotent on a parsed committed store file, but only
    because ant-rdf's model records use IRIs only (no bnodes) and the writer sorts multi-valued lists.
-4. So a deterministic store needs one thing none of the three supplies: stable identifiers for the blank
-   nodes (mint IRIs for statements and tellings, or canonicalise and relabel before writing).
+4. So a deterministic store needs one thing none of the three supplies: stable identifiers for the telling
+   reifications (mint IRIs for them, or canonicalise and relabel before writing).
 
 ## Per tool
 
@@ -31,7 +39,7 @@ Not run here: the converter itself, round trip, or page-file-order variation (th
 Covers: the Turtle writer (prefixes, subject grouping, sorted predicates and objects) and the Turtle parser.
 Evidence:
 - IRI graph, 180 triples, triples inserted in 5 different shuffled orders: raw hash `653d1cd851543a5f` x5.
-- Graph with bnodes and `rdf:List` (120 triples): raw 5 distinct hashes (`30a8363d...`, `a0f02620...`,
+- Synthetic graph with `rdf:List` heads plus 12 independent top-level blank subjects (120 triples): raw 5 distinct hashes (`30a8363d...`, `a0f02620...`,
   `f695857c...`, `f4d5e658...`, `270ab018...`).
 - Parse the Turtle `export_rdf` wrote for the 20-page vault and serialize again: output byte-identical to the
   input (`same_as_input: 1`), hash `95368fd8e3388839` x5. Serialization is idempotent when there are no bnodes.
@@ -68,7 +76,7 @@ Evidence (raw, 5 seeds; triples; bnodes from a separate count):
 | koi (36) | 445 | 28 | NONDETERMINISTIC (5 distinct) | 1 (`18613da0b63e3dba`) |
 | node-pages (210) | 523 | 0 | 1 (`d5b6d3ca3ae552d1`) | 1 (`363d0e2085f3e2c1`) |
 
-The pattern follows the bnode count exactly. The page-file-order variation R-4 asks for was not applied here
+The pattern follows the presence of blank nodes (the telling reifications) in these four vaults. The page-file-order variation R-4 asks for was not applied here
 (`read_vault` sorts; U2 measures it). Not covered by it: frontmatter keys beyond title, description, status,
 broader, kind, claim_type; Markdown tables as tables (only the edges and statements derived from them);
 narrative prose; row order; the graph to pages direction.
@@ -112,9 +120,10 @@ whitespace and ensuring a single trailing newline. Determinism design: lists sor
 only. A dispatch table maps every model class to an adder; it is ANT-specific (Actant, Network, ...) and has no
 SCAT page type. Evidence: 11 model objects (63 triples) added in 5 shuffled orders: hash `77cbd6fae882d784` x5.
 Parse of the committed `instances/shared/practices.ttl` (30 triples) then `write_turtle`: hash
-`0c20b0bd5a4e1c49` x5 and **byte-identical to the committed file** (`same_as_committed: 1`). Requires ant_rdf's
-imports (rdflib, pydantic, pyshacl was present in the probe environment; ant-rdf declares it) and was imported
-from the read-only checkout by path, not installed.
+`0c20b0bd5a4e1c49` x5 and **byte-identical to the committed file** (`same_as_committed: 1`). Needs ant_rdf's
+imports; the probe ran with rdflib, pydantic, PyYAML and also pyshacl in the environment (ant-rdf declares
+pyshacl, typer and rich as dependencies). Whether `ant_rdf.serialize` imports without pyshacl was not tested.
+It was imported from the read-only checkout by path, not installed.
 
 Verdict: **reuse the technique, not the code**. The model-to-triples adders cannot serve SCAT. The
 `write_turtle` normalisation (stable serializer plus trailing-space and final-newline normalisation) is about
