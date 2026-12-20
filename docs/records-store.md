@@ -31,15 +31,14 @@ nothing: it refuses any instant that is not already in the `+00:00` form to the 
 give back a waiver that is not equal to the one appended (and whose own id differs). A caller must normalise a
 `tiers.Waiver` before handing it to the ledger.
 
-**Read order is `(at, id)`.** The store lists records by their instant and then their id. The id derives from
-the content, so the order is total and the same in every clone. A file's modification time is not used: a
-clone resets it, so two clones would order the same records differently. The waiver ledger lists held
-records the same way. A record the ledger appends itself goes after those it already lists, in the order
-appended, because the ledger contract requires it (`test_records_iterate_in_append_order`: instants 3, 1, 2
-appended to one ledger come back 3, 1, 2). The order of appends is not stored, so a ledger opened afresh on
-the same files lists same-instant records by id. Ledger order: records are ordered by (at, id) in a fresh or
-reopened ledger (a reopened ledger given `order=` lists in that order, as above). A caller that needs the append order across a restart keeps
-`RecordLedger.listing()` and gives it back as `order=`; the contract's reopen test needs exactly that.
+**Read order is `(at, id)`, and nothing else.** The store lists records by their instant and then their id. The id
+derives from the content, so the order is total and a function of the records alone: the same in every clone,
+after a restart, whatever order the records were appended in and whatever modification times the files carry (a
+clone resets them). The waiver ledger lists the same way (`records()`, `query()`, iteration), so two stores
+holding the same records list them identically, and records of one instant come out in id order, not append
+order. (ACE decision A. `tests/tiers/ledger_contract.py` as first written assumed append order; four of its
+tests are marked expected-to-fail in `tests/records/test_ledger_contract.py` until WP5c-F3 restates them to
+this rule.)
 
 **`via` is inside the id.** `via`, where an actor's name came from (flag, environment, git configuration,
 operating system user), is an optional common field and part of the hashed content, like every field. Records

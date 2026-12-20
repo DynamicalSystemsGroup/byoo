@@ -34,8 +34,7 @@ class StoreHarness:
         return self._ledger(self._dir())
 
     def reopen(self, ledger):
-        # The append order is not in the store; a restart gives back the order the ledger listed.
-        return RecordLedger(RecordStore(ledger.store.directory), Waiver, order=ledger.listing())
+        return self._ledger(ledger.store.directory)
 
     def clone(self, ledger):
         dest = self._dir()
@@ -56,10 +55,34 @@ class StoreHarness:
         return self._ledger(dest)
 
 
+APPEND_ORDER = pytest.mark.xfail(
+    strict=False,
+    reason="asks for append order; ACE decision (A) orders by (at, id); WP5c-F3 restates the suite to that rule",
+)
+
+
 class TestRecordLedger(LedgerContract):
     @pytest.fixture
     def harness(self, tmp_path):
         return StoreHarness(tmp_path)
+
+    # The four tests of `ledger_contract.py` that assume append order. They stay as written until WP5c-F3
+    # restates them; strict=False so that F3 landing does not break this file, and they are then to be removed.
+    @APPEND_ORDER
+    def test_records_iterate_in_append_order(self, harness):
+        super().test_records_iterate_in_append_order(harness)
+
+    @APPEND_ORDER
+    def test_query_by_both_and_by_neither(self, harness):
+        super().test_query_by_both_and_by_neither(harness)
+
+    @APPEND_ORDER
+    def test_query_keeps_append_order(self, harness):
+        super().test_query_keeps_append_order(harness)
+
+    @APPEND_ORDER
+    def test_reopened_ledger_keeps_appending_in_order(self, harness):
+        super().test_reopened_ledger_keeps_appending_in_order(harness)
 
 
 def test_the_ledger_is_a_waiver_ledger(tmp_path):
