@@ -10,8 +10,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Hand-off:** "PR per milestone". The ACE opens one PR from `dev` to `main` at each milestone, with a reviewer's guide.
   Work continues on `dev` while it waits. Only the chief engineer merges.
   1. M1: D-1 (the commonality/variability record) and the breakdown planned from it.
-  2. M2: the base and the SCAT pairing (D-2, D-3, D-4, D-6).
-  3. M3: the ANT pairing and the architecture note (D-5, D-7), and D-8 closed.
+  2. M2: the base and the SCAT pairing (D-2, D-3, D-4, D-6), WP2 to WP5e.
+  3. M3: WP5f, the ANT pairing and the architecture note (D-5, D-7), and D-8 closed.
 - **Still his before a PR:** an amendment to `MISSION.md` (R-10); anything that contradicts his recorded words; a
   trade-off his words do not settle; anything outward-facing other than pushes to `dev` and the milestone PRs (a
   merge to `main`, a tag, a release, publishing, settings of the GitHub repository).
@@ -43,4 +43,5 @@ None.
 | 2026-12-20 13:50 | WP2b accepted, gaps G-1 to G-5 accepted as is. PM nudged three times since 12:19 for finished units left unreviewed; the PM can report only by ending its run and reads messages only between steps | `WP2b-decisions.md`; board and worktree tips at 12:19, 12:50, 13:20, 13:49 |
 | 2026-12-20 15:49 | WP5b accepted; gaps G-1 (CI, fixed by WP5a-F1), G-2 (no template moved: none is domain data), G-3 (counts, baseline rule) dispositioned. ACE ran reviews and merges for WP5a-U2, U3, WP5b-U4, U6 while the PM was idle; baseline rule for guard cases of new scat_tools files; TS-1 trigger not met (23 of 31 plain) | `WP5b-decisions.md`, `WP5a-decisions.md`; `gh run list` (6aa27be6 success) |
 | 2026-12-20 16:15 | WP5c, WP5d, WP5e scopes approved. Signatures, plan mode, atomic apply (PC-26/27/30/31, RR-23) go to a further part WP5f, not a mission amendment. R-11 units into WP5c. One record-id rule for WP5c and WP5d. SCAT's runtime switch to the base engine is an engineering choice, weighed later on evidence | `WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md` |
+| 2026-12-20 16:46 | M2 boundary set by the chief engineer: M2 closes after WP5e; WP5f (signatures, plan mode, atomic apply) is the first package of M3 | `MISSION-decisions.md` |
 

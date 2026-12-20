@@ -39,8 +39,8 @@ tradespace practice).
 ## Milestones (the mandate's PRs)
 
 - **M1:** D-1 and this breakdown. Opened when this file lands.
-- **M2:** WP2 to WP5: the contracts, the base, the SCAT pairing, the storage record (D-2, D-3, D-4, D-6).
-- **M3:** WP6 and WP7: the ANT pairing, the architecture note, D-8 closed.
+- **M2:** WP2 to WP5e: the contracts, the base, the SCAT pairing, the storage record (D-2, D-3, D-4, D-6). WP5f is not in M2 (the chief engineer, 2026-12-20, `MISSION-decisions.md`).
+- **M3:** WP5f (signatures, plan mode, atomic apply in the base), WP6 and WP7: the ANT pairing, the architecture note, D-8 closed.
 
 ## What is not decided here
 
