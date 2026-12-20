@@ -58,11 +58,11 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
 | WP5c-U12 | test engineer | WP5c-U12 | active | | R-11 independence checks (R-28, R-29) |
 | WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
-| WP5d-U0 | technical writer | WP5d-U0 | review | ACE's review and gate | five glossary terms |
-| WP5d-U1 | prototype engineer | WP5d-U1 | review | fresh reviewer | end-to-end prototype, readout |
-| WP5d-U2 | Python developer | WP5d-U2 | review | fresh reviewer (dispatched 16:58) | deterministic export |
+| WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
+| WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
+| WP5d-U2 | Python developer | WP5d-U2 | active | push-back D1 (ordinal tests) | deterministic export |
 | WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
-| WP3-F1 | Python test engineer | WP3-F1 | review | fresh reviewer | R-11 accepts a term proposed or adopted |
+| WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
 | WP5c-U3 | Python developer | WP5c-U3 | active | | derived aggregate |
 | WP5c-U4 | Python developer | WP5c-U4 | active | | SCAT adopts thresholds and ladders |
 | WP5c-U9 | Python developer | WP5c-U9 | active | RR-60, RR-67 wait on U3 | check 3, tier half of check 1 |
@@ -72,3 +72,5 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
 | WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
 | WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
+| WP5c-F1 | Python developer | WP5c-F1 | active | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
+| WP5d-U3 | trade analyst | WP5d-U3 | active | | TS-5 |
