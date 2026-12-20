@@ -88,3 +88,6 @@ telling: >-
   One row of a narrative's edge table: an edge as one narrative states it.
 process record: >-
   A record of an action on X_P, with its actor and time: a status change, a sign-off, a waiver or a rename. It is always a record of X_P, never a domain record.
+refusal: >-
+  The typed answer the base gives in place of applying an action that is not admissible or whose required input is
+  missing. It carries one of a closed set of kinds and says what was found, where, and what is required (PC-25).
