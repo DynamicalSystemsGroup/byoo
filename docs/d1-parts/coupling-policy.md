@@ -44,7 +44,7 @@ Every location named in `notes/inputs/prior-art-survey.md` appears in `rows-poli
 | role names in prose, `prompts.py` | P-42 to P-47 | mixed (role voice is process, narrative and node guidance is domain) |
 | role names in prose, `checks/vaultwide.py` | P-39 to P-41 | MODE_CHOICES domain; fix text and comment process wording |
 
-Hardest calls: `STAGE_TOOLS` is mechanism (the two tools that read and write the stage; `lifecycle.md:50` repeats them as data), whereas `READING` is an admissibility rule over SCAT tool names, so process. `MODES` is classed domain: it states what a narrative must carry, not a lifecycle fact; its dependence on `done` is a coupling (X-20). The prompts mix roles (process) with narrative and node guidance (domain), so each is mixed with a line split.
+Hardest calls: `STAGE_TOOLS` is mechanism (the two tools that read and write the stage; `lifecycle.md:50` repeats them as data), whereas `READING` is an admissibility rule over SCAT tool names, so process. `MODES` is classed domain: it states what a narrative must carry, not a lifecycle fact; its dependence on `done` is a coupling (X-21). The prompts mix roles (process) with narrative and node guidance (domain), so each is mixed with a line split.
 
 Further locations found (not in the survey): the done locks in `statements.py` and `ops/edges.py`, `ops/statement.py`, `ops/merge.py`, `ops/where_used.py`; the literal `stub` initial status (`ops/stub.py:35`, `dangling.py:56`, `tbox.py:217` default); `draw.py:104`; `detects.py`; the signature rule of `set_stage` (`stage.py:361-410`, process); coder role wording in `checks/attribution.py`, `statement.py`, `table.py`, `noedges.py`, `ends.py`; the lifecycle instance data at `contracts/lifecycle.md:50-171`.
 
