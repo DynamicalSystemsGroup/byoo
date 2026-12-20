@@ -47,10 +47,10 @@ PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 BASE_WORDS = frozenset({"status", "check", "attribution"})
 """SCAT tool names that are also the base's own words (PC-6, the assembly check, PC-23): never scanned."""
 
-BASE_NAMES = frozenset({"PLAN_WITHOUT_PERSON", "MovePlan", "plan_move"})
-"""Declared names of the base that hold the ordinary word `plan` and are not SCAT's stage: PC-30 plan mode
-(`PLAN_WITHOUT_PERSON`) and a planned stage move (`MovePlan`, `plan_move`, which SCAT's MCP stage module still
-calls, so a rename waits for U7). Exact names only; a new one needs a reason."""
+BASE_NAMES = frozenset({"PLAN_WITHOUT_PERSON"})
+"""Declared names of the base that hold the ordinary word `plan` and are not SCAT's stage: the refusal kind of
+PC-30 plan mode (`PLAN_WITHOUT_PERSON`), named after the contract's own word. (`MovePlan` and `plan_move` were
+renamed `ResolvedMove` and `resolve_move` in WP5a-U7 and left this list.) Exact names only; a new one needs a reason."""
 
 ORDINARY = frozenset(
     {

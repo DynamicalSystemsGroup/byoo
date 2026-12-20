@@ -31,7 +31,7 @@ class MoveCause(StrEnum):
 
 
 @dataclass(frozen=True)
-class MovePlan:
+class ResolvedMove:
     """A move that can be made: the listed transition, the stage it leaves and the one it enters."""
 
     transition: Transition
@@ -85,7 +85,7 @@ class StageEngine:
             raise KeyError(f"no reader registry: cannot evaluate {transition.predicate!r}")
         return self.registry.evaluate(transition.predicate, subject)
 
-    def plan_move(self, to: str) -> MovePlan | Refusal:
+    def resolve_move(self, to: str) -> ResolvedMove | Refusal:
         """The move to `to` from the current stage, or the refusal that names it. Writes nothing."""
         frm = self.current()
         if to not in self.ontology.stages:
@@ -106,7 +106,7 @@ class StageEngine:
             )
         for t in self.exits(frm):
             if t.to in (to, ANY):
-                return MovePlan(t, frm, to)
+                return ResolvedMove(t, frm, to)
         return Refusal(
             RefusalKind.UNDECLARED_MOVE,
             f"no transition from {frm} to {to} is listed",
@@ -138,7 +138,7 @@ class StageEngine:
 
     def move(self, to: str, *, role: str | None = None, subject: Any = None) -> Moved | Refusal:
         """Move to `to` by a listed transition and write the stage through the port; else a refusal."""
-        planned = self.plan_move(to)
+        planned = self.resolve_move(to)
         if isinstance(planned, Refusal):
             return planned
         t = planned.transition

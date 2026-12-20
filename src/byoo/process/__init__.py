@@ -26,7 +26,7 @@ from byoo.process.ontology import (
 from byoo.process.permission import Permissions, Permitted
 from byoo.process.port import InMemoryPort, StatePort
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.process.stage import ANY, MoveCause, Moved, MovePlan, StageEngine
+from byoo.process.stage import ANY, MoveCause, Moved, ResolvedMove, StageEngine
 from byoo.process.status import StatusAllowed, StatusGate
 
 __all__ = [
@@ -49,7 +49,6 @@ __all__ = [
     "GuardVerdict",
     "InMemoryPort",
     "MoveCause",
-    "MovePlan",
     "Moved",
     "PermissionRule",
     "Permissions",
@@ -60,6 +59,7 @@ __all__ = [
     "Refusal",
     "RefusalKind",
     "Rejection",
+    "ResolvedMove",
     "Role",
     "RoleKind",
     "StageEngine",

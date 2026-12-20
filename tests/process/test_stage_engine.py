@@ -182,8 +182,8 @@ def test_pc9_every_read_path_leaves_the_state_untouched():
     eng.current()
     eng.exits()
     eng.advise(eng.exits()[0], "s")
-    eng.plan_move("b")
-    eng.plan_move("c")
+    eng.resolve_move("b")
+    eng.resolve_move("c")
     eng.move("c")
     assert port.writes == 0 and port.stage == "a"
 
