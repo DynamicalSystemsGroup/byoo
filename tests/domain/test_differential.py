@@ -9,6 +9,10 @@ where they differ. A finding is its rule id, file, location (the `where` text, l
 names) and severity; two findings with all of these alike are one. Only the rules the shapes file states are
 compared. The check functions stay where they are: nothing here switches SCAT to the engine.
 
+Limit, stated plainly: findings are compared as a SET of distinct keys, so multiplicity is hidden. "The same
+findings" means the same distinct findings, not the same counts (a function may report three findings at one
+key where the shape reports one; SCAT's own `repeat` merges only identical messages). Message text is not compared.
+
 Each rule is one test, and a rule must fire somewhere in the corpus: a rule that never fires proves nothing.
 """
 
