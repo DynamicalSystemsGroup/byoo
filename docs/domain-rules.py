@@ -12,11 +12,12 @@ What it reads (read only; nothing is imported from scat_tools, so nothing needs 
   from the file), and the
   functions registered with `@page_rule` / `@vault_rule` in the modules `checks/run.py` imports, with the
   ids each emits (string literals and module constants in the function body);
-- the table: every row of `docs/domain-rules.md` that starts with a rule id.
+- the table: every row of `docs/domain-rules.md` that starts with a rule id;
+- the shapes: the rule ids that `packages/scat-tools/ontology/rules.shacl` states (the route column must agree).
 
 It fails (exit 1, one line per problem) when: a registered id has no row, a row names an id that is not
 registered, an id has two rows, a registered function emits an id that SEVERITY lacks, or SEVERITY lists an
-id no function emits; when a row's severity differs from SEVERITY, its status behaviour does not match
+id no function emits; when the route of a row disagrees with the shapes file; when a row's severity differs from SEVERITY, its status behaviour does not match
 (by-status ids are `threshold` or `ladder`; no other id is), a class, kind or loader code is not one the
 document defines, or a class is not backed by a reason; when the code line a row cites does not hold the
 id, or the test file it cites is missing or does not mention the id; and when the counts block of the
@@ -48,11 +49,25 @@ PKG = REPO / "packages/scat-tools"
 SCAT_SRC = PKG / "src/scat_tools"
 READER_TESTS = REPO / "tests/domain/test_status_readers.py"
 CONTRACTS = REPO / "docs/contracts"
+SHAPES = REPO / "packages/scat-tools/ontology/rules.shacl"
+ROUTES = {"shape", "function"}
 
 ID = re.compile(r"SCAT-[A-Z]+(?:-[A-Z]+)*")
 BEGIN, END = "<!-- counts:begin -->", "<!-- counts:end -->"
 
-COLUMNS = ("id", "tests", "severity", "status", "kind", "cls", "why", "loader", "code", "test")
+COLUMNS = (
+    "id",
+    "tests",
+    "severity",
+    "status",
+    "kind",
+    "cls",
+    "why",
+    "loader",
+    "code",
+    "test",
+    "route",
+)
 SEVERITIES = {"error", "warning", "by status"}
 STATUS = {"none", "threshold", "ladder", "done-only"}
 CLASSES = {
@@ -77,7 +92,7 @@ KINDS = {
     "configuration",
     "exception",
 }
-LOADER = {"-", "L1", "L2", "L3", "L4", "L5"}
+LOADER = {"-", "L1", "L2", "L3", "L4", "L5", "L6"}
 
 
 def literals(node: ast.AST, consts: dict[str, str]) -> set[str]:
@@ -167,8 +182,15 @@ def read_rows(path: Path) -> tuple[list[dict[str, str]], str, list[str]]:
     return rows, text, problems
 
 
+def shaped(path: Path = SHAPES) -> set[str]:
+    """The rule ids the shapes file states (`conform:rule "<id>"`)."""
+    return set(re.findall(r'conform:rule "([^"]+)"', path.read_text(encoding="utf-8")))
+
+
 def check(rows, sev, emitters) -> list[str]:
     out: list[str] = []
+    stated = shaped()
+    out += [f"the shapes state {i}, which is not registered" for i in sorted(stated - set(sev))]
     ids = Counter(r["id"] for r in rows)
     reg = set(sev)
     out += [f"registered id has no row: {i}" for i in sorted(reg - set(ids))]
@@ -194,6 +216,12 @@ def check(rows, sev, emitters) -> list[str]:
             out.append(f"{i}: class `{r['cls']}` is not one of {sorted(CLASSES)}")
         if r["kind"] not in KINDS:
             out.append(f"{i}: kind `{r['kind']}` is not one the document defines")
+        if r["route"] not in ROUTES:
+            out.append(f"{i}: route `{r['route']}` is not one of {sorted(ROUTES)}")
+        elif (r["route"] == "shape") != (i in stated):
+            out.append(f"{i}: route `{r['route']}` disagrees with the shapes file ({SHAPES.name})")
+        elif r["route"] == "shape" and r["cls"] not in PLAIN:
+            out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which is not plain")
         if not set(r["loader"].replace(" ", "").split(",")) <= LOADER:
             out.append(f"{i}: loader code `{r['loader']}` is not one the document defines")
         if len(r["why"]) < 20 or len(r["tests"]) < 10:
@@ -226,6 +254,8 @@ def counts(rows, emitters) -> str:
     sev = Counter(r["severity"] for r in rows)
     stat = Counter(r["status"] for r in rows)
     dep = sum(1 for r in rows if r["cls"] in PLAIN and r["loader"] != "-")
+    route = Counter(r["route"] for r in rows)
+    stay = sorted(r["id"] for r in rows if r["route"] == "function")
     funcs = {f for fs in emitters.values() for f in fs}
     lines = [
         f"rule ids: {n} (registered functions: {len(funcs)})",
@@ -234,6 +264,8 @@ def counts(rows, emitters) -> str:
         "not plain: {} (written form {}, configuration or environment {}, registered function {})".format(
             n - plain, cls["W"], cls["E"], cls["R"]
         ),
+        f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
+        "not on the engine: " + ", ".join(stay),
         "severity: error {}, warning {}, by status {}".format(
             sev["error"], sev["warning"], sev["by status"]
         ),

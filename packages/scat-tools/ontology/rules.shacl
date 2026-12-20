@@ -1,0 +1,617 @@
+# SCAT's plain-shape rules (WP5b U4), as SHACL shapes in Turtle: the rules of docs/domain-rules.md (byoo repository)
+# that a W3C SHACL engine runs as they are, over the graph of a vault's records.
+#
+# One top-level node shape per rule, or per severity of a rule; `conform:rule` names the rule id of
+# `checks/rules.ini`, `sh:severity` maps to its tier (Violation = error, Warning = warning). The check functions of
+# `scat_tools.checks` stay in place: `tests/domain/test_differential.py` of the byoo repository runs both over
+# every input of this package's suite and compares the findings (rule id, file, location, severity).
+#
+# The records graph this reads is described in `tests/domain/scat_records.py` (byoo): `rec:` properties, one per
+# frontmatter key, the page types as the classes of scat.ttl, `rec:judgedStatus` from the process side.
+# The suffix is `.shacl` on purpose: the stakeholder guard of this package's suite scans `.ttl`, `.py`, ... files.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
+
+# SCAT-FM-REQUIRED: `status` and `title`, required from `stub`, are present and not blank (every page type but the link).
+:FmRequired a sh:NodeShape ;
+    conform:rule "SCAT-FM-REQUIRED" ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology ,
+                   scat:Narrative , scat:Contributor ;
+    sh:property [ sh:path rec:status ; sh:severity sh:Violation ; sh:minCount 1 ; sh:pattern "\\S" ] ,
+                [ sh:path rec:title ; sh:severity sh:Violation ; sh:minCount 1 ; sh:pattern "\\S" ] .
+
+# SCAT-FM-TYPE: a page's `type`, when it is given (even as nothing), is one of the page types; a value that is
+# not text is SCAT-FM-SHAPE's. Every page is judged, typed or not.
+:FmType a sh:NodeShape ;
+    conform:rule "SCAT-FM-TYPE" ;
+    sh:targetClass rec:Page ;
+    sh:property [ sh:path rec:type ; sh:severity sh:Violation ;
+        sh:or ( [ sh:datatype rec:Structured ]
+                [ sh:in ( "stakeholder" "concern" "affordance" "technology" "narrative" "contributor" "link" ) ] ) ] .
+
+# SCAT-FM-STATUS: a `status` of text that is not blank is one of the statuses.
+:FmStatus a sh:NodeShape ;
+    conform:rule "SCAT-FM-STATUS" ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology ,
+                   scat:Narrative , scat:Contributor , scat:Link ;
+    sh:property [ sh:path rec:status ; sh:severity sh:Violation ;
+        sh:or ( [ sh:not [ sh:datatype xsd:string ] ]
+                [ sh:pattern "^\\s*$" ]
+                [ sh:in ( "stub" "draft" "done" ) ] ) ] .
+
+# SCAT-FM-CLAIMTYPE and SCAT-FM-KIND: a narrative's `claim_type` and `kind`, when text that is not blank, are in their value sets.
+:FmClaimType a sh:NodeShape ;
+    conform:rule "SCAT-FM-CLAIMTYPE" ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:claim_type ; sh:severity sh:Violation ;
+        sh:or ( [ sh:not [ sh:datatype xsd:string ] ]
+                [ sh:pattern "^\\s*$" ]
+                [ sh:in ( "actual" "hypothetical" "unclassified" ) ] ) ] .
+
+:FmKind a sh:NodeShape ;
+    conform:rule "SCAT-FM-KIND" ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:kind ; sh:severity sh:Violation ;
+        sh:or ( [ sh:not [ sh:datatype xsd:string ] ]
+                [ sh:pattern "^\\s*$" ]
+                [ sh:in ( "scenario" "architecture" ) ] ) ] .
+
+# SCAT-FIELD (by status): `description`, required from `done`, is present on a page judged `done` (an error) or
+# `draft` (a warning); a `stub` is not asked. The guard reads `rec:judgedStatus` (the process side's), which is
+# absent while the status is missing or invalid.
+:FieldAtDone a sh:NodeShape ;
+    conform:rule "SCAT-FIELD" ; conform:place "description" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology , scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:description ; sh:minCount 1 ; sh:pattern "\\S" ] ] ) .
+
+:FieldAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-FIELD" ; conform:place "description" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology , scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "stub" "done" ) ] ]
+            [ sh:property [ sh:path rec:description ; sh:minCount 1 ; sh:pattern "\\S" ] ] ) .
+
+# SCAT-BROADER: a node's optional `broader` is one link to a node of its own layer (a name that several pages
+# have is SCAT-NAME's), not the node itself, and never comes back to it. The cycle is a cycle of the knowledge
+# graph's `skos:broader` edges, which the loader gives for a link that reaches one node of its own type.
+:BroaderStakeholder a sh:NodeShape ;
+    conform:rule "SCAT-BROADER" ; conform:place "broader" ;
+    sh:targetClass scat:Stakeholder ;
+    sh:property [ sh:path rec:broader ; sh:severity sh:Violation ;
+        sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Stakeholder ] ) ] .
+
+:BroaderConcern a sh:NodeShape ;
+    conform:rule "SCAT-BROADER" ; conform:place "broader" ;
+    sh:targetClass scat:Concern ;
+    sh:property [ sh:path rec:broader ; sh:severity sh:Violation ;
+        sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Concern ] ) ] .
+
+:BroaderAffordance a sh:NodeShape ;
+    conform:rule "SCAT-BROADER" ; conform:place "broader" ;
+    sh:targetClass scat:Affordance ;
+    sh:property [ sh:path rec:broader ; sh:severity sh:Violation ;
+        sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Affordance ] ) ] .
+
+:BroaderTechnology a sh:NodeShape ;
+    conform:rule "SCAT-BROADER" ; conform:place "broader" ;
+    sh:targetClass scat:Technology ;
+    sh:property [ sh:path rec:broader ; sh:severity sh:Violation ;
+        sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Technology ] ) ] .
+
+:BroaderCycle a sh:NodeShape ;
+    conform:rule "SCAT-BROADER" ; conform:place "broader" ;
+    sh:severity sh:Violation ;
+    sh:targetSubjectsOf rec:broader ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              { $this a scat:Stakeholder } UNION { $this a scat:Concern } UNION { $this a scat:Affordance } UNION { $this a scat:Technology }
+              { $this rec:broader $this } UNION { $this skos:broader+ $this }
+            }""" ] .
+
+# SCAT-ATTR-DISALLOWED: in `disallowed` mode no narrative has an `attributed_to` and no contributor page exists.
+# The mode is the vault's (`rec:vault`, `rec:attribution`); a vault with no usable mode is silent.
+:AttrDisallowedField a sh:NodeShape ;
+    conform:rule "SCAT-ATTR-DISALLOWED" ; conform:place "attributed_to" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "required" "optional" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ; sh:maxCount 0 ] ] ) .
+
+:AttrDisallowedPage a sh:NodeShape ;
+    conform:rule "SCAT-ATTR-DISALLOWED" ; conform:place "type" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Contributor ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "required" "optional" ) ] ]
+            [ sh:not [ sh:class scat:Contributor ] ] ) .
+
+# SCAT-ATTR (by status): in `required` mode a narrative names at least one contributor: a warning while judged
+# `stub` or `draft`, an error when judged `done`. A value that is not a list of text is SCAT-FM-SHAPE's, so it counts
+# as naming one here.
+:AttrAtDone a sh:NodeShape ;
+    conform:rule "SCAT-ATTR" ; conform:place "attributed_to" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "optional" "disallowed" ) ] ]
+            [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ; sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:not [ sh:datatype rec:Empty ] ] ] ] ) .
+
+:AttrAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-ATTR" ; conform:place "attributed_to" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "optional" "disallowed" ) ] ]
+            [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "done" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ; sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:not [ sh:datatype rec:Empty ] ] ] ] ) .
+
+# SCAT-ATTR-LINK: in the two modes that allow contributors, each `attributed_to` entry is a link to a contributor
+# page. A name that several pages have is SCAT-NAME's; a page of no valid type is not graded here.
+:AttrLink a sh:NodeShape ;
+    conform:rule "SCAT-ATTR-LINK" ; conform:place "attributed_to" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "disallowed" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ;
+                sh:or ( [ sh:datatype rec:Empty ]
+                        [ sh:datatype rec:Structured ]
+                        [ sh:class scat:Contributor ]
+                        [ sh:class rec:AmbiguousName ]
+                        [ sh:and ( [ sh:class rec:Page ]
+                                   [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ]
+                                                      [ sh:class scat:Affordance ] [ sh:class scat:Technology ]
+                                                      [ sh:class scat:Narrative ] [ sh:class scat:Contributor ]
+                                                      [ sh:class scat:Link ] ) ] ] ) ] ) ] ] ) .
+
+# SCAT-MODE-CONFIG: the attribution mode is declared in `scat.toml` and is one of the three.
+:ModeConfig a sh:NodeShape ;
+    conform:rule "SCAT-MODE-CONFIG" ; conform:place "attribution" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:not [ sh:property [ sh:path rec:attributionProblem ; sh:minCount 1 ] ] .
+
+# SCAT-UNCODED: a narrative links at least one node page (any link of its body counts, a row end too).
+:Uncoded a sh:NodeShape ;
+    conform:rule "SCAT-UNCODED" ; conform:place "body" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path ( rec:bodyLink rec:reaches ) ; sh:severity sh:Warning ; sh:qualifiedMinCount 1 ;
+        sh:qualifiedValueShape [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ]
+                                         [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] .
+
+# SCAT-LINK-DANGLING-BODY: each link of a body reaches a page; the ends of a table row (`rec:rowEnd`) are graded
+# by SCAT-END-NOPAGE. A name that several pages have reaches pages.
+:DanglingBody a sh:NodeShape ;
+    conform:rule "SCAT-LINK-DANGLING-BODY" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:BodyLink ;
+    sh:or ( [ sh:property [ sh:path rec:rowEnd ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path rec:reaches ;
+                            sh:or ( [ sh:class rec:Page ] [ sh:class rec:AmbiguousName ] ) ] ] ) .
+
+# SCAT-NAME: the page name is legal (a-z, 0-9 and single hyphens, at most 64, not reserved) and unique (of two pages
+# of one name the one that comes first by path keeps it; the other is the finding). A page whose frontmatter cannot
+# be read is not judged. The duplicates are selected by a SPARQL target (SHACL-AF), once over the graph, in place of
+# a SPARQL constraint run for every page.
+:Name a sh:NodeShape ;
+    conform:rule "SCAT-NAME" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Page ;
+    sh:or ( [ sh:property [ sh:path rec:frontmatterError ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path rec:name ; sh:pattern "^[a-z0-9]+(-[a-z0-9]+)*$" ; sh:maxLength 64 ;
+                            sh:not [ sh:in ( "con" "prn" "aux" "nul"
+                                             "com0" "com1" "com2" "com3" "com4" "com5" "com6" "com7" "com8" "com9"
+                                             "lpt0" "lpt1" "lpt2" "lpt3" "lpt4" "lpt5" "lpt6" "lpt7" "lpt8" "lpt9" ) ] ] ] ) .
+
+:NameDuplicate a sh:NodeShape ;
+    conform:rule "SCAT-NAME" ;
+    sh:severity sh:Violation ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this rec:named ?k ; rec:path ?p .
+              ?other rec:named ?k ; rec:path ?q .
+              FILTER (?q < ?p)
+              FILTER NOT EXISTS { ?this rec:frontmatterError ?e }
+            }""" ] ;
+    sh:not [ sh:class rec:Page ] .
+
+# SCAT-LINKPAGE: a link page names one narrative and one node, each as one link, and the narrative tells the node
+# (a row of its table ends at it, or a statement names it). A name that several pages have is SCAT-NAME's.
+:LinkPageFields a sh:NodeShape ;
+    conform:rule "SCAT-LINKPAGE" ;
+    sh:targetClass scat:Link ;
+    sh:property [ sh:path rec:narrative ; sh:severity sh:Violation ; sh:minCount 1 ;
+                  sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Narrative ] ) ] ,
+                [ sh:path rec:node ; sh:severity sh:Violation ; sh:minCount 1 ;
+                  sh:or ( [ sh:class rec:AmbiguousName ] [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ]
+                          [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] .
+
+:LinkPageTold a sh:NodeShape ;
+    conform:rule "SCAT-LINKPAGE" ; conform:place "node" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Link ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rec:narrative ?n ; rec:node ?x .
+              ?n a scat:Narrative .
+              { ?x a scat:Stakeholder } UNION { ?x a scat:Concern } UNION { ?x a scat:Affordance } UNION { ?x a scat:Technology }
+              FILTER NOT EXISTS { ?n rec:tells ?x }
+            }""" ] .
+
+# SCAT-CAP (stakeholder): the count of top-level stakeholder pages (those that are no narrower case of another) is within the
+# cap `scat.toml` gives, when it gives one. One warning for the layer, on the vault.
+:CapStakeholder a sh:NodeShape ;
+    conform:rule "SCAT-CAP" ; conform:place "caps.stakeholder" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:cap_stakeholder ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rec:cap_stakeholder ?limit .
+              ?p a scat:Stakeholder ; rec:vault $this .
+              FILTER NOT EXISTS { ?p skos:broader ?b }
+            } GROUP BY $this ?limit HAVING (COUNT(?p) > ?limit)""" ] .
+
+# SCAT-CAP (concern): the count of top-level concern pages (those that are no narrower case of another) is within the
+# cap `scat.toml` gives, when it gives one. One warning for the layer, on the vault.
+:CapConcern a sh:NodeShape ;
+    conform:rule "SCAT-CAP" ; conform:place "caps.concern" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:cap_concern ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rec:cap_concern ?limit .
+              ?p a scat:Concern ; rec:vault $this .
+              FILTER NOT EXISTS { ?p skos:broader ?b }
+            } GROUP BY $this ?limit HAVING (COUNT(?p) > ?limit)""" ] .
+
+# SCAT-CAP (affordance): the count of top-level affordance pages (those that are no narrower case of another) is within the
+# cap `scat.toml` gives, when it gives one. One warning for the layer, on the vault.
+:CapAffordance a sh:NodeShape ;
+    conform:rule "SCAT-CAP" ; conform:place "caps.affordance" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:cap_affordance ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rec:cap_affordance ?limit .
+              ?p a scat:Affordance ; rec:vault $this .
+              FILTER NOT EXISTS { ?p skos:broader ?b }
+            } GROUP BY $this ?limit HAVING (COUNT(?p) > ?limit)""" ] .
+
+# SCAT-CAP (technology): the count of top-level technology pages (those that are no narrower case of another) is within the
+# cap `scat.toml` gives, when it gives one. One warning for the layer, on the vault.
+:CapTechnology a sh:NodeShape ;
+    conform:rule "SCAT-CAP" ; conform:place "caps.technology" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:cap_technology ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE {
+              $this rec:cap_technology ?limit .
+              ?p a scat:Technology ; rec:vault $this .
+              FILTER NOT EXISTS { ?p skos:broader ?b }
+            } GROUP BY $this ?limit HAVING (COUNT(?p) > ?limit)""" ] .
+
+# The rules about a narrative's table (L3, L4: its rows and the cells of a row are records; a table that is not
+# well formed is marked and has no rows; written-form rules are not here). Each is by status: an error when the page is
+# judged `done`, a warning while it is judged `stub` or `draft`; nothing when its status is missing or invalid
+# (`rec:judgedStatus` is then absent). One shape for each severity; the guard is the first branch of the `sh:or`.
+
+
+# SCAT-TABLE-TYPE: the `type` cell of a row of a well-formed table names an edge type (its verb or slug, any case).
+:TableTypeAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-TYPE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:TypeCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:cellText ; sh:pattern "^(holds|is addressed by|is provided by|reinforces|pulls against|is raised by|threatens|is undermined by|addressed-by|provided-by|pulls-against|raised-by|undermined-by)$" ; sh:flags "i" ] ] ) .
+
+:TableTypeAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-TYPE" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:TypeCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:property [ sh:path rec:cellText ; sh:pattern "^(holds|is addressed by|is provided by|reinforces|pulls against|is raised by|threatens|is undermined by|addressed-by|provided-by|pulls-against|raised-by|undermined-by)$" ; sh:flags "i" ] ] ) .
+
+
+# SCAT-END-NOLINK: each end of a row is exactly one link.
+:EndNoLinkAtDone a sh:NodeShape ;
+    conform:rule "SCAT-END-NOLINK" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:reaches ; sh:minCount 1 ] ] ) .
+
+:EndNoLinkAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-END-NOLINK" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:property [ sh:path rec:reaches ; sh:minCount 1 ] ] ) .
+
+
+# SCAT-END-NOPAGE: the link at an end of a row reaches a page (a name that several pages have reaches pages).
+:EndNoPageAtDone a sh:NodeShape ;
+    conform:rule "SCAT-END-NOPAGE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:reaches ; sh:or ( [ sh:class rec:Page ] [ sh:class rec:AmbiguousName ] ) ] ] ) .
+
+:EndNoPageAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-END-NOPAGE" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:property [ sh:path rec:reaches ; sh:or ( [ sh:class rec:Page ] [ sh:class rec:AmbiguousName ] ) ] ] ) .
+
+
+# SCAT-END-NOTNODE: the one page the link at an end of a row reaches is a node page (a page whose frontmatter cannot
+# be read is not judged here).
+:EndNotNodeAtDone a sh:NodeShape ;
+    conform:rule "SCAT-END-NOTNODE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path rec:reaches ;
+                sh:or ( [ sh:not [ sh:class rec:Page ] ]
+                        [ sh:property [ sh:path rec:frontmatterError ; sh:minCount 1 ] ]
+                        [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ) ] ] ) .
+
+:EndNotNodeAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-END-NOTNODE" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:EndCell ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:property [ sh:path rec:reaches ;
+                sh:or ( [ sh:not [ sh:class rec:Page ] ]
+                        [ sh:property [ sh:path rec:frontmatterError ; sh:minCount 1 ] ]
+                        [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ) ] ] ) .
+
+
+# SCAT-TABLE-LAYERS: the ends of a row of a known edge type have the layers it joins (a row is a record of its edge
+# type's class). An end that is not a node page of one layer is not judged here. The two edge types that join two
+# nodes of one layer (`reinforces`, `pulls against`) are judged on the pair: for each layer, an end in it asks the
+# other end to be in it or in none.
+
+:TableLayersHeldbyAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Heldby ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ] ) .
+
+:TableLayersAddressesAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Addresses ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ] ) .
+
+:TableLayersProvidedByAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:ProvidedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) .
+
+:TableLayersRaisedByAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:RaisedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ] ) .
+
+:TableLayersThreatensAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Threatens ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ] ) .
+
+:TableLayersUnderminedByAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:UnderminedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) .
+
+:TableLayersReinforcesAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Reinforces ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Stakeholder ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Concern ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Affordance ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Technology ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) ] ) .
+
+:TableLayersPullsAgainstAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:PullsAgainst ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Stakeholder ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Concern ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Affordance ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Technology ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) ] ) .
+
+:TableLayersHeldbyAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Heldby ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ] ) .
+
+:TableLayersAddressesAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Addresses ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ] ) .
+
+:TableLayersProvidedByAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:ProvidedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) .
+
+:TableLayersRaisedByAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:RaisedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ] ) .
+
+:TableLayersThreatensAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Threatens ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ] ) .
+
+:TableLayersUnderminedByAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:UnderminedBy ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:from ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ]
+                       [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) .
+
+:TableLayersReinforcesAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Reinforces ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Stakeholder ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Concern ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Affordance ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Technology ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) ] ) .
+
+:TableLayersPullsAgainstAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-LAYERS" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:PullsAgainst ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Stakeholder ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Stakeholder ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Concern ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Concern ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Affordance ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Affordance ] ) ] ] ) ]
+                       [ sh:or ( [ sh:not [ sh:property [ sh:path rec:from ; sh:minCount 1 ; sh:class scat:Technology ] ] ]
+                                  [ sh:property [ sh:path rec:to ; sh:or ( [ sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] [ sh:class scat:Technology ] ) ] ] ) ] ) ] ) .
+
+# SCAT-LINK-NOTINTABLE: a node page that the account links is an end of a row of the table or named by a statement
+# of the same narrative (the table is the coding of record). The finding is on the first link of the account to the
+# node. A table that is not well formed is reported by its own rules and this one is silent then. The links that
+# are findings are selected by a SPARQL target (SHACL-AF), once over the graph, in place of a SPARQL constraint
+# run for every link of an account; by status, one shape for each severity.
+:LinkNotInTableAtDone a sh:NodeShape ;
+    conform:rule "SCAT-LINK-NOTINTABLE" ;
+    sh:severity sh:Violation ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this rec:inPage ?page ; rec:reaches ?x ; rec:line ?l ; rec:column ?k .
+              ?page rec:judgedStatus "done" .
+              ?x a ?layer .
+              FILTER (?layer IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology))
+              FILTER NOT EXISTS { ?page rec:tableMalformed ?m }
+              FILTER NOT EXISTS { ?page rec:tellsNode ?x }
+              FILTER NOT EXISTS {
+                ?page rec:accountLink ?earlier .
+                ?earlier rec:reaches ?x ; rec:line ?l2 ; rec:column ?k2 .
+                FILTER (?l2 < ?l || (?l2 = ?l && ?k2 < ?k))
+              }
+              ?page rec:accountLink ?this .
+            }""" ] ;
+    sh:not [ sh:class rec:AccountLink ] .
+
+:LinkNotInTableAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-LINK-NOTINTABLE" ;
+    sh:severity sh:Warning ;
+    sh:target [ a sh:SPARQLTarget ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT ?this WHERE {
+              ?this rec:inPage ?page ; rec:reaches ?x ; rec:line ?l ; rec:column ?k .
+              ?page rec:judgedStatus ?st . FILTER (?st != "done")
+              ?x a ?layer .
+              FILTER (?layer IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology))
+              FILTER NOT EXISTS { ?page rec:tableMalformed ?m }
+              FILTER NOT EXISTS { ?page rec:tellsNode ?x }
+              FILTER NOT EXISTS {
+                ?page rec:accountLink ?earlier .
+                ?earlier rec:reaches ?x ; rec:line ?l2 ; rec:column ?k2 .
+                FILTER (?l2 < ?l || (?l2 = ?l && ?k2 < ?k))
+              }
+              ?page rec:accountLink ?this .
+            }""" ] ;
+    sh:not [ sh:class rec:AccountLink ] .
+
+# SCAT-NOEDGES: a narrative judged `done` that links a node page somewhere in its body (it is coded) tells no edge:
+# no row at all (a row that is not well formed counts), no statement item that links, and no node page linked by
+# its account. Each branch of the `sh:or` is one reason the rule is silent.
+:NoEdges a sh:NodeShape ;
+    conform:rule "SCAT-NOEDGES" ; conform:place "table" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:property [ sh:path ( rec:bodyLink rec:reaches ) ; sh:not [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] ]
+            [ sh:property [ sh:path rec:tableMalformed ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path rec:tableRow ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path rec:statementName ; sh:minCount 1 ] ]
+            [ sh:property [ sh:path ( rec:accountLink rec:reaches ) ; sh:qualifiedMinCount 1 ;
+                            sh:qualifiedValueShape [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] ] ) .
