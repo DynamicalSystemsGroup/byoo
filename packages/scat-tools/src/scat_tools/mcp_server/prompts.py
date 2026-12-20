@@ -7,13 +7,25 @@ where a note goes) is not written here: it is held by the base's `byoo.domain.gu
 delivered into the voice at the `{_g(...)}` places below. Text emitted is the same as before the split.
 """
 
+from importlib.util import find_spec
 from pathlib import Path
 
 from byoo.domain.guidance import Guidance
 
 CITE = "contracts/assistant.md"
 
-_GUIDANCE_DIR = Path(__file__).resolve().parents[1] / "guides" / "domain"
+
+
+def _guidance_dir() -> Path:
+    """Beside this file; for a copy of this file elsewhere (a check loads one by path), the package's own."""
+    here = Path(__file__).resolve().parents[1] / "guides" / "domain"
+    if here.is_dir():
+        return here
+    spec = find_spec("scat_tools")
+    return Path(next(iter(spec.submodule_search_locations))) / "guides" / "domain"
+
+
+_GUIDANCE_DIR = _guidance_dir()
 
 
 def _read_guidance() -> Guidance:
