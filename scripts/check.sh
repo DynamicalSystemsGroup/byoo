@@ -3,7 +3,8 @@
 # and names the step. Needs only uv and git. Run from anywhere:
 #   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check (about 75 seconds)
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
-#                              minutes); this is what CI and the PM's merge gate run
+#                              minutes); this is what CI and the PM's merge gate run.
+#                              --full sets BYOO_FULL=1; slow tests (over about 20 seconds) skip unless it is set
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
 set -u
 cd "$(dirname "$0")/.." || exit 1
@@ -14,7 +15,7 @@ case "${1-}" in
   --scat-judge) # test hook: judge a saved pytest output file against the baseline, and stop
     [ "$#" -eq 2 ] && [ -f "$2" ] || { echo "usage: scripts/check.sh --scat-judge FILE" >&2; exit 2; }
     SCAT_JUDGE_ONLY=1 ;;
-  --full) full=1 ;;
+  --full) full=1; export BYOO_FULL=1 ;;
   *)
     echo "usage: scripts/check.sh [--full]" >&2
     exit 2
