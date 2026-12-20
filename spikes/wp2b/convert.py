@@ -523,11 +523,74 @@ def turtle_to_pages(
 ) -> tuple[Graph, Report]:
     """Write a store's pages (and `scat.toml`) to `outdir`; bodies come from `source`."""
     g = turtle_to_graph(data)
-    rep = Report()
+    rep = report_from_graph(g)
     texts = graph_to_page_texts(g, source, rep)
     write_pages(texts, outdir, g)
     rep.pages_mapped = len(texts)
     return g, rep
+
+
+def report_from_graph(g: Graph) -> Report:
+    """The counters a store itself states (pages, unreadable pages, status facts, further records)."""
+    rep = Report()
+    rep.pages_in = len(set(g.subjects(PG.path, None)))
+    rep.unreadable = sorted(
+        (str(_one(g, s, PG.path)), str(_one(g, s, PG.reason)))
+        for s in g.subjects(RDF.type, PG.UnreadablePage)
+    )
+    rep.status_facts = len(set(g.subjects(RDF.type, PX.StatusFact)))
+    rep.records = len(graph_to_records(g))
+    rep.non_page_md = sorted(str(o) for o in g.objects(None, PG.nonPage))
+    return rep
+
+
+def _frontmatter_lines(raw: bytes) -> list[bytes]:
+    lines = raw.split(b"\n")
+    if not lines or lines[0] != b"---":
+        return []
+    for i in range(1, len(lines)):
+        if lines[i] == b"---":
+            return lines[1:i]
+    return []
+
+
+def frontmatter_diff(source: Path, written: Path, paths: Iterable[str]) -> tuple[int, int, int]:
+    """(pages compared, pages whose frontmatter bytes differ, frontmatter lines that differ)."""
+    import difflib
+
+    pages = changed = lines = 0
+    for path in paths:
+        a, b = (source / path).read_bytes(), (written / path).read_bytes()
+        fa, fb = _frontmatter_lines(a), _frontmatter_lines(b)
+        pages += 1
+        if fa != fb:
+            changed += 1
+            lines += sum(
+                1
+                for d in difflib.ndiff(
+                    [x.decode("utf-8", "replace") for x in fa],
+                    [x.decode("utf-8", "replace") for x in fb],
+                )
+                if d[0] == "-"
+            )
+    return pages, changed, lines
+
+
+LOSS_NOTICE = (
+    "NOTICE canonical-form conversion (structure-only store): the author's quoting style of "
+    "title and description is not preserved (written plain where YAML allows); "
+    "the narratives' tables are not parsed (only body links are held); "
+    "bodies are not held (taken from the source pages, checked by digest); "
+    "comments, CRLF and BOM are normalised."
+)
+
+
+def _print_diff_summary(source: Path, written: Path, paths: Iterable[str]) -> None:
+    n, changed, lines = frontmatter_diff(source, written, paths)
+    print(
+        f"changed vs source: {changed} of {n} pages have frontmatter bytes that differ "
+        f"({lines} source lines changed)"
+    )
 
 
 # --------------------------------------------------------------------------- records file
@@ -565,6 +628,7 @@ def load_records(path: str | Path) -> list[ProcessRecord]:
 
 
 def _print_report(rep: Report) -> None:
+    print(LOSS_NOTICE)
     print(f"pages read: {rep.pages_in}; mapped: {rep.pages_mapped}")
     print(f"status facts (X_P): {rep.status_facts}; further process records: {rep.records}")
     print(f"unreadable pages (copied as bytes): {len(rep.unreadable)}")
@@ -590,9 +654,15 @@ def cmd_to_ttl(a: argparse.Namespace) -> int:
 
 
 def cmd_from_ttl(a: argparse.Namespace) -> int:
-    _g, rep = turtle_to_pages(Path(a.ttl).read_bytes(), a.source, a.outdir)
+    g, rep = turtle_to_pages(Path(a.ttl).read_bytes(), a.source, a.outdir)
     print(f"wrote {rep.pages_mapped} pages to {a.outdir}")
     _print_report(rep)
+    src = read_vault(a.source)
+    _print_diff_summary(
+        src.root,
+        Path(a.outdir),
+        [q.path for q in src.pages if q.path in set(map(str, g.objects(None, PG.path)))],
+    )
     return 1 if rep.warnings else 0
 
 
@@ -612,6 +682,7 @@ def cmd_roundtrip(a: argparse.Namespace) -> int:
     bad = [p.path for p in back.pages if p.frontmatter_error is not None]
     print(f"written pages with unreadable frontmatter: {len(bad)}")
     _print_report(rep1)
+    _print_diff_summary(Path(a.vault), out / "pages", [p.path for p in back.pages])
     for w in rep2.warnings:
         print(f"WARNING {w}")
     ok = not bad and len(back.pages) == rep1.pages_in and not rep2.warnings
