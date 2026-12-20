@@ -1,10 +1,12 @@
 Passed: 5741
 Skipped: 26
+Total: 5767
+Environment-skips: 7
 Failed: 0
 
 # Baseline: scat-tools at ae1ba7d, under byoo's tooling
 
-The regression oracle of mission R-4. `scripts/check.sh --full` fails if the passed count differs from the `Passed:` line above (a lower count means a test was lost; a higher one means this record needs a new run).
+The regression oracle of mission R-4. `scripts/check.sh --full` fails on any failure or error, if passed plus skipped differs from `Total:` (a lower total means a test was lost; a higher one means this record needs a new run), or if skipped is outside `Skipped:` to `Skipped:` plus `Environment-skips:`. `Passed:` and `Failed:` are the record of the macOS run; the passed count alone is not judged, because it differs by platform.
 
 | | |
 |---|---|
@@ -23,6 +25,12 @@ An earlier run of the same suite at the same tree, before the baseline file exis
 ## Skips and their reasons
 
 26 skipped (from the `-rs` summary below): the image test needs `SCAT_IMAGE_TEST=1` and a running docker (1); the menu-bar applet Stop path cannot run hermetically (1); an empty parameter set in `test_wp55_draw_sentences.py:101` (1); tests that skip by design for the old shape or disallowed modes (13 + 2 + 3 + 2 + 3 = 23). None is caused by byoo's tooling.
+
+## Environment-dependent skips (CI, ubuntu-latest)
+
+The first CI run on `dev` (GitHub Actions run 50637455363, 2026-12-20, `gh run view 50637455363 --log`) gave 5734 passed, 33 skipped: the same total of 5767 as the macOS run above, with 7 more skips. The CI log has no `-rs` reasons, so the seven are identified from the skip conditions in the source: six tests marked `needs_mac` in `tests/deploy/test_app_build.py:95` (skip unless `sys.platform == "darwin"` and `osacompile`, `plutil`, `codesign` exist) and `test_applescript_compiles_and_app_builds` in `tests/deploy/test_launcher.py:436` (skips without `osacompile`): 6 + 1 = 7. They need macOS tools, so they cannot be run on `ubuntu-latest` by installing something; they run only on a Mac (this baseline's run). `Environment-skips: 7` allows exactly these. Any other number of skips, or a different total, fails.
+
+Known limit: on a Mac the tolerance is slack. The check accepts 26 to 33 skips at a fixed total, so up to 7 further tests could start skipping there and still pass; it cannot tell which tests skipped. Closing it needs per-test skip records (`-rs` output compared to a list), which is not done.
 
 ## Resolved versions that differ from the member's own lock (for information)
 

@@ -11,13 +11,16 @@ cd "$(dirname "$0")/.." || exit 1
 full=0
 case "${1-}" in
   "") ;;
+  --scat-judge) # test hook: judge a saved pytest output file against the baseline, and stop
+    [ "$#" -eq 2 ] && [ -f "$2" ] || { echo "usage: scripts/check.sh --scat-judge FILE" >&2; exit 2; }
+    SCAT_JUDGE_ONLY=1 ;;
   --full) full=1 ;;
   *)
     echo "usage: scripts/check.sh [--full]" >&2
     exit 2
     ;;
 esac
-[ "$#" -le 1 ] || {
+[ -n "${SCAT_JUDGE_ONLY-}" ] || [ "$#" -le 1 ] || {
   echo "usage: scripts/check.sh [--full]" >&2
   exit 2
 }
@@ -69,29 +72,62 @@ attribution() {
 }
 
 # SCAT's full suite, run from the member directory (its tests find fixtures by paths relative to the
-# member's root). The passed count must equal the baseline in baselines/scat-tools.md (WP4 R-4): a
-# lower count means a test was lost; a higher one means the baseline needs a new record.
+# member's root). The judgement (WP4 R-4) is on the pytest summary line, against baselines/scat-tools.md:
+#   - no failures and no errors (pytest's exit status, and the summary line itself);
+#   - passed + skipped equals `Total:` (a lower total means a test was lost; a higher one means the
+#     baseline needs a new record);
+#   - skipped is `Skipped:` (all environments) or up to `Environment-skips:` more (the tests that skip
+#     off macOS, see the baseline). A passed count is never judged alone: it differs by platform.
 SCAT_BASELINE=baselines/scat-tools.md
+baseline_value() { sed -n "s/^$1: \([0-9][0-9]*\)\$/\1/p" "$SCAT_BASELINE" 2>/dev/null | head -1; }
+scat_judge() { # $1: file holding pytest's output
+  local line passed skipped total base_skips env_skips
+  line=$(grep -E '^(=+ )?([0-9]+ [a-z]+(, )?)+ .*in [0-9.]+s' "$1" | tail -1)
+  passed=$(echo "$line" | grep -Eo '[0-9]+ passed' | cut -d' ' -f1)
+  skipped=$(echo "$line" | grep -Eo '[0-9]+ skipped' | cut -d' ' -f1)
+  total=$(baseline_value Total)
+  base_skips=$(baseline_value Skipped)
+  env_skips=$(baseline_value Environment-skips)
+  if [ -z "$total" ] || [ -z "$base_skips" ] || [ -z "$env_skips" ]; then
+    echo "need 'Total:', 'Skipped:' and 'Environment-skips:' lines in $SCAT_BASELINE" >&2
+    return 1
+  fi
+  passed=${passed:-0}
+  skipped=${skipped:-0}
+  if echo "$line" | grep -Eq '[0-9]+ (failed|error)'; then
+    echo "scat-tools has failures or errors: $line" >&2
+    return 1
+  fi
+  if [ $((passed + skipped)) -ne "$total" ]; then
+    echo "scat-tools ran $((passed + skipped)) tests ($passed passed, $skipped skipped), baseline total is $total ($SCAT_BASELINE)" >&2
+    return 1
+  fi
+  if [ "$skipped" -lt "$base_skips" ] || [ "$skipped" -gt $((base_skips + env_skips)) ]; then
+    echo "scat-tools skipped $skipped tests, baseline allows $base_skips to $((base_skips + env_skips)) ($SCAT_BASELINE)" >&2
+    return 1
+  fi
+  echo "scat-tools: $passed passed, $skipped skipped, total $total equals the baseline"
+}
 scat_suite() {
-  local log rc passed want
+  local log rc
   log=$(mktemp) || return 1
   (cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p no:cacheprovider) |
     tee "$log"
   rc=${PIPESTATUS[0]}
-  passed=$(grep -Eo '[0-9]+ passed' "$log" | tail -1 | cut -d' ' -f1)
+  if [ "$rc" -ne 0 ]; then
+    rm -f "$log"
+    return "$rc"
+  fi
+  scat_judge "$log"
+  rc=$?
   rm -f "$log"
-  [ "$rc" -eq 0 ] || return "$rc"
-  want=$(sed -n 's/^Passed: \([0-9][0-9]*\)$/\1/p' "$SCAT_BASELINE" 2>/dev/null | head -1)
-  if [ -z "$want" ]; then
-    echo "no 'Passed: N' line in $SCAT_BASELINE" >&2
-    return 1
-  fi
-  if [ "${passed:-0}" -ne "$want" ]; then
-    echo "scat-tools passed $passed tests, baseline is $want ($SCAT_BASELINE)" >&2
-    return 1
-  fi
-  echo "scat-tools passed count $passed equals the baseline"
+  return "$rc"
 }
+
+if [ -n "${SCAT_JUDGE_ONLY-}" ]; then
+  scat_judge "$2"
+  exit $?
+fi
 
 step "tests" uv run --frozen pytest
 step "lint" uv run --frozen ruff check .
