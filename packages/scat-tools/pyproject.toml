@@ -3,7 +3,10 @@ name = "scat-tools"
 version = "0.2.0.dev0"
 description = "Tools for checking and working on a SCAT knowledge-graph vault"
 requires-python = ">=3.12"
-dependencies = ["pydantic", "PyYAML", "rdflib"]
+dependencies = ["byoo", "pydantic", "PyYAML", "rdflib"]
+
+[tool.uv.sources]
+byoo = { workspace = true }
 
 [project.optional-dependencies]
 draw = ["matplotlib>=3.8"]

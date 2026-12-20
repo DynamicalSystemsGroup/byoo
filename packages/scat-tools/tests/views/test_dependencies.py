@@ -1,4 +1,4 @@
-"""R4: the drawing library is an optional extra; the core runtime dependencies are exactly three."""
+"""R4: the drawing library is an optional extra; the core runtime dependencies are exactly four (the three and the base, byoo)."""
 
 import re
 import subprocess
@@ -7,18 +7,18 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-CORE = {"pydantic", "PyYAML", "rdflib"}
+CORE = {"byoo", "pydantic", "PyYAML", "rdflib"}
 
 
-def test_core_dependencies_are_exactly_pydantic_pyyaml_rdflib():
+def test_core_dependencies_are_exactly_byoo_pydantic_pyyaml_rdflib():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    assert set(project["dependencies"]) == CORE and len(project["dependencies"]) == 3
+    assert set(project["dependencies"]) == CORE and len(project["dependencies"]) == 4
     assert [re.split(r"[<>=!~ ]", d)[0] for d in project["optional-dependencies"]["draw"]] == [
         "matplotlib"
     ]
 
 
-def test_the_built_wheel_requires_only_the_three_and_offers_the_draw_extra(tmp_path):
+def test_the_built_wheel_requires_only_the_four_and_offers_the_draw_extra(tmp_path):
     subprocess.run(
         ["uv", "build", "--wheel", "--out-dir", str(tmp_path)],
         cwd=ROOT,

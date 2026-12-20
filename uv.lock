@@ -1776,6 +1776,7 @@ name = "scat-tools"
 version = "0.2.0.dev0"
 source = { editable = "packages/scat-tools" }
 dependencies = [
+    { name = "byoo" },
     { name = "pydantic" },
     { name = "pyyaml" },
     { name = "rdflib" },
@@ -1805,6 +1806,7 @@ docs = [
 
 [package.metadata]
 requires-dist = [
+    { name = "byoo", editable = "." },
     { name = "matplotlib", marker = "extra == 'draw'", specifier = ">=3.8" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=1.2,<2" },
     { name = "pydantic" },
