@@ -78,6 +78,3 @@ attribution: >-
 state port: >-
   The small interface through which the base reads and writes the process state: the stage, the status of a record,
   the records of a type, the acting role. A pairing implements it over its own storage (PC-1).
-refusal: >-
-  A typed result of the base that says what was found, where, and what is required, and has one kind from a
-  closed set. A pairing words it; the base does not (PC-25).
