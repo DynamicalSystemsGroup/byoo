@@ -1,7 +1,5 @@
 # Board
-
 State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit of work. Updated by the PM.
-
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
 | WP0 | ACE (PM: pm agent) | dev | review | WP0-U1, WP0-U2, WP0-U3 | WP0 scope R-1 to R-11 checked and the acceptance review recorded |
@@ -37,6 +35,18 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP3-U8 | technical writer | WP3-U8 | merged | | check.py defects fixed |
 | WP3-U9 | technical writer | WP3-U9 | merged | | review gaps G-1, G-2 |
 | WP4-F1 | release engineer | WP4-F1 | merged | | skips pinned per platform; contracts check in the fast tier; reviewer ran --full (5741 passed, 26 skipped) |
-| WP2b | ACE (PM: pm agent) | dev | todo | ACE's approval in WP2b-decisions.md | scope drafted (spike: converter, D-6 evidence) |
-| WP5a | ACE (PM: pm agent) | dev | todo | ACE's approval in WP5a-decisions.md | scope drafted (process carve-out); WP5a U1 merges before any WP5b unit |
-| WP5b | ACE (PM: pm agent) | dev | todo | ACE's approval in WP5b-decisions.md; WP5a U1 | scope drafted (domain carve-out) |
+| WP2b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (01f41430); D-6 decided (iv-a) | spike units U1 to U5 merged; WP2b-review.md |
+| WP5a | ACE (PM: pm agent) | dev | active | U3 (rebased, ACE gate), U4 to U7 | process carve-out; U1, U2 merged |
+| WP5b | ACE (PM: pm agent) | dev | active | U4 (review passed, minor fixes), U7 | domain carve-out; U0, U1, U2, U3, U5, U6 merged |
+| WP5a-U1 | Python developer | WP5a-U1 | merged | | wiring, skeleton, process structures, ports |
+| WP5a-U2 | Python developer | WP5a-U2 | merged | | stage engine (ACE ran review and gate; baseline +4) |
+| WP5a-U3 | Python developer | WP5a-U3 | review | ACE's gate (rebased onto dev; baseline +2 rule) | status set and seam |
+| WP5a-U4 | Python developer | WP5a-U4 | active | | admissibility table, exemptions, always-open set |
+| WP5b-U0 | Python developer | WP5b-U0 | merged | | domain skeleton, pySHACL pin |
+| WP5b-U1 | ontology engineer | WP5b-U1 | merged | | D-1 classification and script |
+| WP5b-U2 | Python developer | WP5b-U2 | merged | | loader and tbox facade |
+| WP5b-U3 | Python developer | WP5b-U3 | merged | | registry, runner, rules as data |
+| WP5b-U4 | Python developer | WP5b-U4 | review | two minor fixes from the review | conformance adapter, 23 of 31 rules proven as shapes |
+| WP5b-U5 | Python developer | WP5b-U5 | merged | | guidance and role-voice split |
+| WP5b-U6 | systems analyst | WP5b-U6 | merged | | status-reader locator (ACE ran review and gate) |
+| WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
