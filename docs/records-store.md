@@ -145,10 +145,16 @@ pairing's export, not this module), and any query by status over those pages (no
 conflict on the page's `status:` line and a person resolves the page by hand, while the records merge and fork. Covered:
 the fork is reported (`fork`, naming both heads, whether or not the page agrees with one of them), and it is
 reported again after the page is resolved until a status change follows both heads; a page that disagrees with
-the one head after the resolution is `unrecorded-status`. Not covered: (1) detecting an unresolved conflict in the
-page (markers in the frontmatter): the base never reads a page, so what the pages port hands over decides what
-is seen; a raw marker string as the `status` is reported as an unrecorded status, a `None` is not judged, and neither
-is named as a conflict. (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
+the one head after the resolution is `unrecorded-status`. Not covered: (1) naming an unresolved conflict in the page (markers in the frontmatter) as a conflict: the base never
+reads a page, so what the pages port hands over decides what is seen, and the base names no conflict. What it does
+with a raw marker string, exactly: (i) a marker handed over as a page's `status` is reported as one `unrecorded-status`
+finding (it is the `to` of no record), and the fix that finding offers, to record that status, is refused when the
+pairing declares a status set; a `None` is not judged. (ii) Offered instead as a record's `to`, a marker is refused with its reason (found,
+where, required) wherever the pairing declares a status set (SCAT does), because it is no member of the set; a base with
+no declared set holds statuses as opaque strings and accepts it. Offered as `from`, it is refused wherever the `to` of no
+current head matches it. The base holds no policy, and declaring the set is the pairing's. Pinned by
+`tests/records/test_raw_marker_status.py` (WP5d-U10). SCAT's adapter does name a page with markers (`conflict-markers`,
+below). (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
 other; U1's `same_to` flag is not carried as data in the finding (the `found` text lists the `to` values). (3) Clock
 skew between clones changing how two concurrent renamings resolve (`(at, id)` order; U1 did not measure it).
 
@@ -358,6 +364,15 @@ Records about a contributor stay in the store; `JoinedGraph.unjoined()` lists th
 of `node-pages`), as designed. If a status query over contributors is later needed, the export grows a node
 for them in the unit that edits `rdf.py`. `scat_tools.records.node_name` is the join: an export node
 `urn:scat:<vault>:<type>/<name>` is the page `<name>`; a telling, a statement and the scheme are no page.
+
+**Names of tellings.** The structure export names each telling (one row of a narrative's edge table) by its
+content: the narrative, the edge's two ends and its type, and the ordinal among tellings of that narrative that are
+identical in those respects. The name does not depend on line numbers or on other rows, so adding a row or a
+line above a telling does not rename it, and the export is the same bytes in every process. The row's note is not
+part of the name: when two tellings of one edge in one narrative are identical but for their notes, a reorder of
+the two rows swaps which note carries which name, and renames or adds no telling (accepted by the ACE,
+`WP5d-decisions.md`, Mon 21 Dec 03:51; pinned by `tests/test_export_deterministic.py`,
+`test__export__reordering_the_two_statements_keeps_the_names_and_swaps_the_notes`).
 
 **Conflict markers.** SCAT's check already stops at a page whose frontmatter holds git conflict markers: it gives
 `SCAT-FM-PARSE` ("could not find expected ':'"), which does not say what happened. `reconcile` therefore also names
