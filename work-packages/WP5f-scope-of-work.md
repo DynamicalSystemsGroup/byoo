@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. Approved only by the recorded act below. Nothing in this package is executed before then. |
+| **Status** | APPROVED by the ACE under the mandate (`WP5f-decisions.md`), with OD1 (a), OD2 (a), OD3 (b), OD4 (a), OD5 (a), OD6 (a) and the defaults. |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP5f-scope-of-work.md` |
-| **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP5f-decisions.md`. Under the mandate in `work-packages/driver-log.md` the ACE holds this gate. An amendment to the contracts (OD6) or to `MISSION.md` (OD1, option (b)) is not the ACE's to make: it goes to the chief engineer under mission R-10 before the units that need it start. |
+| **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP5f-decisions.md`. Under the mandate in `work-packages/driver-log.md` the ACE holds this gate. An amendment to `MISSION.md` is not the ACE's to make: it goes to the chief engineer under mission R-10. Contract changes inside the mission's goals are the ACE's (precedent: WP3 C-10); OD6 was decided so (`WP5f-decisions.md`). |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5f-decisions.md`. The ACE holds this gate on its own verification (a fresh-context review in `work-packages/WP5f-review.md`); the supervisor accepts by merging the M3 milestone PR. |
 | **Precondition** | WP5a to WP5e accepted (`WP5c-decisions.md` 07:20 carries PC-26, PC-27, PC-30, PC-31, RR-23, CC-7(c) and m1 forward to this package); the M2 tidiness pass merged (`df544396`); mission amendment 1 approved (21 Dec 08:30), whose default 4 puts WP5f first in M3 "because the agentic and heavy processes both need signatures". The chief engineer's direction of 21 Dec 08:43 ("local checks over global", `MISSION-decisions.md`) is an input here and to WP6b. `baselines/scat-tools.md` as it stands on `dev` (5757 passed, 26 skipped, 5783) is the count to hold. |
 
@@ -149,7 +149,7 @@ Each unit is its own branch in its own worktree, built by one activity-specific 
 
 | Unit | Role | Size | Files (its one set) | Carries | Waits on |
 |---|---|---|---|---|---|
-| **U0** contract amendments | technical writer | S | the contract documents named in "Blast radius", per OD6 | D-6 | OD6 decided (by the chief engineer if it is an amendment) |
+| **U0** contract amendments | technical writer | S | the contract documents named in "Blast radius", per OD6 | D-6 | OD6 decided (ACE: (a)) |
 | **U1** the three shapes and their test, first | test engineer | M | `tests/mechanics/shapes/`, `tests/mechanics/test_shapes.py` (red until U2 and U3), `docs/mechanics/shapes.md` | R-5 (the test) | nothing; parallel with U0, U4, U6 |
 | **U2** the action declaration and attachments | Python developer | M | the `Action` region of `ontology.py`, `attachments.py`, `process/assembly.py`, `refusal.py` if OD6 adds a kind, SCAT's `process/instance.py` declarations, `tests/process/test_{action_declaration,attachments,rr23,attachment_reasons}.py` | R-2, R-3, R-4 | U0 for the reason rows; U1's test exists |
 | **U3** the step: trial, land, trajectory | Python developer | L | `src/byoo/step/`, the `ConcreteTool` method, `src/byoo/records/` batch module under OD3 (b), `tests/step/` | R-6 to R-10, R-12; R-5 turns green | U2; U4's `conform` focus for R-12 |
