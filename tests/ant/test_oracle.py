@@ -1,0 +1,349 @@
+"""R-5: ANT's findings agree with ant-rdf's own checks, apart from the differences the alignment names.
+
+For each worked case, the entry's findings (`ant_entry.domain.findings`: its conformed shapes through the base's
+`conform`, and its cross-reference rules through the base's runner) are compared, as multisets of (rule, record,
+tier, place), with what `ant verify` reports on the same data: pySHACL run as ant-rdf runs it over ant-rdf's
+unmodified shapes, plus ant-rdf's cross-reference check (`ant_reference`). ant-rdf's side is put in the entry's
+terms by the entry's own maps: a shape's rule is the `conform:rule` the conformed copy of the shape states, a
+severity's tier is the alignment's row for it, and a cross-reference's rule is the rule that lists its property.
+
+Every difference must be one of the allowed differences, each named by a row of the alignment table:
+
+- AD-1: a finding of a shape the entry does not carry (ant-rdf reports it).
+- AD-2: a reference to an IRI outside ant-rdf's namespace that no triple describes (the entry reports it).
+- AD-3: a reference whose value is not an IRI (the entry reports it).
+- AD-4: a reference on a subject that is no record (untyped, of a type not carried, or of two carried types), or
+  that its record's type does not declare (ant-rdf reports it).
+- AD-5: a dangling value of a waiver property (ant-rdf reports it; the waiver is not a domain record here).
+- AD-6: a reference to a subject that is no record (ant-rdf counts it as resolved; the entry reports it).
+
+Seeds show each rule fire with the oracle still equal, and each allowed difference occur. Mutants of the entry
+(a shape removed, a shape stating another rule, a cross-reference rule removed, the tiers swapped) must each
+make the oracle differ.
+"""
+
+from __future__ import annotations
+
+import csv
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import ant_entry
+import ant_reference as ref
+import pytest
+from ant_entry import domain as entry
+from rdflib import Graph, Namespace, URIRef
+from rdflib.namespace import RDF, SH
+
+from byoo.domain import CONFORM, Registry
+
+ANT = Namespace("https://w3id.org/ant#")
+ROOT = Path(__file__).resolve().parents[2]
+SNAPSHOT = Path(ant_entry.__file__).resolve().parent / "cases"
+SHAPE_FILES = tuple(
+    SNAPSHOT / "ontology" / "shapes" / f"ant-shapes-{t}.ttl" for t in ("core", "warnings")
+)
+ALIGNMENT = ROOT / "docs" / "ant" / "alignment.tsv"
+WAIVER_PROPERTIES = {ANT.waivesForTarget, ANT.waivedBy}
+
+
+def _alignment() -> list[dict[str, str]]:
+    with ALIGNMENT.open(newline="", encoding="utf-8") as handle:
+        return list(csv.DictReader(handle, delimiter="\t"))
+
+
+def _local(iri) -> str:
+    return str(iri).rsplit("#", 1)[-1].rsplit("/", 1)[-1]
+
+
+# The entry's own maps, read once from the entry as it is (a mutant changes what is run, never these).
+SHAPE_RULE = {
+    s: str(r) for s, r in entry.SHAPES.subject_objects(CONFORM.rule) if isinstance(s, URIRef)
+}
+XREF_RULE = {f: rid for rid in entry.RUN_RULES for f in entry.REGISTRY.rules[rid].fields}
+NOT_CARRIED_SHAPES = {
+    ANT[row["term"].removeprefix("ant:")]
+    for row in _alignment()
+    if row["kind"] == "shape" and row["status"] == "not carried"
+}
+SEVERITY_TIER = {
+    SH[row["term"].removeprefix("sh:")]: row["entry"].removeprefix("tier:")
+    for row in _alignment()
+    if row["kind"] == "severity"
+}
+
+
+@dataclass
+class Comparison:
+    explained: Counter = field(default_factory=Counter)  # allowed difference -> how many findings
+    unexplained: list = field(default_factory=list)  # (side, key, count)
+
+
+def _entry_side(graph, shapes, registry, tiers) -> Counter:
+    kw = {}
+    if shapes is not None:
+        kw["shapes"] = shapes
+    if registry is not None:
+        kw["registry"] = registry
+    if tiers is not None:
+        kw["severity_tiers"] = tiers
+    return Counter((f.rule, f.record, f.tier, f.place) for f in entry.findings(graph, **kw))
+
+
+def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparison:
+    out = Comparison()
+    records = {r.id: r for r in entry.records(graph)}
+    subjects = {s for s in graph.subjects() if isinstance(s, URIRef)}
+    ant: Counter = Counter()
+    for r in ref.verify(graph, SHAPE_FILES):
+        tier = SEVERITY_TIER[r.severity]
+        if r.source == ref.CROSSREF:
+            if r.path in WAIVER_PROPERTIES:
+                out.explained["AD-5"] += 1
+                continue
+            rec = records.get(r.focus)
+            if rec is None or entry.DOMAIN.record_type(rec.type).field(_local(r.path)) is None:
+                out.explained["AD-4"] += 1
+                continue
+            ant[(XREF_RULE[_local(r.path)], r.focus, tier, _local(r.path))] += 1
+            continue
+        if URIRef(r.source) in NOT_CARRIED_SHAPES:
+            out.explained["AD-1"] += 1
+            continue
+        rule = SHAPE_RULE.get(URIRef(r.source), f"(no rule for {r.source})")
+        place = _local(r.path) if isinstance(r.path, URIRef) else None
+        ant[(rule, r.focus, tier, place)] += 1
+    mine = _entry_side(graph, shapes, registry, tiers)
+    for key, n in (mine - ant).items():
+        rule, record, _, place = key
+        why: Counter = Counter()
+        if rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
+            for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
+                if not isinstance(v, URIRef):
+                    why["AD-3"] += 1
+                elif str(v) in records:
+                    continue
+                elif v in subjects:
+                    why["AD-6"] += 1
+                elif not str(v).startswith(ref.ANT_PREFIX):
+                    why["AD-2"] += 1
+        if why and why.total() == n:
+            out.explained.update(why)
+        else:
+            out.unexplained.append(("entry only", key, n))
+    for key, n in (ant - mine).items():
+        out.unexplained.append(("ant-rdf only", key, n))
+    return out
+
+
+# --- the cases ---------------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module", params=sorted(entry.CASES))
+def case(request):
+    return request.param
+
+
+def test_the_oracle_is_equal_on_each_case(case):
+    c = compare(entry.case_graph(case))
+    assert c.unexplained == [] and not c.explained, c
+
+
+def test_hotel_keys_has_three_soft_findings_and_no_hard_one():
+    found = entry.findings(entry.case_graph("hotel-keys"))
+    base = "https://w3id.org/ant/cases/hotel-keys/"
+    assert sorted((f.rule, f.record, f.tier, f.sense) for f in found) == [
+        ("ANT-PROGRAM-CARRIED", base + "program/return-keys", "tier-2", "soft"),
+        ("ANT-PROGRAM-CARRIED", base + "program/take-key", "tier-2", "soft"),
+        ("ANT-TRANSLATION-ANCHORED", base + "translation/main", "tier-2", "soft"),
+    ]
+
+
+def test_tiers_are_mapped_as_the_alignment_says():
+    assert SEVERITY_TIER == entry.SEVERITY_TIERS
+    assert SEVERITY_TIER == {SH.Violation: "tier-1", SH.Warning: "tier-2", SH.Info: "tier-3"}
+
+
+def test_every_allowed_difference_has_its_row_in_the_alignment():
+    rows = {row["term"]: row for row in _alignment() if row["kind"] == "difference"}
+    assert set(rows) == {f"AD-{n}" for n in range(1, 7)}
+    for row in rows.values():
+        assert row["status"] in ("mapped", "not carried") and row["how_or_why"].strip()
+
+
+def test_the_not_carried_shapes_are_the_waiver_shape_and_the_two_bare_shapes():
+    assert {
+        ANT.ConstraintWaiverShape,
+        ANT.BareMediatorPatternShape,
+        ANT.BareIntermediaryPatternShape,
+    } <= NOT_CARRIED_SHAPES
+    assert not NOT_CARRIED_SHAPES & set(SHAPE_RULE)
+
+
+# --- seeds: one break per rule -------------------------------------------------------------------------
+
+PREFIXES = """@prefix ant: <https://w3id.org/ant#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+"""
+HELPERS = """
+<{s}net> a ant:Network ; rdfs:label "seed network" ; dcterms:description "d" .
+<{s}act> a ant:Actant ; rdfs:label "seed actant" ; dcterms:description "d" ;
+    ant:participatesIn <{s}net> .
+"""
+FULL_CHAR = "ant:characterizes <{s}act> ; ant:withinNetwork <{s}net> ; ant:assignsRole ant:Mediator"
+MOMENT = "ant:hasMoment <{s}m> . <{s}m> a ant:Enrolment ."
+
+SEEDS = {
+    # rule id: Turtle that breaks it on the record <{s}x>
+    "ANT-NETWORK": '<{s}x> a ant:Network ; dcterms:description "d" .',
+    "ANT-ACTANT-IDENTITY": '<{s}x> a ant:Actant ; rdfs:label "a", "b" ; dcterms:description "d" .',
+    "ANT-PERSPECTIVE": '<{s}x> a ant:Perspective ; rdfs:label "p" .',
+    "ANT-TRANSLATION": '<{s}x> a ant:Translation ; rdfs:label "t" .',
+    "ANT-CHARACTERIZATION": "<{s}x> a ant:Characterization ; " + FULL_CHAR + ", ant:Intermediary .",
+    "ANT-CHAR-PRACTICE": '<{s}x> a ant:Characterization ; ant:invarianceCriterion "i" ; '
+    + FULL_CHAR
+    + " .",
+    "ANT-CHAR-INVARIANCE": "<{s}x> a ant:Characterization ; " + FULL_CHAR + " .",
+    "ANT-TRANSLATION-FRAME": "<{s}x> a ant:Translation ; " + MOMENT,
+    "ANT-ACTANT-LABEL": '<{s}x> a ant:Actant ; rdfs:label "a" .',
+    "ANT-TRANSLATION-COMPLETENESS": "<{s}x> a ant:Translation ; " + MOMENT,
+    "ANT-INSCRIPTION-SOURCE": '<{s}x> a ant:ImmutableMobile ; rdfs:label "i" .',
+    "ANT-TRANSLATION-ANCHORED": "<{s}x> a ant:Translation ; " + MOMENT,
+    "ANT-PROGRAM-CARRIED": '<{s}x> a ant:ProgramOfAction ; rdfs:label "p" .',
+    "ANT-XREF-ACTANT": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}missing> .",
+    "ANT-XREF-TRANSLATION": "<{s}x> a ant:Enrolment ; ant:authoredUnder <{s}missing> .",
+    "ANT-XREF-CHARACTERIZATION": "<{s}x> a ant:Characterization ; ant:perPractice <{s}missing> ; "
+    + FULL_CHAR
+    + " .",
+    "ANT-XREF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}missing> .",
+    "ANT-XREF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}missing> .",
+}
+
+DIFFERENCE_SEEDS = {
+    # allowed difference: Turtle that makes it occur, and no other
+    "AD-1": "<{s}w> a ant:ConstraintWaiver .",
+    "AD-2": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <https://example.org/elsewhere> .",
+    "AD-3": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    'ant:participatesIn "a network named in words" .',
+    "AD-4": "<{s}u> ant:participatesIn <{s}missing> .",
+    "AD-5": "<{s}u> ant:waivedBy <{s}nobody> .",
+    "AD-6": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    'ant:participatesIn <{s}untyped> . <{s}untyped> rdfs:label "no type" .',
+}
+
+
+def seeded(case: str, turtle: str) -> tuple[Graph, str]:
+    s = f"https://w3id.org/ant/cases/{case}/seed/"
+    g = Graph()
+    for t in entry.case_graph(case):
+        g.add(t)
+    g.parse(data=PREFIXES + (HELPERS + turtle).replace("{s}", s), format="turtle")
+    return g, s + "x"
+
+
+def test_the_helpers_of_the_seeds_are_sound(case):
+    g, _ = seeded(case, "")
+    seed = f"https://w3id.org/ant/cases/{case}/seed/"
+    assert not [f for f in entry.findings(g) if f.record.startswith(seed)]
+
+
+@pytest.mark.parametrize("rule", sorted(SEEDS))
+def test_each_rule_fires_on_its_seed_and_the_oracle_stays_equal(case, rule):
+    g, x = seeded(case, SEEDS[rule])
+    assert any(f.rule == rule and f.record == x for f in entry.findings(g)), rule
+    c = compare(g)
+    assert c.unexplained == [] and not c.explained, c
+
+
+def test_every_rule_has_a_seed():
+    assert set(SEEDS) == set(entry.REGISTRY.rules)
+
+
+@pytest.mark.parametrize("label", sorted(DIFFERENCE_SEEDS))
+def test_each_allowed_difference_occurs_on_its_seed_and_is_named(label):
+    g, _ = seeded("hotel-keys", DIFFERENCE_SEEDS[label])
+    c = compare(g)
+    assert c.unexplained == [], c
+    assert set(c.explained) == {label}, c
+
+
+def test_a_doubly_typed_subject_is_no_record_and_its_references_are_the_fourth_difference():
+    g, _ = seeded(
+        "hotel-keys",
+        '<{s}x> a ant:Actant, ant:Network ; rdfs:label "a" ; dcterms:description "d" ; '
+        "ant:participatesIn <{s}missing> .",
+    )
+    assert "https://w3id.org/ant/cases/hotel-keys/seed/x" not in {r.id for r in entry.records(g)}
+    c = compare(g)
+    assert c.unexplained == [] and set(c.explained) == {"AD-4"}, c
+
+
+def test_a_reference_a_type_does_not_declare_is_the_fourth_difference():
+    g, _ = seeded(
+        "hotel-keys",
+        '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+        "ant:hasMoment <{s}missing> .",
+    )
+    c = compare(g)
+    assert c.unexplained == [] and set(c.explained) == {"AD-4"}, c
+
+
+# --- mutants of the entry: each must make the oracle differ ------------------------------------------
+
+
+def _copy(g: Graph) -> Graph:
+    out = Graph()
+    for t in g:
+        out.add(t)
+    return out
+
+
+def _without_shape(shape: URIRef) -> Graph:
+    g = _copy(entry.SHAPES)
+
+    def drop(node):
+        for p, o in list(g.predicate_objects(node)):
+            g.remove((node, p, o))
+            if not isinstance(o, URIRef) and not any(True for _ in g.subjects(None, o)):
+                drop(o)
+
+    drop(shape)
+    return g
+
+
+@pytest.mark.parametrize("shape", sorted(SHAPE_RULE, key=str), ids=_local)
+def test_a_mutant_without_a_carried_shape_is_seen(shape):
+    g, _ = seeded("hotel-keys", SEEDS[SHAPE_RULE[shape]])
+    assert compare(g, shapes=_without_shape(shape)).unexplained
+
+
+@pytest.mark.parametrize("rule", sorted(entry.RUN_RULES))
+def test_a_mutant_without_a_cross_reference_rule_is_seen(rule):
+    g, _ = seeded("hotel-keys", SEEDS[rule])
+    rules = {k: v for k, v in entry.REGISTRY.rules.items() if k != rule}
+    assert compare(g, registry=Registry(rules, entry.REGISTRY.exceptions)).unexplained
+
+
+def test_a_mutant_with_the_tiers_swapped_is_seen():
+    swapped = {SH.Violation: "tier-2", SH.Warning: "tier-1", SH.Info: "tier-3"}
+    assert compare(entry.case_graph("hotel-keys"), tiers=swapped).unexplained
+
+
+def test_a_mutant_whose_shape_states_another_rule_is_seen():
+    g, _ = seeded("hotel-keys", SEEDS["ANT-NETWORK"])
+    shapes = _copy(entry.SHAPES)
+    shapes.set(
+        (ANT.NetworkShape, CONFORM.rule, entry.SHAPES.value(ANT.PerspectiveShape, CONFORM.rule))
+    )
+    assert compare(g, shapes=shapes).unexplained
+
+
+def test_ant_rdf_side_reads_the_unmodified_shapes():
+    for f in SHAPE_FILES:
+        g = Graph().parse(f)
+        assert CONFORM.rule not in set(g.predicates())
+        assert set(g.subjects(RDF.type, SH.NodeShape))
