@@ -2,7 +2,7 @@
 
 `BASE` is a small vault that holds every kind of record the rules read: the four layers, a contributor, a link
 page, a chain of eight narrower stakeholders (so that a cycle through them is longer than any small reach), and
-three narratives, one told by a table, one by statements and one by both prose and table. Each seed edits ONE
+two narratives told by a table (statements are written by the seeds that need them: a statement item costs the engine most of a second). Each seed edits ONE
 file of it (writes one page, or `scat.toml`) so that the rule it is named for finds something it did not find
 in the base. `data/locality_seeds.json.gz` records the base and each edit; `test_locality.py` reads that file and
 nothing else, so the break each test judges is a recorded input and not code run at test time.
@@ -75,13 +75,12 @@ KIOSK_BODY = (
         "| [[self-checkout]] | provided-by | [[booking-app]] | |"
     )
 )
-STATEMENTS_BODY = (
-    "The [[staff]] spoke of [[safe-handling|safe handling]] and the [[borrowers]] of "
-    "[[quick-checkout|a quick checkout]].\n\n## Statements\n\n"
-    "- [[staff]] holds [[safe-handling]] reinforces [[quick-checkout]] is addressed by [[self-checkout]]\n"
-    "  Said at the desk.\n"
-    "- [[borrowers]] holds [[quick-checkout]]\n"
-)
+
+
+def spoken(*items: str) -> str:
+    """A narrative told by statements: each item is one line under `Statements`."""
+    body = "The [[staff]] spoke of [[safe-handling|safe handling]].\n\n## Statements\n\n"
+    return narrative("Spoken", "", body + "".join(f"- {i}\n" for i in items))
 
 
 def build_base() -> dict[str, str]:
@@ -104,7 +103,6 @@ def build_base() -> dict[str, str]:
             "Desk day", 'attributed_to: ["[[ada-quill]]"]\n', DESK_DAY_BODY
         ),
         "narrative/kiosk-pitch.md": narrative("Kiosk pitch", "", KIOSK_BODY),
-        "narrative/spoken.md": narrative("Spoken", "", STATEMENTS_BODY),
         "link/desk-day-staff.md": (
             '---\ntype: link\nnarrative: "[[desk-day]]"\nnode: "[[staff]]"\n---\n\nNotes here.\n'
         ),
@@ -162,8 +160,8 @@ SEEDS = [
     ("SCAT-END-NOPAGE", "no-such-end", "a row end that reaches no page", sub("narrative/desk-day.md", "| [[staff]] | holds | [[safe-handling]] | |", "| [[staff]] | holds | [[no-such-concern]] | |")),
     ("SCAT-END-NOTNODE", "contributor-end", "a row end that reaches a contributor", sub("narrative/desk-day.md", "| [[staff]] | holds | [[safe-handling]] | |", "| [[staff]] | holds | [[ada-quill]] | |")),
     ("SCAT-LINK-NOTINTABLE", "linked-not-told", "a node the account links and no row tells", sub("narrative/desk-day.md", "stand.\n", "stand. The [[briefing]] helped.\n")),
-    ("SCAT-STATEMENT", "one-link", "a statement item with a single link", sub("narrative/spoken.md", "- [[borrowers]] holds [[quick-checkout]]\n", "- [[borrowers]] holds [[quick-checkout]]\n- [[staff]]\n")),
-    ("SCAT-NARRATIVE-PARTS", "second-part", "a statement that joins nothing before it", sub("narrative/spoken.md", "- [[borrowers]] holds [[quick-checkout]]\n", "- [[borrowers]] holds [[quick-checkout]]\n- [[briefing]] is provided by [[booking-app]]\n")),
+    ("SCAT-STATEMENT", "one-link", "a new narrative with a statement item of a single link", put("narrative/spoken.md", spoken("[[staff]]"))),
+    ("SCAT-NARRATIVE-PARTS", "second-part", "a new narrative whose second statement joins nothing before it", put("narrative/spoken.md", spoken("[[staff]] holds [[safe-handling]]", "[[briefing]] is provided by [[booking-app]]"))),
 ]  # fmt: skip
 
 RECORDS = "SCAT-RECORDS"  # has no shape: global, run by SCAT's function, never over a region

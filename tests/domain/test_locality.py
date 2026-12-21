@@ -159,7 +159,9 @@ def test_a_seeded_break_is_found_and_local_equals_global(seed, base):
 
     # first: the full validation finds the break (a finding of the rule that the base does not have)
     new = collections.Counter(after_findings) - collections.Counter(base_findings)
-    assert any(f.rule == rule for f in new), f"the break seeded for {rule} is not found by the whole run"
+    assert any(f.rule == rule for f in new), (
+        f"the break seeded for {rule} is not found by the whole run"
+    )
 
     # then: the checked region plus the carried findings equal the whole run, both ways
     went = check_change(REGISTRY, base_graph, after, base_findings, after_findings)
@@ -170,15 +172,17 @@ def test_a_seeded_break_is_found_and_local_equals_global(seed, base):
 
 
 def test_a_rule_declared_local_whose_break_is_missed_fails_naming_the_rule(base):
-    """The test has teeth: SCAT-BROADER declared a neighbourhood of 3 hops misses a cycle of eight, and says so."""
+    """The test has teeth: SCAT-BROADER declared a neighbourhood of 1 hop misses most of a cycle of eight, and says
+    so. (A reach of 2 would not miss it here: the vault is next to every page, so every page is two hops from every
+    other. The cycle is no shorter for that, which is why the rule is declared global.)"""
     base_graph, base_findings = base
     seed = next(s for s in DOC["seeds"] if s["variant"] == "cycle-of-eight")
     after = graph_of(broken_files(seed))
     after_findings = whole(after)
-    wrong = with_locality("SCAT-BROADER", "neighbourhood", 3)
+    wrong = with_locality("SCAT-BROADER", "neighbourhood", 1)
     went = check_change(wrong, base_graph, after, base_findings, after_findings)
     assert list(went["differs"]) == ["SCAT-BROADER"]
-    assert "SCAT-BROADER (declared neighbourhood 3)" in explain(went["differs"], wrong)
+    assert "SCAT-BROADER (declared neighbourhood 1)" in explain(went["differs"], wrong)
 
 
 def test_a_duplicate_name_is_missed_by_a_record_rule_and_found_by_the_declared_one(base):
@@ -211,7 +215,7 @@ def conform_rule():
 def test_the_region_of_a_change_to_one_page_is_a_small_part_of_the_state(base):
     """A page edit touches the page and what it owns; a record rule's region is that, a reach-1 region adds the
     records next to it (the vault, the pages it links), and a global rule runs whole."""
-    base_graph, base_findings = base
+    base_graph, _ = base
     seed = next(s for s in DOC["seeds"] if s["variant"] == "no-title")
     after = graph_of(broken_files(seed))
     region = checked_region(REGISTRY, base_graph, after)
@@ -230,12 +234,21 @@ def corpus_states() -> list[dict]:
     blobs = corpus["blobs"]
     seen, out = set(), []
     for call in corpus["calls"]:
-        key = (hashlib.sha1(json.dumps(call["files"], sort_keys=True).encode()).hexdigest(), call["as_done"])
+        key = (
+            hashlib.sha1(json.dumps(call["files"], sort_keys=True).encode()).hexdigest(),
+            call["as_done"],
+        )
         if key in seen:
             continue
         seen.add(key)
         files = {p: blobs[h] for p, h in call["files"].items()}
-        out.append({"id": key[0][:10] + (f"@{key[1]}" if key[1] else ""), "files": files, "as_done": key[1]})
+        out.append(
+            {
+                "id": key[0][:10] + (f"@{key[1]}" if key[1] else ""),
+                "files": files,
+                "as_done": key[1],
+            }
+        )
     return out
 
 
@@ -283,17 +296,14 @@ def report(results: list[dict], seconds: float) -> None:
     if not path:
         return
     Path(path).write_text(
-        json.dumps({"states": len(results), "seconds": round(seconds, 1), "results": results}, indent=1)
+        json.dumps(
+            {"states": len(results), "seconds": round(seconds, 1), "results": results}, indent=1
+        )
     )
 
 
 def assert_equal(results: list[dict]) -> None:
-    bad = [
-        (r["state"], way, d)
-        for r in results
-        for way, d in r["differs"].items()
-        if d
-    ]
+    bad = [(r["state"], way, d) for r in results for way, d in r["differs"].items() if d]
     assert not bad, "; ".join(f"state {s} ({way}): {explain(d)}" for s, way, d in bad[:5])
 
 

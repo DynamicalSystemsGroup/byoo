@@ -22,10 +22,10 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 
 from rdflib import BNode, Graph, URIRef
-from rdflib.namespace import RDF
 from rdflib.term import IdentifiedNode
 
 from byoo.domain.conform import CONFORM, conform
+from byoo.domain.neighbourhood import step
 from byoo.domain.registry import Finding, Registry, Rule
 
 
@@ -60,34 +60,6 @@ def touched_set(before: Graph, after: Graph) -> frozenset[IdentifiedNode]:
     return frozenset(s for s, _, _ in before ^ after)
 
 
-def _next(graphs: Iterable[Graph], frontier: Collection[IdentifiedNode]) -> set[IdentifiedNode]:
-    """The records one hop from the frontier, along references and edges (not type markers), either way."""
-    out: set[IdentifiedNode] = set()
-    for g in graphs:
-        for n in frontier:
-            for p, o in g.predicate_objects(n):
-                if p != RDF.type and isinstance(o, IdentifiedNode):
-                    out.add(o)
-            for s, p in g.subject_predicates(n):
-                if p != RDF.type:
-                    out.add(s)
-    return out
-
-
-def widen(
-    before: Graph, after: Graph, nodes: Iterable[IdentifiedNode], reach: int
-) -> frozenset[IdentifiedNode]:
-    """The records within `reach` hops of `nodes`, over both states."""
-    seen = set(nodes)
-    frontier = set(seen)
-    for _ in range(reach):
-        frontier = _next((before, after), frontier) - seen
-        if not frontier:
-            break
-        seen |= frontier
-    return frozenset(seen)
-
-
 def checked_region(registry: Registry, before: Graph, after: Graph) -> CheckedRegion:
     """The checked region of the change from `before` to `after`, for the rules of `registry`."""
     touched = touched_set(before, after)
@@ -99,7 +71,7 @@ def checked_region(registry: Registry, before: Graph, after: Graph) -> CheckedRe
     around[0] = frozenset(touched)
     for reach in reaches[1:]:
         for _ in range(reach - done):
-            frontier = _next((before, after), frontier) - seen
+            frontier = step((before, after), frontier) - seen
             seen |= frontier
         done = reach
         around[reach] = frozenset(seen)
@@ -113,6 +85,8 @@ def restrict_shapes(shapes: Graph, rules: Collection[str]) -> Graph:
     shapes nested in them. A shape that states no rule (a helper others refer to) is kept.
     """
     out = Graph()
+    for prefix, namespace in shapes.namespaces():  # the engine's messages are written with them
+        out.bind(prefix, namespace)
     for triple in shapes:
         out.add(triple)
     for top in list(out.subjects(CONFORM.rule, None)):
@@ -151,7 +125,12 @@ def judge_region(
         if reach is not None:
             focus = [n for n in region.around[reach] if isinstance(n, URIRef)]
         found += conform(
-            after, restrict_shapes(shapes, ids), registry=registry, tiers=tiers, focus=focus
+            after,
+            restrict_shapes(shapes, ids),
+            registry=registry,
+            tiers=tiers,
+            focus=focus,
+            reach=reach or 0,
         )
     inside = {r: frozenset(str(n) for n in nodes) for r, nodes in region.around.items()}
     for f in before_findings:

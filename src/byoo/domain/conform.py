@@ -24,11 +24,11 @@ from collections.abc import Collection, Mapping
 from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
+from byoo.domain.neighbourhood import widen
 from byoo.domain.registry import Finding, Registry
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
 
-_FOCUS_SCHEMES = ("http:", "https:", "urn:", "file:")
 _SHACL_TIERS = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
 
 
@@ -84,6 +84,7 @@ def conform(
     registry: Registry | None = None,
     tiers: Mapping[URIRef, str] | None = None,
     focus: Collection[URIRef] | None = None,
+    reach: int = 0,
 ) -> tuple[Finding, ...]:
     """Validate the records `data` against the `shapes` and return one finding for each violation.
 
@@ -91,31 +92,33 @@ def conform(
     `tiers` maps a SHACL severity to a tier of the pairing. The findings come in a fixed order (rule, record,
     place, message) so that a run can be compared with another.
 
-    `focus`, when given, limits the validation to those records (the engine's `focus_nodes`): a record the shapes
-    target is judged only if it is in `focus`, and one outside it is not judged at all. It names records by IRI,
-    so a record that is a blank node is never judged under a focus, and an IRI the engine would read as an
-    abbreviation (one whose scheme is none of http, https, urn or file) is refused. An empty `focus` judges nothing (the engine
-    would read an empty list as no limit, so it is not passed); None judges every record.
+    `focus`, when given, limits the findings to those about these records, and the engine is shown only what a
+    rule of that `reach` can read from them: the records within `reach` hops of the focus (see `neighbourhood`)
+    and what they state. A finding about a record outside the focus is not made. None judges every record; an
+    empty focus judges nothing. The engine's own `focus_nodes` is not used: it filters the records that a
+    nested shape (`sh:not`, `sh:or`, `sh:node`, `sh:qualifiedValueShape`) is evaluated on as well, so a value
+    that is a literal or a record outside the focus is never judged and the nested shape reads as satisfied.
     """
     from pyshacl import validate  # the one place the engine is named
 
-    if focus is not None and not focus:
-        return ()
-    for node in focus or ():
-        if not str(node).lower().startswith(_FOCUS_SCHEMES):
-            raise ValueError(
-                f"focus record {node} has a scheme the engine would read as an abbreviation; "
-                f"required: an IRI that starts with one of {', '.join(_FOCUS_SCHEMES)}"
-            )
+    if focus is not None:
+        if not focus:
+            return ()
+        wanted = {str(n) for n in focus}
+        shown = Graph()
+        for prefix, namespace in data.namespaces():  # the engine's messages are written with them
+            shown.bind(prefix, namespace)
+        for node in widen((data,), focus, reach):
+            for triple in data.triples((node, None, None)):
+                shown.add(triple)
+            for triple in data.triples((None, None, node)):
+                shown.add(triple)
+        found = conform(shown, shapes, registry=registry, tiers=tiers)
+        return tuple(f for f in found if f.record in wanted)
 
     tiers = {**_SHACL_TIERS, **(tiers or {})}
     _, report, text = validate(
-        data,
-        shacl_graph=shapes,
-        inference="none",
-        advanced=True,
-        allow_warnings=True,
-        focus_nodes=None if focus is None else [str(n) for n in focus],
+        data, shacl_graph=shapes, inference="none", advanced=True, allow_warnings=True
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
