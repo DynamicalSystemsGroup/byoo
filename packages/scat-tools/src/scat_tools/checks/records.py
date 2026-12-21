@@ -22,6 +22,8 @@ finding about records with no page, or about the store, is the vault's, reported
 runs the vault-wide rules. Reads only; nothing is written.
 """
 
+import shlex
+
 from byoo.records import Finding, StoreError
 from byoo.records import heads_of as _heads_of
 from byoo.records.reconcile import (
@@ -87,8 +89,18 @@ def _page_of(ctx: Ctx, finding: Finding) -> Page | None:
 
 def _command(ctx: Ctx, subcommand: str, **flags: str) -> str:
     """The words of a command of `python -m scat_tools.records`, as a sentence fragment in backticks."""
-    given = " ".join(f"--{k.replace('_', '-')} {v}" for k, v in flags.items())
-    return f"`{_MODULE} {subcommand} --vault {ctx.vault.root.as_posix()} {given}`"
+    given = " ".join(f"--{k.replace('_', '-')} {shlex.quote(v)}" for k, v in flags.items())
+    return f"`{_MODULE} {subcommand} --vault {_vault(ctx)} {given}`"
+
+
+def _vault(ctx: Ctx) -> str:
+    """The vault's directory as an absolute, shell-quoted path, so that a command runs from any directory."""
+    return shlex.quote(str(ctx.vault.root.resolve()))
+
+
+def _plain(words: list[str]) -> str:
+    """`a`, `a and b`, `a, b and c`."""
+    return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} and {words[-1]}"
 
 
 def _heads_to(ctx: Ctx, name: str) -> list[str]:
@@ -104,8 +116,22 @@ def _fix(ctx: Ctx, finding: Finding, page: Page | None) -> Fix:
     not a `scat` command, so it is told in the option's text and the option is the coder's to run."""
     name, options = finding.subject, []
     by_action = {f.action: f for f in finding.fix}
+    # records of a page that is gone, where this page has no record of its own: it may be that page, renamed
+    gone = (
+        sorted(o.subject for o in _reconciled(ctx)[0] if o.kind == ORPHAN_RECORD)
+        if finding.kind == UNRECORDED_STATUS and not finding.records
+        else []
+    )
+    for old in gone:
+        options.append(
+            FixOption(
+                "manual",
+                f"if this page is the page {old}, renamed, say so: run "
+                f"{_command(ctx, 'renaming', **{'from': old, 'to': name, 'how': 'carries'})}",
+            )
+        )
     for f in finding.fix:
-        if f.action == RESTORE_PAGE_STATUS and page is not None:
+        if f.action == RESTORE_PAGE_STATUS and page is not None and not gone:
             options.append(
                 fixes.option(
                     "exact",
@@ -121,7 +147,7 @@ def _fix(ctx: Ctx, finding: Finding, page: Page | None) -> Fix:
             options.append(
                 FixOption(
                     "manual",
-                    f"record the status the page holds: run "
+                    f"{'or ' if gone else ''}record the status the page holds: run "
                     f"{_command(ctx, 'status-change', **flags)} (the actor is the one the command finds)",
                 )
             )
@@ -168,7 +194,10 @@ def _fix(ctx: Ctx, finding: Finding, page: Page | None) -> Fix:
 
 
 def _problem(ctx: Ctx, finding: Finding, page: Page | None):
-    what = f"{finding.kind}: {finding.found}; required: {finding.required}"
+    found = finding.found
+    if finding.kind == FORK:  # the base words the statuses as a list; say them as words
+        found = f"{len(finding.records)} heads, to {_plain(_heads_to(ctx, finding.subject))}"
+    what = f"{finding.kind}: {found}; required: {finding.required}"
     if page is None:
         return ctx.problem("SCAT-RECORDS", _STORE, finding.where, what, _fix(ctx, finding, None))
     on = "status" if finding.kind == UNRECORDED_STATUS else None
@@ -206,7 +235,7 @@ def store_records(ctx: Ctx):
                     FixOption(
                         "manual",
                         "restore the altered or unreadable file of the store from version control "
-                        f"(`git checkout -- {_STORE}`), or remove the file if it is not a record of this "
+                        f"(`git -C {_vault(ctx)} checkout -- {_STORE}`), or remove the file if it is not a record of this "
                         "vault; the store is append-only, so no record is edited",
                     )
                 ),
