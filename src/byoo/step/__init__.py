@@ -31,7 +31,15 @@ from byoo.step.state import (
     TrialCopy,
     TrialPort,
 )
-from byoo.step.step import GuardSubject, Landing, Operation, Request, Step, Trial
+from byoo.step.step import (
+    GuardSubject,
+    Landing,
+    Operation,
+    Request,
+    Step,
+    StepRefusalKind,
+    Trial,
+)
 
 __all__ = [
     "COMPLETENESS_RULE",
@@ -52,6 +60,7 @@ __all__ = [
     "Request",
     "StateSpaceRefusal",
     "Step",
+    "StepRefusalKind",
     "TrajectoryEntry",
     "Trial",
     "TrialCopy",

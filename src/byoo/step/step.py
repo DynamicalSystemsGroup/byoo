@@ -15,17 +15,18 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
    for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
    signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
    trial copy is computed on the state as it now is, for this);
-3. that the state is unchanged since the trial, when one is given (a changed state is refused with cause
-   `state-changed`, never overwritten);
+3. that the state is unchanged since the trial, when one is given (a changed state is refused with the
+   step's own kind, `StepRefusalKind.STATE_CHANGED`, never overwritten);
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
 
 then it applies everything at once through the port: the state, the attachments that land (X_P) and one
 trajectory record.
 
 A stageless process (no stages declared) is asked about no stage, and its admissibility entries are
-unconditional. A request names the record it acts on in `params["record"]` (whose status admissibility and
-permissions read) and the stage or status it moves to in `params["to"]`; every parameter is handed to the
-operation. The base requires no attachment of its own; the actor travels in the request's own field.
+unconditional. A request names the records it acts on in `params["record"]` (one) and `params["records"]`
+(several): admissibility and permissions are asked at the status of every named record (MX-3), and records
+the trial touches without naming them are judged by the trial's findings (DC-16). The stage or status it
+moves to is `params["to"]`; every parameter is handed to the operation. The base requires no attachment of its own; the actor travels in the request's own field.
 """
 
 from __future__ import annotations
@@ -35,6 +36,7 @@ import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from byoo.process import (
@@ -59,6 +61,16 @@ from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
 Operation = Callable[[TrialCopy, Mapping[str, Any]], Any]
 
 STATE_CHANGED = "state-changed"
+
+
+class StepRefusalKind(StrEnum):
+    """PC-31: the base's own refusal of a landing whose state moved after its trial was made. It is not one
+    of PC-25's ten process kinds (no process rule refused it) nor DC-16's domain kind (nothing is outside X):
+    a person may well have acted on the trial, and the state changed under it."""
+
+    STATE_CHANGED = STATE_CHANGED
+
+
 NOT_THIS_TRIAL = "not-a-trial-of-this-request"
 NO_TRIAL = "no-trial"
 NOT_A_PERSON = "not-a-person"
@@ -251,10 +263,13 @@ class Step:
             return refusal
         if trial is not None and trial.version != version:
             return Refusal(
-                RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"the state changed after the trial of `{request.action}` was made",
-                where=f"action `{request.action}`",
-                required="a trial made on the state as it now is, and the second act on that trial",
+                StepRefusalKind.STATE_CHANGED,  # type: ignore[arg-type]  (the step's own kind)
+                found=(
+                    f"the state's version at land ({version[:12]}) differs from the one the trial was "
+                    f"made on ({trial.version[:12]})"
+                ),
+                where=f"action `{request.action}`" + _named_where(request.params),
+                required="a state unchanged since the trial, or a new trial",
                 cause=STATE_CHANGED,
             )
         judgement = self._judge(before, run.copy)
@@ -293,9 +308,11 @@ class Step:
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
         status = state.status_of(record) if isinstance(record, str) else None
-        got = self._admissibility.check(name, stage=stage, status=status)
-        if isinstance(got, Refusal):
-            return got
+        statuses = _named_statuses(params, state)
+        for asked in statuses:
+            got = self._admissibility.check(name, stage=stage, status=asked)
+            if isinstance(got, Refusal):
+                return got
         refusal = self._permissions.require_actor(name, request.actor)
         if refusal is not None:
             return refusal
@@ -310,9 +327,10 @@ class Step:
             if isinstance(decided, Refusal):
                 return decided
             return _Admitted(self._decider())
-        allowed = self._permissions.check(role, name, stage=stage, status=status)
-        if isinstance(allowed, Refusal):
-            return allowed
+        for asked in statuses:
+            allowed = self._permissions.check(role, name, stage=stage, status=asked)
+            if isinstance(allowed, Refusal):
+                return allowed
         if act.effect is Effect.STAGE:
             if "to" not in params:
                 raise ValueError(f"a stage move `{name}` needs the param `to`")
@@ -445,3 +463,31 @@ def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
 def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
     """A copy of the records for a guard to read: a guard writes nothing, and could not reach the state."""
     return json_copy(records)
+
+
+def _named(params: Mapping[str, Any]) -> list[str]:
+    """The records a request names: `params["record"]` and the names in `params["records"]`, in order."""
+    out: list[str] = []
+    one = params.get("record")
+    if isinstance(one, str):
+        out.append(one)
+    several = params.get("records")
+    if several is not None and not isinstance(several, str):
+        out += [n for n in several if isinstance(n, str) and n not in out]
+    return out
+
+
+def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
+    """The statuses admissibility is asked at: one per distinct status of a named record (MX-3), in order;
+    a single None when no named record has a status."""
+    out: list[Any] = []
+    for name in _named(params):
+        status = state.status_of(name)
+        if status not in out:
+            out.append(status)
+    return [s for s in out if s is not None] or [None]
+
+
+def _named_where(params: Mapping[str, Any]) -> str:
+    names = _named(params)
+    return f" on records {', '.join(f'`{n}`' for n in names)}" if names else ""
