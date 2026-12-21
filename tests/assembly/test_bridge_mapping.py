@@ -37,6 +37,9 @@ BRIDGED = {
     "exception": {"SCAT-BROADER", "SCAT-CAP", "SCAT-NARRATIVE-PARTS"},
 }
 ALL_BRIDGED = set().union(*BRIDGED.values())
+# declared as an exception from the start, not one of the 11 (WP5d-U8): its row is in the table, and the rule is
+# held to the same checks
+LATER = {"exception": {"SCAT-RECORDS"}}
 ROW = re.compile(r"^\| `(SCAT-[A-Z-]+)` \|(.*)\|\s*$")
 
 
@@ -66,7 +69,7 @@ def mapped(r: dict[str, str]) -> bool:
 
 
 def test_the_table_has_one_row_for_each_of_the_11_rules_declared_as_exceptions():
-    assert set(rows()) == ALL_BRIDGED and len(ALL_BRIDGED) == 11
+    assert set(rows()) == ALL_BRIDGED | LATER["exception"] and len(ALL_BRIDGED) == 11
 
 
 @pytest.mark.parametrize("rule", sorted(ALL_BRIDGED))

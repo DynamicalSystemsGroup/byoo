@@ -92,6 +92,34 @@ refusal: >-
   The typed answer the base gives in place of applying an action that is not admissible or whose required input is
   missing. It carries one of a closed set of kinds and says what was found, where, and what is required (PC-25).
 
+# WP5c: terms the base's coupling, tiers and assembly code (src/byoo/{coupling,tiers,assembly}/) uses. Each is the sense the code gives it (CC-n of docs/contracts/coupling-constraints.md, PC-n, DC-n).
+coupling declaration: >-
+  The data form of a coupling constraint: one law a pairing declares to bind a status of X_P to a domain constraint,
+  as a threshold, a ladder or the derived aggregate, with its reason (CC-2, CC-11).
+ladder: >-
+  A coupling declaration that gives a constraint a tier for each rung of the status set, so that its findings
+  carry a lower tier at lower statuses; it lowers a finding and never raises it past the constraint's own tier (CC-4, CC-8).
+tier set: >-
+  The ordered tiers a pairing declares, strictest first, each stating whether a finding at it blocks, can be waived
+  or is advisory only (PC-28).
+waiver: >-
+  An append-only process record that names a finding by constraint and by record or scope, with a justification, the person,
+  the time and an optional expiry, and that marks a finding of a waivable tier as waived in the report without
+  changing any record, status or other finding (PC-29, CC-10).
+ledger: >-
+  The append-only interface through which waiver records are kept (append a whole record, query by constraint or by
+  record or scope, iterate in (time, id) order, read back what was appended), with no call to edit or remove one.
+hypothetical status: >-
+  A status of the set named for one record for one evaluation, so that the laws are applied as if the record had it,
+  for that call only and with no recorded status changed (PC-19, CC-5).
+completeness rule: >-
+  A rule a pairing states as data in one of three families (reference resolution, connectivity, coverage), with types,
+  a count, a tier and a sense; the base runs it over records and reports each failing record as a finding (DC-11).
+pairing bundle: >-
+  The data a pairing hands to assembly in one value (its process ontology, domain declaration, tier set and waiver rules,
+  coupling declarations, guards, operations, derived values and reader function names), which is wider than *pairing*,
+  one process-ontology instance with one domain-ontology instance.
+
 # WP5e: terms the domain side's rules, loaders and differential tests use (docs/rule-form/, docs/domain-rules.md). Each is the sense the code or the record gives it.
 plain shape: >-
   A SHACL shape, Core or SPARQL, that pySHACL runs as it is over the records graph, with no rule form of the base's own. All 31 of SCAT's rule ids are plain shapes over the graph and the facts a loader states.

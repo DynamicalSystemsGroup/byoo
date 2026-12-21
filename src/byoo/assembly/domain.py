@@ -86,6 +86,8 @@ class Constraint:
     fields: tuple[tuple[str, str], ...] = ()
     edge_types: tuple[str, ...] = ()
     reach: tuple[str, str | None] | None = None
+    # the rule's own reason for being an exception: required (not blank) when the kind is one of `BRIDGE_EXCEPTIONS`
+    reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -300,9 +302,8 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
     for c in decl.constraints:
         where = f"constraint {c.id}"
-        if c.kind not in CONSTRAINT_KINDS and not (
-            c.kind in BRIDGE_EXCEPTIONS and not _blank(decl.exceptions.get(c.kind))
-        ):
+        accepted_exception = c.kind in BRIDGE_EXCEPTIONS and not _blank(decl.exceptions.get(c.kind))
+        if c.kind not in CONSTRAINT_KINDS and not accepted_exception:
             recorded = c.kind in decl.exceptions
             reject(
                 "RR-41",
@@ -311,6 +312,13 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 where,
                 f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind of the declared exceptions "
                 f"({', '.join(BRIDGE_EXCEPTIONS)}) recorded as an exception with its reason",
+            )
+        elif c.kind not in CONSTRAINT_KINDS and _blank(c.reason):
+            reject(
+                "RR-41",
+                f"constraint {_q(c.id)} of the exception kind {_q(c.kind)} with no reason of its own",
+                where,
+                "a reason in words for the rule, besides the reason of the kind",
             )
         if _blank(c.tier):
             reject("RR-42", f"constraint {_q(c.id)} with no tier", where, "a tier")
@@ -367,17 +375,24 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
 
 @dataclass(frozen=True)
 class RecordedException:
-    """A kind a declaration records as an exception, its reason, and the constraints of that kind."""
+    """A kind a declaration records as an exception, its reason, and the constraints of that kind, each with
+    the reason of its own (`rule_reasons`: pairs of constraint id and reason, in the order declared)."""
 
     kind: str
     reason: str
     used_by: tuple[str, ...]
+    rule_reasons: tuple[tuple[str, str], ...] = ()
 
 
 def recorded_exceptions(decl: DomainDeclaration) -> tuple[RecordedException, ...]:
-    """Each exception the declaration records, with the ids of the constraints that use it."""
+    """Each exception the declaration records, with the constraints that use it and the reason of each."""
     return tuple(
-        RecordedException(k, why, tuple(c.id for c in decl.constraints if c.kind == k))
+        RecordedException(
+            k,
+            why,
+            tuple(c.id for c in decl.constraints if c.kind == k),
+            tuple((c.id, c.reason or "") for c in decl.constraints if c.kind == k),
+        )
         for k, why in decl.exceptions.items()
     )
 

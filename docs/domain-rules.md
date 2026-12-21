@@ -12,26 +12,26 @@ The script fails if a registered id has no row, a row names an unknown id, an id
 
 <!-- counts:begin -->
 ```
-rule ids: 31 (registered functions: 27)
+rule ids: 32 (registered functions: 29)
 plain shape: 24 (SHACL Core 19, SHACL-SPARQL 5)
 plain shape with no loader dependency: 5
 of the plain shapes, a relay of a loader verdict: 1 (SCAT-MODE-CONFIG)
 judging shapes over today's graph: 23 (plain shapes 24, less the shipped relay)
 judging shapes once the loader states facts: 4
 relays (each a plain shape over a loader-verdict fact the loader states): 4 (shipped: SCAT-MODE-CONFIG; of the eight: 3)
-the 31 ids: judging over today's graph 23 + judging once the loader states facts 4 + relays 4 = 31
+the 32 ids: judging over today's graph 23 + judging once the loader states facts 4 + relays 4 + not tried 1 = 32
 no shape equals the check: 0
-engine route: shape 31 (proven equal by the differential test), function 0
-not on the engine: none
-severity: error 16, warning 4, by status 11
-status behaviour: none 19, threshold 10, ladder 1, done-only 1
-TS-1: closed as A (WP5e-decisions): every rule is a pySHACL shape over the graph and the loader's facts; no rule form of byoo's own is built
+engine route: shape 31 (proven equal by the differential test), function 1
+not on the engine: SCAT-RECORDS
+severity: error 16, warning 5, by status 11
+status behaviour: none 20, threshold 10, ladder 1, done-only 1
+TS-1: closed as A (WP5e-decisions): each of the 31 rules ported is a pySHACL shape over the graph and the loader's facts (SCAT-RECORDS, added by WP5d, is not tried); no rule form of byoo's own is built
 ```
 <!-- counts:end -->
 
 ## How a rule is classified
 
-**Plain shape** means a W3C SHACL shape that pySHACL runs as it is (TS-1, alternative A), over a graph of the records of X_D: **S** uses SHACL Core only (`sh:minCount`, `sh:in`, `sh:class`, `sh:nodeKind`, `sh:pattern`, `sh:or`, `sh:not`, `sh:qualifiedMinCount`); **Q** needs `sh:sparql` (SHACL-SPARQL: a join, an aggregate, a path). Neither needs a registered function or a rule form of our own. A rule is **F** when its shapes are plain but only once the loader states raw facts that the stand-in loader does not state (L7 to L13; WP5e-U2 tried the eight by run, `docs/rule-form/classification.md`), **V** when a variant of it is a relay: a plain shape over a loader-verdict fact the loader states (a parser's rejection; parsing YAML or TOML is the loader's work, not a rule's), and **N** when no shape equals the check (none is, by run: SCAT-NARRATIVE-PARTS was classed N by the first run and F once the loader states a page as one narrative tells it, L12). No class needs a rule form of byoo's own (WP5e-decisions, 18:15). Before WP5e-U2 the eight were classed by reading as written form (W), configuration or environment (E) and registered function (R); the run replaced those classes.
+**Plain shape** means a W3C SHACL shape that pySHACL runs as it is (TS-1, alternative A), over a graph of the records of X_D: **S** uses SHACL Core only (`sh:minCount`, `sh:in`, `sh:class`, `sh:nodeKind`, `sh:pattern`, `sh:or`, `sh:not`, `sh:qualifiedMinCount`); **Q** needs `sh:sparql` (SHACL-SPARQL: a join, an aggregate, a path). Neither needs a registered function or a rule form of our own. A rule is **F** when its shapes are plain but only once the loader states raw facts that the stand-in loader does not state (L7 to L13; WP5e-U2 tried the eight by run, `docs/rule-form/classification.md`), **V** when a variant of it is a relay: a plain shape over a loader-verdict fact the loader states (a parser's rejection; parsing YAML or TOML is the loader's work, not a rule's), and **N** when no shape equals the check (none is, by run: SCAT-NARRATIVE-PARTS was classed N by the first run and F once the loader states a page as one narrative tells it, L12). A rule is **U** when no shape was tried for it: SCAT-RECORDS (WP5d-U8, the 32nd id) judges the pages against the record store (X_P), which is no part of the graph of X_D, so it is not one of the 31 that WP5b and WP5e put on shapes and it stays on its function (route `function`); U is neither N (a shape was tried and none equals the check) nor a claim that none could. No class needs a rule form of byoo's own (WP5e-decisions, 18:15). Before WP5e-U2 the eight were classed by reading as written form (W), configuration or environment (E) and registered function (R); the run replaced those classes.
 
 The test applied to each rule is: could the rule's findings be reproduced exactly, over the graph a loader builds from the records and nothing else, by a shape (or two shapes, one per severity)? The condition is read with its guards. Cascade guards that read only records (page is typed, status is valid) stay inside the shape. A guard that reads a fact about the source text (the table is malformed, a value was written as a list of one) is a dependency, listed in the "Needs from loader" column or, where it is the whole rule, makes the rule W.
 
@@ -99,6 +99,7 @@ Column "Route" is `shape` for a rule that the shapes of `packages/scat-tools/ont
 | `SCAT-LINK-NOTINTABLE` | a node the account links is an end of a row or statement of the same narrative | by status | threshold | completeness: coverage | Q | a SHACL-AF `sh:SPARQLTarget` that selects the first account link to a node page that no row end and no statement of the narrative names (`ends.py:204-215`), by status (one shape for each severity); the shape fails every link it selects (a `sh:sparql` constraint run for every link costs a query each) | L3, L5 | `ends.py:196` | `test_end_rules.py` | shape |
 | `SCAT-STATEMENT` | each list item under `Statements` is a statement (a path of node links joined by edge-type verbs) | by status | threshold | written form | F | by run, SHACL-SPARQL once the loader states the items of the `Statements` section, their links and the words between them (L11); the seven conditions and the order the code tests them in are in the constraint, and the count of findings equals SCAT's (`rule-form/classification.md`) | L11 | `statement.py:14` | `test_statement_rule.py` | shape |
 | `SCAT-NARRATIVE-PARTS` | a narrative's statements make one connected part | warning | none | exception | F | by run, SHACL-SPARQL (`parts_scoped.shacl`, merged with the first statement of the second part as its focus so that the line is stated) equals SCAT on 8 of 8 probes, and in the differential on chains of 5, 8 and 20 hops, a branching tree, a gap, a cycle and hops of another narrative, once the loader states each end of a hop as the occurrence of a page in the narrative that tells it (L12): a path over the hops cannot then leave the narrative. A path over the pages themselves is fooled by another narrative's hop and a chain written out has no recursion (both tried). A second route, SHACL-AF rules with `iterate_rules=True`, also equals it, which the adapter's call does not pass (`rule-form/classification.md`) | L12 | `statement.py:47` | `test_statement_rule.py` | shape |
+| `SCAT-RECORDS` | in a vault that holds a record store, each page's `status` agrees with the records of its name: no status that matches no record, no records of a page that is gone, no fork in a page's history (and no conflict markers in a frontmatter, no unreadable record file) | warning | none | exception | U | not tried as a shape: the rule judges the pages against the record store (X_P: the process side's history of status changes and renamings), which is no part of the graph of the records of X_D that the loader builds, so no shape over that graph states it; it stays on its function, which runs `scat_tools.records.reconcile`. No DC-10 kind states agreement between the pages and the record store (the note of the rule in `rules.ini` is the reason of the declared exception). It judges the same at every status and says nothing in a vault with no store (WP5d: `tests/scat_records/test_check_silent_without_store.py`). Whether the store's heads, forks and renamings, stated as loader facts of the joined graph (`byoo.records` `JoinedGraph`), would make it a plain shape is not run here | - | `records.py:205` | `tests/scat_records/test_check_findings.py` | function |
 
 ## The eight, classified by run (WP5e-U2)
 
@@ -187,9 +188,9 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | SR-74 | `src/scat_tools/checks/noedges.py:121` | F11 | SCAT-NOEDGES reads the narrative's status for the steps of its fix (`around_lock`), which ask the process instance's admissibility table whether `record-edge` is refused at it | PC-4 | test_wording_follows_status |
 | SR-37 | `src/scat_tools/checks/problem.py:16` | F4 | `BY_STATUS = "by status"`: the marker of a rule whose severity follows status; the rules it marks are those with a ladder in `coupling.ini` | CC-4 | test_by_status_rules_are_the_eleven |
 | SR-38 | `src/scat_tools/checks/problem.py:24` | F4 | `SEVERITY` is derived from the declarations; a rule with a declared ladder (`coupling.LADDERED`) is marked `BY_STATUS` | CC-4 | test_by_status_rules_are_the_eleven |
-| SR-51 | `src/scat_tools/checks/run.py:43` | F9 | `_run(..., as_done=)`: the page judged as if it had the top status | CC-5 | test_as_done_substitution |
-| SR-52 | `src/scat_tools/checks/run.py:46` | F9 | `_run` hands `as_done` to the context | CC-5 | test_as_done_substitution |
-| SR-53 | `src/scat_tools/checks/run.py:97` | F9 | `check_page_at_done` runs the checks with the page as `as_done` | CC-5 | test_as_done_substitution |
+| SR-51 | `src/scat_tools/checks/run.py:44` | F9 | `_run(..., as_done=)`: the page judged as if it had the top status | CC-5 | test_as_done_substitution |
+| SR-52 | `src/scat_tools/checks/run.py:47` | F9 | `_run` hands `as_done` to the context | CC-5 | test_as_done_substitution |
+| SR-53 | `src/scat_tools/checks/run.py:98` | F9 | `check_page_at_done` runs the checks with the page as `as_done` | CC-5 | test_as_done_substitution |
 | SR-54 | `src/scat_tools/checks/statement.py:14` | F5 | SCAT-STATEMENT is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
 | SR-55 | `src/scat_tools/checks/table.py:275` | F5 | SCAT-TABLE-HEADER and SCAT-TABLE-ROW is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
 | SR-56 | `src/scat_tools/checks/table.py:290` | F5 | SCAT-TABLE-TYPE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
@@ -221,7 +222,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/linkpage.py` | 1 | 1 | - |
 | `src/scat_tools/checks/noedges.py` | 6 | 3 | docstring (1); the stub operation (85); message text (138) |
 | `src/scat_tools/checks/problem.py` | 2 | 2 | - |
-| `src/scat_tools/checks/run.py` | 8 | 3 | docstrings (5, 6, 89, 90) |
+| `src/scat_tools/checks/run.py` | 8 | 3 | docstrings (5, 6, 90, 91) |
 | `src/scat_tools/checks/statement.py` | 1 | 1 | - |
 | `src/scat_tools/checks/table.py` | 5 | 3 | docstring (3) |
 | `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (85, 103) |
@@ -238,7 +239,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 
 <!-- readers-counts:begin -->
 ```
-domain files scanned: 36, with a hit: 24
+domain files scanned: 37, with a hit: 24
 token hits: 113 (at listed reader places 41, other 72)
 reader places listed: 37
 by form: F1 1, F2 2, F4 4, F5 11, F8 1, F9 5, F11 9, F12 4

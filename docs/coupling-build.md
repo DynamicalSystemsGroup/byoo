@@ -76,9 +76,9 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-48 | F1 | `src/scat_tools/checks/rules.ini:249` | 1 | moved | CC-4 | U4 | `[ld-SCAT-END-NOTNODE]` of `coupling.ini` (warning, then error at the top status); the `status_*` keys left `rules.ini` |
 | SR-49 | F1 | `src/scat_tools/checks/rules.ini:259` | 1 | moved | CC-4 | U4 | `[ld-SCAT-LINK-NOTINTABLE]` of `coupling.ini` (warning, then error at the top status); the `status_*` keys left `rules.ini` |
 | SR-50 | F1 | `src/scat_tools/checks/rules.ini:269` | 1 | moved | CC-4 | U4 | `[ld-SCAT-STATEMENT]` of `coupling.ini` (warning, then error at the top status); the `status_*` keys left `rules.ini` |
-| SR-51 | F9 | `src/scat_tools/checks/run.py:43` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
-| SR-52 | F9 | `src/scat_tools/checks/run.py:46` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
-| SR-53 | F9 | `src/scat_tools/checks/run.py:97` | 1 | keep | CC-5 | U5 | `check_page_at_done` keeps its name and signature (R-8); its body names the page as `as_done`, which `Ctx` maps onto the hypothetical status the evaluator is handed (SR-70) |
+| SR-51 | F9 | `src/scat_tools/checks/run.py:44` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
+| SR-52 | F9 | `src/scat_tools/checks/run.py:47` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
+| SR-53 | F9 | `src/scat_tools/checks/run.py:98` | 1 | keep | CC-5 | U5 | `check_page_at_done` keeps its name and signature (R-8); its body names the page as `as_done`, which `Ctx` maps onto the hypothetical status the evaluator is handed (SR-70) |
 | SR-54 | F5 | `src/scat_tools/checks/statement.py:14` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-55 | F5 | `src/scat_tools/checks/table.py:275` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-56 | F5 | `src/scat_tools/checks/table.py:290` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
@@ -132,7 +132,7 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | O-25 | `src/scat_tools/checks/noedges.py` | 77 | 1 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-26 | `src/scat_tools/checks/noedges.py` | 128 | 1 | message text | SR-35 | left | the message of SCAT-NOEDGES at its one rung, the threshold (it says the narrative is `done` and tells no edge): not a fix text, which is what R-10 names, and the rule has no ladder to declare wording per rung of; emitted byte for byte |
 | O-27 | `src/scat_tools/checks/problem.py` | 13, 14, 22 | 4 | comments | SR-37 | moved | the comments on the marker were reworded without the status words |
-| O-28 | `src/scat_tools/checks/run.py` | 5, 6, 89, 90 | 5 | docstrings | - | keep | describe `check_page_at_done`, which stays |
+| O-28 | `src/scat_tools/checks/run.py` | 5, 6, 90, 91 | 5 | docstrings | - | keep | describe `check_page_at_done`, which stays |
 | O-29 | `src/scat_tools/checks/table.py` | 3 | 2 | docstring | - | keep | describes the rules' ladder, which the declaration keeps true |
 | O-30 | `src/scat_tools/checks/text.py` | 85, 103 | 3 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-31 | `src/scat_tools/checks/vaultwide.py` | 25 | 1 | configuration choice text | - | left | the text of a configuration choice says `done`; emitted byte for byte, and it is about the vault's attribution mode, not a coupling |
