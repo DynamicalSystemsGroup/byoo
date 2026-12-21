@@ -87,7 +87,7 @@ def test_no_blank_node_is_written(store):
     so = store.append("SignOff", over="r")
     store.append("Participation", signoff=so.id, who="a", role="author")
     first = store.append("StatusChange", subject="r", to="a")
-    store.append("StatusChange", subject="r", to="b", after=[first.id])
+    store.append("StatusChange", subject="r", to="b", from_="a", after=[first.id])
     for path in store.directory.glob("*.ttl"):
         text = path.read_text(encoding="utf-8")
         assert "_:" not in text and "[" not in text

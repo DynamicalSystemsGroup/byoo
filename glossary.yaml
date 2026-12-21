@@ -83,7 +83,7 @@ page: >-
 vault: >-
   A directory of pages with one `scat.toml`. It is the physical form of X_D for a pairing.
 store: >-
-  The Turtle file that holds the process records of one scope. It holds X_P only and is not the structure export. For SCAT, one scope is one vault.
+  The directory of per-record Turtle files that holds the process records of one scope, one file per record, plus an empty-store marker file so that a store with no records is told from no store. It holds X_P only and is not the structure export. For SCAT, one scope is one vault, and its store is `.byoo/records/` with the marker `.byoo-store` in it.
 telling: >-
   One row of a narrative's edge table: an edge as one narrative states it.
 process record: >-

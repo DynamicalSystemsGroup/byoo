@@ -28,7 +28,7 @@ from byoo.records import (
     to_turtle,
 )
 
-from .vaultkit import FilePages, make_fork, set_page_status, write_vault
+from .vaultkit import FilePages, make_fork, move, set_page_status, write_vault
 
 INITIAL = "stub"
 AT = "2030-01-01T00:00:00+00:00"
@@ -56,7 +56,7 @@ def test_a_vault_with_no_store_reports_nothing_and_says_nothing(tmp_path, capsys
 
 def test_a_page_whose_status_equals_its_heads_to_is_not_reported(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "draft", "b": "stub"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     # b has no status change and its status is the declared initial status
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
@@ -64,8 +64,8 @@ def test_a_page_whose_status_equals_its_heads_to_is_not_reported(tmp_path, store
 def test_a_page_with_no_status_is_not_judged(tmp_path, store):
     """The store holds records (so it exists) and the page has none and no `status`: nothing is required of it."""
     vault = write_vault(tmp_path / "vault", {"a": None, "b": "draft", "c": None})
-    store.status_change("b", "draft")
-    store.status_change("c", "done")  # a page with records and no status line is not judged either
+    move(store, "b", "draft")
+    move(store, "c", "done")  # a page with records and no status line is not judged either
     assert store.directory.is_dir()
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
@@ -75,7 +75,7 @@ def test_a_page_with_no_status_is_not_judged(tmp_path, store):
 
 def test_a_hand_edit_of_a_page_status_is_found(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "stub"})
-    head = store.status_change("a", "draft")
+    head = move(store, "a", "draft")
     set_page_status(vault, "a", "done")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     assert isinstance(f, Finding)
@@ -90,17 +90,17 @@ def test_a_hand_edit_of_a_page_status_is_found(tmp_path, store):
 
 def test_the_same_edit_followed_by_the_record_is_not_reported(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "stub"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     set_page_status(vault, "a", "done")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     chosen = next(x for x in f.fix if x.action == "record-status")
-    store.status_change(chosen.subject, chosen.to)
+    move(store, chosen.subject, chosen.to)
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
 def test_restoring_the_page_clears_the_finding(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "stub"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     set_page_status(vault, "a", "done")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     chosen = next(x for x in f.fix if x.action == "restore-page-status")
@@ -110,8 +110,8 @@ def test_restoring_the_page_clears_the_finding(tmp_path, store):
 
 def test_a_status_equal_to_an_older_records_to_is_not_the_heads_and_is_reported(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "draft"})
-    store.status_change("a", "draft")
-    head = store.status_change("a", "done")
+    move(store, "a", "draft")
+    head = move(store, "a", "done")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     assert (f.kind, f.subject, f.records) == ("unrecorded-status", "a", (head.id,))
     assert "draft" in f.found and "done" in f.required
@@ -121,7 +121,7 @@ def test_a_status_equal_to_an_older_records_to_is_not_the_heads_and_is_reported(
 
 def test_a_page_with_no_record_and_not_the_initial_status_is_found(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "draft", "b": "stub"})
-    store.status_change("b", "stub")
+    move(store, "b", "stub")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     assert (f.kind, f.subject, f.records) == ("unrecorded-status", "a", ())
     assert INITIAL in f.required
@@ -133,7 +133,7 @@ def test_a_page_with_no_record_and_not_the_initial_status_is_found(tmp_path, sto
 
 def test_no_declared_initial_status_means_a_page_with_no_record_is_not_reported(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "draft"})
-    store.status_change("b", "x")  # some record, so that the store is not empty
+    move(store, "b", "x")  # some record, so that the store is not empty
     assert [f for f in check(store, FilePages(vault)) if f.subject == "a"] == []
 
 
@@ -147,7 +147,7 @@ def test_the_initial_status_may_depend_on_the_page(tmp_path, store):
 
 
 def test_pages_may_be_given_as_plain_data(store):
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     assert check(store, {"a": "draft"}) == ()
     assert found_kinds(check(store, {"a": "done"})) == [("unrecorded-status", "a")]
 
@@ -157,8 +157,8 @@ def test_pages_may_be_given_as_plain_data(store):
 
 def test_a_status_change_whose_page_is_not_in_the_vault_is_found(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "draft"})
-    r1 = store.status_change("a", "draft")
-    r2 = store.status_change("gone", "draft")
+    r1 = move(store, "a", "draft")
+    r2 = move(store, "gone", "draft")
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     assert (f.kind, f.subject, f.records) == ("orphan-record", "gone", (r2.id,))
     assert f.found and f.required and f.where
@@ -168,7 +168,7 @@ def test_a_status_change_whose_page_is_not_in_the_vault_is_found(tmp_path, store
 
 def test_a_renaming_that_carries_resolves_the_old_name_to_the_new(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"new": "draft"})
-    store.status_change("old", "draft")
+    move(store, "old", "draft")
     assert found_kinds(check(store, FilePages(vault), initial=INITIAL)) == [
         ("orphan-record", "old"),
         ("unrecorded-status", "new"),
@@ -179,7 +179,7 @@ def test_a_renaming_that_carries_resolves_the_old_name_to_the_new(tmp_path, stor
 
 def test_the_rename_chain_is_followed(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"c": "draft"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     store.append("Renaming", from_="a", to="b", how=CARRIES)
     store.append("Renaming", from_="b", to="c", how=CARRIES)
     assert check(store, FilePages(vault), initial=INITIAL) == ()
@@ -190,11 +190,9 @@ def test_the_rename_chain_is_followed(tmp_path, store):
 
 def test_a_new_status_change_after_a_carrying_follows_the_old_head(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"new": "done"})
-    store.status_change("old", "draft")
+    move(store, "old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    store.status_change(
-        "new", "done"
-    )  # the store follows the old head through the renaming (WP5d-F1)
+    move(store, "new", "done")  # the store follows the old head through the renaming (WP5d-F1)
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
@@ -202,9 +200,9 @@ def test_a_status_change_of_a_clone_that_never_saw_the_renaming_is_a_fork_under_
     tmp_path, store
 ):
     vault = write_vault(tmp_path / "vault", {"new": "done"})
-    head = store.status_change("old", "draft")
+    head = move(store, "old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    store.status_change("new", "done")  # this clone: follows the old head through the renaming
+    move(store, "new", "done")  # this clone: follows the old head through the renaming
     # the other clone knows no `new`: it wrote subject `old` with the old head in `after`, which its own
     # store accepted. This store refuses that record now (the name was carried away), so the merge is
     # put in the directory as git would bring it
@@ -215,8 +213,8 @@ def test_a_status_change_of_a_clone_that_never_saw_the_renaming_is_a_fork_under_
 
 def test_a_renaming_that_retires_keeps_the_old_records_as_history(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"kept": "draft"})
-    store.status_change("kept", "draft")
-    store.status_change("absorbed", "done")
+    move(store, "kept", "draft")
+    move(store, "absorbed", "done")
     assert found_kinds(check(store, FilePages(vault), initial=INITIAL)) == [
         ("orphan-record", "absorbed")
     ]
@@ -233,7 +231,7 @@ def test_a_fork_is_found_naming_both_heads_even_if_the_page_agrees_with_one(
     tmp_path, store, make_store
 ):
     vault = write_vault(tmp_path / "vault", {"a": "done"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     make_fork(make_store, store, "a", "done", "stub")
     h = [r for r in store.records() if r["subject"] == "a" and r["to"] in ("done", "stub")]
     (f,) = check(store, FilePages(vault), initial=INITIAL)
@@ -245,16 +243,16 @@ def test_a_fork_is_found_naming_both_heads_even_if_the_page_agrees_with_one(
 
 def test_a_fork_is_cleared_by_a_status_change_that_follows_both_heads(tmp_path, store, make_store):
     vault = write_vault(tmp_path / "vault", {"a": "done"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     make_fork(make_store, store, "a", "done", "stub")
-    store.status_change("a", "done")  # follows every head
+    move(store, "a", "done", from_="done")  # follows every head; `from` names one head's `to`
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
 def test_a_rename_chain_reads_the_same_whatever_order_its_records_arrive_in(tmp_path, make_store):
     store = make_store(name="chain")
     vault = write_vault(tmp_path / "vault", {"d": "draft"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     store.append("Renaming", from_="a", to="b", how=CARRIES, at="2026-02-01T00:00:00+00:00")
     store.append("Renaming", from_="b", to="c", how=CARRIES, at="2026-02-02T00:00:00+00:00")
     store.append("Renaming", from_="c", to="d", how=CARRIES, at="2026-02-03T00:00:00+00:00")
@@ -268,7 +266,7 @@ def test_a_rename_chain_reads_the_same_whatever_order_its_records_arrive_in(tmp_
 def test_renamings_of_one_instant_resolve_by_id_in_every_arrival_order(tmp_path, make_store):
     store = make_store(name="instant")
     vault = write_vault(tmp_path / "vault", {"c": "draft"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     same = "2026-02-01T00:00:00+00:00"
     store.append("Renaming", from_="a", to="b", how=CARRIES, at=same)
     store.append("Renaming", from_="b", to="c", how=CARRIES, at=same)
@@ -286,7 +284,7 @@ def test_renamings_of_one_instant_resolve_by_id_in_every_arrival_order(tmp_path,
 def test_a_chain_that_returns_to_a_name_terminates_within_a_second(tmp_path, store):
     """No pytest-timeout here: the work runs in a daemon thread and a hang fails the test instead of the run."""
     vault = write_vault(tmp_path / "vault", {"a": "draft"})
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     for old, new in (("a", "b"), ("b", "c"), ("c", "a"), ("a", "c"), ("c", "b"), ("b", "a")):
         store.append("Renaming", from_=old, to=new, how=CARRIES)
     done: list[tuple] = []
@@ -307,10 +305,10 @@ def scenario(tmp_path, make_store):
     vault = write_vault(
         tmp_path / "vault", {"a": "done", "b": "draft", "c": "draft", "new": "draft"}
     )
-    store.status_change("a", "draft")
-    store.status_change("b", "draft")
-    store.status_change("gone", "draft")
-    store.status_change("old", "draft")
+    move(store, "a", "draft")
+    move(store, "b", "draft")
+    move(store, "gone", "draft")
+    move(store, "old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
     make_fork(make_store, store, "b", "done", "stub")
     return store, vault
