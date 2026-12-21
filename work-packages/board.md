@@ -115,5 +115,5 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U3 | Python developer | WP5f-U3 | merged | | the step: trial, land, trajectory; DC-16; STATE_CHANGED; named-record admissibility; zero skips in tests/mechanics; review PASS x3, --full green |
 | WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
 | WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
-| WP5f-U7 | test engineer | WP5f-U7 | gate | final combined --full gate with U8 running; narrow re-review running | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
-| WP5f-U8 | ontology engineer | WP5f-U8 | gate | final combined --full gate with U7 running | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
+| WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
+| WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
