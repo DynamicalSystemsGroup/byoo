@@ -1,4 +1,4 @@
-"""Check 2 of assembly: is a domain ontology, taken alone, well formed? (AX-8 to AX-14, RR-29 to RR-47, RR-79)
+"""Check 2 of assembly: is a domain ontology, taken alone, well formed? (AX-8 to AX-14, RR-29 to RR-47)
 
 The check reads a `DomainDeclaration`, a frozen in-memory value that can hold every declaration of
 DC-1 to DC-13, including malformed ones and the process declarations DC-13 forbids, so that each can be
