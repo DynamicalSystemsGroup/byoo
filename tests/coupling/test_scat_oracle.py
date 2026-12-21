@@ -291,6 +291,80 @@ def test_a_changed_threshold_changes_which_findings_exist(coupling, tmp_path, mo
         coupling.tier_at.cache_clear()
 
 
+# ---- the by-status sense comes through the coupling (ACE, U4 review)
+#
+# Before U4 the registry held `status_sense_from = hard` for each of the eleven graded rules, and `conform._sense`
+# turned it into the sense of a finding: hard at and above the threshold status, soft below it. The base now
+# holds no status law, so that sense comes from the tier the coupling grades the finding at. SCAT reads its top tier
+# as hard and the other tiers as soft (D-1, the header of `rules.ini`); the ladders sit on soft constraints, as
+# RR-68 requires, so their lower rungs are legal.
+
+
+def sense_at(coupling, evaluator, rule: str, status: str) -> str | None:
+    """The sense of a finding of `rule` on a page at `status`, as the coupling grades it; None when silent."""
+    from byoo.coupling import Finding
+
+    graded = evaluator.evaluate([Finding(rule, "page")], lambda _record: status)
+    if not graded:
+        return None
+    return "hard" if graded[0].tier == coupling.TIERS.names[0] else "soft"
+
+
+@pytest.mark.parametrize("rule", GRADED)
+def test_a_graded_rule_reads_hard_at_and_above_its_threshold_and_soft_below(coupling, rule):
+    names = coupling.STATUSES.names
+    threshold = names[-1]  # the old `status_from`, `done`, for each of the eleven
+    assert rule in coupling.LADDERED
+    for status in names:
+        got = sense_at(coupling, coupling.EVALUATOR, rule, status)
+        if names.index(status) >= names.index(threshold):
+            assert got == "hard", (rule, status)
+        elif rule == "SCAT-FIELD" and status == names[0]:
+            assert got is None, (rule, status)  # silent: no finding to read a sense from
+        else:
+            assert got == "soft", (rule, status)
+
+
+def test_a_ladder_reads_the_sense_rung_by_rung(coupling):
+    """All rungs of one ladder: SCAT-FIELD is silent, soft, then hard along stub, draft, done."""
+    got = [sense_at(coupling, coupling.EVALUATOR, "SCAT-FIELD", s) for s in coupling.STATUSES.names]
+    assert got == [None, "soft", "hard"]
+    got = [
+        sense_at(coupling, coupling.EVALUATOR, "SCAT-TABLE-ROW", s) for s in coupling.STATUSES.names
+    ]
+    assert got == ["soft", "soft", "hard"]
+
+
+def test_the_rule_that_exists_only_from_the_top_status_is_never_hard(coupling):
+    """SCAT-NOEDGES is silent below its threshold and soft (a warning) from it: it was soft in `rules.ini`."""
+    got = [
+        sense_at(coupling, coupling.EVALUATOR, ONLY_FROM_TOP, s) for s in coupling.STATUSES.names
+    ]
+    assert got == [None, None, "soft"]
+
+
+def test_the_sense_follows_a_changed_declaration(coupling):
+    """A mutant: swap the tiers of a ladder, or move the threshold, and the sense read changes."""
+    from byoo.coupling import Evaluator, Rung
+
+    names = coupling.STATUSES.names
+    swapped = [
+        replace(
+            c, ladder=(Rung(names[0], "error"), Rung(names[1], "error"), Rung(names[2], "warning"))
+        )
+        if c.constraint == "SCAT-TABLE-ROW"
+        else replace(c, threshold=names[1])
+        if c.constraint == ONLY_FROM_TOP
+        else c
+        for c in coupling.COUPLINGS
+    ]
+    mutant = Evaluator(swapped, coupling.FACTS)
+    got = [sense_at(coupling, mutant, "SCAT-TABLE-ROW", s) for s in names]
+    assert got == ["hard", "hard", "soft"]
+    got = [sense_at(coupling, mutant, ONLY_FROM_TOP, s) for s in names]
+    assert got == [None, "soft", "soft"]
+
+
 # ---- SCAT's domain files hold no copy (R-9)
 
 
