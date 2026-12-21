@@ -112,8 +112,8 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
 | WP5f-U2 | Python developer | WP5f-U2 | merged | | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only); review PASS, --full green |
 | WP5f-C1 | technical writer | WP5f-C1 | merged | | contract wording: malformed locality refused at registry load; DC-16 by kind and id |
-| WP5f-U3 | Python developer | WP5f-U3 | review | review PASS (3 rounds, final head 0706e573); gate running | the step: trial, land, trajectory; DC-16; STATE_CHANGED; named-record admissibility; zero skips in tests/mechanics |
+| WP5f-U3 | Python developer | WP5f-U3 | merged | | the step: trial, land, trajectory; DC-16; STATE_CHANGED; named-record admissibility; zero skips in tests/mechanics; review PASS x3, --full green |
 | WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
-| WP5f-C3 | technical writer | WP5f-C3 | review | merges with U3 | STATE_CHANGED under PC-31 (ACE) |
-| WP5f-U7 | test engineer | WP5f-U7 | review | fresh review running; to be amended after U8 (drop dataclasses.replace) | SCAT merge/rename equality test (15 cases + 4 mutants), WP5f-review.md, glossary block |
-| WP5f-U8 | ontology engineer | WP5f-U8 | review | fresh review running | SCAT instance: written record types for all twelve writing actions; 64-case test incl. merge/rename trials through the step (ACE, widened) |
+| WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
+| WP5f-U7 | test engineer | WP5f-U7 | gate | final combined --full gate with U8 running; narrow re-review running | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
+| WP5f-U8 | ontology engineer | WP5f-U8 | gate | final combined --full gate with U7 running | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
