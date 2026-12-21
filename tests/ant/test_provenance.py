@@ -31,10 +31,12 @@ LICENCE_FILES = {"CC0-1.0": "LICENSE-ONTOLOGY", "CC-BY-4.0": "LICENSE-DOCS"}
 LICENCE_BY_KIND = {"ontology": "CC0-1.0", "instances": "CC-BY-4.0"}
 """ant-rdf's LICENSE.md: the ontology and its shapes are CC0, the case records are CC-BY-4.0."""
 
-WAITING_CASES = ("koi",)
-"""Cases whose files wait for the chief engineer's answer (WP6-decisions.md). They must not be
-copied before the ACE says so; the test that guards this changes in the commit that copies them."""
-ALLOWED_CASES = {"hotel-keys"}
+CASES = {"hotel-keys", "koi"}
+"""The worked cases in the snapshot. koi is in by the chief engineer's answer (WP6-decisions.md: kept as
+published, not pseudonymised)."""
+EXCLUDED_CASES = ("scallops", "pi-learning")
+"""Cases of ant-rdf that WP6 does not use: they must stay out."""
+KOI_FILE_COUNT = 15
 
 
 def digest(path: Path) -> str:
@@ -131,16 +133,36 @@ def test_the_notices_are_kept() -> None:
         assert licence_file in notice
 
 
-def test_the_waiting_case_is_not_copied() -> None:
+def test_the_case_directories_are_exactly_the_worked_cases() -> None:
     cases_dir = SNAPSHOT / "instances" / "cases"
-    assert {p.name for p in cases_dir.iterdir()} == ALLOWED_CASES
+    assert {p.name for p in cases_dir.iterdir()} == CASES
     for rel in files_under(SNAPSHOT) - OWN_FILES:
-        for waiting in WAITING_CASES:
-            assert waiting not in rel.lower(), f"{rel}: a waiting case's file"
-            path = SNAPSHOT / rel
-            if path.suffix == ".ttl":
-                text = path.read_text(encoding="utf-8")
-                assert f"w3id.org/ant/cases/{waiting}/" not in text, f"{rel}: a waiting case's IRI"
+        for excluded in EXCLUDED_CASES:
+            assert excluded not in rel.lower(), f"{rel}: an excluded case's file"
+
+
+def test_koi_is_present_and_listed() -> None:
+    prefix = "instances/cases/koi/"
+    on_disk = {rel for rel in files_under(SNAPSHOT) if rel.startswith(prefix)}
+    listed = {row["path"] for row in read_rows(SNAPSHOT) if row["path"].startswith(prefix)}
+    assert len(on_disk) == KOI_FILE_COUNT
+    assert listed == on_disk
+    for row in read_rows(SNAPSHOT):
+        if row["path"].startswith(prefix):
+            assert row["licence"] == "CC-BY-4.0"
+            assert row["licence_file"] == "LICENSE-DOCS"
+
+
+def test_koi_equals_the_clone_where_it_is_present() -> None:
+    clone_koi = CLONE / "instances" / "cases" / "koi"
+    if not clone_koi.is_dir():
+        pytest.skip(f"the ant-rdf clone's koi case is absent at {clone_koi}")
+    prefix = "instances/cases/koi/"
+    rows = [row for row in read_rows(SNAPSHOT) if row["path"].startswith(prefix)]
+    in_clone = {p.relative_to(CLONE).as_posix() for p in clone_koi.rglob("*") if p.is_file()}
+    assert {row["path"] for row in rows} == in_clone, "the same files as the clone's koi directory"
+    for row in rows:
+        assert digest(CLONE / row["source_path"]) == row["sha256"], row["path"]
 
 
 def test_the_snapshot_equals_the_clone_where_it_is_present() -> None:
