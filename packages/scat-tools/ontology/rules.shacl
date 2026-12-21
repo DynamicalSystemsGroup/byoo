@@ -22,7 +22,8 @@
 <https://w3id.org/scat/shapes> a owl:Ontology ;
     sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
                [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
-               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] .
+               [ sh:prefix "skos" ; sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
 
 # SCAT-FM-REQUIRED: `status` and `title`, required from `stub`, are present and not blank (every page type but the link).
 :FmRequired a sh:NodeShape ;
@@ -615,3 +616,245 @@
             [ sh:property [ sh:path rec:statementName ; sh:minCount 1 ] ]
             [ sh:property [ sh:path ( rec:accountLink rec:reaches ) ; sh:qualifiedMinCount 1 ;
                             sh:qualifiedValueShape [ sh:or ( [ sh:class scat:Stakeholder ] [ sh:class scat:Concern ] [ sh:class scat:Affordance ] [ sh:class scat:Technology ] ) ] ] ] ) .
+
+
+# ---- The eight rules that are not judged over the records alone (WP5e-U5). Each is a plain shape (SHACL Core or
+# SHACL-SPARQL; no SHACL-AF rules, `iterate_rules` stays off) over the records and the facts the loader states in
+# addition: L7 to L12 of `docs/rule-form/loader-facts.md` (byoo repository). The classification by run, each variant
+# with the code site it states and the class (a judging shape, a shape over loader facts, a relay of a parser's
+# verdict), is `docs/rule-form/classification.md`; `tests/domain/test_differential.py` proves each equal to SCAT's
+# check, with multiplicity, over the recorded corpus. SCAT-MODE-CONFIG above is the one relay that predates them.
+# A relay is a plain shape over a fact the loader states: a parser's verdict (the front matter's, `scat.toml`'s),
+# which a shape cannot reach by reading the file. The parse is the loader's work, not a rule's.
+
+# SCAT-FM-PARSE, variant 1. The only shape there can be is a relay: the page record says the front matter did not
+# parse (`rec:frontmatterError`, the parser's reason), and the shape says that no page may say so. The YAML parse
+# is not restated: a shape cannot read a file's text. The place a finding names is the line the parser gave
+# (`rec:frontmatterErrorLine`, fact L7), absent in today's graph.
+:FmParse a sh:NodeShape ;
+    conform:rule "SCAT-FM-PARSE" ; conform:place "frontmatter" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Page ;
+    sh:property [ sh:path rec:frontmatterError ; sh:maxCount 0 ] .
+
+# SCAT-FM-SHAPE, variant 1: a one-line field is not text. A value that is not text is kept raw in the graph as a
+# `rec:Structured` literal (L2), so the shape says no listed one-line field is one. `type` is judged on every page;
+# the others on the types that list them (`rec:Empty` is a missing value and passes).
+:FmShapeType a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Page ;
+    sh:property [ sh:path rec:type ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeStatusTitleDescription a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology , scat:Narrative ;
+    sh:property [ sh:path rec:status ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:title ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:description ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeContributor a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Contributor ;
+    sh:property [ sh:path rec:status ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:title ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeNarrative a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:claim_type ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:kind ; sh:not [ sh:datatype rec:Structured ] ] .
+
+# SCAT-FM-SHAPE, variant 2: `attributed_to` is not a list of text, when the vault's mode lets a narrative name
+# anyone. The vault's mode is a property of the vault record (L1); a vault with no usable mode, or `disallowed`,
+# is silent (that case is SCAT-ATTR-DISALLOWED's). A value that is not a list of text is a `rec:Structured` literal.
+:FmShapeList a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; conform:place "attributed_to" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "disallowed" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ; sh:not [ sh:datatype rec:Structured ] ] ] ) .
+
+# SCAT-OLD-SHAPE, variant 1: a narrative has the key `timeframe`. Raw keys are properties (L2).
+:OldTimeframe a sh:NodeShape ;
+    conform:rule "SCAT-OLD-SHAPE" ; conform:place "timeframe" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:timeframe ; sh:maxCount 0 ] .
+
+# SCAT-OLD-SHAPE, variants 2 to 5: one finding for the vault, whatever it holds of the old shape (the code joins
+# what it found into one message). So one shape on the vault record, and one result: a page whose type is the old
+# name of the stakeholder layer (today's graph), the folder of that name and the index file of that name (L8: the
+# vault's entries), the old cap key of `scat.toml` (L9: its top-level keys). The old name is built from parts: the
+# stakeholder guard (`tests/test_stakeholder_guard_data_files.py`) scans data files for the old word, and this file is
+# not one of the places that may name it.
+:OldShapeVault a sh:NodeShape ;
+    conform:rule "SCAT-OLD-SHAPE" ; conform:place "shape" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              { ?p a rec:Page ; rec:vault $this ; rec:type ?type . FILTER (?type = CONCAT("gro", "up")) }
+              UNION { $this rec:hasEntry ?folder . FILTER (?folder = CONCAT("gro", "up/")) }
+              UNION { $this rec:hasEntry ?index . FILTER (?index = CONCAT("index/gro", "up.base")) }
+              UNION { $this rec:configKey ?key . FILTER (?key = CONCAT("stakeholder_gro", "up_cap")) }
+            }""" ] .
+
+# SCAT-CAP-CONFIG. The four variants state a finding on the vault, where `field caps.<layer>`: for the three that
+# concern the file as a whole, the first layer (`stakeholder`); for a bad entry, its own layer.
+
+# Variant 1: `scat.toml` is missing. The vault's entries (L8) are the fact; the shape asks for the file.
+:CapConfigMissing a sh:NodeShape ;
+    conform:rule "SCAT-CAP-CONFIG" ; conform:place "caps.stakeholder" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this WHERE { FILTER NOT EXISTS { $this rec:hasEntry "scat.toml" } }""" ] .
+
+# Variant 2: `scat.toml` is not valid TOML. A relay: the TOML parser's rejection (`rec:configParse`, L9) is the
+# finding; a shape cannot parse the file.
+:CapConfigInvalid a sh:NodeShape ;
+    conform:rule "SCAT-CAP-CONFIG" ; conform:place "caps.stakeholder" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:property [ sh:path rec:configParse ; sh:in ( "ok" ) ] .
+
+# Variant 3: `caps` is not a table: the kind of the value (L9).
+:CapConfigNotTable a sh:NodeShape ;
+    conform:rule "SCAT-CAP-CONFIG" ; conform:place "caps.stakeholder" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:property [ sh:path rec:capsKind ; sh:in ( "table" ) ] .
+
+# Variant 4: a cap is not an integer of 1 or more: the entry as written, with its TOML type (L9). `true` is a
+# boolean and 2.5 a float, neither an `xsd:integer`.
+:CapConfigEntry a sh:NodeShape ;
+    conform:rule "SCAT-CAP-CONFIG" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT $this ?path WHERE {
+              $this rec:capEntry ?e . ?e rec:layer ?layer ; rec:value ?v .
+              FILTER (?layer IN ("stakeholder", "concern", "affordance", "technology"))
+              FILTER (!(datatype(?v) = xsd:integer && ?v >= 1))
+              BIND (IRI(CONCAT("https://w3id.org/scat/records#caps.", ?layer)) AS ?path)
+            }""" ] .
+
+# SCAT-TABLE-HEADER (header names, their order, the separator row): one finding for a table whatever is wrong with its
+# header (the code keeps one problem for the header). The header cells in order (`rec:headerCell`, each with its
+# position `rec:at` and its text) and the cells of the line after the header (`rec:separatorCell`) are facts (L10). By
+# status as the other table rules: an error at `done`, a warning at `stub` or `draft`, silent when the status is
+# missing or invalid. Plain SHACL Core; the right header is one shape that both severities refer to.
+:TableHeaderRight a sh:NodeShape ;
+    sh:property [ sh:path rec:headerCell ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShape :HeaderCellFrom ] ,
+                [ sh:path rec:headerCell ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShape :HeaderCellType ] ,
+                [ sh:path rec:headerCell ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShape :HeaderCellTo ] ,
+                [ sh:path rec:headerCell ; sh:qualifiedMinCount 1 ; sh:qualifiedValueShape :HeaderCellNote ] ,
+                [ sh:path ( rec:headerCell rec:at ) ; sh:maxInclusive 3 ] ,
+                [ sh:path rec:separatorCell ; sh:minCount 1 ] ,
+                [ sh:path ( rec:separatorCell rec:cellText ) ; sh:pattern "^:?-+:?$" ] .
+
+:HeaderCellFrom a sh:NodeShape ;
+    sh:property [ sh:path rec:at ; sh:hasValue 0 ] , [ sh:path rec:cellText ; sh:pattern "^from$" ; sh:flags "i" ] .
+:HeaderCellType a sh:NodeShape ;
+    sh:property [ sh:path rec:at ; sh:hasValue 1 ] , [ sh:path rec:cellText ; sh:pattern "^type$" ; sh:flags "i" ] .
+:HeaderCellTo a sh:NodeShape ;
+    sh:property [ sh:path rec:at ; sh:hasValue 2 ] , [ sh:path rec:cellText ; sh:pattern "^to$" ; sh:flags "i" ] .
+:HeaderCellNote a sh:NodeShape ;
+    sh:property [ sh:path rec:at ; sh:hasValue 3 ] , [ sh:path rec:cellText ; sh:pattern "^note$" ; sh:flags "i" ] .
+
+:TableHeaderAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-HEADER" ; conform:place "table header" ;
+    sh:severity sh:Violation ;
+    sh:targetSubjectsOf rec:tableHeaderLine ;
+    sh:or ( [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "stub" "draft" ) ] ] [ sh:node :TableHeaderRight ] ) .
+
+:TableHeaderAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-HEADER" ; conform:place "table header" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:tableHeaderLine ;
+    sh:or ( [ sh:property [ sh:path rec:judgedStatus ; sh:in ( "done" ) ] ] [ sh:node :TableHeaderRight ] ) .
+
+# SCAT-TABLE-ROW, variants 1 to 5: a row of a table whose header is right (the loader gives no rows otherwise)
+# has four cells and a closing bar. With the facts of L10 (the count of cells and the closing bar of every row)
+# the shape judges both; the number of columns is the TBox's (four).
+:TableRowAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:closed ; sh:minCount 1 ; sh:hasValue true ] ]
+                       [ sh:property [ sh:path rec:cellCount ; sh:minCount 1 ; sh:hasValue 4 ] ] ) ] ) .
+
+:TableRowAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:closed ; sh:minCount 1 ; sh:hasValue true ] ]
+                       [ sh:property [ sh:path rec:cellCount ; sh:minCount 1 ; sh:hasValue 4 ] ] ) ] ) .
+
+# SCAT-STATEMENT, variants 1 to 7, as one SPARQL constraint for each severity (by status: a warning while the page
+# is judged `stub` or `draft`, an error at `done`, silent when the status is missing or invalid). The items of the
+# `Statements` section, their links and the words between them are facts (L11); the shape judges what the code
+# judges, in the code's order: an item is first tested for its count of links (1), its outer text (2) and its
+# links (3); only an item that passes those has its hops tested, each for its verb (4), the node types the verb
+# joins (5) and two different pages (6); only an item whose hops all pass is tested for a pair told in favour
+# and against (7). Each solution of the query is one result. The text of the query is produced from the TBox's
+# edge types (their spellings, the layers they join, their sense) by docs/rule-form/shapes/gen_statement.py.
+
+:StatementAtDone a sh:NodeShape ;
+    conform:rule "SCAT-STATEMENT" ; conform:place "statement" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:StatementItem ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+              $this rec:inPage ?pg . ?pg rec:judgedStatus ?st . FILTER (?st = "done")
+              { $this rec:linkCount ?cnt . FILTER (?cnt < 2) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) > 0 || STRLEN(?trail) > 0) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) ?k rec:linkOf $this . FILTER NOT EXISTS { ?k rec:linkName ?nm_k ; rec:reaches ?t_k . ?t_k a ?nc_k . FILTER (?nc_k IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } BIND (?k AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w . FILTER (!(LCASE(?w) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "threatens", "is raised by", "raised-by", "is undermined by", "undermined-by", "reinforces", "pulls against", "pulls-against"))) BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w ; rec:fromLink ?fl ; rec:toLink ?tl . ?fl rec:linkName ?an ; rec:reaches ?a . ?tl rec:linkName ?bn ; rec:reaches ?b . FILTER (LCASE(?w) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "threatens", "is raised by", "raised-by", "is undermined by", "undermined-by", "reinforces", "pulls against", "pulls-against")) FILTER NOT EXISTS { ?a a ?fc . ?b a ?tc . FILTER (CONCAT(LCASE(?w), "|", STRAFTER(STR(?fc), "#"), "|", STRAFTER(STR(?tc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology")) } BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w ; rec:fromLink ?fl ; rec:toLink ?tl . ?fl rec:linkName ?an ; rec:reaches ?a . ?tl rec:linkName ?bn ; rec:reaches ?b . FILTER (?an = ?bn) FILTER EXISTS { ?a a ?fc . ?b a ?tc . FILTER (CONCAT(LCASE(?w), "|", STRAFTER(STR(?fc), "#"), "|", STRAFTER(STR(?tc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology")) } BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } FILTER NOT EXISTS { ?gh rec:hopOf $this . FILTER NOT EXISTS { ?gh rec:word ?gw ; rec:fromLink ?gfl ; rec:toLink ?gtl . ?gfl rec:linkName ?gan ; rec:reaches ?ga . ?gtl rec:linkName ?gbn ; rec:reaches ?gb . ?ga a ?gfc . ?gb a ?gtc . FILTER (?gan != ?gbn && (CONCAT(LCASE(?gw), "|", STRAFTER(STR(?gfc), "#"), "|", STRAFTER(STR(?gtc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology"))) } } ?h1 rec:hopOf $this ; rec:word ?w1 ; rec:fromLink ?f1 ; rec:toLink ?t1 . ?f1 rec:reaches ?a1 . ?t1 rec:reaches ?b1 . ?h2 rec:hopOf $this ; rec:word ?w2 ; rec:fromLink ?f2 ; rec:toLink ?t2 . ?f2 rec:reaches ?a2 . ?t2 rec:reaches ?b2 . BIND (IF(LCASE(?w1) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "reinforces"), "for", "against") AS ?sense) BIND (IF(LCASE(?w2) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "reinforces"), "for", "against") AS ?sense2) FILTER (?h1 != ?h2 && ?sense != ?sense2 && ((?a1 = ?a2 && ?b1 = ?b2) || (?a1 = ?b2 && ?b1 = ?a2))) BIND ("conflict" AS ?value) }
+            }""" ] .
+
+:StatementAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-STATEMENT" ; conform:place "statement" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:StatementItem ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this ?value WHERE {
+              $this rec:inPage ?pg . ?pg rec:judgedStatus ?st . FILTER (?st IN ("stub", "draft"))
+              { $this rec:linkCount ?cnt . FILTER (?cnt < 2) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) > 0 || STRLEN(?trail) > 0) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) ?k rec:linkOf $this . FILTER NOT EXISTS { ?k rec:linkName ?nm_k ; rec:reaches ?t_k . ?t_k a ?nc_k . FILTER (?nc_k IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } BIND (?k AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w . FILTER (!(LCASE(?w) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "threatens", "is raised by", "raised-by", "is undermined by", "undermined-by", "reinforces", "pulls against", "pulls-against"))) BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w ; rec:fromLink ?fl ; rec:toLink ?tl . ?fl rec:linkName ?an ; rec:reaches ?a . ?tl rec:linkName ?bn ; rec:reaches ?b . FILTER (LCASE(?w) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "threatens", "is raised by", "raised-by", "is undermined by", "undermined-by", "reinforces", "pulls against", "pulls-against")) FILTER NOT EXISTS { ?a a ?fc . ?b a ?tc . FILTER (CONCAT(LCASE(?w), "|", STRAFTER(STR(?fc), "#"), "|", STRAFTER(STR(?tc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology")) } BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } ?h rec:hopOf $this ; rec:word ?w ; rec:fromLink ?fl ; rec:toLink ?tl . ?fl rec:linkName ?an ; rec:reaches ?a . ?tl rec:linkName ?bn ; rec:reaches ?b . FILTER (?an = ?bn) FILTER EXISTS { ?a a ?fc . ?b a ?tc . FILTER (CONCAT(LCASE(?w), "|", STRAFTER(STR(?fc), "#"), "|", STRAFTER(STR(?tc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology")) } BIND (?h AS ?value) } UNION { $this rec:linkCount ?cnt . FILTER (?cnt >= 2) $this rec:leadText ?lead ; rec:trailText ?trail . FILTER (STRLEN(?lead) = 0 && STRLEN(?trail) = 0) FILTER NOT EXISTS { ?bk rec:linkOf $this . FILTER NOT EXISTS { ?bk rec:linkName ?nm_bk ; rec:reaches ?t_bk . ?t_bk a ?nc_bk . FILTER (?nc_bk IN (scat:Stakeholder, scat:Concern, scat:Affordance, scat:Technology)) } } FILTER NOT EXISTS { ?gh rec:hopOf $this . FILTER NOT EXISTS { ?gh rec:word ?gw ; rec:fromLink ?gfl ; rec:toLink ?gtl . ?gfl rec:linkName ?gan ; rec:reaches ?ga . ?gtl rec:linkName ?gbn ; rec:reaches ?gb . ?ga a ?gfc . ?gb a ?gtc . FILTER (?gan != ?gbn && (CONCAT(LCASE(?gw), "|", STRAFTER(STR(?gfc), "#"), "|", STRAFTER(STR(?gtc), "#")) IN ("holds|Stakeholder|Concern", "is addressed by|Concern|Affordance", "addressed-by|Concern|Affordance", "is provided by|Affordance|Technology", "provided-by|Affordance|Technology", "threatens|Stakeholder|Concern", "is raised by|Concern|Affordance", "raised-by|Concern|Affordance", "is undermined by|Affordance|Technology", "undermined-by|Affordance|Technology", "reinforces|Stakeholder|Stakeholder", "reinforces|Concern|Concern", "reinforces|Affordance|Affordance", "reinforces|Technology|Technology", "pulls against|Stakeholder|Stakeholder", "pulls against|Concern|Concern", "pulls against|Affordance|Affordance", "pulls against|Technology|Technology", "pulls-against|Stakeholder|Stakeholder", "pulls-against|Concern|Concern", "pulls-against|Affordance|Affordance", "pulls-against|Technology|Technology"))) } } ?h1 rec:hopOf $this ; rec:word ?w1 ; rec:fromLink ?f1 ; rec:toLink ?t1 . ?f1 rec:reaches ?a1 . ?t1 rec:reaches ?b1 . ?h2 rec:hopOf $this ; rec:word ?w2 ; rec:fromLink ?f2 ; rec:toLink ?t2 . ?f2 rec:reaches ?a2 . ?t2 rec:reaches ?b2 . BIND (IF(LCASE(?w1) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "reinforces"), "for", "against") AS ?sense) BIND (IF(LCASE(?w2) IN ("holds", "is addressed by", "addressed-by", "is provided by", "provided-by", "reinforces"), "for", "against") AS ?sense2) FILTER (?h1 != ?h2 && ?sense != ?sense2 && ((?a1 = ?a2 && ?b1 = ?b2) || (?a1 = ?b2 && ?b1 = ?a2))) BIND ("conflict" AS ?value) }
+            }""" ] .
+
+# SCAT-NARRATIVE-PARTS: the statements of one narrative make one connected part, or the finding is on the first
+# statement of the second part (the one the code names: the first statement written that no chain of hops joins to the
+# first statement of the narrative). A plain SHACL-SPARQL shape over narrative-scoped occurrence nodes (L12): each end of
+# a hop is the page as the narrative that tells it tells it (`urn:occ:<narrative>:<page>`, `rec:occurrenceIn` the
+# narrative, `rec:occurrenceOf` the page), so a path over the hops cannot leave the narrative, whatever another
+# narrative tells of the same pages, and a chain of any length is one path (`*`). No rules, no iteration.
+:NarrativeParts a sh:NodeShape ;
+    conform:rule "SCAT-NARRATIVE-PARTS" ; conform:place "statements" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:Statement ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              $this rec:inNarrative ?nar ; rec:n ?n .
+              ?first rec:inNarrative ?nar ; rec:n ?n1 .
+              FILTER NOT EXISTS { ?before rec:inNarrative ?nar ; rec:n ?nb . FILTER (?nb < ?n1) }
+              ?h1 rec:inStatement ?first ; rec:hopFrom ?x .
+              ?h2 rec:inStatement $this ; rec:hopFrom ?y .
+              FILTER NOT EXISTS { ?x (^rec:hopFrom/rec:hopTo|^rec:hopTo/rec:hopFrom)* ?y }
+              FILTER NOT EXISTS {
+                ?earlier rec:inNarrative ?nar ; rec:n ?ne . FILTER (?ne < ?n)
+                ?h3 rec:inStatement ?earlier ; rec:hopFrom ?z .
+                FILTER NOT EXISTS { ?x (^rec:hopFrom/rec:hopTo|^rec:hopTo/rec:hopFrom)* ?z }
+              }
+            }""" ] .

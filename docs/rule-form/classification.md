@@ -1,6 +1,6 @@
 # The eight rules, classified by run (WP5e-U2, scope R-2)
 
-WP5b classed eight of SCAT's 31 rule ids as not plain shapes **by reading**; its review says "none was tried as a shape". This record tries each of the eight, variant by variant, as a shape run by the conformance adapter (`byoo.domain.conform`, pySHACL as it is) over a records graph, and compares what the shape finds with what SCAT's check functions find. Nothing here is merged into `packages/scat-tools/ontology/rules.shacl`, and nothing under `packages/scat-tools/` or `src/` is written.
+WP5b classed eight of SCAT's 31 rule ids as not plain shapes **by reading**; its review says "none was tried as a shape". This record tries each of the eight, variant by variant, as a shape run by the conformance adapter (`byoo.domain.conform`, pySHACL as it is) over a records graph, and compares what the shape finds with what SCAT's check functions find. The scratch shapes here are this record's; they are not in `packages/scat-tools/ontology/rules.shacl` (WP5e-U5 merged the eight shapes there, see "After the run" at the end), and this run writes nothing under `packages/scat-tools/` or `src/`.
 
 ```
 uv run python docs/rule-form/classify.py            # runs everything, prints the table, checks this file (exit 0 or 1)
@@ -168,3 +168,11 @@ The 26 variants that are not relays cost the loader six new fact families (L7 to
 4. **The line of SCAT-NARRATIVE-PARTS** is not compared (see above); the statement of its place (a fact the loader would state, or a shape over the statements' lines) is left to U5.
 5. **Per-focus parse cost** of the statement shape (about 3 s a vault) is pySHACL 0.40.2's, for U5.
 6. **Sites in `vault.py`.** For SCAT-FM-PARSE and SCAT-CAP-CONFIG the variant's site is the line of the loader that reads the file (`vault.py`), because the check function only relays what the loader read; the emitting line in `checks/` holds the id. Both are checked for the moved line.
+
+## After the run: the eight as merged (WP5e-U5)
+
+U5 merged a shape for each variant into `packages/scat-tools/ontology/rules.shacl` and proved them equal to SCAT's checks, with multiplicity, by `tests/domain/test_differential.py` (the recorded corpus in the `--full` tier, a generated probe corpus in the fast tier). The scratch shapes here are the record of the run; the merged ones differ from them in three places, each for a reason found by running them over the corpus:
+
+1. **SCAT-NARRATIVE-PARTS** takes the first statement of the second part as its focus node (a `rec:Statement`), not the narrative: the differential compares the line SCAT names (the first statement written that no chain of hops joins to the first statement of the narrative), so the shape has to say which statement. `parts_scoped.shacl` found the narrative; the merged shape finds the statement, over the same occurrence nodes (L12, `urn:occ:<narrative>:<page>`). Chains of 5, 8 and 20 hops, a branching tree, a gap, a cycle and hops told by another narrative are covered by the probe corpus.
+2. **SCAT-TABLE-HEADER** is SHACL Core in the merged form, not SHACL-SPARQL: over the whole corpus the SPARQL form (`table.shacl`) cost about seven times the other eight rules together (pySHACL parses and evaluates the query for each page with a table, once for each severity); the Core form reads the same facts (L10, now with `rec:headerCell` and `rec:separatorCell` from the page to its cells) and is equal. The class in the table above is the scratch shape's.
+3. **The occurrence node's name** is `urn:occ:<ns><narrative>:<page>` (percent-encoded paths; `<ns>` keeps the vaults of one graph apart), where the scratch graph used `urn:scat:occ:<narrative>|<page>`.

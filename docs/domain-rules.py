@@ -238,8 +238,8 @@ def check(rows, sev, emitters) -> list[str]:
             out.append(f"{i}: route `{r['route']}` is not one of {sorted(ROUTES)}")
         elif (r["route"] == "shape") != (i in stated):
             out.append(f"{i}: route `{r['route']}` disagrees with the shapes file ({SHAPES.name})")
-        elif r["route"] == "shape" and r["cls"] not in PLAIN:
-            out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which is not plain")
+        elif r["route"] == "shape" and r["cls"] not in PLAIN | WITH_FACTS | RELAYS:
+            out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which no shape equals")
         if not set(r["loader"].replace(" ", "").split(",")) <= LOADER:
             out.append(f"{i}: loader code `{r['loader']}` is not one the document defines")
         if len(r["why"]) < 20 or len(r["tests"]) < 10:
@@ -327,7 +327,7 @@ def counts(rows, emitters) -> str:
         ),
         f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
-        "not on the engine: " + ", ".join(stay),
+        "not on the engine: " + (", ".join(stay) or "none"),
         "severity: error {}, warning {}, by status {}".format(
             sev["error"], sev["warning"], sev["by status"]
         ),

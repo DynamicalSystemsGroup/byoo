@@ -22,7 +22,7 @@ outcomes:
 
 It fails (exit 1, one line each) when: a cited code line has moved (it does not hold the rule id or the marker); a
 variant has no probe, no shape, or no outcome; the class a variant has by run disagrees with its declared share
-of judging (`judged` of `total`); a scratch shape appears in `packages/scat-tools/ontology/rules.shacl`; or the
+of judging (`judged` of `total`); a scratch mark (`x:variant`, `x:relay`) appears in `packages/scat-tools/ontology/rules.shacl`, or it does not state one of the eight (WP5e-U5 merged them); or the
 table or counts of `classification.md` differ from the ones computed here.
 """
 
@@ -374,8 +374,8 @@ def check_sites() -> list[str]:
         if name in shipped:
             out.append(f"a scratch shape is in rules.shacl ({name})")
     for rule in {v.rule for v in VARIANTS}:
-        if f'conform:rule "{rule}"' in shipped:
-            out.append(f"rules.shacl states {rule}: the scratch shapes are not to be merged")
+        if f'conform:rule "{rule}"' not in shipped:
+            out.append(f"rules.shacl does not state {rule}: WP5e-U5 merged the eight")
     return out
 
 
