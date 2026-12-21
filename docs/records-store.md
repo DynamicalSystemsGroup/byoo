@@ -86,12 +86,18 @@ records as its own history (not an orphan) and the surviving name reads only its
 `heads_of(records, name)` is the head of a name with renamings resolved: it is what `after` of a new status
 change under the new name must list; a change that lists none forks with the old head, and is reported so.
 
-**Known gap in the core, for WP5d-U6.** `RecordStore.status_change` takes heads of the exact subject, and the
-store's append check refuses an `after` that names a change under another name. So after a `carries` renaming
-the store cannot append a change under the new name that follows the old head. The append needs
-`heads_of` and a check that follows renamings (`reconcile` takes `RecordStore` for typing only, so `store` may
-import it without a cycle). The reconciliation and the reader already handle the resulting history; the tests
-write that record as the store would.
+**A status change under a renamed name (WP5d-F1).** The store reads a subject's history through the `carries`
+renamings, with `reconcile.heads_of` and `reconcile.Names` (no second implementation). `RecordStore.status_change`
+takes the heads of the subject's resolved name, so after `a` to `b` to `c` a change under `c` lists the head of
+`a`'s history in `after`, and its `from` is that head's `to`. The append check accepts an `after` that names a
+change under any earlier name in the chain, and still refuses an `after` that omits a head, or names a record
+that is no status change of the subject. A name a `carries` renaming left (here `a` and `b`) takes no further
+status change: the store refuses it with `Refused` whose `cause` is `SUBJECT_CARRIED_AWAY`
+(`"subject-carried-away"`) and whose `detail` is `{"subject": <name>, "carried_to": <name that carries it>}`; it
+writes nothing. The refusal has no PC-25 `kind` (it is a record-level refusal). A `retires` renaming changes
+none of this: the retired name keeps its own history and may take status changes under it, and the surviving
+name reads only its own. A fork stays a fork: two changes that follow the same head (two clones) are reported
+until one change follows every head, and `status_change` under the fork's name does that.
 
 **The status reader (`port`).** `RecordStatusReader.read_status(subject)` is the `to` of the head, or the
 declared fallback; `read_status_marked` returns `StatusRead(status, "record" | "fallback")`, because the

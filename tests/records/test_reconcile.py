@@ -181,13 +181,11 @@ def test_a_chain_that_returns_to_a_name_terminates(tmp_path, store):
 
 def test_a_new_status_change_after_a_carrying_follows_the_old_head(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"new": "done"})
-    old = store.status_change("old", "draft")
+    store.status_change("old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    # the store refuses an `after` that names a change under another name (a gap in the core, see the
-    # unit report), so the record a pairing's command would write is put in the store's directory as the
-    # store would write it
-    raw = Record("StatusChange", {"subject": "new", "to": "done", "after": (old.id,), "at": AT})
-    (store.directory / f"{raw.id}.ttl").write_text(to_turtle(raw), encoding="utf-8")
+    store.status_change(
+        "new", "done"
+    )  # the store follows the old head through the renaming (WP5d-F1)
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
@@ -195,7 +193,10 @@ def test_a_status_change_under_the_new_name_that_ignores_the_old_head_is_a_fork(
     vault = write_vault(tmp_path / "vault", {"new": "done"})
     store.status_change("old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    store.append("StatusChange", subject="new", to="done")
+    # the store no longer writes this (it refuses an `after` that omits the old head, WP5d-F1), so the
+    # record a stale clone would write is put in the store's directory as the store would write it
+    raw = Record("StatusChange", {"subject": "new", "to": "done", "at": AT})
+    (store.directory / f"{raw.id}.ttl").write_text(to_turtle(raw), encoding="utf-8")
     assert found_kinds(check(store, FilePages(vault), initial=INITIAL)) == [("fork", "new")]
 
 

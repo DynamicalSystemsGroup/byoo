@@ -18,7 +18,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from byoo.process import Attribution, Refusal, RefusalKind
-from byoo.records import history
 from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, system_clock
 from byoo.records.kinds import (
     ID_PATTERN,
@@ -29,9 +28,13 @@ from byoo.records.kinds import (
     StoreError,
     build,
 )
+from byoo.records.reconcile import Names, heads_of
 from byoo.records.serialize import from_turtle, to_turtle
 
 SUFFIX = ".ttl"
+
+SUBJECT_CARRIED_AWAY = "subject-carried-away"
+"""`Refused.cause` of a status change under a name a `carries` renaming left (`detail` names the new name)."""
 
 
 def default_directory(scope_root: Path | str) -> Path:
@@ -124,9 +127,11 @@ class RecordStore:
     ) -> Record:
         """Append a status change of `subject` that follows every head of its history (so it never forks).
 
-        `from` is the `to` of the one head unless given; there is none for a first change or a fork.
+        The history is read through the `carries` renamings (as `reconcile.heads_of` reads it): a change under
+        the new name follows the old name's head. `from` is the `to` of the one head unless given; there is
+        none for a first change or a fork. A name a `carries` renaming left is refused (`SUBJECT_CARRIED_AWAY`).
         """
-        h = history.heads(self.records(), subject)
+        h = heads_of(self.records(), subject)
         if from_ is None and len(h) == 1:
             from_ = str(h[0]["to"])
         return self.append(
@@ -203,13 +208,25 @@ class RecordStore:
                 f"one of {', '.join(sorted(allowed))}",
             )
         records = tuple(held.values()) if held is not None else self.records()
-        current = history.heads(records, subject)
+        names = Names(records)
+        carried_to = names.resolve(subject)
+        if carried_to != subject:
+            raise Refused(
+                f"a status change under {subject}, a name the renaming to {carried_to} carried away",
+                f"StatusChange field `subject` of {subject}",
+                f"the name that carries the history, {carried_to}",
+                cause=SUBJECT_CARRIED_AWAY,
+                detail={"subject": subject, "carried_to": carried_to},
+            )
+        current = heads_of(records, subject, names)
         after = set(record.get("after", ()))
+        by_id = {r.id: r for r in records}
         wrong = [
             i
             for i in after
-            if next((r for r in records if r.id == i), None) is None
-            or next(r for r in records if r.id == i)["subject"] != subject
+            if i not in by_id
+            or by_id[i].kind != "StatusChange"
+            or names.resolve(str(by_id[i]["subject"])) != subject
         ]
         if wrong:
             raise Refused(

@@ -8,14 +8,16 @@ its meaning: the old name keeps its own history and the new name reads its own.
 
 from __future__ import annotations
 
+import itertools
+
 import pytest
 
 from byoo.records import (
     CARRIES,
     RETIRES,
-    Refused,
     RecordsStatePort,
     RecordStatusReader,
+    Refused,
     reconcile_records,
 )
 from byoo.records.reconcile import heads_of
@@ -102,7 +104,7 @@ def test_a_chain_where_each_name_took_a_change_ends_in_one_head(store):
         store.append("Renaming", from_=old, to=new, how=CARRIES)
         ids.append(store.status_change(new, f"s{i}").id)
     assert heads_by_hand(store, "d") == [ids[-1]]
-    for earlier, later in zip(ids, ids[1:], strict=False):
+    for earlier, later in itertools.pairwise(ids):
         assert earlier in store.get(later)["after"]
 
 
