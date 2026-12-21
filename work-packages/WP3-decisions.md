@@ -1,0 +1,11 @@
+# WP3: decisions log
+
+Records typed by the agent. Under the chief engineer's mandate of 2026-12-20 ("ACE holds them", `MISSION-decisions.md`) the ACE holds this package's scope and acceptance gates; each call is also listed in `driver-log.md`.
+
+| When (New York) | Item | Decision | Effect on the scope |
+|---|---|---|---|
+| Sun 20 Dec 2026, 08:15 | Scope approval (ACE, under the mandate) | Approved as drafted (a718d77). The 10 defaults approved as one item, including the framing of the G-7 spike as a finding about ant-rdf's practice at d71b34e (the ANT process ontology is WP6's) and input 5 covered with input 3 | approved; execute in parallel with WP2 and WP4 |
+| Sun 20 Dec 2026, 10:22 | Calls C-1 to C-16 (ACE dispositions) | The recommended default of each, as written in `WP3-review.md` and `docs/contracts/traceability.md` ("Flagged"), is taken, as one item. Among them: C-1, a hard constraint carries only a blocking, non-waivable tier, so SCAT's status-following constraints are declared soft and the `done` refusal is a transition guard that reads them (behaviour preserved); C-3, the base owns reading and moving the stage; C-5 and C-9, RR-3 applies only when a transition is declared, RR-11 and BI-12 are withdrawn, and "detect never moves state" is a WP5 test; C-6 and C-7, a plan-mode run is not a trajectory step, and a tenth refusal kind covers a trial copy outside X | contracts as amended by the defaults |
+| Sun 20 Dec 2026, 10:22 | C-10: amendment candidates AC-1, 2, 3, 6, 7, 8, 9 (ACE dispositions) | Each is within the mission as written: mission G2 and the non-goal say the contracts are "as expressive as SCAT and ANT require", which is what these add. AC-7 is read with mission R-2: the base enforces declared permissions; a pairing may also export them for a harness. `MISSION.md` is unchanged; nothing goes to the chief engineer | none |
+| Sun 20 Dec 2026, 10:22 | G-3 to G-5 and the R-10/R-12 re-check after U9 | `docs/contracts/check.py` rc 0 at a1469a3a (run by the ACE), including R-10 and R-12; G-5 (the R-15 name rule catches stage words only in code spans): accept, since mission R-1's own script in WP5 checks the base's code | none |
+| Sun 20 Dec 2026, 10:22 | Acceptance (ACE, under the mandate) | Accepted at a1469a3a | accepted |

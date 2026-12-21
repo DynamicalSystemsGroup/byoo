@@ -3,7 +3,12 @@ name = "byoo"
 version = "0.0.0"
 description = "Abstract base for ontology-governed models."
 requires-python = ">=3.12"
-dependencies = []
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+    "pyshacl==0.40.2",
+    "rdflib>=7.6,<8",
+]
 
 [dependency-groups]
 dev = [
@@ -15,6 +20,9 @@ dev = [
 requires = ["uv_build>=0.9.18,<0.10"]
 build-backend = "uv_build"
 
+[tool.uv.workspace]
+members = ["packages/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
@@ -23,4 +31,6 @@ line-length = 100
 target-version = "py312"
 # notes/ holds input material (e.g. notes/inputs/trade_study_scoring.py), not project code; it is not
 # linted. Accepted by the reviewer.
-extend-exclude = ["notes"]
+# packages/scat-tools is imported unchanged (WP4) and is linted under its own configuration by
+# scripts/check.sh --full.
+extend-exclude = ["notes", "packages/scat-tools"]

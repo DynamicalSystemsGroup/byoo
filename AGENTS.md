@@ -4,7 +4,7 @@ Method and author: Michael Zargham (`mzargham`), who is the accountable supervis
 
 ## What this repository is for
 
-It holds an abstract base for ontology-governed models: a generalised dynamical system whose **domain ontology** characterises the state space and whose **process ontology** characterises the admissible actions. The base holds the mechanism and no policy. A concrete tool is the base equipped with one instance of each. The base is derived from SCAT (`DynamicalSystemsGroup/scat-tools`, branch `dev`). SCAT and ANT (`mzargham/ant-rdf`) are the two test pairings. Terms are defined in `glossary.yaml`.
+It holds an abstract base for ontology-governed models: a generalised dynamical system whose **domain ontology** characterises the state space and whose **process ontology** characterises the admissible actions. The base holds the mechanism and no policy. A concrete tool is the base equipped with one instance of each. The base is derived from SCAT (`DynamicalSystemsGroup/scat-tools`, branch `dev`). Two registries test it (mission amendment 1): process ontologies (agentic, heavy human as in SCAT, light as in ANT `mzargham/ant-rdf`) and domain ontologies (SCAT, ANT, and the glossary knowledge complex in `glossary-complex`, read only). Terms are defined in `glossary.yaml`.
 
 ## Process
 
@@ -19,6 +19,10 @@ It holds an abstract base for ontology-governed models: a generalised dynamical 
 ## Branching
 
 `dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`.
+
+## The imported SCAT code
+
+`packages/scat-tools/` is scat-tools at `ae1ba7d`, brought in by WP4. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept because its tests read them. They are not instructions for byoo's agents.
 
 ## Tooling
 

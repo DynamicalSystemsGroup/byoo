@@ -55,6 +55,8 @@ Report:     commit, every check's pasted output, everything flagged and not fixe
 
 Test-driven: an implementer's report shows the new test failing before the change and passing after it (both outputs pasted). A report without the red run is pushed back.
 
+**A pipeline, not waves.** Dispatch every agent with `run_in_background: true` and act on each report as it arrives. A unit is reviewed, merged and pushed as soon as it passes, without waiting for other units. A unit is dispatched as soon as its dependencies clear. Keep roughly 4 to 8 agents working across the packages in flight, within disjoint blast zones. Never block your own turn on one agent.
+
 Every unit is checked by a separate fresh reviewer who runs the checks and the thing itself. Reading the code is not a
 review.
 

@@ -1,0 +1,360 @@
+"""Record kinds, their fields, the record and its id, and the pairing's declaration.
+
+A record is a kind and a set of named fields. A kind is a `KindSpec` in a `KindRegistry`; the five kinds of
+the base are in `KINDS`, and a pairing may add its own. A subject, a constraint, a status and a role are
+opaque strings here: which statuses a subject may take and whether an actor is required are supplied by the
+pairing in a `Declaration` (PC-4, PC-23), never held by the base.
+
+Common fields, on every record: `at` (an instant in UTC to the second), `by` (the actor), `via` (where the
+actor name came from), `role` (the actor's role, except on a kind that has a `role` of its own), `note`.
+The id of a record is derived from every one of its fields, the actor and the time among them, so a
+byte-identical record made in two clones is one record and the same content at another time is another.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Any
+
+from byoo.process import Attribution, Refusal, RefusalKind
+
+CARRIES = "carries"
+"""A renaming whose new name continues the history of the old one."""
+RETIRES = "retires"
+"""A renaming that retires the old name: its records stay as history and the new name reads its own."""
+
+ID_PATTERN = re.compile(r"[0-9a-f]{32}")
+_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+_FORBIDDEN_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
+
+Value = str | tuple[str, ...]
+
+
+class Refused(Exception):
+    """A refusal in the found, where, required form of PC-25.
+
+    `kind` is set when the refusal is one of the closed set of PC-25 (a required actor missing, or a refusal
+    a hook supplied); a record-level refusal (a malformed field) has none, as the scope's defaults say.
+    """
+
+    def __init__(
+        self,
+        found: str,
+        where: str,
+        required: str,
+        kind: RefusalKind | None = None,
+        cause: str | None = None,
+        detail: Any = None,
+    ):
+        super().__init__(f"found: {found}; where: {where}; required: {required}")
+        self.found, self.where, self.required = found, where, required
+        self.kind, self.cause, self.detail = kind, cause, detail
+
+    @classmethod
+    def of(cls, refusal: Refusal) -> Refused:
+        return cls(
+            refusal.found,
+            refusal.where,
+            refusal.required,
+            refusal.kind,
+            refusal.cause,
+            refusal.detail,
+        )
+
+    @property
+    def refusal(self) -> Refusal | None:
+        """The PC-25 refusal, when this one has a kind of the closed set."""
+        if self.kind is None:
+            return None
+        return Refusal(self.kind, self.found, self.where, self.required, self.cause, self.detail)
+
+
+class StoreError(Exception):
+    """The store holds something it should not (an altered, unreadable or colliding file)."""
+
+
+class AlteredRecord(StoreError):
+    """A file whose content no longer gives the id it is named by."""
+
+
+class FieldType(StrEnum):
+    TEXT = "text"  # a non-empty string, opaque to the base
+    ID = "id"  # the id of one record
+    IDS = "ids"  # a set of record ids, written sorted; a one-element set stays a set
+    INSTANT = "instant"  # an instant in UTC to the second, written as xsd:dateTime in +00:00 form
+
+
+@dataclass(frozen=True)
+class Field:
+    type: FieldType
+    choices: frozenset[str] | None = None
+    """For TEXT: the values allowed."""
+    refers: str | None = None
+    """For ID and IDS: the kind of record named, which must exist when the record is appended."""
+    after_at: bool = False
+    """For INSTANT: the instant must be later than the record's own `at`."""
+
+
+@dataclass(frozen=True)
+class KindSpec:
+    name: str
+    required: Mapping[str, Field]
+    optional: Mapping[str, Field] = field(default_factory=dict)
+    actor_role: bool = True
+    """Whether the common field `role` (the actor's role) is allowed; a kind with a `role` of its own says no."""
+
+    def fields(self) -> dict[str, Field]:
+        return {**self.optional, **self.required}
+
+
+TEXT = Field(FieldType.TEXT)
+COMMON: Mapping[str, Field] = MappingProxyType(
+    {
+        "at": Field(FieldType.INSTANT),
+        "by": TEXT,
+        "via": TEXT,
+        "role": TEXT,
+        "note": TEXT,
+    }
+)
+
+
+class KindRegistry:
+    """The kinds a store accepts, by name."""
+
+    def __init__(self, specs: Iterable[KindSpec]):
+        self._specs: dict[str, KindSpec] = {}
+        for spec in specs:
+            if not _NAME.fullmatch(spec.name) or spec.name in self._specs:
+                raise ValueError(
+                    f"kind name {spec.name!r} is not a fresh name of letters and digits"
+                )
+            for name in spec.fields():
+                if not _NAME.fullmatch(name):
+                    raise ValueError(f"field name {name!r} of {spec.name} is not a plain name")
+                if name in COMMON and not (name == "role" and not spec.actor_role):
+                    raise ValueError(f"field {name!r} of {spec.name} is a common field")
+            self._specs[spec.name] = spec
+
+    def __getitem__(self, name: str) -> KindSpec:
+        return self._specs[name]
+
+    def __contains__(self, name: object) -> bool:
+        return name in self._specs
+
+    def __iter__(self) -> Iterator[KindSpec]:
+        return iter(self._specs.values())
+
+    def __len__(self) -> int:
+        return len(self._specs)
+
+    def names(self) -> tuple[str, ...]:
+        return tuple(self._specs)
+
+    def field_types(self, name: str) -> dict[str, Field]:
+        """Every field a record of this kind may hold, the common fields included."""
+        spec = self._specs[name]
+        common = {k: v for k, v in COMMON.items() if k != "role" or spec.actor_role}
+        return {**common, **spec.fields()}
+
+
+KINDS = KindRegistry(
+    [
+        KindSpec(
+            "StatusChange",
+            required={"subject": TEXT, "to": TEXT},
+            optional={
+                "from": TEXT,
+                "after": Field(FieldType.IDS, refers="StatusChange"),
+                "reason": TEXT,
+            },
+        ),
+        KindSpec("SignOff", required={"over": TEXT}, optional={"constraint": TEXT}),
+        KindSpec(
+            "Participation",
+            required={
+                "signoff": Field(FieldType.ID, refers="SignOff"),
+                "who": TEXT,
+                "role": TEXT,
+            },
+            actor_role=False,
+        ),
+        KindSpec(
+            "Waiver",
+            required={"constraint": TEXT, "subject": TEXT, "justification": TEXT},
+            optional={"expires": Field(FieldType.INSTANT, after_at=True)},
+        ),
+        KindSpec(
+            "Renaming",
+            required={
+                "from": TEXT,
+                "to": TEXT,
+                "how": Field(FieldType.TEXT, choices=frozenset({CARRIES, RETIRES})),
+            },
+        ),
+    ]
+)
+
+
+@dataclass(frozen=True)
+class Declaration:
+    """What the pairing declares to the store: nothing here is a default of the base.
+
+    `attribution` maps a kind name to whether its actor is required, optional or not recorded (PC-23);
+    a kind not listed has `default_attribution`. `statuses` gives, for a subject name, the status set of its
+    type (PC-4), or None when the pairing declares none; a `to` outside it is refused. `kinds` is the registry
+    (the five kinds of the base when None).
+    """
+
+    attribution: Mapping[str, Attribution] = field(default_factory=dict)
+    default_attribution: Attribution = Attribution.OPTIONAL
+    statuses: Callable[[str], Collection[str] | None] | None = None
+    kinds: KindRegistry | None = None
+
+    @property
+    def registry(self) -> KindRegistry:
+        return self.kinds if self.kinds is not None else KINDS
+
+    def attribution_of(self, kind: str) -> Attribution:
+        return self.attribution.get(kind, self.default_attribution)
+
+
+def normalise_instant(value: str | datetime) -> str:
+    """An instant as `YYYY-MM-DDTHH:MM:SS+00:00`: UTC, whole seconds. Raises `Refused` otherwise."""
+    if isinstance(value, datetime):
+        moment = value
+    else:
+        try:
+            moment = datetime.fromisoformat(value)
+        except (TypeError, ValueError):
+            raise Refused(
+                f"{value!r}", "an instant", "an ISO 8601 time with a UTC offset, to the second"
+            ) from None
+    if moment.tzinfo is None or moment.utcoffset() is None:
+        raise Refused(f"{value!r} with no UTC offset", "an instant", "an instant with a UTC offset")
+    if moment.microsecond:
+        raise Refused(f"{value!r} below the second", "an instant", "an instant to the second")
+    return moment.astimezone(UTC).isoformat()
+
+
+@dataclass(frozen=True, eq=False)
+class Record:
+    """One record: a kind and its fields (a text, a tuple of ids for a set of ids, an instant as text)."""
+
+    kind: str
+    fields: Mapping[str, Value]
+
+    def __post_init__(self) -> None:
+        frozen = {
+            k: (tuple(v) if isinstance(v, list | tuple) else v)
+            for k, v in sorted(dict(self.fields).items())
+        }
+        object.__setattr__(self, "fields", MappingProxyType(frozen))
+
+    def __getitem__(self, name: str) -> Value:
+        return self.fields[name]
+
+    def get(self, name: str, default: Any = None) -> Any:
+        return self.fields.get(name, default)
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Record) and (self.kind, dict(self.fields)) == (
+            other.kind,
+            dict(other.fields),
+        )
+
+    def __hash__(self) -> int:
+        return hash((self.kind, tuple(self.fields.items())))
+
+    @property
+    def id(self) -> str:
+        """32 hex digits of sha256 over the kind and every field (the actor and the time included)."""
+        body = json.dumps(
+            {
+                "kind": self.kind,
+                "fields": {
+                    k: list(v) if isinstance(v, tuple) else v for k, v in self.fields.items()
+                },
+            },
+            sort_keys=True,
+            ensure_ascii=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(body.encode("ascii")).hexdigest()[:32]
+
+
+def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record:
+    """Check the fields of one record against its kind and make the record, or refuse in found, where, required form.
+
+    Structural only: references to other records and the pairing's declarations are the store's.
+    """
+    if kind not in registry:
+        raise Refused(f"kind {kind!r}", "record", f"one of {', '.join(registry.names())}")
+    types = registry.field_types(kind)
+    spec = registry[kind]
+    values: dict[str, Value] = {}
+    for name, raw in given.items():
+        if raw is None:
+            continue
+        if name not in types:
+            raise Refused(
+                f"field {name!r}, which the kind does not have",
+                f"{kind} record",
+                f"fields {', '.join(sorted(types))}",
+            )
+        values[name] = _value(kind, name, types[name], raw)
+        if values[name] == ():
+            del values[name]
+    for name in ("at", *spec.required):
+        if name not in values:
+            raise Refused(f"no `{name}`", f"{kind} record", f"a non-empty `{name}`")
+    for name, spec_field in types.items():
+        if spec_field.after_at and name in values and values[name] <= values["at"]:
+            raise Refused(
+                f"{values[name]!r}",
+                f"{kind} field `{name}`",
+                f"an instant later than `at` ({values['at']})",
+            )
+    return Record(kind, values)
+
+
+def _value(kind: str, name: str, spec: Field, raw: Any) -> Value:
+    where = f"{kind} field `{name}`"
+    match spec.type:
+        case FieldType.TEXT:
+            if not isinstance(raw, str):
+                raise Refused(f"{type(raw).__name__} {raw!r}", where, "a text")
+            if not raw.strip():
+                raise Refused("an empty text", where, "a non-empty text")
+            if _FORBIDDEN_CHARACTERS.search(raw):
+                raise Refused(
+                    f"{raw!r} with a control character", where, "text without control characters"
+                )
+            if spec.choices is not None and raw not in spec.choices:
+                raise Refused(f"{raw!r}", where, f"one of {', '.join(sorted(spec.choices))}")
+            return raw
+        case FieldType.ID:
+            if not isinstance(raw, str) or not ID_PATTERN.fullmatch(raw):
+                raise Refused(f"{raw!r}", where, "a record id (32 hex digits)")
+            return raw
+        case FieldType.IDS:
+            if isinstance(raw, str) or not isinstance(raw, Iterable):
+                raise Refused(f"{raw!r}", where, "a list of record ids")
+            ids = {i for i in raw}
+            bad = sorted(i for i in ids if not isinstance(i, str) or not ID_PATTERN.fullmatch(i))
+            if bad:
+                raise Refused(f"{bad[0]!r}", where, "record ids (32 hex digits)")
+            return tuple(sorted(ids))
+        case FieldType.INSTANT:
+            try:
+                return normalise_instant(raw)
+            except Refused as err:
+                raise Refused(err.found, where, err.required) from None
+    raise AssertionError(spec.type)  # pragma: no cover

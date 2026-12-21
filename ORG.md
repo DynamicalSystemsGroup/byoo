@@ -12,10 +12,12 @@ skipped.
 
 | Role | Who | Model |
 |---|---|---|
-| **Chief engineer** (the supervisor, accountable) | Michael Zargham, `mzargham` | — |
-| **ACE** (assistant to the chief engineer; the driver) | The main Claude session | the main session's model |
-| **PM** | One persistent subagent (`.claude/agents/pm.md`), spawned and managed by the ACE. It is swapped for a fresh PM when it slows or its context grows large | Sonnet |
+| **Chief engineer** (the supervisor, accountable; the product owner) | Michael Zargham, `mzargham` | — |
+| **ACE** (assistant to the chief engineer; the driver; the product manager) | The main Claude session | the main session's model |
+| **PM** (the scrum master) | Its own session in the app (`byoo-pm`), started by the ACE, following `.claude/agents/pm.md`; replaced by a fresh session when its context grows large. Until 2026-12-20 16:55 the PM ran as a subagent of the ACE (see below) | Sonnet |
 | **Activity-specific agents** | Fresh subagents the PM instantiates per unit, each bound to one task and one scope: researcher, trade analyst, ontology designer, developer, test engineer, writer, reviewer | Sonnet, or Haiku for mechanical work. Opus only on the ACE's word, for a named reason |
+
+In the chief engineer's words (2026-12-20, `work-packages/MISSION-decisions.md`): "i am the product owner (Chief Engineer), you the ACE are the product manager and the PM is a scrum master". The product owner decides what is built (the mission and its amendments) and accepts each milestone by merging its PR; the product manager holds scopes, priorities and package acceptance and is the owner's interface; the scrum master runs delivery: the pipeline of units, the merge gate and the board, clearing blockers.
 
 Acceptance reviews run in a fresh context, never the one that built the work.
 
@@ -59,3 +61,5 @@ escalate to me only once there is no path forward that you can stand behind."
 - **Hygiene.** A worktree is removed once its unit is pushed. A branch is deleted once it is merged. No scratch is left in the tree.
 - **Limits.** Nothing outside this repository and the session scratchpad is changed. No merge to `main`, no tag and no
   publishing except by the chief engineer or as his mandate allows. No test or record is weakened. No AI attribution.
+
+**Where the PM runs (from 2026-12-20 16:54, the chief engineer's choice, `work-packages/MISSION-decisions.md`).** The PM is its own session in the app, not a subagent of the ACE: a session is woken by every report of its own agents, so it can run the pipeline without stalls. The ACE and the PM stay distinct roles ("i don't want to collapse the ACE and PM because they occupy different roles"). The PM runs the full unit loop: implementer, fresh reviewer, merge gate into `dev`, board. The ACE approves scopes, accepts packages, makes calls under the mandate, opens milestone PRs and is the chief engineer's interface; it watches the PM session's reports and the worktrees and corrects drift. The chief engineer can open the PM session and watch it.

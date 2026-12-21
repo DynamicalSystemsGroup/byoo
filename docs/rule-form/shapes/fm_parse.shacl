@@ -1,0 +1,30 @@
+# Scratch shapes of WP5e-U2 (SCAT-FM-PARSE). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-FM-PARSE, variant 1. The only shape there can be is a relay: the page record says the front matter did not
+# parse (`rec:frontmatterError`, the parser's reason), and the shape says that no page may say so. The YAML parse
+# is not restated: a shape cannot read a file's text. The place a finding names is the line the parser gave
+# (`rec:frontmatterErrorLine`, fact L7), absent in today's graph.
+:FmParse a sh:NodeShape ;
+    conform:rule "SCAT-FM-PARSE" ; x:variant "SCAT-FM-PARSE/1" ; conform:place "frontmatter" ; x:relay true ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Page ;
+    sh:property [ sh:path rec:frontmatterError ; sh:maxCount 0 ] .

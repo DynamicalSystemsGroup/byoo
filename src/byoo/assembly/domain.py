@@ -1,0 +1,429 @@
+"""Check 2 of assembly: is a domain ontology, taken alone, well formed? (AX-8 to AX-14, RR-29 to RR-47)
+
+The check reads a `DomainDeclaration`, a frozen in-memory value that can hold every declaration of
+DC-1 to DC-13, including malformed ones and the process declarations DC-13 forbids, so that each can be
+refused with its reason. It judges form and not policy: any types, fields, scopes, constraints and rules
+are accepted if well formed. Every reason found is reported, not the first. A constraint of a kind outside
+DC-10 is accepted only for a kind of the declared exceptions (`DECLARED_EXCEPTIONS`), and only when the declaration records the kind as an
+exception with its reason (`exceptions`); an exception for any other kind is refused (RR-41). A tier named by a constraint
+is only required to be present here; whether the process declares it is check 3 (RR-54).
+
+`declaration_from` reads a loaded `Domain` (the loader of `byoo.domain`) into a declaration. The loader
+keeps no identity statement, role name or cardinality, so the adapter states them: a type is identified
+by its key, a reference's role is its field key, and a reference is exactly one when its field is
+required and any otherwise.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from byoo.assembly.reason import Rejection
+from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
+from byoo.domain.registry import KINDS
+
+WHERE = "check 2, domain ontology, "
+VALUE_KINDS = (TEXT, VALUE_SET, REFERENCE)  # DC-2
+CARDINALITIES = ("exactly-one", "at-least-one", "any")  # DC-5
+SENSES = ("hard", "soft")  # DC-9
+FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))  # DC-11
+CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
+# The kinds that may be recorded as exceptions to DC-10: a closed set that a pairing cannot extend (the declared
+# exceptions, built in WP5c-U10, a standing mechanism). A rule of a pairing that no kind of DC-10 states (the
+# written form of a record, the configuration, the rest) is declared to assembly with its kind and its reason and
+# judged like any other, and each exception is listed in the outcome. WP5e-F1 mapped 0 of the 11 rules of the test
+# pairing that use it (`docs/rule-form/declared-exceptions-mapping.md`). A kind is added to DC-10 when a
+# second pairing declares a rule the same kind would cover.
+DECLARED_EXCEPTIONS = ("written-form", "configuration", "exception")
+
+
+@dataclass(frozen=True)
+class FieldDecl:
+    """A field (DC-2). A reference field (DC-4, DC-5) also has a target, a role and a cardinality."""
+
+    key: str
+    kind: str | None = TEXT
+    value_set: str | None = None  # the name of a declared value set
+    target: str | None = None
+    role: str | None = None
+    cardinality: str | None = None
+
+
+@dataclass(frozen=True)
+class TypeDecl:
+    """A record type (DC-1). The status members are what DC-13 forbids and exist to be refused."""
+
+    key: str
+    identity: str | None = None  # how one record is identified
+    fields: tuple[FieldDecl, ...] = ()
+    scopes: tuple[str, ...] = ()  # the scope dimensions the type uses (DC-7)
+    shareable: bool = False  # DC-8
+    identity_fields: tuple[str, ...] = ()
+    status_values: tuple[str, ...] = ()
+    initial_status: str | None = None
+    status_bearing: bool = False
+
+
+@dataclass(frozen=True)
+class EdgeDecl:
+    """An edge type (DC-6)."""
+
+    key: str
+    ends: tuple[tuple[str, str], ...] = ()
+    opposes: str | None = None
+
+
+@dataclass(frozen=True)
+class Constraint:
+    """A constraint (DC-9, DC-10). `fields` are (type, field) pairs; `reach` is (dimension, member)."""
+
+    id: str
+    kind: str | None
+    tier: str | None = None
+    sense: str | None = None
+    types: tuple[str, ...] = ()
+    fields: tuple[tuple[str, str], ...] = ()
+    edge_types: tuple[str, ...] = ()
+    reach: tuple[str, str | None] | None = None
+    # the rule's own reason for being an exception: required (not blank) when the kind is one of `DECLARED_EXCEPTIONS`
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class Completeness:
+    """A completeness rule (DC-11)."""
+
+    id: str
+    family: str | None
+    types: tuple[str, ...] = ()
+    tier: str | None = None
+
+
+@dataclass(frozen=True)
+class DomainDeclaration:
+    """Everything a domain ontology declares, and whatever it must not (DC-13)."""
+
+    types: tuple[TypeDecl, ...] = ()
+    value_sets: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    dimensions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)  # dimension -> members
+    edges: tuple[EdgeDecl, ...] = ()
+    constraints: tuple[Constraint, ...] = ()
+    completeness: tuple[Completeness, ...] = ()
+    templates: Mapping[str, str] = field(default_factory=dict)  # type key -> opaque text
+    guidance: Mapping[str, str] = field(default_factory=dict)
+    # kind -> reason: the kinds a declaration records as exceptions to DC-10 (open point 1 of the domain
+    # contract; the registry of `byoo.domain` records them the same way), each with the reason it is one
+    exceptions: Mapping[str, str] = field(default_factory=dict)
+    # DC-13: none of these may be declared by a domain ontology.
+    stages: tuple[str, ...] = ()
+    signatures: tuple[str, ...] = ()
+    roles: tuple[str, ...] = ()
+    permissions: tuple = ()
+    deciders: tuple[str, ...] = ()
+
+
+def _blank(v: str | None) -> bool:
+    return v is None or not v.strip()
+
+
+def _q(v: object) -> str:
+    return f"`{v}`"
+
+
+def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
+    """Every reason `decl` is refused, in the order of the requirements; empty when it is accepted."""
+    out: list[Rejection] = []
+
+    def reject(rr: str, found: str, where: str, required: str) -> None:
+        out.append(Rejection(rr, found, WHERE + where, required))
+
+    declared = {t.key for t in decl.types}
+    edge_keys = {e.key for e in decl.edges}
+
+    # AX-8: types, fields and value sets (RR-29 to RR-32)
+    seen: set[str] = set()
+    for t in decl.types:
+        if t.key in seen:
+            reject(
+                "RR-29",
+                f"a second type with the key {_q(t.key)}",
+                f"type {t.key}",
+                "type keys unique",
+            )
+        seen.add(t.key)
+        if _blank(t.identity):
+            reject(
+                "RR-30",
+                f"type {_q(t.key)} with no statement of how a record is identified",
+                f"type {t.key}",
+                "an identity statement",
+            )
+        for f in t.fields:
+            where = f"type {t.key}, field {f.key}"
+            if f.kind not in VALUE_KINDS:
+                reject(
+                    "RR-31",
+                    f"field {_q(f.key)} of value kind {_q(f.kind)}",
+                    where,
+                    f"a value kind among {', '.join(VALUE_KINDS)}",
+                )
+            elif f.kind == VALUE_SET and not decl.value_sets.get(f.value_set or ""):
+                reject(
+                    "RR-31",
+                    f"field {_q(f.key)} naming value set {_q(f.value_set)}, which is undeclared or empty",
+                    where,
+                    "a declared non-empty value set",
+                )
+    for what, texts in (("template", decl.templates), ("guidance text", decl.guidance)):
+        for key in texts:
+            if key not in declared:
+                reject("RR-32", f"a {what} for type {_q(key)}", f"type {key}", "a declared type")
+
+    # AX-9: references (RR-33 to RR-35)
+    for t in decl.types:
+        refs = [f for f in t.fields if f.kind == REFERENCE]
+        for f in refs:
+            where = f"type {t.key}, reference {f.key}"
+            if f.target not in declared:
+                reject(
+                    "RR-33",
+                    f"reference {_q(f.key)} naming type {_q(f.target)}",
+                    where,
+                    "declared types only",
+                )
+            if f.cardinality not in CARDINALITIES:
+                reject(
+                    "RR-35",
+                    f"reference {_q(f.key)} with cardinality {_q(f.cardinality)}",
+                    where,
+                    f"one of the cardinalities {', '.join(CARDINALITIES)}",
+                )
+        unnamed = [f.key for f in refs if _blank(f.role)]
+        if unnamed:
+            reject(
+                "RR-34",
+                f"references with no role name: {', '.join(unnamed)}",
+                f"type {t.key}",
+                "one distinct role name per reference",
+            )
+        roles = [f.role for f in refs if not _blank(f.role)]
+        for role in sorted({r for r in roles if roles.count(r) > 1}):
+            reject(
+                "RR-34",
+                f"{roles.count(role)} references with the role name {_q(role)}",
+                f"type {t.key}",
+                "one distinct role name per reference",
+            )
+
+    # AX-10: edge types (RR-36 to RR-38)
+    for e in decl.edges:
+        where = f"edge type {e.key}"
+        if not e.ends:
+            reject(
+                "RR-37", f"edge type {_q(e.key)} with no end pair", where, "at least one end pair"
+            )
+        for a, b in e.ends:
+            for end in (a, b):
+                if end not in declared:
+                    reject(
+                        "RR-36",
+                        f"end pair ({a}, {b}) naming type {_q(end)}",
+                        where,
+                        "declared types at both ends",
+                    )
+        if e.opposes is not None and e.opposes not in edge_keys:
+            reject(
+                "RR-38",
+                f"edge type {_q(e.key)} opposing {_q(e.opposes)}",
+                where,
+                "a declared edge type",
+            )
+
+    # AX-11: scopes (RR-39, RR-40)
+    dims = decl.dimensions
+
+    def reach_ok(dim: str, member: str | None) -> bool:
+        return dim in dims and (member is None or member in dims[dim])
+
+    for t in decl.types:
+        for d in t.scopes:
+            if d not in dims:
+                reject(
+                    "RR-39",
+                    f"type {_q(t.key)} using scope dimension {_q(d)}",
+                    f"type {t.key}",
+                    "declared dimensions and members; with none declared, one implicit scope",
+                )
+    for c in decl.constraints:
+        if c.reach is not None and not reach_ok(*c.reach):
+            dim, member = c.reach
+            reject(
+                "RR-39",
+                f"reach {_q(dim)}/{_q(member)}",
+                f"constraint {c.id}",
+                "declared dimensions and members; with none declared, one implicit scope",
+            )
+    for t in decl.types:
+        if not t.shareable:
+            continue
+        own = {f.key for f in t.fields}
+        missing = [k for k in t.identity_fields if k not in own]
+        if not t.identity_fields:
+            missing = ["(no identity fields named)"]
+        if missing or not dims:
+            reject(
+                "RR-40",
+                f"shareable type {_q(t.key)} with identity fields {list(t.identity_fields)}"
+                + (f", not fields of the type: {missing}" if missing else "")
+                + ("" if dims else ", and no scope dimension declared"),
+                f"type {t.key}",
+                "identity fields that the type has, and a declared dimension",
+            )
+
+    # AX-12: constraints (RR-41 to RR-44)
+    for kind, why in decl.exceptions.items():
+        if kind not in DECLARED_EXCEPTIONS:
+            reject(
+                "RR-41",
+                f"an exception recorded for kind {_q(kind)}",
+                f"exception {kind}",
+                f"exceptions only for the kinds of the declared exceptions ({', '.join(DECLARED_EXCEPTIONS)})",
+            )
+        elif _blank(why):
+            reject(
+                "RR-41",
+                f"an exception recorded for kind {_q(kind)} with no reason",
+                f"exception {kind}",
+                "a reason in words",
+            )
+    fields_of: dict[str, set[str]] = {}
+    for t in decl.types:
+        fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
+    for c in decl.constraints:
+        where = f"constraint {c.id}"
+        accepted_exception = c.kind in DECLARED_EXCEPTIONS and not _blank(
+            decl.exceptions.get(c.kind)
+        )
+        if c.kind not in CONSTRAINT_KINDS and not accepted_exception:
+            recorded = c.kind in decl.exceptions
+            reject(
+                "RR-41",
+                f"constraint of kind {_q(c.kind)}"
+                + (", recorded as an exception that is not accepted" if recorded else ""),
+                where,
+                f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind of the declared exceptions "
+                f"({', '.join(DECLARED_EXCEPTIONS)}) recorded as an exception with its reason",
+            )
+        elif c.kind not in CONSTRAINT_KINDS and _blank(c.reason):
+            reject(
+                "RR-41",
+                f"constraint {_q(c.id)} of the exception kind {_q(c.kind)} with no reason of its own",
+                where,
+                "a reason in words for the rule, besides the reason of the kind",
+            )
+        if _blank(c.tier):
+            reject("RR-42", f"constraint {_q(c.id)} with no tier", where, "a tier")
+        if c.sense not in SENSES:
+            reject(
+                "RR-43", f"constraint {_q(c.id)} with sense {_q(c.sense)}", where, "hard or soft"
+            )
+        for tk in c.types:
+            if tk not in declared:
+                reject("RR-44", f"type {_q(tk)}", where, "declared names only")
+        for tk, fk in c.fields:
+            if fk not in fields_of.get(tk, set()):
+                reject("RR-44", f"field {_q(fk)} of type {_q(tk)}", where, "declared names only")
+        for ek in c.edge_types:
+            if ek not in edge_keys:
+                reject("RR-44", f"edge type {_q(ek)}", where, "declared names only")
+
+    # AX-13: completeness rules (RR-42, RR-45, RR-46)
+    for k in decl.completeness:
+        where = f"completeness rule {k.id}"
+        if _blank(k.tier):
+            reject("RR-42", f"completeness rule {_q(k.id)} with no tier", where, "a tier")
+        for tk in k.types:
+            if tk not in declared:
+                reject("RR-45", f"type {_q(tk)}", where, "declared types only")
+        if k.family not in FAMILIES:
+            reject(
+                "RR-46",
+                f"completeness rule of family {_q(k.family)}",
+                where,
+                "one of the three families: reference resolution, connectivity, coverage",
+            )
+
+    # AX-14: no process in the domain (RR-47)
+    none_of = "none of these in the domain ontology"
+    for t in decl.types:
+        if t.status_values:
+            reject("RR-47", f"a status set {list(t.status_values)}", f"type {t.key}", none_of)
+        if t.initial_status is not None:
+            reject("RR-47", f"an initial status {_q(t.initial_status)}", f"type {t.key}", none_of)
+        if t.status_bearing:
+            reject("RR-47", f"type {_q(t.key)} declared status-bearing", f"type {t.key}", none_of)
+    for what, items in (
+        ("stage", decl.stages),
+        ("signature", decl.signatures),
+        ("role", decl.roles),
+        ("permission", decl.permissions),
+        ("decider", decl.deciders),
+    ):
+        for item in items:
+            reject("RR-47", f"a {what} {_q(item)}", f"{what} {item}", none_of)
+    return tuple(out)
+
+
+@dataclass(frozen=True)
+class RecordedException:
+    """A kind a declaration records as an exception, its reason, and the constraints of that kind, each with
+    the reason of its own (`rule_reasons`: pairs of constraint id and reason, in the order declared)."""
+
+    kind: str
+    reason: str
+    used_by: tuple[str, ...]
+    rule_reasons: tuple[tuple[str, str], ...] = ()
+
+
+def recorded_exceptions(decl: DomainDeclaration) -> tuple[RecordedException, ...]:
+    """Each exception the declaration records, with the constraints that use it and the reason of each."""
+    return tuple(
+        RecordedException(
+            k,
+            why,
+            tuple(c.id for c in decl.constraints if c.kind == k),
+            tuple((c.id, c.reason or "") for c in decl.constraints if c.kind == k),
+        )
+        for k, why in decl.exceptions.items()
+    )
+
+
+def declaration_from(domain: Domain) -> DomainDeclaration:
+    """Read a loaded `Domain` into a declaration (see the module note for what the adapter states)."""
+    types = []
+    value_sets: dict[str, tuple[str, ...]] = {}
+    for rt in domain.record_types.values():
+        required = {f.key for f in rt.required}
+        fields = []
+        for f in rt.fields:
+            if f.value_set is not None:
+                value_sets[f"{rt.key}.{f.key}"] = f.value_set
+            fields.append(
+                FieldDecl(
+                    key=f.key,
+                    kind=f.kind,
+                    value_set=f"{rt.key}.{f.key}" if f.value_set is not None else None,
+                    target=f.target_type,
+                    role=f.key if f.target_type is not None else None,
+                    cardinality=("exactly-one" if f.key in required else "any")
+                    if f.target_type is not None
+                    else None,
+                )
+            )
+        types.append(TypeDecl(key=rt.key, identity="by key", fields=tuple(fields)))
+    edges = tuple(
+        EdgeDecl(key=e.slug, ends=tuple(e.ends), opposes=e.opposes)
+        for e in domain.edge_types.values()
+    )
+    return DomainDeclaration(types=tuple(types), value_sets=value_sets, edges=edges)

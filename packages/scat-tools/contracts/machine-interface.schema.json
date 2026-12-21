@@ -1,0 +1,750 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scat-tools.invalid/contracts/machine-interface.schema.json",
+  "title": "scat machine interface, schema_version 3",
+  "description": "The one JSON document a scat command prints with --json, and the dict a Python result's to_dict() returns. Every object allows extra fields: adding a field does not change schema_version. The set of rule ids is not enumerated here, only its pattern. Version 3 adds the `evidence` view; the layout is that of version 2 (D-088): pages are stakeholder, concern, affordance, technology and narrative; an edge is a row of a narrative table, so record-edge and remove-edge results name the edge and the rows they touched. kind is check, status, operation, view, guide or stage (guide and stage were added without a version bump: they are new kinds, and no existing document changes). A refusal, even by check or status, gives kind operation with ok false. ok is false on an error or a refusal; warnings keep it true. The exit code is 0 when ok, 1 otherwise, and 2 for a command line that cannot be read. Stdout holds exactly one document; text for humans goes to stderr. Line numbers count the file's lines, front matter included; columns count characters, from 1.",
+  "oneOf": [
+    { "$ref": "#/$defs/CheckResult" },
+    { "$ref": "#/$defs/StatusResult" },
+    { "$ref": "#/$defs/OperationResult" },
+    { "$ref": "#/$defs/ViewResult" },
+    { "$ref": "#/$defs/GuideResult" },
+    { "$ref": "#/$defs/StageResult" }
+  ],
+  "$defs": {
+    "SchemaVersion": { "const": 3 },
+    "Mode": {
+      "description": "The vault's attribution mode, read from scat.toml (page contracts, section 10): required, optional or disallowed. Null when the vault declares none or an unknown one (SCAT-MODE-CONFIG says so), and when there is no vault to read.",
+      "enum": ["required", "optional", "disallowed", null]
+    },
+    "OperationName": {
+      "description": "The command name as typed after scat (check, status, set-status, index, stub, stub-links, record-edge, remove-edge, merge, rename, link-page, where-used, migrate-stakeholder, fingerprint, edges, layered, trace, evidence, review, recurrence, attribution, export-edges, draw; draw covers the fingerprint, layered and trace drawings). New commands may appear, so the names are not enumerated.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "VaultPath": {
+      "description": "Vault-relative, / separators: no leading slash, no backslash, no .. segment.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!/)(?!(.*/)?\\.\\.(/|$))[^\\\\]+$"
+    },
+    "RuleId": {
+      "description": "Stable: never renamed, only retired. The set grows without a version bump.",
+      "type": "string",
+      "pattern": "^SCAT-[A-Z0-9]+(-[A-Z0-9]+)*$"
+    },
+    "PositiveIntOrNull": {
+      "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }]
+    },
+    "StringList": { "type": "array", "items": { "type": "string" } },
+    "PathList": { "type": "array", "items": { "$ref": "#/$defs/VaultPath" } },
+    "AnyPathList": { "description": "export-edges and draw only: a path inside the vault is vault-relative with /; a folder outside it is written as given.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+
+    "CheckResult": {
+      "description": "What check returns when it ran. A check that could not run (not a vault, page not found, ...) is an OperationResult with ok false.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode", "problems"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "kind": { "const": "check" },
+        "operation": { "const": "check" },
+        "ok": { "type": "boolean", "description": "False when any problem has severity error; warnings alone keep it true. The exit code encodes the same boolean." },
+        "problems": { "type": "array", "items": { "$ref": "#/$defs/Problem" }, "description": "In the catalogue's sort order." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+          "then": { "properties": { "problems": { "items": { "properties": { "severity": { "const": "warning" } } } } } }
+        },
+        {
+          "if": { "properties": { "ok": { "const": false } }, "required": ["ok"] },
+          "then": { "properties": { "problems": { "contains": { "properties": { "severity": { "const": "error" } }, "required": ["severity"] } } } }
+        }
+      ]
+    },
+
+    "StatusResult": {
+      "description": "What status returns when it ran. A status that could not run is an OperationResult with ok false.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode", "scope", "rows", "counts", "notes"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "kind": { "const": "status" },
+        "operation": { "const": "status" },
+        "ok": { "const": true },
+        "scope": { "enum": ["page", "neighborhood", "vault"], "description": "page: one page. neighborhood: a page and its linked pages. vault: every page." },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/StatusRow" } },
+        "counts": {
+          "description": "Pages per status. Besides the statuses of the ontology, other is a missing or invalid status. Every page type carries a status, so there is no count for pages without one (version 1 had none, for class pages).",
+          "type": "object",
+          "required": ["other"],
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "notes": { "$ref": "#/$defs/StringList" }
+      }
+    },
+    "StatusRow": {
+      "type": "object",
+      "required": ["path", "name", "type", "status"],
+      "properties": {
+        "path": { "$ref": "#/$defs/VaultPath" },
+        "name": { "type": "string", "description": "The file name without .md." },
+        "type": { "type": ["string", "null"], "description": "The type key as written (stakeholder, concern, affordance, technology, narrative or contributor); null when there is none that is a string." },
+        "status": { "type": ["string", "null"], "description": "The status as written; null when missing or not a string." }
+      }
+    },
+
+    "GuideResult": {
+      "description": "What `scat guide [STAGE]` and scat_tools.guide return for a stage or the index: the text of the guide, the same text everywhere. It needs no vault, so mode is null. An unknown stage is an OperationResult with operation guide and ok false.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode", "stage", "text", "docs", "tools", "exits"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "kind": { "const": "guide" },
+        "operation": { "const": "guide" },
+        "ok": { "const": true },
+        "mode": { "const": null },
+        "stage": { "type": "string", "minLength": 1, "description": "index, or one of the stages of the lifecycle (plan, capture, code, synthesise, analyse, report, validate)." },
+        "text": { "type": "string", "minLength": 1, "description": "The guide as `scat guide` prints it, without the final newline." },
+        "docs": { "type": ["string", "null"], "description": "The repository-relative docs page of the stage; null for the index." },
+        "tools": { "$ref": "#/$defs/StringList", "description": "The stage's tools; for the index, the stage tools." },
+        "exits": { "$ref": "#/$defs/StringList", "description": "The ids of the transitions out of the stage; for the index, every transition." }
+      }
+    },
+    "StagePredicate": {
+      "description": "A transition's predicate. A person predicate says what the person must say. A detect predicate says what was checked, whether it holds now, and the numbers behind it.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "says"],
+          "properties": { "kind": { "const": "person" }, "says": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "required": ["kind", "check", "holds", "detail"],
+          "properties": {
+            "kind": { "const": "detect" },
+            "check": { "type": "string" },
+            "holds": { "type": "boolean" },
+            "detail": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "StageExit": {
+      "description": "A transition out of a stage (or out of unknown).",
+      "type": "object",
+      "required": ["id", "to", "dir", "trigger", "decides", "predicate"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^L[0-9]+$" },
+        "to": { "type": "string", "minLength": 1, "description": "A stage, or any for the move out of unknown." },
+        "dir": { "enum": ["start", "forward", "backward"] },
+        "trigger": { "type": "string" },
+        "decides": { "type": "string", "description": "The role whose say-so makes the move: organiser, coder or setup person." },
+        "predicate": { "$ref": "#/$defs/StagePredicate" }
+      }
+    },
+    "StageResult": {
+      "description": "What the server's which_stage and set_stage return. which-stage: the stage (or unknown), who set it, the stage's work, required inputs, tools, prompts and exits, plus text and the uri of its guide; when the stage is unknown, stages lists the five with their work. set-stage: moved says whether the stage changed; a move gives from, to, transition, decides and any advisory, with the new stage's exits. A refused stage call is an OperationResult with ok false.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "kind": { "const": "stage" },
+        "operation": { "enum": ["which-stage", "set-stage"] },
+        "ok": { "const": true },
+        "stage": { "type": "string", "minLength": 1, "description": "The project's stage, or unknown. Optional in set-stage, where it is the stage after the call." },
+        "set_by": { "type": ["string", "null"], "description": "Who made the move, as given." },
+        "work": { "type": "string", "description": "which-stage: the stage's work in one line." },
+        "required_inputs": { "$ref": "#/$defs/StringList" },
+        "tools": { "$ref": "#/$defs/StringList" },
+        "prompts": { "$ref": "#/$defs/StringList" },
+        "exits": { "type": "array", "items": { "$ref": "#/$defs/StageExit" } },
+        "stages": {
+          "type": "array",
+          "description": "which-stage in unknown: the seven stages with their work.",
+          "items": {
+            "type": "object",
+            "required": ["name", "work"],
+            "properties": { "name": { "type": "string" }, "work": { "type": "string" } }
+          }
+        },
+        "text": { "type": "string", "description": "A short rendering for a person." },
+        "guide": { "type": "string", "description": "which-stage: the resource uri of the stage's guide." },
+        "moved": { "type": "boolean", "description": "set-stage: true when the stage changed." },
+        "from": { "type": "string", "description": "set-stage, when moved: the stage before." },
+        "to": { "type": "string", "description": "set-stage: the stage asked for." },
+        "transition": { "type": "string", "pattern": "^L[0-9]+$", "description": "set-stage, when moved: the transition's id." },
+        "decides": { "type": "string", "description": "set-stage: the role who decides the move, as a reminder." },
+        "advisory": { "$ref": "#/$defs/StringList", "description": "set-stage, when moved: a line for a detect predicate that does not hold now; it never blocks." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "operation": { "const": "which-stage" } }, "required": ["operation"] },
+          "then": { "required": ["stage", "set_by", "work", "exits", "text", "guide"] }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "set-stage" } }, "required": ["operation"] },
+          "then": { "required": ["moved", "to", "text"] }
+        },
+        {
+          "if": { "properties": { "moved": { "const": true } }, "required": ["moved"] },
+          "then": { "required": ["from", "transition", "decides", "advisory", "exits"] }
+        }
+      ]
+    },
+
+    "OperationResult": {
+      "description": "What every other command returns, and what check and status return when they refuse. ok is true exactly when refused is empty. created holds pages the call wrote new (for record-edge and remove-edge, the stub of a missing end node or narrative); changed, pages it altered (for those two, the narratives it wrote a row into); notes, sentences for a person. Links are never added or removed by record-edge or remove-edge.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode", "created", "changed", "unchanged", "refused", "notes"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "kind": { "const": "operation" },
+        "operation": { "$ref": "#/$defs/OperationName" },
+        "ok": { "type": "boolean" },
+        "created": { "$ref": "#/$defs/AnyPathList" },
+        "changed": { "$ref": "#/$defs/AnyPathList" },
+        "unchanged": { "$ref": "#/$defs/AnyPathList", "description": "Looked at and already right: nothing written." },
+        "refused": { "type": "array", "items": { "$ref": "#/$defs/Refusal" } },
+        "notes": { "$ref": "#/$defs/StringList", "description": "Sentences for a person." },
+        "problems": { "type": "array", "items": { "$ref": "#/$defs/Problem" }, "description": "Optional. The problems the write leaves, on the pages it touched and the pages one link away, in the catalogue's sort order." },
+        "edge": { "$ref": "#/$defs/EdgeRef" },
+        "rows_added": { "type": "array", "items": { "$ref": "#/$defs/RowRef" }, "description": "The rows the call wrote. Both rows_added and rows_removed are empty when the call found nothing to do: ok is then true and the narratives are in unchanged." },
+        "rows_removed": { "type": "array", "items": { "$ref": "#/$defs/RowRef" }, "description": "The rows the call deleted." },
+        "plan": { "type": "boolean", "description": "merge, rename: true when the call only showed what it would do and wrote nothing. changed, created and removed then list what a real call would write." },
+        "removed": { "$ref": "#/$defs/PathList", "description": "merge: the pages the merge removed (or would remove): the one that became the other." },
+        "done_narratives": { "$ref": "#/$defs/StringList", "description": "merge, rename: the names of the narratives that are done and whose text changes. They stay done." },
+        "links_rewritten": { "type": "array", "items": { "$ref": "#/$defs/LinkCount" }, "description": "merge, rename: for each file that holds a link to the page that goes, how many links were (or would be) rewritten, in path order. A link in a contributor page is never rewritten: the merge refuses instead." },
+        "moved": { "type": "object", "required": ["from", "to"], "properties": { "from": { "$ref": "#/$defs/VaultPath" }, "to": { "$ref": "#/$defs/VaultPath" } }, "description": "rename: the page's path before and after." },
+        "node": { "type": "string", "minLength": 1, "description": "where-used: the page name of the node page looked up." },
+        "node_type": { "type": "string", "description": "where-used: the layer of that node page." },
+        "pages": { "type": "array", "items": { "$ref": "#/$defs/UsedPage" }, "description": "where-used: every page that links the node page, in path order, with its links and the Edges told rows that name it. A contributor page is never listed." }
+      },
+      "allOf": [
+        {
+          "description": "Every operation but export-edges and draw lists vault paths.",
+          "if": { "properties": { "operation": { "enum": ["export-edges", "draw"] } }, "required": ["operation"] },
+          "else": { "properties": { "created": { "$ref": "#/$defs/PathList" }, "changed": { "$ref": "#/$defs/PathList" }, "unchanged": { "$ref": "#/$defs/PathList" } } }
+        },
+        {
+          "description": "record-edge and remove-edge, when they ran, name the edge and the rows they added and removed. When they refuse, nothing was written and these fields may be absent.",
+          "if": {
+            "properties": { "operation": { "enum": ["record-edge", "remove-edge"] }, "ok": { "const": true } },
+            "required": ["operation", "ok"]
+          },
+          "then": { "required": ["edge", "rows_added", "rows_removed"] }
+        },
+        {
+          "description": "merge, when it ran or was planned, says which, what it removes, which done narratives change and how many links it rewrites. A refusal wrote nothing and these fields may be absent.",
+          "if": { "properties": { "operation": { "const": "merge" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
+          "then": { "required": ["plan", "removed", "done_narratives", "links_rewritten"] }
+        },
+        {
+          "description": "rename, when it ran or was planned, says which, where the page moved, which done narratives change and how many links it rewrites. A refusal wrote nothing and these fields may be absent.",
+          "if": { "properties": { "operation": { "const": "rename" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
+          "then": { "required": ["plan", "moved", "done_narratives", "links_rewritten"] }
+        },
+        {
+          "description": "where-used, when it ran, names the node page and every page that uses it. It writes nothing.",
+          "if": { "properties": { "operation": { "const": "where-used" }, "ok": { "const": true } }, "required": ["operation", "ok"] },
+          "then": { "required": ["node", "node_type", "pages"] }
+        },
+        {
+          "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+          "then": { "properties": { "refused": { "maxItems": 0 } } }
+        },
+        {
+          "if": { "properties": { "ok": { "const": false } }, "required": ["ok"] },
+          "then": { "properties": { "refused": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "ViewNode": {
+      "description": "A node of a view: a page of one of the four layers.",
+      "type": "object",
+      "required": ["name", "type", "status"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "The layer, in layer order: stakeholder, concern, affordance, technology." },
+        "status": { "type": ["string", "null"], "description": "As written on the page." }
+      }
+    },
+    "ViewEdge": {
+      "description": "An edge of the graph, one per (type, from, to), as every view gives it: with every narrative that tells it, and its derived status (the least advanced of those narratives). Relationship annotations appear in no view.",
+      "type": "object",
+      "required": ["type", "from", "to", "narratives", "status"],
+      "properties": {
+        "type": { "$ref": "#/$defs/EdgeType" },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "narratives": { "$ref": "#/$defs/StringList", "description": "In byte order." },
+        "status": { "type": ["string", "null"] }
+      }
+    },
+    "ViewCandidate": {
+      "description": "A rule-4 candidate (D-085): two nodes a narrative links, with an edge type between their layers, and no row. It is not an edge.",
+      "type": "object",
+      "required": ["type", "from", "to"],
+      "properties": {
+        "type": { "$ref": "#/$defs/EdgeType" },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ViewNarrative": {
+      "description": "One narrative's fingerprint: nodes flat in layer order then name; edges are the narrative's own rows; candidates are pairs the account links that no row joins, present only when the view was asked for them (absent by default).",
+      "type": "object",
+      "required": ["name", "status", "nodes", "edges"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "type": ["string", "null"] },
+        "nodes": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+        "edges": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" } },
+        "candidates": { "type": "array", "items": { "$ref": "#/$defs/ViewCandidate" } }
+      }
+    },
+    "ViewResult": {
+      "description": "What fingerprint, edges, layered, trace, evidence, review, recurrence and attribution return when they ran: the data of one view, deterministic (layer order, then name; edges in graph order; narratives in path order). A view asked for a filter by `claim_type` or `kind` says which (filter) and which narratives it left out (left_out). A view that cannot run (unknown name, an error in a page it draws, no vault) is an OperationResult with ok false and its problems. fingerprint: narratives. edges: edge_type, from_layer, to_layer, rows. layered: narratives (names), nodes (by layer), edges. trace: node, direction, up and down (nodes in layer order then name; empty for a direction not asked), edges (those walked); the node itself is in neither list. evidence: node, node_type, node_status, narratives (EvidenceNarrative: every narrative that links the node, with the paragraphs around its links), edges (those of the node, each with its tellings), adjacent (the nodes one edge away, by layer), excluded; it reads no contributor page and no attributed_to. review: pairs (ReviewPair: every pair of node pages of one type that shares a twin row or an adjacent node, the most shared first; only those of one node type, or that include one node, when narrowed), excluded; a place to look, never a finding; it reads no contributor page and no attributed_to. recurrence: nodes and edges (RecurrenceNode, RecurrenceEdge: each with narrative_count, stakeholder_count and the two singleton marks), excluded. attribution: contributors (each contributor page with the narratives that name it), unattributed (the narratives that name none), excluded. It is a view of the knowledge graph, not of the layered graph: a contributor page is in no other view. Where the vault's mode is disallowed, or declares none, it is an OperationResult with ok false, not an empty list.",
+      "type": "object",
+      "required": ["schema_version", "kind", "operation", "ok", "mode"],
+      "properties": {
+        "schema_version": { "$ref": "#/$defs/SchemaVersion" },
+        "mode": { "$ref": "#/$defs/Mode" },
+        "kind": { "const": "view" },
+        "operation": { "enum": ["fingerprint", "edges", "layered", "trace", "evidence", "review", "recurrence", "attribution"] },
+        "ok": { "const": true },
+        "narratives": { "type": "array", "description": "fingerprint: the fingerprints (ViewNarrative), one per narrative asked, or every narrative in path order. layered: the names of the narratives drawn." },
+        "edge_type": { "$ref": "#/$defs/EdgeType" },
+        "from_layer": { "type": "string" },
+        "to_layer": { "type": "string" },
+        "rows": { "type": "array", "items": { "$ref": "#/$defs/ViewEdge" }, "description": "edges: every edge of the type, in graph order." },
+        "nodes": {
+          "type": ["object", "array"],
+          "description": "layered: the nodes the fingerprints link, keyed by layer, in layer order. recurrence: an array, every node page with its counts (RecurrenceCounts).",
+          "required": ["stakeholder", "concern", "affordance", "technology"],
+          "properties": {
+            "stakeholder": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "concern": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "affordance": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "technology": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } }
+          }
+        },
+        "edges": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/ViewEdge" }, { "$ref": "#/$defs/RecurrenceEdge" }] }, "description": "recurrence: every edge with its counts (RecurrenceEdge); the other views give ViewEdge." },
+        "orphans": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "layered: the node pages that are an end of no edge anywhere in the vault, whichever narratives are drawn, in layer order then name; present only when there are some." },
+        "candidates": { "type": "array", "items": { "allOf": [{ "$ref": "#/$defs/ViewCandidate" }, { "type": "object", "required": ["narrative"], "properties": { "narrative": { "type": "string", "minLength": 1 } } }] }, "description": "layered: the rule-4 candidates of the narratives drawn, each with its narrative; present only when candidates were asked for." },
+        "excluded": { "type": "array", "items": { "$ref": "#/$defs/ViewExcluded" }, "description": "The uncoded narratives (they link no node page), which every view leaves out: all of them for a view that draws every narrative, none for a view of named narratives (which refuses an excluded name). Present on fingerprint, edges, layered and trace; absent from a document written before it was added." },
+        "filter": {
+          "type": "object",
+          "description": "Present only when the person asked for a filter (fingerprint, edges, layered, trace, evidence, recurrence): the values of each mark asked for. The view keeps the narratives with one of the values of each mark given. Absent from an unfiltered view, so that two vaults that differ only in the marks give the same document.",
+          "properties": {
+            "claim_type": { "type": "array", "items": { "enum": ["actual", "hypothetical", "unclassified"] }, "minItems": 1 },
+            "kind": { "type": "array", "items": { "enum": ["scenario", "architecture"] }, "minItems": 1 }
+          },
+          "additionalProperties": false
+        },
+        "left_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Present with `filter`: the names of the narratives the filter left out, in path order (the uncoded narratives are under `excluded`, as always)." },
+        "node": { "type": "string", "minLength": 1, "description": "review: present only when the review was narrowed to one node page; the pairs all include it." },
+        "pairs": { "type": "array", "items": { "$ref": "#/$defs/ReviewPair" }, "description": "review: every pair of node pages of one type that share a twin row or an adjacent node, the most shared adjacent nodes first (the pairs of one node type or that include one node, when narrowed)." },
+        "node_type": { "enum": ["stakeholder", "concern", "affordance", "technology"], "description": "evidence: the layer of the node. review: present only when the review was narrowed to one node type or one node; the pairs are all of this layer." },
+        "node_status": { "type": ["string", "null"], "description": "evidence: the node page's status, as written." },
+        "adjacent": {
+          "type": "object",
+          "description": "evidence: the nodes one edge away from the node, keyed by layer, in layer order then name.",
+          "required": ["stakeholder", "concern", "affordance", "technology"],
+          "properties": {
+            "stakeholder": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "concern": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "affordance": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+            "technology": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } }
+          }
+        },
+        "direction": { "enum": ["up", "down", "both"] },
+        "up": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "trace: nodes toward the stakeholders." },
+        "down": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" }, "description": "trace: nodes toward the technologies." },
+        "contributors": { "type": "array", "items": { "$ref": "#/$defs/ViewContributor" }, "description": "attribution: every contributor page, by name, with the narratives that name it." },
+        "unattributed": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "attribution: the names of the coded narratives that name no contributor, in path order." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "operation": { "const": "fingerprint" } }, "required": ["operation"] },
+          "then": { "required": ["narratives"], "properties": { "narratives": { "items": { "$ref": "#/$defs/ViewNarrative" } } } }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "edges" } }, "required": ["operation"] },
+          "then": { "required": ["edge_type", "from_layer", "to_layer", "rows"] }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "layered" } }, "required": ["operation"] },
+          "then": { "required": ["narratives", "nodes", "edges"], "properties": { "narratives": { "items": { "type": "string" } }, "nodes": { "type": "object" } } }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "trace" } }, "required": ["operation"] },
+          "then": { "required": ["node", "direction", "up", "down", "edges"] }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "evidence" } }, "required": ["operation"] },
+          "then": {
+            "required": ["node", "node_type", "node_status", "narratives", "edges", "adjacent", "excluded"],
+            "properties": {
+              "narratives": { "items": { "$ref": "#/$defs/EvidenceNarrative" } },
+              "edges": { "items": { "$ref": "#/$defs/EvidenceEdge" } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "review" } }, "required": ["operation"] },
+          "then": { "required": ["pairs", "excluded"] }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "recurrence" } }, "required": ["operation"] },
+          "then": { "required": ["nodes", "edges", "excluded"], "properties": { "nodes": { "type": "array", "items": { "$ref": "#/$defs/RecurrenceNode" } }, "edges": { "items": { "$ref": "#/$defs/RecurrenceEdge" } } } }
+        },
+        {
+          "if": { "properties": { "operation": { "const": "attribution" } }, "required": ["operation"] },
+          "then": { "required": ["contributors", "unattributed", "excluded"] }
+        }
+      ]
+    },
+    "ReviewPair": {
+      "description": "Two node pages of one type that share an adjacent node or a twin row (review): both pages with the link texts coders wrote for each, the count of adjacent nodes they share, those nodes, and the twin rows (a narrative tells the same edge type to the same other end for both pages; lines gives the row of each page). Link text is shown, never scored; names are never compared; there is no cut-off.",
+      "type": "object",
+      "required": ["type", "pages", "shared", "shared_adjacent", "twin_rows"],
+      "properties": {
+        "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
+        "pages": {
+          "type": "array", "minItems": 2, "maxItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "status", "link_texts"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "type": { "enum": ["stakeholder", "concern", "affordance", "technology"] },
+              "status": { "type": ["string", "null"] },
+              "link_texts": { "$ref": "#/$defs/StringList" }
+            }
+          }
+        },
+        "shared": { "type": "integer", "minimum": 0 },
+        "shared_adjacent": { "type": "array", "items": { "$ref": "#/$defs/ViewNode" } },
+        "twin_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["narrative", "file", "edge_type", "other_end", "lines"],
+            "properties": {
+              "narrative": { "type": "string", "minLength": 1 },
+              "file": { "$ref": "#/$defs/VaultPath" },
+              "edge_type": { "$ref": "#/$defs/EdgeType" },
+              "other_end": { "type": "string", "minLength": 1 },
+              "lines": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer", "minimum": 1 } }
+            }
+          }
+        }
+      }
+    },
+    "RecurrenceCounts": {
+      "description": "How often a node or an edge recurs (recurrence): narrative_count is the narratives whose rows end at the node (or tell the edge); stakeholder_count is the stakeholders that reach the node (or the edge's first end) by the layered edges, a stakeholder reaching itself. A count of zero or one is a singleton, marked by its boolean.",
+      "type": "object",
+      "required": ["narrative_count", "stakeholder_count", "narrative_singleton", "stakeholder_singleton"],
+      "properties": {
+        "narrative_count": { "type": "integer", "minimum": 0 },
+        "stakeholder_count": { "type": "integer", "minimum": 0 },
+        "narrative_singleton": { "type": "boolean" },
+        "stakeholder_singleton": { "type": "boolean" }
+      }
+    },
+    "RecurrenceNode": { "allOf": [{ "$ref": "#/$defs/ViewNode" }, { "$ref": "#/$defs/RecurrenceCounts" }] },
+    "RecurrenceEdge": {
+      "allOf": [
+        { "$ref": "#/$defs/RecurrenceCounts" },
+        { "type": "object", "required": ["type", "from", "to", "status"], "properties": { "type": { "$ref": "#/$defs/EdgeType" }, "from": { "type": "string", "minLength": 1 }, "to": { "type": "string", "minLength": 1 }, "status": { "type": ["string", "null"] } } }
+      ]
+    },
+    "EvidenceNarrative": {
+      "description": "A narrative that links the node (evidence): its name and status as written; whether it tells an edge for the node (false: it links the node and tells no edge for it); and the paragraphs around the node's links in its account, in file order. A link inside the Edges told table is in no paragraph (the table's rows show through the node's edges), so a narrative that links the node only there has none.",
+      "type": "object",
+      "required": ["name", "status", "tells_edge", "paragraphs"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "type": ["string", "null"] },
+        "tells_edge": { "type": "boolean" },
+        "paragraphs": { "type": "array", "items": { "$ref": "#/$defs/EvidenceParagraph" } }
+      }
+    },
+    "EvidenceParagraph": {
+      "description": "One paragraph of a narrative that holds a link to the node: the lines between blank lines, as written (line breaks kept), once however many links it holds; and the sentences that hold a link.",
+      "type": "object",
+      "required": ["line", "paragraph", "sentences"],
+      "properties": {
+        "line": { "type": "integer", "minimum": 1, "description": "The file line of the paragraph's first line, front matter included." },
+        "paragraph": { "type": "string", "minLength": 1 },
+        "sentences": { "type": "array", "items": { "$ref": "#/$defs/EvidenceSentence" }, "minItems": 1 }
+      }
+    },
+    "EvidenceSentence": {
+      "description": "A sentence of a paragraph that holds a link to the node. start and end are 0-based character offsets in the paragraph, end excluded: paragraph[start:end] is text.",
+      "type": "object",
+      "required": ["text", "start", "end"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "EvidenceEdge": {
+      "description": "An edge of the node, as every view gives it, with each narrative's row: its narrative and its note (empty when the row has none), in narrative path order.",
+      "type": "object",
+      "required": ["type", "from", "to", "narratives", "status", "tellings"],
+      "properties": {
+        "type": { "$ref": "#/$defs/EdgeType" },
+        "from": { "type": "string", "minLength": 1 },
+        "to": { "type": "string", "minLength": 1 },
+        "narratives": { "$ref": "#/$defs/StringList" },
+        "status": { "type": ["string", "null"] },
+        "tellings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["narrative", "note"],
+            "properties": { "narrative": { "type": "string", "minLength": 1 }, "note": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "ViewContributor": {
+      "description": "One contributor page and the narratives whose attributed_to links it. Not a node: it has no edge and is in no layered view.",
+      "type": "object",
+      "required": ["name", "title", "status", "narratives"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The page name of the contributor page." },
+        "title": { "type": ["string", "null"] },
+        "status": { "type": ["string", "null"] },
+        "narratives": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The names of the narratives that name this contributor, in path order; empty when none does." }
+      }
+    },
+    "ViewExcluded": {
+      "description": "A narrative left out of the knowledge graph and every view because it is uncoded: it links no node page.",
+      "type": "object",
+      "required": ["name", "file", "fix"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The page name of the narrative." },
+        "file": { "$ref": "#/$defs/VaultPath", "description": "Its path." },
+        "fix": { "type": "string", "minLength": 1, "description": "How to include it: link one node page." }
+      }
+    },
+    "Refusal": {
+      "type": "object",
+      "required": ["subject", "why", "fix"],
+      "properties": {
+        "subject": { "type": "string", "description": "The file, field or name the refusal is about." },
+        "why": { "type": "string" },
+        "rule": { "$ref": "#/$defs/RuleId", "description": "Optional. The rule of the catalogue that gives the refusal (SCAT-DONE-REFUSED for a refusal to set a page to done; that refusal's own fix has two options: an advisory one, and set-status <page> draft as an exact command). A refusal of record-edge or remove-edge (a narrative it would change is done, an unknown type, ends in the wrong layers) writes nothing, and edge, rows_added and rows_removed may then be absent." },
+        "problems": { "type": "array", "items": { "$ref": "#/$defs/Problem" }, "description": "Optional. The problems that make the refusal, as they stand in the situation the operation judged (for SCAT-DONE-REFUSED, the errors the page would have at status done), each with its fix." },
+        "fix": { "$ref": "#/$defs/Fix" }
+      }
+    },
+    "EdgeType": {
+      "description": "The slug of an edge type, as the ontology states it (scat:slug). For remove-edge, the type its ends' layers fix. A closed list: a new edge type bumps schema_version.",
+      "enum": ["holds", "addressed-by", "provided-by"]
+    },
+    "EdgeRef": {
+      "description": "An edge of the knowledge graph, as record-edge and remove-edge leave it: one per (type, from, to).",
+      "type": "object",
+      "required": ["type", "from", "to", "narratives"],
+      "properties": {
+        "type": { "$ref": "#/$defs/EdgeType" },
+        "from": { "type": "string", "minLength": 1, "description": "The page name of the node at the first end." },
+        "to": { "type": "string", "minLength": 1, "description": "The page name of the node at the second end." },
+        "narratives": { "$ref": "#/$defs/StringList", "description": "The page names of every narrative that has a row for this edge once the operation is done, in byte order. Empty after a remove-edge that took the last row: the edge is gone from the graph." }
+      }
+    },
+    "LinkCount": {
+      "description": "A file and the number of links in it that a merge rewrites.",
+      "type": "object",
+      "required": ["file", "links"],
+      "properties": { "file": { "$ref": "#/$defs/VaultPath" }, "links": { "type": "integer", "minimum": 1 } }
+    },
+    "UsedPage": {
+      "description": "A page that uses the node page where-used is for: where each link is, and the Edges told rows that name the node page.",
+      "type": "object",
+      "required": ["file", "name", "type", "links", "rows"],
+      "properties": {
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string" },
+        "status": { "type": ["string", "null"] },
+        "links": { "type": "array", "items": { "type": "object", "required": ["line", "column"], "properties": { "line": { "type": "integer", "minimum": 1 }, "column": { "type": "integer", "minimum": 1 } } } },
+        "rows": { "type": "array", "items": { "type": "object", "required": ["row", "line", "text"], "properties": { "row": { "type": "integer", "minimum": 1 }, "line": { "type": "integer", "minimum": 1 }, "text": { "type": "string" } } }, "description": "The rows as written, the first row being row 1." }
+      }
+    },
+    "RowRef": {
+      "description": "One row of a narrative's table of edges that an operation added or removed.",
+      "type": "object",
+      "required": ["narrative", "file", "line"],
+      "properties": {
+        "narrative": { "type": "string", "minLength": 1, "description": "The page name of the narrative." },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "line": { "type": "integer", "minimum": 1, "description": "The line of the row: in the file as written, for an added row; in the file as it was before the write, for a removed row." },
+        "note": { "type": "string", "description": "The row's note cell, as written (empty when there is none)." }
+      }
+    },
+
+    "Problem": {
+      "type": "object",
+      "required": ["rule", "severity", "file", "line", "column", "field", "where", "what", "repeat", "fix", "text"],
+      "properties": {
+        "rule": { "$ref": "#/$defs/RuleId" },
+        "severity": { "enum": ["error", "warning"] },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "line": { "$ref": "#/$defs/PositiveIntOrNull", "description": "From 1, counting the file's lines, front matter included. For a problem about a table, the line of the row (of the header row, for the header)." },
+        "column": { "$ref": "#/$defs/PositiveIntOrNull", "description": "From 1, counting characters. For a problem about a table, the first character of the cell it is about (of the first |, for a whole row)." },
+        "field": { "type": ["string", "null"], "description": "The field the problem is about: a front-matter field of the page, or a key of scat.toml (then file is scat.toml); null when it is about a link, a table or one of its rows, the whole front matter, a name, and so on." },
+        "where": { "type": "string", "description": "Where in the file, for example row 2 cell `to`. A row is removed by a delete-line edit; a cell is corrected by a replace-text edit with a column." },
+        "what": { "type": "string" },
+        "repeat": { "type": "integer", "minimum": 1 },
+        "fix": { "$ref": "#/$defs/Fix" },
+        "text": { "type": "string", "description": "The whole message exactly as scat check prints it, fix included." }
+      }
+    },
+
+    "Fix": {
+      "type": "object",
+      "required": ["kind", "options", "notes"],
+      "properties": {
+        "kind": { "enum": ["exact", "options", "slot", "advisory", "manual"], "description": "The kind of the catalogue rule's fix. Each option has its own kind (never options). exact carries a command, edits or both; slot has an author_slot on an edit or on its command; advisory and manual carry neither." },
+        "head": { "type": "string", "description": "The line that introduces the options, for example Fix, choose one:" },
+        "sequence": { "type": "boolean", "description": "True: do every option in order (steps). Absent or false: the options are alternatives; the author picks one." },
+        "options": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/FixOption" }, "description": "Alternatives unless sequence is true. An option applies its edits, then its command." },
+        "notes": { "$ref": "#/$defs/StringList" }
+      },
+      "if": { "properties": { "kind": { "const": "options" } }, "required": ["kind"] },
+      "then": { "properties": { "options": { "minItems": 2 } } }
+    },
+    "FixOption": {
+      "type": "object",
+      "required": ["kind", "text"],
+      "properties": {
+        "kind": { "enum": ["exact", "slot", "advisory", "manual"] },
+        "text": { "type": "string", "description": "The sentence shown today. A slot option may be a choice among exact values (no author_slot), such as the three values of an invalid claim type (SCAT-FM-CLAIMTYPE); an option may only add (a suggestion you confirm) without clearing the problem on its own: read this text." },
+        "command": { "$ref": "#/$defs/Command" },
+        "edits": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Edit" }, "description": "Apply in order, then run command if there is one. In a fix with sequence true, each option is one step." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "enum": ["advisory", "manual"] } }, "required": ["kind"] },
+          "then": { "properties": { "command": false, "edits": false } }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "exact" } }, "required": ["kind"] },
+          "then": { "anyOf": [{ "required": ["command"] }, { "required": ["edits"] }] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] },
+          "then": {
+            "anyOf": [
+              {
+                "required": ["edits"],
+                "properties": { "edits": { "contains": { "required": ["author_slot"] } } }
+              },
+              {
+                "required": ["command"],
+                "properties": { "command": { "required": ["author_slot"] } }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Command": {
+      "type": "object",
+      "required": ["argv", "repl"],
+      "properties": {
+        "argv": { "$ref": "#/$defs/StringList", "minItems": 1, "description": "The scat command line as an argument list, without the leading scat." },
+        "repl": { "type": "string", "description": "The same call in the Python REPL." },
+        "author_slot": { "type": "string", "minLength": 1, "description": "Present when argv holds a placeholder the author must replace: this is that placeholder's exact text. Never run it as is." }
+      }
+    },
+
+    "Edit": {
+      "description": "One change a tool can apply. A closed list of actions; a new action bumps schema_version (delete-line, new in version 2, is how a table row is removed).",
+      "oneOf": [
+        { "$ref": "#/$defs/SetField" },
+        { "$ref": "#/$defs/DeleteField" },
+        { "$ref": "#/$defs/ReplaceText" },
+        { "$ref": "#/$defs/DeleteLine" },
+        { "$ref": "#/$defs/RenameFile" },
+        { "$ref": "#/$defs/DeleteFile" }
+      ]
+    },
+    "SetField": {
+      "description": "Set a front-matter field to value (add the field when absent, replace it otherwise). On scat.toml, a top-level key. A list value is the whole new list. Edits are computed from the file as checked, so two set-field fixes for one field do not compose: apply one, then re-check.",
+      "type": "object",
+      "required": ["action", "file", "field", "value"],
+      "properties": {
+        "action": { "const": "set-field" },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "field": { "type": "string", "minLength": 1, "description": "A front-matter field, or a key of scat.toml. In scat.toml, `caps.stakeholder` is the key `stakeholder` of the `[caps]` table." },
+        "value": { "type": ["string", "integer", "number", "boolean", "array"], "description": "A JSON value; the tool writing it chooses the YAML or TOML spelling. When the page has no front matter, add a block between two --- lines. Also used for a key of scat.toml." },
+        "author_slot": { "type": "string", "minLength": 1, "description": "Present when value holds a placeholder the author must replace: this is that placeholder's exact text. Never write it as is. In an array value, the placeholder is the text of one string element." }
+      }
+    },
+    "DeleteField": {
+      "description": "Delete a front-matter field and its value.",
+      "type": "object",
+      "required": ["action", "file", "field"],
+      "properties": {
+        "action": { "const": "delete-field" },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "field": { "type": "string", "minLength": 1 }
+      }
+    },
+    "ReplaceText": {
+      "description": "Replace the text find with replace on a line of the page (its body, or front matter lines that are not a plain field). find is the literal text as written in the file at that line. Without column, find is replaced everywhere on the line; with column, only the occurrence at that column. replace may contain a line break, which adds a line (a table's separator row is added this way; for a new table, anchor on the last line of the file; no catalogue fix inserts a row); a fix then has no other edit to a later line of the same file.",
+      "type": "object",
+      "required": ["action", "file", "line", "find", "replace"],
+      "properties": {
+        "author_slot": { "type": "string", "minLength": 1, "description": "Present when replace holds a placeholder the author must replace: this is that placeholder's exact text. Never write it as is." },
+        "action": { "const": "replace-text" },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "column": { "type": "integer", "minimum": 1, "description": "Where find starts on the line. Present: only the occurrence at this column is replaced. Absent: every occurrence on the line is." },
+        "find": { "type": "string", "minLength": 1 },
+        "replace": { "type": "string" }
+      }
+    },
+    "DeleteLine": {
+      "description": "Delete one whole line of the page, with its line break. Used to remove a row of a narrative's table: a line cannot be removed by replace-text, which would leave an empty line, and an empty line ends a table. find is the whole line as written, a guard: when the line at line is not exactly find, nothing is deleted.",
+      "type": "object",
+      "required": ["action", "file", "line", "find"],
+      "properties": {
+        "action": { "const": "delete-line" },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "find": { "type": "string", "minLength": 1, "description": "The whole line as written, without its line break." }
+      }
+    },
+    "RenameFile": {
+      "description": "Rename a file. Links that named it are not rewritten by this edit.",
+      "type": "object",
+      "required": ["action", "file", "to"],
+      "properties": {
+        "action": { "const": "rename-file" },
+        "file": { "$ref": "#/$defs/VaultPath" },
+        "to": { "$ref": "#/$defs/VaultPath" }
+      }
+    },
+    "DeleteFile": {
+      "type": "object",
+      "required": ["action", "file"],
+      "properties": {
+        "action": { "const": "delete-file" },
+        "file": { "$ref": "#/$defs/VaultPath" }
+      }
+    }
+  }
+}

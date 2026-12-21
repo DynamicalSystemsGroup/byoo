@@ -1,7 +1,5 @@
 # Board
-
 State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit of work. Updated by the PM.
-
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
 | WP0 | ACE (PM: pm agent) | dev | review | WP0-U1, WP0-U2, WP0-U3 | WP0 scope R-1 to R-11 checked and the acceptance review recorded |
@@ -17,3 +15,93 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP1-U6 | ontology engineer | WP1-U6 | merged | | ANT gaps, narrative, K1-K7, prior-art questions |
 | WP1-U7 | test engineer | WP1-U7 | merged | | check scripts and assembly |
 | WP1-U8 | technical writer | WP1-U8 | merged | | the D-1 record |
+| WP2 | ACE (PM: pm agent) | dev | review | ACE's three decisions in WP2-decisions.md (WP2-review.md written) | WP2 R-1..R-17 and WP2-review.md; the ACE's decisions TS-1, TS-2/4, TS-3 |
+| WP2-U4a | Python developer / test engineer | WP2-U4a | merged | | tradelib.py, check_studies.py, fixtures |
+| WP2-U1 | trade analyst | WP2-U1 | merged | | TS-1 study |
+| WP2-U2 | trade analyst | WP2-U2 | merged | | TS-2/TS-4 study (mission D-6) |
+| WP2-U3 | trade analyst | WP2-U3 | merged | | TS-3 study |
+| WP2-U4b | systems engineer | WP2-U4b | merged | | joint-consistency, README index |
+| WP3 | ACE (PM: pm agent) | dev | review | ACE's acceptance; WP3-review.md G-1, G-2 fixed in U9, C-1..C-16 calls | WP3 R-1..R-17 |
+| WP3-U1 | ontology designer | WP3-U1 | merged | | process contract |
+| WP3-U2 | ontology designer | WP3-U2 | merged | | domain contract |
+| WP3-U3 | ontology designer | WP3-U3 | merged | | coupling-constraint form |
+| WP3-U4 | ontology designer | WP3-U4 | merged | | assembly checks |
+| WP3-U5 | systems analyst | WP3-U5 | merged | | G-7 spike |
+| WP3-U6 | systems architect | WP3-U6 | merged | | logical.md |
+| WP3-U7 | integrator | WP3-U7 | merged | | traceability.md, check.py, review draft |
+| WP4 | ACE (PM: pm agent) | dev | review | ACE's acceptance (WP4-review.md written; CI green) | WP4 R-1..R-13 and WP4-review.md |
+| WP4-U1 | release engineer | WP4-U1 | merged | | import, wiring, baseline |
+| WP4-U2 | release engineer | WP4-U2 | merged | | CI count rule (environment skips) |
+| WP3-U8 | technical writer | WP3-U8 | merged | | check.py defects fixed |
+| WP3-U9 | technical writer | WP3-U9 | merged | | review gaps G-1, G-2 |
+| WP4-F1 | release engineer | WP4-F1 | merged | | skips pinned per platform; contracts check in the fast tier; reviewer ran --full (5741 passed, 26 skipped) |
+| WP2b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (01f41430); D-6 decided (iv-a) | spike units U1 to U5 merged; WP2b-review.md |
+| WP5a | ACE (PM: pm agent) | dev | merged | accepted by the ACE (209a288c) | process carve-out; U1 to U7 merged; baseline 5746/26/5772 |
+| WP5b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (6aa27be6) | domain carve-out; U0 to U7 merged |
+| WP5a-U1 | Python developer | WP5a-U1 | merged | | wiring, skeleton, process structures, ports |
+| WP5a-U2 | Python developer | WP5a-U2 | merged | | stage engine (ACE ran review and gate; baseline +4) |
+| WP5a-U3 | Python developer | WP5a-U3 | merged | ACE's gate (rebased onto dev; baseline +2 rule) | status set and seam |
+| WP5a-U4 | Python developer | WP5a-U4 | merged | | admissibility table, exemptions, always-open set |
+| WP5b-U0 | Python developer | WP5b-U0 | merged | | domain skeleton, pySHACL pin |
+| WP5b-U1 | ontology engineer | WP5b-U1 | merged | | D-1 classification and script |
+| WP5b-U2 | Python developer | WP5b-U2 | merged | | loader and tbox facade |
+| WP5b-U3 | Python developer | WP5b-U3 | merged | | registry, runner, rules as data |
+| WP5b-U4 | Python developer | WP5b-U4 | merged | two minor fixes from the review | conformance adapter, 23 of 31 rules proven as shapes |
+| WP5b-U5 | Python developer | WP5b-U5 | merged | | guidance and role-voice split |
+| WP5b-U6 | systems analyst | WP5b-U6 | merged | | status-reader locator (ACE ran review and gate) |
+| WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
+| WP5c | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5c-review.md) | coupling, tiers, assembly, test pairings, R-11 checks; WP5c-review.md written (22 met, 8 met with note) |
+| WP5c-U0 | systems analyst / test engineer | WP5c-U0 | merged | | build map, golden captures |
+| WP5c-U1 | Python developer | WP5c-U1 | merged | | tiers, waivers, ledger interface |
+| WP5c-U2 | Python developer | WP5c-U2 | merged | | coupling form, evaluator |
+| WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
+| WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
+| WP5c-U12 | test engineer | WP5c-U12 | merged |  | R-11 independence checks (R-28, R-29) |
+| WP5d | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (96caa337; the final `--full` pasted in WP5d-review.md) | records store, export, SCAT adoption; U1 to U10 merged |
+| WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
+| WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
+| WP5d-U2 | Python developer | WP5d-U2 | merged |  | deterministic export; ordinal tests added |
+| WP5e | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5e-review.md) | the 31 rules as plain shapes over loader facts (23 judging, 4 with loader facts, 4 relays); real-loader differential; declared exceptions |
+| WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
+| WP5c-U3 | Python developer | WP5c-U3 | merged |  | derived aggregate (CC-6); merged-tree --full green, SCAT equals baseline |
+| WP5c-U4 | Python developer | WP5c-U4 | merged |  | SCAT adopts thresholds and ladders; review PASS, narrow re-review PASS, --full green (5747/26/5773, +1 guard case for coupling.py) |
+| WP5c-U9 | Python developer | WP5c-U9 | merged | RR-67 and RR-60 aggregation half in U9b | check 3, tier half of check 1 |
+| WP5e-U2 | ontology engineer | WP5e-U2 | merged |  | the eight rules classified by run (as re-scoped: the eight are 4 judging with loader facts and 4 relays, 23 judging in all; no form) |
+| WP5a-U5 | Python developer | WP5a-U5 | merged | | done refusal, roles, permissions |
+| WP5a-U6 | Python developer | WP5a-U6 | merged | | vocabulary script, process assembly, trace test |
+| WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
+| WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
+| WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
+| WP5c-F1 | Python developer | WP5c-F1 | merged | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
+| WP5d-U3 | trade analyst | WP5d-U3 | merged |  | TS-5 decided (L3, W1, I4) |
+| WP3-F2 | technical writer | WP3-F2 | merged | | refusal in glossary.yaml |
+| WP5b-F1 | Python test engineer | WP5b-F1 | merged | | guard word rule on data files |
+| WP5c-U13 | test engineer | WP5c-U13 | merged | SCAT clause enabled by U4 (runs under BYOO_FULL) | R-11 with a coupling (R-30) |
+| WP5d-U4 | Python developer | WP5d-U4 | merged |  | records core, L3, W1, ledger order (at, id); two reviews, --full green |
+| WP5c-U9b | Python developer | WP5c-U9b | merged |  | RR-67/RR-60 aggregation-half tests, BI-76; second commit checked by the PM (reviewer saw the content), ACE OK |
+| WP5c-F2 | release engineer | WP5c-F2 | merged |  | check.sh --full exports BYOO_FULL=1 |
+| WP5c-F3 | Python test engineer | WP5c-F3 | merged |  | ledger order is (at, id) in the contract; fresh review PASS, --full green |
+| WP5e-U6a | Python developer | WP5e-U6a | merged |  | real-loader adapter and differential (gated with BYOO_FULL) |
+| WP5c-U5 | Python developer | WP5c-U5 | merged | | SCAT adopts the hypothetical status; review PASS, --full green |
+| WP5d-U5 | Python developer | WP5d-U5 | merged | | reconciliation, port, combined read; L3 trigger measured (does not fire); two reviews, --full green |
+| WP5e-U5 | Python developer | WP5e-U5 | merged | | loader facts L7-L13, the eight shapes proven equal to SCAT; split 23/4/4; review PASS, --full green |
+| WP5d-F1 | Python developer | WP5d-F1 | merged | | the store follows carries renamings; carried-away name refused NOT_ADMISSIBLE; review PASS, --full green |
+| WP5c-U6 | Python developer | WP5c-U6 | merged | | F10 fix texts and three status literals are pairing data; review PASS, --full green |
+| WP5d-U6 | Python developer | WP5d-U6 | merged | | records command, init marker, reference doc; fresh review plus two narrow checks PASS, --full green |
+| WP5e-U6b | test engineer | WP5e-U6b | merged | | adapter states L7-L13, replay of all 31, test_loader_facts; fresh review PASS |
+| WP5d-F2 | Python developer | WP5d-F2 | merged | | status change names `from` (from-missing, from-not-head); no auto-fill; fork rule; review PASS, --full green |
+| WP5c-U10 | Python developer | WP5c-U10 | merged | | composing entry, one reason type, SCAT's pairing bundle (31 rules), test pairing, worked examples; declared exceptions; defect (filter and relax) caught at review and fixed; --full green 5748/26/5774 |
+| WP5d-U7 | Python developer | WP5d-U7 | merged | | SCAT adoption of the records store (adapter, adoption, write path, conflict markers); review PASS, --full green 5749/26/5775 |
+| WP5e-F1 | ontology engineer | WP5e-F1 | merged | | 11 bridged rules judged against DC-10: 0 map; declared exceptions stand (ACE); --full green |
+| WP5c-U14 | test engineer | WP5c-U14 | merged | | trace test (R-25) and element names (merge 15490688) |
+| WP5c-F4 | Python developer | WP5c-F4 | merged | | remaining literal status reads in SCAT source follow the process instance; output byte-identical |
+| WP5c-U15 | test engineer | WP5c-U15 | merged | | stronger no-coupling probe and static scan (U12 F1, F2, F5) |
+| WP5c-U11 | technical writer | WP5c-U11 | merged | | WP5c review package and glossary block |
+| WP5c-F5 | Python developer | WP5c-F5 | merged | | each declared exception shows its own reason per rule in the assembly outcome (RR-41 per rule) |
+| WP5c-U16 | test engineer | WP5c-U16 | merged | | two-status-type fixture; the guard on a status of another type (CC-5, PC-19) |
+| WP5d-U8 | Python developer | WP5d-U8 | merged | | SCAT's one new check (SCAT-RECORDS); baseline 5757/26/5783 (merge 9508d764) |
+| WP5d-U10 | test engineer | WP5d-U10 | merged | | R-11 on SCAT real vaults, two real-vault clones, a raw marker as status |
+| WP5d-U9 | technical writer | WP5d-U9 | merged | | the WP5d review package (R-19 carries the final --full on dev 9508d764) |
+| WP5e-U8 | technical writer | WP5e-U8 | merged | | WP5e review package (merge 424a163c) |
+| M2 tidiness | technical writer (T-1, T-4 to T-6); the renames T-2 and the cruft T-3 are on branch M2-T2T3, merged into this one | M2-T1456 | review | a fresh reviewer on the whole pass; the PM's merged-tree `--full` gate | T-1 to T-6 of `M2-tidiness.md`: review rows in line with the final `--full`, one name for declared exceptions, small cruft, records, glossary against the code, branches and worktrees |
+| M2 PR | ACE | dev | todo | the tidiness pass merged; `M2-reviewers-guide.md` | the PR from `dev` to `main` for M2 (WP2 to WP5e); the ACE opens it, the chief engineer merges |

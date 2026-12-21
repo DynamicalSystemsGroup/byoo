@@ -1,0 +1,23 @@
+{
+  "records": [
+    {
+      "kind": "Waiver",
+      "name": "waiver-1",
+      "fields": {
+        "waivedBy": {"iri": "urn:agent:mzargham"},
+        "target": {"page": "borrowers.md"},
+        "justification": "Spike example: the rule is waived for this page.",
+        "expires": {"date": "2027-06-30"}
+      }
+    },
+    {
+      "kind": "Signature",
+      "name": "sig-1",
+      "fields": {
+        "signer": {"iri": "urn:agent:mzargham"},
+        "signs": {"page": "borrowers.md"},
+        "at": {"datetime": "2026-12-20T11:00:00+00:00"}
+      }
+    }
+  ]
+}

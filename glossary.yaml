@@ -27,3 +27,140 @@ admissible action: An action the process ontology permits in the current state, 
 mechanism: What the base provides and enforces, whatever the policy.
 policy: Who may do what, and when. It is declared in the process ontology, never in the base.
 trajectory: The sequence of states and the actions, with their actors, that produced them.
+
+# WP5a: terms the base's process code (src/byoo/process/) uses. Each is the sense the code gives it (PC-n of docs/contracts/process-contract.md).
+stage: >-
+  A named phase of a process, one of a closed set the process ontology declares, at most one current (PC-7).
+  The base reads it and moves it through the state port; it holds no stage name.
+unrecorded stage: >-
+  The pseudo-stage that stands for "no stage recorded". A transition may leave it; it is not one of the declared stages (PC-7).
+transition: >-
+  A listed move between stages, written as a tuple (id, from, to, predicate, decider, direction, optional guard).
+  Only listed transitions exist; any other move is refused as undeclared (PC-8).
+predicate: >-
+  The condition a transition names. A detect predicate is a reader function that advises and never moves state;
+  a person predicate is words a person attests (PC-9, PC-10).
+detect: A predicate evaluated by a registered reader function. Its answer advises; a failed detect does not refuse a move a person may make (PC-9).
+reader function: >-
+  A function a pairing registers under a name so that a transition can call it by name. It reads state and writes none (PC-11).
+decider: The role a transition or status change names as the one that makes it (PC-12).
+status: >-
+  The position of a record in an ordered set the process ontology declares. Values are opaque to the base.
+  A status is not a stage; neither sets the other (PC-3, PC-6).
+status scheme: >-
+  The status-bearing record types, the ordered status values with their least element, and the initial status (PC-3, PC-4, PC-5).
+status-bearing type: A record type whose records carry a status (PC-3).
+status change: >-
+  A permitted change of a record's status, with a decider and an optional guard, applied as a declared action (PC-6).
+action: >-
+  A named operation the process ontology declares, with what it changes (read, record, status or stage) and
+  whether it must carry its actor (PC-13).
+admissibility table: >-
+  The declared rows that say, for an action, which stage and which status of the record it touches admit it or refuse it.
+  An action with no admitting row is refused (PC-14).
+exemption: >-
+  A declared action that rewrites a record in a status the table refuses and keeps the status; the base reports
+  that the status was kept (PC-15).
+always-admissible set: The actions admitted without consulting the table (PC-16).
+guard: >-
+  A predicate named by a transition or a status change, supplied by the pairing as a function. A failing guard
+  refuses the change and returns its reason; it writes nothing (PC-17).
+role: A name with a kind (person or machine) that stands for who acts (PC-20).
+machine role: A role that stands for a program. It never decides a person predicate (PC-21).
+permission rule: >-
+  Data that allows or denies a role an action, optionally by status and stage, with a reason and an
+  enforcement mode (PC-22).
+enforcement mode: >-
+  Who enforces a permission rule: the base (a refusal is issued) or outside the base (the rule is recorded
+  and not refused) (PC-22).
+attribution: >-
+  Whether an action must carry its actor: required, optional or none (PC-23).
+state port: >-
+  The small interface through which the base reads and writes the process state: the stage, the status of a record,
+  the records of a type, the acting role. A pairing implements it over its own storage (PC-1).
+page: >-
+  One Markdown file with frontmatter and a body, being one node or one narrative of a vault and the unit in which
+  authors write the domain factor X_D.
+vault: >-
+  A directory of pages with one `scat.toml`, which is the physical form of X_D for a pairing.
+store: >-
+  The directory of per-record Turtle files that holds the process records of one scope, one file per record, plus an
+  empty-store marker file so that a store with no records is told from no store; it holds X_P only and is not the
+  structure export, and for SCAT one scope is one vault and its store is `.byoo/records/` with the marker
+  `.byoo-store` in it.
+telling: >-
+  One row of a narrative's edge table: an edge as one narrative states it.
+process record: >-
+  A record of an action on X_P, with its actor and time (a status change, a sign-off, a waiver or a rename), which is
+  always a record of X_P and never a domain record.
+refusal: >-
+  The typed answer the base gives in place of applying an action that is not admissible or whose required input is
+  missing. It carries one of a closed set of kinds and says what was found, where, and what is required (PC-25).
+
+# WP5c: terms the base's coupling, tiers and assembly code (src/byoo/{coupling,tiers,assembly}/) uses. Each is the sense the code gives it (CC-n of docs/contracts/coupling-constraints.md, PC-n, DC-n).
+coupling declaration: >-
+  The data form of a coupling constraint: one law a pairing declares to bind a status of X_P to a domain constraint,
+  as a threshold, a ladder or the derived aggregate, with its reason (CC-2, CC-11).
+ladder: >-
+  A coupling declaration that gives a constraint a tier for each rung of the status set, so that its findings
+  carry a lower tier at lower statuses; it lowers a finding and never raises it past the constraint's own tier (CC-4, CC-8).
+tier set: >-
+  The ordered tiers a pairing declares, strictest first, each stating whether a finding at it blocks, can be waived
+  or is advisory only (PC-28).
+waiver: >-
+  An append-only process record that names a finding by constraint and by record or scope, with a justification, the person,
+  the time and an optional expiry, and that marks a finding of a waivable tier as waived in the report without
+  changing any record, status or other finding (PC-29, CC-10).
+ledger: >-
+  The append-only interface through which waiver records are kept (append a whole record, query by constraint or by
+  record or scope, iterate in (time, id) order, read back what was appended), with no call to edit or remove one.
+hypothetical status: >-
+  A status of the set named for one record for one evaluation, so that the laws are applied as if the record had it,
+  for that call only and with no recorded status changed (PC-19, CC-5).
+completeness rule: >-
+  A rule a pairing states as data in one of three families (reference resolution, connectivity, coverage), with types,
+  a count, a tier and a sense; the base runs it over records and reports each failing record as a finding (DC-11).
+pairing bundle: >-
+  The data a pairing hands to assembly in one value (its process ontology, domain declaration, tier set and waiver rules,
+  coupling declarations, guards, operations, derived values and reader function names), which is wider than *pairing*,
+  one process-ontology instance with one domain-ontology instance.
+
+# WP5e: terms the domain side's rules, loaders and differential tests use (docs/rule-form/, docs/domain-rules.md). Each is the sense the code or the record gives it.
+plain shape: >-
+  A SHACL shape, Core or SPARQL, that pySHACL runs as it is over the records graph, with no rule form of the base's
+  own; 31 of SCAT's 32 rule ids are plain shapes over the graph and the facts a loader states (the 32nd stays on its
+  function).
+rule registry: >-
+  The declared rules of a domain as data (each rule's id, kind, tier, sense and the types, fields and edge types it
+  names; `byoo.domain.registry`), which never reads a status.
+written form: >-
+  The kind of rule that is about how a record is written (a front matter value, a table layout, a statement's grammar)
+  and not about what it means, which is not a constraint kind of the domain contract and which a pairing declares as
+  an exception with its reason.
+status reader: >-
+  A place in a domain file that reads a record's status, listed by form so that a new read has no place to hide
+  (`docs/domain-rules.md`), and not the records store's `RecordStatusReader` (`byoo.records.port`), which is the
+  object that reads a record's status from the records.
+role voice: >-
+  The text that tells the assistant what it may and may not do, and when it moves a record between stages, kept apart
+  from the guidance of a record type and belonging to the process side.
+conformance adapter: >-
+  The one module of the base that calls the constraint engine (`byoo.domain.conform`), taking the records and the
+  shapes and returning findings in the registry's terms, with no type of the engine in its interface.
+differential test: >-
+  A test that runs the same inputs through SCAT's own check functions and through the shapes and compares what each
+  finds, rule by rule (`tests/domain/test_differential.py`), as sets of (rule id, file, location, severity) and, for
+  the eight rules of WP5e, also by their counts.
+records loader: >-
+  What turns a vault into the records graph the shapes run over, of which two exist, both in `tests/domain/` (the
+  stand-in `scat_records.py` and the adapter over SCAT's `read_vault`, `scat_vault_adapter.py`), neither judging a
+  rule's condition.
+loader fact: >-
+  A statement a records loader makes in the graph for the shapes to read (L1 to L13 of
+  `docs/rule-form/loader-facts.md`), either raw (a position, a text, a count, the entries of a folder) or the verdict
+  of a parser (whether a file parsed).
+relay: >-
+  A plain shape over a fact the loader states as a parser's verdict, saying only that the loader reported no problem,
+  since parsing YAML or TOML is the loader's work and not a rule's; four of SCAT's rule ids are relays.
+declared exceptions: >-
+  Constraints that a pairing declares under one of three named kinds (`written-form`, `configuration`, `exception`), each with its reason, which check 2 accepts while every other check still applies and the outcome lists.

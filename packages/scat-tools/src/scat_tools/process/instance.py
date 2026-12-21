@@ -1,0 +1,230 @@
+"""SCAT's process instance: the process ontology of the lifecycle, built from `contracts/lifecycle.md`, and
+SCAT's admissibility of actions, its status changes with the guard on the top status, and its roles and
+permissions.
+
+The data block of that file stays the one source of the stages, transitions and per-stage tools
+(`guides.instance()`); this module only builds the base's frozen structures from it. The two decider roles
+are the person roles the lifecycle names. The admissibility data is SCAT's own: the stage-by-action table is
+the lifecycle's tools per stage, the four locks refuse a change of a `done` narrative's rows and statements,
+merge and rename are exempt (they rewrite a `done` narrative's text and keep it `done`), and the reading
+tools are always open. Setting the top status is a declared status change with the coder as its decider and
+a guard, `DONE_CHECK`, that the pairing supplies (`ops/status.py` registers it: SCAT's existing done check); the
+assistant is a machine role, and the two things it never does (set the top status, move a page out of it) are
+permission rules the base enforces for the identity the MCP front-end binds.
+"""
+
+from functools import lru_cache
+
+from byoo.process import (
+    ANY,
+    Action,
+    Admissibility,
+    AdmissibilityEntry,
+    Admission,
+    Direction,
+    Effect,
+    Exemption,
+    GuardRegistry,
+    PermissionRule,
+    Permissions,
+    PredicateKind,
+    ProcessOntology,
+    Refusal,
+    Role,
+    RoleKind,
+    StatusChange,
+    StatusGate,
+    Transition,
+)
+
+from scat_tools import guides
+from scat_tools.process.status import STATUS_SCHEME
+
+UNKNOWN = "unknown"
+"""The unrecorded stage: no stage is recorded in `lifecycle.toml` (contracts/lifecycle.md, section 3)."""
+
+TOP = "done"
+"""The status that locks a narrative's rows and statements."""
+
+STAGE_TOOLS = ("which_stage", "set_stage")
+"""The two stage tools: base mechanism (PC-7), offered in every stage and never gated."""
+
+READING = (
+    "overview",
+    "find",
+    "item",
+    "narrative",
+    "statements",
+    "plot",
+    "follow",
+    "report_section",
+)
+"""The reading tools change nothing, so every stage offers them, and so does a vault with no stage recorded."""
+
+ASSISTANT = "assistant"
+"""The role the MCP front-end binds: a machine role that decides nothing."""
+
+DONE_CHECK = "done-check"
+"""The name of the guard on the top status: it runs SCAT's check of the page as if it were `done`."""
+
+SET_STATUS = "set_status"
+"""The action that changes a page's status."""
+
+LOCKS = ("record_edge", "remove_edge", "record_statement", "remove_statement")
+"""The four actions a `done` narrative refuses: they change its rows and its statements."""
+
+REWRITES = ("merge", "rename")
+"""The actions that rewrite a `done` narrative's links and keep it `done`: declared exemptions."""
+
+_STATUS_TOOL = SET_STATUS
+_WRITING = (
+    "stub",
+    "stub_links",
+    "set_broader",
+    "link_page",
+    "index",
+    _STATUS_TOOL,
+    *LOCKS,
+    *REWRITES,
+)
+
+
+def _transition(t: dict) -> Transition:
+    p = t["predicate"]
+    kind = PredicateKind(p["kind"])
+    return Transition(
+        id=t["id"],
+        from_=t["from"],
+        to=ANY if t["to"] == "any" else t["to"],
+        trigger=kind,
+        decider=t["decides"],
+        direction=Direction(t["dir"]),
+        predicate=p["check"] if kind is PredicateKind.DETECT else p["says"],
+    )
+
+
+def _effect(tool: str) -> Effect:
+    if tool == _STATUS_TOOL:
+        return Effect.STATUS
+    return Effect.RECORD if tool in _WRITING else Effect.READ
+
+
+def _actions(inst: dict) -> tuple[Action, ...]:
+    names = dict.fromkeys(t for s in inst["stages"].values() for t in s["tools"])
+    names |= dict.fromkeys(READING)
+    return tuple(Action(n, _effect(n)) for n in names)
+
+
+def _admissibility(inst: dict) -> tuple[AdmissibilityEntry, ...]:
+    table = tuple(
+        AdmissibilityEntry(tool, stage=stage)
+        for stage, spec in inst["stages"].items()
+        for tool in spec["tools"]
+    )
+    locks = tuple(
+        AdmissibilityEntry(
+            a,
+            status=TOP,
+            admit=False,
+            reason=f"a `{TOP}` narrative is the coder's to change, so `{a}` leaves it as it is",
+        )
+        for a in LOCKS
+    )
+    rewrites = tuple(
+        AdmissibilityEntry(
+            a,
+            status=TOP,
+            admit=False,
+            reason=f"`{a}` rewrites the text of a `{TOP}` narrative, which a bare refusal by status would forbid",
+        )
+        for a in REWRITES
+    )
+    return table + locks + rewrites
+
+
+STATUS_CHANGES = (
+    StatusChange("reach-done", ANY, TOP, "coder", guard=DONE_CHECK),
+    StatusChange("leave-done", TOP, ANY, "coder"),
+    StatusChange("revise", ANY, ANY, ANY),
+)
+"""The status changes, most specific first: reaching the top status is guarded, leaving it is the coder's, and
+any other change is open to every role."""
+
+PERMISSIONS = (
+    PermissionRule(
+        ASSISTANT,
+        SET_STATUS,
+        allow=False,
+        reason="this server never sets a page to `done`: that is the coder's act",
+        remedy="the coder reads the narrative, then sets `status: done` in Obsidian",
+        status=TOP,
+    ),
+    PermissionRule(
+        ASSISTANT,
+        SET_STATUS,
+        allow=False,
+        reason="this page is `done`, and this server never moves a page out of `done`: "
+        "that is the coder's act",
+        remedy="the coder sets `status: draft` in Obsidian to reopen it",
+        from_status=TOP,
+    ),
+)
+"""What the assistant never does, enforced by the base for the identity the MCP front-end binds."""
+
+
+def build(inst: dict) -> ProcessOntology:
+    """SCAT's process ontology (stages, deciders, admissibility), from a parsed lifecycle instance."""
+    deciders = sorted({t["decides"] for t in inst["transitions"]})
+    return ProcessOntology(
+        roles=(
+            *(Role(name, RoleKind.PERSON) for name in deciders),
+            Role(ASSISTANT, RoleKind.MACHINE),
+        ),
+        unrecorded=UNKNOWN,
+        stages=tuple(inst["stages"]),
+        transitions=tuple(_transition(t) for t in inst["transitions"]),
+        actions=_actions(inst),
+        admissibility=_admissibility(inst),
+        exemptions=tuple(
+            Exemption(a, TOP, f"`{a}` rewrites a `{TOP}` narrative's text and it stays `{TOP}`")
+            for a in REWRITES
+        ),
+        always_admissible=frozenset(READING),
+        status_schemes=(STATUS_SCHEME,),
+        status_changes=STATUS_CHANGES,
+        permissions=PERMISSIONS,
+    )
+
+
+def ontology() -> ProcessOntology:
+    """SCAT's process ontology, read afresh from the lifecycle instance."""
+    return build(guides.instance())
+
+
+@lru_cache(maxsize=1)
+def admissibility() -> Admissibility:
+    """The base's admissibility evaluator over SCAT's process ontology (PC-13 to PC-16)."""
+    return Admissibility(ontology())
+
+
+@lru_cache(maxsize=1)
+def permissions() -> Permissions:
+    """The base's permission check over SCAT's process ontology (PC-22)."""
+    return Permissions(ontology())
+
+
+def status_gate(guards: GuardRegistry | None = None) -> StatusGate:
+    """The base's status-change gate over SCAT's process ontology, with the guards the caller supplies."""
+    return StatusGate(ontology(), guards)
+
+
+def refuses_status(action: str, status) -> bool:
+    """Whether the base refuses `action` on a record in `status` (the four locks), the stage not asked."""
+    return isinstance(admissibility().check(action, status=status), Refusal)
+
+
+def keeps_status(action: str, status) -> bool:
+    """Whether the base admits `action` on a record in `status` by a declared exemption: the text changes and
+    the status is kept (merge and rename on a `done` narrative)."""
+    got = admissibility().check(action, status=status)
+    return isinstance(got, Admission) and got.status_kept

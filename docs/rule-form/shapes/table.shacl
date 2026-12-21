@@ -1,0 +1,97 @@
+# Scratch shapes of WP5e-U2 (SCAT-TABLE-HEADER and SCAT-TABLE-ROW). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries;
+# `x:relay true` marks a shape that only repeats a verdict the loader states.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-TABLE-HEADER, variants 1 to 3, one finding for a table whatever is wrong with its header (the code keeps one
+# problem for the header: names, order and separator are one finding). The header cells in order and the cells of
+# the line after the header are facts (L10). By status, as the other table rules.
+:TableHeaderAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-HEADER" ; conform:place "table header" ;
+    x:variant "SCAT-TABLE-HEADER/1" , "SCAT-TABLE-HEADER/2" , "SCAT-TABLE-HEADER/3" ;
+    sh:severity sh:Violation ;
+    sh:targetSubjectsOf rec:tableHeaderLine ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              $this rec:judgedStatus ?st . FILTER (?st = "done")
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 0 ; rec:cellText ?t0 .
+                                    FILTER (LCASE(?t0) = "from") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 1 ; rec:cellText ?t1 .
+                                    FILTER (LCASE(?t1) = "type") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 2 ; rec:cellText ?t2 .
+                                    FILTER (LCASE(?t2) = "to") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 3 ; rec:cellText ?t3 .
+                                    FILTER (LCASE(?t3) = "note") } }
+              UNION { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at ?i . FILTER (?i >= 4) }
+              UNION { FILTER NOT EXISTS { ?s a rec:SeparatorCell ; rec:inPage $this } }
+              UNION { ?s a rec:SeparatorCell ; rec:inPage $this ; rec:cellText ?st2 .
+                      FILTER (!REGEX(?st2, "^:?-+:?$")) }
+            }""" ] .
+
+:TableHeaderAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-HEADER" ; conform:place "table header" ;
+    x:variant "SCAT-TABLE-HEADER/1" , "SCAT-TABLE-HEADER/2" , "SCAT-TABLE-HEADER/3" ;
+    sh:severity sh:Warning ;
+    sh:targetSubjectsOf rec:tableHeaderLine ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              $this rec:judgedStatus ?st . FILTER (?st IN ("stub", "draft"))
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 0 ; rec:cellText ?t0 .
+                                    FILTER (LCASE(?t0) = "from") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 1 ; rec:cellText ?t1 .
+                                    FILTER (LCASE(?t1) = "type") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 2 ; rec:cellText ?t2 .
+                                    FILTER (LCASE(?t2) = "to") } }
+              UNION
+              { FILTER NOT EXISTS { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at 3 ; rec:cellText ?t3 .
+                                    FILTER (LCASE(?t3) = "note") } }
+              UNION { ?c a rec:HeaderCell ; rec:inPage $this ; rec:at ?i . FILTER (?i >= 4) }
+              UNION { FILTER NOT EXISTS { ?s a rec:SeparatorCell ; rec:inPage $this } }
+              UNION { ?s a rec:SeparatorCell ; rec:inPage $this ; rec:cellText ?st2 .
+                      FILTER (!REGEX(?st2, "^:?-+:?$")) }
+            }""" ] .
+
+# SCAT-TABLE-ROW, variants 1 to 5: a row of a table whose header is right (the loader gives no rows otherwise)
+# has four cells and a closing bar. With the facts of L10 (the count of cells and the closing bar of every row)
+# the shape judges both; the number of columns is the TBox's (four).
+:TableRowAtDone a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ;
+    x:variant "SCAT-TABLE-ROW/1" , "SCAT-TABLE-ROW/2" , "SCAT-TABLE-ROW/3" , "SCAT-TABLE-ROW/4" , "SCAT-TABLE-ROW/5" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "stub" "draft" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:closed ; sh:minCount 1 ; sh:hasValue true ] ]
+                       [ sh:property [ sh:path rec:cellCount ; sh:minCount 1 ; sh:hasValue 4 ] ] ) ] ) .
+
+:TableRowAtDraft a sh:NodeShape ;
+    conform:rule "SCAT-TABLE-ROW" ;
+    x:variant "SCAT-TABLE-ROW/1" , "SCAT-TABLE-ROW/2" , "SCAT-TABLE-ROW/3" , "SCAT-TABLE-ROW/4" , "SCAT-TABLE-ROW/5" ;
+    sh:severity sh:Warning ;
+    sh:targetClass rec:Row ;
+    sh:or ( [ sh:property [ sh:path ( rec:inPage rec:judgedStatus ) ; sh:in ( "done" ) ] ]
+            [ sh:and ( [ sh:property [ sh:path rec:closed ; sh:minCount 1 ; sh:hasValue true ] ]
+                       [ sh:property [ sh:path rec:cellCount ; sh:minCount 1 ; sh:hasValue 4 ] ] ) ] ) .

@@ -1,0 +1,40 @@
+# Scratch shapes of WP5e-U2 (SCAT-OLD-SHAPE). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-OLD-SHAPE, variant 1: a narrative has the key `timeframe`. Raw keys are properties (L2).
+:OldTimeframe a sh:NodeShape ;
+    conform:rule "SCAT-OLD-SHAPE" ; x:variant "SCAT-OLD-SHAPE/1" ; conform:place "timeframe" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:timeframe ; sh:maxCount 0 ] .
+
+# SCAT-OLD-SHAPE, variants 2 to 5: one finding for the vault, whatever it holds of the old shape (the code joins
+# what it found into one message). A relay, since the WP5e-U5 review: the loader states the remnants the vault holds
+# (a folder, a page type, an index file, a cap key of the old name) as `rec:oldShapeRemnant` (fact L13), and the shape
+# says that none may be stated. The earlier form, a SPARQL union over today's page types and the entries and keys of
+# L8 and L9, spelt the old words in the shape; the stakeholder guard has no exemption for data files, so the verdict
+# is the loader's. Today's graph states no remnant, so over it the shape is blind.
+:OldShapeVault a sh:NodeShape ;
+    conform:rule "SCAT-OLD-SHAPE" ; conform:place "shape" ; x:relay true ;
+    x:variant "SCAT-OLD-SHAPE/2" , "SCAT-OLD-SHAPE/3" , "SCAT-OLD-SHAPE/4" , "SCAT-OLD-SHAPE/5" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Vault ;
+    sh:property [ sh:path rec:oldShapeRemnant ; sh:maxCount 0 ] .

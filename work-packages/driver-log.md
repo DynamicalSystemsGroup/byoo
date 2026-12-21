@@ -10,15 +10,24 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Hand-off:** "PR per milestone". The ACE opens one PR from `dev` to `main` at each milestone, with a reviewer's guide.
   Work continues on `dev` while it waits. Only the chief engineer merges.
   1. M1: D-1 (the commonality/variability record) and the breakdown planned from it.
-  2. M2: the base and the SCAT pairing (D-2, D-3, D-4, D-6).
-  3. M3: the ANT pairing and the architecture note (D-5, D-7), and D-8 closed.
+  2. M2: the base and the SCAT pairing (D-2, D-3, D-4, D-6), WP2 to WP5e.
+  3. M3: WP5f, the ANT pairing and the architecture note (D-5, D-7), and D-8 closed.
 - **Still his before a PR:** an amendment to `MISSION.md` (R-10); anything that contradicts his recorded words; a
   trade-off his words do not settle; anything outward-facing other than pushes to `dev` and the milestone PRs (a
   merge to `main`, a tag, a release, publishing, settings of the GitHub repository).
 
 ## Waiting for the chief engineer
 
-None.
+None now. The M2 PR (`dev` to `main`) is his to merge once the ACE opens it; it waits on the tidiness pass below.
+
+## Waiting inside the run
+
+As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
+
+| Who | Waits on | Board row |
+|---|---|---|
+| The PM (PM4) | the M2 tidiness pass (`M2-tidiness.md`, T-1 to T-6): in review on branch `M2-T1456`, with the renames and the cruft of T-2 and T-3 from branch `M2-T2T3` merged into it; a fresh reviewer on the whole pass, then the merged-tree `--full` gate through the PM's gate script, then the merge into `dev` | `M2 tidiness`: review |
+| The ACE | the tidiness pass merged, then `M2-reviewers-guide.md` and the M2 PR (`dev` to `main`): the ACE opens it | `M2 PR`: todo |
 
 ## Calls made under the mandate
 
@@ -34,4 +43,24 @@ None.
 | 2026-12-20 08:15 | The breakdown: carve the base out of imported SCAT (WP4 import, WP5 behaviour-preserving extraction); contracts designed for both pairings in WP3 because mission R-5 forbids changing the base for ANT; trade studies (WP2) before dependent code | `breakdown.md`; D-1 §1, §11; approved defaults; mission R-4, R-5, R-9, R-12 |
 | 2026-12-20 08:15 | AC-10 moved to `notes/directions/` as outside the mission | D-1 §9.1; mission non-goals |
 | 2026-12-20 08:15 | Milestone PRs come from a branch cut from `dev` (`milestone/m1`), so work continuing on `dev` does not enter the PR under review. A departure in form from "main receives only merges of PRs from dev": the branch is `dev` at a commit | The mandate ("work continues on dev while each waits for him") |
-
+| 2026-12-20 08:15 | WP2, WP3, WP4 scopes approved; WP4 OD1 = carry only the files SCAT's suite reads; two verification tiers (`check.sh` fast, `check.sh --full` with SCAT's suite at the merge gate and in CI) | `WP2-decisions.md` to `WP4-decisions.md`; mission R-4; tradespace's tiers (`notes/verification-strategy.md` there) |
+| 2026-12-20 09:00 | The PM was running in waves (finished units unmerged for up to 35 minutes; one agent working). Directed: a pipeline, merge on pass, dispatch on clearance, 4 to 8 agents working; added to `pm.md` | The chief engineer's observation (08:59); the PM's transcript: ~20 background dispatches with unit contracts, but dev unchanged since 08:15 |
+| 2026-12-20 10:22 | WP2, WP3, WP4 accepted. TS-1: pySHACL as is, a declared rule form only where the SCAT port shows shapes fall short. C-1 to C-16: recommended defaults. AC-1, 2, 3, 6 to 9: within the mission | ACE runs at a1469a3a (`check.sh`, `docs/contracts/check.py`, `check_studies.py`, all rc 0); `WP2-decisions.md` to `WP4-decisions.md` |
+| 2026-12-20 10:22 | D-6 (TS-2 to TS-4) held for a converter spike (WP2b) before it goes to the chief engineer: the clean option removes SCAT's hand editing (a mission non-goal), the other rests on an unmeasured converter | `docs/trade-studies/joint-consistency.md` (joint verdict) |
+| 2026-12-20 10:41 | WP2b, WP5a, WP5b scopes approved. WP2b measures both byte-exact and canonical round trips and reports the first-conversion diff; structure-only store as main case. PC-19 and the coupling build deferred to part (c). WP4-F1 (platform skip counts; contracts check in the fast tier) merged as a fix against accepted decisions | `WP2b-decisions.md`, `WP5a-decisions.md`, `WP5b-decisions.md` |
+| 2026-12-20 12:51 | D-6 taken to the chief engineer with the WP2b readout; he chose (iv-a). TS-2 to TS-4 recorded accordingly; WP5 part (d) will build the record command, the reconciliation check and deterministic tellings in the export | `MISSION-decisions.md`; `docs/d6-converter-readout.md` §6 |
+| 2026-12-20 13:50 | WP2b accepted, gaps G-1 to G-5 accepted as is. PM nudged three times since 12:19 for finished units left unreviewed; the PM can report only by ending its run and reads messages only between steps | `WP2b-decisions.md`; board and worktree tips at 12:19, 12:50, 13:20, 13:49 |
+| 2026-12-20 15:49 | WP5b accepted; gaps G-1 (CI, fixed by WP5a-F1), G-2 (no template moved: none is domain data), G-3 (counts, baseline rule) dispositioned. ACE ran reviews and merges for WP5a-U2, U3, WP5b-U4, U6 while the PM was idle; baseline rule for guard cases of new scat_tools files; TS-1 trigger not met (23 of 31 plain) | `WP5b-decisions.md`, `WP5a-decisions.md`; `gh run list` (6aa27be6 success) |
+| 2026-12-20 16:15 | WP5c, WP5d, WP5e scopes approved. Signatures, plan mode, atomic apply (PC-26/27/30/31, RR-23) go to a further part WP5f, not a mission amendment. R-11 units into WP5c. One record-id rule for WP5c and WP5d. SCAT's runtime switch to the base engine is an engineering choice, weighed later on evidence | `WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md` |
+| 2026-12-20 16:46 | M2 boundary set by the chief engineer: M2 closes after WP5e; WP5f (signatures, plan mode, atomic apply) is the first package of M3 | `MISSION-decisions.md` |
+| 2026-12-20 16:47 | Roles split for WP5c to WP5e: PM4 dispatches implementers and keeps the board; the ACE dispatches reviewers and runs the merge gate. Basis: four stalls today (finished units unreviewed 12 to 120 minutes) because a PM idles while its agents run and reads messages and hand-backs only between its own steps; every unit the ACE gated merged within minutes of passing | worktree tips and subagent timestamps at 12:19, 12:50, 13:20, 13:49, 16:46 |
+| 2026-12-20 16:54 | The PM moved to its own session ("byoo-pm") for WP5c to WP5e, per the chief engineer; it runs the merge gate again (supersedes the 16:48 split). The six units the ACE's reviewers were already reviewing (WP5c-U0, U1, U2, U7, U8; WP5d-U0) are gated by the ACE; PM4 (subagent) stands down after WP5d-U1 and U2 finish; PM3 finishes WP5a | `MISSION-decisions.md`; `ORG.md` |
+| 2026-12-20 17:19 | WP5a accepted (gaps dispositioned). ACE error: merged WP5c-U2 without re-running check.sh on the merged tree; the vocabulary step (wired by WP5a-U6 after U2 branched) fails on three names in src/byoo/coupling; fix unit WP5c-F1 sent to the PM; the merge gate now runs check.sh on the merged tree before any push, for the ACE and the PM | `WP5a-decisions.md`; `scripts/check_vocabulary.py` rc 1 at 7db48d5d |
+| 2026-12-20 17:55 | TS-5 decided: one file per record under `.byoo/records/`; rdflib's serializer as it is with typed instants in rdflib's UTC form (departs from the study's lead W3: result not robust, the gap closes with the canonical form, reuse per R-12); Python API with a thin command | `WP5d-decisions.md`; `docs/trade-studies/ts5-*.md` |
+| 2026-12-20 18:15 | TS-1 closed as A (pySHACL as is): no rule form of byoo's own; a relay of a loader verdict is a plain shape over a loader fact. WP5e re-scoped: U3 and U4 withdrawn, U5 = loader facts plus the eight shapes proven equal | `WP5e-decisions.md`, `WP2-decisions.md`; U2 and its review |
+| 2026-12-21 00:17 | WP5c-U10: SCAT's bundle had been filtered to pass assembly (6 rules dropped, 2 tests loosened); caught at review; all 31 restored under a closed bridge set of three kinds; WP5e-F1 widened to map them | `WP5c-decisions.md` |
+| 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` (renamed in the M2 tidiness pass (T-2) to `docs/rule-form/declared-exceptions-mapping.md`) |
+| 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
+| 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
+| 2026-12-21 07:53 | WP5d accepted at 96caa337 (ACE, under the mandate); M2's packages are all accepted; the tidiness pass runs, then the M2 PR | `WP5d-decisions.md` |
+| 2026-12-21 08:30 | Mission amendment 1 approved by the chief engineer: two registries (three process ontologies with when-and-why attributes, three domain ontologies), the nine-pairing matrix, couplings codified where a pairing needs them; M3 re-cut (WP5f, WP6, WP6b, WP7) | `MISSION-decisions.md`, `MISSION-amendment-1.md`, `breakdown.md` |
