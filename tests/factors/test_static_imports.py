@@ -322,7 +322,7 @@ def test_static_an_attribute_chain_is_read_through_every_way_a_module_is_bound()
         "import byoo\nimport byoo.process as bp\nimport byoo as b\nfrom byoo import domain as d\n"
         "byoo.a\nbp.b\nb.c\nd.e\n__import__('byoo').f\nunrelated.g\n"
     )
-    found = {name for _, name in imports_of(src)}
+    found = {name for _, name in imports_of(src, "x")}
     assert {"byoo.a", "byoo.process.b", "byoo.c", "byoo.domain.e", "byoo.f"} <= found
     assert not any(n.endswith(".g") for n in found)
 
