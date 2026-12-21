@@ -24,6 +24,12 @@ def ours(root, page=None):
     return [p for p in report.problems if p.rule == RULE]
 
 
+def examples_copy(tmp_path):
+    from adoptkit import SAMPLES
+
+    return SAMPLES["examples"][0]
+
+
 def path_of(root, name) -> str:
     return next(p.path for p in read_vault(root).pages if p.name == name)
 
@@ -264,3 +270,118 @@ def test_each_vault_of_node_pages_is_judged_by_its_own_store(sample, ticker):
         records.adopt(root, actor=ACTOR, clock=ticker)
     for root in sample.roots:
         assert ours(root) == []
+
+
+# ------------------------------------------------------------------------------------ review items
+
+
+def test_each_finding_is_given_once_not_repeated(examples, ticker):
+    """A finding of a page is made by one function and merged by `finalize` only if identical: `repeat` is 1."""
+    adopted(examples, ticker)
+    name = page_at(examples, "done", "concern")
+    edit_status(examples, name, "done", "draft")
+    path = path_of(examples, name)
+    old = page_at(examples, "done", "affordance")
+    old_path = examples / path_of(examples, old)
+    old_path.rename(old_path.with_name("renamed-by-hand.md"))
+    found = ours(examples)
+    assert len(found) == 3 and {p.repeat for p in found} == {1}
+    assert len({(p.file, p.what) for p in found}) == 3
+    assert [p.file for p in found].count(path) == 1
+
+
+def test_a_vault_path_with_a_space_gives_commands_that_run_from_anywhere(tmp_path, ticker):
+    import os
+    import shutil
+
+    source = examples_copy(tmp_path)
+    root = tmp_path / "my vault"
+    shutil.copytree(source, root)
+    adopted(root, ticker)
+    name = page_at(root, "done", "concern")
+    edit_status(root, name, "done", "draft")
+    (p,) = ours(root)
+    manual = p.fix_data.options[0]
+    words = command_of(manual)  # shlex: the path is one word
+    assert words[words.index("--vault") + 1] == str(root.resolve())
+    cwd = os.getcwd()
+    os.chdir(tmp_path)  # not the vault's directory
+    try:
+        assert records.main([*words, "--actor", ACTOR]) == 0
+    finally:
+        os.chdir(cwd)
+    assert ours(root) == []
+
+
+def test_a_relative_root_is_told_as_the_absolute_path(examples, ticker, monkeypatch):
+    adopted(examples, ticker)
+    name = page_at(examples, "done", "concern")
+    edit_status(examples, name, "done", "draft")
+    monkeypatch.chdir(examples)
+    vault = read_vault(".")
+    (p,) = [q for q in check_vault(vault).problems if q.rule == RULE]
+    words = command_of(p.fix_data.options[0])
+    assert words[words.index("--vault") + 1] == str(examples.resolve())
+
+
+def test_the_store_error_fix_names_the_directory_and_quotes_it(tmp_path, ticker):
+    import shutil
+
+    root = tmp_path / "my vault"
+    shutil.copytree(examples_copy(tmp_path), root)
+    adopted(root, ticker)
+    some = min(records.store_path(root).glob("*.ttl"))
+    some.write_text(some.read_text().replace("adopted", "tampered"), encoding="utf-8")
+    (p,) = ours(root)
+    text = p.fix_data.options[0].text
+    assert f"git -C '{root.resolve()}' checkout -- .byoo/records" in text
+
+
+def test_a_renamed_page_is_offered_the_renaming_and_not_a_return_to_the_initial_status(
+    examples, ticker
+):
+    adopted(examples, ticker)
+    old = page_at(examples, "done", "concern")
+    path = examples / path_of(examples, old)
+    path.rename(path.with_name("renamed-by-hand.md"))
+    new = next(p for p in ours(examples) if p.file == "concern/renamed-by-hand.md")
+    texts = [o.text for o in new.fix_data.options]
+    assert all("put the page back" not in t for t in texts)  # the page says done: stub would contradict it
+    renaming = [o for o in new.fix_data.options if " renaming " in o.text]
+    assert len(renaming) == 1
+    words = command_of(renaming[0])
+    assert words[words.index("--from") + 1] == old
+    assert words[words.index("--to") + 1] == "renamed-by-hand"
+    assert records.main([*words, "--actor", ACTOR]) == 0
+    assert ours(examples) == []
+
+
+def test_a_hand_edited_stub_page_with_no_orphan_is_still_offered_the_return(examples, ticker):
+    adopted(examples, ticker)
+    name = page_at(examples, "stub")
+    edit_status(examples, name, "stub", "draft")
+    (p,) = ours(examples)
+    assert [o.kind for o in p.fix_data.options] == ["manual", "exact"]
+
+
+def test_the_fork_message_is_plain_text_not_a_python_list(examples, tmp_path):
+    make_a_fork(examples, tmp_path)
+    for p in ours(examples):
+        assert "[" not in p.what and "'" not in p.what
+        assert "heads, to " in p.what
+    assert any("2 heads, to done" in p.what or "2 heads, to " in p.what for p in ours(examples))
+
+
+def test_a_fork_with_two_different_statuses_reads_a_and_b(examples, tmp_path, ticker):
+    adopted(examples, ticker)
+    name = page_at(examples, "done", "concern")
+    clone = tmp_path / "clone"
+    shutil.copytree(examples, clone)
+    for root, to, hour in ((examples, "stub", "11"), (clone, "draft", "12")):
+        again = ["status-change", "--vault", str(root), "--subject", name, "--from", "done"]
+        env = {"BYOO_NOW": f"2026-12-21T{hour}:00:00+00:00"}
+        assert records.main([*again, "--to", to, "--actor", ACTOR], env=env) == 0
+    for path in records.store_path(clone).glob("*.ttl"):
+        shutil.copy(path, records.store_path(examples) / path.name)
+    found = [p for p in ours(examples) if p.what.startswith("fork:")]
+    assert found and "2 heads, to draft and stub" in found[0].what
