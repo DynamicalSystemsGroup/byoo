@@ -1,10 +1,10 @@
-# The loader facts L1 to L12 (WP5e-U5, scope R-9)
+# The loader facts L1 to L13 (WP5e-U5, scope R-9)
 
 Every one of SCAT's 31 rule ids is a pySHACL shape (Core or SPARQL) over a graph of the records of a vault and of the **facts a loader states** about it. A loader that does not state a fact does not leave the rule silent: the shape that needs it fires wrongly or misses (the classification by run shows both, `classification.md`). So the facts are a contract between a loader and the shapes. This file states the contract: each fact, what it says in the graph, and the rules that need it. `tests/domain/test_loader_facts.py` (WP5e-U6b) runs a loader against one probe vault per fact and fails naming the fact a loader does not state.
 
 A fact is **raw** where it says a position, a text, a count, the entries of a folder, the entries of a parsed file or the tokens of a statement: the loader tokenises and parses, and no rule's condition is decided there. Four facts also carry a **verdict** of a parser, which the three relays repeat; they are marked *verdict*. Parsing YAML or TOML is the loader's work, not a rule's: a shape cannot read a file's text, so a relay is a plain shape over the verdict the loader states (`WP5e-decisions.md`, 18:15).
 
-The stand-in loader is `tests/domain/scat_records.py` (`records` for L1 to L6, `records_with_facts` adds L7 to L12; the loader of the real-loader differential is `tests/domain/scat_vault_adapter.py`, WP5e-U6a). Vocabulary: `rec:` is `https://w3id.org/scat/records#`. A node's name carries the vault's namespace when the nodes of several vaults share a graph.
+The stand-in loader is `tests/domain/scat_records.py` (`records` for L1 to L6, `records_with_facts` adds L7 to L13; the loader of the real-loader differential is `tests/domain/scat_vault_adapter.py`, WP5e-U6a). Vocabulary: `rec:` is `https://w3id.org/scat/records#`. A node's name carries the vault's namespace when the nodes of several vaults share a graph.
 
 | Fact | What the loader states | Properties and classes | Kind | Rules that need it |
 |---|---|---|---|---|
@@ -15,11 +15,12 @@ The stand-in loader is `tests/domain/scat_records.py` (`records` for L1 to L6, `
 | L5 | records are keyed by path; a link whose target does not exist is kept; body links and row ends differ | `rec:Page` nodes by path, `rec:named`, `rec:BodyLink` (`rec:bodyLink`, `rec:linkName`, `rec:reaches`, `rec:line`), `rec:AmbiguousName`, `rec:accountLink` | raw | SCAT-NAME, SCAT-ATTR-LINK, SCAT-LINK-DANGLING-BODY, SCAT-LINKPAGE, SCAT-BROADER, SCAT-NOEDGES, SCAT-UNCODED, SCAT-TABLE-LAYERS, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE |
 | L6 | the hierarchy edge: a node's `broader` that reaches one node page of its own type, not itself | `skos:broader` beside the raw `rec:broader` | raw (a derived edge) | SCAT-BROADER, SCAT-CAP |
 | L7 | the line a front matter error names | `rec:frontmatterErrorLine` (page to an integer), beside the shipped `rec:frontmatterError` (the parser's reason) | *verdict* of the YAML parser | SCAT-FM-PARSE (the relay: no page may state `rec:frontmatterError`; the line is where the finding is) |
-| L8 | the entries of the vault folder, two levels down, hidden names left out | `rec:hasEntry` (vault to text; a folder ends with `/`) | raw | SCAT-OLD-SHAPE (the folder `group/`, the index file `index/group.base`), SCAT-CAP-CONFIG (the file `scat.toml` is missing) |
-| L9 | `scat.toml` as a TOML parser reads it | `rec:configParse` (`ok` or `invalid`), `rec:configKey` (each top-level key), `rec:capsKind` (the TOML kind of `caps`), `rec:capEntry` (a `rec:layer` and a `rec:value`, typed as TOML typed it: `true` is a boolean, `2.5` a float) | raw; `configParse` is a *verdict* of the TOML parser | SCAT-OLD-SHAPE (the key `stakeholder_group_cap`), SCAT-CAP-CONFIG (`configParse` is the relay for an invalid file; `capsKind` and `capEntry` for `caps` not a table and a bad entry) |
+| L8 | the entries of the vault folder, two levels down, hidden names left out | `rec:hasEntry` (vault to text; a folder ends with `/`) | raw | SCAT-CAP-CONFIG (the file `scat.toml` is missing) |
+| L9 | `scat.toml` as a TOML parser reads it | `rec:configParse` (`ok` or `invalid`), `rec:configKey` (each top-level key), `rec:capsKind` (the TOML kind of `caps`), `rec:capEntry` (a `rec:layer` and a `rec:value`, typed as TOML typed it: `true` is a boolean, `2.5` a float) | raw; `configParse` is a *verdict* of the TOML parser | SCAT-CAP-CONFIG (`configParse` is the relay for an invalid file; `capsKind` and `capEntry` for `caps` not a table and a bad entry) |
 | L10 | the layout of a narrative's table | `rec:tableHeaderLine`, `rec:tableHeaderColumn` (page); `rec:headerCell` (page to a `rec:HeaderCell` with `rec:at` and `rec:cellText`, in order); `rec:separatorCell` (page to a `rec:SeparatorCell`, the cells of the line after the header); `rec:cellCount` and `rec:closed` on every `rec:Row` | raw | SCAT-TABLE-HEADER, SCAT-TABLE-ROW |
 | L11 | the items of the `Statements` section as tokens | `rec:StatementItem` (`rec:inPage`, `rec:line`, `rec:linkCount`, `rec:leadText`, `rec:trailText`); its links `rec:ItemLink` (`rec:linkOf`, `rec:pos`, `rec:linkName`, `rec:reaches`); its hops `rec:Hop` (`rec:hopOf`, `rec:fromLink`, `rec:toLink`, `rec:word`, the words between two links) | raw (tokenised) | SCAT-STATEMENT |
 | L12 | the statements the grammar accepts, each hop between two occurrences | `rec:Statement` (`rec:inNarrative`, `rec:n`, `rec:line`), `rec:ToldHop` (`rec:inStatement`, `rec:hopFrom`, `rec:hopTo`); the **occurrence node** `urn:occ:<ns><narrative>:<page>` (`rec:Occurrence`, `rec:occurrenceIn` the narrative page, `rec:occurrenceOf` the page): one node for each (narrative, page), so that no hop of another narrative touches it | raw, but a statement is stated only if the grammar accepts it (the verdict of SCAT-STATEMENT's grammar) | SCAT-NARRATIVE-PARTS |
+| L13 | the old-shape remnants the vault holds: one `rec:oldShapeRemnant` text (`folder`, `page-type`, `index-file`, `cap-key`) for each kind it holds of the old name of the stakeholder layer | `rec:oldShapeRemnant` (vault to text) | *verdict* of the loader, read from the vault's folders, page types and `scat.toml`; written in plain words in the loader because the stakeholder guard has no exemption for data files, so the shape names none | SCAT-OLD-SHAPE (variants 2 to 5, a relay) |
 
 ## By rule
 
@@ -29,7 +30,7 @@ The eight of WP5e (shapes in `packages/scat-tools/ontology/rules.shacl`, proved 
 |---|---|---|
 | SCAT-FM-PARSE | relay (one variant) | L7 |
 | SCAT-FM-SHAPE | judging shape over today's graph (two variants) | L1, L2 |
-| SCAT-OLD-SHAPE | judging; the vault variants over loader facts (five variants, one finding for the vault) | L8, L9 (and the pages of today's graph) |
+| SCAT-OLD-SHAPE | variant 1 judges over today's graph (`rec:timeframe`, L2); variants 2 to 5 are a relay of the loader's verdict (one finding for the vault) | L2, L13 |
 | SCAT-CAP-CONFIG | one variant is a relay (invalid TOML), three judge (four variants) | L8, L9 |
 | SCAT-TABLE-HEADER | judging over loader facts (three variants, one finding for a table) | L10 |
 | SCAT-TABLE-ROW | judging over loader facts (five variants) | L10 |

@@ -33,11 +33,12 @@ L1 to L6 are `docs/domain-rules.md`'s. The eight need six more. Each is raw (a p
 | Code | Fact | Needed by | Kind |
 |---|---|---|---|
 | L7 | the line a front matter error names (`rec:frontmatterErrorLine`; `rec:frontmatterError` is today's) | SCAT-FM-PARSE | the parser's output |
-| L8 | the entries of the vault folder, two levels down (`rec:hasEntry`, a folder ends with `/`) | SCAT-OLD-SHAPE (folder, index file), SCAT-CAP-CONFIG (file missing) | raw |
-| L9 | `scat.toml` as a parser reads it: `rec:configParse` (`ok` or `invalid`), its top-level keys, the kind of `caps`, each entry of `caps` with its TOML type | SCAT-OLD-SHAPE (key), SCAT-CAP-CONFIG (invalid TOML, not a table, a bad entry) | raw, but `configParse` is the TOML parser's verdict |
+| L8 | the entries of the vault folder, two levels down (`rec:hasEntry`, a folder ends with `/`) | SCAT-CAP-CONFIG (file missing) | raw |
+| L9 | `scat.toml` as a parser reads it: `rec:configParse` (`ok` or `invalid`), its top-level keys, the kind of `caps`, each entry of `caps` with its TOML type | SCAT-CAP-CONFIG (invalid TOML, not a table, a bad entry) | raw, but `configParse` is the TOML parser's verdict |
 | L10 | the table's layout: the header cells in order, the cells of the line after the header, the header's line and column, the cell count and closing bar of every row | SCAT-TABLE-HEADER, SCAT-TABLE-ROW | raw |
 | L11 | the items of the `Statements` section: line, count of links, text before the first and after the last, each link's name and what it reaches, each hop's words between two links | SCAT-STATEMENT | raw (tokenised) |
 | L12 | the statements the grammar accepts, each hop between two **occurrences**: a node for a page as one narrative tells it (`urn:scat:occ:<narrative path>\|<page>`), with `rec:occurrenceIn` the narrative and `rec:occurrenceOf` the page; `rec:hopFrom` and `rec:hopTo` name occurrences | SCAT-NARRATIVE-PARTS | raw (the occurrence is a page as one narrative tells it), but it carries SCAT-STATEMENT's verdict: a statement is only counted if the grammar accepts it |
+| L13 | the old-shape remnants the vault holds, one `rec:oldShapeRemnant` text for each of `folder`, `page-type`, `index-file`, `cap-key` (added after the run, WP5e-U5 review: the shape may not write the old words) | SCAT-OLD-SHAPE (variants 2 to 5) | the loader's verdict, repeated by a relay |
 
 Of the facts, three are the verdicts of a loader's parser, which the relays repeat (and are the only things the rules behind them can be stated from): L7 (the line a YAML error names, with `rec:frontmatterError` as shipped: SCAT-FM-PARSE), L9 `rec:configParse` (SCAT-CAP-CONFIG, invalid TOML) and, already shipped in L1, `rec:attributionProblem` (SCAT-MODE-CONFIG, a relay in `rules.shacl`). The list U5 builds, with the rules that need each:
 
@@ -45,8 +46,9 @@ Of the facts, three are the verdicts of a loader's parser, which the relays repe
 |---|---|---|---|---|---|---|---|---|---|
 | L1, L2 (shipped) | | yes (see the note below) | | | | | | | `rec:attributionProblem` (relay) |
 | L7 | yes (relay) | | | | | | | | |
-| L8 | | | yes | yes | | | | | |
-| L9 | | | yes | yes (`configParse`: relay) | | | | | |
+| L8 | | | | yes | | | | | |
+| L9 | | | | yes (`configParse`: relay) | | | | | |
+| L13 | | | yes (relay) | | | | | | |
 | L10 | | | | | yes | yes | | | |
 | L11 | | | | | | | yes | | |
 | L12 | | | | | | | | yes | |
@@ -61,9 +63,9 @@ Today's graph lacks all six. A shape that reads a fact today's graph does not st
 | Variant | What | Code | Over today's graph | Over the graph with facts | Class | Judged by the shape | Facts |
 |---|---|---|---|---|---|---|---|
 | `SCAT-FM-PARSE/1` | front matter does not parse (closing line missing, YAML error, not a mapping) | `vault.py:204` | fm_parse: same files and severities, a different place (1 not found, 1 elsewhere) | fm_parse: equal | **V** | 0 of 1 | L7 |
-| `SCAT-FM-SHAPE/1` | a one-line field (type, status, title, description, claim_type, kind) is not text | `frontmatter.py:301` | fm_shape: equal | fm_shape: equal | **S** | 2 of 2 | - |
-| `SCAT-FM-SHAPE/2` | the link-list field (attributed_to) is not a list of text, in a mode that allows it | `frontmatter.py:335` | fm_shape: equal | fm_shape: equal | **S** | 3 of 3 | - |
-| `SCAT-OLD-SHAPE/1` | a narrative has the old key timeframe | `frontmatter.py:233` | old_shape: equal | old_shape: equal | **S** | 1 of 1 | - |
+| `SCAT-FM-SHAPE/1` | a one-line field (type, status, title, description, claim_type, kind) is not text | `frontmatter.py:302` | fm_shape: equal | fm_shape: equal | **S** | 2 of 2 | - |
+| `SCAT-FM-SHAPE/2` | the link-list field (attributed_to) is not a list of text, in a mode that allows it | `frontmatter.py:336` | fm_shape: equal | fm_shape: equal | **S** | 3 of 3 | - |
+| `SCAT-OLD-SHAPE/1` | a narrative has the old key timeframe | `frontmatter.py:234` | old_shape: equal | old_shape: equal | **S** | 1 of 1 | - |
 | `SCAT-OLD-SHAPE/2` | a page has type group | `vaultwide.py:141` | old_shape: equal | old_shape: equal | **Q** | 1 of 1 | - |
 | `SCAT-OLD-SHAPE/3` | the vault has a folder group/ | `vaultwide.py:139` | old_shape: misses findings (1 missed) | old_shape: equal | **Q+F** | 1 of 1 | L8 |
 | `SCAT-OLD-SHAPE/4` | the vault has the index file index/group.base | `vaultwide.py:143` | old_shape: misses findings (1 missed) | old_shape: equal | **Q+F** | 1 of 1 | L8 |
@@ -122,15 +124,15 @@ SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS
 
 ## The eight, one by one
 
-### SCAT-FM-PARSE (`frontmatter.py:42`) : V
+### SCAT-FM-PARSE (`frontmatter.py:43`) : V
 
 *What exceeds a plain shape.* The finding is that a file's front matter did not parse; the parse is YAML, which a shape cannot read. A page whose front matter did not parse carries `rec:frontmatterError` (the parser's reason), so a shape exists: `fm_parse.shacl`, `sh:maxCount 0` on that property. *Run.* On `fm-parse` (a YAML error with a line, a missing closing line, a non-mapping) over today's graph the shape finds the three files but not where: SCAT names the line the parser gave (`line 3` for the YAML error) and today's graph does not state it. With L7 it is equal. *Class V*: the shape says "no page reported a parse problem"; it judges nothing (0 of 1). *Fact*: L7. A relay is a plain shape over a parse-verdict fact the loader states; it is the same kind as `SCAT-MODE-CONFIG`'s shipped shape (flagged below).
 
-### SCAT-FM-SHAPE (`frontmatter.py:314`, `:369`) : S, S
+### SCAT-FM-SHAPE (`frontmatter.py:315`, `:370`) : S, S
 
 *What looked beyond a shape.* "A list of one and a text are one value in a graph, but SCAT flags the first." The loader keeps the raw value of a field (L2): text as a plain literal, any other value as a `rec:Structured` literal, so "not text" is a datatype test. *Run.* `fm_shape.shacl`, two shape groups, equal over **today's graph** on `fm-shape-1` (a list of one for `title`, a number for `status`, a mapping for `description`, a list for `type`) and on `fm-shape-2` (`attributed_to` as a string, as `[[ada]]` unquoted, as a list holding a number). In `disallowed` mode (`fm-shape-2-off`) neither finds anything, as SCAT does not: the mode is the vault's (L1), read by the path `rec:vault / rec:attribution`. *Class S*, Core only, 5 of 5 conditions judged. No new fact. The mark `rec:Structured` on `attributed_to` is the loader's verdict (see the note on L2 above). The reading by WP5b (class W) was wrong.
 
-### SCAT-OLD-SHAPE (`frontmatter.py:247`, `vaultwide.py:160`) : S, Q, Q+F, Q+F, Q+F
+### SCAT-OLD-SHAPE (`frontmatter.py:248`, `vaultwide.py:160`) : S, Q, Q+F, Q+F, Q+F
 
 *What exceeds a plain shape.* Two functions emit the one id; four of five variants are not about a page but about the vault, and the code joins what it found into **one** finding for the vault (one id, one file `scat.toml`, one place). The one shape on the vault, with a union of the four conditions and a `SELECT DISTINCT`, finds one on probe `old-all` (two `type: group` pages, a folder, an index file, the old key in `scat.toml`), as SCAT does; the `timeframe` finding of the same probe is the page shape's. Variants: `timeframe` on a narrative is Core over today's graph (raw keys are properties). A page of `type: group` needs a join to the vault: `sh:sparql` over today's graph. The folder `group/` and the index file `index/group.base` are the state of a folder, outside the records: blind over today's graph (SCAT finds, the shape does not), equal with L8. The key `stakeholder_group_cap` of `scat.toml` is blind over today's graph, equal with L9 (the keys of the parsed file). *Class*: S, Q, Q+F, Q+F, Q+F (one shape on the vault, `old_shape.shacl`). *Facts*: L8, L9. The state of a folder is a loader fact in the plain sense (an observation, with the old names in the shape); a storage that is not a folder has no such fact, so the two variants belong to the pairing's loader.
 
@@ -176,3 +178,7 @@ U5 merged a shape for each variant into `packages/scat-tools/ontology/rules.shac
 1. **SCAT-NARRATIVE-PARTS** takes the first statement of the second part as its focus node (a `rec:Statement`), not the narrative: the differential compares the line SCAT names (the first statement written that no chain of hops joins to the first statement of the narrative), so the shape has to say which statement. `parts_scoped.shacl` found the narrative; the merged shape finds the statement, over the same occurrence nodes (L12, `urn:occ:<narrative>:<page>`). Chains of 5, 8 and 20 hops, a branching tree, a gap, a cycle and hops told by another narrative are covered by the probe corpus.
 2. **SCAT-TABLE-HEADER** is SHACL Core in the merged form, not SHACL-SPARQL: over the whole corpus the SPARQL form (`table.shacl`) cost about seven times the other eight rules together (pySHACL parses and evaluates the query for each page with a table, once for each severity); the Core form reads the same facts (L10, now with `rec:headerCell` and `rec:separatorCell` from the page to its cells) and is equal. The class in the table above is the scratch shape's.
 3. **The occurrence node's name** is `urn:occ:<ns><narrative>:<page>` (percent-encoded paths; `<ns>` keeps the vaults of one graph apart), where the scratch graph used `urn:scat:occ:<narrative>|<page>`.
+
+### Amendment (WP5e-U5 review): SCAT-OLD-SHAPE's four vault variants are a relay
+
+The merged shape of variants 2 to 5 first read L8 and L9 and the page types with the old words spelled in `rules.shacl` from parts. That hid the words from the stakeholder guard (`tests/test_stakeholder_guard_data_files.py`, which reuses SCAT's patterns and has no exemption mechanism; SCAT's own guard excuses whole files by name, and `rules.shacl` is not one of the files it scans) and is not accepted. The loader now states the verdict as L13 (`rec:oldShapeRemnant`, one text for each kind), written in plain words in `tests/domain/scat_records.py`; the shape is `sh:maxCount 0` on that property, and one finding results for a vault whatever it holds. L8 and L9 remain for SCAT-CAP-CONFIG. The class of the rule by run is therefore: variant 1 shape over today's graph, variants 2 to 5 relay.
