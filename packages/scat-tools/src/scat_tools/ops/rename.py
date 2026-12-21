@@ -17,6 +17,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from scat_tools import records
 from scat_tools.checks import check_vault
 from scat_tools.graph import load
 from scat_tools.ops.common import open_vault
@@ -279,6 +280,8 @@ def rename(
                 ),
             ),
         )
+    # with a store: the Renaming that carries the history of `a` to `c`, after the pages (None: no store, or made)
+    lost = None if plan else records.renamed(vault.root, pa.name, c)
     notes = [
         f'the title of `{c}` is kept as it was: `scat rename {pa.name} {c} --title "..."` sets it'
         if title is None
@@ -309,6 +312,7 @@ def rename(
         a=pa.name,
         c=c,
         plan=plan,
+        refused=(lost,) if lost else (),
         moved=(pa.path, c_path),
         done_narratives=tuple(built.done),
         links_rewritten=tuple(sorted(counts.items())),

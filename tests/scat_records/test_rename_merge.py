@@ -135,7 +135,7 @@ def test_a_failed_append_is_reported_and_the_reconciliation_flags_it(
         "rename": lambda: rename(OLD, NEW, root=examples),
         "merge": lambda: merge(FOLDED, INTO, root=examples),
     }[which]
-    gone = OLD if which == "rename" else FOLDED
+    gone, to, how = (OLD, NEW, "carries") if which == "rename" else (FOLDED, INTO, "retires")
     monkeypatch.setattr(RecordStore, "_write", boom)
     with records.use(clock=ticker):
         result = run()
@@ -144,7 +144,13 @@ def test_a_failed_append_is_reported_and_the_reconciliation_flags_it(
     (refusal,) = result.refused
     assert "disk full" in refusal.why and "renaming" in refusal.fix
     # the pages were changed: the old name is no page, and its record is an orphan until a Renaming is made
-    (flag,) = records.reconcile(examples)
-    assert (flag.kind, flag.subject) == ("orphan-record", gone)
-    assert any(f.action == "append-renaming" for f in flag.fix)
+    # (and after a rename the new name, which no record reaches yet, holds a status no record gives)
+    found = {(f.kind, f.subject) for f in records.reconcile(examples)}
+    want = {("orphan-record", gone)} | ({("unrecorded-status", to)} if which == "rename" else set())
+    assert found == want
+    # the next step the refusal names makes it clean
+    command = ["renaming", "--vault", str(examples), "--from", gone, "--to", to, "--how", how]
+    assert f"--from {gone} --to {to} --how {how}" in refusal.fix
+    assert records.main(command) == 0
+    assert records.reconcile(examples) == ()
     json.dumps(result.to_dict())  # still a document of the contract's shape
