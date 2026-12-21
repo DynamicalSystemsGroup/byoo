@@ -110,7 +110,7 @@ Each rule states how far it looks from the record it judges (R-11; `docs/mechani
 - `neighbourhood n`: the record and the records within n hops, along references and edges, in either direction (a type marker is no reference).
 - `global: <reason>`: the whole vault; the reason says why no reach bounds the rule.
 
-A rule that states none is read as global. The declaration is read from what each shape selects and what it reads, set out below, and is made true by `tests/domain/test_locality.py` (local findings plus carried ones equal the whole run, on a seeded break for each rule id and on the recorded corpus). The vault record is next to every page, so two pages are never more than two hops apart: a reach of 2 or more is, in this vault's graph, the whole set of pages (not the records they own).
+A rule that states none is read as global. The declaration is read from what each shape selects and what it reads, set out below, and is made true by `tests/domain/test_locality.py` (local findings plus carried ones equal the whole run, on a seeded break for each rule id and on the recorded corpus; and for each neighbourhood rule, a break made through a neighbour at the declared distance, which a reach one hop short misses: `tests/domain/test_locality_neighbours.py`). The vault record is next to every page, so two pages are never more than two hops apart: a reach of 2 or more is, in this vault's graph, the whole set of pages (not the records they own).
 
 | Id | Locality | What the rule reads from the record it judges |
 |---|---|---|
