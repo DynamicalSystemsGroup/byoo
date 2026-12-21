@@ -17,7 +17,6 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from scat_tools import records
 from scat_tools.checks import check_vault
 from scat_tools.graph import load
 from scat_tools.ops.common import open_vault
@@ -280,6 +279,9 @@ def rename(
                 ),
             ),
         )
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
     # with a store: the Renaming that carries the history of `a` to `c`, after the pages (None: no store, or made)
     lost = None if plan else records.renamed(vault.root, pa.name, c)
     notes = [

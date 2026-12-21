@@ -12,7 +12,7 @@ from typing import Any
 
 from byoo.process import GuardRegistry, GuardVerdict, StatusGate
 
-from scat_tools import coupling, records
+from scat_tools import coupling
 from scat_tools.checks import check_page, check_page_at_done, fixes
 from scat_tools.contract import SCHEMA_VERSION
 from scat_tools.fix import FixOption
@@ -284,6 +284,9 @@ def set_status(name: str, status: str, *, root: str | Path = ".") -> Result:
         )
     done = Result(op, changed=(page.path,), notes=(f"`status` set to {status} ({was})",))
     # with a store: the record of the change, after the page (None: no store, or it was made)
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
     if lost := records.status_changed(vault.root, page, status):
         done = replace(done, refused=(lost,))
     return _with_check(done, status, vault.root, page.path)

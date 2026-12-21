@@ -435,7 +435,7 @@ def conflict_findings(root: str | Path) -> tuple[Finding, ...]:
     out = []
     for page in read_vault(root).pages:
         try:
-            text = (Path(root) / page.path).read_text(encoding="utf-8")
+            text = (Path(root) / page.path).read_bytes().decode("utf-8")
         except (OSError, UnicodeDecodeError):
             continue
         lines = _marker_lines(text)

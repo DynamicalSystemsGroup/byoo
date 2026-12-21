@@ -24,7 +24,6 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
-from scat_tools import records
 from scat_tools.checks import check_vault
 from scat_tools.graph import Graph, _open, load, read_table, remove_rows
 from scat_tools.ops.common import find_page, open_vault
@@ -606,6 +605,9 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
         if bad := _write(vault, pa, built):
             return Result(OP, refused=(bad,))
         made = list(index(root=root).created)
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
     # with a store: the Renaming that retires `a` into `b`, after the pages (None: no store, or made)
     lost = None if plan else records.merged(vault.root, pa.name, pb.name)
     notes = [

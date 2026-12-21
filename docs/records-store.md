@@ -324,7 +324,7 @@ that adopt the same page make two baselines, a fork. If it happens, one status c
 (`status-change --from <either baseline's status> --to <the page's status>`; the store's fork rule lets `from` name any head's `to`). `python -m scat_tools.records check --vault <vault>` is the
 base's `check` with the vault's pages read, so it also names a page whose status disagrees with its records, a
 record of a page that is gone, a fork, and a page with conflict markers; its other subcommands (`status-change`,
-`renaming`, ...) are the base's, with SCAT's status set. The same calls are `adopt`, `reconcile(vault)`, `main(argv)`.
+`renaming`, ...) are the base's, with SCAT's status set. The same calls are `adopt`, `reconcile(vault)`, `main(argv)`. Run it in the project environment, e.g. `uv run python -m scat_tools.records ...`.
 
 **One store per vault root.** The store is `<vault root>/.byoo/records/`: a dot directory, which `read_vault` skips,
 so `read_vault` gives the same answer with and without it. A vault with its own `scat.toml` has its own store, so
