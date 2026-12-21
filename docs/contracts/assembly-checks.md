@@ -30,7 +30,7 @@ Columns: `ID`; `Check` (1 process ontology, 2 domain ontology, 3 pair); `Tests`;
 | AX-3 | 1, process ontology | **Predicates are well formed.** A detect predicate names a reader the pairing supplies and only advises. | PC-11, PC-9 | RR-10 to RR-11 | SCAT | O-003, O-004, O-049, T-053 |
 | AX-4 | 1, process ontology | **Status sets are well formed.** Each status-bearing type has a totally ordered status set with a least element and no repeated value, an initial status in it, and status changes that use its members. | PC-4, PC-5, PC-3, PC-6 | RR-12 to RR-17 | SCAT | T-034, T-035, P-31, P-32, X-39, O-090, P-1 |
 | AX-5 | 1, process ontology | **Actions and admissibility are well formed.** The admissibility table, the exemptions and the always-admissible set name only declared actions, stages and statuses; plan-mode defaults are supported. | PC-13, PC-14, PC-4, PC-7, PC-15, PC-16, PC-30 | RR-18 to RR-23 | both | O-044, O-038, X-23, X-24, T-034, T-035, O-036, O-039 |
-| AX-6 | 1, process ontology | **Permissions, enforcement and attribution are well formed.** A permission rule names declared things; enforcement mode and attribution requirement are stated and lie in their closed sets. | PC-22, PC-12, PC-23 | RR-24 to RR-25 | both | P-1, O-025, O-049, P-37 |
+| AX-6 | 1, process ontology | **Permissions, enforcement and attribution are well formed.** A permission rule names declared things; enforcement mode, attribution requirement and the requirement of each attachment are stated and lie in their closed sets. | PC-22, PC-12, PC-23, PC-32 | RR-24 to RR-25 | both | P-1, O-025, O-049, P-37 |
 | AX-7 | 1, process ontology | **Tiers and waivers are well formed.** The tier set is ordered and each tier states what it does; every waivable tier has a waiver rule and no non-waivable tier has one. | PC-28, PC-29 | RR-26 to RR-28, RR-72 | both | G-10, K-021, G-4 |
 | AX-8 | 2, domain ontology | **Types, fields and value sets are well formed.** Type keys are unique and each type has an identity statement; a field's value kind and value set are declared; templates name declared types. | DC-1, DC-2, DC-3, DC-12 | RR-29 to RR-32 | both | C-019, C-074, C-071, T-027, T-028, O-013, O-014 |
 | AX-9 | 2, domain ontology | **References are well formed.** A reference names declared types, has a role name distinct within its record type, and a cardinality. | DC-4, DC-5 | RR-33 to RR-35 | both | T-029, T-030, G-1, T-021 |
@@ -77,7 +77,7 @@ Seams are the first rows of the seam lists of the elements named, not all of the
 | RR-22 | 1 | AX-5 | PC-16 | a member of the always-admissible set that is not a declared action | the set | declared actions only |
 | RR-23 | 1 | AX-5 | PC-13, PC-30 | an action marked plan-mode-by-default that is not declared to support plan mode | the action | plan mode supported by every action marked by default |
 | RR-24 | 1 | AX-6 | PC-22 | a permission rule naming an undeclared role, action, status or stage (including a rule on who may append a waiver) | the rule | declared names only |
-| RR-25 | 1 | AX-6 | PC-12, PC-22, PC-23 | an enforcement mode or an attribution requirement that is absent or outside its closed set | the pairing, role or action concerned | enforced by the base or enforced outside it; required, optional or none |
+| RR-25 | 1 | AX-6 | PC-12, PC-22, PC-23, PC-32 | an enforcement mode, an attribution requirement, or the requirement of an attachment (PC-32) that is absent or outside its closed set | the pairing, role or action concerned; for an attachment, the action and the attachment name | enforced by the base or enforced outside it; required, optional or none (for the attribution requirement and for an attachment's requirement) |
 | RR-26 | 1 | AX-7 | PC-28, PC-29 | a waivable tier with no waiver rule | the tier | a waiver rule for every waivable tier |
 | RR-27 | 1 | AX-7 | PC-28, PC-29 | a waiver rule declared for a tier that is not waivable (the top tier) | the waiver rule | waiver rules only for waivable tiers |
 | RR-28 | 1 | AX-7 | PC-28 | a tier set with no order, or a tier that does not state whether it blocks, can be waived, or is advisory | the tier set | an ordered set, each tier with the three statements |
@@ -170,7 +170,7 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | BI-23 | RR-22 | 1 | always-admissible set with a stranger | An always-admissible set that lists a1 and a name x3 that is no declared action. |
 | BI-24 | RR-23 | 1 | plan-mode default without plan-mode support | Action a2 marked plan-mode-by-default and declared not to support plan mode. |
 | BI-25 | RR-24 | 1 | permission rule on an undeclared role | A permission rule (role R9, action a1, allow) where the roles are R1 and M1. A second rule names status s5, outside the set. |
-| BI-26 | RR-25 | 1 | enforcement mode missing | A pairing that declares permission rules and states neither that the base enforces them nor that they are enforced outside it. |
+| BI-26 | RR-25 | 1 | enforcement mode missing | A pairing that declares permission rules and states neither that the base enforces them nor that they are enforced outside it. A second case: an action with an attachment whose requirement is absent or is not one of required, optional and none, each such attachment refused once. |
 | BI-27 | RR-26 | 1 | waivable tier without waiver rule | Tiers t1 (blocks, not waivable), t2 (surfaces, waivable), t3 (advisory), and no waiver rule for t2. |
 | BI-28 | RR-27 | 1 | waiver declared for the top tier | The same tiers, with a waiver rule that names t1, the blocking non-waivable tier. |
 | BI-29 | RR-28 | 1 | unordered tier set | Tiers t1, t2, t3 with no order, and a tier t4 that does not say whether it blocks or can be waived. |
@@ -337,7 +337,7 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | PC-29 | process | AX-7 | | |
 | PC-30 | process | AX-5 | | |
 | PC-31 | process | deferred | atomic apply is mechanism with no declaration to check; it is the membership check of the per-action table | WP5 |
-| PC-32 | process | AX-2, AX-21 | | |
+| PC-32 | process | AX-2, AX-6, AX-21 | | |
 
 ## Worked example
 
