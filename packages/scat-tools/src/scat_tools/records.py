@@ -56,6 +56,7 @@ from byoo.records import (
     append_kind,
     check,
     check_store,
+    default_directory,
     heads_of,
     init_store,
 )
@@ -65,9 +66,6 @@ from byoo.records import has_store as _has_store
 from scat_tools.ops.result import Refusal
 from scat_tools.process.status import NO_STATUS_TYPES, STATUS_SCHEME
 from scat_tools.vault import read_vault
-
-STORE_FOLDER = (".byoo", "records")
-"""The store's place under a vault root."""
 
 ADOPTED = "adopted"
 """The reason of a baseline status change."""
@@ -111,7 +109,7 @@ def declaration() -> Declaration:
 
 def store_path(root: str | Path) -> Path:
     """Where the vault's store is (it need not exist): `<root>/.byoo/records`."""
-    return Path(root).joinpath(*STORE_FOLDER)
+    return default_directory(root)
 
 
 def has_store(root: str | Path) -> bool:
@@ -574,7 +572,6 @@ __all__ = [
     "ADOPTED",
     "CONFLICT_MARKERS",
     "RESOLVE_CONFLICT",
-    "STORE_FOLDER",
     "Adoption",
     "VaultPages",
     "actor_source",
