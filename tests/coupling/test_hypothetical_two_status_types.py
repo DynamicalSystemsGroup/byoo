@@ -106,8 +106,9 @@ def test_a_record_with_no_finding_is_refused_for_a_status_in_no_type():
 
 
 def test_a_record_with_no_finding_accepts_a_status_of_any_type():
-    """Elements: PC-19, CC-5. With no finding of the record there is no type to be wrong for: a status of
-    either type is a member of the pairing, nothing is graded for it, and the other records keep theirs."""
+    """Elements: PC-19, CC-5. Current behaviour, not a contract: CC-5 and PC-19 say nothing about a record
+    with no finding. `_admit` checks the union of all types (evaluate.py:70-75) because the evaluator has no
+    record-to-type map, so a status of either type is admitted and nothing is graded for it."""
     for status in ("final", "bloom"):
         assert _as_if("q9", status) == ()
         assert _as_if("q9", status, findings=[]) == ()
