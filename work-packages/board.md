@@ -81,5 +81,4 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U9b | Python developer | WP5c-U9b | active |  | RR-67 and RR-60 aggregation-half tests |
 | WP5c-F2 | release engineer | WP5c-F2 | merged |  | check.sh --full exports BYOO_FULL=1 |
 | WP5c-F3 | Python test engineer | WP5c-F3 | review | --full gate on merged tree | ledger order is (at, id) in the contract |
-| WP5d-F1 | Python developer | WP5d-F1 | merged |  | spike prototype fixes |
 | WP5e-U6a | Python developer | WP5e-U6a | active |  | real-loader adapter and differential replay |
