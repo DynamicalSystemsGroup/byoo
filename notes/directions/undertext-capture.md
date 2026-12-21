@@ -63,6 +63,36 @@ Sources: Christian Catalini's essay of 14 Dec 2026 (catalini.com, "Undertext: ea
 
 **Cautions.** All of it is in beta (method v0.2). The seal shows a headline percentage although the essay says the work is not reduced to one score. The essay says the notary never sees the exchange, but that holds only for notarized evidence, not witnessed. A trace cannot show that an output was correct, or who was at the keyboard.
 
+## Standards for evidence: the chief engineer's prior art (21 Dec 2026)
+
+The chief engineer's position: what makes controls like these legible and trustworthy is **standard protocols for capturing and communicating evidence**, the line he pursues through INCOSE, OMG (SysML v2) and OpenMBEE, and the evidence and assurance standards of aerospace and defence. His worked example is `DynamicalSystemsGroup/ADCS-lifecycle-demo` (site: dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo), read here from its local checkout.
+
+**What it does.** One satellite and one requirement (REQ-001), with the traceability held as RDF named graphs in W3C standard vocabularies, checked by SHACL closure rules, and stored in OpenMBEE's Flexo MMS. Its rule is "a tool says pass, a person says satisfied":
+
+- **Verification** is automated, fully specified and safe to give to machines: SHACL conformance, digest matching, comparing a metric with its criterion. Each outcome is an EARL assertion with `earl:mode` automatic.
+- **Validation** is a person's judgement of model adequacy and evidence sufficiency, recorded as an attestation: an EARL assertion with mode manual and a PROV qualified association naming who judged. Adequacy becomes a GSN assumption and sufficiency a GSN justification. A scripted stand-in is marked semiAuto, never manual, so the record never claims a judgement no person made.
+- **The construction process is itself recorded** as P-Plan activities. An LLM agent is held by the interface (typed command-line tools) rather than by policy text, and it never crosses into validation.
+- **Every piece of evidence is pinned by content hash**, and a transaction log records the wire-level history of service calls.
+- **DEER**: Declaration, Execution, Evidence, Realization, each layer stored in its own way.
+
+**How it bears on Undertext.** Undertext and Capture solve the same problem with formats of their own (UCP, `.llmtrace`, a seal method at v0.2), carrying an OpenTelemetry trace inside. The ADCS demo solves it with existing standards that institutions already accept: PROV, EARL, GSN, P-Plan, SHACL, SysML v2. Most of Undertext's distinctions already have a standard form:
+
+| Undertext | Standard form (as in the ADCS demo) |
+|---|---|
+| Typed, shaped, AI, external | EARL mode (manual, semiAuto, automatic) and PROV attribution or association |
+| The seal: a fixed snapshot and its history | Content hashes and PROV derivations, in an append-only store |
+| Capture's trace of model calls | Evidence with a content hash pointing into a transaction log (the demo's wire log); TLSNotary adds third-party proof, which the demo does not have |
+| Underwriting | An attestation: EARL manual plus a PROV qualified association, with GSN for why the evidence suffices |
+
+**How it bears on byoo.** The base's distinctions line up with the demo's:
+
+- PC-21 (a machine role never supplies an attestation or decides a person predicate) is the verification and validation split.
+- Tiered findings are verification outcomes.
+- Signatures are attestations.
+- The agentic process's "decisions justified and logged" is GSN justification plus a P-Plan and PROV record of the construction.
+
+But byoo's process records (WP5d: `SignOff`, `Participation` and the rest, serialized as plain rdflib output under TS-5) use the base's own terms, not these vocabularies, although the prior-art survey named CAIE's EPO (P-Plan, EARL, PROV-O) as a process ontology built on them. So X_P is checkable inside byoo but not legible to an assurance reader outside it in a standard form. Under mission R-12 that is a choice for a trade study, not a default. It goes to WP6b as an input: **X_P in standard vocabularies**, with options (a) a mapping and export of the base's records to PROV-O, EARL and GSN, leaving the base unchanged; (b) those vocabularies as the record kinds themselves; (c) the base's own terms only. The agentic process, written in WP6b, is the first consumer.
+
 ## Status
 
 A direction. It would fit WP6b's agentic process as an optional evidence attachment (a Capture trace, or an Undertext seal, filling the justification and log attachments), or come later as a fourth process entry or an export adapter. Nothing is planned until the chief engineer says which.
