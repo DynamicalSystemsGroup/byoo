@@ -144,7 +144,8 @@ def load_wording(
     """The words of `coupling.ini` text that follow status: the wording of a finding on each rung (by rule and tier),
     the sentences for the steps that make an action admissible (by form), and the words that name each status
     (by case). The wording of a rule must be that of its ladder: one for each tier the ladder gives and none for
-    another; the words of a case must name each status of the set, in order. Anything else raises ValueError."""
+    another (a rule with no ladder is worded for the tier it has of its own); the words of a case must name each
+    status of the set, in order. Anything else raises ValueError."""
     cp = _read(text)
     wording: dict[tuple[str, str], Wording] = {}
     status_words: dict[str, tuple[tuple[str, str], ...]] = {}
@@ -170,9 +171,8 @@ def load_wording(
                 raise ValueError(f"{sid}: the words must name each status of the set, in order")
             status_words[raw["case"]] = words
     ladders = {c.constraint: c for c in couplings if c.kind == "ladder"}
-    for rule in sorted({r for r, _ in wording}):
-        if rule not in ladders:
-            raise ValueError(f"{rule}: wording for a rule with no ladder")
+    for rule in sorted({r for r, _ in wording} & set(ladders)):
+        # a rule with no ladder gives its own tier at every status, and its wording is for that tier
         tiers = {r.tier for r in ladders[rule].ladder if r.tier is not None}
         worded = {t for r, t in wording if r == rule}
         if worded != tiers:
@@ -203,6 +203,11 @@ EVALUATOR = Evaluator(COUPLINGS, FACTS)  # refuses an invalid declaration with i
 WORDING, STEPS_WORDS, STATUS_WORDS = load_wording(
     COUPLING_FILE.read_text(encoding="utf-8"), COUPLINGS
 )
+for _rule, _tier in WORDING:
+    if _rule not in FACTS.constraints or _tier not in TIERS.names:
+        raise ValueError(
+            f"{_rule}: wording for a rule or a tier ({_tier}) the pairing does not have"
+        )
 
 # field key -> the status from which a page type that lists it as required requires it (the TBox's `required_from`)
 FIELD_THRESHOLDS: dict[str, str] = {k: status for k, (_, status) in _FIELDS.items()}
