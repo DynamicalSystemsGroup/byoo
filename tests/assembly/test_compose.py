@@ -239,3 +239,12 @@ def test_check_2_reports_every_reason_through_the_entry_not_the_first():
     assert len(outcome.check2) >= 2 and {r.id for r in outcome.check2} == {"RR-30"}
     assert len(outcome.check2) == len(check_domain(broken)) == len(domain().types)
     assert outcome.check3_ran is False
+
+
+@pytest.mark.parametrize("kind", ["written-form", "configuration", "exception"])
+def test_a_blank_reason_on_a_recorded_exception_no_constraint_uses_is_refused_naming_the_kind(kind):
+    for blank in ("", " ", "\t"):
+        got = check_domain(replace(domain(), exceptions={kind: blank}))
+        assert [r.id for r in got] == ["RR-41"], [str(r) for r in got]
+        assert kind in got[0].found and "no reason" in got[0].found
+        assert check(good(domain=replace(domain(), exceptions={kind: blank}))).accepted is False
