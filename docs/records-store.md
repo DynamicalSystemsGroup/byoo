@@ -320,7 +320,8 @@ records one baseline status change for each page whose `status` is not the initi
 instance's declaration), with no `from`, the reason `adopted`, the actor and the time. It rewrites no page and is
 idempotent: a page that has a record is left, so a second run adds nothing. A page whose status is outside the set
 is printed as skipped and stays a finding of `check`. Adopt once, in one clone, and commit the records: two clones
-that adopt the same page make two baselines, a fork. `python -m scat_tools.records check --vault <vault>` is the
+that adopt the same page make two baselines, a fork. If it happens, one status change per affected page that follows both heads clears the fork
+(`status-change --from <either baseline's status> --to <the page's status>`; the store's fork rule lets `from` name any head's `to`). `python -m scat_tools.records check --vault <vault>` is the
 base's `check` with the vault's pages read, so it also names a page whose status disagrees with its records, a
 record of a page that is gone, a fork, and a page with conflict markers; its other subcommands (`status-change`,
 `renaming`, ...) are the base's, with SCAT's status set. The same calls are `adopt`, `reconcile(vault)`, `main(argv)`.

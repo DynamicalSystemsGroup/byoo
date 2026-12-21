@@ -291,12 +291,14 @@ def status_changed(root: str | Path, page: Any, to: str) -> Refusal | None:
             fields["note"] = f"the page was at {earlier} before this change, which had no record"
         _append(root, "StatusChange", fields)
     except (Refused, StoreError, OSError) as err:
+        detail = getattr(err, "detail", None)
+        heads = detail.get("heads") if isinstance(detail, dict) else None
+        given = f" --from {min(heads)}" if heads else ""
         return _failed(
             root,
             f"`status` of {page.path} was set to {to}",
             err,
-            f"python -m scat_tools.records status-change --vault {root} --subject {page.name} --to {to}"
-            " (with --from, the `to` of the page's latest record, if it has one)",
+            f"python -m scat_tools.records status-change --vault {root} --subject {page.name}{given} --to {to}",
         )
     return None
 
