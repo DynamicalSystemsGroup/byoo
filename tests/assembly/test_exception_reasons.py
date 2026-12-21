@@ -143,3 +143,43 @@ def test_the_kind_level_reason_is_still_required_when_the_rule_has_its_own():
 )
 def test_an_excepted_constraint_with_its_reason_is_still_judged_like_any_other(over, code):
     assert {r.id for r in check_domain(declaration(replace(excepted(), **over)))} == {code}
+
+
+# ---- SCAT's own declaration: the shape of the `_excepted()` fixture of test_scat_pairing.py, without a reason
+
+
+def _scat_with_excepted(**over):
+    d = scat.PAIRING.domain
+    c = Constraint(
+        "X-1", "written-form", "error", "soft", ("narrative",), (("narrative", "title"),), **over
+    )
+    return replace(d, constraints=(*d.constraints, c))
+
+
+def test_scat_declaration_with_an_excepted_constraint_and_no_reason_is_refused_by_rr_41_alone():
+    d = _scat_with_excepted()
+    assert d.constraints[-1].reason is None
+    assert {r.id for r in check_domain(d)} == {"RR-41"}
+    got = check(replace(scat.PAIRING, domain=d))
+    assert {r.id for r in got.reasons} == {"RR-41"} and not got.accepted and not got.check3_ran
+    assert {
+        r.id for r in check(scat.PAIRING).reasons
+    } == set()  # the same declaration, without it, is accepted
+    with_reason = _scat_with_excepted(reason="the layout of a test table")
+    assert check(replace(scat.PAIRING, domain=with_reason)).accepted
+
+
+@pytest.mark.parametrize("blank", [None, "", " "])
+def test_the_reason_of_the_kind_is_never_shown_as_the_reason_of_a_refused_rule(blank):
+    """A rule with no reason of its own is refused, and the outcome does not lend it the reason of its kind."""
+    d = declaration(excepted(reason=blank))
+    outcome = check(pairing_with(d))
+    assert [r.id for r in outcome.reasons] == ["RR-41"]
+    lines = str(outcome).splitlines()
+    assert f"  X-1: {KIND_REASON}" not in lines
+    assert not any(ln.startswith("  X-1:") and KIND_REASON in ln for ln in lines)
+    (rec,) = [e for e in outcome.exceptions if e.kind == "written-form"]
+    assert dict(rec.rule_reasons)["X-1"] != KIND_REASON
+    assert (
+        f"exception recorded: written-form ({KIND_REASON}); used by X-1" in lines
+    )  # the kind line stays
