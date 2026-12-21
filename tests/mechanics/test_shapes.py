@@ -104,7 +104,11 @@ def test_the_shape_is_valid_plain_data(key):
             assert beat.from_trial in labels and earlier, f"{where}: it follows no earlier trial"
         labels.append(beat.label)
         assert (beat.expect.outcome == REFUSED) == (beat.expect.kind is not None), where
-        assert (beat.expect.outcome == TRIALLED) == (beat.mode == TRIAL), where
+        if beat.expect.outcome == TRIALLED:
+            assert beat.mode == TRIAL, where
+        if beat.mode == TRIAL:
+            assert beat.expect.outcome in (TRIALLED, REFUSED), where  # a trial lands nothing
+            assert beat.from_trial is None, where
         if beat.expect.outcome != TRIALLED:
             assert beat.expect.touched == () and beat.expect.pending == (), where
     outcomes = {b.expect.outcome for b in shape.script}
@@ -131,9 +135,30 @@ def test_the_fourth_shape_name_is_new_each_time():
     one, two = _fresh_fourth(), _fresh_fourth()
     assert one.name != two.name
     for shape in (one, two):
-        (act,) = shape.ontology.actions
+        assert {a.name for a in shape.ontology.actions} == {"act", "stray"}
         assert shape.name == f"fourth({shape.script[0].expect.mentions[0]})"
-        assert act.name == "act"
+
+
+@pytest.mark.parametrize("key", ["agentic", "light", "fourth"])
+def test_a_stageless_shape_admits_its_actions_unconditionally(key):
+    """A stageless ontology: the step passes no stage, and admissibility entries are unconditional. The
+    entries also admit a recorded stage of "" (an empty port stage counts as asked)."""
+    shape = SHAPES[key]()
+    assert shape.ontology.stages == () and shape.seed["stage"] == ""
+    adm = Admissibility(shape.ontology)
+    for a in shape.ontology.actions:
+        assert isinstance(adm.check(a.name), Admission), a.name
+        assert isinstance(adm.check(a.name, stage=""), Admission), a.name
+
+
+def test_the_step_does_not_exist_without_the_declarations():
+    """A standing test: `byoo.step` importing while `byoo.process.Attachment` does not means the adapter
+    (or U2's name) has drifted, and U3's landing must show red here, not skip the eight tests silently.
+    The gates skip only while neither import works; a renamed class is caught by this test, not by them."""
+    assert not (_api.STEP and not _api.DECLARATIONS), (
+        "byoo.step imports but `from byoo.process import Attachment` fails: "
+        "the declaration class is named differently (adjust shapes/_api.py) or U2 is missing"
+    )
 
 
 # ---- what runs now: the heavy shape is refused where the base refuses today ----------------------------

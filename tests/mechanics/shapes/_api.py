@@ -43,10 +43,18 @@ declaration: DECLARATION_UNMET, or MACHINE_DECIDES_PERSON when a machine supplie
 the state is unchanged since the trial; then applies everything at once. The first refusal in that order is
 returned.
 
+Stageless ontologies: the agentic, light and fourth shapes declare no stage. The step passes no stage for
+them, and their admissibility entries are unconditional (an empty stage would count as asked).
+
 Gates. `DECLARATIONS` is true when `byoo.process.Attachment` imports (U2 has landed); `STEP` when
 `byoo.step` imports (U3 has landed). The conformance tests that need them skip with a reason that names
 the missing API, only while that import fails: that is by design and no loosening, since the tests go live
-by themselves when the import succeeds, with no edit. Without `Attachment` the builders below leave out
+by themselves when the import succeeds, with no edit. What the gates cannot see is a drifted name of the
+gated class itself: if U2 names it other than `Attachment`, `DECLARATIONS` stays false and the tests skip
+until U3; `test_the_step_does_not_exist_without_the_declarations` then fails when `byoo.step` imports, so
+the drift is red at U3 and never silent. Every other assumed name (the `Action` fields, `Step`, `Request`,
+the trial and landing attributes, the refusal kind) is used only when its gate is open, so a drift there
+is a failure. Without `Attachment` the builders below leave out
 the new fields, so that what the base declares today can still be run (the heavy shape's admissibility,
 guards and stage engine); any test that reads a new field is gated by `DECLARATIONS`.
 """
@@ -103,7 +111,8 @@ _ATTACHMENT_KEYS = ("attachment-missing", "attachment-undeclared")
 
 def skip_reason(*, step: bool) -> str:
     """The reason a conformance test skips; empty when it can run. Each clause is true only while that one
-    import fails, so a renamed API after U2 or U3 is a failure of the test, never a skip."""
+    import fails. A renamed name inside the API once its import works is a failure of the test, not a skip;
+    a renamed `Attachment` or `byoo.step` itself is caught by the standing test in test_shapes.py."""
     missing = []
     if not DECLARATIONS:
         missing.append("`from byoo.process import Attachment` fails (WP5f U2)")

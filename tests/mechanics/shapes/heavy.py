@@ -30,12 +30,16 @@ from byoo.process import (
 
 from . import (
     ATTACHMENT_MISSING,
+    DECLARATION_UNMET,
     GUARD_FAILED,
     LAND,
     LANDED,
     MACHINE_DECIDES_PERSON,
     NOT_ADMISSIBLE,
+    NOT_PERMITTED,
     REFUSED,
+    TRIAL,
+    TRIALLED,
     UNDECLARED_MOVE,
     Beat,
     Expect,
@@ -45,11 +49,13 @@ from . import (
 )
 
 SIGNATURE = "signature"
+REMARK_NAME = "remark"
 UNKNOWN = "unknown"
 TOP = "done"
 DONE_CHECK = "done-check"
 
 SIGNED = _api.attachment(SIGNATURE, lands=True, attestation=True)
+REMARK = _api.attachment(REMARK_NAME, required=False, lands=True, person_only=True)
 
 ONTOLOGY = ProcessOntology(
     roles=(Role("coder", RoleKind.PERSON), Role("assistant", RoleKind.MACHINE)),
@@ -102,9 +108,17 @@ ONTOLOGY = ProcessOntology(
     actions=(
         _api.action("overview", Effect.READ),
         _api.action("set_stage", Effect.STAGE, attachments=(SIGNED,)),
-        _api.action("set_status", Effect.STATUS, writes=("page",), attachments=(SIGNED,)),
+        _api.action(
+            "set_status", Effect.STATUS, writes=("page",), attachments=(SIGNED,), plan_mode=True
+        ),
         _api.action("record_edge", Effect.RECORD, writes=("page",)),
-        _api.action("merge", Effect.RECORD, writes=("page",), plan_mode=True),
+        _api.action(
+            "merge",
+            Effect.RECORD,
+            writes=("page",),
+            attachments=(REMARK,),
+            plan_mode=True,
+        ),
     ),
     admissibility=(
         AdmissibilityEntry("set_status", stage="code"),
@@ -228,10 +242,58 @@ SCRIPT = (
         Expect(REFUSED, NOT_ADMISSIBLE),
     ),
     Beat(
+        "a trial that carries an admissibility refusal",
+        TRIAL,
+        _by("coder", "merge", record="p3"),
+        Expect(REFUSED, NOT_ADMISSIBLE),
+    ),
+    Beat(
         "stage move to code, signed",
         LAND,
         _signed("coder", "set_stage", to="code"),
         Expect(LANDED, lands=(SIGNATURE,), after={"stage": "code"}),
+    ),
+    Beat(
+        "a trial that carries a guard refusal",
+        TRIAL,
+        _by("coder", "set_status", record="p1", to=TOP),
+        Expect(REFUSED, GUARD_FAILED),
+    ),
+    Beat(
+        "a trial that carries a permission refusal",
+        TRIAL,
+        _by("assistant", "set_status", record="p3", to=TOP),
+        Expect(REFUSED, NOT_PERMITTED),
+    ),
+    Beat(
+        "a trial of an action that does not support plan mode",
+        TRIAL,
+        _by("coder", "record_edge", record="p3", edge="e0"),
+        Expect(REFUSED, DECLARATION_UNMET),
+    ),
+    Beat(
+        "merge in plan mode: a trial that applies nothing",
+        TRIAL,
+        _by("coder", "merge", record="p3"),
+        Expect(TRIALLED, touched=("p3",)),
+    ),
+    Beat(
+        "merge landed at once (not plan-mode by default), the optional remark absent",
+        LAND,
+        _by("coder", "merge", record="p3"),
+        Expect(LANDED, after={"records": {"p3": {"text": "a stub (merged)"}}}),
+    ),
+    Beat(
+        "merge with a person-only remark supplied by the assistant",
+        LAND,
+        _by("assistant", "merge", {REMARK_NAME: "looks fine"}, record="p3"),
+        Expect(REFUSED, DECLARATION_UNMET, mentions=(REMARK_NAME,)),
+    ),
+    Beat(
+        "merge with the optional remark supplied by the coder",
+        LAND,
+        _by("coder", "merge", {REMARK_NAME: "checked"}, record="p3"),
+        Expect(LANDED, lands=(REMARK_NAME,)),
     ),
     Beat(
         "status change signature supplied by the assistant",
@@ -256,6 +318,15 @@ SCRIPT = (
         LAND,
         _signed("coder", "set_status", record="p2", to=TOP),
         Expect(LANDED, lands=(SIGNATURE,), after={"records": {"p2": {"status": TOP}}}),
+    ),
+    Beat(
+        "merge on the `done` page: the exemption keeps the status",
+        LAND,
+        _by("coder", "merge", record="p2"),
+        Expect(
+            LANDED,
+            after={"records": {"p2": {"status": TOP, "text": "a narrative (merged)"}}},
+        ),
     ),
     Beat(
         "an edge on the page that is now `done`",
@@ -294,9 +365,9 @@ SHAPE = Shape(
             "writes": ("page",),
         },
         "merge": {
-            "attachments": (),
-            "lands": (),
-            "person_only": (),
+            "attachments": (REMARK_NAME,),
+            "lands": (REMARK_NAME,),
+            "person_only": (REMARK_NAME,),
             "plan_default": False,
             "plan_mode": True,
             "writes": ("page",),

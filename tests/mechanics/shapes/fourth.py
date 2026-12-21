@@ -6,11 +6,12 @@ have been written into the base: the base enforces an attachment it has never he
 adding a process ontology by data alone means.
 """
 
-from byoo.process import Effect, ProcessOntology, Role, RoleKind
+from byoo.process import AdmissibilityEntry, Effect, ProcessOntology, Role, RoleKind
 
 from . import (
     ATTACHMENT_MISSING,
     ATTACHMENT_UNDECLARED,
+    DECLARATION_UNMET,
     LAND,
     LANDED,
     REFUSED,
@@ -34,11 +35,18 @@ def build(name: str) -> Shape:
                 writes=("thing",),
                 attachments=(_api.attachment(name, lands=True),),
             ),
+            _api.action("stray", Effect.RECORD, writes=("thing",)),
         ),
+        # stageless: the step passes no stage, and the entries are unconditional
+        admissibility=(AdmissibilityEntry("act"), AdmissibilityEntry("stray")),
     )
 
     def act(state, params):
         state["records"][params["record"]] = {"type": "thing"}
+
+    def stray(state, params):
+        """Writes a record of a type its declaration does not list."""
+        state["records"][params["record"]] = {"type": "other"}
 
     def attempt(attachments=None):
         return req("act", "m-1", "member", attachments, record="t1")
@@ -62,11 +70,17 @@ def build(name: str) -> Shape:
             attempt({name: "content"}),
             Expect(LANDED, lands=(name,), after={"records": {"t1": {"type": "thing"}}}),
         ),
+        Beat(
+            "writing a record type the declaration does not list",
+            LAND,
+            req("stray", "m-1", "member", record="t2"),
+            Expect(REFUSED, DECLARATION_UNMET),
+        ),
     )
     return Shape(
         name=f"fourth({name})",
         ontology=ontology,
-        operations={"act": act},
+        operations={"act": act, "stray": stray},
         seed={"stage": "", "records": {}},
         script=script,
         intent={
@@ -76,6 +90,7 @@ def build(name: str) -> Shape:
                 "person_only": (),
                 "plan_default": False,
                 "writes": ("thing",),
-            }
+            },
+            "stray": {"attachments": (), "writes": ("thing",)},
         },
     )

@@ -16,7 +16,7 @@ still to be supplied, as information, and is not refused for it. A machine role'
 with `PLAN_WITHOUT_PERSON`.
 """
 
-from byoo.process import Effect, ProcessOntology, Role, RoleKind
+from byoo.process import AdmissibilityEntry, Effect, ProcessOntology, Role, RoleKind
 
 from . import (
     ATTACHMENT_MISSING,
@@ -49,6 +49,8 @@ ONTOLOGY = ProcessOntology(
             plan_default=True,
         ),
     ),
+    # stageless: the step passes no stage, and the entry is unconditional
+    admissibility=(AdmissibilityEntry("ingest"),),
     always_admissible=frozenset({"inspect"}),
 )
 
@@ -79,6 +81,12 @@ SCRIPT = (
         LAND,
         req("ingest", "scribe-1", "scribe", **INGEST),
         # breaks the second act and the declaration; the second act is checked first
+        Expect(REFUSED, PLAN_WITHOUT_PERSON),
+    ),
+    Beat(
+        "landing at once by the ethnographer with a confirmation and no trial",
+        LAND,
+        req("ingest", "Eve", "ethnographer", {CONFIRMATION: SAY}, **INGEST),
         Expect(REFUSED, PLAN_WITHOUT_PERSON),
     ),
     Beat(

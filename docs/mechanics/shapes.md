@@ -71,18 +71,27 @@ and nothing else.
 
 A conformance test **skips, with a reason that names the missing API, only while that import fails**:
 `byoo.process.Attachment` (U2) or `byoo.step` (U3). This is by design and no loosening: nothing is edited
-when the API lands, the tests turn on by themselves, and from then on a wrong name or a wrong behaviour is
-a failure, not a skip. Until then the fast tier stays green.
+when the API lands, the tests turn on by themselves, and from then on a wrong behaviour, or a wrong name
+inside the API (an `Action` field, `Step`, `Request`, a trial attribute, the refusal kind), is a failure,
+not a skip. Until then the fast tier stays green.
+
+What the gates cannot see is a drifted name of a gated import itself. If U2 names the declaration class
+other than `Attachment`, `DECLARATIONS` stays false and all eight tests skip silently until U3 lands. The
+standing test `test_the_step_does_not_exist_without_the_declarations` closes that: it fails whenever
+`byoo.step` imports while `from byoo.process import Attachment` does not, so a drifted name is red at U3,
+never silent.
 
 | Test | Needs | Today |
 |---|---|---|
 | `test_the_shape_is_valid_plain_data`, `test_the_shape_assembles`, `test_the_fourth_shape_name_is_new_each_time` | the base as it is | runs (the shapes assemble with the declarations the base has) |
 | `test_heavy_admissibility_...`, `test_heavy_guard_and_permissions_...`, `test_heavy_stage_engine_...` | the base as it is | runs: the heavy shape's admissibility, permissions, guard and stage engine refuse what they refuse today |
 | `test_imports_only_the_public_api`, `test_the_assumed_api_is_public_once_it_exists` | the base as it is | runs |
+| `test_a_stageless_shape_admits_its_actions_unconditionally` (agentic, light, fourth) | the base as it is | runs |
+| `test_the_step_does_not_exist_without_the_declarations` | nothing | runs (standing: fails if `byoo.step` imports without `Attachment`) |
 | `test_the_declarations_carry_what_the_shape_means` | U2 | skipped (4) |
 | `test_the_scripted_trajectory_runs_through_the_step` | U2 and U3 | skipped (4) |
 
-**The exact skips** (`pytest tests/mechanics -rs -v`, 14 passed, 8 skipped), at `dev` 750e0b06:
+**The exact skips** (`pytest tests/mechanics -rs -v`, 18 passed, 8 skipped):
 
 | Node id (in `tests/mechanics/test_shapes.py`) | Skip reason |
 |---|---|
@@ -91,8 +100,9 @@ a failure, not a skip. Until then the fast tier stays green.
 
 Each skip condition is one import failing: `DECLARATIONS` is false only when `from byoo.process import
 Attachment` raises `ImportError`; `STEP` is false only when `import byoo.step` raises
-`ModuleNotFoundError` for `byoo.step` itself. If U2 or U3 names something differently, the import still
-succeeds, the skip lifts and the test fails (red), not skipped. **After U3 merges: zero skips.**
+`ModuleNotFoundError` for `byoo.step` itself. A name that differs inside an API whose import works
+lifts the skip and the test fails (red); a differently named `Attachment` or `byoo.step` is the case the
+standing test above catches at U3. **After U3 merges: zero skips.**
 
 Until `Attachment` exists, the adapter builds `Action` without the new fields, so that the heavy shape can
 still be run against the engines of today.
@@ -107,7 +117,7 @@ replace the fixtures of the same names.
 ## Readings settled by the ACE's rulings (`WP5f-decisions.md`)
 
 The shapes had to take readings the scope left open; the ACE has ruled on each and none stays open for
-U2 and U3 except item 5, which is a detail of the step's form. A different reading is one line to change in
+U2 and U3 except item 6, a detail of the step's form. A different reading is one line to change in
 a script or in `_api.py`.
 
 1. **Attachments are checked at land, not at trial.** A trial still carries any admissibility, permission
@@ -132,5 +142,33 @@ a script or in `_api.py`.
    the declaration and expects `PLAN_WITHOUT_PERSON`, while the ethnographer's second act without the
    confirmation passes (1) and expects `DECLARATION_UNMET`. Every other beat breaks one rule; the agentic
    opening beat accepts either missing attachment's name.
-5. **The guard's subject and the parameters of a stage move and a status change** (`to`, `record`) are the
-   step's to settle; the adapter assumes a mapping with `record`, `to` and `records`.
+5. **Stageless ontologies (for the U3 brief).** The agentic, light and fourth shapes declare no stage
+   (`stages=()`, seed stage `""`). Rule: *a stageless ontology: the step passes no stage; admissibility
+   entries are unconditional.* Each of those shapes declares an unconditional `AdmissibilityEntry` for its
+   deciding action (`decide`, `ingest`, `act`, `stray`), so the scripts do not depend on how the step
+   treats an empty stage (`Admissibility.check` counts `""` as asked, and an action with no entry is then
+   closed). `test_a_stageless_shape_admits_its_actions_unconditionally` runs now and checks both calls.
+6. **The guard's subject and the parameters of a stage move and a status change** (`to`, `record`) are the
+   step's to settle; the adapter assumes a mapping with `record`, `to` and `records`. The requirement enum
+   of `Attachment` is U2's choice; the adapter follows it.
+
+## Beats added after review, and the ruling each rests on
+
+Each beat is behind the same skips and expects per the ACE's order of checks (item 4 above).
+
+| Shape | Beat | Expects | Rests on |
+|---|---|---|---|
+| agentic | a trial of `decide` | refused, `DECLARATION_UNMET` | ACE ruling (B): a trial of an action that does not support plan mode is refused with that kind (R-7) |
+| heavy | a trial of `record_edge` (admitted at the stage, no plan mode) | refused, `DECLARATION_UNMET` | ruling (B) |
+| heavy | a trial of `merge` at a stage that does not admit it | refused, `NOT_ADMISSIBLE` | R-7 and the ACE: a trial carries admissibility, permission and guard refusals |
+| heavy | a trial of `set_status` to `done` on a page the guard refuses; one by the assistant | refused, `GUARD_FAILED`; refused, `NOT_PERMITTED` | the same (`set_status` is declared to support plan mode for these two beats) |
+| heavy | `merge` in plan mode: a trial | trialled, touched `p3`, nothing applied | PC-30, R-7 |
+| heavy | `merge` landed at once, the optional `remark` absent | landed, nothing appended to X_P | PC-30 (only plan-mode-by-default needs a second act; ruling (A): such an action lands at once, the step running its trial inside); R-4 (an optional attachment may be absent) |
+| heavy | `merge` landed with the optional `remark` by the coder | landed, `remark` appended to X_P | R-2 (an attachment may land in X_P) |
+| heavy | `merge` with the person-only, non-attestation `remark` supplied by the assistant | refused, `DECLARATION_UNMET` (not `MACHINE_DECIDES_PERSON`) | ruling 2: a wrongly supplied attachment is `DECLARATION_UNMET`; `MACHINE_DECIDES_PERSON` only for a machine supplying an attestation |
+| heavy | `merge` on the `done` page | landed, status kept, text merged | PC-15 (the exemption) |
+| fourth | `stray`, whose operation writes a record type its declaration does not list | refused, `DECLARATION_UNMET` | ruling 2 and OD4 (a): an undeclared record type written |
+| light | the ethnographer lands at once with a confirmation and no trial | refused, `PLAN_WITHOUT_PERSON` | ruling (A): a plan-mode-by-default action lands only on a person's act on a trial of it |
+
+Nothing the reviewer asked for is left open: the two questions that were (a trial of an action without
+plan mode; a person landing a plan-by-default action at once) are ruled (B) and (A).

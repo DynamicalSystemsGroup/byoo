@@ -7,15 +7,24 @@ carry a justification and a log entry; both are attachments that land in X_P as 
 that each required attachment is present and names no other.
 """
 
-from byoo.process import Attribution, Effect, ProcessOntology, Role, RoleKind
+from byoo.process import (
+    AdmissibilityEntry,
+    Attribution,
+    Effect,
+    ProcessOntology,
+    Role,
+    RoleKind,
+)
 
 from . import (
     ACTOR_MISSING,
     ATTACHMENT_MISSING,
     ATTACHMENT_UNDECLARED,
+    DECLARATION_UNMET,
     LAND,
     LANDED,
     REFUSED,
+    TRIAL,
     Beat,
     Expect,
     Shape,
@@ -41,6 +50,8 @@ ONTOLOGY = ProcessOntology(
             ),
         ),
     ),
+    # stageless: the step passes no stage, and the entry is unconditional
+    admissibility=(AdmissibilityEntry("decide"),),
     always_admissible=frozenset({"inspect"}),
 )
 
@@ -63,6 +74,12 @@ def _decide_req(actor="agent-7", attachments=None):
 
 
 SCRIPT = (
+    Beat(
+        "a trial of an action that does not support plan mode",
+        TRIAL,
+        _decide_req(attachments={JUSTIFICATION: WHY, LOG_ENTRY: LOG}),
+        Expect(REFUSED, DECLARATION_UNMET),
+    ),
     Beat(
         "neither attachment",
         LAND,

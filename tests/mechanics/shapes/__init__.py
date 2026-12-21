@@ -10,7 +10,8 @@ is added by pointing the same test at its instance and its own script.
 The shape files are fixtures: they may use process words (decide, justification, signature, ingest). The
 base may not (mission R-1); the test code uses none of these words.
 
-Refusal kinds are named in the script by a symbolic key (`ATTACHMENT_MISSING` and the others below). The
+Refusal kinds are named in the script by a symbolic key (`ATTACHMENT_MISSING` and the others below; the
+two attachment keys and `DECLARATION_UNMET` are the one kind of that name). The
 adapter, `_api.py`, turns a key into the base's `RefusalKind`, so a change of name in the base is one edit.
 
 Order of checks (WP5f ACE ruling): resolve, admit (admissibility, permission, guard), trial, judge. Land
@@ -42,6 +43,7 @@ UNDECLARED_MOVE = "undeclared-move"
 MACHINE_DECIDES_PERSON = "machine-decides-person"
 ACTOR_MISSING = "actor-missing"
 PLAN_WITHOUT_PERSON = "plan-without-person"
+DECLARATION_UNMET = "declaration-unmet"
 ATTACHMENT_MISSING = "attachment-missing"
 ATTACHMENT_UNDECLARED = "attachment-undeclared"
 
