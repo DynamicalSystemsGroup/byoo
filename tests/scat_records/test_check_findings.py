@@ -346,7 +346,8 @@ def test_a_renamed_page_is_offered_the_renaming_and_not_a_return_to_the_initial_
     path.rename(path.with_name("renamed-by-hand.md"))
     new = next(p for p in ours(examples) if p.file == "concern/renamed-by-hand.md")
     texts = [o.text for o in new.fix_data.options]
-    assert all("put the page back" not in t for t in texts)  # the page says done: stub would contradict it
+    # the page says done: a return to stub would contradict it
+    assert all("put the page back" not in t for t in texts)
     renaming = [o for o in new.fix_data.options if " renaming " in o.text]
     assert len(renaming) == 1
     words = command_of(renaming[0])
