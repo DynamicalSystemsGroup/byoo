@@ -14,8 +14,8 @@ permission rules the base enforces for the identity the MCP front-end binds.
 
 The action declarations add what the base's step reads and SCAT's own runtime does not: a status change
 requires a person's signature (an attestation attachment, PC-26, PC-32), and merge and rename support plan
-mode, as a trial that is not applied (PC-30), with the record types each can write (PC-13), the upper bound the
-step holds a trial to. None is plan-mode-by-default. The stage move is not a declared
+mode, as a trial that is not applied (PC-30). Every action that writes also declares the record types it can
+write (PC-13), the upper bound the step holds a trial to. None is plan-mode-by-default. The stage move is not a declared
 action here (the stage tools are base mechanism, PC-7), so it declares no signature.
 """
 
@@ -48,6 +48,7 @@ from byoo.process import (
 from scat_tools import guides
 from scat_tools.process.status import STATUS_SCHEME
 from scat_tools.tbox import INDEX_TYPE, LINK_TYPE, TBOX
+from scat_tools.vault import CONTRIBUTOR
 
 UNKNOWN = "unknown"
 """The unrecorded stage: no stage is recorded in `lifecycle.toml` (contracts/lifecycle.md, section 3)."""
@@ -85,16 +86,31 @@ LOCKS = ("record_edge", "remove_edge", "record_statement", "remove_statement")
 REWRITES = ("merge", "rename")
 """The actions that rewrite a `done` narrative's links and keep it `done`: declared exemptions."""
 
-_REWRITTEN = (*sorted(TBOX.layers), TBOX.table_type.slug, LINK_TYPE)
+_NODES = tuple(sorted(TBOX.layers))
+_NARRATIVE = TBOX.table_type.slug
+_REWRITTEN = (*_NODES, _NARRATIVE, LINK_TYPE)
 """The page types a rewrite of links reaches: the node pages and the narratives that link the node, and the
 link pages that name it. A contributor page is never read or written by either action."""
 
 WRITES = {
+    "stub": (*_NODES, _NARRATIVE, CONTRIBUTOR),
+    "stub_links": _NODES,
+    "set_broader": _NODES,
+    "link_page": (LINK_TYPE,),
+    "index": (INDEX_TYPE,),
+    "set_status": tuple(sorted(k for k, t in TBOX.page_types.items() if t.carries_status)),
+    "record_edge": (*_NODES, _NARRATIVE),
+    "remove_edge": (_NARRATIVE,),
+    "record_statement": (*_NODES, _NARRATIVE),
+    "remove_statement": (_NARRATIVE,),
     "merge": (*_REWRITTEN, INDEX_TYPE),
     "rename": _REWRITTEN,
 }
-"""The record types each rewrite can change, add or remove (an upper bound, PC-13). Merge also makes sure the
-index files exist; rename makes none."""
+"""The record types each writing action can change, add or remove (an upper bound, PC-13): a stub makes one
+page of the type it is given; the two link makers make the node pages their rows and hops name, and a row or
+statement lands in a narrative (record-edge also makes a missing narrative); a status change touches a page of a
+type that carries a status; a grouping rewrites one node page; the link page and the index make their own
+type; merge also makes sure the index files exist, which rename never does."""
 
 SIGNATURE = Attachment(
     "signature", Attribution.REQUIRED, lands=True, person_only=True, attests=True
