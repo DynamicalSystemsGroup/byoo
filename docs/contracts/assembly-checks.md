@@ -11,7 +11,7 @@ What assembly accepts and what it rejects, and why. Equipping the base with a pa
 
 ## How to read this document
 
-**Three checks, twenty requirements.** `AX-n` is the unit of inspection: what is tested, which contract elements stand behind it, and which seams of the D-1 record WP5 will carve to implement it. `RR-n` is one way a declaration can be refused. `BI-n` is one named instance that must be refused for that reason and no other. A requirement with no reason, a reason with no instance, or an instance that triggers a reason other than the one it names, is a defect of this document.
+**Three checks, twenty-one requirements.** `AX-n` is the unit of inspection: what is tested, which contract elements stand behind it, and which seams of the D-1 record WP5 will carve to implement it. `RR-n` is one way a declaration can be refused. `BI-n` is one named instance that must be refused for that reason and no other. A requirement with no reason, a reason with no instance, or an instance that triggers a reason other than the one it names, is a defect of this document.
 
 **The message form.** Every rejection reports three things, in this order: *what was found* (the offending declaration, quoted), *where* (the check, the ontology, and the id or name of the declaration), and *what is required* (the condition the declaration must meet). A rejection carries its code. The table of reasons gives the three parts of each message in the columns `Found`, `Where` and `Required`. The form is the one the base uses for its refusals of actions (`PC-25`); the two differ in when they are issued, not in form.
 
@@ -26,7 +26,7 @@ Columns: `ID`; `Check` (1 process ontology, 2 domain ontology, 3 pair); `Tests`;
 | ID | Check | Tests | Elements | Reasons | Needed by | D-1 seams |
 |---|---|---|---|---|---|---|
 | AX-1 | 1, process ontology | **Stages and transitions are well formed.** Every transition lands in a declared stage, ids are unique, every stage can be entered, and the closed sets of predicate kind and direction hold. | PC-7, PC-8 | RR-1 to RR-5 | both | O-036, O-039, T-053, T-067 |
-| AX-2 | 1, process ontology | **Roles and deciders are well formed.** Every transition has a decider, the decider is a declared role of a declared kind, and a person predicate or an attestation has a person among its deciders. | PC-8, PC-12, PC-20, PC-10, PC-21, PC-26 | RR-6 to RR-9, RR-74 | both | T-053, T-067, O-049, P-37, P-36, O-009, T-068, P-1 |
+| AX-2 | 1, process ontology | **Roles and deciders are well formed.** Every transition has a decider, the decider is a declared role of a declared kind, and a person predicate or an attestation has a person among its deciders. | PC-8, PC-12, PC-20, PC-10, PC-21, PC-26, PC-32 | RR-6 to RR-9, RR-74 | both | T-053, T-067, O-049, P-37, P-36, O-009, T-068, P-1 |
 | AX-3 | 1, process ontology | **Predicates are well formed.** A detect predicate names a reader the pairing supplies and only advises. | PC-11, PC-9 | RR-10 to RR-11 | SCAT | O-003, O-004, O-049, T-053 |
 | AX-4 | 1, process ontology | **Status sets are well formed.** Each status-bearing type has a totally ordered status set with a least element and no repeated value, an initial status in it, and status changes that use its members. | PC-4, PC-5, PC-3, PC-6 | RR-12 to RR-17 | SCAT | T-034, T-035, P-31, P-32, X-39, O-090, P-1 |
 | AX-5 | 1, process ontology | **Actions and admissibility are well formed.** The admissibility table, the exemptions and the always-admissible set name only declared actions, stages and statuses; plan-mode defaults are supported. | PC-13, PC-14, PC-4, PC-7, PC-15, PC-16, PC-30 | RR-18 to RR-23 | both | O-044, O-038, X-23, X-24, T-034, T-035, O-036, O-039 |
@@ -36,7 +36,7 @@ Columns: `ID`; `Check` (1 process ontology, 2 domain ontology, 3 pair); `Tests`;
 | AX-9 | 2, domain ontology | **References are well formed.** A reference names declared types, has a role name distinct within its record type, and a cardinality. | DC-4, DC-5 | RR-33 to RR-35 | both | T-029, T-030, G-1, T-021 |
 | AX-10 | 2, domain ontology | **Edge types are well formed.** An edge type has at least one end pair of declared types, and any opposite is declared. | DC-6 | RR-36 to RR-38 | both | T-008, T-042 |
 | AX-11 | 2, domain ontology | **Scopes are well formed.** A scope dimension or member used is declared; a shared identity names fields of its type and rests on a declared dimension. | DC-7, DC-8 | RR-39 to RR-40 | ANT | G-3, C-022, G-8, T-003 |
-| AX-12 | 2, domain ontology | **Constraints are well formed.** A constraint has a kind from the closed set, a tier, a sense, and names declared types, fields and edge types. | DC-10, DC-9, DC-11 | RR-41 to RR-44 | both | K-054, K-064, K-021, K-006, G-5, K-056 |
+| AX-12 | 2, domain ontology | **Constraints are well formed.** A constraint has a kind from the closed set, a tier, a sense, and names declared types, fields and edge types; a rule's locality, where declared, is well formed; each rule has its own id, so that a refusal can say where. | DC-10, DC-9, DC-11, DC-15, DC-16 | RR-41 to RR-44, RR-78 to RR-79 | both | K-054, K-064, K-021, K-006, G-5, K-056, G-13 |
 | AX-13 | 2, domain ontology | **Completeness rules are well formed.** A rule names declared types and one of the three families. | DC-11 | RR-45 to RR-46 | both | G-5, K-056 |
 | AX-14 | 2, domain ontology | **The domain holds no process.** The domain ontology declares no stage, status, initial status, status-bearing type, signature, role, permission or decider. | DC-13 | RR-47 | both | X-37, X-38 |
 | AX-15 | 3, pair | **Process names exist in the domain.** Every status-bearing type and every field listed as process state is a declared domain type or a field of it. | PC-3, PC-2 | RR-48 to RR-49 | both | X-39, O-090, X-38, T-024 |
@@ -45,6 +45,7 @@ Columns: `ID`; `Check` (1 process ontology, 2 domain ontology, 3 pair); `Tests`;
 | AX-18 | 3, pair | **Tiers agree across the two sides.** A domain tier is declared by the process ontology, and a hard constraint carries a blocking non-waivable tier. | DC-9, PC-28, CC-10 | RR-54 to RR-55 | both | K-021, K-006, G-10, G-4 |
 | AX-19 | 3, pair | **Coupling constraints are well formed.** Every part of every coupling declaration resolves on both sides, and threshold, ladder and aggregation do not contradict. | CC-2, CC-9, CC-3, CC-4, CC-6, CC-10, CC-11, CC-8, DC-9, PC-28 | RR-56 to RR-68, RR-71 | both | X-1, X-4, X-2, X-13, X-14, X-42, C-044, G-4 |
 | AX-20 | 3, pair | **Closure, the part decidable from the declarations.** Every action declared to change process state has a declared change behind it, and an exemption does not purport to keep a status its action changes. | PC-13, PC-15, PC-6, PC-8 | RR-69 to RR-70 | both | O-044, O-038, X-28, P-27, O-090, P-1, T-053, T-067 |
+| AX-21 | 1, process ontology | **Attachments are well formed.** An action names each of its attachments once, and an attestation attachment is supplied by a person role only. A move whose action declares an attestation attachment has a person among its deciders (RR-8, under AX-2). | PC-13, PC-32, PC-21, PC-26 | RR-76 to RR-77 | both | O-049, P-37, O-039, G-11 |
 
 Seams are the first rows of the seam lists of the elements named, not all of them; the full lists are in the contracts and the integrator's table B. Where an element is ANT-only it has no SCAT code seam yet and its seams are gap ids (for example `PC-29`: `G-4`, `G-10`).
 
@@ -59,7 +60,7 @@ Seams are the first rows of the seam lists of the elements named, not all of the
 | RR-5 | 1 | AX-1 | PC-8 | a transition whose predicate kind is not detect or person, or whose direction is not start, forward or backward | the transition id | values from the closed sets |
 | RR-6 | 1 | AX-2 | PC-8, PC-12, PC-20 | a transition (stage or status) whose decider names a role not declared | the transition id | a declared role |
 | RR-7 | 1 | AX-2 | PC-12 | a transition with no decider | the transition id | one decider role per transition |
-| RR-8 | 1 | AX-2 | PC-10, PC-20, PC-21, PC-26 | a person predicate, or a transition that requires a signature, whose deciders are all machine roles | the transition id | at least one person role as decider |
+| RR-8 | 1 | AX-2 | PC-10, PC-20, PC-21, PC-26, PC-32 | a person predicate, or a move (a stage or status change) whose action declares an attachment of kind attestation (a signature), whose deciders are all machine roles | the transition id | at least one person role as decider |
 | RR-9 | 1 | AX-2 | PC-20 | a role with no kind, or a kind outside person and machine | the role | a kind in {person, machine} |
 | RR-10 | 1 | AX-3 | PC-11 | a detect predicate whose reader function is not among those the pairing supplies | the transition id and the reader name | a supplied reader function of that name |
 | RR-11 | 1 | AX-3 | PC-9 | a detect predicate declared to apply its move itself instead of advising | the transition id | a detect predicate that only reports that the move is open |
@@ -127,6 +128,10 @@ Seams are the first rows of the seam lists of the elements named, not all of the
 | RR-73 | 3 | AX-17 | PC-11, PC-17 | a transition or a status change that names a guard function the pairing does not supply | the transition or status change | a guard function the pairing supplies, by that name |
 | RR-74 | 1 | AX-2 | PC-7, PC-12, PC-13 | two roles, two stages or two actions declared under one name | the second declaration | role, stage and action names each declared once |
 | RR-75 | 3 | AX-17 | PC-11, PC-17 | two guard or reader functions supplied under one name | the second guard or reader | guard and reader names unique |
+| RR-76 | 1 | AX-21 | PC-13, PC-32 | an attachment name declared twice on one action | the second declaration, by action and attachment name | each attachment named once per action |
+| RR-77 | 1 | AX-21 | PC-21, PC-26, PC-32 | an attachment of kind attestation declared as one that a machine role may supply (not declared as supplied by a person role only) | the attachment and its action | an attestation attachment supplied by a person role only |
+| RR-78 | 2 | AX-12 | DC-15 | a rule (a constraint or a completeness rule) with a malformed locality: a number of hops on a record rule, a neighbourhood with no number of hops or with fewer than one, a global with no reason, or a locality outside record, neighbourhood and global (a rule with no locality declared is read as global and raises nothing) | the rule | a locality that is record, or neighbourhood with a number of hops of at least one, or global with its reason; refused when the domain ontology is loaded |
+| RR-79 | 2 | AX-12 | DC-9, DC-11, DC-16 | two constraints, two completeness rules, or a constraint and a completeness rule declared under one id | the second declaration | rule ids unique, so that a refusal or a finding names one rule |
 
 **Readers.** The reader functions a pairing supplies reach check 1 as a bare list of names (RR-10 asks only that each detect predicate names one of them), not as declarations, so `RR-75` is judged on the guards and readers the pair declares and not on that list: a name repeated in it is one name stated twice and picks out one function, so nothing is ambiguous and no reason is raised.
 
@@ -148,7 +153,7 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | BI-6 | RR-6 | 1 | decider role undeclared | A transition from A to B whose decider is role R9, while the declared roles are R1 (person) and M1 (machine). |
 | BI-7 | RR-7 | 1 | transition without decider | A transition from A to B that states a predicate and no decider. |
 | BI-8 | RR-8 | 1 | person predicate with machine decider | A transition from A to B with a person predicate, whose only decider role is M1, declared as a machine. A machine may propose and never decide a person predicate. |
-| BI-9 | RR-8 | 1 | signature required, machine signer | A transition that requires a signature and whose only permitted signer role is M1, a machine. A machine may never attest. |
+| BI-9 | RR-8 | 1 | signature required, machine decider | A stage move whose action declares an attachment of kind attestation, so that a signature is required, and whose only decider role is M1, declared as a machine. The attestation attachment is declared as supplied by a person role only, so RR-77 is not raised. A machine may never attest. |
 | BI-10 | RR-9 | 1 | role without kind | A role R2 listed with a name and no kind, and a role R3 whose kind is declared as hybrid. |
 | BI-11 | RR-10 | 1 | detect predicate with no reader | A detect predicate on a transition names reader function r7, and the pairing supplies readers r1 and r2 only. |
 | BI-12 | RR-11 | 1 | detect predicate that moves state | A transition with kind detect and the declaration that it is applied automatically when its predicate holds. A detect predicate may only advise. |
@@ -218,6 +223,10 @@ Each instance is described in words: no file, no format. WP5 writes each as a te
 | BI-76 | RR-60 | 3 | aggregation with an undeclared tier | A derived value d1 of an item with an aggregation (CC-6) that names tier t5, and the process declares t1, t2, t3. It is the aggregation half of RR-60; BI-62 is the rung half. Test: `test_rr60_an_aggregation_with_an_undeclared_tier` in `tests/assembly/test_check3.py`, which also shows the same aggregation naming t3 accepted. |
 | BI-77 | RR-74 | 1 | a role, a stage or an action named twice | Roles R1, M1 and a third role also named R1; or stages A, B and a third also named A; or actions a1, a2, a3 and a fourth also named a1. Each case alone triggers it: a decider, a transition end or an admissibility entry that names R1, A or a1 would not pick out one declaration. Test: `test_rr_74_BI_77_*` in `tests/assembly/test_compose.py`. |
 | BI-78 | RR-75 | 3 | a guard supplied twice | A pairing that supplies the guard g1 and a reader also named g1. A transition that names g1 would not pick out one function. Test: `test_rr_75_BI_78_*` in `tests/assembly/test_compose.py`. |
+| BI-79 | RR-76 | 1 | an attachment named twice on one action | Action a1 declares an attachment n1, required, and a second attachment also named n1, optional. A refusal or a landing record that names n1 would not pick out one attachment. The same name n1 declared once on action a1 and once on action a2 is not a repeat: names are per action. Every other declaration is well formed. |
+| BI-80 | RR-77 | 1 | an attestation that a machine may supply | Action a1 makes a move whose decider is the person role R1, and declares an attachment n2 of kind attestation, stated as one that the machine role M1 may supply (not as supplied by a person role only). Only a person may attest. The decider is a person, so RR-8 is not raised. |
+| BI-81 | RR-78 | 2 | a malformed locality | A constraint c1 declared with locality record and a reach of two hops; a second constraint c2 declared as neighbourhood with no number of hops; a third, c3, declared global with no reason; a fourth, c4, declared with a locality named regional, outside record, neighbourhood and global. Each case alone triggers it. A fifth constraint with no locality declared is accepted and read as global. |
+| BI-82 | RR-79 | 2 | a rule id used twice | Two constraints both named c1, one a field-presence constraint on f1 of T1 and one a value-in-set constraint on f2 of T1. A hard finding that names c1 would not say which rule it comes from. A completeness rule also named c1 is a second case, and either alone triggers it. Every other declaration is well formed. |
 
 **Each of the eight instances the scope names (R-5)** is present: a transition into an undeclared stage (BI-1), a status set with no order (BI-13), a person predicate with a machine decider (BI-8), a dangling type reference (BI-34), a constraint with no tier (BI-43), a coupling that names a status not in the set (BI-61), a status-bearing type the domain lacks (BI-50) and a waiver declared for the top tier (BI-28). Each of the three checks has several. An instance that describes two cases of one reason does so because the reason is a disjunction in the contract; each case alone triggers it and is a test of its own.
 
@@ -229,7 +238,7 @@ Closure (glossary) says every admissible action maps a state in X to a state in 
 
 **The rule of the line.** A condition is decidable at assembly when it quantifies over declarations only: names, tables, orders, tiers, laws. It is the base's check on each action when it depends on the content of the model in X_D, the current process state in X_P, or the acting identity.
 
-**The assembly half** (what AX-1 to AX-20 establish). The base can be sure that: every state-moving declaration lands in a declared stage or status (AX-1, AX-4, AX-20); every name a table or rule uses is declared (AX-5, AX-6, AX-15 to AX-17); every constraint that bounds X is of a kind the base can check, with a tier that tells it whether a finding blocks, flags or may be waived (AX-12, AX-18); every coupling law resolves on both sides and does not contradict itself (AX-19); a person predicate can be satisfied by a person (AX-2); and the domain holds no process (AX-14). Together these say that every admissible action has a well-defined image, in terms of the declared sets, and that the base has what it needs to test the image against X.
+**The assembly half** (what AX-1 to AX-21 establish). The base can be sure that: every state-moving declaration lands in a declared stage or status (AX-1, AX-4, AX-20); every name a table or rule uses is declared (AX-5, AX-6, AX-15 to AX-17); every constraint that bounds X is of a kind the base can check, with a tier that tells it whether a finding blocks, flags or may be waived (AX-12, AX-18); every coupling law resolves on both sides and does not contradict itself (AX-19); a person predicate can be satisfied by a person (AX-2), and so can an attestation, which only a person supplies (AX-2, AX-21); and the domain holds no process (AX-14). Together these say that every admissible action has a well-defined image, in terms of the declared sets, and that the base has what it needs to test the image against X.
 
 **The per-action half** (the base, on each action, generic and with no policy). Where a reasonable reading disagrees, it is stated in the last column.
 
@@ -242,12 +251,13 @@ Closure (glossary) says every admissible action maps a state in X to a state in 
 | Guard | the guard predicate holds on the current content, if need be under a substituted status | a guard failed (PC-17) | AX-17 | evaluation reads the content, so only its names are checked at assembly |
 | Waivability | a waiver record is appended only against a waivable tier and is not expired | not waivable (PC-29) | AX-7 | assembly checks the rule is declared; whether this record's finding has a waivable tier is content |
 | Attribution | an actor is present where the action requires one | a required actor missing (PC-23) | AX-6 | |
-| Plan mode | an action marked plan-mode-by-default is applied only after a second act of a person | a plan-mode action applied without the second act (PC-30) | AX-5 | |
-| State-space membership | the trial copy produced by the action is in X: no hard constraint violated, every coupling in force judged, derived values read only | none of the nine: a refusal on behalf of the domain ontology, reported as the findings that put the trial copy outside X (flagged below) | AX-12, AX-18, AX-19 | atomic apply (PC-31) is the mechanism: the action lands whole or is refused, so a state outside X is never entered |
+| Plan mode | an action marked plan-mode-by-default is applied only by a person's act on a trial of it: applying it with no trial is refused even when a person does it, while an action not so marked may be applied at once, the step running its trial inside | a plan-mode action applied without the second act (PC-30) | AX-5 | |
+| Declaration | each required attachment is present, none is undeclared, a person-only attachment is supplied by a person role, the trial writes only record types the declaration lists, and a trial is requested only of an action that supports plan mode | the action's declaration is not met: an attachment missing, undeclared or wrongly supplied (PC-32), or a record type written that the declaration does not list (PC-13), or a trial requested of an action that does not support plan mode (PC-30; a refusal of a trial or an application, not an assembly check, so no reason of the RR rows stands behind it); for an attestation supplied by a machine role, the kind of a machine role deciding a person predicate or an attestation (PC-10, PC-21) | AX-21, AX-5, AX-2 | the attachments that land in X_P land in the same apply as the action (PC-31) |
+| State-space membership | the trial copy produced by the action is in X: no hard finding introduced (one already in the state before, by kind, id and record, does not refuse), every coupling in force judged, derived values read only | not one of the ten: the one refusal kind of the domain side, that the result is outside the state space (DC-16), carrying the introduced hard findings | AX-12, AX-18, AX-19 | atomic apply (PC-31) is the mechanism: the action lands whole or is refused, so an action never makes a state worse; the refusal is issued at the judge step, on behalf of the domain, and leaves the state as it was |
 
-The nine refusal kinds of PC-25 are all in the first eight rows: not admissible, not permitted, a guard failed, a decider not allowed, not waivable, an undeclared move, a machine deciding a person predicate or attestation, a required actor missing, and a plan-mode action applied without the second act.
+The ten refusal kinds of PC-25 are all in the first nine rows: not admissible, not permitted, a guard failed, a decider not allowed, not waivable, an undeclared move, a machine deciding a person predicate or attestation, a required actor missing, a plan-mode action applied without the second act, and the action's declaration not met. The last row's kind is not one of them: it is the domain's own (DC-16).
 
-**What assembly does not promise.** An accepted pairing is not shown to keep every trajectory in X. It is shown that no action can leave X, because the base refuses any action whose trial copy is outside it, and that the declarations the base uses to judge are well formed. Whether the model a user starts from is in X is the base's membership check on that model, not assembly's. One reasonable reading holds that closure is checked entirely per action and assembly only checks form. This document takes the other: the structural part of closure belongs to assembly (AX-20 and the cross-references of check 3), so that a pairing whose declarations cannot be evaluated is rejected before it runs. The line could be drawn elsewhere on the first reading; the ACE confirms the second (flagged below).
+**What assembly does not promise.** An accepted pairing is not shown to keep every trajectory in X. It is shown that no action can leave X, because the base refuses any action that introduces a hard finding (DC-16), and that the declarations the base uses to judge are well formed. Whether the model a user starts from is in X is the base's membership check on that model, not assembly's. One reasonable reading holds that closure is checked entirely per action and assembly only checks form. This document takes the other: the structural part of closure belongs to assembly (AX-20 and the cross-references of check 3), so that a pairing whose declarations cannot be evaluated is rejected before it runs. The line could be drawn elsewhere on the first reading; the ACE confirms the second (flagged below).
 
 ## Advisory observations (not rejections)
 
@@ -294,6 +304,8 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | DC-12 | domain | AX-8 | | |
 | DC-13 | domain | AX-14 | | |
 | DC-14 | domain | deferred | optional name and version; a pairing that declares none is accepted and the base binds nothing on how a version is compared | WP6 |
+| DC-15 | domain | AX-12 | | |
+| DC-16 | domain | AX-12 | | |
 | PC-1 | process | deferred | X_P is a factor of its own is a property of the mechanism, shown by running a pairing with no coupling, not by a declaration to reject | WP5 (test of CC-1) |
 | PC-2 | process | AX-15 | | |
 | PC-3 | process | AX-4, AX-15 | | |
@@ -306,7 +318,7 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | PC-10 | process | AX-2 | | |
 | PC-11 | process | AX-3, AX-17 | | |
 | PC-12 | process | AX-2, AX-6 | | |
-| PC-13 | process | AX-5, AX-16, AX-20 | | |
+| PC-13 | process | AX-5, AX-16, AX-20, AX-21 | | |
 | PC-14 | process | AX-5 | | |
 | PC-15 | process | AX-5, AX-20 | | |
 | PC-16 | process | AX-5 | | |
@@ -314,17 +326,18 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | PC-18 | process | AX-17 | | |
 | PC-19 | process | AX-17 | | |
 | PC-20 | process | AX-2 | | |
-| PC-21 | process | AX-2 | | |
+| PC-21 | process | AX-2, AX-21 | | |
 | PC-22 | process | AX-6 | | |
 | PC-23 | process | AX-6 | | |
 | PC-24 | process | deferred | role voice is text; assembly cannot decide whether a sentence is addressed to a role, and the domain's silence about roles is tested by RR-47 on declarations only | WP5 |
-| PC-25 | process | deferred | the closed set of refusal kinds is the base's per-action output; all nine kinds appear in the per-action table above | WP5 (a test per kind) |
-| PC-26 | process | AX-2 | | |
+| PC-25 | process | deferred | the closed set of refusal kinds is the base's per-action output; all ten kinds appear in the per-action table above | WP5 (a test per kind) |
+| PC-26 | process | AX-2, AX-21 | | |
 | PC-27 | process | deferred | allowed and not required; assembly does not require it and has nothing to reject (g7-spike.md, section 5) | WP6 |
 | PC-28 | process | AX-7, AX-18, AX-19 | | |
 | PC-29 | process | AX-7 | | |
 | PC-30 | process | AX-5 | | |
 | PC-31 | process | deferred | atomic apply is mechanism with no declaration to check; it is the membership check of the per-action table | WP5 |
+| PC-32 | process | AX-2, AX-21 | | |
 
 ## Worked example
 
@@ -399,10 +412,10 @@ Changes the other documents would need, none made here.
 1. **The default of RR-55 and RR-68** (hard constraints and waivable tiers; ladders on hard constraints) settles open point 3 of `domain-contract.md` and the matching notes of `DC-9` and `CC-4`. Those notes say "left to D-4" and should point here. The ACE confirms the default (see "The rejection reasons").
 2. **`domain-contract.md` has no table of the conditions the assembly checks test**, as `process-contract.md` and `coupling-constraints.md` have. The reasons RR-29 to RR-47 were derived from its Notes column and its element texts. A conditions table there would pin them.
 3. **`PC-9` and RR-11.** The reason presumes a pairing can state that a detect predicate is applied automatically. If the transition tuple of `PC-8` has no such field, RR-11 cannot be raised at assembly and the refusal falls to the base's per-action check. WP5 settles which, with this document in hand.
-4. **`PC-25` has nine kinds of refusal on behalf of the process ontology.** The refusal of an action whose trial copy lies outside X is on behalf of the domain ontology and has no kind. The per-action table says so. `PC-25` might state a tenth kind or state the form for domain-side refusals.
+4. **`PC-25` has nine kinds of refusal on behalf of the process ontology.** The refusal of an action whose trial copy lies outside X is on behalf of the domain ontology and had no kind. `PC-25` might state a tenth kind or state the form for domain-side refusals. Resolved: `PC-25` has ten kinds, the tenth being that the action's declaration is not met (`PC-13`, `PC-32`), and the domain contract has its own refusal kind, that the result is outside the state space (`DC-16`); kept for the numbering.
 5. **RR-69 and RR-70 have no row in the conditions table of `process-contract.md`.** They are derived from the definition of an exemption (`PC-15`) and from the relation of `PC-13` to `PC-6` and `PC-8`. If the integrator thinks the contracts should carry them as conditions, the conditions table of the process contract takes two rows.
 6. **Run order of check 3** (runs only after checks 1 and 2 accept) and **the line between the two halves of closure** are defaults of this document, confirmed by the ACE in the review.
 7. **Where RR-10 belongs.** A reader function supplied by the pairing is a fact about the pairing, not about the ontology alone; RR-10 is placed in check 1 as the contract's conditions table has it. The integrator may move it to check 3.
 8. **Traceability.** Table A rows to add: G-10 (domain part) and open point 3 of the domain contract answered by `docs/contracts/assembly-checks.md#The rejection reasons` and `#Advisory observations (not rejections)`; R-4 and R-5 answered by `#The requirements`, `#The rejection reasons` and `#The broken instances`. Table B takes the twenty `AX-` rows of `#The requirements`; the seam cell there is shortened to the first seams of each element, and table B lists the whole.
 9. **Proposed glossary additions** (for `traceability.md`, with those D-1 section 10 names): *assembly check*, *rejection reason*, *broken instance*, *advisory observation*.
-10. **Reference counts** for the script of D-8: 20 requirements, 75 reasons, 78 instances and 5 advisory observations; every `RR-` has a row in "The broken instances" and every `AX-` has a reason.
+10. **Reference counts** for the script of D-8: 21 requirements, 79 reasons, 82 instances and 5 advisory observations; every `RR-` has a row in "The broken instances" and every `AX-` has a reason.

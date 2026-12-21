@@ -101,6 +101,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | PC-29 | process | ANT | G-4, G-10, K-021 | no code seam for the waiver itself (SCAT has none, G-4); K-021 is the nearest seam |
 | PC-30 | process | both | G-12, O-068, O-077, O-058 |  |
 | PC-31 | process | SCAT | O-068, O-077, O-058, G-13 |  |
+| PC-32 | process | both | O-049, P-37, O-039, G-11 |  |
 | DC-1 | domain | both | C-019, C-074, T-004, T-018, T-038, T-039 |  |
 | DC-2 | domain | both | C-019, C-071, T-022, T-023, T-040, T-041, T-050, K-054, K-072, X-4, X-10 |  |
 | DC-3 | domain | both | T-027, T-028, T-051, K-079, G-9 |  |
@@ -115,6 +116,8 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | DC-12 | domain | SCAT | O-013, O-014, O-015, C-053, O-007, O-009, T-169, K-049, K-109 |  |
 | DC-13 | domain | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
 | DC-14 | domain | ANT | G-7, T-003 |  |
+| DC-15 | domain | both | K-006, K-021 |  |
+| DC-16 | domain | both | K-021, G-13 |  |
 | CC-1 | coupling | both | X-38, X-37, X-39, T-033 |  |
 | CC-2 | coupling | SCAT | X-1, X-4, X-10, X-11, X-12, T-050, X-30 |  |
 | CC-3 | coupling | SCAT | X-1, X-2, X-3, X-4, X-5, X-6, X-10, X-11, X-12, X-22, X-41, T-050, K-054, K-072, K-090 |  |
@@ -137,7 +140,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | AX-9 | assembly | both | T-029, T-030, G-1, T-021, T-049, K-056, K-057, G-5, C-008, C-043, C-045 |  |
 | AX-10 | assembly | both | T-008, T-042, T-046, T-047, T-048, C-043, C-045, G-2 |  |
 | AX-11 | assembly | ANT | G-3, C-022, G-8, T-003, C-045, K-072 |  |
-| AX-12 | assembly | both | K-054, K-064, K-021, K-006, G-5, K-056, K-072, K-079, G-1, G-8, G-10, G-4, X-13, K-090, C-045 |  |
+| AX-12 | assembly | both | K-054, K-064, K-021, K-006, G-5, K-056, K-072, K-079, G-1, G-8, G-10, G-4, X-13, K-090, C-045, G-13 |  |
 | AX-13 | assembly | both | G-5, K-056, K-090, K-064, C-045 |  |
 | AX-14 | assembly | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
 | AX-15 | assembly | both | X-39, O-090, X-38, T-024, T-033, X-37, G-9 |  |
@@ -146,6 +149,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | AX-18 | assembly | both | K-021, K-006, G-10, G-4, X-13 |  |
 | AX-19 | assembly | both | X-1, X-4, X-2, X-13, X-14, X-42, C-044, G-4, G-10, K-021, K-006, X-10, X-11, X-12, T-050, X-30, X-3, X-5, X-6, X-22, X-41, K-054, K-072, K-090, X-17, X-18, X-19, X-20, X-21, P-8, P-19 |  |
 | AX-20 | assembly | both | O-044, O-038, X-28, P-27, O-090, P-1, T-053, T-067, X-33, X-34, P-34, P-35, O-081, O-068, O-077, O-058, P-2, P-3, X-30, X-31, T-068, T-086, O-049, O-036 |  |
+| AX-21 | assembly | both | O-049, P-37, O-039, G-11, O-044, O-038, X-33, X-34, P-34, P-35, O-081, P-1, O-009, P-36, O-041, G-7 |  |
 
 ## Proposed glossary additions
 
@@ -182,7 +186,7 @@ Calls and open points found in the consistency pass over the contracts, the logi
 5. **Where an ANT batch's states live (PC-3, PC-7, PC-8, G-6).** PC-7 says a pairing without a project lifecycle declares one stage or none, and calls ANT's process a loop of record states; the note of PC-8 and the process contract's worked example have the batch's states (proposed, reviewed, confirmed, committed) as stages; PC-3 lets ANT declare no status-bearing type, and the ANT worked example of the assembly checks declares none. Either the states are stages (one machine in X_P, so one batch at a time) or the batch is a status-bearing record type with status changes (PC-6). Concurrent batches would need a machine per batch, which is the nesting G-6 leaves out. The choice is WP6's, but the contracts must say which reading they hold.
 6. **A one-stage pairing against RR-3.** PC-7 allows one stage or none; RR-3 rejects a declared stage that no listed transition enters from the unrecorded stage, so a pairing with one stage and no transition is rejected. Either RR-3 applies only when transitions are declared, or PC-7 requires a start transition.
 7. **Plan mode and the trajectory (MX-9, PC-30).** The logical part takes as default that a plan-mode run is not a step of the trajectory and that keeping its review artefact is the pairing's declaration; PC-30 is silent. Settle it in PC-30 or accept it as a statement of the logical part. The ingest practice the spike read writes a review document on every run.
-8. **The refusal of a trial copy outside X has no kind (PC-25, MX-4, MX-7).** PC-25 closes the set at nine kinds, all on behalf of the process ontology; the membership refusal is on behalf of the domain and is reported as findings. A test cannot name its kind. State a tenth kind or the form of domain-side refusals (flagged in the assembly checks, point 4, and in the logical part, point 5).
+8. **The refusal of a trial copy outside X has no kind (PC-25, MX-4, MX-7).** PC-25 closed the set at nine kinds, all on behalf of the process ontology; the membership refusal is on behalf of the domain and is reported as findings. A test cannot name its kind. State a tenth kind or the form of domain-side refusals (flagged in the assembly checks, point 4, and in the logical part, point 5). Resolved by DC-16, the one domain-side refusal kind, that the result is outside the state space, carrying the hard findings the action introduces; PC-25 stays the process side's closed set, now of ten kinds, the tenth being that the action's declaration is not met (PC-13, PC-32), which covers a record type written outside the declaration and an attachment not met; kept for the numbering.
 9. **Two defaults of the assembly checks.** Check 3 judges the pair only after checks 1 and 2 accept; and closure is split so that the structural half is decided at assembly (AX-20 and the cross-references of check 3) and the content-dependent half per action, where one reasonable reading checks closure entirely per action. Also the placement of RR-10 (check 1, where the contract's conditions table has it, or check 3, since a reader is a fact about the pairing). The ACE confirms.
 10. **RR-11 may be unreachable.** AX-3, RR-11 and BI-12 presume a pairing can declare a detect predicate applied automatically; the transition tuple of PC-8 has no such field and PC-9 states the rule. Either the tuple gets the field, or RR-11 falls to the base's per-action check.
 11. **"Front-ends gate nothing" (IF-4; D-1 input 16) has no PC element.** It follows from mission R-2 and PC-14, and is a test for WP5 and a criterion for WP2. The integrator reads it as no amendment. If the ACE wants it as an element, it is an amendment candidate under mission R-10 and nothing is built on it.
