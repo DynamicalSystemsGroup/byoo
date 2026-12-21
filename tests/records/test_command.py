@@ -247,7 +247,9 @@ def test_each_kind_is_appended_and_printed(run, vault, kind):
 
 def test_a_status_change_follows_the_head_with_no_after_given(run, vault):
     first = run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
-    second = run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s2")
+    second = run(
+        "status-change", "--vault", str(vault), "--subject", "a", "--to", "s2", "--from", "s1"
+    )
     assert first.code == second.code == 0
     one, two = store_of(vault).records()
     assert two["after"] == (one.id,) and two["from"] == "s1"
@@ -482,6 +484,32 @@ def test_an_altered_store_stops_an_append_with_a_store_error_not_a_trace(run, va
     assert "store error" in done.err and "Traceback" not in done.err
 
 
+@pytest.mark.parametrize("altered", [False, True], ids=["unaltered", "altered"])
+@pytest.mark.parametrize("kind", KINDS.names())
+def test_every_append_verifies_the_store_first_so_an_altered_store_stops_every_kind(
+    run, vault, kind, altered
+):
+    run("sign-off", "--vault", str(vault), "--over", "victim")
+    argv = example(
+        kind, vault
+    )  # a participation needs its sign-off held: made before the alteration
+    (victim,) = [
+        p for p in default_directory(vault).glob("*.ttl") if '"victim"' in p.read_text("utf-8")
+    ]
+    if altered:
+        text = victim.read_text("utf-8").replace('"victim"', '"other"')
+        victim.write_text(text, encoding="utf-8")
+    before = files(vault)
+    done = run(*argv, "--vault", str(vault))
+    if altered:
+        assert done.code == cmd.EXIT_STORE, done.out
+        assert done.err.startswith("store error:") and "Traceback" not in done.err
+        assert done.out == "" and files(vault) == before
+    else:
+        assert done.code == 0, done.err
+        assert done.out.startswith("appended ") and len(files(vault)) == len(before) + 1
+
+
 # ------------------------------------------------------------------------- check
 
 
@@ -624,6 +652,58 @@ def test_since_a_ref_that_does_not_exist_is_refused_with_its_own_code_and_no_out
     assert "[no-such-ref]" in done.err and "'no-such-ref'" in done.err
 
 
+@pytest.fixture
+def committed(run, vault):
+    git_in(vault, "init", "-q")
+    run("sign-off", "--vault", str(vault), "--over", "a")
+    git_in(vault, "add", "-A")
+    git_in(vault, "commit", "-q", "-m", "one")
+    return vault
+
+
+def failing(monkeypatch, word: str) -> None:
+    """Make every git call whose arguments hold `word` fail with status 1 (the others run for real)."""
+    real = subprocess.run
+
+    def fake(argv, *args, **kwargs):
+        if word in argv:
+            return subprocess.CompletedProcess(argv, 1, b"", b"fatal: stubbed failure")
+        return real(argv, *args, **kwargs)
+
+    monkeypatch.setattr(cmd.subprocess, "run", fake)
+
+
+def refused_since(done: Result, cause: str) -> None:
+    assert done.code == cmd.EXIT_SINCE and done.out == "", done
+    assert done.err.startswith(f"unusable `--since` [{cause}]: found:"), done.err
+    assert "Traceback" not in done.err and done.err.count("\n") == 1
+
+
+def test_since_with_no_git_to_run_is_refused_as_git_unavailable(run, committed, tmp_path):
+    nowhere = tmp_path / "empty-path"
+    nowhere.mkdir()
+    done = run("check", "--vault", str(committed), "--since", "HEAD", env={"PATH": str(nowhere)})
+    refused_since(done, "git-unavailable")
+
+
+def test_since_when_git_cannot_list_the_store_at_the_ref_is_refused_as_git_failed(
+    run, committed, monkeypatch
+):
+    failing(monkeypatch, "ls-tree")
+    done = run("check", "--vault", str(committed), "--since", "HEAD", env=GIT_ENV)
+    refused_since(done, "git-failed")
+    assert "could not be listed" in done.err
+
+
+def test_since_when_git_cannot_read_a_record_at_the_ref_is_refused_as_git_failed(
+    run, committed, monkeypatch
+):
+    failing(monkeypatch, "show")
+    done = run("check", "--vault", str(committed), "--since", "HEAD", env=GIT_ENV)
+    refused_since(done, "git-failed")
+    assert "could not be read" in done.err
+
+
 def test_a_ref_in_a_repository_with_no_commit_is_the_same_refusal(run, vault):
     git_in(vault, "init", "-q")
     done = run("check", "--vault", str(vault), "--since", "HEAD", env=GIT_ENV)
@@ -671,7 +751,10 @@ def test_check_since_a_copy_that_held_records_reports_them_removed_when_there_is
 def test_a_status_change_under_the_new_name_of_a_carries_renaming_follows_the_old_head(run, vault):
     run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
     run("renaming", "--vault", str(vault), "--from", "a", "--to", "b", "--how", "carries")
-    assert run("status-change", "--vault", str(vault), "--subject", "b", "--to", "s2").code == 0
+    moved = run(
+        "status-change", "--vault", str(vault), "--subject", "b", "--to", "s2", "--from", "s1"
+    )
+    assert moved.code == 0, moved.err
     old, _renaming, new = sorted(store_of(vault).records(), key=lambda r: r["at"])
     assert new["after"] == (old.id,) and new["from"] == "s1"
     assert run("check", "--vault", str(vault)).code == 0
@@ -711,14 +794,48 @@ def test_a_status_change_passes_the_from_it_is_given_to_the_store_and_records_it
     assert store_of(vault).records()[1]["from"] == "s1"
 
 
-def test_a_status_change_with_no_from_passes_none_and_the_store_takes_the_heads_to(
-    run, vault, from_spy
-):
+def test_a_first_status_change_needs_no_from_and_passes_none(run, vault, from_spy):
+    done = run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    assert done.code == 0 and from_spy == [None]
+    (first,) = store_of(vault).records()
+    assert "from" not in first.fields
+
+
+def test_a_status_change_after_a_head_with_no_from_is_refused_as_from_missing(run, vault):
     run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
-    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s2")
-    assert from_spy == [None, None]
-    first, second = store_of(vault).records()
-    assert "from" not in first.fields and second["from"] == "s1"
+    before = files(vault)
+    done = run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s2")
+    assert done.code == cmd.EXIT_REFUSED and done.out == ""
+    assert "refused [not-admissible, from-missing]" in done.err
+    assert files(vault) == before
+
+
+def test_a_status_change_with_a_from_that_is_not_the_head_is_refused_as_from_not_head(run, vault):
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    before = files(vault)
+    done = run(
+        "status-change", "--vault", str(vault), "--subject", "a", "--to", "s2", "--from", "s0"
+    )
+    assert done.code == cmd.EXIT_REFUSED and done.out == ""
+    assert "refused [not-admissible, from-not-head]" in done.err
+    assert files(vault) == before
+
+
+def test_a_status_change_with_the_correct_from_is_appended_and_records_it(run, vault):
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    done = run(
+        "status-change", "--vault", str(vault), "--subject", "a", "--to", "s2", "--from", "s1"
+    )
+    assert done.code == 0, done.err
+    assert [r["to"] for r in store_of(vault).records()] == ["s1", "s2"]
+    assert store_of(vault).records()[1]["from"] == "s1"
+
+
+def test_the_usage_text_of_status_change_says_from_is_required_except_for_a_first_record(run):
+    done = run("status-change", "--help")
+    assert done.code == 0
+    text = " ".join(done.out.split())
+    assert "required unless this is the subject's first record" in text
 
 
 def test_check_judges_a_page_with_no_record_against_the_initial_status_through_the_command(

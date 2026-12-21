@@ -155,3 +155,23 @@ def test_the_doc_names_every_cause_of_an_unusable_since():
     text = DOC.read_text(encoding="utf-8")
     for cause in (cmd.NO_SUCH_REF, cmd.NOT_A_REPOSITORY, cmd.GIT_UNAVAILABLE, cmd.GIT_FAILED):
         assert f"`{cause}`" in text, cause
+
+
+def test_the_interface_in_brief_states_the_exit_statuses_the_no_store_and_since_behaviour_and_from():
+    brief = section(DOC.read_text(encoding="utf-8"), "The interface in brief")
+    top = max(
+        cmd.EXIT_OK,
+        cmd.EXIT_FINDING,
+        cmd.EXIT_USAGE,
+        cmd.EXIT_REFUSED,
+        cmd.EXIT_STORE,
+        cmd.EXIT_NO_STORE,
+        cmd.EXIT_SINCE,
+    )
+    flat = " ".join(brief.split())
+    assert f"**Exit statuses {cmd.EXIT_OK} to {top}**" in flat
+    assert f"says so and exits {cmd.EXIT_NO_STORE}**" in flat
+    assert f"its own status, {cmd.EXIT_SINCE}**" in flat
+    assert "required except for a subject's first record" in flat
+    assert "`init`" in flat and "`participation`" in flat and "--signoff" in flat
+    assert f"(exit {cmd.EXIT_REFUSED}, nothing created)" in flat
