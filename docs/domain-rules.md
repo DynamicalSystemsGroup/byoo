@@ -216,7 +216,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/ctx.py` | 9 | 8 | the import of the marker (10) |
 | `src/scat_tools/checks/dangling.py` | 4 | 0 | docstrings and a comment (56, 110, 114); the `stub` operation (122) |
 | `src/scat_tools/checks/ends.py` | 6 | 5 | the `stub` operation in a fix (75) |
-| `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (23, 25) |
+| `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (26, 28) |
 | `src/scat_tools/checks/frontmatter.py` | 2 | 2 | - |
 | `src/scat_tools/checks/linkpage.py` | 1 | 1 | - |
 | `src/scat_tools/checks/noedges.py` | 6 | 3 | docstring (1); the stub operation (85); message text (138) |
@@ -224,7 +224,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/run.py` | 8 | 3 | docstrings (5, 6, 89, 90) |
 | `src/scat_tools/checks/statement.py` | 1 | 1 | - |
 | `src/scat_tools/checks/table.py` | 5 | 3 | docstring (3) |
-| `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (84, 101) |
+| `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (85, 103) |
 | `src/scat_tools/checks/vaultwide.py` | 1 | 0 | a configuration choice text (25) |
 | `src/scat_tools/guides/capture.md` | 1 | 0 | guide prose |
 | `src/scat_tools/guides/code.md` | 1 | 0 | guide prose |

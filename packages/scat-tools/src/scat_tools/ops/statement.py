@@ -7,7 +7,7 @@ stubs a node page the vault lacks when a hop says its layer, and writes nothing 
 from collections.abc import Sequence
 from pathlib import Path
 
-from scat_tools import statements
+from scat_tools import coupling, statements
 from scat_tools.ops.common import open_vault
 from scat_tools.ops.names import name_problem, title_from_name
 from scat_tools.ops.result import Refusal, Result, reports_mode
@@ -43,10 +43,11 @@ def _narrative(op: str, vault: Vault, narrative: str) -> Refusal | None:
             "name the narrative that tells the statement; `scat stub <name> --type narrative` makes a new one",
         )
     if process_instance.refuses_status(op.replace("-", "_"), pages[0].fields.get("status")):
+        top, reopen = process_instance.TOP, coupling.reopened()  # as the edge operations read them
         return Refusal(
             pages[0].path,
-            f"the narrative is `done`, so `{op}` did not change it",
-            "the coder sets it to `draft` first and to `done` again after: that is the coder's step",
+            f"the narrative is `{top}`, so `{op}` did not change it",
+            f"the coder sets it to `{reopen}` first and to `{top}` again after: that is the coder's step",
         )
     return None
 
