@@ -14,10 +14,11 @@ Refusal kinds are named in the script by a symbolic key (`ATTACHMENT_MISSING` an
 adapter, `_api.py`, turns a key into the base's `RefusalKind`, so a change of name in the base is one edit.
 
 Order of checks (WP5f ACE ruling): resolve, admit (admissibility, permission, guard), trial, judge. Land
-then checks the declaration (`DECLARATION_UNMET`), the second act (`PLAN_WITHOUT_PERSON`), that the state is
-unchanged since the trial, and applies everything at once; the first refusal in that order is returned. A
-beat that breaks two rules therefore expects the first in this order, and the scripts break one rule per
-beat otherwise.
+then checks (1) for a plan-mode-by-default action, that the second act is a person's, else
+`PLAN_WITHOUT_PERSON`; (2) the declaration: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON` when a machine
+supplies an attestation; (3) that the state is unchanged since the trial; then it applies everything at
+once. The first refusal in that order is returned, so a beat that breaks two rules expects the first, and
+the scripts break one rule per beat otherwise.
 
 Operations. `op(state, params)` changes a plain dict state in place, `{"stage": str, "records":
 {name: {"type": str, ...}}}`, and returns nothing: it is the domain side's operation that the base maps an

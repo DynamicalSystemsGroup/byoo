@@ -120,14 +120,17 @@ a script or in `_api.py`.
    adapter maps both to it. A machine role supplying a person-only attestation stays
    `MACHINE_DECIDES_PERSON` (PC-10, PC-21): the heavy shape's beats of that kind expect it.
 3. **A machine role's second act on a plan-mode-by-default action is `PLAN_WITHOUT_PERSON`** (PC-25's own
-   kind). The light script asserts it twice: a landing by the scribe with a confirmation and no trial, and
-   a second act by the scribe from the trial with a confirmation.
-4. **Order of checks.** Resolve, admit (admissibility, permission, guard), trial, judge. Land then checks
-   the declaration (`DECLARATION_UNMET`), the second act (`PLAN_WITHOUT_PERSON`), that the state is
-   unchanged since the trial, and applies everything at once; the first refusal in that order is returned.
-   A beat that breaks two rules expects the first: the light script's "landing at once by the scribe,
-   nothing supplied" breaks the declaration and the second act and expects the declaration's refusal; the
-   scribe's beats that do supply a confirmation reach the second-act check. Every other beat breaks one
-   rule; the agentic opening beat accepts either missing attachment's name.
+   kind), by the order of checks in item 4 and with no special clause. The light script asserts it three
+   times: a landing by the scribe with nothing supplied, one with a confirmation and no trial, and a second
+   act by the scribe from the trial with a confirmation.
+4. **Order of checks.** Resolve, admit (admissibility, permission, guard), trial, judge. Then `land`
+   checks, in this order: (1) for a plan-mode-by-default action, that the second act is a person's, else
+   `PLAN_WITHOUT_PERSON`; (2) the declaration: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON` when a
+   machine supplies an attestation; (3) that the state is unchanged since the trial; and only then applies
+   everything at once. The first refusal in that order is returned, so a beat that breaks two rules expects
+   the first: the light script's "landing at once by the scribe, nothing supplied" breaks the second act and
+   the declaration and expects `PLAN_WITHOUT_PERSON`, while the ethnographer's second act without the
+   confirmation passes (1) and expects `DECLARATION_UNMET`. Every other beat breaks one rule; the agentic
+   opening beat accepts either missing attachment's name.
 5. **The guard's subject and the parameters of a stage move and a status change** (`to`, `record`) are the
    step's to settle; the adapter assumes a mapping with `record`, `to` and `records`.

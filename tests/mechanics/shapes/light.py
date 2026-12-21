@@ -78,8 +78,8 @@ SCRIPT = (
         "landing at once by the scribe, nothing supplied",
         LAND,
         req("ingest", "scribe-1", "scribe", **INGEST),
-        # breaks the declaration and the second act; the declaration is checked first
-        Expect(REFUSED, ATTACHMENT_MISSING, mentions=(CONFIRMATION,)),
+        # breaks the second act and the declaration; the second act is checked first
+        Expect(REFUSED, PLAN_WITHOUT_PERSON),
     ),
     Beat(
         "landing at once by the scribe with a confirmation",

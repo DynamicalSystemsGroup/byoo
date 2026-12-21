@@ -37,9 +37,11 @@ ASSUMED NAMES (none exists on `dev` at 750e0b06; each is flagged `ASSUMED` where
     Step.process_records()             -> the records appended to X_P, with `.name` (the attachment's
                                           name), `.content` and `.action`
 
-Order of checks (ACE ruling): resolve, admit, trial, judge; land checks the declaration
-(DECLARATION_UNMET), the second act (PLAN_WITHOUT_PERSON, also for a machine role's second act), that the
-state is unchanged since the trial, then applies; the first refusal in that order is returned.
+Order of checks (ACE ruling): resolve, admit (admissibility, permission, guard), trial, judge; land checks
+(1) for a plan-mode-by-default action, that the second act is a person's, else PLAN_WITHOUT_PERSON; (2) the
+declaration: DECLARATION_UNMET, or MACHINE_DECIDES_PERSON when a machine supplies an attestation; (3) that
+the state is unchanged since the trial; then applies everything at once. The first refusal in that order is
+returned.
 
 Gates. `DECLARATIONS` is true when `byoo.process.Attachment` imports (U2 has landed); `STEP` when
 `byoo.step` imports (U3 has landed). The conformance tests that need them skip with a reason that names
