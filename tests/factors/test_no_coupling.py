@@ -12,9 +12,14 @@ tests' own (`garden`) sharing no name with it. Sampling is `random.Random(SEED)`
 17 assignments and 17 changes a pair; every sampled assignment and change is printed (`pytest -s`) and is
 named in the message of a failure. `test_seeded_cross_read.py` shows that this check catches a planted
 violation; without that, a pass here would say nothing.
+
+The listing is also written to a file under pytest's temporary directory (`listing-<pair>.txt`, kept after
+the run, its path attached to the test as the property `listing_file` and so present in a junit report), so
+that it survives without `pytest -s` (WP5c-U15, follow-up F5).
 """
 
 import json
+from pathlib import Path
 
 import pytest
 from factors_pairs import GARDEN_RULES, PAIR_NAMES, SHELF_RULES
@@ -86,3 +91,35 @@ def test_no_coupling_samples_are_seeded_and_cover_every_status_and_kind_of_chang
     assert uniform == set(scheme.values)
     changes = sample_changes(pair, random.Random(SEED))
     assert {step["op"] for ch in changes for step in ch} == set(OPS)
+
+
+@pytest.fixture(scope="module")
+def listing_file(report, tmp_path_factory) -> Path:
+    """The sample listing as a file that outlives the run, so that it is kept without `pytest -s`."""
+    path = tmp_path_factory.mktemp("listing") / f"listing-{report['pair']}.txt"
+    path.write_text(listing(report) + "\n", encoding="utf-8")
+    return path
+
+
+def test_no_coupling_the_samples_are_listed_in_a_file(report, listing_file, record_property):
+    """Every sampled assignment and change is in the listing file: it is not lost when output is captured."""
+    record_property("listing_file", str(listing_file))
+    print(listing(report))
+    lines = listing_file.read_text(encoding="utf-8").splitlines()
+    assert lines, "the listing is empty"
+    assert lines[0].startswith(f"pair {report['pair']}, seed {SEED}")
+    assert len(lines) == 1 + len(report["assignments"]) + len(report["changes"])
+    assert len(report["assignments"]) >= 16 and len(report["changes"]) >= 17
+    for i, a in enumerate(report["assignments"]):
+        assert f"  X_P assignment {i}: {json.dumps(a)}" in lines
+    for i, c in enumerate(report["changes"]):
+        assert f"  X_D change {i}: {json.dumps(c)}" in lines
+
+
+def test_no_coupling_the_probe_runs_a_pair_that_declares_none_either():
+    """The completeness rule the probe adds to each pair carries no status behaviour either."""
+    from factors_pairs import GARDEN_PROBE_RULES, SHELF_PROBE_RULES
+
+    for decl in (SHELF_PROBE_RULES, GARDEN_PROBE_RULES):
+        for rid, rule in decl["rules"].items():
+            assert "status" not in rule, rid

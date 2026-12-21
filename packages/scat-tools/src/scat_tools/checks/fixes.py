@@ -4,6 +4,7 @@ A rule builds its fix from these, so the sentence a person reads and the data a 
 the command phrase is generated from the `Command`, the line to put from the `Edit`'s value.
 """
 
+from scat_tools import coupling
 from scat_tools.fix import Command, Edit, Fix, FixOption
 
 # commands: argv is what follows `scat`, repl is the same call in Python
@@ -14,7 +15,9 @@ def phrase(cmd: Command) -> str:
     return f"`scat {' '.join(cmd.argv)}` (REPL: `{cmd.repl}`)"
 
 
-def set_status(name: str, status: str = "draft", *, slot: str | None = None) -> Command:
+def set_status(name: str, status: str | None = None, *, slot: str | None = None) -> Command:
+    """The command that sets a page's status; with none given, the status a page at the top is reopened to."""
+    status = coupling.reopened() if status is None else status
     return Command(
         ("set-status", name, status), f'scat_tools.set_status("{name}", "{status}")', slot
     )
