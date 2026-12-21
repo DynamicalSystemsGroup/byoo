@@ -63,9 +63,9 @@ Today's graph lacks all six. A shape that reads a fact today's graph does not st
 | Variant | What | Code | Over today's graph | Over the graph with facts | Class | Judged by the shape | Facts |
 |---|---|---|---|---|---|---|---|
 | `SCAT-FM-PARSE/1` | front matter does not parse (closing line missing, YAML error, not a mapping) | `vault.py:204` | fm_parse: same files and severities, a different place (1 not found, 1 elsewhere) | fm_parse: equal | **V** | 0 of 1 | L7 |
-| `SCAT-FM-SHAPE/1` | a one-line field (type, status, title, description, claim_type, kind) is not text | `frontmatter.py:302` | fm_shape: equal | fm_shape: equal | **S** | 2 of 2 | - |
-| `SCAT-FM-SHAPE/2` | the link-list field (attributed_to) is not a list of text, in a mode that allows it | `frontmatter.py:336` | fm_shape: equal | fm_shape: equal | **S** | 3 of 3 | - |
-| `SCAT-OLD-SHAPE/1` | a narrative has the old key timeframe | `frontmatter.py:234` | old_shape: equal | old_shape: equal | **S** | 1 of 1 | - |
+| `SCAT-FM-SHAPE/1` | a one-line field (type, status, title, description, claim_type, kind) is not text | `frontmatter.py:291` | fm_shape: equal | fm_shape: equal | **S** | 2 of 2 | - |
+| `SCAT-FM-SHAPE/2` | the link-list field (attributed_to) is not a list of text, in a mode that allows it | `frontmatter.py:325` | fm_shape: equal | fm_shape: equal | **S** | 3 of 3 | - |
+| `SCAT-OLD-SHAPE/1` | a narrative has the old key timeframe | `frontmatter.py:223` | old_shape: equal | old_shape: equal | **S** | 1 of 1 | - |
 | `SCAT-OLD-SHAPE/2` | a page has type group | `vaultwide.py:141` | old_shape: misses findings (2 missed) | old_shape: equal | **V** | 0 of 1 | L13 |
 | `SCAT-OLD-SHAPE/3` | the vault has a folder group/ | `vaultwide.py:139` | old_shape: misses findings (1 missed) | old_shape: equal | **V** | 0 of 1 | L13 |
 | `SCAT-OLD-SHAPE/4` | the vault has the index file index/group.base | `vaultwide.py:143` | old_shape: misses findings (1 missed) | old_shape: equal | **V** | 0 of 1 | L13 |

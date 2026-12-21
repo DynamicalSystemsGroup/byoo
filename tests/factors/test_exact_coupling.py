@@ -418,11 +418,14 @@ def scat_without_declarations(dest: Path) -> Path:
     shutil.copytree(
         SCAT_SRC.parent / "ontology", dest / "ontology"
     )  # the TBox is read from beside src/
+    shutil.copytree(
+        SCAT_SRC.parent / "contracts", dest / "contracts"
+    )  # and the lifecycle document, which the process instance (read for the fix steps) is built from
     path = scat_coupling_ini(root)
     ini = read_ini(path)
     for name in ini.sections():
-        if name == "fields":
-            continue
+        if name in ("fields", "steps") or ini[name].get("kind") in ("wording", "status-words"):
+            continue  # not couplings: the words of a text (WP5c-U6), which are in force whatever the couplings
         if "field" in ini[name]:
             ini[name]["from"] = "stub"
         else:

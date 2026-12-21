@@ -34,11 +34,11 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-06 | F1 | `ontology/scat.ttl:263` | 2 | moved | CC-3 | U4 | `[th-field-node]` of `coupling.ini` declares the threshold of the field `node`; the annotation left `scat.ttl` |
 | SR-07 | F1 | `ontology/scat.ttl:333` | 1 | moved | CC-3 | U4 | the property declaration left `scat.ttl`; the thresholds are the `th-field-*` and `th-SCAT-FIELD` sections of `coupling.ini` |
 | SR-08 | F5 | `src/scat_tools/checks/attribution.py:96` | 1 | keep | CC-4 | U4 | the call stays and names no status: `Ctx.by_status` is the gate and U4 makes its body ask the evaluator |
-| SR-09 | F10 | `src/scat_tools/checks/attribution.py:100` | 3 | move | CC-7 | U6 | wording per rung of the rule's ladder, declared with the pairing; the text emitted is unchanged byte for byte |
-| SR-10 | F5 | `src/scat_tools/checks/completeness.py:15` | 1 | keep | CC-4 | U4 | the call to `status_of` stays: a missing or invalid status is not judged, and the supply of a page's status is a process fact, not a law |
-| SR-11 | F10 | `src/scat_tools/checks/completeness.py:20` | 2 | move | CC-7 | U6 | wording per rung of the rule's ladder, declared with the pairing; the text emitted is unchanged byte for byte |
+| SR-09 | F10 | `src/scat_tools/checks/attribution.py:100` | 3 | moved | CC-7 | U6 | the wording per rung of `ld-SCAT-ATTR`: `wd-SCAT-ATTR-warning` and `wd-SCAT-ATTR-error` of `coupling.ini` (message, tail of the fix, whether the fix offers to set the page back), read with `coupling.wording(rule, tier)`, the tier being the one the evaluator gave the finding (`ctx.severity`). The comparison with `done` and the read of `status_of` are gone from the check; the text emitted is unchanged byte for byte |
+| SR-10 | F5 | `src/scat_tools/checks/completeness.py:15` | 1 | keep | CC-4 | U6 | the gate of the check: it asks `ctx.by_status(page, "SCAT-FIELD")`, which asks the evaluator (`Ctx._tier`, with the hypothetical status when one is held), in place of the read of `status_of` and the call of `coupling.tier_at` it had (U6, the ACE's requirement; see "Reads of the status that feed the evaluator"). A missing or invalid status, or one at which the ladder is silent, is not judged |
+| SR-11 | F10 | `src/scat_tools/checks/completeness.py:20` | 2 | moved | CC-7 | U6 | the wording per rung of `ld-SCAT-FIELD`: `wd-SCAT-FIELD-warning` and `wd-SCAT-FIELD-error` of `coupling.ini`, read with `coupling.wording(rule, tier)` (the tier the evaluator gave the finding). The comparison with `done` is gone; the text emitted is unchanged byte for byte |
 | SR-12 | F6 | `src/scat_tools/checks/completeness.py:23` | 2 | moved | CC-3 | U4 | `coupling.graded_field(key)` asks the evaluator whether the field's requirement is in effect at every status (`coupling.ini`) |
-| SR-13 | F7 | `src/scat_tools/checks/completeness.py:25` | 1 | moved | CC-4 | U4 | `coupling.tier_at("SCAT-FIELD", status)`: the ladder `ld-SCAT-FIELD` is silent at the least status |
+| SR-13 | F7 | `src/scat_tools/checks/completeness.py:25` | 1 | moved | CC-4 | U4 | the ladder `ld-SCAT-FIELD` is silent at the least status: the check asks the evaluator through `ctx.by_status` (U4 asked `coupling.tier_at("SCAT-FIELD", status)` with the status of `status_of`; U6 routes it through the context, SR-10) |
 | SR-14 | F9 | `src/scat_tools/checks/ctx.py:45` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays so that no caller changes (scope default); `Ctx` maps it onto the hypothetical status (SR-70) |
 | SR-15 | F9 | `src/scat_tools/checks/ctx.py:47` | 1 | moved | CC-5 | U5 | `Ctx.as_done` (the substituted page) is gone; `Ctx.hypothetical` holds the record and the status the base's evaluator is handed (`coupling.EVALUATOR`, `byoo.coupling.evaluate_as_if`). The two reads of the argument that fed it remain, as SR-70 |
 | SR-16 | F4 | `src/scat_tools/checks/ctx.py:98` | 1 | keep | CC-4 | U4 | the marker stays as the gate: `SEVERITY` marks a rule that has a ladder in `coupling.ini`, and `Ctx.severity` then asks the evaluator (`coupling.tier_at`) for the tier |
@@ -53,15 +53,15 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-25 | F5 | `src/scat_tools/checks/ends.py:177` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-26 | F5 | `src/scat_tools/checks/ends.py:185` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-27 | F5 | `src/scat_tools/checks/ends.py:196` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
-| SR-28 | F10 | `src/scat_tools/checks/ends.py:229` | 1 | left | PC-14 | U6 | the steps `run set-status draft first, and done after` follow the refusal of `record-edge` at `done`, which is SCAT's operation layer (WP5a). The admissibility table that would yield them is part of SCAT's pairing bundle, which U10 builds after U6; moving the text before that has nothing to read it from. Decided again in U6 from the code (scope, Fix texts) |
+| SR-28 | F10 | `src/scat_tools/checks/ends.py:229` | 0 | moved | PC-14 | U6 | the steps `run set-status draft first, and done after` are worded by the `with-middle` form of `[steps]` in `coupling.ini`, and the status to go away to is read from the admissibility table of the process instance (`coupling.steps`: the nearest status below the one at which `record_edge` is refused, at which it is admitted); the text emitted is unchanged byte for byte. The hit that remains, the read of the narrative's status that is handed to `coupling.steps`, is SR-71 |
 | SR-29 | F2 | `src/scat_tools/checks/frontmatter.py:52` | 2 | moved | CC-3 | U4 | `coupling.graded_field(key)`: the evaluator says whether the field's requirement is in effect at every status |
 | SR-30 | F11 | `src/scat_tools/checks/frontmatter.py:148` | 1 | process | DC-13 | - | the status value set is the process ontology's; the check reads it from the facade (WP5a) |
 | SR-31 | F11 | `src/scat_tools/checks/frontmatter.py:150` | 1 | process | DC-13 | - | the status value set is the process ontology's; the check reads it from the facade (WP5a) |
-| SR-32 | F10 | `src/scat_tools/checks/linkpage.py:98` | 2 | left | PC-14 | U6 | the fix steps follow the refusal of `record-statement` at `done`, an operation of SCAT's own process layer; same reason as SR-28 |
-| SR-33 | F10 | `src/scat_tools/checks/noedges.py:25` | 1 | left | PC-14 | U6 | the steps that go through `draft` and back follow the refusal of `record-edge` at `done`; same reason as SR-28 |
-| SR-34 | F10 | `src/scat_tools/checks/noedges.py:70` | 2 | left | PC-14 | U6 | the fix steps follow the refusal of `record-edge` at `done`; same reason as SR-28 |
-| SR-35 | F8 | `src/scat_tools/checks/noedges.py:94` | 1 | moved | CC-3 | U4 | `th-SCAT-NOEDGES` of `coupling.ini`, read through `coupling.tier_at`; the literal is gone. The read of the page's status that feeds it remains, as SR-68 |
-| SR-36 | F8 | `src/scat_tools/checks/noedges.py:111` | 1 | left | PC-14 | U6 | passes the top status to `through_draft` as the status its message speaks of; the message is the text of SR-33 and moves with it or not at all |
+| SR-32 | F10 | `src/scat_tools/checks/linkpage.py:98` | 1 | moved | PC-14 | U6 | the steps follow the refusal of `record-statement` at the top status: the `named` form of `[steps]` and the status read from the admissibility table (`coupling.steps`); the text emitted is unchanged. The read of the narrative's status that remains is SR-72 |
+| SR-33 | F10 | `src/scat_tools/checks/noedges.py:25` | 1 | moved | PC-14 | U6 | the comparison with `done` and the steps that go through `draft` and back are the `with-middle` form of `[steps]` and the admissibility table (`coupling.steps`), called through `around_lock`; the text emitted is unchanged |
+| SR-34 | F10 | `src/scat_tools/checks/noedges.py:70` | 1 | moved | PC-14 | U6 | the comparison with `done` is gone: SCAT-UNCODED's steps are the `advisory` form of `[steps]` and the admissibility table (`coupling.steps`); the text emitted is unchanged. The read of the narrative's status that remains is SR-73 |
+| SR-35 | F8 | `src/scat_tools/checks/noedges.py:94` | 1 | moved | CC-3 | U4 | `th-SCAT-NOEDGES` of `coupling.ini`, read by the evaluator; the literal is gone. U6: the check asks `ctx.by_status(page, "SCAT-NOEDGES")`, which hands the page's status and the hypothetical status to the evaluator (SR-68), in place of `coupling.tier_at(rule, status)` with the status of `status_of` |
+| SR-36 | F8 | `src/scat_tools/checks/noedges.py:111` | 0 | moved | CC-3 | U6 | the top status handed to the steps as the status the message speaks of is gone: the status is the narrative's, read through `ctx.status_of` (SR-74), and `coupling.steps` asks the admissibility table whether `record-edge` is refused at it |
 | SR-37 | F4 | `src/scat_tools/checks/problem.py:15` | 1 | keep | CC-4 | U4 | the marker stays: it names the rules that carry a ladder in `coupling.ini`, and `SEVERITY` and every finding stay as the golden capture says |
 | SR-38 | F4 | `src/scat_tools/checks/problem.py:24` | 1 | keep | CC-4 | U4 | `SEVERITY` is derived from `rules.ini` and from the ladders of `coupling.ini` (`coupling.LADDERED`); every finding stays as the golden capture says |
 | SR-39 | F1 | `src/scat_tools/checks/rules.ini:86` | 1 | moved | CC-4 | U4 | `[ld-SCAT-FIELD]` of `coupling.ini` (silent, warning, error) |
@@ -93,9 +93,13 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-65 | F2 | `src/scat_tools/tbox_view.py:261` | 1 | keep | CC-3 | U4 | the view prints the facade's `required_from` and the value is unchanged (R-23) |
 | SR-66 | F11 | `src/scat_tools/tbox_view.py:263` | 1 | process | PC-4 | - | prints the status set in order from the facade; the set is the process ontology's |
 | SR-67 | F4 | `src/scat_tools/checks/ctx.py:101` | 1 | keep | CC-4 | U4 | the read of the page's status that `Ctx._tier` hands to the evaluator, with the hypothetical status when one is held (`severity` and `by_status` both ask `_tier`); split from SR-17 when the literal `done` was moved |
-| SR-68 | F8 | `src/scat_tools/checks/noedges.py:94` | 1 | keep | CC-3 | U4 | the read of the page's status that SCAT-NOEDGES hands to the evaluator; split from SR-35 when the literal `done` was moved |
+| SR-68 | F8 | `src/scat_tools/checks/noedges.py:94` | 1 | keep | CC-3 | U6 | the gate of SCAT-NOEDGES: `ctx.by_status(page, "SCAT-NOEDGES")`, which asks the evaluator (`Ctx._tier`: the status read for the page and the hypothetical status, handed to `coupling.tier_judged`). U4 had the check read `status_of` and ask `coupling.tier_at`; U6 routes it through the context (see "Reads of the status that feed the evaluator") |
 | SR-69 | F2 | `src/scat_tools/tbox.py:208` | 1 | keep | CC-3 | U4 | the facade's `required_from` keyword, which takes the declared threshold; split from SR-62 when the default was removed |
 | SR-70 | F9 | `src/scat_tools/checks/ctx.py:47` | 2 | keep | CC-5 | U5 | the two reads of the argument `as_done` that were `self.as_done = as_done`: `Ctx` maps it onto the hypothetical status (the page, `coupling.TOP`); split from SR-15 when the attribute was removed |
+| SR-71 | F11 | `src/scat_tools/checks/ends.py:229` | 1 | keep | PC-4 | U6 | the read of the narrative's status (`ctx.status_of`, as-if when a hypothetical status is held) that SCAT-LINK-NOTINTABLE hands to `around_lock`, which asks the admissibility table whether `record-edge` is refused at it; split from SR-28 when its steps were moved |
+| SR-72 | F11 | `src/scat_tools/checks/linkpage.py:98` | 1 | keep | PC-4 | U6 | the read of the narrative's status that SCAT-LINKPAGE hands to `lock_steps`; split from SR-32 when its steps were moved |
+| SR-73 | F11 | `src/scat_tools/checks/noedges.py:70` | 1 | keep | PC-4 | U6 | the read of the narrative's status that SCAT-UNCODED hands to `lock_steps`; split from SR-34 when its steps were moved |
+| SR-74 | F11 | `src/scat_tools/checks/noedges.py:111` | 1 | keep | PC-4 | U6 | the read of the narrative's status that SCAT-NOEDGES hands to `around_lock`; split from SR-36 when the literal was removed |
 
 ## Other hits
 
@@ -109,11 +113,11 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | O-06 | `ontology/scat.ttl` | 334 | 1 | definition prose | SR-07 | moved | the definition of the property left `scat.ttl` with its declaration |
 | O-07 | `src/scat_tools/checks/__init__.py` | 12 | 2 | docstring | - | keep | describes `check_page_at_done`, which stays |
 | O-08 | `src/scat_tools/checks/attribution.py` | 8 | 2 | docstring | - | keep | describes the rule's behaviour, which the ladder keeps |
-| O-09 | `src/scat_tools/checks/attribution.py` | 108, 112, 114, 115, 116 | 6 | fix and message text | SR-09 | move | the text of SR-09: wording per rung (U6) |
+| O-09 | `src/scat_tools/checks/attribution.py` | 108, 112, 114, 115, 116 | 6 | fix and message text | SR-09 | moved | the text of SR-09: wording per rung, declared in `coupling.ini` (`wd-SCAT-ATTR-*`); emitted unchanged |
 | O-10 | `src/scat_tools/checks/attribution.py` | 168, 171, 200, 201 | 4 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-11 | `src/scat_tools/checks/completeness.py` | 1 | 1 | docstring | - | keep | docstring that describes the rule, which the ladder keeps true |
 | O-12 | `src/scat_tools/checks/completeness.py` | 26 | 1 | comment | SR-13 | moved | the comment on the silent rung went with SR-13 |
-| O-13 | `src/scat_tools/checks/completeness.py` | 35, 38, 40, 41, 42 | 6 | fix and message text | SR-11 | move | the text of SR-11: wording per rung (U6) |
+| O-13 | `src/scat_tools/checks/completeness.py` | 35, 38, 40, 41, 42 | 6 | fix and message text | SR-11 | moved | the text of SR-11: wording per rung, declared in `coupling.ini` (`wd-SCAT-FIELD-*`); emitted unchanged |
 | O-14 | `src/scat_tools/checks/ctx.py` | 7 | 1 | import | SR-37 | keep | the import of the marker stays with the marker (SR-16) |
 | O-15 | `src/scat_tools/checks/ctx.py` | 96 | 1 | docstring | SR-16 | moved | the docstring of `severity` was reworded with it, without the status words |
 | O-16 | `src/scat_tools/checks/ctx.py` | 142 | 2 | docstring | SR-20 | moved | the docstring of `status_of` was reworded with it (U5), without the literal |
@@ -121,12 +125,12 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | O-18 | `src/scat_tools/checks/dangling.py` | 109, 113, 121 | 3 | docstring, comment and the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-19 | `src/scat_tools/checks/ends.py` | 75 | 1 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-20 | `src/scat_tools/checks/fixes.py` | 23, 25 | 3 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
-| O-21 | `src/scat_tools/checks/linkpage.py` | 95, 97 | 3 | fix and message text | SR-32 | left | the fix and message text of SR-32, left with it for the reason given there |
+| O-21 | `src/scat_tools/checks/linkpage.py` | 95, 97 | 3 | fix and message text | SR-32 | moved | the fix and message text of SR-32: the `named` form of `[steps]`; emitted unchanged |
 | O-22 | `src/scat_tools/checks/noedges.py` | 1 | 1 | docstring | - | keep | docstring that describes the rules, which the declarations keep true |
-| O-23 | `src/scat_tools/checks/noedges.py` | 23, 28, 30, 31 | 6 | fix text and docstring | SR-33 | left | the fix text and docstring of SR-33, left with it for the reason given there |
-| O-24 | `src/scat_tools/checks/noedges.py` | 67, 69 | 3 | fix text | SR-34 | left | the fix text of SR-34, left with it for the reason given there |
+| O-23 | `src/scat_tools/checks/noedges.py` | 23, 28, 30, 31 | 6 | fix text and docstring | SR-33 | moved | the fix text and docstring of SR-33: the `with-middle` form of `[steps]` and the admissibility table; emitted unchanged |
+| O-24 | `src/scat_tools/checks/noedges.py` | 67, 69 | 3 | fix text | SR-34 | moved | the fix text of SR-34: the `advisory` form of `[steps]` and the admissibility table; emitted unchanged |
 | O-25 | `src/scat_tools/checks/noedges.py` | 77 | 1 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
-| O-26 | `src/scat_tools/checks/noedges.py` | 128 | 1 | message text | SR-35 | left | the finding says the narrative is `done` and tells no edge; the rule has one rung (the top), so there is no wording per rung to declare, and the text is emitted unchanged |
+| O-26 | `src/scat_tools/checks/noedges.py` | 128 | 1 | message text | SR-35 | left | the message of SCAT-NOEDGES at its one rung, the threshold (it says the narrative is `done` and tells no edge): not a fix text, which is what R-10 names, and the rule has no ladder to declare wording per rung of; emitted byte for byte |
 | O-27 | `src/scat_tools/checks/problem.py` | 13, 14, 22 | 4 | comments | SR-37 | moved | the comments on the marker were reworded without the status words |
 | O-28 | `src/scat_tools/checks/run.py` | 5, 6, 89, 90 | 5 | docstrings | - | keep | describe `check_page_at_done`, which stays |
 | O-29 | `src/scat_tools/checks/table.py` | 3 | 2 | docstring | - | keep | describes the rules' ladder, which the declaration keeps true |
@@ -137,25 +141,33 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | O-34 | `src/scat_tools/guides/plan.md` | 7 | 2 | guide prose | - | keep | prose (the `stub` tool); holds no reader |
 | O-35 | `src/scat_tools/guides/synthesise.md` | 7 | 1 | guide prose | - | keep | prose (the `stub` tool); holds no reader |
 | O-36 | `src/scat_tools/mcp_server/prompts.py` | 52, 55, 85, 89, 98, 100, 102, 111, 126, 129, 134, 139, 147, 159 | 19 | role voice | - | process | what the assistant may and may not do at `done` and `stub`: the process side's voice (WP5a) |
-| O-37 | `src/scat_tools/checks/frontmatter.py` | 63, 66, 67 | 3 | status vocabulary in fix options | V-1 | left | see V-1 in the F10 places |
-| O-38 | `src/scat_tools/checks/frontmatter.py` | 160, 162 | 2 | status vocabulary in fix options | V-2 | left | see V-2 in the F10 places |
-| O-39 | `src/scat_tools/checks/dangling.py` | 56 | 1 | born-with status | V-3 | left | see V-3 in the F10 places |
+| O-37 | `src/scat_tools/checks/frontmatter.py` | 63, 66, 67 | 3 | status vocabulary in fix options | V-1 | moved | see V-1 in the F10 places: the words that name each status are `[words-missing-status]` of `coupling.ini` |
+| O-38 | `src/scat_tools/checks/frontmatter.py` | 160, 162 | 2 | status vocabulary in fix options | V-2 | moved | see V-2 in the F10 places: the words that name each status are `[words-invalid-status]` of `coupling.ini` |
+| O-39 | `src/scat_tools/checks/dangling.py` | 56 | 1 | born-with status | V-3 | moved | see V-3 in the F10 places: the born-with status is the process instance's `initial` (`coupling.INITIAL`) |
 
 ## F10 places
 
-The places of `WP5b-review.md` R-18 (R-10): the six readers of form F10 and the three places that write the status vocabulary into fix options. `Rules` are the rules whose findings carry the text; `Statuses` are the goldens in which each of them must have findings, so that the wording on both sides of the status is captured (the script reads `golden/manifest.json`). `tests/coupling/test_scat_oracle.py -k fix_text` (U4, U6) compares the text itself.
+The places of `WP5b-review.md` R-18 (R-10): the six readers of form F10 and the three places that write the status vocabulary into fix options. `Rules` are the rules whose findings carry the text; `Statuses` are the goldens in which each of them must have findings, so that the wording on both sides of the status is captured (the script reads `golden/manifest.json`). `tests/coupling/test_scat_oracle.py -k fix_text` (U4, U6) compares the text itself, and shows for each place that it reads its declaration (change the declaration and the text changes).
 
 | ID | Place at U0 | Rules | Statuses | Disposition | Reason (V rows) |
 |---|---|---|---|---|---|
-| F10-SR-09 | `src/scat_tools/checks/attribution.py:100` | SCAT-ATTR | draft, done | move | the row SR-09 |
-| F10-SR-11 | `src/scat_tools/checks/completeness.py:20` | SCAT-FIELD | draft, done | move | the row SR-11 |
-| F10-SR-28 | `src/scat_tools/checks/ends.py:229` | SCAT-LINK-NOTINTABLE | draft, done | left | the row SR-28 |
-| F10-SR-32 | `src/scat_tools/checks/linkpage.py:98` | SCAT-LINKPAGE | draft, done | left | the row SR-32 |
-| F10-SR-33 | `src/scat_tools/checks/noedges.py:25` | SCAT-NOEDGES, SCAT-LINK-NOTINTABLE | done | left | the row SR-33 |
-| F10-SR-34 | `src/scat_tools/checks/noedges.py:70` | SCAT-UNCODED | draft, done | left | the row SR-34 |
-| F10-V-1 | `src/scat_tools/checks/frontmatter.py:63-67` | SCAT-FM-REQUIRED | done | left | The fix options of a missing `status` name the three statuses, each with a reason ("just started", "being written", "finished; the tool judges the page as done first and refuses while it would fail"). The wording per status is SCAT's lifecycle vocabulary; the process ontology is WP5a's file and has no field for wording per status, and adding one is outside WP5c. The text is emitted unchanged. |
-| F10-V-2 | `src/scat_tools/checks/frontmatter.py:160-162` | SCAT-FM-STATUS | invalid | left | The fix options of a misspelt `status` name the three statuses with a reason; same reason as V-1. |
-| F10-V-3 | `src/scat_tools/checks/dangling.py:56` | SCAT-LINK-DANGLING-BODY | done | left | The born-with status `stub` written by the typeless-file fix is the least status of the set; a pairing's choice of the status a new page is born with is process state (WP5a, the stage that creates a page). The text is emitted unchanged. |
+| F10-SR-09 | `src/scat_tools/checks/attribution.py:100` | SCAT-ATTR | draft, done | moved | the row SR-09 |
+| F10-SR-11 | `src/scat_tools/checks/completeness.py:20` | SCAT-FIELD | draft, done | moved | the row SR-11 |
+| F10-SR-28 | `src/scat_tools/checks/ends.py:229` | SCAT-LINK-NOTINTABLE | draft, done | moved | the row SR-28 |
+| F10-SR-32 | `src/scat_tools/checks/linkpage.py:98` | SCAT-LINKPAGE | draft, done | moved | the row SR-32 |
+| F10-SR-33 | `src/scat_tools/checks/noedges.py:25` | SCAT-NOEDGES, SCAT-LINK-NOTINTABLE | done | moved | the row SR-33 |
+| F10-SR-34 | `src/scat_tools/checks/noedges.py:70` | SCAT-UNCODED | draft, done | moved | the row SR-34 |
+| F10-V-1 | `src/scat_tools/checks/frontmatter.py:63-67` | SCAT-FM-REQUIRED | done | moved | The fix options of a missing `status` name each status with a reason ("just started", "being written", "finished; the tool judges the page as done first and refuses while it would fail"). The words are `[words-missing-status]` of `coupling.ini`, one line for each status of the set in order (a status the set gains and the file does not word is refused when `coupling` loads), read by `coupling.status_words("missing")`; the options are built from them in the order of the set. The text emitted is unchanged byte for byte. |
+| F10-V-2 | `src/scat_tools/checks/frontmatter.py:160-162` | SCAT-FM-STATUS | invalid | moved | The fix options of a misspelt `status` name each status with a reason: `[words-invalid-status]` of `coupling.ini`, read by `coupling.status_words("invalid")`; same as V-1. The text emitted is unchanged. |
+| F10-V-3 | `src/scat_tools/checks/dangling.py:56` | SCAT-LINK-DANGLING-BODY | done | moved | The born-with status written by the typeless-file fix is the process instance's declared `initial` status (`STATUS_SCHEME.initial`, read through `coupling.INITIAL`): a datum the process ontology already holds, so nothing is added to it. The text emitted is unchanged. |
+
+## Reads of the status that feed the evaluator (the ACE's requirement, WP5c-U6)
+
+After U5 two checks still read the page's status through `status_of` and asked `coupling.tier_at(rule, status)` for the tier at it: `completeness.py:30` (SR-13, SCAT-FIELD) and `noedges.py:97` (SR-35 and SR-68, SCAT-NOEDGES). They did not take the as-if status from the evaluator, as `Ctx._tier` does for every by-status rule (SR-67), so a hypothetical status handed to the evaluator never reached them: `Ctx.status_of` applies the base's `overlay` and the check then asked the tier at that status, with no `as_if` in the call.
+
+**Outcome: both are routed through the evaluator, and the findings are byte for byte the same** (the golden captures, SCAT's own suite unchanged). Each now asks `ctx.by_status(page, rule)`, which is `Ctx._tier`: the page's status is read once, and handed to the evaluator together with the hypothetical status (`coupling.tier_judged`, `byoo.coupling.evaluate_as_if`), so the as-done judgement of R-8 reaches them. SCAT-FIELD also takes its wording from the tier the evaluator gave the finding (`ctx.severity`), not from a comparison of the status with `done` (SR-09 and SR-11 do the same for SCAT-ATTR), so message and severity cannot disagree. R-9 holds for the two: neither module compares a status or asks `tier_at`. Evidence: `tests/coupling/test_scat_as_done.py::test_noedges_is_judged_at_the_status_the_evaluator_substitutes` and `::test_the_wording_follows_the_status_the_evaluator_substitutes`, which put a spy in the place of the evaluator and make it judge at `draft`: both were red before (SCAT-NOEDGES stayed, SCAT-FIELD kept the wording of `done`).
+
+What stays: `Ctx._tier` itself still reads the status through `Ctx.status_of`, which answers through the base's `overlay` for the one hypothetical record; that is SR-67 and R-8's design (the evaluator is given the status of the record and the substitution, and `_tier` is the one place that does so). The four places that hand a status to `coupling.steps` (SR-71 to SR-74) read `ctx.status_of` for the narrative, so the text speaks of the status the narrative is judged at; this is not a grading of a finding by the evaluator but a question to the process instance's admissibility table, which is not coupling.
 
 ## Hits by file at the baseline
 
@@ -209,16 +221,18 @@ The output is deterministic (strings tabled in first-seen order, sorted keys, no
 
 <!-- counts:begin -->
 ```
-readers in the map: 70 (move 2, moved 30, keep 25, left 5, process 8)
-other-hit rows: 39 (move 2, moved 7, keep 19, left 8, process 3)
-F10 places: 9 (move 2, moved 0, keep 0, left 7, process 0)
-token hits: 206 at the baseline, moved 55, expected now 151
+readers in the map: 74 (move 0, moved 37, keep 29, left 0, process 8)
+other-hit rows: 39 (move 0, moved 15, keep 19, left 2, process 3)
+F10 places: 9 (move 0, moved 9, keep 0, left 0, process 0)
+token hits: 206 at the baseline, moved 93, expected now 113
 ```
 <!-- counts:end -->
 
 ## Flags
 
 1. **`scat.ttl:302` and R-9.** Resolved in U4 (the ACE's requirement at the U0 review): the definition of `scat:requiredField` was rewritten and no longer names the status or `scat:requiredFrom` (O-05, `moved`), and `scat.ttl` has no `scat:requiredFrom` left.
-2. **The four admissibility-driven fix texts** (SR-28, SR-32, SR-33, SR-34, with SR-36) are `left` here because the admissibility table that would yield "go through `draft` and back" is part of SCAT's pairing bundle (U10), which comes after U6. If U6 finds a path, the rows change and the review says so.
-3. **V-1 to V-3** name statuses in fix options and are `left`: moving them needs wording per status in the process ontology (WP5a's file).
+2. **The four admissibility-driven fix texts** (SR-28, SR-32, SR-33, SR-34, with SR-36) were `left` at U0 because the admissibility table was thought to belong to the pairing bundle (U10). The process instance (WP5a) already holds that table (`scat_tools/process/instance.py`, `refuses_status`), so U6 derived them: `coupling.steps(action, status)` returns the status to go away to, the nearest below the one at which the action is refused and at which it is admitted; the sentences are the `[steps]` section of `coupling.ini`. If no status below admits the action there is no path and `coupling.steps` raises (the text is not made up). `coupling.reopened()` reads the same table for the status a `done` page is reopened to (`ops/status.py` and `ops/edges.py`, below).
+3. **V-1 to V-3** name statuses in fix options. V-1 and V-2 are `moved` (the words per status, declared in `coupling.ini`, in the order of the set); V-3 is `moved` by reading the process instance's `initial` status. No file of the process ontology was changed.
 4. **`prompts.py`** (14 places, 19 hits) is role voice and listed `process`; it is not in WP5c's regions.
+5. **The three status literals WP5a left in SCAT** (`ops/status.py:167,189` and `ops/edges.py:82`) are read from the process instance: `process_instance.TOP` for the comparison and the refusal text, `coupling.reopened()` for the status a `done` page is set back to. `ops/` is not scanned by `docs/domain-rules.py` (it is the process side), so no row here counts them; `tests/coupling/test_scat_oracle.py::test_fix_text_reopened_status_is_read_from_the_admissibility_table` and SCAT's `tests/ops` (unchanged) hold them. The ops text of `ops/statement.py` (a refusal that names `draft` and `done` in prose) and `ops/merge.py` / `ops/rename.py` (prose) are not among the three and were not touched.
+6. **What R-10 leaves in SCAT**: nothing of the nine places. Two texts that follow status and are not fix texts of the nine stay in SCAT and listed: O-26 (the message of SCAT-NOEDGES) and O-31 (the vault configuration choice text of `vaultwide.py`), each emitted byte for byte.

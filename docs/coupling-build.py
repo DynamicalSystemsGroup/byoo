@@ -15,7 +15,7 @@ token scan of the domain files, and the table of status readers of `docs/domain-
 It fails (exit 1, one line per problem) when: a reader of the status-readers table has no row in the map, or a
 row that is not `moved` names no reader there; the form of a row differs from that table; a disposition is not
 `move`, `moved`, `keep`, `left` or `process`, or lacks what it needs (`move` and `moved`: a coupling element CC-n of
-docs/contracts and a unit; `moved`: a new home; `keep`, `left`, `process`: a reason); the token hits of a domain
+docs/contracts (a reader of form F10 that reads the process side's admissibility table: the PC-n) and a unit; `moved`: a new home; `keep`, `left`, `process`: a reason); the token hits of a domain
 file, as `docs/domain-rules.py` counts them from the code, differ from the hits the rows account for at the
 baseline less the hits of the rows marked `moved` (a hit that is neither declared moved nor listed fails, and so
 does a hit that vanished without a row saying so); in a file with no `moved` row, the lines of the hits differ
@@ -110,8 +110,13 @@ def check_row(r: dict, kind: str, elements: set[str], out: list[str]) -> None:
     if d in {"move", "moved"} and kind == "reader":
         if not ELEMENT.fullmatch(r["built"]) or r["built"] not in elements:
             out.append(f"{i}: `{d}` needs a coupling element of docs/contracts, not `{r['built']}`")
-        elif not r["built"].startswith("CC-"):
-            out.append(f"{i}: `{d}` is a coupling constraint (CC-n), not `{r['built']}`")
+        elif not (
+            r["built"].startswith("CC-") or (r["form"] == "F10" and r["built"].startswith("PC-"))
+        ):
+            out.append(
+                f"{i}: `{d}` is a coupling constraint (CC-n), or for wording of form F10 read from the "
+                f"process side's table the PC-n it reads, not `{r['built']}`"
+            )
         if r["unit"] not in UNITS - {"-"}:
             out.append(f"{i}: `{d}` needs the unit that builds it (U3 to U6), not `{r['unit']}`")
     if d == "moved" and len(text) < 10:

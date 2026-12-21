@@ -12,6 +12,7 @@ from typing import Any
 
 from byoo.process import GuardRegistry, GuardVerdict, StatusGate
 
+from scat_tools import coupling
 from scat_tools.checks import check_page, check_page_at_done, fixes
 from scat_tools.contract import SCHEMA_VERSION
 from scat_tools.fix import FixOption
@@ -164,14 +165,16 @@ def _gate() -> StatusGate:
 
 def _done_refusal(page: Page, found: str, errors) -> Refusal:
     """SCAT-DONE-REFUSED (catalogue section 5): the errors the page would have at `done`, and the two ways on."""
-    draft = fixes.set_status(page.name, "draft")
+    reopen = coupling.reopened()  # the status below the top, read from the process instance
     fix = fixes.alternatives(
         [
             FixOption(
                 "advisory",
-                f"fix the problems above, then run `scat set-status {page.name} done` again",
+                f"fix the problems above, then run `scat set-status {page.name} {process_instance.TOP}` again",
             ),
-            fixes.run_option(draft, prefix="leave the page at `draft`: run "),
+            fixes.run_option(
+                fixes.set_status(page.name, reopen), prefix=f"leave the page at `{reopen}`: run "
+            ),
         ]
     )
     return Refusal(
@@ -186,7 +189,7 @@ def _done_refusal(page: Page, found: str, errors) -> Refusal:
 
 def _with_check(result: Result, status: str, root: Path, path: str) -> Result:
     """At `done`, add the page's own check outcome (page scope, read after the write; nothing is written)."""
-    if status != "done":
+    if status != process_instance.TOP:
         return result
     vault = read_vault(root)
     page = next(p for p in vault.pages if p.path == path)
