@@ -22,7 +22,7 @@ def test_independence_coupling_imports_with_domain_and_scat_blocked():
     )
 
 
-# byoo/__init__ imports byoo.process, so process cannot be blocked here; the source scan covers it.
+# byoo/__init__ imports no half (F3), so process could be blocked here too; the source scan covers it.
 
 
 def test_independence_process_imports_with_coupling_blocked():

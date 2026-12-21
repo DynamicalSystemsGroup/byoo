@@ -214,3 +214,28 @@ def test_rr_75_BI_78_two_guards_supplied_under_one_name():
 def test_the_tier_half_still_names_its_own_reasons_through_the_entry():
     tiers = replace(TIERS, tiers=(*TIERS.tiers, TierDecl("t3", True, False, False)))  # RR-72
     assert "RR-72" in {r.id for r in check(good(tiers=tiers)).reasons}
+
+
+def test_a_recorded_exception_no_constraint_uses_is_reported_by_the_outcome():
+    """The outcome lists each recorded exception; one no constraint uses is accepted and says so."""
+    d = replace(domain(), exceptions={"written-form": "the rule checks how a record is written"})
+    outcome = check(good(domain=d))
+    assert outcome.accepted
+    (rec,) = outcome.exceptions
+    assert (rec.kind, rec.used_by) == ("written-form", ())
+    assert "exception recorded: written-form (the rule checks how a record is written)" in str(
+        outcome
+    )
+    assert "used by no constraint" in str(outcome)
+    assert check(good()).exceptions == ()
+
+
+def test_check_2_reports_every_reason_through_the_entry_not_the_first():
+    t0, *rest = domain().types
+    broken = replace(
+        domain(), types=(replace(t0, identity=None), *(replace(t, identity=" ") for t in rest))
+    )
+    outcome = check(good(domain=broken))
+    assert len(outcome.check2) >= 2 and {r.id for r in outcome.check2} == {"RR-30"}
+    assert len(outcome.check2) == len(check_domain(broken)) == len(domain().types)
+    assert outcome.check3_ran is False

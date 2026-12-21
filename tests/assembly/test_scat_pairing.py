@@ -18,7 +18,8 @@ from scat_tools.process import instance, readers
 from scat_tools.tbox import TBOX
 
 from byoo.assembly import ConcreteTool, assemble, check
-from byoo.coupling import Finding
+from byoo.assembly.domain import BRIDGE_EXCEPTIONS, Constraint, check_domain
+from byoo.coupling import Coupling, Finding
 from byoo.process import Effect, RefusalKind
 from byoo.process.refusal import Refusal
 from byoo.tiers import Finding as WaiverFinding
@@ -45,22 +46,38 @@ def test_scat_pairing_is_made_of_scats_own_parts_and_declares_nothing_of_its_own
     assert {t.key for t in p.domain.types} == set(TBOX.page_types) - {"index"}
 
 
-def test_scat_domain_holds_each_rule_of_the_registry_and_records_the_exceptions_with_their_reasons():
-    """Every rule of `rules.ini` is a constraint or a completeness rule of the declaration; the rules of a kind
-    no domain contract names (recorded exceptions) carry their kind, and the declaration carries the reasons."""
+def test_scat_domain_holds_each_rule_the_domain_contract_has_a_kind_for_and_the_bridge_exception():
+    """Every rule of `rules.ini` of a kind of DC-10 or DC-11, and every rule of the one bridge exception kind
+    (written-form, with its reason), is a constraint or a completeness rule of the declaration. SCAT's rules of
+    the other recorded kinds (configuration, exception) are not declared to assembly: SCAT runs them itself."""
     d = scat.PAIRING.domain
     declared = {c.id for c in d.constraints} | {k.id for k in d.completeness}
-    assert {r.id for r in REGISTRY.rules.values()} <= declared
-    exceptions = {r.kind for r in REGISTRY.rules.values() if r.kind in REGISTRY.exceptions}
-    assert exceptions and dict(d.exceptions) == REGISTRY.exceptions
+    kept = {
+        r.id
+        for r in REGISTRY.rules.values()
+        if r.kind not in set(REGISTRY.exceptions) - set(BRIDGE_EXCEPTIONS)
+    }
+    assert kept <= declared and {c.id for c in d.constraints if c.kind == "written-form"}
+    assert dict(d.exceptions) == {k: REGISTRY.exceptions[k] for k in BRIDGE_EXCEPTIONS}
+    assert (
+        not {r.id for r in REGISTRY.rules.values() if r.kind in ("configuration", "exception")}
+        & declared
+    )
     tiers = {t.name for t in scat.PAIRING.tiers.tiers}
     assert {c.tier for c in d.constraints} | {k.tier for k in d.completeness} <= tiers
 
 
-def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refused_without():
-    """RR-41 (BI-42's neighbour): a kind outside DC-10 is accepted only as a recorded exception with a reason."""
-    from byoo.assembly.domain import check_domain
+def _excepted(**over):
+    """SCAT's declaration with one more constraint of the bridge kind, with what `over` changes."""
+    d = scat.PAIRING.domain
+    c = Constraint(
+        "X-1", "written-form", "error", "soft", ("narrative",), (("narrative", "title"),)
+    )
+    return replace(d, constraints=(*d.constraints, replace(c, **over)))
 
+
+def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refused_without():
+    """RR-41 (BI-42's neighbour): a kind outside DC-10 is accepted only as the bridge exception with a reason."""
     d = scat.PAIRING.domain
     assert check_domain(d) == ()
     no_reason = replace(d, exceptions={**d.exceptions, "written-form": " "})
@@ -68,6 +85,77 @@ def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refus
     assert {r.id for r in got} == {"RR-41"} and all("written-form" in r.found for r in got)
     unrecorded = replace(d, exceptions={})
     assert {r.id for r in check_domain(unrecorded)} == {"RR-41"}
+
+
+def test_scat_pairing_the_set_of_exception_kinds_is_closed_and_a_pairing_cannot_extend_it():
+    """A kind of no contract is not accepted by recording it with a reason of the pairing's own."""
+    assert BRIDGE_EXCEPTIONS == ("written-form",)
+    d = scat.PAIRING.domain
+    wide = replace(
+        d,
+        exceptions={**d.exceptions, "sum-equals": "because I say so"},
+        constraints=(*d.constraints, Constraint("X-2", "sum-equals", "error", "soft")),
+    )
+    got = check_domain(wide)
+    assert {r.id for r in got} == {"RR-41"} and all("sum-equals" in r.found for r in got)
+    assert len(got) == 2  # the exception recorded, and the constraint that uses it
+    only_recorded = replace(d, exceptions={**d.exceptions, "sum-equals": "because I say so"})
+    assert {r.id for r in check_domain(only_recorded)} == {
+        "RR-41"
+    }  # refused though no constraint uses it
+    assert not check(replace(scat.PAIRING, domain=wide)).accepted
+
+
+def test_scat_pairing_an_excepted_constraint_is_judged_like_any_other_by_check_2():
+    cases = [
+        ({"types": ("nope",)}, "RR-44"),
+        ({"fields": (("narrative", "nope"),)}, "RR-44"),
+        ({"tier": None}, "RR-42"),
+        ({"tier": " "}, "RR-42"),
+        ({"sense": "firm"}, "RR-43"),
+    ]
+    for over, code in cases:
+        assert {r.id for r in check_domain(_excepted(**over))} == {code}, over
+
+
+def test_scat_pairing_an_excepted_constraint_is_judged_like_any_other_by_check_3():
+    p = scat.PAIRING
+    # a tier the process does not declare (RR-54)
+    got = check(replace(p, domain=_excepted(tier="nope")))
+    assert {r.id for r in got.reasons} == {"RR-54"}
+    # a coupling on an excepted rule: its constraint, status and tier are read like any other's
+    rows = [c for c in p.pair.couplings if c.constraint == "SCAT-TABLE-ROW"]
+    (ladder,) = [c for c in rows if c.kind == "ladder"]
+    for rung, code in (
+        (replace(ladder.ladder[0], tier="nope"), "RR-60"),
+        (replace(ladder.ladder[0], status="nope"), "RR-59"),
+    ):
+        bad = replace(ladder, ladder=(rung, *ladder.ladder[1:]))
+        couplings = tuple(bad if c is ladder else c for c in p.pair.couplings)
+        outcome = check(replace(p, pair=replace(p.pair, couplings=couplings)))
+        assert code in {r.id for r in outcome.reasons}, (code, [str(r) for r in outcome.reasons])
+    gone = replace(ladder, constraint="SCAT-NOT-A-RULE")
+    couplings = tuple(gone if c is ladder else c for c in p.pair.couplings)
+    outcome = check(replace(p, pair=replace(p.pair, couplings=couplings)))
+    assert "RR-57" in {r.id for r in outcome.reasons}
+    threshold = Coupling(
+        "th-extra", "threshold", "SCAT-STATEMENT", "narrative", "x", threshold="nope"
+    )
+    outcome = check(replace(p, pair=replace(p.pair, couplings=(*p.pair.couplings, threshold))))
+    assert "RR-59" in {r.id for r in outcome.reasons}
+
+
+def test_scat_pairing_the_outcome_lists_each_recorded_exception_with_its_reason_and_its_constraints():
+    outcome = check(scat.PAIRING)
+    (rec,) = outcome.exceptions
+    assert rec.kind == "written-form" and rec.reason == REGISTRY.exceptions["written-form"]
+    assert (
+        set(rec.used_by) == {r.id for r in REGISTRY.rules.values() if r.kind == "written-form"}
+        and rec.used_by
+    )
+    text = str(outcome)
+    assert f"exception recorded: written-form ({rec.reason})" in text
+    assert "SCAT-TABLE-ROW" in text and "used by no constraint" not in text
 
 
 def test_scat_pairing_states_what_the_loader_keeps_none_of():
