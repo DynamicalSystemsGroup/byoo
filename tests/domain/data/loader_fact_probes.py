@@ -214,6 +214,15 @@ def probes() -> dict[str, dict]:
     )
     add("L9-invalid", vault({**NODES}, "attribution = [\n"))
     add("L9-caps-not-table", vault({**NODES}, 'attribution = "optional"\ncaps = 3\n'))
+    # `caps` of each other TOML kind (the kind is the fact: a string, a float, a boolean, a list), and a cap entry that is a list
+    for kind, written in (
+        ("string", '"x"'),
+        ("float", "2.5"),
+        ("bool", "true"),
+        ("list", "[1, 2]"),
+    ):
+        add(f"L9-caps-{kind}", vault({**NODES}, f'attribution = "optional"\ncaps = {written}\n'))
+    add("L9-entry-list", vault({**NODES}, 'attribution = "optional"\n[caps]\nconcern = [1, 2]\n'))
 
     # L10: the layout of a table: header and separator cells in order, the count of cells and the closing bar of a row
     add(

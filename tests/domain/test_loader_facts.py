@@ -499,6 +499,38 @@ EXPECTED: dict[str, object] = {
         },
     },
     "L9-invalid": {"parse": "invalid", "keys": [], "capsKind": None, "capEntry": {}},
+    # `caps` that is not a table states its TOML kind, whatever the kind is
+    "L9-caps-string": {
+        "parse": "ok",
+        "keys": ["attribution", "caps"],
+        "capsKind": "string",
+        "capEntry": {},
+    },
+    "L9-caps-float": {
+        "parse": "ok",
+        "keys": ["attribution", "caps"],
+        "capsKind": "float",
+        "capEntry": {},
+    },
+    "L9-caps-bool": {
+        "parse": "ok",
+        "keys": ["attribution", "caps"],
+        "capsKind": "boolean",
+        "capEntry": {},
+    },
+    "L9-caps-list": {
+        "parse": "ok",
+        "keys": ["attribution", "caps"],
+        "capsKind": "list",
+        "capEntry": {},
+    },
+    # a cap entry that is a list is stated as the text TOML shows it
+    "L9-entry-list": {
+        "parse": "ok",
+        "keys": ["attribution", "caps"],
+        "capsKind": "table",
+        "capEntry": {"concern": (None, "[1, 2]")},
+    },
     "L9-caps-not-table": {
         "parse": "ok",
         "keys": ["attribution", "caps"],
