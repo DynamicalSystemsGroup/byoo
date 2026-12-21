@@ -58,7 +58,7 @@ def test_a_renamed_name_with_no_status_change_starts_a_history(store):
 def test_the_after_a_caller_names_may_be_a_change_under_an_earlier_name(store):
     old = store.status_change("old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    change = store.append("StatusChange", subject="new", to="done", after=[old.id])
+    change = store.append("StatusChange", subject="new", to="done", from_="draft", after=[old.id])
     assert tuple(change["after"]) == (old.id,)
 
 
@@ -230,9 +230,9 @@ def test_a_status_change_under_a_fork_name_follows_every_head_and_clears_it(stor
     store.append("Renaming", from_="old", to="new", how=CARRIES)
     make_fork(make_store, store, "new", "done", "stub")
     heads = heads_by_hand(store, "new")
-    change = store.status_change("new", "done")
+    change = store.status_change("new", "done", from_="stub")  # no single head to fill: the caller names one
     assert set(change["after"]) == set(heads)
-    assert "from" not in change.fields, "no single head, so no `from` (as for any fork)"
+    assert change["from"] == "stub"
     assert reconcile_records(store.records(), {"new": "done"}, INITIAL) == ()
 
 
@@ -243,7 +243,7 @@ def test_a_fork_made_before_a_renaming_stays_a_fork_under_the_new_name(store, ma
     assert [(f.kind, f.subject) for f in reconcile_records(store.records(), {"b": "done"})] == [
         ("fork", "b")
     ]
-    change = store.status_change("b", "done")
+    change = store.status_change("b", "done", from_="stub")  # a fork: the caller names a head's `to` (WP5d-F2)
     assert len(change["after"]) == 2
     assert reconcile_records(store.records(), {"b": "done"}) == ()
 
@@ -257,7 +257,7 @@ def test_a_direct_append_that_lists_only_one_head_of_a_fork_is_refused(store, ma
         with pytest.raises(Refused, match="does not list the head"):
             store.append("StatusChange", subject="a", to="review", after=[listed])
     assert files(store) == before
-    store.append("StatusChange", subject="a", to="review", after=[first, second])
+    store.append("StatusChange", subject="a", to="review", from_="done", after=[first, second])
 
 
 def test_the_carried_away_refusal_is_typed_not_admissible_with_its_cause_and_detail(store):

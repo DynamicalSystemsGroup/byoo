@@ -247,7 +247,7 @@ def test_a_fork_is_cleared_by_a_status_change_that_follows_both_heads(tmp_path, 
     vault = write_vault(tmp_path / "vault", {"a": "done"})
     store.status_change("a", "draft")
     make_fork(make_store, store, "a", "done", "stub")
-    store.status_change("a", "done")  # follows every head
+    store.status_change("a", "done", from_="done")  # follows every head; `from` names one head's `to`
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 

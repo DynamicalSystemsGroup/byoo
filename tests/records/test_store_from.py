@@ -62,21 +62,20 @@ def test_a_first_record_with_a_from_is_refused_there_is_no_head(store):
     assert store.records() == ()
 
 
-def test_the_first_record_of_the_surviving_name_after_a_retires_renaming_needs_no_from(store):
-    store.status_change("kept", "draft")
-    store.status_change("absorbed", "done")
+def test_a_retires_renaming_changes_nothing_of_the_rule(store):
+    """The retired name keeps its own history, so it still has a head; the new name starts its own."""
+    kept = store.status_change("kept", "draft")
+    absorbed = store.status_change("absorbed", "done")
     store.append("Renaming", from_="absorbed", to="kept", how=RETIRES)
-    # the retired name keeps its own history and its head
     refused_with(
         store,
         FROM_MISSING,
-        lambda: store.append(
-            "StatusChange",
-            subject="absorbed",
-            to="archived",
-            after=[h.id for h in store.records() if h["subject"] == "absorbed"],
-        ),
+        lambda: store.append("StatusChange", subject="absorbed", to="archived", after=[absorbed.id]),
     )
+    refused_with(
+        store, FROM_NOT_HEAD, lambda: store.status_change("kept", "review", from_="done")
+    )
+    assert store.status_change("kept", "review", from_="draft")["after"] == (kept.id,)
     store.append("Renaming", from_="fresh", to="newer", how=RETIRES)
     assert "from" not in store.status_change("newer", "draft").fields
 
@@ -190,12 +189,12 @@ def fork(store, make_store):
     return heads
 
 
-def test_a_fork_takes_a_from_equal_to_any_one_heads_to(store, make_store):
-    for taken in ("done", "review"):
-        s = make_store(name=f"fork-{taken}")
-        fork(s, make_store)
-        change = s.status_change("page", "archived", from_=taken)
-        assert change["from"] == taken
+@pytest.mark.parametrize("taken", ["done", "review"])
+def test_a_fork_takes_a_from_equal_to_any_one_heads_to(store, make_store, taken):
+    heads = fork(store, make_store)
+    change = store.status_change("page", "archived", from_=taken)
+    assert change["from"] == taken
+    assert set(change["after"]) == {h.id for h in heads}
 
 
 def test_a_fork_change_follows_every_head_and_clears_the_fork(store, make_store):

@@ -9,7 +9,7 @@ import pytest
 
 import byoo.records as records_api
 from byoo.records import CARRIES, RecordStore, StoreError
-from byoo.records.reconcile import Names
+from byoo.records.reconcile import Names, heads_of
 
 FORBIDDEN = (
     "update",
@@ -40,7 +40,12 @@ def random_append(store: RecordStore, rng: random.Random) -> None:
     if kind == "StatusChange":
         # a name a `carries` renaming left takes no status change (WP5d-F1): write under the name that carries it
         subject = Names(store.records()).resolve(subject)
-        store.status_change(subject, rng.choice(["a", "b", "c"]), reason=rng.choice([None, "why"]))
+        heads = heads_of(store.records(), subject)
+        # renamings can join two histories into a fork: `from` names one head's `to` (WP5d-F2)
+        named = heads[0]["to"] if len(heads) > 1 else None
+        store.status_change(
+            subject, rng.choice(["a", "b", "c"]), from_=named, reason=rng.choice([None, "why"])
+        )
     elif kind == "Waiver":
         store.append(
             kind,
