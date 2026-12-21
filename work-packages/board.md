@@ -115,4 +115,5 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U3 | Python developer | WP5f-U3 | review | review PASS (3 rounds, final head 0706e573); gate running | the step: trial, land, trajectory; DC-16; STATE_CHANGED; named-record admissibility; zero skips in tests/mechanics |
 | WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
 | WP5f-C3 | technical writer | WP5f-C3 | review | merges with U3 | STATE_CHANGED under PC-31 (ACE) |
-| WP5f-U7 | test engineer | WP5f-U7 | active | | SCAT equality test, WP5f-review.md, glossary block |
+| WP5f-U7 | test engineer | WP5f-U7 | review | fresh review running; to be amended after U8 (drop dataclasses.replace) | SCAT merge/rename equality test (15 cases + 4 mutants), WP5f-review.md, glossary block |
+| WP5f-U8 | ontology engineer | WP5f-U8 | active | | SCAT instance: written record types for merge and rename; test that the unreplaced instance trials both (ACE) |
