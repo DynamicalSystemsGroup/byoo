@@ -88,6 +88,7 @@ def _domain() -> DomainDeclaration:
                     tuple(r.types),
                     pairs(r.types, r.fields),
                     tuple(r.edge_types),
+                    reason=r.note if r.kind in REGISTRY.exceptions else None,
                 )
             )
     for c in coupling.COUPLINGS:  # the requirement of a field, graded by status (`field:<key>`)
