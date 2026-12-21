@@ -1,4 +1,4 @@
-"""SCAT's pairing, taken whole as one bundle that the base's composing entry accepts (WP5c D-7).
+"""SCAT's pairing, taken whole as one bundle that the base's composing entry accepts.
 
 `PAIRING` is what SCAT declares, brought together and nothing more: its process instance (`process/instance.py`,
 the stages, status changes, admissibility and permission rules), the reader functions it supplies, its domain
@@ -8,14 +8,14 @@ operations it supplies, and its tier set. The bundle is handed to `byoo.assembly
 no rule of its own, so what the entry accepts is SCAT's.
 
 SCAT's tiers are `error`, which blocks, and `warning`, which does not and only advises. No tier is waivable and
-there is no waiver rule: SCAT has no waiver and no new tier behaviour (R-15), and this bundle adds none.
+there is no waiver rule: SCAT has no waiver and no new tier behaviour, and this bundle adds none.
 
 What SCAT's loader keeps none of is stated here: how a page is identified (by its name in the vault), and the
 role name and cardinality of a reference (the field's own key; exactly one when the type requires the field and
 any otherwise, which the adapter `declaration_from` reads from the requirement). All 31 rules of `rules.ini` are declared to assembly, none left out. The rules recorded there as exceptions
 (a kind that no domain contract names: the written form of a record, the configuration, and the rest) are declared
 as constraints of their recorded kind, and the declaration carries the exceptions as `rules.ini` records them, each
-with its reason, so that they are judged like any other rule (a bridge of assembly,
+with its reason, so that they are judged like any other rule (the kinds the base accepts as exceptions are
 `byoo.assembly.domain.BRIDGE_EXCEPTIONS`). Three of them are graded by status through a coupling that names them.
 """
 
@@ -43,7 +43,7 @@ from scat_tools.process import readers as process_readers
 from scat_tools.tbox import SCAT, ttl_text
 
 IDENTITY = "by the page's name in the vault"
-"""How a page is identified (DC-1): the loader keeps no identity statement."""
+"""How a page is identified (the domain contract's identity statement): the loader keeps no identity statement."""
 
 TIERS = TierDeclaration(
     tiers=(
@@ -52,11 +52,11 @@ TIERS = TierDeclaration(
     ),
     waiver_rules=(),
 )
-"""SCAT's tiers, strictest first: no tier is waivable and no waiver rule is declared (R-15)."""
+"""SCAT's tiers, strictest first: no tier is waivable and no waiver rule is declared."""
 
 _FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))
 
-# What each function SCAT supplies asks of the domain side (PC-17 to PC-19).
+# What each function SCAT supplies asks of the domain side.
 _ASKS = {
     instance.DONE_CHECK: (Ask("findings-of-scope", status=instance.TOP),),
     process_readers.NARRATIVES_DONE: (
@@ -78,7 +78,7 @@ def _domain() -> DomainDeclaration:
     for r in REGISTRY.rules.values():
         if r.kind in _FAMILIES:
             completeness.append(Completeness(r.id, r.kind, tuple(r.types), r.tier))
-        else:  # a kind of DC-10, or an exception `rules.ini` records with its reason: none is left out
+        else:  # a kind the base checks, or an exception `rules.ini` records with its reason: none is left out
             constraints.append(
                 Constraint(
                     r.id,
