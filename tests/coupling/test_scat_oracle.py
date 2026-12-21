@@ -714,32 +714,75 @@ def test_fix_text_reopened_status_is_read_from_the_admissibility_table(coupling,
         coupling.reopened.cache_clear()
 
 
-def test_fix_text_scan_finds_no_status_word_in_the_moved_places():
-    """No string of the functions that held the wording names a status any more (their words are declarations);
-    what is left is listed by name and count, each with its reason in `docs/coupling-build.md`."""
+FIX_TEXT_PLACES = {
+    "attribution.py": ["attr_missing"],
+    "completeness.py": ["done_and_draft"],
+    "linkpage.py": ["link_page"],
+    "frontmatter.py": ["fm_required", "fm_status"],
+    "noedges.py": ["around_lock", "lock_steps", "uncoded"],
+    "ends.py": ["_notintable"],
+    "dangling.py": ["typeless_edit"],
+}
+
+
+def status_words_left(source_of) -> dict[str, int]:
+    """The strings in the functions that held the wording (docstrings left out) that name a status; every
+    function named must exist (a renamed one fails the scan instead of leaving it)."""
     import re
 
     word = re.compile(r"\b(stub|draft|done)\b")
-    where = {
-        "attribution.py": ["attr_missing"],
-        "completeness.py": ["done_and_draft"],
-        "linkpage.py": ["link_page"],
-        "frontmatter.py": ["fm_required", "fm_status"],
-        "noedges.py": ["through_draft", "uncoded"],
-        "ends.py": ["_notintable"],
-        "dangling.py": ["typeless_edit"],
-    }
     left: dict[str, int] = {}
-    for module, names in where.items():
-        tree = ast.parse((CHECKS / module).read_text(encoding="utf-8"))
+    for module, names in FIX_TEXT_PLACES.items():
+        tree = ast.parse(source_of(module))
+        found = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
+        assert set(names) <= found, (module, sorted(set(names) - found))
         for fn in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name in names):
             doc = ast.get_docstring(fn, clean=False)
             for n in ast.walk(fn):
                 is_text = isinstance(n, ast.Constant) and isinstance(n.value, str)
                 if is_text and n.value != doc and word.search(n.value):
                     left[f"{module}:{fn.name}"] = left.get(f"{module}:{fn.name}", 0) + 1
-    assert left == FIX_TEXT_WORDS_LEFT, left
+    return left
+
+
+def test_fix_text_scan_finds_no_status_word_in_the_moved_places():
+    """No string of the functions that held the wording names a status any more (their words are declarations);
+    what is left is listed by name and count, each with its reason in `docs/coupling-build.md`."""
+    assert (
+        status_words_left(lambda m: (CHECKS / m).read_text(encoding="utf-8")) == FIX_TEXT_WORDS_LEFT
+    )
+
+
+def test_fix_text_scan_fails_on_a_status_literal_seeded_in_a_helper():
+    """Red on a `(draft)` literal put in `around_lock` (the helper the steps go through)."""
+
+    def seeded(module: str) -> str:
+        text = (CHECKS / module).read_text(encoding="utf-8")
+        if module == "noedges.py":
+            old = 'or f"run {middle}"'
+            assert old in text
+            text = text.replace(old, 'or f"run {middle} (draft)"')
+        return text
+
+    assert status_words_left(seeded) == {**FIX_TEXT_WORDS_LEFT, "noedges.py:around_lock": 1}
 
 
 # the `scat stub` operation is named in the second option of SCAT-UNCODED (an operation, not a status)
 FIX_TEXT_WORDS_LEFT: dict[str, int] = {"noedges.py:uncoded": 1}
+
+
+def test_fix_text_status_words_in_the_wrong_order_are_refused_at_load(coupling):
+    text = coupling.COUPLING_FILE.read_text(encoding="utf-8")
+    old = "stub = just started\ndraft = being written\ndone = finished\n"
+    assert old in text
+    swapped = text.replace(old, "draft = being written\nstub = just started\ndone = finished\n")
+    with pytest.raises(ValueError, match="in order"):
+        coupling.load_wording(swapped, coupling.COUPLINGS)
+
+
+def test_fix_text_a_missing_steps_form_is_refused_at_load(coupling):
+    text = coupling.COUPLING_FILE.read_text(encoding="utf-8")
+    lines = [ln for ln in text.splitlines(keepends=True) if not ln.startswith("named = ")]
+    assert len(lines) == len(text.splitlines(keepends=True)) - 1
+    with pytest.raises(ValueError, match="steps"):
+        coupling.load_wording("".join(lines), coupling.COUPLINGS)

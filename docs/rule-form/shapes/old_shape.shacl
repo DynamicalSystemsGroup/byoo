@@ -27,20 +27,14 @@
     sh:property [ sh:path rec:timeframe ; sh:maxCount 0 ] .
 
 # SCAT-OLD-SHAPE, variants 2 to 5: one finding for the vault, whatever it holds of the old shape (the code joins
-# what it found into one message). So one shape on the vault record, and one result: a page of type `group`
-# (today's graph), the folder `group/` and the index file `index/group.base` (L8: the vault's entries), the key
-# `stakeholder_group_cap` of `scat.toml` (L9: its top-level keys).
+# what it found into one message). A relay, since the WP5e-U5 review: the loader states the remnants the vault holds
+# (a folder, a page type, an index file, a cap key of the old name) as `rec:oldShapeRemnant` (fact L13), and the shape
+# says that none may be stated. The earlier form, a SPARQL union over today's page types and the entries and keys of
+# L8 and L9, spelt the old words in the shape; the stakeholder guard has no exemption for data files, so the verdict
+# is the loader's. Today's graph states no remnant, so over it the shape is blind.
 :OldShapeVault a sh:NodeShape ;
-    conform:rule "SCAT-OLD-SHAPE" ; conform:place "shape" ;
+    conform:rule "SCAT-OLD-SHAPE" ; conform:place "shape" ; x:relay true ;
     x:variant "SCAT-OLD-SHAPE/2" , "SCAT-OLD-SHAPE/3" , "SCAT-OLD-SHAPE/4" , "SCAT-OLD-SHAPE/5" ;
     sh:severity sh:Violation ;
     sh:targetClass rec:Vault ;
-    sh:sparql [ a sh:SPARQLConstraint ;
-        sh:prefixes <https://w3id.org/scat/shapes> ;
-        sh:select """
-            SELECT DISTINCT $this WHERE {
-              { ?p a rec:Page ; rec:vault $this ; rec:type "group" }
-              UNION { $this rec:hasEntry "group/" }
-              UNION { $this rec:hasEntry "index/group.base" }
-              UNION { $this rec:configKey "stakeholder_group_cap" }
-            }""" ] .
+    sh:property [ sh:path rec:oldShapeRemnant ; sh:maxCount 0 ] .

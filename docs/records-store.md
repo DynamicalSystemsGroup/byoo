@@ -52,3 +52,84 @@ that differ only in `via` are two records, so one id never has two byte sequence
 **`SignOff.constraint`.** A sign-off is `over` a subject, and optionally also over a constraint of it (the
 table's "a constraint and a subject"). The optional `constraint` is a field like any other, so it is part of
 the id: a sign-off with a constraint and one without are two records.
+
+## Reconciliation, the status reader and the joined graph (WP5d-U5)
+
+`src/byoo/records/{reconcile,port,view}.py`. They read the records and the vault's pages and decide nothing:
+they report. None imports a pairing or `byoo.domain` (R-14); the pages come through a `PagePort`
+(`pages() -> {name: status or None}`, or the mapping itself) and the pairing declares the initial status.
+
+**One load per run, no index.** `reconcile.check(store, pages, initial)` calls `store.records()` once, builds
+every finding from that tuple, and keeps nothing between runs. `JoinedGraph.from_store` does the same. A
+reader that needs many answers in a run takes the loaded tuple (`RecordStatusReader(records)`); given a store
+it loads once per read. The measured cost, and why no index is built, are in `docs/records-measurements.md`.
+
+**Findings.** `Finding(kind, subject, records, found, where, required, fix)`; `fix` is a tuple of
+`Fix(action, subject, to)` and `as_data()` gives plain dicts (sorted, so the same data gives the same bytes).
+Findings come sorted by `(subject, kind)`.
+
+| kind | when | fix options (`action`) |
+|---|---|---|
+| `unrecorded-status` | a page `status` is not the `to` of the head of its name; with no status change, not the initial status the pairing declares (no declared initial status: not reported) | `record-status` (to the page's status), `restore-page-status` (to the head's `to`, or the initial status) |
+| `orphan-record` | status changes of a name that is no page of the vault, after renamings | `append-renaming`, `restore-page` |
+| `fork` | two or more heads in the history of one name, reported even when the page agrees with one head | `append-status-change-after-heads` |
+
+A vault with no store (`store` is None, or its directory does not exist) gives `()`, prints nothing and creates
+nothing. A page with no `status` is not judged. A store with an altered or unreadable file raises `StoreError`
+(its integrity is `verify()`'s, not a finding of this module). The check never writes: fixes are data for the
+command and the pairing to apply.
+
+**The rename chain (`reconcile.Names`).** `Renaming` records apply in `(at, id)` order to a table of names. A
+`carries` renaming makes every name that read as the old name read as the new, so `a` to `b` to `c` resolves
+`a` to `c`, and a renaming back to an earlier name terminates. A `retires` renaming leaves the old name's
+records as its own history (not an orphan) and the surviving name reads only its own. Nothing is rewritten.
+`heads_of(records, name)` is the head of a name with renamings resolved: it is what `after` of a new status
+change under the new name must list; a change that lists none forks with the old head, and is reported so.
+
+**A status change under a renamed name (WP5d-F1).** The store reads a subject's history through the `carries`
+renamings, with `reconcile.heads_of` and `reconcile.Names` (no second implementation). `RecordStore.status_change`
+takes the heads of the subject's resolved name, so after `a` to `b` to `c` a change under `c` lists the head of
+`a`'s history in `after`, and its `from` is that head's `to`. The append check accepts an `after` that names a
+change under any earlier name in the chain, and still refuses an `after` that omits a head, or names a record
+that is no status change of the subject. A name a `carries` renaming left (here `a` and `b`) takes no further
+status change: the store refuses it with `Refused` whose `cause` is `SUBJECT_CARRIED_AWAY`
+(`"subject-carried-away"`) and whose `detail` is `{"subject": <name>, "carried_to": <name that carries it>}`; it
+writes nothing. The refusal is typed `RefusalKind.NOT_ADMISSIBLE` (PC-14), since a status change under a name that has been carried away has no subject in the current state, so it is not admissible; `Refused.refusal` is the PC-25 `Refusal` for it. A `retires` renaming changes
+none of this: the retired name keeps its own history and may take status changes under it, and the surviving
+name reads only its own. A fork stays a fork: two changes that follow the same head (two clones) are reported
+until one change follows every head, and `status_change` under the fork's name does that.
+
+**The status reader (`port`).** `RecordStatusReader.read_status(subject)` is the `to` of the head, or the
+declared fallback; `read_status_marked` returns `StatusRead(status, "record" | "fallback")`, because the
+`StatePort` method returns a bare string and a fallback must not pass for a recorded status. A fork raises
+`ForkFound` (a `ForkError`) whose `.finding` is the fork's finding. `RecordsStatePort(reader, inner)` is a full
+`StatePort` whose status is the records' and whose stage, record types and role are the inner port's.
+
+**The joined graph (`view`).** `JoinedGraph(name_of=..., status_predicate=...)`: the pairing supplies how an
+export node is named and which predicate holds a page's status; `load_export(graph)` and `load_records(records)`
+take the export and the records in any order and in pieces; the graph is built when asked for. Each record
+that names a page (`subject`, or a sign-off's `over`) gets `record b:about node`, through the rename chain.
+`pages_at_status(s, with_record="Waiver")` is the question of R-11 (b); `query(sparql)` is any other.
+A name that the export does not bear (a page of a type it does not write as a node) or bears twice is not
+joined and is listed by `unjoined()`.
+
+**What WP5d-U5 covers of U1's two findings, and what it does not** (`WP5d-decisions.md`, 17:55 row: U1's findings
+on contributor pages and page-status conflicts stay with U5; the findings are in `spikes/wp5d/README.md` and
+`results.md`, Q1a, Q6h and the flags).
+
+*Contributor pages* (6 of 210 pages of the sample have no node in the export, so a record about one has nothing
+to join to). Covered: a name that records give and the export does not bear (or bears twice) is not joined, stays
+a name, and is listed by `JoinedGraph.unjoined()`; reconciliation does not depend on the export, so such a page
+is checked against its records like any other. Not covered: the export writing a node for the type (that is the
+pairing's export, not this module), and any query by status over those pages (no node, so no status in the graph).
+
+*Page-status conflicts* (two clones set one page's status; U1 Q6h). What happens is git's: different statuses
+conflict on the page's `status:` line and a person resolves the page by hand, while the records merge and fork. Covered:
+the fork is reported (`fork`, naming both heads, whether or not the page agrees with one of them), and it is
+reported again after the page is resolved until a status change follows both heads; a page that disagrees with
+the one head after the resolution is `unrecorded-status`. Not covered: (1) detecting an unresolved conflict in the
+page (markers in the frontmatter): the base never reads a page, so what the pages port hands over decides what
+is seen; a raw marker string as the `status` is reported as an unrecorded status, a `None` is not judged, and neither
+is named as a conflict. (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
+other; U1's `same_to` flag is not carried as data in the finding (the `found` text lists the `to` values). (3) Clock
+skew between clones changing how two concurrent renamings resolve (`(at, id)` order; U1 did not measure it).

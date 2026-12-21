@@ -58,6 +58,7 @@ _KEYS = {
     "ladder": {"kind", "constraint", "status_type", "rungs", "reason"},
 }
 SILENT = "silent"
+STEP_FORMS = ("with-middle", "advisory", "named")  # the forms of [steps] the checks use
 WORDING_KINDS = ("wording", "status-words")  # sections that word a text and constrain no finding
 
 
@@ -166,7 +167,7 @@ def load_wording(
         elif kind == "status-words":
             if unknown := sorted(set(raw) - _STATUS_WORDS_KEYS - set(STATUSES.names)):
                 raise ValueError(f"{sid}: `{unknown[0]}` is not a status of the set")
-            words = tuple((s, raw[s]) for s in STATUSES.names if s in raw)
+            words = tuple((s, raw[s]) for s in raw if s in STATUSES.names)
             if tuple(s for s, _ in words) != tuple(STATUSES.names):
                 raise ValueError(f"{sid}: the words must name each status of the set, in order")
             status_words[raw["case"]] = words
@@ -180,6 +181,10 @@ def load_wording(
                 f"{rule}: its wording is for tiers {sorted(worded)}, its ladder gives {sorted(tiers)}"
             )
     steps = {k: " ".join(v.split()) for k, v in cp["steps"].items()} if "steps" in cp else {}
+    if set(steps) != set(STEP_FORMS):
+        raise ValueError(
+            f"[steps]: the forms are {sorted(STEP_FORMS)}, the file has {sorted(steps)}"
+        )
     return wording, steps, status_words
 
 
