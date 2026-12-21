@@ -24,7 +24,7 @@ from step_kit import (
     shelf_findings,
 )
 
-from byoo.process import Refusal
+from byoo.process import Refusal, RefusalKind
 from byoo.records import Declaration, RecordStore
 from byoo.step import (
     STEP_KINDS,
@@ -34,6 +34,7 @@ from byoo.step import (
     RecordsTrialPort,
     StateSpaceRefusal,
     Step,
+    StepRefusalKind,
     WholeJudge,
 )
 
@@ -150,7 +151,8 @@ def test_a_state_changed_between_trial_and_land_is_refused_not_overwritten(new_p
     step.land(put({"b2": book("Changed elsewhere")}))
     before = fingerprint(step, port)
     got = step.land(req("bulk", attachments={"stamp": "yes"}, books={"b3": book("Three")}), trial)
-    assert isinstance(got, Refusal) and got.cause == "state-changed"
+    assert isinstance(got, Refusal) and got.kind is StepRefusalKind.STATE_CHANGED
+    assert got.kind not in set(RefusalKind)
     assert fingerprint(step, port) == before
     assert port.records["b2"] == book("Changed elsewhere") and "b3" not in port.records
 
@@ -162,7 +164,8 @@ def test_a_state_edited_outside_the_step_after_the_trial_is_refused(new_port, tm
     trial = step.trial(req("bulk", books={"b3": book("Three")}))
     port.records["b1"]["title"] = "edited by hand"
     got = step.land(req("bulk", attachments={"stamp": "yes"}, books={"b3": book("Three")}), trial)
-    assert isinstance(got, Refusal) and got.cause == "state-changed"
+    assert isinstance(got, Refusal) and got.kind is StepRefusalKind.STATE_CHANGED
+    assert got.kind not in set(RefusalKind)
     assert "b3" not in port.records
 
 
@@ -187,3 +190,11 @@ def test_without_a_judge_nothing_is_found_and_the_landing_carries_no_finding(tmp
     got = step.land(put({"b3": book(title=None)}))
     assert isinstance(got, Landing) and got.findings == ()
     assert port.records["b3"] == book(title=None)
+
+
+def test_the_state_changed_kind_is_the_step_s_own_and_says_no_person_was_missing():
+    """A person did act on the trial; the state moved under it. The kind is not `PLAN_WITHOUT_PERSON`, and it
+    is not one of PC-25's ten process kinds."""
+    assert StepRefusalKind.STATE_CHANGED == "state-changed"
+    assert "state-changed" not in {k.value for k in RefusalKind}
+    assert len(RefusalKind) == 10

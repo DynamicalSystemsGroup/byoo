@@ -5,7 +5,8 @@ written), the judgement (DC-16). A landing: resolve, admit; then (1) for a trial
 person's act on a trial of it (`PLAN_WITHOUT_PERSON`); (2) the declaration: attachments (`DECLARATION_UNMET`,
 or `MACHINE_DECIDES_PERSON` for an attestation from a machine role, or `ACTOR_MISSING` for one with no
 identity), then the record types written (`DECLARATION_UNMET`); (3) that the state is unchanged since the
-trial; then the judgement of the trial copy (DC-16); then everything is applied at once.
+trial (`STATE_CHANGED`, the step's own kind, PC-31); then the judgement of the trial copy (DC-16); then
+everything is applied at once.
 
 One test per adjacent pair: a request that breaks both checks of the pair gets the earlier one's refusal,
 and nothing changes.
@@ -31,6 +32,7 @@ from byoo.step import (
     Landing,
     Request,
     Step,
+    StepRefusalKind,
     WholeJudge,
 )
 
@@ -190,8 +192,7 @@ def test_land_unchanged_state_before_the_judgement():
     before = fingerprint(step, port)
     refused(
         step.land(Request("act", "p1", "p"), trial),
-        RefusalKind.PLAN_WITHOUT_PERSON,
-        "state-changed",
+        StepRefusalKind.STATE_CHANGED,
     )
     assert fingerprint(step, port) == before
     fresh = step.trial(Request("act", "p1", "p"))
