@@ -57,7 +57,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
 | WP5c-U12 | test engineer | WP5c-U12 | merged |  | R-11 independence checks (R-28, R-29) |
-| WP5d | ACE (PM: PM4 session) | dev | active | U8 in flight, U9 (review) to come | records store, export, SCAT adoption |
+| WP5d | ACE (PM: PM4 session) | dev | active | U8 (fixes in review, gate to repeat) and U9 (review package, merges after U8) in flight; U10 merged | records store, export, SCAT adoption |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
 | WP5d-U2 | Python developer | WP5d-U2 | merged |  | deterministic export; ordinal tests added |
@@ -94,9 +94,12 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U10 | Python developer | WP5c-U10 | merged | | composing entry, one reason type, SCAT's pairing bundle (31 rules), test pairing, worked examples; declared exceptions; defect (filter and relax) caught at review and fixed; --full green 5748/26/5774 |
 | WP5d-U7 | Python developer | WP5d-U7 | merged | | SCAT adoption of the records store (adapter, adoption, write path, conflict markers); review PASS, --full green 5749/26/5775 |
 | WP5e-F1 | ontology engineer | WP5e-F1 | merged | | 11 bridged rules judged against DC-10: 0 map; declared exceptions stand (ACE); --full green |
-| WP5c-U14 | test engineer | WP5c-U14 | active | | trace test (R-25) and element names; review PASS with fixes, narrow check running |
-| WP5c-F4 | Python developer | WP5c-F4 | active | | remaining literal status reads in SCAT source read from the process instance; review running |
-| WP5c-U15 | test engineer | WP5c-U15 | active | | stronger no-coupling probe and static scan (U12 F1, F2, F5); review running |
-| WP5c-U11 | technical writer | WP5c-U11 | active | merges last | WP5c review package and glossary block |
-| WP5d-U8 | Python developer | WP5d-U8 | active | | SCAT's one new check (reconciliation) |
-| WP5e-U8 | technical writer | WP5e-U8 | active | | WP5e review package |
+| WP5c-U14 | test engineer | WP5c-U14 | merged | | trace test (R-25) and element names (merge 15490688) |
+| WP5c-F4 | Python developer | WP5c-F4 | merged | | remaining literal status reads in SCAT source follow the process instance; output byte-identical |
+| WP5c-U15 | test engineer | WP5c-U15 | merged | | stronger no-coupling probe and static scan (U12 F1, F2, F5) |
+| WP5c-U11 | technical writer | WP5c-U11 | active | merges last (waits on U16: merged) | WP5c review package and glossary block; final update after review, then merge |
+| WP5c-F5 | Python developer | WP5c-F5 | merged | | each declared exception shows its own reason per rule in the assembly outcome (RR-41 per rule) |
+| WP5c-U16 | test engineer | WP5c-U16 | merged | | two-status-type fixture; the guard on a status of another type (CC-5, PC-19) |
+| WP5d-U8 | Python developer | WP5d-U8 | active | gate on the new dev | SCAT's one new check (reconciliation); six SCAT tests fixed after the first --full |
+| WP5d-U10 | test engineer | WP5d-U10 | merged | | R-11 on SCAT real vaults, two real-vault clones, a raw marker as status |
+| WP5e-U8 | technical writer | WP5e-U8 | merged | R-1 `--full` result to paste | WP5e review package (merge 424a163c) |
