@@ -43,6 +43,17 @@ set holds everything the rule reads. That is what a rule's declared reach claims
 prove: a region of the declared reach equals the whole run on a break made through a neighbour, and a region one hop
 short does not (the engine is then shown too little, and finds what is not there or misses what is).
 
+**The limit of the sub-graph, for other pairings.** The sub-graph holds the triples whose subject or object is in the
+widened set, and nothing further. A data graph that keeps part of what a rule reads away from its records would be cut at
+that border: TBox or class-hierarchy triples (a subclass statement that the engine uses to type a record), RDF lists
+(`rdf:first` and `rdf:rest` chains), and chains of blank nodes (a value held in a nested blank node) are all read through
+nodes that are no records, and are a hop or more past the border, so a rule over them would see part of its input. Soundness
+here rests on SCAT's data graph having none of them: it holds URIRef records and literals only, and the class markers of the
+records, with no subclass, domain, range or list triple and no blank node. That was checked on 32 states of the corpus
+(the smallest to the largest), and is a precondition of using this route for another pairing: a pairing whose data graph
+has them declares the rules that read them global, or adds the nodes to the region, and the equivalence test (which
+compares with the whole run) says whether it did.
+
 **The vault is a hub.** In the records graph the vault record is next to every page, so any two pages are within two hops
 of each other, and a reach of 2 or more reaches every page (not every record a page owns). The consequence is in the table
 below: any rule that counts or compares over pages is global, and a neighbourhood of 2 hops covers most of a vault. A pairing

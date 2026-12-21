@@ -19,6 +19,7 @@ a file: `parse_declarations` takes text and the runner takes records.
 from __future__ import annotations
 
 import configparser
+import re
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 
@@ -159,7 +160,7 @@ def read_locality(
                 "a neighbourhood rule gives no reach",
                 "neighbourhood <n>, n the whole number of hops, 1 or more",
             )
-        if rest.isdigit() and int(rest) >= 1:
+        if rest.isascii() and rest.isdigit() and int(rest) >= 1:
             return ("neighbourhood", int(rest), None), None
         return None, (
             f"the reach `{rest}` is not a whole number of hops",
@@ -301,6 +302,16 @@ def load_registry(
 _LISTS = ("types", "fields", "edge_types")
 
 
+def _sections_written_twice(text: str) -> dict[str, int]:
+    """The sections that the INI text opens more than once, with how many times (a comment opens none)."""
+    seen: dict[str, int] = {}
+    for line in text.splitlines():
+        m = re.match(r"\[([^\]]+)\]", line)
+        if m:
+            seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+    return {name: n for name, n in seen.items() if n > 1}
+
+
 def parse_declarations(text: str) -> dict:
     """Read declarations written as INI text into the mapping `load_registry` takes.
 
@@ -308,6 +319,16 @@ def parse_declarations(text: str) -> dict:
     `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
     is, to be refused by the loader.
     """
+    twice = _sections_written_twice(text)
+    if twice:  # a rule id used twice: a refusal or a finding would not name one rule
+        raise DeclarationError(
+            Refusal(
+                "exceptions" if name == "exceptions" else f"rule {name}",
+                f"an id used more than once: the section `{name}` is written {count} times",
+                "rule ids unique, so that a refusal or a finding names one rule",
+            )
+            for name, count in twice.items()
+        )
     cp = configparser.ConfigParser(
         interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
     )

@@ -211,3 +211,54 @@ def test_each_of_scats_32_rules_states_a_locality_and_each_global_one_a_reason()
             assert rule.reach is None, rid
         if rule.locality == "global":
             assert rule.locality_reason and len(rule.locality_reason) >= 20, rid
+
+
+# ---- reach digits are ASCII digits
+
+
+@pytest.mark.parametrize("digits", ["٣", "٢", "２", "²", "1٠"])
+def test_a_reach_written_in_other_digits_is_refused(shelf, digits):
+    """`str.isdigit` accepts the digits of other scripts (and superscripts); a reach is ASCII digits only."""
+    r = refused(shelf, f"neighbourhood {digits}")
+    assert "whole number" in r.reason
+    assert "neighbourhood <n>" in r.required
+
+
+def test_a_reach_in_ascii_digits_is_read(shelf):
+    assert rule_of(shelf, locality="neighbourhood 12").reach == 12
+
+
+# ---- a rule id used twice (RR-79) when the declaration is read as INI text
+
+RULE = "[{id}]\nkind = field-presence\ntier = strict\nsense = hard\ntypes = book\nfields = title\n"
+REASON = "rule ids unique, so that a refusal or a finding names one rule"
+
+
+def test_a_section_written_twice_is_refused_with_the_reason_of_rr79(shelf):
+    text = RULE.format(id="R-1") + "\n" + RULE.format(id="R-2") + "\n" + RULE.format(id="R-1")
+    with pytest.raises(DeclarationError) as e:
+        parse_declarations(text)
+    assert len(e.value.refusals) == 1
+    r = e.value.refusals[0]
+    assert "R-1" in r.place and "R-2" not in r.place
+    assert "more than once" in r.reason
+    assert r.required == REASON
+
+
+def test_every_section_written_twice_is_reported(shelf):
+    text = "".join(RULE.format(id=i) + "\n" for i in ("R-1", "R-2", "R-1", "R-2", "R-2"))
+    with pytest.raises(DeclarationError) as e:
+        parse_declarations(text)
+    assert sorted(r.place for r in e.value.refusals) == ["rule R-1", "rule R-2"]
+
+
+def test_a_comment_that_looks_like_a_section_is_no_section(shelf):
+    text = "# [R-1] is the first\n" + RULE.format(id="R-1")
+    assert list(parse_declarations(text)["rules"]) == ["R-1"]
+
+
+def test_the_section_of_exceptions_written_twice_is_refused_too(shelf):
+    text = "[exceptions]\na = x\n\n[exceptions]\nb = y\n" + RULE.format(id="R-1")
+    with pytest.raises(DeclarationError) as e:
+        parse_declarations(text)
+    assert [r.place for r in e.value.refusals] == ["exceptions"]
