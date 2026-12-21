@@ -241,6 +241,19 @@ def test_static_the_only_non_constant_import_in_the_base_is_the_lazy_facade():
     assert non_literal_sites() == ["byoo/__init__.py:17"]
 
 
+EXPECTED_HALVES = ("domain", "process", "records")
+
+
+def test_static_the_facade_imports_only_the_names_of_its_closed_halves_tuple():
+    """The one non-constant import (`byoo/__init__.py:17`) imports `byoo.<name>` for a name in `_HALVES` only,
+    so the tuple is pinned: widening the facade to reach another module fails here."""
+    import byoo
+
+    assert byoo._HALVES == EXPECTED_HALVES
+    with pytest.raises(AttributeError):
+        byoo.__getattr__("coupling")  # a name outside the tuple is refused, not imported
+
+
 def test_static_a_non_constant_import_outside_the_halves_changes_the_pinned_list(tmp_path):
     root = copy_base(tmp_path)
     path = root / "byoo/coupling/evaluate.py"
@@ -309,7 +322,7 @@ def test_static_an_attribute_chain_is_read_through_every_way_a_module_is_bound()
         "import byoo\nimport byoo.process as bp\nimport byoo as b\nfrom byoo import domain as d\n"
         "byoo.a\nbp.b\nb.c\nd.e\n__import__('byoo').f\nunrelated.g\n"
     )
-    found = {name for _, name in imports_of(src, "x")}
+    found = {name for _, name in imports_of(src)}
     assert {"byoo.a", "byoo.process.b", "byoo.c", "byoo.domain.e", "byoo.f"} <= found
     assert not any(n.endswith(".g") for n in found)
 
