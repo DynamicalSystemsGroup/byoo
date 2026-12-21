@@ -30,7 +30,7 @@ SENSES = ("hard", "soft")  # DC-9
 FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))  # DC-11
 CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
 # The kinds that may be recorded as exceptions to DC-10: a closed set that a pairing cannot extend. A bridge,
-# built in WP5c-U10 so that SCAT's ladders on rules about the written form of a record name a declared
+# built in WP5c-U10 so that a coupling ladder on a rule about the written form of a record names a declared
 # constraint (RR-57); removed by WP5e-F1.
 BRIDGE_EXCEPTIONS = ("written-form",)
 
