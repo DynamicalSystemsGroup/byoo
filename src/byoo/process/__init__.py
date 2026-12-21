@@ -4,11 +4,19 @@ changes and permissions; nothing here names a pairing."""
 
 from byoo.process.admissibility import Admissibility, AdmissibilityCause, Admission
 from byoo.process.assembly import AssemblyError, Rejection, assemble, check_process
+from byoo.process.attachments import (
+    check_attachments,
+    check_trial_supported,
+    check_writes,
+    pending_attachments,
+)
 from byoo.process.detect import Advice, DetectRegistry, Reader
 from byoo.process.guard import Guard, GuardRegistry, GuardVerdict
 from byoo.process.ontology import (
+    ACTOR_ATTACHMENT,
     Action,
     AdmissibilityEntry,
+    Attachment,
     Attribution,
     Direction,
     Effect,
@@ -30,6 +38,7 @@ from byoo.process.stage import ANY, MoveCause, Moved, ResolvedMove, StageEngine
 from byoo.process.status import StatusAllowed, StatusGate
 
 __all__ = [
+    "ACTOR_ATTACHMENT",
     "ANY",
     "Action",
     "Admissibility",
@@ -38,6 +47,7 @@ __all__ = [
     "Admission",
     "Advice",
     "AssemblyError",
+    "Attachment",
     "Attribution",
     "DetectRegistry",
     "Direction",
@@ -70,5 +80,9 @@ __all__ = [
     "StatusScheme",
     "Transition",
     "assemble",
+    "check_attachments",
     "check_process",
+    "check_trial_supported",
+    "check_writes",
+    "pending_attachments",
 ]

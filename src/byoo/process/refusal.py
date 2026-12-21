@@ -11,7 +11,7 @@ from typing import Any
 
 
 class RefusalKind(StrEnum):
-    """PC-25: the nine kinds of refusal the base issues on behalf of a process ontology."""
+    """PC-25: the ten kinds of refusal the base issues on behalf of a process ontology."""
 
     NOT_ADMISSIBLE = "not-admissible"  # PC-14
     NOT_PERMITTED = "not-permitted"  # PC-22
@@ -22,6 +22,7 @@ class RefusalKind(StrEnum):
     MACHINE_DECIDES_PERSON = "machine-decides-person"  # PC-10, PC-21
     ACTOR_MISSING = "actor-missing"  # PC-23
     PLAN_WITHOUT_PERSON = "plan-without-person"  # PC-30
+    DECLARATION_UNMET = "declaration-unmet"  # PC-13, PC-30, PC-32
 
 
 @dataclass(frozen=True)
