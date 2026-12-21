@@ -6,13 +6,13 @@
 | **Scope approval** | Recorded in `work-packages/WP5c-decisions.md`: "Scope approval (ACE, under the mandate)", Sun 20 Dec 2026, 16:15, with OD1 to OD5 decided as recommended. |
 | **Work reviewed** | `dev` at `f79a7812` (after WP5c-U14 `15490688`, WP5c-F4 `7f5434fb`, WP5c-U15 `1b93cb14`, WP5e-F1 `709f51db`, WP5c-F5 `0fe5f361`, WP5c-U16 `c36b10b8` and WP5d-U10 `b9570728`), against the pre-package commit `770df442` (the commit the build map and the golden captures were taken at). This branch (`WP5c-U11`) is `dev` at `f79a7812` merged in (the latest merge commit, `git log --merges -1`) plus this file and one appended block in `glossary.yaml`. An earlier version of this file was written at `fe6e4d11`; every row below that changed since was rerun on the merged tree. |
 | **Written by** | The technical writer of unit WP5c-U11. Every command below was run by the writer in the worktree `byoo-wt/WP5c-U11` on Mon 21 Dec 2026, from about 01:18 New York (the machine clock) until the last commit of this branch (see `git log`); this update from about 03:50 until its final commit, with `BYOO_FULL` unset except where a line says otherwise. Dot-progress rows of pytest are omitted; everything else is as printed. Nothing was repaired while writing. |
-| **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it; see R-23). The fresh reviewer of U11 and the ACE's independent verification come after this file. |
+| **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it; the PM's final run on the `dev` tip `9508d764` is pasted at R-23). The fresh reviewer of U11 and the ACE's independent verification come after this file. |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5c-decisions.md`. This file does not accept the work. |
-| **Placeholders for the PM** | One, marked `<!-- PM: paste final --full result -->` (R-23). It is empty on purpose. (The WP5e-F1 result is filled below from the merge `709f51db` and the decisions row.) |
+| **Placeholders for the PM** | None left. The one there was, marked `<!-- PM: paste final --full result -->` (R-23), is filled by the PM's paste of the final `--full` on the `dev` tip `9508d764` (R-23). (The WP5e-F1 result is filled below from the merge `709f51db` and the decisions row.) |
 
 ## Summary
 
-30 requirements: **22 met, 8 met with a note, 0 not met.** In the first version of this file R-25 was not met (the test it names did not exist); WP5c-U14 wrote it and it is re-judged below as met with a note. The eight with a note are R-9, R-10, R-23, R-25, R-27, R-28, R-29 and R-30; each note says what it is. Nothing in this table was softened to read better: where a command's own wording differs from what exists (R-1, R-14), the difference is stated at the row.
+30 requirements: **22 met, 8 met with a note, 0 not met.** In the first version of this file R-25 was not met (the test it names did not exist); WP5c-U14 wrote it and it is re-judged below as met with a note. The eight with a note are R-9, R-10, R-23, R-25, R-27, R-28, R-29 and R-30; each note says what it is. R-23's `--full` half, pending in the first version of this file, is closed by the PM's final `--full` on the `dev` tip `9508d764`, pasted at R-23 (root tests 1963 passed; SCAT 5757 passed, 26 skipped, total 5783 equal to the baseline; rc 0); R-23 stays met with a note, whose remaining part is that the unit-level gate results are cited from the board and the decisions, not rerun by the writer. Nothing in this table was softened to read better: where a command's own wording differs from what exists (R-1, R-14), the difference is stated at the row.
 
 ## Verdict table
 
@@ -40,7 +40,7 @@
 | R-20 | met | `test_scat_pairing.py`, `test_worked_examples.py` 84 passed |
 | R-21 | met | `tests/pairings -k test_pairing` 12 passed |
 | R-22 | met | `test_independence.py` 4 passed; `tests/process -k independence` 2 passed |
-| R-23 | met with note | `check.sh` (fast) rc 0 pasted; the `--full` half is the PM's and is pending: one placeholder; baseline count verified by collection (5775) |
+| R-23 | met with note | `check.sh` (fast) rc 0 pasted; the final `--full` on the `dev` tip `9508d764` is pasted (PM's run: rc 0, root 1963 passed, SCAT 5757/26/5783 = baseline); the note is that the unit-level gates are cited from the board, not rerun; baseline count verified by collection (5775) |
 | R-24 | met | status-reader table tests 29 passed; `docs/domain-rules.py` and `coupling-build.py` rc 0; token hits 206 to 113, moved 93 |
 | R-25 | met with note | `tests/coupling/test_trace.py` now exists (WP5c-U14, `15490688`): 7 passed; the 23 ids that were unnamed each have a naming test, and 11 mutants of the base that I ran each turn a named test red; the module check is "at least one id" per module; CC-7(c) is WP5f's; the CC-5/PC-19 guards at `_admit` and `_grade` are each pinned by a test since WP5c-U16 (mutants re-run); glossary block appended (this unit) |
 | R-26 | met | the list is in "R-26" below; none built silently; judgements left to the ACE |
@@ -58,7 +58,7 @@
 | G5 completeness as data | met | R-16 |
 | G6 the rest of assembly | met | R-17 to R-19 |
 | G7 the test pairings | met | R-20, R-21 |
-| G8 behaviour preserved, boundary held | met with note | R-23 (`--full` pending) and R-27 notes |
+| G8 behaviour preserved, boundary held | met with note | R-23 (final `--full` pasted; the note is the unit-level gates cited, not rerun) and R-27 notes |
 | G9 mission R-11 checked on the pair | met with note | R-28 to R-30 notes |
 
 ## Units, merges and the verdicts the record holds
@@ -88,7 +88,7 @@ Merge commits are those of `git log --merges --grep=WP5c` and, for units merged 
 | F4 | Python developer | `7f5434fb` (03:43) | the remaining literal status reads in SCAT follow the process instance; widened by the ACE at 02:16 and 02:32; output byte-identical per the merge message (R-9) |
 | U15 | test engineer | `1b93cb14` (03:46) | the stronger no-coupling probe and static scan (U12 F1, F2, F5; 01:44 row); R-28, R-29 |
 | WP5e-F1 | (WP5e) | `709f51db` (02:17) | the 11 bridged rules judged against DC-10 (0 map); declared exceptions stand (R-26) |
-| F5 | Python developer | `0fe5f361` (05:36, committer clock) | each declared exception shows its own reason per rule in the assembly outcome; a rule of an exception kind with no reason of its own is refused (RR-41). Asked by the ACE at the 03:51 row (a) of `WP5d-decisions.md`; the 04:06 row of `WP5c-decisions.md` accepts its fixture change; `tests/assembly/test_exception_reasons.py` and `test_scat_pairing.py`, `test_bridge_mapping.py`: 115 passed (run now) |
+| F5 | Python developer | `0fe5f361` (05:36, committer clock) | each declared exception shows its own reason per rule in the assembly outcome; a rule of an exception kind with no reason of its own is refused (RR-41). Asked by the ACE at the 03:51 row (a) of `WP5d-decisions.md`; the 04:06 row of `WP5c-decisions.md` accepts its fixture change; `tests/assembly/test_exception_reasons.py` and `test_scat_pairing.py`, `test_bridge_mapping.py` (now `test_declared_exceptions_mapping.py`): 115 passed (run now) |
 | U16 | test engineer | `c36b10b8` (05:39) | tests only: the two-status-type fixture and the tests that the guard on a status of another type refuses (CC-5, PC-19); ACE 04:33 row; R-25 |
 | WP5d-U10 | (WP5d) | `b9570728` (05:43) | tests only: R-11 on SCAT's real vaults and two real-vault clones adopting; listed because it is on `dev`, not WP5c's |
 | U11 | technical writer | this file | pending the fresh reviewer |
@@ -366,6 +366,8 @@ bridge kinds: written-form 5, configuration 3, exception 3 (11 rules)
 exceptions listed in the outcome: written-form, configuration, exception, each with its rules.ini reason
 ```
 
+(The output is as printed then. In the M2 tidiness pass (T-2) `BRIDGE_EXCEPTIONS` was renamed `DECLARED_EXCEPTIONS`.)
+
 MET.
 
 ### R-21: the test pairing at the pair level
@@ -445,7 +447,7 @@ check passed
 rc=0
 ```
 
-The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. Wording elsewhere in this file that says the `--full` result is pending refers to this block: the PM filled the placeholder; the writer did not run it, and whether the rows move is the acceptance review's judgement.
+The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. This block is what R-23, G8 and the definition-of-good-enough table now rest on for the end-of-package `--full`: the PM filled the placeholder with it; the writer did not run it. It is the ACE's acceptance (`WP5c-decisions.md`, Mon 21 Dec 07:20) that closes the R-23 and good-enough rows by it.
 
 What the writer verified without `--full`:
 
@@ -474,7 +476,7 @@ $ git diff --stat 770df442 HEAD -- packages/scat-tools/tests
 | `tests/domain/test_registry.py`, `test_malformed.py`, `test_no_status_literal.py` | `f7d7a36f` (U4) | the base registry parses no status behaviour (OD1(a)); the tests of that parse follow it |
 | `tests/domain/test_second_rules.py` | `f7d7a36f` (U4); `0048374e` (U7) | U4: as above. U7: the deliberately checker-less kind moves from `completeness-connectivity` (now built) to `edge-ends` (still unbuilt); same assertion (decisions, 17:13) |
 
-The root tests above are WP5b's, not SCAT's; no `packages/scat-tools/tests` file other than the first changed. MET WITH NOTE: the fast command passes and is pasted; the end-of-package `--full` output is pending (the placeholder); the unit-level gate results are cited, not rerun. The `--full` gates recorded for U14, F4 and U15 are the PM's to cite; I did not look for them.
+The root tests above are WP5b's, not SCAT's; no `packages/scat-tools/tests` file other than the first changed. MET WITH NOTE: the fast command passes and is pasted; the end-of-package `--full` on the `dev` tip `9508d764` is pasted above (rc 0; root 1963 passed; SCAT 5757 passed, 26 skipped, total 5783 equal to the baseline); the note that remains is that the unit-level gate results are cited, not rerun. The `--full` gates recorded for U14, F4 and U15 are the PM's to cite; I did not look for them.
 
 ### R-24: the status-reader table stays true
 
@@ -599,7 +601,7 @@ The first table has nine rows and 14 paths. The scope's tables also do not cover
 | U14 (`15490688`) | `tests/coupling/test_trace.py` (new, the R-25 test: owned set); thirteen existing tests (`tests/assembly/test_check2.py`, `test_check3.py`, `test_tiers_half.py`; `tests/coupling/test_compose.py`, `test_default.py`, `test_hypothetical.py`, `test_scat_as_done.py`, `test_threshold.py`, `test_validate.py`; `tests/domain/test_completeness.py`; `tests/factors/test_no_coupling.py`; `tests/tiers/test_tierset.py`, `test_waiver.py`) and five sources (`packages/scat-tools/src/scat_tools/pairing.py`, `src/byoo/assembly/__init__.py`, `src/byoo/coupling/__init__.py`, `src/byoo/tiers/ledger.py`, `src/byoo/tiers/memory.py`) | docstring and comment edits that name the element ids (the unit's purpose, ACE row 01:43 item 1). Checked by me: I parsed each of the 18 modified Python files before and after the merge and compared the syntax trees with every docstring removed (scratch `scratchpad/u11/astcmp.py`): `identical apart from docstrings: 18`, `differ beyond docstrings: []`. A comment-only edit leaves the tree unchanged, so that too is covered. The PM's brief says "10 test files and 5 src files"; the merge diff lists 13 and 5 |
 | F4 (`7f5434fb`) | SCAT: `checks/fixes.py`, `checks/text.py`, `draw.py`, `ops/merge.py`, `ops/rename.py`, `ops/statement.py`, `ops/stub.py`, `ops/where_used.py`, `process/readers.py`, `statements.py`. Docs: `docs/coupling-build.md` (rows O-20 and O-30 and item 5), `docs/domain-rules.md`. Tests: `tests/coupling/test_f4_status_reads.py` (new, owned set). Records: `work-packages/WP5c-decisions.md`, `WP5d-decisions.md` | ACE rows `WP5c-decisions.md` 01:43 item 3 (readers, `statement.py`, `where_used.py`, the two unused `draft` defaults), 02:16 (`statements.py`, `draw.py`; "edits outside the build map, authorised here") and 02:32 (`ops/merge.py`, `rename.py`, `stub.py` and the fix-builder defaults); the two build-map rows O-20 and O-30 only follow moved line numbers (`fixes.py` 23,25 to 26,28; `text.py` 84,101 to 85,103). The `WP5d-decisions.md` change is the ACE's row "WP5c-F4 widened; WP5d-U8 declared as an exception" (`4aa2d235`); I did not read it further |
 | U15 (`1b93cb14`) | `tests/factors/{factors_pairs,factors_probe,factors_scratch,factors_static,test_no_coupling,test_seeded_cross_read,test_static_imports}.py` | tests/factors only, the owned set; ACE row 01:44 |
-| F5 (`0fe5f361`) | `src/byoo/assembly/domain.py` (27 lines changed) and `src/byoo/assembly/__init__.py` (8): inside the owned `src/byoo/assembly/**`, but the change is to the declared-exception reason; `packages/scat-tools/src/scat_tools/pairing.py` (one code line, no new file and no new test case); `docs/contracts/assembly-checks.md` (the RR-41 row), `docs/contracts/domain-contract.md` (open point 1), `docs/rule-form/bridge-mapping.md` (one sentence); `tests/assembly/test_exception_reasons.py` (new, owned set), `tests/assembly/test_scat_pairing.py` (the `_excepted()` helper gains a reason) | ACE ruling of Mon 21 Dec 2026, `WP5d-decisions.md` row (a) of 03:51 ("WP5d-U8 and U9 review items"): each exception's own reason is shown in the outcome; the 04:06 row of `WP5c-decisions.md` accepts the fixture change in `test_scat_pairing.py` (no assertion changed, no fallback to the kind's text) |
+| F5 (`0fe5f361`) | `src/byoo/assembly/domain.py` (27 lines changed) and `src/byoo/assembly/__init__.py` (8): inside the owned `src/byoo/assembly/**`, but the change is to the declared-exception reason; `packages/scat-tools/src/scat_tools/pairing.py` (one code line, no new file and no new test case); `docs/contracts/assembly-checks.md` (the RR-41 row), `docs/contracts/domain-contract.md` (open point 1), `docs/rule-form/bridge-mapping.md` (one sentence; now `docs/rule-form/declared-exceptions-mapping.md`); `tests/assembly/test_exception_reasons.py` (new, owned set), `tests/assembly/test_scat_pairing.py` (the `_excepted()` helper gains a reason) | ACE ruling of Mon 21 Dec 2026, `WP5d-decisions.md` row (a) of 03:51 ("WP5d-U8 and U9 review items"): each exception's own reason is shown in the outcome; the 04:06 row of `WP5c-decisions.md` accepts the fixture change in `test_scat_pairing.py` (no assertion changed, no fallback to the kind's text) |
 | U16 (`c36b10b8`) | `tests/coupling/test_hypothetical_two_status_types.py` (new, owned set) | tests only; ACE 04:33 row |
 | WP5d-U10 (`b9570728`) | `tests/records/`, `tests/scat_records/` | WP5d's tests, not WP5c's commits; no row needed here |
 
@@ -696,7 +698,7 @@ None of the following was built. Each is listed so the ACE can disposition it.
 
 **The three DC-10 kinds not in the base:** `reference-cardinality`, `edge-ends`, `identity-equal-across-scopes` (`src/byoo/domain/registry.py:32-36`). `CHECKERS` holds the four built kinds and the three completeness families only. SCAT's pairing declares to assembly one constraint of `edge-ends` (SCAT-TABLE-LAYERS) and one of `reference-cardinality` (SCAT-END-NOLINK); both run on SCAT's own functions, as today (scope default). `identity-equal-across-scopes` is declared by no rule of SCAT.
 
-**The bridge.** Eleven of SCAT's 31 rules reach assembly under closed bridge kinds (`byoo.assembly.domain.BRIDGE_EXCEPTIONS = ('written-form', 'configuration', 'exception')`), each with its `rules.ini` reason shown in the outcome; the other 20 under their own DC-10 or DC-11 kind (reconciled by id, 00:30 row):
+**The bridge.** Eleven of SCAT's 31 rules reach assembly under closed bridge kinds (`byoo.assembly.domain.BRIDGE_EXCEPTIONS = ('written-form', 'configuration', 'exception')`, renamed in the M2 tidiness pass (T-2) to `DECLARED_EXCEPTIONS`), each with its `rules.ini` reason shown in the outcome; the other 20 under their own DC-10 or DC-11 kind (reconciled by id, 00:30 row):
 
 | Bridge kind | Rules | Count |
 |---|---|---|
@@ -704,13 +706,13 @@ None of the following was built. Each is listed so the ACE can disposition it.
 | configuration | SCAT-MODE-CONFIG, SCAT-CAP-CONFIG, SCAT-OLD-SHAPE | 3 |
 | exception | SCAT-BROADER, SCAT-CAP, SCAT-NARRATIVE-PARTS | 3 |
 
-WP5e-F1 (merge `709f51db`, on `dev`) judged each of these 11 against DC-10 and DC-11. Its result, from `docs/rule-form/bridge-mapping.md` ("WP5e-F1 mapped 0 of 11; the exceptions stand as declared") and the ACE's row in `WP5e-decisions.md` (Mon 21 Dec 2026, 01:39, "Declared exceptions kept; no new DC-10 kinds now"):
+WP5e-F1 (merge `709f51db`, on `dev`) judged each of these 11 against DC-10 and DC-11. Its result, from `docs/rule-form/bridge-mapping.md` (renamed in the M2 tidiness pass (T-2) to `docs/rule-form/declared-exceptions-mapping.md`; "WP5e-F1 mapped 0 of 11; the exceptions stand as declared") and the ACE's row in `WP5e-decisions.md` (Mon 21 Dec 2026, 01:39, "Declared exceptions kept; no new DC-10 kinds now"):
 
 - **0 of 11 map** to a DC-10 or DC-11 kind exactly. Near misses, as the row states them: SCAT-BROADER 3 of 4 conditions, the MODE-CONFIG rules 2 of 2 across two kinds, SCAT-OLD-SHAPE 1 of 5, SCAT-STATEMENT 1 of 7. All 11 stay declared under their bridge kind with their reason; `rules.ini` is unchanged.
 - **DC-10 is unchanged.** The four proposed kinds (`value-kind`, `acyclic-reference`, `count-bound`, `completeness-single-part`) are **not adopted**: each serves one rule of one pairing.
-- The bridge is now a **standing mechanism**, called "declared exceptions" (the code name `BRIDGE_EXCEPTIONS` is kept; `src/byoo/assembly/domain.py` carries the rename in its docstring and two reason strings, no logic). **Trigger to add a kind:** a second pairing (first candidate ANT, WP6) declares a rule that the same proposed kind would cover; then the kind is added and both rules move to it.
+- The bridge is now a **standing mechanism**, called "declared exceptions" (at that time the code name `BRIDGE_EXCEPTIONS` was kept, and `src/byoo/assembly/domain.py` carried the rename in its docstring and two reason strings, no logic; the code name was renamed in the M2 tidiness pass (T-2) to `DECLARED_EXCEPTIONS`). **Trigger to add a kind:** a second pairing (first candidate ANT, WP6) declares a rule that the same proposed kind would cover; then the kind is added and both rules move to it.
 - FM-SHAPE's declared `types` (narrative) is to be corrected to the page types it fires on if that changes no finding, otherwise noted for the tidiness pass (same row); I did not check which happened.
-- `tests/assembly/test_bridge_mapping.py`: 27 passed (run now, on this tree; command: `uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/assembly/test_bridge_mapping.py`).
+- `tests/assembly/test_bridge_mapping.py` (renamed in the M2 tidiness pass (T-2) to `tests/assembly/test_declared_exceptions_mapping.py`): 27 passed (run now, on this tree; command: `uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/assembly/test_bridge_mapping.py`, with the path as it was then).
 
 The counts in the table above (written-form 5, configuration 3, exception 3) are the same as at the first version of this file.
 
@@ -826,11 +828,11 @@ $ uv run --frozen --all-packages python docs/coupling-build.py --final     rc 0 
 
 | Item | Verdict | Evidence |
 |---|---|---|
-| R-1 to R-30 met, each with its command output | not yet: pending the PM's `--full` | 22 met, 8 met with a note, 0 not met; the notes are R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30 |
+| R-1 to R-30 met, each with its command output | met: the final `--full` is pasted at R-23 | 22 met, 8 met with a note, 0 not met; the notes are R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30 |
 | The golden captures of U0 match at every SCAT unit; every status reader moved or listed; the F10 places each moved or listed | met | R-7, R-9, R-10; 74 readers (37 moved, 29 keep, 8 process), 9 of 9 F10 places moved; `--final` rc 0 |
 | Every reason RR-26 to RR-70 except RR-23 has a passing broken-instance test; SCAT's pairing is accepted | met | R-18, R-20; all named by function name (`tests/coupling/test_trace.py`, R-25) |
 | The ledger contract suite exists and the in-memory ledger passes it; WP5d's store named as the next consumer | met | R-14; WP5d's store already passes it (37) |
-| `scripts/check.sh --full` is green at each unit and at the end, with the baseline counts; every changed SCAT test listed | pending | the end-of-package `--full` is the PM's (placeholder); the changed tests are listed (R-23) |
+| `scripts/check.sh --full` is green at each unit and at the end, with the baseline counts; every changed SCAT test listed | met | the end-of-package `--full` on the `dev` tip `9508d764` is pasted at R-23 (rc 0; SCAT 5757/26/5783 equal to the baseline); the unit-level gates are cited from the board and the decisions, not rerun; the changed tests are listed (R-23) |
 
 ## What the writer could not verify
 
@@ -842,4 +844,4 @@ $ uv run --frozen --all-packages python docs/coupling-build.py --final     rc 0 
 
 ## Recommendation
 
-The writer's reading: R-1 to R-30 are met with run evidence, eight of them with a note that is stated at the row (R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30); none is not met. R-25 is met with a note since WP5c-U14: the trace test exists and passes, 11 mutants I ran turn named tests red (and, since WP5c-U16, the two CC-5/PC-19 guards are each pinned: 2 further mutants re-run), and its module check is "at least one id"; the earlier CC-5/PC-19 limit is closed. The ACE's calls this package leaves open: O-26 and O-31; the status words left in SCAT's own text (`ops/status.py:207`, `cli.py` help, `process/readers.py:14`: left, no follow-up; ACE, 04:33 row of `WP5c-decisions.md`); the follow-ups of U12 are closed (F1, F2, F5 by U15, F4 by the ACE) or routed (m1 to WP5f). The DC-10 proposals are not adopted (WP5e-F1). The one thing left before acceptance is the PM's final `--full` result at R-23. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
+The writer's reading: R-1 to R-30 are met with run evidence, eight of them with a note that is stated at the row (R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30); none is not met. R-25 is met with a note since WP5c-U14: the trace test exists and passes, 11 mutants I ran turn named tests red (and, since WP5c-U16, the two CC-5/PC-19 guards are each pinned: 2 further mutants re-run), and its module check is "at least one id"; the earlier CC-5/PC-19 limit is closed. The ACE's calls this package leaves open: O-26 and O-31; the status words left in SCAT's own text (`ops/status.py:207`, `cli.py` help, `process/readers.py:14`: left, no follow-up; ACE, 04:33 row of `WP5c-decisions.md`); the follow-ups of U12 are closed (F1, F2, F5 by U15, F4 by the ACE) or routed (m1 to WP5f). The DC-10 proposals are not adopted (WP5e-F1). The final `--full` on the `dev` tip `9508d764` is pasted at R-23 and is green. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
