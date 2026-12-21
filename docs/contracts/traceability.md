@@ -101,6 +101,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | PC-29 | process | ANT | G-4, G-10, K-021 | no code seam for the waiver itself (SCAT has none, G-4); K-021 is the nearest seam |
 | PC-30 | process | both | G-12, O-068, O-077, O-058 |  |
 | PC-31 | process | SCAT | O-068, O-077, O-058, G-13 |  |
+| PC-32 | process | both | O-049, P-37, O-039, G-11 |  |
 | DC-1 | domain | both | C-019, C-074, T-004, T-018, T-038, T-039 |  |
 | DC-2 | domain | both | C-019, C-071, T-022, T-023, T-040, T-041, T-050, K-054, K-072, X-4, X-10 |  |
 | DC-3 | domain | both | T-027, T-028, T-051, K-079, G-9 |  |
@@ -115,6 +116,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | DC-12 | domain | SCAT | O-013, O-014, O-015, C-053, O-007, O-009, T-169, K-049, K-109 |  |
 | DC-13 | domain | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
 | DC-14 | domain | ANT | G-7, T-003 |  |
+| DC-15 | domain | both | K-006, K-021 |  |
 | CC-1 | coupling | both | X-38, X-37, X-39, T-033 |  |
 | CC-2 | coupling | SCAT | X-1, X-4, X-10, X-11, X-12, T-050, X-30 |  |
 | CC-3 | coupling | SCAT | X-1, X-2, X-3, X-4, X-5, X-6, X-10, X-11, X-12, X-22, X-41, T-050, K-054, K-072, K-090 |  |
@@ -146,6 +148,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | AX-18 | assembly | both | K-021, K-006, G-10, G-4, X-13 |  |
 | AX-19 | assembly | both | X-1, X-4, X-2, X-13, X-14, X-42, C-044, G-4, G-10, K-021, K-006, X-10, X-11, X-12, T-050, X-30, X-3, X-5, X-6, X-22, X-41, K-054, K-072, K-090, X-17, X-18, X-19, X-20, X-21, P-8, P-19 |  |
 | AX-20 | assembly | both | O-044, O-038, X-28, P-27, O-090, P-1, T-053, T-067, X-33, X-34, P-34, P-35, O-081, O-068, O-077, O-058, P-2, P-3, X-30, X-31, T-068, T-086, O-049, O-036 |  |
+| AX-21 | assembly | both | O-049, P-37, O-039, G-11, O-044, O-038, X-33, X-34, P-34, P-35, O-081, P-1, O-009, P-36, O-041, G-7 |  |
 
 ## Proposed glossary additions
 
