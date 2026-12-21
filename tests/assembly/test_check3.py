@@ -390,7 +390,9 @@ def test_rr60_an_aggregation_with_an_undeclared_tier():
     declared = with_pair(derived=frozenset({"d1"}), couplings=(aggregate(tier="t3"),))
     assert run(pr=declared) == ()
     reasons = only("RR-60", pr=replace(declared, couplings=(aggregate(tier="t5"),)))
-    assert len(reasons) == 1 and "t5" in reasons[0].found and "ag" in reasons[0].where
+    assert len(reasons) == 1
+    assert reasons[0].found == "tier 't5'"
+    assert reasons[0].where == "check 3, pair, coupling constraint ag"
 
 
 def test_rr67_bi69_derived_value_written_by_an_action():
@@ -399,8 +401,9 @@ def test_rr67_bi69_derived_value_written_by_an_action():
         derived=frozenset({"d1"}), written_by={"d1": ("a1",)}, couplings=(aggregate(),)
     )
     reasons = only("RR-67", pr=written)
-    assert len(reasons) == 1 and "d1" in reasons[0].found and "a1" in reasons[0].found
-    assert "d1" in reasons[0].where and "a1" in reasons[0].where
+    assert len(reasons) == 1
+    assert reasons[0].found == "d1 written by a1"
+    assert reasons[0].where == "check 3, pair, d1 and a1"
     fixed = replace(written, written_by={})  # no action writes it any more
     assert run(pr=fixed) == ()
 
