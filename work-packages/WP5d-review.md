@@ -744,7 +744,34 @@ The scan passed 664 on the first runs (`424a163c`) and passes 666 here: the two 
 
 **Not run by the writer.** `scripts/check.sh --full`: the merged-tree results are the PM's ("run by the PM at merge", logs not in the repository), so "skips stay exact" (26 on macOS) is not shown by the writer's commands for the whole suite; what is shown by the writer is that the baseline file's `Skipped:` stayed 26 across U8's raise and that SCAT collects 5783.
 
-<!-- PM: paste final --full result -->
+**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 from 06:48 to 07:13 (the log file's own times); the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
+
+```
+$ scripts/check.sh --full        (BYOO_FULL=1, run from the tip 9508d764)
+==> tests
+================ 1963 passed, 3 warnings in 1013.21s (0:16:53) =================
+==> lint
+All checks passed!
+==> format
+319 files already formatted
+==> lock
+==> attribution
+==> contracts (docs/contracts/check.py)        (every line "ok")
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no SCAT or ANT word in .../src/byoo (77 terms)
+imports: none forbidden in .../src/byoo
+==> scat-tools tests (packages/scat-tools, full suite)
+5757 passed, 26 skipped, 304 warnings in 439.87s (0:07:19)
+scat-tools: 5757 passed, 26 skipped, total 5783 equals the baseline
+==> scat-tools lint (member configuration)
+All checks passed!
+==> scat-tools format (member configuration)
+270 files already formatted
+check passed
+rc=0
+```
+
+The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. Wording elsewhere in this file that says the `--full` result is pending refers to this block: the PM filled the placeholder; the writer did not run it, and whether the rows move is the acceptance review's judgement.
 
 **Status: pending the PM's final `--full`.** Everything else in the row is met by command: the fast tier (Final check), the collected count against the baseline (5783 = `Total:`), the raises of the baseline by the rule (U7 +1, U8 +8, each named), the changed tests listed with their reason, and the repair of the history error.
 
