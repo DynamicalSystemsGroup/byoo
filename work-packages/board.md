@@ -107,6 +107,6 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | M2 PR | ACE | milestone/m2 | merged | | PR #2 merged into main by the chief engineer 2026-12-21 (dc76a3c8); branch milestone/m2 kept for now |
 | WP5f | ACE (PM: PM4 session) | dev | active | U0, U1, U4, U6 now; U2, U3, U7 follow | signatures (attestation attachments), plan mode (trial), atomic apply (land), locality; scope approved 21 Dec 08:54 |
 | WP5f-U0 | technical writer | WP5f-U0 | review | final wording commit, then narrow check and gate | contract amendments (OD6 a): PC-32, DC-15, DC-16, RR-76 to RR-79, BI-79 to BI-82, tenth kind DECLARATION_UNMET |
-| WP5f-U1 | test engineer | WP5f-U1 | review | final fresh re-check PASS at eba2e6ab; gate running | the three shapes and their conformance test (R-5); 18 passed, 8 skipped until U2/U3 |
+| WP5f-U1 | test engineer | WP5f-U1 | merged | | the three shapes and their conformance test (R-5); 18 passed, 8 skipped until U2/U3 (skip ids in docs/mechanics/shapes.md); review PASS twice, --full green (merge 1beab82e) |
 | WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | review | fresh review | locality per rule (9 record, 18 neighbourhood, 5 global), equivalence tested, RR-79 refusal |
 | WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
