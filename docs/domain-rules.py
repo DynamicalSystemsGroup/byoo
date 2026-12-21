@@ -28,6 +28,11 @@ recorded in the per-rule table of `docs/rule-form/classification.md` (F: plain w
 of a loader verdict, a plain shape over a loader-verdict fact; N: no shape; the classes S and Q are plain over
 today's graph).
 
+WP5f-U4 (R-11): every rule states a locality (`record`, `neighbourhood <n>` or `global: <reason>`): the `locality` key
+of its section in `rules.ini`, the last column of the table and the table of the section "Locality" must agree, and the
+script fails on a rule without one, on a malformed one, on a global one whose reason is under 20 characters, and on a
+rule of the section "Locality" with no statement of what it reads.
+
 D-6 (WP5b U6, R-13): the same run also checks the section "Status readers" of the document. It scans the domain
 files of packages/scat-tools (checks/**, tbox.py, tbox_view.py, ontology/scat.ttl, guides/**, mcp_server/prompts.py)
 for the status tokens `done`, `stub`, `BY_STATUS`, `required_from`, `requiredFrom` and for the read calls
@@ -58,6 +63,9 @@ SHAPES = REPO / "packages/scat-tools/ontology/rules.shacl"
 ROUTES = {"shape", "function"}
 
 ID = re.compile(r"SCAT-[A-Z]+(?:-[A-Z]+)*")
+# WP5f R-11: the forms of a rule's locality (`rules.ini`, the last column of the table, the table of the section "Locality")
+LOCALITY = re.compile(r"record|neighbourhood [1-9][0-9]*|global: \S.*")
+MIN_REASON = 20  # characters a global rule's reason is at least
 BEGIN, END = "<!-- counts:begin -->", "<!-- counts:end -->"
 
 COLUMNS = (
@@ -72,6 +80,7 @@ COLUMNS = (
     "code",
     "test",
     "route",
+    "locality",
 )
 SEVERITIES = {"error", "warning", "by status"}
 STATUS = {"none", "threshold", "ladder", "done-only"}
@@ -185,6 +194,77 @@ def registry() -> tuple[dict[str, str], dict[str, set[str]], list[str]]:
                 for rid in reach(name, funcs, consts, set()):
                     emitters.setdefault(rid, set()).add(f"{m}.{name}")
     return sev, emitters, problems
+
+
+def ini_localities() -> tuple[dict[str, str], list[str]]:
+    """(rule id -> the `locality` statement of its section in rules.ini, problems)."""
+    cp = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
+    cp.optionxform = str
+    cp.read_string((CHECKS / "rules.ini").read_text(encoding="utf-8"))
+    found: dict[str, str] = {}
+    problems: list[str] = []
+    for rid in cp.sections():
+        if rid == "exceptions":
+            continue
+        value = " ".join(cp[rid].get("locality", "").split())
+        found[rid] = value
+        problems += locality_problems(rid, value, "rules.ini")
+    return found, problems
+
+
+def locality_problems(rid: str, value: str, where: str) -> list[str]:
+    if not value:
+        return [f"{rid}: no locality in {where}"]
+    if not LOCALITY.fullmatch(value):
+        return [
+            f"{rid}: locality `{value}` in {where} is none of record, neighbourhood <n>, global: <reason>"
+        ]
+    if value.startswith("global") and len(value.removeprefix("global:").strip()) < MIN_REASON:
+        return [f"{rid}: the reason of a global rule in {where} is under {MIN_REASON} characters"]
+    return []
+
+
+def read_locality_table(text: str) -> tuple[dict[str, tuple[str, str]], list[str]]:
+    """The table of the section "Locality": rule id -> (locality, what it reads); rows start `| SCAT-`."""
+    rows: dict[str, tuple[str, str]] = {}
+    problems: list[str] = []
+    for line in text.splitlines():
+        if not line.startswith("| SCAT-"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 3:
+            problems.append(f"locality table: row has {len(cells)} cells, not 3: {line[:60]}")
+        elif cells[0] in rows:
+            problems.append(f"locality table: id has two rows: {cells[0]}")
+        else:
+            rows[cells[0]] = (cells[1], cells[2])
+    return rows, problems
+
+
+def check_locality(rows, text: str) -> list[str]:
+    ini, out = ini_localities()
+    table, more = read_locality_table(text)
+    out += more
+    by_id = {r["id"]: r["locality"] for r in rows}
+    for rid, value in ini.items():
+        if rid in by_id and by_id[rid] != value:
+            out.append(f"{rid}: the table says `{by_id[rid]}`, rules.ini says `{value}`")
+        if rid not in table:
+            out.append(f"{rid}: no row in the table of the section Locality")
+        else:
+            if table[rid][0] != value:
+                out.append(
+                    f"{rid}: the section Locality says `{table[rid][0]}`, rules.ini says `{value}`"
+                )
+            if len(table[rid][1]) < MIN_REASON:
+                out.append(f"{rid}: the section Locality does not say what the rule reads")
+    out += [
+        f"locality table names {i}, which is not a rule of rules.ini"
+        for i in sorted(set(table) - set(ini))
+    ]
+    for rid, value in by_id.items():
+        out += locality_problems(rid, value, "the table")
+    return out
 
 
 def read_rows(path: Path) -> tuple[list[dict[str, str]], str, list[str]]:
@@ -306,6 +386,16 @@ def check_evidence(r) -> list[str]:
     return out
 
 
+def locality_line(rows) -> str:
+    kinds = Counter(r["locality"].split()[0].removesuffix(":") for r in rows)
+    reach = Counter(r["locality"] for r in rows if r["locality"].startswith("neighbourhood"))
+    reaches = ", ".join(
+        f"{k.split()[1]} hop{'s' if k != 'neighbourhood 1' else ''}: {n}"
+        for k, n in sorted(reach.items())
+    )
+    return f"locality: record {kinds['record']}, neighbourhood {kinds['neighbourhood']} ({reaches}), global {kinds['global']}"
+
+
 def counts(rows, emitters) -> str:
     cls = Counter(r["cls"] for r in rows)
     plain = sum(cls[c] for c in PLAIN)
@@ -336,6 +426,7 @@ def counts(rows, emitters) -> str:
         f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
         "not on the engine: " + (", ".join(stay) or "none"),
+        locality_line(rows),
         "severity: error {}, warning {}, by status {}".format(
             sev["error"], sev["warning"], sev["by status"]
         ),
@@ -530,7 +621,9 @@ def main() -> int:
     args = ap.parse_args()
     sev, emitters, problems = registry()
     rows, text, more = read_rows(args.table)
-    problems += more + check(rows, sev, emitters) + check_classified(rows)
+    problems += (
+        more + check(rows, sev, emitters) + check_classified(rows) + check_locality(rows, text)
+    )
     block = counts(rows, emitters)
     m = re.search(rf"{BEGIN}\n```\n(.*?)\n```\n{END}", text, re.DOTALL)
     if args.update and m:

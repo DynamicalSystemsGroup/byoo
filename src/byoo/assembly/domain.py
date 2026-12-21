@@ -354,6 +354,21 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 "one of the three families: reference resolution, connectivity, coverage",
             )
 
+    # AX-12: each rule has its own id (RR-79), so that a refusal or a finding names one rule (DC-16)
+    declared_rules: set[str] = set()
+    for what, rule_id in (
+        *(("constraint", c.id) for c in decl.constraints),
+        *(("completeness rule", k.id) for k in decl.completeness),
+    ):
+        if rule_id in declared_rules:
+            reject(
+                "RR-79",
+                f"{what} {_q(rule_id)}, an id already used by another rule",
+                f"{what} {rule_id}",
+                "rule ids unique, so that a refusal or a finding names one rule",
+            )
+        declared_rules.add(rule_id)
+
     # AX-14: no process in the domain (RR-47)
     none_of = "none of these in the domain ontology"
     for t in decl.types:

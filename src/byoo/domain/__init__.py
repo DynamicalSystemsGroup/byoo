@@ -11,9 +11,11 @@ from byoo.domain.loader import (
     RecordTypeDecl,
     load_domain,
 )
+from byoo.domain.region import CheckedRegion, checked_region, judge_region, restrict_shapes
 from byoo.domain.registry import (
     BASE_EXCEPTIONS,
     KINDS,
+    LOCALITIES,
     SENSES,
     DeclarationError,
     Finding,
@@ -23,6 +25,7 @@ from byoo.domain.registry import (
     Rule,
     load_registry,
     parse_declarations,
+    read_locality,
     run,
 )
 
@@ -30,10 +33,12 @@ __all__ = [
     "BASE_EXCEPTIONS",
     "CONFORM",
     "KINDS",
+    "LOCALITIES",
     "REFERENCE",
     "SENSES",
     "TEXT",
     "VALUE_SET",
+    "CheckedRegion",
     "DeclarationError",
     "Domain",
     "EdgeTypeDecl",
@@ -44,9 +49,13 @@ __all__ = [
     "Refusal",
     "Registry",
     "Rule",
+    "checked_region",
     "conform",
+    "judge_region",
     "load_domain",
     "load_registry",
     "parse_declarations",
+    "read_locality",
+    "restrict_shapes",
     "run",
 ]

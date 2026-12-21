@@ -19,6 +19,7 @@ a file: `parse_declarations` takes text and the runner takes records.
 from __future__ import annotations
 
 import configparser
+import re
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 
@@ -45,7 +46,20 @@ BASE_EXCEPTIONS = {
     "form that storage chooses (domain contract, open point 1)",
 }
 SENSES = ("hard", "soft")
-_RULE_KEYS = {"kind", "tier", "sense", "types", "fields", "edge_types", "note", "count"}
+LOCALITIES = ("record", "neighbourhood", "global")
+_RULE_KEYS = {
+    "kind",
+    "tier",
+    "sense",
+    "types",
+    "fields",
+    "edge_types",
+    "note",
+    "count",
+    "locality",
+}
+_LOCALITY_FORMS = "record, neighbourhood <n> (n hops, 1 or more) or global: <reason>"
+NOT_DECLARED = "no locality is declared, so the rule is read as global"
 
 
 @dataclass(frozen=True)
@@ -82,6 +96,14 @@ class Rule:
     edge_types: tuple[str, ...] = ()
     note: str | None = None
     count: int | None = None  # DC-11: the least number a connectivity or coverage rule asks for
+    # How far the rule looks from the record it judges: `record` (the record alone), `neighbourhood` (the
+    # record and the records within `reach` hops along references and edges, in either direction) or `global`
+    # (the whole state; `locality_reason` says why it cannot be less). A rule that states none is global: the
+    # safe reading, which changes cost only (`locality_declared` is False then).
+    locality: str = "global"
+    reach: int | None = None
+    locality_reason: str | None = NOT_DECLARED
+    locality_declared: bool = False
 
 
 @dataclass(frozen=True)
@@ -106,13 +128,54 @@ def _names(v) -> list[str] | None:
     return None
 
 
+def read_locality(
+    value,
+) -> tuple[tuple[str, int | None, str | None] | None, tuple[str, str] | None]:
+    """Read the statement of a rule's locality: `record`, `neighbourhood <n>` or `global: <reason>`.
+
+    Returns `((locality, reach, reason), None)`, or `(None, (reason, required))` for a malformed statement.
+    """
+    if not isinstance(value, str):
+        return None, ("it is not text", _LOCALITY_FORMS)
+    text = " ".join(value.split())
+    if not text:
+        return None, ("no locality", _LOCALITY_FORMS)
+    word, _, rest = text.partition(" ")
+    head, _, tail = text.partition(":")
+    if head.strip() == "global" or word == "global":
+        reason = tail.strip() if head.strip() == "global" else ""
+        if not reason:
+            return None, ("a global rule gives no reason", "global: <reason>, the reason in words")
+        return ("global", None, reason), None
+    if word == "record":
+        if rest:
+            return None, (
+                f"a record rule is given a reach (`{rest}`)",
+                "record alone: a record rule looks at the record only and has no reach",
+            )
+        return ("record", None, None), None
+    if word == "neighbourhood":
+        if not rest:
+            return None, (
+                "a neighbourhood rule gives no reach",
+                "neighbourhood <n>, n the whole number of hops, 1 or more",
+            )
+        if rest.isascii() and rest.isdigit() and int(rest) >= 1:
+            return ("neighbourhood", int(rest), None), None
+        return None, (
+            f"the reach `{rest}` is not a whole number of hops",
+            "neighbourhood <n>, n the whole number of hops, 1 or more",
+        )
+    return None, (f"locality `{word}` is none of the three", _LOCALITY_FORMS)
+
+
 def load_registry(
     declarations: Mapping, domain: Domain, tiers: Collection[str] | None = None
 ) -> Registry:
     """Read declared rules against the domain ontology they are written for.
 
     `declarations` is `{"rules": {id: {...}}, "exceptions": {kind: reason}}`; the keys of a rule are `kind`,
-    `tier`, `sense`, `types`, `fields`, `edge_types` and `note`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
+    `tier`, `sense`, `types`, `fields`, `edge_types`, `note` and `locality`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
     bad: list[Refusal] = []
@@ -215,10 +278,21 @@ def load_registry(
             kind, types, fields, raw.get("count"), domain
         ):
             refuse(key, reason, required)
+        stated = {}
+        if "locality" in raw:
+            read, why = read_locality(raw["locality"])
+            if why is not None:
+                refuse("locality", *why)
+            else:
+                stated = dict(
+                    zip(("locality", "reach", "locality_reason"), read, strict=True),
+                    locality_declared=True,
+                )
         if kind is not None and tier is not None and sense is not None:
             rules[rid] = Rule(
                 rid, kind, tier, sense, tuple(types), tuple(fields), tuple(edges),
                 _text(raw.get("note")), completeness.read_count(raw.get("count"))[0],
+                **stated,
             )  # fmt: skip
     if bad:
         raise DeclarationError(bad)
@@ -228,6 +302,16 @@ def load_registry(
 _LISTS = ("types", "fields", "edge_types")
 
 
+def _sections_written_twice(text: str) -> dict[str, int]:
+    """The sections that the INI text opens more than once, with how many times (a comment opens none)."""
+    seen: dict[str, int] = {}
+    for line in text.splitlines():
+        m = re.match(r"\[([^\]]+)\]", line)
+        if m:
+            seen[m.group(1)] = seen.get(m.group(1), 0) + 1
+    return {name: n for name, n in seen.items() if n > 1}
+
+
 def parse_declarations(text: str) -> dict:
     """Read declarations written as INI text into the mapping `load_registry` takes.
 
@@ -235,6 +319,16 @@ def parse_declarations(text: str) -> dict:
     `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
     is, to be refused by the loader.
     """
+    twice = _sections_written_twice(text)
+    if twice:  # a rule id used twice: a refusal or a finding would not name one rule
+        raise DeclarationError(
+            Refusal(
+                "exceptions" if name == "exceptions" else f"rule {name}",
+                f"an id used more than once: the section `{name}` is written {count} times",
+                "rule ids unique, so that a refusal or a finding names one rule",
+            )
+            for name, count in twice.items()
+        )
     cp = configparser.ConfigParser(
         interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
     )

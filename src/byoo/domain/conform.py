@@ -19,11 +19,12 @@ Nothing here reads a file, writes one or opens a store: it takes graphs and retu
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
+from byoo.domain.neighbourhood import widen
 from byoo.domain.registry import Finding, Registry
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
@@ -82,14 +83,38 @@ def conform(
     *,
     registry: Registry | None = None,
     tiers: Mapping[URIRef, str] | None = None,
+    focus: Collection[URIRef] | None = None,
+    reach: int = 0,
 ) -> tuple[Finding, ...]:
     """Validate the records `data` against the `shapes` and return one finding for each violation.
 
     `registry`, when given, supplies the sense of each finding and refuses a rule it does not declare.
     `tiers` maps a SHACL severity to a tier of the pairing. The findings come in a fixed order (rule, record,
     place, message) so that a run can be compared with another.
+
+    `focus`, when given, limits the findings to those about these records, and the engine is shown only what a
+    rule of that `reach` can read from them: the records within `reach` hops of the focus (see `neighbourhood`)
+    and what they state. A finding about a record outside the focus is not made. None judges every record; an
+    empty focus judges nothing. The engine's own `focus_nodes` is not used: it filters the records that a
+    nested shape (`sh:not`, `sh:or`, `sh:node`, `sh:qualifiedValueShape`) is evaluated on as well, so a value
+    that is a literal or a record outside the focus is never judged and the nested shape reads as satisfied.
     """
     from pyshacl import validate  # the one place the engine is named
+
+    if focus is not None:
+        if not focus:
+            return ()
+        wanted = {str(n) for n in focus}
+        shown = Graph()
+        for prefix, namespace in data.namespaces():  # the engine's messages are written with them
+            shown.bind(prefix, namespace)
+        for node in widen((data,), focus, reach):
+            for triple in data.triples((node, None, None)):
+                shown.add(triple)
+            for triple in data.triples((None, None, node)):
+                shown.add(triple)
+        found = conform(shown, shapes, registry=registry, tiers=tiers)
+        return tuple(f for f in found if f.record in wanted)
 
     tiers = {**_SHACL_TIERS, **(tiers or {})}
     _, report, text = validate(
