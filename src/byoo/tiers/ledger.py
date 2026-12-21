@@ -1,5 +1,8 @@
 """The waiver ledger interface (WP5c R-14): the four capabilities and no others.
 
+Elements held: the append-only record of a waiver (PC-29), which a ledger never edits or removes, and the
+store behind the report filter that is not a coupling (CC-10).
+
 1. append one record, whole (idempotent for a record with the same id);
 2. query by constraint and by record or scope;
 3. iterate in `(at, id)` order, a function of content that does not depend on append history;

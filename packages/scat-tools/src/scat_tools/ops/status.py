@@ -283,4 +283,10 @@ def set_status(name: str, status: str, *, root: str | Path = ".") -> Result:
             refused=(Refusal(page.path, f"could not write: {e}", "check the file's permissions"),),
         )
     done = Result(op, changed=(page.path,), notes=(f"`status` set to {status} ({was})",))
+    # with a store: the record of the change, after the page (None: no store, or it was made)
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
+    if lost := records.status_changed(vault.root, page, status):
+        done = replace(done, refused=(lost,))
     return _with_check(done, status, vault.root, page.path)

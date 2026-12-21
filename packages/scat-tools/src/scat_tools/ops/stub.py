@@ -8,7 +8,7 @@ a page but not its type, so `stub` makes it only when it is given the type.
 
 from pathlib import Path
 
-from scat_tools import statements
+from scat_tools import coupling, statements
 from scat_tools.fix import FixOption
 from scat_tools.graph import read_table
 from scat_tools.ops.common import find_page, open_vault, taken_names
@@ -30,9 +30,9 @@ NARRATIVE = TBOX.table_type.slug
 
 
 def stub_text(slug: str, title: str) -> str:
-    """The skeleton of page contracts 6: `type`, `status: stub` and `title`. No other line: a narrative's marks
+    """The skeleton of page contracts 6: `type`, `status` (the one a page is born with) and `title`. No other line: a narrative's marks
     (`claim_type`, `kind`) are written when the coder sorts it; absent, `claim_type` is unclassified."""
-    out = f"---\ntype: {slug}\nstatus: stub\ntitle: {quote(title)}\n"
+    out = f"---\ntype: {slug}\nstatus: {coupling.INITIAL}\ntitle: {quote(title)}\n"
     return out + "---\n"
 
 

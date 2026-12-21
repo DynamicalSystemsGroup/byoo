@@ -34,6 +34,7 @@ from scat_tools.ops.merge import (
 from scat_tools.ops.names import name_problem, quote
 from scat_tools.ops.result import Refusal, Result, refused, reports_mode
 from scat_tools.ops.stub import holders
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import LINK_TYPE
 from scat_tools.vault import CONTRIBUTOR, Page, Vault, read_vault
 
@@ -81,9 +82,10 @@ class RenameResult(Result):
             out.append(head + (f" ({n} link{'' if n == 1 else 's'})" if n else ""))
         if self.done_narratives:
             k = len(self.done_narratives)
+            top = process_instance.TOP
             out.append(
-                f"{'would change' if w else 'changed'} {k} `done` narrative{'' if k == 1 else 's'} "
-                "(they stay `done`): " + ", ".join(self.done_narratives)
+                f"{'would change' if w else 'changed'} {k} `{top}` narrative{'' if k == 1 else 's'} "
+                f"(they stay `{top}`): " + ", ".join(self.done_narratives)
             )
         out += [f"note: {n}" for n in self.notes]
         return out
@@ -279,6 +281,11 @@ def rename(
                 ),
             ),
         )
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
+    # with a store: the Renaming that carries the history of `a` to `c`, after the pages (None: no store, or made)
+    lost = None if plan else records.renamed(vault.root, pa.name, c)
     notes = [
         f'the title of `{c}` is kept as it was: `scat rename {pa.name} {c} --title "..."` sets it'
         if title is None
@@ -296,8 +303,9 @@ def rename(
             + ", ".join(frontmatter)
         )
     if built.done:
+        top = process_instance.TOP
         notes.append(
-            "a `done` narrative whose text changes stays `done`: read it again before you rely on it"
+            f"a `{top}` narrative whose text changes stays `{top}`: read it again before you rely on it"
         )
     counts = dict(built.counts)
     if pa.path in counts:
@@ -309,6 +317,7 @@ def rename(
         a=pa.name,
         c=c,
         plan=plan,
+        refused=(lost,) if lost else (),
         moved=(pa.path, c_path),
         done_narratives=tuple(built.done),
         links_rewritten=tuple(sorted(counts.items())),

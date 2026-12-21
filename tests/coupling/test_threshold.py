@@ -21,6 +21,7 @@ def tiers_over(evaluator, statuses, constraint="c1"):
 
 
 def test_middle_threshold_on_four_statuses():
+    """Elements: CC-3."""
     ev = Evaluator((threshold("c1", "sprout"),), FACTS)
     assert tiers_over(ev, STATUSES) == [None, "flag", "flag", "flag"]
     ev = Evaluator((threshold("c1", "bud"),), FACTS)
@@ -28,11 +29,13 @@ def test_middle_threshold_on_four_statuses():
 
 
 def test_threshold_at_top_only():
+    """Elements: CC-3."""
     ev = Evaluator((threshold("c1", "bloom"),), FACTS)
     assert tiers_over(ev, STATUSES) == [None, None, None, "flag"]
 
 
 def test_degenerate_threshold_at_least_element_equals_no_coupling():
+    """Elements: CC-3."""
     coupled = Evaluator((threshold("c1", "seed"),), FACTS)
     plain = Evaluator((), FACTS)
     for s in STATUSES:
@@ -48,6 +51,7 @@ def test_degenerate_threshold_at_least_element_equals_no_coupling():
 
 
 def test_threshold_by_order_not_by_name():
+    """Elements: CC-2, CC-3."""
     # The names sort the other way round to the order: z < m < k < a in the set's order.
     names = ("z", "m", "k", "a")
     facts = Facts(

@@ -120,6 +120,61 @@ GARDEN_RULES = {
 }
 GARDEN_TIERS = ("blocker", "note")
 
+# What the independence probe runs: the declarations above and one completeness rule (DC-11, a coverage rule:
+# a book, or a plant, is covered when a shelf, or a plot, is related to it) so that the completeness checker is
+# run too. They are kept apart from the declarations above, which U10's exact-coupling tests read as they are.
+# No `status` key here either: no coupling is declared.
+SHELF_PROBE_RULES = {
+    "rules": {
+        **SHELF_RULES["rules"],
+        "LIB-COVER": {
+            "kind": "completeness-coverage",
+            "tier": "advisory",
+            "sense": "soft",
+            "types": ["book", "shelf"],
+        },
+    }
+}
+GARDEN_PROBE_RULES = {
+    "rules": {
+        **GARDEN_RULES["rules"],
+        "GDN-COVER": {
+            "kind": "completeness-coverage",
+            "tier": "note",
+            "sense": "soft",
+            "types": ["plant", "plot"],
+        },
+    }
+}
+# The completeness rules above, and the rules the shapes below state (run through `byoo.domain.conform`).
+COVERAGE_RULES = ("LIB-COVER", "GDN-COVER")
+CONFORM_RULES = ("SHP-GENRE", "SHP-TITLE", "GDN-SHP-HABIT", "GDN-SHP-NAME")
+
+_SHAPE_PREFIXES = """@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix cf: <https://w3id.org/byoo/conform#> .
+@prefix ex: <{ns}> .
+"""
+# Shapes over the records (a record is a node `ns + id` of class `ns + type key`, each field a property of the
+# same namespace): the second constraint engine of the domain side, `byoo.domain.conform`.
+SHELF_SHAPES = (
+    _SHAPE_PREFIXES.format(ns=SHELF_NS)
+    + """
+ex:GenreShape a sh:NodeShape ; cf:rule "SHP-GENRE" ; sh:targetClass ex:book ;
+  sh:property [ sh:path ex:genre ; sh:in ( "novel" "essay" "poetry" ) ; sh:severity sh:Warning ] .
+ex:TitleShape a sh:NodeShape ; cf:rule "SHP-TITLE" ; sh:targetClass ex:book ;
+  sh:property [ sh:path ex:title ; sh:minLength 1 ] .
+"""
+)
+GARDEN_SHAPES = (
+    _SHAPE_PREFIXES.format(ns=GARDEN_NS)
+    + """
+ex:HabitShape a sh:NodeShape ; cf:rule "GDN-SHP-HABIT" ; sh:targetClass ex:plant ;
+  sh:property [ sh:path ex:habit ; sh:in ( "herb" "shrub" "tree" ) ; sh:severity sh:Warning ] .
+ex:NameShape a sh:NodeShape ; cf:rule "GDN-SHP-NAME" ; sh:targetClass ex:plant ;
+  sh:property [ sh:path ex:name ; sh:minLength 1 ] .
+"""
+)
+
 # Records: each has a flaw of the kinds a rule finds, and NO blank value, so a change that blanks a field is
 # a change in X_D and the baseline findings are non-empty (the check is not passing on an empty report).
 SHELF_RECORDS = (
@@ -145,10 +200,14 @@ class Pair:
     name: str
     domain: object  # byoo.domain.Domain
     declarations: dict
+    probe_declarations: dict  # `declarations` and a completeness rule: what the probe runs
     tiers: tuple[str, ...]
     records: tuple  # of byoo.domain.Record
     onto: object  # byoo.process.ProcessOntology
-    guards: object | None  # byoo.process.GuardRegistry or None
+    guards: object  # byoo.process.GuardRegistry
+    detect: object  # byoo.process.DetectRegistry
+    shapes: str  # turtle text of the shapes `byoo.domain.conform` runs
+    ns: str  # the namespace of the records as nodes
     top: str  # the status a planted cross read keys on: the last of the ordered set
 
 
@@ -171,8 +230,11 @@ def build_pair(name: str) -> Pair:
         ANY,
         Action,
         AdmissibilityEntry,
+        DetectRegistry,
         Direction,
         Effect,
+        GuardRegistry,
+        GuardVerdict,
         PermissionRule,
         PredicateKind,
         ProcessOntology,
@@ -183,6 +245,7 @@ def build_pair(name: str) -> Pair:
         Transition,
     )
 
+    detect = DetectRegistry({"stocked": lambda s: (bool(s), "stocked" if s else "empty")})
     if name == "shelf-lab":
         lab, guards = _load_lab()
         # LAB has stages, actions, permissions and status changes, but no scheme and no transition.
@@ -203,7 +266,9 @@ def build_pair(name: str) -> Pair:
             status_schemes=(StatusScheme(("book",), ("open", "checked", "sealed"), "open"),),
         )
         domain = load_domain(SHELF_TTL, Namespace(SHELF_NS))
-        decl, tiers, rows = SHELF_RULES, SHELF_TIERS, SHELF_RECORDS
+        decl, probe_decl = SHELF_RULES, SHELF_PROBE_RULES
+        tiers, rows = SHELF_TIERS, SHELF_RECORDS
+        shapes, ns = SHELF_SHAPES, SHELF_NS
     elif name == "garden":
         onto = ProcessOntology(
             roles=(Role("grower", RoleKind.PERSON), Role("sprinkler", RoleKind.MACHINE)),
@@ -229,7 +294,7 @@ def build_pair(name: str) -> Pair:
             status_changes=(
                 StatusChange("grow", "seed", "sprout", "grower"),
                 StatusChange("bloom", "sprout", "flower", "grower"),
-                StatusChange("set", "flower", "fruit", "grower"),
+                StatusChange("set", "flower", "fruit", "grower", guard="ripe"),
                 StatusChange("any", ANY, ANY, "grower"),
             ),
             actions=(
@@ -251,14 +316,29 @@ def build_pair(name: str) -> Pair:
                 PermissionRule("grower", "prune", stage="growing"),
             ),
         )
-        guards = None
+        guards = GuardRegistry(
+            {"ripe": lambda s: GuardVerdict(bool(s), "not ripe", "a ripe plant", None)}
+        )
         domain = load_domain(Graph().parse(data=GARDEN_TTL, format="turtle"), Namespace(GARDEN_NS))
-        decl, tiers, rows = GARDEN_RULES, GARDEN_TIERS, GARDEN_RECORDS
+        decl, probe_decl = GARDEN_RULES, GARDEN_PROBE_RULES
+        tiers, rows = GARDEN_TIERS, GARDEN_RECORDS
+        shapes, ns = GARDEN_SHAPES, GARDEN_NS
     else:
         raise KeyError(f"no pair named {name!r}; known: {', '.join(PAIR_NAMES)}")
     top = onto.status_schemes[0].values[-1]
     return Pair(
-        name, domain, decl, tiers, tuple(Record(i, t, v) for i, t, v in rows), onto, guards, top
+        name,
+        domain,
+        decl,
+        probe_decl,
+        tiers,
+        tuple(Record(i, t, v) for i, t, v in rows),
+        onto,
+        guards,
+        detect,
+        shapes,
+        ns,
+        top,
     )
 
 

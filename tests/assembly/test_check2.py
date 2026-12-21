@@ -96,17 +96,20 @@ def test_message_form_names_found_where_required():
 
 
 def test_rr29_bi30_repeated_type_key():
+    """Elements: AX-8."""
     decl = replace(base(), types=base().types + (TypeDecl(key="T1", identity="by key"),))
     reasons = only(decl, "RR-29")
     assert len(reasons) == 1 and "T1" in reasons[0].where
 
 
 def test_rr30_bi31_type_with_no_identity():
+    """Elements: AX-8."""
     only(with_type(base(), "T2", identity=None), "RR-30")
     only(with_type(base(), "T2", identity="  "), "RR-30")
 
 
 def test_rr31_bi32_field_with_foreign_kind_or_undeclared_value_set():
+    """Elements: AX-8."""
     t1 = base().types[0]
     kind = replace(
         base(),
@@ -121,11 +124,13 @@ def test_rr31_bi32_field_with_foreign_kind_or_undeclared_value_set():
 
 
 def test_rr32_bi33_template_for_undeclared_type():
+    """Elements: AX-8."""
     only(replace(base(), templates={"T7": "t"}), "RR-32")
     only(replace(base(), guidance={"T7": "g"}), "RR-32")
 
 
 def test_rr33_bi34_dangling_type_reference():
+    """Elements: AX-9."""
     t1 = base().types[0]
     ref = FieldDecl("r3", "reference", target="T9", role="far", cardinality="any")
     reasons = only(with_type(base(), "T1", fields=t1.fields + (ref,)), "RR-33")
@@ -133,6 +138,7 @@ def test_rr33_bi34_dangling_type_reference():
 
 
 def test_rr34_bi35_references_without_distinct_roles():
+    """Elements: AX-9."""
     refs = (
         FieldDecl("r1", "reference", target="T2", role="target", cardinality="any"),
         FieldDecl("r2", "reference", target="T2", role="target", cardinality="any"),
@@ -142,6 +148,7 @@ def test_rr34_bi35_references_without_distinct_roles():
 
 
 def test_rr35_bi36_reference_without_cardinality():
+    """Elements: AX-9."""
     refs = (
         FieldDecl("r1", "reference", target="T2", role="a", cardinality=None),
         FieldDecl("r2", "reference", target="T2", role="b", cardinality="several-but-not-all"),
@@ -151,21 +158,25 @@ def test_rr35_bi36_reference_without_cardinality():
 
 
 def test_rr36_bi37_edge_end_outside_the_types():
+    """Elements: AX-10."""
     edges = (EdgeDecl("e1", ends=(("T1", "T9"),)),)
     only(replace(base(), edges=edges, constraints=()), "RR-36")
 
 
 def test_rr37_bi38_edge_type_without_ends():
+    """Elements: AX-10."""
     edges = (EdgeDecl("e1", ends=(("T1", "T2"),)), EdgeDecl("e2", ends=()))
     only(replace(base(), edges=edges), "RR-37")
 
 
 def test_rr38_bi39_opposite_edge_undeclared():
+    """Elements: AX-10."""
     edges = (EdgeDecl("e1", ends=(("T1", "T2"),), opposes="e8"),)
     only(replace(base(), edges=edges), "RR-38")
 
 
 def test_rr39_bi40_scope_used_and_not_declared():
+    """Elements: AX-11."""
     no_dims = replace(base(), dimensions={})
     t1 = replace(no_dims.types[0], scopes=())
     c1 = replace(no_dims.constraints[0], reach=("D1", "m9"))
@@ -179,6 +190,7 @@ def test_rr39_bi40_scope_used_and_not_declared():
 
 
 def test_rr40_bi41_shared_identity_with_a_missing_field():
+    """Elements: AX-11."""
     only(with_type(base(), "T1", shareable=True, identity_fields=("f1", "f9")), "RR-40")
     no_dims = replace(base(), dimensions={})
     t1 = replace(no_dims.types[0], scopes=(), shareable=True, identity_fields=("f1",))
@@ -190,11 +202,13 @@ def test_rr40_bi41_shared_identity_with_a_missing_field():
 
 
 def test_rr41_bi42_constraint_of_unknown_kind():
+    """Elements: AX-12."""
     c = replace(base().constraints[0], kind="sum-equals")
     only(replace(base(), constraints=(c,)), "RR-41")
 
 
 def test_rr42_bi43_constraint_or_rule_with_no_tier():
+    """Elements: AX-12."""
     c = replace(base().constraints[0], tier=None)
     only(replace(base(), constraints=(c,)), "RR-42")
     k = replace(base().completeness[0], tier=None)
@@ -202,6 +216,7 @@ def test_rr42_bi43_constraint_or_rule_with_no_tier():
 
 
 def test_rr43_bi44_constraint_with_no_sense():
+    """Elements: AX-12."""
     c = replace(base().constraints[0], kind="value-in-set", fields=(("T1", "f2"),), sense=None)
     only(replace(base(), constraints=(c,)), "RR-43")
     c = replace(base().constraints[0], sense="medium")
@@ -209,6 +224,7 @@ def test_rr43_bi44_constraint_with_no_sense():
 
 
 def test_rr44_bi45_constraint_on_an_undeclared_name():
+    """Elements: AX-12."""
     c = replace(base().constraints[0], fields=(("T1", "f9"),))
     only(replace(base(), constraints=(c,)), "RR-44")
     c = replace(base().constraints[0], types=("T9",))
@@ -218,16 +234,19 @@ def test_rr44_bi45_constraint_on_an_undeclared_name():
 
 
 def test_rr45_bi46_completeness_rule_on_an_undeclared_type():
+    """Elements: AX-13."""
     k = Completeness("k1", "completeness-coverage", types=("T9", "T1"), tier="t2")
     only(replace(base(), completeness=(k,)), "RR-45")
 
 
 def test_rr46_bi47_completeness_family_outside_the_three():
+    """Elements: AX-13."""
     k = Completeness("k1", "balance", types=("T1",), tier="t2")
     only(replace(base(), completeness=(k,)), "RR-46")
 
 
 def test_rr47_bi48_domain_declares_a_status():
+    """Elements: AX-14."""
     decl = with_type(
         base(), "T1", status_values=("s0", "s1", "s2"), initial_status="s0", status_bearing=True
     )
@@ -236,10 +255,12 @@ def test_rr47_bi48_domain_declares_a_status():
 
 
 def test_rr47_bi49_domain_declares_a_role():
+    """Elements: AX-14."""
     only(replace(base(), roles=("R1",), permissions=(("R1", "edit", "T1"),)), "RR-47")
 
 
 def test_rr47_stage_signature_decider():
+    """Elements: AX-14."""
     for change in ({"stages": ("A",)}, {"signatures": ("sig",)}, {"deciders": ("R1",)}):
         only(replace(base(), **change), "RR-47")
 

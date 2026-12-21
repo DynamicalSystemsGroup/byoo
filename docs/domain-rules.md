@@ -102,7 +102,7 @@ Column "Route" is `shape` for a rule that the shapes of `packages/scat-tools/ont
 
 ## The eight, classified by run (WP5e-U2)
 
-Eight of 31 ids were classed not plain by reading (WP5b: written form 5, configuration or environment 2, registered function 1). WP5e-U2 tried each of their 28 variants as a shape by run (`docs/rule-form/classification.md`, `docs/rule-form/classify.py`); the counts block has the totals. The result: SCAT-FM-SHAPE is a plain shape over today's graph (S); SCAT-OLD-SHAPE, SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT and SCAT-NARRATIVE-PARTS are plain once the loader states the facts L8 to L12 (F); SCAT-FM-PARSE and SCAT-CAP-CONFIG have a variant that is a relay, a plain shape over a loader-verdict fact the loader states (V: L7, `configParse`). None of the eight needs a rule form (the first run classed SCAT-NARRATIVE-PARTS as having no shape; the review corrected that). Each row of the eight carries the class by run; `docs/domain-rules.py` fails if a row differs from the per-rule table of `classification.md`.
+Eight of 31 ids were classed not plain by reading (WP5b: written form 5, configuration or environment 2, registered function 1). WP5e-U2 tried each of their 28 variants as a shape by run (`docs/rule-form/classification.md`, `docs/rule-form/classify.py`); the counts block has the totals. The result: SCAT-FM-SHAPE is a plain shape over today's graph (S); SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT and SCAT-NARRATIVE-PARTS are plain once the loader states the facts L10 to L12 (F); SCAT-FM-PARSE, SCAT-CAP-CONFIG (its invalid-TOML variant) and SCAT-OLD-SHAPE (variants 2 to 5) have a variant that is a relay, a plain shape over a loader-verdict fact the loader states (V: L7, `configParse` of L9, `oldShapeRemnant` of L13). With the shipped SCAT-MODE-CONFIG, the 31 ids are 23 judging over today's graph, 4 judging once the loader states facts and 4 relays (the counts block; the first split of U2 read OLD-SHAPE as plain with facts, 23, 5 and 3, and was corrected by the ACE at 21:47 once L13 made it a relay). None of the eight needs a rule form (the first run classed SCAT-NARRATIVE-PARTS as having no shape; the review corrected that). Each row of the eight carries the class by run; `docs/domain-rules.py` fails if a row differs from the per-rule table of `classification.md`.
 
 ## Engine route (WP5b U4)
 
@@ -216,7 +216,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/ctx.py` | 9 | 8 | the import of the marker (10) |
 | `src/scat_tools/checks/dangling.py` | 4 | 0 | docstrings and a comment (56, 110, 114); the `stub` operation (122) |
 | `src/scat_tools/checks/ends.py` | 6 | 5 | the `stub` operation in a fix (75) |
-| `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (23, 25) |
+| `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (26, 28) |
 | `src/scat_tools/checks/frontmatter.py` | 2 | 2 | - |
 | `src/scat_tools/checks/linkpage.py` | 1 | 1 | - |
 | `src/scat_tools/checks/noedges.py` | 6 | 3 | docstring (1); the stub operation (85); message text (138) |
@@ -224,7 +224,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/run.py` | 8 | 3 | docstrings (5, 6, 89, 90) |
 | `src/scat_tools/checks/statement.py` | 1 | 1 | - |
 | `src/scat_tools/checks/table.py` | 5 | 3 | docstring (3) |
-| `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (84, 101) |
+| `src/scat_tools/checks/text.py` | 3 | 0 | the `stub` operation (85, 103) |
 | `src/scat_tools/checks/vaultwide.py` | 1 | 0 | a configuration choice text (25) |
 | `src/scat_tools/guides/capture.md` | 1 | 0 | guide prose |
 | `src/scat_tools/guides/code.md` | 1 | 0 | guide prose |

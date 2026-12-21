@@ -4,6 +4,7 @@ import difflib
 import re
 import unicodedata
 
+from scat_tools import coupling
 from scat_tools.fix import head_for
 
 RESERVED = frozenset(
@@ -91,7 +92,8 @@ def quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def set_status_cmd(name: str, status: str = "draft") -> str:
+def set_status_cmd(name: str, status: str | None = None) -> str:
+    status = coupling.reopened() if status is None else status
     return (
         f'`scat set-status {name} {status}` (REPL: `scat_tools.set_status("{name}", "{status}")`)'
     )

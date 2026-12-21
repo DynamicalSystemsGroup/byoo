@@ -9,14 +9,18 @@ shown to pass the clean base and to fail the planted one.
 
 Direction one, X_P moves, X_D does not. Over sampled assignments of stage and status to the process state
 (held in an `InMemoryPort`), the base's findings on every domain record are identical to the findings under
-the first assignment (the initial state). The assignments are the initial state, one uniform assignment per
+the first assignment (the initial state). Every constraint engine of the domain side is in the findings: the
+registry's checkers, the completeness families (a coverage rule in each pair) and `conform` over each pair's
+shapes. The assignments are the initial state, one uniform assignment per
 status of the set, and random ones.
 
 Direction two, X_D moves, X_P does not. Over sampled changes to the records (delete a record, blank a
 field, put a value outside its set, dangle a reference, clone a record), every result the process side
 gives over X_P alone is identical to the result with the records unchanged: the stage is valid, each
 record's status is in the set, admissibility of each action at each stage and status, permissions, the
-listed moves and the declared status changes. The domain rules are run on each changed record set first, so
+listed moves and the declared status changes, and the registries and the assembly check called on a subject
+the caller supplies: each guard (`GuardRegistry.run`, and `StatusGate.guard` for each status change), each
+detect reader (`DetectRegistry.evaluate`) and `check_process`. The domain rules are run on each changed record set first, so
 a process check that reads what the domain last saw would show.
 
 Sampling is stdlib `random` with the fixed seed SEED. The report lists every sampled assignment and change.
@@ -36,16 +40,38 @@ from pathlib import Path
 SEED = 20261220
 N_RANDOM_ASSIGNMENTS = 12
 N_RANDOM_CHANGES = 12
+SUBJECTS = (True, False)  # what a caller hands to a guard or a reader: the pairing's own value
 OPS = ("delete", "blank_field", "bad_value", "dangle_reference", "clone_record")
 
 
-def _findings(pair, records) -> list[list]:
-    """The base's findings on `records` with no coupling: the registry's own tiers, no `tier_of`."""
-    from byoo.domain import load_registry, run
+def _graph(pair, records):
+    """The records as a data graph for `byoo.domain.conform`: a node `ns + id` of class `ns + type key`."""
+    from rdflib import RDF, Graph, Literal, URIRef
 
-    registry = load_registry(pair.declarations, pair.domain, tiers=pair.tiers)
+    g = Graph()
+    for r in records:
+        node = URIRef(pair.ns + r.id)
+        g.add((node, RDF.type, URIRef(pair.ns + r.type)))
+        for key, value in r.values.items():
+            g.add((node, URIRef(pair.ns + key), Literal(value)))
+    return g
+
+
+def _findings(pair, records) -> list[list]:
+    """The base's findings on `records` with no coupling: the registry's own tiers, no `tier_of`. Every
+    constraint engine of the domain side is run: the registry's checkers (field, set, reference, identity
+    and the completeness families) and `conform` over the pair's shapes."""
+    from rdflib import Graph
+
+    from byoo.domain import conform, load_registry, run
+
+    registry = load_registry(pair.probe_declarations, pair.domain, tiers=pair.tiers)
     got = run(registry, pair.domain, records)
-    return [[f.rule, f.tier, f.sense, f.record, f.message, f.place] for f in got]
+    out = [[f.rule, f.tier, f.sense, f.record, f.message, f.place] for f in got]
+    shapes = Graph().parse(data=pair.shapes, format="turtle")
+    for f in conform(_graph(pair, records), shapes):
+        out.append([f.rule, f.tier, f.sense, f.record, f.message, f.place])
+    return out
 
 
 def _norm(x) -> str:
@@ -54,7 +80,13 @@ def _norm(x) -> str:
 
 def _results(pair, port) -> dict[str, str]:
     """Every result the process side gives over X_P alone, as a key -> text table."""
-    from byoo.process import Admissibility, Permissions, StageEngine, StatusGate
+    from byoo.process import (
+        Admissibility,
+        Permissions,
+        StageEngine,
+        StatusGate,
+        check_process,
+    )
 
     onto = pair.onto
     scheme = onto.status_schemes[0]
@@ -88,6 +120,17 @@ def _results(pair, port) -> dict[str, str]:
         for b in scheme.values:
             c = gate.change(a, b)
             out[f"change:{a}>{b}"] = "none" if c is None else c.id
+    # The registries and the assembly check, each called on its own as well as through the gate: a subject
+    # handed in by the caller (a pairing's own value, never a record read by the base).
+    for subject in SUBJECTS:
+        for gname in pair.guards.names():
+            out[f"guard-run:{gname}|{subject}"] = _norm(pair.guards.run(gname, subject))
+        for dname in pair.detect.names():
+            out[f"detect:{dname}|{subject}"] = _norm(pair.detect.evaluate(dname, subject))
+        for a in scheme.values:
+            for b in scheme.values:
+                out[f"guard:{a}>{b}|{subject}"] = _norm(gate.guard(a, b, subject))
+    out["check-process"] = _norm(check_process(onto, readers=pair.detect.names()))
     return out
 
 
@@ -186,7 +229,11 @@ def _differs(a, b) -> list[str]:
         return [f"{k}: {str(a.get(k))[:90]} != {str(b.get(k))[:90]}" for k in keys[:3]] + (
             [f"... and {len(keys) - 3} more"] if len(keys) > 3 else []
         )
-    return [] if a == b else [f"{str(a)[:300]} != {str(b)[:300]}"]
+    if a == b:
+        return []
+    only_a = [x for x in a if x not in b]
+    only_b = [x for x in b if x not in a]
+    return [f"only before: {str(only_a)[:150]}; only after: {str(only_b)[:150]}"]
 
 
 def run_probe(pair_name: str) -> dict:
@@ -252,6 +299,19 @@ def run_probe(pair_name: str) -> dict:
         "violations": violations,
         "sensitivity": {
             "baseline findings": len(base_findings),
+            "completeness findings": sum(
+                f[0] in factors_pairs.COVERAGE_RULES for f in base_findings
+            ),
+            "conform findings": sum(f[0] in factors_pairs.CONFORM_RULES for f in base_findings),
+            "guards refuse some subject": any(
+                "passes=False" in v or "Refusal" in v
+                for k, v in _results(pair, _port(pair, p_a)).items()
+                if k.startswith(("guard:", "guard-run:"))
+            ),
+            "detect readers answer both ways": len(
+                {v for k, v in _results(pair, _port(pair, p_a)).items() if k.startswith("detect:")}
+            )
+            > 1,
             "findings differ across changed records": len({json.dumps(f) for f in seen_changed})
             > 1,
             "process results differ across assignments": process_moves,

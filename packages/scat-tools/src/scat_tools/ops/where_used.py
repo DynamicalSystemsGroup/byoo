@@ -8,6 +8,7 @@ hand. A contributor page is never listed. The output notes the layer's cap; a ca
 from dataclasses import dataclass
 from pathlib import Path
 
+from scat_tools import coupling
 from scat_tools.graph import load
 from scat_tools.ops.common import open_vault
 from scat_tools.ops.merge import (
@@ -18,6 +19,7 @@ from scat_tools.ops.merge import (
     resolve_node,
 )
 from scat_tools.ops.result import Result, reports_mode
+from scat_tools.process import instance as process_instance
 
 OP = "where-used"
 
@@ -122,11 +124,12 @@ def where_used(a: str, *, root: str | Path = ".") -> Result:
             "link pages for this node (their `node` field names it): "
             + ", ".join(p.path for p in links)
         )
-    done = [p.name for p in out if p.type == NARRATIVE and p.status == "done"]
+    top, reopen = process_instance.TOP, coupling.reopened()  # as the edge operations read them
+    done = [p.name for p in out if p.type == NARRATIVE and p.status == top]
     if done:
         notes.append(
-            "merge and rename keep done narratives done; to edit a done narrative by hand, set it to draft first: "
-            + ", ".join(done)
+            f"merge and rename keep {top} narratives {top}; to edit a {top} narrative by hand, "
+            f"set it to {reopen} first: " + ", ".join(done)
         )
     cap = vault.config.caps.get(page.type)
     if cap is not None:
