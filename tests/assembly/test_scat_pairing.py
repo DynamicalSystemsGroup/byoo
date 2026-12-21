@@ -19,6 +19,7 @@ from scat_tools.tbox import TBOX
 
 from byoo.assembly import ConcreteTool, assemble, check
 from byoo.assembly.domain import BRIDGE_EXCEPTIONS, Constraint, check_domain
+from byoo.assembly.pair import Ask, GuardDecl
 from byoo.coupling import Coupling, Finding
 from byoo.process import Effect, RefusalKind
 from byoo.process.refusal import Refusal
@@ -46,23 +47,14 @@ def test_scat_pairing_is_made_of_scats_own_parts_and_declares_nothing_of_its_own
     assert {t.key for t in p.domain.types} == set(TBOX.page_types) - {"index"}
 
 
-def test_scat_domain_holds_each_rule_the_domain_contract_has_a_kind_for_and_the_bridge_exception():
-    """Every rule of `rules.ini` of a kind of DC-10 or DC-11, and every rule of the one bridge exception kind
-    (written-form, with its reason), is a constraint or a completeness rule of the declaration. SCAT's rules of
-    the other recorded kinds (configuration, exception) are not declared to assembly: SCAT runs them itself."""
+def test_scat_domain_holds_each_rule_of_the_registry_and_records_the_exceptions_with_their_reasons():
+    """Every rule of `rules.ini` is a constraint or a completeness rule of the declaration; the rules of a kind
+    no domain contract names (recorded exceptions) carry their kind, and the declaration carries the reasons."""
     d = scat.PAIRING.domain
     declared = {c.id for c in d.constraints} | {k.id for k in d.completeness}
-    kept = {
-        r.id
-        for r in REGISTRY.rules.values()
-        if r.kind not in set(REGISTRY.exceptions) - set(BRIDGE_EXCEPTIONS)
-    }
-    assert kept <= declared and {c.id for c in d.constraints if c.kind == "written-form"}
-    assert dict(d.exceptions) == {k: REGISTRY.exceptions[k] for k in BRIDGE_EXCEPTIONS}
-    assert (
-        not {r.id for r in REGISTRY.rules.values() if r.kind in ("configuration", "exception")}
-        & declared
-    )
+    assert {r.id for r in REGISTRY.rules.values()} <= declared
+    exceptions = {r.kind for r in REGISTRY.rules.values() if r.kind in REGISTRY.exceptions}
+    assert exceptions and dict(d.exceptions) == REGISTRY.exceptions
     tiers = {t.name for t in scat.PAIRING.tiers.tiers}
     assert {c.tier for c in d.constraints} | {k.tier for k in d.completeness} <= tiers
 
@@ -89,7 +81,7 @@ def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refus
 
 def test_scat_pairing_the_set_of_exception_kinds_is_closed_and_a_pairing_cannot_extend_it():
     """A kind of no contract is not accepted by recording it with a reason of the pairing's own."""
-    assert BRIDGE_EXCEPTIONS == ("written-form",)
+    assert BRIDGE_EXCEPTIONS == ("written-form", "configuration", "exception")
     d = scat.PAIRING.domain
     wide = replace(
         d,
@@ -110,6 +102,7 @@ def test_scat_pairing_an_excepted_constraint_is_judged_like_any_other_by_check_2
     cases = [
         ({"types": ("nope",)}, "RR-44"),
         ({"fields": (("narrative", "nope"),)}, "RR-44"),
+        ({"edge_types": ("nope",)}, "RR-44"),
         ({"tier": None}, "RR-42"),
         ({"tier": " "}, "RR-42"),
         ({"sense": "firm"}, "RR-43"),
@@ -145,17 +138,82 @@ def test_scat_pairing_an_excepted_constraint_is_judged_like_any_other_by_check_3
     assert "RR-59" in {r.id for r in outcome.reasons}
 
 
+def test_scat_pairing_a_guard_may_ask_for_the_findings_of_an_excepted_rule_and_only_of_a_declared_one():
+    p = scat.PAIRING
+    ask = Ask("findings-of-check", check="SCAT-TABLE-ROW")
+    ok = replace(p, pair=replace(p.pair, guards=(*p.pair.guards, GuardDecl("g-x", asks=(ask,)))))
+    assert check(ok).accepted
+    bad = replace(
+        p,
+        pair=replace(
+            p.pair,
+            guards=(*p.pair.guards, GuardDecl("g-x", asks=(replace(ask, check="SCAT-NOPE"),))),
+        ),
+    )
+    assert {r.id for r in check(bad).reasons} == {"RR-51"}
+
+
+def test_scat_pairing_nothing_of_rules_ini_is_filtered_before_assembly_sees_it():
+    """The bundle holds exactly the rules of `rules.ini`, read here from the file and not from the registry."""
+    from scat_tools.checks.problem import RULES_FILE
+
+    from byoo.domain import parse_declarations
+
+    in_file = set(parse_declarations(RULES_FILE.read_text(encoding="utf-8"))["rules"])
+    d = scat.PAIRING.domain
+    in_bundle = {c.id for c in d.constraints if not c.id.startswith("field:")} | {
+        k.id for k in d.completeness
+    }
+    assert len(in_file) == 31 and in_bundle == in_file
+    assert set(REGISTRY.rules) == in_file and dict(d.exceptions) == REGISTRY.exceptions
+
+
+@pytest.mark.parametrize("rule", sorted(REGISTRY.rules))
+def test_scat_pairing_each_rule_of_rules_ini_is_judged_by_assembly_and_not_taken_on_trust(rule):
+    """Each of the 31 reaches check 2: unrepaired (its kind or family unknown) it is refused, naming it."""
+    d = scat.PAIRING.domain
+    if rule in {k.id for k in d.completeness}:
+        broken = replace(
+            d,
+            completeness=tuple(
+                replace(k, family="nope") if k.id == rule else k for k in d.completeness
+            ),
+        )
+    else:
+        broken = replace(
+            d,
+            constraints=tuple(
+                replace(c, kind="nope") if c.id == rule else c for c in d.constraints
+            ),
+        )
+    got = check_domain(broken)
+    assert got and all(rule in r.where for r in got), [str(r) for r in got]
+
+
+@pytest.mark.parametrize("kind", ["written-form", "configuration", "exception"])
+def test_scat_pairing_an_exception_kind_not_recorded_refuses_exactly_the_rules_of_that_kind(kind):
+    d = scat.PAIRING.domain
+    got = check_domain(replace(d, exceptions={k: v for k, v in d.exceptions.items() if k != kind}))
+    ids = {r.where.rsplit(" ", 1)[-1] for r in got}
+    assert {r.id for r in got} == {"RR-41"}
+    assert ids == {r.id for r in REGISTRY.rules.values() if r.kind == kind} and ids
+
+
 def test_scat_pairing_the_outcome_lists_each_recorded_exception_with_its_reason_and_its_constraints():
     outcome = check(scat.PAIRING)
-    (rec,) = outcome.exceptions
-    assert rec.kind == "written-form" and rec.reason == REGISTRY.exceptions["written-form"]
-    assert (
-        set(rec.used_by) == {r.id for r in REGISTRY.rules.values() if r.kind == "written-form"}
-        and rec.used_by
-    )
+    assert {e.kind for e in outcome.exceptions} == {"written-form", "configuration", "exception"}
     text = str(outcome)
-    assert f"exception recorded: written-form ({rec.reason})" in text
-    assert "SCAT-TABLE-ROW" in text and "used by no constraint" not in text
+    for rec in outcome.exceptions:
+        assert rec.reason == REGISTRY.exceptions[rec.kind]
+        assert rec.used_by and set(rec.used_by) == {
+            r.id for r in REGISTRY.rules.values() if r.kind == rec.kind
+        }
+        assert f"exception recorded: {rec.kind} ({rec.reason})" in text
+    assert (
+        "SCAT-TABLE-ROW" in text
+        and "SCAT-OLD-SHAPE" in text
+        and "used by no constraint" not in text
+    )
 
 
 def test_scat_pairing_states_what_the_loader_keeps_none_of():
