@@ -13,13 +13,13 @@
 
 ## Summary
 
-Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **5 met, 5 met with a note, 0 not met.** The five with a note are **R-1** (the `--full` half is the PM's and is pending), **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (WP5e-F1 edited one file under `src/byoo/`, which R-15's last clause says WP5e does not; the ACE accepted the edit at 03:05, `WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)") and **R-16** (every out-of-table edit is listed with its authority; the ACE accepted them all at 03:05). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
+Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **5 met, 4 met with a note, 1 pending, 0 not met.** The pending one is **R-1**: the fast tier is met; the `--full` result is not shown in the repository and is the PM's to paste (placeholder). The four with a note are **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (the clause "no file under `src/byoo/` changed" is literally violated: WP5e-F1 edited one file there; the ACE accepted the edit at 03:05, `WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)") and **R-16** (every out-of-table edit is listed with its authority; the ACE accepted them all at 03:05). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
 
 The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 4 relays**; every one is a pySHACL shape; 11 are declared as exceptions to the base's constraint kinds, WP5e-F1 mapped 0 of 11, DC-10 is unchanged. Nothing in this table was softened to read better.
 
 | Item | Verdict | One line |
 |---|---|---|
-| R-1 | met with note | `check.sh` (fast) exit 0, pasted; SCAT's tests untouched, collected 5775 = baseline total; `--full` is the PM's (placeholder) |
+| R-1 | fast tier met; `--full`: PM to paste the final merged-tree result (placeholder) | `check.sh` (fast) exit 0, pasted; SCAT's tests untouched, collected 5775 = baseline total; the merged-tree `--full` gates were "run by the PM at merge", logs not in the repository |
 | R-2 | met | `classify.py --check` rc 0; `domain-rules.py` rc 0; docs test 9 passed |
 | R-3 to R-6 | withdrawn (18:15) | no rule form of byoo's own is built; no command |
 | R-7 | **met with note** | the eight: equal as sets and as counts, 8 of 8 rules, whole corpus and probe corpus; the other 23: equal as sets, **one count difference, SCAT-ATTR-LINK (3 against 1 on a probe, 2 against 1 once in the corpus), listed and not a failure by the scope's own sentence** |
@@ -28,9 +28,9 @@ The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 
 | R-10 to R-12 | moved to WP5c (R-28 to R-30) | no command |
 | R-13 | withdrawn (18:15) | `check_vocabulary.py` is in `check.sh` and passed there |
 | R-14 | met with note | circularity inventory, adapter scan, replay over all 31; the shared readers are accepted by the ACE (19:16), and the OLD-SHAPE relay is not independent evidence |
-| R-15 | met with note | SCAT's runtime and storage: no line changed by any WP5e merge; **but** WP5e-F1 edited `src/byoo/assembly/domain.py` (16 lines, no logic); **accepted by the ACE, 03:05** |
+| R-15 | met with note | **the clause "no file under `src/byoo/` changed" is literally violated by the accepted F1 edit**; otherwise SCAT's runtime and storage: no line changed by any WP5e merge; WP5e-F1 edited `src/byoo/assembly/domain.py` (16 lines, no logic); **accepted by the ACE, 03:05** |
 | R-16 | met with note | tables read against the diffs; out-of-table edits listed below with their authority |
-| R-17 | met | one command; WP5e's tests add 47 s to the fast tier (189 passed, 76 skipped), none over 9 s |
+| R-17 | met | one command; these five test files take 47 s in the fast tier (189 passed, 76 skipped), none over 9 s; WP5e's increment alone is not measured |
 | R-18 | met | `-k no_oracle_input` 7 passed fast; the whole-corpus stub test with `BYOO_FULL=1`: see R-18 |
 
 | Goal | Verdict | Rests on |
@@ -40,7 +40,7 @@ The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 
 | G3 the eight stated and proven | met with note | R-7, R-8 (the note is the ATTR-LINK difference among the other 23, which G3 does not name) |
 | G4 the differential checked against a loader that is not its oracle | met with note | R-9, R-14, R-18 |
 | G5 | moved to WP5c (G9) | |
-| G6 behaviour preserved | met with note | R-1 (`--full` pending) |
+| G6 behaviour preserved | fast tier met; `--full` pending | R-1 |
 
 ## A known difference: SCAT-ATTR-LINK gives 3 findings where the shape gives 1
 
@@ -193,7 +193,7 @@ $ (cd packages/scat-tools && uv run --frozen --package scat-tools pytest --colle
 
 5775 equals `Total:` of `baselines/scat-tools.md` today (`Passed: 5749`, `Skipped: 26`, `Total: 5775`). No SCAT test is deleted, changed or turned into a skip by WP5e: the output of the loop under R-15 is empty for `packages/scat-tools/tests` at each of the five merges. No file under `packages/scat-tools/src/scat_tools/` is added (R-1's baseline clause is not triggered; see "Baseline"). Every changed SCAT test: **none**.
 
-**Status: met with note.** The fast tier is green and the SCAT side is untouched, shown by command. The `--full` result is the PM's and is pending (the placeholder).
+**Status: fast tier met; `--full`: PM to paste the final merged-tree result (placeholder).** The fast tier is green and the SCAT side is untouched, shown by command. The requirement's named check, `check.sh --full` exiting 0 after every unit, is not shown anywhere in the repository: the merged-tree gates were "run by the PM at merge", and their logs are not in the repository.
 
 ### R-2: classification by run (mission R-12)
 
@@ -341,13 +341,14 @@ $ BYOO_FULL=1 uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs t
 
 The fast tier runs 11 of the 16 (the static scans, the stub tests over the quick probes, and the quick replay over a subset of the probe corpus with all 31 rules in it: `test_quick_the_replay_covers_all_31_rules_and_the_tables_are_empty`, `test_quick_the_three_sides_are_equal_for_every_rule_and_the_eight_fire`, `test_quick_a_fact_l7_to_l13_missing_from_the_real_loader_is_classified_and_not_passed`); the 5 `--full`-only tests are the replay of the whole corpus (2787 calls: the 2677 of SCAT's suite and the 110 of the probe corpus), that every mismatch is classified and listed, that the replay proves something (every one of the 31 rules fires), that the adapter answers the oracle where the stand-in does, a missing loader fact classified and not passed, and the whole-corpus stub test (R-18). **The writer ran all 16 with `BYOO_FULL=1` on this one file on its own (above): that is not `scripts/check.sh --full`.** `circularity.md` section 4 states the replay's result: for each of the 31 rules the oracle, the shapes over the stand-in's graph and the shapes over the adapter's graph find the same, the adapter's graph is triple for triple the stand-in's (0 graphs differ), the two expected tables are empty. The writer read that text and ran the test that asserts it; the numbers in that section (2787 calls, 1753 vaults, 3125, 285 and 94 findings) are the file's, not re-derived here.
 
-**The U6b file-read allowance (`WP5e-decisions.md`, Sun 20 Dec 23:30 and the row dated "Mon 21 Dec 23:33", both accepted "with conditions"), each condition and the evidence that it holds:**
+**The U6b file-read allowance (`WP5e-decisions.md`, Sun 20 Dec 23:30 and the row dated "Mon 21 Dec 23:33", both accepted "with conditions"), the four conditions, quoted from the Sun 20 Dec 23:30 row ("Accepted, with conditions"), each with the evidence that it holds, and then the acceptance that is not a condition:**
 
 1. *"Everything stays in `vault_files(root)`: no check logic, no finding; the scan pins that."* `tests/domain/scat_vault_adapter.py:261`, `def vault_files(root)`: it takes only the root, lists the folder (two levels, hidden names left out) and reads the bytes of `scat.toml`. No other function of the adapter names a file-reading call: `test_no_oracle_input_static_scan_of_the_adapter_and_the_input_builders` (asserts `not file_reads(adapter)` outside `vault_files`), `test_no_oracle_input_the_adapter_reads_files_in_one_function_of_the_root_only` (the parameters are `["root"]`, and no oracle use inside the reader) and `test_no_oracle_input_the_scan_of_file_reads_finds_what_it_is_to_find` (planted reads outside the function are found). All three are in the 7 passed above.
-2. *"A SCAT loading-layer function is used wherever one already exposes the fact: check SCAT's config loader for top-level keys and cap entries before reading `scat.toml`, and name what was checked."* `circularity.md` section 3, "What was looked at in SCAT's loading layer before any file was read (ACE condition)", names for each of L8, L9 and L13 what `read_vault` (`Vault.pages`, `Vault.non_pages`, `VaultConfig` with `problem`, `detail`, `caps`, `caps_bad`, `attribution`, `templates_folder`, `statements_only`), `read_mode`, `read_statements_only` and `ops.migrate._inspect` expose, and what each lacks. L9's verdict (does the file parse) is taken from `config.problem` and not read again.
+2. *"Where a SCAT loading-layer function already exposes a fact, use it instead of reading the file: check SCAT's config loader for top-level keys and cap entries before reading `scat.toml`, and name what was checked."* `circularity.md` section 3, "What was looked at in SCAT's loading layer before any file was read (ACE condition)", names for each of L8, L9 and L13 what `read_vault` (`Vault.pages`, `Vault.non_pages`, `VaultConfig` with `problem`, `detail`, `caps`, `caps_bad`, `attribution`, `templates_folder`, `statements_only`), `read_mode`, `read_statements_only` and `ops.migrate._inspect` expose, and what each lacks. L9's verdict (does the file parse) is taken from `config.problem` and not read again.
 3. *"TOML is parsed with the library SCAT uses (`tomllib`), so types cannot drift."* `scat_vault_adapter.py:30` `import tomllib`, and the two parses at `:309` and `:335` are `tomllib.loads`. No other TOML library is imported (the import list above).
 4. *"`circularity.md` states the boundary: SCAT's loading layer plus `vault_files` for the listed facts L8, L9 and L13, never the check layer."* `circularity.md` section 3, "**The boundary.** The adapter's boundary is SCAT's loading layer plus `vault_files` for the listed facts L8, L9 and L13, never the check layer."
-5. *"L13's words from `scat_tools.ops.migrate` accepted."* `scat_vault_adapter.py:38`: `from scat_tools.ops.migrate import INDEX, OLD, OLD_CAP_KEY`; the adapter writes no old word (the sentence in its docstring and `circularity.md` "Where L13's words come from"). The probe vaults that need the old words on disk are in the gzipped `loader_fact_probes.json.gz`, which the guards cannot read, and their words come from the SCAT constants.
+
+**Accepted in the same row (an acceptance, not a condition):** *"L13's words from `scat_tools.ops.migrate` are accepted."* `scat_vault_adapter.py:38`: `from scat_tools.ops.migrate import INDEX, OLD, OLD_CAP_KEY`; the adapter writes no old word (the sentence in its docstring and `circularity.md` "Where L13's words come from"). The probe vaults that need the old words on disk are in the gzipped `loader_fact_probes.json.gz`, which the guards cannot read, and their words come from the SCAT constants.
 
 The facts L8, L9 and L13 are not shared with the oracle, so the differential checks them independently (the ACE's reason): the replay compares the adapter's graph with the stand-in's triple for triple (0 graphs differ), and the stand-in reads them from `vault.root` and the pages by its own code.
 
@@ -356,6 +357,8 @@ The facts L8, L9 and L13 are not shared with the oracle, so the differential che
 **Status: met with note** (the shared readers; the OLD-SHAPE relay).
 
 ### R-15: storage and SCAT's runtime are untouched
+
+**Note, first: R-15's clause "no file under `src/byoo/` is changed by WP5e" is literally violated by the F1 edit of `src/byoo/assembly/domain.py`, which the ACE accepted (03:05).** The rest of the requirement holds, as the commands below show.
 
 ```
 $ for m in a847bb33 872ff5ec fa928829 b6cfd8eb 709f51db; do git diff --stat $m^1 $m -- packages/scat-tools/src packages/scat-tools/tests packages/scat-tools/ontology/scat.ttl src/byoo/domain src/byoo/process pyproject.toml uv.lock scripts .github baselines glossary.yaml work-packages/board.md work-packages/INDEX.md work-packages/driver-log.md; done
@@ -367,11 +370,11 @@ src/byoo/assembly/domain.py                            (F1 only)
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/test_no_storage.py      (in the 8 passed above)
 ```
 
-Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tbox.py`, `ops/`, `checks/**` (`rules.ini` included) or `packages/scat-tools/tests` changed; the one SCAT-side file is `ontology/rules.shacl` (U5: 235 lines added, one removed and re-added: the last line of the prefix declarations, to add the `xsd` prefix; the added `conform:rule` lines are of the eight only). `src/byoo/domain/` and `src/byoo/process/` are unchanged, and `test_no_storage.py` passes. **One departure from the requirement's last clause ("no file under `src/byoo/` is changed by WP5e"): WP5e-F1 edited `src/byoo/assembly/domain.py`** (9 lines added, 7 removed: a module docstring, the comment above `BRIDGE_EXCEPTIONS`, and the text of two reasons check 2 prints, "exceptions only for the kinds of the declared exceptions (...)" and "a kind of the declared exceptions (...)"; no logic and no name changed; `BRIDGE_EXCEPTIONS` keeps its name). Authority: the ACE's call of 01:39 says "the contract's open point 1 and the RR-41 row say so", which covers the two contract files; it does not name this source file, and the scope's list of files never edited names `src/byoo/**`. **The ACE accepted the edit** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": "it carries the ACE's rename to 'declared exceptions'. R-15 is met with that note"). `tests/assembly/test_bridge_mapping.py` (27 passed) is the test of the mapping table. **Status: met with note.**
+Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tbox.py`, `ops/`, `checks/**` (`rules.ini` included) or `packages/scat-tools/tests` changed; the one SCAT-side file is `ontology/rules.shacl` (U5: 235 lines added, one removed and re-added: the last line of the prefix declarations, to add the `xsd` prefix; the added `conform:rule` lines are of the eight only). `src/byoo/domain/` and `src/byoo/process/` are unchanged, and `test_no_storage.py` passes. **The clause "no file under `src/byoo/` is changed by WP5e" is literally violated by the accepted F1 edit: WP5e-F1 edited `src/byoo/assembly/domain.py`** (9 lines added, 7 removed: a module docstring, the comment above `BRIDGE_EXCEPTIONS`, and the text of two reasons check 2 prints, "exceptions only for the kinds of the declared exceptions (...)" and "a kind of the declared exceptions (...)"; no logic and no name changed; `BRIDGE_EXCEPTIONS` keeps its name). Authority: the ACE's call of 01:39 says "the contract's open point 1 and the RR-41 row say so", which covers the two contract files; it does not name this source file, and the scope's list of files never edited names `src/byoo/**`. **The ACE accepted the edit** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": "it carries the ACE's rename to 'declared exceptions'. R-15 is met with that note"). `tests/assembly/test_bridge_mapping.py` (27 passed) is the test of the mapping table. **Status: met with note.**
 
 ### R-16: the blast radius
 
-`git diff --name-only <first parent> <merge>` for each merge, unioned (37 paths), against the table of the scope. In the table:
+`git diff --name-only <first parent> <merge>` for each merge, unioned (36 paths), against the table of the scope. In the table:
 
 | Path of the scope's table | Edited by | Region held? |
 |---|---|---|
@@ -396,7 +399,7 @@ Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tb
 | `src/byoo/assembly/domain.py` | F1 | docstring, comment, two reason strings | **none recorded for the file** (R-15) |
 | `tests/assembly/test_bridge_mapping.py` | F1 | new, 183 lines, 27 tests | `WP5c-decisions.md` 00:17 and 00:50 (the ACE orders the mapping); no row names the file |
 
-**The ACE accepted all the out-of-table edits listed in this table** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": F1's two contracts, `domain.py` and `test_bridge_mapping.py`; U5's probe corpus; the four `domain-rules.md` hunks). F1 as a whole is outside the scope's unit table (U2, U5, U6, U8). Its authority is the ACE's orders in `WP5c-decisions.md` (00:17, 00:30 and 00:50 rows: "WP5e-F1 maps each of these 11") and its decision in `WP5e-decisions.md` (01:39). **Status: met with note.**
+**The ACE accepted all the out-of-table edits listed in this table** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": F1's two contracts, `domain.py` and `test_bridge_mapping.py`; U5's probe corpus; the four `domain-rules.md` hunks). F1 as a whole is outside the scope's unit table (U2, U5, U6, U8). Its authority is the ACE's orders (`WP5c-decisions.md`, 00:17 row: "WP5e-F1 maps each of the 14 bridged rules to a DC-10/DC-11 kind where one fits"; 00:30 row: "WP5e-F1 maps these 11 (not 14)"; 00:50 row: "WP5e-F1 widens to all three bridge kinds: it maps each of the 14 bridged rules to a DC-10 or DC-11 kind where one fits") and its decision in `WP5e-decisions.md` (01:39). **Status: met with note.**
 
 ### R-17: the package's checks run from the one command
 
@@ -412,7 +415,7 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/domain/test
 189 passed, 76 skipped in 47.42s
 ```
 
-WP5e's test files add **47 s to the fast tier** on this loaded machine (189 passed, 76 skipped; the 76 are the 71 + 5 of the `--full` tier); the slowest single test is 8.5 s, under the 20 s rule. The `--full` tier adds the whole-corpus replays: `test_differential.py` 394.7 s and `test_real_loader.py` (R-14) on this machine. No new step in `check.sh`. Needs found outside these goals (R-17's amendments): none raised as amendments; the items in "What was left" are listed, not built. **Status: met.**
+These five test files (the three WP5e files, `test_adapter_isolated.py` and F1's `test_bridge_mapping.py`) take **47 s in the fast tier** on this loaded machine (the run pasted above; a rerun after the edits of this commit gave `189 passed, 76 skipped in 36.97s`); this is their run time and not WP5e's increment over `dev` at the start of the package, which the writer did not measure (189 passed, 76 skipped; the 76 are the 71 + 5 of the `--full` tier); the slowest single test is 8.5 s, under the 20 s rule. The `--full` tier adds the whole-corpus replays: `test_differential.py` 394.7 s and `test_real_loader.py` (R-14) on this machine. No new step in `check.sh`. Needs found outside these goals (R-17's amendments): none raised as amendments; the items in "What was left" are listed, not built. **Status: met.**
 
 ### R-18: the differential does not call SCAT's check context to build its input
 
@@ -543,7 +546,7 @@ One block is appended to `glossary.yaml` (the header comment "WP5e: terms the do
 
 | Item | Verdict | Evidence |
 |---|---|---|
-| R-1, R-2, R-7 to R-9 and R-14 to R-18 met, each with its check run and the output kept | met with notes | five met, five met with a note; none not met |
+| R-1, R-2, R-7 to R-9 and R-14 to R-18 met, each with its check run and the output kept | met with notes; R-1 pending | five met, four met with a note, R-1 fast tier met and `--full` the PM's; none not met |
 | All of the eight shapes proved equal (R-7, R-8) or listed; the TS-1 position stated with the real counts | met | 8 of 8 equal as sets and counts; 23, 4 and 4 (the scope's own "23, 5 and 3" is the superseded U2 split) |
 | The loader-facts contract (L1 to L12; L13 added) is stated in `loader-facts.md` and tested against the stand-in and the adapter (R-9) | met | 111 passed |
 | Every changed SCAT test listed; none expected | met | none changed |
@@ -605,4 +608,4 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records
 
 ## Recommendation
 
-The writer's reading: R-2, R-8, R-9, R-17 and R-18 are met with run evidence; **R-1, R-7, R-14, R-15 and R-16 are met with a note stated at each row**, and none is not met. The ACE's calls this package leaves open: (1) SCAT-ATTR-LINK's count difference (accept as listed, or decide before any switch of SCAT's runtime); (2) the `src/byoo/assembly/domain.py` edit by F1 against R-15's last clause; (3) the stale records listed under "What was left"; (4) FM-SHAPE's declared `types` for the tidiness pass; (5) the two open questions of the declared exceptions. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
+The writer's reading: R-2, R-8, R-9, R-17 and R-18 are met with run evidence; **R-7, R-14, R-15 and R-16 are met with a note stated at each row**, **R-1's fast tier is met and its `--full` result is the PM's to paste**, and none is not met. The ACE's calls this package leaves open: (1) SCAT-ATTR-LINK's count difference (accept as listed, or decide before any switch of SCAT's runtime); (2) the `src/byoo/assembly/domain.py` edit by F1 against R-15's last clause; (3) the stale records listed under "What was left"; (4) FM-SHAPE's declared `types` for the tidiness pass; (5) the two open questions of the declared exceptions. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
