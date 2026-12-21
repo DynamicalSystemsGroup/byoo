@@ -1,0 +1,164 @@
+"""The trial port (IF-5) and the in-memory port, the reference implementation every test runs on.
+
+What the step needs of whatever holds state, and no more: read the state as a trial copy it may change
+freely; say whether the state is still the one a trial was made on (`version`); replace the state with a
+trial copy whole or not at all, appending in the same act the process records that land and the one
+trajectory record; read the trajectory and the process records back. Process records and trajectory
+records are appended and never edited: the in-memory port hands out frozen values in tuples and has no call
+that changes one.
+
+The in-memory form of a state is plain data: a stage (a string, empty for a stageless process) and records,
+a mapping of a record name to a dict with at least `type`; a status-bearing record holds its status under
+`status`. That is this port's convention, not a rule of any process.
+"""
+
+from __future__ import annotations
+
+import copy as _copy
+import hashlib
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any, Protocol, runtime_checkable
+
+from byoo.step.judge import Finding
+
+
+@dataclass
+class TrialCopy:
+    """A copy of the state an operation may change in place: the stage and the records."""
+
+    stage: str
+    records: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def status_of(self, name: str) -> Any:
+        """The status of a record of the copy, or None when it has none or does not exist."""
+        rec = self.records.get(name)
+        return None if rec is None else rec.get("status")
+
+
+@dataclass(frozen=True)
+class ProcessRecord:
+    """An attachment that landed in X_P (PC-32), appended and never edited.
+
+    `name` and `content` are the attachment's; `action` is the action it landed with; `actor`, `role` and
+    `at` say who supplied it and when. `attests` marks a signature (PC-26), and `over` says what it attests;
+    `guidance_version` is PC-27's optional reference.
+    """
+
+    name: str
+    content: Any
+    action: str
+    actor: str | None
+    role: str | None
+    at: str
+    attests: bool = False
+    over: str = ""
+    guidance_version: str | None = None
+
+
+@dataclass(frozen=True)
+class TrajectoryEntry:
+    """One landed action (MX-9): the action, the acting identity and role, whether the decider was
+    `enforced` or only `claimed` (None for an action that has no decider), the time, the names of the
+    attachments that landed and the findings of the state it made."""
+
+    action: str
+    actor: str | None
+    role: str | None
+    decider: str | None
+    at: str
+    attachments: tuple[str, ...] = ()
+    findings: tuple[Finding, ...] = ()
+
+
+@runtime_checkable
+class TrialPort(Protocol):
+    """IF-5's operations, as the step uses them."""
+
+    def copy(self) -> TrialCopy:
+        """A trial copy of the current state; changing it changes nothing held."""
+        ...
+
+    def version(self) -> str:
+        """A value that changes whenever the state does."""
+        ...
+
+    def replace(
+        self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
+    ) -> None:
+        """Make `copy` the state and append `records` and `entry`, whole or not at all: on any failure the
+        state, X_P and the trajectory are left as they were and the failure is raised."""
+        ...
+
+    def trajectory(self) -> tuple[TrajectoryEntry, ...]: ...
+
+    def process_records(self) -> tuple[ProcessRecord, ...]: ...
+
+
+def state_version(stage: str, records: Mapping[str, Any]) -> str:
+    blob = json.dumps([stage, records], sort_keys=True, default=repr)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+class InMemoryTrialPort:
+    """A state held in plain Python values: `stage` and `records` (name -> dict), read and written in place.
+
+    `write_record` and `remove_record` are the single writes a replacement is made of, so that a test can
+    make one of them fail; a replacement that fails part way is undone.
+    """
+
+    def __init__(self, stage: str = "", records: dict[str, dict[str, Any]] | None = None):
+        self.stage = stage
+        self.records: dict[str, dict[str, Any]] = {} if records is None else records
+        self._trajectory: list[TrajectoryEntry] = []
+        self._process: list[ProcessRecord] = []
+
+    # reads
+    def copy(self) -> TrialCopy:
+        return TrialCopy(self.stage, _copy.deepcopy(self.records))
+
+    def version(self) -> str:
+        return state_version(self.stage, self.records)
+
+    def trajectory(self) -> tuple[TrajectoryEntry, ...]:
+        return tuple(self._trajectory)
+
+    def process_records(self) -> tuple[ProcessRecord, ...]:
+        return tuple(self._process)
+
+    # the single writes
+    def write_record(self, name: str, record: dict[str, Any]) -> None:
+        self.records[name] = _copy.deepcopy(record)
+
+    def remove_record(self, name: str) -> None:
+        del self.records[name]
+
+    # the replacement
+    def replace(
+        self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
+    ) -> None:
+        stage, held = self.stage, _copy.deepcopy(self.records)
+        process, trajectory = len(self._process), len(self._trajectory)
+        try:
+            self._apply_state(copy)
+            self._append(records, entry)
+        except BaseException:
+            self.stage = stage
+            self.records.clear()
+            self.records.update(held)
+            del self._process[process:]
+            del self._trajectory[trajectory:]
+            raise
+
+    def _apply_state(self, copy: TrialCopy) -> None:
+        for name in sorted(set(self.records) - set(copy.records)):
+            self.remove_record(name)
+        for name, record in copy.records.items():
+            if self.records.get(name) != record:
+                self.write_record(name, record)
+        self.stage = copy.stage
+
+    def _append(self, records: Sequence[ProcessRecord], entry: TrajectoryEntry) -> None:
+        self._process.extend(records)
+        self._trajectory.append(entry)

@@ -1,0 +1,447 @@
+"""The step (MX-1 to MX-5, MX-9): resolve, admit, trial, judge; then stop with a trial, or land.
+
+`Step.trial(request)` runs a proposed action without applying it (plan mode, PC-30) and returns a `Trial`:
+the changes, the touched set, the findings the proposed state would have and the required attachments not
+yet supplied (listed as information: attachments are checked when an action lands). It changes nothing and
+appends nothing. A trial of an action that would be refused returns that refusal.
+
+`Step.land(request, trial=None)` makes the trial copy the state, whole or not at all (PC-31). Passing a trial
+marks the landing as the second act on it (PC-30). The order of its checks, the first refusal winning:
+
+0. resolve and admit, as for a trial (admissibility, actor, permission, the move's decider, the guard);
+1. for an action whose default is a trial, that this is a person's act on a trial of this same request,
+   else `PLAN_WITHOUT_PERSON` (landing one with no trial is refused even when a person does it);
+2. the declaration: the attachments (`check_attachments`: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON`
+   for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
+   signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
+   trial copy is computed on the state as it now is, for this);
+3. that the state is unchanged since the trial, when one is given (a changed state is refused with cause
+   `state-changed`, never overwritten);
+4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
+
+then it applies everything at once through the port: the state, the attachments that land (X_P) and one
+trajectory record.
+
+A stageless process (no stages declared) is asked about no stage, and its admissibility entries are
+unconditional. A request names the record it acts on in `params["record"]` (whose status admissibility and
+permissions read) and the stage or status it moves to in `params["to"]`; every parameter is handed to the
+operation. The base requires no attachment of its own; the actor travels in the request's own field.
+"""
+
+from __future__ import annotations
+
+import copy as _copy
+import json
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+from byoo.process import (
+    Admissibility,
+    Effect,
+    GuardRegistry,
+    Permissions,
+    ProcessOntology,
+    Refusal,
+    RefusalKind,
+    RoleKind,
+    StageEngine,
+    StatusGate,
+    check_attachments,
+    check_trial_supported,
+    check_writes,
+    pending_attachments,
+)
+from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
+from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
+
+Operation = Callable[[TrialCopy, Mapping[str, Any]], Any]
+
+STATE_CHANGED = "state-changed"
+NOT_THIS_TRIAL = "not-a-trial-of-this-request"
+NO_TRIAL = "no-trial"
+NOT_A_PERSON = "not-a-person"
+
+
+@dataclass(frozen=True)
+class Request:
+    """A proposed action: what, by whom (the acting identity and its role), with which attachments (name to
+    content; the actor is not one of them) and with which parameters for its operation. `guidance_version`
+    is PC-27's optional reference, carried by the signatures that land with it."""
+
+    action: str
+    actor: str | None = None
+    role: str | None = None
+    attachments: Mapping[str, Any] = field(default_factory=dict)
+    params: Mapping[str, Any] = field(default_factory=dict)
+    guidance_version: str | None = None
+
+
+@dataclass(frozen=True)
+class GuardSubject:
+    """What a guard is handed: the record, the status it moves to, and the records of the state."""
+
+    record: str | None
+    to: Any
+    records: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class Trial:
+    """The result of running an action without applying it (PC-30's review artefact).
+
+    `changes` maps each touched record to (before, after), None for absent; `stage` is (before, after);
+    `written` the record types changed; `findings` those of the trial copy (hard findings already present
+    among them); `pending_attachments` the required attachments not yet supplied; `version` the state's
+    version the trial was made on.
+    """
+
+    action: str
+    params: Mapping[str, Any]
+    touched: frozenset[str]
+    changes: Mapping[str, tuple[Any, Any]]
+    stage: tuple[str, str]
+    written: frozenset[str]
+    findings: tuple[Finding, ...]
+    pending_attachments: tuple[str, ...]
+    version: str
+
+
+@dataclass(frozen=True)
+class Landing:
+    """A landed action: the touched set, the trajectory record appended and the process records that landed."""
+
+    action: str
+    touched: frozenset[str]
+    entry: TrajectoryEntry
+    process_records: tuple[ProcessRecord, ...]
+
+    @property
+    def findings(self) -> tuple[Finding, ...]:
+        return self.entry.findings
+
+
+@dataclass(frozen=True)
+class _Admitted:
+    decider: str | None  # "enforced", "claimed" or None
+
+
+@dataclass(frozen=True)
+class _Run:
+    copy: TrialCopy
+    touched: frozenset[str]
+    changes: Mapping[str, tuple[Any, Any]]
+    written: frozenset[str]
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC).replace(microsecond=0)
+
+
+class _CopyPort:
+    """The stage engine's view of a trial copy: it reads the stage and never writes it."""
+
+    def __init__(self, copy: TrialCopy, role: str | None):
+        self._copy, self._role = copy, role
+
+    def read_stage(self) -> str:
+        return self._copy.stage
+
+    def write_stage(self, stage: str) -> None:  # pragma: no cover (the step never moves through it)
+        raise RuntimeError("the step moves a stage through the operation, on the trial copy")
+
+    def read_status(self, record: str) -> Any:
+        return self._copy.status_of(record)
+
+    def records_of(self, record_type: str) -> tuple[str, ...]:
+        return tuple(n for n, r in self._copy.records.items() if r.get("type") == record_type)
+
+    def acting_role(self) -> str:
+        return self._role or ""
+
+
+class Step:
+    """The base's step over one process ontology and one trial port.
+
+    `operations` maps an action name to the domain side's operation, `op(trial_copy, params)`, which changes
+    the copy in place (an action that only reads needs none). `guards` holds the guard functions a status
+    change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
+    `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded.
+    """
+
+    def __init__(
+        self,
+        ontology: ProcessOntology,
+        port: TrialPort,
+        operations: Mapping[str, Operation] | None = None,
+        guards: GuardRegistry | None = None,
+        enforce_deciders: bool = False,
+        *,
+        judge: Judge | None = None,
+        clock: Callable[[], datetime] | None = None,
+    ):
+        self.ontology = ontology
+        self.port = port
+        self.operations = dict(operations or {})
+        self.guards = guards
+        self.enforce_deciders = enforce_deciders
+        self.judge = judge
+        self.clock = clock or _utc_now
+        self._admissibility = Admissibility(ontology)
+        self._permissions = Permissions(ontology)
+        self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
+        self._kinds = {r.name: r.kind for r in ontology.roles}
+
+    # ---- reads
+
+    def trajectory(self) -> tuple[TrajectoryEntry, ...]:
+        return self.port.trajectory()
+
+    def process_records(self) -> tuple[ProcessRecord, ...]:
+        return self.port.process_records()
+
+    # ---- the two acts
+
+    def trial(self, request: Request) -> Trial | Refusal:
+        """Run `request` without applying it; nothing is changed or appended."""
+        version = self.port.version()
+        before = self.port.copy()
+        admitted = self._admit(request, before)
+        if isinstance(admitted, Refusal):
+            return admitted
+        refusal = check_trial_supported(self.ontology, request.action)
+        if refusal is not None:
+            return refusal
+        run = self._run(request, before)
+        refusal = check_writes(self.ontology, request.action, run.written)
+        if refusal is not None:
+            return refusal
+        judgement = self._judge(before, run.copy)
+        refusal = refuse_outside(request.action, judgement)
+        if refusal is not None:
+            return refusal
+        act = self.ontology.action(request.action)
+        return Trial(
+            action=request.action,
+            params=dict(request.params),
+            touched=run.touched,
+            changes=run.changes,
+            stage=(before.stage, run.copy.stage),
+            written=run.written,
+            findings=judgement.after,
+            pending_attachments=pending_attachments(act, request.attachments),
+            version=version,
+        )
+
+    def land(self, request: Request, trial: Trial | None = None) -> Landing | Refusal:
+        """Apply `request` whole, or refuse it; `trial` is the trial this landing is the second act on."""
+        version = self.port.version()
+        before = self.port.copy()
+        admitted = self._admit(request, before)
+        if isinstance(admitted, Refusal):
+            return admitted
+        act = self.ontology.action(request.action)
+        refusal = self._second_act(request, trial, act.trial_default)
+        if refusal is not None:
+            return refusal
+        run = self._run(request, before)
+        refusal = self._declaration(request, run)
+        if refusal is not None:
+            return refusal
+        if trial is not None and trial.version != version:
+            return Refusal(
+                RefusalKind.PLAN_WITHOUT_PERSON,
+                found=f"the state changed after the trial of `{request.action}` was made",
+                where=f"action `{request.action}`",
+                required="a trial made on the state as it now is, and the second act on that trial",
+                cause=STATE_CHANGED,
+            )
+        judgement = self._judge(before, run.copy)
+        refusal = refuse_outside(request.action, judgement)
+        if refusal is not None:
+            return refusal
+        at = self.clock().astimezone(UTC).replace(microsecond=0).isoformat()
+        landed = self._landed(request, act, at)
+        entry = TrajectoryEntry(
+            action=request.action,
+            actor=request.actor,
+            role=request.role,
+            decider=admitted.decider,
+            at=at,
+            attachments=tuple(r.name for r in landed),
+            findings=judgement.after,
+        )
+        self.port.replace(run.copy, landed, entry)
+        return Landing(request.action, run.touched, entry, landed)
+
+    # ---- the checks
+
+    def _admit(self, request: Request, state: TrialCopy) -> _Admitted | Refusal:
+        """Resolve and admit: admissibility, the actor, permissions, a move's decider and guard."""
+        name = request.action
+        declared = {a.name for a in self.ontology.actions}
+        if name not in declared:
+            got = self._admissibility.check(name)
+            if isinstance(got, Refusal):
+                return got
+            raise LookupError(f"action {name!r} is always admissible and not declared")
+        act = self.ontology.action(name)
+        if act.effect is not Effect.READ and name not in self.operations:
+            raise LookupError(f"no operation is given for action {name!r}")
+        params = request.params
+        record = params.get("record")
+        stage = state.stage if self.ontology.stages else None
+        status = state.status_of(record) if isinstance(record, str) else None
+        got = self._admissibility.check(name, stage=stage, status=status)
+        if isinstance(got, Refusal):
+            return got
+        refusal = self._permissions.require_actor(name, request.actor)
+        if refusal is not None:
+            return refusal
+        role = request.role or ""
+        if act.effect is Effect.STATUS:
+            if not isinstance(record, str) or "to" not in params:
+                raise ValueError(f"a status change `{name}` needs params `record` and `to`")
+            subject = GuardSubject(record, params["to"], _frozen(state.records))
+            decided = self._gate.decide(
+                name, status, params["to"], role=role, subject=subject, stage=stage
+            )
+            if isinstance(decided, Refusal):
+                return decided
+            return _Admitted(self._decider())
+        allowed = self._permissions.check(role, name, stage=stage, status=status)
+        if isinstance(allowed, Refusal):
+            return allowed
+        if act.effect is Effect.STAGE:
+            if "to" not in params:
+                raise ValueError(f"a stage move `{name}` needs the param `to`")
+            engine = StageEngine(
+                self.ontology,
+                _CopyPort(state, request.role),
+                enforce_deciders=self.enforce_deciders,
+            )
+            move = engine.resolve_move(params["to"])
+            if isinstance(move, Refusal):
+                return move
+            refusal = engine.check_decider(move.transition, role)
+            if refusal is not None:
+                return refusal
+            return _Admitted(self._decider())
+        return _Admitted(None)
+
+    def _decider(self) -> str:
+        return "enforced" if self.enforce_deciders else "claimed"
+
+    def _second_act(
+        self, request: Request, trial: Trial | None, by_default: bool
+    ) -> Refusal | None:
+        """PC-30: an action whose default is a trial lands only on a person's act on a trial of it."""
+        name = request.action
+        where = f"action `{name}`"
+        if trial is not None and (
+            trial.action != name or dict(trial.params) != dict(request.params)
+        ):
+            return Refusal(
+                RefusalKind.PLAN_WITHOUT_PERSON,
+                found=f"the trial given is of `{trial.action}` with other parameters, not of this request",
+                where=where,
+                required="the second act on a trial of this same request",
+                cause=NOT_THIS_TRIAL,
+            )
+        if not by_default:
+            return None
+        if trial is None:
+            return Refusal(
+                RefusalKind.PLAN_WITHOUT_PERSON,
+                found=f"`{name}` landed with no trial",
+                where=where,
+                required="a trial of the action first, and a person's act on it",
+                cause=NO_TRIAL,
+            )
+        if self._kinds.get(request.role) is not RoleKind.PERSON:
+            return Refusal(
+                RefusalKind.PLAN_WITHOUT_PERSON,
+                found=f"the second act is by role `{request.role}`, which is not a person role",
+                where=where,
+                required="a person's act on the trial",
+                cause=NOT_A_PERSON,
+            )
+        return None
+
+    def _declaration(self, request: Request, run: _Run) -> Refusal | None:
+        """The action's declaration: its attachments, then the record types the trial copy changed."""
+        name = request.action
+        refusal = check_attachments(self.ontology, name, request.attachments, request.role)
+        if refusal is not None:
+            return refusal
+        act = self.ontology.action(name)
+        signs = [
+            a.name
+            for a in act.attachments
+            if a.attests and request.attachments.get(a.name) is not None
+        ]
+        if signs and not request.actor:
+            return Refusal(
+                RefusalKind.ACTOR_MISSING,
+                found=f"attestation `{signs[0]}` supplied with no acting identity",
+                where=f"action `{name}`",
+                required="the identity that attests, named (a signature names who made it)",
+                cause="attestation",
+                detail=signs[0],
+            )
+        return check_writes(self.ontology, name, run.written)
+
+    # ---- the trial copy
+
+    def _run(self, request: Request, before: TrialCopy) -> _Run:
+        copy = TrialCopy(before.stage, json_copy(before.records))
+        op = self.operations.get(request.action)
+        if op is not None:
+            op(copy, dict(request.params))
+        names = set(before.records) | set(copy.records)
+        changes = {
+            n: (before.records.get(n), copy.records.get(n))
+            for n in sorted(names)
+            if before.records.get(n) != copy.records.get(n)
+        }
+        written = {
+            rec["type"]
+            for pair in changes.values()
+            for rec in pair
+            if isinstance(rec, Mapping) and "type" in rec
+        }
+        return _Run(copy, frozenset(changes), changes, frozenset(written))
+
+    def _judge(self, before: TrialCopy, after: TrialCopy) -> Judgement:
+        if self.judge is None:
+            return Judgement((), ())
+        return self.judge(before, after)
+
+    def _landed(self, request: Request, act, at: str) -> tuple[ProcessRecord, ...]:
+        over = f"{request.action} {json.dumps(dict(request.params), sort_keys=True, default=str)}"
+        return tuple(
+            ProcessRecord(
+                name=a.name,
+                content=request.attachments[a.name],
+                action=request.action,
+                actor=request.actor,
+                role=request.role,
+                at=at,
+                attests=a.attests,
+                over=over if a.attests else "",
+                guidance_version=request.guidance_version if a.attests else None,
+            )
+            for a in act.attachments
+            if a.lands and request.attachments.get(a.name) is not None
+        )
+
+
+def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
+    """A deep copy of the records (they are plain data)."""
+    return _copy.deepcopy(dict(records))
+
+
+def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
+    """A copy of the records for a guard to read: a guard writes nothing, and could not reach the state."""
+    return json_copy(records)
