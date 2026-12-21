@@ -478,14 +478,15 @@ def _named(params: Mapping[str, Any]) -> list[str]:
 
 
 def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
-    """The statuses admissibility is asked at: one per distinct status of a named record (MX-3), in order;
-    a single None when no named record has a status."""
+    """The statuses admissibility and permissions are asked at: each named record's own status (MX-3), in
+    order, once each; a record with no status, or one the state does not hold, has the status None and is
+    asked at None. A request that names no record is asked at None once."""
     out: list[Any] = []
     for name in _named(params):
         status = state.status_of(name)
         if status not in out:
             out.append(status)
-    return [s for s in out if s is not None] or [None]
+    return out or [None]
 
 
 def _named_where(params: Mapping[str, Any]) -> str:
