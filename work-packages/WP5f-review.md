@@ -212,4 +212,27 @@ One block appended to `glossary.yaml` ("WP5f: terms of the action declaration, t
 
 ## Final check
 
-The writer's one `./scripts/check.sh` (fast, no argument) on this branch: see the next commit's paste below.
+The writer's one `./scripts/check.sh` (fast, no argument, `BYOO_FULL` unset), run on this branch at `af0456d2` (the test, this file and the glossary block committed; only this paste follows), Mon 21 Dec about 13:05, load average about 12:
+
+```
+$ ./scripts/check.sh
+==> tests
+=========== 2243 passed, 81 skipped, 3 warnings in 439.06s (0:07:19) ===========
+==> lint
+All checks passed!
+==> format
+374 files already formatted
+==> lock
+Resolved 76 packages in 6ms
+==> attribution
+==> contracts (docs/contracts/check.py)
+ok   ... (13 lines, all ok; R-11 "proposed glossary additions; flagged section last" among them)
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no SCAT, ANT or agentic word in .../src/byoo (102 terms)
+imports: none forbidden in .../src/byoo
+check passed
+./scripts/check.sh  528.43s user 306.43s system 187% cpu 7:25.69 total
+EXIT 0
+```
+
+final --full gate: recorded by the PM in WP5f-decisions.md and board.md after the merged-tree run.
