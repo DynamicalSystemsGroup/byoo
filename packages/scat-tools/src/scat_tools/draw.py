@@ -37,6 +37,7 @@ from pathlib import Path
 from scat_tools import views
 from scat_tools.ops.files import replace_file
 from scat_tools.ops.result import Refusal, Result, stamp
+from scat_tools.process import instance as process_instance
 from scat_tools.tbox import TBOX
 
 OPERATION = "draw"
@@ -100,9 +101,6 @@ class _Mark:
 
 
 def _label(node: dict) -> str:
-    # imported here, as in `statements`: the process instance reads the operations
-    from scat_tools.process import instance as process_instance
-
     status = node.get("status")
     return (
         node["name"]
