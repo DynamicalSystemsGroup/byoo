@@ -685,25 +685,16 @@
     sh:targetClass scat:Narrative ;
     sh:property [ sh:path rec:timeframe ; sh:maxCount 0 ] .
 
-# SCAT-OLD-SHAPE, variants 2 to 5: one finding for the vault, whatever it holds of the old shape (the code joins
-# what it found into one message). So one shape on the vault record, and one result: a page whose type is the old
-# name of the stakeholder layer (today's graph), the folder of that name and the index file of that name (L8: the
-# vault's entries), the old cap key of `scat.toml` (L9: its top-level keys). The old name is built from parts: the
-# stakeholder guard (`tests/test_stakeholder_guard_data_files.py`) scans data files for the old word, and this file is
-# not one of the places that may name it.
+# SCAT-OLD-SHAPE, variants 2 to 5: one finding for the vault, whatever it holds of the old shape (the code joins what it
+# found into one message). A relay of the loader's verdict (L13): the vault states each remnant it holds (a folder, a
+# page type, an index file, a cap key of the old name) as `rec:oldShapeRemnant`, and none is allowed. The shape names no
+# old word; the loader does, in `tests/domain/scat_records.py`, because the stakeholder guard has no exemption for data
+# files.
 :OldShapeVault a sh:NodeShape ;
     conform:rule "SCAT-OLD-SHAPE" ; conform:place "shape" ;
     sh:severity sh:Violation ;
     sh:targetClass rec:Vault ;
-    sh:sparql [ a sh:SPARQLConstraint ;
-        sh:prefixes <https://w3id.org/scat/shapes> ;
-        sh:select """
-            SELECT DISTINCT $this WHERE {
-              { ?p a rec:Page ; rec:vault $this ; rec:type ?type . FILTER (?type = CONCAT("gro", "up")) }
-              UNION { $this rec:hasEntry ?folder . FILTER (?folder = CONCAT("gro", "up/")) }
-              UNION { $this rec:hasEntry ?index . FILTER (?index = CONCAT("index/gro", "up.base")) }
-              UNION { $this rec:configKey ?key . FILTER (?key = CONCAT("stakeholder_gro", "up_cap")) }
-            }""" ] .
+    sh:property [ sh:path rec:oldShapeRemnant ; sh:maxCount 0 ] .
 
 # SCAT-CAP-CONFIG. The four variants state a finding on the vault, where `field caps.<layer>`: for the three that
 # concern the file as a whole, the first layer (`stakeholder`); for a bad entry, its own layer.
