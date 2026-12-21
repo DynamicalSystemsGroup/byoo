@@ -18,7 +18,7 @@ DECLS = (
 
 
 def test_state_is_unchanged_and_threshold_and_ladder_are_reached():
-    """Elements: PC-19, CC-5, CC-7."""
+    """Elements: PC-19, CC-5, CC-7 (b)."""
     ev = Evaluator(DECLS, FACTS)
     before = copy.deepcopy(STATE)
     plain = ev.evaluate(FINDINGS, STATE.__getitem__)

@@ -35,13 +35,17 @@ def report(request) -> dict:
 
 
 def test_no_coupling_pair_declares_none():
-    """The two pairs' rule declarations carry no status behaviour: nothing reads status across the factors."""
+    """The two pairs' rule declarations carry no status behaviour: nothing reads status across the factors.
+
+    Elements: CC-1.
+    """
     for decl in (SHELF_RULES, GARDEN_RULES):
         for rid, rule in decl["rules"].items():
             assert "status" not in rule, rid
 
 
 def test_no_coupling_the_factors_are_independent_both_directions(report):
+    """Elements: CC-1."""
     print(listing(report))
     assert report["base"] == str(REAL_SRC / "byoo"), "the probe must run on the real base"
     assert report["violations"] == [], listing(report)

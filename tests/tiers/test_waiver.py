@@ -155,7 +155,10 @@ def test_the_desk_offers_no_edit_or_remove():
 
 
 def test_a_waived_finding_is_still_reported_marked_waived():
-    """Elements: PC-29."""
+    """Elements: PC-29.
+
+    Elements: CC-10.
+    """
     ledger = InMemoryLedger()
     w = desk(ledger).waive("reviewer", SOFT_FINDING, "known", "alice", T0, T2)
     out = apply_waivers([SOFT_FINDING, HARD_FINDING], ledger, TIERS, at=T1)
@@ -201,6 +204,7 @@ def test_a_stored_waiver_on_a_non_waivable_tier_does_not_waive():
 
 
 def test_a_waiver_changes_no_finding_and_no_other_result():
+    """Elements: PC-29, CC-10."""
     ledger = InMemoryLedger()
     findings = (SOFT_FINDING, HARD_FINDING, Finding("c-4", "rec-3", "beta"))
     before = apply_waivers(findings, ledger, TIERS, at=T1)

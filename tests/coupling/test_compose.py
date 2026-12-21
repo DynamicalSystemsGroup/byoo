@@ -52,7 +52,7 @@ def build(th, ld):
 
 @pytest.mark.parametrize(("name", "th", "ld", "expected"), ROWS, ids=[r[0] for r in ROWS])
 def test_table(name, th, ld, expected):
-    """Elements: CC-4, CC-8, CC-7."""
+    """Elements: CC-4, CC-8, CC-7 (a)."""
     ev = build(th, ld)
     for status, (tier, law) in zip(STATUSES, expected, strict=True):
         out = ev.evaluate([Finding("c1", "p")], lambda r, s=status: s)
@@ -88,7 +88,7 @@ def test_hard_constraint_ladder_silent_then_own_tier():
 
 
 def test_each_finding_of_a_law_carries_the_law_the_status_the_tier_and_the_reason():
-    """Elements: CC-2, CC-7."""
+    """Elements: CC-2, CC-7 (d)."""
     ev = build("bud", None)
     (g,) = ev.evaluate([Finding("c1", "p")], lambda r: "bloom")
     assert (g.law, g.status, g.tier, g.reason) == ("th", "bloom", "flag", "c1 applies from bud")

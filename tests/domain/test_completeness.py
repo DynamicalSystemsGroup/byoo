@@ -73,11 +73,13 @@ def found(decl=RULES, records=RECORDS, only=None):
 
 
 def test_reference_resolution_reports_each_record_with_an_unresolved_reference():
+    """Elements: DC-11."""
     assert found(only="LIB-RESOLVE") == [("LIB-RESOLVE", "b2")]
 
 
 def test_connectivity_counts_resolved_references_and_edges_of_the_listed_types():
     # b1: shelf + reviewer = 2; b2: its shelf resolves to nothing = 0; b3: one edge = 1; b4: one shelf = 1
+    """Elements: DC-11."""
     assert found(only="LIB-CONNECTED") == [
         ("LIB-CONNECTED", "b2"),
         ("LIB-CONNECTED", "b3"),
@@ -86,16 +88,19 @@ def test_connectivity_counts_resolved_references_and_edges_of_the_listed_types()
 
 
 def test_connectivity_with_a_lower_count_passes_what_has_enough():
+    """Elements: DC-11."""
     decl = {"rules": {"R": {**RULES["rules"]["LIB-CONNECTED"], "count": 1}}}
     assert found(decl) == [("R", "b2")]
 
 
 def test_coverage_counts_related_records_of_the_other_type():
     # s1 has b1 and b4 (their `shelf` reference names it); s2 has none
+    """Elements: DC-11."""
     assert found(only="LIB-COVERED") == [("LIB-COVERED", "s2")]
 
 
 def test_a_finding_has_the_finding_form():
+    """Elements: DC-11."""
     reg = load_registry(RULES, DOMAIN, tiers=TIERS)
     f = run(reg, DOMAIN, RECORDS)[0]
     assert isinstance(f, Finding)
@@ -104,6 +109,7 @@ def test_a_finding_has_the_finding_form():
 
 
 def test_a_rule_is_the_same_data_in_ini_text():
+    """Elements: DC-11."""
     text = """
 [LIB-CONNECTED]
 kind = completeness-connectivity
@@ -135,6 +141,7 @@ def refused(**change):
 
 
 def test_rr45_a_rule_naming_an_undeclared_type_is_refused():
+    """Elements: DC-11."""
     msg = refused(types=["book", "pamphlet"])
     assert "pamphlet" in msg and "rule R" in msg
 
@@ -148,6 +155,7 @@ def test_rr45_a_rule_with_no_type_is_refused():
 
 
 def test_rr46_a_family_outside_the_three_is_refused():
+    """Elements: DC-11."""
     msg = refused(kind="completeness-symmetry")
     assert "completeness-symmetry" in msg and "kind" in msg
 
