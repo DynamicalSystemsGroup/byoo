@@ -38,6 +38,10 @@ anything, and so it cannot see:
 - a constant held anywhere but a name bound once in the file (an attribute of a class, a dict value, a
   function's default): such a name is non-constant, which is a finding in a half and listed by
   `non_literal_sites` elsewhere;
+- the importer itself reached indirectly: held in a container (`[import_module][0]('byoo.process')`), passed
+  as an argument (`def h(f): f('byoo.process')` then `h(import_module)`), or held as a class attribute
+  (`class C: imp = importlib.import_module` then `C.imp('byoo.domain')`); only a plain name bound to the
+  importer, or the importer called by its own name, is followed;
 - anything outside `<root>/byoo`: the scan walks that package only.
 """
 
