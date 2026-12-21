@@ -55,34 +55,10 @@ class StoreHarness:
         return self._ledger(dest)
 
 
-APPEND_ORDER = pytest.mark.xfail(
-    strict=False,
-    reason="asks for append order; ACE decision (A) orders by (at, id); WP5c-F3 restates the suite to that rule",
-)
-
-
 class TestRecordLedger(LedgerContract):
     @pytest.fixture
     def harness(self, tmp_path):
         return StoreHarness(tmp_path)
-
-    # The four tests of `ledger_contract.py` that assume append order. They stay as written until WP5c-F3
-    # restates them; strict=False so that F3 landing does not break this file, and they are then to be removed.
-    @APPEND_ORDER
-    def test_records_iterate_in_append_order(self, harness):
-        super().test_records_iterate_in_append_order(harness)
-
-    @APPEND_ORDER
-    def test_query_by_both_and_by_neither(self, harness):
-        super().test_query_by_both_and_by_neither(harness)
-
-    @APPEND_ORDER
-    def test_query_keeps_append_order(self, harness):
-        super().test_query_keeps_append_order(harness)
-
-    @APPEND_ORDER
-    def test_reopened_ledger_keeps_appending_in_order(self, harness):
-        super().test_reopened_ledger_keeps_appending_in_order(harness)
 
 
 def test_the_ledger_is_a_waiver_ledger(tmp_path):
@@ -177,8 +153,8 @@ def test_ledger_order_is_a_function_of_content_whatever_the_append_order(tmp_pat
         assert [
             w.constraint for w in RecordLedger(RecordStore(store.directory), Waiver)
         ] == listings[-1]
-        by_content = sorted(store.records(), key=lambda r: (r["at"], r.id))
-        assert listings[-1] == [r["constraint"] for r in by_content]
+        by_content = sorted(ws, key=lambda w: (w.at, w.id))
+        assert listings[-1] == [w.constraint for w in by_content]
     assert listings[0] == listings[1] == listings[2]
     assert listings[0][0] == "c-2" and listings[0][-1] == "c-1"  # by instant first
     middle = [r for r in listings[0][1:4]]

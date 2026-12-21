@@ -8,10 +8,11 @@ returns (`waiver_type(constraint, subject, justification, by, at, expires)`), an
 The record id of the store and the `id` a waiver reports are both functions of the waiver's content plus actor
 and time; they are two names for one record, and `append` returns the waiver's own, as the interface says.
 
-Order. The ledger lists by `(at, id)`, the store's own order: a function of the records' content, so the same
-in every clone and after a restart, whatever the order the records were appended in and whatever times the
-files carry. (ACE decision A. `tests/tiers/ledger_contract.py` as first written asked for append order; WP5c-F3
-restates it to this rule.)
+Order. The ledger lists by `(at, id)` with the waiver's own `id` (the one `append` returns), as the contract
+suite states since WP5c-F3. That is a function of the records' content: the same in every clone and after a
+restart, whatever order the records were appended in and whatever times the files carry. The store itself
+lists by `(at, record id)`; the two agree on `at` and can differ only among records of one instant, because the
+two ids are different hashes (see `docs/records-store.md`).
 """
 
 from __future__ import annotations
@@ -57,10 +58,9 @@ class RecordLedger:
         )
 
     def records(self) -> tuple[Any, ...]:
-        """Every waiver, by `(at, id)`. A Waiver record with no person (`by`) is not a ledger entry."""
-        return tuple(
-            self._waiver(r) for r in self.store.records() if r.kind == "Waiver" and r.get("by")
-        )
+        """Every waiver, by `(at, the waiver's own id)`. A Waiver record with no person (`by`) is not a ledger entry."""
+        made = (self._waiver(r) for r in self.store.records() if r.kind == "Waiver" and r.get("by"))
+        return tuple(sorted(made, key=lambda w: (w.at, w.id)))
 
     def __iter__(self) -> Iterator[Any]:
         return iter(self.records())

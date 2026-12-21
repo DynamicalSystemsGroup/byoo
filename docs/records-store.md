@@ -34,11 +34,11 @@ give back a waiver that is not equal to the one appended (and whose own id diffe
 **Read order is `(at, id)`, and nothing else.** The store lists records by their instant and then their id. The id
 derives from the content, so the order is total and a function of the records alone: the same in every clone,
 after a restart, whatever order the records were appended in and whatever modification times the files carry (a
-clone resets them). The waiver ledger lists the same way (`records()`, `query()`, iteration), so two stores
-holding the same records list them identically, and records of one instant come out in id order, not append
-order. (ACE decision A. `tests/tiers/ledger_contract.py` as first written assumed append order; four of its
-tests are marked expected-to-fail in `tests/records/test_ledger_contract.py` until WP5c-F3 restates them to
-this rule.)
+clone resets them). The waiver ledger lists by `(at, id)` too (`records()`, `query()`, iteration), with the waiver's own id (the one
+`append` returns, as `tests/tiers/ledger_contract.py` states since WP5c-F3). The store and the ledger agree on
+`at` and can differ only among records of one instant, because the waiver's id and the record id are different
+hashes. Two stores holding the same records list them identically, and records of one instant come out in id
+order, not append order. (ACE decision A; `tests/tiers/ledger_contract.py` states the same rule since WP5c-F3.)
 
 **`via` is inside the id.** `via`, where an actor's name came from (flag, environment, git configuration,
 operating system user), is an optional common field and part of the hashed content, like every field. Records
