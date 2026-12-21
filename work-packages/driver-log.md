@@ -22,7 +22,7 @@ None now. The M2 PR (`dev` to `main`) is his to merge once the ACE opens it; it 
 
 ## Waiting inside the run
 
-As of 2026-12-21, after the acceptance of WP5d (07:53). All five packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
+As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
 
 | Who | Waits on | Board row |
 |---|---|---|

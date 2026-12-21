@@ -1,7 +1,5 @@
 # M2 reviewer's guide: the base and the SCAT pairing
 
-*Draft: final once WP5d is accepted and the M2 tidiness pass is merged.*
-
 For the chief engineer. One sitting, about 75 minutes. Merging this PR into `main` accepts milestone M2: WP2 to WP5e,
 which deliver D-2, D-3, D-4 and D-6 (the mandate of 2026-12-20, "PR per milestone"; M2 closes after WP5e, your call
 of 16:46). Every package here was accepted by the ACE under that mandate. Every call the ACE made is in
@@ -16,7 +14,7 @@ of 16:46). Every package here was accepted by the ACE under that mandate. Every 
 | `packages/scat-tools/src/scat_tools/pairing.py`, `coupling.py`, `process/` | SCAT as a pairing of the base: its process instance, its TBox and rules, its one coupling (`requiredFrom`), its tier set, its 12 declared exceptions | 10 min |
 | `docs/trade-studies/` | TS-1 (pySHACL as is: closed as A), TS-2 to TS-4 with D-6 (your (iv-a)), TS-5 (the records store) | 10 min |
 | `docs/records-store.md`, `docs/records-measurements.md` | The record store of D-6 (iv-a): one file per record under `.byoo/records/`, the command, the reconciliation check SCAT-RECORDS | 5 min |
-| `docs/rule-form/` | The 31 SCAT rules as pySHACL shapes over the loader's facts (23 judging, 4 over loader facts, 4 relays), and the declared-exceptions mapping | 5 min |
+| `docs/rule-form/` | The 31 SCAT rules as pySHACL shapes over the loader's facts (23 judging, 4 over loader facts, 4 relays), and `declared-exceptions-mapping.md` | 5 min |
 | `work-packages/WP5c-review.md`, `WP5d-review.md`, `WP5e-review.md` | The three last reviews, each requirement with its command and output | 15 min |
 | `work-packages/driver-log.md` | The ACE's calls, with their basis | 5 min |
 
@@ -65,8 +63,10 @@ uv run python docs/contracts/check.py
 `docs/trade-studies/check_studies.py --require-joint` needs `$BYOO_REFS` or a `byoo-refs` checkout beside the
 repository; without it, it fails for that reason only.
 
+Before this PR, a tidiness pass (`M2-tidiness.md`, merged at df544396) gave the declared-exceptions mechanism one name throughout, brought the three reviews in line with the final `--full`, and checked the glossary against the code; it changed no behaviour, and SCAT's baseline is unchanged.
+
 ## Left for later (not in M2)
 
-- WP5f, the first package of M3: signatures, plan mode, atomic apply (PC-26, PC-27, PC-30, PC-31, RR-23, CC-7(c)).
+- M3, as re-cut by mission amendment 1 (your approval, 21 Dec 08:30): WP5f (signatures, plan mode, atomic apply: PC-26, PC-27, PC-30, PC-31, RR-23, CC-7(c)), WP6 (ANT's domain and light process), WP6b (the glossary knowledge complex, the agentic process, the attribute schema, the two registries and the nine-pairing matrix), WP7 (the architecture note).
 - Design candidates: a gloss per status on the process instance; a per-type field list for FM-SHAPE.
 - The scat-tools repository has no licence file (yours to add); byoo is Apache-2.0, DSG.
