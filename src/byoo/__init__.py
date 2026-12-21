@@ -2,8 +2,8 @@
 
 from importlib.metadata import version
 
-from byoo import process
+from byoo import process, records
 
 __version__ = version("byoo")
 
-__all__ = ["__version__", "domain", "process"]
+__all__ = ["__version__", "domain", "process", "records"]
