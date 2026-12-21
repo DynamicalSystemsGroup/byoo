@@ -39,16 +39,16 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-11 | F10 | `src/scat_tools/checks/completeness.py:20` | 2 | move | CC-7 | U6 | wording per rung of the rule's ladder, declared with the pairing; the text emitted is unchanged byte for byte |
 | SR-12 | F6 | `src/scat_tools/checks/completeness.py:23` | 2 | moved | CC-3 | U4 | `coupling.graded_field(key)` asks the evaluator whether the field's requirement is in effect at every status (`coupling.ini`) |
 | SR-13 | F7 | `src/scat_tools/checks/completeness.py:25` | 1 | moved | CC-4 | U4 | `coupling.tier_at("SCAT-FIELD", status)`: the ladder `ld-SCAT-FIELD` is silent at the least status |
-| SR-14 | F9 | `src/scat_tools/checks/ctx.py:45` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays so that no caller changes (scope default); U5 maps it onto the evaluator's hypothetical-status keyword |
-| SR-15 | F9 | `src/scat_tools/checks/ctx.py:47` | 3 | move | CC-5 | U5 | the substituted page is replaced by the hypothetical status handed to the evaluator |
+| SR-14 | F9 | `src/scat_tools/checks/ctx.py:45` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays so that no caller changes (scope default); `Ctx` maps it onto the hypothetical status (SR-70) |
+| SR-15 | F9 | `src/scat_tools/checks/ctx.py:47` | 1 | moved | CC-5 | U5 | `Ctx.as_done` (the substituted page) is gone; `Ctx.hypothetical` holds the record and the status the base's evaluator is handed (`coupling.EVALUATOR`, `byoo.coupling.evaluate_as_if`). The two reads of the argument that fed it remain, as SR-70 |
 | SR-16 | F4 | `src/scat_tools/checks/ctx.py:98` | 1 | keep | CC-4 | U4 | the marker stays as the gate: `SEVERITY` marks a rule that has a ladder in `coupling.ini`, and `Ctx.severity` then asks the evaluator (`coupling.tier_at`) for the tier |
 | SR-17 | F4 | `src/scat_tools/checks/ctx.py:101` | 1 | moved | CC-4 | U4 | `coupling.tier_at(rule, status)` by the rule's ladder; the literal is gone. The read of the page's status that feeds it remains, as SR-67 |
 | SR-18 | F11 | `src/scat_tools/checks/ctx.py:139` | 1 | keep | PC-4 | U5 | the definition line of `Ctx.status_of` stays: the one read of a page's status that the evaluator is given as its `status_of` |
-| SR-19 | F9 | `src/scat_tools/checks/ctx.py:144` | 1 | move | CC-5 | U5 | `status_of` answers through the evaluator's hypothetical status |
-| SR-20 | F9 | `src/scat_tools/checks/ctx.py:145` | 1 | move | CC-5 | U5 | the literal `done` is the top of the declared status set, handed in by the caller of the hypothetical status |
+| SR-19 | F9 | `src/scat_tools/checks/ctx.py:144` | 1 | moved | CC-5 | U5 | `status_of` answers through the base's substitution (`byoo.coupling.overlay` over the recorded status, for the one hypothetical record); the identity test of the substituted page is gone |
+| SR-20 | F9 | `src/scat_tools/checks/ctx.py:145` | 1 | moved | CC-5 | U5 | the literal `done` is gone: the status substituted is `coupling.TOP`, the top of the declared status set, handed to the evaluator |
 | SR-21 | F11 | `src/scat_tools/checks/ctx.py:147` | 1 | process | PC-4 | - | the value set of statuses is the process ontology's (DC-13, WP5a); `Ctx.status_of` keeps asking the facade for the set |
 | SR-22 | F5 | `src/scat_tools/checks/ctx.py:149` | 1 | keep | CC-4 | U4 | `Ctx.by_status` and its call of `status_of` keep their names; the body asks the evaluator whether the rule applies |
-| SR-23 | F5 | `src/scat_tools/checks/ctx.py:152` | 1 | keep | CC-4 | U4 | `Ctx.by_status` and its call of `status_of` keep their names; the body asks the evaluator whether the rule applies |
+| SR-23 | F5 | `src/scat_tools/checks/ctx.py:152` | 1 | moved | CC-4 | U5 | `Ctx.by_status` asks `Ctx._tier` whether the rule applies, which reads the page's status once (SR-67) and hands it, with the hypothetical status, to the evaluator |
 | SR-24 | F5 | `src/scat_tools/checks/ends.py:171` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-25 | F5 | `src/scat_tools/checks/ends.py:177` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-26 | F5 | `src/scat_tools/checks/ends.py:185` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
@@ -78,7 +78,7 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-50 | F1 | `src/scat_tools/checks/rules.ini:269` | 1 | moved | CC-4 | U4 | `[ld-SCAT-STATEMENT]` of `coupling.ini` (warning, then error at the top status); the `status_*` keys left `rules.ini` |
 | SR-51 | F9 | `src/scat_tools/checks/run.py:43` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
 | SR-52 | F9 | `src/scat_tools/checks/run.py:46` | 1 | keep | CC-5 | U5 | the parameter name `as_done` stays for callers; `_run` hands it on to the context |
-| SR-53 | F9 | `src/scat_tools/checks/run.py:97` | 1 | keep | CC-5 | U5 | `check_page_at_done` keeps its name and signature (R-8); its body asks for the evaluation under the top status of the declared set |
+| SR-53 | F9 | `src/scat_tools/checks/run.py:97` | 1 | keep | CC-5 | U5 | `check_page_at_done` keeps its name and signature (R-8); its body names the page as `as_done`, which `Ctx` maps onto the hypothetical status the evaluator is handed (SR-70) |
 | SR-54 | F5 | `src/scat_tools/checks/statement.py:14` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-55 | F5 | `src/scat_tools/checks/table.py:275` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
 | SR-56 | F5 | `src/scat_tools/checks/table.py:290` | 1 | keep | CC-4 | U4 | the call to `ctx.by_status` stays and names no status |
@@ -92,9 +92,10 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | SR-64 | F12 | `src/scat_tools/tbox.py:291` | 2 | process | PC-3 | - | which page types carry a status is process state (PC-3) declared by the process ontology (WP5a); tbox.py is not in WP5c's regions |
 | SR-65 | F2 | `src/scat_tools/tbox_view.py:261` | 1 | keep | CC-3 | U4 | the view prints the facade's `required_from` and the value is unchanged (R-23) |
 | SR-66 | F11 | `src/scat_tools/tbox_view.py:263` | 1 | process | PC-4 | - | prints the status set in order from the facade; the set is the process ontology's |
-| SR-67 | F4 | `src/scat_tools/checks/ctx.py:101` | 1 | keep | CC-4 | U4 | the read of the page's status that `Ctx.severity` hands to the evaluator; split from SR-17 when the literal `done` was moved |
+| SR-67 | F4 | `src/scat_tools/checks/ctx.py:101` | 1 | keep | CC-4 | U4 | the read of the page's status that `Ctx._tier` hands to the evaluator, with the hypothetical status when one is held (`severity` and `by_status` both ask `_tier`); split from SR-17 when the literal `done` was moved |
 | SR-68 | F8 | `src/scat_tools/checks/noedges.py:94` | 1 | keep | CC-3 | U4 | the read of the page's status that SCAT-NOEDGES hands to the evaluator; split from SR-35 when the literal `done` was moved |
 | SR-69 | F2 | `src/scat_tools/tbox.py:208` | 1 | keep | CC-3 | U4 | the facade's `required_from` keyword, which takes the declared threshold; split from SR-62 when the default was removed |
+| SR-70 | F9 | `src/scat_tools/checks/ctx.py:47` | 2 | keep | CC-5 | U5 | the two reads of the argument `as_done` that were `self.as_done = as_done`: `Ctx` maps it onto the hypothetical status (the page, `coupling.TOP`); split from SR-15 when the attribute was removed |
 
 ## Other hits
 
@@ -115,7 +116,7 @@ A place marked `move` is a plan: the unit decides it from the code and may chang
 | O-13 | `src/scat_tools/checks/completeness.py` | 35, 38, 40, 41, 42 | 6 | fix and message text | SR-11 | move | the text of SR-11: wording per rung (U6) |
 | O-14 | `src/scat_tools/checks/ctx.py` | 7 | 1 | import | SR-37 | keep | the import of the marker stays with the marker (SR-16) |
 | O-15 | `src/scat_tools/checks/ctx.py` | 96 | 1 | docstring | SR-16 | moved | the docstring of `severity` was reworded with it, without the status words |
-| O-16 | `src/scat_tools/checks/ctx.py` | 142 | 2 | docstring | SR-20 | move | describes `status_of`, reworded with it (U5) |
+| O-16 | `src/scat_tools/checks/ctx.py` | 142 | 2 | docstring | SR-20 | moved | the docstring of `status_of` was reworded with it (U5), without the literal |
 | O-17 | `src/scat_tools/checks/dangling.py` | 55 | 1 | docstring | V-3 | keep | describes the typeless variant |
 | O-18 | `src/scat_tools/checks/dangling.py` | 109, 113, 121 | 3 | docstring, comment and the `stub` operation | - | keep | `scat stub` is an operation, not a status |
 | O-19 | `src/scat_tools/checks/ends.py` | 75 | 1 | the `stub` operation | - | keep | `scat stub` is an operation, not a status |
@@ -208,10 +209,10 @@ The output is deterministic (strings tabled in first-seen order, sorted keys, no
 
 <!-- counts:begin -->
 ```
-readers in the map: 69 (move 5, moved 26, keep 25, left 5, process 8)
-other-hit rows: 39 (move 3, moved 6, keep 19, left 8, process 3)
+readers in the map: 70 (move 2, moved 30, keep 25, left 5, process 8)
+other-hit rows: 39 (move 2, moved 7, keep 19, left 8, process 3)
 F10 places: 9 (move 2, moved 0, keep 0, left 7, process 0)
-token hits: 206 at the baseline, moved 49, expected now 157
+token hits: 206 at the baseline, moved 55, expected now 151
 ```
 <!-- counts:end -->
 

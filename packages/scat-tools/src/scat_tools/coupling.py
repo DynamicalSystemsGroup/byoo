@@ -25,6 +25,7 @@ from byoo.coupling import (
     Rung,
     StatusSet,
     TierSet,
+    evaluate_as_if,
 )
 from byoo.domain import parse_declarations
 
@@ -35,6 +36,9 @@ RULES_FILE = Path(__file__).with_name("checks") / "rules.ini"
 
 TIERS = TierSet(("error", "warning"))  # strictest first
 STATUSES = StatusSet(STATUS_SCHEME.values)  # least advanced first
+# The top of the status set: the status a page is judged at when it is judged as it would stand at the end of its
+# life (`Ctx`'s hypothetical status, handed to the evaluator; PC-19).
+TOP = STATUSES.names[-1]
 # The tier a finding carries when the status of its page is not read (missing, invalid, or no such page): the
 # least strict tier of the set.
 NOT_JUDGED_TIER = TIERS.names[-1]
@@ -137,6 +141,20 @@ def tier_at(constraint: str, status: str) -> str | None:
     """The tier a finding of `constraint` carries on a page whose status is `status`, or None when the
     declarations leave it silent at that status."""
     graded = EVALUATOR.evaluate([Finding(constraint, "")], lambda _record: status)
+    return graded[0].tier if graded else None
+
+
+def tier_judged(
+    constraint: str, record: str, status: str, as_if: tuple[str, str] | None = None
+) -> str | None:
+    """The tier a finding of `constraint` on `record` carries when `status` is the status the record is read at.
+    Under `as_if` (record, status) the base's evaluator judges the record as if it had that status, for the call
+    only (PC-19, CC-5); with none this is `tier_at`."""
+    if as_if is None:
+        return tier_at(constraint, status)
+    graded = evaluate_as_if(
+        EVALUATOR, [Finding(constraint, record)], lambda _record: status, *as_if
+    )
     return graded[0].tier if graded else None
 
 

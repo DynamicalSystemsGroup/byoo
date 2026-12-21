@@ -34,7 +34,7 @@ TS-1: closed as A (WP5e-decisions): every rule is a pySHACL shape over the graph
 
 The test applied to each rule is: could the rule's findings be reproduced exactly, over the graph a loader builds from the records and nothing else, by a shape (or two shapes, one per severity)? The condition is read with its guards. Cascade guards that read only records (page is typed, status is valid) stay inside the shape. A guard that reads a fact about the source text (the table is malformed, a value was written as a list of one) is a dependency, listed in the "Needs from loader" column or, where it is the whole rule, makes the rule W.
 
-Severity is SCAT's own: `error` blocks, `warning` does not. For DC-9 this document records the mapping error = hard and warning = soft as a proposal only (SCAT declares no sense; the tier set and sense are settled in `assembly-checks.md`, RR-55). A rule marked `by status` has one condition and two severities: a warning while the page's status is `stub` or `draft`, an error at `done` (`Ctx.severity`, `ctx.py:95-101`), and it is silent when the page's status is missing or invalid (`Ctx.by_status`, `ctx.py:149-152`). That is the eleven `BY_STATUS` rules. Status behaviour in the table is:
+Severity is SCAT's own: `error` blocks, `warning` does not. For DC-9 this document records the mapping error = hard and warning = soft as a proposal only (SCAT declares no sense; the tier set and sense are settled in `assembly-checks.md`, RR-55). A rule marked `by status` has one condition and two severities: a warning while the page's status is `stub` or `draft`, an error at `done` (`Ctx.severity`, `ctx.py:105-122`), and it is silent when the page's status is missing or invalid (`Ctx.by_status`, `ctx.py:175-178`). That is the eleven `BY_STATUS` rules. Status behaviour in the table is:
 
 - `none`: one severity at every status.
 - `threshold`: warning below `done`, error at `done`; no finding on a missing or invalid status (10 rules).
@@ -167,16 +167,13 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | SR-09 | `src/scat_tools/checks/attribution.py:100` | F10 | SCAT-ATTR words its message and chooses its fix by whether the status is `done` | CC-7 | test_wording_follows_status |
 | SR-10 | `src/scat_tools/checks/completeness.py:16` | F5 | SCAT-FIELD reads the page's status; a missing or invalid one (None) means the page is not judged | CC-4 | test_a_bad_status_is_not_judged_for_description |
 | SR-11 | `src/scat_tools/checks/completeness.py:21` | F10 | SCAT-FIELD words its message and chooses its fix by whether the status is `done` | CC-7 | test_wording_follows_status |
-| SR-14 | `src/scat_tools/checks/ctx.py:46` | F9 | `Ctx(vault, as_done)`: the page to be judged as if it had the top status | CC-5 | test_status_of_as_done |
-| SR-15 | `src/scat_tools/checks/ctx.py:48` | F9 | `Ctx.as_done` holds the substituted page | CC-5 | test_status_of_as_done |
-| SR-16 | `src/scat_tools/checks/ctx.py:100` | F4 | `Ctx.severity` returns the fixed severity unless the rule is marked `BY_STATUS`, and then asks the evaluator for the tier at the page's status | CC-4 | test_by_status_grading |
-| SR-67 | `src/scat_tools/checks/ctx.py:103` | F4 | `Ctx.severity` reads the page's status for a by-status rule and hands it to the evaluator, which grades by the rule's ladder; a missing or invalid status, or an unknown file, gets the least strict tier | CC-4 | test_by_status_grading |
-| SR-18 | `src/scat_tools/checks/ctx.py:143` | F11 | `Ctx.status_of`: the one read of a page's status for the rules; None when missing or invalid | PC-4 | test_by_status_gate_skips_a_bad_status |
-| SR-19 | `src/scat_tools/checks/ctx.py:148` | F9 | `status_of` answers for the substituted page | CC-5 | test_status_of_as_done |
-| SR-20 | `src/scat_tools/checks/ctx.py:149` | F9 | `status_of` answers `done` for the substituted page, whatever it says | CC-5 | test_as_done_substitution |
-| SR-21 | `src/scat_tools/checks/ctx.py:151` | F11 | `status_of` accepts only a member of `TBOX.statuses` | PC-4 | test_by_status_gate_skips_a_bad_status |
-| SR-22 | `src/scat_tools/checks/ctx.py:153` | F5 | `Ctx.by_status`: the rule for a page whose status is valid, None otherwise | CC-4 | test_by_status_gate_skips_a_bad_status |
-| SR-23 | `src/scat_tools/checks/ctx.py:156` | F5 | `by_status` asks `status_of` whether the page has a valid status | CC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-14 | `src/scat_tools/checks/ctx.py:48` | F9 | `Ctx(vault, as_done)`: the page to be judged as if it had the top status | CC-5 | test_status_of_as_done |
+| SR-70 | `src/scat_tools/checks/ctx.py:53` | F9 | `Ctx` maps the argument `as_done` onto the hypothetical status (the page, the top of the declared status set) that it holds and hands to the evaluator | CC-5 | test_as_done_substitution |
+| SR-16 | `src/scat_tools/checks/ctx.py:109` | F4 | `Ctx.severity` returns the fixed severity unless the rule is marked `BY_STATUS`, and then asks the evaluator for the tier at the page's status | CC-4 | test_by_status_grading |
+| SR-67 | `src/scat_tools/checks/ctx.py:119` | F4 | `Ctx._tier` (which `severity` and `by_status` ask) reads the page's status for a by-status rule and hands it, with the hypothetical status if one is held, to the evaluator, which grades by the rule's ladder; a missing or invalid status, or an unknown file, gets the least strict tier | CC-4 | test_by_status_grading |
+| SR-18 | `src/scat_tools/checks/ctx.py:160` | F11 | `Ctx.status_of`: the one read of a page's status for the rules; None when missing or invalid | PC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-21 | `src/scat_tools/checks/ctx.py:173` | F11 | `status_of` accepts only a member of `TBOX.statuses` | PC-4 | test_by_status_gate_skips_a_bad_status |
+| SR-22 | `src/scat_tools/checks/ctx.py:175` | F5 | `Ctx.by_status`: the rule for a page whose status is valid, None otherwise | CC-4 | test_by_status_gate_skips_a_bad_status |
 | SR-24 | `src/scat_tools/checks/ends.py:171` | F5 | SCAT-END-NOLINK is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
 | SR-25 | `src/scat_tools/checks/ends.py:177` | F5 | SCAT-END-NOPAGE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
 | SR-26 | `src/scat_tools/checks/ends.py:185` | F5 | SCAT-END-NOTNODE is graded by status and judged only when the status is a valid one (`by_status`) | CC-4 | test_by_status_gate_skips_a_bad_status |
@@ -217,7 +214,7 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 | `src/scat_tools/checks/__init__.py` | 2 | 0 | docstring of the package (12) |
 | `src/scat_tools/checks/attribution.py` | 16 | 4 | docstring (8); message and fix text using the local `done` set at line 100 (108, 112, 114 to 116); the `stub` operation (168, 171, 200, 201) |
 | `src/scat_tools/checks/completeness.py` | 10 | 3 | docstring (1); message and fix text using the local done set at line 21 (40, 43, 45 to 47) |
-| `src/scat_tools/checks/ctx.py` | 15 | 12 | the import of the marker (8); a docstring (146) |
+| `src/scat_tools/checks/ctx.py` | 9 | 8 | the import of the marker (10) |
 | `src/scat_tools/checks/dangling.py` | 5 | 0 | docstrings and a comment (55, 109, 113); the `stub` operation (121); the born-with status `"stub"` written by a fix (56: process side, WP5a) |
 | `src/scat_tools/checks/ends.py` | 6 | 5 | the `stub` operation in a fix (75) |
 | `src/scat_tools/checks/fixes.py` | 3 | 0 | the `stub` operation (23, 25) |
@@ -243,9 +240,9 @@ Every place in the domain files of SCAT that reads a status, listed against a co
 <!-- readers-counts:begin -->
 ```
 domain files scanned: 36, with a hit: 24
-token hits: 157 (at listed reader places 53, other 104)
-reader places listed: 43
-by form: F1 1, F2 2, F4 4, F5 12, F8 2, F9 7, F10 6, F11 5, F12 4
+token hits: 151 (at listed reader places 49, other 102)
+reader places listed: 40
+by form: F1 1, F2 2, F4 4, F5 11, F8 2, F9 5, F10 6, F11 5, F12 4
 ```
 <!-- readers-counts:end -->
 
