@@ -175,3 +175,27 @@ def test_the_interface_in_brief_states_the_exit_statuses_the_no_store_and_since_
     assert "required except for a subject's first record" in flat
     assert "`init`" in flat and "`participation`" in flat and "--signoff" in flat
     assert f"(exit {cmd.EXIT_REFUSED}, nothing created)" in flat
+
+
+def flat_section(heading: str) -> str:
+    return " ".join(section(DOC.read_text(encoding="utf-8"), heading).split())
+
+
+def test_the_doc_says_every_append_whatever_the_kind_verifies_the_store_first_and_stops_with_exit_4():
+    text = flat_section("Exit codes")
+    assert "Every append, whatever the kind, verifies the store first" in text
+    assert (
+        f"stops it with status {cmd.EXIT_STORE}, `store error: ...` on standard error, nothing written"
+        in text
+    )
+
+
+def test_the_exit_table_row_for_a_store_error_says_every_append_verifies_the_store_first():
+    rows_ = {int(r[0]): r[1] for r in rows(section(DOC.read_text(encoding="utf-8"), "Exit codes"))}
+    assert "(every append verifies the store first)" in rows_[cmd.EXIT_STORE]
+
+
+def test_the_interface_in_brief_says_a_refused_from_writes_nothing():
+    flat = flat_section("The interface in brief")
+    assert "each exit 3, nothing written" in flat
+    assert "`from-missing`" in flat and "`from-not-head`" in flat
