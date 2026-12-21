@@ -53,4 +53,5 @@ None.
 | 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` |
 | 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
 | 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
+| 2026-12-21 07:53 | WP5d accepted at 96caa337 (ACE, under the mandate); M2's packages are all accepted; the tidiness pass runs, then the M2 PR | `WP5d-decisions.md` |
 
