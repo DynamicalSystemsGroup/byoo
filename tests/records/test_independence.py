@@ -23,7 +23,9 @@ def vocabulary(base: Path) -> subprocess.CompletedProcess:
     )
 
 
-def test_records_import_and_run_with_the_pairing_and_the_domain_half_blocked(tmp_path):
+def test_records_and_the_command_import_and_run_with_the_pairing_and_the_domain_half_blocked(
+    tmp_path,
+):
     code = (
         "import sys\n"
         "sys.modules['scat_tools'] = None\n"
@@ -32,6 +34,11 @@ def test_records_import_and_run_with_the_pairing_and_the_domain_half_blocked(tmp
         f"s = r.RecordStore({str(tmp_path / 'x')!r}, actor=lambda: 'alice')\n"
         "w = s.append('Waiver', constraint='c', subject='s', justification='j')\n"
         "assert s.records() == (w,)\n"
+        "import io\n"
+        "import byoo.records.command as c\n"
+        "out = io.StringIO()\n"
+        "assert c.main(['--help'], stdout=out) == 0 and 'init' in out.getvalue()\n"
+        f"assert c.main(['init', '--vault', {str(tmp_path / 'v')!r}], stdout=out) == 0\n"
         "assert not any(m.split('.')[0] == 'scat_tools' for m in sys.modules if sys.modules[m])\n"
     )
     done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
