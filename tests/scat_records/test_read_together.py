@@ -34,6 +34,7 @@ from scat_tools.vault import read_vault
 from byoo.records import (
     ForkFound,
     JoinedGraph,
+    RecordsStatePort,
     RecordStatusReader,
     RecordStore,
     heads_of,
@@ -202,6 +203,103 @@ def test_a_fork_is_not_answered_silently_read_status_raises_the_forks_finding(re
         from_held.read_status(name)
     # and reconciliation names the same fork, once, for the same page (the page file is unchanged)
     assert [(f.kind, f.subject) for f in records.reconcile(real.root)] == [("fork", name)]
+
+
+def test_an_ordinary_second_status_change_is_read_as_its_to_not_the_from_and_not_a_fallback(real):
+    """Every head after adoption is a first record (no `from`); here a page gets a second change, `from` the head's
+    `to`, to a different status, and the status reads as the new `to`."""
+    name = min(n for n, s in real.pages.items() if s != INITIAL)
+    old = real.pages[name]
+    new = next(s for s in STATUSES if s not in (old, INITIAL))
+    (head,) = heads_of(real.store.records(), name)
+    second = real.store.status_change(name, new, from_=str(head["to"]), by=ACTOR)
+    assert (second["from"], second["to"]) == (old, new)
+    for source in (real.store, tuple(real.store.records())):
+        marked = RecordStatusReader(source, fallback=INITIAL).read_status_marked(name)
+        assert (marked.status, marked.source, marked.is_fallback) == (new, "record", False)
+    # and the move back reads as the earlier status again: the head is the last change, not the first
+    real.store.status_change(name, old, from_=new, by=ACTOR)
+    assert reader_of(real).read_status(name) == old
+
+
+class _Inner:
+    """The port the records port wraps: it answers a status of its own (never the right one) so that a status
+    taken from it and not from the records shows."""
+
+    def read_stage(self) -> str:
+        return "inner-stage"
+
+    def write_stage(self, stage: str) -> None:
+        pass
+
+    def read_status(self, record: str) -> str | None:
+        return "inner-status"
+
+    def records_of(self, record_type: str) -> tuple[str, ...]:
+        return ("inner-record",)
+
+    def acting_role(self) -> str:
+        return "inner-role"
+
+
+def port_of(real: Real) -> RecordsStatePort:
+    return RecordsStatePort(RecordStatusReader(real.store, fallback=INITIAL), _Inner())
+
+
+def test_through_the_state_port_each_page_reads_the_head_to_or_the_marked_fallback(real):
+    port = port_of(real)
+    held = real.store.records()
+    names = sorted(real.pages)
+    recorded = {str(r["subject"]) for r in held}
+    for name in (names[0], names[len(names) // 2], names[-1]):
+        assert port.read_status(name) == real.pages[name] != "inner-status"
+        marked = port.read_status_marked(name)
+        assert (marked.status, marked.source) == (
+            real.pages[name],
+            "record" if name in recorded else "fallback",
+        )
+    stubs = sorted(n for n, s in real.pages.items() if s == INITIAL)
+    for name in stubs[:2]:
+        marked = port.read_status_marked(name)
+        assert (marked.status, marked.source, marked.is_fallback) == (INITIAL, "fallback", True)
+        assert port.read_status(name) == INITIAL
+    unknown = port.read_status_marked("no-such-page-anywhere")
+    assert (unknown.status, unknown.source) == (INITIAL, "fallback")
+    # the rest of the port is the inner port's (the base holds no state of its own)
+    assert (port.read_stage(), port.acting_role(), port.records_of("x")) == (
+        "inner-stage",
+        "inner-role",
+        ("inner-record",),
+    )
+
+
+def test_through_the_state_port_an_ordinary_second_change_reads_as_its_to(real):
+    name = min(n for n, s in real.pages.items() if s != INITIAL)
+    new = next(s for s in STATUSES if s not in (real.pages[name], INITIAL))
+    (head,) = heads_of(real.store.records(), name)
+    real.store.status_change(name, new, from_=str(head["to"]), by=ACTOR)
+    port = port_of(real)
+    assert port.read_status(name) == new
+    assert port.read_status_marked(name).source == "record"
+
+
+def test_through_the_state_port_a_fork_raises_the_finding_and_is_not_answered(real, tmp_path):
+    name = min(n for n, s in real.pages.items() if s != INITIAL)
+    (head,) = heads_of(real.store.records(), name)
+    side = make_store(tmp_path / "side-clone-root", Ticker("2026-12-22T10:00:00+00:00"))
+    shutil.copytree(real.store.directory, side.directory, dirs_exist_ok=True)
+    first, second = [s for s in STATUSES if s != real.pages[name]]
+    kept = real.store.status_change(name, first, from_=str(head["to"]), by=ACTOR)
+    other = side.status_change(name, second, from_=str(head["to"]), by="other")
+    shutil.copy(side.directory / f"{other.id}.ttl", real.store.directory / f"{other.id}.ttl")
+    port = port_of(real)
+    for read in (port.read_status, port.read_status_marked):
+        with pytest.raises(ForkFound) as caught:
+            read(name)
+        assert (caught.value.finding.kind, caught.value.finding.subject) == ("fork", name)
+        assert caught.value.finding.records == tuple(sorted((kept.id, other.id)))
+    other_page = next(n for n in sorted(real.pages) if n != name)
+    assert port.read_status(other_page) == real.pages[other_page]
 
 
 # ------------------------------------------------------------------------------------------- (b) as one graph

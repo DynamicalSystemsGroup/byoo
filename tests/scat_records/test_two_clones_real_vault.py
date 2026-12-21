@@ -25,7 +25,7 @@ from adoptkit import SAMPLES, Ticker, git
 from scat_tools import records
 from scat_tools.vault import read_vault
 
-from byoo.records import RecordStore
+from byoo.records import RecordStatusReader, RecordStore
 
 pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
 
@@ -121,6 +121,10 @@ def test_two_git_clones_that_adopt_merge_to_one_fork_per_page_and_one_change_per
         ):  # reconcile loads every record: not at each of the 67 steps
             assert len(records.reconcile(a)) == remaining, count
     assert records.reconcile(a) == ()
+    # every cleared page now reads as the status the clearing change wrote (one load of the store for all)
+    held_now = RecordStore(records.store_path(a), records.declaration()).records()
+    reader = RecordStatusReader(held_now, fallback=INITIAL)
+    assert {n: reader.read_status(n) for n in above} == above
 
     after = records_in(a)
     assert len(after) == len(only_a) + len(only_b) + len(above), "one new record per page"
@@ -187,3 +191,29 @@ def test_a_change_that_clears_one_fork_leaves_the_others_and_the_pages_as_they_w
         ("fork", n) for n in above if n != name
     }
     assert {p.path: p.status for p in read_vault(a).pages} == pages_before
+
+
+def test_a_fork_cleared_by_a_change_to_another_status_reads_as_that_status(clones):
+    """The clearing change of the main test writes the status the page already has; here one writes a different
+    status, so the head's `to` is told from its `from` (the page file is not edited: reconcile then names that)."""
+    _origin, a, b = clones
+    merge(a, b)
+    above = above_initial(a)
+    name, status = min(above.items())
+    new = next(s for s in records.status_set() if s not in (status, INITIAL))
+    code = records.main(
+        ["status-change", "--vault", str(a), "--subject", name]
+        + ["--from", status, "--to", new, "--actor", "alice"],
+        clock=Ticker("2026-12-21T13:00:00+00:00"),
+        stdout=io.StringIO(),
+        stderr=io.StringIO(),
+    )
+    assert code == 0
+    store = RecordStore(records.store_path(a), records.declaration())
+    marked = RecordStatusReader(store, fallback=INITIAL).read_status_marked(name)
+    assert (marked.status, marked.source) == (new, "record")
+    others = {n for n in above if n != name}
+    assert {(f.kind, f.subject) for f in records.reconcile(a)} == {
+        ("unrecorded-status", name),
+        *(("fork", n) for n in others),
+    }
