@@ -31,8 +31,9 @@ FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))  # DC-11
 CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
 # The kinds that may be recorded as exceptions to DC-10: a closed set that a pairing cannot extend. A bridge,
 # built in WP5c-U10 so that the rules a pairing has that no kind of DC-10 states (the written form of a record,
-# the configuration, the rest) are declared to assembly and judged like any other, each with its reason;
-# WP5e-F1 maps what it can; what cannot map stays declared.
+# the configuration, the rest) are declared to assembly and judged like any other, each with its reason.
+# WP5e-F1 mapped 0 of the 11 rules of the test pairing that use it (`docs/rule-form/bridge-mapping.md`): each of the three
+# kinds is used by at least one rule, so none is dropped; a kind that no rule uses is not kept.
 BRIDGE_EXCEPTIONS = ("written-form", "configuration", "exception")
 
 
