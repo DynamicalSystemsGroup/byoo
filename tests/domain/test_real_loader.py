@@ -295,6 +295,18 @@ def standin_graphs(prep: Prepared) -> dict:
     return out
 
 
+# The eight of WP5e-U5 are shapes over the loader facts L7 to L12, which neither graph of this replay states yet (the
+# stand-in's `records` is L1 to L6; the adapter states L1 to L6): this replay is of the 23, as it was before them.
+# The adapter stating L7 to L12 and joining the eight is the loader-facts follow-up of U6.
+THE_23 = sorted(
+    {
+        str(o)
+        for o in Graph().parse(SHAPES, format="turtle").objects(None, differential.CONFORM.rule)
+    }
+    - differential.EIGHT
+)
+
+
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
     """The findings of the shapes over each side's graphs, as keys by namespace, by the differential's own worker.
     All sides go to one pool."""
@@ -307,7 +319,7 @@ def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
             chunks[i % workers].append(texts[ns])
         for chunk in chunks:
             if chunk:
-                jobs.append((str(SHAPES), chunk))
+                jobs.append((str(SHAPES), THE_23, chunk))
                 labels.append(side)
     with multiprocessing.get_context("fork").Pool(workers) as pool:
         parts = pool.map(differential._conform_chunk, jobs)
@@ -427,7 +439,9 @@ def replay(corpus: dict, calls, tmp: Path, build=scat_vault_adapter.load) -> Rep
     """The whole replay over `calls` of the corpus, the adapter's builder being `build`."""
     started = time.time()
     shapes = Graph().parse(SHAPES, format="turtle")
-    ruled = {str(o) for o in shapes.objects(None, differential.CONFORM.rule)}
+    ruled = {
+        str(o) for o in shapes.objects(None, differential.CONFORM.rule)
+    } - differential.EIGHT  # the 23 (see THE_23)
     prep = materialise(calls, corpus["blobs"], tmp)
     oracle = record_oracle(prep, ruled)  # first: the check functions, before anything else
     standin = standin_graphs(prep)
@@ -479,7 +493,9 @@ def corpus():
 def recorded(corpus, tmp_path_factory):
     """The vaults of the corpus, and the oracle's findings for it, recorded before any test installs a stub."""
     shapes = Graph().parse(SHAPES, format="turtle")
-    ruled = {str(o) for o in shapes.objects(None, differential.CONFORM.rule)}
+    ruled = {
+        str(o) for o in shapes.objects(None, differential.CONFORM.rule)
+    } - differential.EIGHT  # the 23 (see THE_23)
     prep = materialise(corpus["calls"], corpus["blobs"], tmp_path_factory.mktemp("real-loader"))
     return prep, record_oracle(prep, ruled), ruled
 

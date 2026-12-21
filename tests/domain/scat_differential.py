@@ -286,6 +286,10 @@ def restrict(shapes: Graph, rules: set[str]) -> Graph:
 
 def _conform_chunk(args):
     """In a worker: the findings of the shapes over the records of some vaults, as keys by namespace."""
+    if (
+        len(args) == 2
+    ):  # the form tests/domain/test_real_loader.py calls it in: no restriction of the shapes
+        args = (args[0], None, args[1])
     shapes_path, only, texts = args
     data = Graph()
     for text in texts:
