@@ -278,7 +278,11 @@ class RecordStore:
                 f"`from` {given!r}, which is the `to` of no current head of {subject}",
                 f"StatusChange field `from` of {subject}",
                 f"the `to` of a current head of {subject}: "
-                + (", ".join(heads) if heads else "none, the subject has no head (a first record has no `from`)"),
+                + (
+                    ", ".join(heads)
+                    if heads
+                    else "none, the subject has no head (a first record has no `from`)"
+                ),
                 RefusalKind.NOT_ADMISSIBLE,
                 cause=FROM_NOT_HEAD,
                 detail={"subject": subject, "from": str(given), "heads": heads},

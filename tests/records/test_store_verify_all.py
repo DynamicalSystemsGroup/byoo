@@ -119,5 +119,7 @@ def test_the_check_comes_before_the_hooks_and_before_an_idempotent_return(make_s
     with pytest.raises(StoreError):
         store.append("Waiver", constraint="c", subject="s", justification="j", **STAMP)
     with pytest.raises(StoreError):
-        store.append("SignOff", over="r", **STAMP)  # already held, bytes equal: still no quiet return
+        store.append(
+            "SignOff", over="r", **STAMP
+        )  # already held, bytes equal: still no quiet return
     assert calls == [], "no hook runs on a store that does not verify"

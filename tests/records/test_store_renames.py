@@ -230,7 +230,9 @@ def test_a_status_change_under_a_fork_name_follows_every_head_and_clears_it(stor
     store.append("Renaming", from_="old", to="new", how=CARRIES)
     make_fork(make_store, store, "new", "done", "stub")
     heads = heads_by_hand(store, "new")
-    change = store.status_change("new", "done", from_="stub")  # no single head to fill: the caller names one
+    change = store.status_change(
+        "new", "done", from_="stub"
+    )  # no single head to fill: the caller names one
     assert set(change["after"]) == set(heads)
     assert change["from"] == "stub"
     assert reconcile_records(store.records(), {"new": "done"}, INITIAL) == ()
@@ -243,7 +245,9 @@ def test_a_fork_made_before_a_renaming_stays_a_fork_under_the_new_name(store, ma
     assert [(f.kind, f.subject) for f in reconcile_records(store.records(), {"b": "done"})] == [
         ("fork", "b")
     ]
-    change = store.status_change("b", "done", from_="stub")  # a fork: the caller names a head's `to` (WP5d-F2)
+    change = store.status_change(
+        "b", "done", from_="stub"
+    )  # a fork: the caller names a head's `to` (WP5d-F2)
     assert len(change["after"]) == 2
     assert reconcile_records(store.records(), {"b": "done"}) == ()
 

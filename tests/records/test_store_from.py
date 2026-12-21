@@ -70,11 +70,11 @@ def test_a_retires_renaming_changes_nothing_of_the_rule(store):
     refused_with(
         store,
         FROM_MISSING,
-        lambda: store.append("StatusChange", subject="absorbed", to="archived", after=[absorbed.id]),
+        lambda: store.append(
+            "StatusChange", subject="absorbed", to="archived", after=[absorbed.id]
+        ),
     )
-    refused_with(
-        store, FROM_NOT_HEAD, lambda: store.status_change("kept", "review", from_="done")
-    )
+    refused_with(store, FROM_NOT_HEAD, lambda: store.status_change("kept", "review", from_="done"))
     assert store.status_change("kept", "review", from_="draft")["after"] == (kept.id,)
     store.append("Renaming", from_="fresh", to="newer", how=RETIRES)
     assert "from" not in store.status_change("newer", "draft").fields
