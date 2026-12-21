@@ -25,7 +25,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from byoo.assembly.domain import DomainDeclaration
-from byoo.assembly.reason import Reason
+from byoo.assembly.reason import Rejection
 from byoo.assembly.tiers import TierDeclaration
 from byoo.coupling import (
     KINDS,
@@ -78,9 +78,32 @@ def _q(v: object) -> str:
     return f"`{v}`"
 
 
-def _reason_of(r) -> Reason:
+def _reason_of(r) -> Rejection:
     """A reason of byoo.coupling as an assembly reason (the one place that reads its id field)."""
-    return Reason(r.id, r.found, WHERE + r.where, r.required)
+    return Rejection(r.id, r.found, WHERE + r.where, r.required)
+
+
+def facts_of(
+    process: ProcessOntology,
+    domain: DomainDeclaration,
+    tiers: TierDeclaration,
+    pair: PairDeclaration = PairDeclaration(),
+) -> Facts:
+    """What a coupling declaration is read against, built from the two ontologies, the tiers and the pair:
+    the status sets by type, the tiers (strictest first), the domain constraints with their own tier and
+    sense, and the derived values with the actions that write them."""
+    own = {c.id: OwnConstraint(c.tier or "", c.sense or "soft") for c in domain.constraints} | {
+        k.id: OwnConstraint(k.tier or "", "soft") for k in domain.completeness
+    }
+    return Facts(
+        statuses={
+            t: StatusSet(tuple(s.values)) for s in process.status_schemes for t in s.record_types
+        },
+        tiers=CouplingTiers(tuple(dict.fromkeys(t.name for t in tiers.tiers))),
+        constraints=own,
+        derived=pair.derived,
+        written_by=pair.written_by,
+    )
 
 
 def check_pair(
@@ -88,12 +111,12 @@ def check_pair(
     domain: DomainDeclaration,
     tiers: TierDeclaration,
     pair: PairDeclaration = PairDeclaration(),
-) -> tuple[Reason, ...]:
+) -> tuple[Rejection, ...]:
     """Every reason the pair is refused, in the order of the requirements; empty when it is accepted."""
-    out: list[Reason] = []
+    out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
-        out.append(Reason(rr, found, WHERE + where, required))
+        out.append(Rejection(rr, found, WHERE + where, required))
 
     domain_types = {t.key: {f.key for f in t.fields} for t in domain.types}
     actions = {a.name: a for a in process.actions}
@@ -132,7 +155,16 @@ def check_pair(
             )
 
     # AX-17: guards and readers ask what the domain offers (RR-51 to RR-53)
+    named: set[str] = set()
     for g in pair.guards:
+        if g.name in named:
+            reject(
+                "RR-75",
+                f"a second {g.kind} supplied under the name {_q(g.name)}",
+                f"{g.kind} {g.name}",
+                "guard and reader names unique",
+            )
+        named.add(g.name)
         where = f"{g.kind} {g.name}"
         if g.writes:
             reject(
@@ -214,16 +246,7 @@ def check_pair(
             )
 
     # AX-19: coupling constraints (RR-56 to RR-68 through byoo.coupling, RR-71)
-    own = {c.id: OwnConstraint(c.tier or "", c.sense or "soft") for c in domain.constraints} | {
-        k.id: OwnConstraint(k.tier or "", "soft") for k in domain.completeness
-    }
-    facts = Facts(
-        statuses={t: StatusSet(tuple(v)) for t, v in sets.items()},
-        tiers=CouplingTiers(tuple(tier_by_name)),
-        constraints=own,
-        derived=pair.derived,
-        written_by=pair.written_by,
-    )
+    facts = facts_of(process, domain, tiers, pair)
     out.extend(_reason_of(r) for r in verify_couplings(pair.couplings, facts))
     laws: dict[tuple[str, str], list[Coupling]] = {}
     for c in pair.couplings:

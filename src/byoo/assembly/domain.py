@@ -17,7 +17,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from byoo.assembly.reason import Reason
+from byoo.assembly.reason import Rejection
 from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
 from byoo.domain.registry import KINDS
 
@@ -117,12 +117,12 @@ def _q(v: object) -> str:
     return f"`{v}`"
 
 
-def check_domain(decl: DomainDeclaration) -> tuple[Reason, ...]:
+def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the requirements; empty when it is accepted."""
-    out: list[Reason] = []
+    out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
-        out.append(Reason(rr, found, WHERE + where, required))
+        out.append(Rejection(rr, found, WHERE + where, required))
 
     declared = {t.key for t in decl.types}
     edge_keys = {e.key for e in decl.edges}

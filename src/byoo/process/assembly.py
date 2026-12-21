@@ -33,7 +33,9 @@ WHERE = "check 1, process ontology, "
 
 @dataclass(frozen=True)
 class Rejection:
-    """One reason an assembly is refused: its id (an RR id), what was found, where, and what is required."""
+    """One reason an assembly is refused, the one reason type of every check (the domain, pair and tier checks import it):
+    its id (an RR id), what was found, where (the check, the ontology and the declaration, so the heading is
+    in `where`), and what is required."""
 
     id: str
     found: str
@@ -41,15 +43,17 @@ class Rejection:
     required: str
 
     def __str__(self) -> str:
-        return f"{self.id}: found {self.found}; at {WHERE}{self.where}; required {self.required}."
+        return f"{self.id}: found {self.found}; at {self.where}; required {self.required}."
 
 
 class AssemblyError(ValueError):
-    """Assembly refused a process ontology; `rejections` holds every reason found."""
+    """Assembly refused an instance; `rejections` holds every reason found, and `notes` the lines a run adds
+    after them (the composing entry says there whether check 3 ran)."""
 
-    def __init__(self, rejections: tuple[Rejection, ...]):
+    def __init__(self, rejections: tuple[Rejection, ...], notes: tuple[str, ...] = ()):
         self.rejections = rejections
-        super().__init__("\n".join(str(r) for r in rejections))
+        self.notes = notes
+        super().__init__("\n".join([*(str(r) for r in rejections), *notes]))
 
 
 def _is(value: object, kind: type[Enum]) -> bool:
@@ -76,7 +80,7 @@ def check_process(
     out: list[Rejection] = []
 
     def reject(code: str, found: str, where: str, required: str) -> None:
-        out.append(Rejection(code, found, where, required))
+        out.append(Rejection(code, found, WHERE + where, required))
 
     roles = {r.name: r.kind for r in o.roles}
     stages = set(o.stages)

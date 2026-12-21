@@ -17,9 +17,8 @@ from dataclasses import replace
 import pytest
 from test_check3 import TIERS, domain, pair, process
 
-import byoo.assembly.reason as reason
 import byoo.process as bp
-from byoo.assembly import ConcreteTool, Pairing, assemble, check
+from byoo.assembly import ConcreteTool, Pairing, assemble, check, reason
 from byoo.assembly.domain import check_domain
 from byoo.assembly.names import check_names
 from byoo.assembly.pair import GuardDecl, check_pair
@@ -86,7 +85,8 @@ def test_outcome_all_three_pass_and_the_concrete_tool_comes_out():
     tool = assemble(p)
     assert isinstance(tool, ConcreteTool) and tool.pairing is p
     # the tool is the base equipped: its engines read the pairing's declarations
-    assert isinstance(tool.admissibility().check("a3", stage="A"), bp.Admission)
+    refused = tool.admissibility().check("a3", stage="A")  # the pairing's table has no entry for a3
+    assert isinstance(refused, bp.Refusal) and refused.cause is bp.AdmissibilityCause.NO_ENTRY
     assert isinstance(tool.permissions().check("R1", "a1"), bp.Permitted)
     graded = tool.evaluator().evaluate([Finding("c1", "r1")], lambda r: "s1")
     assert [(g.tier, g.law, g.status) for g in graded] == [("t2", "k1", "s1")]

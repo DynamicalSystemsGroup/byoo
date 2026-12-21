@@ -1,0 +1,145 @@
+"""The composing entry of assembly (WP5c R-19): equip the base with a pairing, or refuse it.
+
+Assembly runs three checks over what a pairing declares (`docs/contracts/assembly-checks.md`): check 1, the
+process ontology (WP5a's `check_process`, the tier half and the name check), check 2, the domain ontology, and
+check 3, the pair. The entry runs check 1 and check 2 independently and reports every reason each finds. It
+runs check 3 only when both accepted their instance, since a pair cannot be judged when a side is malformed,
+and it says in its report whether check 3 ran or did not. It accepts the pairing or rejects it with the whole
+list of reasons; it never accepts with a repair, and it never changes what it was given.
+
+A pairing that passes all three yields the concrete tool: the base equipped with that one instance, which hands
+out the engines that read it (admissibility, permissions, the status gate, the coupling evaluator, the tiers
+and the waiver desk). Assembly judges form and not policy: a pairing with another permission rule, stage set or
+tier set is accepted equally if it is well formed and compatible, and one that declares no coupling is accepted
+and then runs as two independent factors (CC-1).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection
+from dataclasses import dataclass, field
+
+from byoo.assembly.domain import DomainDeclaration, check_domain
+from byoo.assembly.names import check_names
+from byoo.assembly.pair import PairDeclaration, check_pair, facts_of
+from byoo.assembly.reason import AssemblyError, Rejection
+from byoo.assembly.tiers import TierDeclaration, check_tiers
+from byoo.coupling import Evaluator
+from byoo.process import (
+    Admissibility,
+    GuardRegistry,
+    Permissions,
+    ProcessOntology,
+    StatusGate,
+    check_process,
+)
+from byoo.tiers import InMemoryLedger, Tier, TierSet, WaiverDesk, WaiverLedger
+
+__all__ = [
+    "AssemblyError",
+    "ConcreteTool",
+    "Outcome",
+    "PairDeclaration",
+    "Pairing",
+    "Rejection",
+    "assemble",
+    "check",
+]
+
+RAN = "check 3, pair, ran"
+NOT_RAN = "check 3, pair, did not run: check 1 or check 2 rejected its instance, and a pair cannot be judged when a side is malformed"
+
+
+@dataclass(frozen=True)
+class Pairing:
+    """What a pairing declares: its process ontology, its domain ontology, its tiers and waiver rules, what it
+    declares beside them (`PairDeclaration`) and the names of the reader functions it supplies (PC-11)."""
+
+    process: ProcessOntology
+    domain: DomainDeclaration
+    tiers: TierDeclaration
+    pair: PairDeclaration = field(default_factory=PairDeclaration)
+    readers: Collection[str] = ()
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What a run of assembly found. `check1` holds the reasons of the process ontology, its tiers and its
+    names; `check2` those of the domain ontology; `check3` those of the pair, or None when check 3 did not run."""
+
+    check1: tuple[Rejection, ...]
+    check2: tuple[Rejection, ...]
+    check3: tuple[Rejection, ...] | None
+
+    @property
+    def check3_ran(self) -> bool:
+        return self.check3 is not None
+
+    @property
+    def reasons(self) -> tuple[Rejection, ...]:
+        """Every reason found, in the order of the checks."""
+        return (*self.check1, *self.check2, *(self.check3 or ()))
+
+    @property
+    def accepted(self) -> bool:
+        return not self.reasons
+
+    @property
+    def note(self) -> str:
+        """The line that says whether check 3 ran."""
+        return RAN if self.check3_ran else NOT_RAN
+
+    def __str__(self) -> str:
+        return "\n".join([*(str(r) for r in self.reasons), self.note])
+
+
+def check(pairing: Pairing) -> Outcome:
+    """Run assembly on `pairing` and report; the instance is not changed and nothing is raised."""
+    p = pairing
+    check1 = (
+        *check_process(p.process, p.readers),
+        *check_names(p.process),
+        *check_tiers(p.tiers),
+    )
+    check2 = check_domain(p.domain)
+    check3 = None if check1 or check2 else check_pair(p.process, p.domain, p.tiers, p.pair)
+    return Outcome(tuple(check1), tuple(check2), check3)
+
+
+@dataclass(frozen=True)
+class ConcreteTool:
+    """The base equipped with one accepted pairing. It reads the declarations and holds no rule of its own."""
+
+    pairing: Pairing
+
+    def admissibility(self) -> Admissibility:
+        return Admissibility(self.pairing.process)
+
+    def permissions(self) -> Permissions:
+        return Permissions(self.pairing.process)
+
+    def status_gate(self, guards: GuardRegistry | None = None) -> StatusGate:
+        return StatusGate(self.pairing.process, guards)
+
+    def evaluator(self) -> Evaluator:
+        p = self.pairing
+        return Evaluator(p.pair.couplings, facts_of(p.process, p.domain, p.tiers, p.pair))
+
+    def tier_set(self) -> TierSet:
+        return TierSet(
+            tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self.pairing.tiers.tiers)
+        )
+
+    def waiver_desk(self, ledger: WaiverLedger | None = None) -> WaiverDesk:
+        """The only way a waiver gets in: who may append is the pairing's permission rule (PC-22)."""
+        return WaiverDesk(
+            ledger if ledger is not None else InMemoryLedger(), self.tier_set(), self.permissions()
+        )
+
+
+def assemble(pairing: Pairing) -> ConcreteTool:
+    """Accept `pairing` and return the concrete tool, or refuse it with every reason found (`AssemblyError`)."""
+    report = check(pairing)
+    if not report.accepted:
+        raise AssemblyError(report.reasons, (report.note,))
+    return ConcreteTool(pairing)
