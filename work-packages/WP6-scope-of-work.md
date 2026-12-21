@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT, awaiting the ACE's approval.** Nothing in it is decided. Open: OD1 to OD7 and the Agent's defaults. |
+| **Status** | **APPROVED** by the ACE under the mandate, Mon 21 Dec 2026, 15:12, with OD1 to OD7 all (a) and the defaults (`WP6-decisions.md`). koi's case files wait for the chief engineer's answer on its named people. |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6-scope-of-work.md`, drafted on the branch `WP6-scope` from `dev` at `0468ff6e` |
 | **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP6-decisions.md` (to be opened by the ACE). Under the chief engineer's mandate in `work-packages/driver-log.md` the ACE holds this gate, as for WP5f (`WP5f-decisions.md`). An amendment to `MISSION.md` is not the ACE's to make: it goes to the chief engineer under mission R-10. Contract changes inside the mission's goals are the ACE's (precedent: WP3 C-10, WP5f OD6). |
