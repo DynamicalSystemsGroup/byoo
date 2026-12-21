@@ -26,18 +26,11 @@ import re
 import shutil
 from pathlib import Path
 
+import factors_static as fs
 import pytest
 from factors_pairs import GARDEN_RULES, SHELF_RULES
 from factors_scratch import REAL_SRC, copy_base
-from factors_static import (
-    NAMED_PAIRINGS,
-    import_violations,
-    imports_of,
-    non_literal_imports,
-    non_literal_sites,
-    pairing_packages,
-    star_names,
-)
+from factors_static import import_violations, imports_of, pairing_packages
 
 SCAT_RULES = (
     REAL_SRC.parent / "packages" / "scat-tools" / "src" / "scat_tools" / "checks" / "rules.ini"
@@ -190,6 +183,77 @@ PLANTS = {
         "\nimport importlib\n\n_SIDE = 'domain'\nimportlib.import_module('byoo.' + _SIDE + '.registry')\n",
         "byoo.process imports byoo.domain (`byoo.domain.registry`)",
     ),
+    # follow-ups (the fresh review of WP5c-U15): keywords, an alias of the importer, a relative name, a rebinding
+    "domain imports process (import_module with the name as a keyword)": (
+        "byoo/domain/guidance.py",
+        "\nimport importlib\n\nimportlib.import_module(name='byoo.process.port')\n",
+        "byoo.domain imports byoo.process (`byoo.process.port`)",
+    ),
+    "process imports domain (__import__ with the name as a keyword)": (
+        "byoo/process/stage.py",
+        "\n__import__(name='byoo.domain.registry')\n",
+        "byoo.process imports byoo.domain (`byoo.domain.registry`)",
+    ),
+    "domain imports process (a keyword name that is not constant)": (
+        "byoo/domain/loader.py",
+        "\nimport importlib\n\n\ndef _planted(n):\n    return importlib.import_module(name=n)\n",
+        "is not constant",
+    ),
+    "domain imports process (from importlib import import_module as ...)": (
+        "byoo/domain/guidance.py",
+        "\nfrom importlib import import_module as _im\n\n_im('byoo.process.port')\n",
+        "byoo.domain imports byoo.process (`byoo.process.port`)",
+    ),
+    "domain imports a name given to an alias of import_module that is not constant": (
+        "byoo/domain/conform.py",
+        "\nfrom importlib import import_module as _im\n\n\ndef _planted(n):\n    return _im(n)\n",
+        "is not constant",
+    ),
+    "process imports domain (a name bound to importlib.import_module)": (
+        "byoo/process/guard.py",
+        "\nimport importlib\n\n_f = importlib.import_module\n_f('byoo.domain.registry')\n",
+        "byoo.process imports byoo.domain (`byoo.domain.registry`)",
+    ),
+    "process imports domain (a name bound to __import__)": (
+        "byoo/process/detect.py",
+        "\n_g = __import__\n_g('byoo.domain')\n",
+        "byoo.process imports byoo.domain (`byoo.domain`)",
+    ),
+    "process imports domain (a name bound to a name bound to __import__)": (
+        "byoo/process/port.py",
+        "\n_g = __import__\n_h = _g\n_h('byoo.domain')\n",
+        "byoo.process imports byoo.domain (`byoo.domain`)",
+    ),
+    "domain imports process (a relative name and its package)": (
+        "byoo/domain/guidance.py",
+        "\nimport importlib\n\nimportlib.import_module('.process.port', 'byoo')\n",
+        "byoo.domain imports byoo.process (`byoo.process.port`)",
+    ),
+    "process imports domain (a relative name, the package as a keyword)": (
+        "byoo/process/stage.py",
+        "\nimport importlib\n\nimportlib.import_module('.domain', package='byoo')\n",
+        "byoo.process imports byoo.domain (`byoo.domain`)",
+    ),
+    "domain imports a relative name with no package": (
+        "byoo/domain/loader.py",
+        "\nimport importlib\n\nimportlib.import_module('.process')\n",
+        "is not constant",
+    ),
+    "domain reaches process (a rebound module)": (
+        "byoo/domain/guidance.py",
+        "\nimport byoo\n\n_m = byoo\n_PLANTED = _m.process.Refusal\n",
+        "byoo.domain imports byoo.process (`byoo.process.Refusal`)",
+    ),
+    "domain reaches process (a module rebound twice)": (
+        "byoo/domain/loader.py",
+        "\nimport byoo\n\n_a = byoo\n_b = _a\n_PLANTED = _b.process.Refusal\n",
+        "byoo.domain imports byoo.process (`byoo.process.Refusal`)",
+    ),
+    "process reaches domain (a name bound to the result of import_module)": (
+        "byoo/process/guard.py",
+        "\nimport importlib\n\n_m = importlib.import_module('byoo')\n_PLANTED = _m.domain.Record\n",
+        "byoo.process imports byoo.domain (`byoo.domain.Record`)",
+    ),
     "domain imports a pairing": (
         "byoo/domain/registry.py",
         "\nimport scat_tools.process.instance\n",
@@ -219,8 +283,29 @@ def test_static_the_scan_fails_on_a_planted_import(tmp_path, label):
     assert (REAL_SRC / rel).read_text(encoding="utf-8") == path.read_text(
         encoding="utf-8"
     ).removesuffix(line)
-    shutil.copyfile(REAL_SRC / rel, path)  # taken out again: green
+
+
+def test_static_a_planted_import_in_a_docstring_or_comment_is_not_an_import(tmp_path):
+    """The scan reads syntax, so it is not fooled the other way either (no false alarm on a word)."""
+    root = copy_base(tmp_path)
+    path = root / "byoo/domain/guidance.py"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + '\n# from byoo.process import port\nX = "import scat_tools"\n',
+        encoding="utf-8",
+    )
     assert import_violations(root) == []
+
+
+@pytest.mark.parametrize("label", PLANTS)
+def test_static_a_planted_import_taken_out_again_is_clean(tmp_path, label):
+    rel, line, _ = PLANTS[label]
+    root = copy_base(tmp_path)
+    path = root / rel
+    path.write_text(path.read_text(encoding="utf-8") + line, encoding="utf-8")
+    assert import_violations(root), "red with it"
+    shutil.copyfile(REAL_SRC / rel, path)
+    assert import_violations(root) == [], "green once it is taken out"
 
 
 # ---- the new forms on the real base, and the helpers ----
@@ -232,13 +317,13 @@ def test_static_the_real_base_has_no_attribute_reach_star_import_or_non_constant
     assert import_violations() == []
     for side in ("domain", "process"):
         for f in sorted((REAL_SRC / "byoo" / side).rglob("*.py")):
-            assert non_literal_imports(f.read_text(encoding="utf-8")) == [], f
+            assert fs.non_literal_imports(f.read_text(encoding="utf-8")) == [], f
 
 
 def test_static_the_only_non_constant_import_in_the_base_is_the_lazy_facade():
     """Outside the halves a non-constant import is not a violation of R-11, but a new one is a change to look
     at: the whole list is pinned. `byoo/__init__.py` reaches each half by name on first use (`byoo.process`)."""
-    assert non_literal_sites() == ["byoo/__init__.py:17"]
+    assert fs.non_literal_sites() == ["byoo/__init__.py:17"]
 
 
 EXPECTED_HALVES = ("domain", "process", "records")
@@ -263,8 +348,8 @@ def test_static_a_non_constant_import_outside_the_halves_changes_the_pinned_list
         encoding="utf-8",
     )
     assert import_violations(root) == []  # not in a half: not a finding of R-11
-    assert non_literal_sites(root) != ["byoo/__init__.py:17"]
-    assert any(s.startswith("byoo/coupling/evaluate.py:") for s in non_literal_sites(root))
+    assert fs.non_literal_sites(root) != ["byoo/__init__.py:17"]
+    assert any(s.startswith("byoo/coupling/evaluate.py:") for s in fs.non_literal_sites(root))
 
 
 @pytest.mark.parametrize(
@@ -285,7 +370,7 @@ def test_static_a_non_constant_import_outside_the_halves_changes_the_pinned_list
     ],
 )
 def test_static_a_constant_is_resolved_and_anything_else_is_non_constant(source, lines):
-    assert non_literal_imports(source) == lines
+    assert fs.non_literal_imports(source) == lines
 
 
 def test_static_star_names_read_all_when_literal_else_every_public_name_and_submodule(tmp_path):
@@ -298,15 +383,17 @@ def test_static_star_names_read_all_when_literal_else_every_public_name_and_subm
         "from os import path as p\nA = 1\n_B = 2\n\n\ndef f(): ...\n\n\nclass C: ...\n",
         encoding="utf-8",
     )
-    assert star_names(tmp_path, "pkg") == ["A", "C", "f", "mod", "p", "sub"]
+    assert fs.star_names(tmp_path, "pkg") == ["A", "C", "f", "mod", "p", "sub"]
     (pkg / "__init__.py").write_text("__all__ = ['A', 'mod']\nA = 1\n", encoding="utf-8")
-    assert star_names(tmp_path, "pkg") == ["A", "mod"]
+    assert fs.star_names(tmp_path, "pkg") == ["A", "mod"]
     (pkg / "__init__.py").write_text("__all__ = ['A'] + ['mod']\nA = 1\n", encoding="utf-8")
-    assert star_names(tmp_path, "pkg") == ["A", "mod", "sub"], (
+    assert fs.star_names(tmp_path, "pkg") == ["A", "mod", "sub"], (
         "a computed __all__ is read as everything"
     )
-    assert star_names(tmp_path, "rdflib") == [], "a library is not the base's: no names to resolve"
-    assert star_names(tmp_path, "pkg.mod") == []
+    assert fs.star_names(tmp_path, "rdflib") == [], (
+        "a library is not the base's: no names to resolve"
+    )
+    assert fs.star_names(tmp_path, "pkg.mod") == []
 
 
 def test_static_a_star_import_reaches_what_the_package_exports(tmp_path):
@@ -395,7 +482,7 @@ def test_static_mutant_scan_with_one_detection_off_misses_its_plants(
     scan = _mutant_scan(tmp_path, old, new)
     for i, label in enumerate(labels):
         root = _plant(tmp_path / str(i), label)
-        got = scan.import_violations(root, frozenset(NAMED_PAIRINGS))
+        got = scan.import_violations(root, frozenset(fs.NAMED_PAIRINGS))
         expected = PLANTS[label][2]
         assert not any(expected in v for v in got), (
             f"{what}: the mutant still sees `{label}`: {got}"
@@ -406,7 +493,7 @@ def test_static_mutant_scan_with_one_detection_off_misses_its_plants(
 def test_static_mutant_scan_that_never_resolves_a_constant_flags_a_harmless_one(tmp_path):
     """The constant rule is two-sided: switched off, a name held in a constant is called non-constant."""
     harmless = "import importlib\n_M = 'json'\nimportlib.import_module(_M)\n"
-    assert non_literal_imports(harmless) == []
+    assert fs.non_literal_imports(harmless) == []
     scan = _mutant_scan(
         tmp_path,
         "        if isinstance(only, ast.Constant) and isinstance(only.value, str):\n            out[name] = only.value",
@@ -420,17 +507,113 @@ def test_static_mutant_scan_that_never_resolves_a_constant_flags_a_harmless_one(
     root = copy_base(tmp_path / "base")
     path = root / constant[0]
     path.write_text(path.read_text(encoding="utf-8") + constant[1], encoding="utf-8")
-    got = scan.import_violations(root, frozenset(NAMED_PAIRINGS))
+    got = scan.import_violations(root, frozenset(fs.NAMED_PAIRINGS))
     assert not any("byoo.domain imports byoo.process (`byoo.process.port`)" in v for v in got)
 
 
-def test_static_a_planted_import_in_a_docstring_or_comment_is_not_an_import(tmp_path):
-    """The scan reads syntax, so it is not fooled the other way either (no false alarm on a word)."""
-    root = copy_base(tmp_path)
-    path = root / "byoo/domain/guidance.py"
-    path.write_text(
-        path.read_text(encoding="utf-8")
-        + '\n# from byoo.process import port\nX = "import scat_tools"\n',
-        encoding="utf-8",
-    )
-    assert import_violations(root) == []
+# ---- the follow-ups of the fresh review: keywords, an alias of the importer, a relative name, a rebinding ----
+
+KEYWORD = [
+    "domain imports process (import_module with the name as a keyword)",
+    "process imports domain (__import__ with the name as a keyword)",
+]
+IMPORTER_ALIAS = [
+    "domain imports process (from importlib import import_module as ...)",
+]
+IMPORTER_BOUND = [
+    "process imports domain (a name bound to importlib.import_module)",
+    "process imports domain (a name bound to __import__)",
+    "process imports domain (a name bound to a name bound to __import__)",
+]
+RELATIVE = [
+    "domain imports process (a relative name and its package)",
+    "process imports domain (a relative name, the package as a keyword)",
+]
+REBOUND = [
+    "domain reaches process (a rebound module)",
+    "domain reaches process (a module rebound twice)",
+    "process reaches domain (a name bound to the result of import_module)",
+]
+
+
+@pytest.mark.parametrize(
+    ("what", "labels", "old", "new"),
+    [
+        (
+            "the keyword `name` not read",
+            KEYWORD,
+            'return called and (bool(node.args) or any(k.arg == "name" for k in node.keywords))',
+            "return called and bool(node.args)",
+        ),
+        (
+            "an `import ... as` alias of the importer not followed",
+            IMPORTER_ALIAS,
+            "names |= {a.asname for a in node.names if a.asname and a.name in IMPORTERS}",
+            "pass",
+        ),
+        (
+            "a name bound to the importer not followed",
+            IMPORTER_BOUND,
+            "if name not in names and callee(value):",
+            "if False:",
+        ),
+        (
+            "a relative name not resolved against its package",
+            RELATIVE,
+            "return importlib.util.resolve_name(text, base) if base else None",
+            "return None",
+        ),
+        (
+            "a rebinding of a module not followed",
+            REBOUND,
+            "            if reached:",
+            "            if False:",
+        ),
+    ],
+)
+def test_static_mutant_scan_without_one_followed_form_misses_its_plants(
+    tmp_path, what, labels, old, new
+):
+    scan = _mutant_scan(tmp_path, old, new)
+    for i, label in enumerate(labels):
+        root = _plant(tmp_path / str(i), label)
+        got = scan.import_violations(root, frozenset(fs.NAMED_PAIRINGS))
+        expected = PLANTS[label][2]
+        assert not any(expected in v for v in got), (
+            f"{what}: the mutant still sees `{label}`: {got}"
+        )
+        assert any(expected in v for v in import_violations(root)), "the real scan sees it"
+
+
+@pytest.mark.parametrize(
+    ("source", "reaches"),
+    [
+        ("import importlib\nimportlib.import_module(name='byoo.process')\n", ["byoo.process"]),
+        ("import importlib\nimportlib.import_module('.process', 'byoo')\n", ["byoo.process"]),
+        ("import importlib\nimportlib.import_module('..x.y', 'a.b.c')\n", ["a.b.x.y"]),
+        ("from importlib import import_module as im\nim('p.q')\n", ["p.q"]),
+        ("import importlib\nf = importlib.import_module\ng = f\ng('p.q')\n", ["p.q"]),
+        ("import byoo\nm = byoo\nn = m\nn.process.X\n", ["byoo.process.X", "byoo.process"]),
+        ("import byoo\nm = byoo.process\nm.X\n", ["byoo.process", "byoo.process.X"]),
+    ],
+)
+def test_static_what_a_followed_form_reaches(source, reaches):
+    got = {name for _, name in imports_of(source, "x")}
+    assert set(reaches) <= got, got
+
+
+@pytest.mark.parametrize(
+    ("source", "lines"),
+    [
+        ("import importlib\nimportlib.import_module('.x')\n", [2]),
+        ("import importlib\nimportlib.import_module('.x', pkg)\n", [2]),
+        ("import importlib\nimportlib.import_module('..x', 'a')\n", [2]),
+        ("import importlib\nimportlib.import_module(name=n)\n", [2]),
+        ("from importlib import import_module as im\nim(n)\n", [2]),
+        ("import importlib\nf = importlib.import_module\nf(n)\n", [3]),
+        ("import importlib\nimportlib.import_module(*a)\n", [2]),
+        ("import byoo\nm = byoo\nm.process\nunrelated(name=1)\n", []),
+    ],
+)
+def test_static_what_a_followed_form_cannot_name_is_non_constant(source, lines):
+    assert fs.non_literal_imports(source) == lines

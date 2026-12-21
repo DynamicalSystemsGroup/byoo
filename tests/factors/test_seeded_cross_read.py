@@ -9,15 +9,15 @@ real base, and asserts that the probe FAILS:
 - a process check that reads a record (admissibility refuses every action while a record holds a blank
   value): the probe must report X_D moved X_P, and only that.
 
+A control run on an unplanted scratch copy must report nothing, so what the probe reports is the plant.
+Each is run on both pairs. The edits are in `factors_scratch.py` and fail loudly if the base drifts.
+
 Further plants (WP5c-U15, the U12 review's follow-up F1) cover every place on each side where a read could
 sit, not only the two above: on the domain side `completeness.check_coverage` (a completeness rule that reads
 a status) and `conform` (the adapter running against a status read); on the process side `StatusGate.guard`,
-`GuardRegistry.run`, `DetectRegistry.evaluate` and `check_process` (each reading a record's field).
-
-A control run on an unplanted scratch copy must report nothing, so what the probe reports is the plant. Each
-plant is also taken out again (the touched files put back as the real base has them) and the probe must then
-report nothing: red with the read, green without it. Each is run on both pairs. The edits are in
-`factors_scratch.py` and fail loudly if the base drifts.
+`GuardRegistry.run`, `DetectRegistry.evaluate` and `check_process` (each reading a record's field). Each plant,
+the first two included, is also taken out again (the touched files put back as the real base has them) and
+the probe must then report nothing: red with the read, green without it.
 
 Mutants: for each of the probe's new detections, a scratch copy of the probe with that one detection blinded
 is run on the planted base and must report nothing, so the test that asserts the plant is caught would go
@@ -67,8 +67,7 @@ def test_seeded_cross_read_control_unplanted_scratch_copy_is_clean(tmp_path, nam
 @pytest.mark.parametrize("name", PAIR_NAMES)
 def test_seeded_cross_read_domain_rule_reading_a_status_is_caught(tmp_path, name):
     top = build_pair(name).top
-    edits = domain_reads_a_status(top)
-    root = scratch(tmp_path, edits)
+    root = scratch(tmp_path, domain_reads_a_status(top))
     report = run_probe(root, name)
     assert report["base"] == str(root / "byoo")
     assert directions(report) == {"X_P moved X_D"}, report["violations"]
@@ -77,14 +76,11 @@ def test_seeded_cross_read_domain_rule_reading_a_status_is_caught(tmp_path, name
         "caught on an assignment that puts a record at the top status"
     )
     print(f"caught on {name}: {len(report['violations'])} assignments; first: {first['differs']}")
-    unplant(root, edits)
-    assert run_probe(root, name)["violations"] == [], "green once the read is taken out"
 
 
 @pytest.mark.parametrize("name", PAIR_NAMES)
 def test_seeded_cross_read_process_check_reading_a_record_is_caught(tmp_path, name):
-    edits = process_reads_a_record()
-    root = scratch(tmp_path, edits)
+    root = scratch(tmp_path, process_reads_a_record())
     report = run_probe(root, name)
     assert report["base"] == str(root / "byoo")
     assert directions(report) == {"X_D moved X_P"}, report["violations"]
@@ -92,8 +88,6 @@ def test_seeded_cross_read_process_check_reading_a_record_is_caught(tmp_path, na
     assert "blank_field" in ops, "caught on a change that blanks a field"
     first = report["violations"][0]
     print(f"caught on {name}: {len(report['violations'])} changes; first: {first['differs']}")
-    unplant(root, edits)
-    assert run_probe(root, name)["violations"] == [], "green once the read is taken out"
 
 
 def test_seeded_cross_read_the_real_base_is_never_edited(tmp_path):
@@ -117,6 +111,9 @@ def test_seeded_cross_read_a_plant_that_matches_nothing_is_refused(tmp_path):
 TO_STATUS = "X_P moved X_D"  # a read of a status on the domain side: moving X_P moved the findings
 TO_RECORD = "X_D moved X_P"  # a read of a record on the process side: moving X_D moved a result
 PLANTS = {
+    # the first two plants above, so that each is also shown green once taken out
+    "domain rule reads a status": (domain_reads_a_status, TO_STATUS),
+    "admissibility reads a record": (lambda top: process_reads_a_record(), TO_RECORD),
     # label: (what it plants, given the pair's top status; the direction the probe must report)
     "completeness check_coverage reads a status": (completeness_reads_a_status, TO_STATUS),
     "conform reads a status (direction one)": (conform_reads_a_status, TO_STATUS),

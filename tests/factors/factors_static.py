@@ -13,11 +13,38 @@ always gives it is itself a finding in the two independent halves. It reports:
   and the names of the two test pairings' tools, `scat_tools` and `ant_rdf`.
 
 A file is not run, so the scan cannot be fooled by an import that is guarded, lazy or never executed.
+
+Followed, besides the plain statements: the keyword form (`import_module(name='x')`, `__import__(name='x')`);
+a name bound to the importer (`from importlib import import_module as im`, `f = importlib.import_module`,
+`g = f`); a relative name resolved against its constant package (`import_module('.process', 'byoo')`); and a
+name bound to an imported module, to an attribute chain that reaches one or to the result of a constant
+`import_module` (`m = byoo; m.process.X`, whatever the order of the lines).
+
+Known limits. The scan reads names and constants in the source of one file at a time; it does not run
+anything, and so it cannot see:
+
+- an import built and run by `exec` or `eval` (the text is not parsed), or by `compile`;
+- `getattr(byoo, "process")` and any other attribute read by a name computed at run time (an attribute chain
+  is read only when every link is written out);
+- `runpy`, `importlib.util.spec_from_file_location` and `module_from_spec`, `importlib.util.find_spec`,
+  `pkgutil`, and a read of `sys.modules[...]` (each reaches a module without an import statement or a call
+  the scan reads);
+- transitive reach: a half that imports a third module of the base which itself imports the other half (only
+  the imports a file writes are judged, as WP5a's blocked-import run is the check of the whole chain);
+- a rebinding the scan cannot order or tell apart: it follows `name = <module>` anywhere in the file, in any
+  scope, and does not tell two scopes' same name apart (a name bound to a module in one function is taken as
+  that module in another: stricter, never looser, but it can name a reach that is not there), and it does not
+  follow a module passed through a call, a container, a loop or `with ... as` (`for m in (byoo,): m.process`);
+- a constant held anywhere but a name bound once in the file (an attribute of a class, a dict value, a
+  function's default): such a name is non-constant, which is a finding in a half and listed by
+  `non_literal_sites` elsewhere;
+- anything outside `<root>/byoo`: the scan walks that package only.
 """
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 from functools import cache
 from pathlib import Path
 
@@ -89,16 +116,70 @@ def star_names(root: Path, dotted: str) -> list[str]:
     return sorted(n for n in names if not n.startswith("_"))
 
 
-def _dynamic_name(fn: ast.expr) -> str:
-    return fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else ""
+IMPORTERS = ("import_module", "__import__")  # what imports a module by its name
 
 
-def _is_dynamic_import(node: ast.AST) -> bool:
-    return (
-        isinstance(node, ast.Call)
-        and bool(node.args)
-        and _dynamic_name(node.func) in ("import_module", "__import__")
+def _importers(nodes) -> frozenset[str]:
+    """The names a call may import by: `import_module` and `__import__`, and each name the file binds to one of
+    them (`from importlib import import_module as im`, `f = importlib.import_module`, `g = f`)."""
+    names = set(IMPORTERS)
+    for node in nodes:
+        if isinstance(node, ast.ImportFrom) and node.module in ("importlib", "builtins"):
+            names |= {a.asname for a in node.names if a.asname and a.name in IMPORTERS}
+
+    def callee(v: ast.expr) -> bool:
+        return (isinstance(v, ast.Name) and v.id in names) or (
+            isinstance(v, ast.Attribute) and v.attr in IMPORTERS
+        )
+
+    binds = [
+        (t.id, n.value)
+        for n in nodes
+        if isinstance(n, ast.Assign)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    ]
+    grown = True
+    while grown:
+        grown = False
+        for name, value in binds:
+            if name not in names and callee(value):
+                names.add(name)
+                grown = True
+    return frozenset(names)
+
+
+def _is_dynamic_import(node: ast.AST, importers: frozenset[str] = frozenset(IMPORTERS)) -> bool:
+    """A call that imports a module by name: to `import_module`, `__import__` or a name bound to one, with the
+    name given as the first argument or as the keyword `name`."""
+    if not isinstance(node, ast.Call):
+        return False
+    fn = node.func
+    called = (isinstance(fn, ast.Name) and fn.id in importers) or (
+        isinstance(fn, ast.Attribute) and fn.attr in IMPORTERS
     )
+    return called and (bool(node.args) or any(k.arg == "name" for k in node.keywords))
+
+
+def _argument(node: ast.Call, position: int, keyword: str) -> ast.expr | None:
+    if len(node.args) > position and not isinstance(node.args[position], ast.Starred):
+        return node.args[position]
+    return next((k.value for k in node.keywords if k.arg == keyword), None)
+
+
+def _import_target(node: ast.Call, consts: dict[str, str]) -> str | None:
+    """The module a name-importing call always imports, or None when that cannot be told from the source. A
+    relative name (`import_module('.process', 'byoo')`) is resolved against its package argument."""
+    name = _argument(node, 0, "name")
+    text = None if name is None else _constant_text(name, consts)
+    if text is None or not text.startswith("."):
+        return text
+    package = _argument(node, 1, "package")
+    base = None if package is None else _constant_text(package, consts)
+    try:
+        return importlib.util.resolve_name(text, base) if base else None
+    except (ImportError, ValueError):
+        return None
 
 
 def _constants(nodes) -> dict[str, str]:
@@ -158,9 +239,9 @@ def _constant_text(node: ast.expr, consts: dict[str, str]) -> str | None:
     return None
 
 
-def _constants_if_needed(nodes) -> dict[str, str]:
+def _constants_if_needed(nodes, importers) -> dict[str, str]:
     """`_constants`, read only when the file has a call that imports by name (else nothing asks for one)."""
-    return _constants(nodes) if any(_is_dynamic_import(n) for n in nodes) else {}
+    return _constants(nodes) if any(_is_dynamic_import(n, importers) for n in nodes) else {}
 
 
 def non_literal_imports(source: str) -> list[int]:
@@ -168,18 +249,21 @@ def non_literal_imports(source: str) -> list[int]:
     file always gives it (a literal, or built only from constants that are bound once). Its target cannot be
     named from the source, so it cannot be shown not to reach the other factor or a pairing."""
     _, nodes = _parsed(source)
-    consts = _constants_if_needed(nodes)
+    importers = _importers(nodes)
+    consts = _constants_if_needed(nodes, importers)
     return sorted(
         node.lineno
         for node in nodes
-        if _is_dynamic_import(node) and _constant_text(node.args[0], consts) is None
+        if _is_dynamic_import(node, importers) and _import_target(node, consts) is None
     )
 
 
-def _aliases(nodes, package: str) -> dict[str, str]:
+def _aliases(nodes, package: str, importers, consts) -> dict[str, str]:
     """Each name an import binds to a module, and the module: `import byoo` (byoo -> byoo), `import byoo as b`
     (b -> byoo), `import byoo.process as bp` (bp -> byoo.process), `from byoo import process as p`
-    (p -> byoo.process). `import a.b` binds `a`."""
+    (p -> byoo.process). `import a.b` binds `a`. A name the file then binds to such a module, to an attribute
+    chain that reaches one or to the result of a constant `import_module` follows it (`m = byoo`, `n = m`,
+    `m = importlib.import_module('byoo')`), whatever order the lines come in."""
     out: dict[str, str] = {}
     for node in nodes:
         if isinstance(node, ast.Import):
@@ -193,6 +277,29 @@ def _aliases(nodes, package: str) -> dict[str, str]:
             for a in node.names:
                 if a.name != "*":
                     out[a.asname or a.name] = f"{base}.{a.name}"
+    binds = [
+        (t.id, n.value)
+        for n in nodes
+        if isinstance(n, ast.Assign)
+        for t in n.targets
+        if isinstance(t, ast.Name)
+    ]
+    grown = True
+    while grown:
+        grown = False
+        for name, value in binds:
+            if name in out:
+                continue
+            reached = (
+                out.get(value.id)
+                if isinstance(value, ast.Name)
+                else _import_target(value, consts)
+                if _is_dynamic_import(value, importers)
+                else _chain(value, out, consts, importers)
+            )
+            if reached:
+                out[name] = reached
+                grown = True
     return out
 
 
@@ -204,7 +311,9 @@ def _from_base(node: ast.ImportFrom, package: str) -> str:
     return base
 
 
-def _chain(node: ast.expr, aliases: dict[str, str], consts: dict[str, str]) -> str | None:
+def _chain(
+    node: ast.expr, aliases: dict[str, str], consts: dict[str, str], importers=frozenset(IMPORTERS)
+) -> str | None:
     """The dotted name an attribute chain reaches, when it is rooted at a module an import bound or at a call
     that imports a module by a constant name (`byoo.process.Refusal`, `__import__('byoo').process`)."""
     attrs: list[str] = []
@@ -213,8 +322,8 @@ def _chain(node: ast.expr, aliases: dict[str, str], consts: dict[str, str]) -> s
         node = node.value
     if isinstance(node, ast.Name) and node.id in aliases:
         root = aliases[node.id]
-    elif _is_dynamic_import(node):
-        root = _constant_text(node.args[0], consts)
+    elif _is_dynamic_import(node, importers):
+        root = _import_target(node, consts)
     else:
         return None
     return ".".join([root, *reversed(attrs)]) if root else None
@@ -231,8 +340,9 @@ def imports_of(source: str, package: str, root: Path | None = None) -> list[tupl
     """
     root = BASE_SRC if root is None else root
     _, nodes = _parsed(source)
-    consts = _constants_if_needed(nodes)
-    aliases = _aliases(nodes, package)
+    importers = _importers(nodes)
+    consts = _constants_if_needed(nodes, importers)
+    aliases = _aliases(nodes, package, importers, consts)
     out: list[tuple[int, str]] = []
     for node in nodes:
         if isinstance(node, ast.Import):
@@ -243,12 +353,12 @@ def imports_of(source: str, package: str, root: Path | None = None) -> list[tupl
             out += [(node.lineno, f"{base}.{a.name}") for a in node.names if a.name != "*"]
             if any(a.name == "*" for a in node.names):
                 out += [(node.lineno, f"{base}.{n}") for n in star_names(root, base)]
-        elif _is_dynamic_import(node):
-            text = _constant_text(node.args[0], consts)
+        elif _is_dynamic_import(node, importers):
+            text = _import_target(node, consts)
             if text is not None:
                 out.append((node.lineno, text))
         elif isinstance(node, ast.Attribute):
-            name = _chain(node, aliases, consts)
+            name = _chain(node, aliases, consts, importers)
             if name is not None:
                 out.append((node.lineno, name))
     return list(dict.fromkeys(out))
