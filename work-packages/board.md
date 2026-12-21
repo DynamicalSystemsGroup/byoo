@@ -87,6 +87,16 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5e-U5 | Python developer | WP5e-U5 | merged | | loader facts L7-L13, the eight shapes proven equal to SCAT; split 23/4/4; review PASS, --full green |
 
 | WP5d-F1 | Python developer | WP5d-F1 | merged | | the store follows carries renamings; carried-away name refused NOT_ADMISSIBLE; review PASS, --full green |
-| WP5c-U6 | Python developer | WP5c-U6 | active | rebasing onto dev (docs/domain-rules.md conflict) | F10 fix texts and three status literals are pairing data; review PASS |
-| WP5d-U6 | Python developer | WP5d-U6 | active | review and --full gate running | records command, init marker, reference doc |
-| WP5e-U6b | test engineer | WP5e-U6b | active | | adapter states L7-L13, replay of all 31, test_loader_facts |
+| WP5c-U6 | Python developer | WP5c-U6 | merged | | F10 fix texts and three status literals are pairing data; review PASS, --full green |
+| WP5d-U6 | Python developer | WP5d-U6 | merged | | records command, init marker, reference doc; fresh review plus two narrow checks PASS, --full green |
+| WP5e-U6b | test engineer | WP5e-U6b | merged | | adapter states L7-L13, replay of all 31, test_loader_facts; fresh review PASS |
+| WP5d-F2 | Python developer | WP5d-F2 | merged | | status change names `from` (from-missing, from-not-head); no auto-fill; fork rule; review PASS, --full green |
+| WP5c-U10 | Python developer | WP5c-U10 | merged | | composing entry, one reason type, SCAT's pairing bundle (31 rules), test pairing, worked examples; declared exceptions; defect (filter and relax) caught at review and fixed; --full green 5748/26/5774 |
+| WP5d-U7 | Python developer | WP5d-U7 | merged | | SCAT adoption of the records store (adapter, adoption, write path, conflict markers); review PASS, --full green 5749/26/5775 |
+| WP5e-F1 | ontology engineer | WP5e-F1 | merged | | 11 bridged rules judged against DC-10: 0 map; declared exceptions stand (ACE); --full green |
+| WP5c-U14 | test engineer | WP5c-U14 | active | | trace test (R-25) and element names; review PASS with fixes, narrow check running |
+| WP5c-F4 | Python developer | WP5c-F4 | active | | remaining literal status reads in SCAT source read from the process instance; review running |
+| WP5c-U15 | test engineer | WP5c-U15 | active | | stronger no-coupling probe and static scan (U12 F1, F2, F5); review running |
+| WP5c-U11 | technical writer | WP5c-U11 | active | merges last | WP5c review package and glossary block |
+| WP5d-U8 | Python developer | WP5d-U8 | active | | SCAT's one new check (reconciliation) |
+| WP5e-U8 | technical writer | WP5e-U8 | active | | WP5e review package |
