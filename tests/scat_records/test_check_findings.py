@@ -313,6 +313,23 @@ def test_a_vault_path_with_a_space_gives_commands_that_run_from_anywhere(tmp_pat
     assert ours(root) == []
 
 
+def test_a_vault_path_with_a_space_and_a_quote_is_one_word_of_the_command(tmp_path, ticker):
+    import shutil
+
+    root = tmp_path / "it's my vault"
+    shutil.copytree(examples_copy(tmp_path), root)
+    adopted(root, ticker)
+    name = page_at(root, "done", "concern")
+    edit_status(root, name, "done", "draft")
+    (p,) = ours(root)
+    text = p.fix_data.options[0].text
+    assert "--vault '" + str(root.resolve()).replace("'", "'\\''") + "'" in text
+    words = command_of(p.fix_data.options[0])
+    assert words[words.index("--vault") + 1] == str(root.resolve())
+    assert records.main([*words, "--actor", ACTOR]) == 0
+    assert ours(root) == []
+
+
 def test_a_relative_root_is_told_as_the_absolute_path(examples, ticker, monkeypatch):
     adopted(examples, ticker)
     name = page_at(examples, "done", "concern")

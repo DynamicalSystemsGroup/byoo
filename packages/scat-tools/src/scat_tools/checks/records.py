@@ -22,8 +22,6 @@ finding about records with no page, or about the store, is the vault's, reported
 runs the vault-wide rules. Reads only; nothing is written.
 """
 
-import shlex
-
 from byoo.records import Finding, StoreError
 from byoo.records import heads_of as _heads_of
 from byoo.records.reconcile import (
@@ -87,15 +85,20 @@ def _page_of(ctx: Ctx, finding: Finding) -> Page | None:
     return pages[0] if len(pages) == 1 else None
 
 
+def _quote(word: str) -> str:
+    """`word` as one word of a POSIX shell command: in single quotes, a quote in it closed, escaped and reopened."""
+    return "'" + word.replace("'", "'\\''") + "'"
+
+
 def _command(ctx: Ctx, subcommand: str, **flags: str) -> str:
     """The words of a command of `python -m scat_tools.records`, as a sentence fragment in backticks."""
-    given = " ".join(f"--{k.replace('_', '-')} {shlex.quote(v)}" for k, v in flags.items())
+    given = " ".join(f"--{k.replace('_', '-')} {_quote(v)}" for k, v in flags.items())
     return f"`{_MODULE} {subcommand} --vault {_vault(ctx)} {given}`"
 
 
 def _vault(ctx: Ctx) -> str:
     """The vault's directory as an absolute, shell-quoted path, so that a command runs from any directory."""
-    return shlex.quote(str(ctx.vault.root.resolve()))
+    return _quote(str(ctx.vault.root.resolve()))
 
 
 def _plain(words: list[str]) -> str:
