@@ -11,8 +11,9 @@ signature is a question for ANT's own process ontology (PC-26), so here it is th
 finding.
 
 The scribe (a machine role) proposes and may run the dry run; only the ethnographer (a person) confirms.
-Required attachments are checked when an action lands: a trial of a plan-mode action reports what would
-change and is not refused for want of a confirmation that only the second act can bring.
+Required attachments are checked when an action lands (ACE ruling): the trial lists the confirmation as
+still to be supplied, as information, and is not refused for it. A machine role's second act is refused
+with `PLAN_WITHOUT_PERSON`.
 """
 
 from byoo.process import Effect, ProcessOntology, Role, RoleKind
@@ -64,25 +65,41 @@ def _inspect(state, params):
 SAY = "yes, commit these three"
 INGEST = {"source": "notes-2026-12-20", "candidates": CANDIDATES}
 
+DRY_RUN = "dry run: a trial that applies nothing"
+
 SCRIPT = (
     Beat(
-        "dry run: a trial that applies nothing",
+        DRY_RUN,
         TRIAL,
         req("ingest", "scribe-1", "scribe", **INGEST),
-        Expect(TRIALLED, touched=CANDIDATES),
+        Expect(TRIALLED, touched=CANDIDATES, pending=(CONFIRMATION,)),
     ),
     Beat(
-        "landing at once, without a second act",
+        "landing at once by the scribe, nothing supplied",
         LAND,
         req("ingest", "scribe-1", "scribe", **INGEST),
+        # breaks the declaration and the second act; the declaration is checked first
+        Expect(REFUSED, ATTACHMENT_MISSING, mentions=(CONFIRMATION,)),
+    ),
+    Beat(
+        "landing at once by the scribe with a confirmation",
+        LAND,
+        req("ingest", "scribe-1", "scribe", {CONFIRMATION: SAY}, **INGEST),
         Expect(REFUSED, PLAN_WITHOUT_PERSON),
+    ),
+    Beat(
+        "second act by the scribe with a confirmation",
+        LAND,
+        req("ingest", "scribe-1", "scribe", {CONFIRMATION: SAY}, **INGEST),
+        Expect(REFUSED, PLAN_WITHOUT_PERSON),
+        from_trial=DRY_RUN,
     ),
     Beat(
         "second act by the ethnographer without the confirmation",
         LAND,
         req("ingest", "Eve", "ethnographer", **INGEST),
         Expect(REFUSED, ATTACHMENT_MISSING, mentions=(CONFIRMATION,)),
-        from_trial="dry run: a trial that applies nothing",
+        from_trial=DRY_RUN,
     ),
     Beat(
         "second act by the ethnographer with the confirmation",
@@ -93,7 +110,7 @@ SCRIPT = (
             lands=(CONFIRMATION,),
             after={"records": {name: {"type": "candidate"} for name in CANDIDATES}},
         ),
-        from_trial="dry run: a trial that applies nothing",
+        from_trial=DRY_RUN,
     ),
 )
 

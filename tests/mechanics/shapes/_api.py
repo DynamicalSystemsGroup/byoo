@@ -13,9 +13,10 @@ ASSUMED NAMES (none exists on `dev` at 750e0b06; each is flagged `ASSUMED` where
         person_only
     Action(..., writes=(record types), attachments=(Attachment, ...), plan_mode=bool, plan_default=bool)
         plan_mode: the action supports plan mode; plan_default: plan mode is its default (RR-23)
-    RefusalKind: a kind for a missing or undeclared attachment, value "attachment-missing" (or one of
-        `_ATTACHMENT_KIND_VALUES`); a machine role supplying a person-only attachment is
-        MACHINE_DECIDES_PERSON (PC-21, R-4)
+    RefusalKind.DECLARATION_UNMET = "declaration-unmet": the one tenth kind (ACE ruling, WP5f-decisions.md):
+        the action's declaration is not met, for a missing, undeclared or wrongly supplied attachment and
+        for an undeclared record type written. A machine role supplying a person-only attestation stays
+        MACHINE_DECIDES_PERSON (PC-10, PC-21)
 
   byoo.step (U3)
     InMemoryTrialPort(stage=str, records=dict): attributes `.stage` and `.records`
@@ -25,12 +26,20 @@ ASSUMED NAMES (none exists on `dev` at 750e0b06; each is flagged `ASSUMED` where
         is a mapping, or an object with `.record`, `.to` and `.records`
     Request(action=, actor=, role=, attachments={name: content}, params={...})
         params: a stage move has "to"; a status change has "record" and "to"
-    Step.trial(request)                -> a trial (with `.touched`, names) or a Refusal; changes nothing
+    Step.trial(request)                -> a trial or a Refusal; changes nothing. A trial has `.touched`
+                                          (names) and `.pending_attachments` (the required attachments not
+                                          yet supplied, listed as information: attachments are checked at
+                                          land, not at trial; a trial still carries admissibility,
+                                          permission and guard refusals)
     Step.land(request, trial=None)     -> a landing or a Refusal; `trial` is the plan an earlier act made,
                                           and passing one marks this land as the second act of PC-30
     Step.trajectory()                  -> records with `.action` and `.actor`, in order
     Step.process_records()             -> the records appended to X_P, with `.name` (the attachment's
                                           name), `.content` and `.action`
+
+Order of checks (ACE ruling): resolve, admit, trial, judge; land checks the declaration
+(DECLARATION_UNMET), the second act (PLAN_WITHOUT_PERSON, also for a machine role's second act), that the
+state is unchanged since the trial, then applies; the first refusal in that order is returned.
 
 Gates. `DECLARATIONS` is true when `byoo.process.Attachment` imports (U2 has landed); `STEP` when
 `byoo.step` imports (U3 has landed). The conformance tests that need them skip with a reason that names
@@ -86,20 +95,21 @@ ASSUMED_PUBLIC = {
 """The public names this adapter assumes, by module; a test checks each against the module's `__all__`
 once the module exists."""
 
-_ATTACHMENT_KIND_VALUES = ("attachment-missing", "attachment", "attachment-refused")
+_DECLARATION_UNMET = "declaration-unmet"
 _ATTACHMENT_KEYS = ("attachment-missing", "attachment-undeclared")
 
 
 def skip_reason(*, step: bool) -> str:
-    """The reason a conformance test skips, naming the missing API; empty when it can run."""
+    """The reason a conformance test skips; empty when it can run. Each clause is true only while that one
+    import fails, so a renamed API after U2 or U3 is a failure of the test, never a skip."""
     missing = []
     if not DECLARATIONS:
-        missing.append("byoo.process.Attachment and the new Action fields (WP5f U2)")
+        missing.append("`from byoo.process import Attachment` fails (WP5f U2)")
     if step and not STEP:
-        missing.append("byoo.step: trial and land (WP5f U3)")
+        missing.append("`import byoo.step` fails (WP5f U3)")
     if not missing:
         return ""
-    return "red until U2 and U3 land: the API is not in the base yet: " + "; ".join(missing)
+    return "red until the API lands: " + "; ".join(missing)
 
 
 # ---- declarations -------------------------------------------------------------------------------------
@@ -165,15 +175,10 @@ def declaration(ontology: ProcessOntology, name: str) -> dict[str, Any]:
 
 def refusal_kind(key: str) -> RefusalKind:
     """The base's refusal kind for a script's symbolic key."""
-    if key in _ATTACHMENT_KEYS:
-        for value in _ATTACHMENT_KIND_VALUES:  # ASSUMED: the kind OD6 (a) adds, by value
-            try:
-                return RefusalKind(value)
-            except ValueError:
-                continue
-        raise LookupError(
-            f"the base has no refusal kind for {key!r} (tried {_ATTACHMENT_KIND_VALUES})"
-        )
+    if (
+        key in _ATTACHMENT_KEYS
+    ):  # both scripts' keys are the one kind; a wrong name fails, it does not skip
+        return RefusalKind(_DECLARATION_UNMET)
     return RefusalKind(key)
 
 
@@ -186,6 +191,7 @@ class Outcome:
 
     refusal: Refusal | None
     touched: frozenset[str] = frozenset()
+    pending: frozenset[str] = frozenset()
 
     @property
     def refused(self) -> bool:
@@ -282,6 +288,8 @@ class World:
             if isinstance(got, Refusal):
                 return Outcome(got)
             self._trials[beat.label] = got
+            pending = frozenset(getattr(got, "pending_attachments", ()))  # ASSUMED
+            return Outcome(None, frozenset(getattr(got, "touched", ())), pending)
         else:
             plan = self._trials[beat.from_trial] if beat.from_trial else None
             got = self.step.land(request, trial=plan)  # ASSUMED

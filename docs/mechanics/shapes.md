@@ -39,7 +39,7 @@ the attachments the beat names to X_P, in order, with the content supplied (R-5,
 |---|---|---|---|---|
 | **agentic** (`agentic.py`) | A process whose weight is on how each decision is justified and logged | Mission amendment 1, process "agentic"; byoo's own practice (default 4); it is a sketch, not WP6b's entry | The deciding action `decide` requires a *justification* and a *log entry* (both attachments, both landing in X_P) and its actor (PC-23). An agent (machine role) supplies them: neither is person-only | Refused with neither, with only one (the refusal names the other), with no actor, and with an attachment the action does not declare; lands with both, both appended to X_P |
 | **heavy** (`heavy.py`) | A small SCAT-like lifecycle: stages, statuses, a person's sign-off, an assistant that never decides | SCAT's process instance (`packages/scat-tools/src/scat_tools/process/instance.py`, scat-tools `ae1ba7d`) in miniature: three stages and the unrecorded one, stage moves decided by the coder, statuses stub < draft < done, the guarded move to `done`, the assistant's two denials, the locks on a `done` page, merge exempt from them; plus WP5f's new declaration: the stage move and the status change each require a person's *signature* (an attestation that lands in X_P) | `set_stage` and `set_status` each require `signature`: person-only, an attestation (PC-26, PC-10, PC-21) | Refused without the signature, with a machine role supplying it, for an unlisted move, at a stage that does not admit the change, and when the guard refuses `done`; lands with the coder's signature; the lock on the `done` page still refuses an edit |
-| **light** (`light.py`) | ANT's ingest loop: a dry run and a review before anything lands, then the ethnographer's confirmation | D-1 section 7 (`docs/d1-commonality-variability.md`); ant-rdf `src/ant_rdf/ingest.py` (parse candidates, always write a review document, a dry run stops there, commit on a flag) and the ant-ingest skill's explicit "yes, commit these". A sketch, not WP6's entry | `ingest` supports plan mode and plan mode is its default (PC-30). Landing needs a person's second act carrying the `confirmation`, an attestation that lands in X_P | A trial returns the touched set and applies nothing; a landing with no second act is refused (`PLAN_WITHOUT_PERSON`); a second act without the confirmation is refused; with it, the candidates land and the confirmation is appended to X_P |
+| **light** (`light.py`) | ANT's ingest loop: a dry run and a review before anything lands, then the ethnographer's confirmation | D-1 section 7 (`docs/d1-commonality-variability.md`); ant-rdf `src/ant_rdf/ingest.py` (parse candidates, always write a review document, a dry run stops there, commit on a flag) and the ant-ingest skill's explicit "yes, commit these". A sketch, not WP6's entry | `ingest` supports plan mode and plan mode is its default (PC-30). Landing needs a person's second act carrying the `confirmation`, an attestation that lands in X_P | A trial returns the touched set, lists the confirmation as still to supply and applies nothing; a landing or second act by the scribe is refused (`PLAN_WITHOUT_PERSON`); the ethnographer's second act without the confirmation is refused (`DECLARATION_UNMET`); with it, the candidates land and the confirmation is appended to X_P |
 | **fourth** (`fourth.py`) | Nothing: a one-action process whose one required attachment has a name the base has never seen | Mission R-5 ("added with no change to the base's code"); WP5f R-5 | One required attachment, named at random inside the test (`att-` and 12 hex digits from `uuid4`) | Refused without it and with an extra undeclared one; lands with it. The refusal names the random attachment |
 
 A note on the light shape. In ant-rdf the confirmation is prose and harness and leaves no artefact (D-1
@@ -79,8 +79,20 @@ a failure, not a skip. Until then the fast tier stays green.
 | `test_the_shape_is_valid_plain_data`, `test_the_shape_assembles`, `test_the_fourth_shape_name_is_new_each_time` | the base as it is | runs (the shapes assemble with the declarations the base has) |
 | `test_heavy_admissibility_...`, `test_heavy_guard_and_permissions_...`, `test_heavy_stage_engine_...` | the base as it is | runs: the heavy shape's admissibility, permissions, guard and stage engine refuse what they refuse today |
 | `test_imports_only_the_public_api`, `test_the_assumed_api_is_public_once_it_exists` | the base as it is | runs |
-| `test_the_declarations_carry_what_the_shape_means` | U2 | skipped: red until U2 |
-| `test_the_scripted_trajectory_runs_through_the_step` (one per shape) | U2 and U3 | skipped: red until U2 and U3 |
+| `test_the_declarations_carry_what_the_shape_means` | U2 | skipped (4) |
+| `test_the_scripted_trajectory_runs_through_the_step` | U2 and U3 | skipped (4) |
+
+**The exact skips** (`pytest tests/mechanics -rs -v`, 14 passed, 8 skipped), at `dev` 750e0b06:
+
+| Node id (in `tests/mechanics/test_shapes.py`) | Skip reason |
+|---|---|
+| `::test_the_declarations_carry_what_the_shape_means[agentic]`, `[heavy]`, `[light]`, `[fourth]` | `red until the API lands: ` followed by `` `from byoo.process import Attachment` fails (WP5f U2) `` |
+| `::test_the_scripted_trajectory_runs_through_the_step[agentic]`, `[heavy]`, `[light]`, `[fourth]` | `red until the API lands: ` followed by `` `from byoo.process import Attachment` fails (WP5f U2); `import byoo.step` fails (WP5f U3) `` (after U2 and before U3 the reason is the U3 clause only) |
+
+Each skip condition is one import failing: `DECLARATIONS` is false only when `from byoo.process import
+Attachment` raises `ImportError`; `STEP` is false only when `import byoo.step` raises
+`ModuleNotFoundError` for `byoo.step` itself. If U2 or U3 names something differently, the import still
+succeeds, the skip lifts and the test fails (red), not skipped. **After U3 merges: zero skips.**
 
 Until `Attachment` exists, the adapter builds `Action` without the new fields, so that the heavy shape can
 still be run against the engines of today.
@@ -92,23 +104,30 @@ Add the entry's process ontology, operations, starting state and script as a `Sh
 script says, with no change to `src/byoo/` (R-5). The agentic entry of WP6b and the light entry of WP6
 replace the fixtures of the same names.
 
-## What the scope leaves open, found while writing the shapes
+## Readings settled by the ACE's rulings (`WP5f-decisions.md`)
 
-These are readings the shapes had to take; each is one line to change in a script or in `_api.py` if U2,
-U3 or the ACE read it otherwise.
+The shapes had to take readings the scope left open; the ACE has ruled on each and none stays open for
+U2 and U3 except item 5, which is a detail of the step's form. A different reading is one line to change in
+a script or in `_api.py`.
 
-1. **When a required attachment is checked.** The light shape's trial (the first act) carries no
-   confirmation and is not refused for it: required attachments are checked when an action lands (R-4 says
-   "a proposed action"; R-5 needs the light trial to succeed). If the base checks at trial too, the light
-   shape's confirmation must be the second act's own attachment.
-2. **The kind for an attachment the action does not declare.** R-4 says it is "refused, not silently kept"
-   and OD6 adds one kind. The scripts use two symbolic keys (`ATTACHMENT_MISSING`, `ATTACHMENT_UNDECLARED`)
-   that the adapter maps to the one new kind unless the base splits it.
-3. **A machine role's second act.** A plan-mode landing by a machine role could be `PLAN_WITHOUT_PERSON`
-   (PC-30) or `MACHINE_DECIDES_PERSON` (PC-21, the confirmation being person-only). The scripts do not
-   assert it.
-4. **Order of checks (MX-3).** Which reason is reported when a request breaks several rules is not fixed.
-   Every beat is written to break exactly one rule, except the opening beat of the agentic script, which
-   accepts either missing attachment's name.
+1. **Attachments are checked at land, not at trial.** A trial still carries any admissibility, permission
+   or guard refusal, and lists the required attachments not yet supplied as information, not as a refusal.
+   The light shape's dry run therefore succeeds, touching three candidates and listing `confirmation` as
+   still to supply (`Expect.pending`; the adapter reads the trial's `pending_attachments`).
+2. **One tenth refusal kind, `DECLARATION_UNMET`** (`"declaration-unmet"`): the action's declaration is not
+   met. It covers a missing, undeclared or wrongly supplied attachment and an undeclared record type
+   written. The scripts keep two symbolic keys (`ATTACHMENT_MISSING`, `ATTACHMENT_UNDECLARED`) and the
+   adapter maps both to it. A machine role supplying a person-only attestation stays
+   `MACHINE_DECIDES_PERSON` (PC-10, PC-21): the heavy shape's beats of that kind expect it.
+3. **A machine role's second act on a plan-mode-by-default action is `PLAN_WITHOUT_PERSON`** (PC-25's own
+   kind). The light script asserts it twice: a landing by the scribe with a confirmation and no trial, and
+   a second act by the scribe from the trial with a confirmation.
+4. **Order of checks.** Resolve, admit (admissibility, permission, guard), trial, judge. Land then checks
+   the declaration (`DECLARATION_UNMET`), the second act (`PLAN_WITHOUT_PERSON`), that the state is
+   unchanged since the trial, and applies everything at once; the first refusal in that order is returned.
+   A beat that breaks two rules expects the first: the light script's "landing at once by the scribe,
+   nothing supplied" breaks the declaration and the second act and expects the declaration's refusal; the
+   scribe's beats that do supply a confirmation reach the second-act check. Every other beat breaks one
+   rule; the agentic opening beat accepts either missing attachment's name.
 5. **The guard's subject and the parameters of a stage move and a status change** (`to`, `record`) are the
    step's to settle; the adapter assumes a mapping with `record`, `to` and `records`.

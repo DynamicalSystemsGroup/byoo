@@ -13,6 +13,12 @@ base may not (mission R-1); the test code uses none of these words.
 Refusal kinds are named in the script by a symbolic key (`ATTACHMENT_MISSING` and the others below). The
 adapter, `_api.py`, turns a key into the base's `RefusalKind`, so a change of name in the base is one edit.
 
+Order of checks (WP5f ACE ruling): resolve, admit (admissibility, permission, guard), trial, judge. Land
+then checks the declaration (`DECLARATION_UNMET`), the second act (`PLAN_WITHOUT_PERSON`), that the state is
+unchanged since the trial, and applies everything at once; the first refusal in that order is returned. A
+beat that breaks two rules therefore expects the first in this order, and the scripts break one rule per
+beat otherwise.
+
 Operations. `op(state, params)` changes a plain dict state in place, `{"stage": str, "records":
 {name: {"type": str, ...}}}`, and returns nothing: it is the domain side's operation that the base maps an
 action to (MX-2). The step runs it on a trial copy.
@@ -27,7 +33,7 @@ from typing import Any
 from byoo.process import ProcessOntology
 
 # The symbolic refusal kinds of a script. The first nine are PC-25's; the two attachment keys are the
-# kind(s) the base adds under WP5f OD6 (a): the adapter resolves them.
+# one kind the base adds under WP5f OD6 (a), DECLARATION_UNMET: the adapter maps both keys to it.
 NOT_ADMISSIBLE = "not-admissible"
 NOT_PERMITTED = "not-permitted"
 GUARD_FAILED = "guard-failed"
@@ -66,7 +72,9 @@ class Expect:
 
     `kind` is the symbolic refusal kind of a refusal; `mentions` are words every one of which the refusal
     must carry (what was missing), `mentions_any` words at least one of which it must carry. `touched` is
-    the touched set a trial must report. `lands` are the attachments appended to X_P by a landing, in
+    the touched set a trial must report, `pending` the required attachments not yet supplied that it lists
+    as information (a trial is not refused for them: attachments are checked at land, WP5f ACE ruling).
+    `lands` are the attachments appended to X_P by a landing, in
     order; `after` is a subset of the plain state a landing must leave. A refusal and a trial leave the
     state, the trajectory and X_P byte-identical, and a landing appends exactly one trajectory record:
     the test checks both for every beat, so a script does not repeat them.
@@ -77,6 +85,7 @@ class Expect:
     mentions: tuple[str, ...] = ()
     mentions_any: tuple[str, ...] = ()
     touched: tuple[str, ...] = ()
+    pending: tuple[str, ...] = ()
     lands: tuple[str, ...] = ()
     after: Mapping[str, Any] = field(default_factory=dict)
 

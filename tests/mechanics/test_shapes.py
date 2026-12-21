@@ -105,8 +105,8 @@ def test_the_shape_is_valid_plain_data(key):
         labels.append(beat.label)
         assert (beat.expect.outcome == REFUSED) == (beat.expect.kind is not None), where
         assert (beat.expect.outcome == TRIALLED) == (beat.mode == TRIAL), where
-        if beat.expect.outcome == LANDED:
-            assert beat.expect.touched == (), "the touched set is read from a trial"
+        if beat.expect.outcome != TRIALLED:
+            assert beat.expect.touched == () and beat.expect.pending == (), where
     outcomes = {b.expect.outcome for b in shape.script}
     assert REFUSED in outcomes and (LANDED in outcomes), "a script refuses and lands"
 
@@ -223,6 +223,7 @@ def test_the_scripted_trajectory_runs_through_the_step(key):
         elif want.outcome == TRIALLED:
             assert not out.refused, f"{where}: {out.refusal}"
             assert out.touched == set(want.touched), f"{where}: the touched set"
+            assert out.pending == set(want.pending), f"{where}: the attachments still to supply"
             assert world.fingerprint() == before, f"{where}: a trial changed something"
         else:
             assert not out.refused, f"{where}: {out.refusal}"
