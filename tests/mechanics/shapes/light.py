@@ -1,22 +1,26 @@
-"""The light shape: a dry run, a review, then a person's confirmation before anything lands.
+"""The light shape: ANT's light process entry, a dry run, a review, then a person's confirmation before
+anything lands.
 
-A sketch of ANT's practice (D-1 section 7, `docs/d1-commonality-variability.md`; ant-rdf's ingest loop,
-`ant:src/ant_rdf/ingest.py`: parse candidates, always write a review document, a dry run stops there, and
+The ontology is the registry entry's (`ant_entry.process.ONTOLOGY`, documented in `docs/ant/process.md`),
+which replaced the sketch this fixture held before. The practice it follows is ant-rdf's ingest loop
+(`ant:src/ant_rdf/ingest.py`: parse candidates, always write a review document, a dry run stops there, and
 on the commit flag write each candidate; the skill adds an explicit "yes, commit these" before the commit,
-`ant:.claude/skills/ant-ingest/SKILL.md`), not the registry entry of WP6. The ingest action supports plan
-mode and plan mode is its default: a trial (the review document) applies nothing. It lands only on a
-person's second act, and that act carries the confirmation, an attestation that lands in X_P. In ant-rdf
-the confirmation leaves no artefact (D-1 section 7: "only in prose and harness"); whether it is a recorded
-signature is a question for ANT's own process ontology (PC-26), so here it is the sketch's choice, not a
-finding.
+`ant:.claude/skills/ant-ingest/SKILL.md`). The ingest action supports plan mode and plan mode is its
+default: a trial (the review document) applies nothing. It lands only on a person's second act, and that
+act carries the confirmation, an attestation that lands in X_P (the entry's choice, a strengthening of
+ant-rdf, where the confirmation leaves no artefact).
 
 The scribe (a machine role) proposes and may run the dry run; only the ethnographer (a person) confirms.
 Required attachments are checked when an action lands (ACE ruling): the trial lists the confirmation as
 still to be supplied, as information, and is not refused for it. A machine role's second act is refused
 with `PLAN_WITHOUT_PERSON`.
+
+The operations are plain-dict stand-ins for the domain side's, one for every action of the entry that
+writes; each writes only a type the entry declares for its action. The script's beats are the sketch's,
+carried over; the one changed literal is listed in `docs/ant/process.md` ("Changed tests").
 """
 
-from byoo.process import AdmissibilityEntry, Effect, ProcessOntology, Role, RoleKind
+from ant_entry import process as ant
 
 from . import (
     ATTACHMENT_MISSING,
@@ -29,39 +33,48 @@ from . import (
     Beat,
     Expect,
     Shape,
-    _api,
     req,
 )
 
-CONFIRMATION = "confirmation"
+CONFIRMATION = ant.CONFIRMATION
 CANDIDATES = ("cand-1", "cand-2", "cand-3")
 
-ONTOLOGY = ProcessOntology(
-    roles=(Role("ethnographer", RoleKind.PERSON), Role("scribe", RoleKind.MACHINE)),
-    actions=(
-        _api.action("inspect", Effect.READ),
-        _api.action(
-            "ingest",
-            Effect.RECORD,
-            writes=("candidate",),
-            attachments=(_api.attachment(CONFIRMATION, lands=True, attestation=True),),
-            plan_mode=True,
-            plan_default=True,
-        ),
-    ),
-    # stageless: the step passes no stage, and the entry is unconditional
-    admissibility=(AdmissibilityEntry("ingest"),),
-    always_admissible=frozenset({"inspect"}),
-)
+ONTOLOGY = ant.ONTOLOGY
 
 
 def _ingest(state, params):
     for name in params["candidates"]:
-        state["records"][name] = {"type": "candidate", "from": params["source"]}
+        state["records"][name] = {"type": ant.ACTANT, "from": params["source"]}
 
 
-def _inspect(state, params):
-    return None
+def _upload(state, params):
+    state["records"][params["name"]] = {"type": "Inscription", "digest": params["digest"]}
+
+
+def _create_record(state, params):
+    state["records"][params["name"]] = {"type": params["type"], **params.get("fields", {})}
+
+
+def _edit_record(state, params):
+    state["records"][params["name"]].update(params["fields"])
+
+
+def _remove_record(state, params):
+    del state["records"][params["name"]]
+
+
+def _waive(state, params):
+    return None  # appends to X_P only: the waiver goes through the waiver desk, no record changes
+
+
+OPERATIONS = {
+    "ingest": _ingest,
+    "upload": _upload,
+    "create_record": _create_record,
+    "edit_record": _edit_record,
+    "remove_record": _remove_record,
+    "waive": _waive,
+}
 
 
 SAY = "yes, commit these three"
@@ -125,7 +138,7 @@ SCRIPT = (
 SHAPE = Shape(
     name="light",
     ontology=ONTOLOGY,
-    operations={"ingest": _ingest, "inspect": _inspect},
+    operations=OPERATIONS,
     seed={"stage": "", "records": {}},
     script=SCRIPT,
     intent={
@@ -135,7 +148,7 @@ SHAPE = Shape(
             "person_only": (CONFIRMATION,),
             "plan_default": True,
             "plan_mode": True,
-            "writes": ("candidate",),
+            "writes": ant.WRITES["ingest"],
         }
     },
 )
