@@ -110,7 +110,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U1 | test engineer | WP5f-U1 | merged | | the three shapes and their conformance test (R-5); 18 passed, 8 skipped until U2/U3 (skip ids in docs/mechanics/shapes.md); review PASS twice, --full green (merge 1beab82e) |
 | WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | merged | | locality per rule (9 record, 18 neighbourhood, 5 global), equivalence with 34 break seeds and 18 neighbour seeds, RR-79 refusal at load; review PASS x2, --full green |
 | WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
-| WP5f-U2 | Python developer | WP5f-U2 | review | review PASS; gate running | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only) |
+| WP5f-U2 | Python developer | WP5f-U2 | merged | | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only); review PASS, --full green |
 | WP5f-C1 | technical writer | WP5f-C1 | merged | | contract wording: malformed locality refused at registry load; DC-16 by kind and id |
 | WP5f-U3 | Python developer | WP5f-U3 | active | | the step: trial, land, trajectory; DC-16; R-5 trajectory tests green; also kills the U2 surviving mutant |
-| WP5f-C2 | technical writer | WP5f-C2 | active | | RR-25 wording names an attachment requirement (ACE F2) |
+| WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
