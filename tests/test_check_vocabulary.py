@@ -173,3 +173,147 @@ def test_an_ordinary_word_in_a_local_or_an_attribute_is_still_not_a_hit(copy):
     plant(copy, "def f(x):\n    draft_copy = x.merge_all\n    return draft_copy")
     got = run(base=copy)
     assert got.returncode == 0, got.stdout + got.stderr
+
+
+# ---- WP5f R-15: the agentic process's words (scripts/agentic_terms.txt), scanned like ANT's ----
+
+AGENTIC = ROOT / "scripts" / "agentic_terms.txt"
+
+
+def test_the_agentic_terms_come_from_the_listed_file_in_two_groups():
+    mod = load_script()
+    terms, ordinary = mod.agentic_terms(AGENTIC)
+    for word in ("adr", "ace", "pm", "work package", "scope of work"):
+        assert word in terms and word not in ordinary, word
+    for word in ("decision", "decisions", "supervisor", "acceptance"):
+        assert word in terms and word in ordinary, word
+    assert ordinary <= set(terms)
+    assert not any(t.startswith(("#", "[")) for t in terms)
+
+
+def test_every_agentic_word_is_justified_in_its_file():
+    for raw in AGENTIC.read_text().splitlines():
+        body = raw.split("#", 1)
+        if body[0].strip() and not body[0].strip().startswith("["):
+            assert len(body) == 2 and body[1].strip(), f"no reason given: {raw!r}"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "# the ADR records it",
+        "# sent to the ACE",
+        'NOTE = "ask the PM"',
+        "# one work package at a time",
+        "# a work_package here",
+        "# the scope of work is approved",
+        "# see the ace-gate",
+    ],
+    ids=[
+        "adr",
+        "ace",
+        "pm in a string",
+        "work package",
+        "work_package",
+        "scope of work",
+        "ace hyphen",
+    ],
+)
+def test_a_planted_distinctive_agentic_word_is_caught_anywhere(copy, text):
+    plant(copy, text)
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    assert "agentic" in got.stdout
+
+
+def test_a_planted_agentic_word_in_a_docstring_or_a_name_is_caught(copy):
+    plant(copy, 'def helper():\n    """The supervisor... the ACE signs."""\n    return 1')
+    plant(copy, "class ScopeOfWork:\n    pass", "process/admissibility.py")
+    got = run(base=copy)
+    out = got.stdout
+    assert got.returncode != 0
+    assert "'ace'" in out and "stage.py" in out
+    assert "'scope of work'" in out and "admissibility.py" in out
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        'KIND = "decision"',
+        "def decision():\n    return 1",
+        "class Supervisor:\n    pass",
+        "ACCEPTANCE_RULE = 1",
+        "def record_decisions():\n    return 1",
+    ],
+    ids=["string", "function", "class", "constant", "compound name"],
+)
+def test_an_ordinary_agentic_word_is_a_hit_in_code(copy, text):
+    plant(copy, text)
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    assert "agentic" in got.stdout
+
+
+def test_an_ordinary_agentic_word_is_not_a_hit_in_prose_a_local_or_a_part_of_another_word(copy):
+    plant(copy, "# the decision stands; the supervisor accepts; acceptance follows; a decider")
+    plant(
+        copy,
+        'def helper():\n    """The decision is the supervisor\'s acceptance."""\n'
+        "    decision = 1\n    return decision",
+    )
+    plant(copy, 'DECIDER = "decider"\nLABEL = "decision-less"')
+    got = run(base=copy)
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
+def test_a_word_added_to_the_agentic_file_is_caught(copy, tmp_path):
+    terms = tmp_path / "agentic_terms.txt"
+    terms.write_text("frobnicator  # a test word\n" + AGENTIC.read_text())
+    plant(copy, "# the frobnicator turns")
+    assert run(base=copy).returncode == 0
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(copy), "--agentic-terms", str(terms)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert got.returncode != 0 and "frobnicator" in got.stdout and "agentic" in got.stdout
+
+
+def test_a_word_added_under_the_ordinary_heading_is_scanned_in_code_only(copy, tmp_path):
+    terms = tmp_path / "agentic_terms.txt"
+    terms.write_text(AGENTIC.read_text() + "\n[ordinary]\nfrobnicate  # a test word\n")
+    plant(copy, "# we frobnicate in prose")
+    plant(copy, "def frobnicate():\n    return 1", "process/guard.py")
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(copy), "--agentic-terms", str(terms)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    lines = [x for x in got.stdout.splitlines() if "frobnicate" in x]
+    assert len(lines) == 1 and "guard.py" in lines[0] and "declared name" in lines[0]
+
+
+def test_a_missing_agentic_file_is_an_error_not_a_pass(tmp_path):
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--agentic-terms", str(tmp_path / "none.txt")],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert got.returncode == 2 and "none.txt" in got.stderr
+
+
+def test_the_contract_terms_already_in_the_base_still_pass():
+    """`decider` (PC-12), `StatusGate` and prose uses of `decision` are in the base and are no hit."""
+    got = run("--words")
+    assert got.returncode == 0, got.stdout + got.stderr
+    terms, _ = load_script().agentic_terms(AGENTIC)
+    for word in ("decider", "gate", "statusgate", "status_gate"):
+        assert word not in terms, word
+    base_text = "\n".join(p.read_text() for p in BASE.rglob("*.py"))
+    assert "StatusGate" in base_text and "decider" in base_text.lower()

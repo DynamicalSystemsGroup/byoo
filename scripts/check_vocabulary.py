@@ -1,21 +1,24 @@
-"""Mission R-1: no SCAT or ANT word in the base, and (R-11) the base imports no pairing.
+"""Mission R-1: no SCAT, ANT or agentic-process word in the base, and (R-11) the base imports no pairing.
 
     uv run python scripts/check_vocabulary.py             both checks
     uv run python scripts/check_vocabulary.py --words     the vocabulary only
     uv run python scripts/check_vocabulary.py --imports   the import rule only
-    options: --base DIR (default src/byoo), --ant-terms FILE (default scripts/ant_terms.txt)
+    options: --base DIR (default src/byoo), --ant-terms FILE (default scripts/ant_terms.txt),
+             --agentic-terms FILE (default scripts/agentic_terms.txt)
 
 The vocabulary. SCAT's terms (its stage names, status values, record types, role names and action or tool
 names, and the name of its guard) are read from SCAT's process instance, so the list cannot drift from it.
 ANT's are read from the listed term file, scripts/ant_terms.txt (hand-seeded until WP6 supplies ANT's
-instance). The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
+instance). The agentic process's (byoo's own practice: decision, ADR, supervisor, work package, ACE, PM...) are read
+from scripts/agentic_terms.txt, hand-seeded until WP6b supplies the agentic instance (WP5f R-15); the file says
+which of its words are ordinary English (under `[ordinary]`) and why each is listed. The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
 `coder_role` holds the word `coder`. Every hit is named with its file and line and the script exits 1.
 
 Ordinary English words. Some terms are also ordinary words (`plan`, `done`, `report`, `index`...). The base
 may write them in prose, so for those the scan reads code only: string values (not docstrings) and the names
 the base declares (functions, classes, module-level and class-level names, split at underscores and
 capitals like the others), and not comments, docstrings or
-local variables and attributes. The list is `ORDINARY` below.
+local variables and attributes. The list is `ORDINARY` below, with the `[ordinary]` words of the agentic file.
 
 The base's own words. A few SCAT tool names are words the base itself is built of (`status` is PC-6,
 `attribution` is PC-23, `check` is the assembly check). They are not policy and are not scanned
@@ -40,6 +43,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = ROOT / "src" / "byoo"
 DEFAULT_ANT_TERMS = ROOT / "scripts" / "ant_terms.txt"
+DEFAULT_AGENTIC_TERMS = ROOT / "scripts" / "agentic_terms.txt"
 
 PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 """The names of SCAT itself; the base does not name the pairing it is derived from."""
@@ -129,6 +133,31 @@ def ant_terms(path: Path) -> dict[str, str]:
     return got
 
 
+def agentic_terms(path: Path) -> tuple[dict[str, str], frozenset[str]]:
+    """The agentic process's terms from the listed file: (term -> source, the terms that are ordinary words).
+
+    One term per line, `#` starts a comment; a `[ordinary]` line starts the ordinary English words (scanned in
+    code only), a `[distinctive]` line returns to the others (scanned everywhere). A term may be several words."""
+    got: dict[str, str] = {}
+    ordinary: set[str] = set()
+    group = "distinctive"
+    for raw in path.read_text().splitlines():
+        word = " ".join(raw.split("#", 1)[0].split())
+        if not word:
+            continue
+        if word.startswith("[") and word.endswith("]"):
+            group = word[1:-1].strip().lower()
+            if group not in {"distinctive", "ordinary"}:
+                raise SystemExit(
+                    f"{path}: unknown group {word!r} (use [distinctive] or [ordinary])"
+                )
+            continue
+        got[word.lower()] = "agentic term file"
+        if group == "ordinary":
+            ordinary.add(word.lower())
+    return got, frozenset(ordinary)
+
+
 # ---- the scan ----
 
 
@@ -137,7 +166,7 @@ def _snake(text: str) -> str:
 
 
 def _word(term: str) -> re.Pattern[str]:
-    body = re.escape(term).replace(r"\-", "[-_]").replace("_", "[-_]")
+    body = re.escape(term).replace(r"\-", "[-_]").replace("_", "[-_]").replace(r"\ ", "[-_ ]")
     return re.compile(rf"(?<![a-z0-9]){body}(?![a-z0-9])")
 
 
@@ -191,11 +220,13 @@ def _docstring_starts(tree: ast.Module) -> set[tuple[int, int]]:
     return starts
 
 
-def scan_file(path: Path, rel: Path, terms: dict[str, str]) -> list[Hit]:
+def scan_file(
+    path: Path, rel: Path, terms: dict[str, str], ordinary_words: frozenset[str] = ORDINARY
+) -> list[Hit]:
     text = path.read_text(errors="replace")
     lines = text.splitlines()
-    distinct = {t: s for t, s in terms.items() if t not in ORDINARY}
-    ordinary = {t: s for t, s in terms.items() if t in ORDINARY}
+    distinct = {t: s for t, s in terms.items() if t not in ordinary_words}
+    ordinary = {t: s for t, s in terms.items() if t in ordinary_words}
     hits: list[Hit] = []
     seen: set[tuple[int, str, str]] = set()
 
@@ -238,12 +269,14 @@ def scan_file(path: Path, rel: Path, terms: dict[str, str]) -> list[Hit]:
     return hits
 
 
-def scan_vocabulary(base: Path, terms: dict[str, str]) -> list[Hit]:
+def scan_vocabulary(
+    base: Path, terms: dict[str, str], ordinary_words: frozenset[str] = ORDINARY
+) -> list[Hit]:
     hits: list[Hit] = []
     for path in sorted(base.rglob("*")):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
             continue
-        hits += scan_file(path, path.relative_to(base.parent), terms)
+        hits += scan_file(path, path.relative_to(base.parent), terms, ordinary_words)
     return hits
 
 
@@ -280,6 +313,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
     ap.add_argument("--ant-terms", type=Path, default=DEFAULT_ANT_TERMS)
+    ap.add_argument("--agentic-terms", type=Path, default=DEFAULT_AGENTIC_TERMS)
     ap.add_argument("--words", action="store_true", help="the vocabulary check only")
     ap.add_argument("--imports", action="store_true", help="the import rule only")
     args = ap.parse_args(argv)
@@ -289,18 +323,22 @@ def main(argv: list[str] | None = None) -> int:
         if not args.ant_terms.is_file():
             print(f"cannot read the ANT term file {args.ant_terms}", file=sys.stderr)
             return 2
-        terms = {**ant_terms(args.ant_terms), **scat_terms()}
-        hits = scan_vocabulary(args.base, terms)
+        if not args.agentic_terms.is_file():
+            print(f"cannot read the agentic term file {args.agentic_terms}", file=sys.stderr)
+            return 2
+        agentic, agentic_ordinary = agentic_terms(args.agentic_terms)
+        terms = {**agentic, **ant_terms(args.ant_terms), **scat_terms()}
+        hits = scan_vocabulary(args.base, terms, ORDINARY | agentic_ordinary)
         for h in hits:
             print(h)
         if hits:
             print(
-                f"vocabulary: {len(hits)} hit(s) of SCAT or ANT words in {args.base}",
+                f"vocabulary: {len(hits)} hit(s) of SCAT, ANT or agentic words in {args.base}",
                 file=sys.stderr,
             )
             failed = True
         else:
-            print(f"vocabulary: no SCAT or ANT word in {args.base} ({len(terms)} terms)")
+            print(f"vocabulary: no SCAT, ANT or agentic word in {args.base} ({len(terms)} terms)")
     if args.imports or both:
         problems = scan_imports(args.base)
         for p in problems:
