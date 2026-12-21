@@ -9,14 +9,35 @@
   each way an import can be written: absolute, `from` a package, relative, inside a function, and a string
   given to `importlib`. WP5a's `tests/process/test_independence.py` (a blocked-import run and a text scan)
   is a different check of the same rule and still holds; this one reads the syntax tree.
+- three further forms the scan reads (WP5c-U15, the U12 review's follow-up F2), each shown red on a planted
+  scratch module and green on the real tree: an attribute chain rooted at an imported module
+  (`import byoo; byoo.process.X`, also through an alias or `__import__("byoo").process`); `from a import *`,
+  resolved to the names `a` may bind (`from byoo import *` binds `domain` and `process`); and an
+  `importlib.import_module(name)` whose argument is not a constant, which is a finding in either half
+  unless the name is a string the file always gives it (a constant, or built only from constants).
+  The real base has one non-constant call, the lazy facade `byoo/__init__.py`, outside both halves; the
+  list of every such call in the base is pinned, so a new one anywhere fails.
+- mutants of the scan: with one of these detections switched off in a scratch copy of the scan, the plants
+  of that form go unseen, so the tests above would go red.
 """
 
+import importlib.util
 import re
+import shutil
+from pathlib import Path
 
 import pytest
 from factors_pairs import GARDEN_RULES, SHELF_RULES
 from factors_scratch import REAL_SRC, copy_base
-from factors_static import import_violations, imports_of, pairing_packages
+from factors_static import (
+    NAMED_PAIRINGS,
+    import_violations,
+    imports_of,
+    non_literal_imports,
+    non_literal_sites,
+    pairing_packages,
+    star_names,
+)
 
 SCAT_RULES = (
     REAL_SRC.parent / "packages" / "scat-tools" / "src" / "scat_tools" / "checks" / "rules.ini"
@@ -98,6 +119,77 @@ PLANTS = {
         "\nimport importlib\n\nimportlib.import_module('byoo.domain.loader')\n",
         "byoo.process imports byoo.domain",
     ),
+    # the forms the scan did not read before WP5c-U15
+    "domain reaches process (attribute chain on `import byoo`)": (
+        "byoo/domain/guidance.py",
+        "\nimport byoo\n\n_PLANTED = byoo.process.Refusal\n",
+        "byoo.domain imports byoo.process (`byoo.process.Refusal`)",
+    ),
+    "process reaches domain (attribute chain on `import byoo`)": (
+        "byoo/process/stage.py",
+        "\nimport byoo\n\n_PLANTED = byoo.domain.registry.run\n",
+        "byoo.process imports byoo.domain (`byoo.domain.registry.run`)",
+    ),
+    "domain reaches process (attribute chain on an alias)": (
+        "byoo/domain/loader.py",
+        "\nimport byoo as _b\n\n_PLANTED = _b.process.port.InMemoryPort\n",
+        "byoo.domain imports byoo.process (`byoo.process.port.InMemoryPort`)",
+    ),
+    "process reaches domain (attribute chain on `__import__`)": (
+        "byoo/process/detect.py",
+        "\n_PLANTED = __import__('byoo').domain.Record\n",
+        "byoo.process imports byoo.domain (`byoo.domain.Record`)",
+    ),
+    "process reaches domain (attribute chain inside a function)": (
+        "byoo/process/guard.py",
+        "\nimport byoo\n\n\ndef _planted():\n    return byoo.domain.load_domain\n",
+        "byoo.process imports byoo.domain (`byoo.domain.load_domain`)",
+    ),
+    "domain reaches process (from byoo import *)": (
+        "byoo/domain/conform.py",
+        "\nfrom byoo import *\n",
+        "byoo.domain imports byoo.process (`byoo.process`)",
+    ),
+    "process reaches domain (from byoo import *)": (
+        "byoo/process/status.py",
+        "\nfrom byoo import *\n",
+        "byoo.process imports byoo.domain (`byoo.domain`)",
+    ),
+    "domain reaches process (from .. import *)": (
+        "byoo/domain/registry.py",
+        "\nfrom .. import *\n",
+        "byoo.domain imports byoo.process (`byoo.process`)",
+    ),
+    "domain imports a name given to import_module that is not constant": (
+        "byoo/domain/guidance.py",
+        "\nimport importlib\n\n\ndef _planted(name):\n    return importlib.import_module(name)\n",
+        "is not constant",
+    ),
+    "process imports a name built by `__import__` from a call": (
+        "byoo/process/port.py",
+        "\n\ndef _planted(side):\n    return __import__('byoo.' + side.upper())\n",
+        "is not constant",
+    ),
+    "domain imports an f-string name built from a variable": (
+        "byoo/domain/loader.py",
+        "\nfrom importlib import import_module\n\n\ndef _planted(x):\n    return import_module(f'byoo.{x}')\n",
+        "is not constant",
+    ),
+    "domain imports process by a name held in a reassigned variable": (
+        "byoo/domain/conform.py",
+        "\nimport importlib\n\n_NAME = 'json'\n_NAME = 'byoo.process.port'\nimportlib.import_module(_NAME)\n",
+        "is not constant",
+    ),
+    "domain imports process by a constant name": (
+        "byoo/domain/guidance.py",
+        "\nimport importlib\n\n_NAME = 'byoo.process.port'\nimportlib.import_module(_NAME)\n",
+        "byoo.domain imports byoo.process (`byoo.process.port`)",
+    ),
+    "process imports domain by a name built from constants": (
+        "byoo/process/guard.py",
+        "\nimport importlib\n\n_SIDE = 'domain'\nimportlib.import_module('byoo.' + _SIDE + '.registry')\n",
+        "byoo.process imports byoo.domain (`byoo.domain.registry`)",
+    ),
     "domain imports a pairing": (
         "byoo/domain/registry.py",
         "\nimport scat_tools.process.instance\n",
@@ -127,6 +219,196 @@ def test_static_the_scan_fails_on_a_planted_import(tmp_path, label):
     assert (REAL_SRC / rel).read_text(encoding="utf-8") == path.read_text(
         encoding="utf-8"
     ).removesuffix(line)
+    shutil.copyfile(REAL_SRC / rel, path)  # taken out again: green
+    assert import_violations(root) == []
+
+
+# ---- the new forms on the real base, and the helpers ----
+
+
+def test_static_the_real_base_has_no_attribute_reach_star_import_or_non_constant_import_in_a_half():
+    """Green on the real tree: nothing of the three forms reaches the other factor, and neither half calls
+    `import_module` or `__import__` with an argument that is not constant."""
+    assert import_violations() == []
+    for side in ("domain", "process"):
+        for f in sorted((REAL_SRC / "byoo" / side).rglob("*.py")):
+            assert non_literal_imports(f.read_text(encoding="utf-8")) == [], f
+
+
+def test_static_the_only_non_constant_import_in_the_base_is_the_lazy_facade():
+    """Outside the halves a non-constant import is not a violation of R-11, but a new one is a change to look
+    at: the whole list is pinned. `byoo/__init__.py` reaches each half by name on first use (`byoo.process`)."""
+    assert non_literal_sites() == ["byoo/__init__.py:17"]
+
+
+def test_static_a_non_constant_import_outside_the_halves_changes_the_pinned_list(tmp_path):
+    root = copy_base(tmp_path)
+    path = root / "byoo/coupling/evaluate.py"
+    path.write_text(
+        path.read_text(encoding="utf-8")
+        + "\nimport importlib\n\n\ndef _planted(n):\n    return importlib.import_module(n)\n",
+        encoding="utf-8",
+    )
+    assert import_violations(root) == []  # not in a half: not a finding of R-11
+    assert non_literal_sites(root) != ["byoo/__init__.py:17"]
+    assert any(s.startswith("byoo/coupling/evaluate.py:") for s in non_literal_sites(root))
+
+
+@pytest.mark.parametrize(
+    ("source", "lines"),
+    [
+        ("import importlib\nimportlib.import_module('byoo.x')\n", []),
+        ("import importlib\nimportlib.import_module('byoo.' + 'x')\n", []),
+        ("import importlib\nN = 'byoo'\nimportlib.import_module(f'{N}.x')\n", []),
+        ("import importlib\nN = 'byoo'\nimportlib.import_module(N + '.x')\n", []),
+        ("import importlib\nimportlib.import_module(name)\n", [2]),
+        ("import importlib\nN = 'a'\nN = 'b'\nimportlib.import_module(N)\n", [4]),
+        ("import importlib\nN = 'a'\nN += 'b'\nimportlib.import_module(N)\n", [4]),
+        ("import importlib\ndef f(N='a'):\n    importlib.import_module(N)\n", [3]),
+        ("import importlib\nfor N in ('a', 'b'):\n    importlib.import_module(N)\n", [3]),
+        ("__import__(input())\n", [1]),
+        ("import importlib\nimportlib.import_module(f'a.{x}')\n", [2]),
+        ("import importlib\nimportlib.import_module(f'a.{x!r}')\n", [2]),
+    ],
+)
+def test_static_a_constant_is_resolved_and_anything_else_is_non_constant(source, lines):
+    assert non_literal_imports(source) == lines
+
+
+def test_static_star_names_read_all_when_literal_else_every_public_name_and_submodule(tmp_path):
+    pkg = tmp_path / "pkg"
+    (pkg / "sub").mkdir(parents=True)
+    (pkg / "sub" / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "mod.py").write_text("", encoding="utf-8")
+    (pkg / "_private.py").write_text("", encoding="utf-8")
+    (pkg / "__init__.py").write_text(
+        "from os import path as p\nA = 1\n_B = 2\n\n\ndef f(): ...\n\n\nclass C: ...\n",
+        encoding="utf-8",
+    )
+    assert star_names(tmp_path, "pkg") == ["A", "C", "f", "mod", "p", "sub"]
+    (pkg / "__init__.py").write_text("__all__ = ['A', 'mod']\nA = 1\n", encoding="utf-8")
+    assert star_names(tmp_path, "pkg") == ["A", "mod"]
+    (pkg / "__init__.py").write_text("__all__ = ['A'] + ['mod']\nA = 1\n", encoding="utf-8")
+    assert star_names(tmp_path, "pkg") == ["A", "mod", "sub"], (
+        "a computed __all__ is read as everything"
+    )
+    assert star_names(tmp_path, "rdflib") == [], "a library is not the base's: no names to resolve"
+    assert star_names(tmp_path, "pkg.mod") == []
+
+
+def test_static_a_star_import_reaches_what_the_package_exports(tmp_path):
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("__all__ = ['other']\n", encoding="utf-8")
+    got = imports_of("from pkg import *\n", "x", tmp_path)
+    assert got == [(1, "pkg"), (1, "pkg.other")]
+
+
+def test_static_an_attribute_chain_is_read_through_every_way_a_module_is_bound():
+    src = (
+        "import byoo\nimport byoo.process as bp\nimport byoo as b\nfrom byoo import domain as d\n"
+        "byoo.a\nbp.b\nb.c\nd.e\n__import__('byoo').f\nunrelated.g\n"
+    )
+    found = {name for _, name in imports_of(src, "x")}
+    assert {"byoo.a", "byoo.process.b", "byoo.c", "byoo.domain.e", "byoo.f"} <= found
+    assert not any(n.endswith(".g") for n in found)
+
+
+# ---- mutants of the scan: switch one detection off in a scratch copy, its plants go unseen ----
+
+
+def _mutant_scan(tmp_path: Path, old: str, new: str):
+    """A copy of `factors_static.py` with one edit applied, loaded as a module of its own."""
+    src = (Path(__file__).with_name("factors_static.py")).read_text(encoding="utf-8")
+    assert src.count(old) == 1, f"the mutant's text is not found exactly once: {old!r}"
+    path = tmp_path / "factors_static_mutant.py"
+    path.write_text(src.replace(old, new), encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("factors_static_mutant", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _plant(tmp_path, label):
+    rel, line, _ = PLANTS[label]
+    root = copy_base(tmp_path / "base")
+    path = root / rel
+    path.write_text(path.read_text(encoding="utf-8") + line, encoding="utf-8")
+    return root
+
+
+ATTRIBUTE = [
+    "domain reaches process (attribute chain on `import byoo`)",
+    "process reaches domain (attribute chain on `import byoo`)",
+    "domain reaches process (attribute chain on an alias)",
+    "process reaches domain (attribute chain on `__import__`)",
+    "process reaches domain (attribute chain inside a function)",
+]
+STAR = [
+    "domain reaches process (from byoo import *)",
+    "process reaches domain (from byoo import *)",
+    "domain reaches process (from .. import *)",
+]
+NON_CONSTANT = [
+    "domain imports a name given to import_module that is not constant",
+    "process imports a name built by `__import__` from a call",
+    "domain imports an f-string name built from a variable",
+    "domain imports process by a name held in a reassigned variable",
+]
+
+
+@pytest.mark.parametrize(
+    ("what", "labels", "old", "new"),
+    [
+        ("attribute scan off", ATTRIBUTE, "elif isinstance(node, ast.Attribute):", "elif False:"),
+        ("star resolution off", STAR, 'if any(a.name == "*" for a in node.names):', "if False:"),
+        (
+            "non-constant check off",
+            NON_CONSTANT,
+            "for line in non_literal_imports(source) if halves(module) else ():",
+            "for line in ():",
+        ),
+        (
+            "non-constant check on the halves narrowed to one",
+            NON_CONSTANT[:1],
+            'return _within(module, "byoo.domain") or _within(module, "byoo.process")',
+            'return _within(module, "byoo.process")',
+        ),
+    ],
+)
+def test_static_mutant_scan_with_one_detection_off_misses_its_plants(
+    tmp_path, what, labels, old, new
+):
+    scan = _mutant_scan(tmp_path, old, new)
+    for i, label in enumerate(labels):
+        root = _plant(tmp_path / str(i), label)
+        got = scan.import_violations(root, frozenset(NAMED_PAIRINGS))
+        expected = PLANTS[label][2]
+        assert not any(expected in v for v in got), (
+            f"{what}: the mutant still sees `{label}`: {got}"
+        )
+        assert any(expected in v for v in import_violations(root)), "the real scan sees it"
+
+
+def test_static_mutant_scan_that_never_resolves_a_constant_flags_a_harmless_one(tmp_path):
+    """The constant rule is two-sided: switched off, a name held in a constant is called non-constant."""
+    harmless = "import importlib\n_M = 'json'\nimportlib.import_module(_M)\n"
+    assert non_literal_imports(harmless) == []
+    scan = _mutant_scan(
+        tmp_path,
+        "        if isinstance(only, ast.Constant) and isinstance(only.value, str):\n            out[name] = only.value",
+        "        if False:\n            out[name] = ''",
+    )
+    assert scan.non_literal_imports(harmless) == [3]
+    constant = (
+        "byoo/domain/guidance.py",
+        "\nimport importlib\n\n_NAME = 'byoo.process.port'\nimportlib.import_module(_NAME)\n",
+    )
+    root = copy_base(tmp_path / "base")
+    path = root / constant[0]
+    path.write_text(path.read_text(encoding="utf-8") + constant[1], encoding="utf-8")
+    got = scan.import_violations(root, frozenset(NAMED_PAIRINGS))
+    assert not any("byoo.domain imports byoo.process (`byoo.process.port`)" in v for v in got)
 
 
 def test_static_a_planted_import_in_a_docstring_or_comment_is_not_an_import(tmp_path):

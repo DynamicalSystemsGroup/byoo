@@ -9,15 +9,24 @@ On a pair that declares no coupling, in both directions, in a fresh interpreter 
 
 Two pairs: WP5b's shelf domain with WP5a's test process pairing (`LAB`), and a minimal second pair of the
 tests' own (`garden`) sharing no name with it. Sampling is `random.Random(SEED)`, SEED = 20261220, with 16 or
-17 assignments and 17 changes a pair; every sampled assignment and change is printed (`pytest -s`) and is
-named in the message of a failure. `test_seeded_cross_read.py` shows that this check catches a planted
+17 assignments and 17 changes a pair; every sampled assignment and change is written to a listing file under pytest's
+temporary directory (`listing-<pair>.txt`, kept after the run, its path attached to the test as the property
+`listing_file` and so present in a junit report) and is named in the message of a failure; `pytest -s` also
+prints it. `test_seeded_cross_read.py` shows that this check catches a planted
 violation; without that, a pass here would say nothing.
 """
 
 import json
+from pathlib import Path
 
 import pytest
-from factors_pairs import GARDEN_RULES, PAIR_NAMES, SHELF_RULES
+from factors_pairs import (
+    GARDEN_PROBE_RULES,
+    GARDEN_RULES,
+    PAIR_NAMES,
+    SHELF_PROBE_RULES,
+    SHELF_RULES,
+)
 from factors_probe import OPS, SEED, sample_assignments, sample_changes
 from factors_scratch import REAL_SRC, run_probe
 
@@ -36,13 +45,35 @@ def report(request) -> dict:
 
 def test_no_coupling_pair_declares_none():
     """The two pairs' rule declarations carry no status behaviour: nothing reads status across the factors."""
-    for decl in (SHELF_RULES, GARDEN_RULES):
+    for decl in (SHELF_RULES, GARDEN_RULES, SHELF_PROBE_RULES, GARDEN_PROBE_RULES):
         for rid, rule in decl["rules"].items():
             assert "status" not in rule, rid
 
 
-def test_no_coupling_the_factors_are_independent_both_directions(report):
+@pytest.fixture(scope="module")
+def listing_file(report, tmp_path_factory) -> Path:
+    """The sample listing as a file that outlives the run, so that it is kept without `pytest -s`."""
+    path = tmp_path_factory.mktemp("listing") / f"listing-{report['pair']}.txt"
+    path.write_text(listing(report) + "\n", encoding="utf-8")
+    return path
+
+
+def test_no_coupling_the_samples_are_listed_in_a_file(report, listing_file, record_property):
+    """Every sampled assignment and change is in the listing file: it is not lost when output is captured."""
+    record_property("listing_file", str(listing_file))
     print(listing(report))
+    lines = listing_file.read_text(encoding="utf-8").splitlines()
+    assert lines, "the listing is empty"
+    assert lines[0].startswith(f"pair {report['pair']}, seed {SEED}")
+    assert len(lines) == 1 + len(report["assignments"]) + len(report["changes"])
+    assert len(report["assignments"]) >= 16 and len(report["changes"]) >= 17
+    for i, a in enumerate(report["assignments"]):
+        assert f"  X_P assignment {i}: {json.dumps(a)}" in lines
+    for i, c in enumerate(report["changes"]):
+        assert f"  X_D change {i}: {json.dumps(c)}" in lines
+
+
+def test_no_coupling_the_factors_are_independent_both_directions(report):
     assert report["base"] == str(REAL_SRC / "byoo"), "the probe must run on the real base"
     assert report["violations"] == [], listing(report)
 
