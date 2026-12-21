@@ -103,5 +103,10 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5d-U10 | test engineer | WP5d-U10 | merged | | R-11 on SCAT real vaults, two real-vault clones, a raw marker as status |
 | WP5d-U9 | technical writer | WP5d-U9 | merged | | the WP5d review package (R-19 carries the final --full on dev 9508d764) |
 | WP5e-U8 | technical writer | WP5e-U8 | merged | | WP5e review package (merge 424a163c) |
-| M2 tidiness | technical writer (T-1, T-4 to T-6); the renames T-2 and the cruft T-3 are on branch M2-T2T3, merged into this one | M2-T1456 | review | a fresh reviewer on the whole pass; the PM's merged-tree `--full` gate | T-1 to T-6 of `M2-tidiness.md`: review rows in line with the final `--full`, one name for declared exceptions, small cruft, records, glossary against the code, branches and worktrees |
-| M2 PR | ACE | dev | todo | the tidiness pass merged; `M2-reviewers-guide.md` | the PR from `dev` to `main` for M2 (WP2 to WP5e); the ACE opens it, the chief engineer merges |
+| M2 tidiness | technical writer | M2-T1456 | merged | | merge df544396; the reviewer found no defects |
+| M2 PR | ACE | milestone/m2 | review | the chief engineer merges PR #2 (dev to main) | opened by the ACE at cc1e9b28 |
+| WP5f | ACE (PM: PM4 session) | dev | active | U0, U1, U4, U6 now; U2, U3, U7 follow | signatures (attestation attachments), plan mode (trial), atomic apply (land), locality; scope approved 21 Dec 08:54 |
+| WP5f-U0 | technical writer | WP5f-U0 | active | | contract amendments (OD6 a) |
+| WP5f-U1 | test engineer | WP5f-U1 | active | | the three shapes and their conformance test (R-5), first |
+| WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | active | | locality per rule and its equivalence test (R-11, R-13, R-14) |
+| WP5f-U6 | Python developer | WP5f-U6 | active | | the agentic word list in the vocabulary check (R-15) |
