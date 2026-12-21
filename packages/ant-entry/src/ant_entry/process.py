@@ -95,7 +95,9 @@ ACTIONS = (
         "ingest",
         INGESTED,
         attachments=(
-            Attachment(CONFIRMATION, Attribution.REQUIRED, lands=True, person_only=True, attests=True),
+            Attachment(
+                CONFIRMATION, Attribution.REQUIRED, lands=True, person_only=True, attests=True
+            ),
         ),
         supports_trial=True,
         trial_default=True,
@@ -117,7 +119,9 @@ ACTIONS = (
 _FREE = "ant-rdf's harness allows it for any role"
 
 PERMISSIONS = (
-    PermissionRule("*", "ingest", reason=f"{_FREE}; the landing needs the ethnographer's second act"),
+    PermissionRule(
+        "*", "ingest", reason=f"{_FREE}; the landing needs the ethnographer's second act"
+    ),
     PermissionRule("*", "upload", reason=_FREE),
     PermissionRule("*", "create_record", reason=_FREE),
     PermissionRule("*", "edit_record", reason=_FREE),
