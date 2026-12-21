@@ -81,6 +81,8 @@ CLASSES = {
     "F": "plain shape only once the loader states new raw facts (WP5e-U2: docs/rule-form/classification.md)",
     "V": "relay: a variant is a plain shape over a loader-verdict fact the loader states (a parser's rejection)",
     "N": "no shape equals the check (none by run)",
+    "U": "not tried: the rule judges the pages against the record store (X_P), which is no part of the graph of "
+    "X_D the loader builds; no shape was run for it (WP5d-U8)",
 }
 PLAIN = {"S", "Q"}
 WITH_FACTS = {"F"}
@@ -240,6 +242,8 @@ def check(rows, sev, emitters) -> list[str]:
             out.append(f"{i}: route `{r['route']}` disagrees with the shapes file ({SHAPES.name})")
         elif r["route"] == "shape" and r["cls"] not in PLAIN | WITH_FACTS | RELAYS:
             out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which no shape equals")
+        if r["cls"] == "U" and r["route"] != "function":
+            out.append(f"{i}: class `U` (not tried as a shape) is a rule that stays on its function")
         if not set(r["loader"].replace(" ", "").split(",")) <= LOADER:
             out.append(f"{i}: loader code `{r['loader']}` is not one the document defines")
         if len(r["why"]) < 20 or len(r["tests"]) < 10:
@@ -291,7 +295,8 @@ def check_evidence(r) -> list[str]:
     n = int(m.group(2))
     if not 1 <= n <= len(lines) or f'"{i}"' not in lines[n - 1]:
         out.append(f'{i}: line {n} of {m.group(1)} does not hold "{i}"')
-    t = TESTS / r["test"]
+    # a test of the checks package, or (a path from the repository root) a test of the root suite
+    t = REPO / r["test"] if r["test"].startswith("tests/") else TESTS / r["test"]
     if not t.is_file():
         out.append(f"{i}: test file {r['test']} does not exist")
     elif not re.search(rf"{re.escape(i)}(?![A-Z-])", t.read_text(encoding="utf-8")):
@@ -325,7 +330,7 @@ def counts(rows, emitters) -> str:
         "(shipped: {}; of the eight: {})".format(
             relay_ids + len(relays), ", ".join(sorted(relays)), relay_ids
         ),
-        f"the 31 ids: judging over today's graph {plain - len(relays)} + judging once the loader states facts {facts} + relays {relay_ids + len(relays)} = {plain - len(relays) + facts + relay_ids + len(relays)}",
+        f"the {n} ids: judging over today's graph {plain - len(relays)} + judging once the loader states facts {facts} + relays {relay_ids + len(relays)} + not tried {cls['U']} = {plain - len(relays) + facts + relay_ids + len(relays) + cls['U']}",
         f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
         "not on the engine: " + (", ".join(stay) or "none"),
@@ -336,8 +341,8 @@ def counts(rows, emitters) -> str:
             stat["none"], stat["threshold"], stat["ladder"], stat["done-only"]
         ),
         (
-            "TS-1: closed as A (WP5e-decisions): every rule is a pySHACL shape over the graph and the loader's facts; "
-            "no rule form of byoo's own is built"
+            "TS-1: closed as A (WP5e-decisions): each of the 31 rules ported is a pySHACL shape over the graph and the "
+            "loader's facts (SCAT-RECORDS, added by WP5d, is not tried); no rule form of byoo's own is built"
         ),
     ]
     return "\n".join(lines)

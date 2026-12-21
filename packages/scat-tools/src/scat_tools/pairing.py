@@ -12,7 +12,7 @@ there is no waiver rule: SCAT has no waiver and no new tier behaviour, and this 
 
 What SCAT's loader keeps none of is stated here: how a page is identified (by its name in the vault), and the
 role name and cardinality of a reference (the field's own key; exactly one when the type requires the field and
-any otherwise, which the adapter `declaration_from` reads from the requirement). All 31 rules of `rules.ini` are declared to assembly, none left out. The rules recorded there as exceptions
+any otherwise, which the adapter `declaration_from` reads from the requirement). All 32 rules of `rules.ini` are declared to assembly, none left out. The rules recorded there as exceptions
 (a kind that no domain contract names: the written form of a record, the configuration, and the rest) are declared
 as constraints of their recorded kind, and the declaration carries the exceptions as `rules.ini` records them, each
 with its reason, so that they are judged like any other rule (the kinds the base accepts as exceptions are

@@ -363,4 +363,20 @@ for them in the unit that edits `rdf.py`. `scat_tools.records.node_name` is the 
 `SCAT-FM-PARSE` ("could not find expected ':'"), which does not say what happened. `reconcile` therefore also names
 it: the finding `conflict-markers` (subject the page, `found` the lines of the markers, fix `resolve-conflict`).
 The page has no readable status, so it is not judged against its records and its records are not orphans. It is
-made in a vault with a store only; no SCAT rule is added (the one new check is U8's).
+made in a vault with a store only; no SCAT rule is added for it by itself (it is one of the findings of the check below).
+
+**The check: `SCAT-RECORDS` in `scat check`.** SCAT's one new check runs `reconcile` and gives each finding as a
+SCAT problem: the 32nd rule of the registry, a **warning** (a hand edit or a fork is something to look at, and
+`check`'s exit status is unchanged: errors block, warnings do not), declared to assembly as a recorded exception
+(`kind = exception`, the reason in the rule's note: no kind states agreement between the pages and the record store).
+It judges the same at every status (no status behaviour, `by_status` none). Each problem names its kind first in the
+message (`unrecorded-status`, `orphan-record`, `fork`, `conflict-markers`, `store-error`), then what was found and
+`required:`; the file is the page, or `.byoo/records` for records with no page and for the store; the fix is SCAT's
+fix as data: a page edit is an exact `set-field` of `status`, and a command of this store (`python -m
+scat_tools.records status-change`, `renaming`) is an option of kind `manual` that carries the command in its text,
+because it is not a `scat` command. A finding about a page comes with that page at every scope; a finding about
+records with no page, or about the store, comes where a node page's check also runs the vault-wide rules. In a vault
+with no store the check reads and makes nothing and its output is byte for byte what it was
+(`tests/scat_records/test_check_silent_without_store.py`); with a store, a clean vault gives the same documents
+as without one (`test_nothing_else.py`). An altered or unreadable record file is the `store-error` finding, so
+`scat check` still runs. Tests: `tests/scat_records/test_check_findings.py`.
