@@ -102,7 +102,7 @@ def test_a_from_that_is_not_the_head_is_refused_with_kind_cause_and_nothing_writ
 
 def test_a_from_naming_an_old_status_that_is_not_the_head_is_refused(store):
     store.status_change("page", "draft")
-    store.status_change("page", "review")
+    store.status_change("page", "review", from_="draft")
     refused_with(store, FROM_NOT_HEAD, lambda: store.status_change("page", "done", from_="draft"))
     assert store.status_change("page", "done", from_="review")["from"] == "review"
 
@@ -180,7 +180,7 @@ def test_a_from_under_a_renamed_name_is_checked_against_the_old_names_head(store
 def test_a_from_along_a_chain_of_renamings_is_the_head_of_the_first_name(store):
     store.status_change("a", "draft")
     store.append("Renaming", from_="a", to="b", how=CARRIES)
-    store.status_change("b", "review")
+    store.status_change("b", "review", from_="draft")
     store.append("Renaming", from_="b", to="c", how=CARRIES)
     refused_with(store, FROM_NOT_HEAD, lambda: store.status_change("c", "done", from_="draft"))
     assert store.status_change("c", "done", from_="review")["from"] == "review"

@@ -141,15 +141,13 @@ class RecordStore:
         """Append a status change of `subject` that follows every head of its history (so it never forks).
 
         The history is read through the `carries` renamings (as `reconcile.heads_of` reads it): a change under
-        the new name follows the old name's head. `from` is the `to` of the one head unless given; there is
-        none for a first change, and none can be filled for a fork (the caller names the head's `to` it
-        means). A name a `carries` renaming left is refused (`SUBJECT_CARRIED_AWAY`). A given `from` that is no
-        head's `to` (`FROM_NOT_HEAD`), and a missing `from` on a subject that has a head (`FROM_MISSING`), are
-        refused: `RefusalKind.NOT_ADMISSIBLE`, nothing written.
+        the new name follows the old name's head. `from` is the status moved from and is never filled in: it is
+        absent only for the subject's first record, and otherwise the caller names the `to` of one current head
+        (any one, for a fork; the change follows every head). A name a `carries` renaming left is refused
+        (`SUBJECT_CARRIED_AWAY`). A given `from` that is no head's `to` (`FROM_NOT_HEAD`), and no `from` on a
+        subject that has a head (`FROM_MISSING`), are refused: `RefusalKind.NOT_ADMISSIBLE`, nothing written.
         """
         h = heads_of(self.records(), subject)
-        if from_ is None and len(h) == 1:
-            from_ = str(h[0]["to"])
         return self.append(
             "StatusChange",
             subject=subject,

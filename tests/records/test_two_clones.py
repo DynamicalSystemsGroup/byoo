@@ -125,9 +125,9 @@ def test_same_subject_from_the_same_status_in_both_clones_merges_and_is_a_fork_u
     clones,
 ):
     alice, bob = clones
-    ra = store_of(alice, "alice").status_change("page-a", "two")
+    ra = store_of(alice, "alice").status_change("page-a", "two", from_="one")
     commit_all(alice, "a")
-    rb = store_of(bob, "bob").status_change("page-a", "three")
+    rb = store_of(bob, "bob").status_change("page-a", "three", from_="one")
     commit_all(bob, "b")
     assert merge(alice, bob).returncode == 0
     store = RecordStore(alice / REL)

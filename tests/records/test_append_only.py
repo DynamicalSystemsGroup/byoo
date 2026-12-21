@@ -41,8 +41,8 @@ def random_append(store: RecordStore, rng: random.Random) -> None:
         # a name a `carries` renaming left takes no status change (WP5d-F1): write under the name that carries it
         subject = Names(store.records()).resolve(subject)
         heads = heads_of(store.records(), subject)
-        # renamings can join two histories into a fork: `from` names one head's `to` (WP5d-F2)
-        named = heads[0]["to"] if len(heads) > 1 else None
+        # `from` is the `to` of a current head: renamings can join two histories into a fork, then any one head's
+        named = str(heads[0]["to"]) if heads else None
         store.status_change(
             subject, rng.choice(["a", "b", "c"]), from_=named, reason=rng.choice([None, "why"])
         )
