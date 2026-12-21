@@ -52,7 +52,8 @@ def _resolves(cite: tuple[str, ...]) -> bool:
 
 def test_the_four_questions_are_the_keys_in_amendment_1s_words():
     assert tuple(attributes.ATTRIBUTES) == QUESTIONS
-    amendment = (REPO / "work-packages" / "MISSION-amendment-1.md").read_text()
+    text = (REPO / "work-packages" / "MISSION-amendment-1.md").read_text()
+    amendment = " ".join(text.split())  # the record wraps its lines: compare words, not line breaks
     for q in QUESTIONS:
         assert q in amendment, q
 
