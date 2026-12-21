@@ -140,7 +140,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | AX-9 | assembly | both | T-029, T-030, G-1, T-021, T-049, K-056, K-057, G-5, C-008, C-043, C-045 |  |
 | AX-10 | assembly | both | T-008, T-042, T-046, T-047, T-048, C-043, C-045, G-2 |  |
 | AX-11 | assembly | ANT | G-3, C-022, G-8, T-003, C-045, K-072 |  |
-| AX-12 | assembly | both | K-054, K-064, K-021, K-006, G-5, K-056, K-072, K-079, G-1, G-8, G-10, G-4, X-13, K-090, C-045 |  |
+| AX-12 | assembly | both | K-054, K-064, K-021, K-006, G-5, K-056, K-072, K-079, G-1, G-8, G-10, G-4, X-13, K-090, C-045, G-13 |  |
 | AX-13 | assembly | both | G-5, K-056, K-090, K-064, C-045 |  |
 | AX-14 | assembly | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
 | AX-15 | assembly | both | X-39, O-090, X-38, T-024, T-033, X-37, G-9 |  |
