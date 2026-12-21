@@ -113,3 +113,5 @@ loader fact: >-
   A statement a records loader makes in the graph for the shapes to read (L1 to L13 of `docs/rule-form/loader-facts.md`). It is raw (a position, a text, a count, the entries of a folder) or the verdict of a parser (whether a file parsed).
 relay: >-
   A plain shape over a fact the loader states as a parser's verdict: it says only that the loader reported no problem, since parsing YAML or TOML is the loader's work and not a rule's. Four of SCAT's rule ids are relays.
+declared exceptions: >-
+  Constraints that a pairing declares under one of three named kinds (`written-form`, `configuration`, `exception`), each with its reason, which check 2 accepts while every other check still applies and the outcome lists.

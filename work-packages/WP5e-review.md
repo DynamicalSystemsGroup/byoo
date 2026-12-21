@@ -4,7 +4,7 @@
 |---|---|
 | **Scope of work** | `work-packages/WP5e-scope-of-work.md` (R-1 to R-18, as re-scoped at 18:15; G1 to G6; D-1 to D-8) |
 | **Scope approval** | Recorded in `work-packages/WP5e-decisions.md`: "Scope approval (ACE, under the mandate)", Sun 20 Dec 2026, 16:15; the re-scoped text approved at 18:18. |
-| **Work reviewed** | `dev` at `709f51db` (the merge of WP5e-F1, the last unit before this one), against the pre-package commit `4a632f5b` (the scopes of WP5c, WP5d and WP5e approved, 16:15). This branch (`WP5e-U8`) equals `dev` apart from this file and one appended block in `glossary.yaml`. |
+| **Work reviewed** | `dev` at `709f51db` (the merge of WP5e-F1, the last unit before this one), against the pre-package commit `4a632f5b` (the scopes of WP5c, WP5d and WP5e approved, 16:15). This branch (`WP5e-U8`) differs from `dev` at `709f51db` by this file, one appended block in `glossary.yaml` (11 terms) and one line of `docs/domain-rules.md` (line 105), in two commits: the first, `8c579ec6`, was read by the fresh reviewer and is not rewritten; the second carries the ACE's rulings of 03:05 (process note g). `dev` has moved on since (`5185f6a8`: the ACE's corrections of the scope and of a decisions row), which this branch does not merge. |
 | **Written by** | The technical writer of unit WP5e-U8. Every command below was run by the writer in the worktree `byoo-wt/WP5e-U8` on Mon 21 Dec 2026, from about 02:20 to 03:10 New York (the machine clock), with `BYOO_FULL` unset except where a line says so. The machine was under heavy load from other sessions (load average 14 to 35), so every time below is slower than a quiet run. Dot-progress rows of pytest are omitted; everything else is as printed. Nothing was repaired while writing. |
 | **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it, "run by the PM at merge"; see R-1). The fresh reviewer of U8 and the ACE's independent verification come after this file. |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5e-decisions.md`. This file does not accept the work. |
@@ -13,7 +13,7 @@
 
 ## Summary
 
-Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **5 met, 5 met with a note, 0 not met.** The five with a note are **R-1** (the `--full` half is the PM's and is pending), **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (WP5e-F1 edited one file under `src/byoo/`, which R-15's last clause says WP5e does not) and **R-16** (every out-of-table edit is listed with its authority, or the lack of one). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
+Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **5 met, 5 met with a note, 0 not met.** The five with a note are **R-1** (the `--full` half is the PM's and is pending), **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (WP5e-F1 edited one file under `src/byoo/`, which R-15's last clause says WP5e does not; the ACE accepted the edit at 03:05, `WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)") and **R-16** (every out-of-table edit is listed with its authority; the ACE accepted them all at 03:05). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
 
 The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 4 relays**; every one is a pySHACL shape; 11 are declared as exceptions to the base's constraint kinds, WP5e-F1 mapped 0 of 11, DC-10 is unchanged. Nothing in this table was softened to read better.
 
@@ -28,7 +28,7 @@ The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 
 | R-10 to R-12 | moved to WP5c (R-28 to R-30) | no command |
 | R-13 | withdrawn (18:15) | `check_vocabulary.py` is in `check.sh` and passed there |
 | R-14 | met with note | circularity inventory, adapter scan, replay over all 31; the shared readers are accepted by the ACE (19:16), and the OLD-SHAPE relay is not independent evidence |
-| R-15 | met with note | SCAT's runtime and storage: no line changed by any WP5e merge; **but** WP5e-F1 edited `src/byoo/assembly/domain.py` (16 lines, no logic) |
+| R-15 | met with note | SCAT's runtime and storage: no line changed by any WP5e merge; **but** WP5e-F1 edited `src/byoo/assembly/domain.py` (16 lines, no logic); **accepted by the ACE, 03:05** |
 | R-16 | met with note | tables read against the diffs; out-of-table edits listed below with their authority |
 | R-17 | met | one command; WP5e's tests add 47 s to the fast tier (189 passed, 76 skipped), none over 9 s |
 | R-18 | met | `-k no_oracle_input` 7 passed fast; the whole-corpus stub test with `BYOO_FULL=1`: see R-18 |
@@ -134,8 +134,8 @@ d02f2389 2026-12-20 16:14:10 -0500 WP5e-scope: draft scope of work (awaiting ACE
 | U2 | ontology engineer | `a847bb33` (Sun 20 Dec 19:20) | board: "merged; the eight rules classified by run; 23/5/3, no form". Decisions: 18:02 early finding (3 or 4 of 31 beyond plain shapes, not 8; U3 and U4 paused); 18:15 re-scope on "U2 and its reviewer, independently"; 19:20 the `iterate_rules` cost basis, "from WP5e-U2". No verdict word in the repository |
 | U6a | Python developer | `872ff5ec` (19:25) | board: "merged ... real-loader adapter and differential (gated with BYOO_FULL)". Decisions 19:16, "on WP5e-U6a's review": the "only through `read_vault`" reading; circularity accepted |
 | U5 | Python developer | `fa928829` (22:24) | board: "review PASS, --full green". Decisions: 20:56 review items (CONCAT refused, slow cases behind `BYOO_FULL`, the real-loader replay narrowed to 23 as temporary); 21:20 review calls (L13; the 23-shape replay to `--full`; U6b's contract); 21:47 count corrected to 23/4/4; the scope's split corrected at `402fc444` (22:03) |
-| U6b | test engineer | `b6cfd8eb` (Mon 21 Dec 00:04) | board row still reads "active" (the merge is on `dev`). Decisions: the file-read allowance accepted with four conditions (see R-14). No verdict word in the repository |
-| F1 | not recorded on the board (no row) | `709f51db` (02:17) | decisions 01:39: "F1 and its reviewer find none of the 11 bridged rules fits a DC-10/DC-11 kind exactly"; the ACE's call is the last row. No verdict word in the repository |
+| U6b | test engineer | `b6cfd8eb` (Mon 21 Dec 00:04) | board (re-read on `dev` at `5185f6a8`): "merged ... fresh review PASS" (it read "active" when first reviewed). Decisions: the file-read allowance accepted with four conditions (see R-14). No verdict word in the repository |
+| F1 | ontology engineer (board, re-read on `dev`; it had no row when first reviewed) | `709f51db` (02:17) | board: "11 bridged rules judged against DC-10: 0 map; declared exceptions stand (ACE); --full green". Decisions 01:39: "F1 and its reviewer find none of the 11 bridged rules fits a DC-10/DC-11 kind exactly"; the ACE's call is the last row. No verdict word in the repository |
 | U8 | technical writer | this file | pending the fresh reviewer |
 
 Units merged by WP5e on `dev`: U2, U6a, U5, U6b, F1 (U3 and U4 withdrawn; U1 and U7 moved to WP5c). F1 is not in the scope's unit table; it was added after approval by the ACE's order to map the 11 bridged rules (`WP5c-decisions.md`, 00:17, 00:30 and 00:50 rows), see R-16.
@@ -177,8 +177,8 @@ The 80 skips are the slow tests that skip unless `BYOO_FULL=1`. WP5e's share: `t
 | `a847bb33` U2 | board row "merged"; no gate text |
 | `872ff5ec` U6a | board row "merged ... (gated with BYOO_FULL)" |
 | `fa928829` U5 | board row: "review PASS, --full green" |
-| `b6cfd8eb` U6b | board row still "active"; no gate text in the repository |
-| `709f51db` F1 | no board row; no gate text in the repository |
+| `b6cfd8eb` U6b | board (on `dev` at `5185f6a8`): "merged ... fresh review PASS"; no gate text in the repository |
+| `709f51db` F1 | board (on `dev` at `5185f6a8`): "... --full green" (run by the PM; the log is not in the repository) |
 
 The PM's session also left gate logs outside the repository (in its scratch directory: `gate-E5.log`, `gate-E6b.log`, `gate-F1b.log`). The writer read their last lines and did not rerun them: each ends with the root suite passing (1030, 1191 and 1513 passed), then `scat-tools: 5747 passed, 26 skipped, total 5773 equals the baseline` (E5, E6b), `5748 passed, 26 skipped, total 5774 equals the baseline` (F1b), and `check passed`. The logs carry no commit hash and their times (22:09, 00:04, 02:16) sit just before the merge times, so the writer does not claim they are the merged trees; they are context, and the PM's own line is the record.
 
@@ -220,7 +220,7 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/
 
 All 28 variants of the eight have a code site and an outcome (the script fails if one has none, if a cited line does not hold the rule id, or if the counts differ from the text). The per-rule verdicts the script prints: SCAT-FM-SHAPE plain; SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT, SCAT-NARRATIVE-PARTS plain with new facts; SCAT-FM-PARSE, SCAT-CAP-CONFIG (one variant of four), SCAT-OLD-SHAPE (variants 2 to 5) relays. NARRATIVE-PARTS is plain with facts (L12, the occurrence node); a relay is a class of its own. The TS-1 restatement is under "The counts" below.
 
-One stale passage, found and not edited (not this unit's file): `docs/domain-rules.md`, the section "The eight, classified by run (WP5e-U2)", still says SCAT-OLD-SHAPE is "plain once the loader states the facts L8 to L12 (F)" and that two of the eight have a relay variant. That is U2's split (23/5/3); the 21:47 count correction (23/4/4, OLD-SHAPE a relay over L13) is in the same file's counts block, its TS-1 section, and the OLD-SHAPE row (class V), and `domain-rules.py` passes. The scope's "Definition of good enough" also still reads "23, 5 and 3 of the 31". Listed under "What was left".
+One stale passage, found by the writer and corrected in the second commit of this branch: `docs/domain-rules.md` line 105, the section "The eight, classified by run (WP5e-U2)", said SCAT-OLD-SHAPE was "plain once the loader states the facts L8 to L12 (F)" and that two of the eight had a relay variant (U2's split, 23/5/3). The ACE ruled that any stale 23/5/3 there be corrected in this branch (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)"). The paragraph now names the four plain-with-facts rules over L10 to L12 and the three relay rules (L7, `configParse` of L9, `oldShapeRemnant` of L13) and states 23, 4 and 4. The text sits in the document and not in the generator (the script rewrites only the counts blocks), so `docs/domain-rules.py` is unchanged; the one line changed is line 105 of `docs/domain-rules.md`, so a conflict with WP5d-U8's edits to the counts and the rule table is unlikely. The scope's "Definition of good enough" ("23, 5 and 3") and the date of the U6b allowance row were corrected by the ACE on `dev` (commit `5185f6a8`, Mon 21 Dec 03:05); the writer re-read `dev` and confirmed: the scope line 134 reads "23, 4 and 4 of the 31 ... corrected from '23, 5 and 3'", and `WP5e-decisions.md` has no row dated "Mon 21 Dec 2026, 23:33" (it is "Sun 20 Dec 2026, 23:33").
 
 **Status: met.**
 
@@ -367,7 +367,7 @@ src/byoo/assembly/domain.py                            (F1 only)
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/test_no_storage.py      (in the 8 passed above)
 ```
 
-Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tbox.py`, `ops/`, `checks/**` (`rules.ini` included) or `packages/scat-tools/tests` changed; the one SCAT-side file is `ontology/rules.shacl` (U5: 235 lines added, one removed and re-added: the last line of the prefix declarations, to add the `xsd` prefix; the added `conform:rule` lines are of the eight only). `src/byoo/domain/` and `src/byoo/process/` are unchanged, and `test_no_storage.py` passes. **One departure from the requirement's last clause ("no file under `src/byoo/` is changed by WP5e"): WP5e-F1 edited `src/byoo/assembly/domain.py`** (9 lines added, 7 removed: a module docstring, the comment above `BRIDGE_EXCEPTIONS`, and the text of two reasons check 2 prints, "exceptions only for the kinds of the declared exceptions (...)" and "a kind of the declared exceptions (...)"; no logic and no name changed; `BRIDGE_EXCEPTIONS` keeps its name). Authority: the ACE's call of 01:39 says "the contract's open point 1 and the RR-41 row say so", which covers the two contract files; it does not name this source file, and the scope's list of files never edited names `src/byoo/**`. The edit is for the ACE to accept; `tests/assembly/test_bridge_mapping.py` (27 passed) is the test of the mapping table. **Status: met with note.**
+Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tbox.py`, `ops/`, `checks/**` (`rules.ini` included) or `packages/scat-tools/tests` changed; the one SCAT-side file is `ontology/rules.shacl` (U5: 235 lines added, one removed and re-added: the last line of the prefix declarations, to add the `xsd` prefix; the added `conform:rule` lines are of the eight only). `src/byoo/domain/` and `src/byoo/process/` are unchanged, and `test_no_storage.py` passes. **One departure from the requirement's last clause ("no file under `src/byoo/` is changed by WP5e"): WP5e-F1 edited `src/byoo/assembly/domain.py`** (9 lines added, 7 removed: a module docstring, the comment above `BRIDGE_EXCEPTIONS`, and the text of two reasons check 2 prints, "exceptions only for the kinds of the declared exceptions (...)" and "a kind of the declared exceptions (...)"; no logic and no name changed; `BRIDGE_EXCEPTIONS` keeps its name). Authority: the ACE's call of 01:39 says "the contract's open point 1 and the RR-41 row say so", which covers the two contract files; it does not name this source file, and the scope's list of files never edited names `src/byoo/**`. **The ACE accepted the edit** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": "it carries the ACE's rename to 'declared exceptions'. R-15 is met with that note"). `tests/assembly/test_bridge_mapping.py` (27 passed) is the test of the mapping table. **Status: met with note.**
 
 ### R-16: the blast radius
 
@@ -396,7 +396,7 @@ Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tb
 | `src/byoo/assembly/domain.py` | F1 | docstring, comment, two reason strings | **none recorded for the file** (R-15) |
 | `tests/assembly/test_bridge_mapping.py` | F1 | new, 183 lines, 27 tests | `WP5c-decisions.md` 00:17 and 00:50 (the ACE orders the mapping); no row names the file |
 
-F1 as a whole is outside the scope's unit table (U2, U5, U6, U8). Its authority is the ACE's orders in `WP5c-decisions.md` (00:17, 00:30 and 00:50 rows: "WP5e-F1 maps each of these 11") and its decision in `WP5e-decisions.md` (01:39). **Status: met with note.**
+**The ACE accepted all the out-of-table edits listed in this table** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": F1's two contracts, `domain.py` and `test_bridge_mapping.py`; U5's probe corpus; the four `domain-rules.md` hunks). F1 as a whole is outside the scope's unit table (U2, U5, U6, U8). Its authority is the ACE's orders in `WP5c-decisions.md` (00:17, 00:30 and 00:50 rows: "WP5e-F1 maps each of these 11") and its decision in `WP5e-decisions.md` (01:39). **Status: met with note.**
 
 ### R-17: the package's checks run from the one command
 
@@ -508,7 +508,7 @@ None of the following was built silently. Each is listed so the ACE can disposit
 | Shared readers | the differential cannot see a defect inside `read_table`, `section_links`, `account_links` and the other readers the adapter shares with the check functions | accepted by the ACE (19:16); revisit if a later unit replaces one |
 | OLD-SHAPE relay, variants 2 to 5 | the adapter restates the check's four tests, so the differential compares two copies of one detection | `circularity.md`; the probes of `test_loader_facts.py` are the added evidence |
 | SCAT's runtime | not switched to the shapes (OD3) | WP5f or the M2 tidiness pass, on evidence (speed, identical messages) |
-| Stale text of the records | `docs/domain-rules.md` section "The eight, classified by run (WP5e-U2)" (U2's split of 23/5/3); the scope's "Definition of good enough" ("23, 5 and 3"); `board.md`: the WP5e row says "declared rule form, real-loader differential" and "U3 to U8", WP5e-U6b is "active", there is no row for WP5e-F1; `WP5e-decisions.md` has the row "Mon 21 Dec 2026, 23:33" (the U6b allowance) listed before the "Sun 20 Dec 23:30" row, and before the U6b merge at Mon 00:04: the date looks mistyped; `loader-facts.md` and the scope say L1 to L12 / L13 in different places | not edited (not this unit's files); for the PM |
+| Stale text of the records | `docs/domain-rules.md` section "The eight, classified by run (WP5e-U2)" (U2's split of 23/5/3), corrected in this branch (line 105; process note g); the scope's "Definition of good enough" ("23, 5 and 3") and the "Mon 21 Dec 23:33" date of the U6b allowance row, corrected by the ACE on `dev` (`5185f6a8`); `board.md`, which is the PM's: on `dev` the WP5e row still says "declared rule form, real-loader differential" and "U3 to U8" and the WP5e-U2 row still says "23/5/3, no form" (U6b and F1 rows exist now); the scope and `loader-facts.md` say L1 to L12 and L13 in different places | domain-rules line and the two ACE corrections: done; the board rows: for the PM |
 | The statement shape | about 3 s a vault; its tests and the whole-corpus replays run only under `--full` | by design (`WP5e-decisions.md`, 20:56 and 21:20) |
 | Corpus coverage of NARRATIVE-PARTS | the recorded corpus has chains of at most 3 hops | covered by the generated probe corpus (5, 8, 20 hops, a branching tree) |
 | WP5d-U8's 32nd rule | the records reconciliation check | WP5d's to classify; not counted here |
@@ -529,13 +529,15 @@ These are facts, not judgements.
 
 **(f) The rule from WP5c-U10, applied here.** "A failing check means fix the declaration or ask the ACE, never narrow the input or loosen the assertion" (`WP5c-decisions.md`, 00:50). In this package the CONCAT refusal (d) and the restored replay are the instances; the writer found no narrowed input or loosened assertion in WP5e's tests.
 
+**(g) The ACE's rulings on this review, Mon 21 Dec 03:05** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)"): the F1 edit of `domain.py` is accepted (R-15 stays met with a note); the out-of-table edits of R-16 are accepted; stale 23/5/3 and the misdated row are corrected (the ACE on `dev`; the writer in `docs/domain-rules.md` line 105); "declared exceptions" is added to the glossary block. The writer's first commit (`8c579ec6`) is not rewritten; these changes are the second commit.
+
 ## Baseline note
 
 `baselines/scat-tools.md` on `dev`: `Passed: 5749`, `Skipped: 26`, `Total: 5775`, `Environment-skips: 7`, `Failed: 0`. The collected count at this tree is 5775 (R-1). **No WP5e file changed a baseline:** the five merges' diff of `baselines` is empty (R-15's command), and no WP5e merge adds a file under `packages/scat-tools/src/scat_tools/` (`rules.shacl` is under `ontology/`, which the guard does not scan). The commits that raised the baseline are others' (the log of the file: WP5a-U2, WP5a-U3, WP5c-U4, WP5c-U10, WP5d-U7). This review edits no baseline file.
 
 ## Glossary
 
-One block is appended to `glossary.yaml` (the header comment "WP5e: terms the domain side's rules, loaders and differential tests use"), which the scope's D-8 and default 10 call for: **plain shape, rule registry, written form, status reader, role voice, conformance adapter, differential test** (the seven that WP5b proposed and did not append: `WP5b-review.md`, "Glossary additions proposed") and **records loader, loader fact, relay** (WP5e's). "Declared rule form" is not added (the form is not built; default 10). "Declared exceptions" is not added either: default 10 does not list it and it came with F1 after the scope; the ACE may add it. The file parses as YAML (53 keys); the ten terms are top-level keys, once each.
+One block is appended to `glossary.yaml` (the header comment "WP5e: terms the domain side's rules, loaders and differential tests use"), which the scope's D-8 and default 10 call for: **plain shape, rule registry, written form, status reader, role voice, conformance adapter, differential test** (the seven that WP5b proposed and did not append: `WP5b-review.md`, "Glossary additions proposed") and **records loader, loader fact, relay** (WP5e's). "Declared rule form" is not added (the form is not built; default 10). **"Declared exceptions" is added in the second commit** at the ACE's ruling (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)", item 4): one sentence, a constraint a pairing declares under one of three named kinds, with a reason, which check 2 accepts while every other check applies. The block is now 11 terms. The file parses as YAML (54 keys); the eleven terms are top-level keys, once each; `tests/records/test_glossary.py` 3 passed and `docs/contracts/check.py` rule R-11 ok.
 
 ## Definition of good enough
 
@@ -581,7 +583,25 @@ real	3m51.121s
 EXIT 0
 ```
 
-The edits after that run are to this file's prose only (no code block, no glossary change).
+**After the ACE's rulings (second commit; Mon 21 Dec about 03:25).** The glossary block gained "declared exceptions" and `docs/domain-rules.md` line 105 was corrected, so the check was run again on the tree of the second commit (the prose edits that follow in this section only describe it):
+
+```
+$ ./scripts/check.sh
+================= 1525 passed, 80 skipped in 218.69s (0:03:38) =================
+==> lint        All checks passed!
+==> format      308 files already formatted
+==> lock        Resolved 76 packages in 13ms
+==> contracts   ... ok   R-11  proposed glossary additions; flagged section last   (13 lines, all ok)
+==> vocabulary  vocabulary: no SCAT or ANT word in .../src/byoo (77 terms); imports: none forbidden; check passed
+real	3m51.086s
+EXIT 0
+$ uv run --frozen docs/domain-rules.py                      rc 0  (counts block unchanged: 23 + 4 + 4 = 31)
+$ uv run --frozen --all-packages python docs/rule-form/classify.py --check      rc 0
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/test_domain_rules_docs.py
+9 passed in 3.96s
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records/test_glossary.py
+3 passed in 0.01s
+```
 
 ## Recommendation
 
