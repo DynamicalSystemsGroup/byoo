@@ -74,6 +74,9 @@ def disagreements(text: str, registry: KindRegistry | None = None) -> list[str]:
         flags = set(cmd.flags_of(spec.name, reg))
         out += [f"{name}: flag {f} is not in the doc" for f in sorted(flags - doc_flags)]
         out += [f"{name}: flag {f} in the doc is not a flag" for f in sorted(doc_flags - flags)]
+        required = {f"--{n}" for n in spec.required}
+        if set(ticked(row[3])) != required:
+            out.append(f"{name}: the required flags in the doc are not {sorted(required)}")
     return out
 
 
@@ -85,6 +88,7 @@ def test_the_doc_names_init_and_check_with_their_flags():
     table = subcommand_rows(DOC.read_text(encoding="utf-8"))
     assert set(ticked(table["init"][2])) == {"--vault"}
     assert set(ticked(table["check"][2])) == {"--vault", "--since"}
+    assert ticked(table["init"][3]) == ticked(table["check"][3]) == []
 
 
 def test_a_kind_added_to_the_registry_fails_until_the_doc_names_it():
@@ -99,6 +103,14 @@ def test_a_subcommand_in_the_doc_that_does_not_exist_fails():
     assert row in text
     doctored = text.replace(row, "| `bogus` | Bogus | `--vault` |\n" + row, 1)
     assert disagreements(doctored) == ["bogus is in the doc and is no subcommand"]
+
+
+def test_a_required_flag_missing_from_the_docs_required_column_fails():
+    text = DOC.read_text(encoding="utf-8")
+    doctored = text.replace("| `--subject`, `--to` |", "| `--subject` |", 1)
+    assert disagreements(doctored) == [
+        "status-change: the required flags in the doc are not ['--subject', '--to']"
+    ]
 
 
 def test_a_flag_the_command_does_not_have_fails_and_a_flag_missing_from_the_doc_fails():

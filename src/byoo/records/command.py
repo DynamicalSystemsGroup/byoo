@@ -1,43 +1,538 @@
-"""The command's Python API and its thin command line (WP5d-U6, TS-5 decision I4). Stub: tests first."""
+"""The command: a Python API over the store, and `python -m byoo.records` as a thin shell over it.
+
+TS-5 decision I4 (WP5d-decisions, 17:55): the API is the contract and the command is a shim, so an in-process
+caller (a pairing's write path) and a person at a shell go through the same functions and meet the same
+typed refusals. The command adds what only a shell has: the flags, the environment, the git configuration and
+the operating-system user as sources of the actor, the printed line, and the exit code.
+
+The subcommands are `init`, `check`, and one per kind of the kind registry, named from the kind (`StatusChange`
+is `status-change`) and with one flag per field of the kind, so a kind a pairing adds has its subcommand and its
+flags with no code here. Two fields are not flags: `via` (the actor's source, which the command records, not
+the caller) and a status change's `after` (the store computes it from the heads, so that a change never forks).
+
+This module reads no page. `check` judges what the records alone decide (the store's integrity, and forks) and,
+when a pairing's wrapper hands it a page port, the pages against the records as `reconcile` does.
+"""
 
 from __future__ import annotations
 
+import argparse
+import contextlib
+import getpass
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import IO, Any
+
+from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, resolve_actor
+from byoo.records.kinds import (
+    KINDS,
+    Declaration,
+    FieldType,
+    KindRegistry,
+    Record,
+    Refused,
+    StoreError,
+)
+from byoo.records.reconcile import (
+    Finding,
+    Initial,
+    Names,
+    Pages,
+    reconcile_records,
+)
+from byoo.records.store import SUFFIX, Problem, RecordStore, default_directory
+
 EMPTY_STORE_MARKER = ".byoo-store"
+"""The file `init` writes in the store's directory. It is no record (the store reads only `*.ttl`). Git does
+not track an empty directory, so this file is what lets an empty store be told from no store in a clone."""
+_MARKER_TEXT = (
+    "This file marks the directory as a records store, so that an empty store is told from no store.\n"
+    "It is not a record.\n"
+)
+
 ACTOR_SOURCES = ("flag", "env", "git", "os")
+"""Where the actor comes from, in order. The name is what a record's `via` holds."""
+ACTOR_ENVIRONMENT = "BYOO_ACTOR"
+TIME_ENVIRONMENT = "BYOO_NOW"
+
 EXIT_OK = 0
 EXIT_FINDING = 1
+"""`check` found something: a problem in the store, a finding, or a record gone or changed since."""
 EXIT_USAGE = 2
+"""The command line is wrong (the exit status argparse itself uses)."""
 EXIT_REFUSED = 3
+"""A typed refusal: the append was not made."""
 EXIT_STORE = 4
+"""The store holds something it should not (an altered, unreadable or colliding file), or cannot be made."""
+
+STATUS_CHANGE = "StatusChange"
+_COMPUTED: Mapping[str, frozenset[str]] = {STATUS_CHANGE: frozenset({"after"})}
+"""Fields that are not flags because the store computes them (a status change follows the heads)."""
+_NOT_FLAGS = frozenset({"via"})
+
+_CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
+# ------------------------------------------------------------------------------------ names and flags
 
 
 def subcommand_name(kind: str) -> str:
-    raise NotImplementedError
+    """The subcommand that appends a kind: its name in lower case, split at capitals with hyphens."""
+    return _CAMEL.sub("-", kind).lower()
 
 
-def subcommand_names(registry=None) -> tuple[str, ...]:
-    raise NotImplementedError
+def subcommand_names(registry: KindRegistry | None = None) -> tuple[str, ...]:
+    """Every subcommand: `init`, `check`, then one per kind of the registry (the base's kinds when None)."""
+    reg = registry if registry is not None else KINDS
+    return ("init", "check", *(subcommand_name(n) for n in reg.names()))
 
 
-def flags_of(kind: str, registry=None) -> tuple[str, ...]:
-    raise NotImplementedError
+def _flag(field_name: str) -> str:
+    return {"by": "--actor"}.get(field_name, f"--{field_name.replace('_', '-')}")
 
 
-def has_store(vault):
-    raise NotImplementedError
+def _kind_fields(kind: str, registry: KindRegistry) -> dict[str, Any]:
+    """The fields of a kind that are flags, the common ones included: name to its `Field`."""
+    skip = _NOT_FLAGS | _COMPUTED.get(kind, frozenset())
+    return {n: f for n, f in registry.field_types(kind).items() if n not in skip}
 
 
-def init_store(vault):
-    raise NotImplementedError
+def flags_of(kind: str, registry: KindRegistry | None = None) -> tuple[str, ...]:
+    """The flags of a kind's subcommand, sorted: one per field, `--actor` for `by`, and `--vault`."""
+    reg = registry if registry is not None else KINDS
+    return tuple(sorted({"--vault", *(_flag(n) for n in _kind_fields(kind, reg))}))
 
 
-def append_kind(vault, kind, fields, **sources):
-    raise NotImplementedError
+# ------------------------------------------------------------------------------------ the store
 
 
-def check_store(vault, **options):
-    raise NotImplementedError
+def store_directory(vault: Path | str) -> Path:
+    return default_directory(vault)
 
 
-def main(argv=None, **injected) -> int:
-    raise NotImplementedError
+def has_store(vault: Path | str) -> bool:
+    """A store is its directory: no directory is no store (and `check` says nothing); an empty one is a store."""
+    return store_directory(vault).is_dir()
+
+
+@dataclass(frozen=True)
+class InitResult:
+    directory: Path
+    created: bool
+    """The directory did not exist."""
+    marker_added: bool
+
+    @property
+    def changed(self) -> bool:
+        return self.created or self.marker_added
+
+
+def init_store(vault: Path | str) -> InitResult:
+    """Make `<vault>/.byoo/records/` and the empty-store marker in it. Idempotent: a second call changes nothing."""
+    directory = store_directory(vault)
+    created = not directory.is_dir()
+    marker = directory / EMPTY_STORE_MARKER
+    added = not marker.exists()
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        if added:
+            marker.write_text(_MARKER_TEXT, encoding="utf-8")
+    except OSError as err:
+        raise StoreError(f"cannot make the store at {directory}: {err}") from None
+    return InitResult(directory, created, added)
+
+
+def _held(directory: Path) -> set[str]:
+    return {p.name for p in directory.glob(f"*{SUFFIX}")} if directory.is_dir() else set()
+
+
+@dataclass(frozen=True)
+class Appended:
+    record: Record
+    new: bool
+    """False when a byte-identical record was already held."""
+
+
+def append_kind(
+    vault: Path | str,
+    kind: str,
+    fields: Mapping[str, Any],
+    *,
+    declaration: Declaration | None = None,
+    actor: ActorSource | None = None,
+    clock: Clock | None = None,
+    hooks: Sequence[AppendHook] = (),
+) -> Appended:
+    """Append one record of `kind` to the vault's store; the store's own append, so its refusals are typed.
+
+    A vault with no store is refused (a vault opts in by `init`, not by its first append). A status change
+    that gives no `after` follows the heads of its subject's history, as `RecordStore.status_change` does.
+    A name ending in an underscore stands for the name without it (`from_` is `from`).
+    """
+    directory = store_directory(vault)
+    if not directory.is_dir():
+        raise Refused(
+            f"no store at {directory}",
+            "the vault",
+            "a store: run `init` on the vault first",
+        )
+    store = RecordStore(directory, declaration, actor=actor, clock=clock, hooks=hooks)
+    given = {k.removesuffix("_"): v for k, v in fields.items() if v is not None}
+    before = _held(directory)
+    plain = {"subject", "to", "from", "reason", "note", "role", "by", "at"}
+    if kind == STATUS_CHANGE and {"subject", "to"} <= given.keys() and given.keys() <= plain:
+        rest = {k: v for k, v in given.items() if k not in ("subject", "to", "from")}
+        record = store.status_change(
+            str(given["subject"]), str(given["to"]), from_=given.get("from"), **rest
+        )
+    else:
+        record = store.append(kind, **given)
+    return Appended(record, f"{record.id}{SUFFIX}" not in before)
+
+
+# ------------------------------------------------------------------------------------ check
+
+
+@dataclass(frozen=True)
+class CheckResult:
+    has_store: bool
+    records: int | None
+    """How many records the store holds; None when there is no store or it could not be read."""
+    problems: tuple[Problem, ...]
+    """Files of the store that are altered, unreadable or foreign."""
+    findings: tuple[Finding, ...]
+    since: tuple[Problem, ...]
+    """Records of an earlier copy that are removed or changed now."""
+
+    @property
+    def ok(self) -> bool:
+        return not (self.problems or self.findings or self.since)
+
+
+def _records_only(records: Sequence[Record]) -> dict[str, str | None]:
+    """A page set that judges nothing: every name the records give, with no status, so that only what the
+    records alone decide (a fork) is reported."""
+    names = Names(records)
+    return {names.resolve(str(r["subject"])): None for r in records if r.kind == STATUS_CHANGE}
+
+
+def check_store(
+    vault: Path | str,
+    *,
+    since: Path | str | None = None,
+    pages: Pages | None = None,
+    initial: Initial = None,
+    declaration: Declaration | None = None,
+    env: Mapping[str, str] | None = None,
+) -> CheckResult:
+    """The store's integrity, the findings of reconciliation, and (with `since`) what went missing.
+
+    No store gives no findings and no records. All records are loaded once. Without `pages` only the findings
+    the records decide alone (forks) are made. `since` is a directory holding an earlier copy of the store,
+    or a git ref of the vault's repository whose committed store is that copy.
+    """
+    directory = store_directory(vault)
+    store = RecordStore(directory, declaration)
+    problems: tuple[Problem, ...] = ()
+    findings: tuple[Finding, ...] = ()
+    count: int | None = None
+    exists = directory.is_dir()
+    if exists:
+        problems = store.verify()
+        if not problems:
+            records = store.records()
+            count = len(records)
+            judged = pages if pages is not None else _records_only(records)
+            findings = reconcile_records(records, judged, initial)
+    gone: tuple[Problem, ...] = ()
+    if since is not None:
+        with _earlier_copy(Path(vault), str(since), env if env is not None else {}) as earlier:
+            gone = store.check_since(earlier)
+    return CheckResult(exists, count, problems, findings, gone)
+
+
+@contextlib.contextmanager
+def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[Path]:
+    path = Path(since)
+    if path.is_dir():
+        yield path
+        return
+    with tempfile.TemporaryDirectory(prefix="byoo-since-") as scratch:
+        if not _extract_store_at(vault, since, env, Path(scratch)):
+            raise Refused(
+                f"{since!r}",
+                "`--since`",
+                "a directory holding an earlier copy of the store, or a git ref of the vault's repository",
+            )
+        yield Path(scratch)
+
+
+def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path) -> bool:
+    environ = {**os.environ, **env}
+
+    def git(*args: str) -> bytes | None:
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(vault), *args],
+                env=environ,
+                capture_output=True,
+                check=False,
+            )
+        except OSError:
+            return None
+        return done.stdout if done.returncode == 0 else None
+
+    if ref.startswith("-"):
+        return False
+    commit = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
+    if commit is None:
+        return False
+    names = git(
+        "ls-tree", "-r", "--name-only", "-z", commit.decode().strip(), "--", ".byoo/records"
+    )
+    for name in (names or b"").decode().split("\0"):
+        if not name.endswith(SUFFIX):
+            continue
+        content = git("show", f"{commit.decode().strip()}:./{name}")
+        if content is not None:
+            (into / Path(name).name).write_bytes(content)
+    return True
+
+
+# ------------------------------------------------------------------------------------ the sources
+
+
+def system_user() -> str | None:
+    """The operating-system user's name, or None when the system gives none."""
+    try:
+        return getpass.getuser()
+    except (OSError, KeyError, ImportError):
+        return None
+
+
+def git_config_reader(
+    vault: Path | str, env: Mapping[str, str] | None = None
+) -> Callable[[str], str | None]:
+    """A reader of the git configuration as the vault's directory sees it (`git config <key>`)."""
+    environ = {**os.environ, **(env or {})}
+
+    def read(key: str) -> str | None:
+        try:
+            done = subprocess.run(
+                ["git", "-C", str(vault), "config", key],
+                env=environ,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        except OSError:
+            return None
+        value = done.stdout.strip()
+        return value if done.returncode == 0 and value else None
+
+    return read
+
+
+def resolve_actor_from(
+    flag: str | None,
+    env: Mapping[str, str],
+    git_config: Callable[[str], str | None],
+    os_user: Callable[[], str | None],
+) -> Actor | None:
+    """The actor from the first source that gives a name: the flag, the environment, the git configuration
+    (`user.name`, with `user.email` when there is one), the operating-system user. Sources after the one that
+    answers are not asked. The `via` of the answer is the source's name (`ACTOR_SOURCES`)."""
+
+    def from_git() -> str | None:
+        name = (git_config("user.name") or "").strip()
+        if not name:
+            return None
+        email = (git_config("user.email") or "").strip()
+        return f"{name} <{email}>" if email else name
+
+    sources: list[ActorSource] = [
+        lambda: flag,
+        lambda: env.get(ACTOR_ENVIRONMENT),
+        from_git,
+        os_user,
+    ]
+    return resolve_actor(zip(ACTOR_SOURCES, sources, strict=True))
+
+
+def resolve_time(flag: str | None, env: Mapping[str, str]) -> str | None:
+    """The time to record from the flag, then the environment; None leaves it to the clock. The store
+    writes it in UTC (`+00:00`) and refuses a time below the second or with no offset."""
+    for value in (flag, env.get(TIME_ENVIRONMENT)):
+        if value is not None and value.strip():
+            return value.strip()
+    return None
+
+
+# ------------------------------------------------------------------------------------ the command line
+
+
+def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="python -m byoo.records",
+        description="Append process records to a vault's store and check the store.",
+    )
+    sub = parser.add_subparsers(dest="subcommand", required=True)
+
+    def with_vault(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
+        p.add_argument("--vault", default=".", help="the vault's directory (default: here)")
+        return p
+
+    with_vault(
+        sub.add_parser("init", help="make the store and its empty-store marker (idempotent)")
+    )
+    checker = with_vault(
+        sub.add_parser("check", help="check the store; exit 1 on a problem or a finding")
+    )
+    checker.add_argument(
+        "--since",
+        help="an earlier copy of the store (a directory) or a git ref; names records removed or changed",
+    )
+    for spec in registry:
+        p = with_vault(
+            sub.add_parser(subcommand_name(spec.name), help=f"append a {spec.name} record")
+        )
+        for name, field in _kind_fields(spec.name, registry).items():
+            options: dict[str, Any] = {"dest": f"field_{name}", "required": name in spec.required}
+            if field.type is FieldType.IDS:
+                options["action"] = "append"
+            if field.choices is not None:
+                options["choices"] = sorted(field.choices)
+            p.add_argument(_flag(name), help=_help(name), **options)
+    return parser
+
+
+def _help(name: str) -> str:
+    if name == "by":
+        return "who acts (default: the environment, the git configuration, the system user)"
+    if name == "at":
+        return "when, in UTC to the second (default: the environment, then the clock)"
+    return f"the record's `{name}`"
+
+
+def refusal_line(refused: Refused) -> str:
+    """A refusal as one line: its kind (the closed set of PC-25, or `record` for a malformed field), its
+    cause when it has one, and found, where, required."""
+    label = ", ".join(
+        [str(refused.kind) if refused.kind else "record"]
+        + ([refused.cause] if refused.cause else [])
+    )
+    return f"refused [{label}]: found: {refused.found}; where: {refused.where}; required: {refused.required}"
+
+
+def _fix_line(finding: Finding) -> list[str]:
+    lines = []
+    for fix in finding.fix:
+        to = f" (to {fix.to})" if fix.to is not None else ""
+        lines.append(f"  fix: {fix.action} {fix.subject}{to}")
+    return lines
+
+
+def _check_lines(result: CheckResult) -> list[str]:
+    lines = []
+    for p in result.problems:
+        lines.append(f"{p.kind}: {p.record_id}: {p.detail}".removesuffix(": "))
+    if result.problems:
+        lines.append(f"{len(result.problems)} problem(s) in the store; its records were not read")
+    for finding in result.findings:
+        lines.append(finding.message)
+        lines.extend(_fix_line(finding))
+    lines.extend(f"since: {p.kind}: {p.record_id}" for p in result.since)
+    if result.ok and result.has_store:
+        n = result.records or 0
+        noun = "record" if n == 1 else "records"
+        lines.append(f"ok: {n} {noun}" + (" (empty store)" if n == 0 else ""))
+    return lines
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    env: Mapping[str, str] | None = None,
+    git_config: Callable[[str], str | None] | None = None,
+    os_user: Callable[[], str | None] | None = None,
+    clock: Clock | None = None,
+    stdout: IO[str] | None = None,
+    stderr: IO[str] | None = None,
+    declaration: Declaration | None = None,
+    pages: Pages | None = None,
+    initial: Initial = None,
+) -> int:
+    """Run the command and return its exit code (`EXIT_*`). Every source is injectable: the environment, the
+    git configuration reader, the system user, the clock, the streams. A pairing's wrapper may pass its own
+    `declaration` (its kinds, attribution and status sets) and, for `check`, a `pages` port and `initial`."""
+    out = stdout if stdout is not None else sys.stdout
+    err = stderr if stderr is not None else sys.stderr
+    environ: Mapping[str, str] = os.environ if env is None else env
+    decl = declaration if declaration is not None else Declaration()
+    parser = _parser(decl.registry)
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            args = parser.parse_args(None if argv is None else list(argv))
+        except SystemExit as stop:
+            return stop.code if isinstance(stop.code, int) else EXIT_USAGE
+    vault = Path(args.vault)
+    try:
+        if args.subcommand == "init":
+            done = init_store(vault)
+            if done.created:
+                print(f"initialised an empty store at {done.directory}", file=out)
+            elif done.marker_added:
+                print(f"added the empty-store marker to the store at {done.directory}", file=out)
+            else:
+                print(f"store already at {done.directory}; nothing changed", file=out)
+            return EXIT_OK
+        if args.subcommand == "check":
+            result = check_store(
+                vault,
+                since=args.since,
+                pages=pages,
+                initial=initial,
+                declaration=decl,
+                env=environ,
+            )
+            for line in _check_lines(result):
+                print(line, file=out)
+            return EXIT_OK if result.ok else EXIT_FINDING
+        kind = next(n for n in decl.registry.names() if subcommand_name(n) == args.subcommand)
+        fields = {
+            name.removeprefix("field_"): value
+            for name, value in vars(args).items()
+            if name.startswith("field_") and value is not None
+        }
+        flag_actor = fields.pop("by", None)
+        at = resolve_time(fields.pop("at", None), environ)
+        reader = git_config if git_config is not None else git_config_reader(vault, environ)
+        users = os_user if os_user is not None else system_user
+
+        def actor() -> Any:
+            return resolve_actor_from(flag_actor, environ, reader, users)
+
+        done = append_kind(
+            vault, kind, {**fields, "at": at}, declaration=decl, actor=actor, clock=clock
+        )
+        record = done.record
+        who = ""
+        if "by" in record.fields:
+            who = f" by {record['by']}"
+            if "via" in record.fields:
+                who += f" via {record['via']}"
+        verb = "appended" if done.new else "already held"
+        print(f"{verb} {record.kind} {record.id}{who} at {record['at']}", file=out)
+        return EXIT_OK
+    except Refused as refused:
+        print(refusal_line(refused), file=err)
+        return EXIT_REFUSED
+    except StoreError as problem:
+        print(f"store error: {problem}", file=err)
+        return EXIT_STORE

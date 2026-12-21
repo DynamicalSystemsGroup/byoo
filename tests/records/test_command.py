@@ -465,7 +465,7 @@ def test_an_altered_store_stops_an_append_with_a_store_error_not_a_trace(run, va
     run("sign-off", "--vault", str(vault), "--over", "a")
     (path,) = [p for p in default_directory(vault).glob("*.ttl")]
     path.write_text(path.read_text().replace('"a"', '"b"'), encoding="utf-8")
-    done = run("sign-off", "--vault", str(vault), "--over", "c")
+    done = run("status-change", "--vault", str(vault), "--subject", "c", "--to", "s1")
     assert done.code == cmd.EXIT_STORE
     assert "store error" in done.err and "Traceback" not in done.err
 
@@ -587,3 +587,29 @@ def test_python_dash_m_byoo_records_runs_init_append_and_check(tmp_path):
     )
     assert refused.returncode == 3 and "refused" in refused.stderr
     assert go("--help").returncode == 0
+
+
+def test_check_since_a_copy_that_held_records_reports_them_removed_when_there_is_no_store(
+    run, vault, tmp_path
+):
+    run("sign-off", "--vault", str(vault), "--over", "a")
+    earlier = snapshot(vault, tmp_path / "earlier")
+    bare = tmp_path / "bare"
+    bare.mkdir()
+    done = run("check", "--vault", str(bare), "--since", str(earlier))
+    assert done.code == 1 and done.out.count("since: removed: ") == 1
+    assert list(bare.iterdir()) == []
+
+
+def test_a_status_change_under_the_new_name_of_a_carries_renaming_follows_the_old_head(run, vault):
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    run("renaming", "--vault", str(vault), "--from", "a", "--to", "b", "--how", "carries")
+    assert run("status-change", "--vault", str(vault), "--subject", "b", "--to", "s2").code == 0
+    old, _renaming, new = sorted(store_of(vault).records(), key=lambda r: r["at"])
+    assert new["after"] == (old.id,) and new["from"] == "s1"
+    assert run("check", "--vault", str(vault)).code == 0
+
+
+def test_a_how_outside_the_two_ways_is_a_usage_error(run, vault):
+    done = run("renaming", "--vault", str(vault), "--from", "a", "--to", "b", "--how", "melds")
+    assert done.code == cmd.EXIT_USAGE and "carries" in done.err and "retires" in done.err
