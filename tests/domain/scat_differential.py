@@ -235,8 +235,8 @@ def _seed_cell_count(g):
         g.set((s_, scat_records.REC.cellCount, Literal(int(o) + 1)))
 
 
-def _seed_drop_group_folder(g):
-    g.remove((None, scat_records.REC.hasEntry, Literal("group/")))
+def _seed_drop_old_folder_remnant(g):
+    g.remove((None, scat_records.REC.oldShapeRemnant, Literal("folder")))
 
 
 def _seed_unscoped_occurrences(g):
@@ -256,7 +256,7 @@ FACT_SEEDS = {
     "relay-front-matter-line-off": ("SCAT-FM-PARSE", _seed_front_matter_line),
     "relay-attribution-problem-dropped": ("SCAT-MODE-CONFIG", _seed_drop_attribution_problem),
     "fact-cell-count-off": ("SCAT-TABLE-ROW", _seed_cell_count),
-    "fact-group-folder-dropped": ("SCAT-OLD-SHAPE", _seed_drop_group_folder),
+    "fact-old-folder-remnant-dropped": ("SCAT-OLD-SHAPE", _seed_drop_old_folder_remnant),
     "fact-occurrences-unscoped": ("SCAT-NARRATIVE-PARTS", _seed_unscoped_occurrences),
     "fact-statement-lead-text-dropped": ("SCAT-STATEMENT", _seed_statement_links_blind),
 }

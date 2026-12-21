@@ -308,7 +308,7 @@ def broader_valid(ctx, page):
 assert XSD  # (imported for the shapes' datatypes)
 
 
-# ---- WP5e-U5: the loader facts L7 to L12 (`docs/rule-form/loader-facts.md`), appended; nothing above is changed.
+# ---- WP5e-U5: the loader facts L7 to L13 (`docs/rule-form/loader-facts.md`), appended; nothing above is changed.
 #
 # The eight rules that `records()` alone cannot state (SCAT-FM-PARSE, SCAT-OLD-SHAPE, SCAT-CAP-CONFIG,
 # SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT, SCAT-NARRATIVE-PARTS) are plain shapes over these facts. Each is
@@ -504,12 +504,36 @@ def occurrence_facts(g: Graph, ctx: Ctx, ids: Ids) -> None:
                 g.add((hn, REC.hopTo, occurrence(b)))
 
 
+def old_shape_facts(g: Graph, vault, ids: Ids) -> None:
+    """L13: the old-shape remnants a vault holds, one `rec:oldShapeRemnant` text for each kind (`folder`, `page-type`,
+    `index-file`, `cap-key`). The loader reads the vault's folders, its page types and `scat.toml`, as it does for L8
+    and L9, and states the verdict, so that the shape names no old word: the stakeholder guard scans the data files of
+    SCAT (`tests/test_stakeholder_guard_data_files.py`) and has no exemption for them, and these four words are the
+    only place the old name of the layer is written for it. A narrative's old key is not here (`rec:timeframe`, L2)."""
+    root = vault.root
+    if (root / "group").is_dir():
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("folder")))
+    if any(page.type == "group" for page in vault.pages):
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("page-type")))
+    if (root / "index" / "group.base").is_file():
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("index-file")))
+    config = root / "scat.toml"
+    if config.is_file():
+        try:
+            keys = tomllib.loads(config.read_text(encoding="utf-8"))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            keys = {}
+        if "stakeholder_group_cap" in keys:
+            g.add((ids.vault, REC.oldShapeRemnant, Literal("cap-key")))
+
+
 def loader_facts(g: Graph, vault, as_done=None, ns: str = "") -> Graph:
-    """Add the facts L7 to L12 to the records `g` of `vault` (built by `records` with the same `as_done` and `ns`)."""
+    """Add the facts L7 to L13 to the records `g` of `vault` (built by `records` with the same `as_done` and `ns`)."""
     ids, ctx = Ids(ns), Ctx(vault, as_done)
     front_matter_facts(g, vault, ids)
     folder_facts(g, vault, ids)
     config_facts(g, vault, ids)
+    old_shape_facts(g, vault, ids)
     table_layout_facts(g, ctx, ids)
     statement_token_facts(g, ctx, ids)
     occurrence_facts(g, ctx, ids)
@@ -517,5 +541,5 @@ def loader_facts(g: Graph, vault, as_done=None, ns: str = "") -> Graph:
 
 
 def records_with_facts(vault, as_done=None, ns: str = "") -> Graph:
-    """The records of the vault with the loader facts L7 to L12: what the eight shapes are run over."""
+    """The records of the vault with the loader facts L7 to L13: what the eight shapes are run over."""
     return loader_facts(records(vault, as_done, ns), vault, as_done, ns)

@@ -302,12 +302,12 @@ SHAPE_SEEDS = {
         "sh:hasValue 4",
         "sh:hasValue 3",
     ),
-    "facts-OLD-SHAPE-dropped-variant": (
+    "relay-OLD-SHAPE-accepts-one-remnant": (
         "a",
-        "shape over a loader fact",
+        "relay of a loader verdict",
         "SCAT-OLD-SHAPE",
-        'UNION { $this rec:hasEntry ?folder . FILTER (?folder = CONCAT("gro", "up/")) }',
-        "",
+        "sh:path rec:oldShapeRemnant ; sh:maxCount 0",
+        "sh:path rec:oldShapeRemnant ; sh:maxCount 1",
     ),
     "facts-CAP-CONFIG-wrong-threshold": (
         "a",
@@ -364,7 +364,7 @@ FACT_SEED_CLASS = {
     "relay-front-matter-line-off": "relay of a loader verdict",
     "relay-attribution-problem-dropped": "relay of a loader verdict",
     "fact-cell-count-off": "shape over a loader fact",
-    "fact-group-folder-dropped": "shape over a loader fact",
+    "fact-old-folder-remnant-dropped": "relay of a loader verdict",
     "fact-occurrences-unscoped": "shape over a loader fact",
 }
 FACT_SEED_RULE = {
@@ -372,7 +372,7 @@ FACT_SEED_RULE = {
     "relay-front-matter-line-off": "SCAT-FM-PARSE",
     "relay-attribution-problem-dropped": "SCAT-MODE-CONFIG",
     "fact-cell-count-off": "SCAT-TABLE-ROW",
-    "fact-group-folder-dropped": "SCAT-OLD-SHAPE",
+    "fact-old-folder-remnant-dropped": "SCAT-OLD-SHAPE",
     "fact-occurrences-unscoped": "SCAT-NARRATIVE-PARTS",
 }
 # the statement shape takes the longest to run: its seeds are in the --full tier
