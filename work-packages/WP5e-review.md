@@ -182,7 +182,7 @@ The 80 skips are the slow tests that skip unless `BYOO_FULL=1`. WP5e's share: `t
 
 The PM's session also left gate logs outside the repository (in its scratch directory: `gate-E5.log`, `gate-E6b.log`, `gate-F1b.log`). The writer read their last lines and did not rerun them: each ends with the root suite passing (1030, 1191 and 1513 passed), then `scat-tools: 5747 passed, 26 skipped, total 5773 equals the baseline` (E5, E6b), `5748 passed, 26 skipped, total 5774 equals the baseline` (F1b), and `check passed`. The logs carry no commit hash and their times (22:09, 00:04, 02:16) sit just before the merge times, so the writer does not claim they are the merged trees; they are context, and the PM's own line is the record.
 
-**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 between about 06:20 and 07:13; the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
+**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 from 06:48 to 07:13 (the log file's own times); the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
 
 ```
 $ scripts/check.sh --full        (BYOO_FULL=1, run from the tip 9508d764)

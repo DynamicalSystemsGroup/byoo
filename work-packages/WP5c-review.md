@@ -418,7 +418,7 @@ The 80 skips are the slow tests that skip unless `BYOO_FULL=1` (decision "Slow t
 
 **`scripts/check.sh --full`: not run by the writer** (the PM's merge gate runs it). What the repository records of the gates, each "run by the PM at merge", with the merge hash: U3 `6b643f76` "merged-tree `--full` green, SCAT equals baseline"; F3 `ae26a6bb` "`--full` green"; U4 `f9333f99` "`--full` green (5747/26/5773)"; U5 `f6ec253c` "`--full` green"; U10 `fe6e4d11`: the PM's note records a merged-tree `--full` failure on SCAT's residue scan, fixed before the merge (process notes, b). The gate logs themselves are not in the repository; the board lines and the decisions rows are what I could read, and I did not rerun them. I did not check CI on `dev` (the row's "CI green on `dev`").
 
-**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 between about 06:20 and 07:13; the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
+**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 from 06:48 to 07:13 (the log file's own times); the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
 
 ```
 $ scripts/check.sh --full        (BYOO_FULL=1, run from the tip 9508d764)
