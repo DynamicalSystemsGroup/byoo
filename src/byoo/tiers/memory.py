@@ -1,4 +1,4 @@
-"""The in-memory stand-in for the waiver ledger. Holds records in a list; writes nothing.
+"""The in-memory stand-in for the waiver ledger (PC-29, CC-10). Holds records in a list; writes nothing.
 
 Records list by `(at, id)`, a function of content, whatever the order they were appended in.
 """

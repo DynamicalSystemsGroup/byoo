@@ -52,6 +52,7 @@ def build(th, ld):
 
 @pytest.mark.parametrize(("name", "th", "ld", "expected"), ROWS, ids=[r[0] for r in ROWS])
 def test_table(name, th, ld, expected):
+    """Elements: CC-4, CC-8, CC-7."""
     ev = build(th, ld)
     for status, (tier, law) in zip(STATUSES, expected, strict=True):
         out = ev.evaluate([Finding("c1", "p")], lambda r, s=status: s)
@@ -71,6 +72,7 @@ def test_table(name, th, ld, expected):
 
 def test_a_ladder_never_raises_a_finding_past_the_own_tier():
     # own tier of c1 is flag (rank 1): no table row grades it as block.
+    """Elements: CC-4, CC-8."""
     for _, th, ld, _exp in ROWS:
         ev = build(th, ld)
         for s in STATUSES:
@@ -79,12 +81,14 @@ def test_a_ladder_never_raises_a_finding_past_the_own_tier():
 
 
 def test_hard_constraint_ladder_silent_then_own_tier():
+    """Elements: CC-4, CC-8."""
     ev = Evaluator((ladder("c2", [("seed", None), ("bud", "block")]),), FACTS)
     got = [bool(ev.evaluate([Finding("c2", "p")], lambda r, s=s: s)) for s in STATUSES]
     assert got == [False, False, True, True]
 
 
 def test_each_finding_of_a_law_carries_the_law_the_status_the_tier_and_the_reason():
+    """Elements: CC-2, CC-7."""
     ev = build("bud", None)
     (g,) = ev.evaluate([Finding("c1", "p")], lambda r: "bloom")
     assert (g.law, g.status, g.tier, g.reason) == ("th", "bloom", "flag", "c1 applies from bud")

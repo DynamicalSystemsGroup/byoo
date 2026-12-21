@@ -14,6 +14,7 @@ def codes(couplings, facts=FACTS):
 
 
 def test_a_valid_declaration_has_no_reasons():
+    """Elements: CC-2, CC-9."""
     assert (
         verify_couplings(
             (threshold("c1", "bud"), ladder("c1", [("sprout", "note"), ("bloom", "flag")])), FACTS
@@ -51,6 +52,7 @@ FACTS_BY_CASE = {"RR-67": replace(FACTS, written_by={"d1": ("a1",)})}
 
 @pytest.mark.parametrize("code", CASES)
 def test_one_case_per_reason_rejected_with_that_code_and_no_other(code):
+    """Elements: CC-2, CC-8, CC-9."""
     facts = FACTS_BY_CASE.get(code, FACTS)
     reasons = verify_couplings(CASES[code], facts)
     assert {r.id for r in reasons} == {code}, reasons
@@ -79,6 +81,7 @@ def test_all_reasons_reported_at_once():
 
 
 def test_rung_below_the_threshold_with_a_tier_is_not_a_contradiction():
+    """Elements: CC-8."""
     assert (
         verify_couplings(
             (threshold("c1", "bud", id="t"), ladder("c1", [("seed", "note")], id="l")), FACTS

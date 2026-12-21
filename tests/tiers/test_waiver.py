@@ -53,6 +53,7 @@ def desk(ledger=None):
 
 
 def test_a_waiver_names_constraint_and_subject_and_carries_why_who_when_expiry():
+    """Elements: PC-29."""
     w = Waiver("c-1", "rec-1", "reason", "alice", T0, T2)
     assert (w.constraint, w.subject, w.justification, w.by, w.at, w.expires) == (
         "c-1",
@@ -81,6 +82,7 @@ def test_a_waiver_needs_a_parseable_time_and_expiry_after_it():
 
 
 def test_a_waiver_cannot_be_edited():
+    """Elements: PC-29."""
     w = Waiver("c", "s", "j", "b", T0)
     with pytest.raises(dataclasses.FrozenInstanceError):
         w.by = "x"  # type: ignore[misc]
@@ -104,6 +106,7 @@ def test_a_permitted_waiver_on_a_waivable_tier_is_appended():
 
 
 def test_a_waiver_against_a_non_waivable_tier_is_refused_not_waivable():
+    """Elements: PC-29."""
     ledger = InMemoryLedger()
     got = desk(ledger).waive("reviewer", HARD_FINDING, "known", "alice", T0)
     assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE
@@ -152,6 +155,7 @@ def test_the_desk_offers_no_edit_or_remove():
 
 
 def test_a_waived_finding_is_still_reported_marked_waived():
+    """Elements: PC-29."""
     ledger = InMemoryLedger()
     w = desk(ledger).waive("reviewer", SOFT_FINDING, "known", "alice", T0, T2)
     out = apply_waivers([SOFT_FINDING, HARD_FINDING], ledger, TIERS, at=T1)
@@ -161,6 +165,7 @@ def test_a_waived_finding_is_still_reported_marked_waived():
 
 
 def test_an_expired_waiver_counts_as_none_at_the_time_given():
+    """Elements: PC-29."""
     ledger = InMemoryLedger()
     desk(ledger).waive("reviewer", SOFT_FINDING, "known", "alice", T0, T1)
     assert apply_waivers([SOFT_FINDING], ledger, TIERS, at=T0)[0].waived

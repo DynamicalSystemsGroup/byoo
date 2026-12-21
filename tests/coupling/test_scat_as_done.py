@@ -71,6 +71,7 @@ def spy(monkeypatch):
 
 
 def test_the_done_check_asks_the_evaluator_for_the_hypothetical_status(vault, spy):
+    """Elements: PC-19, CC-5."""
     s = spy()
     report = check_page_at_done(vault, PAGE)
     top = coupling.STATUSES.names[-1]
@@ -92,7 +93,10 @@ def test_the_plain_check_hands_the_evaluator_no_hypothetical_status(vault, spy):
 
 def test_the_refusal_follows_the_status_the_evaluator_substitutes(vault, spy):
     """Red on the hand-written reader: there the status `done` was fixed in the context, and the evaluator was
-    asked only for the tier at it."""
+    asked only for the tier at it.
+
+    Elements: PC-19, CC-5.
+    """
     spy(rewrite=coupling.STATUSES.names[1])  # the evaluator is made to judge at `draft` instead
     assert check_page_at_done(vault, PAGE).errors == ()
     assert check_page_at_done(vault, PAGE).ok

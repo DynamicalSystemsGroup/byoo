@@ -228,12 +228,14 @@ def test_message_form_names_found_where_required():
 
 
 def test_rr48_bi50_status_bearing_type_the_domain_lacks():
+    """Elements: AX-15."""
     schemes = process().status_schemes + (StatusScheme(("T5",), ("s0", "s1"), "s0"),)
     reasons = only("RR-48", proc=replace(process(), status_schemes=schemes))
     assert len(reasons) == 1 and "T5" in reasons[0].found
 
 
 def test_rr49_bi51_process_state_field_the_type_lacks():
+    """Elements: AX-15."""
     reasons = only("RR-49", pr=with_pair(state_fields=(("T1", "status"),)))
     assert "status" in reasons[0].found and "T1" in reasons[0].found
     only("RR-49", pr=with_pair(state_fields=(("T9", "status"),)))
@@ -243,12 +245,14 @@ def test_rr49_bi51_process_state_field_the_type_lacks():
 
 
 def test_rr50_bi52_action_without_an_operation():
+    """Elements: AX-16."""
     proc = replace(process(), actions=process().actions + (Action("a3x", Effect.RECORD),))
     reasons = only("RR-50", proc=proc)
     assert len(reasons) == 1 and "a3x" in reasons[0].where
 
 
 def test_rr50_an_action_that_only_reads_or_moves_state_needs_no_operation():
+    """Elements: AX-16."""
     assert run(pr=with_pair(operations=frozenset({"a1"}))) == ()  # a2 status, a3 read, a6 stage
 
 
@@ -256,22 +260,26 @@ def test_rr50_an_action_that_only_reads_or_moves_state_needs_no_operation():
 
 
 def test_rr51_bi53_guard_on_a_check_that_does_not_exist():
+    """Elements: AX-17."""
     ask = Ask("findings-of-check", check="c9")
     reasons = only("RR-51", pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),)))
     assert "c9" in reasons[0].found and "g1" in reasons[0].where
 
 
 def test_rr51_a_reader_is_judged_as_a_guard_is():
+    """Elements: AX-17."""
     ask = Ask("findings-of-check", check="c9")
     only("RR-51", pr=with_pair(guards=pair().guards + (GuardDecl("r1", "reader", (ask,)),)))
 
 
 def test_rr51_a_completeness_rule_is_a_check_the_domain_offers():
+    """Elements: AX-17."""
     ask = Ask("findings-of-check", check="k1")
     assert run(pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),))) == ()
 
 
 def test_rr52_bi54_guard_that_asks_a_forbidden_question_or_writes():
+    """Elements: AX-17."""
     only("RR-52", pr=with_pair(guards=(GuardDecl("g1", writes=True),)))
     only(
         "RR-52",
@@ -280,6 +288,7 @@ def test_rr52_bi54_guard_that_asks_a_forbidden_question_or_writes():
 
 
 def test_rr52_each_of_the_four_permitted_questions_is_accepted():
+    """Elements: AX-17."""
     asks = (
         Ask("findings-of-check", check="c1"),
         Ask("findings-of-scope"),
@@ -290,17 +299,20 @@ def test_rr52_each_of_the_four_permitted_questions_is_accepted():
 
 
 def test_rr53_bi55_guard_under_a_foreign_status():
+    """Elements: AX-17."""
     ask = Ask("findings-of-check", check="c1", status="s7", status_type="T1")
     reasons = only("RR-53", pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),)))
     assert "s7" in reasons[0].found
 
 
 def test_rr53_a_status_of_another_types_set_is_foreign():
+    """Elements: AX-17."""
     ask = Ask("findings-of-check", check="c1", status="p1", status_type="T1")
     only("RR-53", pr=with_pair(guards=(GuardDecl("g1", asks=(ask,)),)))
 
 
 def test_rr73_bi75_transition_or_status_change_names_a_guard_nobody_supplies():
+    """Elements: AX-17."""
     tr = process().transitions
     moved = (tr[0], replace(tr[1], guard="g9"))
     reasons = only("RR-73", proc=replace(process(), transitions=moved))
@@ -311,7 +323,10 @@ def test_rr73_bi75_transition_or_status_change_names_a_guard_nobody_supplies():
 
 
 def test_rr53_without_a_status_type_the_status_must_be_in_some_set():
-    """With no type named, any type's set will do, and a status in none of them is foreign."""
+    """With no type named, any type's set will do, and a status in none of them is foreign.
+
+    Elements: AX-17.
+    """
     foreign = Ask("findings-of-check", check="c1", status="s7")
     only("RR-53", pr=with_pair(guards=(GuardDecl("g1", asks=(foreign,)),)))
     for status in ("s1", "p1"):  # a member of T1's set, a member of T3's set
@@ -323,26 +338,33 @@ def test_rr53_without_a_status_type_the_status_must_be_in_some_set():
 
 
 def test_rr54_bi56_constraint_tier_the_process_does_not_declare():
+    """Elements: AX-18."""
     reasons = only("RR-54", dom=with_constraint(domain(), "c3", tier="t9"))
     assert "t9" in reasons[0].found and "c3" in reasons[0].where
 
 
 def test_rr54_a_completeness_rule_tier_the_process_does_not_declare():
+    """Elements: AX-18."""
     rule = replace(domain().completeness[0], tier="t9")
     only("RR-54", dom=replace(domain(), completeness=(rule,)))
 
 
 def test_rr55_bi57_hard_constraint_with_a_waivable_tier():
+    """Elements: AX-18."""
     reasons = only("RR-55", dom=with_constraint(domain(), "c2", tier="t2"))
     assert "c2" in reasons[0].where
 
 
 def test_rr55_a_hard_constraint_with_an_advisory_tier():
+    """Elements: AX-18."""
     only("RR-55", dom=with_constraint(domain(), "c2", tier="t3"))
 
 
 def test_rr55_a_hard_constraint_on_a_tier_that_blocks_and_is_waivable():
-    """Blocking is not enough: a tier that blocks and can be waived could still hide a violation."""
+    """Blocking is not enough: a tier that blocks and can be waived could still hide a violation.
+
+    Elements: AX-18.
+    """
     t4 = TierDecl("t4", blocks=True, waivable=True, advisory=False)
     tiers = TierDeclaration(tiers=(T1, T2, T3, t4), waiver_rules=("t2", "t4"))
     assert check_tiers(tiers) == ()
@@ -350,7 +372,10 @@ def test_rr55_a_hard_constraint_on_a_tier_that_blocks_and_is_waivable():
 
 
 def test_rr55_a_soft_constraint_may_carry_a_blocking_tier_c1():
-    """The ACE's call C-1: the restriction runs one way. A soft constraint is not restricted."""
+    """The ACE's call C-1: the restriction runs one way. A soft constraint is not restricted.
+
+    Elements: AX-18.
+    """
     assert run(dom=with_constraint(domain(), "c1", tier="t1")) == ()
     assert run(dom=with_constraint(domain(), "c3", tier="t1")) == ()
 
@@ -359,34 +384,43 @@ def test_rr55_a_soft_constraint_may_carry_a_blocking_tier_c1():
 
 
 def test_rr56_bi58_two_couplings_with_one_id():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), threshold("k1", "c2", "s1"))
     reasons = only("RR-56", pr=with_pair(couplings=cs))
     assert len(reasons) == 1 and "k1" in reasons[0].where
 
 
 def test_rr57_bi59_coupling_on_an_undeclared_constraint():
+    """Elements: AX-19."""
     only("RR-57", pr=with_pair(couplings=(threshold("k1", "c9", "s1"),)))
 
 
 def test_rr57_a_completeness_rule_is_a_domain_constraint_a_law_may_act_on():
+    """Elements: AX-19."""
     assert run(pr=with_pair(couplings=(threshold("kc", "k1", "s1"),))) == ()
 
 
 def test_rr58_bi60_coupling_on_a_type_without_status():
+    """Elements: AX-19."""
     only("RR-58", pr=with_pair(couplings=(threshold("k1", "c1", "s1", type_="T2"),)))
 
 
 def test_rr59_bi61_coupling_names_a_status_not_in_the_set():
+    """Elements: AX-19."""
     reasons = only("RR-59", pr=with_pair(couplings=(threshold("k1", "c1", "s7"),)))
     assert "s7" in reasons[0].found
 
 
 def test_rr60_bi62_rung_with_an_undeclared_tier():
+    """Elements: AX-19."""
     only("RR-60", pr=with_pair(couplings=(ladder("k1", "c3", [("s1", "t5")]),)))
 
 
 def test_rr60_an_aggregation_with_an_undeclared_tier():
-    """The aggregation half of RR-60 (CC-6, CC-9): the tier an aggregation names must be declared."""
+    """The aggregation half of RR-60 (CC-6, CC-9): the tier an aggregation names must be declared.
+
+    Elements: AX-19.
+    """
     declared = with_pair(derived=frozenset({"d1"}), couplings=(aggregate(tier="t3"),))
     assert run(pr=declared) == ()
     reasons = only("RR-60", pr=replace(declared, couplings=(aggregate(tier="t5"),)))
@@ -396,7 +430,10 @@ def test_rr60_an_aggregation_with_an_undeclared_tier():
 
 
 def test_rr67_bi69_derived_value_written_by_an_action():
-    """CC-9: a derived value is read-only, so no action may be declared to write it."""
+    """CC-9: a derived value is read-only, so no action may be declared to write it.
+
+    Elements: AX-19.
+    """
     written = with_pair(
         derived=frozenset({"d1"}), written_by={"d1": ("a1",)}, couplings=(aggregate(),)
     )
@@ -409,45 +446,56 @@ def test_rr67_bi69_derived_value_written_by_an_action():
 
 
 def test_rr61_bi63_coupling_kind_outside_the_closed_set():
-    """A waiver is not a coupling (CC-10): a law that lowers a finding because a waiver exists."""
+    """A waiver is not a coupling (CC-10): a law that lowers a finding because a waiver exists.
+
+    Elements: AX-19.
+    """
     waive = replace(threshold("k1", "c3", "s1"), kind="waive")
     only("RR-61", pr=with_pair(couplings=(waive,)))
 
 
 def test_rr62_bi64_coupling_in_the_wrong_direction():
+    """Elements: AX-19."""
     wrong = replace(threshold("k1", "c3", "s1"), direction="domain-to-process")
     only("RR-62", pr=with_pair(couplings=(wrong,)))
 
 
 def test_rr63_bi65_coupling_with_no_reason():
+    """Elements: AX-19."""
     only("RR-63", pr=with_pair(couplings=(replace(threshold("k1", "c1", "s1"), reason=""),)))
 
 
 def test_rr64_bi66_rung_stricter_than_the_own_tier():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), ladder("k2", "c1", [("s2", "t1")]))
     only("RR-64", pr=with_pair(couplings=cs))
 
 
 def test_rr65_bi67_two_rungs_at_one_status():
+    """Elements: AX-19."""
     only("RR-65", pr=with_pair(couplings=(ladder("k1", "c3", [("s1", None), ("s1", "t3")]),)))
 
 
 def test_rr66_bi68_silent_rung_above_the_threshold():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), ladder("k2", "c1", [("s2", None)]))
     only("RR-66", pr=with_pair(couplings=cs))
 
 
 def test_rr68_bi70_ladder_that_lowers_a_hard_constraint():
+    """Elements: AX-19."""
     reasons = only("RR-68", pr=with_pair(couplings=(ladder("k1", "c2", [("s0", "t3")]),)))
     assert "t3" in reasons[0].found
 
 
 def test_rr68_a_ladder_on_a_hard_constraint_is_silent_or_its_own_tier_c1():
+    """Elements: AX-19."""
     own_or_silent = ladder("k1", "c2", [("s0", None), ("s1", "t1")])
     assert run(pr=with_pair(couplings=(own_or_silent,))) == ()
 
 
 def test_rr71_bi73_second_law_of_one_kind_on_a_constraint():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), threshold("k2", "c1", "s2"))
     reasons = only("RR-71", pr=with_pair(couplings=cs))
     assert len(reasons) == 1 and "k2" in reasons[0].where and "c1" in reasons[0].found
@@ -456,12 +504,14 @@ def test_rr71_bi73_second_law_of_one_kind_on_a_constraint():
 
 
 def test_rr71_bi73_threshold_and_ladder_that_read_the_status_of_different_types():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), ladder("k2", "c1", [("p1", "t3")], type_="T3"))
     reasons = only("RR-71", pr=with_pair(couplings=cs))
     assert "T1" in reasons[0].found and "T3" in reasons[0].found
 
 
 def test_rr71_one_threshold_and_one_ladder_on_one_constraint_are_accepted():
+    """Elements: AX-19."""
     cs = (threshold("k1", "c1", "s1"), ladder("k2", "c1", [("s0", "t3"), ("s2", "t2")]))
     assert run(pr=with_pair(couplings=cs)) == ()
 
@@ -470,17 +520,20 @@ def test_rr71_one_threshold_and_one_ladder_on_one_constraint_are_accepted():
 
 
 def test_rr69_bi71_exemption_on_a_status_changing_action():
+    """Elements: AX-20."""
     reasons = only("RR-69", proc=replace(process(), exemptions=(Exemption("a2", "s2"),)))
     assert "a2" in reasons[0].found
     only("RR-69", proc=replace(process(), exemptions=(Exemption("a6", "s2"),)))
 
 
 def test_rr70_bi72_status_change_with_nothing_behind_it():
+    """Elements: AX-20."""
     reasons = only("RR-70", proc=replace(process(), status_changes=()))
     assert len(reasons) == 1 and "a2" in reasons[0].where
 
 
 def test_rr70_bi72_stage_change_with_nothing_behind_it():
+    """Elements: AX-20."""
     reasons = only("RR-70", proc=replace(process(), transitions=()))
     assert len(reasons) == 1 and "a6" in reasons[0].where
 
