@@ -8,7 +8,7 @@
 
 What it does. `scat_side.py` runs in SCAT's environment (this one does not install SCAT) and, for each probe vault,
 returns the findings SCAT's check functions make for the eight rules and the records graph of the vault: the graph
-the stand-in loader builds today, and the same graph with the facts L7 to L12 added. Here, each scratch shape of
+the stand-in loader builds today, and the same graph with the facts L7 to L13 added. Here, each scratch shape of
 `docs/rule-form/shapes/` is run over those graphs by the conformance adapter (`byoo.domain.conform`, the one place
 the engine is named) and its findings are compared with SCAT's, with multiplicity. For each variant of each rule
 (`variants.py`) the outcome of each shape file over each graph is recorded, and the class follows from the
@@ -16,13 +16,13 @@ outcomes:
 
     S, Q    a shape over today's graph states it (SHACL Core, SHACL-SPARQL); the shape judges the rule's condition
     S+F, Q+F  the same shape states it once the loader also states raw facts it does not state today
-    V       a relay: the only shape that equals SCAT's findings is a plain shape over a parse-verdict fact
+    V       a relay: the only shape that equals SCAT's findings is a plain shape over a loader-verdict fact
             the loader states (the shape says the loader reported no problem; the parse is the loader's work)
     N       no shape equals SCAT's findings
 
 It fails (exit 1, one line each) when: a cited code line has moved (it does not hold the rule id or the marker); a
 variant has no probe, no shape, or no outcome; the class a variant has by run disagrees with its declared share
-of judging (`judged` of `total`); a scratch shape appears in `packages/scat-tools/ontology/rules.shacl`; or the
+of judging (`judged` of `total`); a scratch mark (`x:variant`, `x:relay`) appears in `packages/scat-tools/ontology/rules.shacl`, or it does not state one of the eight (WP5e-U5 merged them); or the
 table or counts of `classification.md` differ from the ones computed here.
 """
 
@@ -374,8 +374,8 @@ def check_sites() -> list[str]:
         if name in shipped:
             out.append(f"a scratch shape is in rules.shacl ({name})")
     for rule in {v.rule for v in VARIANTS}:
-        if f'conform:rule "{rule}"' in shipped:
-            out.append(f"rules.shacl states {rule}: the scratch shapes are not to be merged")
+        if f'conform:rule "{rule}"' not in shipped:
+            out.append(f"rules.shacl does not state {rule}: WP5e-U5 merged the eight")
     return out
 
 
@@ -423,7 +423,7 @@ def render(
         if "N" in cs:
             ids[rule] = "no shape"
         elif "V" in cs:
-            ids[rule] = "relay of a parse verdict"
+            ids[rule] = "relay of a loader verdict"
         elif any(c.endswith("+F") for c in cs):
             ids[rule] = "plain with new facts"
         else:
@@ -440,7 +440,7 @@ def render(
         ),
         "plain over today's graph: {}".format(classes["S"] + classes["Q"]),
         "plain only with new loader facts: {}".format(classes["S+F"] + classes["Q+F"]),
-        "relay (a plain shape over a parse-verdict fact the loader states): {}".format(
+        "relay (a plain shape over a loader-verdict fact the loader states): {}".format(
             classes["V"]
         ),
         "no shape equals SCAT: {}".format(classes["N"]),
@@ -450,10 +450,10 @@ def render(
             sum(1 for s in ids.values() if s == "plain with new facts")
         ),
         "rule ids with a relay variant: {}".format(
-            sum(1 for s in ids.values() if s == "relay of a parse verdict")
+            sum(1 for s in ids.values() if s == "relay of a loader verdict")
         ),
         "ids with a relay variant: "
-        + ", ".join(sorted(r for r, s in ids.items() if s == "relay of a parse verdict")),
+        + ", ".join(sorted(r for r, s in ids.items() if s == "relay of a loader verdict")),
         (
             "SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS: "
             f"equal on {af[1]} of {af[0]} probes; without iteration: {af[2]} of {af[0]}"

@@ -25,7 +25,7 @@ document differs from the counts computed here.
 
 WP5e-U2: the class of each of the eight rows must equal the class `docs/rule-form/classify.py` found by run, as
 recorded in the per-rule table of `docs/rule-form/classification.md` (F: plain with new loader facts; V: a relay
-of a loader verdict, a plain shape over a parse-verdict fact; N: no shape; the classes S and Q are plain over
+of a loader verdict, a plain shape over a loader-verdict fact; N: no shape; the classes S and Q are plain over
 today's graph).
 
 D-6 (WP5b U6, R-13): the same run also checks the section "Status readers" of the document. It scans the domain
@@ -79,7 +79,7 @@ CLASSES = {
     "S": "plain shape, SHACL Core",
     "Q": "plain shape, SHACL-SPARQL",
     "F": "plain shape only once the loader states new raw facts (WP5e-U2: docs/rule-form/classification.md)",
-    "V": "relay: a variant is a plain shape over a parse-verdict fact the loader states (a parser's rejection)",
+    "V": "relay: a variant is a plain shape over a loader-verdict fact the loader states (a parser's rejection)",
     "N": "no shape equals the check (none by run)",
 }
 PLAIN = {"S", "Q"}
@@ -103,7 +103,7 @@ KINDS = {
     "configuration",
     "exception",
 }
-LOADER = {"-", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12"}
+LOADER = {"-", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12", "L13"}
 
 
 def literals(node: ast.AST, consts: dict[str, str]) -> set[str]:
@@ -238,8 +238,8 @@ def check(rows, sev, emitters) -> list[str]:
             out.append(f"{i}: route `{r['route']}` is not one of {sorted(ROUTES)}")
         elif (r["route"] == "shape") != (i in stated):
             out.append(f"{i}: route `{r['route']}` disagrees with the shapes file ({SHAPES.name})")
-        elif r["route"] == "shape" and r["cls"] not in PLAIN:
-            out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which is not plain")
+        elif r["route"] == "shape" and r["cls"] not in PLAIN | WITH_FACTS | RELAYS:
+            out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which no shape equals")
         if not set(r["loader"].replace(" ", "").split(",")) <= LOADER:
             out.append(f"{i}: loader code `{r['loader']}` is not one the document defines")
         if len(r["why"]) < 20 or len(r["tests"]) < 10:
@@ -321,13 +321,14 @@ def counts(rows, emitters) -> str:
         ),
         f"judging shapes over today's graph: {plain - len(relays)} (plain shapes {plain}, less the shipped relay)",
         f"judging shapes once the loader states facts: {facts}",
-        "relays (each a plain shape over a parse-verdict fact the loader states): {} "
+        "relays (each a plain shape over a loader-verdict fact the loader states): {} "
         "(shipped: {}; of the eight: {})".format(
             relay_ids + len(relays), ", ".join(sorted(relays)), relay_ids
         ),
+        f"the 31 ids: judging over today's graph {plain - len(relays)} + judging once the loader states facts {facts} + relays {relay_ids + len(relays)} = {plain - len(relays) + facts + relay_ids + len(relays)}",
         f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
-        "not on the engine: " + ", ".join(stay),
+        "not on the engine: " + (", ".join(stay) or "none"),
         "severity: error {}, warning {}, by status {}".format(
             sev["error"], sev["warning"], sev["by status"]
         ),

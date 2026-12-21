@@ -6,7 +6,7 @@ For each probe vault (a clean vault with one thing changed, see PROBES) it write
 functions make for the eight rules (the oracle), and the records graph in two forms:
 
 - `today`: the graph the stand-in loader (`tests/domain/scat_records.py`) builds, unchanged;
-- `facts`: that graph plus the facts the eight need and the stand-in does not state (L7 to L12 of
+- `facts`: that graph plus the facts the eight need and the stand-in does not state (L7 to L13 of
   `classification.md`). The facts are raw: positions, texts, counts, the entries of a folder, the entries of a
   parsed file, the tokens of a statement. A verdict is added only where a parser rejects the source (L7 line of a
   front matter error, L9 `configParse`, L12 the statements the grammar accepts), and `classification.md` says so.
@@ -474,6 +474,9 @@ def main(out_path: str) -> None:
         today = scat_records.records(vault)
         facts = scat_records.records(vault)
         extra_facts(facts, vault, root)
+        scat_records.old_shape_facts(
+            facts, vault, scat_records.Ids()
+        )  # L13, added in the WP5e-U5 review
         out[name] = {
             "oracle": oracle(vault),
             "today": today.serialize(format="nt"),
