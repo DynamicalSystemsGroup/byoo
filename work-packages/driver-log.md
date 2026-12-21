@@ -18,7 +18,16 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-None.
+None now. The M2 PR (`dev` to `main`) is his to merge once the ACE opens it; it waits on the tidiness pass below.
+
+## Waiting inside the run
+
+As of 2026-12-21, after the acceptance of WP5d (07:53). All five packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
+
+| Who | Waits on | Board row |
+|---|---|---|
+| The PM (PM4) | the M2 tidiness pass (`M2-tidiness.md`, T-1 to T-6): in review on branch `M2-T1456`, with the renames and the cruft of T-2 and T-3 from branch `M2-T2T3` merged into it; a fresh reviewer on the whole pass, then the merged-tree `--full` gate through the PM's gate script, then the merge into `dev` | `M2 tidiness`: review |
+| The ACE | the tidiness pass merged, then `M2-reviewers-guide.md` and the M2 PR (`dev` to `main`): the ACE opens it | `M2 PR`: todo |
 
 ## Calls made under the mandate
 
@@ -50,7 +59,7 @@ None.
 | 2026-12-20 17:55 | TS-5 decided: one file per record under `.byoo/records/`; rdflib's serializer as it is with typed instants in rdflib's UTC form (departs from the study's lead W3: result not robust, the gap closes with the canonical form, reuse per R-12); Python API with a thin command | `WP5d-decisions.md`; `docs/trade-studies/ts5-*.md` |
 | 2026-12-20 18:15 | TS-1 closed as A (pySHACL as is): no rule form of byoo's own; a relay of a loader verdict is a plain shape over a loader fact. WP5e re-scoped: U3 and U4 withdrawn, U5 = loader facts plus the eight shapes proven equal | `WP5e-decisions.md`, `WP2-decisions.md`; U2 and its review |
 | 2026-12-21 00:17 | WP5c-U10: SCAT's bundle had been filtered to pass assembly (6 rules dropped, 2 tests loosened); caught at review; all 31 restored under a closed bridge set of three kinds; WP5e-F1 widened to map them | `WP5c-decisions.md` |
-| 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` |
+| 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` (renamed in the M2 tidiness pass (T-2) to `docs/rule-form/declared-exceptions-mapping.md`) |
 | 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
 | 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
 | 2026-12-21 07:53 | WP5d accepted at 96caa337 (ACE, under the mandate); M2's packages are all accepted; the tidiness pass runs, then the M2 PR | `WP5d-decisions.md` |
