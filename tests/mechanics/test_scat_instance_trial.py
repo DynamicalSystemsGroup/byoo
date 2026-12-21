@@ -131,11 +131,17 @@ def _without_index(tmp_path: Path) -> Path:
     return root
 
 
+def _make_link_pages(root: Path) -> None:
+    """A link page, made by SCAT's own `link_page`, for each node the merge and the rename move."""
+    for node in (CLEAN[0], RENAME[0]):
+        narrative = next(n for n in scat_tools.load(root).narratives if node in n.nodes)
+        made = scat_tools.link_page(narrative.name, node, root=root)
+        assert made.ok, str(made)
+
+
 def _with_link_page(tmp_path: Path) -> Path:
     root = _plain(tmp_path)
-    narrative = next(n for n in scat_tools.load(root).narratives if RENAME[0] in n.nodes)
-    made = scat_tools.link_page(narrative.name, RENAME[0], root=root)
-    assert made.ok, str(made)
+    _make_link_pages(root)
     return root
 
 
@@ -147,6 +153,7 @@ WRITTEN = {
     ("rename", "plain"): {"concern", "narrative"},
     ("merge", "no-index"): {"concern", "narrative", "index"},
     ("rename", "no-index"): {"concern", "narrative"},
+    ("merge", "link-page"): {"concern", "narrative", "link"},
     ("rename", "link-page"): {"concern", "narrative", "link"},
 }
 CASES = sorted(WRITTEN)
@@ -421,6 +428,7 @@ SCENARIOS = [
     ("set_broader", "disallowed", NONE, _set_broader, "one-node"),
     ("merge", "no-index", NONE, lambda r: S.merge(*CLEAN, root=r), "makes-index"),
     ("merge", "disallowed", NONE, lambda r: S.merge(*CLEAN, root=r), "plain"),
+    ("merge", "disallowed", _make_link_pages, lambda r: S.merge(*CLEAN, root=r), "link-page"),
     ("rename", "disallowed", NONE, lambda r: S.rename(*RENAME, root=r), "plain"),
 ]
 
@@ -442,6 +450,14 @@ def test_the_declared_types_cover_what_scat_s_own_operation_touches(
     assert touched and touched <= declared, (
         f"{action}: touched {sorted(touched)}, declared {sorted(declared)}"
     )
+
+
+def test_a_merge_on_a_vault_with_a_link_page_writes_the_link_type(tmp_path):
+    """The link type is exercised by SCAT's real merge, not only listed: its link page's `node` is rewritten."""
+    root = _vault(tmp_path)
+    _make_link_pages(root)
+    touched = touched_types(root, lambda r: S.merge(*CLEAN, root=r))
+    assert "link" in touched and touched <= set(scat_instance.ontology().action("merge").writes)
 
 
 def test_every_writing_action_has_a_scenario_that_runs_scat_s_own_operation():
