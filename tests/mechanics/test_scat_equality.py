@@ -24,11 +24,10 @@ How each side is read.
   step what was touched.
 
 The process ontology is SCAT's own instance (`scat_tools.process.instance.ontology()`), at the stage that
-offers merge and rename (synthesise), with one change made here and recorded in `WP5f-review.md`: SCAT's
-instance declares no record types written for merge and rename (`writes=()`), so the step, which bounds a
-trial by the declared types (PC-13, OD4 (a)), would refuse both trials with `DECLARATION_UNMET`
-(`write-undeclared`). The test gives the two actions the page types as their written types; nothing else of
-the instance is changed.
+offers merge and rename (synthesise), exactly as it is: no declaration is changed here. Since WP5f-U8 the
+instance declares the record types each writing action may write (its `WRITES` table), and the step bounds
+a trial by them (PC-13, OD4 (a)), so each trial below also shows that the touched records stay inside
+SCAT's own declaration: a trial refused (`DECLARATION_UNMET` or any other) fails the test.
 
 The cases are the ones SCAT's own tests run merge and rename on (`packages/scat-tools/tests/ops/`,
 `mergeutil.py`): the three node-page vaults (attribution disallowed, optional, required) with the clean
@@ -46,7 +45,6 @@ from __future__ import annotations
 
 import shutil
 from collections.abc import Callable, Mapping
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +70,6 @@ DUPLICATE_SEED = ("weekly-digest", "digest-email")
 RANGE_CLEAN = ("closing-the-loop", "requisite-variety")
 RENAME = ("data-retention", "record-keeping")
 
-PAGE_TYPES = tuple(sorted(set(TBOX.page_types)))
 # the types that have an index file (page contracts 9)
 INDEXED = (*TBOX.layers, TBOX.table_type.slug)
 INDEX_FOLDER = "index"
@@ -141,13 +138,8 @@ OPERATIONS: dict[str, Callable[[TrialCopy, Mapping[str, Any]], None]] = {
 
 
 def ontology():
-    """SCAT's process instance, with merge and rename given the page types as their written types (the one
-    change, recorded in `WP5f-review.md`: the instance declares none)."""
-    onto = scat_instance.ontology()
-    actions = tuple(
-        replace(a, writes=PAGE_TYPES) if a.name in OPERATIONS else a for a in onto.actions
-    )
-    return replace(onto, actions=actions)
+    """SCAT's process instance, as it is."""
+    return scat_instance.ontology()
 
 
 def base_trial(root: Path, action: str, params: dict[str, Any], operations=None) -> Trial:
@@ -157,7 +149,7 @@ def base_trial(root: Path, action: str, params: dict[str, Any], operations=None)
     named = [p for p, r in records.items() if r.get("name") in (params["a"], params.get("b"))]
     version = port.version()
     got = step.trial(Request(action, "a coder", CODER, {}, {**params, "records": named}))
-    assert isinstance(got, Trial), got
+    assert isinstance(got, Trial), got  # no refusal: the instance's own declared writes hold
     assert port.version() == version and port.trajectory() == ()  # a trial applies nothing
     return got
 
