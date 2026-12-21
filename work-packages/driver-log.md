@@ -18,7 +18,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-None now. The M2 PR (`dev` to `main`) is his to merge once the ACE opens it; it waits on the tidiness pass below.
+- The koi case data for WP6 names real people (the chief engineer and one other). It is CC-BY-4.0 in ant-rdf. Should it be copied into the public byoo with credit, pseudonymised, or replaced by another case? Only WP6's koi data waits on it.
+- The M3 milestone PR, when M3 closes (after WP7).
 
 ## Waiting inside the run
 
@@ -68,3 +69,4 @@ As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 
 | 2026-12-21 09:36 | **M2 accepted by the chief engineer**: PR #2 (`milestone/m2` at cc1e9b28) merged into `main` by mzargham at 14:36 UTC, merge dc76a3c8; CI green on both checks. M3 continues (WP5f in progress) | PR #2 |
 | 2026-12-21 11:47 | Gate lapse caught (ACE drift check): WP5f-U2 was merged on a `--full` gate of a tree without U4, which merged during that gate, plus a fast check. A `--full` on the dev tip 48a44edf (U4 + U2 + C2) is running. Rule added: when dev moves during a gate, the merged tree is re-gated before merging | PM report; `WP5f-decisions.md` |
 | 2026-12-21 12:28 | The re-gate of the dev tip 48a44edf (U4 + U2 + C2) passed: rc 0, root 2200 passed and 4 skipped, SCAT 5757/26/5783 equal to the baseline. The WP5f-U2 gate lapse is closed | PM report |
+| 2026-12-21 15:12 | **WP5f accepted by the ACE** at 0468ff6e on its own `--full` (rc 0, root 2393 passed and 0 skipped, SCAT 5757/26/5783) and the review. M3 continues: WP6 (ANT), then WP6b, then WP7. Its scope draft is with the ACE. The koi case data, which names real people, waits on the chief engineer before it is copied | ACE |
