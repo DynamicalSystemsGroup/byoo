@@ -8,8 +8,8 @@ and it says in its report whether check 3 ran or did not. It accepts the pairing
 list of reasons; it never accepts with a repair, and it never changes what it was given.
 
 A pairing that passes all three yields the concrete tool: the base equipped with that one instance, which hands
-out the engines that read it (admissibility, permissions, the status gate, the coupling evaluator, the tiers
-and the waiver desk). Assembly judges form and not policy: a pairing with another permission rule, stage set or
+out the engines that read it (admissibility, permissions, the status gate, the coupling evaluator, the tiers,
+the waiver desk and the step). Assembly judges form and not policy: a pairing with another permission rule, stage set or
 tier set is accepted equally if it is well formed and compatible, and one that declares no coupling is accepted
 and then runs as two independent factors (CC-1).
 
@@ -19,8 +19,9 @@ AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28 and RR
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 
 from byoo.assembly.domain import (
     DomainDeclaration,
@@ -41,6 +42,7 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
+from byoo.step import Judge, Operation, Step, TrialPort
 from byoo.tiers import InMemoryLedger, Tier, TierSet, WaiverDesk, WaiverLedger
 
 __all__ = [
@@ -146,6 +148,29 @@ class ConcreteTool:
     def tier_set(self) -> TierSet:
         return TierSet(
             tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self.pairing.tiers.tiers)
+        )
+
+    def step(
+        self,
+        port: TrialPort,
+        operations: Mapping[str, Operation],
+        *,
+        guards: GuardRegistry | None = None,
+        enforce_deciders: bool = False,
+        judge: Judge | None = None,
+        clock: Callable[[], datetime] | None = None,
+    ) -> Step:
+        """The step over this pairing's process ontology and `port` (MX-1 to MX-5): `operations` are the
+        domain side's operations by action name; `judge` judges a trial copy, with the couplings in force
+        when it is given `evaluator()` (CC-7(c))."""
+        return Step(
+            self.pairing.process,
+            port,
+            operations,
+            guards,
+            enforce_deciders,
+            judge=judge,
+            clock=clock,
         )
 
     def waiver_desk(self, ledger: WaiverLedger | None = None) -> WaiverDesk:
