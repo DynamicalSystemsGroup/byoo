@@ -11,6 +11,11 @@ tools are always open. Setting the top status is a declared status change with t
 a guard, `DONE_CHECK`, that the pairing supplies (`ops/status.py` registers it: SCAT's existing done check); the
 assistant is a machine role, and the two things it never does (set the top status, move a page out of it) are
 permission rules the base enforces for the identity the MCP front-end binds.
+
+The action declarations add what the base's step reads and SCAT's own runtime does not: a status change
+requires a person's signature (an attestation attachment, PC-26, PC-32), and merge and rename support plan
+mode, as a trial that is not applied (PC-30). None is plan-mode-by-default. The stage move is not a declared
+action here (the stage tools are base mechanism, PC-7), so it declares no signature.
 """
 
 from functools import lru_cache
@@ -21,6 +26,8 @@ from byoo.process import (
     Admissibility,
     AdmissibilityEntry,
     Admission,
+    Attachment,
+    Attribution,
     Direction,
     Effect,
     Exemption,
@@ -76,6 +83,14 @@ LOCKS = ("record_edge", "remove_edge", "record_statement", "remove_statement")
 REWRITES = ("merge", "rename")
 """The actions that rewrite a `done` narrative's links and keep it `done`: declared exemptions."""
 
+SIGNATURE = Attachment(
+    "signature", Attribution.REQUIRED, lands=True, person_only=True, attests=True
+)
+"""A person's signature on a move: an attestation, appended to X_P when the move lands."""
+
+SIGNED = (SET_STATUS,)
+"""The actions that require the signature: the status change."""
+
 _STATUS_TOOL = SET_STATUS
 _WRITING = (
     "stub",
@@ -112,7 +127,15 @@ def _effect(tool: str) -> Effect:
 def _actions(inst: dict) -> tuple[Action, ...]:
     names = dict.fromkeys(t for s in inst["stages"].values() for t in s["tools"])
     names |= dict.fromkeys(READING)
-    return tuple(Action(n, _effect(n)) for n in names)
+    return tuple(
+        Action(
+            n,
+            _effect(n),
+            attachments=(SIGNATURE,) if n in SIGNED else (),
+            supports_trial=n in REWRITES,
+        )
+        for n in names
+    )
 
 
 def _admissibility(inst: dict) -> tuple[AdmissibilityEntry, ...]:

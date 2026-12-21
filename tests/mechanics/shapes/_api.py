@@ -11,8 +11,10 @@ ASSUMED NAMES (none exists on `dev` at 750e0b06; each is flagged `ASSUMED` where
         requirement: Attribution.REQUIRED or OPTIONAL; lands: appended to X_P as a process record;
         person_only: only a person role may supply it; attests: it is a signature (PC-26), which implies
         person_only
-    Action(..., writes=(record types), attachments=(Attachment, ...), plan_mode=bool, plan_default=bool)
-        plan_mode: the action supports plan mode; plan_default: plan mode is its default (RR-23)
+    Action(..., writes=(record types), attachments=(Attachment, ...), supports_trial=bool, trial_default=bool)
+        supports_trial: the action supports plan mode; trial_default: plan mode is its default (RR-23).
+        (U2's names: the code may not hold the word `plan`, so the builders below keep the script's
+        `plan_mode` and `plan_default` arguments and map them here.)
     RefusalKind.DECLARATION_UNMET = "declaration-unmet": the one tenth kind (ACE ruling, WP5f-decisions.md):
         the action's declaration is not met, for a missing, undeclared or wrongly supplied attachment and
         for an undeclared record type written. A machine role supplying a person-only attestation stays
@@ -165,8 +167,8 @@ def action(
         attribution,
         writes=writes,
         attachments=tuple(attachments),
-        plan_mode=plan_mode,
-        plan_default=plan_default,
+        supports_trial=plan_mode,
+        trial_default=plan_default,
     )
 
 
@@ -178,8 +180,8 @@ def declaration(ontology: ProcessOntology, name: str) -> dict[str, Any]:
         "attachments": tuple(x.name for x in atts),
         "lands": tuple(x.name for x in atts if x.lands),
         "person_only": tuple(x.name for x in atts if x.person_only),
-        "plan_default": bool(a.plan_default),
-        "plan_mode": bool(a.plan_mode),
+        "plan_default": bool(a.trial_default),
+        "plan_mode": bool(a.supports_trial),
         "writes": tuple(a.writes),
     }
 

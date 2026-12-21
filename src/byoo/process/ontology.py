@@ -3,7 +3,8 @@
 Holds the declarations of PC-3 to PC-8 (status-bearing types, the ordered status set, the initial
 status, status changes, the stage set and transitions), PC-12 (deciders), PC-13 to PC-16 (actions,
 the admissibility table, exemptions, the always-admissible set), PC-20 (roles), PC-22 (permissions
-with an enforcement mode) and PC-23 (attribution). The structures are frozen, typed, in-memory
+with an enforcement mode), PC-23 (attribution) and PC-32 (attachments, and with them PC-26's signature, which
+is the attachment of kind attestation). The structures are frozen, typed, in-memory
 values; the base reads no file format. They hold no value of any pairing, and nothing here acts on
 them: the engine and the assembly checks read them.
 """
@@ -53,7 +54,8 @@ class Enforcement(StrEnum):
 
 
 class Attribution(StrEnum):
-    """PC-23: whether an action must carry its actor."""
+    """PC-23: whether an action must carry its actor. It is also the requirement of an attachment (PC-32):
+    the actor is read as the one attachment the base names, so one closed set serves both."""
 
     REQUIRED = "required"
     OPTIONAL = "optional"
@@ -126,13 +128,54 @@ class StatusChange:
     guard: str | None = None
 
 
+ACTOR_ATTACHMENT = "actor"
+"""PC-32: the one attachment the base names. The actor of an action (PC-23) is read as an attachment of this
+name whose requirement is the action's attribution, so no other attachment of the action may bear it."""
+
+
+@dataclass(frozen=True)
+class Attachment:
+    """PC-32: what an action must or may carry when it is proposed.
+
+    `name` is unique within the action. `requirement` says whether it is required, optional or none (an
+    attachment declared `none` may not be supplied). `lands` says that, when supplied, it is appended to X_P
+    as a process record in the same apply as the action. `person_only` says that only a person role may
+    supply it. `attests` marks an attestation, a signature (PC-26): it is supplied by a person role whatever
+    `person_only` says, and assembly refuses a declaration that says otherwise. The process ontology gives
+    each its meaning; the base checks presence, the kind of supplier and landing, never what it says.
+    """
+
+    name: str
+    requirement: Attribution = Attribution.REQUIRED
+    lands: bool = False
+    person_only: bool = False
+    attests: bool = False
+
+
 @dataclass(frozen=True)
 class Action:
-    """PC-13: a declared action, what it changes, and whether it must carry its actor (PC-23)."""
+    """PC-13: the declaration of an action.
+
+    Its `effect`; whether it must carry its actor (`attribution`, PC-23, read as the requirement of the
+    actor attachment); the record types it `writes`, an upper bound on what a trial of it may create, alter
+    or remove (an action that only reads lists none); its `attachments` (PC-32, the actor excepted); whether
+    it supports plan mode (`supports_trial`) and whether plan mode is its default (`trial_default`, PC-30).
+    """
 
     name: str
     effect: Effect
     attribution: Attribution = Attribution.NONE
+    writes: tuple[str, ...] = ()
+    attachments: tuple[Attachment, ...] = ()
+    supports_trial: bool = False
+    trial_default: bool = False
+
+    def attachment(self, name: str) -> Attachment:
+        """The declared attachment called `name` (the actor excepted); `KeyError` when there is none."""
+        for a in self.attachments:
+            if a.name == name:
+                return a
+        raise KeyError(f"action {self.name!r} declares no attachment {name!r}")
 
 
 @dataclass(frozen=True)
