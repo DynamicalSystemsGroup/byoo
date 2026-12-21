@@ -16,11 +16,12 @@ It runs in the root environment with the workspace installed (`uv run --frozen -
 import inspect
 
 import pytest
-from byoo.coupling import HypotheticalRefused
 from scat_tools import coupling
 from scat_tools.checks import check_page, check_page_at_done
 from scat_tools.checks.ctx import Ctx
 from scat_tools.vault import read_vault
+
+from byoo.coupling import HypotheticalRefused
 
 PAGE = "concern/safe-handling.md"
 OTHER = "concern/quick-checkout.md"
@@ -74,7 +75,9 @@ def test_the_done_check_asks_the_evaluator_for_the_hypothetical_status(vault, sp
     report = check_page_at_done(vault, PAGE)
     top = coupling.STATUSES.names[-1]
     assert (PAGE, top) in s.as_ifs
-    assert {a for a in s.as_ifs if a is not None} == {(PAGE, top)}  # the one record, at the one status
+    assert {a for a in s.as_ifs if a is not None} == {
+        (PAGE, top)
+    }  # the one record, at the one status
     assert [(p.rule, p.severity) for p in report.errors] == [("SCAT-FIELD", "error")]
 
 
@@ -114,7 +117,9 @@ def test_the_status_read_answers_the_top_status_for_the_one_page_and_nothing_is_
 
 def test_the_context_holds_no_substituted_page_and_status_of_no_literal():
     """R-8, R-9: no `Ctx.as_done` page and no identity test or literal in `status_of`."""
-    assert "as_done" in inspect.signature(Ctx).parameters  # callers keep the name (SR-14, SR-51, SR-52)
+    assert (
+        "as_done" in inspect.signature(Ctx).parameters
+    )  # callers keep the name (SR-14, SR-51, SR-52)
     source = inspect.getsource(Ctx.status_of)
     assert "as_done" not in source and '"done"' not in source and "is self" not in source
     assert "self.as_done" not in inspect.getsource(Ctx)

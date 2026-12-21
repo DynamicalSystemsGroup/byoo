@@ -63,9 +63,9 @@ def test_d1_a_missing_row_fails(tmp_path):
 
 
 def test_d6_a_moved_line_fails(tmp_path):
-    done = run(seeded(tmp_path, "checks/ctx.py:100` |", "checks/ctx.py:101` |"))
+    done = run(seeded(tmp_path, "checks/ctx.py:108` |", "checks/ctx.py:109` |"))
     assert done.returncode == 1
-    assert "ctx.py:101 holds no status token" in done.stderr
+    assert "ctx.py:109 holds no status token" in done.stderr
 
 
 def test_d6_a_changed_hit_count_fails(tmp_path):

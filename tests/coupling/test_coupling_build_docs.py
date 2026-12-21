@@ -53,13 +53,13 @@ def test_the_script_passes_on_the_document():
     done = run()
     assert done.returncode == 0, done.stderr
     assert done.stderr == ""
-    assert "readers in the map: 69" in done.stdout
+    assert "readers in the map: 70" in done.stdout
     assert "token hits: 206 at the baseline" in done.stdout
 
 
 def test_every_reader_of_the_status_table_has_a_disposition():
     ids = re.findall(r"^\| (SR-\d\d) \|", DOC.read_text(encoding="utf-8"), re.MULTILINE)
-    assert ids == [f"SR-{n:02d}" for n in range(1, 70)]
+    assert ids == [f"SR-{n:02d}" for n in range(1, 71)]
 
 
 def test_the_final_state_is_not_reached_while_a_reader_is_still_to_move():
@@ -106,12 +106,12 @@ def test_a_reader_marked_moved_without_a_home_fails(tmp_path):
 
 def test_a_move_that_leaves_the_hits_where_they_were_fails(tmp_path):
     """Marking a reader moved is true only if its hits left the file: the token counts must fall by exactly it."""
-    r = row("SR-15")
+    r = row("SR-09")
     assert "| move |" in r
     cells = r.split(" | ")
     cells[-1] = "the evaluator of `coupling/evaluate.py` |"
     moved = " | ".join(cells).replace("| move |", "| moved |", 1)
-    fails(run("--table", str(seeded(tmp_path, r, moved))), "checks/ctx.py", "hits")
+    fails(run("--table", str(seeded(tmp_path, r, moved))), "checks/attribution.py", "hits")
 
 
 def test_a_changed_baseline_hit_count_fails(tmp_path):
@@ -144,7 +144,7 @@ def test_a_missing_f10_place_fails(tmp_path):
 
 def test_a_counts_block_that_differs_fails(tmp_path):
     fails(
-        run("--table", str(seeded(tmp_path, "readers in the map: 69", "readers in the map: 68"))),
+        run("--table", str(seeded(tmp_path, "readers in the map: 70", "readers in the map: 69"))),
         "counts",
     )
 

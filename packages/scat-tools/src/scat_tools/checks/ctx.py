@@ -4,6 +4,8 @@ import re
 from collections import defaultdict
 from collections.abc import Callable
 
+from byoo.coupling import overlay
+
 from scat_tools import coupling
 from scat_tools.checks.problem import BY_STATUS, SEVERITY, Problem
 from scat_tools.fix import Fix
@@ -45,7 +47,13 @@ def vault_rule(fn):
 class Ctx:
     def __init__(self, vault: Vault, as_done: Page | None = None):
         self.vault = vault
-        self.as_done = as_done  # the page judged as it would stand at `done` (catalogue section 5)
+        # The page judged as it would stand at the top status (catalogue section 5) is the base's hypothetical
+        # status (PC-19): (the page, the top of the status set). The argument keeps its name for the callers.
+        self.hypothetical: tuple[str, str] | None = (
+            None if as_done is None else (as_done.path, coupling.TOP)
+        )
+        if self.hypothetical is not None:
+            coupling.EVALUATOR.evaluate((), None, as_if=self.hypothetical)  # the base admits the status
         self.whole = False  # True when the whole vault is being checked
         self.focus: Page | None = None  # the page a page or neighborhood check is of
         self._lines: dict[str, list[str]] = {}
@@ -100,9 +108,17 @@ class Ctx:
         if fixed != BY_STATUS:
             return fixed
         page = self._by_path.get(file)
-        status = None if page is None else self.status_of(page)
-        tier = None if status is None else coupling.tier_at(rule, status)
+        tier = None if page is None else self._tier(rule, page)
         return coupling.NOT_JUDGED_TIER if tier is None else tier
+
+    def _tier(self, rule: str, page: Page) -> str | None:
+        """The tier the evaluator gives a finding of `rule` on `page` at the status read for it: None when the
+        status is missing or invalid, or the declarations are silent at it. The hypothetical status, when one is
+        held, is handed to the evaluator."""
+        status = self.status_of(page)
+        if status is None:
+            return None
+        return coupling.tier_judged(rule, page.path, status, self.hypothetical)
 
     # pages
 
@@ -143,18 +159,22 @@ class Ctx:
     def status_of(self, page: Page) -> str | None:
         """The status the status rules read: None when missing or invalid (they then say nothing).
 
-        The page judged as it would stand at `done` reads `done` whatever it says (section 5).
+        The page judged under the hypothetical status reads that status whatever it says (section 5): the base's
+        substitution, a view over the recorded status; nothing is written.
         """
-        if page is self.as_done:
-            return "done"
+        if self.hypothetical is None:
+            return self._recorded(page)
+        return overlay(lambda _record: self._recorded(page), *self.hypothetical)(page.path)
+
+    @staticmethod
+    def _recorded(page: Page) -> str | None:
         s = page.status
         return s if isinstance(s, str) and s in TBOX.statuses else None
 
     def by_status(self, page: Page, rule: str) -> str | None:
         """`rule` (a condition whose severity follows status) for the page: itself, or None when the page's status is
         missing or invalid (the status error is the page's, once) or the rule's declarations are silent at it."""
-        status = self.status_of(page)
-        return None if status is None or coupling.tier_at(rule, status) is None else rule
+        return None if self._tier(rule, page) is None else rule
 
     # the file as written (the reader keeps parsed values, not text)
 
