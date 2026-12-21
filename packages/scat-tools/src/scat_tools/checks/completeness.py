@@ -13,12 +13,14 @@ from scat_tools.vault import Page
 def done_and_draft(ctx: Ctx, page: Page):
     if not ctx.typed(page):
         return []
-    status = ctx.status_of(
-        page
-    )  # None when the status is missing or invalid: the page is not judged
-    if status is None:
+    # None when the status is missing or invalid (the page is not judged) or the ladder is silent at it: a field it
+    # has not reached is not asked for. The status the evaluator judges is the hypothetical one when one is held.
+    rule = ctx.by_status(page, "SCAT-FIELD")
+    if rule is None:
         return []
-    done = status == "done"
+    words = coupling.wording(
+        rule, ctx.severity(rule, page.path)
+    )  # the wording of the rung that gives the tier
     out = []
     for f in TBOX.page_types[page.type_key].required:
         if (
@@ -27,9 +29,9 @@ def done_and_draft(ctx: Ctx, page: Page):
             or not is_missing(page.fields.get(f.key))
         ):
             continue
-        if coupling.tier_at("SCAT-FIELD", status) is None:
-            continue  # the ladder is silent at this status: a field it has not reached is not asked for
-        later = fixes.run_option(fixes.set_status(page.name), suffix=" if the page is not finished")
+        later = fixes.run_option(
+            fixes.set_status(page.name, coupling.reopened()), suffix=" if the page is not finished"
+        )
         slot = "<one sentence you write>"
         edit = fixes.put_field(
             ctx,
@@ -37,21 +39,16 @@ def done_and_draft(ctx: Ctx, page: Page):
             f.key,
             slot,
             f'{f.key}: "{slot}"',
-            tail=" (author)" if done else " (author) before you set status: done",
+            tail=f" {words.tail}",
             slot=slot,
         )
-        fix = Fix.choose("slot", [edit, later] if done else [edit])
-        what = (
-            "missing on a page with status: done"
-            if done
-            else "missing (required once the page is done)"
-        )
+        fix = Fix.choose("slot", [edit, later] if words.later else [edit])
         out.append(
             ctx.problem(
                 "SCAT-FIELD",
                 page.path,
                 f"field `{f.key}`",
-                what,
+                words.what,
                 fix,
                 pos=ctx.pos(page, f.key),
                 on=f.key,

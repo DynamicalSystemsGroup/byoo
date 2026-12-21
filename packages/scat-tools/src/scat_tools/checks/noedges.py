@@ -19,16 +19,30 @@ def record_phrase(page_name: str) -> str:
     )
 
 
-def through_draft(page_name: str, status: str | None, middle: str) -> str:
-    """`record-edge` refuses a `done` narrative: for one, the steps go through `draft` and back, and `middle` is the
-    step between them; for any other status it is `middle` alone."""
-    if status != "done":
-        return f"run {middle}"
-    draft = fixes.phrase(fixes.set_status(page_name, "draft"))
-    done = fixes.phrase(fixes.set_status(page_name, "done"))
+def lock_steps(form: str, action: str, name: str, status: str | None, **parts: str) -> str | None:
+    """The steps that make `action` admissible for the page `name` at `status`, worded as the declared `form`
+    (`coupling.STEPS_WORDS`): the status to go away to is read from the process instance's admissibility table
+    (`coupling.steps`), and the two commands are the page set to it and set back. None where the process does not
+    refuse `action` at `status`."""
+    got = coupling.steps(action, status)
+    if got is None:
+        return None
+    return coupling.STEPS_WORDS[form].format(
+        status=got.status,
+        command=got.command,
+        name=name,
+        away=fixes.phrase(fixes.set_status(name, got.away)),
+        back=fixes.phrase(fixes.set_status(name, got.back)),
+        **parts,
+    )
+
+
+def around_lock(page_name: str, status: str | None, middle: str) -> str:
+    """`record-edge` is refused for a narrative at some statuses: there the steps go away from that status and back,
+    and `middle` is the step between them; at any other status it is `middle` alone."""
     return (
-        f"this narrative is `done` and `record-edge` refuses a `done` narrative, so run {draft}, then "
-        f"{middle}, then {done}"
+        lock_steps("with-middle", "record_edge", page_name, status, middle=middle)
+        or f"run {middle}"
     )
 
 
@@ -63,13 +77,7 @@ def uncoded(ctx: Ctx, page: Page):
             FixOption(
                 "advisory",
                 "link a node page where the account names one, as `[[<node-name>]]`, and record its row"
-                + (
-                    ": this narrative is `done` and `record-edge` refuses a `done` narrative, so run "
-                    f"{fixes.phrase(fixes.set_status(page.name, 'draft'))} first, and "
-                    f"{fixes.phrase(fixes.set_status(page.name, 'done'))} after"
-                    if ctx.status_of(page) == "done"
-                    else ""
-                ),
+                + (lock_steps("advisory", "record_edge", page.name, ctx.status_of(page)) or ""),
             ),
             FixOption(
                 "advisory",
@@ -93,8 +101,7 @@ def uncoded(ctx: Ctx, page: Page):
 def no_edges(ctx: Ctx, page: Page):
     if not ctx.is_narrative(page) or not coded(ctx, page):
         return []  # an uncoded narrative is reported once, by SCAT-UNCODED
-    status = ctx.status_of(page)
-    if status is None or coupling.tier_at("SCAT-NOEDGES", status) is None:
+    if ctx.by_status(page, "SCAT-NOEDGES") is None:
         return []  # the rule exists only from the status its declaration names
     reading = ctx.reading(page)
     table = reading.table if reading else None
@@ -109,9 +116,9 @@ def no_edges(ctx: Ctx, page: Page):
             FixOption(
                 "advisory",
                 "record its edges: "
-                + through_draft(
+                + around_lock(
                     page.name,
-                    "done",
+                    ctx.status_of(page),
                     f"{record_phrase(page.name)} for each edge the account tells (the coder chooses the "
                     "edge type and the ends)",
                 ),

@@ -8,6 +8,7 @@ import re
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from scat_tools import coupling
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NARRATIVE, NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.linkedit import literal
@@ -53,7 +54,7 @@ def classify(ctx: Ctx, target: str) -> Dangle | None:
 
 def typeless_edit(ctx: Ctx, path: str, type_key: str, name: str) -> FixOption:
     """Variant (b): the lines that turn a file with no `type` into a stub page, as `set-field` edits."""
-    want = {"type": type_key, "status": "stub", "title": title_from_name(name)}
+    want = {"type": type_key, "status": coupling.INITIAL, "title": title_from_name(name)}
 
     def line(k: str) -> str:
         return f"`{k}: {quote(want[k]) if k == 'title' else want[k]}`"

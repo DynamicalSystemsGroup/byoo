@@ -166,7 +166,7 @@ def test_each_broken_record_is_refused_with_found_where_required(make_store):
 
 def test_a_one_element_list_stays_a_list(store):
     first = store.append("StatusChange", subject="r", to="a")
-    second = store.append("StatusChange", subject="r", to="b", after=[first.id])
+    second = store.append("StatusChange", subject="r", to="b", from_="a", after=[first.id])
     back = from_turtle(to_turtle(second))
     assert back["after"] == (first.id,)
     assert isinstance(back["after"], tuple)

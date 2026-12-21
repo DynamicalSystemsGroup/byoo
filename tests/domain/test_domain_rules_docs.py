@@ -83,7 +83,7 @@ def test_d6_a_changed_hit_count_fails(tmp_path):
 
 def test_d6_a_dropped_reader_fails(tmp_path):
     row = re.search(
-        r"^\| SR-\d+ \| `src/scat_tools/checks/noedges.py:96`.*$",
+        r"^\| SR-\d+ \| `src/scat_tools/checks/noedges.py:104`.*$",
         DOC.read_text(encoding="utf-8"),
         re.MULTILINE,
     ).group(0)

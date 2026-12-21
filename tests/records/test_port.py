@@ -15,21 +15,21 @@ from byoo.records import (
     StatusRead,
 )
 
-from .vaultkit import make_fork
+from .vaultkit import make_fork, move
 
 FALLBACK = "stub"
 
 
 def test_a_subject_reads_the_to_of_its_head(store):
-    store.status_change("a", "draft")
-    store.status_change("a", "done")
+    move(store, "a", "draft")
+    move(store, "a", "done")
     reader = RecordStatusReader(store, fallback=FALLBACK)
     assert reader.read_status("a") == "done"
     assert reader.read_status_marked("a") == StatusRead("done", "record")
 
 
 def test_a_subject_with_no_status_change_reads_the_declared_fallback_marked_as_one(store):
-    store.status_change("a", "done")
+    move(store, "a", "done")
     reader = RecordStatusReader(store, fallback=FALLBACK)
     assert reader.read_status("b") == FALLBACK
     got = reader.read_status_marked("b")
@@ -44,7 +44,7 @@ def test_the_fallback_may_depend_on_the_subject(store):
 
 
 def test_a_fork_is_not_answered_silently(store, make_store):
-    store.status_change("a", "draft")
+    move(store, "a", "draft")
     make_fork(make_store, store, "a", "done", "stub")
     reader = RecordStatusReader(store, fallback=FALLBACK)
     with pytest.raises(ForkError) as err:
@@ -57,7 +57,7 @@ def test_a_fork_is_not_answered_silently(store, make_store):
 
 
 def test_a_renamed_subject_reads_through_the_chain(store):
-    store.status_change("old", "done")
+    move(store, "old", "done")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
     reader = RecordStatusReader(store, fallback=FALLBACK)
     assert reader.read_status("new") == "done"
@@ -65,8 +65,8 @@ def test_a_renamed_subject_reads_through_the_chain(store):
 
 
 def test_a_retired_name_reads_its_own_history_and_the_survivor_its_own(store):
-    store.status_change("kept", "draft")
-    store.status_change("absorbed", "done")
+    move(store, "kept", "draft")
+    move(store, "absorbed", "done")
     store.append("Renaming", from_="absorbed", to="kept", how=RETIRES)
     reader = RecordStatusReader(store, fallback=FALLBACK)
     assert reader.read_status("kept") == "draft"
@@ -82,14 +82,14 @@ def test_the_reader_loads_the_records_once_per_read(make_store):
             return super().records()
 
     s = Counting(make_store().directory, actor=lambda: "alice")
-    s.status_change("a", "draft")
+    move(s, "a", "draft")
     Counting.loads = 0
     RecordStatusReader(s, fallback=FALLBACK).read_status("a")
     assert Counting.loads == 1
 
 
 def test_the_state_port_form_is_a_state_port_whose_status_comes_from_the_records(store):
-    store.status_change("a", "done")
+    move(store, "a", "done")
     inner = InMemoryPort(stage="s1", records={"a": ("note", "draft")}, role="reviewer")
     port = RecordsStatePort(RecordStatusReader(store, fallback=FALLBACK), inner)
     assert isinstance(port, StatePort)

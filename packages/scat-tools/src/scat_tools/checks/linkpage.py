@@ -8,6 +8,7 @@ the node must be one the narrative tells: named by a statement, or an end of a r
 from scat_tools import statements
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NARRATIVE, NODE_TYPES, Ctx, page_rule
+from scat_tools.checks.noedges import lock_steps
 from scat_tools.checks.text import is_missing
 from scat_tools.fix import FixOption
 from scat_tools.tbox import LINK_TYPE
@@ -92,11 +93,8 @@ def link_page(ctx: Ctx, page: Page):
             f"point `node` at a node that `{narrative.name}` tells, or record the statement "
             f"that names `{node.name}` in `{narrative.name}` (`scat record-statement`"
             + (
-                f"; `{narrative.name}` is `done` and `record-statement` refuses a `done` narrative, so run "
-                f"{fixes.phrase(fixes.set_status(narrative.name, 'draft'))} first and "
-                f"{fixes.phrase(fixes.set_status(narrative.name, 'done'))} after"
-                if ctx.status_of(narrative) == "done"
-                else ""
+                lock_steps("named", "record_statement", narrative.name, ctx.status_of(narrative))
+                or ""
             )
             + "), then run the check again"
         )

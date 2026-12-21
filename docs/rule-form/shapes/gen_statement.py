@@ -1,4 +1,17 @@
+"""The two SCAT-STATEMENT constraints (WP5e-U2, merged by WP5e-U5), written from the TBox's edge types.
+
+    uv run --frozen --package scat-tools python docs/rule-form/shapes/gen_statement.py          # the scratch shapes
+    uv run --frozen --package scat-tools python docs/rule-form/shapes/gen_statement.py --plain  # as in rules.shacl
+
+`--plain` leaves out the `x:variant` annotation that `docs/rule-form/classify.py` reads; the output is then the text
+between the two marks in `packages/scat-tools/ontology/rules.shacl` (`tests/domain/test_differential.py` compares them).
+"""
+
+import sys
+
 from scat_tools.tbox import TBOX
+
+PLAIN = "--plain" in sys.argv
 
 CLS = {
     "stakeholder": "Stakeholder",
@@ -96,9 +109,10 @@ def branches():
 def shape(name, sev, guard, variants):
     union = " UNION ".join("{ " + body + " }" for body in branches().values())
     v = " , ".join(f'"SCAT-STATEMENT/{i}"' for i in variants)
+    marked = "" if PLAIN else f" x:variant {v} ;"
     return f'''
 :{name} a sh:NodeShape ;
-    conform:rule "SCAT-STATEMENT" ; x:variant {v} ; conform:place "statement" ;
+    conform:rule "SCAT-STATEMENT" ;{marked} conform:place "statement" ;
     sh:severity {sev} ;
     sh:targetClass rec:StatementItem ;
     sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;

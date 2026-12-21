@@ -9,7 +9,7 @@ from scat_tools import statements
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import NODE_TYPES, Ctx, page_rule
 from scat_tools.checks.dangling import classify, derive, fix_of, repairs
-from scat_tools.checks.noedges import account_nodes, record_phrase, through_draft
+from scat_tools.checks.noedges import account_nodes, around_lock, record_phrase
 from scat_tools.checks.rows import (
     End,
     candidates,
@@ -226,7 +226,7 @@ def _notintable(ctx: Ctx, page: Page, rule: str, link):
         [
             FixOption(
                 "advisory",
-                "record the row for it: " + through_draft(page.name, ctx.status_of(page), row),
+                "record the row for it: " + around_lock(page.name, ctx.status_of(page), row),
             ),
             FixOption(
                 "advisory",

@@ -53,18 +53,30 @@ def test_the_script_passes_on_the_document():
     done = run()
     assert done.returncode == 0, done.stderr
     assert done.stderr == ""
-    assert "readers in the map: 70" in done.stdout
+    assert "readers in the map: 74" in done.stdout
     assert "token hits: 206 at the baseline" in done.stdout
 
 
 def test_every_reader_of_the_status_table_has_a_disposition():
     ids = re.findall(r"^\| (SR-\d\d) \|", DOC.read_text(encoding="utf-8"), re.MULTILINE)
-    assert ids == [f"SR-{n:02d}" for n in range(1, 71)]
+    assert ids == [f"SR-{n:02d}" for n in range(1, 75)]
 
 
-def test_the_final_state_is_not_reached_while_a_reader_is_still_to_move():
+def test_the_final_state_is_reached_when_no_place_is_still_to_move():
+    """R-9 and R-10 at the end of the SCAT chain: every law is moved and what remains is listed (WP5c-U6)."""
     done = run("--final")
-    fails(done, "R-9", "still `move`")
+    assert done.returncode == 0, done.stderr
+    assert "move 0," in done.stdout
+
+
+def test_the_final_state_is_not_reached_while_a_reader_is_still_to_move(tmp_path):
+    r = row("SR-09")
+    assert "| moved |" in r
+    fails(
+        run("--final", "--table", str(seeded(tmp_path, r, r.replace("| moved |", "| move |", 1)))),
+        "R-9",
+        "still `move`",
+    )
 
 
 # ---- seeded defects
@@ -81,7 +93,7 @@ def test_a_missing_reader_row_fails(tmp_path):
 
 def test_a_move_with_no_coupling_element_fails(tmp_path):
     r = row("SR-09")
-    assert "CC-7" in r and "| move |" in r
+    assert "CC-7" in r and "| moved |" in r
     fails(
         run("--table", str(seeded(tmp_path, r, r.replace("CC-7", "-", 1)))),
         "SR-09",
@@ -98,19 +110,20 @@ def test_a_kept_reader_with_no_reason_fails(tmp_path):
 
 def test_a_reader_marked_moved_without_a_home_fails(tmp_path):
     r = row("SR-09")
+    assert "| moved |" in r
     cells = r.split(" | ")
     cells[-1] = "- |"
-    moved = " | ".join(cells).replace("| move |", "| moved |", 1)
+    moved = " | ".join(cells)
     fails(run("--table", str(seeded(tmp_path, r, moved))), "SR-09", "new home")
 
 
 def test_a_move_that_leaves_the_hits_where_they_were_fails(tmp_path):
     """Marking a reader moved is true only if its hits left the file: the token counts must fall by exactly it."""
-    r = row("SR-09")
-    assert "| move |" in r
+    r = row("SR-08")
+    assert "| keep |" in r  # the call of `by_status` stays in attribution.py
     cells = r.split(" | ")
     cells[-1] = "the evaluator of `coupling/evaluate.py` |"
-    moved = " | ".join(cells).replace("| move |", "| moved |", 1)
+    moved = " | ".join(cells).replace("| keep |", "| moved |", 1)
     fails(run("--table", str(seeded(tmp_path, r, moved))), "checks/attribution.py", "hits")
 
 
@@ -129,9 +142,9 @@ def test_an_f10_place_with_a_different_disposition_from_its_row_fails(tmp_path):
     r = next(
         ln for ln in DOC.read_text(encoding="utf-8").splitlines() if ln.startswith("| F10-SR-09 |")
     )
-    assert "| move |" in r
+    assert "| moved |" in r
     fails(
-        run("--table", str(seeded(tmp_path, r, r.replace("| move |", "| left |", 1)))), "F10-SR-09"
+        run("--table", str(seeded(tmp_path, r, r.replace("| moved |", "| left |", 1)))), "F10-SR-09"
     )
 
 
@@ -144,7 +157,7 @@ def test_a_missing_f10_place_fails(tmp_path):
 
 def test_a_counts_block_that_differs_fails(tmp_path):
     fails(
-        run("--table", str(seeded(tmp_path, "readers in the map: 70", "readers in the map: 69"))),
+        run("--table", str(seeded(tmp_path, "readers in the map: 74", "readers in the map: 73"))),
         "counts",
     )
 

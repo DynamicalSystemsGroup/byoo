@@ -11,6 +11,7 @@ entry must be a link to a contributor page (SCAT-ATTR-LINK). A vault with no usa
 these rules say nothing until the mode is known. Nothing here is read at any other mode: the three are disjoint.
 """
 
+from scat_tools import coupling
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import Ctx, page_rule
 from scat_tools.checks.dangling import classify
@@ -97,7 +98,9 @@ def attr_missing(ctx: Ctx, page: Page):
     found = entries(page)
     if rule is None or found is None or found:
         return []  # not judged, or the shape (SCAT-FM-SHAPE) is wrong, or a contributor is named
-    done = ctx.status_of(page) == "done"
+    words = coupling.wording(
+        rule, ctx.severity(rule, page.path)
+    )  # the wording of the rung that gives the tier
     slot = "<a contributor page you link>"
     edit = fixes.put_field(
         ctx,
@@ -105,18 +108,17 @@ def attr_missing(ctx: Ctx, page: Page):
         KEY,
         [f"[[{slot}]]"],
         f'{KEY}: ["[[{slot}]]"]',
-        tail=" (author)" if done else " (author) before you set status: done",
+        tail=f" {words.tail}",
         slot=f"[[{slot}]]",
     )
-    later = fixes.run_option(fixes.set_status(page.name), suffix=" if the page is not finished")
-    fix = Fix.choose("slot", [edit, later] if done else [edit])
-    what = (
-        "missing on a page with status: done (the vault's attribution mode is `required`)"
-        if done
-        else "missing (required once the page is done: the vault's attribution mode is `required`)"
+    later = fixes.run_option(
+        fixes.set_status(page.name, coupling.reopened()), suffix=" if the page is not finished"
     )
+    fix = Fix.choose("slot", [edit, later] if words.later else [edit])
     return [
-        ctx.problem(rule, page.path, f"field `{KEY}`", what, fix, pos=ctx.pos(page, KEY), on=KEY)
+        ctx.problem(
+            rule, page.path, f"field `{KEY}`", words.what, fix, pos=ctx.pos(page, KEY), on=KEY
+        )
     ]
 
 

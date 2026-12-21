@@ -82,6 +82,11 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-F2 | release engineer | WP5c-F2 | merged |  | check.sh --full exports BYOO_FULL=1 |
 | WP5c-F3 | Python test engineer | WP5c-F3 | merged |  | ledger order is (at, id) in the contract; fresh review PASS, --full green |
 | WP5e-U6a | Python developer | WP5e-U6a | merged |  | real-loader adapter and differential (gated with BYOO_FULL) |
-| WP5c-U5 | Python developer | WP5c-U5 | active | U4 merged | SCAT adopts the hypothetical status (as_done) |
-| WP5d-U5 | Python developer | WP5d-U5 | active | U4 merged | reconciliation, port, combined read; L3 trigger measurement |
-| WP5e-U5 | Python developer | WP5e-U5 | active | U2 merged | loader facts L7-L12, the eight shapes, 5/8/20-hop and branching chains |
+| WP5c-U5 | Python developer | WP5c-U5 | merged | | SCAT adopts the hypothetical status; review PASS, --full green |
+| WP5d-U5 | Python developer | WP5d-U5 | merged | | reconciliation, port, combined read; L3 trigger measured (does not fire); two reviews, --full green |
+| WP5e-U5 | Python developer | WP5e-U5 | merged | | loader facts L7-L13, the eight shapes proven equal to SCAT; split 23/4/4; review PASS, --full green |
+
+| WP5d-F1 | Python developer | WP5d-F1 | merged | | the store follows carries renamings; carried-away name refused NOT_ADMISSIBLE; review PASS, --full green |
+| WP5c-U6 | Python developer | WP5c-U6 | active | rebasing onto dev (docs/domain-rules.md conflict) | F10 fix texts and three status literals are pairing data; review PASS |
+| WP5d-U6 | Python developer | WP5d-U6 | active | review and --full gate running | records command, init marker, reference doc |
+| WP5e-U6b | test engineer | WP5e-U6b | active | | adapter states L7-L13, replay of all 31, test_loader_facts |

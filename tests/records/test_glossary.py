@@ -37,3 +37,17 @@ def test_each_records_term_has_a_sense():
     for term in TERMS:
         sense = sense_of(text, term)
         assert sense, f"{term!r} has no sense in glossary.yaml"
+
+
+def test_the_store_entry_names_the_directory_and_the_marker_not_one_file():
+    """WP5d-F2: the store is a directory of per-record Turtle files plus an empty-store marker (L3, R-8).
+
+    The words are asserted, not imported: the marker's name lives with the command layer (`.byoo-store`,
+    `docs/records-store.md`), and the entry must change if either layout fact does.
+    """
+    sense = sense_of(GLOSSARY.read_text(encoding="utf-8"), "store")
+    assert sense
+    assert ".byoo/records/" in sense, "the entry must name the directory of a vault's store"
+    assert ".byoo-store" in sense, "the entry must name the empty-store marker file"
+    assert "per-record" in sense and "Turtle" in sense
+    assert "Turtle file that holds" not in sense, "the store is no longer one file"
