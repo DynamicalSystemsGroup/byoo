@@ -112,3 +112,5 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
 | WP5f-U2 | Python developer | WP5f-U2 | review | review PASS; gate running | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only) |
 | WP5f-C1 | technical writer | WP5f-C1 | merged | | contract wording: malformed locality refused at registry load; DC-16 by kind and id |
+| WP5f-U3 | Python developer | WP5f-U3 | active | | the step: trial, land, trajectory; DC-16; R-5 trajectory tests green; also kills the U2 surviving mutant |
+| WP5f-C2 | technical writer | WP5f-C2 | active | | RR-25 wording names an attachment requirement (ACE F2) |
