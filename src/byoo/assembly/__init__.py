@@ -100,9 +100,13 @@ class Outcome:
 
     def __str__(self) -> str:
         recorded = [
-            f"exception recorded: {e.kind} ({e.reason}); "
-            + (f"used by {', '.join(e.used_by)}" if e.used_by else "used by no constraint")
+            line
             for e in self.exceptions
+            for line in (
+                f"exception recorded: {e.kind} ({e.reason}); "
+                + (f"used by {', '.join(e.used_by)}" if e.used_by else "used by no constraint"),
+                *(f"  {rule}: {why}" for rule, why in e.rule_reasons),
+            )
         ]
         return "\n".join([*(str(r) for r in self.reasons), *recorded, self.note])
 
