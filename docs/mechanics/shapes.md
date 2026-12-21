@@ -65,7 +65,7 @@ shape's declaration (WP5f default 2).
 
 The shapes were written before the API they use. Every call to it is in one file, `shapes/_api.py`, whose
 module docstring lists each name it assumes (`Attachment`; the new `Action` fields `writes`, `attachments`,
-`plan_mode`, `plan_default`; `byoo.step` with `InMemoryTrialPort`, `Step`, `Request`, `trial`, `land`,
+`supports_trial`, `trial_default`; `byoo.step` with `InMemoryTrialPort`, `Step`, `Request`, `trial`, `land`,
 `trajectory`, `process_records`; the attachment refusal kind). The authors of U2 and U3 adjust that file
 and nothing else.
 
