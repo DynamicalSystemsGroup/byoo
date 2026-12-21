@@ -9,6 +9,8 @@ happen, and a failed append leaves a page the reconciliation flags."""
 
 from __future__ import annotations
 
+import shlex
+
 import pytest
 from adoptkit import ACTOR, START, adopted, document, page_at, status_of, store_bytes, tree
 from scat_tools import records
@@ -141,7 +143,8 @@ def test_a_first_record_of_a_page_above_the_initial_status_says_what_had_no_reco
         assert set_status("later", "stub", root=examples).ok
     newest = RecordStore(records.store_path(examples), records.declaration()).records()[-1]
     assert (newest["subject"], newest["to"]) == ("later", "stub")
-    assert "from" not in newest.fields and "draft" in newest["note"]
+    assert "from" not in newest.fields  # a first record has none
+    assert newest["note"] == "the page was at draft before this change, which had no record"
     assert records.reconcile(examples) == ()
 
 
@@ -210,3 +213,21 @@ def test_a_store_that_was_altered_stops_the_record_and_is_reported(examples, tic
     with records.use(clock=ticker):
         result = set_status(name, "draft", root=examples)
     assert not result.ok and result.changed and "store" in str(result).lower()
+
+
+def test_the_fix_command_of_a_refused_append_makes_the_vault_clean(examples, ticker):
+    """A hand edit before the change: the refusal names the exact command, and running it clears the finding."""
+    adopted(examples, ticker)
+    name = page_at(examples, "done", "concern")
+    page = next(examples.rglob(f"{name}.md"))
+    page.write_text(page.read_text().replace("status: done", "status: draft"), encoding="utf-8")
+    with records.use(clock=ticker):
+        result = set_status(name, "stub", root=examples)
+    (refusal,) = result.refused
+    assert records.reconcile(examples) != ()
+    command = refusal.fix.rsplit("`", 2)[1]
+    words = shlex.split(command)
+    assert words[:3] == ["python", "-m", "scat_tools.records"] and words[3] == "status-change"
+    assert "--from" in words and words[words.index("--from") + 1] == "done"  # the head's `to`
+    assert records.main(words[3:]) == 0
+    assert records.reconcile(examples) == ()
