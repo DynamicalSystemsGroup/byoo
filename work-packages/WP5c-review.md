@@ -4,15 +4,15 @@
 |---|---|
 | **Scope of work** | `work-packages/WP5c-scope-of-work.md` (R-1 to R-30, G1 to G9, D-1 to D-9) |
 | **Scope approval** | Recorded in `work-packages/WP5c-decisions.md`: "Scope approval (ACE, under the mandate)", Sun 20 Dec 2026, 16:15, with OD1 to OD5 decided as recommended. |
-| **Work reviewed** | `dev` at `fe6e4d11` (the merge of WP5c-U10, the last unit), against the pre-package commit `770df442` (the commit the build map and the golden captures were taken at). This branch (`WP5c-U11`) equals `dev` apart from this file and one appended block in `glossary.yaml`. |
+| **Work reviewed** | `dev` at `1b93cb14` (the merge of WP5c-U15; before it WP5c-U14 `15490688` and WP5c-F4 `7f5434fb`, and WP5e-F1 `709f51db`), against the pre-package commit `770df442` (the commit the build map and the golden captures were taken at). This branch (`WP5c-U11`) is `dev` at `1b93cb14` merged in (merge commit `4f1c0f61`) plus this file and one appended block in `glossary.yaml`. An earlier version of this file was written at `fe6e4d11`; every row below that changed since was rerun on the merged tree. |
 | **Written by** | The technical writer of unit WP5c-U11. Every command below was run by the writer in the worktree `byoo-wt/WP5c-U11` on Mon 21 Dec 2026, from about 01:18 to 02:00 New York (the machine clock), with `BYOO_FULL` unset except where a line says otherwise. Dot-progress rows of pytest are omitted; everything else is as printed. Nothing was repaired while writing. |
 | **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it; see R-23). The fresh reviewer of U11 and the ACE's independent verification come after this file. |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5c-decisions.md`. This file does not accept the work. |
-| **Placeholders for the PM** | Two, marked `<!-- PM: ... -->`: the final `--full` result (R-23) and the WP5e-F1 result (the bridge, in "R-26"). Both are empty on purpose. |
+| **Placeholders for the PM** | One, marked `<!-- PM: paste final --full result -->` (R-23). It is empty on purpose. (The WP5e-F1 result is filled below from the merge `709f51db` and the decisions row.) |
 
 ## Summary
 
-30 requirements: **22 met, 7 met with a note, 1 not met.** The one not met is **R-25**: the test it names, `tests/coupling/test_trace.py`, does not exist and no commit on any branch ever held it (output below). The glossary half of R-25 is done in this unit. The seven with a note are R-9, R-10, R-23, R-27, R-28, R-29 and R-30; each note says what it is. Nothing in this table was softened to read better: where a command's own wording differs from what exists (R-1, R-14), the difference is stated at the row.
+30 requirements: **22 met, 8 met with a note, 0 not met.** In the first version of this file R-25 was not met (the test it names did not exist); WP5c-U14 wrote it and it is re-judged below as met with a note. The eight with a note are R-9, R-10, R-23, R-25, R-27, R-28, R-29 and R-30; each note says what it is. Nothing in this table was softened to read better: where a command's own wording differs from what exists (R-1, R-14), the difference is stated at the row.
 
 ## Verdict table
 
@@ -26,7 +26,7 @@
 | R-6 | met | `test_hypothetical.py` 4 passed |
 | R-7 | met | `test_scat_oracle.py` 65 passed against the goldens of U0; SCAT `tests/checks`, tbox tests 575 passed; one SCAT test changed (listed) |
 | R-8 | met | `-k as_done` 1 passed; SCAT done tests 26 passed unchanged |
-| R-9 | met with note | `coupling-build.py --final` rc 0; no status literal compared in `checks/`; a remainder is listed (R-26) |
+| R-9 | met with note | `coupling-build.py --final` rc 0; no status literal compared anywhere in `scat_tools/**/*.py` (WP5c-F4 moved the last ones); status names in SCAT's own help and gloss text are left, listed (R-26) |
 | R-10 | met with note | nine places moved, 31 fix-text tests passed; O-26 and O-31 stay with reasons the U6 reviewer judged weaker than the row's wording: for the ACE |
 | R-11 | met | `test_aggregate.py` 8 passed; SCAT `test_graph.py` 134 passed |
 | R-12 | met | `test_tierset.py` 10 passed |
@@ -40,13 +40,13 @@
 | R-20 | met | `test_scat_pairing.py`, `test_worked_examples.py` 84 passed |
 | R-21 | met | `tests/pairings -k test_pairing` 12 passed |
 | R-22 | met | `test_independence.py` 4 passed; `tests/process -k independence` 2 passed |
-| R-23 | met with note | `check.sh` (fast) rc 0 pasted; the `--full` half is the PM's and is pending: two placeholders; baseline count verified by collection (5774) |
+| R-23 | met with note | `check.sh` (fast) rc 0 pasted; the `--full` half is the PM's and is pending: one placeholder; baseline count verified by collection (5775) |
 | R-24 | met | status-reader table tests 29 passed; `docs/domain-rules.py` and `coupling-build.py` rc 0; token hits 206 to 113, moved 93 |
-| R-25 | **not met** | `tests/coupling/test_trace.py` does not exist (WP5c-U14 in flight; the ACE re-judges R-25 after it merges, 01:43 row); glossary block appended (this unit) |
+| R-25 | met with note | `tests/coupling/test_trace.py` now exists (WP5c-U14, `15490688`): 7 passed; the 23 ids that were unnamed each have a naming test, and 11 mutants of the base that I ran each turn a named test red; the module check is "at least one id" per module; CC-7(c) is WP5f's; glossary block appended (this unit) |
 | R-26 | met | the list is in "R-26" below; none built silently; judgements left to the ACE |
 | R-27 | met with note | every file read against the tables; the out-of-table edits are listed in two tables (nine rows, 14 paths, then six rows below) with their authority or the lack of one |
-| R-28 | met with note | no-coupling checks 9 passed, seeded cross reads 8 passed; the probe covers two planted reads only (U12 follow-ups F1 to F5, below) |
-| R-29 | met with note | static checks 15 passed; the scan misses attribute access and non-literal imports (F2) |
+| R-28 | met with note | no-coupling checks 12 passed, seeded cross reads 32 passed; the probe plants reads in eight places on both pairs (WP5c-U15); the note is what a probe cannot see |
+| R-29 | met with note | static checks 123 passed; the scan now reads attribute chains, star imports and non-constant imports; its Known limits are listed (WP5c-U15) |
 | R-30 | met with note | 23 passed and 3 skipped in the fast tier; with `BYOO_FULL=1` 26 passed (the SCAT clause runs) |
 
 | Goal | Verdict | Rests on |
@@ -84,9 +84,13 @@ Merge commits are those of `git log --merges --grep=WP5c` and, for units merged 
 | U5 | Python developer | `f6ec253c` (21:13) | board: review PASS, `--full` green; SR-23 moved here (process notes, c) |
 | U6 | Python developer | `8958f406` (23:20) | board: review PASS (the board row still reads "active, rebasing"; the merge is on `dev`); follow-ups m1 to m4 (process notes, d) |
 | U10 | Python developer, test engineer | `fe6e4d11` (Mon 21 Dec 01:13) | fresh review found the filter-and-relax defect; ACE call option A; reconciled 20 + 11; a merged-tree gate failure on the residue scan, fixed (process notes, a and b) |
+| U14 | test engineer | `15490688` (Mon 21 Dec 03:15, committer clock) | the R-25 trace test and element names; ACE re-judges R-25 after it merges (01:43 row); re-judged here: met with a note (R-25). The review verdict is not in the repository (the board row, stale, says "review PASS with fixes, narrow check running") |
+| F4 | Python developer | `7f5434fb` (03:43) | the remaining literal status reads in SCAT follow the process instance; widened by the ACE at 02:16 and 02:32; output byte-identical per the merge message (R-9) |
+| U15 | test engineer | `1b93cb14` (03:46) | the stronger no-coupling probe and static scan (U12 F1, F2, F5; 01:44 row); R-28, R-29 |
+| WP5e-F1 | (WP5e) | `709f51db` (02:17) | the 11 bridged rules judged against DC-10 (0 map); declared exceptions stand (R-26) |
 | U11 | technical writer | this file | pending the fresh reviewer |
 
-Units merged by WP5c on `dev`: U0 to U10, U12, U13, F1 to F3, U9b (the set the brief names). The decisions file has the PM's and the ACE's calls by time; this file quotes none of them beyond what a row needs.
+Units merged by WP5c on `dev`: U0 to U10, U12 to U15, F1 to F4, U9b. WP5e-F1 is WP5e's and is listed because the bridge result in R-26 comes from it. The decisions file has the PM's and the ACE's calls by time; this file quotes none of them beyond what a row needs.
 
 ## Requirements
 
@@ -203,17 +207,28 @@ $ grep -n "requiredFrom" packages/scat-tools/ontology/scat.ttl          (no hit,
 $ grep -n "status_" packages/scat-tools/src/scat_tools/checks/rules.ini   (no hit, rc=1)
 $ grep -n '"done"' packages/scat-tools/src/scat_tools/tbox.py           (no hit, rc=1)
 $ cd packages/scat-tools/src/scat_tools && grep -rnE '(==|!=) *["'"'"'](stub|draft|done)["'"'"']' --include='*.py' .
-statements.py:477:    if page.fields.get("status") == "done":
-statements.py:548:    if page.fields.get("status") == "done":
-draw.py:104:    return node["name"] if not status or status == "done" else f"{node['name']} ({status})"
-ops/where_used.py:125:    done = [p.name for p in out if p.type == NARRATIVE and p.status == "done"]
-process/readers.py:22:    done = sum(r.status == "done" for r in narratives)
+(no output; rc 1 in the shell: no hit)
 $ (the same with the operands in the other order: '"done" ==' and the like)       0 hits
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/coupling/test_f4_status_reads.py
+19 passed in 0.56s
+$ uv run --frozen --all-packages python docs/coupling-build.py --final
+readers in the map: 74 (move 0, moved 37, keep 29, left 0, process 8)
+other-hit rows: 39 (move 0, moved 15, keep 19, left 2, process 3)
+F10 places: 9 (move 0, moved 9, keep 0, left 0, process 0)
+token hits: 206 at the baseline, moved 93, expected now 113
+ok
+rc=0
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/test_no_status_literal.py tests/domain/test_status_readers.py tests/domain/test_domain_rules_docs.py tests/coupling/test_coupling_build_docs.py
+49 passed in 143.56s (0:02:23)
+$ cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p no:cacheprovider -rs tests/ops tests/checks tests/test_statements.py tests/machine/test_fix_builders.py tests/views/test_draw_kinds.py tests/views/test_draw_trace.py tests/views/test_draw_query.py tests/views/test_draw_layout.py tests/views/test_draw_cli.py tests/views/test_draw_hidden.py
+966 passed in 169.20s (0:02:49)
 ```
+
+At the first version of this file the same grep printed five hits (`statements.py:477` and `:548`, `draw.py:104`, `ops/where_used.py:125`, `process/readers.py:22`); it now prints none. WP5c-F4 (merge `7f5434fb`, on `dev`) moved them. The ACE's rows authorise the sites: 01:43 (`process/readers.py:22`, `ops/statement.py:48-49`, `ops/where_used.py:125`, the two unused `draft` defaults), 02:16 (`statements.py:477`, `:548`, `draw.py:104`, edits outside the build map) and 02:32 (`ops/merge.py`, `ops/rename.py`, `ops/stub.py`, found by the author's wider grep, and the two fix-builder defaults kept as `None` and resolved from `coupling.reopened()`). `git diff --name-only 7f5434fb^1 7f5434fb` lists what F4 changed: SCAT's `checks/fixes.py`, `checks/text.py`, `draw.py`, `ops/merge.py`, `ops/rename.py`, `ops/statement.py`, `ops/stub.py`, `ops/where_used.py`, `process/readers.py` and `statements.py`; `docs/coupling-build.md` (rows O-20 and O-30 only follow the moved lines, `fixes.py` 23,25 to 26,28 and `text.py` 84,101 to 85,103, as "the `stub` operation: keep"; item 5 of the build map's text also changed) and `docs/domain-rules.md`; and the new `tests/coupling/test_f4_status_reads.py` (19 passed above). F4's merge message says the output is byte for byte what it was (a 4513-record differential, 0 differences). I did not rerun that differential and the figure is not in the repository (`grep -rn 4513` over the tree finds nothing), so it is the reviewer's, as quoted. What I ran is the SCAT tests that read that output (966 passed above) and the goldens (R-8).
 
 The scope of this grep was **widened**: my first run covered only `checks/`, `ops/`, `mcp_server/`, `process/`, `coupling.py`, `tbox.py` and `graph.py` and missed `statements.py` and `draw.py` (found by the fresh review of this file). The command above covers every `.py` file under `packages/scat-tools/src/scat_tools/`. The build map (`docs/coupling-build.md`) has no row for `statements.py` or `draw.py`: `docs/domain-rules.py` scans only the domain files, so neither is a reader there.
 
-MET WITH NOTE. In `checks/` no module compares a status to a name. The remainder is: the two rows `left` in the build map (O-26, O-31); the five comparisons above (none in `checks/`; `ops/`, `process/`, `statements.py` and `draw.py` are not scanned by `docs/domain-rules.py`; `packages/scat-tools/src/scat_tools/process/readers.py:22` is SCAT's file, not the base's, and the `packages/scat-tools/src/scat_tools/process/readers.py` and `ops/where_used.py` comparisons go to WP5c-F4, `WP5c-decisions.md` 01:43 row (on `dev`); the `statements.py` and `draw.py` comparisons are found late and to be added to F4); and the prose in `ops/statement.py` and `statements.py`. All are in the R-26 list for the ACE.
+MET WITH NOTE. No `.py` file under `scat_tools/` compares a status to a name (the command above is the whole of that claim; the limit is the pattern: it finds a comparison written with `==` or `!=` against a quoted `stub`, `draft` or `done`, not a status held in a set, a dict key or a `startswith`). The note: the two rows `left` in the build map (O-26, O-31), and status words that remain in SCAT's own text, not as comparisons: `ops/status.py:207` (the invalid-status gloss "stub: a name, perhaps some metadata; draft: ..."), the help text of `cli.py` (lines 119, 123, 150, 171, 185, 204), and `packages/scat-tools/src/scat_tools/process/readers.py:14` (the `NARRATIVES_DONE` key text, "every narrative is done and the whole-vault check has no errors"). The ACE's call on F4 (02:16 row) is that these are left, with no follow-up. All are in the R-26 list.
 
 `tests/domain/test_no_status_literal.py` is not "unchanged in force": `f7d7a36f` (U4) strengthened its registry assertion. It used to assert that `from_status` is stored (opaque) and never compared; it now asserts that `from_status` is absent from the registry source (`"from_status" not in src`: the registry stores no status at all, OD1(a)) and that no status-named identifier is compared with `<`, `>`, `<=`, `>=`, `==` or `!=` (`git diff 770df442 HEAD -- tests/domain/test_no_status_literal.py`).
 
@@ -363,28 +378,28 @@ The file is `tests/pairings/test_lab_pairing.py`; it includes `test_pairing_no_f
 
 ```
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/coupling/test_independence.py
-4 passed in 0.20s
+4 passed in 0.21s
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/process -k independence
-2 passed, 169 deselected in 0.84s
+2 passed, 169 deselected in 1.19s
 ```
 
 MET.
 
 ### R-23: SCAT's behaviour is preserved at every unit's merge and at the end
 
-**`scripts/check.sh` (fast), run by the writer on this branch** (the tree equals `dev` at `fe6e4d11` apart from this unit's two files; run twice, the second time on the commit that holds both files, Mon 21 Dec 01:38 to 01:41; the output below is the second run, and the first gave the same counts of passed and skipped, with 295 files formatted and 4:18 wall):
+**`scripts/check.sh` (fast), run by the writer on this branch** after merging `dev` at `1b93cb14` into it (Mon 21 Dec 04:00 to 04:04, before this file's last edits; this file and `glossary.yaml` are the only files that differ from the merged tree). `BYOO_FULL` was unset. The first version of this file recorded the same command on the earlier tree: `1407 passed, 80 skipped`, 296 files formatted.
 
 ```
 $ ./scripts/check.sh
 ==> tests
-collected 1487 items
-================= 1407 passed, 80 skipped in 164.29s (0:02:44) =================
+collected 1766 items
+================= 1686 passed, 80 skipped in 259.43s (0:04:19) =================
 ==> lint
 All checks passed!
 ==> format
-296 files already formatted
+311 files already formatted
 ==> lock
-Resolved 76 packages in 19ms
+Resolved 76 packages in 9ms
 ==> attribution
 ==> contracts (docs/contracts/check.py)
 ok   ... (the 13 lines shown under R-19)
@@ -392,7 +407,7 @@ ok   ... (the 13 lines shown under R-19)
 vocabulary: no SCAT or ANT word in .../src/byoo (77 terms)
 imports: none forbidden in .../src/byoo
 check passed
-./scripts/check.sh  214.98s user 135.69s system 206% cpu 2:49.76 total
+real 4m29.796s
 EXIT 0
 ```
 
@@ -406,10 +421,10 @@ What the writer verified without `--full`:
 
 ```
 $ (cd packages/scat-tools && uv run --frozen --package scat-tools pytest --collect-only -q -p no:cacheprovider | tail -1)
-5774 tests collected in 3.37s
+5775 tests collected in 3.20s
 ```
 
-5774 equals `Total:` of `baselines/scat-tools.md` (5748 passed plus 26 skipped). No SCAT test is deleted or turned into a skip:
+5775 equals `Total:` of `baselines/scat-tools.md` (5749 passed plus 26 skipped; see the baseline note for which files added the cases). No SCAT test is deleted or turned into a skip:
 
 ```
 $ git diff --diff-filter=D --name-only 770df442 HEAD -- packages/scat-tools/tests          (no output)
@@ -429,13 +444,13 @@ $ git diff --stat 770df442 HEAD -- packages/scat-tools/tests
 | `tests/domain/test_registry.py`, `test_malformed.py`, `test_no_status_literal.py` | `f7d7a36f` (U4) | the base registry parses no status behaviour (OD1(a)); the tests of that parse follow it |
 | `tests/domain/test_second_rules.py` | `f7d7a36f` (U4); `0048374e` (U7) | U4: as above. U7: the deliberately checker-less kind moves from `completeness-connectivity` (now built) to `edge-ends` (still unbuilt); same assertion (decisions, 17:13) |
 
-The root tests above are WP5b's, not SCAT's; no `packages/scat-tools/tests` file other than the first changed. MET WITH NOTE: the fast command passes and is pasted; the end-of-package `--full` output is pending (the placeholder); the unit-level gate results are cited, not rerun.
+The root tests above are WP5b's, not SCAT's; no `packages/scat-tools/tests` file other than the first changed. MET WITH NOTE: the fast command passes and is pasted; the end-of-package `--full` output is pending (the placeholder); the unit-level gate results are cited, not rerun. The `--full` gates recorded for U14, F4 and U15 are the PM's to cite; I did not look for them.
 
 ### R-24: the status-reader table stays true
 
 ```
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/domain/test_domain_rules_docs.py tests/domain/test_status_readers.py
-29 passed in 1.25s
+29 passed in 4.38s
 $ uv run --frozen --all-packages python docs/coupling-build.py      (counts under R-9, ok, rc=0)
 $ uv run --frozen --all-packages python docs/domain-rules.py
 ...
@@ -455,29 +470,47 @@ Before WP5c: 66 reader places, 206 token hits, 25 files with a hit (WP5b R-13). 
 
 ### R-25: traceability
 
-```
-$ uv run --frozen --all-packages pytest tests/coupling/test_trace.py
-ERROR: file or directory not found: tests/coupling/test_trace.py
-no tests ran in 0.00s
-rc=4
-$ git log --all --oneline -- tests/coupling/test_trace.py | wc -l
-0
-```
-
-**NOT MET.** WP5c-U14 is in flight to write it (`WP5c-decisions.md` 01:43 row, on `dev`); the status here is as of this tree and is re-judged after U14 merges. The test the row names was never written, by any unit, on any branch. The U11 row in the unit split does not list it either (U11's files are `work-packages/WP5c-*` and `glossary.yaml`), so it fell between units. The writer may not write tests; it is for the PM and the ACE to assign.
-
-What can be said without the test, from a scratch script (not committed, not the R-25 test): over the function names and docstrings of the WP5c test directories (`tests/{coupling,tiers,assembly,pairings,factors}` and `tests/domain/test_completeness*.py`, 363 test functions) against the 73 element ids of the row (CC-1 to CC-10, PC-19, PC-28, PC-29, DC-11, AX-7 to AX-20, RR-26 to RR-28, RR-29 to RR-70 except RR-23), read the WP5a way (`tests/process/test_trace.py`: a function name or docstring names the id, hyphen optional):
+WP5c-U14 wrote the test and merged it (`15490688`, on `dev`; ACE row 01:43: R-25 was not met, "re-judged after U14 merges"). The first version of this file recorded `tests/coupling/test_trace.py` as absent (rc 4, no commit on any branch). On the merged tree:
 
 ```
-not named by any test function name or docstring: CC-2 CC-3 CC-4 CC-5 CC-7 CC-8 PC-19 PC-28 PC-29 AX-7 to AX-20 (23 ids)
-RR ids not named by a function name: none (all RR-26 to RR-70 are named by a test function name)
-counting module docstrings and ranges ("AX-8 to AX-14"): all of them except PC-28
-PC-28: named in `src/byoo/tiers/tierset.py` and in no test
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/coupling/test_trace.py
+7 passed in 0.81s
 ```
 
-So every assembly reason is traced as the row asks; the coupling, process and AX elements are named only in module docstrings or ranges, and PC-28 in no test file at all. Whether a module docstring counts as "a test marker" is the test's author's choice; the row's "fails on a missing id" cannot be shown without the test.
+What the seven tests do (read from `tests/coupling/test_trace.py`): the list of elements is read from the scope's R-25 row (73 ids: CC-1 to CC-10, PC-19, PC-28, PC-29, DC-11, AX-7 to AX-20, RR-26 to RR-70 except RR-23; I printed `len(elements())` and got 73); every id must be named by a test function name or docstring; every RR id by a test function name; a self-check shows a missing id is seen (`CC-99`, `RR-99`, and the boundary cases `CC-3` against `test_cc30_x`, `PC-28` against `SPC-28`); every module in a list of 20 `src/byoo/` modules (`coupling/`, `tiers/`, `assembly/`, `domain/completeness.py`) must name at least one element id in its docstring; the ids in those docstrings must exist in `docs/contracts`; and the modules of the scope's U2 row (`declaration`, `evaluate`, `validate`, `hypothetical`) together must name every id of that row (CC-1 to CC-5, CC-7 to CC-9), id by id.
 
-The glossary half of R-25 is done in this unit (below, "Glossary"). The module-docstring half, read by a second scratch script over the 18 modules of `src/byoo/{coupling,tiers,assembly}/` and `domain/completeness.py`: 15 name element ids in their docstring (for example `tiers/tierset.py` PC-28, `tiers/waiver.py` PC-29 and CC-10, `domain/completeness.py` DC-11, RR-45, RR-46, `assembly/pair.py` 14 ids); three name none, `coupling/__init__.py`, `tiers/ledger.py` and `tiers/memory.py`; `assembly/__init__.py` names CC-1 only. That also falls short of the row's "each new module states in its docstring the elements it holds".
+**Judgement: MET WITH NOTE.** The test exists, passes, reads its list from the scope and fails when an id is not named. The note, in the test's own terms:
+
+1. The module check is "at least one id", not each id of the scope row. Only the U2 group is checked id by id (the scope's only row that lists ids against modules). A module could name one id and hold ten. The test is therefore a traceability floor, not proof that each element is where its module's docstring says.
+2. A test "names" an id when its function name or docstring contains it. That is a marker, not a proof that the test exercises the element; what shows it does is the mutant run below, and I ran it for a sample of the 23 ids only (11 mutants), not every id.
+3. CC-7(c) is not covered here: it is WP5f's (stated in the PM's brief for this update; I did not find it in a decisions row). The id CC-7 is named (`test_compose.py::test_table`, `test_hypothetical.py::...`), so the trace passes for the id, not for clause (c).
+4. SCAT's `coupling.py` and `pairing.py` are in the module list (as the PM's brief for this update says). SCAT's `tiers.py` is not: it is an unrelated knowledge-graph module that shares a name with `byoo.tiers`.
+
+The 23 ids that the first version found unnamed (CC-2, CC-3, CC-4, CC-5, CC-7, CC-8, PC-19, PC-28, PC-29, AX-7 to AX-20) are now each named in a test docstring (U14's merge changes 13 existing test files and 5 source files besides the new `test_trace.py`; the PM's brief says "10 test files", the merge diff lists 13; R-27 below: docstrings only). I read the names out of the tree with a scratch script (`ast`, docstring and function name, hyphen optional) and then reproduced mutants myself. The test of the id is the one the mutant turns red:
+
+| id | mutant (a one-line edit, in a scratch worktree of this branch, then undone) | test that went red | before / after |
+|---|---|---|---|
+| CC-3 (threshold), CC-8(c) | `coupling/evaluate.py`: `if rank < sset.rank(th.threshold):` to `<=` | `tests/coupling/test_threshold.py::test_middle_threshold_on_four_statuses` | 14 passed / 1 failed (run with `test_compose.py`) |
+| CC-4 (ladder, the highest rung covered), CC-8(a) | `coupling/evaluate.py`: `rung = max(covering, ...)` to `min` | `tests/coupling/test_compose.py::test_table[partial ladder]` | 10 passed / 1 failed, 2 passed |
+| CC-5, PC-19 (a substituted status changes one record only) | `coupling/evaluate.py`: `if as_if is not None and as_if[0] == f.record:` to `if as_if is not None:` | `tests/coupling/test_hypothetical.py::test_state_is_unchanged_and_threshold_and_ladder_are_reached` | 4 passed / 1 failed |
+| CC-5, PC-19 (a status outside the set is refused) | `coupling/evaluate.py`: both `raise HypotheticalRefused` guards (`_admit` and the grade) made `if False:` | `tests/coupling/test_hypothetical.py::test_status_not_in_the_set_is_refused_with_a_reason` | 4 passed / 1 failed, 3 passed |
+| AX-7, PC-28 | `assembly/tiers.py`: `if t.waivable is True and t.name not in ruled:` to `if False:` (RR-26) | `tests/assembly/test_tiers_half.py::test_rr26_bi27_waivable_tier_without_waiver_rule` | 10 passed / 1 failed, 2 passed |
+| PC-29 | `tiers/waiver.py`: `if not tier.waivable:` to `if False:` | `tests/tiers/test_waiver.py::test_a_waiver_against_a_non_waivable_tier_is_refused_not_waivable` | 24 passed / 1 failed, 8 passed |
+| AX-14 | `assembly/domain.py`: `if t.initial_status is not None:` to `if False:` (RR-47) | `tests/assembly/test_check2.py::test_rr47_bi48_domain_declares_a_status` | 27 passed / 1 failed, 20 passed |
+| AX-8 | `assembly/domain.py`: `if t.key in seen:` to `if False:` (RR-29) | `tests/assembly/test_check2.py::test_rr29_bi30_repeated_type_key` | 1 passed / 1 failed |
+| AX-15 | `assembly/pair.py`: `if t not in domain_types:` to `if False:` (RR-48) | `tests/assembly/test_check3.py::test_rr48_bi50_status_bearing_type_the_domain_lacks` | 1 passed / 1 failed |
+| AX-16 | `assembly/pair.py`: `if a.effect == Effect.RECORD and a.name not in pair.operations:` to `if False:` (RR-50) | `tests/assembly/test_check3.py::test_rr50_bi52_action_without_an_operation` | 1 passed / 1 failed |
+| AX-19 | `coupling/validate.py`: `if c.id in seen:` to `if False:` (RR-56) | `tests/assembly/test_check3.py::test_rr56_bi58_two_couplings_with_one_id` | 1 passed / 1 failed |
+
+Eleven mutants, each turned the named test red, and each unmutated run was green (the "before" column). The ids this covers from the 23: CC-3, CC-4, CC-5, CC-8, PC-19, PC-28, PC-29, AX-7, AX-8, AX-14, AX-15, AX-16, AX-19. The other ten of the 23 (CC-2, CC-7, AX-9 to AX-13, AX-17, AX-18, AX-20) I did not mutate; each is named in a test docstring. I could not obtain the reviewer's matrix of per-id mutants (U14's merge message says only "element names on the tests that exercise them, per-id mutant checks"), so for them this file asserts naming, not that a mutant of the element's code is caught.
+
+One finding that is not a failure but is a weakness: the refusal of a substituted status outside the set (CC-5, PC-19) is written at two places in `evaluate.py` (`_admit` at line 75 and the grade at line 104). Removing either one alone left `test_hypothetical.py` green (4 passed each); only removing both turned `test_status_not_in_the_set_is_refused_with_a_reason` red. So the test does not tell the two guards apart; one is redundant for what the tests ask. I did not change code.
+
+The mutants were run from `scratchpad/u11/mut.py` and a scratch `git worktree` (removed afterwards; `git worktree list` shows none left, `git status` of this branch is clean of source changes).
+
+The module-docstring half, on the merged tree (read by `tests/coupling/test_trace.py::test_trace_each_new_module_states_its_elements`, in the 7 passed above): every one of the 20 listed modules now names an id. The first version found `coupling/__init__.py`, `tiers/ledger.py` and `tiers/memory.py` naming none; the U14 merge touched those files (docstring-only: the R-27 check below compares the syntax trees of all 18 modified Python files with docstrings removed and finds no other difference).
+
+The glossary half of R-25 is done in this unit (below, "Glossary").
 
 ### R-26: needs found outside these goals
 
@@ -485,7 +518,7 @@ See "R-26: the list" below. MET.
 
 ### R-27: the blast radius holds
 
-Method: `git log --no-merges --name-only 770df442..HEAD --grep='^WP5c'` gives 108 distinct paths touched by WP5c commits (file kept in the scratch directory, not committed). Every path was read against the tables of the scope.
+Method: `git log --no-merges --name-only 770df442..HEAD --grep='^WP5c'` gave 108 distinct paths touched by WP5c commits at the first version of this file; on the merged tree (U14, F4 and U15 added) it gives 123 (the file is `scratchpad/u11/paths-r27.txt`, not committed). The 15 new paths are read below. Every path was read against the tables of the scope.
 
 **In the owned set:** `src/byoo/{coupling,tiers,assembly}/**`; `tests/{coupling,tiers,assembly,pairings,factors}/**`; `tests/domain/test_completeness*.py`, `scat_completeness_differential.py`; `docs/coupling-build.{md,py}`; `packages/scat-tools/src/scat_tools/{coupling.py,coupling.ini,pairing.py}`; `work-packages/WP5c-*`.
 
@@ -515,42 +548,73 @@ The first table has nine rows and 14 paths. The scope's tables also do not cover
 | `packages/scat-tools/ontology/scat.ttl`, two hunks that are not `requiredFrom` lines: the header comment (lines 12 to 14) and the `skos:definition` of `scat:requiredField` (about line 299) | U4 | the scope allows "the `scat:requiredFrom` annotations and its property declaration only". The second is `scat.ttl:302`, which the ACE required U4 to rewrite at the U0 handover (17:09 row) so that R-9 holds; the first rewords the header comment that described `requiredFrom` |
 | `packages/scat-tools/src/scat_tools/tbox.py`, the import hunk at line 19 (`from scat_tools import coupling as _coupling`) | U4 | outside lines 204 to 217 (the `required_from` default); the import is what the changed lines at 204 to 217 need |
 
+**Added by WP5c-U14, WP5c-F4 and WP5c-U15 (merged on `dev` after the first version of this file).** Paths from `git log --no-merges --name-only 770df442..HEAD --grep='^WP5c-<unit>'`:
+
+| Unit | Paths | Authority |
+|---|---|---|
+| U14 (`15490688`) | `tests/coupling/test_trace.py` (new, the R-25 test: owned set); thirteen existing tests (`tests/assembly/test_check2.py`, `test_check3.py`, `test_tiers_half.py`; `tests/coupling/test_compose.py`, `test_default.py`, `test_hypothetical.py`, `test_scat_as_done.py`, `test_threshold.py`, `test_validate.py`; `tests/domain/test_completeness.py`; `tests/factors/test_no_coupling.py`; `tests/tiers/test_tierset.py`, `test_waiver.py`) and five sources (`packages/scat-tools/src/scat_tools/pairing.py`, `src/byoo/assembly/__init__.py`, `src/byoo/coupling/__init__.py`, `src/byoo/tiers/ledger.py`, `src/byoo/tiers/memory.py`) | docstring and comment edits that name the element ids (the unit's purpose, ACE row 01:43 item 1). Checked by me: I parsed each of the 18 modified Python files before and after the merge and compared the syntax trees with every docstring removed (scratch `scratchpad/u11/astcmp.py`): `identical apart from docstrings: 18`, `differ beyond docstrings: []`. A comment-only edit leaves the tree unchanged, so that too is covered. The PM's brief says "10 test files and 5 src files"; the merge diff lists 13 and 5 |
+| F4 (`7f5434fb`) | SCAT: `checks/fixes.py`, `checks/text.py`, `draw.py`, `ops/merge.py`, `ops/rename.py`, `ops/statement.py`, `ops/stub.py`, `ops/where_used.py`, `process/readers.py`, `statements.py`. Docs: `docs/coupling-build.md` (rows O-20 and O-30 and item 5), `docs/domain-rules.md`. Tests: `tests/coupling/test_f4_status_reads.py` (new, owned set). Records: `work-packages/WP5c-decisions.md`, `WP5d-decisions.md` | ACE rows `WP5c-decisions.md` 01:43 item 3 (readers, `statement.py`, `where_used.py`, the two unused `draft` defaults), 02:16 (`statements.py`, `draw.py`; "edits outside the build map, authorised here") and 02:32 (`ops/merge.py`, `rename.py`, `stub.py` and the fix-builder defaults); the two build-map rows O-20 and O-30 only follow moved line numbers (`fixes.py` 23,25 to 26,28; `text.py` 84,101 to 85,103). The `WP5d-decisions.md` change is the ACE's row "WP5c-F4 widened; WP5d-U8 declared as an exception" (`4aa2d235`); I did not read it further |
+| U15 (`1b93cb14`) | `tests/factors/{factors_pairs,factors_probe,factors_scratch,factors_static,test_no_coupling,test_seeded_cross_read,test_static_imports}.py` | tests/factors only, the owned set; ACE row 01:44 |
+
 Reconciling the earlier count: this file first said "seven out-of-table edits"; that was a miscount (the table had nine rows). U6's `ops/edges.py`, `ops/status.py` and `docs/rule-form/*` are accepted by the ACE (`WP5c-decisions.md` 01:43 row, on `dev`).
 **Shared-file hunks.** `registry.py`: U4 `f7d7a36f` (9 hunks, 17 insertions, 90 deletions: the status-behaviour parse removed, OD1(a)) and U7 `0048374e` (5 hunks, 9 insertions, 2 deletions: the completeness hunks, accepted 17:13). `src/byoo/domain/__init__.py`: U4, 4 deletions (`StatusBehaviour` exports). `baselines/scat-tools.md`: U4 `a0e11f3c` and U10 `726a0da2`. `pyproject.toml`, `uv.lock`: no WP5c commit. `glossary.yaml`: one appended block, by this unit. `board.md`, `INDEX.md`: none by a WP5c unit. `checks/rules.ini`: U4 only (the `status_*` keys removed; `tier = warning` to `error` for 11 graded rules, accepted 19:25 and 19:55). `checks/problem.py`: U4 only. `docs/domain-rules.*`: U4 to U6. WP5d's and WP5e's own files (`src/byoo/records/**`, `docs/rule-form/` aside): untouched by WP5c commits. Of WP5a-U6's files, `src/byoo/process/assembly.py` is the only one touched (above); `scripts/check_vocabulary.py`, `tests/process/test_assemble*`, `tests/process/test_trace.py` are not in the list.
 
-MET WITH NOTE: the note is the two tables of rows outside the scope's tables. Rows with a decisions row or an ACE acceptance: ontology-sources, `conform.py`, `domain/__init__.py`, `process/assembly.py`, `byoo/__init__.py`, the contracts, `check.sh` and its test, and U6's `ops/` and `docs/rule-form` edits (01:43 row). Rows with no decisions row of their own, which follow from accepted unit work: `tests/test_import_alone.py`, the `tests/domain` changes, the two `scat.ttl` hunks and the `tbox.py` import. `driver-log.md` is the PM's record file, which the table said WP5c would not touch.
+MET WITH NOTE: the note is the two tables of rows outside the scope's tables. Rows with a decisions row or an ACE acceptance: ontology-sources, `conform.py`, `domain/__init__.py`, `process/assembly.py`, `byoo/__init__.py`, the contracts, `check.sh` and its test, and U6's `ops/` and `docs/rule-form` edits (01:43 row). Rows with no decisions row of their own, which follow from accepted unit work: `tests/test_import_alone.py`, the `tests/domain` changes, the two `scat.ttl` hunks and the `tbox.py` import. `driver-log.md` is the PM's record file, which the table said WP5c would not touch. The U14, F4 and U15 rows above have ACE rows (01:43, 02:16, 02:32, 01:44), except that U14's docstring-only edits to five source files and 13 test files are covered by the 01:43 instruction to write the trace test and name the ids, not by a row that lists each file; I checked by syntax tree that nothing but docstrings changed in them.
 
 ### R-28: mission R-11, no coupling
 
 ```
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/factors -k no_coupling
-9 passed, 49 deselected in 0.54s
+12 passed, 181 deselected in 2.39s
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/factors -k seeded_cross_read
-8 passed, 50 deselected in 1.41s
+32 passed, 161 deselected in 28.95s
 ```
 
-MET WITH NOTE. The tests do what the row says. The note is the U12 review's follow-up F1 (process notes, d): the seeded probe plants two cross reads (a domain rule reading a status; a process check reading a record). It does not plant reads in `completeness.check_coverage`, in `conform()`, nor in the process-side `StatusGate.guard`, `DetectRegistry`, `GuardRegistry` or `check_process`. The files under `tests/factors/` were not changed by any commit since U12's merge except U13's and U6's (`git log 926e781c..HEAD -- tests/factors/{factors_static,factors_probe,test_static_imports,test_no_coupling,test_seeded_cross_read}.py` is empty).
+(At the first version of this file: 9 and 8 passed, 1.41 s for the second. The count and the run time both grew with WP5c-U15.)
+
+MET WITH NOTE. WP5c-U15 (merge `1b93cb14`) answered the U12 review's follow-up F1. Read from `tests/factors/test_seeded_cross_read.py` and `test_no_coupling.py`: the probe plants a read in six more places on both pairs, one at a time, in a scratch copy of the base (the real `src/byoo` is never written): domain side `completeness.check_coverage` (a completeness rule that reads a status) and `conform` (the adapter running against a status read); process side `StatusGate.guard`, `GuardRegistry.run`, `DetectRegistry.evaluate` and `check_process` (each reading a record's field); these join the two plants the first version had (a domain rule reading a status, a process check reading a record). Each plant must be reported by the probe, and the same files put back as the real base has them must report nothing. For each new detection a scratch copy of the probe with that one detection blinded is run on the planted base and must report nothing, so the test that asserts the plant is caught would go red. The listing of sampled assignments and changes is now also written to a file (`listing-<pair>.txt` under pytest's temporary directory, its path attached to the test as the property `listing_file`; follow-up F5, below).
+
+What this does not show. A real status read in the base would be found only if it lies in one of the eight places or is reached by the sampled assignments; the probe samples (17 assignments and 17 changes a pair), it does not prove absence. No real status read was found in the base by the stronger probe (the 12 `no_coupling` tests pass on the real base). The ACE's rule for this unit (01:44 row) was that a real read found by the probe is brought as a finding, and neither exempting it nor narrowing the probe is allowed; none was found, so nothing was exempted.
 
 ### R-29: mission R-11, static
 
 ```
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/factors -k static
-15 passed, 43 deselected in 0.87s
+123 passed, 70 deselected in 11.41s
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/process -k independence
+2 passed, 169 deselected in 1.19s
 ```
 
-and `tests/process -k independence` under R-22. MET WITH NOTE: follow-up F2 (the scan misses `import byoo; byoo.process.X`, `from byoo import *` and a non-literal `import_module`) is unchanged.
+(At the first version of this file: 15 passed.) The second command is the one under R-22.
+
+MET WITH NOTE. WP5c-U15 answered follow-up F2. `tests/factors/factors_static.py` now reads the syntax tree of every `.py` file under `<root>/byoo` and finds, besides plain `import` and `from ... import`: an attribute chain rooted at a module the file imported (`import byoo; byoo.process.X`), names bound to such a module (`m = byoo; m.process.X`, whatever the order of the lines), star imports (`from a import *`, resolved to the names `a` may bind), `import_module` and `__import__` with a keyword name, with an importer alias (`from importlib import import_module as im`, `f = importlib.import_module`, `g = f`) and with a relative name resolved against its constant package (`import_module('.process', 'byoo')`); and a call to `import_module` or `__import__` whose argument is not a constant is itself a finding in the two independent halves, and is listed by `non_literal_sites` elsewhere.
+
+The one non-constant import found in the real base is the lazy facade, `src/byoo/__init__.py:17`, which reaches each half by name on first use (`byoo.process`). The ACE accepted it: the tuple it draws names from, `_HALVES`, is closed, and `test_static_the_only_non_constant_import_in_the_base_is_the_lazy_facade` pins the whole list (`["byoo/__init__.py:17"]`) and `test_static_the_facade_imports_only_the_names_of_its_closed_halves_tuple` pins the tuple (`("domain", "process", "records")`), so a new non-constant import anywhere, or a wider tuple, fails a test. No real import of a pairing, or of the other half, was found in the base.
+
+**Known limits.** Quoted from the docstring of `tests/factors/factors_static.py` (what the scan cannot see; it reads names and constants in the source of one file at a time and runs nothing):
+
+- an import built and run by `exec` or `eval` (the text is not parsed), or by `compile`;
+- `getattr(byoo, "process")` and any other attribute read by a name computed at run time (an attribute chain is read only when every link is written out);
+- `runpy`, `importlib.util.spec_from_file_location` and `module_from_spec`, `importlib.util.find_spec`, `pkgutil`, and a read of `sys.modules[...]` (each reaches a module without an import statement or a call the scan reads);
+- transitive reach: a half that imports a third module of the base which itself imports the other half (only the imports a file writes are judged; WP5a's blocked-import run is the check of the whole chain);
+- a rebinding the scan cannot order or tell apart: it follows `name = <module>` anywhere in the file, in any scope, and does not tell two scopes' same name apart (stricter, never looser, but it can name a reach that is not there), and it does not follow a module passed through a call, a container, a loop or `with ... as`;
+- a constant held anywhere but a name bound once in the file (an attribute of a class, a dict value, a function's default): such a name is non-constant, which is a finding in a half and listed by `non_literal_sites` elsewhere;
+- the importer itself reached indirectly: held in a container, passed as an argument, or held as a class attribute (only a plain name bound to the importer, or the importer called by its own name, is followed);
+- anything outside `<root>/byoo`: the scan walks that package only.
+
+These limits are why R-29 stays "met with note" and not "met": a base that wanted to cross the halves could do it by one of these routes, and the scan would not see it. What backs it in the other direction is WP5a's blocked-import run (R-22) and the probe of R-28, which run code.
 
 ### R-30: mission R-11, with a coupling
 
 ```
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/factors -k exact_coupling
-23 passed, 3 skipped, 32 deselected in 2.81s
+23 passed, 3 skipped, 167 deselected in 6.09s
 SKIPPED [1] tests/factors/test_exact_coupling.py:439: slow (about 74 s): runs under scripts/check.sh --full, BYOO_FULL=1
 SKIPPED [1] tests/factors/test_exact_coupling.py:453: slow (about 74 s): runs under scripts/check.sh --full, BYOO_FULL=1
 SKIPPED [1] tests/factors/test_exact_coupling.py:464: slow (about 74 s): runs under scripts/check.sh --full, BYOO_FULL=1
 
 $ BYOO_FULL=1 uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/factors -k exact_coupling
-26 passed, 32 deselected in 60.04s (0:01:00)
+26 passed, 167 deselected in 149.81s (0:02:29)
 ```
 
 The three skipped are the SCAT clause (the row says the skip is listed). The second command is not `check.sh --full`; it is these tests alone with `BYOO_FULL=1`, run by the writer so that R-30's SCAT clause has run evidence of its own. MET WITH NOTE: the U13 follow-up (process notes, d): the "removed" SCAT capture drops SCAT-FIELD on `description` at `done` (the field is ungraded once the threshold is removed), so the clause proves "differences within the named set" and "every named rule changes somewhere", not that the removed finding sits at its own tier; and a silenced finding does not say which law fired (CC-7d).
@@ -566,7 +630,7 @@ The three skipped are the SCAT clause (the row says the skip is listed). The sec
 | D-5 | met | `src/byoo/domain/completeness.py` |
 | D-6 | met | `src/byoo/assembly/` |
 | D-7 | met | `tests/pairings/`, `scat_tools/pairing.py` |
-| D-8 | met with note | `WP5c-decisions.md`, this file; the changed-test list (R-23), the left-in-SCAT list (R-26), the glossary block; the status-reader rows follow (R-24). R-25's test is absent |
+| D-8 | met with note | `WP5c-decisions.md`, this file; the changed-test list (R-23), the left-in-SCAT list (R-26), the glossary block; the status-reader rows follow (R-24). R-25's test now exists (R-25, met with a note) |
 | D-9 | met | `tests/factors/` |
 
 ## R-26: the list
@@ -593,9 +657,15 @@ None of the following was built. Each is listed so the ACE can disposition it.
 | configuration | SCAT-MODE-CONFIG, SCAT-CAP-CONFIG, SCAT-OLD-SHAPE | 3 |
 | exception | SCAT-BROADER, SCAT-CAP, SCAT-NARRATIVE-PARTS | 3 |
 
-WP5e-F1 (in flight in parallel, not on `dev`) maps each of these 11 to a DC-10 or DC-11 kind where one fits. Where none fits (acyclicity, a vault-wide count bound, connectedness of one record's telling, configuration relays) the rule stays declared and the ACE receives a named list with a proposal; a change to DC-10 is a contract change the ACE decides (00:17 and 00:50 rows).
+WP5e-F1 (merge `709f51db`, on `dev`) judged each of these 11 against DC-10 and DC-11. Its result, from `docs/rule-form/bridge-mapping.md` ("WP5e-F1 mapped 0 of 11; the exceptions stand as declared") and the ACE's row in `WP5e-decisions.md` (Mon 21 Dec 2026, 01:39, "Declared exceptions kept; no new DC-10 kinds now"):
 
-<!-- PM: WP5e-F1 result -->
+- **0 of 11 map** to a DC-10 or DC-11 kind exactly. Near misses, as the row states them: SCAT-BROADER 3 of 4 conditions, the MODE-CONFIG rules 2 of 2 across two kinds, SCAT-OLD-SHAPE 1 of 5, SCAT-STATEMENT 1 of 7. All 11 stay declared under their bridge kind with their reason; `rules.ini` is unchanged.
+- **DC-10 is unchanged.** The four proposed kinds (`value-kind`, `acyclic-reference`, `count-bound`, `completeness-single-part`) are **not adopted**: each serves one rule of one pairing.
+- The bridge is now a **standing mechanism**, called "declared exceptions" (the code name `BRIDGE_EXCEPTIONS` is kept; `src/byoo/assembly/domain.py` carries the rename in its docstring and two reason strings, no logic). **Trigger to add a kind:** a second pairing (first candidate ANT, WP6) declares a rule that the same proposed kind would cover; then the kind is added and both rules move to it.
+- FM-SHAPE's declared `types` (narrative) is to be corrected to the page types it fires on if that changes no finding, otherwise noted for the tidiness pass (same row); I did not check which happened.
+- `tests/assembly/test_bridge_mapping.py`: 27 passed (run now, on this tree; command: `uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/assembly/test_bridge_mapping.py`).
+
+The counts in the table above (written-form 5, configuration 3, exception 3) are the same as at the first version of this file.
 
 **SCAT rules and places that cannot move without changing their text, or have not moved.** Stated as found in the tree, each with its honest status. The judgement is the ACE's.
 
@@ -603,17 +673,23 @@ WP5e-F1 (in flight in parallel, not on `dev`) maps each of these 11 to a DC-10 o
 |---|---|---|
 | O-26 `checks/noedges.py:138` | the message of SCAT-NOEDGES ("the narrative is `done` and tells no edge: ...") | `left`. Reason in the build map: not a fix text (which is what R-10 names), and the rule has no ladder to declare wording per rung of; emitted byte for byte. The U6 reviewer: honest but weaker than R-10's wording; it could move |
 | O-31 `checks/vaultwide.py:25` | `MODE_CHOICES`, the text of a vault attribution-mode choice, which says `done` | `left`. Reason in the build map: it is about the vault's attribution mode, not a coupling; emitted byte for byte. The U6 reviewer: it could move |
-| `ops/statement.py:48-49` | a refusal that names `draft` and `done` in prose ("the coder sets it to `draft` first and to `done` again after") | **WP5c-F4 (in flight).** Untouched by U6, which moved the same remedy in `ops/edges.py`. The only reason on record was that it is "not among the three" (build map, flag 5): a statement, not a reason it cannot move |
-| `ops/where_used.py:125` | `p.status == "done"`, a comparison | **WP5c-F4 (in flight).** `ops/` is not scanned by `docs/domain-rules.py`; no row and no reason on record |
-| `checks/fixes.py:17`, `checks/text.py:94` | `set_status(...)` and `set_status_cmd(...)` keep an unused default status `"draft"` | **WP5c-F4 (in flight)** (U6 follow-up m3) |
-| `packages/scat-tools/src/scat_tools/process/readers.py:22` | `r.status == "done"`, a comparison in SCAT's process instance reader (SCAT's file, not the base's) | **WP5c-F4 (in flight)**, `WP5c-decisions.md` 01:43 row. Found by the writer's first grep; in no earlier WP5c record |
-| `statements.py:477` and `:548` | `page.fields.get("status") == "done"` in two statement operations; the refusals say "the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step" (line 479) and "the narrative is `done`; changing it is the coder's step" (line 551) | **found late; to be added to F4.** Found by the fresh review of this file, outside the first grep's scope. No build-map row, no reason on record |
-| `draw.py:104` | `status == "done"` in `_label`: a node's label omits the status when it is `done` | **found late; to be added to F4.** A label, not a refusal text; no build-map row, no reason on record |
-| `mcp_server/prompts.py` (14 places, 19 hits) | role voice that names `stub` and `done` | listed `process` in the build map; WP5a's, not carved |
+| `ops/statement.py:48-49` | a refusal that names `draft` and `done` in prose | **moved by WP5c-F4 (merge `7f5434fb`)**: it reads the top and reopened statuses from the process instance (test `test_the_statement_refusal_names_the_instances_statuses`) |
+| `ops/where_used.py:125` | `p.status == "done"`, a comparison | **moved by WP5c-F4**: it follows the instance's top status (`test_where_used_follows_the_instances_top_and_reopened_status`) |
+| `checks/fixes.py:17`, `checks/text.py:94` | `set_status(...)` and `set_status_cmd(...)` kept an unused default status `"draft"` | **moved by WP5c-F4**: the default is `None`, resolved from `coupling.reopened()` (ACE 02:32 row; SCAT's `test_fix_builders.py` calls them without a status) |
+| `packages/scat-tools/src/scat_tools/process/readers.py:22` | `r.status == "done"`, a comparison in SCAT's process instance reader (SCAT's file, not the base's) | **moved by WP5c-F4**: it counts the narratives at the instance's top status (`test_narratives_done_counts_the_narratives_at_the_instances_top_status`) |
+| `statements.py:477` and `:548` | `page.fields.get("status") == "done"` in two statement operations; the refusals say "the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step" (line 479) and "the narrative is `done`; changing it is the coder's step" (line 551) | **moved by WP5c-F4** (ACE 02:16 row). Found by the fresh review of this file, outside the first grep's scope |
+| `draw.py:104` | `status == "done"` in `_label`: a node's label omits the status when it is `done` | **moved by WP5c-F4** (ACE 02:16 row): the label follows the instance's top status (`test_the_drawing_leaves_the_instances_top_status_unlabelled`) |
+| `ops/merge.py`, `ops/rename.py`, `ops/stub.py` | prose that named the top status | **moved by WP5c-F4** (ACE 02:32 row; found by the author's wider grep) |
+| `ops/status.py:207` | the invalid-status gloss ("use one of: ...: stub: a name, perhaps some metadata; draft: ...") | **left**; the ACE's call on F4 is that it stays, no follow-up. |
+| `cli.py` lines 119, 123, 150, 171, 185, 204 | help text that says "stub, draft or done" and describes what stubbing does | **left**, no follow-up |
+| `packages/scat-tools/src/scat_tools/process/readers.py:14` | `NARRATIVES_DONE`, the text of a detect key ("every narrative is done and the whole-vault check has no errors") | **left**, no follow-up |
+| `mcp_server/prompts.py` (14 places, 19 hits) | role voice that names `stub` and `done` | listed `process` in the build map; WP5a's, not carved (the 02:32 row also leaves "static MCP descriptions and role prompts") |
+
+Tidiness candidates for the F4 work, as the PM's brief for this update gives them (not built; I did not verify each; listed for the tidiness pass or the ACE): the gloss of each status could live on the process instance (a design change, not a literal move); `draw._label`'s local import is not needed; one control test, `test_where_used_does_not_list_a_narrative_below_the_instances_top`, is vacuous: it is green on `dev` (the brief's word; I did not check it against F4's parent); and FM-SHAPE declares `types` as narrative but fires on all typed pages (WP5e-F1's row says it is corrected if that changes no finding).
 
 The `keep` rows of the build map (29 readers and 19 other-hit rows) are calls and names that hold no status literal and no law, or guide prose (O-33 to O-35 among them); each has its reason in `docs/coupling-build.md`.
 
-**Other items in flight for the ACE:** the DC-10 proposals come with WP5e-F1 (above); the follow-ups of process notes (d). PC-27 is a signature element and sits under "signatures" in WP5f: no change to that row.
+**Other items for the ACE:** the DC-10 proposals are answered (WP5e-F1, above: not adopted); the follow-ups of process notes (d) are closed or routed (U12 F1, F2, F5 by U15; m1 to WP5f). PC-27 is a signature element and sits under "signatures" in WP5f: no change to that row.
 
 ## Process notes
 
@@ -642,15 +718,15 @@ Evidence: `tests/coupling/test_scat_as_done.py::test_noedges_is_judged_at_the_st
 
 **(d) Follow-ups, as found in the tree.**
 
-U12 review (the PM's notes):
+U12 review (the PM's notes), as on the merged tree (`WP5c-decisions.md` 01:44 row for the dispositions):
 
 | ID | Follow-up | Status as found |
 |---|---|---|
-| F1 | the probe misses planted status reads in `completeness.check_coverage` and `conform()`, and process-side `StatusGate.guard`, `DetectRegistry`, `GuardRegistry`, `check_process` | not done; `tests/factors` probe and seeded files unchanged since U12's merge. Dispositioned by the ACE (`WP5c-decisions.md` 01:44 row, on `dev`): unit **WP5c-U15** (`tests/factors` only; in flight) closes F1, F2 and F5 before WP5c acceptance; a real status read found by the stronger probe comes to the ACE as a finding |
-| F2 | the static scan misses `import byoo; byoo.process.X`, `from byoo import *`, non-literal `import_module` (an `ast.Attribute` scan to add) | not done; `factors_static.py` unchanged. WP5c-U15 (in flight) |
-| F3 | `byoo/__init__.py` did `from byoo import process`, so `byoo.domain` could not be imported alone | done in U10: `77ab98d0` (lazy `__getattr__`), tests in `tests/test_import_alone.py` (3 passed in the fast tier); ACE accepted (23:55 row, call 4) |
-| F4 | `seeded_cross_read` tests took 163 s | **closed as not reproducing** (ACE, 01:44 row): `-k seeded_cross_read` is `8 passed in 1.41s` (R-28) against 163 s before; the fresh reviewer got 1.4 to 3 s. Not investigated why |
-| F5 | the sample listing prints only under `-s` | not done; `test_no_coupling.py:12` still says "(`pytest -s`)". WP5c-U15 (in flight) |
+| F1 | the probe misses planted status reads in `completeness.check_coverage` and `conform()`, and process-side `StatusGate.guard`, `DetectRegistry`, `GuardRegistry`, `check_process` | **closed by WP5c-U15** (`1b93cb14`): the probe plants a read in each of the six places on both pairs; 12 no-coupling and 32 seeded-cross-read tests pass (R-28) |
+| F2 | the static scan misses `import byoo; byoo.process.X`, `from byoo import *`, non-literal `import_module` | **closed by WP5c-U15**: attribute chains, star imports, non-constant and keyword `import_module`, aliases, relative names and rebound modules are read; 123 static tests pass; the scan's Known limits are listed (R-29) |
+| F3 | `byoo/__init__.py` did `from byoo import process`, so `byoo.domain` could not be imported alone | done in U10: `77ab98d0` (lazy `__getattr__`), tests in `tests/test_import_alone.py`; ACE accepted (23:55 row, call 4). The facade is now the one pinned non-constant import (R-29) |
+| F4 | `seeded_cross_read` tests took 163 s | **closed as not reproducing** (ACE, 01:44 row). At the first version of this file `-k seeded_cross_read` was `8 passed in 1.41s`; it is now `32 passed in 28.95s` with U15's added plants (R-28). Not investigated why the 163 s did not reproduce |
+| F5 | the sample listing prints only under `-s` | **closed by WP5c-U15**: the listing is also written to a file kept under pytest's temporary directory (`listing-<pair>.txt`, its path a test property); the sample listing is kept |
 
 U6 review (PM's notes; minor):
 
@@ -658,7 +734,7 @@ U6 review (PM's notes; minor):
 |---|---|---|
 | m1 | `coupling.reopened()` needs every lock clear (conservative for per-action lifecycles) and is `@cache`d | unchanged (`coupling.py:303-304`); the docstring states the "none of the actions locked" rule. Goes to WP5f, with this note (ACE, 01:44 row): `reopened()` is conservative for per-action lifecycles, and cached |
 | m2 | reordering the status lines in the words-*-status sections accepted silently; a missing `[steps]` form raised `KeyError` at use | done before the merge: `test_fix_text_status_words_in_the_wrong_order_are_refused_at_load` and `test_fix_text_a_missing_steps_form_is_refused_at_load` exist in `tests/coupling/test_scat_oracle.py` (inside the 65 passed); `d8e36d0c` |
-| m3 | `ops/statement.py:48-49` still hard-codes `done` and `draft`; `ops/where_used.py:125` compares; unused defaults `"draft"` in `fixes.set_status` and `text.set_status_cmd`; the doc says only "not among the three" | not done; **closed by WP5c-F4 (in flight)** (01:44 row). The R-26 table lists the places |
+| m3 | `ops/statement.py:48-49` still hard-codes `done` and `draft`; `ops/where_used.py:125` compares; unused defaults `"draft"` in `fixes.set_status` and `text.set_status_cmd`; the doc says only "not among the three" | **closed by WP5c-F4** (merge `7f5434fb`; 01:44 row): `ops/statement.py`, `ops/where_used.py` and the two defaults follow the process instance now (R-9). What is left is in the R-26 table |
 | m4 | the fix-text scan listed the renamed `through_draft`; `around_lock` and `lock_steps` unscanned | done: `FIX_TEXT_PLACES["noedges.py"] = ["around_lock", "lock_steps", "uncoded"]` and `test_fix_text_scan_fails_on_a_status_literal_seeded_in_a_helper` (red on a `(draft)` literal in `around_lock`) |
 
 Also in the notes: O-26 and O-31 (R-26 table); SCAT-END-NOPAGE wording was not triggered in the reviewer's byte comparison (`ends.py:177` gates on `by_status` only; no status wording); the U13 follow-up under R-30; the U9 follow-up (RR-67 and the aggregation half of RR-60), owed after U3, was done by U9b (`290ded32`); the U2 note-in-key reorder question is for the WP5d review.
@@ -669,14 +745,15 @@ Also in the notes: O-26 and O-31 (R-26 table); SCAT-END-NOPAGE wording was not t
 
 ## Baseline note
 
-`baselines/scat-tools.md` as it stands on `dev`: `Passed: 5748`, `Skipped: 26`, `Total: 5774`, `Environment-skips: 7`, `Failed: 0`. The collected count at this tree is 5774 (R-23). Two WP5c files raised it, each by one guard case (the rule of `WP5a-decisions.md`, 14:12: a new file of a suffix in `SUFFIXES` under `packages/scat-tools/src/scat_tools/`):
+`baselines/scat-tools.md` as it stands on `dev` (`1b93cb14`, merged into this branch): `Passed: 5749`, `Skipped: 26`, `Total: 5775`, `Environment-skips: 7`, `Failed: 0`. The first version of this file recorded 5748, 26 and 5774. The collected count at this tree is 5775 (command and output under R-23: `5775 tests collected in 3.20s` on this tree; it equals `Total:`). Of the +1 since, which is WP5c's and which is not:
 
-| Dated line | Commit | File that caused it | Passed | Total |
-|---|---|---|---|---|
-| Sun 20 Dec 2026, WP5c-U4 | `a0e11f3c` (U4) | `scat_tools/coupling.py` | 5746 to 5747 | 5772 to 5773 |
-| Sun 20 Dec 2026, WP5c-U10 | `726a0da2` (U10) | `scat_tools/pairing.py` | 5747 to 5748 | 5773 to 5774 |
+| Dated line | Commit | File that caused it | Passed | Total | WP5c's? |
+|---|---|---|---|---|---|
+| Sun 20 Dec 2026, WP5c-U4 | `a0e11f3c` (U4) | `scat_tools/coupling.py` | 5746 to 5747 | 5772 to 5773 | yes |
+| Sun 20 Dec 2026, WP5c-U10 | `726a0da2` (U10) | `scat_tools/pairing.py` | 5747 to 5748 | 5773 to 5774 | yes |
+| Mon 21 Dec 2026, WP5d-U7 | `11cd0cfb` (WP5d-U7) | `scat_tools/records.py` | 5748 to 5749 | 5774 to 5775 | **no**: WP5d's file, SCAT's adapter to the records base |
 
-`coupling.ini` is the third new file under `scat_tools/` (WP5c adds exactly three: `coupling.py`, `coupling.ini`, `pairing.py`, from `git diff --name-status 770df442 HEAD`); its suffix `.ini` is not scanned and adds no case. `Skipped`, `Environment-skips` and `Failed` were unchanged by WP5c. The earlier lines (WP5a-U2 +4, WP5a-U3 +1) are not WP5c's. This review edits no baseline file (`baselines/scat-tools.md` is not this unit's).
+So WP5c contributed two guard cases (`coupling.py` +1, `pairing.py` +1: the rule of `WP5a-decisions.md`, 14:12, a new file of a suffix in `SUFFIXES` under `packages/scat-tools/src/scat_tools/`); the third, `records.py`, is WP5d-U7's. Checked on the merged tree: `git diff --name-status 770df442 HEAD -- packages/scat-tools/src | grep '^A'` lists four added files, `coupling.ini`, `coupling.py`, `pairing.py`, `records.py`; `coupling.ini` has a suffix that is not scanned and adds no case. WP5c-U14, WP5c-F4 and WP5c-U15 add no file under `scat_tools/` (F4 and U14 only change existing SCAT files) and no SCAT test, so none moved the baseline. `Skipped`, `Environment-skips` and `Failed` were unchanged by WP5c. The earlier lines (WP5a-U2 +4, WP5a-U3 +1) are not WP5c's. This review edits no baseline file (`baselines/scat-tools.md` is not this unit's).
 
 ## Glossary
 
@@ -685,11 +762,11 @@ One block is appended to `glossary.yaml` (28 lines with the blank line before it
 ```
 $ for each of the eight terms: grep -c "^<term>:" glossary.yaml          1 top-level key each
 $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records/test_glossary.py
-3 passed in 0.01s
+3 passed in 0.02s
 $ uv run --frozen docs/contracts/check.py        (R-11 line: ok, proposed glossary additions; flagged section last; rc 0, under R-19)
 ```
 
-`tests/records/test_glossary.py` is WP5d's and tests only its five terms; no test asserts the WP5c eight (R-25's missing test would). The writer checked that each of the eight appears once as a top-level key and that the file parses as YAML (51 keys).
+`tests/records/test_glossary.py` is WP5d's and tests only its five terms; no test asserts the WP5c eight (`tests/coupling/test_trace.py` reads element ids, not glossary terms). The writer checked that each of the eight appears once as a top-level key and that the file parses as YAML (62 keys on the merged tree, after the WP5e block that `dev` appended; the first version said 51; the merge kept both blocks).
 
 ## Status readers (R-24, D-6)
 
@@ -702,9 +779,9 @@ $ uv run --frozen --all-packages python docs/coupling-build.py --final     rc 0 
 
 | Item | Verdict | Evidence |
 |---|---|---|
-| R-1 to R-30 met, each with its command output | not yet | 22 met, 7 met with a note, 1 not met (R-25) |
+| R-1 to R-30 met, each with its command output | not yet: pending the PM's `--full` | 22 met, 8 met with a note, 0 not met; the notes are R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30 |
 | The golden captures of U0 match at every SCAT unit; every status reader moved or listed; the F10 places each moved or listed | met | R-7, R-9, R-10; 74 readers (37 moved, 29 keep, 8 process), 9 of 9 F10 places moved; `--final` rc 0 |
-| Every reason RR-26 to RR-70 except RR-23 has a passing broken-instance test; SCAT's pairing is accepted | met | R-18, R-20; all named by function name (R-25 probe) |
+| Every reason RR-26 to RR-70 except RR-23 has a passing broken-instance test; SCAT's pairing is accepted | met | R-18, R-20; all named by function name (`tests/coupling/test_trace.py`, R-25) |
 | The ledger contract suite exists and the in-memory ledger passes it; WP5d's store named as the next consumer | met | R-14; WP5d's store already passes it (37) |
 | `scripts/check.sh --full` is green at each unit and at the end, with the baseline counts; every changed SCAT test listed | pending | the end-of-package `--full` is the PM's (placeholder); the changed tests are listed (R-23) |
 
@@ -712,10 +789,10 @@ $ uv run --frozen --all-packages python docs/coupling-build.py --final     rc 0 
 
 - The final `check.sh --full` and the unit-level gate logs (not run by the writer; not in the repository). CI on `dev`.
 - The reviewers' own reports (not in the repository); what is cited is the decisions, the board and the PM's notes.
-- Why the seeded cross-read tests now take 1.4 s and not 163 s (follow-up F4).
+- Why the seeded cross-read tests took 163 s once and take 1.4 s to 29 s now (follow-up F4; they run longer since U15's added plants).
+- The reviewers' per-id mutant matrix for R-25 (I ran 11 mutants of my own choosing, not the unit's), the F4 4513-record differential and the CC-7(c) coverage (WP5f).
 - The clock disagreement in process note (b).
-- The result of WP5e-F1 (a placeholder).
 
 ## Recommendation
 
-The writer's reading: R-1 to R-24, R-26 and R-28 to R-30 are met with run evidence (seven of them with a note that is stated at the row); **R-25 is not met** and needs a small unit to write `tests/coupling/test_trace.py` (the WP5a pattern, `tests/process/test_trace.py`), which would also decide whether a module docstring counts and would name PC-28 in a test. The ACE's calls this package leaves open: O-26 and O-31; the `ops/` and `process/` remainder of R-26; the U12 follow-ups F1, F2 and F5; the DC-10 proposals from WP5e-F1. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
+The writer's reading: R-1 to R-30 are met with run evidence, eight of them with a note that is stated at the row (R-9, R-10, R-23, R-25, R-27, R-28, R-29, R-30); none is not met. R-25 is met with a note since WP5c-U14: the trace test exists and passes, 11 mutants I ran turn named tests red, and its module check is "at least one id". The ACE's calls this package leaves open: O-26 and O-31; the status words left in SCAT's own text (`ops/status.py:207`, `cli.py` help, `process/readers.py:14`: left, no follow-up per the ACE); the follow-ups of U12 are closed (F1, F2, F5 by U15, F4 by the ACE) or routed (m1 to WP5f). The DC-10 proposals are not adopted (WP5e-F1). The one thing left before acceptance is the PM's final `--full` result at R-23. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
