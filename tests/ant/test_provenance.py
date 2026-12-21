@@ -13,9 +13,8 @@ import hashlib
 import shutil
 from pathlib import Path
 
-import pytest
-
 import ant_entry
+import pytest
 
 SNAPSHOT = Path(ant_entry.__file__).resolve().parent / "cases"
 MANIFEST_NAME = "MANIFEST.tsv"
