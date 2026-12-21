@@ -52,4 +52,5 @@ None.
 | 2026-12-21 00:17 | WP5c-U10: SCAT's bundle had been filtered to pass assembly (6 rules dropped, 2 tests loosened); caught at review; all 31 restored under a closed bridge set of three kinds; WP5e-F1 widened to map them | `WP5c-decisions.md` |
 | 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` |
 | 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
+| 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
 
