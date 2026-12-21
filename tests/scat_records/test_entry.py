@@ -87,3 +87,17 @@ def test_there_is_no_scat_records_command():
     except SystemExit as stop:
         code = stop.code
     assert code != 0
+
+
+def test_running_it_as_a_module_prints_no_runtime_warning(examples):
+    """`-m scat_tools.records` must not find the module already imported (runpy would warn on stderr)."""
+    for argv in (["--help"], ["init", "--vault", str(examples)]):
+        done = subprocess.run(
+            [sys.executable, "-W", "error::RuntimeWarning", "-m", "scat_tools.records", *argv],
+            capture_output=True,
+            text=True,
+            env={"BYOO_ACTOR": ACTOR, "PATH": ""},
+            check=False,
+        )
+        assert "RuntimeWarning" not in done.stderr, done.stderr
+        assert done.returncode == 0, done.stderr

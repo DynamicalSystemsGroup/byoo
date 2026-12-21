@@ -92,3 +92,12 @@ def test_the_entry_a_person_runs_prints_the_finding_and_fails(examples, ticker):
     text = out.getvalue()
     assert f"conflict-markers: {PAGE}: found: git conflict markers at line 3, 5, 7" in text
     assert f"  fix: resolve-conflict {PAGE}" in text and "ok:" not in text
+
+
+def test_bare_markers_with_no_label_are_found_with_windows_line_endings(examples, ticker):
+    """`<<<<<<<` and `>>>>>>>` with nothing after them, each line ending in CR LF."""
+    adopted(examples, ticker)
+    bare = CONFLICTED.replace("<<<<<<< HEAD", "<<<<<<<").replace(">>>>>>> other-clone", ">>>>>>>")
+    conflict(examples, bare.replace("\n", "\r\n"))
+    (finding,) = records.reconcile(examples)
+    assert finding.kind == "conflict-markers" and "line 3, 5, 7" in finding.found
