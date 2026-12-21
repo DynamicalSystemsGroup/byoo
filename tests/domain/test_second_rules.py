@@ -156,20 +156,10 @@ tier = advisory
 sense = soft
 types = book
 fields = genre
-status_form = threshold
-status_from = late
-status_tier_from = strict
-status_sense_from = hard
 """
     decl = parse_declarations(text)
     assert decl["exceptions"] == {"spell-check": "text only"}
     assert decl["rules"]["LIB-TITLE"]["types"] == ["book", "shelf"]
-    assert decl["rules"]["LIB-GENRE"]["status"] == {
-        "form": "threshold",
-        "from": "late",
-        "tier_from": "strict",
-        "sense_from": "hard",
-    }
+    assert "status" not in decl["rules"]["LIB-GENRE"]
     reg = load_registry(decl, DOMAIN, tiers=("strict", "advisory"))
-    assert reg.rules["LIB-GENRE"].status.from_status == "late"
-    assert reg.following_status() == ("LIB-GENRE",)
+    assert reg.tier_table() == {"LIB-TITLE": "strict", "LIB-GENRE": "advisory"}

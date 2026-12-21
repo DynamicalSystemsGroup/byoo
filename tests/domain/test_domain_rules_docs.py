@@ -63,9 +63,9 @@ def test_d1_a_missing_row_fails(tmp_path):
 
 
 def test_d6_a_moved_line_fails(tmp_path):
-    done = run(seeded(tmp_path, "checks/ctx.py:101` |", "checks/ctx.py:102` |"))
+    done = run(seeded(tmp_path, "checks/ctx.py:100` |", "checks/ctx.py:101` |"))
     assert done.returncode == 1
-    assert "ctx.py:102 holds no status token" in done.stderr
+    assert "ctx.py:101 holds no status token" in done.stderr
 
 
 def test_d6_a_changed_hit_count_fails(tmp_path):
@@ -83,7 +83,7 @@ def test_d6_a_changed_hit_count_fails(tmp_path):
 
 def test_d6_a_dropped_reader_fails(tmp_path):
     row = re.search(
-        r"^\| SR-\d+ \| `src/scat_tools/checks/noedges.py:94`.*$",
+        r"^\| SR-\d+ \| `src/scat_tools/checks/noedges.py:96`.*$",
         DOC.read_text(encoding="utf-8"),
         re.MULTILINE,
     ).group(0)

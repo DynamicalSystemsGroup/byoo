@@ -12,9 +12,8 @@
 #     frontmatter key. One field is a link field (it has scat:targetType): the narrative's attributed_to, a list of
 #     links to contributor pages. (The link page's narrative and node fields each hold one link, in text.) Every other link is in a page's text, and the narrative's table says which links are
 #     edges; a link in attributed_to is none of them.
-#   * scat:requiredField means required once the page's status is scat:done. A field's scat:requiredFrom says from
-#     which status it is required; type, status and title are required from scat:stub, so they are present at every
-#     status.
+#   * scat:requiredField lists a field a page of the type must carry. This file does not say from which status: that
+#     is a law of the pairing that binds a status to the domain, declared in the pairing and not here.
 #   * Terms this file does not state (page names, rule ids, messages, the stakeholder cap, which is vault
 #     configuration, the form of the Base files, the heading and columns of a narrative's table, the index type, how
 #     a table is written) are left to the page contracts and the rule catalogue. An edge's status is derived from the
@@ -214,22 +213,22 @@ scat:Field a owl:Class ;
 scat:field-type a scat:Field ;
     rdfs:label "type" ;
     skos:definition "The page's type: the scat:key of its page type." ;
-    scat:key "type" ; scat:requiredFrom scat:stub .
+    scat:key "type" .
 
 scat:field-status a scat:Field ;
     rdfs:label "status" ;
     skos:definition "The page's lifecycle status, one of stub, draft and done." ;
-    scat:key "status" ; scat:valueSet scat:StatusValues ; scat:requiredFrom scat:stub .
+    scat:key "status" ; scat:valueSet scat:StatusValues .
 
 scat:field-title a scat:Field ;
     rdfs:label "title" ;
     skos:definition "The page's name as a person reads it." ;
-    scat:key "title" ; scat:requiredFrom scat:stub .
+    scat:key "title" .
 
 scat:field-description a scat:Field ;
     rdfs:label "description" ;
     skos:definition "A short description of what the page is about; the short description shown in an index." ;
-    scat:key "description" ; scat:requiredFrom scat:done .
+    scat:key "description" .
 
 scat:field-claim_type a scat:Field ;
     rdfs:label "claim type" ;
@@ -255,12 +254,12 @@ scat:field-broader a scat:Field ;
 scat:field-narrative a scat:Field ;
     rdfs:label "narrative" ;
     skos:definition "On a link page: the narrative the page is about, as one link to a narrative page in text (`\"[[name]]\"`). The field is a link and not an edge." ;
-    scat:key "narrative" ; scat:requiredFrom scat:stub .
+    scat:key "narrative" .
 
 scat:field-node a scat:Field ;
     rdfs:label "node" ;
     skos:definition "On a link page: the node the page is about, as one link to a node page in text (`\"[[name]]\"`). The node is an end of a row of the narrative. The field is a link and not an edge." ;
-    scat:key "node" ; scat:requiredFrom scat:stub .
+    scat:key "node" .
 
 ##############################################################################
 # Status
@@ -299,7 +298,7 @@ scat:pageDescription a owl:AnnotationProperty ;
     skos:definition "A short description of what a page of this type is." .
 
 scat:requiredField a owl:AnnotationProperty ;
-    skos:definition "A field a page of this type must carry once its status is done (see scat:requiredFrom for the exceptions)." .
+    skos:definition "A field a page of this type must carry. From which status it is required is not stated here." .
 
 scat:optionalField a owl:AnnotationProperty ;
     skos:definition "A field a page of this type may carry." .
@@ -329,9 +328,6 @@ scat:slug a owl:AnnotationProperty ;
 
 scat:targetType a owl:AnnotationProperty ;
     skos:definition "The page type (its scat:key) every target of a link field must have. Its presence makes a field a link field. Only attributed_to uses it." .
-
-scat:requiredFrom a owl:AnnotationProperty ;
-    skos:definition "The status from which a field is required when its page type lists it as required. A field without it is required from done." .
 
 scat:valueSet a owl:AnnotationProperty ;
     skos:definition "The ordered list of values a field may take: a skos:OrderedCollection of concepts (status) or an RDF list of literals (claim_type and kind)." .

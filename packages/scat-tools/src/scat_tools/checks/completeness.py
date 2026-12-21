@@ -1,5 +1,6 @@
 """What `draft` and `done` require: SCAT-FIELD. The narrative marks (`claim_type`, `kind`) are required at no status."""
 
+from scat_tools import coupling
 from scat_tools.checks import fixes
 from scat_tools.checks.ctx import Ctx, page_rule
 from scat_tools.checks.text import is_missing
@@ -20,10 +21,14 @@ def done_and_draft(ctx: Ctx, page: Page):
     done = status == "done"
     out = []
     for f in TBOX.page_types[page.type_key].required:
-        if f.key == "type" or f.required_from != "done" or not is_missing(page.fields.get(f.key)):
+        if (
+            f.key == "type"
+            or not coupling.graded_field(f.key)
+            or not is_missing(page.fields.get(f.key))
+        ):
             continue
-        if status == "stub":
-            continue  # a stub is silent about a field it has not reached
+        if coupling.tier_at("SCAT-FIELD", status) is None:
+            continue  # the ladder is silent at this status: a field it has not reached is not asked for
         later = fixes.run_option(fixes.set_status(page.name), suffix=" if the page is not finished")
         slot = "<one sentence you write>"
         edit = fixes.put_field(

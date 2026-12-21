@@ -19,6 +19,7 @@ from pathlib import Path
 from byoo.domain import EdgeTypeDecl, FieldDecl, load_domain
 from rdflib import Graph, Namespace
 
+from scat_tools import coupling as _coupling
 from scat_tools.process import status as _status
 
 SCAT = Namespace("https://w3id.org/scat#")
@@ -201,11 +202,10 @@ class TBox:
 
 
 def _field(decl: FieldDecl) -> Field:
-    required_from = decl.required_from
     return Field(
         key=decl.key,
         definition=decl.definition,
-        required_from="done" if required_from is None else required_from,
+        required_from=_coupling.FIELD_THRESHOLDS[decl.key],  # declared in coupling.ini; no default
         value_set=decl.value_set,
         target_type=decl.target_type,
     )

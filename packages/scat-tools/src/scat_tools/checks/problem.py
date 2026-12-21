@@ -6,21 +6,22 @@ from pathlib import Path
 from byoo.domain import load_domain, load_registry, parse_declarations
 from rdflib import Graph
 
+from scat_tools import coupling
 from scat_tools.fix import Fix
 from scat_tools.tbox import SCAT, ttl_text
 
 # Every rule of the catalogue (section 3) is declared as data in `rules.ini`, and the base's registry checks the
-# declarations against the TBox when this module is imported. A rule marked `BY_STATUS` is one condition whose
-# severity follows the narrative's status: a warning while it is a `stub` or `draft`, an error once it is `done`.
+# declarations against the TBox when this module is imported. A rule marked `by status` is one condition whose
+# severity follows the page's status: it carries a ladder in `coupling.ini`, and the ladder gives the tier.
 BY_STATUS = "by status"
 RULES_FILE = Path(__file__).with_name("rules.ini")
 REGISTRY = load_registry(
     parse_declarations(RULES_FILE.read_text(encoding="utf-8")),
     load_domain(Graph().parse(data=ttl_text(), format="turtle"), SCAT),
-    tiers=("error", "warning"),
+    tiers=coupling.TIERS.names,
 )
-# id -> "error", "warning" or BY_STATUS, derived from the declarations, in their order
-SEVERITY = REGISTRY.tier_table(BY_STATUS)
+# id -> "error", "warning" or the marker (a rule with a declared ladder), derived from the declarations
+SEVERITY = {i: BY_STATUS if i in coupling.LADDERED else t for i, t in REGISTRY.tier_table().items()}
 
 
 @dataclass(frozen=True)

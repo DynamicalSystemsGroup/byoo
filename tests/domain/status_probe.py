@@ -192,21 +192,20 @@ def status_value_set():
     return out
 
 
-def default_required_from():
-    """A field the TTL gives no `requiredFrom` is required from `done` (tbox.py `_field`)."""
-    from rdflib import Graph
-    from scat_tools.tbox import parse, ttl_text
+def undeclared_threshold():
+    """A field with no declared threshold has none: `tbox.py` reads the declaration and holds no default (CC-3)."""
+    from scat_tools import coupling
+    from scat_tools.tbox import load
 
-    text = ttl_text()
-    assert "; scat:requiredFrom scat:stub" in text
-    g = Graph()
-    g.parse(data=text.replace("; scat:requiredFrom scat:stub", ""), format="turtle")
-    box = parse(g)
-    return {
-        k: {f.key: f.required_from for f in t.required}
-        for k, t in box.page_types.items()
-        if t.required
-    }
+    saved = dict(coupling.FIELD_THRESHOLDS)
+    del coupling.FIELD_THRESHOLDS["description"]
+    try:
+        load()
+    except KeyError as e:
+        return {"refused": "KeyError", "field": e.args[0]}
+    finally:
+        coupling.FIELD_THRESHOLDS.update(saved)
+    return {"refused": None}
 
 
 def tbox_view_reads():
@@ -244,7 +243,7 @@ SCENARIOS = {
     "attribution_required": attribution_required,
     "linkpage_wording": linkpage_wording,
     "status_value_set": status_value_set,
-    "default_required_from": default_required_from,
+    "undeclared_threshold": undeclared_threshold,
     "tbox_view_reads": tbox_view_reads,
     "carries_status": carries_status,
 }

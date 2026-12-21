@@ -3,6 +3,7 @@
 import datetime
 import posixpath
 
+from scat_tools import coupling
 from scat_tools.checks import attribution, fixes
 from scat_tools.checks.ctx import PAGE_TYPES, Ctx, page_rule
 from scat_tools.checks.linkedit import literal
@@ -49,7 +50,7 @@ def fm_required(ctx: Ctx, page: Page):
     t = TBOX.page_types[page.type_key]
     out = []
     for f in t.required:
-        if f.key not in ("status", "title") or f.required_from != "stub":
+        if f.key not in ("status", "title") or coupling.graded_field(f.key):
             continue  # a link page's `narrative` and `node` are judged by SCAT-LINKPAGE
         if not is_missing(page.fields.get(f.key)):
             continue

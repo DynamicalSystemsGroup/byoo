@@ -8,8 +8,8 @@ Run from anywhere:
 
 What it reads (read only; nothing is imported from scat_tools, so nothing needs installing):
 
-- the registry: the ids of `SEVERITY`, which `checks/problem.py` derives from `checks/rules.ini` (read here
-  from the file), and the
+- the registry: the ids of `SEVERITY`, which `checks/problem.py` derives from `checks/rules.ini` and the ladders
+  of `coupling.ini` (read here from the files), and the
   functions registered with `@page_rule` / `@vault_rule` in the modules `checks/run.py` imports, with the
   ids each emits (string literals and module constants in the function body);
 - the table: every row of `docs/domain-rules.md` that starts with a rule id;
@@ -136,18 +136,25 @@ def registry() -> tuple[dict[str, str], dict[str, set[str]], list[str]]:
     cp = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
     cp.optionxform = str
     cp.read_string((CHECKS / "rules.ini").read_text(encoding="utf-8"))
+    # the rules graded by status are those that carry a ladder in the pairing's coupling declarations
+    cc = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
+    cc.optionxform = str
+    cc.read_string((PKG / "src/scat_tools/coupling.ini").read_text(encoding="utf-8"))
+    graded = {cc[s]["constraint"] for s in cc.sections() if cc[s].get("kind") == "ladder"}
     sev: dict[str, str] = {}
     for rid in cp.sections():
         if rid != "exceptions":
-            follows = cp[rid].get("status_form") in {"threshold", "ladder"}
-            sev[rid] = "by status" if follows else cp[rid]["tier"]
+            sev[rid] = "by status" if rid in graded else cp[rid]["tier"]
     src = (CHECKS / "problem.py").read_text(encoding="utf-8")
     if (
         not sev
         or 'BY_STATUS = "by status"' not in src
-        or "SEVERITY = REGISTRY.tier_table" not in src
+        or "REGISTRY.tier_table()" not in src
+        or "coupling.LADDERED" not in src
     ):
-        problems.append("problem.py: SEVERITY is not derived from rules.ini in the expected form")
+        problems.append(
+            "problem.py: SEVERITY is not derived from rules.ini and coupling.ini in the expected form"
+        )
     run = ast.parse((CHECKS / "run.py").read_text(encoding="utf-8"))
     modules = [
         a.name

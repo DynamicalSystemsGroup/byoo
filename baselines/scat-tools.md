@@ -1,6 +1,6 @@
-Passed: 5746
+Passed: 5747
 Skipped: 26
-Total: 5772
+Total: 5773
 Environment-skips: 7
 Failed: 0
 
@@ -155,3 +155,7 @@ WP5a-U2 adds four files under `packages/scat-tools/src/scat_tools/process/`: `__
 ## Sun 20 Dec 2026, WP5a-U3: +1 guard case for a new file
 
 WP5a-U3 adds one file under `packages/scat-tools/src/scat_tools/process/`: `status.py`. `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains one passing case (606 collected on dev, 607 on this branch). `Passed:` goes from 5745 to 5746 and `Total:` from 5771 to 5772 (5746 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost, changed or turned into a skip. This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12).
+
+## Sun 20 Dec 2026, WP5c-U4: +1 guard case for a new file
+
+WP5c-U4 adds one file of a suffix the guard scans under `packages/scat-tools/src/scat_tools/`: `coupling.py` (`coupling.ini` has the suffix `.ini`, which the guard does not scan, and adds none). `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains one passing case. `Passed:` goes from 5746 to 5747 and `Total:` from 5772 to 5773 (5747 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost or turned into a skip; the changed tests are listed in the unit's report. This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12).

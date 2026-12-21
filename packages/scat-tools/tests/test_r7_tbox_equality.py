@@ -1,7 +1,7 @@
 """WP5-R7 (R-13): the TBox and the models built from it equal ontology/scat.ttl.
 
 The TTL is parsed here, separately, with rdflib and SPARQL, and not through `scat_tools.tbox`. It is compared
-with `TBOX` (slugs, descriptions, definitions, fields, requiredFrom, status values, edge types with their
+with `TBOX` (slugs, descriptions, definitions, fields, their thresholds (declared in `coupling.ini`), status values, edge types with their
 slugs, verbs and ends, value sets) and with the pydantic models built from it. What the file no longer holds is
 held equal to the page contracts instead (WP42-R2): the table's heading and columns, the `index` type and which types
 carry a status are constants in `scat_tools.tbox`, and the contracts' section 11 and the `index` entry state them.
@@ -15,6 +15,7 @@ import pytest
 from rdflib import RDF, Graph
 
 from scat_tools import tbox
+from scat_tools.coupling import FIELD_THRESHOLDS
 from scat_tools.models import MODELS
 from scat_tools.tbox import TBOX
 
@@ -101,20 +102,43 @@ def test__r7__one_link_field_is_attributed_to(g):
     assert field.target_type in TBOX.page_types
 
 
+# The `scat:requiredFrom` of each field as `ontology/scat.ttl` stated it before WP5c-U4 took the annotations out,
+# read from byoo commit 9a8b9055 (`git show 9a8b9055:packages/scat-tools/ontology/scat.ttl`, the file is the same at
+# 4404c0ac): scat-tools ae1ba7d as imported by WP4 (ae1ba7d itself is not in byoo's history). It is written out here
+# so that the declarations of `coupling.ini` are checked against the old values and not against themselves. A field with no annotation was
+# required from `done`, the top status, by the default in `tbox.py`; the four optional fields are in that case.
+REQUIRED_FROM_AT_AE1BA7D = {
+    "type": "stub",
+    "status": "stub",
+    "title": "stub",
+    "narrative": "stub",
+    "node": "stub",
+    "description": "done",
+    "claim_type": "done",
+    "kind": "done",
+    "attributed_to": "done",
+    "broader": "done",
+}
+
+
 def test__r7__each_field_carries_its_required_from_and_value_set(g):
     seen = 0
     for slug, node in ttl_types(g).items():
         for prop in ("requiredField", "optionalField"):
             for key, fnode in ttl_fields(g, node, prop).items():
                 f = TBOX.page_types[slug].field(key)
-                from_ = one(g, fnode, "scat:requiredFrom")
-                want_from = "done" if from_ is None else str(one(g, from_, "skos:notation"))
-                assert f.required_from == want_from, (slug, key)
+                # the threshold is the pairing's: `coupling.ini` declares it, the ontology does not
+                assert one(g, fnode, "scat:requiredFrom") is None, (slug, key)
+                assert f.required_from == FIELD_THRESHOLDS[key], (slug, key)
+                assert f.required_from == REQUIRED_FROM_AT_AE1BA7D[key], (slug, key)
                 assert (f.value_set is not None) == (one(g, fnode, "scat:valueSet") is not None)
                 seen += 1
     assert (
         seen == 4 * 5 + 5 + 1 + 1 + 3 + 3
     )  # nodes, narrative, kind, attributed_to, contributor, link
+    assert (
+        FIELD_THRESHOLDS == REQUIRED_FROM_AT_AE1BA7D
+    )  # the declarations, every field and no other
 
 
 def test__r7__status_values_in_lifecycle_order_equal_the_ttl(g):

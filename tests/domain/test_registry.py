@@ -105,32 +105,56 @@ def test_the_registry_ids_equal_the_ids_of_the_registered_rule_functions(problem
 
 
 def test_by_status_list(problem):
-    reg = problem.REGISTRY
-    assert sorted(reg.following_status()) == PRESENT_BY_STATUS
-    assert sorted(reg.with_status_behaviour()) == sorted(PRESENT_BY_STATUS + PRESENT_DONE_ONLY)
-    assert reg.rules["SCAT-NOEDGES"].status.form == "only-from"
-    assert reg.rules["SCAT-FIELD"].status.form == "ladder"
-    assert {reg.rules[i].status.form for i in PRESENT_BY_STATUS} == {"threshold", "ladder"}
+    """The registry holds no status behaviour; the pairing's coupling declarations name the rules (OD1(a))."""
+    cpl = problem.coupling
+    assert sorted(cpl.LADDERED) == PRESENT_BY_STATUS
+    by_kind = {
+        c.constraint: c.kind for c in cpl.COUPLINGS if c.constraint in problem.REGISTRY.rules
+    }
+    assert sorted(by_kind) == sorted(PRESENT_BY_STATUS + PRESENT_DONE_ONLY)
+    assert by_kind["SCAT-NOEDGES"] == "threshold"
+    assert by_kind["SCAT-FIELD"] == "ladder"
+    assert {by_kind[i] for i in PRESENT_BY_STATUS} == {"ladder"}
+
+
+def test_the_registry_reads_no_status(problem):
+    """A rule declaration has no status key: `status` and the `status_*` options are refused as unknown keys."""
+    assert not hasattr(problem.REGISTRY.rules["SCAT-FIELD"], "status")
+    assert "status" not in vars(type(problem.REGISTRY.rules["SCAT-FIELD"]))["__dataclass_fields__"]
 
 
 def test_status_is_declared_as_an_opaque_string(problem):
-    for rid in PRESENT_BY_STATUS + PRESENT_DONE_ONLY:
-        assert problem.REGISTRY.rules[rid].status.from_status == "done"
+    """The status each declaration names is the top of the pairing's status set, held as the name it is."""
+    cpl = problem.coupling
+    top = cpl.STATUSES.names[-1]
+    for c in cpl.COUPLINGS:
+        if c.kind == "ladder":
+            assert c.constraint in PRESENT_BY_STATUS
+            assert c.ladder[-1].status == top, c.id
+        if c.constraint in PRESENT_DONE_ONLY:
+            assert c.threshold == top, c.id
+        if c.kind == "threshold" and c.constraint == "SCAT-FIELD":
+            assert c.threshold == top, c.id
 
 
 def test_every_rule_has_a_kind_a_tier_and_a_sense(problem):
     for r in problem.REGISTRY.rules.values():
         assert r.tier in {"error", "warning"} and r.sense in {"hard", "soft"}
-        if r.status is None:  # SCAT declares no sense: error is hard, warning is soft (D-1)
+        if (
+            r.id not in problem.coupling.LADDERED
+        ):  # SCAT declares no sense: error is hard, warning is soft (D-1)
             assert r.sense == ("hard" if r.tier == "error" else "soft"), r.id
         assert PRESENT_SEVERITY[r.id] in {r.tier, "by status"}
 
 
-def test_a_status_following_rule_is_a_warning_below_and_an_error_from(problem):
+def test_a_status_following_rule_is_an_error_at_the_top_and_a_warning_below(problem):
+    """The rule's own tier is the top one (error, soft: C-1); its ladder gives the warning below the top status."""
+    names = problem.coupling.STATUSES.names
     for rid in PRESENT_BY_STATUS:
         r = problem.REGISTRY.rules[rid]
-        assert (r.tier, r.sense) == ("warning", "soft")
-        assert (r.status.tier_from, r.status.sense_from) == ("error", "hard")
+        assert (r.tier, r.sense) == ("error", "soft")
+        assert problem.coupling.tier_at(rid, names[-1]) == "error"
+        assert problem.coupling.tier_at(rid, names[1]) == "warning"
     assert problem.REGISTRY.rules["SCAT-NOEDGES"].tier == "warning"
 
 
@@ -160,8 +184,13 @@ def test_the_rule_ids_have_the_classification_of_d1(problem):
         r = problem.REGISTRY.rules[rid]
         assert r.kind == slug[row["kind"]], rid
         assert PRESENT_SEVERITY[rid] == row["severity"], rid
-        form = r.status.form if r.status else "none"
-        assert form == {"done-only": "only-from"}.get(row["status"], row["status"]), rid
+        kind = {c.constraint: c.kind for c in problem.coupling.COUPLINGS}.get(rid)
+        # the table words the old declaration: `threshold` and `ladder` are the rules graded by status, which the
+        # pairing declares as ladders; `done-only` is the rule that exists only from the top status, a threshold
+        form = {"ladder": "graded", "threshold": "done-only", None: "none"}[kind]
+        assert form == {"threshold": "graded", "ladder": "graded"}.get(
+            row["status"], row["status"]
+        ), rid
 
 
 def test_the_declaration_file_ships_with_the_package():

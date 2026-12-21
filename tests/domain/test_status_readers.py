@@ -13,7 +13,6 @@ that copy: that is how the tests are shown to fail when a reader is changed.
 import configparser
 import json
 import os
-import re
 import subprocess
 from pathlib import Path
 
@@ -92,15 +91,7 @@ PINNED = {
         "stakeholder": True,
         "technology": True,
     },
-    "default_required_from": {
-        "affordance": {"description": "done", "status": "done", "title": "done", "type": "done"},
-        "concern": {"description": "done", "status": "done", "title": "done", "type": "done"},
-        "contributor": {"status": "done", "title": "done", "type": "done"},
-        "link": {"narrative": "done", "node": "done", "type": "done"},
-        "narrative": {"description": "done", "status": "done", "title": "done", "type": "done"},
-        "stakeholder": {"description": "done", "status": "done", "title": "done", "type": "done"},
-        "technology": {"description": "done", "status": "done", "title": "done", "type": "done"},
-    },
+    "undeclared_threshold": {"refused": "KeyError", "field": "description"},
     "description_by_status": {
         "concern/bogus": [
             [
@@ -303,17 +294,28 @@ def probe():
     return json.loads(done.stdout)
 
 
+def coupling_sections() -> dict[str, dict[str, str]]:
+    """The sections of SCAT's `coupling.ini`, as written."""
+    cp = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
+    cp.optionxform = str
+    cp.read_string((SCAT / "src/scat_tools/coupling.ini").read_text(encoding="utf-8"))
+    return {s: dict(cp[s]) for s in cp.sections()}
+
+
 def declared_thresholds() -> dict[str, str]:
-    """`scat:requiredFrom` as written in scat.ttl: field -> status, read as text."""
-    ttl = (SCAT / "ontology" / "scat.ttl").read_text(encoding="utf-8")
-    return dict(re.findall(r'scat:key "(\w+)" ;[^\n]*scat:requiredFrom scat:(\w+) \.', ttl))
+    """The threshold of each field as `coupling.ini` declares it (it was `scat:requiredFrom` in scat.ttl)."""
+    return {
+        s["field"]: s["from"]
+        for s in coupling_sections().values()
+        if s.get("kind") == "threshold" and "field" in s
+    }
 
 
 # ---- fields required from a status: the declared threshold (CC-3)
 
 
 def test_required_from_table(probe):
-    """SR tbox.py `required_from`, scat.ttl `requiredFrom`: each required field's threshold, by page type."""
+    """SR tbox.py `required_from`, coupling.ini thresholds: each required field's threshold, by page type."""
     assert probe["required_from"] == PINNED["required_from"]
     assert declared_thresholds() == {
         "type": "stub",
@@ -322,6 +324,11 @@ def test_required_from_table(probe):
         "description": "done",
         "narrative": "stub",
         "node": "stub",
+        # the four optional fields carry the status the TBox gave a field with no threshold, now declared
+        "claim_type": "done",
+        "kind": "done",
+        "attributed_to": "done",
+        "broader": "done",
     }
 
 
@@ -348,12 +355,9 @@ def test_one_field_is_required_from_above_the_least_status(probe):
     }
 
 
-def test_default_required_from_is_done(probe):
-    """A field the ontology gives no `requiredFrom` is required from the top status (tbox.py `_field`)."""
-    assert probe["default_required_from"] == PINNED["default_required_from"]
-    assert {s for fields in probe["default_required_from"].values() for s in fields.values()} == {
-        "done"
-    }
+def test_an_undeclared_threshold_has_no_default(probe):
+    """A field with no declared threshold is refused, not required from the top status (tbox.py `_field`)."""
+    assert probe["undeclared_threshold"] == PINNED["undeclared_threshold"]
 
 
 def test_fm_required_fires_at_every_status(probe):
@@ -462,24 +466,22 @@ def test_status_of_as_done(probe):
 
 
 def test_declared_by_status_behaviour(probe):
-    """rules.ini declares twelve status behaviours, each from `done`: ten thresholds, one ladder (SCAT-FIELD),
-    one rule that exists only from `done` (SCAT-NOEDGES). The eleven by-status rules are the thresholds and the
-    ladder."""
-    cp = configparser.ConfigParser(interpolation=None, delimiters=("=",), comment_prefixes=("#",))
-    cp.optionxform = str
-    cp.read_string((SCAT / "src/scat_tools/checks/rules.ini").read_text(encoding="utf-8"))
-    forms = {
-        r: (cp[r]["status_form"], cp[r]["status_from"])
-        for r in cp.sections()
-        if "status_form" in cp[r]
-    }
-    assert {s for _, s in forms.values()} == {"done"}
-    assert sorted(f for f, _ in forms.values()) == ["ladder"] + ["only-from"] + ["threshold"] * 10
-    assert (
-        sorted(r for r, (f, _) in forms.items() if f != "only-from")
-        == probe["severity_function"]["rules"]
+    """coupling.ini declares, on rules, twelve laws, each from `done`: eleven ladders (the rules graded by status,
+    SCAT-FIELD among them) and one threshold, the rule that exists only from `done` (SCAT-NOEDGES)."""
+    secs = coupling_sections()
+    ladders = sorted(s["constraint"] for s in secs.values() if s.get("kind") == "ladder")
+    assert ladders == probe["severity_function"]["rules"]
+    assert all(
+        s["rungs"].split(",")[-1].strip().startswith("done:") for s in secs.values() if "rungs" in s
     )
-    assert [r for r, (f, _) in forms.items() if f == "only-from"] == ["SCAT-NOEDGES"]
+    only_from = [
+        (s["constraint"], s["from"])
+        for s in secs.values()
+        if s.get("kind") == "threshold"
+        and not s["constraint"].startswith("field:")
+        and s["constraint"] not in ladders
+    ]
+    assert only_from == [("SCAT-NOEDGES", "done")]
 
 
 # ---- the rule that applies only from the top status (CC-3)

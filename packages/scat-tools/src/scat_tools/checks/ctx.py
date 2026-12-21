@@ -4,6 +4,7 @@ import re
 from collections import defaultdict
 from collections.abc import Callable
 
+from scat_tools import coupling
 from scat_tools.checks.problem import BY_STATUS, SEVERITY, Problem
 from scat_tools.fix import Fix
 from scat_tools.graph import TableReading, read_table
@@ -93,12 +94,15 @@ class Ctx:
         )
 
     def severity(self, rule: str, file: str) -> str:
-        """The rule's severity; for a rule that follows status, a warning until the page at `file` is `done`."""
+        """The rule's severity; for a rule marked by status, the tier its ladder gives at the status of the page
+        at `file` (`coupling.ini`); where that status is not read, the least strict tier."""
         fixed = SEVERITY[rule]
         if fixed != BY_STATUS:
             return fixed
         page = self._by_path.get(file)
-        return "error" if page is not None and self.status_of(page) == "done" else "warning"
+        status = None if page is None else self.status_of(page)
+        tier = None if status is None else coupling.tier_at(rule, status)
+        return coupling.NOT_JUDGED_TIER if tier is None else tier
 
     # pages
 
@@ -148,8 +152,9 @@ class Ctx:
 
     def by_status(self, page: Page, rule: str) -> str | None:
         """`rule` (a condition whose severity follows status) for the page: itself, or None when the page's status is
-        missing or invalid (the status error is the page's, once)."""
-        return None if self.status_of(page) is None else rule
+        missing or invalid (the status error is the page's, once) or the rule's declarations are silent at it."""
+        status = self.status_of(page)
+        return None if status is None or coupling.tier_at(rule, status) is None else rule
 
     # the file as written (the reader keeps parsed values, not text)
 
