@@ -189,7 +189,9 @@ locality = global: a count over all books, which no neighbourhood bounds
     reg = load_registry(parse_declarations(text), shelf, tiers=TIERS)
     assert (reg.rules["R-1"].locality, reg.rules["R-1"].reach) == ("neighbourhood", 2)
     assert reg.rules["R-2"].locality == "global"
-    assert reg.rules["R-2"].locality_reason == "a count over all books, which no neighbourhood bounds"
+    assert (
+        reg.rules["R-2"].locality_reason == "a count over all books, which no neighbourhood bounds"
+    )
 
 
 # ---- SCAT's 32 rules (R-11): each states one, each global one its reason

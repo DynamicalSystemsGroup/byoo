@@ -14,6 +14,7 @@ from byoo.domain.loader import (
 from byoo.domain.registry import (
     BASE_EXCEPTIONS,
     KINDS,
+    LOCALITIES,
     SENSES,
     DeclarationError,
     Finding,
@@ -23,6 +24,7 @@ from byoo.domain.registry import (
     Rule,
     load_registry,
     parse_declarations,
+    read_locality,
     run,
 )
 
@@ -30,6 +32,7 @@ __all__ = [
     "BASE_EXCEPTIONS",
     "CONFORM",
     "KINDS",
+    "LOCALITIES",
     "REFERENCE",
     "SENSES",
     "TEXT",
@@ -48,5 +51,6 @@ __all__ = [
     "load_domain",
     "load_registry",
     "parse_declarations",
+    "read_locality",
     "run",
 ]

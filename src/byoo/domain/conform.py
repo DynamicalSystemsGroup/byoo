@@ -19,7 +19,7 @@ Nothing here reads a file, writes one or opens a store: it takes graphs and retu
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
@@ -28,6 +28,7 @@ from byoo.domain.registry import Finding, Registry
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
 
+_FOCUS_SCHEMES = ("http:", "https:", "urn:", "file:")
 _SHACL_TIERS = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
 
 
@@ -82,18 +83,39 @@ def conform(
     *,
     registry: Registry | None = None,
     tiers: Mapping[URIRef, str] | None = None,
+    focus: Collection[URIRef] | None = None,
 ) -> tuple[Finding, ...]:
     """Validate the records `data` against the `shapes` and return one finding for each violation.
 
     `registry`, when given, supplies the sense of each finding and refuses a rule it does not declare.
     `tiers` maps a SHACL severity to a tier of the pairing. The findings come in a fixed order (rule, record,
     place, message) so that a run can be compared with another.
+
+    `focus`, when given, limits the validation to those records (the engine's `focus_nodes`): a record the shapes
+    target is judged only if it is in `focus`, and one outside it is not judged at all. It names records by IRI,
+    so a record that is a blank node is never judged under a focus, and an IRI the engine would read as an
+    abbreviation (one whose scheme is none of http, https, urn or file) is refused. An empty `focus` judges nothing (the engine
+    would read an empty list as no limit, so it is not passed); None judges every record.
     """
     from pyshacl import validate  # the one place the engine is named
 
+    if focus is not None and not focus:
+        return ()
+    for node in focus or ():
+        if not str(node).lower().startswith(_FOCUS_SCHEMES):
+            raise ValueError(
+                f"focus record {node} has a scheme the engine would read as an abbreviation; "
+                f"required: an IRI that starts with one of {', '.join(_FOCUS_SCHEMES)}"
+            )
+
     tiers = {**_SHACL_TIERS, **(tiers or {})}
     _, report, text = validate(
-        data, shacl_graph=shapes, inference="none", advanced=True, allow_warnings=True
+        data,
+        shacl_graph=shapes,
+        inference="none",
+        advanced=True,
+        allow_warnings=True,
+        focus_nodes=None if focus is None else sorted(str(n) for n in focus),
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
