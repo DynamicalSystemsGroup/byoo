@@ -5,8 +5,8 @@ that raises it. Each broken instance is the accepted pair with one change, so ea
 reason named is the only one raised. Names are the neutral ones of the document (stages A, B; roles R1, M1;
 statuses s0 < s1 < s2; types T1, T2; tiers t1, t2, t3).
 
-Pending (they need the derived aggregate of WP5c-U3): RR-67 (BI-69), and the aggregation half of RR-60
-(its rung half, BI-62, is here). `validate` of byoo.coupling already raises both; the tests follow U3.
+RR-67 (BI-69) and the aggregation half of RR-60 (its rung half is BI-62) use the derived aggregate of
+WP5c-U3 (CC-6): a pair declares a derived value `d1` and an aggregate coupling over it.
 """
 
 import importlib.util
@@ -141,6 +141,13 @@ def pair() -> PairDeclaration:
             ),
         ),
         couplings=(threshold("k1", "c1", "s1"),),
+    )
+
+
+def aggregate(id: str = "ag", derived: str = "d1", tier: str | None = "t3") -> Coupling:
+    """CC-6: the derived value `derived`, the least advanced status of the T1 records that assert it."""
+    return Coupling(
+        id, "aggregate", derived, "T1", reason="least advanced of the asserting records", tier=tier
     )
 
 
@@ -376,6 +383,29 @@ def test_rr59_bi61_coupling_names_a_status_not_in_the_set():
 
 def test_rr60_bi62_rung_with_an_undeclared_tier():
     only("RR-60", pr=with_pair(couplings=(ladder("k1", "c3", [("s1", "t5")]),)))
+
+
+def test_rr60_an_aggregation_with_an_undeclared_tier():
+    """The aggregation half of RR-60 (CC-6, CC-9): the tier an aggregation names must be declared."""
+    declared = with_pair(derived=frozenset({"d1"}), couplings=(aggregate(tier="t3"),))
+    assert run(pr=declared) == ()
+    reasons = only("RR-60", pr=replace(declared, couplings=(aggregate(tier="t5"),)))
+    assert len(reasons) == 1
+    assert reasons[0].found == "tier 't5'"
+    assert reasons[0].where == "check 3, pair, coupling constraint ag"
+
+
+def test_rr67_bi69_derived_value_written_by_an_action():
+    """CC-9: a derived value is read-only, so no action may be declared to write it."""
+    written = with_pair(
+        derived=frozenset({"d1"}), written_by={"d1": ("a1",)}, couplings=(aggregate(),)
+    )
+    reasons = only("RR-67", pr=written)
+    assert len(reasons) == 1
+    assert reasons[0].found == "d1 written by a1"
+    assert reasons[0].where == "check 3, pair, d1 and a1"
+    fixed = replace(written, written_by={})  # no action writes it any more
+    assert run(pr=fixed) == ()
 
 
 def test_rr61_bi63_coupling_kind_outside_the_closed_set():
