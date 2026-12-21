@@ -166,7 +166,7 @@ def test_one_query_over_both_is_sparql_over_the_joined_graph(store):
     j.load_records(store.records())
     rows = j.query(
         "PREFIX b: <urn:byoo:> PREFIX v: <urn:test:vocab#> "
-        "SELECT ?p WHERE { ?p v:status v:done . ?w a b:Waiver ; b:about ?p }"
+        "SELECT DISTINCT ?p WHERE { ?p v:status v:done . ?w a b:Waiver ; b:about ?p }"
     )
     assert sorted(str(r[0]) for r in rows) == sorted(str(n) for n in (node("alpha"), node("delta")))
 

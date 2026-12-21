@@ -35,8 +35,20 @@ from byoo.records.kinds import (
     normalise_instant,
 )
 from byoo.records.ledger import RecordLedger
+from byoo.records.port import ForkFound, RecordsStatePort, RecordStatusReader, StatusRead
+from byoo.records.reconcile import (
+    Finding,
+    Fix,
+    Names,
+    PagePort,
+    check,
+    fork_finding,
+    heads_of,
+    reconcile_records,
+)
 from byoo.records.serialize import from_turtle, record_id, to_turtle
 from byoo.records.store import Problem, RecordStore, default_directory
+from byoo.records.view import JoinedGraph, NodeNames, names_of
 
 __all__ = [
     "CARRIES",
@@ -47,25 +59,40 @@ __all__ = [
     "Declaration",
     "Field",
     "FieldType",
+    "Finding",
+    "Fix",
     "Fork",
     "ForkError",
+    "ForkFound",
+    "JoinedGraph",
     "KindRegistry",
     "KindSpec",
+    "Names",
+    "NodeNames",
+    "PagePort",
     "Participant",
     "Problem",
     "Record",
     "RecordLedger",
+    "RecordStatusReader",
     "RecordStore",
+    "RecordsStatePort",
     "Refused",
     "SignOffView",
+    "StatusRead",
     "StoreError",
     "WaiverView",
+    "check",
     "current_status",
     "default_directory",
+    "fork_finding",
     "forks",
     "from_turtle",
     "heads",
+    "heads_of",
+    "names_of",
     "normalise_instant",
+    "reconcile_records",
     "record_id",
     "resolve_actor",
     "signoffs",

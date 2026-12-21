@@ -19,14 +19,17 @@ from byoo.records import (
     RETIRES,
     Finding,
     Fix,
+    Record,
     RecordStore,
     check,
     reconcile_records,
+    to_turtle,
 )
 
 from .vaultkit import FilePages, make_fork, set_page_status, write_vault
 
 INITIAL = "stub"
+AT = "2030-01-01T00:00:00+00:00"
 
 
 def found_kinds(findings) -> list[tuple[str, str]]:
@@ -119,6 +122,7 @@ def test_no_declared_initial_status_means_a_page_with_no_record_is_not_reported(
 
 def test_the_initial_status_may_depend_on_the_page(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"a": "one", "b": "two"})
+    store.directory.mkdir(parents=True)  # an opted-in vault whose store holds nothing yet
     initial = {"a": "one", "b": "one"}.get
     assert found_kinds(check(store, FilePages(vault), initial=initial)) == [
         ("unrecorded-status", "b")
@@ -179,7 +183,11 @@ def test_a_new_status_change_after_a_carrying_follows_the_old_head(tmp_path, sto
     vault = write_vault(tmp_path / "vault", {"new": "done"})
     old = store.status_change("old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    store.append("StatusChange", subject="new", to="done", after=[old.id])
+    # the store refuses an `after` that names a change under another name (a gap in the core, see the
+    # unit report), so the record a pairing's command would write is put in the store's directory as the
+    # store would write it
+    raw = Record("StatusChange", {"subject": "new", "to": "done", "after": (old.id,), "at": AT})
+    (store.directory / f"{raw.id}.ttl").write_text(to_turtle(raw), encoding="utf-8")
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 

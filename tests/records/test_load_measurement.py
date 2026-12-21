@@ -59,12 +59,15 @@ def write_records(directory: Path, count: int) -> None:
         (directory / f"{record.id}.ttl").write_text(to_turtle(record), encoding="utf-8")
 
 
-def load_seconds(directory: Path) -> float:
-    started = time.perf_counter()
-    loaded = RecordStore(directory).records()
-    elapsed = time.perf_counter() - started
-    assert loaded
-    return elapsed
+def load_seconds(directory: Path, runs: int = 3) -> tuple[float, float]:
+    """The fastest and the slowest of `runs` loads, each by a fresh store (no cache): the machine is shared."""
+    times = []
+    for _ in range(runs):
+        started = time.perf_counter()
+        loaded = RecordStore(directory).records()
+        times.append(time.perf_counter() - started)
+        assert loaded
+    return min(times), max(times)
 
 
 def test_the_sample_vaults_record_counts(capsys):
@@ -79,10 +82,12 @@ def test_loading_ten_times_the_largest_real_vault_is_well_under_a_second(tmp_pat
     largest = max(records_an_adopted_store_holds(SAMPLES / v) for v in VAULTS)
     n = 10 * largest
     write_records(tmp_path / "records", n)
-    seconds = load_seconds(tmp_path / "records")
+    fastest, slowest = load_seconds(tmp_path / "records")
     with capsys.disabled():
-        print(f"\nload of {n} records (10 x {largest}): {seconds:.3f} s")
-    assert seconds < 5, "the trigger is 1 s; 5 s here only guards against a broken reader"
+        print(
+            f"\nload of {n} records (10 x {largest}): {fastest:.3f} s fastest, {slowest:.3f} s slowest of 3"
+        )
+    assert fastest < 5, "the trigger is 1 s; 5 s here only guards against a broken reader"
 
 
 @pytest.mark.skipif(
@@ -91,7 +96,9 @@ def test_loading_ten_times_the_largest_real_vault_is_well_under_a_second(tmp_pat
 )
 def test_loading_ten_times_the_synthetic_500_page_vault(tmp_path, capsys):
     write_records(tmp_path / "records", 5000)
-    seconds = load_seconds(tmp_path / "records")
+    fastest, slowest = load_seconds(tmp_path / "records")
     with capsys.disabled():
-        print(f"\nload of 5000 records (10 x 500): {seconds:.3f} s")
-    assert seconds < 30
+        print(
+            f"\nload of 5000 records (10 x 500): {fastest:.3f} s fastest, {slowest:.3f} s slowest of 3"
+        )
+    assert fastest < 30

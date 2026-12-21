@@ -52,3 +52,57 @@ that differ only in `via` are two records, so one id never has two byte sequence
 **`SignOff.constraint`.** A sign-off is `over` a subject, and optionally also over a constraint of it (the
 table's "a constraint and a subject"). The optional `constraint` is a field like any other, so it is part of
 the id: a sign-off with a constraint and one without are two records.
+
+## Reconciliation, the status reader and the joined graph (WP5d-U5)
+
+`src/byoo/records/{reconcile,port,view}.py`. They read the records and the vault's pages and decide nothing:
+they report. None imports a pairing or `byoo.domain` (R-14); the pages come through a `PagePort`
+(`pages() -> {name: status or None}`, or the mapping itself) and the pairing declares the initial status.
+
+**One load per run, no index.** `reconcile.check(store, pages, initial)` calls `store.records()` once, builds
+every finding from that tuple, and keeps nothing between runs. `JoinedGraph.from_store` does the same. A
+reader that needs many answers in a run takes the loaded tuple (`RecordStatusReader(records)`); given a store
+it loads once per read. The measured cost, and why no index is built, are in `docs/records-measurements.md`.
+
+**Findings.** `Finding(kind, subject, records, found, where, required, fix)`; `fix` is a tuple of
+`Fix(action, subject, to)` and `as_data()` gives plain dicts (sorted, so the same data gives the same bytes).
+Findings come sorted by `(subject, kind)`.
+
+| kind | when | fix options (`action`) |
+|---|---|---|
+| `unrecorded-status` | a page `status` is not the `to` of the head of its name; with no status change, not the initial status the pairing declares (no declared initial status: not reported) | `record-status` (to the page's status), `restore-page-status` (to the head's `to`, or the initial status) |
+| `orphan-record` | status changes of a name that is no page of the vault, after renamings | `append-renaming`, `restore-page` |
+| `fork` | two or more heads in the history of one name, reported even when the page agrees with one head | `append-status-change-after-heads` |
+
+A vault with no store (`store` is None, or its directory does not exist) gives `()`, prints nothing and creates
+nothing. A page with no `status` is not judged. A store with an altered or unreadable file raises `StoreError`
+(its integrity is `verify()`'s, not a finding of this module). The check never writes: fixes are data for the
+command and the pairing to apply.
+
+**The rename chain (`reconcile.Names`).** `Renaming` records apply in `(at, id)` order to a table of names. A
+`carries` renaming makes every name that read as the old name read as the new, so `a` to `b` to `c` resolves
+`a` to `c`, and a renaming back to an earlier name terminates. A `retires` renaming leaves the old name's
+records as its own history (not an orphan) and the surviving name reads only its own. Nothing is rewritten.
+`heads_of(records, name)` is the head of a name with renamings resolved: it is what `after` of a new status
+change under the new name must list; a change that lists none forks with the old head, and is reported so.
+
+**Known gap in the core, for WP5d-U6.** `RecordStore.status_change` takes heads of the exact subject, and the
+store's append check refuses an `after` that names a change under another name. So after a `carries` renaming
+the store cannot append a change under the new name that follows the old head. The append needs
+`heads_of` and a check that follows renamings (`reconcile` takes `RecordStore` for typing only, so `store` may
+import it without a cycle). The reconciliation and the reader already handle the resulting history; the tests
+write that record as the store would.
+
+**The status reader (`port`).** `RecordStatusReader.read_status(subject)` is the `to` of the head, or the
+declared fallback; `read_status_marked` returns `StatusRead(status, "record" | "fallback")`, because the
+`StatePort` method returns a bare string and a fallback must not pass for a recorded status. A fork raises
+`ForkFound` (a `ForkError`) whose `.finding` is the fork's finding. `RecordsStatePort(reader, inner)` is a full
+`StatePort` whose status is the records' and whose stage, record types and role are the inner port's.
+
+**The joined graph (`view`).** `JoinedGraph(name_of=..., status_predicate=...)`: the pairing supplies how an
+export node is named and which predicate holds a page's status; `load_export(graph)` and `load_records(records)`
+take the export and the records in any order and in pieces; the graph is built when asked for. Each record
+that names a page (`subject`, or a sign-off's `over`) gets `record b:about node`, through the rename chain.
+`pages_at_status(s, with_record="Waiver")` is the question of R-11 (b); `query(sparql)` is any other.
+A name that the export does not bear (a page of a type it does not write as a node) or bears twice is not
+joined and is listed by `unjoined()`.
