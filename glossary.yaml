@@ -95,30 +95,27 @@ refusal: >-
 # WP5c: terms the base's coupling, tiers and assembly code (src/byoo/{coupling,tiers,assembly}/) uses. Each is the sense the code gives it (CC-n of docs/contracts/coupling-constraints.md, PC-n, DC-n).
 coupling declaration: >-
   The data form of a coupling constraint: one law a pairing declares to bind a status of X_P to a domain constraint,
-  of one of three kinds (a threshold, a ladder, the derived aggregate), with the reason for it (CC-2, CC-11).
-  The base reads a declaration through the ordered status set and never by a status name it knows. None declared means two independent factors (CC-1).
+  as a threshold, a ladder or the derived aggregate, with its reason (CC-2, CC-11).
 ladder: >-
   A coupling declaration that gives a constraint a tier for each rung of the status set, so that its findings
   carry a lower tier at lower statuses; it lowers a finding and never raises it past the constraint's own tier (CC-4, CC-8).
 tier set: >-
-  The ordered tiers a pairing declares, strictest first, each stating whether a finding at it blocks, whether it
-  can be waived and whether it is advisory only. Tier names are the pairing's; the base reads the three statements and the order (PC-28).
+  The ordered tiers a pairing declares, strictest first, each stating whether a finding at it blocks, can be waived
+  or is advisory only (PC-28).
 waiver: >-
-  An append-only process record that names a finding by its constraint and by a record or scope, and carries a
-  justification, the person, the time and an optional expiry. It marks a finding of a waivable tier as waived in the report
-  and changes no record, no status and no other finding (PC-29, CC-10).
+  An append-only process record that names a finding by constraint and by record or scope, with a justification, the person,
+  the time and an optional expiry, and that marks a finding of a waivable tier as waived in the report without
+  changing any record, status or other finding (PC-29, CC-10).
 ledger: >-
-  The append-only interface through which waiver records are kept: append a whole record, query by constraint or by
-  record or scope, iterate in (time, id) order, and read back what was appended. It offers no call to edit or remove a record.
-  The base supplies an in-memory stand-in and a contract suite any store must pass.
+  The append-only interface through which waiver records are kept (append a whole record, query by constraint or by
+  record or scope, iterate in (time, id) order, read back what was appended), with no call to edit or remove one.
 hypothetical status: >-
-  A status of the set named for one record for one evaluation: the laws are applied as if the record had that status.
-  It holds for the call only and no recorded status changes (PC-19, CC-5).
+  A status of the set named for one record for one evaluation, so that the laws are applied as if the record had it,
+  for that call only and with no recorded status changed (PC-19, CC-5).
 completeness rule: >-
   A rule a pairing states as data in one of three families (reference resolution, connectivity, coverage), with types,
   a count, a tier and a sense; the base runs it over records and reports each failing record as a finding (DC-11).
 pairing bundle: >-
-  The data a pairing hands to assembly in one value: its process ontology, its domain declaration, its tier set and waiver rules,
-  what check 3 reads beside them (its coupling declarations, guards, operations and derived values) and the names of the reader
-  functions it supplies. It is wider than *pairing*, which is one process-ontology instance with one domain-ontology instance;
-  the name is a default and a later amendment may fold the tier set into the process ontology.
+  The data a pairing hands to assembly in one value (its process ontology, domain declaration, tier set and waiver rules,
+  coupling declarations, guards, operations, derived values and reader function names), which is wider than *pairing*,
+  one process-ontology instance with one domain-ontology instance.
