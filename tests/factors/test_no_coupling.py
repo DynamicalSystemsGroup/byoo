@@ -35,10 +35,7 @@ def report(request) -> dict:
 
 
 def test_no_coupling_pair_declares_none():
-    """The two pairs' rule declarations carry no status behaviour: nothing reads status across the factors.
-
-    Elements: CC-1.
-    """
+    """The two pairs' rule declarations carry no status behaviour: nothing reads status across the factors."""
     for decl in (SHELF_RULES, GARDEN_RULES):
         for rid, rule in decl["rules"].items():
             assert "status" not in rule, rid
