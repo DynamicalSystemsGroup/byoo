@@ -16,7 +16,7 @@ any otherwise, which the adapter `declaration_from` reads from the requirement).
 (a kind that no domain contract names: the written form of a record, the configuration, and the rest) are declared
 as constraints of their recorded kind, and the declaration carries the exceptions as `rules.ini` records them, each
 with its reason, so that they are judged like any other rule (the kinds the base accepts as exceptions are
-`byoo.assembly.domain.BRIDGE_EXCEPTIONS`). Three of them are graded by status through a coupling that names them.
+`byoo.assembly.domain.DECLARED_EXCEPTIONS`). Three of them are graded by status through a coupling that names them.
 """
 
 from dataclasses import replace

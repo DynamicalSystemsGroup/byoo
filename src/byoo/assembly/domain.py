@@ -4,7 +4,7 @@ The check reads a `DomainDeclaration`, a frozen in-memory value that can hold ev
 DC-1 to DC-13, including malformed ones and the process declarations DC-13 forbids, so that each can be
 refused with its reason. It judges form and not policy: any types, fields, scopes, constraints and rules
 are accepted if well formed. Every reason found is reported, not the first. A constraint of a kind outside
-DC-10 is accepted only for a kind of the declared exceptions (`BRIDGE_EXCEPTIONS`), and only when the declaration records the kind as an
+DC-10 is accepted only for a kind of the declared exceptions (`DECLARED_EXCEPTIONS`), and only when the declaration records the kind as an
 exception with its reason (`exceptions`); an exception for any other kind is refused (RR-41). A tier named by a constraint
 is only required to be present here; whether the process declares it is check 3 (RR-54).
 
@@ -33,9 +33,9 @@ CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
 # exceptions, built in WP5c-U10, a standing mechanism). A rule of a pairing that no kind of DC-10 states (the
 # written form of a record, the configuration, the rest) is declared to assembly with its kind and its reason and
 # judged like any other, and each exception is listed in the outcome. WP5e-F1 mapped 0 of the 11 rules of the test
-# pairing that use it (`docs/rule-form/bridge-mapping.md`); the code name is kept. A kind is added to DC-10 when a
+# pairing that use it (`docs/rule-form/declared-exceptions-mapping.md`). A kind is added to DC-10 when a
 # second pairing declares a rule the same kind would cover.
-BRIDGE_EXCEPTIONS = ("written-form", "configuration", "exception")
+DECLARED_EXCEPTIONS = ("written-form", "configuration", "exception")
 
 
 @dataclass(frozen=True)
@@ -86,7 +86,7 @@ class Constraint:
     fields: tuple[tuple[str, str], ...] = ()
     edge_types: tuple[str, ...] = ()
     reach: tuple[str, str | None] | None = None
-    # the rule's own reason for being an exception: required (not blank) when the kind is one of `BRIDGE_EXCEPTIONS`
+    # the rule's own reason for being an exception: required (not blank) when the kind is one of `DECLARED_EXCEPTIONS`
     reason: str | None = None
 
 
@@ -283,12 +283,12 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
 
     # AX-12: constraints (RR-41 to RR-44)
     for kind, why in decl.exceptions.items():
-        if kind not in BRIDGE_EXCEPTIONS:
+        if kind not in DECLARED_EXCEPTIONS:
             reject(
                 "RR-41",
                 f"an exception recorded for kind {_q(kind)}",
                 f"exception {kind}",
-                f"exceptions only for the kinds of the declared exceptions ({', '.join(BRIDGE_EXCEPTIONS)})",
+                f"exceptions only for the kinds of the declared exceptions ({', '.join(DECLARED_EXCEPTIONS)})",
             )
         elif _blank(why):
             reject(
@@ -302,7 +302,9 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
     for c in decl.constraints:
         where = f"constraint {c.id}"
-        accepted_exception = c.kind in BRIDGE_EXCEPTIONS and not _blank(decl.exceptions.get(c.kind))
+        accepted_exception = c.kind in DECLARED_EXCEPTIONS and not _blank(
+            decl.exceptions.get(c.kind)
+        )
         if c.kind not in CONSTRAINT_KINDS and not accepted_exception:
             recorded = c.kind in decl.exceptions
             reject(
@@ -311,7 +313,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 + (", recorded as an exception that is not accepted" if recorded else ""),
                 where,
                 f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind of the declared exceptions "
-                f"({', '.join(BRIDGE_EXCEPTIONS)}) recorded as an exception with its reason",
+                f"({', '.join(DECLARED_EXCEPTIONS)}) recorded as an exception with its reason",
             )
         elif c.kind not in CONSTRAINT_KINDS and _blank(c.reason):
             reject(
