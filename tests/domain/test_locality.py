@@ -63,6 +63,16 @@ FAST_LARGEST = 40  # ... none with more files than this
 SHAPES = Graph().parse(SHAPES_FILE, format="turtle")
 
 
+def pmap(fn, items, chunksize=1):
+    """`fn` over `items`, in worker processes where there are several CPUs (the states are independent)."""
+    items = list(items)
+    workers = max(1, min(8, os.cpu_count() or 1, len(items)))
+    if workers == 1:
+        return [fn(i) for i in items]
+    with multiprocessing.get_context("fork").Pool(workers) as pool:
+        return pool.map(fn, items, chunksize=chunksize)
+
+
 # ---- states
 
 
@@ -150,25 +160,44 @@ def broken_files(seed):
     return {**BASE, seed["path"]: seed["text"]}
 
 
-@pytest.mark.parametrize("seed", BROKEN)
-def test_a_seeded_break_is_found_and_local_equals_global(seed, base):
-    base_graph, base_findings = base
-    rule = seed["rule"]
+def judge_seed(seed: dict) -> dict:
+    """In a worker: the whole run of a broken vault, whether it finds the break, and both changes over their regions."""
+    base_graph, base_findings = BASE_STATE
     after = graph_of(broken_files(seed))
     after_findings = whole(after)
-
-    # first: the full validation finds the break (a finding of the rule that the base does not have)
     new = collections.Counter(after_findings) - collections.Counter(base_findings)
-    assert any(f.rule == rule for f in new), (
-        f"the break seeded for {rule} is not found by the whole run"
-    )
-
-    # then: the checked region plus the carried findings equal the whole run, both ways
     went = check_change(REGISTRY, base_graph, after, base_findings, after_findings)
-    assert not went["differs"], "base -> broken: " + explain(went["differs"])
     back = check_change(REGISTRY, after, base_graph, after_findings, base_findings)
-    assert not back["differs"], "broken -> base: " + explain(back["differs"])
-    assert went["touched"] >= 1
+    return {
+        "found": any(f.rule == seed["rule"] for f in new),
+        "went": went["differs"],
+        "back": back["differs"],
+        "touched": went["touched"],
+        "records": went["records"],
+        "seconds_region": went["seconds_region"],
+    }
+
+
+BASE_STATE: tuple = ()  # (graph, findings) of the base, set by the fixture before the workers are forked
+
+
+@pytest.fixture(scope="module")
+def seed_results(base):
+    global BASE_STATE
+    BASE_STATE = base
+    results = pmap(judge_seed, DOC["seeds"])
+    return {(s["rule"], s["variant"]): r for s, r in zip(DOC["seeds"], results, strict=True)}
+
+
+@pytest.mark.parametrize("seed", BROKEN)
+def test_a_seeded_break_is_found_and_local_equals_global(seed, seed_results):
+    got = seed_results[(seed["rule"], seed["variant"])]
+    # first: the full validation finds the break (a finding of the rule that the base does not have)
+    assert got["found"], f"the break seeded for {seed['rule']} is not found by the whole run"
+    # then: the checked region plus the carried findings equal the whole run, both ways
+    assert not got["went"], "base -> broken: " + explain(got["went"])
+    assert not got["back"], "broken -> base: " + explain(got["back"])
+    assert got["touched"] >= 1
 
 
 def test_a_rule_declared_local_whose_break_is_missed_fails_naming_the_rule(base):
@@ -311,17 +340,14 @@ def test_local_equals_global_on_a_few_states_of_the_recorded_corpus():
     states = corpus_states()
     picked = fast_states(states)
     assert len(picked) == FAST_STATES
-    results = [judge_state(item) for item in picked]
-    assert_equal(results)
+    assert_equal(pmap(judge_state, picked))
 
 
 @needs_full
 def test_local_equals_global_on_every_state_of_the_recorded_corpus():
     states = corpus_states()
     started = time.perf_counter()
-    workers = max(1, min(8, os.cpu_count() or 1))
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        results = pool.map(judge_state, list(enumerate(states)), chunksize=4)
+    results = pmap(judge_state, enumerate(states), chunksize=4)
     report(results, time.perf_counter() - started)
     assert len(results) == len(states)
     assert_equal(results)
