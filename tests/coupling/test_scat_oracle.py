@@ -7,14 +7,17 @@ Two kinds of test:
   (rule id, severity, file, line, column, field, where, message, repeat, the fix as data and as text) is compared
   with the golden U0 took on unchanged `dev`: for every call of the corpus of WP5b's differential test (the
   calls SCAT's suite makes) as recorded, and for every vault of it with every page set to `stub`, `draft`,
-  `done` and to an invalid status. The fix texts are compared on their own as well (R-10: U6 extends them), and
-  so are the recorded calls that judge a page as done (R-8: U5 keeps them).
+  `done` and to an invalid status. The fix texts are compared on their own as well (R-10), and so are the
+  recorded calls that judge a page as done (R-8: U5 keeps them).
 - The declarations. SCAT's pairing declares the field thresholds (five at the least status, `description` from
   the top, and the four optional fields, which carried the old default), the eleven rules graded by status, and
   the rule that exists only from the top status, each with a reason; the base's evaluator accepts them; SCAT's
   checks read them (a changed declaration changes the findings); and SCAT's domain files hold no copy
   (`scat.ttl` has no `scat:requiredFrom`, `rules.ini` no `status_*` key, `tbox.py` no default for a threshold,
   and no check of `checks/` compares a status to a name where a declaration holds the law).
+- The fix texts that follow status (R-10, form F10; WP5c-U6): the wording per rung, the steps that make an action
+  admissible at a status, and the words that name each status are declarations of the pairing, and each place
+  that emits them reads the declaration (a changed declaration changes the text; the text itself is the golden's).
 
 It runs in the root environment with the workspace installed (`uv run --frozen --all-packages pytest`).
 """
@@ -117,7 +120,7 @@ def test_findings_equal_the_golden(captured, name):
 
 @pytest.mark.parametrize("name", GOLDENS)
 def test_fix_text_equals_the_golden(captured, name):
-    """R-10: the text of every fix, rendered and as data, byte for byte (U6 moves the wording; it may not change)."""
+    """R-10: the text of every fix, rendered and as data, byte for byte (U6 moved the wording; it did not change it)."""
     got, want = decode(captured[f"{name}.json.gz"]), decode(golden(name))
     fields = json.loads(gzip.decompress(golden(name)))["fields"]
     keep = [fields.index("fix"), fields.index("text")]
@@ -403,14 +406,9 @@ def status_comparisons(path: Path, names: set[str]) -> list[int]:
     return sorted(out)
 
 
-# What remains: the places that choose the wording of a message or a fix by the status (form F10, R-10), which
-# are U6's. Each is listed in `docs/coupling-build.md` (SR-09, SR-11, SR-32, SR-33, SR-34).
-F10_LEFT = {
-    "attribution.py": 1,
-    "completeness.py": 1,
-    "linkpage.py": 1,
-    "noedges.py": 2,
-}
+# What remains: nothing. The places that chose the wording of a message or a fix by the status (form F10, R-10) are
+# declarations now (WP5c-U6): `docs/coupling-build.md` rows SR-09, SR-11, SR-28, SR-32, SR-33, SR-34.
+F10_LEFT: dict[str, int] = {}
 
 
 def test_no_check_compares_a_status_to_a_name_where_a_declaration_holds_the_law(coupling):
@@ -427,3 +425,321 @@ def test_the_scan_catches_a_seeded_comparison(tmp_path, coupling):
     p = tmp_path / "seeded.py"
     p.write_text('def f(status):\n    return status != "done"\n', encoding="utf-8")
     assert status_comparisons(p, set(coupling.STATUSES.names)) == [2]
+
+
+# ---- the fix texts that follow status are declarations of the pairing (R-10, WP5c-U6)
+#
+# The emitted text is the golden's (`test_fix_text_equals_the_golden` above, byte for byte). These tests show where
+# each text comes from: change the declaration and the emitted text changes, so no check holds a copy. Each is run
+# on a vault whose finding is at the place named.
+
+HELPERS = SCAT / "tests/checks/helpers.py"
+DESK = "narrative/desk-day.md"
+CONCERN = "concern/safe-handling.md"
+MARK = "<<declared>>"
+
+
+def _helpers():
+    spec = importlib.util.spec_from_file_location("scat_check_helpers", HELPERS)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(HELPERS.parent))
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path.remove(str(HELPERS.parent))
+    return mod
+
+
+def findings(tmp_path, over: dict[str, str], rule: str):
+    """The problems of `rule` on SCAT's clean fixture vault with the files of `over` put in."""
+    from scat_tools.checks import check_vault
+    from scat_tools.vault import read_vault
+
+    files = {**_helpers().base(), **over}
+    for rel, text in files.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    return [p for p in check_vault(read_vault(tmp_path)).problems if p.rule == rule]
+
+
+def at_done(coupling) -> str:
+    return coupling.STATUSES.names[-1]
+
+
+def desk(status: str, **kw) -> dict[str, str]:
+    return {DESK: _helpers().narrative(status=status, **kw)}
+
+
+def link_page() -> dict[str, str]:
+    link = '---\ntype: link\nnarrative: "[[desk-day]]"\nnode: "[[briefing]]"\n---\n\nNotes.\n'
+    return {"link/desk-day-briefing.md": link}
+
+
+def attribution_required(status: str) -> dict[str, str]:
+    h = _helpers()
+    return {
+        "scat.toml": "attribution = 'required'\nlink_suggestions = true\n\n[caps]\nstakeholder = 3\n",
+        DESK: h.narrative(status=status),
+        "contributor/ada-quill.md": h.doc(
+            "contributor", "Ada Quill", status="done", description=None
+        ),
+    }
+
+
+def test_fix_text_wording_is_declared_for_every_rung_that_gives_a_finding(coupling):
+    """SCAT-FIELD and SCAT-ATTR carry wording for each tier their ladder gives and no other (a declaration the
+    ladder does not match is refused when the module loads)."""
+    for rule in ("SCAT-FIELD", "SCAT-ATTR"):
+        ladder = by_constraint(coupling, "ladder")[rule].ladder
+        tiers = {r.tier for r in ladder if r.tier is not None}
+        assert {t for (r, t) in coupling.WORDING if r == rule} == tiers, rule
+        for (r, t), w in coupling.WORDING.items():
+            if r == rule:
+                assert w.what.strip() and w.tail.strip(), (r, t)
+
+
+def test_fix_text_wording_names_a_tier_of_the_ladder(coupling):
+    """A wording for a tier its ladder lacks, or a ladder tier left without wording, is refused at load."""
+    text = coupling.COUPLING_FILE.read_text(encoding="utf-8")
+    wrong = text.replace(
+        "tier = warning\nwhat = missing (required once",
+        "tier = notice\nwhat = missing (required once",
+        1,
+    )
+    assert wrong != text
+    with pytest.raises(ValueError, match="SCAT-FIELD"):
+        coupling.load_wording(wrong, coupling.COUPLINGS)
+
+
+@pytest.mark.parametrize(
+    ("rule", "tier", "over", "key"),
+    [
+        (
+            "SCAT-FIELD",
+            "warning",
+            lambda: {
+                CONCERN: _helpers().doc(
+                    "concern", "Safe handling", status="draft", description=None
+                )
+            },
+            "description",
+        ),
+        (
+            "SCAT-FIELD",
+            "error",
+            lambda: {
+                CONCERN: _helpers().doc("concern", "Safe handling", status="done", description=None)
+            },
+            "description",
+        ),
+        ("SCAT-ATTR", "warning", lambda: attribution_required("draft"), "attributed_to"),
+        ("SCAT-ATTR", "error", lambda: attribution_required("done"), "attributed_to"),
+    ],
+)
+def test_fix_text_wording_per_rung_is_what_the_check_emits(
+    coupling, tmp_path, monkeypatch, rule, tier, over, key
+):
+    """R-10 (SR-09, SR-11): the message, the tail of the fix and the choice to offer the way out of `done` are
+    read from the wording of the rung the evaluator gives the finding."""
+    old = coupling.WORDING[(rule, tier)]
+    new = replace(old, what=f"{old.what} {MARK}", tail=f"{old.tail} {MARK}", later=not old.later)
+    monkeypatch.setitem(coupling.WORDING, (rule, tier), new)
+    got = findings(tmp_path, over(), rule)
+    assert [p.severity for p in got] == [tier]
+    (p,) = got
+    assert p.what == f"{old.what} {MARK}"
+    assert f"{old.tail} {MARK}" in p.fix
+    assert (" if the page is not finished" in p.fix) is (not old.later)
+
+
+def test_fix_text_wording_follows_the_ladder_not_a_status_name(coupling, tmp_path, monkeypatch):
+    """The page is a `draft`; a ladder that makes `draft` an error gives it the wording of the error rung."""
+    from byoo.coupling import Evaluator, Rung
+
+    names = coupling.STATUSES.names
+    ladder = (Rung(names[0], None), Rung(names[1], "error"), Rung(names[2], "error"))
+    changed = [
+        replace(c, ladder=ladder) if c.constraint == "SCAT-FIELD" and c.kind == "ladder" else c
+        for c in coupling.COUPLINGS
+    ]
+    monkeypatch.setattr(coupling, "EVALUATOR", Evaluator(changed, coupling.FACTS))
+    coupling.tier_at.cache_clear()
+    try:
+        page = _helpers().doc("concern", "Safe handling", status="draft", description=None)
+        (p,) = findings(tmp_path, {CONCERN: page}, "SCAT-FIELD")
+    finally:
+        monkeypatch.undo()
+        coupling.tier_at.cache_clear()
+    assert p.severity == "error"
+    assert p.what == coupling.WORDING[("SCAT-FIELD", "error")].what
+
+
+STEP_CASES = {
+    # form of the declared words -> (rule it is read for, the files of a vault where it is emitted)
+    "with-middle": (
+        "SCAT-LINK-NOTINTABLE",
+        lambda: desk("done", account="Only the [[staff]] spoke.\n", rows=()),
+    ),
+    "advisory": ("SCAT-UNCODED", lambda: desk("done", account="Nobody.\n", section="", rows=())),
+    "named": ("SCAT-LINKPAGE", lambda: {**desk("done"), **link_page()}),
+}
+
+
+def test_fix_text_steps_words_are_declared_for_each_form(coupling):
+    assert set(coupling.STEPS_WORDS) == set(STEP_CASES) | {"with-middle"}
+    assert all(w.strip() for w in coupling.STEPS_WORDS.values())
+
+
+@pytest.mark.parametrize("form", sorted(STEP_CASES))
+def test_fix_text_steps_words_are_what_the_check_emits(coupling, tmp_path, monkeypatch, form):
+    """R-10 (SR-28, SR-32, SR-33, SR-34): the words around the steps are read from the declaration."""
+    rule, over = STEP_CASES[form]
+    monkeypatch.setitem(coupling.STEPS_WORDS, form, f"{coupling.STEPS_WORDS[form]} {MARK}")
+    got = findings(tmp_path, over(), rule)
+    assert got and all(MARK in p.fix for p in got)
+
+
+def test_fix_text_steps_of_noedges_read_the_same_declaration(coupling, tmp_path, monkeypatch):
+    """SCAT-NOEDGES and SCAT-LINK-NOTINTABLE word their steps with the one form that has a middle step."""
+    h = _helpers()
+    monkeypatch.setitem(
+        coupling.STEPS_WORDS, "with-middle", f"{coupling.STEPS_WORDS['with-middle']} {MARK}"
+    )
+    over = desk("done", section=h.NOTHING_YET + h.table(), account="The desk was busy.\n")
+    got = findings(tmp_path, over, "SCAT-NOEDGES")
+    assert got and all(MARK in p.fix for p in got)
+
+
+@pytest.mark.parametrize("form", sorted(STEP_CASES))
+def test_fix_text_steps_follow_the_admissibility_table(coupling, tmp_path, monkeypatch, form):
+    """The status to go away to is read from the process instance's admissibility: let `record_edge` and
+    `record_statement` be refused at the status below the top as well, and the steps go through the one below."""
+    from scat_tools.process import instance
+
+    names = coupling.STATUSES.names
+    real = instance.refuses_status
+    locked = {"record_edge", "record_statement"}
+    monkeypatch.setattr(
+        instance,
+        "refuses_status",
+        lambda action, status: real(action, status) or (action in locked and status == names[-2]),
+    )
+    rule, over = STEP_CASES[form]
+    got = findings(tmp_path, over(), rule)
+    assert got
+    for p in got:
+        assert f"scat set-status desk-day {names[0]}" in p.fix
+        assert f"scat set-status desk-day {names[-2]}" not in p.fix
+
+
+def test_fix_text_steps_are_not_offered_where_the_action_is_admitted(coupling, tmp_path):
+    """Below the top status the action is not refused and the text says only what to run."""
+    got = findings(
+        tmp_path,
+        desk("draft", account="Only the [[staff]] spoke.\n", rows=()),
+        "SCAT-LINK-NOTINTABLE",
+    )
+    assert got and all("refuses" not in p.fix for p in got)
+
+
+def test_fix_text_steps_with_no_way_round_is_an_error(coupling, monkeypatch):
+    """If no status below admits the action there is no path to derive: the text is not made up."""
+    from scat_tools.process import instance
+
+    monkeypatch.setattr(instance, "refuses_status", lambda action, status: True)
+    with pytest.raises(ValueError, match="record_edge"):
+        coupling.steps("record_edge", at_done(coupling))
+
+
+@pytest.mark.parametrize(
+    ("case", "rule", "over"),
+    [
+        (
+            "missing",
+            "SCAT-FM-REQUIRED",
+            lambda: {CONCERN: _helpers().doc("concern", "Safe handling", status=None)},
+        ),
+        (
+            "invalid",
+            "SCAT-FM-STATUS",
+            lambda: {CONCERN: _helpers().doc("concern", "Safe handling", status="bogus")},
+        ),
+    ],
+)
+def test_fix_text_status_words_are_what_the_check_emits(
+    coupling, tmp_path, monkeypatch, case, rule, over
+):
+    """R-10 (V-1, V-2): the words that name each status in the options of a missing or misspelt `status`."""
+    words = coupling.STATUS_WORDS[case]
+    assert [s for s, _ in words] == list(coupling.STATUSES.names)
+    monkeypatch.setitem(coupling.STATUS_WORDS, case, tuple((s, f"{w} {MARK}") for s, w in words))
+    (p,) = findings(tmp_path, over(), rule)
+    assert p.fix.count(MARK) == len(words)
+
+
+def test_fix_text_born_with_status_is_the_initial_status_of_the_process_instance(
+    coupling, tmp_path, monkeypatch
+):
+    """R-10 (V-3): the status written into a typeless file's front matter is the one the process ontology says a
+    page is born with."""
+    from scat_tools.process.status import STATUS_SCHEME
+
+    assert coupling.INITIAL == STATUS_SCHEME.initial
+    over = {
+        CONCERN: _helpers().doc("concern", "Safe handling", body="See [[ghost]].\n"),
+        "ghost.md": "No type here.\n",
+    }
+    (p,) = findings(tmp_path / "a", over, "SCAT-LINK-DANGLING-BODY")
+    assert f"`status: {coupling.INITIAL}`" in p.fix
+    monkeypatch.setattr(coupling, "INITIAL", coupling.STATUSES.names[1])
+    (p,) = findings(tmp_path / "b", over, "SCAT-LINK-DANGLING-BODY")
+    assert f"`status: {coupling.STATUSES.names[1]}`" in p.fix
+
+
+def test_fix_text_reopened_status_is_read_from_the_admissibility_table(coupling, monkeypatch):
+    """The status a `done` page is reopened to (the remedy of `set-status` and of the locked edge operations): the
+    nearest one below the top at which none of the four locks applies."""
+    from scat_tools.process import instance
+
+    names = coupling.STATUSES.names
+    assert coupling.reopened() == names[-2]
+    real = instance.refuses_status
+    monkeypatch.setattr(instance, "refuses_status", lambda a, s: real(a, s) or s == names[-2])
+    coupling.reopened.cache_clear()
+    try:
+        assert coupling.reopened() == names[0]
+    finally:
+        monkeypatch.undo()
+        coupling.reopened.cache_clear()
+
+
+def test_fix_text_scan_finds_no_status_word_in_the_moved_places():
+    """No string of the functions that held the wording names a status any more (their words are declarations);
+    what is left is listed by name and count, each with its reason in `docs/coupling-build.md`."""
+    import re
+
+    word = re.compile(r"\b(stub|draft|done)\b")
+    where = {
+        "attribution.py": ["attr_missing"],
+        "completeness.py": ["done_and_draft"],
+        "linkpage.py": ["link_page"],
+        "frontmatter.py": ["fm_required", "fm_status"],
+        "noedges.py": ["through_draft", "uncoded"],
+        "ends.py": ["_notintable"],
+        "dangling.py": ["typeless_edit"],
+    }
+    left: dict[str, int] = {}
+    for module, names in where.items():
+        tree = ast.parse((CHECKS / module).read_text(encoding="utf-8"))
+        for fn in (n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name in names):
+            doc = ast.get_docstring(fn, clean=False)
+            for n in ast.walk(fn):
+                is_text = isinstance(n, ast.Constant) and isinstance(n.value, str)
+                if is_text and n.value != doc and word.search(n.value):
+                    left[f"{module}:{fn.name}"] = left.get(f"{module}:{fn.name}", 0) + 1
+    assert left == FIX_TEXT_WORDS_LEFT, left
+
+
+# the `scat stub` operation is named in the second option of SCAT-UNCODED (an operation, not a status)
+FIX_TEXT_WORDS_LEFT: dict[str, int] = {"noedges.py:uncoded": 1}

@@ -123,3 +123,53 @@ def test_the_context_holds_no_substituted_page_and_status_of_no_literal():
     source = inspect.getsource(Ctx.status_of)
     assert "as_done" not in source and '"done"' not in source and "is self" not in source
     assert "self.as_done" not in inspect.getsource(Ctx)
+
+
+# ---- the two checks that read the status to ask the evaluator take the hypothetical status from it (R-8, R-9)
+#
+# `completeness.py` (SCAT-FIELD) and `noedges.py` (SCAT-NOEDGES) used to read the page's status through `status_of`
+# and ask `coupling.tier_at` for the tier at it, so the status the evaluator was handed as hypothetical never
+# reached them. They now ask the context (`by_status`, `severity`), which hands the evaluator the hypothetical
+# status. A spy that makes the evaluator judge at `draft` instead of the top status shows the difference.
+
+NARRATIVE = "narrative/n.md"
+NARRATIVE_TEXT = (
+    "---\ntype: narrative\nstatus: draft\ntitle: N\ndescription: d\n---\n\nThe desk was busy.\n\n"
+    "## Edges told\n\nNothing is recorded yet for [[a]].\n\n"
+    "| from | type | to | note |\n|---|---|---|---|\n"
+)
+
+
+@pytest.fixture
+def narrative_vault(tmp_path):
+    for rel, text in {
+        "stakeholder/a.md": "---\ntype: stakeholder\nstatus: done\ntitle: A\ndescription: d\n---\n",
+        NARRATIVE: NARRATIVE_TEXT,
+    }.items():
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    return read_vault(tmp_path)
+
+
+def rules_of(report, rule):
+    return [p for p in report.problems if p.rule == rule]
+
+
+def test_noedges_is_judged_at_the_status_the_evaluator_substitutes(narrative_vault, spy):
+    """SCAT-NOEDGES exists only from the top status: judged as at the top it is there; if the evaluator is made to
+    judge at `draft` it is silent, though the context holds the page as hypothetically `done`."""
+    assert rules_of(check_page(narrative_vault, NARRATIVE), "SCAT-NOEDGES") == []
+    assert len(rules_of(check_page_at_done(narrative_vault, NARRATIVE), "SCAT-NOEDGES")) == 1
+    spy(rewrite=coupling.STATUSES.names[1])
+    assert rules_of(check_page_at_done(narrative_vault, NARRATIVE), "SCAT-NOEDGES") == []
+
+
+def test_the_wording_follows_the_status_the_evaluator_substitutes(vault, spy):
+    """SCAT-FIELD at the top status words the finding as of a `done` page; judged at `draft` by the evaluator, it
+    takes the wording of the rung that tier belongs to."""
+    (top,) = rules_of(check_page_at_done(vault, PAGE), "SCAT-FIELD")
+    assert (top.severity, top.what) == ("error", "missing on a page with status: done")
+    spy(rewrite=coupling.STATUSES.names[1])
+    (below,) = rules_of(check_page_at_done(vault, PAGE), "SCAT-FIELD")
+    assert (below.severity, below.what) == ("warning", "missing (required once the page is done)")
