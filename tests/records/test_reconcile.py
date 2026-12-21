@@ -7,10 +7,12 @@ and the fix options as data. A vault with no store reports nothing and says noth
 
 from __future__ import annotations
 
+import itertools
 import json
 import random
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -60,7 +62,11 @@ def test_a_page_whose_status_equals_its_heads_to_is_not_reported(tmp_path, store
 
 
 def test_a_page_with_no_status_is_not_judged(tmp_path, store):
-    vault = write_vault(tmp_path / "vault", {"a": None})
+    """The store holds records (so it exists) and the page has none and no `status`: nothing is required of it."""
+    vault = write_vault(tmp_path / "vault", {"a": None, "b": "draft", "c": None})
+    store.status_change("b", "draft")
+    store.status_change("c", "done")  # a page with records and no status line is not judged either
+    assert store.directory.is_dir()
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
@@ -99,6 +105,17 @@ def test_restoring_the_page_clears_the_finding(tmp_path, store):
     (f,) = check(store, FilePages(vault), initial=INITIAL)
     chosen = next(x for x in f.fix if x.action == "restore-page-status")
     set_page_status(vault, chosen.subject, chosen.to)
+    assert check(store, FilePages(vault), initial=INITIAL) == ()
+
+
+def test_a_status_equal_to_an_older_records_to_is_not_the_heads_and_is_reported(tmp_path, store):
+    vault = write_vault(tmp_path / "vault", {"a": "draft"})
+    store.status_change("a", "draft")
+    head = store.status_change("a", "done")
+    (f,) = check(store, FilePages(vault), initial=INITIAL)
+    assert (f.kind, f.subject, f.records) == ("unrecorded-status", "a", (head.id,))
+    assert "draft" in f.found and "done" in f.required
+    set_page_status(vault, "a", "done")
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
@@ -171,14 +188,6 @@ def test_the_rename_chain_is_followed(tmp_path, store):
     assert (f.kind, f.subject) == ("unrecorded-status", "c")
 
 
-def test_a_chain_that_returns_to_a_name_terminates(tmp_path, store):
-    vault = write_vault(tmp_path / "vault", {"a": "draft"})
-    store.status_change("a", "draft")
-    store.append("Renaming", from_="a", to="b", how=CARRIES)
-    store.append("Renaming", from_="b", to="a", how=CARRIES)
-    assert check(store, FilePages(vault), initial=INITIAL) == ()
-
-
 def test_a_new_status_change_after_a_carrying_follows_the_old_head(tmp_path, store):
     vault = write_vault(tmp_path / "vault", {"new": "done"})
     old = store.status_change("old", "draft")
@@ -235,6 +244,54 @@ def test_a_fork_is_cleared_by_a_status_change_that_follows_both_heads(tmp_path, 
     make_fork(make_store, store, "a", "done", "stub")
     store.status_change("a", "done")  # follows every head
     assert check(store, FilePages(vault), initial=INITIAL) == ()
+
+
+def test_a_rename_chain_reads_the_same_whatever_order_its_records_arrive_in(tmp_path, make_store):
+    store = make_store(name="chain")
+    vault = write_vault(tmp_path / "vault", {"d": "draft"})
+    store.status_change("a", "draft")
+    store.append("Renaming", from_="a", to="b", how=CARRIES, at="2026-02-01T00:00:00+00:00")
+    store.append("Renaming", from_="b", to="c", how=CARRIES, at="2026-02-02T00:00:00+00:00")
+    store.append("Renaming", from_="c", to="d", how=CARRIES, at="2026-02-03T00:00:00+00:00")
+    records = list(store.records())
+    pages = FilePages(vault).pages()
+    assert reconcile_records(records, pages, initial=INITIAL) == ()
+    for order in itertools.permutations(records):
+        assert reconcile_records(order, pages, initial=INITIAL) == ()
+
+
+def test_renamings_of_one_instant_resolve_by_id_in_every_arrival_order(tmp_path, make_store):
+    store = make_store(name="instant")
+    vault = write_vault(tmp_path / "vault", {"c": "draft"})
+    store.status_change("a", "draft")
+    same = "2026-02-01T00:00:00+00:00"
+    store.append("Renaming", from_="a", to="b", how=CARRIES, at=same)
+    store.append("Renaming", from_="b", to="c", how=CARRIES, at=same)
+    store.append("Renaming", from_="b", to="a", how=CARRIES, at=same)
+    records = list(store.records())
+    pages = FilePages(vault).pages()
+    expected = reconcile_records(records, pages, initial=INITIAL)
+    for order in itertools.permutations(records):
+        assert reconcile_records(order, pages, initial=INITIAL) == expected
+    assert expected == reconcile_records(
+        sorted(records, key=lambda r: r.id), pages, initial=INITIAL
+    )
+
+
+def test_a_chain_that_returns_to_a_name_terminates_within_a_second(tmp_path, store):
+    """No pytest-timeout here: the work runs in a daemon thread and a hang fails the test instead of the run."""
+    vault = write_vault(tmp_path / "vault", {"a": "draft"})
+    store.status_change("a", "draft")
+    for old, new in (("a", "b"), ("b", "c"), ("c", "a"), ("a", "c"), ("c", "b"), ("b", "a")):
+        store.append("Renaming", from_=old, to=new, how=CARRIES)
+    done: list[tuple] = []
+    worker = threading.Thread(
+        target=lambda: done.append(check(store, FilePages(vault), initial=INITIAL)), daemon=True
+    )
+    worker.start()
+    worker.join(timeout=1)
+    assert not worker.is_alive(), "the chain of renamings did not terminate"
+    assert len(done) == 1
 
 
 # ---------------------------------------------------------------- order independence and byte stability

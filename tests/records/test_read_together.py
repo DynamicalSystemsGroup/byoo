@@ -197,3 +197,46 @@ def test_the_graph_holds_no_edit_of_the_export(store):
     j.load_records(store.records())
     assert set(e) == before, "the export graph handed in is read, not changed"
     assert before <= set(j.graph)
+
+
+def test_the_export_loaded_in_pieces_is_accumulated_not_replaced(store):
+    fill(store)
+    whole = export()
+    triples = sorted(whole)
+    first, second = Graph(), Graph()
+    for i, t in enumerate(triples):
+        (first if i % 2 else second).add(t)
+    for order in ((first, second), (second, first)):
+        j = joined()
+        j.load_records(store.records())
+        for piece in order:
+            j.load_export(piece)
+        assert set(j.graph) >= set(whole)
+        assert j.pages_at_status("done", with_record="Waiver") == tuple(
+            sorted([node("alpha"), node("delta")])
+        )
+    twice = joined()
+    twice.load_export(whole)
+    twice.load_export(Graph())  # loading nothing more takes nothing away
+    twice.load_records(store.records())
+    assert twice.pages_at_status("done") == tuple(
+        sorted([node("alpha"), node("beta"), node("delta")])
+    )
+
+
+def test_pages_at_status_come_back_sorted_whatever_the_graph_holds(store):
+    g = Graph()
+    names = [f"page-{i:03d}" for i in range(40)]
+    for name in names:
+        g.add((T[f"note/{name}"], VOCAB.status, VOCAB.done))
+        store.status_change(name, "done")
+    for order in (names, list(reversed(names)), random.Random(1).sample(names, len(names))):
+        j = joined()
+        j.load_records(store.records())
+        for name in order:
+            piece = Graph()
+            piece.add((T[f"note/{name}"], VOCAB.status, VOCAB.done))
+            j.load_export(piece)
+        answer = j.pages_at_status("done", with_record="StatusChange")
+        assert len(answer) == 40
+        assert list(answer) == sorted(answer) == [T[f"note/{n}"] for n in names]

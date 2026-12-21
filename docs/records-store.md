@@ -106,3 +106,24 @@ that names a page (`subject`, or a sign-off's `over`) gets `record b:about node`
 `pages_at_status(s, with_record="Waiver")` is the question of R-11 (b); `query(sparql)` is any other.
 A name that the export does not bear (a page of a type it does not write as a node) or bears twice is not
 joined and is listed by `unjoined()`.
+
+**What WP5d-U5 covers of U1's two findings, and what it does not** (`WP5d-decisions.md`, 17:55 row: U1's findings
+on contributor pages and page-status conflicts stay with U5; the findings are in `spikes/wp5d/README.md` and
+`results.md`, Q1a, Q6h and the flags).
+
+*Contributor pages* (6 of 210 pages of the sample have no node in the export, so a record about one has nothing
+to join to). Covered: a name that records give and the export does not bear (or bears twice) is not joined, stays
+a name, and is listed by `JoinedGraph.unjoined()`; reconciliation does not depend on the export, so such a page
+is checked against its records like any other. Not covered: the export writing a node for the type (that is the
+pairing's export, not this module), and any query by status over those pages (no node, so no status in the graph).
+
+*Page-status conflicts* (two clones set one page's status; U1 Q6h). What happens is git's: different statuses
+conflict on the page's `status:` line and a person resolves the page by hand, while the records merge and fork. Covered:
+the fork is reported (`fork`, naming both heads, whether or not the page agrees with one of them), and it is
+reported again after the page is resolved until a status change follows both heads; a page that disagrees with
+the one head after the resolution is `unrecorded-status`. Not covered: (1) detecting an unresolved conflict in the
+page (markers in the frontmatter): the base never reads a page, so what the pages port hands over decides what
+is seen; a raw marker string as the `status` is reported as an unrecorded status, a `None` is not judged, and neither
+is named as a conflict. (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
+other; U1's `same_to` flag is not carried as data in the finding (the `found` text lists the `to` values). (3) Clock
+skew between clones changing how two concurrent renamings resolve (`(at, id)` order; U1 did not measure it).
