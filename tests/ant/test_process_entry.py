@@ -47,7 +47,7 @@ NOT_CARRIED = {"Scope", "Analysis", "AnalysisReport", "ConstraintWaiver"}
 def _ant_classes() -> set[str]:
     """The local names of the classes ant-rdf's core vocabulary declares (`a owl:Class`), read as text."""
     text = CORE.read_text()
-    return set(re.findall(r"^ant:([A-Za-z]+)\s*\n\s+a owl:Class", text, flags=re.M))
+    return set(re.findall(r"^ant:([A-Za-z]+)\s*\n\s+a owl:Class", text, flags=re.MULTILINE))
 
 
 def _actions():
@@ -97,9 +97,7 @@ def test_every_writing_action_declares_the_types_it_writes():
     """The structural test (U8's rule for SCAT, on the second instance): an action that changes X_D lists
     the record types it can write; the one action that appends only to X_P (the waiver) lists none."""
     for name, a in _actions().items():
-        if a.effect is Effect.READ:
-            assert a.writes == (), name
-        elif name in ant.LEDGER_ONLY:
+        if a.effect is Effect.READ or name in ant.LEDGER_ONLY:
             assert a.writes == (), name
         else:
             assert a.writes, f"writing action {name!r} declares no record type"
@@ -280,7 +278,7 @@ def test_a_type_outside_the_declaration_is_refused_at_trial():
 def _table(heading: str) -> list[list[str]]:
     """The rows of the first table under `## heading` in the document, cells stripped."""
     text = DOC.read_text()
-    m = re.search(rf"^## {re.escape(heading)}\s*$", text, flags=re.M)
+    m = re.search(rf"^## {re.escape(heading)}\s*$", text, flags=re.MULTILINE)
     assert m, f"{DOC.name}: no section {heading!r}"
     rows = []
     for line in text[m.end() :].splitlines():
@@ -331,9 +329,7 @@ def test_the_document_states_the_roles_tiers_and_permissions():
     assert roles == {r.name: r.kind.value for r in ant.ONTOLOGY.roles}
     tiers = [(_names(r[0])[0], _yes(r[1]), _yes(r[2]), _yes(r[3])) for r in _table("Tiers")]
     assert tiers == [(t.name, t.blocks, t.waivable, t.advisory) for t in ant.TIERS.tiers]
-    perms = [
-        (_names(r[0])[0], _names(r[1])[0], r[2], r[3]) for r in _table("Permission rules")
-    ]
+    perms = [(_names(r[0])[0], _names(r[1])[0], r[2], r[3]) for r in _table("Permission rules")]
     assert perms == [
         (p.role, p.action, "allow" if p.allow else "deny", p.enforcement.value)
         for p in ant.ONTOLOGY.permissions
