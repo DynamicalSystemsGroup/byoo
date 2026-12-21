@@ -100,8 +100,15 @@ class _Mark:
 
 
 def _label(node: dict) -> str:
+    # imported here, as in `statements`: the process instance reads the operations
+    from scat_tools.process import instance as process_instance
+
     status = node.get("status")
-    return node["name"] if not status or status == "done" else f"{node['name']} ({status})"
+    return (
+        node["name"]
+        if not status or status == process_instance.TOP
+        else f"{node['name']} ({status})"
+    )
 
 
 def _columns(nodes_by_layer: dict[str, list[dict]]) -> tuple:

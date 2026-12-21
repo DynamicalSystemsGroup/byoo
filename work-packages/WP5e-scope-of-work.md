@@ -131,7 +131,7 @@ Order: the package starts when WP5c-U2 is on `dev`. U2 first; U5 after U2 is mer
 ## Definition of good enough
 
 - R-1, R-2, R-7 to R-9 and R-14 to R-18 are met, each with its stated check run and the output kept in `WP5e-review.md` (R-3 to R-6 and R-13 are withdrawn, R-10 to R-12 are WP5c's now); R-14 and R-18 are met on the adapter over `read_vault`.
-- All of the eight shapes are proved equal (R-7, R-8) or listed in `WP5e-review.md` with the reason one stays on its function, and the TS-1 position is stated with the real counts (23, 5 and 3 of the 31, as the ACE recorded).
+- All of the eight shapes are proved equal (R-7, R-8) or listed in `WP5e-review.md` with the reason one stays on its function, and the TS-1 position is stated with the real counts (23, 4 and 4 of the 31, as the ACE recorded; corrected from "23, 5 and 3").
 - The loader-facts contract (L1 to L12) is stated in `loader-facts.md` and tested against the stand-in and the adapter (R-9).
 - Every changed SCAT test is listed with a reason; none is expected.
 - The ACE has recorded its own run of `scripts/check.sh --full` at the merge commit.

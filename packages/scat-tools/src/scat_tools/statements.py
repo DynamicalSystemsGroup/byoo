@@ -452,6 +452,9 @@ def record(
     """
     from dataclasses import replace
 
+    # imported here: the process instance reads the operations, which read this module
+    from scat_tools import coupling
+    from scat_tools.process import instance as process_instance
     from scat_tools.vault import read_vault
 
     vault = read_vault(Path(root))
@@ -474,9 +477,11 @@ def record(
     if len(pages) != 1:
         return refused(f"`{narrative}` is not one narrative page")
     page = pages[0]
-    if page.fields.get("status") == "done":
+    top, reopen = process_instance.TOP, coupling.reopened()  # as the edge operations read them
+    if page.fields.get("status") == top:
         return refused(
-            "the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step"
+            f"the narrative is `{top}`; set it to `{reopen}` first, then to `{top}` again: "
+            "that is the coder's step"
         )
     missing = [n for n in nodes if type_of(n) is None]
     if missing:
@@ -532,6 +537,7 @@ def record(
 def remove(narrative: str, n: int, *, root: str | Path = ".") -> dict:
     """Take the narrative's n-th statement (1-based, as `read` numbers them) off the page, with its note.
     Refused on a `done` narrative. Returns `result` (`removed` or `refused`) and the `sentence` removed."""
+    from scat_tools.process import instance as process_instance
     from scat_tools.vault import read_vault
 
     vault = read_vault(Path(root))
@@ -545,10 +551,11 @@ def remove(narrative: str, n: int, *, root: str | Path = ".") -> dict:
     if len(pages) != 1:
         return {"result": "refused", "why": f"`{narrative}` is not one narrative page"}
     page = pages[0]
-    if page.fields.get("status") == "done":
+    top = process_instance.TOP
+    if page.fields.get("status") == top:
         return {
             "result": "refused",
-            "why": "the narrative is `done`; changing it is the coder's step",
+            "why": f"the narrative is `{top}`; changing it is the coder's step",
         }
     found = [s for s in parse(page, type_of)[0] if s.n == n]
     if not found:

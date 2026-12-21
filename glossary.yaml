@@ -91,3 +91,27 @@ process record: >-
 refusal: >-
   The typed answer the base gives in place of applying an action that is not admissible or whose required input is
   missing. It carries one of a closed set of kinds and says what was found, where, and what is required (PC-25).
+
+# WP5e: terms the domain side's rules, loaders and differential tests use (docs/rule-form/, docs/domain-rules.md). Each is the sense the code or the record gives it.
+plain shape: >-
+  A SHACL shape, Core or SPARQL, that pySHACL runs as it is over the records graph, with no rule form of the base's own. All 31 of SCAT's rule ids are plain shapes over the graph and the facts a loader states.
+rule registry: >-
+  The declared rules of a domain as data: each rule's id, kind, tier, sense and the types, fields and edge types it names (`byoo.domain.registry`). It never reads a status.
+written form: >-
+  The kind of rule that is about how a record is written (a front matter value, a table layout, a statement's grammar) and not about what it means. It is not a constraint kind of the domain contract; a pairing declares it as an exception with its reason.
+status reader: >-
+  A place in a domain file that reads a record's status, listed by form so that a new read has no place to hide (`docs/domain-rules.md`).
+role voice: >-
+  The text that tells the assistant what it may and may not do, and when it moves a record between stages, kept apart from the guidance of a record type. It belongs to the process side.
+conformance adapter: >-
+  The one module of the base that calls the constraint engine (`byoo.domain.conform`). It takes the records and the shapes and returns findings in the registry's terms; no type of the engine appears in its interface.
+differential test: >-
+  A test that runs the same inputs through SCAT's own check functions and through the shapes and compares what each finds, rule by rule (`tests/domain/test_differential.py`). It compares findings as sets of (rule id, file, location, severity); for the eight rules of WP5e it also compares their counts.
+records loader: >-
+  What turns a vault into the records graph the shapes run over. Two exist, both in `tests/domain/`: the stand-in (`scat_records.py`) and the adapter over SCAT's `read_vault` (`scat_vault_adapter.py`). Neither judges a rule's condition.
+loader fact: >-
+  A statement a records loader makes in the graph for the shapes to read (L1 to L13 of `docs/rule-form/loader-facts.md`). It is raw (a position, a text, a count, the entries of a folder) or the verdict of a parser (whether a file parsed).
+relay: >-
+  A plain shape over a fact the loader states as a parser's verdict: it says only that the loader reported no problem, since parsing YAML or TOML is the loader's work and not a rule's. Four of SCAT's rule ids are relays.
+declared exceptions: >-
+  Constraints that a pairing declares under one of three named kinds (`written-form`, `configuration`, `exception`), each with its reason, which check 2 accepts while every other check still applies and the outcome lists.

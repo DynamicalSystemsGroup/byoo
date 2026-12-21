@@ -4,11 +4,11 @@
 the stages, status changes, admissibility and permission rules), the reader functions it supplies, its domain
 ontology (the TBox as `scat.ttl` declares it, with the check rules of `checks/rules.ini` and the requirement of
 each field that `coupling.ini` grades by status), its coupling declarations (`coupling.py`), the guards and
-operations it supplies, and its tier set. The bundle is handed to `byoo.assembly.check` and `assemble`; it holds
+operations it supplies, and its tier set (PC-28). The bundle is handed to `byoo.assembly.check` and `assemble`; it holds
 no rule of its own, so what the entry accepts is SCAT's.
 
 SCAT's tiers are `error`, which blocks, and `warning`, which does not and only advises. No tier is waivable and
-there is no waiver rule: SCAT has no waiver and no new tier behaviour, and this bundle adds none.
+there is no waiver rule (PC-29): SCAT has no waiver and no new tier behaviour, and this bundle adds none.
 
 What SCAT's loader keeps none of is stated here: how a page is identified (by its name in the vault), and the
 role name and cardinality of a reference (the field's own key; exactly one when the type requires the field and

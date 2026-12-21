@@ -11,6 +11,7 @@ NOTE = Tier("gamma", blocks=False, waivable=False, advisory=True)
 
 
 def test_tier_set_is_ordered_most_severe_first():
+    """Elements: PC-28."""
     ts = TierSet((HARD, SOFT, NOTE))
     assert [t.name for t in ts.tiers] == ["alpha", "beta", "gamma"]
     assert ts.rank("alpha") < ts.rank("beta") < ts.rank("gamma")
@@ -19,6 +20,7 @@ def test_tier_set_is_ordered_most_severe_first():
 
 
 def test_tier_lookup_gives_the_three_statements():
+    """Elements: PC-28."""
     ts = TierSet((HARD, SOFT, NOTE))
     assert (
         ts.tier("alpha").blocks and not ts.tier("alpha").waivable and not ts.tier("alpha").advisory
@@ -35,6 +37,7 @@ def test_lookup_of_an_undeclared_tier_is_refused():
 
 
 def test_each_tier_must_state_all_three():
+    """Elements: PC-28."""
     with pytest.raises(TypeError):
         Tier("x", blocks=True, waivable=False)  # type: ignore[call-arg]
 
