@@ -60,14 +60,7 @@ def fm_required(ctx: Ctx, page: Page):
             fix = fixes.alternatives(
                 [
                     fixes.run_option(fixes.set_status(page.name, s), suffix=f" ({why})")
-                    for s, why in (
-                        ("stub", "just started"),
-                        ("draft", "being written"),
-                        (
-                            "done",
-                            "finished; the tool judges the page as done first and refuses while it would fail",
-                        ),
-                    )
+                    for s, why in coupling.status_words("missing")
                 ]
             )
         else:  # title
@@ -157,11 +150,7 @@ def fm_status(ctx: Ctx, page: Page):
                 fixes.option(
                     "exact", f"`status: {s}` ({why})", fixes.set_field(page.path, "status", s)
                 )
-                for s, why in (
-                    ("stub", "just started"),
-                    ("draft", "being written"),
-                    ("done", "finished"),
-                )
+                for s, why in coupling.status_words("invalid")
             ]
         )
     return [

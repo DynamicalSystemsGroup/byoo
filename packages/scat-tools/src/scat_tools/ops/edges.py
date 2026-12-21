@@ -9,6 +9,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
+from scat_tools import coupling
 from scat_tools.fix import Command, FixOption
 from scat_tools.graph import add_row, load, read_table, remove_rows
 from scat_tools.ops.common import open_vault
@@ -78,16 +79,20 @@ def _rows_for(text: str, slug: str, from_: str, to: str):
 
 
 def _done_refusal(page: Page, what: str) -> Refusal:
+    top, reopen = (
+        process_instance.TOP,
+        coupling.reopened(),
+    )  # the statuses the process instance locks and reopens to
     cmd = Command(
-        ("set-status", page.name, "draft"), f'scat_tools.set_status("{page.name}", "draft")'
+        ("set-status", page.name, reopen), f'scat_tools.set_status("{page.name}", "{reopen}")'
     )
     text = (
-        f"set the narrative to `draft` with `scat set-status {page.name} draft` "
-        f"(REPL: `{cmd.repl}`), run this again, then set it to `done` again; the page is checked then"
+        f"set the narrative to `{reopen}` with `scat set-status {page.name} {reopen}` "
+        f"(REPL: `{cmd.repl}`), run this again, then set it to `{top}` again; the page is checked then"
     )
     return refusal(
         page.path,
-        f"the narrative is `done` and {what} would change it; changing a `done` narrative is your step",
+        f"the narrative is `{top}` and {what} would change it; changing a `{top}` narrative is your step",
         text,
         FixOption("exact", text, cmd),
     )

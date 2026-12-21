@@ -10,9 +10,17 @@ The declarations are checked by the base when this module is imported (CC-9): on
 import with its reasons. The rules and their own tiers are those of `checks/rules.ini` (read here as text; the
 registry that checks them against the TBox is `checks/problem.py`'s), the fields are those of `ontology/scat.ttl`,
 the status set and the page types that carry a status are the process ontology's (`process/status.py`).
+
+The words of a fix or a message that follow status (form F10, R-10) are declared in the same file and read here:
+the wording of a finding on each rung of its ladder (`wording`), the sentences that say how to do an action the
+process refuses at a status (`STEPS_WORDS`, with the steps themselves read from the process instance's admissibility
+table: `steps`, `reopened`), the words that name each status in the options of a fix (`status_words`), and the status
+a page is born with (`INITIAL`). The base reads none of them; the text a check emits from them is the text it wrote
+by hand before.
 """
 
 import configparser
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 
@@ -39,6 +47,8 @@ STATUSES = StatusSet(STATUS_SCHEME.values)  # least advanced first
 # The top of the status set: the status a page is judged at when it is judged as it would stand at the end of its
 # life (`Ctx`'s hypothetical status, handed to the evaluator; PC-19).
 TOP = STATUSES.names[-1]
+# The status a page is born with (the process ontology's `initial`): the born-with status a fix writes.
+INITIAL = STATUS_SCHEME.initial
 # The tier a finding carries when the status of its page is not read (missing, invalid, or no such page): the
 # least strict tier of the set.
 NOT_JUDGED_TIER = TIERS.names[-1]
@@ -48,6 +58,7 @@ _KEYS = {
     "ladder": {"kind", "constraint", "status_type", "rungs", "reason"},
 }
 SILENT = "silent"
+WORDING_KINDS = ("wording", "status-words")  # sections that word a text and constrain no finding
 
 
 def _read(text: str) -> configparser.ConfigParser:
@@ -76,9 +87,11 @@ def load(text: str) -> tuple[tuple[Coupling, ...], dict[str, tuple[str, str]], t
     own = (cp["fields"]["own_tier"], cp["fields"]["own_sense"])
     couplings: list[Coupling] = []
     fields: dict[str, tuple[str, str]] = {}
-    for sid in (s for s in cp.sections() if s != "fields"):
+    for sid in (s for s in cp.sections() if s not in ("fields", "steps")):
         raw = {k: " ".join(v.split()) for k, v in cp[sid].items()}
         kind = raw.get("kind")
+        if kind in WORDING_KINDS:
+            continue  # read by `load_wording`
         if kind not in _KEYS:
             raise ValueError(f"{sid}: kind `{kind}` is not one of {sorted(_KEYS)}")
         unknown = sorted(set(raw) - _KEYS[kind])
@@ -111,6 +124,65 @@ def load(text: str) -> tuple[tuple[Coupling, ...], dict[str, tuple[str, str]], t
     return tuple(couplings), fields, own
 
 
+@dataclass(frozen=True)
+class Wording:
+    """What a finding says on one rung of a ladder: its message, the words after the line it asks to put, and
+    whether its fix also offers to set the page back."""
+
+    what: str
+    tail: str
+    later: bool
+
+
+_WORDING_KEYS = {"kind", "constraint", "tier", "what", "tail", "later", "reason"}
+_STATUS_WORDS_KEYS = {"kind", "case", "reason"}
+
+
+def load_wording(
+    text: str, couplings
+) -> tuple[dict[tuple[str, str], Wording], dict[str, str], dict[str, tuple[tuple[str, str], ...]]]:
+    """The words of `coupling.ini` text that follow status: the wording of a finding on each rung (by rule and tier),
+    the sentences for the steps that make an action admissible (by form), and the words that name each status
+    (by case). The wording of a rule must be that of its ladder: one for each tier the ladder gives and none for
+    another; the words of a case must name each status of the set, in order. Anything else raises ValueError."""
+    cp = _read(text)
+    wording: dict[tuple[str, str], Wording] = {}
+    status_words: dict[str, tuple[tuple[str, str], ...]] = {}
+    for sid in (s for s in cp.sections() if s not in ("fields", "steps")):
+        raw = {k: " ".join(v.split()) for k, v in cp[sid].items()}
+        kind = raw.get("kind")
+        if kind == "wording":
+            if unknown := sorted(set(raw) - _WORDING_KEYS):
+                raise ValueError(f"{sid}: `{unknown[0]}` is not a key of a wording")
+            if missing := sorted(_WORDING_KEYS - set(raw)):
+                raise ValueError(f"{sid}: a wording needs `{missing[0]}`")
+            if raw["later"] not in ("yes", "no"):
+                raise ValueError(f"{sid}: `later` is yes or no, not `{raw['later']}`")
+            key = (raw["constraint"], raw["tier"])
+            if key in wording:
+                raise ValueError(f"{sid}: a second wording for {key[0]} at tier {key[1]}")
+            wording[key] = Wording(raw["what"], raw["tail"], raw["later"] == "yes")
+        elif kind == "status-words":
+            if unknown := sorted(set(raw) - _STATUS_WORDS_KEYS - set(STATUSES.names)):
+                raise ValueError(f"{sid}: `{unknown[0]}` is not a status of the set")
+            words = tuple((s, raw[s]) for s in STATUSES.names if s in raw)
+            if tuple(s for s, _ in words) != tuple(STATUSES.names):
+                raise ValueError(f"{sid}: the words must name each status of the set, in order")
+            status_words[raw["case"]] = words
+    ladders = {c.constraint: c for c in couplings if c.kind == "ladder"}
+    for rule in sorted({r for r, _ in wording}):
+        if rule not in ladders:
+            raise ValueError(f"{rule}: wording for a rule with no ladder")
+        tiers = {r.tier for r in ladders[rule].ladder if r.tier is not None}
+        worded = {t for r, t in wording if r == rule}
+        if worded != tiers:
+            raise ValueError(
+                f"{rule}: its wording is for tiers {sorted(worded)}, its ladder gives {sorted(tiers)}"
+            )
+    steps = {k: " ".join(v.split()) for k, v in cp["steps"].items()} if "steps" in cp else {}
+    return wording, steps, status_words
+
+
 def _facts(couplings, own: tuple[str, str]) -> Facts:
     rules = parse_declarations(RULES_FILE.read_text(encoding="utf-8"))["rules"]
     constraints = {rid: OwnConstraint(r["tier"], r["sense"]) for rid, r in rules.items()}
@@ -127,6 +199,10 @@ def _facts(couplings, own: tuple[str, str]) -> Facts:
 COUPLINGS, _FIELDS, _OWN = load(COUPLING_FILE.read_text(encoding="utf-8"))
 FACTS = _facts(COUPLINGS, _OWN)
 EVALUATOR = Evaluator(COUPLINGS, FACTS)  # refuses an invalid declaration with its reasons (CC-9)
+
+WORDING, STEPS_WORDS, STATUS_WORDS = load_wording(
+    COUPLING_FILE.read_text(encoding="utf-8"), COUPLINGS
+)
 
 # field key -> the status from which a page type that lists it as required requires it (the TBox's `required_from`)
 FIELD_THRESHOLDS: dict[str, str] = {k: status for k, (_, status) in _FIELDS.items()}
@@ -166,3 +242,63 @@ def in_force_at_every_status(constraint: str) -> bool:
 def graded_field(key: str) -> bool:
     """Whether the requirement of the field `key` is graded by status: it is not in effect at every status."""
     return not in_force_at_every_status(FIELD_CONSTRAINT[key])
+
+
+# ---- the words that follow status (R-10)
+
+
+def wording(constraint: str, tier: str) -> Wording:
+    """What a finding of `constraint` says on the rung that gives it `tier` (the tier the evaluator gave it)."""
+    return WORDING[(constraint, tier)]
+
+
+def status_words(case: str) -> tuple[tuple[str, str], ...]:
+    """Each status of the set with the words that name it in the options of a fix, in order."""
+    return STATUS_WORDS[case]
+
+
+@dataclass(frozen=True)
+class Steps:
+    """How to do `command` on a page at `status`, where the process refuses it: set the page to `away`, do it, and
+    set it back to `back`."""
+
+    status: str
+    command: str
+    away: str
+    back: str
+
+
+def _admitting_below(status: str, refused) -> str | None:
+    """The nearest status below `status` at which `refused(status)` is false."""
+    below = STATUSES.names[: STATUSES.names.index(status)]
+    return next((s for s in reversed(below) if not refused(s)), None)
+
+
+def steps(action: str, status: str | None) -> Steps | None:
+    """The steps that make `action` admissible for a page at `status`, read from the process instance's
+    admissibility table (the stage is not asked): None when the process does not refuse it there, and a
+    ValueError when it does and no status below admits it. The command is the action as the tool names it."""
+    from scat_tools.process import (
+        instance,
+    )  # not at import: the process instance imports the operations
+
+    if status is None or not instance.refuses_status(action, status):
+        return None
+    away = _admitting_below(status, lambda s: instance.refuses_status(action, s))
+    if away is None:
+        raise ValueError(f"no status below `{status}` admits `{action}`: there is no way round")
+    return Steps(status, action.replace("_", "-"), away, status)
+
+
+@cache
+def reopened() -> str:
+    """The status a page at the top status is set back to, to be worked on again: the nearest one below the top
+    at which none of the actions the process locks at the top status is refused (the process instance's)."""
+    from scat_tools.process import instance  # as in `steps`
+
+    got = _admitting_below(
+        TOP, lambda s: any(instance.refuses_status(a, s) for a in instance.LOCKS)
+    )
+    if got is None:
+        raise ValueError(f"no status below `{TOP}` leaves its locked actions admitted")
+    return got

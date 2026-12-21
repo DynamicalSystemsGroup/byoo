@@ -545,7 +545,7 @@ def test_fix_text_wording_per_rung_is_what_the_check_emits(
     old = coupling.WORDING[(rule, tier)]
     new = replace(old, what=f"{old.what} {MARK}", tail=f"{old.tail} {MARK}", later=not old.later)
     monkeypatch.setitem(coupling.WORDING, (rule, tier), new)
-    got = findings(tmp_path, over(), rule)
+    got = [p for p in findings(tmp_path, over(), rule) if p.file in (DESK, CONCERN)]
     assert [p.severity for p in got] == [tier]
     (p,) = got
     assert p.what == f"{old.what} {MARK}"

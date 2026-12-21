@@ -499,7 +499,7 @@ def test_noedges_applies_only_from_done(probe):
 
 def test_wording_follows_status(probe):
     """The message and the fix of a by-status rule name `done` differently below it: SCAT-FIELD and SCAT-ATTR
-    (the tail and the choice of fix), the fix steps of SCAT-LINK-NOTINTABLE (`through_draft`) and SCAT-LINKPAGE."""
+    (the tail and the choice of fix), the fix steps of SCAT-LINK-NOTINTABLE (`around_lock`) and SCAT-LINKPAGE."""
     assert probe["attribution_required"] == PINNED["attribution_required"]
     assert probe["notintable_wording"] == PINNED["notintable_wording"]
     assert probe["linkpage_wording"] == PINNED["linkpage_wording"]
