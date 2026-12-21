@@ -22,6 +22,10 @@ The harness is the store's side of what a ledger cannot do alone (restart, clone
 A ledger has `append(waiver) -> id`, `query(constraint=None, subject=None) -> tuple`, `records() -> tuple`
 and no other way to change what it holds. The record-id rule (a function of content plus actor and time)
 is asserted here: it is the rule of WP5c and WP5d's decisions.
+
+Order is a function of content: `records()`, `query()` and iteration list by `(at, id)`, earliest first,
+ties on `at` broken by id. It does not depend on append history (a durable append order cannot exist across
+clones: a pull and a long-lived ledger over the same records must list identically).
 """
 
 from __future__ import annotations
@@ -39,6 +43,11 @@ class LedgerHarness(Protocol):
     def reopen(self, ledger: Any) -> Any: ...
     def clone(self, ledger: Any) -> Any: ...
     def merge(self, a: Any, b: Any) -> Any: ...
+
+
+def at_day(n: int) -> str:
+    """A time `n` days into 2026, so a test can give records an order by `at`."""
+    return f"2026-01-{n:02d}T00:00:00+00:00"
 
 
 def waiver(
@@ -82,17 +91,57 @@ class LedgerContract:
         assert ledger.records() == ()
         assert ledger.query(constraint="c-1") == ()
 
-    def test_records_iterate_in_append_order(self, harness):
+    def test_records_iterate_in_time_order(self, harness):
         ledger = harness.new()
-        ws = [waiver(constraint=f"c-{i}", at=f"2026-01-0{i}T00:00:00+00:00") for i in (3, 1, 2)]
+        # dated so that the order appended (c-3, c-1, c-2) is the order by `at`
+        ws = [waiver(constraint=f"c-{i}", at=at_day(n)) for n, i in enumerate((3, 1, 2), start=1)]
         for w in ws:
             ledger.append(w)
         assert ledger.records() == tuple(ws)
         assert tuple(ledger) == tuple(ws)
 
+    def test_records_iterate_by_time_when_appended_in_reverse(self, harness):
+        ledger = harness.new()
+        ws = [waiver(constraint=f"c-{i}", at=at_day(n)) for n, i in enumerate((3, 1, 2), start=1)]
+        for w in reversed(ws):
+            ledger.append(w)
+        assert ledger.records() == tuple(ws)
+        assert tuple(ledger) == tuple(ws)
+
+    def test_two_ledgers_with_the_same_records_list_identically(self, harness):
+        # a simulated pull: the same records reached by different append histories
+        ws = [
+            waiver(constraint=f"c-{i}", at=at_day(d)) for i, d in ((1, 5), (2, 2), (3, 9), (4, 2))
+        ]
+        want = tuple(sorted(ws, key=lambda w: (w.at, w.id)))
+        one, other = harness.new(), harness.new()
+        for w in ws:
+            one.append(w)
+        for w in reversed(ws):
+            other.append(w)
+        assert one.records() == other.records() == want
+        assert tuple(one) == tuple(other) == want
+        assert one.query() == other.query() == want
+        assert one.query(subject="rec-1") == other.query(subject="rec-1") == want
+        assert one.query(constraint="c-2") == other.query(constraint="c-2") == (ws[1],)
+
+    def test_records_with_equal_at_order_by_id(self, harness):
+        ws = [waiver(constraint=f"c-{i}", at=at_day(1)) for i in range(6)]
+        ids = sorted(w.id for w in ws)
+        assert [w.id for w in ws] != ids and [w.id for w in reversed(ws)] != ids
+        for appended in (ws, list(reversed(ws))):
+            ledger = harness.new()
+            for w in appended:
+                ledger.append(w)
+            assert [w.id for w in ledger.records()] == ids
+            assert [w.id for w in ledger.query(subject="rec-1")] == ids
+            assert [w.id for w in ledger] == ids
+
     def test_query_by_constraint(self, harness):
         ledger = harness.new()
-        a, b, c = waiver("c-1", "r-1"), waiver("c-2", "r-1"), waiver("c-1", "r-2")
+        a = waiver("c-1", "r-1", at=at_day(1))
+        b = waiver("c-2", "r-1", at=at_day(2))
+        c = waiver("c-1", "r-2", at=at_day(3))
         for w in (a, b, c):
             ledger.append(w)
         assert ledger.query(constraint="c-1") == (a, c)
@@ -100,26 +149,38 @@ class LedgerContract:
 
     def test_query_by_subject(self, harness):
         ledger = harness.new()
-        a, b, c = waiver("c-1", "r-1"), waiver("c-2", "r-1"), waiver("c-1", "r-2")
+        a = waiver("c-1", "r-1", at=at_day(1))
+        b = waiver("c-2", "r-1", at=at_day(2))
+        c = waiver("c-1", "r-2", at=at_day(3))
         for w in (a, b, c):
             ledger.append(w)
         assert ledger.query(subject="r-1") == (a, b)
 
     def test_query_by_both_and_by_neither(self, harness):
         ledger = harness.new()
-        a, b, c = waiver("c-1", "r-1"), waiver("c-2", "r-1"), waiver("c-1", "r-2")
+        a = waiver("c-1", "r-1", at=at_day(1))
+        b = waiver("c-2", "r-1", at=at_day(2))
+        c = waiver("c-1", "r-2", at=at_day(3))
         for w in (a, b, c):
             ledger.append(w)
         assert ledger.query(constraint="c-1", subject="r-2") == (c,)
         assert ledger.query() == (a, b, c)
 
-    def test_query_keeps_append_order(self, harness):
+    def test_query_lists_in_time_order(self, harness):
         ledger = harness.new()
-        later = waiver(at="2026-06-01T00:00:00+00:00")
-        earlier = waiver(at="2026-01-01T00:00:00+00:00")
-        ledger.append(later)
-        ledger.append(earlier)
-        assert ledger.query(constraint="c-1") == (later, earlier)
+        first = waiver(at="2026-01-01T00:00:00+00:00")
+        second = waiver(at="2026-06-01T00:00:00+00:00")
+        ledger.append(first)
+        ledger.append(second)
+        assert ledger.query(constraint="c-1") == (first, second)
+
+    def test_query_lists_by_time_when_appended_in_reverse(self, harness):
+        ledger = harness.new()
+        first = waiver(at="2026-01-01T00:00:00+00:00")
+        second = waiver(at="2026-06-01T00:00:00+00:00")
+        ledger.append(second)
+        ledger.append(first)
+        assert ledger.query(constraint="c-1") == (first, second)
 
     # ---- round trip
 
@@ -145,9 +206,10 @@ class LedgerContract:
             assert got.id == want.id
         assert back.records()[0].expires is None
 
-    def test_reopened_ledger_keeps_appending_in_order(self, harness):
+    def test_reopened_ledger_keeps_appending_in_time_order(self, harness):
         ledger = harness.new()
-        first, second = waiver(constraint="c-1"), waiver(constraint="c-2")
+        first = waiver(constraint="c-1", at=at_day(1))
+        second = waiver(constraint="c-2", at=at_day(2))
         ledger.append(first)
         back = harness.reopen(ledger)
         back.append(second)

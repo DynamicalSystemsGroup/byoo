@@ -2,7 +2,7 @@
 
 1. append one record, whole (idempotent for a record with the same id);
 2. query by constraint and by record or scope;
-3. iterate in append order;
+3. iterate in `(at, id)` order, a function of content that does not depend on append history;
 4. round trip: what is read back equals what was appended, field for field, across a restart.
 
 There is no call that edits or removes a record. A store (WP5d's, the in-memory stand-in) satisfies this
@@ -27,11 +27,11 @@ class WaiverLedger(Protocol):
     def query(
         self, constraint: str | None = None, subject: str | None = None
     ) -> tuple[Waiver, ...]:
-        """The records matching each argument given, in append order."""
+        """The records matching each argument given, in `(at, id)` order."""
         ...
 
     def records(self) -> tuple[Waiver, ...]:
-        """Every record, in append order."""
+        """Every record, in `(at, id)` order."""
         ...
 
     def __iter__(self) -> Iterator[Waiver]: ...

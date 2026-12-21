@@ -1,10 +1,17 @@
-"""The in-memory stand-in for the waiver ledger. Holds records in a list; writes nothing."""
+"""The in-memory stand-in for the waiver ledger. Holds records in a list; writes nothing.
+
+Records list by `(at, id)`, a function of content, whatever the order they were appended in.
+"""
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 
 from byoo.tiers.waiver import Waiver
+
+
+def _by_content(w: Waiver) -> tuple[str, str]:
+    return (w.at, w.id)
 
 
 class InMemoryLedger:
@@ -19,6 +26,7 @@ class InMemoryLedger:
         if wid not in self._ids:
             self._ids.add(wid)
             self._records.append(waiver)
+            self._records.sort(key=_by_content)
         return wid
 
     def query(
