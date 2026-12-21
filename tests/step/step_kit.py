@@ -35,7 +35,9 @@ from byoo.process import (
 from byoo.step import Finding, InMemoryTrialPort, Request, Step, WholeJudge
 
 NOTE = Attachment("note", Attribution.OPTIONAL, lands=True)
-STAMP_OPTIONAL = Attachment("stamp", Attribution.OPTIONAL, lands=True, person_only=True, attests=True)
+STAMP_OPTIONAL = Attachment(
+    "stamp", Attribution.OPTIONAL, lands=True, person_only=True, attests=True
+)
 STAMP = Attachment("stamp", Attribution.REQUIRED, lands=True, person_only=True, attests=True)
 
 ONTOLOGY = ProcessOntology(
@@ -49,7 +51,9 @@ ONTOLOGY = ProcessOntology(
             attachments=(NOTE, STAMP_OPTIONAL),
             supports_trial=True,
         ),
-        Action("signed", Effect.RECORD, writes=("book",), attachments=(STAMP,), supports_trial=True),
+        Action(
+            "signed", Effect.RECORD, writes=("book",), attachments=(STAMP,), supports_trial=True
+        ),
         Action(
             "bulk",
             Effect.RECORD,
@@ -61,9 +65,7 @@ ONTOLOGY = ProcessOntology(
         Action("stray", Effect.RECORD, writes=("book",)),
         Action("drop", Effect.RECORD, writes=("book",), supports_trial=True),
     ),
-    admissibility=tuple(
-        AdmissibilityEntry(a) for a in ("put", "signed", "bulk", "stray", "drop")
-    ),
+    admissibility=tuple(AdmissibilityEntry(a) for a in ("put", "signed", "bulk", "stray", "drop")),
     always_admissible=frozenset({"look"}),
     permissions=(
         PermissionRule("helper", "drop", allow=False, reason="the helper removes no book"),

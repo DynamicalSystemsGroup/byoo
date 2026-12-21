@@ -33,7 +33,9 @@ ONTOLOGY = ProcessOntology(
 
 
 @pytest.mark.parametrize("role", [None, "stranger"])
-def test_an_attestation_declared_without_person_only_is_refused_from_a_role_that_is_not_a_person(role):
+def test_an_attestation_declared_without_person_only_is_refused_from_a_role_that_is_not_a_person(
+    role,
+):
     got = check_attachments(ONTOLOGY, "act", {"seal": "I attest"}, role)
     assert isinstance(got, Refusal), "an attestation supplied by a role that is not a person passed"
     assert got.kind is RefusalKind.DECLARATION_UNMET

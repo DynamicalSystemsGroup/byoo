@@ -50,7 +50,7 @@ def whole(records):
 
 @pytest.mark.parametrize("change", list(CASES), ids=list(CASES))
 def test_the_trial_judged_over_the_region_equals_the_whole_judgement(change):
-    step, judge, port = stepper()
+    step, _judge, _port = stepper()
     got = step.trial(Request("edit", "Kim", "keeper", {}, {"set": CASES[change]}))
     assert isinstance(got, Trial), got
     after = json.loads(json.dumps(SEED))
@@ -59,7 +59,9 @@ def test_the_trial_judged_over_the_region_equals_the_whole_judgement(change):
             del after[name]
         else:
             after[name] = rec
-    assert collections.Counter((f.id, f.record, f.tier, f.sense) for f in got.findings) == whole(after)
+    assert collections.Counter((f.id, f.record, f.tier, f.sense) for f in got.findings) == whole(
+        after
+    )
 
 
 def test_the_region_is_the_touched_set_widened_by_reach_and_a_finding_outside_it_is_carried():

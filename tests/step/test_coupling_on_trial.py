@@ -49,10 +49,6 @@ def stepper(couplings=(COUPLING,), status=status_of):
 FINAL_C = Request("edit", "Kim", "keeper", {}, {"set": {"c": book("s2", "C", status="final")}})
 
 
-def shelf_findings(trial):
-    return [f for f in trial.findings if f.record in {"c", "d"} and f.sense == "soft"]
-
-
 def test_the_trial_finding_carries_the_coupling_the_status_read_and_the_tier():
     step = stepper()
     got = step.trial(FINAL_C)

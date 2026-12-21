@@ -11,7 +11,7 @@ import dataclasses
 import json
 
 import pytest
-from step_kit import ONTOLOGY, OPERATIONS, SEED, T0, book, fingerprint, fixed_clock, make, req
+from step_kit import ONTOLOGY, OPERATIONS, SEED, T0, book, fingerprint, fixed_clock, make
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records import Declaration, RecordStore, StoreError

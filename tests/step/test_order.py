@@ -11,7 +11,7 @@ One test per adjacent pair: a request that breaks both checks of the pair gets t
 and nothing changes.
 """
 
-from step_kit import book, fingerprint, make, req
+from step_kit import book, fingerprint, make, req, shelf_findings
 
 from byoo.process import (
     Action,
@@ -33,7 +33,6 @@ from byoo.step import (
     Step,
     WholeJudge,
 )
-from step_kit import shelf_findings
 
 UNTITLED = {"b9": book(title=None)}
 
@@ -58,19 +57,23 @@ def test_trial_admit_before_the_trial_support():
         admissibility=(AdmissibilityEntry("act"),),
         permissions=(PermissionRule("helper", "act", allow=False, reason="no"),),
     )
-    step = Step(onto, InMemoryTrialPort(stage="", records={}), operations={"act": lambda c, p: None})
+    step = Step(
+        onto, InMemoryTrialPort(stage="", records={}), operations={"act": lambda c, p: None}
+    )
     refused(step.trial(Request("act", "h", "helper")), RefusalKind.NOT_PERMITTED)
 
 
 def test_trial_support_before_the_written_types():
     step, _ = make({"x": {"type": "other"}})
     # `stray` does not support a trial and writes an undeclared type
-    refused(step.trial(req("stray", record="x")), RefusalKind.DECLARATION_UNMET, "trial-unsupported")
+    refused(
+        step.trial(req("stray", record="x")), RefusalKind.DECLARATION_UNMET, "trial-unsupported"
+    )
 
 
 def test_trial_written_types_before_the_judgement():
     step, _ = make()
-    got = step.trial(req("put", books={"b9": {"type": "other"}, **UNTITLED}))
+    got = step.trial(req("put", books={"b8": {"type": "other"}, **UNTITLED}))
     refused(got, RefusalKind.DECLARATION_UNMET, "write-undeclared")
 
 
@@ -88,7 +91,9 @@ def test_land_admit_before_the_second_act():
         admissibility=(AdmissibilityEntry("act"),),
         permissions=(PermissionRule("helper", "act", allow=False, reason="no"),),
     )
-    step = Step(onto, InMemoryTrialPort(stage="", records={}), operations={"act": lambda c, p: None})
+    step = Step(
+        onto, InMemoryTrialPort(stage="", records={}), operations={"act": lambda c, p: None}
+    )
     refused(step.land(Request("act", "h", "helper")), RefusalKind.NOT_PERMITTED)
 
 
@@ -100,7 +105,13 @@ def test_land_second_act_before_the_declaration():
     # a trial, a machine's second act, and the stamp from a machine: the second act still first
     trial = step.trial(req("bulk", books={"b3": book("Three")}))
     got = step.land(
-        req("bulk", actor="bot", role="helper", attachments={"stamp": "s"}, books={"b3": book("Three")}),
+        req(
+            "bulk",
+            actor="bot",
+            role="helper",
+            attachments={"stamp": "s"},
+            books={"b3": book("Three")},
+        ),
         trial,
     )
     refused(got, RefusalKind.PLAN_WITHOUT_PERSON)
@@ -125,8 +136,14 @@ def test_land_attachments_before_the_written_types():
         copy.records["x"] = {"type": "other"}
 
     step = Step(onto, InMemoryTrialPort(stage="", records={}), operations={"act": act})
-    refused(step.land(Request("act", "p1", "p")), RefusalKind.DECLARATION_UNMET, "attachment-missing")
-    refused(step.land(Request("act", "p1", "p", {"a": "x"})), RefusalKind.DECLARATION_UNMET, "write-undeclared")
+    refused(
+        step.land(Request("act", "p1", "p")), RefusalKind.DECLARATION_UNMET, "attachment-missing"
+    )
+    refused(
+        step.land(Request("act", "p1", "p", {"a": "x"})),
+        RefusalKind.DECLARATION_UNMET,
+        "write-undeclared",
+    )
 
 
 def test_land_written_types_before_the_unchanged_state():
@@ -171,7 +188,11 @@ def test_land_unchanged_state_before_the_judgement():
     assert not isinstance(trial, Refusal)
     port.records["src"]["title"] = ""
     before = fingerprint(step, port)
-    refused(step.land(Request("act", "p1", "p"), trial), RefusalKind.PLAN_WITHOUT_PERSON, "state-changed")
+    refused(
+        step.land(Request("act", "p1", "p"), trial),
+        RefusalKind.PLAN_WITHOUT_PERSON,
+        "state-changed",
+    )
     assert fingerprint(step, port) == before
     fresh = step.trial(Request("act", "p1", "p"))
     assert fresh.kind is DomainRefusalKind.NOT_IN_STATE_SPACE

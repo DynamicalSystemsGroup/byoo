@@ -47,18 +47,39 @@ ex:NotFull a sh:NodeShape ; conform:rule "R-FULL" ; sh:targetClass ex:shelf ;
 REGISTRY = Registry(
     rules={
         "R-TITLE": Rule(
-            "R-TITLE", "field-presence", "violation", "hard", ("book",), ("title",),
-            locality="record", locality_reason=None, locality_declared=True,
+            "R-TITLE",
+            "field-presence",
+            "violation",
+            "hard",
+            ("book",),
+            ("title",),
+            locality="record",
+            locality_reason=None,
+            locality_declared=True,
         ),
         "R-SHELF": Rule(
-            "R-SHELF", "reference-resolves", "warning", "soft", ("book",), ("on",),
-            locality="neighbourhood", reach=1, locality_reason=None, locality_declared=True,
+            "R-SHELF",
+            "reference-resolves",
+            "warning",
+            "soft",
+            ("book",),
+            ("on",),
+            locality="neighbourhood",
+            reach=1,
+            locality_reason=None,
+            locality_declared=True,
         ),
         "R-FULL": Rule(
-            "R-FULL", "completeness-coverage", "warning", "soft", ("shelf",),
-            locality="global", locality_reason="it counts the books of a shelf", locality_declared=True,
+            "R-FULL",
+            "completeness-coverage",
+            "warning",
+            "soft",
+            ("shelf",),
+            locality="global",
+            locality_reason="it counts the books of a shelf",
+            locality_declared=True,
         ),
-    },  # fmt: skip
+    },
     exceptions={},
 )
 

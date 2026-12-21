@@ -11,9 +11,20 @@ Run against the in-memory port and the port over WP5d's records store (OD3 (b)):
 import json
 
 import pytest
-from step_kit import OPERATIONS, ONTOLOGY, SEED, book, fingerprint, fixed_clock, make, put, req
+from step_kit import (
+    ONTOLOGY,
+    OPERATIONS,
+    SEED,
+    book,
+    fingerprint,
+    fixed_clock,
+    make,
+    put,
+    req,
+    shelf_findings,
+)
 
-from byoo.process import Refusal, RefusalKind
+from byoo.process import Refusal
 from byoo.records import Declaration, RecordStore
 from byoo.step import (
     STEP_KINDS,
@@ -25,7 +36,6 @@ from byoo.step import (
     Step,
     WholeJudge,
 )
-from step_kit import shelf_findings
 
 
 class Broken(Exception):
@@ -79,7 +89,12 @@ def stepper(port):
     )
 
 
-SEVERAL = {"b1": book("One again"), "b2": book("Two again"), "b3": book("Three"), "b4": book("Four")}
+SEVERAL = {
+    "b1": book("One again"),
+    "b2": book("Two again"),
+    "b3": book("Three"),
+    "b4": book("Four"),
+}
 WITH_BOTH = {"note": "four books", "stamp": "I attest these four"}
 
 
@@ -108,7 +123,9 @@ def test_a_memory_port_failing_on_the_last_record_write_leaves_every_record_and_
     assert fingerprint(step, port) == before
 
 
-def test_a_records_store_failing_on_its_last_write_leaves_every_record_and_appends_nothing(tmp_path):
+def test_a_records_store_failing_on_its_last_write_leaves_every_record_and_appends_nothing(
+    tmp_path,
+):
     port = records_port(tmp_path, FailingStore)
     step = stepper(port)
     step.land(put({"b0": book("Zero")}, attachments={"note": "first"}))

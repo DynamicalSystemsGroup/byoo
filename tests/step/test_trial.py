@@ -14,7 +14,7 @@ from byoo.step import Trial
 
 
 def test_a_trial_returns_the_changes_the_touched_set_and_the_findings():
-    step, port = make()
+    step, _port = make()
     got = step.trial(put({"b1": book("One", colour=None), "b3": book("Three")}))
     assert isinstance(got, Trial)
     assert got.touched == {"b1", "b3"}

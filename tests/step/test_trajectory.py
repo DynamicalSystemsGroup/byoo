@@ -28,7 +28,12 @@ def test_a_landing_appends_one_record_with_what_landed_and_what_was_found():
     step, _ = make()
     step.land(put({"b3": book("Three", colour=None)}, attachments={"note": "n", "stamp": "s"}))
     (entry,) = step.trajectory()
-    assert (entry.action, entry.actor, entry.role, entry.at) == ("put", "Kim", "keeper", T0.isoformat())
+    assert (entry.action, entry.actor, entry.role, entry.at) == (
+        "put",
+        "Kim",
+        "keeper",
+        T0.isoformat(),
+    )
     assert entry.attachments == ("note", "stamp")
     assert [(f.id, f.record, f.sense) for f in entry.findings] == [("soft_colour", "b3", "soft")]
     assert entry.decider is None  # the action has no decider
@@ -77,7 +82,10 @@ def test_the_records_store_port_keeps_the_same_trajectory(tmp_path):
     step.land(put({"b3": book("Three", colour=None)}, attachments={"note": "n"}))
     step.land(req("drop", actor="Lee", record="b1"))
     got = step.trajectory()
-    assert [(e.action, e.actor, e.role) for e in got] == [("put", "Kim", "keeper"), ("drop", "Lee", "keeper")]
+    assert [(e.action, e.actor, e.role) for e in got] == [
+        ("put", "Kim", "keeper"),
+        ("drop", "Lee", "keeper"),
+    ]
     assert got[0].attachments == ("note",)
     assert [(f.id, f.record) for f in got[0].findings] == [("soft_colour", "b3")]
     # read back from the store alone, by a fresh port over the same directory

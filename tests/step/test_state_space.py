@@ -11,6 +11,7 @@ from step_kit import book, fingerprint, make, put
 from byoo.step import (
     DomainRefusalKind,
     Finding,
+    Judgement,
     Landing,
     StateSpaceRefusal,
     Step,
@@ -18,7 +19,6 @@ from byoo.step import (
     WholeJudge,
     introduced,
 )
-from byoo.step import Judgement
 
 OUTSIDE = {"b1": book(title=None), "b2": book("Two")}  # a state already outside X: b1 has no title
 
@@ -59,14 +59,14 @@ def test_an_action_that_adds_a_new_hard_finding_is_refused_with_only_the_new_one
 
 
 def test_a_trial_that_would_add_one_is_refused_the_same_way():
-    step, port = make(OUTSIDE)
+    step, _port = make(OUTSIDE)
     got = step.trial(put({"b3": book(title=None)}))
     assert isinstance(got, StateSpaceRefusal) and got.findings[0].record == "b3"
     assert isinstance(step.trial(put({"b3": book("Three")})), Trial)
 
 
 def test_a_soft_finding_never_refuses():
-    step, port = make()
+    step, _port = make()
     got = step.land(put({"b3": book("Three", colour=None)}))
     assert isinstance(got, Landing)
     assert [(f.id, f.sense) for f in got.findings] == [("soft_colour", "soft")]
@@ -109,6 +109,8 @@ def test_a_judge_is_handed_the_state_before_and_the_trial_copy():
         return ()
 
     step, _ = make()
-    step2 = Step(step.ontology, step.port, operations=step.operations, judge=WholeJudge(findings_of))
+    step2 = Step(
+        step.ontology, step.port, operations=step.operations, judge=WholeJudge(findings_of)
+    )
     step2.trial(put({"b3": book("Three")}))
     assert seen == [["b1", "b2"], ["b1", "b2", "b3"]]
