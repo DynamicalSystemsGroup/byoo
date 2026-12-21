@@ -8,8 +8,6 @@ graded by a middle threshold SCAT's code could not express; a finding at the wai
 the blocking tier is refused; and no file of `src/byoo/` is edited by any of it.
 """
 
-from dataclasses import replace
-
 import lab_pairing as lab
 from scat_tools import pairing as scat
 from scat_tools.process import instance as scat_process
