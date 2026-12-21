@@ -102,9 +102,10 @@ def test__r7__one_link_field_is_attributed_to(g):
     assert field.target_type in TBOX.page_types
 
 
-# The `scat:requiredFrom` of each field as `ontology/scat.ttl` stated it when scat-tools was imported (WP4, upstream
-# `ae1ba7d`; the file on dev before WP5c-U4 took the annotations out), written out here so that the declarations of
-# `coupling.ini` are checked against the old values and not against themselves. A field with no annotation was
+# The `scat:requiredFrom` of each field as `ontology/scat.ttl` stated it before WP5c-U4 took the annotations out,
+# read from byoo commit 9a8b9055 (`git show 9a8b9055:packages/scat-tools/ontology/scat.ttl`, the file is the same at
+# 4404c0ac): scat-tools ae1ba7d as imported by WP4 (ae1ba7d itself is not in byoo's history). It is written out here
+# so that the declarations of `coupling.ini` are checked against the old values and not against themselves. A field with no annotation was
 # required from `done`, the top status, by the default in `tbox.py`; the four optional fields are in that case.
 REQUIRED_FROM_AT_AE1BA7D = {
     "type": "stub",
