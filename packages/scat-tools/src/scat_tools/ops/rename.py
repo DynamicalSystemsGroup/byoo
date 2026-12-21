@@ -279,6 +279,11 @@ def rename(
                 ),
             ),
         )
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
+    # with a store: the Renaming that carries the history of `a` to `c`, after the pages (None: no store, or made)
+    lost = None if plan else records.renamed(vault.root, pa.name, c)
     notes = [
         f'the title of `{c}` is kept as it was: `scat rename {pa.name} {c} --title "..."` sets it'
         if title is None
@@ -309,6 +314,7 @@ def rename(
         a=pa.name,
         c=c,
         plan=plan,
+        refused=(lost,) if lost else (),
         moved=(pa.path, c_path),
         done_narratives=tuple(built.done),
         links_rewritten=tuple(sorted(counts.items())),

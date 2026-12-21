@@ -605,6 +605,11 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
         if bad := _write(vault, pa, built):
             return Result(OP, refused=(bad,))
         made = list(index(root=root).created)
+    # imported here: `python -m scat_tools.records` must find the module not yet imported
+    from scat_tools import records
+
+    # with a store: the Renaming that retires `a` into `b`, after the pages (None: no store, or made)
+    lost = None if plan else records.merged(vault.root, pa.name, pb.name)
     notes = [
         f"the body of `{pa.name}` is not copied: no text is moved, and git keeps the history of its page",
         (
@@ -637,6 +642,7 @@ def merge(a: str, b: str, *, plan: bool = False, root: str | Path = ".") -> Resu
         created=tuple(sorted(made)),
         changed=tuple(sorted(built.new)),
         notes=tuple(notes),
+        refused=(lost,) if lost else (),
         a=pa.name,
         b=pb.name,
         plan=plan,

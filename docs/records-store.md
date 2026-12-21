@@ -306,3 +306,61 @@ forgotten is not told all is well.
 
 With `--since` and no store, the comparison is still made: the no-store line is printed, then an earlier copy that
 held records reports every record `removed`, and the status is 5.
+
+## SCAT's adoption (WP5d-U7)
+
+`packages/scat-tools/src/scat_tools/records.py` is SCAT's adapter to the base; nothing of SCAT is in `src/byoo`.
+A vault opts in by adoption and until then every function below leaves it as it is (no directory is made, no byte
+of a page, result or schema changes).
+
+**How a person runs it.** There is no `scat records` command (decision I4). Adoption is a Python function,
+`scat_tools.records.adopt(vault)`, and the command a person types is the pairing's wrapper of the base's command:
+`python -m scat_tools.records init --vault <vault>` makes `<vault>/.byoo/records/` and the empty-store marker and
+records one baseline status change for each page whose `status` is not the initial status (`stub`, from the process
+instance's declaration), with no `from`, the reason `adopted`, the actor and the time. It rewrites no page and is
+idempotent: a page that has a record is left, so a second run adds nothing. A page whose status is outside the set
+is printed as skipped and stays a finding of `check`. Adopt once, in one clone, and commit the records: two clones
+that adopt the same page make two baselines, a fork. If it happens, one status change per affected page that follows both heads clears the fork
+(`status-change --from <either baseline's status> --to <the page's status>`; the store's fork rule lets `from` name any head's `to`). `python -m scat_tools.records check --vault <vault>` is the
+base's `check` with the vault's pages read, so it also names a page whose status disagrees with its records, a
+record of a page that is gone, a fork, and a page with conflict markers; its other subcommands (`status-change`,
+`renaming`, ...) are the base's, with SCAT's status set. The same calls are `adopt`, `reconcile(vault)`, `main(argv)`. Run it in the project environment, e.g. `uv run python -m scat_tools.records ...`.
+
+**One store per vault root.** The store is `<vault root>/.byoo/records/`: a dot directory, which `read_vault` skips,
+so `read_vault` gives the same answer with and without it. A vault with its own `scat.toml` has its own store, so
+the three sub-vaults of `node-pages` have three, and a page name is joined per vault. The actor is the first of
+`BYOO_ACTOR`, the git configuration of the vault's folder, the operating-system user (the order of the command);
+the time is `BYOO_NOW` or the clock. A SCAT status change and a renaming require an actor.
+
+**The write path.** After `set_status` has written the page, a vault with a store gets one StatusChange: `from` is
+the page's earlier status when the subject already has a record, and absent for its first record (the store refuses
+any other, `from-missing` and `from-not-head`); the first record of a page that was above the initial status with no
+record says in its `note` which status had none. `rename` appends a Renaming that `carries` and `merge` one that
+`retires` (a rename carries the history to the new name; a merge leaves the folded name's records as its own
+history and the surviving page reads its own). A refused or unchanged operation and a `plan` append nothing, and
+the result of a successful operation is the one a vault with no store gives.
+
+**Order of writes: the page first, then the record.** Confirmed, not reversed (the scope's default). A page write
+that fails leaves no record of a change that did not happen; an append that fails after the page was written is
+reported in the operation's result (a refusal naming the page, the store and the exact command to record it, with
+the changed files still listed), and leaves a state `reconcile` names: an `unrecorded-status` for a status change, an
+`orphan-record` (and the new name's `unrecorded-status`) for a rename. The reverse order would leave a record for a
+change the page never took, which the append-only store cannot take back. Tests: `tests/scat_records/test_set_status.py`
+(`test_a_failed_page_write_appends_nothing`, `test_a_failed_append_is_reported_...`) and `test_rename_merge.py`.
+
+**Contributor pages: the export writes no node for them.** A contributor page has a status, so it is adopted and
+reconciled like any page (through the page port, not the export). The structure export writes a node for a node
+page and a narrative only, and stays so: a node for a contributor is needed only if something asks "which pages
+are at status s" over contributors, and nothing does (the joined question of R-11 is over the pages that SCAT's
+constraints judge, which are the four layers and the narratives, and a waiver names one of those). Writing one
+would add triples to the export of every vault, store or not, which G7 forbids and the export's golden tests pin.
+Records about a contributor stay in the store; `JoinedGraph.unjoined()` lists their names (6 of the 210 pages
+of `node-pages`), as designed. If a status query over contributors is later needed, the export grows a node
+for them in the unit that edits `rdf.py`. `scat_tools.records.node_name` is the join: an export node
+`urn:scat:<vault>:<type>/<name>` is the page `<name>`; a telling, a statement and the scheme are no page.
+
+**Conflict markers.** SCAT's check already stops at a page whose frontmatter holds git conflict markers: it gives
+`SCAT-FM-PARSE` ("could not find expected ':'"), which does not say what happened. `reconcile` therefore also names
+it: the finding `conflict-markers` (subject the page, `found` the lines of the markers, fix `resolve-conflict`).
+The page has no readable status, so it is not judged against its records and its records are not orphans. It is
+made in a vault with a store only; no SCAT rule is added (the one new check is U8's).
