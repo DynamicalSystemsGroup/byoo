@@ -359,6 +359,15 @@ of `node-pages`), as designed. If a status query over contributors is later need
 for them in the unit that edits `rdf.py`. `scat_tools.records.node_name` is the join: an export node
 `urn:scat:<vault>:<type>/<name>` is the page `<name>`; a telling, a statement and the scheme are no page.
 
+**Names of tellings.** The structure export names each telling (one row of a narrative's edge table) by its
+content: the narrative, the edge's two ends and its type, and the ordinal among tellings of that narrative that are
+identical in those respects. The name does not depend on line numbers or on other rows, so adding a row or a
+line above a telling does not rename it, and the export is the same bytes in every process. The row's note is not
+part of the name: when two tellings of one edge in one narrative are identical but for their notes, a reorder of
+the two rows swaps which note carries which name, and renames or adds no telling (accepted by the ACE,
+`WP5d-decisions.md`, Mon 21 Dec 03:51; pinned by `tests/test_export_deterministic.py`,
+`test__export__reordering_the_two_statements_keeps_the_names_and_swaps_the_notes`).
+
 **Conflict markers.** SCAT's check already stops at a page whose frontmatter holds git conflict markers: it gives
 `SCAT-FM-PARSE` ("could not find expected ':'"), which does not say what happened. `reconcile` therefore also names
 it: the finding `conflict-markers` (subject the page, `found` the lines of the markers, fix `resolve-conflict`).

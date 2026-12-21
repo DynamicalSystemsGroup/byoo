@@ -4,20 +4,21 @@
 |---|---|
 | **Scope of work** | `work-packages/WP5d-scope-of-work.md` (R-1 to R-22; G1 to G8; D-1 to D-8; as amended at 17:59 and 18:06 for L3, a directory of one file per record) |
 | **Scope approval** | Recorded in `work-packages/WP5d-decisions.md`: "Scope approval (ACE, under the mandate)", Sun 20 Dec 2026, 16:15. |
-| **Work reviewed** | `dev` at `424a163c` (the merge of WP5e-U8), against the pre-package commit `4a632f5b` (the scopes of WP5c, WP5d and WP5e approved, 16:15). The units of this package that are on `dev`: U0, U1, U2, U3, U4, U5, F1, F2, U6, U7. **Unit WP5d-U8 (SCAT's one new check, the 32nd rule) is not on `dev`**: its branch `WP5d-U8` (head `104c31a6`) is in a fresh review. Everything below that depends on it is marked `pending U8`, with a placeholder, and nothing here describes the content of that branch. This branch (`WP5d-U9`) differs from `dev` at `424a163c` by this one file. |
+| **Work reviewed** | `dev` at `424a163c` (the merge of WP5e-U8), against the pre-package commit `4a632f5b` (the scopes of WP5c, WP5d and WP5e approved, 16:15). The units of this package that are on `dev`: U0, U1, U2, U3, U4, U5, F1, F2, U6, U7. **Unit WP5d-U8 (SCAT's one new check, the 32nd rule) is not on `dev`**: its branch `WP5d-U8` (head `104c31a6`) is in a fresh review. Everything below that depends on it is marked `pending U8`, with a placeholder, and nothing here describes the content of that branch. This branch (`WP5d-U9`) differs from `dev` at `424a163c` by this one file; its second commit merges `dev` at `2eb8e9df` and applies the ACE's rulings of Mon 21 Dec 03:51 (one paragraph of `docs/records-store.md` and this file). Units WP5d-U10 (tests only) and WP5c-F5 are in flight and unmerged. |
 | **Written by** | The technical writer of unit WP5d-U9. Every command below was run by the writer in the worktree `byoo-wt/WP5d-U9` on Mon 21 Dec 2026, from about 03:10 to 04:15 New York (the machine clock), with `BYOO_FULL` unset except where a line says so. The machine was under load from other sessions (load average 7 to 17), so times are not those of a quiet machine. Dot-progress rows of pytest are omitted; everything else is as printed. Nothing was repaired while writing. The one tracked file that a command rewrote (`spikes/wp5d/results.md`, by R-1's command) was restored with `git checkout` afterwards. |
 | **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it, "run by the PM at merge", logs not in the repository; see R-19). The fresh review of WP5d-U8. The ACE's independent verification, which comes after this file. |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5d-decisions.md`. This file does not accept the work. |
-| **Placeholders for the PM** | Two kinds, marked `<!-- PM: ... -->`, empty on purpose: `<!-- PM: WP5d-U8 result -->` (at R-7, R-15, R-18, R-19 and the baseline section) and `<!-- PM: paste final --full result -->` (R-19). |
+| **Placeholders for the PM** | Four kinds, marked `<!-- PM: ... -->`, empty on purpose: `<!-- PM: WP5d-U8 result -->` (at R-7, R-15, R-18, R-19 and the baseline section), `<!-- PM: WP5d-U10 result -->` (R-11 and the two-clone and conflict-marker items), `<!-- PM: WP5c-F5 result -->` (R-7, R-15: the reason of the SCAT-RECORDS declaration) and `<!-- PM: paste final --full result -->` (R-19). |
 | **Count as of** | The tree of `dev` at `424a163c`: 31 rule ids in SCAT's registry. WP5d-U8 adds a 32nd. |
 
 ## Summary
 
-Of the 22 requirements: **15 met, 3 met with a note, 4 pending U8, 0 not met.**
+Of the 22 requirements: **15 met, 2 met with a note, 5 pending (U8: R-7, R-15, R-18, R-19; U10: R-11), 0 not met.** (First commit `d79366e7`: 15, 3, 4. R-11 moved from "met with note" to pending U10 by the ACE's ruling; R-13 stays "met with note", now accepted.)
 
-- **Met with a note (3).** **R-1**: the prototype's command exits 0 and writes its results, but the file embeds the commit it was run on and is rewritten by the run, U1's claim that its asserts were written first cannot be shown, and its README's timings differ from the results (see the row). **R-11**: the engine reads X_P and X_D together, shown in the base on a synthetic vault; the test file the scope names for SCAT's sample vault (`tests/scat_records/test_read_together.py`) **does not exist**; the writer ran the same questions on the real sample vault with a scratch script, pasted below, which is not a test in the repository. **R-13**: the export is deterministic with stable names; among identical tellings the note is not in the name's key, so a reorder swaps which note carries which name (pinned by a test; the ACE has not ruled on the wording).
-- **Pending U8 (4).** **R-7** (the base's reconciliation is met; SCAT's check, the one new rule, is U8's), **R-15** (the clause "the one new check" is U8's; what is merged is shown), **R-18** (the ten merged units are read against the tables below, with five edits outside the tables or their regions, two of them with no authority on record: `docs/records-measurements.md` and a hunk in WP5c-U10's section of the baseline file; U8's hunks are not on `dev`), **R-19** (the fast tier is met; `--full` is the PM's and U8 raises the baseline).
-- **Not met: none.** One thing is not shown and is not a requirement row: the "Definition of good enough" item "two clones that append on a copy of a real vault merge to a store holding every record, with the fork case reported and cleared" is shown by the writer's scratch run (below), by the prototype (U1, a candidate layout) and by `tests/records/test_two_clones.py` (real git clones, a synthetic store); no test in the repository does it on a copy of a real vault with the built store.
+- **Met with a note (2).** **R-1**: the prototype's command exits 0 and writes its results, but the file embeds the commit it was run on and is rewritten by the run, U1's claim that its asserts were written first cannot be shown, and its README's timings differ from the results (see the row). **R-13**: the export is deterministic with stable names; among identical tellings the note is not in the name's key, so a reorder swaps which note carries which name (pinned by a test). **The ACE accepted this** (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (c)), and the behaviour is now stated in `docs/records-store.md` (the paragraph "Names of tellings").
+- **Pending U10 (1).** **R-11**: the engine reads X_P and X_D together, shown in the base on a synthetic vault; the scope's SCAT-side test `tests/scat_records/test_read_together.py` does not exist; the ACE's ruling (item (b)) has unit WP5d-U10 write it (tests only, unmerged). The writer's scratch probe on the real sample vault (pasted below) is not that test.
+- **Pending U8 (4).** **R-7** (the base's reconciliation is met; SCAT's check, the one new rule, is U8's, and the reason of its declared exception waits on WP5c-F5), **R-15** (the clause "the one new check" is U8's; what is merged is shown), **R-18** (the ten merged units are read against the tables below, with five edits outside the tables or their regions: four with an authority on record, including `docs/records-measurements.md`, accepted by the ACE; one, a hunk in WP5c-U10's section of the baseline file, a history error the ACE has ordered fixed on the U8 branch; U8's hunks are not on `dev`), **R-19** (the fast tier is met; `--full` is the PM's and U8 raises the baseline).
+- **Not met: none.** Two items are not shown by a test in the repository and are not requirement rows: the "Definition of good enough" item "two clones that append on a copy of a real vault merge to a store holding every record, with the fork case reported and cleared" (shown by the writer's scratch run below, by the prototype and by `tests/records/test_two_clones.py` on a synthetic store), and a raw conflict-marker string offered to the base as a `status`. The ACE's ruling puts both in unit WP5d-U10 (tests only, unmerged).
 
 | Item | Verdict | One line |
 |---|---|---|
@@ -27,19 +28,19 @@ Of the 22 requirements: **15 met, 3 met with a note, 4 pending U8, 0 not met.**
 | R-4 | met | 28 passed (determinism, five processes with hash seeds, round trip) |
 | R-5 | met | 5 passed; real git clones; the writer's scratch run on a copy of a real vault (71 pages) merged, forked and cleared |
 | R-6 | met | 9 passed |
-| R-7 | **pending U8** | base: 29 passed (`test_reconcile.py`); SCAT's check and its silence test are U8's |
+| R-7 | **pending U8** | base: 29 passed (`test_reconcile.py`); SCAT's check and its silence test are U8's; the reason it declares waits on WP5c-F5 |
 | R-8 | met | 22 passed, the 13, 36 and 210 page vaults |
 | R-9 | met | 21 passed (`test_set_status.py`) and SCAT's own 50 passed unchanged (status, done, set-status check, MCP tools) |
 | R-10 | met | 71 passed in four files; the ledger adapter passes WP5c's contract (37 passed, none skipped) |
-| R-11 | **met with note** | base: 21 passed (synthetic vault); the named SCAT-side test file does not exist; the writer's probe on the real 210 pages |
+| R-11 | **pending U10** | base: 21 passed (synthetic vault); the scope's SCAT-side test file `tests/scat_records/test_read_together.py` does not exist (U10 writes it); the writer's probe on the real 210 pages is not a repository test |
 | R-12 | met | 8 passed (`test_location.py`) |
-| R-13 | **met with note** | 12 passed; SCAT's export tests 34 passed unchanged; the note-not-in-key reorder swap |
+| R-13 | **met with note** | 12 passed; SCAT's export tests 34 passed unchanged; the note-not-in-key reorder swap, accepted by the ACE (03:51 (c)) and stated in `docs/records-store.md` |
 | R-14 | met | 10 passed (blocked `sys.modules`; seeded word and import fail); `check_vocabulary.py` rc 0 |
-| R-15 | **pending U8** | merged: no-store result identical (tests), SCAT's schema and golden tests 77 passed unchanged; the one new check is U8's |
+| R-15 | **pending U8** | merged: no-store result identical (tests), SCAT's schema and golden tests 77 passed unchanged; the one new check is U8's, and its declared reason waits on WP5c-F5 |
 | R-16 | met | 17 passed; SCAT's rename and merge tests 98 passed unchanged |
 | R-17 | met | 79 passed (`test_command.py`); `python -m byoo.records --help` lists every subcommand and exit status |
-| R-18 | **pending U8** | the ten merged units: 73 paths; 11 outside WP5d's own paths; 5 edits outside the tables or their regions, 3 with an authority on record, 2 with none on record (`docs/records-measurements.md`; U7's hunk in WP5c-U10's baseline section); U8's hunks are not on `dev` |
-| R-19 | **pending U8** and the PM's `--full` | fast tier met on the tree (below); SCAT collects 5775 = `Total:`; baseline raised once by this package on `dev` (U7, +1); U8 raises it by 2 |
+| R-18 | **pending U8** | the ten merged units: 73 paths; 11 outside WP5d's own paths; 5 edits outside the tables or their regions: 4 with an authority on record (`docs/records-measurements.md` accepted by the ACE, 03:51 (d)), 1 a history error ordered fixed on the U8 branch (WP5c-U10's baseline section); U8's hunks are not on `dev` |
+| R-19 | **pending U8** and the PM's `--full` | fast tier met on the tree (below); SCAT collects 5775 = `Total:`; baseline raised once by this package on `dev` (U7, +1); U8 raises it by 2 and repairs WP5c-U10's section |
 | R-20 | met | 487 passed, 1 skipped in the three paths; `check.sh` runs them; the skip is a `--full` test |
 | R-21 | met | the five terms are keys of `glossary.yaml`; 17 passed (glossary, reference doc) |
 | R-22 | met | what was left is listed below, each with its status as found |
@@ -50,7 +51,7 @@ Of the 22 requirements: **15 met, 3 met with a note, 4 pending U8, 0 not met.**
 | G2 a recorded trade study | met | R-2 |
 | G3 a records mechanism in the base | met | R-3, R-4, R-5, R-6, R-10, R-14, R-17 |
 | G4 reconciliation | pending U8 | R-7 (the base half is met; the SCAT check is U8's) |
-| G5 the engine reads X_P and X_D together | met with note | R-11 |
+| G5 the engine reads X_P and X_D together | pending U10 | R-11 |
 | G6 stable names for tellings | met with note | R-13 |
 | G7 SCAT's users notice nothing beyond the records and one new check | pending U8 | R-8, R-9, R-12, R-15, R-16, R-19 |
 | G8 part (c) can consume the waivers | met | R-10 |
@@ -91,7 +92,9 @@ dc0f21a2 2026-12-20 16:14:10 -0500 WP5d-scope: draft scope of work (awaiting ACE
 | U6 | Python developer | `76c878f5` (Mon 21 Dec 00:24) | board: "fresh review plus two narrow checks PASS, --full green". Decisions 22:15 (review calls) |
 | U7 | Python developer | `e0adb37c` (02:04) | board: "review PASS, --full green 5749/26/5775". Decisions 00:54 (author choices accepted) |
 | U8 | Python developer | not merged | board: "active; SCAT's one new check (reconciliation)". Decisions 02:16 (declared as an exception) and 02:56 (the 32nd rule approved). **Pending: a fresh review is running** |
-| U9 | technical writer | this file | pending the fresh reviewer |
+| U10 | test engineer (tests only) | not merged | decisions 03:51 (b): `tests/scat_records/test_read_together.py` (R-11), two clones of a real vault with the built store (fork reported, then cleared), and a raw conflict-marker string offered as a `status` to the base (refused, with the reason). **In flight** <!-- PM: WP5d-U10 result --> |
+| F5 (WP5c-F5) | Python developer | not merged | decisions 03:51 (a): carries each declaration's own reason into `Outcome.exceptions` and prints it (a blank reason refused). Affects the SCAT-RECORDS declaration of R-7 and R-15. **In flight** <!-- PM: WP5c-F5 result --> |
+| U9 | technical writer | this file (`d79366e7`, and a second commit for the 03:51 rulings) | pending the fresh reviewer |
 
 Units merged by WP5d on `dev`: U0, U1, U2, U3, U4, U5, F1, F2, U6, U7. F1 and F2 are not in the scope's unit table; each was added after approval by the ACE's order (decisions 20:44; 22:15 to 23:00). The `--full` gate results for U4 to U7, F1 and F2 are the PM's board lines; the logs are not in the repository (R-19).
 
@@ -210,6 +213,10 @@ SCAT's check, the one new rule and its test `tests/scat_records/test_check_silen
 
 <!-- PM: WP5d-U8 result -->
 
+The ACE ruled (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (a)) that each declared exception's own reason is shown in the assembly outcome; today the outcome prints only the kind's text. Unit WP5c-F5 (in flight, unmerged) carries each declaration's reason into `Outcome.exceptions`. This affects the reason SCAT-RECORDS declares (decisions 02:16: "the condition no DC-10 kind states").
+
+<!-- PM: WP5c-F5 result -->
+
 **Status: pending U8.** The base side is met by command; SCAT's check is not on `dev`.
 
 ### R-8: adoption leaves pages alone
@@ -254,7 +261,7 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records
 
 (a) `test_port.py`: `read_status` returns the head's `to`, a subject with no change answers the declared fallback marked as one, a fork raises `ForkFound` and is not answered silently. (b) and (c) `test_read_together.py`: "pages at status s that have a waiver" over the joined graph (`test_pages_at_a_status_that_have_a_waiver_are_the_expected_pages`), the answer the same whichever is loaded first, records loaded in pieces in any order to the same graph, a name the export does not bear is listed by `unjoined()`.
 
-**The gap.** The scope's check names two test files, `tests/records/test_read_together.py` and `tests/scat_records/test_read_together.py`. **The second does not exist** (`ls tests/scat_records` lists `adoptkit.py conftest.py test_adapter.py test_adoption.py test_conflict_markers.py test_entry.py test_location.py test_rename_merge.py test_set_status.py test_two_clones.py`; the 22 tests of `test_adoption.py` include the join over the real export for contributor pages only). The base's tests use a synthetic vault (`tests/records/test_read_together.py` says so in its docstring). No row of `WP5d-decisions.md` waives the SCAT-side file. To see whether the requirement holds on SCAT's real sample vault, the writer ran the three questions in a scratch script (the appendix, "B. R-11 on the real sample vault"; a copy of node-pages is adopted, a waiver is appended to three `done` pages and one `draft` page of each sub-vault, and the export and the store are joined with SCAT's `node_name` and `scat:status`):
+**The gap.** The scope's check names two test files, `tests/records/test_read_together.py` and `tests/scat_records/test_read_together.py`. **The second does not exist** (`ls tests/scat_records` lists `adoptkit.py conftest.py test_adapter.py test_adoption.py test_conflict_markers.py test_entry.py test_location.py test_rename_merge.py test_set_status.py test_two_clones.py`; the 22 tests of `test_adoption.py` include the join over the real export for contributor pages only). The base's tests use a synthetic vault (`tests/records/test_read_together.py` says so in its docstring). No row of `WP5d-decisions.md` waives the SCAT-side file; the ACE's last row (03:51, item (b)) has it written: "the scope's test `tests/scat_records/test_read_together.py` is written (the reading on SCAT's real vault, not a scratch script)", in the tests-only unit WP5d-U10. To see whether the requirement holds on SCAT's real sample vault, the writer ran the three questions in a scratch script (the appendix, "B. R-11 on the real sample vault"; a copy of node-pages is adopted, a waiver is appended to three `done` pages and one `draft` page of each sub-vault, and the export and the store are joined with SCAT's `node_name` and `scat:status`):
 
 ```
 $ uv run --frozen --all-packages python r11_probe.py        (from the repository root; the script is the appendix's)
@@ -264,7 +271,9 @@ required pages 71 | waiver at done: True | at draft: True | load order independe
 pages 210 | read_status equals the page's status: 210 | marked fallback: 12
 ```
 
-So on the real 210 pages: `read_status` equals the page's status for all 210 (12 of them answered as the marked fallback, the pages at the initial status with no record), the waiver query returns exactly the expected pages in both load orders, and the unjoined names are the contributor pages (3 in each of two sub-vaults; the third sub-vault has none). This is the writer's evidence and **not a test in the repository**; a test at the path the scope names would make it one. **Status: met with note** (the SCAT-side test is missing; the writer's run shows the requirement holds).
+So on the real 210 pages: `read_status` equals the page's status for all 210 (12 of them answered as the marked fallback, the pages at the initial status with no record), the waiver query returns exactly the expected pages in both load orders, and the unjoined names are the contributor pages (3 in each of two sub-vaults; the third sub-vault has none). This is the writer's evidence and **not a test in the repository**; a test at the path the scope names would make it one. <!-- PM: WP5d-U10 result -->
+
+**Status: pending U10** (the scope's SCAT-side test is not on `dev`; the writer's run shows the requirement holds on the real vault, and is not that test).
 
 ### R-12: the layout is the one the study chose, and the vault reader ignores it
 
@@ -286,7 +295,14 @@ $ (cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p n
 
 `test__export__is_one_byte_sequence_across_hash_seeds_and_read_orders`, `test__export__writes_no_blank_node`, `test__export__names_every_telling_by_content`, `test__export__telling_names_survive_a_line_inserted_and_a_telling_added`, `test__export__is_the_old_graph_with_blank_nodes_named` (isomorphism after the new names are turned back to blank nodes), and the ordinal tests of U2's second commit. Only `rdf.py` was edited (`export.py` was not; R-18).
 
-**Note.** `test__export__reordering_the_two_statements_keeps_the_names_and_swaps_the_notes` pins that the note is not in the name's key: among identical tellings the name follows the order, not the note, so a reorder swaps which note carries which name, and neither renames nor adds a telling. R-13 says a name is "a function of its own content (narrative, the edge's ends and type, and the ordinal among identical tellings)", and the note is not in that list, so the behaviour matches the wording; the U2 reviewer asked for the wording to be decided (the PM's notes). No row of `WP5d-decisions.md` records the ACE's ruling. Left for the ACE (listed below). **Status: met with note.**
+**Note.** `test__export__reordering_the_two_statements_keeps_the_names_and_swaps_the_notes` pins that the note is not in the name's key: among identical tellings the name follows the order, not the note, so a reorder swaps which note carries which name, and neither renames nor adds a telling. R-13 says a name is "a function of its own content (narrative, the edge's ends and type, and the ordinal among identical tellings)", and the note is not in that list, so the behaviour matches the wording; the U2 reviewer asked for the wording to be decided (the PM's notes). **The ACE accepted it** (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (c): "identical tellings reordered swap which note carries which name; pinned by a test, stated in the docs"). The behaviour is stated in `docs/records-store.md`, in a paragraph "Names of tellings" added in this branch's second commit (the ACE authorised that one paragraph); the tests that check the reference doc and the export were run after the edit:
+
+```
+$ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records/test_reference_doc.py tests/records/test_glossary.py tests/test_export_deterministic.py
+29 passed in 5.97s
+```
+
+**Status: met with note** (the note is the accepted behaviour).
 
 ### R-14: the base holds no vocabulary and no policy, and is independent of both pairings
 
@@ -313,6 +329,10 @@ $ (cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p n
 (the same run as under R-9); `tests/scat_records/test_set_status.py::test_the_result_is_the_one_a_vault_with_no_store_gives` (six cases), `::test_a_vault_with_no_store_is_untouched`, `tests/scat_records/test_location.py::test_read_vault_gives_the_same_vault_with_and_without_the_store`, and `tests/scat_records/test_entry.py::test_check_on_a_vault_with_no_store_says_so_and_creates_nothing` (22 passed with `test_adapter.py` and `test_conflict_markers.py`). The scope's R-15 is "for a vault with a store the differences are the store file, a record per status change and the findings of the reconciliation check under its one id": the last clause, and its listing "with its tier, its sense and its status behaviour (none)", are U8's.
 
 <!-- PM: WP5d-U8 result -->
+
+The ACE ruled (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (a)) that each declared exception's own reason is shown in the assembly outcome; today the outcome prints only the kind's text. Unit WP5c-F5 (in flight, unmerged) carries each declaration's reason into `Outcome.exceptions`. This affects the reason SCAT-RECORDS declares (decisions 02:16: "the condition no DC-10 kind states").
+
+<!-- PM: WP5c-F5 result -->
 
 **Status: pending U8.**
 
@@ -373,7 +393,7 @@ So no file of WP5a, WP5c, WP5e or WP5a-U6's lists, no `scripts/check.sh`, no `sr
 | `packages/scat-tools/src/scat_tools/ops/status.py` | U7 | in `set_status` only, after the page write: a local import and `if lost := records.status_changed(vault.root, page, status): done = replace(done, refused=(lost,))` (6 lines added, none changed) | yes; the refusals, the guard and the line editor are untouched |
 | `ops/rename.py` | U7 | after the pages are written: a local import, `lost = None if plan else records.renamed(vault.root, pa.name, c)`, and `refused=(lost,) if lost else ()` in the result (6 lines and one keyword) | yes; the `refused=` keyword is the reporting of a failed append (R-9), not a change to WP5a's refusal logic |
 | `ops/merge.py` | U7 | the same, with `records.merged(vault.root, pa.name, pb.name)` | yes, as for `rename.py` |
-| `baselines/scat-tools.md` | U7 | `Passed:` 5748 to 5749, `Total:` 5774 to 5775 and one dated section naming `records.py` (the rule). **Also one hunk in another unit's dated section**: the section "WP5c-U10: +1 guard case" read "`Passed:` goes from 5747 to 5748 and `Total:` from 5773 to 5774 (5748 passed ...)" on `dev` before the merge (`git show e0adb37c^1:baselines/scat-tools.md`) and reads "from 5748 to 5749 ... from 5774 to 5775 (5749 passed ...)" after it (`e0adb37c`; the merge `89ec1df4` of `dev` into U7 has the message "baseline 5749/5775 with both dated sections") | the rule's hunks yes; **the hunk in U10's section is outside the region** (the rule is a dated line naming the unit's own files). Both sections now state the same raise, and the sections in file order read U4 5746 to 5747, U10 5748 to 5749, U7 5748 to 5749; U10's own raise was 5747 to 5748. The first lines of the file (5749, 5775) are right. No row of `WP5d-decisions.md` names this edit |
+| `baselines/scat-tools.md` | U7 | `Passed:` 5748 to 5749, `Total:` 5774 to 5775 and one dated section naming `records.py` (the rule). **Also one hunk in another unit's dated section**: the section "WP5c-U10: +1 guard case" read "`Passed:` goes from 5747 to 5748 and `Total:` from 5773 to 5774 (5748 passed ...)" on `dev` before the merge (`git show e0adb37c^1:baselines/scat-tools.md`) and reads "from 5748 to 5749 ... from 5774 to 5775 (5749 passed ...)" after it (`e0adb37c`; the merge `89ec1df4` of `dev` into U7 has the message "baseline 5749/5775 with both dated sections") | the rule's hunks yes; **the hunk in U10's section is outside the region** (the rule is a dated line naming the unit's own files). Both sections now state the same raise, and the sections in file order read U4 5746 to 5747, U10 5748 to 5749, U7 5748 to 5749; U10's own raise was 5747 to 5748. The first lines of the file (5749, 5775) are right. The ACE ruled it a history error (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51), item (d)) and had it fixed on the U8 branch (`baselines/scat-tools.md`: U10's section back to "5747 to 5748", U7's "5748 to 5749") |
 | `glossary.yaml` | U0 (the block of five terms, appended), F2 (the `store` entry) | U0: 5 keys appended, no line changed; F2: one line of the `store` entry changed (a directory of per-record files plus a marker, not one file) | U0 yes; F2 is the entry the 22:15 row put in F2's zone |
 | `src/byoo/__init__.py` | U4 | `from byoo import process, records` and `"records"` in `__all__` | yes (the export line of `byoo.records`) |
 | `docs/trade-studies/README.md` | U3 | one index line (the TS-5 line) | yes |
@@ -387,16 +407,16 @@ So no file of WP5a, WP5c, WP5e or WP5a-U6's lists, no `scripts/check.sh`, no `sr
 | `pyproject.toml` (one dependency line) and `uv.lock` (5 lines) | U4 | `rdflib>=7.6,<8` declared as a direct dependency (the lock still resolves rdflib 7.6.0) | the scope's table says "none expected"; `WP5d-decisions.md`, Sun 20 Dec 18:19, "WP5d-U4 calls (ACE)", item (1): "pyproject change authorised for U4 only" |
 | `docs/trade-studies/joint-consistency.md` | U3 | a section "TS-5 against the joint reading", one list item and one source line | `WP5d-decisions.md`, Sun 20 Dec 17:55, "TS-5 side findings": `check_studies.py --require-joint` fails without it, "U3 adds a TS-5 section there" |
 | `glossary.yaml`, the `store` entry | F2 | one line | `WP5d-decisions.md`, Sun 20 Dec 22:15, "WP5d-U6 review calls", item (4): "F2's zone includes the glossary's `store` entry" |
-| `docs/records-measurements.md` (new, 45 lines) | U5 | the load times and the record count of the sample vaults, the L3 trigger | **none on record that names the file.** The 18:06 row says "U5 measures the count on SCAT's sample vaults and states the figure" and the 20:44 row records the figure; neither names a file. The file is a measurement record next to the reference. Listed for the ACE |
-| `baselines/scat-tools.md`, the section "WP5c-U10: +1 guard case" | U7 (the merge `e0adb37c`) | the numbers of another unit's dated section changed (shared-file table above) | **none on record** that names it; the merge message of `89ec1df4` says "both dated sections". Listed for the ACE |
+| `docs/records-measurements.md` (new, 45 lines) | U5 | the load times and the record count of the sample vaults, the L3 trigger | the 18:06 row says "U5 measures the count on SCAT's sample vaults and states the figure" and the 20:44 row records the figure; neither names a file. **Accepted by the ACE** (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (d): "`docs/records-measurements.md` accepted") |
+| `baselines/scat-tools.md`, the section "WP5c-U10: +1 guard case" | U7 (the merge `e0adb37c`) | the numbers of another unit's dated section changed (shared-file table above) | none when it was made. **The ACE ruled it a history error** (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51, "WP5d-U8 and U9 review items (ACE)"), item (d)): "U10's section goes back to '5747 to 5748', and U7's section says '5748 to 5749'; fixed on the U8 branch, which edits that file anyway". Not on `dev` until U8 merges |
 
-The writer reads the first three as covered and the fourth as having no authority that names it; the fifth edit outside its region is the baseline hunk in the table above. `docs/records-store.md` was created by U4 (the scope's unit table gives it to U6); it is in WP5d's own table, so this is not an out-of-table edit.
+The writer reads the first three as covered and the fourth as having no authority that names it; the fifth edit outside its region is the baseline hunk in the table above, which the ACE ordered fixed on the U8 branch. `docs/records-store.md` was created by U4 (the scope's unit table gives it to U6); it is in WP5d's own table, so this is not an out-of-table edit.
 
 **U8's hunks** (`checks/records.py`, `rules.ini`, `problem.py`, `tests/domain/test_registry.py`, `docs/domain-rules.*`, the seeded test, `baselines/scat-tools.md`) are not on `dev`.
 
 <!-- PM: WP5d-U8 result -->
 
-**Status: pending U8.** For the ten merged units the radius holds except for five edits outside the tables or their regions: three with an authority on record and two with none (`docs/records-measurements.md`, and the hunk in WP5c-U10's section of the baseline file).
+**Status: pending U8.** For the ten merged units the radius holds except for five edits outside the tables or their regions: four with an authority on record (the last, `docs/records-measurements.md`, accepted by the ACE at 03:51) and the hunk in WP5c-U10's section of the baseline file, a history error the ACE ordered fixed on the U8 branch. This branch's second commit edits one paragraph of `docs/records-store.md` (the ACE authorised it, item (c)) and this file.
 
 ### R-19: SCAT's behaviour is preserved at every unit's merge and at the end
 
@@ -514,21 +534,20 @@ None of the following was built silently. Each is listed so the ACE can disposit
 | SCAT's status reads from the store | `status_of`, `by_status` and `as_done` read the page (OD3 (a)); the store guards it through the check | **not switched**; "taken up when part (c)'s evaluator reads status through the port" (scope, OD3) |
 | A converter between pages and Turtle | options (i) and (ii) of D-6 were not chosen; the spike's `convert.py` is not in the base | **not built** |
 | Prose or structure in the store | X_D stays in pages; the export is one way | **not built** |
-| SCAT-side read-together test | the scope names `tests/scat_records/test_read_together.py` (R-11); it does not exist | **not built**; the writer's run on the real 210 pages shows the requirement holds (R-11); a test at that path is the follow-up |
-| Two clones of a real vault, with the built store, as a test | the scope's D-7 and "good enough" item; shown by the writer's scratch run and the prototype, and in `tests/records/test_two_clones.py` for a synthetic store | **no test in the repository**; the scratch script is the appendix's "A" |
-| Note not in the telling name's key (U2) | among identical tellings a reorder swaps which note carries which name (R-13) | **pinned by a test; the ACE has not ruled** on whether the wording stands |
+| SCAT-side read-together test | the scope names `tests/scat_records/test_read_together.py` (R-11); it does not exist | **in unit WP5d-U10** (tests only, in flight, unmerged; `WP5d-decisions.md`, last row (Mon 21 Dec 03:51), item (b)); the writer's run on the real 210 pages shows the requirement holds (R-11) <!-- PM: WP5d-U10 result --> |
+| Two clones of a real vault, with the built store, as a test | the scope's D-7 and "good enough" item; shown by the writer's scratch run and the prototype, and in `tests/records/test_two_clones.py` for a synthetic store | **in unit WP5d-U10** (item (b): "fork reported, then cleared"); until it merges no test in the repository does it; the scratch script is the appendix's "A" |
+| Note not in the telling name's key (U2) | among identical tellings a reorder swaps which note carries which name (R-13) | **accepted by the ACE** (`WP5d-decisions.md`, last row (Mon 21 Dec 03:51), item (c)); pinned by a test; stated in `docs/records-store.md`, "Names of tellings" (added by this branch's second commit) |
 | `same_to` (U5 remainder 3, 20:50 row) | U1's flag for a fork whose heads share a `to` is not carried as data in the finding; the `found` text lists the `to` values | **not carried**: `grep -rn same_to src tests packages/scat-tools/src` prints nothing (it is in the spike only); stated in `docs/records-store.md`; recorded here as the ACE's row asks |
 | Clock skew between clones (U5 remainder 4) | skew can change which of two concurrent renamings wins (`(at, id)` order); every clone still agrees on the result | **not measured** (stated in `docs/records-store.md`, "Not covered (3)"); recorded here as the ACE's row asks |
-| A raw conflict-marker string as the base's `status` | `docs/records-store.md` ("Page-status conflicts", Not covered (1)) says the base reports it as an unrecorded status, a `None` is not judged, and neither is named as a conflict | **no test in the base**: `grep -rn "<<<<<<<\|raw marker" tests/records` prints nothing (zero lines). SCAT's adapter now names a page with markers `conflict-markers` (U7; `tests/scat_records/test_conflict_markers.py`, 22 passed with `test_adapter.py` and `test_entry.py`), and `reconcile` does not judge such a page, so the doc's "(1)" is true of the base and partly overtaken for SCAT; the doc text was not updated by U7 |
+| A raw conflict-marker string as the base's `status` | `docs/records-store.md` ("Page-status conflicts", Not covered (1)) says the base reports it as an unrecorded status, a `None` is not judged, and neither is named as a conflict | **in unit WP5d-U10** (item (b): "offered as a `status` to the base (refused, with the reason)"; unmerged). On this tree there is **no test in the base**: `grep -rn "<<<<<<<\|raw marker" tests/records` prints nothing. SCAT's adapter names a page with markers `conflict-markers` (U7; `tests/scat_records/test_conflict_markers.py`), and `reconcile` does not judge such a page; the doc's "(1)" was not updated by U7, and U10's behaviour (a refusal) may make it stale |
 | Contributor pages | the export writes no node for them (6 of 210); their records are in the store; `JoinedGraph.unjoined()` lists them | **decided by U7 and accepted (00:54)**; no status query over contributors; if one is needed the export grows a node (`rdf.py`); tested in `test_adoption.py::test_contributor_pages_are_adopted_like_any_page_but_the_export_has_no_node_for_them` |
 | Two clones adopting one vault | make a fork per page; cured by one status change per page that follows both heads | **documented and tested** (U7 choice (d), `tests/scat_records/test_two_clones.py`); not prevented |
-| `docs/records-measurements.md`; the hunk in WP5c-U10's section of `baselines/scat-tools.md` | two edits with no authority on record that names them (R-18) | **for the ACE** (the baseline hunk: the section should read 5747 to 5748 and 5773 to 5774, or the ACE accepts it as the PM's "both dated sections") |
+| `docs/records-measurements.md`; the hunk in WP5c-U10's section of `baselines/scat-tools.md` | the first accepted by the ACE (03:51 (d)); the second a history error | the second is fixed on the U8 branch (unmerged): <!-- PM: WP5d-U8 result --> |
 | ant-rdf's `write_turtle` overwrites | a second waiver of one target on one day replaces the first (`write_text`) | **recorded for WP6** (decisions 17:55), ant-rdf is read only; not fixed |
 | The L3 trigger at real scale | revisit if a vault's records take over 1 s to load at ten times the largest real vault | **does not fire** (0.27 s at 710, above) |
 | A merge driver or a union rule | L2 wins only if GitHub's web merge honours `merge=union`; L5 fails a fresh clone | **not used** (L3 needs no setting) |
 | U1's minor review items | the "asserts first" claim; `results.md` rewritten by the run with the commit in it; README timings | **not changed** (R-1) |
-| The date of a decisions row | the row "Mon 21 Dec 2026, 23:12" (`WP5d-F2: from is never filled in`) was committed on Sun 20 Dec at 23:12 (`927098dc`), and it states the ruling of the row "Sun 20 Dec 2026, 23:00" again; the rows are out of order | **not corrected here** (the decisions file is not this unit's); for the PM |
-| Scope text | the scope's unit table says `docs/records-store.md` is U6's, but U4 created it; R-11 names the missing test file; the "Definition of done" item "no open item remains unresolved" is the ACE's | for the ACE |
+| Scope text | the scope's unit table says `docs/records-store.md` is U6's, but U4 created it; the "Definition of done" item "no open item remains unresolved" is the ACE's | for the ACE |
 | `board.md` | the WP5d row says "U8 in flight, U9 (review) to come" and has no row for U9 | for the PM |
 | WP5d-U8 | SCAT's one new check, its seeded test, the registry count, the baseline raise | **on its branch, in review; not on `dev`** |
 
@@ -552,9 +571,11 @@ These are facts, not judgements.
 
 **(h) U8's rulings (02:16 and 02:56)**, for the record only; U8 is not on `dev`: SCAT's reconcile check is declared to assembly as a declared exception (kind `exception`) under the standing mechanism; the 32nd rule `SCAT-RECORDS` and its seeded test were approved, with a new class `U` and the baseline note. This file describes none of its content.
 
+**(i) The ACE's rulings of Mon 21 Dec 03:51** (`WP5d-decisions.md`, last row, "WP5d-U8 and U9 review items (ACE)"), applied in this branch's second commit: (a) each declared exception's own reason is shown in the assembly outcome, by unit WP5c-F5 (in flight); (b) R-11's test, two clones of a real vault with the built store, and a raw conflict-marker string offered as a `status` to the base are written in the tests-only unit WP5d-U10 (in flight); (c) R-13 accepted, stated in `docs/records-store.md`; (d) `docs/records-measurements.md` accepted, and the baseline rewrite by `e0adb37c` is a history error fixed on the U8 branch; (e) the F2 row's date is corrected by the ACE on `dev` (taken in this branch's merge of `dev` at `2eb8e9df`; it is no longer listed under "What was left").
+
 ## Baseline
 
-`baselines/scat-tools.md` on `dev` at `424a163c`: `Passed: 5749`, `Skipped: 26`, `Total: 5775`, `Environment-skips: 7`, `Failed: 0`. The collected count at this tree is 5775 (R-19). The log of the file shows the commits of this package that touched it: `11cd0cfb` (WP5d-U7: +1 guard case for `records.py`, Mon 21 Dec 00:43) and the merge `89ec1df4` (dev into U7, "baseline 5749/5775 with both dated sections", 01:18). The latter is the one that rewrote the numbers of WP5c-U10's dated section (R-18); the file's `Passed:`, `Skipped:` and `Total:` are not affected. The other raises are others' (WP5a-U2, WP5a-U3, WP5c-U4, WP5c-U10). This review edits no baseline file.
+`baselines/scat-tools.md` on `dev` at `424a163c`: `Passed: 5749`, `Skipped: 26`, `Total: 5775`, `Environment-skips: 7`, `Failed: 0`. The collected count at this tree is 5775 (R-19). The log of the file shows the commits of this package that touched it: `11cd0cfb` (WP5d-U7: +1 guard case for `records.py`, Mon 21 Dec 00:43) and the merge `89ec1df4` (dev into U7, "baseline 5749/5775 with both dated sections", 01:18). The latter is the one that rewrote the numbers of WP5c-U10's dated section (R-18); the file's `Passed:`, `Skipped:` and `Total:` are not affected. The ACE ruled that rewrite a history error (`WP5d-decisions.md`, Mon 21 Dec 03:51, item (d)): U10's section goes back to "5747 to 5748" and U7's says "5748 to 5749", fixed on the U8 branch, which is not on `dev`; on `dev` the sections are as the log shows. The other raises are others' (WP5a-U2, WP5a-U3, WP5c-U4, WP5c-U10). This review edits no baseline file.
 
 The rule applied is that of `WP5a-decisions.md` (Sun 20 Dec 14:12): a unit that adds a file under `packages/scat-tools/src/scat_tools/` raises `Passed:` and `Total:` by exactly the guard cases those files add, with a dated line naming the files. WP5d-U7: `records.py`, +1. WP5d-U8 (pending): `checks/records.py`, +1, and the seeded test `tests/checks/test_records_rule.py`, +1, per the ACE's 02:56 row ("5751/26/5777"); that is on its branch and is not counted here.
 
@@ -564,9 +585,9 @@ The rule applied is that of `WP5a-decisions.md` (Sun 20 Dec 14:12): a unit that 
 
 | Item | Verdict | Evidence |
 |---|---|---|
-| R-1 to R-22 met, each with its command output kept in this file | **not yet**: 15 met, 3 met with a note, 4 pending U8, none not met | the summary |
+| R-1 to R-22 met, each with its command output kept in this file | **not yet**: 15 met, 2 met with a note, 5 pending (R-7, R-15, R-18, R-19 on U8; R-11 on U10), none not met | the summary |
 | The prototype's readout exists and answers its listed questions, with what it did not measure stated; the trade study decided with the losing options and their triggers | met | R-1, R-2 |
-| Two clones that append on a copy of a real vault merge to a store holding every record, with the fork case reported and cleared | met by the writer's scratch run; no test in the repository does it on a copy of a real vault | R-5, "What was left" |
+| Two clones that append on a copy of a real vault merge to a store holding every record, with the fork case reported and cleared | met by the writer's scratch run; the test is in unit WP5d-U10 (unmerged) | R-5, "What was left" |
 | `scripts/check.sh --full` green at each SCAT-touching unit and at the end, under the baseline as raised only by the rule; no existing page changed by `init` | the PM's `--full` lines for U4 to U7, F1 and F2 are on the board; the final one and U8's are pending; "`init` changes no page" is met by command | R-8, R-19 |
 | WP5c can record and read a waiver from `docs/records-store.md` and `src/byoo/records/` alone | met | R-10 (the ledger contract, 37 passed) |
 
@@ -575,7 +596,7 @@ The rule applied is that of `WP5a-decisions.md` (Sun 20 Dec 14:12): a unit that 
 ## What the writer could not verify
 
 - The `--full` results of every merge and the final one (not run by the writer; the PM's logs are outside the repository). "Skips stay exact" for the whole SCAT suite follows from them and is not shown here.
-- The content of WP5d-U8 and its fresh review (not on `dev`; the placeholders).
+- The content of WP5d-U8, WP5d-U10 and WP5c-F5 and their reviews (not on `dev`; the placeholders).
 - The reviewers' own reports for U1 to U7, F1 and F2 (not in the repository; the board, the merge messages and the decisions are what is cited).
 - That the scratch script of R-11 and the two-clone run would pass as tests in the repository (they were run, not committed).
 - Behaviour on a Windows machine or with git absent (the git-dependent tests skip with a reason; that was not exercised).
@@ -607,6 +628,29 @@ rc 0
 ```
 
 The run began on the tree that held this file; two prose edits to the summary followed while it ran (no code block changed; `ruff format --check work-packages/WP5d-review.md` reports the file already formatted after them). The 80 skips are tests that skip unless `BYOO_FULL=1` (each skip reason names `--full`); the writer did not list them. The root suite collects 1612 items on this tree (WP5e's review recorded 1605 on `709f51db`; the difference is other units' tests merged since, which the writer did not itemise).
+
+**After the merge of `dev` at `2eb8e9df` and the ACE's rulings of 03:51 (second commit).** `scripts/check.sh` was run again on the merged tree with the `docs/records-store.md` paragraph and this file as edited (the machine was loaded: 7:43):
+
+```
+$ time ./scripts/check.sh
+==> tests
+collected 1766 items
+================= 1686 passed, 80 skipped in 456.56s (0:07:36) =================
+==> lint
+All checks passed!
+==> format
+311 files already formatted
+==> lock
+Resolved 76 packages in 6ms
+==> attribution
+==> contracts (docs/contracts/check.py)
+(... all ok ...)
+==> vocabulary (scripts/check_vocabulary.py)
+check passed
+rc 0 (463 s wall)
+```
+
+The root suite grew from 1612 to 1766 items because `dev` moved (WP5c units merged); the 80 skips are unchanged. The sentence about what the writer did not itemise stands.
 
 ## Appendix: the writer's scratch scripts
 
