@@ -30,9 +30,10 @@ SENSES = ("hard", "soft")  # DC-9
 FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))  # DC-11
 CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
 # The kinds that may be recorded as exceptions to DC-10: a closed set that a pairing cannot extend. A bridge,
-# built in WP5c-U10 so that a coupling ladder on a rule about the written form of a record names a declared
-# constraint (RR-57); removed by WP5e-F1.
-BRIDGE_EXCEPTIONS = ("written-form",)
+# built in WP5c-U10 so that the rules a pairing has that no kind of DC-10 states (the written form of a record,
+# the configuration, the rest) are declared to assembly and judged like any other, each with its reason;
+# WP5e-F1 maps what it can; what cannot map stays declared.
+BRIDGE_EXCEPTIONS = ("written-form", "configuration", "exception")
 
 
 @dataclass(frozen=True)

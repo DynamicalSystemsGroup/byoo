@@ -12,19 +12,17 @@ there is no waiver rule: SCAT has no waiver and no new tier behaviour (R-15), an
 
 What SCAT's loader keeps none of is stated here: how a page is identified (by its name in the vault), and the
 role name and cardinality of a reference (the field's own key; exactly one when the type requires the field and
-any otherwise, which the adapter `declaration_from` reads from the requirement). The rules recorded as
-exceptions in `rules.ini` (a kind that no domain contract names, each recorded with its reason) are checks SCAT runs
-itself. Those about the written form of a record are declared as constraints of the bridge exception kind
-(`byoo.assembly.domain.BRIDGE_EXCEPTIONS`, with its reason), so that a coupling declared on one of them (three of
-them are graded by status) names a declared constraint; the others (the configuration and the rest) are not
-declared to assembly.
+any otherwise, which the adapter `declaration_from` reads from the requirement). All 31 rules of `rules.ini` are declared to assembly, none left out. The rules recorded there as exceptions
+(a kind that no domain contract names: the written form of a record, the configuration, and the rest) are declared
+as constraints of their recorded kind, and the declaration carries the exceptions as `rules.ini` records them, each
+with its reason, so that they are judged like any other rule (a bridge of assembly,
+`byoo.assembly.domain.BRIDGE_EXCEPTIONS`). Three of them are graded by status through a coupling that names them.
 """
 
 from dataclasses import replace
 
 from byoo.assembly import Pairing
 from byoo.assembly.domain import (
-    BRIDGE_EXCEPTIONS,
     Completeness,
     Constraint,
     DomainDeclaration,
@@ -80,7 +78,7 @@ def _domain() -> DomainDeclaration:
     for r in REGISTRY.rules.values():
         if r.kind in _FAMILIES:
             completeness.append(Completeness(r.id, r.kind, tuple(r.types), r.tier))
-        elif r.kind in KINDS or r.kind in BRIDGE_EXCEPTIONS:  # DC-10, or the bridge exception kind
+        else:  # a kind of DC-10, or an exception `rules.ini` records with its reason: none is left out
             constraints.append(
                 Constraint(
                     r.id,
@@ -109,7 +107,7 @@ def _domain() -> DomainDeclaration:
             )
     return replace(
         base,
-        exceptions={k: REGISTRY.exceptions[k] for k in BRIDGE_EXCEPTIONS},
+        exceptions=dict(REGISTRY.exceptions),
         types=types,
         constraints=tuple(constraints),
         completeness=tuple(completeness),
