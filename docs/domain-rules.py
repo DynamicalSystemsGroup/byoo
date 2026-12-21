@@ -25,7 +25,7 @@ document differs from the counts computed here.
 
 WP5e-U2: the class of each of the eight rows must equal the class `docs/rule-form/classify.py` found by run, as
 recorded in the per-rule table of `docs/rule-form/classification.md` (F: plain with new loader facts; V: a relay
-of a loader verdict, a plain shape over a parse-verdict fact; N: no shape; the classes S and Q are plain over
+of a loader verdict, a plain shape over a loader-verdict fact; N: no shape; the classes S and Q are plain over
 today's graph).
 
 D-6 (WP5b U6, R-13): the same run also checks the section "Status readers" of the document. It scans the domain
@@ -79,7 +79,7 @@ CLASSES = {
     "S": "plain shape, SHACL Core",
     "Q": "plain shape, SHACL-SPARQL",
     "F": "plain shape only once the loader states new raw facts (WP5e-U2: docs/rule-form/classification.md)",
-    "V": "relay: a variant is a plain shape over a parse-verdict fact the loader states (a parser's rejection)",
+    "V": "relay: a variant is a plain shape over a loader-verdict fact the loader states (a parser's rejection)",
     "N": "no shape equals the check (none by run)",
 }
 PLAIN = {"S", "Q"}
@@ -321,10 +321,11 @@ def counts(rows, emitters) -> str:
         ),
         f"judging shapes over today's graph: {plain - len(relays)} (plain shapes {plain}, less the shipped relay)",
         f"judging shapes once the loader states facts: {facts}",
-        "relays (each a plain shape over a parse-verdict fact the loader states): {} "
+        "relays (each a plain shape over a loader-verdict fact the loader states): {} "
         "(shipped: {}; of the eight: {})".format(
             relay_ids + len(relays), ", ".join(sorted(relays)), relay_ids
         ),
+        f"the 31 ids: judging over today's graph {plain - len(relays)} + judging once the loader states facts {facts} + relays {relay_ids + len(relays)} = {plain - len(relays) + facts + relay_ids + len(relays)}",
         f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
         "not on the engine: " + (", ".join(stay) or "none"),
