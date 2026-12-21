@@ -1,9 +1,19 @@
-"""WP5e U6a: the adapter from SCAT's `read_vault` to the records graph, the real loader of the differential.
+"""WP5e U6a, U6b: the adapter from SCAT's `read_vault` to the records graph, the real loader of the differential.
 
-`load(root)` reads a vault directory with SCAT's own `read_vault` and nothing else (no file is opened here),
-and builds the graph the domain conformance engine is run over, in the same form as the stand-in
-(`scat_records.py`; the vocabulary is documented there): `rec:` names the properties and markers of a record, the
-page types are the classes of `scat.ttl`.
+`load(root)` reads a vault directory with SCAT's own `read_vault` and builds the graph the domain conformance
+engine is run over, in the same form as the stand-in (`scat_records.py`; the vocabulary is documented there): `rec:`
+names the properties and markers of a record, the page types are the classes of `scat.ttl`. It states the loader
+facts L1 to L13 of `docs/rule-form/loader-facts.md`.
+
+Where a fact comes from. L1 to L7, L10 to L12 come from what SCAT's loading layer returns: `read_vault`'s pages and
+configuration, and the readers it and the loader call (`graph.read_table`, `graph._cells`, `statements`,
+`vault.link_entries`). L8 (the entries of the vault's folder), L9 (`scat.toml` as a TOML parser reads it) and L13 (the
+old-shape remnants) are about files that no reader of SCAT states whole: `read_vault` keeps the markdown pages and an
+interpretation of `scat.toml`. They come from `vault_files`, the ONE function of this module that touches a file; it
+takes the vault's root and nothing else, and `tests/domain/test_real_loader.py` scans for it. L9's verdict (does the
+file parse) is `read_vault`'s own (`config.problem`). L13's words are SCAT's: `OLD`, `OLD_CAP_KEY` and `INDEX` of
+`scat_tools.ops.migrate`, the migration, where SCAT's stakeholder guard exempts them (`tests/test_stakeholder_guard.py`,
+its `ALLOWED` list); no old word is written here.
 
 What this module does not do (R-14, R-18): it imports nothing from `scat_tools.checks` and from the stand-in,
 makes no call to SCAT's check context, and borrows no judgement from a check function. Where the stand-in asks
@@ -15,16 +25,19 @@ check logic stays on the oracle's side of the differential.
 Facts of the page types (`scat.ttl`) come from `scat_tools.tbox`, the vocabulary, and are not a check.
 """
 
+import itertools
 import json
+import tomllib
 import urllib.parse
 from pathlib import Path
 
 from rdflib import RDF, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, SKOS
 from scat_tools import statements
-from scat_tools.graph import account_links, read_table
+from scat_tools.graph import _cells, account_links, read_table
+from scat_tools.ops.migrate import INDEX, OLD, OLD_CAP_KEY
 from scat_tools.tbox import INDEX_TYPE, SCAT, TBOX, ttl_text
-from scat_tools.vault import entry_target, link_entries, read_vault
+from scat_tools.vault import blank_code, entry_target, link_entries, read_vault
 
 REC = Namespace("https://w3id.org/scat/records#")
 
@@ -33,6 +46,7 @@ REC = Namespace("https://w3id.org/scat/records#")
 _KINDS = {k for k in TBOX.page_types if k != INDEX_TYPE}
 PAGE_TYPES = (*(k for k in TBOX.layers if k in _KINDS), *sorted(_KINDS - set(TBOX.layers)))
 NARRATIVE = TBOX.table_type.slug
+NODE_TYPES = TBOX.layers  # the four layers, in order: the page types a statement's nodes may be
 
 _vocabulary = Graph().parse(data=ttl_text(), format="turtle")
 CLASS_OF = {
@@ -241,6 +255,225 @@ def table_facts(g: Graph, vault, ids: Ids, page, n: URIRef, table_reading) -> No
         g.add((ln, RDF.type, REC.AccountLink))
 
 
+# --- the loader facts L7 to L13 (`docs/rule-form/loader-facts.md`) ---------------------------------------
+
+
+def vault_files(root):
+    """The one function that touches a file: (the entries of the vault folder, two levels down, hidden names left
+    out, a folder ending with `/`; the bytes of `scat.toml`, None when the file is missing). Nothing else of the
+    vault is read here: its pages and its configuration are `read_vault`'s."""
+    entries = []
+    for p in sorted(root.rglob("*")):
+        rel = p.relative_to(root)
+        if len(rel.parts) <= 2 and not any(part.startswith(".") for part in rel.parts):
+            entries.append(rel.as_posix() + ("/" if p.is_dir() else ""))
+    config = root / "scat.toml"
+    return tuple(entries), (config.read_bytes() if config.is_file() else None)
+
+
+def front_matter_facts(g: Graph, vault, ids: Ids) -> None:
+    """L7: the line a front matter error names (the parser's output; `rec:frontmatterError` is the reason)."""
+    for page in vault.pages:
+        e = page.frontmatter_error
+        if e is not None and e.line is not None:
+            g.add((ids.page(page.path), REC.frontmatterErrorLine, Literal(e.line)))
+
+
+def folder_facts(g: Graph, ids: Ids, entries) -> None:
+    """L8: the entries of the vault folder, two levels down, hidden names left out; a folder ends with `/`."""
+    for entry in entries:
+        g.add((ids.vault, REC.hasEntry, Literal(entry)))
+
+
+def toml_kind(v) -> str:
+    return {bool: "boolean", int: "integer", float: "float", str: "string", dict: "table"}.get(
+        type(v), type(v).__name__
+    )
+
+
+def typed_literal(v) -> Literal:
+    return Literal(v) if isinstance(v, bool | int | float | str) else Literal(str(v))
+
+
+def config_facts(g: Graph, vault, ids: Ids, config: bytes | None) -> None:
+    """L9: `scat.toml` as a TOML parser reads it: whether it parsed (`read_vault`'s verdict, `config.problem`), its
+    top-level keys, the kind of `caps`, and each entry of `caps` as written, with the type TOML gave it."""
+    problem = vault.config.problem
+    if config is None or problem == "missing":
+        return
+    v = ids.vault
+    if problem == "invalid-toml":
+        g.add((v, REC.configParse, Literal("invalid")))
+        return
+    g.add((v, REC.configParse, Literal("ok")))
+    data = tomllib.loads(
+        config.decode("utf-8", errors="replace")
+    )  # as `read_vault` read it: it parsed
+    for key in data:
+        g.add((v, REC.configKey, Literal(key)))
+    if "caps" in data:
+        g.add((v, REC.capsKind, Literal(toml_kind(data["caps"]))))
+        for layer, entry in data["caps"].items() if isinstance(data["caps"], dict) else ():
+            e = ids._node("cap", layer)
+            g.add((v, REC.capEntry, e))
+            g.add((e, REC.layer, Literal(layer)))
+            g.add((e, REC.value, typed_literal(entry)))
+
+
+def old_shape_facts(g: Graph, vault, ids: Ids, entries, config: bytes | None) -> None:
+    """L13: the old-shape remnants a vault holds, one `rec:oldShapeRemnant` text for each kind (`folder`, `page-type`,
+    `index-file`, `cap-key`), read from the vault's entries, its pages' types and `scat.toml`. The old names are
+    SCAT's (`OLD`, `OLD_CAP_KEY`, `INDEX` of its migration); this module writes none."""
+    if f"{OLD}/" in entries:
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("folder")))
+    if any(page.type == OLD for page in vault.pages):
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("page-type")))
+    if f"{INDEX}/{OLD}.base" in entries:
+        g.add((ids.vault, REC.oldShapeRemnant, Literal("index-file")))
+    if config is not None:
+        try:
+            keys = tomllib.loads(config.decode("utf-8"))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError):
+            keys = {}
+        if OLD_CAP_KEY in keys:
+            g.add((ids.vault, REC.oldShapeRemnant, Literal("cap-key")))
+
+
+def table_layout_facts(g: Graph, vault, ids: Ids) -> None:
+    """L10: the layout of a narrative's table: the header's line and column, its cells in order, the cells of the line
+    after the header, and the count of cells and the closing bar of every row."""
+    for page in vault.pages:
+        table_reading = reading(page)
+        table = table_reading.table if table_reading is not None else None
+        if table is None:
+            continue
+        n = ids.page(page.path)
+        g.add((n, REC.tableHeaderLine, Literal(table.header_line)))
+        g.add((n, REC.tableHeaderColumn, Literal(table.header_column)))
+        for i, cell in enumerate(table.header):
+            c = ids._node("hcell", f"{page.path}:{i}")
+            g.add((c, RDF.type, REC.HeaderCell))
+            g.add((n, REC.headerCell, c))
+            g.add((c, REC.inPage, n))
+            g.add((c, REC.at, Literal(i)))
+            g.add((c, REC.cellText, Literal(cell.text)))
+        if table.last_line > table.header_line:
+            line = page.body.split("\n")[table.header_line + 1 - page.body_line]
+            for i, cell in enumerate(_cells(line, table.header_line + 1)[0]):
+                c = ids._node("scell", f"{page.path}:{i}")
+                g.add((c, RDF.type, REC.SeparatorCell))
+                g.add((n, REC.separatorCell, c))
+                g.add((c, REC.inPage, n))
+                g.add((c, REC.at, Literal(i)))
+                g.add((c, REC.cellText, Literal(cell.text)))
+        for row in table.rows:
+            rn = ids.row(page.path, row.n)
+            g.add((rn, REC.cellCount, Literal(len(row.cells))))
+            g.add((rn, REC.closed, Literal(row.closed)))
+
+
+def statement_token_facts(g: Graph, vault, ids: Ids) -> None:
+    """L11: the items of a narrative's `Statements` section as tokens: line, count of links, the text before the first
+    and after the last, each link's name and what it reaches, each hop's words between two links."""
+    for page in vault.pages:
+        if reading(page) is None:
+            continue
+        n = ids.page(page.path)
+        lines = blank_code(page.body).split("\n")
+        found = statements.section(lines)
+        for i in range(*found) if found else ():
+            m = statements._ITEM.match(lines[i])
+            if not m or m.group(1):
+                continue
+            item, line_no = m.group(2), page.body_line + i
+            node = ids._node("stmt", f"{page.path}:{line_no}")
+            links = list(statements._LINK.finditer(item))
+            g.add((node, RDF.type, REC.StatementItem))
+            g.add((node, REC.inPage, n))
+            g.add((node, REC.line, Literal(line_no)))
+            g.add((node, REC.linkCount, Literal(len(links))))
+            if not links:
+                continue
+            g.add((node, REC.leadText, Literal(item[: links[0].start()].strip())))
+            g.add((node, REC.trailText, Literal(item[links[-1].end() :].strip())))
+            link_nodes = []
+            for k, link in enumerate(links):
+                ln = ids._node("slink", f"{page.path}:{line_no}:{k}")
+                link_nodes.append(ln)
+                name = statements.link_target(link.group(1))
+                g.add((ln, RDF.type, REC.ItemLink))
+                g.add((ln, REC.linkOf, node))
+                g.add((ln, REC.pos, Literal(k)))
+                if name is not None:
+                    g.add((ln, REC.linkName, Literal(name)))
+                    g.add((ln, REC.reaches, resolve(vault, ids, name)))
+            for k, (a, b) in enumerate(itertools.pairwise(links)):
+                hn = ids._node("shop", f"{page.path}:{line_no}:{k}")
+                g.add((hn, RDF.type, REC.Hop))
+                g.add((hn, REC.hopOf, node))
+                g.add((hn, REC.fromLink, link_nodes[k]))
+                g.add((hn, REC.toLink, link_nodes[k + 1]))
+                g.add((hn, REC.word, Literal(" ".join(item[a.end() : b.start()].split()))))
+
+
+def occurrence_node(ns: str, narrative_path: str, page_path: str) -> URIRef:
+    """The node for a page as one narrative tells it (L12): one node for each (narrative, page), so that a path over
+    the hops cannot leave the narrative that tells them. `ns` keeps the nodes of several vaults apart."""
+    q = urllib.parse.quote
+    return URIRef(f"urn:occ:{ns}{q(narrative_path, safe='')}:{q(page_path, safe='')}")
+
+
+def occurrence_facts(g: Graph, vault, ids: Ids) -> None:
+    """L12: the statements the grammar accepts, each hop between two occurrences: a page as the narrative that tells it
+    tells it. A hop of another narrative touches none of these nodes, so a path over the hops stays in the narrative."""
+
+    def type_of(name: str) -> str | None:
+        found = vault.by_name.get(name, ())
+        if len(found) != 1 or found[0].frontmatter_error is not None:
+            return None
+        kind = found[0].type_key if found[0].type_key in PAGE_TYPES else None
+        return kind if kind in NODE_TYPES else None
+
+    for page in vault.pages:
+        if reading(page) is None:
+            continue
+        n = ids.page(page.path)
+
+        def occurrence(name: str, n=n, page=page) -> URIRef:
+            target = vault.by_name[name][0]
+            occ = occurrence_node(ids.ns, page.path, target.path)
+            g.add((occ, RDF.type, REC.Occurrence))
+            g.add((occ, REC.occurrenceIn, n))
+            g.add((occ, REC.occurrenceOf, ids.page(target.path)))
+            return occ
+
+        accepted, _ = statements.parse(page, type_of)
+        for s in accepted:
+            sn = ids._node("stat", f"{page.path}:{s.line}")
+            g.add((sn, RDF.type, REC.Statement))
+            g.add((sn, REC.inNarrative, n))
+            g.add((sn, REC.line, Literal(s.line)))
+            g.add((sn, REC.n, Literal(s.n)))
+            for k, (a, b) in enumerate(itertools.pairwise(s.nodes)):
+                hn = ids._node("thop", f"{page.path}:{s.line}:{k}")
+                g.add((hn, RDF.type, REC.ToldHop))
+                g.add((hn, REC.inStatement, sn))
+                g.add((hn, REC.hopFrom, occurrence(a)))
+                g.add((hn, REC.hopTo, occurrence(b)))
+
+
+def loader_facts(g: Graph, vault, ids: Ids) -> None:
+    """Add the facts L7 to L13 to the records `g` of `vault`."""
+    entries, config = vault_files(vault.root)
+    front_matter_facts(g, vault, ids)
+    folder_facts(g, ids, entries)
+    config_facts(g, vault, ids, config)
+    old_shape_facts(g, vault, ids, entries, config)
+    table_layout_facts(g, vault, ids)
+    statement_token_facts(g, vault, ids)
+    occurrence_facts(g, vault, ids)
+
+
 # --- the graph --------------------------------------------------------------------------------------------
 
 
@@ -306,6 +539,7 @@ def graph_of(vault, as_done=None, ns: str = "") -> Graph:
             parent = hierarchy_target(vault, page)
             if parent is not None:
                 g.add((n, SKOS.broader, ids.page(parent.path)))
+    loader_facts(g, vault, ids)
     return g
 
 
