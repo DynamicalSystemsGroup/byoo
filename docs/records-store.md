@@ -149,11 +149,12 @@ the one head after the resolution is `unrecorded-status`. Not covered: (1) namin
 reads a page, so what the pages port hands over decides what is seen, and the base names no conflict. What it does
 with a raw marker string, exactly: (i) a marker handed over as a page's `status` is reported as one `unrecorded-status`
 finding (it is the `to` of no record), and the fix that finding offers, to record that status, is refused when the
-pairing declares a status set; a `None` is not judged. (ii) A marker offered as a record's `to` or `from` is refused,
-with a reason (found, where, required) and nothing written, only when the pairing declares a status set, as SCAT does.
-With no declared set a status is an opaque string and any string is accepted: the base holds no policy, and declaring
-the set is the pairing's. Pinned by `tests/records/test_raw_marker_status.py` (WP5d-U10). SCAT's adapter does name a page
-with markers (`conflict-markers`, below). (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
+pairing declares a status set; a `None` is not judged. (ii) Offered instead as a record's `to`, a marker is refused with its reason (found,
+where, required) wherever the pairing declares a status set (SCAT does), because it is no member of the set; a base with
+no declared set holds statuses as opaque strings and accepts it. Offered as `from`, it is refused wherever the `to` of no
+current head matches it. The base holds no policy, and declaring the set is the pairing's. Pinned by
+`tests/records/test_raw_marker_status.py` (WP5d-U10). SCAT's adapter does name a page with markers (`conflict-markers`,
+below). (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
 other; U1's `same_to` flag is not carried as data in the finding (the `found` text lists the `to` values). (3) Clock
 skew between clones changing how two concurrent renamings resolve (`(at, id)` order; U1 did not measure it).
 
