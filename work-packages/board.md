@@ -108,7 +108,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f | ACE (PM: PM4 session) | dev | active | U0, U1, U4, U6 now; U2, U3, U7 follow | signatures (attestation attachments), plan mode (trial), atomic apply (land), locality; scope approved 21 Dec 08:54 |
 | WP5f-U0 | technical writer | WP5f-U0 | merged | | contract amendments: PC-32, DC-15, DC-16, RR-76 to RR-79, BI-79 to BI-82, tenth kind DECLARATION_UNMET; review PASS x3, --full green (merge 62b856f1) |
 | WP5f-U1 | test engineer | WP5f-U1 | merged | | the three shapes and their conformance test (R-5); 18 passed, 8 skipped until U2/U3 (skip ids in docs/mechanics/shapes.md); review PASS twice, --full green (merge 1beab82e) |
-| WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | review | narrow re-review (neighbour seeds), gate running | locality per rule (9 record, 18 neighbourhood, 5 global), equivalence tested with neighbour seeds, RR-79 refusal |
+| WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | merged | | locality per rule (9 record, 18 neighbourhood, 5 global), equivalence with 34 break seeds and 18 neighbour seeds, RR-79 refusal at load; review PASS x2, --full green |
 | WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
-| WP5f-U2 | Python developer | WP5f-U2 | active | | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations |
-| WP5f-C1 | technical writer | WP5f-C1 | active | | contract wording: RR-78/BI-81/DC-15 at registry load; DC-16 by kind and id (ACE) |
+| WP5f-U2 | Python developer | WP5f-U2 | review | review PASS; gate running | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only) |
+| WP5f-C1 | technical writer | WP5f-C1 | merged | | contract wording: malformed locality refused at registry load; DC-16 by kind and id |
