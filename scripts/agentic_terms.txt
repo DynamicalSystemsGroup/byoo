@@ -1,0 +1,47 @@
+# The agentic process's words for the vocabulary script (scripts/check_vocabulary.py): one term per line, '#'
+# starts a comment, and every word says why it is listed (a test checks this). A term may be several words.
+#
+# Hand-seeded (WP5f R-15, default 12) from byoo's own practice: AGENTS.md, ORG.md, the skills' gate words and the
+# records in work-packages/. WP6b replaces this file with a read of the agentic process instance. These are the
+# words the base must not name: the roles, records and gates of how byoo is run.
+#
+# The script scans the terms under [distinctive] in all text of the base (code, comments, docstrings, prose
+# files), and the ordinary English words under [ordinary] in code only (string values and the names the base
+# declares), as for ANT. The base's contract words are not listed and stay free: `decider` (PC-12), `StatusGate`
+# (`gate`), the sign-off of the records (`SignOff`, `SignOffView`, TS-5: a base record kind, so not listed), and
+# the prose use of "decision" in the records code (that is why "decision" is under [ordinary]).
+
+[distinctive]
+# records of the practice
+adr                # architecture decision record (ant-rdf's and byoo's practice)
+adrs               # plural of adr
+work package       # the unit of supervised work (AGENTS.md, the work-breakdown and scope-of-work skills)
+work packages      # plural
+work-package       # hyphenated form
+scope of work      # the document a package is approved on (the scope-of-work skill)
+scopes of work     # plural
+driver log         # the ACE's log of calls (work-packages/driver-log.md)
+blast radius       # the files a scope owns (ORG.md, the scope rules)
+work breakdown     # the ordered list of packages (the work-breakdown skill)
+work-execution     # the inner-loop skill's name
+work-acceptance    # the review skill's name
+
+# roles of the chain (ORG.md)
+ace                # assistant to the chief engineer, the driver
+pm                 # the scrum master session
+chief engineer     # the accountable supervisor
+product owner      # the chief engineer's other title
+product manager    # the ACE's other title
+scrum master       # the PM's other title
+
+# gate words
+mandate            # the chief engineer's mandate to the ACE (MISSION-decisions.md)
+milestone          # a merge-to-main gate (driver-log.md, ORG.md)
+
+[ordinary]
+# ordinary English words of the practice: prose is free to use them, code is not
+decision           # the record a gate is passed on (WPn-decisions.md; PC-12's decider is a different word)
+decisions          # plural
+supervisor         # the named human who holds a gate (AGENTS.md, the skills)
+supervisors        # plural
+acceptance         # the acceptance gate of a package (work-acceptance)
