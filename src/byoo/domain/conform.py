@@ -115,7 +115,7 @@ def conform(
         inference="none",
         advanced=True,
         allow_warnings=True,
-        focus_nodes=None if focus is None else sorted(str(n) for n in focus),
+        focus_nodes=None if focus is None else [str(n) for n in focus],
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
