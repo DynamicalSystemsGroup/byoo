@@ -124,8 +124,9 @@ def test_the_statement_refusal_is_unchanged_for_scats_instance(vault):
 
 
 def test_where_used_does_not_list_a_narrative_below_the_instances_top(vault, instance_names):
-    """The narrative is at `draft`, the planted top is `sealed`: no locked narrative is named."""
-    root = vault(coupling.STATUSES.names[-2])
+    """The narrative is at `done`, SCAT's own top and the old literal; the planted top is `sealed`: it is below the
+    instance's top, so no locked narrative is named. (A narrative at `draft` would pass on the literal too.)"""
+    root = vault("done")
     plan = scat_tools.where_used("borrowers", root=root)
     assert plan.ok and not [n for n in plan.notes if "keep" in n]
 
