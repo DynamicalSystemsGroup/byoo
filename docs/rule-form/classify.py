@@ -16,8 +16,8 @@ outcomes:
 
     S, Q    a shape over today's graph states it (SHACL Core, SHACL-SPARQL); the shape judges the rule's condition
     S+F, Q+F  the same shape states it once the loader also states raw facts it does not state today
-    V       only a relay equals SCAT's findings: the shape says the loader reported no problem, and the
-            detection is the loader's (a parser's rejection)
+    V       a relay: the only shape that equals SCAT's findings is a plain shape over a parse-verdict fact
+            the loader states (the shape says the loader reported no problem; the parse is the loader's work)
     N       no shape equals SCAT's findings
 
 It fails (exit 1, one line each) when: a cited code line has moved (it does not hold the rule id or the marker); a
@@ -420,8 +420,10 @@ def render(
     classes = Counter(c for _, c, _, _ in results)
     ids = {}
     for rule, cs in by_rule.items():
-        if any(c in ("V", "N") for c in cs):
-            ids[rule] = "needs the form"
+        if "N" in cs:
+            ids[rule] = "no shape"
+        elif "V" in cs:
+            ids[rule] = "relay of a parse verdict"
         elif any(c.endswith("+F") for c in cs):
             ids[rule] = "plain with new facts"
         else:
@@ -438,18 +440,20 @@ def render(
         ),
         "plain over today's graph: {}".format(classes["S"] + classes["Q"]),
         "plain only with new loader facts: {}".format(classes["S+F"] + classes["Q+F"]),
-        "relay of a loader verdict: {}".format(classes["V"]),
+        "relay (a plain shape over a parse-verdict fact the loader states): {}".format(
+            classes["V"]
+        ),
         "no shape equals SCAT: {}".format(classes["N"]),
         f"conditions a shape judges: {sum(v.judged for v, *_ in results)} of {sum(v.total for v, *_ in results)}",
         "rule ids plain: {}".format(sum(1 for s in ids.values() if s == "plain")),
         "rule ids plain only with new facts: {}".format(
             sum(1 for s in ids.values() if s == "plain with new facts")
         ),
-        "rule ids that need the form: {}".format(
-            sum(1 for s in ids.values() if s == "needs the form")
+        "rule ids with a relay variant: {}".format(
+            sum(1 for s in ids.values() if s == "relay of a parse verdict")
         ),
-        "ids that need the form: "
-        + ", ".join(sorted(r for r, s in ids.items() if s == "needs the form")),
+        "ids with a relay variant: "
+        + ", ".join(sorted(r for r, s in ids.items() if s == "relay of a parse verdict")),
         (
             "SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS: "
             f"equal on {af[1]} of {af[0]} probes; without iteration: {af[2]} of {af[0]}"

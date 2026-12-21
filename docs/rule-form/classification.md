@@ -12,7 +12,7 @@ The run takes about a minute (the SCAT side about 10 s; the statement shapes abo
 
 ## Result
 
-Of the 28 variants (ways the code of the eight rules makes a finding): 4 are shapes over **today's** graph (the stand-in loader's), 22 are shapes **only once the loader also states raw facts** (L7 to L12 below), 2 are only a **relay** of a verdict a parser gives, and none is without a shape. By rule id: `SCAT-FM-SHAPE` is plain; `SCAT-OLD-SHAPE`, `SCAT-TABLE-HEADER`, `SCAT-TABLE-ROW`, `SCAT-STATEMENT` and `SCAT-NARRATIVE-PARTS` are plain once the loader states their facts; `SCAT-FM-PARSE` and `SCAT-CAP-CONFIG` (one variant of four, an invalid TOML file) are a relay of a parser's verdict and need the declared rule form. So two of the eight need the form, not eight. The reading of WP5b ("written form: no record to put a shape on") held for the parser's rejections (front matter, TOML) and not for the table, the statements and the connected parts, once the loader tells their layout and tokens as records.
+Of the 28 variants (ways the code of the eight rules makes a finding): 4 are shapes over **today's** graph (the stand-in loader's), 22 are shapes **only once the loader also states raw facts** (L7 to L12 below), 2 are only a **relay** of a verdict a parser gives, and none is without a shape. By rule id: `SCAT-FM-SHAPE` is plain; `SCAT-OLD-SHAPE`, `SCAT-TABLE-HEADER`, `SCAT-TABLE-ROW`, `SCAT-STATEMENT` and `SCAT-NARRATIVE-PARTS` are plain once the loader states their facts; `SCAT-FM-PARSE` and `SCAT-CAP-CONFIG` (one variant of four, an invalid TOML file) are a relay: a plain shape over a parse-verdict fact the loader states (L7, `rec:configParse`), the parse itself being the loader's work. So none of the eight needs a rule form of byoo's own, and 5 of them judge over facts the loader states. The reading of WP5b ("written form: no record to put a shape on") held for the parser's rejections (front matter, TOML) and not for the table, the statements and the connected parts, once the loader tells their layout and tokens as records.
 
 *Correction of the first version of this record.* It classed `SCAT-NARRATIVE-PARTS` as N (no shape). The review showed a plain SHACL-SPARQL shape that equals SCAT, once the loader states each end of a hop as the occurrence of a page in the narrative that tells it (L12): a property path over the hops cannot then leave the narrative. The first version tried the path only over the pages themselves (`parts_global.shacl`, kept below as the failing attempt), and wrote that the path cannot be limited to one record's hops; that holds for pages and not for occurrences.
 
@@ -23,7 +23,7 @@ Of the 28 variants (ways the code of the eight rules makes a finding): 4 are sha
 - **The oracle**: SCAT's `check_vault`, the findings of the eight ids, as (rule, file, where, severity, line, column), counted with the `repeat` of each problem.
 - **The graph**: `today` is the graph `tests/domain/scat_records.py` builds (the loader that exists, unchanged). `facts` is that graph plus the facts below, built in `scat_side.py` from SCAT's reader, not from its check logic.
 - **The shapes** (`shapes/*.shacl`, scratch): run by `conform()`, each shape names the variants it tries (`x:variant`). A trial is a shape file over a graph; its outcome is *equal* only if, on every probe of the variant and on the clean vault, the findings are the same set **and the same number**. Outcomes are in the table: *equal*, or what is missed, added, or differently placed.
-- **Class**, from the trials: **S** or **Q**: a shape over today's graph equals SCAT (SHACL Core, or SHACL-SPARQL when a `sh:sparql` is in it). **S+F**, **Q+F**: equal only over the graph with facts. **V**: only a *relay* equals SCAT: the shape says that the loader reported no problem; the parser's rejection is the finding and the shape judges nothing. **N**: no shape equals SCAT. A relay is marked `x:relay true` in its file.
+- **Class**, from the trials: **S** or **Q**: a shape over today's graph equals SCAT (SHACL Core, or SHACL-SPARQL when a `sh:sparql` is in it). **S+F**, **Q+F**: equal only over the graph with facts. **V**: a *relay*: the only shape that equals SCAT is a plain shape over a parse-verdict fact the loader states; it says the loader reported no problem, the parse is the loader's work and the shape judges nothing of it. **N**: no shape equals SCAT. A relay is marked `x:relay true` in its file.
 - **Judged by the shape** (`judged` of `total`): of the conditions the code tests to make the finding, how many the shape judges. It is read from the code at the cited line; the script fails if a class V or N has a shape that is said to judge, or the reverse.
 
 ## The facts a loader must state (proposed; U5 numbers and tests them in `loader-facts.md`)
@@ -91,8 +91,8 @@ Today's graph lacks all six. A shape that reads a fact today's graph does not st
 
 | Rule | Variants | Classes | Verdict |
 |---|---|---|---|
-| `SCAT-CAP-CONFIG` | 4 | Q+F, V, S+F, Q+F | needs the form |
-| `SCAT-FM-PARSE` | 1 | V | needs the form |
+| `SCAT-CAP-CONFIG` | 4 | Q+F, V, S+F, Q+F | relay of a parse verdict |
+| `SCAT-FM-PARSE` | 1 | V | relay of a parse verdict |
 | `SCAT-FM-SHAPE` | 2 | S, S | plain |
 | `SCAT-NARRATIVE-PARTS` | 1 | Q+F | plain with new facts |
 | `SCAT-OLD-SHAPE` | 5 | S, Q, Q+F, Q+F, Q+F | plain with new facts |
@@ -109,13 +109,13 @@ variants: 28 of 8 rule ids
 variant class: S 3, Q 1, S+F 6, Q+F 16, V 2, N 0
 plain over today's graph: 4
 plain only with new loader facts: 22
-relay of a loader verdict: 2
+relay (a plain shape over a parse-verdict fact the loader states): 2
 no shape equals SCAT: 0
 conditions a shape judges: 35 of 37
 rule ids plain: 1
 rule ids plain only with new facts: 5
-rule ids that need the form: 2
-ids that need the form: SCAT-CAP-CONFIG, SCAT-FM-PARSE
+rule ids with a relay variant: 2
+ids with a relay variant: SCAT-CAP-CONFIG, SCAT-FM-PARSE
 SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS: equal on 9 of 9 probes; without iteration: 7 of 9
 ```
 <!-- counts:end -->
@@ -124,7 +124,7 @@ SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS
 
 ### SCAT-FM-PARSE (`frontmatter.py:42`) : V
 
-*What exceeds a plain shape.* The finding is that a file's front matter did not parse; the parse is YAML, which a shape cannot read. A page whose front matter did not parse carries `rec:frontmatterError` (the parser's reason), so a shape exists: `fm_parse.shacl`, `sh:maxCount 0` on that property. *Run.* On `fm-parse` (a YAML error with a line, a missing closing line, a non-mapping) over today's graph the shape finds the three files but not where: SCAT names the line the parser gave (`line 3` for the YAML error) and today's graph does not state it. With L7 it is equal. *Class V*: the shape says "no page reported a parse problem"; it judges nothing (0 of 1). *Fact*: L7. This is the loader-fact clause of the candidate form (scope, default 4), and it is the same kind as `SCAT-MODE-CONFIG`'s shipped shape (flagged below).
+*What exceeds a plain shape.* The finding is that a file's front matter did not parse; the parse is YAML, which a shape cannot read. A page whose front matter did not parse carries `rec:frontmatterError` (the parser's reason), so a shape exists: `fm_parse.shacl`, `sh:maxCount 0` on that property. *Run.* On `fm-parse` (a YAML error with a line, a missing closing line, a non-mapping) over today's graph the shape finds the three files but not where: SCAT names the line the parser gave (`line 3` for the YAML error) and today's graph does not state it. With L7 it is equal. *Class V*: the shape says "no page reported a parse problem"; it judges nothing (0 of 1). *Fact*: L7. A relay is a plain shape over a parse-verdict fact the loader states; it is the same kind as `SCAT-MODE-CONFIG`'s shipped shape (flagged below).
 
 ### SCAT-FM-SHAPE (`frontmatter.py:314`, `:369`) : S, S
 
@@ -136,7 +136,7 @@ SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS
 
 ### SCAT-CAP-CONFIG (`vaultwide.py:98`) : Q+F, V, S+F, Q+F
 
-*What exceeds a plain shape.* The file's state. Four variants: the file is missing (the vault's entries, L8: Q+F, over today's graph the shape fires on every vault); it is not valid TOML (a parser's rejection: **V**, a relay of `rec:configParse`, L9; a shape cannot parse the file, and with the parse failed there is nothing raw to read); `caps` is not a table (the kind of the value, L9: S+F); an entry is not an integer of 1 or more (each entry as written with its TOML type: `true` is a boolean, `2.5` a float, `0` and `"3"` fail, one result for each bad layer, with the layer as the result's path: Q+F). On `cap-4` (four bad entries) SCAT gives four findings and the shape four. Today's graph states the usable caps (`rec:cap_<layer>`) and nothing of the unusable ones (L1 is itself judged: an entry the loader drops is a verdict). *Class*: the id needs the form for one variant only. *Facts*: L8, L9.
+*What exceeds a plain shape.* The file's state. Four variants: the file is missing (the vault's entries, L8: Q+F, over today's graph the shape fires on every vault); it is not valid TOML (a parser's rejection: **V**, a relay of `rec:configParse`, L9; a shape cannot parse the file, and with the parse failed there is nothing raw to read); `caps` is not a table (the kind of the value, L9: S+F); an entry is not an integer of 1 or more (each entry as written with its TOML type: `true` is a boolean, `2.5` a float, `0` and `"3"` fail, one result for each bad layer, with the layer as the result's path: Q+F). On `cap-4` (four bad entries) SCAT gives four findings and the shape four. Today's graph states the usable caps (`rec:cap_<layer>`) and nothing of the unusable ones (L1 is itself judged: an entry the loader drops is a verdict). *Class*: one variant (an invalid TOML file) is a relay, a plain shape over `rec:configParse`; the other three judge. *Facts*: L8, L9.
 
 ### SCAT-TABLE-HEADER (`table.py:276`) : Q+F, Q+F, Q+F
 
@@ -156,7 +156,7 @@ SHACL-AF rules with iterate_rules (not the adapter's call), SCAT-NARRATIVE-PARTS
 
 ## The TS-1 position, restated
 
-TS-1 revisits "pySHACL alone" if all but at most two of the 31 rule ids are shapes. The count depends on whether a relay is a shape, and that is for the ACE to decide, not a measurement. By run the 31 ids split as follows. **23 judge over today's graph**: 22 of WP5b's 23 shapes, and `SCAT-FM-SHAPE`. **5 judge once the loader states facts**: `SCAT-OLD-SHAPE`, `SCAT-TABLE-HEADER`, `SCAT-TABLE-ROW`, `SCAT-STATEMENT`, `SCAT-NARRATIVE-PARTS`. **3 are relays** of a loader's verdict: `SCAT-MODE-CONFIG` (shipped, in the 23 of WP5b), `SCAT-FM-PARSE`, and `SCAT-CAP-CONFIG`'s parse variant (its other three variants judge). Then: if a relay counts as a shape, no id needs the form. If only the two relays of the eight need the form, **2** of 31 (the trigger, at most two, is met). If the shipped relay is counted too, **3** of 31, one over. The run only tells which ids are relays; whether a shape that repeats a parser's verdict is a shape is the gate question. The form's work, if it is declared, is the relay of a parser's verdict (YAML, TOML), not the written-form rules and not the graph property of one record's subgraph, which a plain shape does once the loader states the occurrences.
+TS-1 revisited "pySHACL alone" if all but at most two of the 31 rule ids are shapes. By run the 31 ids split as follows. **23 judge over today's graph**: 22 of WP5b's 23 shapes, and `SCAT-FM-SHAPE`. **5 judge once the loader states facts**: `SCAT-OLD-SHAPE`, `SCAT-TABLE-HEADER`, `SCAT-TABLE-ROW`, `SCAT-STATEMENT`, `SCAT-NARRATIVE-PARTS`. **3 are relays**, each a plain shape over a parse-verdict fact the loader states: `SCAT-MODE-CONFIG` (`rec:attributionProblem`, shipped, in the 23 of WP5b), `SCAT-FM-PARSE` (L7, the line of the YAML error) and `SCAT-CAP-CONFIG`'s parse variant (L9, `rec:configParse`; its other three variants judge). **TS-1 is closed as A** (WP5e-decisions, 18:15): a relay is a plain shape over a loader-stated fact, parsing YAML or TOML is the loader's work and not a rule's, so every rule is a pySHACL shape (Core or SPARQL) over the graph plus the loader's facts, and no rule form of byoo's own is built. The run's part in that is which ids are relays and which facts they read; the call that a relay is a shape was the ACE's.
 
 The 26 variants that are not relays cost the loader six new fact families (L7 to L12), and of those the loader decides, besides tokenising, only the parsers' verdicts (`configParse`, the line of a front matter error, the accepted statements). The share of conditions a shape judges is in the counts. The share of *detection* that moved into the loader is larger than that count says, as the loader does the tokenising (the cells of a row, the items and links of a section, the parsed TOML, the entries of a folder); none of it is judged there.
 
@@ -165,6 +165,6 @@ The 26 variants that are not relays cost the loader six new fact families (L7 to
 1. **`SCAT-MODE-CONFIG` is a relay.** Its shipped shape (`rules.shacl`, `:ModeConfig`) is `sh:not [ sh:property [ sh:path rec:attributionProblem ; sh:minCount 1 ] ]`: the loader's code of the problem (`key-missing`, `bad-value`) is the finding, as for SCAT-FM-PARSE here. By this record's test it is class V, so the 23 shapes of WP5b include one relay (22 judging shapes and one relay). It is not changed here; the shapes file is not this unit's.
 2. **L1 hides a verdict** (and L2, for the link-list field: see the note on L2): `rec:cap_<layer>` states only the usable entries. SCAT-CAP and the cap-config shape for a bad entry need the entries as written (L9).
 3. **Probes are not the corpus.** Each variant is run on one to six vaults with one defect each, at both statuses where the severity depends on it. The replay over the 2677 recorded calls, with multiplicity, is U5's (R-7). Two probes that would add: a name that several pages have (ambiguous) for SCAT-STATEMENT, and a fenced or escaped bar in a row.
-4. **The line of SCAT-NARRATIVE-PARTS** is not compared (see above); the statement of its place is a part of what the form has to say.
+4. **The line of SCAT-NARRATIVE-PARTS** is not compared (see above); the statement of its place (a fact the loader would state, or a shape over the statements' lines) is left to U5.
 5. **Per-focus parse cost** of the statement shape (about 3 s a vault) is pySHACL 0.40.2's, for U5.
 6. **Sites in `vault.py`.** For SCAT-FM-PARSE and SCAT-CAP-CONFIG the variant's site is the line of the loader that reads the file (`vault.py`), because the check function only relays what the loader read; the emitting line in `checks/` holds the id. Both are checked for the moved line.
