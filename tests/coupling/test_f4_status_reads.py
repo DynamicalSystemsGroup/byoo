@@ -176,3 +176,60 @@ def test_the_fix_builders_default_is_unchanged_for_scats_instance():
 def test_a_status_given_to_the_fix_builders_is_kept(instance_names):
     assert fixes.set_status("x", "done").argv == ("set-status", "x", "done")
     assert "`scat set-status x done`" in text.set_status_cmd("x", "done")
+
+
+# 5. the statement functions the operations call, and the drawing's label
+
+
+def test_record_refuses_a_narrative_at_the_instances_top_and_names_its_statuses(
+    vault, instance_names
+):
+    from scat_tools import statements
+
+    top, reopen = instance_names
+    root = vault(top)
+    got = statements.record(
+        "saturday-at-the-lending-desk", ["borrowers", "quick-checkout"], ["holds"], root=root
+    )
+    assert got["result"] == "refused"
+    assert got["why"] == (
+        f"the narrative is `{top}`; set it to `{reopen}` first, then to `{top}` again: "
+        "that is the coder's step"
+    )
+
+
+def test_remove_refuses_a_narrative_at_the_instances_top(vault, instance_names):
+    from scat_tools import statements
+
+    top, _ = instance_names
+    root = vault(top)
+    got = statements.remove("saturday-at-the-lending-desk", 1, root=root)
+    assert got == {
+        "result": "refused",
+        "why": f"the narrative is `{top}`; changing it is the coder's step",
+    }
+
+
+def test_the_statement_functions_are_unchanged_for_scats_instance(vault):
+    from scat_tools import statements
+
+    root = vault("done")
+    got = statements.record(
+        "saturday-at-the-lending-desk", ["borrowers", "quick-checkout"], ["holds"], root=root
+    )
+    assert got["why"] == (
+        "the narrative is `done`; set it to `draft` first, then to `done` again: that is the coder's step"
+    )
+    assert statements.remove("saturday-at-the-lending-desk", 1, root=root)["why"] == (
+        "the narrative is `done`; changing it is the coder's step"
+    )
+
+
+def test_the_drawing_leaves_the_instances_top_status_unlabelled(monkeypatch):
+    from scat_tools import draw
+
+    assert draw._label({"name": "n", "status": "done"}) == "n"
+    assert draw._label({"name": "n", "status": "draft"}) == "n (draft)"
+    monkeypatch.setattr(instance, "TOP", "draft")
+    assert draw._label({"name": "n", "status": "draft"}) == "n"
+    assert draw._label({"name": "n", "status": "done"}) == "n (done)"
