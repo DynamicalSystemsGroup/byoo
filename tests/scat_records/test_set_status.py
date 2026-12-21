@@ -9,42 +9,12 @@ happen, and a failed append leaves a page the reconciliation flags."""
 
 from __future__ import annotations
 
-import json
-
 import pytest
+from adoptkit import ACTOR, START, adopted, document, page_at, status_of, store_bytes, tree
 from scat_tools import records
 from scat_tools.ops import set_status
-from scat_tools.vault import read_vault
 
 from byoo.records import RecordStore
-
-from .kit import ACTOR, START, tree
-
-
-def adopted(root, ticker):
-    records.adopt(root, actor=ACTOR, clock=ticker)
-    return RecordStore(records.store_path(root), records.declaration())
-
-
-def page_at(root, status, type_=None) -> str:
-    return next(
-        p.name
-        for p in read_vault(root).pages
-        if p.status == status and (type_ is None or p.type == type_)
-    )
-
-
-def status_of(root, name) -> str:
-    return next(p.status for p in read_vault(root).pages if p.name == name)
-
-
-def document(result) -> tuple[str, str]:
-    """What the result says, as the CLI prints it and as the contract's JSON gives it."""
-    return str(result), json.dumps(result.to_dict(), sort_keys=True)
-
-
-def store_bytes(root) -> dict[str, bytes]:
-    return {k: v for k, v in tree(root).items() if k.startswith(".byoo/")}
 
 
 def test_a_status_change_appends_one_record_with_from_to_actor_and_time(examples, ticker):

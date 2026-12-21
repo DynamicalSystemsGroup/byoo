@@ -6,10 +6,9 @@ import io
 import subprocess
 import sys
 
+from adoptkit import ACTOR, tree
 from scat_tools import records
 from scat_tools.cli import main as scat_main
-
-from .kit import ACTOR, tree
 
 
 def run(*argv, **kwargs) -> tuple[int, str, str]:

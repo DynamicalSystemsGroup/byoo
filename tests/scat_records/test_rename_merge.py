@@ -8,13 +8,11 @@ from __future__ import annotations
 import json
 
 import pytest
+from adoptkit import ACTOR, adopted, document, status_of, store_bytes, tree
 from scat_tools import merge, records, rename
 from scat_tools.ops import set_status
 
 from byoo.records import RecordStatusReader, RecordStore
-
-from .kit import ACTOR, tree
-from .test_set_status import adopted, document, status_of, store_bytes
 
 OLD, NEW = "quick-checkout", "fast-checkout"  # a done concern of the 13-page vault
 FOLDED, INTO = "safe-handling-of-tools", "careful-record-keeping"  # two done concerns

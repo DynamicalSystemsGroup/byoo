@@ -7,8 +7,7 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-from .kit import ACTOR, SAMPLES, Sample, Ticker, git
+from adoptkit import ACTOR, SAMPLES, Sample, Ticker, git
 
 
 @pytest.fixture(autouse=True)

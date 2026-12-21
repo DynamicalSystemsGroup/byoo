@@ -5,14 +5,13 @@ port. WP5d-U7, R-12, R-14 (the base knows none of this)."""
 from __future__ import annotations
 
 import pytest
+from adoptkit import ACTOR, git
 from scat_tools import rdf, records
 from scat_tools.process.status import STATUS_SCHEME
 from scat_tools.tbox import TBOX
 from scat_tools.vault import read_vault
 
 from byoo.records import RecordStore, Refused
-
-from .kit import ACTOR, git
 
 
 def test_the_store_is_in_a_dot_directory_of_the_vault_root(examples):

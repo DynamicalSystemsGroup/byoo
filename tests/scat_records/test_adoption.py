@@ -6,13 +6,12 @@ from __future__ import annotations
 import json
 import shutil
 
+from adoptkit import ACTOR, SAMPLES, START, git, tree, vault_state
 from scat_tools import rdf, records
 from scat_tools.checks import check_vault
 from scat_tools.vault import read_vault
 
 from byoo.records import JoinedGraph, RecordStore
-
-from .kit import ACTOR, SAMPLES, START, git, tree, vault_state
 
 
 def store_of(root) -> RecordStore:

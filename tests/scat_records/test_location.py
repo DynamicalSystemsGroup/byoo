@@ -4,14 +4,13 @@ from __future__ import annotations
 
 import shutil
 
+from adoptkit import ACTOR, SAMPLES, tree, vault_state
 from rdflib import Graph
 from scat_tools import records
 from scat_tools.checks import check_vault
 from scat_tools.vault import read_vault
 
 from byoo.records import RecordStore
-
-from .kit import ACTOR, SAMPLES, tree, vault_state
 
 
 def test_read_vault_gives_the_same_vault_with_and_without_the_store(sample, ticker, tmp_path):

@@ -2,7 +2,7 @@
 record names a page, and how a vault is adopted.
 
 The base (`byoo.records`) holds the mechanism and no vault: a store of one Turtle file per record under a
-directory, kinds, an append check, reconciliation. This module is the pairing's adapter (WP5d-U7). It knows SCAT
+directory, kinds, an append check, reconciliation. This module is the pairing's adapter. It knows SCAT
 and gives the base what is SCAT's to give; nothing here is in the base, and the base imports nothing from here.
 
 - **Location.** `<vault root>/.byoo/records/`, one store per vault root (one `scat.toml`; the three sub-vaults of
@@ -24,7 +24,7 @@ and gives the base what is SCAT's to give; nothing here is in the base, and the 
   change (no `from`, reason `adopted`); it rewrites no page and is idempotent.
 
 A person runs adoption as `python -m scat_tools.records init --vault <vault>` (`main` below); there is no `scat`
-subcommand for records (decision I4 of `WP5d-decisions.md`).
+subcommand for records: the base's command is the one command, and SCAT's write path calls the API.
 """
 
 from __future__ import annotations

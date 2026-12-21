@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import io
 
+from adoptkit import adopted
 from scat_tools import records
 from scat_tools.checks import check_vault
 from scat_tools.vault import read_vault
-
-from .test_set_status import adopted
 
 PAGE = "quick-checkout"
 CONFLICTED = (
