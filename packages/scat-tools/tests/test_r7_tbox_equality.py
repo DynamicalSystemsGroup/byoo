@@ -102,6 +102,24 @@ def test__r7__one_link_field_is_attributed_to(g):
     assert field.target_type in TBOX.page_types
 
 
+# The `scat:requiredFrom` of each field as `ontology/scat.ttl` stated it when scat-tools was imported (WP4, upstream
+# `ae1ba7d`; the file on dev before WP5c-U4 took the annotations out), written out here so that the declarations of
+# `coupling.ini` are checked against the old values and not against themselves. A field with no annotation was
+# required from `done`, the top status, by the default in `tbox.py`; the four optional fields are in that case.
+REQUIRED_FROM_AT_AE1BA7D = {
+    "type": "stub",
+    "status": "stub",
+    "title": "stub",
+    "narrative": "stub",
+    "node": "stub",
+    "description": "done",
+    "claim_type": "done",
+    "kind": "done",
+    "attributed_to": "done",
+    "broader": "done",
+}
+
+
 def test__r7__each_field_carries_its_required_from_and_value_set(g):
     seen = 0
     for slug, node in ttl_types(g).items():
@@ -111,11 +129,15 @@ def test__r7__each_field_carries_its_required_from_and_value_set(g):
                 # the threshold is the pairing's: `coupling.ini` declares it, the ontology does not
                 assert one(g, fnode, "scat:requiredFrom") is None, (slug, key)
                 assert f.required_from == FIELD_THRESHOLDS[key], (slug, key)
+                assert f.required_from == REQUIRED_FROM_AT_AE1BA7D[key], (slug, key)
                 assert (f.value_set is not None) == (one(g, fnode, "scat:valueSet") is not None)
                 seen += 1
     assert (
         seen == 4 * 5 + 5 + 1 + 1 + 3 + 3
     )  # nodes, narrative, kind, attributed_to, contributor, link
+    assert (
+        FIELD_THRESHOLDS == REQUIRED_FROM_AT_AE1BA7D
+    )  # the declarations, every field and no other
 
 
 def test__r7__status_values_in_lifecycle_order_equal_the_ttl(g):
