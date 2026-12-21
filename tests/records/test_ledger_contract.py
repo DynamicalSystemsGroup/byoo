@@ -163,3 +163,27 @@ def test_ledger_order_is_a_function_of_content_whatever_the_append_order(tmp_pat
         "c-4",
         "c-5",
     ]  # the three of one instant, ordered by id (not by append)
+
+
+def test_apply_waivers_over_the_real_ledger_picks_the_lowest_waiver_id_among_same_instant_ones(
+    tmp_path,
+):
+    """The ledger answers 'latest applicable': among waivers of one instant it lists by waiver id, so the first wins."""
+    from byoo.tiers import Finding, Tier, TierSet, apply_waivers
+
+    tiers = TierSet((Tier("beta", blocks=False, waivable=True, advisory=False),))
+    ws = [waiver(justification=f"reason {i}", at="2026-01-01T00:00:00+00:00") for i in range(6)]
+    lowest = min(w.id for w in ws)
+    store_last = {}
+    for n, appended in enumerate((ws, ws[::-1])):
+        store = RecordStore(tmp_path / f"s{n}")
+        ledger = RecordLedger(store, Waiver)
+        for w in appended:
+            ledger.append(w)
+        (reported,) = apply_waivers(
+            [Finding("c-1", "rec-1", "beta")], ledger, tiers, at="2026-02-01T00:00:00+00:00"
+        )
+        assert reported.waived and reported.waiver_id == lowest
+        store_last[n] = store.records()[-1]["justification"]
+    # a reader taking the last of the store's own listing may name another waiver: only the ledger answers
+    assert store_last[0] == store_last[1]

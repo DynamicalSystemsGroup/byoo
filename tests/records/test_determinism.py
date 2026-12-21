@@ -182,3 +182,60 @@ def test_a_random_batch_is_order_free(make_store):
     ).hexdigest()
     assert digest(one) == digest(two)
     assert [r.id for r in one.records()] == [r.id for r in two.records()]
+
+
+SAME_INSTANT = "2026-05-05T05:05:05+00:00"
+
+
+def test_records_of_one_instant_list_by_id_whatever_the_write_order_and_file_times(tmp_path):
+    contents = [
+        f"content-{i}" for i in range(9)
+    ]  # nine records with the one instant, different content
+    listings = []
+    for n, seed in enumerate((0, 1, 2, 3)):
+        rng = random.Random(seed)
+        order = contents[:]
+        rng.shuffle(order)
+        store = RecordStore(tmp_path / f"s{n}")
+        for c in order:
+            store.append("SignOff", over=c, at=SAME_INSTANT, by="alice")
+        paths = sorted(store.directory.glob("*.ttl"))
+        times = list(range(len(paths)))
+        rng.shuffle(times)
+        for path, t in zip(paths, times, strict=True):
+            os.utime(path, ns=(10**18 + t * 10**9, 10**18 + t * 10**9))
+        ids = [r.id for r in store.records()]
+        assert ids == sorted(ids)  # one instant: by record id
+        assert [(r["at"], r.id) for r in store.records()] == sorted((r["at"], r.id) for r in store)
+        listings.append(ids)
+    assert all(x == listings[0] for x in listings)
+
+
+def test_the_instant_comes_before_the_id_in_the_store_order(store):
+    late = store.append("SignOff", over="a", at="2026-06-01T00:00:00+00:00", by="x")
+    early = [
+        store.append("SignOff", over=f"b{i}", at="2026-01-01T00:00:00+00:00", by="x")
+        for i in range(4)
+    ]
+    got = [r.id for r in store.records()]
+    assert got == sorted(r.id for r in early) + [late.id]
+
+
+def test_the_history_readers_break_ties_by_id_whatever_order_the_records_come_in():
+    from byoo.records import Record, signoffs, status_changes, waivers_applying
+
+    def rec(kind, **f):
+        return Record(kind, {"at": SAME_INSTANT, "by": "x", **f})
+
+    changes = [rec("StatusChange", subject="s", to=f"t{i}") for i in range(7)]
+    waivers = [rec("Waiver", constraint="c", subject="s", justification=f"j{i}") for i in range(7)]
+    sos = [rec("SignOff", over="s", note=f"n{i}") for i in range(7)]
+    for seed in range(5):
+        rng = random.Random(seed)
+        mixed = [*changes, *waivers, *sos]
+        rng.shuffle(mixed)
+        assert [r.id for r in status_changes(mixed, "s")] == sorted(r.id for r in changes)
+        assert [v.id for v in waivers_applying(mixed, "c", "s", SAME_INSTANT)] == sorted(
+            r.id for r in waivers
+        )
+        assert [v.record.id for v in signoffs(mixed)] == sorted(r.id for r in sos)

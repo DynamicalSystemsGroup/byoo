@@ -38,7 +38,12 @@ clone resets them). The waiver ledger lists by `(at, id)` too (`records()`, `que
 `append` returns, as `tests/tiers/ledger_contract.py` states since WP5c-F3). The store and the ledger agree on
 `at` and can differ only among records of one instant, because the waiver's id and the record id are different
 hashes. Two stores holding the same records list them identically, and records of one instant come out in id
-order, not append order. (ACE decision A; `tests/tiers/ledger_contract.py` states the same rule since WP5c-F3.)
+order, not append order. The difference is observable, not only cosmetic: `apply_waivers` takes the latest
+waiver by `max` over the ledger's order, so among waivers of one instant it names the first listed, the one
+with the lowest waiver id, in every clone, while a reader taking the last of `store.records()` could name
+another. Same-instant tie-breaking is by the waiver's id for "which waiver counts" and by record id for the
+store's listing; both are deterministic and the same in every clone, and the ledger is the one that answers
+"latest applicable". (ACE decision A; `tests/tiers/ledger_contract.py` states the same rule since WP5c-F3.)
 
 **`via` is inside the id.** `via`, where an actor's name came from (flag, environment, git configuration,
 operating system user), is an optional common field and part of the hashed content, like every field. Records

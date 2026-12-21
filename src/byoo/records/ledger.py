@@ -12,7 +12,11 @@ Order. The ledger lists by `(at, id)` with the waiver's own `id` (the one `appen
 suite states since WP5c-F3. That is a function of the records' content: the same in every clone and after a
 restart, whatever order the records were appended in and whatever times the files carry. The store itself
 lists by `(at, record id)`; the two agree on `at` and can differ only among records of one instant, because the
-two ids are different hashes (see `docs/records-store.md`).
+two ids are different hashes (see `docs/records-store.md`). That is observable: `apply_waivers` takes the
+latest waiver by `max` over the ledger's order, so among waivers of one instant it names the first listed, the
+lowest waiver id, in every clone; a reader taking the last of `store.records()` could name another. Which
+waiver counts is the ledger's answer (by waiver id); the store's listing is by record id; both are the same in
+every clone.
 """
 
 from __future__ import annotations
