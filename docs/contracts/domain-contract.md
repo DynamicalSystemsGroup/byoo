@@ -100,7 +100,7 @@ Recorded, not decided here.
    K-109, K-072 in part; its statement grammar, C-018). They check how a record is written, not what it means. They
    belong with the written form that WP2 chooses, and are not a constraint kind of DC-10. If SCAT's behaviour oracle
    requires a kind they imply, it is raised as an amendment candidate in `WP3-review.md` under mission R-10 and nothing is
-   built on it (owner: the integrator of WP3, then WP5).
+   built on it (owner: the integrator of WP3, then WP5). Bridge: assembly accepts a constraint of the kinds `written-form`, `configuration` and `exception` when the declaration records the kind as an exception with its reason (bridge, built in WP5c-U10; WP5e-F1 maps what it can; what cannot map stays declared); no other kind may be recorded.
 2. **Layer adjacency** (the loader's refusal of edges between non-neighbouring layers, C-045, G-2). DC-6's end pairs cover it for SCAT's own types.
    Whether they cover every case the oracle tests is for WP5 to show (owner WP5).
 3. **Sense and waivability** (DC-9). Whether a hard constraint may carry a tier that can be waived is settled in `assembly-checks.md` (`RR-55` and `RR-68`: the
