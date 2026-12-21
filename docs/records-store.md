@@ -395,3 +395,28 @@ with no store the check reads and makes nothing and its output is byte for byte 
 (`tests/scat_records/test_check_silent_without_store.py`); with a store, a clean vault gives the same documents
 as without one (`test_nothing_else.py`). An altered or unreadable record file is the `store-error` finding, so
 `scat check` still runs. Tests: `tests/scat_records/test_check_findings.py`.
+
+## The step's records (WP5f-U3)
+
+The step's trial port over this store (`byoo.step.RecordsTrialPort`, WP5f OD3 (b)) keeps X_P and the
+trajectory here, with the kind registry `byoo.step.STEP_KINDS`: the five kinds above, `SignOff` with four
+optional fields added, and two kinds added. The store itself is unchanged: the same append, the same checks,
+the same one file per record.
+
+- **`SignOff`** gains the optional text fields `action` (the action the signature landed with), `name` (the
+  attachment's name in that action's declaration), `version` (the guidance version, PC-27, when given) and
+  `seq` (the place of its landing in the trajectory). A sign-off the step writes holds what it attests in
+  `over`, the attestation's content in `note`, and the identity, role and time in `by`, `role` and `at`; a
+  `Participation` names the identity and role that signed. A sign-off made without the four fields is
+  byte-identical to one under the five kinds.
+- **`Attached`** (required `action`, `name`, `content`, `seq`): an attachment that lands in X_P and is not an
+  attestation (PC-32).
+- **`Landed`** (required `action`, `seq`; optional `decider`, `attachments`, `findings`): one landed action of
+  the trajectory (MX-9), with the actor and role in `by` and `role`; `attachments` and `findings` are JSON
+  text.
+
+The records of one landing are appended together, all or none (`byoo.records.batch.append_together`): if an
+append fails, the files that call wrote are taken away before the failure is raised. Otherwise these records
+are as append-only as every other: no call edits or removes one, a file rewritten with other bytes is refused
+when the store is read, and a file taken away is found by `check_since`
+(`tests/step/test_records_port_append_only.py`).
