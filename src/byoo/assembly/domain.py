@@ -3,7 +3,8 @@
 The check reads a `DomainDeclaration`, a frozen in-memory value that can hold every declaration of
 DC-1 to DC-13, including malformed ones and the process declarations DC-13 forbids, so that each can be
 refused with its reason. It judges form and not policy: any types, fields, scopes, constraints and rules
-are accepted if well formed. Every reason found is reported, not the first. A tier named by a constraint
+are accepted if well formed. Every reason found is reported, not the first. A constraint of a kind outside
+DC-10 is accepted when the declaration records the kind as an exception with its reason (`exceptions`). A tier named by a constraint
 is only required to be present here; whether the process declares it is check 3 (RR-54).
 
 `declaration_from` reads a loaded `Domain` (the loader of `byoo.domain`) into a declaration. The loader
@@ -101,6 +102,9 @@ class DomainDeclaration:
     completeness: tuple[Completeness, ...] = ()
     templates: Mapping[str, str] = field(default_factory=dict)  # type key -> opaque text
     guidance: Mapping[str, str] = field(default_factory=dict)
+    # kind -> reason: the kinds a declaration records as exceptions to DC-10 (open point 1 of the domain
+    # contract; the registry of `byoo.domain` records them the same way), each with the reason it is one
+    exceptions: Mapping[str, str] = field(default_factory=dict)
     # DC-13: none of these may be declared by a domain ontology.
     stages: tuple[str, ...] = ()
     signatures: tuple[str, ...] = ()
@@ -273,12 +277,14 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
     for c in decl.constraints:
         where = f"constraint {c.id}"
-        if c.kind not in CONSTRAINT_KINDS:
+        if c.kind not in CONSTRAINT_KINDS and _blank(decl.exceptions.get(c.kind or "")):
+            recorded = c.kind in decl.exceptions
             reject(
                 "RR-41",
-                f"constraint of kind {_q(c.kind)}",
+                f"constraint of kind {_q(c.kind)}"
+                + (", recorded as an exception with no reason" if recorded else ""),
                 where,
-                f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}",
+                f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind recorded as an exception with its reason",
             )
         if _blank(c.tier):
             reject("RR-42", f"constraint {_q(c.id)} with no tier", where, "a tier")
