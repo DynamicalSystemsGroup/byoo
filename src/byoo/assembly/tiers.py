@@ -14,9 +14,8 @@ from __future__ import annotations
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from byoo.assembly.reason import Reason
-
-WHERE = "check 1, process ontology, "
+from byoo.assembly.reason import Rejection
+from byoo.process.assembly import WHERE  # the tier half is part of check 1
 
 
 @dataclass(frozen=True)
@@ -42,12 +41,12 @@ def _q(v: object) -> str:
     return f"`{v}`"
 
 
-def check_tiers(decl: TierDeclaration) -> tuple[Reason, ...]:
+def check_tiers(decl: TierDeclaration) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the reasons; empty when it is accepted."""
-    out: list[Reason] = []
+    out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
-        out.append(Reason(rr, found, WHERE + where, required))
+        out.append(Rejection(rr, found, WHERE + where, required))
 
     tiers = tuple(decl.tiers)
     by_name = {t.name: t for t in tiers}

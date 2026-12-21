@@ -25,7 +25,7 @@ from byoo.assembly.domain import (
     declaration_from,
 )
 from byoo.assembly.pair import Ask, GuardDecl, PairDeclaration, check_pair
-from byoo.assembly.reason import Reason
+from byoo.assembly.reason import Rejection
 from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
 from byoo.coupling import Coupling, Rung
 from byoo.domain import load_domain
@@ -151,11 +151,11 @@ def aggregate(id: str = "ag", derived: str = "d1", tier: str | None = "t3") -> C
     )
 
 
-def ids(reasons: tuple[Reason, ...]) -> set[str]:
+def ids(reasons: tuple[Rejection, ...]) -> set[str]:
     return {r.id for r in reasons}
 
 
-def run(proc=None, dom=None, tiers=TIERS, pr=None) -> tuple[Reason, ...]:
+def run(proc=None, dom=None, tiers=TIERS, pr=None) -> tuple[Rejection, ...]:
     return check_pair(
         proc if proc is not None else process(),
         dom if dom is not None else domain(),
@@ -164,7 +164,7 @@ def run(proc=None, dom=None, tiers=TIERS, pr=None) -> tuple[Reason, ...]:
     )
 
 
-def only(rr: str, proc=None, dom=None, tiers=TIERS, pr=None) -> tuple[Reason, ...]:
+def only(rr: str, proc=None, dom=None, tiers=TIERS, pr=None) -> tuple[Rejection, ...]:
     reasons = run(proc, dom, tiers, pr)
     assert ids(reasons) == {rr}, [str(r) for r in reasons]
     for r in reasons:

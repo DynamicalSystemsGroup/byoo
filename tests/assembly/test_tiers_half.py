@@ -8,7 +8,7 @@ not waivable), t2 (surfaces, waivable), t3 (advisory).
 
 from dataclasses import replace
 
-from byoo.assembly.reason import Reason
+from byoo.assembly.reason import Rejection
 from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
 
 T1 = TierDecl("t1", blocks=True, waivable=False, advisory=False)
@@ -20,11 +20,11 @@ def base() -> TierDeclaration:
     return TierDeclaration(tiers=(T1, T2, T3), waiver_rules=("t2",))
 
 
-def ids(reasons: tuple[Reason, ...]) -> set[str]:
+def ids(reasons: tuple[Rejection, ...]) -> set[str]:
     return {r.id for r in reasons}
 
 
-def only(decl: TierDeclaration, rr: str) -> tuple[Reason, ...]:
+def only(decl: TierDeclaration, rr: str) -> tuple[Rejection, ...]:
     reasons = check_tiers(decl)
     assert ids(reasons) == {rr}, [str(r) for r in reasons]
     for r in reasons:
