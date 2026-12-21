@@ -118,9 +118,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
 | WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
-| WP6-U0 | data engineer | WP6-U0 | review | review and --full gate running | ant-entry package skeleton, snapshot of ant-rdf at d71b34e (koi excluded), manifest, notices, provenance test, uv.lock member |
-| WP6-U1 | ontology engineer | WP6-U1 | active | | ANT domain entry, alignment, oracle |
-| WP6-U2 | Python developer | WP6-U2 | active | | ANT light process entry replacing the light fixture, provisional attributes |
+| WP6-U0 | data engineer | WP6-U0 | blocked | PAUSED 21 Dec 16:10 at ff627adf (HANDOFF.md on the branch) | snapshot incl. koi (15 files, chief engineer ruled); inverted guard test; NEXT: fast check on this head, narrow re-review (REVIEW-NOTES.md untracked in its worktree lists the re-checks), then the merged-tree --full gate; the earlier gate was stopped at about 20% |
+| WP6-U1 | ontology engineer | WP6-U1 | blocked | PAUSED at 5e8bf526 (HANDOFF.md only; design settled, no entry file or test yet) | NEXT: tests first (R-3, R-4, R-5), then the entry; 7 needs listed in HANDOFF.md (outcome (i) except two (ii) candidates) |
+| WP6-U2 | Python developer | WP6-U2 | blocked | PAUSED at 6bdf2c00 (WIP commit: R-6 and R-8 tests red at collection; HANDOFF.md) | NEXT: process.py, attributes.py, docs/ant/process.md, the light fixture replacement (candidate -> Actant literal change approved by the PM, own commit), PC-27 row |
 | WP6-U3 | test engineer | WP6-U3 | todo | U1, U2, koi answer | pairing, readers, two worked cases |
 | WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
 | WP6-U5 | Python developer | WP6-U5 | todo | U1, U2 | ANT words read from the entry |
