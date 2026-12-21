@@ -189,13 +189,17 @@ def test_a_new_status_change_after_a_carrying_follows_the_old_head(tmp_path, sto
     assert check(store, FilePages(vault), initial=INITIAL) == ()
 
 
-def test_a_status_change_under_the_new_name_that_ignores_the_old_head_is_a_fork(tmp_path, store):
+def test_a_status_change_of_a_clone_that_never_saw_the_renaming_is_a_fork_under_the_new_name(
+    tmp_path, store
+):
     vault = write_vault(tmp_path / "vault", {"new": "done"})
-    store.status_change("old", "draft")
+    head = store.status_change("old", "draft")
     store.append("Renaming", from_="old", to="new", how=CARRIES)
-    # the store no longer writes this (it refuses an `after` that omits the old head, WP5d-F1), so the
-    # record a stale clone would write is put in the store's directory as the store would write it
-    raw = Record("StatusChange", {"subject": "new", "to": "done", "at": AT})
+    store.status_change("new", "done")  # this clone: follows the old head through the renaming
+    # the other clone knows no `new`: it wrote subject `old` with the old head in `after`, which its own
+    # store accepted. This store refuses that record now (the name was carried away), so the merge is
+    # put in the directory as git would bring it
+    raw = Record("StatusChange", {"subject": "old", "to": "stub", "after": (head.id,), "at": AT})
     (store.directory / f"{raw.id}.ttl").write_text(to_turtle(raw), encoding="utf-8")
     assert found_kinds(check(store, FilePages(vault), initial=INITIAL)) == [("fork", "new")]
 

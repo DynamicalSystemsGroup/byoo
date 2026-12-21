@@ -12,9 +12,11 @@ import itertools
 
 import pytest
 
+from byoo.process import RefusalKind
 from byoo.records import (
     CARRIES,
     RETIRES,
+    SUBJECT_CARRIED_AWAY,
     RecordsStatePort,
     RecordStatusReader,
     Refused,
@@ -25,7 +27,6 @@ from byoo.records.reconcile import heads_of
 from .vaultkit import make_fork
 
 INITIAL = "stub"
-SUBJECT_CARRIED_AWAY = "subject-carried-away"  # the typed reason (`Refused.cause`) the store names
 
 
 def heads_by_hand(store, name):
@@ -245,3 +246,27 @@ def test_a_fork_made_before_a_renaming_stays_a_fork_under_the_new_name(store, ma
     change = store.status_change("b", "done")
     assert len(change["after"]) == 2
     assert reconcile_records(store.records(), {"b": "done"}) == ()
+
+
+def test_a_direct_append_that_lists_only_one_head_of_a_fork_is_refused(store, make_store):
+    store.status_change("a", "draft")
+    make_fork(make_store, store, "a", "done", "stub")
+    first, second = sorted(heads_by_hand(store, "a"))
+    before = files(store)
+    for listed in (first, second):
+        with pytest.raises(Refused, match="does not list the head"):
+            store.append("StatusChange", subject="a", to="review", after=[listed])
+    assert files(store) == before
+    store.append("StatusChange", subject="a", to="review", after=[first, second])
+
+
+def test_the_carried_away_refusal_is_typed_not_admissible_with_its_cause_and_detail(store):
+    store.status_change("old", "draft")
+    store.append("Renaming", from_="old", to="new", how=CARRIES)
+    with pytest.raises(Refused) as err:
+        store.status_change("old", "done")
+    assert err.value.kind is RefusalKind.NOT_ADMISSIBLE
+    assert err.value.cause == SUBJECT_CARRIED_AWAY == "subject-carried-away"
+    assert err.value.detail == {"subject": "old", "carried_to": "new"}
+    refusal = err.value.refusal
+    assert refusal is not None and refusal.kind is RefusalKind.NOT_ADMISSIBLE

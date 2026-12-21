@@ -34,7 +34,8 @@ from byoo.records.serialize import from_turtle, to_turtle
 SUFFIX = ".ttl"
 
 SUBJECT_CARRIED_AWAY = "subject-carried-away"
-"""`Refused.cause` of a status change under a name a `carries` renaming left (`detail` names the new name)."""
+"""`Refused.cause` of a status change under a name a `carries` renaming left (`detail` names the new name).
+The refusal's kind is `RefusalKind.NOT_ADMISSIBLE` (PC-14): that name has no subject in the current state."""
 
 
 def default_directory(scope_root: Path | str) -> Path:
@@ -215,6 +216,7 @@ class RecordStore:
                 f"a status change under {subject}, a name the renaming to {carried_to} carried away",
                 f"StatusChange field `subject` of {subject}",
                 f"the name that carries the history, {carried_to}",
+                RefusalKind.NOT_ADMISSIBLE,
                 cause=SUBJECT_CARRIED_AWAY,
                 detail={"subject": subject, "carried_to": carried_to},
             )

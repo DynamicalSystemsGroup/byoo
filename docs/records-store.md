@@ -94,7 +94,7 @@ change under any earlier name in the chain, and still refuses an `after` that om
 that is no status change of the subject. A name a `carries` renaming left (here `a` and `b`) takes no further
 status change: the store refuses it with `Refused` whose `cause` is `SUBJECT_CARRIED_AWAY`
 (`"subject-carried-away"`) and whose `detail` is `{"subject": <name>, "carried_to": <name that carries it>}`; it
-writes nothing. The refusal has no PC-25 `kind` (it is a record-level refusal). A `retires` renaming changes
+writes nothing. The refusal is typed `RefusalKind.NOT_ADMISSIBLE` (PC-14), since a status change under a name that has been carried away has no subject in the current state, so it is not admissible; `Refused.refusal` is the PC-25 `Refusal` for it. A `retires` renaming changes
 none of this: the retired name keeps its own history and may take status changes under it, and the surviving
 name reads only its own. A fork stays a fork: two changes that follow the same head (two clones) are reported
 until one change follows every head, and `status_change` under the fork's name does that.
