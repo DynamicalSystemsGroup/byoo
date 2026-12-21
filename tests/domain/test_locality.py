@@ -281,9 +281,12 @@ def corpus_states() -> list[dict]:
     return out
 
 
-def one_page_edit(state: dict, n: int) -> tuple[dict, str | None, str]:
-    """The state before: the vault without one of its pages (the n-th, round the pages): the page just written."""
+def one_page_edit(state: dict, n: int) -> tuple[dict, str | None, str | None]:
+    """The state before: the vault without one of its pages (the n-th, round the pages): the page just written.
+    A vault with no page has no such edit: the state before is the state itself (an empty change)."""
     pages = sorted(p for p in state["files"] if p.endswith(".md"))
+    if not pages:
+        return state["files"], state["as_done"], None
     page = pages[n % len(pages)]
     files = {p: t for p, t in state["files"].items() if p != page}
     as_done = None if state["as_done"] == page else state["as_done"]
@@ -291,12 +294,22 @@ def one_page_edit(state: dict, n: int) -> tuple[dict, str | None, str]:
 
 
 def judge_state(args) -> dict:
+    """In a worker: judge one state; an error is returned, not raised, so that one state does not lose the run."""
+    try:
+        return judge_state_unguarded(args)
+    except Exception as e:  # noqa: BLE001
+        return {"state": args[1]["id"], "error": f"{type(e).__name__}: {e}", "differs": {}}
+
+
+def judge_state_unguarded(args) -> dict:
     n, state = args
     out = {"state": state["id"], "files": len(state["files"])}
-    t = time.perf_counter()
     after = graph_of(state["files"], state["as_done"])
+    t = time.perf_counter()
     after_findings = whole(after)
-    out["seconds_whole"] = time.perf_counter() - t
+    out["seconds_whole"] = (
+        time.perf_counter() - t
+    )  # the whole check, judging the state as it stands
     files, as_done, page = one_page_edit(state, n)
     before = graph_of(files, as_done)
     before_findings = whole(before)
@@ -332,6 +345,8 @@ def report(results: list[dict], seconds: float) -> None:
 
 
 def assert_equal(results: list[dict]) -> None:
+    errors = [(r["state"], r["error"]) for r in results if "error" in r]
+    assert not errors, f"{len(errors)} state(s) could not be judged: {errors[:3]}"
     bad = [(r["state"], way, d) for r in results for way, d in r["differs"].items() if d]
     assert not bad, "; ".join(f"state {s} ({way}): {explain(d)}" for s, way, d in bad[:5])
 
