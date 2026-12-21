@@ -1,4 +1,5 @@
-"""WP5b R-4, R-5, R-6: SCAT's 31 rules are declared as data and the severity table is derived from them.
+"""WP5b R-4, R-5, R-6: SCAT's 32 rules (31, and SCAT-RECORDS of WP5d) are declared as data; the severity table
+is derived from them.
 
 The root environment does not install scat_tools, so SCAT's `checks/problem.py` is loaded from its file
 (`scat_problem.py`) and its rule ids are read from the code with the script of D-1.
@@ -15,7 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CHECKS = ROOT / "packages" / "scat-tools" / "src" / "scat_tools" / "checks"
 
 # The severity table of `checks/problem.py` as it stood before it was derived (SCAT at ae1ba7d),
-# recorded here. "by status" is the marker `BY_STATUS`.
+# recorded here. "by status" is the marker `BY_STATUS`. The last entry, SCAT-RECORDS, is the one rule added since
+# (WP5d, OD2): the 32nd id, a warning.
 PRESENT_SEVERITY = {
     "SCAT-FM-PARSE": "error",
     "SCAT-FM-REQUIRED": "error",
@@ -48,6 +50,7 @@ PRESENT_SEVERITY = {
     "SCAT-LINK-NOTINTABLE": "by status",
     "SCAT-STATEMENT": "by status",
     "SCAT-NARRATIVE-PARTS": "warning",
+    "SCAT-RECORDS": "warning",
 }
 # The eleven rules whose severity follows status (the `BY_STATUS` marker), and the one rule that exists
 # only from the top status (D-1 input 2).
@@ -83,8 +86,8 @@ def code_ids() -> set[str]:
     return set(emitters)
 
 
-def test_the_present_table_is_31_rules():
-    assert len(PRESENT_SEVERITY) == 31
+def test_the_present_table_is_32_rules():
+    assert len(PRESENT_SEVERITY) == 32
     assert sorted(k for k, v in PRESENT_SEVERITY.items() if v == "by status") == PRESENT_BY_STATUS
 
 

@@ -170,13 +170,13 @@ def test_scat_pairing_nothing_of_rules_ini_is_filtered_before_assembly_sees_it()
     in_bundle = {c.id for c in d.constraints if not c.id.startswith("field:")} | {
         k.id for k in d.completeness
     }
-    assert len(in_file) == 31 and in_bundle == in_file
+    assert len(in_file) == 32 and in_bundle == in_file
     assert set(REGISTRY.rules) == in_file and dict(d.exceptions) == REGISTRY.exceptions
 
 
 @pytest.mark.parametrize("rule", sorted(REGISTRY.rules))
 def test_scat_pairing_each_rule_of_rules_ini_is_judged_by_assembly_and_not_taken_on_trust(rule):
-    """Each of the 31 reaches check 2: unrepaired (its kind or family unknown) it is refused, naming it."""
+    """Each of the 32 reaches check 2: unrepaired (its kind or family unknown) it is refused, naming it."""
     d = scat.PAIRING.domain
     if rule in {k.id for k in d.completeness}:
         broken = replace(

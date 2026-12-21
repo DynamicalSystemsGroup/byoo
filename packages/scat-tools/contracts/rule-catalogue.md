@@ -178,6 +178,7 @@ gone is not listed: the decision log records it.
 | SCAT-END-NOPAGE | merged | a mismatch |
 | SCAT-END-NOTNODE | merged | a mismatch |
 | SCAT-LINK-NOTINTABLE | merged | a mismatch: a node the account links that no row of the table ends at (WP39-G2, D-220) |
+| SCAT-RECORDS | new | a vault that holds a record store: a page `status` that matches no record, records of a page that is gone, a fork in a page's history, conflict markers in a frontmatter, an unreadable record file; a warning, never an error; nothing fires in a vault with no store |
 | SCAT-DONE-REFUSED | new | the refusal to set `done` (an operation, not a check) |
 
 ## 3. Rules
@@ -215,6 +216,7 @@ gone is not listed: the decision log records it.
 | SCAT-LINK-NOTINTABLE | by status | stub, draft: warning; done: error | all | the account links a node page that is no end of a row of the table | options |
 | SCAT-STATEMENT | by status | stub, draft: warning; done: error | all | a list item under a narrative's `Statements` heading is no statement, so it tells no edge | advisory |
 | SCAT-NARRATIVE-PARTS | warning | every status | all | a narrative's statements make more than one part that no hop joins | options |
+| SCAT-RECORDS | warning | every status | all for a finding about a page; vault, and all when a node page is in the set, for a finding about records with no page or about the store | in a vault that holds a record store, a page's `status` is not the one its records say, or its records fork, or records name a page that is gone, or a frontmatter holds conflict markers, or a record file cannot be read | options |
 
 The Fix kind column is the least exact kind any variant of the rule has, in the order exact, slot, options, advisory,
 manual. The variants, where they differ:
@@ -231,6 +233,7 @@ manual. The variants, where they differ:
 | SCAT-TABLE-HEADER | name wrong or separator missing: exact; the four names in another order: advisory |
 | SCAT-TABLE-ROW | (a), (b), (c): exact; (d), (e): options |
 | SCAT-TABLE-TYPE, SCAT-TABLE-LAYERS, SCAT-END-NOLINK, SCAT-END-NOPAGE, SCAT-END-NOTNODE, SCAT-LINK-NOTINTABLE | options in every variant |
+| SCAT-RECORDS | `unrecorded-status`: options (an exact edit of `status`, a manual command of the store); `orphan-record`: options (both manual); `fork`, `conflict-markers`, `store-error`: manual |
 | SCAT-CAP | options; SCAT-CAP-CONFIG: slot, and manual when the file is not valid TOML; SCAT-MODE-CONFIG: options (three exact edits); SCAT-OLD-SHAPE: one exact command |
 
 SCAT-FM-STATUS is options in every variant but a near match: which status is true is a claim about the page, so any
@@ -724,6 +727,20 @@ warning [SCAT-NARRATIVE-PARTS] <file>:<line>:1 statements: the statements make <
 ```
 - **Fix kind:** options; both options advisory and without edits.
 - **Seed:** two statements that share no node, at each status (one warning); the same with a third statement that joins them by a hop within a layer (none); one statement (none).
+
+### SCAT-RECORDS
+- **Severity:** warning, at every status; never an error. The rule has no status behaviour: it compares what a page says with what the store records, and judges the same at every status. **Runs at:** all, for a finding about a page (reported with that page); vault, and all when a node page is in the set, for a finding about records with no page or about the store. Reads the pages and, in a vault that has opted in to records (a `.byoo/records` folder at the vault root), the store. **In a vault with no store the rule reads nothing, makes nothing and says nothing**: the output of every check is what it is without the rule.
+- **Trigger:** one message for each place where the pages and the store disagree, its kind named first in the message: `unrecorded-status` (a page's `status` is not the `to` of the head status change of its name, or, with no status change, not the initial status; a page equal to its head's `to` is not reported), `orphan-record` (status changes of a name that is no page of the vault once renamings are followed; reported for the records, in `.byoo/records`), `fork` (two or more heads in the history of one page, even when the page agrees with one), `conflict-markers` (a page whose frontmatter holds `<<<<<<<`, `=======` or `>>>>>>>` lines; SCAT-FM-PARSE reports the same page in the parser's words) and `store-error` (a record file that is altered or unreadable, which stops the comparison; reported for `.byoo/records`).
+- **Message:**
+```
+warning [SCAT-RECORDS] <file>:<line> field `status`: unrecorded-status: page status <found>, which matches no record; required: <the `to` of the head status change, <to>, or a status change to <found>>
+  Fix, choose one:
+    1. record the status the page holds: run `python -m scat_tools.records status-change --vault <root> --subject <name> --from <to> --to <found>` (the actor is the one the command finds)
+    2. or put the page back to the recorded status: replace the line `status: <found>` with `status: <to>`
+```
+Another kind has its own `where` (`the record history`, `frontmatter`, `records of <name>`) and its own options; the file of a finding about records with no page, or about the store, is `.byoo/records`.
+- **Fix kind:** options for `unrecorded-status` (option 2 is exact: `set-field{file <page>, field status, value <to>}`; option 1 is manual: a command of the store is no `scat` command, so it is told in the option's text) and for `orphan-record` (both manual); manual for the others.
+- **Seed:** a store made by adoption and a hand edit of one page's `status` (one message, naming the page, with the page's line); the same edit followed by either fix (none); a page file renamed by hand (an `orphan-record` for the old name and an `unrecorded-status` for the new); two clones that adopted one vault, their records merged (a `fork` for each page above the initial status); conflict markers in a frontmatter (a `conflict-markers` message beside SCAT-FM-PARSE); an altered record file (a `store-error` message, and the check still runs); a clean store (none); a vault with no store (none, whatever its pages say).
 
 ## 4. Rule 4 has no rule
 

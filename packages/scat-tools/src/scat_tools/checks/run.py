@@ -15,6 +15,7 @@ from scat_tools.checks import (  # noqa: F401  (register the rules)
     frontmatter,
     linkpage,
     noedges,
+    records,
     statement,
     table,
     vaultwide,

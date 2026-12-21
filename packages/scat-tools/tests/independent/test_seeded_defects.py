@@ -2262,6 +2262,33 @@ def _(v, st):
     return []
 
 
+# ======================================================================================= records
+@seed("RECORDS-a-status-edited-by-hand", ("draft",))
+def _(v, st):
+    from scat_tools import records
+
+    records.adopt(v.root, actor="seed")
+    v.edit("concern/quick-checkout.md", "status: done", "status: draft")
+    return [
+        Exp(
+            "SCAT-RECORDS",
+            W_,
+            "concern/quick-checkout.md",
+            "field `status`",
+            what=(
+                "unrecorded-status: page status draft, which matches no record; required: the `to` of "
+                "the head status change, done, or a status change to draft"
+            ),
+            line=3,
+            fix_has=(
+                "python -m scat_tools.records status-change --vault ",
+                "--subject 'quick-checkout' --from 'done' --to 'draft'",
+                "replace the line `status: draft` with `status: done`",
+            ),
+        )
+    ]
+
+
 # ======================================================================================= the driver
 @pytest.mark.parametrize("fn,st,allow", SEEDS)
 def test_seeded_defect(make_base, fn, st, allow):
