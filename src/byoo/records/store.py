@@ -37,6 +37,12 @@ SUBJECT_CARRIED_AWAY = "subject-carried-away"
 """`Refused.cause` of a status change under a name a `carries` renaming left (`detail` names the new name).
 The refusal's kind is `RefusalKind.NOT_ADMISSIBLE` (PC-14): that name has no subject in the current state."""
 
+FROM_NOT_HEAD = "from-not-head"
+"""`Refused.cause` of a status change whose `from` is no current head's `to` (WP5d-F2): `RefusalKind.NOT_ADMISSIBLE`."""
+
+FROM_MISSING = "from-missing"
+"""`Refused.cause` of a status change with no `from` on a subject that already has a head (WP5d-F2): `NOT_ADMISSIBLE`."""
+
 
 def default_directory(scope_root: Path | str) -> Path:
     """Where a scope's records live by default: `<scope root>/.byoo/records`."""
