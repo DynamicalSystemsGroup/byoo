@@ -20,7 +20,7 @@ from byoo.assembly.domain import (
     check_domain,
     declaration_from,
 )
-from byoo.assembly.reason import Reason
+from byoo.assembly.reason import Rejection
 from byoo.domain import load_domain
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -68,11 +68,11 @@ def base() -> DomainDeclaration:
     )
 
 
-def ids(reasons: tuple[Reason, ...]) -> set[str]:
+def ids(reasons: tuple[Rejection, ...]) -> set[str]:
     return {r.id for r in reasons}
 
 
-def only(decl: DomainDeclaration, rr: str) -> tuple[Reason, ...]:
+def only(decl: DomainDeclaration, rr: str) -> tuple[Rejection, ...]:
     reasons = check_domain(decl)
     assert ids(reasons) == {rr}, [str(r) for r in reasons]
     return reasons
