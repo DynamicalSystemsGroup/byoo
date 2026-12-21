@@ -57,7 +57,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
 | WP5c-U12 | test engineer | WP5c-U12 | merged |  | R-11 independence checks (R-28, R-29) |
-| WP5d | ACE (PM: PM4 session) | dev | active | U8 (fixes in review, gate to repeat) and U9 (review package, merges after U8) in flight; U10 merged | records store, export, SCAT adoption |
+| WP5d | ACE (PM: PM4 session) | dev | review | U9 (review package) in its fresh re-check | records store, export, SCAT adoption; U1 to U8 and U10 merged |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
 | WP5d-U2 | Python developer | WP5d-U2 | merged |  | deterministic export; ordinal tests added |
@@ -100,6 +100,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U11 | technical writer | WP5c-U11 | merged | `--full` result to paste | WP5c review package and glossary block |
 | WP5c-F5 | Python developer | WP5c-F5 | merged | | each declared exception shows its own reason per rule in the assembly outcome (RR-41 per rule) |
 | WP5c-U16 | test engineer | WP5c-U16 | merged | | two-status-type fixture; the guard on a status of another type (CC-5, PC-19) |
-| WP5d-U8 | Python developer | WP5d-U8 | active | gate on the new dev | SCAT's one new check (reconciliation); six SCAT tests fixed after the first --full |
+| WP5d-U8 | Python developer | WP5d-U8 | merged | | SCAT's one new check (SCAT-RECORDS); baseline 5757/26/5783 (merge 9508d764) |
 | WP5d-U10 | test engineer | WP5d-U10 | merged | | R-11 on SCAT real vaults, two real-vault clones, a raw marker as status |
+| WP5d-U9 | technical writer | WP5d-U9 | review | fresh re-check | the WP5d review package (R-19 holds the pasted final --full) |
 | WP5e-U8 | technical writer | WP5e-U8 | merged | R-1 `--full` result to paste | WP5e review package (merge 424a163c) |

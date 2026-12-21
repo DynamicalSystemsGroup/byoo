@@ -418,7 +418,34 @@ The 80 skips are the slow tests that skip unless `BYOO_FULL=1` (decision "Slow t
 
 **`scripts/check.sh --full`: not run by the writer** (the PM's merge gate runs it). What the repository records of the gates, each "run by the PM at merge", with the merge hash: U3 `6b643f76` "merged-tree `--full` green, SCAT equals baseline"; F3 `ae26a6bb` "`--full` green"; U4 `f9333f99` "`--full` green (5747/26/5773)"; U5 `f6ec253c` "`--full` green"; U10 `fe6e4d11`: the PM's note records a merged-tree `--full` failure on SCAT's residue scan, fixed before the merge (process notes, b). The gate logs themselves are not in the repository; the board lines and the decisions rows are what I could read, and I did not rerun them. I did not check CI on `dev` (the row's "CI green on `dev`").
 
-<!-- PM: paste final --full result -->
+**The final `scripts/check.sh --full`, run by the PM on the tip of `dev`** (merge `9508d764`, the merge of WP5d-U8; a scratch worktree of that commit, run on Mon 21 Dec 2026 from 06:48 to 07:13 (the log file's own times); the log is in the PM's scratch directory, not in the repository). The last lines of the log, pasted:
+
+```
+$ scripts/check.sh --full        (BYOO_FULL=1, run from the tip 9508d764)
+==> tests
+================ 1963 passed, 3 warnings in 1013.21s (0:16:53) =================
+==> lint
+All checks passed!
+==> format
+319 files already formatted
+==> lock
+==> attribution
+==> contracts (docs/contracts/check.py)        (every line "ok")
+==> vocabulary (scripts/check_vocabulary.py)
+vocabulary: no SCAT or ANT word in .../src/byoo (77 terms)
+imports: none forbidden in .../src/byoo
+==> scat-tools tests (packages/scat-tools, full suite)
+5757 passed, 26 skipped, 304 warnings in 439.87s (0:07:19)
+scat-tools: 5757 passed, 26 skipped, total 5783 equals the baseline
+==> scat-tools lint (member configuration)
+All checks passed!
+==> scat-tools format (member configuration)
+270 files already formatted
+check passed
+rc=0
+```
+
+The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. Wording elsewhere in this file that says the `--full` result is pending refers to this block: the PM filled the placeholder; the writer did not run it, and whether the rows move is the acceptance review's judgement.
 
 What the writer verified without `--full`:
 
