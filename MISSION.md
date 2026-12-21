@@ -25,7 +25,7 @@ The goals are **functional** (how the base and its pairings must behave), with *
 
 A **concrete tool** is the base with an instance of each ontology as parameters: `Base[process, domain]`. A **model instance** is a trajectory produced by running that tool's process.
 
-SCAT is the most mature of these tools, so the base is derived from it. Two pairings test the claim. **SCAT** must still work. **ANT** must carry any material-semiotic reading, and it differs from SCAT enough to force real generality.
+SCAT is the most mature of these tools, so the base is derived from it. **Two registries** test the claim (amendment 1): a registry of process ontologies (agentic, where each decision is justified and logged; heavy human, SCAT's; light, ANT's) and a registry of domain ontologies (SCAT, ANT, the glossary knowledge complex), and the pairings between them. **SCAT** must still work. **ANT** must carry any material-semiotic reading, and it differs from SCAT enough to force real generality. Each process ontology says when and why it would be used.
 
 ## Goals
 
@@ -35,13 +35,14 @@ SCAT is the most mature of these tools, so the base is derived from it. Two pair
 - **G2. The two contracts.** It is defined what a process ontology and a domain ontology must each supply. A pairing is checked when the tool is assembled: each instance is well formed, and the pair is compatible, meaning every admissible action keeps the model in the state space or is refused.
 - **G3. SCAT as a pairing.** SCAT's process and domain, expressed as ontology instances, run on the base with SCAT's behaviour preserved.
 - **G4. ANT as a pairing.** Any material-semiotic reading can be done in a tool assembled from a conformed ANT domain ontology and a lighter process ontology of its own, written from ant-rdf's practice (dry run, review, the ethnographer's confirmation, commit; tiered severity; waivers). The ANT ontology may be re-implemented to conform.
-- **G5. The architecture, documented.** The base, the two contracts and the two pairings are described at the level of logic, well enough to assemble a third pairing (e.g. the corpus) from the documentation.
+- **G5. The architecture, documented.** The base, the two contracts, the registries and the matrix are described at the level of logic, well enough to add a fourth registry entry (e.g. the corpus) from the documentation.
+- **G6. The registries and the matrix** (amendment 1). Both registries with their entries; each process ontology carries attributes saying when and why it would be used; every process is tried with every domain (nine pairings), and each pairing assembles with no coupling or is refused by assembly with a named reason; coupling rules are codified only where a pairing needs them, live on the pairing, and at least one is codified on a pairing other than SCAT's own.
 
 ## Non-goals
 
 <!-- Feasible set: the boundary. Keeps the package small. -->
 
-- **Generality beyond the two pairings.** The contracts need be only as expressive as SCAT and ANT require. The corpus tests that later.
+- **Generality beyond the registries' entries.** The contracts need be only as expressive as the registries' entries require. The corpus tests that later.
 - **The corpus catalogue** itself.
 - **ant-rdf's tooling** (CLI, compilers, briefs, wiki): neither replaced nor matched.
 - **e-bike, AICC or `dsg-governed-*` processes.** They may become process-ontology instances later, but not in this package.
@@ -58,8 +59,9 @@ SCAT is the most mature of these tools, so the base is derived from it. Two pair
 | D-4 | **SCAT pairing:** SCAT's process ontology (stages, transitions, statuses, permissions) and domain ontology (types, templates, guidance, rules), plus regression evidence | G3 |
 | D-5 | **ANT pairing:** a conformed ANT domain ontology, a lighter process ontology for it (a second process instance), an alignment back to ant-rdf's terms, and at least two ant-rdf worked cases read in the tool | G4 |
 | D-6 | **Storage trade-off record.** How source content, any local Markdown cache, the canonical rendered model and the trajectory are stored, and why, against UX, performance, verifiability and traceability. | G1, G3 |
-| D-7 | **Architecture note:** base, contracts and pairings at the level of logic | G5 |
+| D-7 | **Architecture note:** base, contracts, registries and the matrix at the level of logic | G5 |
 | D-8 | **Decisions log**, and the work breakdown that follows approval | process |
+| D-9 | **The registries** (amendment 1): the process-ontology and domain-ontology registries with their entries, the attribute schema for process ontologies, the pairing matrix with each outcome, and the codified couplings | G6 |
 
 ## Requirements
 
@@ -69,14 +71,15 @@ SCAT is the most mature of these tools, so the base is derived from it. Two pair
 | R-2 | The base holds no policy. Every permission, attestation or decider rule is declared in a process ontology and enforced by the base's generic mechanism | A test pairing with a different rule behaves accordingly |
 | R-3 | Assembly rejects a malformed process ontology, a malformed domain ontology and an incompatible pair, each with a stated reason | Tests with deliberately broken instances |
 | R-4 | The SCAT pairing passes SCAT's existing test suite; any changed test is listed with its reason and approved | CI; list in D-8 |
-| R-5 | The ANT pairing is assembled with no change to the base's code | `diff` of the base across D-5 |
+| R-5 | Every registry entry is added, and every pairing assembled, with no change to the base's code (amendment 1; was: the ANT pairing) | `diff` of the base across D-5 and D-9 |
 | R-6 | ANT readings are preserved: every ant-rdf term used in the worked cases maps to the conformed ontology, and observer-relative readings survive | Alignment in D-5; inspection against ant-rdf's briefs |
 | R-7 | Storage choices come from recorded trade-offs; the base does not hard-wire SCAT's Markdown vault unless D-6 justifies it | D-6 |
 | R-8 | Every element of D-7 is traced to where it lives in the code and to the instance data that uses it | Inspection |
 | R-9 | Work proceeds by test-driven, behaviour-preserving steps, each tied to a requirement | Review of the breakdown and PRs |
 | R-10 | Any need found outside these goals is raised as an amendment, not built silently | Decisions log |
-| R-11 | Process state is a factor of its own (X = X_D × X_P). With no coupling constraint declared, the factors are checked independently; a declared coupling constraint is checked by the base's generic mechanism. The mission delivers the coupling SCAT needs and no more | A test pairing with no coupling; the SCAT pairing with `requiredFrom` as a coupling constraint |
+| R-11 | Process state is a factor of its own (X = X_D × X_P). With no coupling constraint declared, the factors are checked independently; a declared coupling constraint is checked by the base's generic mechanism. The mission delivers the coupling the registries' pairings need and no more (amendment 1; was: SCAT needs) | A test pairing with no coupling; the SCAT pairing with `requiredFrom` as a coupling constraint |
 | R-12 | Physical choices that are hard to undo (canonical store, conformance engine, serialization, dependencies the base's interfaces lean on) are made by a recorded trade study over stable, available tools, including reuse as is; nothing is built that such a tool already does well enough unless the study says why | Trade-study records (D-6 and others), listed in D-8 |
+| R-13 | Each process ontology states its when-and-why attributes, and assembly refuses one that does not (amendment 1) | A broken instance with the attributes missing |
 
 ## Definition of good
 
@@ -88,7 +91,7 @@ SCAT is the most mature of these tools, so the base is derived from it. Two pair
 
 <!-- Stopping criterion: when met, stop and present for review. Concrete and checkable. -->
 
-- R-1 to R-12 met; D-1 to D-8 complete.
+- R-1 to R-13 met; D-1 to D-9 complete.
 
 ## Definition of done
 

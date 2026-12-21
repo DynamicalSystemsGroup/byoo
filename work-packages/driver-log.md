@@ -54,4 +54,4 @@ None.
 | 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
 | 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
 | 2026-12-21 07:53 | WP5d accepted at 96caa337 (ACE, under the mandate); M2's packages are all accepted; the tidiness pass runs, then the M2 PR | `WP5d-decisions.md` |
-
+| 2026-12-21 08:30 | Mission amendment 1 approved by the chief engineer: two registries (three process ontologies with when-and-why attributes, three domain ontologies), the nine-pairing matrix, couplings codified where a pairing needs them; M3 re-cut (WP5f, WP6, WP6b, WP7) | `MISSION-decisions.md`, `MISSION-amendment-1.md`, `breakdown.md` |
