@@ -25,7 +25,7 @@ as small as the evidence allows.
 check context, and the input graph of every vault of the corpus built with `Ctx` replaced by a stub that raises
 on construction (the oracle's findings having been recorded before the stub is installed).
 
-Slow: the replay runs the checks, the engine over the stand-in's graphs and the engine over the adapter's graphs
+Slow (gated: runs only with BYOO_FULL=1, as `scripts/check.sh --full` sets it): the replay runs the checks, the engine over the stand-in's graphs and the engine over the adapter's graphs
 for every vault of the corpus (about the time of two differentials). It runs in this environment (`--all-packages`).
 """
 
@@ -73,6 +73,12 @@ EXPECTED_MISMATCHES: dict[tuple[str, str, str], str] = {}
 # The expected differences of input (a triple one graph has and the other does not), whatever they do to the
 # findings: (class, fact id) -> why. Empty for the same reason.
 EXPECTED_INPUT_DIFFERENCES: dict[tuple[str, str], str] = {}
+
+FULL_TIER = os.environ.get("BYOO_FULL") == "1"
+slow = pytest.mark.skipif(
+    not FULL_TIER,
+    reason="slow (about 300 s in all): runs under scripts/check.sh --full, BYOO_FULL=1",
+)
 
 # What the oracle side of this file imports, and the input builders must not touch (R-18).
 INPUT_BUILDERS = ("materialise", "adapter_graphs")
@@ -485,6 +491,7 @@ def result(corpus, tmp_path_factory):
     return out
 
 
+@slow
 def test_every_mismatch_is_classified_and_listed(result):
     assert result.calls >= 2000 and result.vaults >= 1000
     assert all(cls != UNCLASSIFIED for cls, _, _ in result.mismatches), table(result)
@@ -494,6 +501,7 @@ def test_every_mismatch_is_classified_and_listed(result):
     assert all(cls != UNCLASSIFIED for cls, _ in EXPECTED_INPUT_DIFFERENCES)
 
 
+@slow
 def test_the_replay_proves_something(result):
     """A rule that never fires in the corpus proves nothing (as in WP5b R-7)."""
     for rule, c in result.totals.items():
@@ -501,6 +509,7 @@ def test_the_replay_proves_something(result):
         assert c["standin"] > 0 and c["adapter"] > 0, rule
 
 
+@slow
 def test_the_adapter_answers_the_oracle_where_the_standin_does(result):
     """Where the stand-in is equal to SCAT (all of the corpus, WP5b), so is the adapter, by total counts."""
     for rule, c in result.totals.items():
@@ -518,6 +527,7 @@ def test_the_classifier_names_each_class():
     assert classify({k}, {j}, set()) == UNCLASSIFIED
 
 
+@slow
 def test_a_fact_missing_from_the_real_loader_is_classified_and_not_passed(corpus, tmp_path):
     """Seeded: an adapter that drops what each body link reaches (L5). The first calls of the corpus are replayed;
     the mismatches must be named as a loader fact missing, with the fact, and the empty table must refuse them."""
@@ -545,16 +555,25 @@ def refuse(*_a, **_k):
     raise AssertionError("SCAT's check context was constructed while the input graph was built")
 
 
-def test_no_oracle_input_the_stub_stops_the_standin(recorded, monkeypatch):
+def tiny_vault(tmp_path: Path):
+    """A vault of one page and its configuration, written for the cheap tests."""
+    (tmp_path / "scat.toml").write_text('attribution = "optional"\n')
+    (tmp_path / "concern").mkdir()
+    (tmp_path / "concern" / "safe.md").write_text(
+        "---\ntype: concern\nstatus: draft\ntitle: Safe\n---\nbody\n"
+    )
+    return read_vault(tmp_path)
+
+
+def test_no_oracle_input_the_stub_stops_the_standin(tmp_path, monkeypatch):
     """Control: with `Ctx` stubbed, the stand-in cannot build a graph (it is the oracle's input); so the stub is live."""
-    prep, _, _ = recorded
     monkeypatch.setattr(Ctx, "__init__", refuse)
-    gkey = next(iter(prep.ns))
-    vault = read_vault(prep.roots[gkey[0]])
+    vault = tiny_vault(tmp_path)
     with pytest.raises(AssertionError, match="check context was constructed"):
         scat_records.records(vault, None, "g0:")
 
 
+@slow
 def test_no_oracle_input_the_graph_is_built_without_the_check_context(recorded, monkeypatch):
     prep, oracle, _ruled = recorded
     assert oracle and any(oracle), "the oracle's findings are recorded before the stub is installed"
@@ -566,8 +585,7 @@ def test_no_oracle_input_the_graph_is_built_without_the_check_context(recorded, 
     assert sum(len(f) for f in oracle) > 0
 
 
-def test_no_oracle_input_the_stub_leaves_the_check_context_whole(recorded):
+def test_no_oracle_input_the_stub_leaves_the_check_context_whole(tmp_path):
     """The stub is undone with its test (a patched `__new__` once broke SCAT's own `Ctx` for the tests after)."""
-    prep, _, _ = recorded
-    vault = read_vault(prep.roots[next(iter(prep.roots))])
+    vault = tiny_vault(tmp_path)
     assert Ctx(vault).vault is vault
