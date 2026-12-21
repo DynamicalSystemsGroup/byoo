@@ -67,13 +67,13 @@ def checked_region(registry: Registry, before: Graph, after: Graph) -> CheckedRe
     around: dict[int, frozenset[IdentifiedNode]] = {}
     seen = set(touched)
     frontier = set(touched)
-    done = 0
+    hops_so_far = 0
     around[0] = frozenset(touched)
     for reach in reaches[1:]:
-        for _ in range(reach - done):
+        for _ in range(reach - hops_so_far):
             frontier = step((before, after), frontier) - seen
             seen |= frontier
-        done = reach
+        hops_so_far = reach
         around[reach] = frozenset(seen)
     return CheckedRegion(frozenset(touched), around)
 
