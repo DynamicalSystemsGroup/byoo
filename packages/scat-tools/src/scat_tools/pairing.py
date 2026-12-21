@@ -13,15 +13,23 @@ there is no waiver rule: SCAT has no waiver and no new tier behaviour (R-15), an
 What SCAT's loader keeps none of is stated here: how a page is identified (by its name in the vault), and the
 role name and cardinality of a reference (the field's own key; exactly one when the type requires the field and
 any otherwise, which the adapter `declaration_from` reads from the requirement). The rules recorded as
-exceptions in `rules.ini` (a kind that no domain contract names, each recorded with its reason) are declared as
-constraints of their recorded kind, and the declaration carries the exceptions, so that a coupling declared on one
-of them (three rules about the written form are graded by status) names a declared constraint.
+exceptions in `rules.ini` (a kind that no domain contract names, each recorded with its reason) are checks SCAT runs
+itself. Those about the written form of a record are declared as constraints of the bridge exception kind
+(`byoo.assembly.domain.BRIDGE_EXCEPTIONS`, with its reason), so that a coupling declared on one of them (three of
+them are graded by status) names a declared constraint; the others (the configuration and the rest) are not
+declared to assembly.
 """
 
 from dataclasses import replace
 
 from byoo.assembly import Pairing
-from byoo.assembly.domain import Completeness, Constraint, DomainDeclaration, declaration_from
+from byoo.assembly.domain import (
+    BRIDGE_EXCEPTIONS,
+    Completeness,
+    Constraint,
+    DomainDeclaration,
+    declaration_from,
+)
 from byoo.assembly.pair import Ask, GuardDecl, PairDeclaration
 from byoo.assembly.tiers import TierDecl, TierDeclaration
 from byoo.domain import KINDS, load_domain
@@ -72,7 +80,7 @@ def _domain() -> DomainDeclaration:
     for r in REGISTRY.rules.values():
         if r.kind in _FAMILIES:
             completeness.append(Completeness(r.id, r.kind, tuple(r.types), r.tier))
-        else:  # a kind of DC-10, or one of the exceptions the registry records with its reason
+        elif r.kind in KINDS or r.kind in BRIDGE_EXCEPTIONS:  # DC-10, or the bridge exception kind
             constraints.append(
                 Constraint(
                     r.id,
@@ -101,7 +109,7 @@ def _domain() -> DomainDeclaration:
             )
     return replace(
         base,
-        exceptions=dict(REGISTRY.exceptions),
+        exceptions={k: REGISTRY.exceptions[k] for k in BRIDGE_EXCEPTIONS},
         types=types,
         constraints=tuple(constraints),
         completeness=tuple(completeness),

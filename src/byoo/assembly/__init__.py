@@ -19,7 +19,12 @@ from __future__ import annotations
 from collections.abc import Collection
 from dataclasses import dataclass, field
 
-from byoo.assembly.domain import DomainDeclaration, check_domain
+from byoo.assembly.domain import (
+    DomainDeclaration,
+    RecordedException,
+    check_domain,
+    recorded_exceptions,
+)
 from byoo.assembly.names import check_names
 from byoo.assembly.pair import PairDeclaration, check_pair, facts_of
 from byoo.assembly.reason import AssemblyError, Rejection
@@ -70,6 +75,7 @@ class Outcome:
     check1: tuple[Rejection, ...]
     check2: tuple[Rejection, ...]
     check3: tuple[Rejection, ...] | None
+    exceptions: tuple[RecordedException, ...] = ()
 
     @property
     def check3_ran(self) -> bool:
@@ -90,7 +96,12 @@ class Outcome:
         return RAN if self.check3_ran else NOT_RAN
 
     def __str__(self) -> str:
-        return "\n".join([*(str(r) for r in self.reasons), self.note])
+        recorded = [
+            f"exception recorded: {e.kind} ({e.reason}); "
+            + (f"used by {', '.join(e.used_by)}" if e.used_by else "used by no constraint")
+            for e in self.exceptions
+        ]
+        return "\n".join([*(str(r) for r in self.reasons), *recorded, self.note])
 
 
 def check(pairing: Pairing) -> Outcome:
@@ -103,7 +114,7 @@ def check(pairing: Pairing) -> Outcome:
     )
     check2 = check_domain(p.domain)
     check3 = None if check1 or check2 else check_pair(p.process, p.domain, p.tiers, p.pair)
-    return Outcome(tuple(check1), tuple(check2), check3)
+    return Outcome(tuple(check1), tuple(check2), check3, recorded_exceptions(p.domain))
 
 
 @dataclass(frozen=True)

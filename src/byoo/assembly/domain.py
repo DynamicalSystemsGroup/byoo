@@ -4,7 +4,8 @@ The check reads a `DomainDeclaration`, a frozen in-memory value that can hold ev
 DC-1 to DC-13, including malformed ones and the process declarations DC-13 forbids, so that each can be
 refused with its reason. It judges form and not policy: any types, fields, scopes, constraints and rules
 are accepted if well formed. Every reason found is reported, not the first. A constraint of a kind outside
-DC-10 is accepted when the declaration records the kind as an exception with its reason (`exceptions`). A tier named by a constraint
+DC-10 is accepted only for a kind of `BRIDGE_EXCEPTIONS`, and only when the declaration records the kind as an
+exception with its reason (`exceptions`); an exception for any other kind is refused (RR-41). A tier named by a constraint
 is only required to be present here; whether the process declares it is check 3 (RR-54).
 
 `declaration_from` reads a loaded `Domain` (the loader of `byoo.domain`) into a declaration. The loader
@@ -28,6 +29,10 @@ CARDINALITIES = ("exactly-one", "at-least-one", "any")  # DC-5
 SENSES = ("hard", "soft")  # DC-9
 FAMILIES = tuple(k for k in KINDS if k.startswith("completeness-"))  # DC-11
 CONSTRAINT_KINDS = tuple(k for k in KINDS if k not in FAMILIES)  # DC-10
+# The kinds that may be recorded as exceptions to DC-10: a closed set that a pairing cannot extend. A bridge,
+# built in WP5c-U10 so that SCAT's ladders on rules about the written form of a record name a declared
+# constraint (RR-57); removed by WP5e-F1.
+BRIDGE_EXCEPTIONS = ("written-form",)
 
 
 @dataclass(frozen=True)
@@ -272,19 +277,37 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             )
 
     # AX-12: constraints (RR-41 to RR-44)
+    for kind, why in decl.exceptions.items():
+        if kind not in BRIDGE_EXCEPTIONS:
+            reject(
+                "RR-41",
+                f"an exception recorded for kind {_q(kind)}",
+                f"exception {kind}",
+                f"exceptions only for the bridge set ({', '.join(BRIDGE_EXCEPTIONS)})",
+            )
+        elif _blank(why):
+            reject(
+                "RR-41",
+                f"an exception recorded for kind {_q(kind)} with no reason",
+                f"exception {kind}",
+                "a reason in words",
+            )
     fields_of: dict[str, set[str]] = {}
     for t in decl.types:
         fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
     for c in decl.constraints:
         where = f"constraint {c.id}"
-        if c.kind not in CONSTRAINT_KINDS and _blank(decl.exceptions.get(c.kind or "")):
+        if c.kind not in CONSTRAINT_KINDS and not (
+            c.kind in BRIDGE_EXCEPTIONS and not _blank(decl.exceptions.get(c.kind))
+        ):
             recorded = c.kind in decl.exceptions
             reject(
                 "RR-41",
                 f"constraint of kind {_q(c.kind)}"
-                + (", recorded as an exception with no reason" if recorded else ""),
+                + (", recorded as an exception that is not accepted" if recorded else ""),
                 where,
-                f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind recorded as an exception with its reason",
+                f"a kind of DC-10: {', '.join(CONSTRAINT_KINDS)}, or a kind of the bridge set "
+                f"({', '.join(BRIDGE_EXCEPTIONS)}) recorded as an exception with its reason",
             )
         if _blank(c.tier):
             reject("RR-42", f"constraint {_q(c.id)} with no tier", where, "a tier")
@@ -337,6 +360,23 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         for item in items:
             reject("RR-47", f"a {what} {_q(item)}", f"{what} {item}", none_of)
     return tuple(out)
+
+
+@dataclass(frozen=True)
+class RecordedException:
+    """A kind a declaration records as an exception, its reason, and the constraints of that kind."""
+
+    kind: str
+    reason: str
+    used_by: tuple[str, ...]
+
+
+def recorded_exceptions(decl: DomainDeclaration) -> tuple[RecordedException, ...]:
+    """Each exception the declaration records, with the ids of the constraints that use it."""
+    return tuple(
+        RecordedException(k, why, tuple(c.id for c in decl.constraints if c.kind == k))
+        for k, why in decl.exceptions.items()
+    )
 
 
 def declaration_from(domain: Domain) -> DomainDeclaration:
