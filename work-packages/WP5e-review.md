@@ -8,18 +8,18 @@
 | **Written by** | The technical writer of unit WP5e-U8. Every command below was run by the writer in the worktree `byoo-wt/WP5e-U8` on Mon 21 Dec 2026, from about 02:20 to 03:10 New York (the machine clock), with `BYOO_FULL` unset except where a line says so. The machine was under heavy load from other sessions (load average 14 to 35), so every time below is slower than a quiet run. Dot-progress rows of pytest are omitted; everything else is as printed. Nothing was repaired while writing. |
 | **Not done by the writer** | `scripts/check.sh --full` (the PM's merge gate runs it, "run by the PM at merge"; see R-1). The fresh reviewer of U8 and the ACE's independent verification come after this file. |
 | **Acceptance record** | Verbal, quoted verbatim with the time in `work-packages/WP5e-decisions.md`. This file does not accept the work. |
-| **Placeholders for the PM** | One, marked `<!-- PM: ... -->`: the final `--full` result (R-1). It is empty on purpose. |
+| **Placeholders for the PM** | None left. The one there was, marked `<!-- PM: ... -->`, is filled by the PM's paste of the final `--full` on the `dev` tip `9508d764` (R-1). |
 | **Count as of** | The 31 rule ids that `dev` holds at `709f51db`. WP5d-U8 (in flight, not merged) adds a 32nd, the records reconciliation check; it is WP5d's to classify. Nothing here counts it. |
 
 ## Summary
 
-Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **5 met, 4 met with a note, 1 pending, 0 not met.** The pending one is **R-1**: the fast tier is met; the `--full` result is not shown in the repository and is the PM's to paste (placeholder). The four with a note are **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (the clause "no file under `src/byoo/` changed" is literally violated: WP5e-F1 edited one file there; the ACE accepted the edit at 03:05, `WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)") and **R-16** (every out-of-table edit is listed with its authority; the ACE accepted them all at 03:05). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
+Of the 10 live requirements (R-1, R-2, R-7, R-8, R-9, R-14 to R-18): **6 met, 4 met with a note, 0 not met.** (At the first version of this file R-1 was pending: 5 met, 4 with a note, 1 pending.) **R-1** is met: the fast tier is met, and the final `--full` on the `dev` tip `9508d764`, run by the PM and pasted at R-1, shows rc 0, root tests 1963 passed, and SCAT 5757 passed, 26 skipped, total 5783 equal to the baseline. The four with a note are **R-7** (the eight are equal with multiplicity; the other 23 are equal as sets, and one of them, SCAT-ATTR-LINK, has a known count difference: see the next section), **R-14** (the oracle and the adapter share SCAT's readers by the ACE's accepted reading; one relay is not independently shown), **R-15** (the clause "no file under `src/byoo/` changed" is literally violated: WP5e-F1 edited one file there; the ACE accepted the edit at 03:05, `WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)") and **R-16** (every out-of-table edit is listed with its authority; the ACE accepted them all at 03:05). Eight requirements are withdrawn or moved and are stated as such (R-3 to R-6, R-13: withdrawn at 18:15; R-10 to R-12: moved to WP5c as R-28 to R-30).
 
 The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 4 relays**; every one is a pySHACL shape; 11 are declared as exceptions to the base's constraint kinds, WP5e-F1 mapped 0 of 11, DC-10 is unchanged. Nothing in this table was softened to read better.
 
 | Item | Verdict | One line |
 |---|---|---|
-| R-1 | fast tier met; `--full`: PM to paste the final merged-tree result (placeholder) | `check.sh` (fast) exit 0, pasted; SCAT's tests untouched, collected 5775 = baseline total; the merged-tree `--full` gates were "run by the PM at merge", logs not in the repository |
+| R-1 | met | `check.sh` (fast) exit 0, pasted; the final `--full` on the `dev` tip `9508d764` is pasted (PM's run: rc 0, root 1963 passed, SCAT 5757/26/5783 = baseline); SCAT's tests untouched, collected 5775 = baseline total; the per-unit merged-tree `--full` gates were "run by the PM at merge", logs not in the repository |
 | R-2 | met | `classify.py --check` rc 0; `domain-rules.py` rc 0; docs test 9 passed |
 | R-3 to R-6 | withdrawn (18:15) | no rule form of byoo's own is built; no command |
 | R-7 | **met with note** | the eight: equal as sets and as counts, 8 of 8 rules, whole corpus and probe corpus; the other 23: equal as sets, **one count difference, SCAT-ATTR-LINK (3 against 1 on a probe, 2 against 1 once in the corpus), listed and not a failure by the scope's own sentence** |
@@ -40,7 +40,7 @@ The counts for TS-1: **31 rule ids = 23 judging + 4 judging over loader facts + 
 | G3 the eight stated and proven | met with note | R-7, R-8 (the note is the ATTR-LINK difference among the other 23, which G3 does not name) |
 | G4 the differential checked against a loader that is not its oracle | met with note | R-9, R-14, R-18 |
 | G5 | moved to WP5c (G9) | |
-| G6 behaviour preserved | fast tier met; `--full` pending | R-1 |
+| G6 behaviour preserved | met | R-1 (fast tier, and the final `--full` pasted there) |
 
 ## A known difference: SCAT-ATTR-LINK gives 3 findings where the shape gives 1
 
@@ -209,7 +209,7 @@ check passed
 rc=0
 ```
 
-The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. Wording elsewhere in this file that says the `--full` result is pending refers to this block: the PM filled the placeholder; the writer did not run it, and whether the rows move is the acceptance review's judgement.
+The PM's gate script (`pm4-gate-ok.sh`, outside the repository) printed `OK: rc=0 and SCAT 5757 passed/26 skipped/5783 total equals the baseline` on this log against `baselines/scat-tools.md` of the same tree. This block is what R-1, G6 and the definition-of-good-enough table now rest on for the end-of-package `--full`: the PM filled the placeholder with it; the writer did not run it. It is the ACE's acceptance (`WP5e-decisions.md`, Mon 21 Dec 07:20) that closes R-1 by it.
 
 What the writer verified without `--full`:
 
@@ -220,7 +220,7 @@ $ (cd packages/scat-tools && uv run --frozen --package scat-tools pytest --colle
 
 5775 equals `Total:` of `baselines/scat-tools.md` today (`Passed: 5749`, `Skipped: 26`, `Total: 5775`). No SCAT test is deleted, changed or turned into a skip by WP5e: the output of the loop under R-15 is empty for `packages/scat-tools/tests` at each of the five merges. No file under `packages/scat-tools/src/scat_tools/` is added (R-1's baseline clause is not triggered; see "Baseline"). Every changed SCAT test: **none**.
 
-**Status: fast tier met; `--full`: PM to paste the final merged-tree result (placeholder).** The fast tier is green and the SCAT side is untouched, shown by command. The requirement's named check, `check.sh --full` exiting 0 after every unit, is not shown anywhere in the repository: the merged-tree gates were "run by the PM at merge", and their logs are not in the repository.
+**Status: met.** The fast tier is green and the SCAT side is untouched, shown by command; the final `--full` on the `dev` tip `9508d764` is pasted above (rc 0; root 1963 passed; SCAT 5757 passed, 26 skipped, total 5783 equal to the baseline). The requirement's wording, `check.sh --full` exiting 0 after every unit, is shown for the end only: the per-unit merged-tree gates were "run by the PM at merge", and their logs are not in the repository.
 
 ### R-2: classification by run (mission R-12)
 
@@ -405,7 +405,7 @@ Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tb
 
 | Path of the scope's table | Edited by | Region held? |
 |---|---|---|
-| `docs/rule-form/**` | U2 (classification, classify, scat_side, variants, shapes), U5, U6a, U6b (circularity), U6b (loader-facts), F1 (`bridge-mapping.md`) | yes |
+| `docs/rule-form/**` | U2 (classification, classify, scat_side, variants, shapes), U5, U6a, U6b (circularity), U6b (loader-facts), F1 (`bridge-mapping.md`, now `declared-exceptions-mapping.md`) | yes |
 | `docs/domain-rules.md`, `docs/domain-rules.py` | U2, U5 | the eight rows, the counts block, the loader-facts list, the engine-route section: yes. **Four hunks outside the regions the table names**: the section "TS-1 trigger" (restated with the counts), the definition line of **Plain shape**, the L2 row, and the heading "The rules that are not plain shapes" (renamed "The eight, classified by run"). Authority: D-1 ("the eight rows and the counts block ... updated to match") and G1 ("The TS-1 position is restated with these counts"); no row names these hunks |
 | `packages/scat-tools/ontology/rules.shacl` | U5 | the eight shapes only, plus the prefix line (above) |
 | `packages/scat-tools/src/scat_tools/checks/rules.ini` | none | not edited (empty diff above) |
@@ -424,7 +424,7 @@ Across the five merges, no line of SCAT's `vault.py`, `rdf.py`, `export.py`, `tb
 | `tests/domain/data/loader_fact_probes.py`, `loader_fact_probes.json.gz` | U6b | the probe vaults of `test_loader_facts.py` | the table's "probe vaults in `tests/domain/data/`" (U6b row); named there by directory |
 | `docs/contracts/domain-contract.md` (open point 1) and `docs/contracts/assembly-checks.md` (the RR-41 row) | F1 | the wording "bridge" to "declared exceptions", with the 0-of-11 result | `WP5e-decisions.md` 01:39: "The contract's open point 1 and the RR-41 row say so"; the contracts are WP3's and `docs/contracts/check.py` passed in `check.sh` |
 | `src/byoo/assembly/domain.py` | F1 | docstring, comment, two reason strings | **none recorded for the file** (R-15) |
-| `tests/assembly/test_bridge_mapping.py` | F1 | new, 183 lines, 27 tests | `WP5c-decisions.md` 00:17 and 00:50 (the ACE orders the mapping); no row names the file |
+| `tests/assembly/test_bridge_mapping.py` (now `test_declared_exceptions_mapping.py`) | F1 | new, 183 lines, 27 tests | `WP5c-decisions.md` 00:17 and 00:50 (the ACE orders the mapping); no row names the file |
 
 **The ACE accepted all the out-of-table edits listed in this table** (`WP5e-decisions.md`, row "Mon 21 Dec 2026, 03:05", "WP5e-U8 review items (ACE)": F1's two contracts, `domain.py` and `test_bridge_mapping.py`; U5's probe corpus; the four `domain-rules.md` hunks). F1 as a whole is outside the scope's unit table (U2, U5, U6, U8). Its authority is the ACE's orders (`WP5c-decisions.md`, 00:17 row: "WP5e-F1 maps each of the 14 bridged rules to a DC-10/DC-11 kind where one fits"; 00:30 row: "WP5e-F1 maps these 11 (not 14)"; 00:50 row: "WP5e-F1 widens to all three bridge kinds: it maps each of the 14 bridged rules to a DC-10 or DC-11 kind where one fits") and its decision in `WP5e-decisions.md` (01:39). **Status: met with note.**
 
@@ -442,7 +442,7 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider tests/domain/test
 189 passed, 76 skipped in 47.42s
 ```
 
-These five test files (the three WP5e files, `test_adapter_isolated.py` and F1's `test_bridge_mapping.py`) take **47 s in the fast tier** on this loaded machine (the run pasted above; a rerun after the edits of this commit gave `189 passed, 76 skipped in 36.97s`); this is their run time and not WP5e's increment over `dev` at the start of the package, which the writer did not measure (189 passed, 76 skipped; the 76 are the 71 + 5 of the `--full` tier); the slowest single test is 8.5 s, under the 20 s rule. The `--full` tier adds the whole-corpus replays: `test_differential.py` 394.7 s and `test_real_loader.py` (R-14) on this machine. No new step in `check.sh`. Needs found outside these goals (R-17's amendments): none raised as amendments; the items in "What was left" are listed, not built. **Status: met.**
+These five test files (the three WP5e files, `test_adapter_isolated.py` and F1's `test_bridge_mapping.py`, now `test_declared_exceptions_mapping.py`) take **47 s in the fast tier** on this loaded machine (the run pasted above; a rerun after the edits of this commit gave `189 passed, 76 skipped in 36.97s`); this is their run time and not WP5e's increment over `dev` at the start of the package, which the writer did not measure (189 passed, 76 skipped; the 76 are the 71 + 5 of the `--full` tier); the slowest single test is 8.5 s, under the 20 s rule. The `--full` tier adds the whole-corpus replays: `test_differential.py` 394.7 s and `test_real_loader.py` (R-14) on this machine. No new step in `check.sh`. Needs found outside these goals (R-17's amendments): none raised as amendments; the items in "What was left" are listed, not built. **Status: met.**
 
 ### R-18: the differential does not call SCAT's check context to build its input
 
@@ -517,13 +517,15 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/assembl
 27 passed in 0.26s
 ```
 
+(The paths in the commands of this block and of R-17 are as run. Two were renamed in the M2 tidiness pass (T-2): `docs/rule-form/bridge-mapping.md` to `docs/rule-form/declared-exceptions-mapping.md`, and `tests/assembly/test_bridge_mapping.py` to `tests/assembly/test_declared_exceptions_mapping.py`.)
+
 | Declared kind | Rules | Count |
 |---|---|---|
 | `written-form` | SCAT-FM-PARSE, SCAT-FM-SHAPE, SCAT-TABLE-HEADER, SCAT-TABLE-ROW, SCAT-STATEMENT | 5 |
 | `configuration` | SCAT-MODE-CONFIG, SCAT-CAP-CONFIG, SCAT-OLD-SHAPE | 3 |
 | `exception` | SCAT-BROADER, SCAT-CAP, SCAT-NARRATIVE-PARTS | 3 |
 
-**WP5e-F1 mapped 0 of 11** (`docs/rule-form/bridge-mapping.md`, merged at `709f51db`): none fits a DC-10 or DC-11 kind exactly. Near misses, as the file counts them: SCAT-BROADER 3 of 4 conditions (the loop is acyclicity), SCAT-MODE-CONFIG 2 of 2 across two kinds, SCAT-OLD-SHAPE 1 of 5, SCAT-STATEMENT 1 of 7. **The ACE's decision** (`WP5e-decisions.md`, Mon 21 Dec 01:39, "Declared exceptions kept; no new DC-10 kinds now"): DC-10 stays unchanged; none of the four proposed kinds (`value-kind`, `acyclic-reference`, `count-bound`, `completeness-single-part`) is added, because each serves one rule of one pairing; the exceptions are a standing mechanism (a pairing may declare a constraint of one of the three kinds with its reason; check 2 accepts it, every other check applies, the outcome lists it). **The trigger to add a kind:** "a second pairing (first candidate ANT, WP6) declares a rule the same proposed kind would cover; then the kind is added and both rules move to it." Two questions stay open for the ACE, not changed by F1: whether SCAT-FM-SHAPE is a constraint at all (the alternative is that it is DC-2 conformance, a loader precondition), and whether the vault's configuration is declared as a record type.
+**WP5e-F1 mapped 0 of 11** (`docs/rule-form/bridge-mapping.md` at `709f51db`, renamed in the M2 tidiness pass (T-2) to `docs/rule-form/declared-exceptions-mapping.md`): none fits a DC-10 or DC-11 kind exactly. Near misses, as the file counts them: SCAT-BROADER 3 of 4 conditions (the loop is acyclicity), SCAT-MODE-CONFIG 2 of 2 across two kinds, SCAT-OLD-SHAPE 1 of 5, SCAT-STATEMENT 1 of 7. **The ACE's decision** (`WP5e-decisions.md`, Mon 21 Dec 01:39, "Declared exceptions kept; no new DC-10 kinds now"): DC-10 stays unchanged; none of the four proposed kinds (`value-kind`, `acyclic-reference`, `count-bound`, `completeness-single-part`) is added, because each serves one rule of one pairing; the exceptions are a standing mechanism (a pairing may declare a constraint of one of the three kinds with its reason; check 2 accepts it, every other check applies, the outcome lists it). **The trigger to add a kind:** "a second pairing (first candidate ANT, WP6) declares a rule the same proposed kind would cover; then the kind is added and both rules move to it." Two questions stay open for the ACE, not changed by F1: whether SCAT-FM-SHAPE is a constraint at all (the alternative is that it is DC-2 conformance, a loader precondition), and whether the vault's configuration is declared as a record type.
 
 ## What was left
 
@@ -573,15 +575,15 @@ One block is appended to `glossary.yaml` (the header comment "WP5e: terms the do
 
 | Item | Verdict | Evidence |
 |---|---|---|
-| R-1, R-2, R-7 to R-9 and R-14 to R-18 met, each with its check run and the output kept | met with notes; R-1 pending | five met, four met with a note, R-1 fast tier met and `--full` the PM's; none not met |
+| R-1, R-2, R-7 to R-9 and R-14 to R-18 met, each with its check run and the output kept | met: six met, four met with a note, none not met | R-1 closed by the final `--full` pasted at R-1 |
 | All of the eight shapes proved equal (R-7, R-8) or listed; the TS-1 position stated with the real counts | met | 8 of 8 equal as sets and counts; 23, 4 and 4 (the scope's own "23, 5 and 3" is the superseded U2 split) |
 | The loader-facts contract (L1 to L12; L13 added) is stated in `loader-facts.md` and tested against the stand-in and the adapter (R-9) | met | 111 passed |
 | Every changed SCAT test listed; none expected | met | none changed |
-| The ACE has recorded its own run of `scripts/check.sh --full` at the merge commit | not yet | the PM's placeholder; then the ACE |
+| The ACE has recorded its own run of `scripts/check.sh --full` at the merge commit | closed by the PM's pasted run | the final `--full` on the `dev` tip `9508d764` is pasted at R-1; the ACE's acceptance row (`WP5e-decisions.md`, Mon 21 Dec 07:20) closes R-1 by it and records the ACE's own runs, which are `classify.py --check` and 244 tests with `BYOO_FULL=1`, not `check.sh --full` |
 
 ## What the writer could not verify
 
-- The final `check.sh --full` and the unit-level gate logs (not run by the writer; the PM's logs are outside the repository and carry no commit hash). CI on `dev`.
+- The unit-level gate logs (not run by the writer; the PM's logs are outside the repository and carry no commit hash). CI on `dev`. The final `check.sh --full` is pasted at R-1 from the PM's run; the writer did not run it.
 - The reviewers' own reports (not in the repository); what is cited is the decisions, the board and the PM's notes.
 - That no other rule has a count difference on an input the corpus lacks (the scan covers the corpus only).
 - Whether the PM's gate logs are of the merged trees.
@@ -635,4 +637,4 @@ $ uv run --frozen --all-packages pytest -q -p no:cacheprovider -rs tests/records
 
 ## Recommendation
 
-The writer's reading: R-2, R-8, R-9, R-17 and R-18 are met with run evidence; **R-7, R-14, R-15 and R-16 are met with a note stated at each row**, **R-1's fast tier is met and its `--full` result is the PM's to paste**, and none is not met. The ACE's calls this package leaves open: (1) SCAT-ATTR-LINK's count difference (accept as listed, or decide before any switch of SCAT's runtime); (2) the `src/byoo/assembly/domain.py` edit by F1 against R-15's last clause; (3) the stale records listed under "What was left"; (4) FM-SHAPE's declared `types` for the tidiness pass; (5) the two open questions of the declared exceptions. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.
+The writer's reading: R-1, R-2, R-8, R-9, R-17 and R-18 are met with run evidence; **R-7, R-14, R-15 and R-16 are met with a note stated at each row**, **R-1 is met: its fast tier by the writer's run and its end-of-package `--full` by the PM's final run on the `dev` tip `9508d764`, pasted at R-1**, and none is not met. The ACE's calls this package leaves open: (1) SCAT-ATTR-LINK's count difference (accept as listed, or decide before any switch of SCAT's runtime); (2) the `src/byoo/assembly/domain.py` edit by F1 against R-15's last clause; (3) the stale records listed under "What was left"; (4) FM-SHAPE's declared `types` for the tidiness pass; (5) the two open questions of the declared exceptions. Acceptance is the ACE's act on its own independent verification, then the supervisor's by merging the milestone PR. This file does not accept the work.

@@ -15,7 +15,7 @@ from scat_tools.checks.problem import REGISTRY
 from test_check3 import TIERS, domain, pair, process
 
 from byoo.assembly import Pairing, check
-from byoo.assembly.domain import BRIDGE_EXCEPTIONS, Constraint, check_domain
+from byoo.assembly.domain import DECLARED_EXCEPTIONS, Constraint, check_domain
 
 KIND_REASON = "the rule checks how a record is written"
 OWN_REASON = "the layout of the table text"
@@ -25,7 +25,7 @@ def excepted(kind="written-form", reason=OWN_REASON, cid="X-1", **over) -> Const
     return Constraint(cid, kind, "t1", "soft", ("T1",), (("T1", "f1"),), reason=reason, **over)
 
 
-def declaration(*constraints, kinds=BRIDGE_EXCEPTIONS):
+def declaration(*constraints, kinds=DECLARED_EXCEPTIONS):
     d = domain()
     return replace(
         d,
@@ -92,7 +92,7 @@ def test_every_exception_rule_of_scat_shows_the_reason_of_its_rules_ini_note():
 # ---- a missing or blank reason of the rule is refused (RR-41), by that rule alone
 
 
-@pytest.mark.parametrize("kind", BRIDGE_EXCEPTIONS)
+@pytest.mark.parametrize("kind", DECLARED_EXCEPTIONS)
 @pytest.mark.parametrize("blank", [None, "", " ", "\t"])
 def test_an_excepted_constraint_with_no_reason_of_its_own_is_refused_naming_the_constraint(
     kind, blank

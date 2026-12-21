@@ -18,7 +18,7 @@ from scat_tools.process import instance, readers
 from scat_tools.tbox import TBOX
 
 from byoo.assembly import ConcreteTool, assemble, check
-from byoo.assembly.domain import BRIDGE_EXCEPTIONS, Constraint, check_domain
+from byoo.assembly.domain import DECLARED_EXCEPTIONS, Constraint, check_domain
 from byoo.assembly.pair import Ask, GuardDecl
 from byoo.coupling import Coupling, Finding
 from byoo.process import Effect, RefusalKind
@@ -60,7 +60,7 @@ def test_scat_domain_holds_each_rule_of_the_registry_and_records_the_exceptions_
 
 
 def _excepted(**over):
-    """SCAT's declaration with one more constraint of the bridge kind, with what `over` changes."""
+    """SCAT's declaration with one more constraint of a declared-exception kind, with what `over` changes."""
     d = scat.PAIRING.domain
     c = Constraint(
         "X-1",
@@ -75,7 +75,7 @@ def _excepted(**over):
 
 
 def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refused_without():
-    """RR-41 (BI-42's neighbour): a kind outside DC-10 is accepted only as the bridge exception with a reason."""
+    """RR-41 (BI-42's neighbour): a kind outside DC-10 is accepted only as a declared exception with a reason."""
     d = scat.PAIRING.domain
     assert check_domain(d) == ()
     no_reason = replace(d, exceptions={**d.exceptions, "written-form": " "})
@@ -87,7 +87,7 @@ def test_scat_pairing_a_recorded_exception_is_accepted_with_its_reason_and_refus
 
 def test_scat_pairing_the_set_of_exception_kinds_is_closed_and_a_pairing_cannot_extend_it():
     """A kind of no contract is not accepted by recording it with a reason of the pairing's own."""
-    assert BRIDGE_EXCEPTIONS == ("written-form", "configuration", "exception")
+    assert DECLARED_EXCEPTIONS == ("written-form", "configuration", "exception")
     d = scat.PAIRING.domain
     wide = replace(
         d,
