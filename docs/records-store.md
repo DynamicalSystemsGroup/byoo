@@ -99,6 +99,19 @@ none of this: the retired name keeps its own history and may take status changes
 name reads only its own. A fork stays a fork: two changes that follow the same head (two clones) are reported
 until one change follows every head, and `status_change` under the fork's name does that.
 
+**The `from` of a status change, and the store verified on every append (WP5d-F2).** `from` is absent only for a
+subject's first record (the adoption baseline, R-8). Otherwise it is checked against the subject's current heads,
+read through the `carries` chain: a given `from` must be the `to` of one head, and a subject that has a head takes
+no change without one. Each refusal is `Refused`, `RefusalKind.NOT_ADMISSIBLE`, writes nothing, and has a `cause`:
+`FROM_NOT_HEAD` (`"from-not-head"`, `detail` `{"subject", "from", "heads"}`, with `heads` the heads' `to` values,
+none for a first record that was given a `from`) or `FROM_MISSING` (`"from-missing"`). The rule is in the append
+check, so it holds for `status_change`, `append` and `append_record`. `status_change` still fills `from` with the
+`to` of the one head when the caller gives none; with a fork there is no one head, so the caller names the `to` of
+any one head, and the new change follows every head, as before. Every append, of any kind, first loads and verifies
+the whole store (one load per append, no cache beyond the reader's own) and raises `StoreError` for an altered,
+unreadable or foreign file before it checks a reference, runs a hook or writes: tampering stops all appends, not
+only those of kinds that read other records.
+
 **The status reader (`port`).** `RecordStatusReader.read_status(subject)` is the `to` of the head, or the
 declared fallback; `read_status_marked` returns `StatusRead(status, "record" | "fallback")`, because the
 `StatePort` method returns a bare string and a fallback must not pass for a recorded status. A fork raises
