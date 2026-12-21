@@ -145,10 +145,15 @@ pairing's export, not this module), and any query by status over those pages (no
 conflict on the page's `status:` line and a person resolves the page by hand, while the records merge and fork. Covered:
 the fork is reported (`fork`, naming both heads, whether or not the page agrees with one of them), and it is
 reported again after the page is resolved until a status change follows both heads; a page that disagrees with
-the one head after the resolution is `unrecorded-status`. Not covered: (1) detecting an unresolved conflict in the
-page (markers in the frontmatter): the base never reads a page, so what the pages port hands over decides what
-is seen; a raw marker string as the `status` is reported as an unrecorded status, a `None` is not judged, and neither
-is named as a conflict. (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
+the one head after the resolution is `unrecorded-status`. Not covered: (1) naming an unresolved conflict in the page (markers in the frontmatter) as a conflict: the base never
+reads a page, so what the pages port hands over decides what is seen, and the base names no conflict. What it does
+with a raw marker string, exactly: (i) a marker handed over as a page's `status` is reported as one `unrecorded-status`
+finding (it is the `to` of no record), and the fix that finding offers, to record that status, is refused when the
+pairing declares a status set; a `None` is not judged. (ii) A marker offered as a record's `to` or `from` is refused,
+with a reason (found, where, required) and nothing written, only when the pairing declares a status set, as SCAT does.
+With no declared set a status is an opaque string and any string is accepted: the base holds no policy, and declaring
+the set is the pairing's. Pinned by `tests/records/test_raw_marker_status.py` (WP5d-U10). SCAT's adapter does name a page
+with markers (`conflict-markers`, below). (2) Two heads with the same `to` (the same status set in both clones) are a fork like any
 other; U1's `same_to` flag is not carried as data in the finding (the `found` text lists the `to` values). (3) Clock
 skew between clones changing how two concurrent renamings resolve (`(at, id)` order; U1 did not measure it).
 
