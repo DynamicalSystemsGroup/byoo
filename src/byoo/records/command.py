@@ -70,11 +70,28 @@ EXIT_REFUSED = 3
 """A typed refusal: the append was not made."""
 EXIT_STORE = 4
 """The store holds something it should not (an altered, unreadable or colliding file), or cannot be made."""
+EXIT_NO_STORE = 5
+"""`check` on a vault that has no store: nothing was initialised there (an empty store is not this)."""
+EXIT_SINCE = 6
+"""`--since` names no usable earlier copy: no such ref, no git repository, or git cannot be run."""
 
 STATUS_CHANGE = "StatusChange"
 _COMPUTED: Mapping[str, frozenset[str]] = {STATUS_CHANGE: frozenset({"after"})}
 """Fields that are not flags because the store computes them (a status change follows the heads)."""
 _NOT_FLAGS = frozenset({"via"})
+
+_METAVARS = {"by": "ACTOR", "at": "TIME"}
+"""How the usage text names the value of a flag whose name is not its field's (`--actor` for `by`)."""
+
+_EXIT_TEXT = f"""exit statuses:
+  {EXIT_OK}  ok: appended, initialised, or `check` found nothing
+  {EXIT_FINDING}  `check` found a problem in the store, a finding, or a record removed or changed since
+  {EXIT_USAGE}  usage error
+  {EXIT_REFUSED}  refused: a typed refusal; nothing was written
+  {EXIT_STORE}  store error: an altered, unreadable or colliding file, or a store that cannot be made
+  {EXIT_NO_STORE}  `check`: no store has been initialised in the vault (`init` makes one)
+  {EXIT_SINCE}  `check --since`: no usable earlier copy (no such ref, no git repository, git cannot run)
+"""
 
 _CAMEL = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
 
@@ -257,6 +274,20 @@ def check_store(
     return CheckResult(exists, count, problems, findings, gone)
 
 
+class SinceError(Refused):
+    """`--since` names no usable earlier copy. Typed by its `cause`: `no-such-ref`, `not-a-git-repository`,
+    `git-unavailable` or `git-failed`. A refusal of its own kind, so the command gives it its own exit status."""
+
+
+_SINCE_REQUIRED = (
+    "a directory holding an earlier copy of the store, or a git ref of the vault's repository"
+)
+NO_SUCH_REF = "no-such-ref"
+NOT_A_REPOSITORY = "not-a-git-repository"
+GIT_UNAVAILABLE = "git-unavailable"
+GIT_FAILED = "git-failed"
+
+
 @contextlib.contextmanager
 def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[Path]:
     path = Path(since)
@@ -264,45 +295,45 @@ def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[P
         yield path
         return
     with tempfile.TemporaryDirectory(prefix="byoo-since-") as scratch:
-        if not _extract_store_at(vault, since, env, Path(scratch)):
-            raise Refused(
-                f"{since!r}",
-                "`--since`",
-                "a directory holding an earlier copy of the store, or a git ref of the vault's repository",
-            )
+        _extract_store_at(vault, since, env, Path(scratch))
         yield Path(scratch)
 
 
-def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path) -> bool:
+def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path) -> None:
+    """Write the `*.ttl` files of the store as committed at `ref` into `into`, or raise `SinceError`."""
     environ = {**os.environ, **env}
 
-    def git(*args: str) -> bytes | None:
+    def refuse(cause: str, why: str) -> SinceError:
+        return SinceError(f"{ref!r}: {why}", "`--since`", _SINCE_REQUIRED, cause=cause)
+
+    def git(*args: str) -> subprocess.CompletedProcess[bytes]:
         try:
-            done = subprocess.run(
-                ["git", "-C", str(vault), *args],
-                env=environ,
-                capture_output=True,
-                check=False,
+            return subprocess.run(
+                ["git", "-C", str(vault), *args], env=environ, capture_output=True, check=False
             )
         except OSError:
-            return None
-        return done.stdout if done.returncode == 0 else None
+            raise refuse(GIT_UNAVAILABLE, "git cannot be run") from None
 
-    if ref.startswith("-"):
-        return False
-    commit = git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
-    if commit is None:
-        return False
-    names = git(
-        "ls-tree", "-r", "--name-only", "-z", commit.decode().strip(), "--", ".byoo/records"
+    if git("rev-parse", "--git-dir").returncode != 0:
+        raise refuse(NOT_A_REPOSITORY, f"the vault {vault} is in no git repository")
+    named = (
+        None
+        if ref.startswith("-")
+        else git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}")
     )
-    for name in (names or b"").decode().split("\0"):
+    if named is None or named.returncode != 0:
+        raise refuse(NO_SUCH_REF, "no such directory, and no commit of that name")
+    commit = named.stdout.decode().strip()
+    listing = git("ls-tree", "-r", "--name-only", "-z", commit, "--", ".byoo/records")
+    if listing.returncode != 0:
+        raise refuse(GIT_FAILED, "the store at that commit could not be listed")
+    for name in listing.stdout.decode().split("\0"):
         if not name.endswith(SUFFIX):
             continue
-        content = git("show", f"{commit.decode().strip()}:./{name}")
-        if content is not None:
-            (into / Path(name).name).write_bytes(content)
-    return True
+        shown = git("show", f"{commit}:./{name}")
+        if shown.returncode != 0:
+            raise refuse(GIT_FAILED, f"{name} could not be read at that commit")
+        (into / Path(name).name).write_bytes(shown.stdout)
 
 
 # ------------------------------------------------------------------------------------ the sources
@@ -381,6 +412,8 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m byoo.records",
         description="Append process records to a vault's store and check the store.",
+        epilog=_EXIT_TEXT,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     sub = parser.add_subparsers(dest="subcommand", required=True)
 
@@ -396,6 +429,7 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
     )
     checker.add_argument(
         "--since",
+        metavar="SOURCE",
         help="an earlier copy of the store (a directory) or a git ref; names records removed or changed",
     )
     for spec in registry:
@@ -403,12 +437,18 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
             sub.add_parser(subcommand_name(spec.name), help=f"append a {spec.name} record")
         )
         for name, field in _kind_fields(spec.name, registry).items():
-            options: dict[str, Any] = {"dest": f"field_{name}", "required": name in spec.required}
+            options: dict[str, Any] = {
+                "dest": f"field_{name}",
+                "required": name in spec.required,
+                "metavar": _METAVARS.get(name, name.upper()),
+            }
             if field.type is FieldType.IDS:
                 options["action"] = "append"
+            text = _help(name)
             if field.choices is not None:
                 options["choices"] = sorted(field.choices)
-            p.add_argument(_flag(name), help=_help(name), **options)
+                text += f" (one of {', '.join(sorted(field.choices))})"
+            p.add_argument(_flag(name), help=text, **options)
     return parser
 
 
@@ -427,7 +467,11 @@ def refusal_line(refused: Refused) -> str:
         [str(refused.kind) if refused.kind else "record"]
         + ([refused.cause] if refused.cause else [])
     )
-    return f"refused [{label}]: found: {refused.found}; where: {refused.where}; required: {refused.required}"
+    return f"refused [{label}]: {_found_where_required(refused)}"
+
+
+def _found_where_required(refused: Refused) -> str:
+    return f"found: {refused.found}; where: {refused.where}; required: {refused.required}"
 
 
 def _fix_line(finding: Finding) -> list[str]:
@@ -438,8 +482,10 @@ def _fix_line(finding: Finding) -> list[str]:
     return lines
 
 
-def _check_lines(result: CheckResult) -> list[str]:
+def _check_lines(result: CheckResult, vault: Path) -> list[str]:
     lines = []
+    if not result.has_store:
+        lines.append(f"no records store has been initialised in {vault}")
     for p in result.problems:
         lines.append(f"{p.kind}: {p.record_id}: {p.detail}".removesuffix(": "))
     if result.problems:
@@ -501,8 +547,10 @@ def main(
                 declaration=decl,
                 env=environ,
             )
-            for line in _check_lines(result):
+            for line in _check_lines(result, vault):
                 print(line, file=out)
+            if not result.has_store:
+                return EXIT_NO_STORE
             return EXIT_OK if result.ok else EXIT_FINDING
         kind = next(n for n in decl.registry.names() if subcommand_name(n) == args.subcommand)
         fields = {
@@ -530,6 +578,9 @@ def main(
         verb = "appended" if done.new else "already held"
         print(f"{verb} {record.kind} {record.id}{who} at {record['at']}", file=out)
         return EXIT_OK
+    except SinceError as refused:
+        print(f"unusable `--since` [{refused.cause}]: {_found_where_required(refused)}", file=err)
+        return EXIT_SINCE
     except Refused as refused:
         print(refusal_line(refused), file=err)
         return EXIT_REFUSED

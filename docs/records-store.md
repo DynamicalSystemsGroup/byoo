@@ -157,6 +157,23 @@ pairing's own wrapper that holds a page port calls `main(..., pages=, initial=)`
 initial=)` to get the whole reconciliation of the section above. Adopting the pages of a vault that already has
 statuses (one baseline status change for each page not at the initial status) is the pairing's, not the base's.
 
+### The interface in brief
+
+- **Exit statuses 0 to 6** (table below): ok, a `check` finding, usage, a refused append, a store error, no store,
+  an unusable `--since`.
+- **Subcommands are derived from the kind registry**: `init`, `check`, and one kebab-case subcommand per kind
+  (`StatusChange` is `status-change`), with one flag per field. A kind a pairing adds has its subcommand with no
+  change to the command. The usage text and `--help` list every subcommand and every exit status.
+- **A sign-off with participations is two or more commands**: `sign-off` prints the record id, and each
+  `participation` takes it as `--signoff` (copy the id from the printed line).
+- **An append is refused before `init`** (exit 3, nothing created): a vault opts in to records by `init`.
+- **`check` without a pages port judges the store's integrity and forks only**, not pages: the command reads no
+  page. A pairing's wrapper supplies the pages.
+- **`check` on a vault with no store says so and exits 5**; on an empty store it prints `ok: 0 records (empty store)`
+  and exits 0.
+- **`check --since <git ref>` outside a git repository, or with a ref that does not exist, is refused with its own
+  status, 6**, a typed message and no other output.
+
 ### Subcommands
 
 The subcommands are derived from the kind registry (`KINDS`, or the registry of the `Declaration` a pairing
@@ -194,7 +211,12 @@ name), then each finding with its fix options (`  fix: <action> <subject> (to <s
 each record of the earlier copy that is `removed` or `changed` (`since: removed: <id>`). With a problem in the
 store its records are not read, so no finding is made until the problem is cleared. `--since` takes a directory
 holding an earlier copy of the store, or a git ref of the vault's repository (`HEAD~1`, a branch, a tag) whose
-committed `.byoo/records/` is that copy; a value that is neither is refused. There is no time form: a record is
+committed `.byoo/records/` is that copy. A value that is neither a directory nor a usable ref is refused with
+exit status 6, one line on standard error and nothing on standard output:
+``unusable `--since` [<cause>]: found: ...; where: `--since`; required: ...``, where `<cause>` is
+`not-a-git-repository` (the vault is in no git repository), `no-such-ref` (it is in one, and no commit has that
+name, or the value begins with a hyphen), `git-unavailable` (git cannot be run) or `git-failed` (a git call failed
+on a ref that exists). Status 6 is distinct from status 3, the refused append. There is no time form: a record is
 found missing by comparison with a copy, not by a clock.
 
 ### Actor and time
@@ -231,26 +253,36 @@ a refusal of a malformed field has no PC-25 kind and prints `record` in its plac
 
 | Code | Meaning |
 |---|---|
-| 0 | done: appended, initialised, or `check` found nothing |
+| 0 | ok: appended, initialised, or `check` found nothing |
 | 1 | `check` found a problem in the store, a finding, or a record removed or changed since the earlier copy |
-| 2 | a usage error: no subcommand, an unknown one, a missing required flag (the code argparse uses) |
+| 2 | a usage error: no subcommand, an unrecognised one, a missing required flag (the status argparse uses) |
 | 3 | refused: a typed refusal (the line above); nothing was written |
-| 4 | a store error: an altered, unreadable or colliding file met while appending, or a store that cannot be made |
+| 4 | a store error: an append meets an altered, unreadable or colliding file, or a store cannot be made |
+| 5 | `check` on a vault with no store: `no records store has been initialised in <vault>`; nothing is created |
+| 6 | `check --since` names no usable earlier copy: no such ref, no git repository, or git cannot be run |
+
+An append stops with status 4 on an altered store when it reads the heads of a history (a status change does). It is
+being widened: a separate unit is to make every kind's append verify the store. `check` finds an altered file
+whatever the kind.
 
 ### The empty store and no store
 
-R-7 has a vault with no store report nothing and say nothing; an empty store is not no store. They are told apart
-by the directory: `init` makes `<vault>/.byoo/records/` and the marker file `.byoo-store` in it. Git does not track
-an empty directory, so the marker is what carries an opted-in vault with no records through a clone. The marker is
-not a record: the store reads only `*.ttl` files, so it lists no records, `verify` finds no problem in it, the
-waiver ledger lists nothing for it, and reconciliation finds nothing. What `check` prints:
+A vault with no store and a vault with an empty store are told apart by the directory: `init` makes
+`<vault>/.byoo/records/` and the marker file `.byoo-store` in it. Git does not track an empty directory, so the
+marker is what carries an opted-in vault with no records through a clone. The marker is not a record: the store
+reads only `*.ttl` files, so it lists no records, `verify` finds no problem in it, the waiver ledger lists nothing
+for it, and reconciliation finds nothing. What `check` prints:
 
 | The vault | `check` prints | Exit |
 |---|---|---|
-| no `.byoo/records/` directory | nothing (and it creates nothing) | 0 |
+| no `.byoo/records/` directory | `no records store has been initialised in <vault>` (and it creates nothing) | 5 |
 | a store with no records (after `init`) | `ok: 0 records (empty store)` | 0 |
 | a store with records and nothing to report | `ok: <n> records` (`ok: 1 record` for one) | 0 |
 
-With `--since` and no store, the comparison is still made: an earlier copy that held records and a vault that now
-has no store reports every record `removed`.
+Mission R-7 has SCAT's own reconciliation check say nothing in a vault with no store (so that a vault that has not
+opted in sees no change); that is the pairing's check. This command is the explicit tool, and the ACE decided that
+it says so and exits with a status of its own (5), so that a script that runs `check` on a vault where `init` was
+forgotten is not told all is well.
 
+With `--since` and no store, the comparison is still made: the no-store line is printed, then an earlier copy that
+held records reports every record `removed`, and the status is 5.

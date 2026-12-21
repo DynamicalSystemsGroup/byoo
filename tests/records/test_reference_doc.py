@@ -138,6 +138,8 @@ def test_the_exit_codes_in_the_doc_are_the_commands():
         cmd.EXIT_USAGE,
         cmd.EXIT_REFUSED,
         cmd.EXIT_STORE,
+        cmd.EXIT_NO_STORE,
+        cmd.EXIT_SINCE,
     }
 
 
@@ -145,4 +147,11 @@ def test_the_doc_states_the_marker_and_what_check_prints_for_an_empty_store_and_
     text = section(DOC.read_text(encoding="utf-8"), "The empty store and no store")
     assert cmd.EMPTY_STORE_MARKER in text
     assert "ok: 0 records (empty store)" in text
-    assert "nothing" in text
+    assert "no records store has been initialised in" in text
+    assert re.search(r"no `\.byoo/records/` directory.*\| 5 \|", text)
+
+
+def test_the_doc_names_every_cause_of_an_unusable_since():
+    text = DOC.read_text(encoding="utf-8")
+    for cause in (cmd.NO_SUCH_REF, cmd.NOT_A_REPOSITORY, cmd.GIT_UNAVAILABLE, cmd.GIT_FAILED):
+        assert f"`{cause}`" in text, cause

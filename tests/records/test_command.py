@@ -172,11 +172,14 @@ def test_the_marker_is_no_record_to_the_store_the_ledger_and_reconciliation(vaul
     assert check(store, {"a": "x"}) == ()
 
 
-def test_check_on_a_vault_with_no_store_says_nothing_and_creates_nothing(run, tmp_path):
+def test_check_on_a_vault_with_no_store_says_so_names_the_vault_exits_five_and_creates_nothing(
+    run, tmp_path
+):
     root = tmp_path / "bare"
     root.mkdir()
     done = run("check", "--vault", str(root))
-    assert (done.code, done.out, done.err) == (0, "", "")
+    assert done.code == cmd.EXIT_NO_STORE == 5
+    assert done.out == f"no records store has been initialised in {root}\n" and done.err == ""
     assert list(root.iterdir()) == []
     assert not cmd.has_store(root)
 
@@ -452,13 +455,22 @@ def test_a_status_outside_the_pairings_status_set_is_refused(run, vault):
 
 
 def test_the_exit_codes_are_pinned():
-    assert (cmd.EXIT_OK, cmd.EXIT_FINDING, cmd.EXIT_USAGE, cmd.EXIT_REFUSED, cmd.EXIT_STORE) == (
-        0,
-        1,
-        2,
-        3,
-        4,
-    )
+    assert (
+        cmd.EXIT_OK,
+        cmd.EXIT_FINDING,
+        cmd.EXIT_USAGE,
+        cmd.EXIT_REFUSED,
+        cmd.EXIT_STORE,
+        cmd.EXIT_NO_STORE,
+        cmd.EXIT_SINCE,
+    ) == (0, 1, 2, 3, 4, 5, 6)
+
+
+def test_the_usage_text_lists_every_exit_status(run):
+    text = run("--help").out
+    for status in range(7):
+        assert re.search(rf"^\s+{status}\s+\S", text, re.MULTILINE), status
+    assert "no store" in text and "--since" in text
 
 
 def test_an_altered_store_stops_an_append_with_a_store_error_not_a_trace(run, vault):
@@ -538,30 +550,84 @@ def test_check_since_names_a_removed_and_a_changed_record(run, vault, tmp_path):
     assert f"since: changed: {kept.stem}" in done.out
 
 
-def test_check_since_with_a_git_ref_reads_the_store_as_it_was_committed(run, vault):
-    env = {
-        **os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
-        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@x",
-    }  # fmt: skip
+GIT_ENV = {
+    **os.environ,
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@x",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@x",
+}
 
-    def git(*args: str) -> None:
-        subprocess.run(["git", *args], cwd=vault, env=env, check=True, capture_output=True)
 
-    git("init", "-q")
+def git_in(vault: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=vault, env=GIT_ENV, check=True, capture_output=True)
+
+
+def test_check_since_a_git_ref_reads_the_store_as_committed_at_that_ref_not_at_head(run, vault):
+    git_in(vault, "init", "-q")
     run("sign-off", "--vault", str(vault), "--over", "a")
-    git("add", "-A")
-    git("commit", "-q", "-m", "one")
+    git_in(vault, "add", "-A")
+    git_in(vault, "commit", "-q", "-m", "one")
+    git_in(vault, "tag", "had-the-record")
     (gone,) = default_directory(vault).glob("*.ttl")
     gone.unlink()
-    done = run("check", "--vault", str(vault), "--since", "HEAD", env=env)
+    git_in(vault, "add", "-A")
+    git_in(vault, "commit", "-q", "-m", "two, with the record removed")
+
+    def check(ref: str) -> Result:
+        return run("check", "--vault", str(vault), "--since", ref, env=GIT_ENV)
+
+    for earlier in ("had-the-record", "HEAD~1"):
+        done = check(earlier)
+        assert done.code == 1 and done.out.count("since:") == 1, earlier
+        assert f"since: removed: {gone.stem}" in done.out
+    assert check("HEAD").out == "ok: 0 records (empty store)\n"  # HEAD has already lost it
+
+
+def test_check_since_a_working_tree_removal_is_seen_against_head(run, vault):
+    git_in(vault, "init", "-q")
+    run("sign-off", "--vault", str(vault), "--over", "a")
+    git_in(vault, "add", "-A")
+    git_in(vault, "commit", "-q", "-m", "one")
+    (gone,) = default_directory(vault).glob("*.ttl")
+    gone.unlink()
+    done = run("check", "--vault", str(vault), "--since", "HEAD", env=GIT_ENV)
     assert done.code == 1 and f"since: removed: {gone.stem}" in done.out
-    assert run("check", "--vault", str(vault), "--since", "HEAD", env=env).out.count("since:") == 1
 
 
-def test_check_since_something_that_is_neither_a_directory_nor_a_ref_is_refused(run, vault):
-    done = run("check", "--vault", str(vault), "--since", "no-such-thing-anywhere")
-    assert done.code == cmd.EXIT_REFUSED
-    assert "--since" in done.err
+def test_a_since_that_begins_with_a_hyphen_is_never_taken_for_a_ref(run, vault):
+    git_in(vault, "init", "-q")
+    done = run("check", "--vault", str(vault), "--since=-x", env=GIT_ENV)
+    assert done.code == cmd.EXIT_SINCE and done.out == ""
+    assert "'-x'" in done.err and "--since" in done.err
+
+
+def test_since_a_git_ref_outside_a_git_repository_is_refused_with_its_own_code_and_no_output(
+    run, vault, tmp_path
+):
+    env = {"GIT_CEILING_DIRECTORIES": str(tmp_path)}
+    done = run("check", "--vault", str(vault), "--since", "HEAD", env=env)
+    assert done.code == cmd.EXIT_SINCE == 6
+    assert done.out == "" and "Traceback" not in done.err
+    assert "[not-a-git-repository]" in done.err and "--since" in done.err
+    assert "found:" in done.err and "required:" in done.err
+
+
+def test_since_a_ref_that_does_not_exist_is_refused_with_its_own_code_and_no_output(run, vault):
+    git_in(vault, "init", "-q")
+    run("sign-off", "--vault", str(vault), "--over", "a")
+    done = run("check", "--vault", str(vault), "--since", "no-such-ref", env=GIT_ENV)
+    assert done.code == cmd.EXIT_SINCE
+    assert done.out == "" and "Traceback" not in done.err
+    assert "[no-such-ref]" in done.err and "'no-such-ref'" in done.err
+
+
+def test_a_ref_in_a_repository_with_no_commit_is_the_same_refusal(run, vault):
+    git_in(vault, "init", "-q")
+    done = run("check", "--vault", str(vault), "--since", "HEAD", env=GIT_ENV)
+    assert done.code == cmd.EXIT_SINCE and done.out == ""
 
 
 # ------------------------------------------------------------------------- the process
@@ -597,7 +663,8 @@ def test_check_since_a_copy_that_held_records_reports_them_removed_when_there_is
     bare = tmp_path / "bare"
     bare.mkdir()
     done = run("check", "--vault", str(bare), "--since", str(earlier))
-    assert done.code == 1 and done.out.count("since: removed: ") == 1
+    assert done.code == cmd.EXIT_NO_STORE and done.out.count("since: removed: ") == 1
+    assert done.out.startswith("no records store has been initialised in ")
     assert list(bare.iterdir()) == []
 
 
@@ -613,3 +680,75 @@ def test_a_status_change_under_the_new_name_of_a_carries_renaming_follows_the_ol
 def test_a_how_outside_the_two_ways_is_a_usage_error(run, vault):
     done = run("renaming", "--vault", str(vault), "--from", "a", "--to", "b", "--how", "melds")
     assert done.code == cmd.EXIT_USAGE and "carries" in done.err and "retires" in done.err
+
+
+# ------------------------------------------------------------------------- --from, initial, usage names
+
+
+@pytest.fixture
+def from_spy(monkeypatch):
+    """What the command hands `RecordStore.status_change` as `from_` (the call still goes through)."""
+    seen: list[object] = []
+    real = RecordStore.status_change
+
+    def spy(self, subject, to, *, from_=None, **rest):
+        seen.append(from_)
+        return real(self, subject, to, from_=from_, **rest)
+
+    monkeypatch.setattr(RecordStore, "status_change", spy)
+    return seen
+
+
+def test_a_status_change_passes_the_from_it_is_given_to_the_store_and_records_it(
+    run, vault, from_spy
+):
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    done = run(
+        "status-change", "--vault", str(vault), "--subject", "a", "--to", "s2", "--from", "s1"
+    )
+    assert done.code == 0, done.err
+    assert from_spy == [None, "s1"]
+    assert store_of(vault).records()[1]["from"] == "s1"
+
+
+def test_a_status_change_with_no_from_passes_none_and_the_store_takes_the_heads_to(
+    run, vault, from_spy
+):
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s1")
+    run("status-change", "--vault", str(vault), "--subject", "a", "--to", "s2")
+    assert from_spy == [None, None]
+    first, second = store_of(vault).records()
+    assert "from" not in first.fields and second["from"] == "s1"
+
+
+def test_check_judges_a_page_with_no_record_against_the_initial_status_through_the_command(
+    run, vault
+):
+    pages = {"fresh": "s9", "right": "s0"}
+    done = run("check", "--vault", str(vault), pages=pages, initial="s0")
+    assert done.code == 1
+    assert "unrecorded-status: fresh:" in done.out and "right" not in done.out
+    assert "fix: restore-page-status fresh (to s0)" in done.out
+    # a per-page initial status (a function of the name) is honoured too
+    by_name = run(
+        "check",
+        "--vault",
+        str(vault),
+        pages=pages,
+        initial=lambda n: "s9" if n == "fresh" else "s0",
+    )
+    assert (by_name.code, by_name.out) == (0, "ok: 0 records (empty store)\n")
+    # with no initial status declared, a page with no record is not judged
+    assert run("check", "--vault", str(vault), pages=pages).code == 0
+    api = cmd.check_store(vault, pages=pages, initial="s0")
+    assert [f.subject for f in api.findings] == ["fresh"]
+
+
+def test_the_usage_text_names_each_flags_value_by_what_it_is_not_by_the_internal_name(run):
+    assert "FIELD" not in run("--help").out
+    done = run("status-change", "--help")
+    assert done.code == 0 and "FIELD" not in done.out
+    for flag in ("--actor ACTOR", "--at TIME", "--subject SUBJECT", "--to TO", "--from FROM"):
+        assert flag in done.out, flag
+    check_usage = run("check", "--help").out
+    assert "--since SOURCE" in check_usage and "--vault VAULT" in check_usage
