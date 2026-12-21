@@ -89,7 +89,8 @@ change under the new name must list; a change that lists none forks with the old
 **A status change under a renamed name (WP5d-F1).** The store reads a subject's history through the `carries`
 renamings, with `reconcile.heads_of` and `reconcile.Names` (no second implementation). `RecordStore.status_change`
 takes the heads of the subject's resolved name, so after `a` to `b` to `c` a change under `c` lists the head of
-`a`'s history in `after`, and its `from` is that head's `to`. The append check accepts an `after` that names a
+`a`'s history in `after`; the caller names `from`, which must be that head's `to` (the store fills nothing in; see
+the `from` paragraph below). The append check accepts an `after` that names a
 change under any earlier name in the chain, and still refuses an `after` that omits a head, or names a record
 that is no status change of the subject. A name a `carries` renaming left (here `a` and `b`) takes no further
 status change: the store refuses it with `Refused` whose `cause` is `SUBJECT_CARRIED_AWAY`
@@ -97,7 +98,8 @@ status change: the store refuses it with `Refused` whose `cause` is `SUBJECT_CAR
 writes nothing. The refusal is typed `RefusalKind.NOT_ADMISSIBLE` (PC-14), since a status change under a name that has been carried away has no subject in the current state, so it is not admissible; `Refused.refusal` is the PC-25 `Refusal` for it. A `retires` renaming changes
 none of this: the retired name keeps its own history and may take status changes under it, and the surviving
 name reads only its own. A fork stays a fork: two changes that follow the same head (two clones) are reported
-until one change follows every head, and `status_change` under the fork's name does that.
+until one change follows every head, and a `status_change` under the fork's name, with `from` naming the `to` of
+one head, does that.
 
 **The `from` of a status change, and the store verified on every append (WP5d-F2).** A status change names the
 status it moves from (`from`) unless it is the subject's first record (the adoption baseline, R-8). `from` is never

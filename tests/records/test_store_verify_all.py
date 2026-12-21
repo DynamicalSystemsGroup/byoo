@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import pytest
 
-from byoo.records import KINDS, FieldType, Record, StoreError
+from byoo.records import KINDS, FieldType, Record, RecordStore, StoreError
 from byoo.records.kinds import AlteredRecord
 
 KIND_NAMES = KINDS.names()
@@ -123,3 +123,41 @@ def test_the_check_comes_before_the_hooks_and_before_an_idempotent_return(make_s
             "SignOff", over="r", **STAMP
         )  # already held, bytes equal: still no quiet return
     assert calls == [], "no hook runs on a store that does not verify"
+
+
+# ---------------------------------------------------------------- one load per append
+
+
+class CountingStore(RecordStore):
+    """Counts the loads: every read of the whole store goes through `records()`."""
+
+    loads = 0
+
+    def records(self):
+        type(self).loads += 1
+        return super().records()
+
+
+@pytest.fixture
+def counting(tmp_path, ticker):
+    CountingStore.loads = 0
+    return CountingStore(tmp_path / "counted", clock=ticker, actor=lambda: "alice")
+
+
+@pytest.mark.parametrize("kind", KIND_NAMES)
+@pytest.mark.parametrize("entry", ENTRY)
+def test_an_append_loads_the_store_exactly_once(counting, kind, entry):
+    """The verify is the one load: the reference checks reuse it, so a second `records()` in the path is a defect."""
+    fields = fields_for(counting, kind)  # prerequisites first, not counted
+    CountingStore.loads = 0
+    ENTRY[entry](counting, kind, fields)
+    assert CountingStore.loads == 1
+
+
+def test_status_change_loads_twice_by_design_the_second_costs_only_file_stats(counting):
+    """`status_change` reads the heads to fill `after` (load one), then appends, which verifies (load two). The
+    second finds every record in the reader's cache, so it stats files and parses none."""
+    counting.status_change("page", "draft")
+    CountingStore.loads = 0
+    counting.status_change("page", "done", from_="draft")
+    assert CountingStore.loads == 2
