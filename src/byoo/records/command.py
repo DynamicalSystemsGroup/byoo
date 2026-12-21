@@ -444,7 +444,7 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
             }
             if field.type is FieldType.IDS:
                 options["action"] = "append"
-            text = _help(name)
+            text = _help(spec.name, name)
             if field.choices is not None:
                 options["choices"] = sorted(field.choices)
                 text += f" (one of {', '.join(sorted(field.choices))})"
@@ -452,7 +452,9 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
     return parser
 
 
-def _help(name: str) -> str:
+def _help(kind: str, name: str) -> str:
+    if kind == STATUS_CHANGE and name == "from":
+        return "the status moved from: required unless this is the subject's first record"
     if name == "by":
         return "who acts (default: the environment, the git configuration, the system user)"
     if name == "at":

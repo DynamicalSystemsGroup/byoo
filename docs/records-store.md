@@ -181,6 +181,9 @@ statuses (one baseline status change for each page not at the initial status) is
 - **Subcommands are derived from the kind registry**: `init`, `check`, and one kebab-case subcommand per kind
   (`StatusChange` is `status-change`), with one flag per field. A kind a pairing adds has its subcommand with no
   change to the command. The usage text and `--help` list every subcommand and every exit status.
+- **`status-change --from` is required except for a subject's first record**: the store refuses a missing `from`
+  (`not-admissible`, `from-missing`) and a `from` that is no head's `to` (`from-not-head`), each exit 3, nothing
+  written. The command never fills it in; for a fork, any one head's `to` is accepted.
 - **A sign-off with participations is two or more commands**: `sign-off` prints the record id, and each
   `participation` takes it as `--signoff` (copy the id from the printed line).
 - **An append is refused before `init`** (exit 3, nothing created): a vault opts in to records by `init`.
@@ -274,13 +277,13 @@ a refusal of a malformed field has no PC-25 kind and prints `record` in its plac
 | 1 | `check` found a problem in the store, a finding, or a record removed or changed since the earlier copy |
 | 2 | a usage error: no subcommand, an unrecognised one, a missing required flag (the status argparse uses) |
 | 3 | refused: a typed refusal (the line above); nothing was written |
-| 4 | a store error: an append meets an altered, unreadable or colliding file, or a store cannot be made |
+| 4 | a store error: an append meets an altered, unreadable or colliding file (every append verifies the store first), or a store cannot be made |
 | 5 | `check` on a vault with no store: `no records store has been initialised in <vault>`; nothing is created |
 | 6 | `check --since` names no usable earlier copy: no such ref, no git repository, or git cannot be run |
 
-An append stops with status 4 on an altered store when it reads the heads of a history (a status change does). It is
-being widened: a separate unit is to make every kind's append verify the store. `check` finds an altered file
-whatever the kind.
+Every append, whatever the kind, verifies the store first (WP5d-F2): an altered, unreadable or colliding file stops
+it with status 4, `store error: ...` on standard error, nothing written. `tests/records/test_command.py` appends each
+kind of the registry to an altered store and to an unaltered one. `check` finds an altered file as well (status 1).
 
 ### The empty store and no store
 
