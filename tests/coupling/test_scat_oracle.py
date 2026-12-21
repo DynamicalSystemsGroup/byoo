@@ -786,3 +786,14 @@ def test_fix_text_a_missing_steps_form_is_refused_at_load(coupling):
     assert len(lines) == len(text.splitlines(keepends=True)) - 1
     with pytest.raises(ValueError, match="steps"):
         coupling.load_wording("".join(lines), coupling.COUPLINGS)
+
+
+def test_fix_text_an_unknown_steps_form_is_refused_at_load(coupling):
+    """A form no check uses is refused as well as a missing one: the file and the checks name the same forms."""
+    text = coupling.COUPLING_FILE.read_text(encoding="utf-8")
+    old = "\n[steps]\n"
+    assert old in text
+    with pytest.raises(ValueError, match=r"\[steps\]: the forms are .*'extra'"):
+        coupling.load_wording(
+            text.replace(old, old + "extra = words no check uses\n"), coupling.COUPLINGS
+        )
