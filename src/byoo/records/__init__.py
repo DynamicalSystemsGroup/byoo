@@ -47,13 +47,14 @@ from byoo.records.reconcile import (
     reconcile_records,
 )
 from byoo.records.serialize import from_turtle, record_id, to_turtle
-from byoo.records.store import Problem, RecordStore, default_directory
+from byoo.records.store import SUBJECT_CARRIED_AWAY, Problem, RecordStore, default_directory
 from byoo.records.view import JoinedGraph, NodeNames, names_of
 
 __all__ = [
     "CARRIES",
     "KINDS",
     "RETIRES",
+    "SUBJECT_CARRIED_AWAY",
     "Actor",
     "AppendHook",
     "Declaration",

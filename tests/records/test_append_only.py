@@ -9,6 +9,7 @@ import pytest
 
 import byoo.records as records_api
 from byoo.records import CARRIES, RecordStore, StoreError
+from byoo.records.reconcile import Names
 
 FORBIDDEN = (
     "update",
@@ -37,6 +38,8 @@ def random_append(store: RecordStore, rng: random.Random) -> None:
     )
     subject = f"r-{rng.randrange(4)}"
     if kind == "StatusChange":
+        # a name a `carries` renaming left takes no status change (WP5d-F1): write under the name that carries it
+        subject = Names(store.records()).resolve(subject)
         store.status_change(subject, rng.choice(["a", "b", "c"]), reason=rng.choice([None, "why"]))
     elif kind == "Waiver":
         store.append(
