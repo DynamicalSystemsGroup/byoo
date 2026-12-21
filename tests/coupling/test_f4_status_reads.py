@@ -278,3 +278,16 @@ def test_merge_and_rename_text_is_unchanged_for_scats_instance(vault, call):
     assert result.ok, str(result)
     assert "1 `done` narrative (they stay `done`): saturday-at-the-lending-desk" in str(result)
     assert "a `done` narrative whose text changes stays `done`: read it again" in str(result)
+
+
+# 7. the skeleton of a new page is born with the process instance's initial status
+
+
+def test_the_new_page_skeleton_carries_the_initial_status_of_the_instance(monkeypatch):
+    from scat_tools.ops.stub import stub_text
+
+    assert stub_text("concern", "A") == '---\ntype: concern\nstatus: stub\ntitle: "A"\n---\n'
+    monkeypatch.setattr(coupling, "INITIAL", coupling.STATUSES.names[1])
+    assert stub_text("concern", "A") == (
+        f'---\ntype: concern\nstatus: {coupling.STATUSES.names[1]}\ntitle: "A"\n---\n'
+    )
