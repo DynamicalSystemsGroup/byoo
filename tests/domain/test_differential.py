@@ -153,6 +153,10 @@ def probe_result(tmp_path_factory):
     SCAT-STATEMENT apart (its query is parsed for each item: about 25 s on the whole corpus, in the `--full` tier)."""
     tmp = tmp_path_factory.mktemp("probes")
     rules = [r for r in RULES if r != "SCAT-STATEMENT"]
+    if (
+        not FULL_TIER
+    ):  # the quick tier checks the eight and the shipped relay (the seeds below are of these)
+        rules = [r for r in rules if r in EIGHT or r == "SCAT-MODE-CONFIG"]
     return replay(tmp, probe_corpus(tmp), only=rules)
 
 
@@ -183,13 +187,18 @@ def test_the_shape_returns_what_the_check_returns(result, rule):
     assert r["oracle"] == r["shape"]
 
 
+CALLS_FOR_THE_DEFECT = (
+    40  # the first calls of the corpus; 300 took 21 s under load (WP5b), 40 are enough to see it
+)
+
+
 def test_a_defect_in_a_shape_is_caught(tmp_path):
     """Seeded defect: a status value left out of the value set. The same corpus (cut to its first calls) must fail."""
     import gzip
 
     with gzip.open(CORPUS, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
-    corpus["calls"] = corpus["calls"][:300]
+    corpus["calls"] = corpus["calls"][:CALLS_FOR_THE_DEFECT]
     small = tmp_path / "small.json.gz"
     with gzip.open(small, "wt", encoding="utf-8") as f:
         json.dump(corpus, f)
@@ -506,6 +515,26 @@ def test_seeded_defect_in_a_loader_fact_is_caught(seeded_facts, probe_result, na
     assert probe_result["rules"][rule].get("mismatch_calls", 0) == 0
     print(f"\n{name} ({FACT_SEED_CLASS[name]}):")
     red(seeded_facts, rule)
+
+
+STATEMENT_TEXT_SEEDS = {  # the text outside an item's links: one side alone must be enough (`||`, not `&&`)
+    "statement-trail-test-dropped": " || STRLEN(?trail) > 0",
+    "statement-lead-test-dropped": "STRLEN(?lead) > 0 || ",
+}
+
+
+@needs_full
+@pytest.mark.parametrize("name", sorted(STATEMENT_TEXT_SEEDS))
+def test_seeded_defect_in_the_statement_text_test_is_caught(tmp_path, probe_statement_result, name):
+    """The probes of text before only, after only and on both sides of an item (WP5e-U5 review): a shape that drops
+    either side's length test finds fewer than SCAT."""
+    old = STATEMENT_TEXT_SEEDS[name]
+    text = SHAPES.read_text()
+    assert old in text
+    broken = tmp_path / "statement-text.shacl"
+    broken.write_text(text.replace(old, ""))
+    assert probe_statement_result["rules"]["SCAT-STATEMENT"].get("mismatch_calls", 0) == 0
+    red(replay(tmp_path, PROBES, broken, only=["SCAT-STATEMENT"]), "SCAT-STATEMENT")
 
 
 @needs_full

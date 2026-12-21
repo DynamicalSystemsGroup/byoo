@@ -175,6 +175,14 @@ probe(
         "affordance/twin.md": H.doc("affordance", "Twin"),
     },
 )
+# SCAT-STATEMENT: text outside the links of an item, on one side only and on both (the shape has an `||` between the
+# two lengths: a probe of each side alone is what tells it from `&&`; WP5e-U5 review)
+for name, item in {
+    "stmt-lead-only": "- words [[staff]] holds [[safe-handling]]",
+    "stmt-trail-only": "- [[staff]] holds [[safe-handling]] and more",
+    "stmt-lead-and-trail": "- words [[staff]] holds [[safe-handling]] and more",
+}.items():
+    probe(name, scat_side.stated("done", *scat_side.GOOD_ITEMS, item))
 # SCAT-MODE-CONFIG (shipped, a relay of the loader's verdict on the attribution key)
 probe("mode-key-missing", {"scat.toml": "[caps]\nstakeholder = 3\n"})
 probe("mode-bad-value", {"scat.toml": "attribution = 'sometimes'\n[caps]\nstakeholder = 3\n"})

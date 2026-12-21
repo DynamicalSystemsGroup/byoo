@@ -28,6 +28,8 @@ TS-1: closed as A (WP5e-decisions): every rule is a pySHACL shape over the graph
 ```
 <!-- counts:end -->
 
+The relay counts above are by the run of WP5e-U2 (the classification of the scratch shapes). After the WP5e-U5 review, SCAT-OLD-SHAPE's variants 2 to 5 are a relay too (L13, `rec:oldShapeRemnant`: the shape may not write the old words), so `rules.shacl` holds four relay shapes: SCAT-MODE-CONFIG, SCAT-FM-PARSE, SCAT-CAP-CONFIG (its invalid-TOML variant) and SCAT-OLD-SHAPE (variants 2 to 5).
+
 ## How a rule is classified
 
 **Plain shape** means a W3C SHACL shape that pySHACL runs as it is (TS-1, alternative A), over a graph of the records of X_D: **S** uses SHACL Core only (`sh:minCount`, `sh:in`, `sh:class`, `sh:nodeKind`, `sh:pattern`, `sh:or`, `sh:not`, `sh:qualifiedMinCount`); **Q** needs `sh:sparql` (SHACL-SPARQL: a join, an aggregate, a path). Neither needs a registered function or a rule form of our own. A rule is **F** when its shapes are plain but only once the loader states raw facts that the stand-in loader does not state (L7 to L12; WP5e-U2 tried the eight by run, `docs/rule-form/classification.md`), **V** when a variant of it is a relay: a plain shape over a parse-verdict fact the loader states (a parser's rejection; parsing YAML or TOML is the loader's work, not a rule's), and **N** when no shape equals the check (none is, by run: SCAT-NARRATIVE-PARTS was classed N by the first run and F once the loader states a page as one narrative tells it, L12). No class needs a rule form of byoo's own (WP5e-decisions, 18:15). Before WP5e-U2 the eight were classed by reading as written form (W), configuration or environment (E) and registered function (R); the run replaced those classes.
