@@ -1,10 +1,10 @@
-"""The bridge mapping: each of the 11 rules that reach assembly only through the bridge (`written-form`,
-`configuration`, `exception`) is either mapped to a kind of DC-10 or DC-11, or kept declared with a proposal.
+"""The declared exceptions, mapped: each of the 11 rules that reach assembly only as a declared exception
+(`written-form`, `configuration`, `exception`) is either mapped to a kind of DC-10 or DC-11, or stands as declared.
 
 `docs/rule-form/bridge-mapping.md` holds the decision table. These tests hold the table, SCAT's declaration
-(`rules.ini`), the closed bridge set, the registry and the contract texts to one another, so that a verdict
+(`rules.ini`), the closed set of declared exceptions, the registry and the contract texts to one another, so that a verdict
 cannot drift from the declaration it is about: a rule that maps is declared under its kind and no exception is
-left for it; a rule that does not map is declared under a bridge kind, with its reason and a proposal; a bridge
+left for it; a rule that does not map is declared under the kind of its exception, with its reason and a proposal (not adopted unless the ACE says so); a bridge
 kind that no rule uses is not kept; and a proposal never changes the closed set of DC-10 here.
 """
 
@@ -24,7 +24,7 @@ TABLE = ROOT / "docs/rule-form/bridge-mapping.md"
 CONTRACT = ROOT / "docs/contracts/domain-contract.md"
 CHECKS_DOC = ROOT / "docs/contracts/assembly-checks.md"
 
-# The 11 rules the bridge of WP5c-U10 was built for (its record: work-packages/WP5c-decisions.md).
+# The 11 rules the declared exceptions of WP5c-U10 were built for (its record: work-packages/WP5c-decisions.md).
 BRIDGED = {
     "written-form": {
         "SCAT-FM-PARSE",
@@ -46,12 +46,13 @@ def rows() -> dict[str, dict[str, str]]:
         m = ROW.match(line)
         if m:
             cells = [c.strip() for c in m.group(2).split("|")]
-            assert len(cells) == 5, line
-            current, candidate, verdict, evidence, proposal = cells
+            assert len(cells) == 6, line
+            current, candidate, covers, verdict, evidence, proposal = cells
             assert m.group(1) not in out, f"two rows for {m.group(1)}"
             out[m.group(1)] = {
                 "current": current.strip("`"),
                 "candidate": candidate,
+                "covers": covers,
                 "verdict": verdict,
                 "evidence": evidence,
                 "proposal": proposal,
@@ -64,7 +65,7 @@ def mapped(r: dict[str, str]) -> bool:
     return r["verdict"] == "maps"
 
 
-def test_the_table_has_one_row_for_each_of_the_11_bridged_rules():
+def test_the_table_has_one_row_for_each_of_the_11_rules_declared_as_exceptions():
     assert set(rows()) == ALL_BRIDGED and len(ALL_BRIDGED) == 11
 
 
@@ -73,8 +74,11 @@ def test_each_row_states_its_evidence_and_agrees_with_the_declaration(rule):
     r = rows()[rule]
     declared = REGISTRY.rules[rule].kind
     assert r["evidence"] and r["candidate"]
+    # the conditions the nearest kind covers, counted from the rule: "n of m"
+    got = re.match(r"(\d+) of (\d+)\b", r["covers"])
+    assert got and int(got.group(1)) <= int(got.group(2)), r["covers"]
     was = next(k for k, ids in BRIDGED.items() if rule in ids)
-    assert r["current"] == was  # the kind the bridge was built with
+    assert r["current"] == was  # the kind the exception was built with
     if mapped(r):
         # the kind is a kind of DC-10 or DC-11, the rule is declared under it, and no exception is left for it
         assert declared == r["candidate"].strip("`")
@@ -82,7 +86,7 @@ def test_each_row_states_its_evidence_and_agrees_with_the_declaration(rule):
         assert declared not in BRIDGE_EXCEPTIONS
         assert r["proposal"] in ("-", "")
     else:
-        # the rule stays declared under its bridge kind, with a proposal that names a way on
+        # the rule stays declared under its exception kind, with a proposal that names a way on
         assert declared == was and declared in BRIDGE_EXCEPTIONS
         assert declared in REGISTRY.exceptions and REGISTRY.exceptions[declared].strip()
         assert re.search(
@@ -155,9 +159,25 @@ def test_the_rr_41_row_and_open_point_1_say_what_was_mapped_and_what_stays_decla
     for text in (rr41, point.group(0)):
         flat = " ".join(text.split())
         assert said in flat and "docs/rule-form/bridge-mapping.md" in flat
-        assert "built in WP5c-U10 as a bridge" in flat
+        assert "declared exceptions" in flat and "built in WP5c-U10" in flat
+        assert "the exceptions stand as declared" in flat
+        assert "bridge" not in flat.replace("bridge-mapping.md", "").lower()
+        assert "removed by WP5e-F1" not in flat
         for rule, r in rows().items():
             if mapped(r):
                 assert (
                     rule in flat
-                )  # a rule that moved out of the bridge is named where the bridge is
+                )  # a rule that moved out of the exceptions is named where they are recorded
+
+
+def test_the_table_carries_the_decision_of_the_ace_and_the_trigger_to_add_a_kind():
+    text = " ".join(TABLE.read_text(encoding="utf-8").split())
+    assert "Decided (ACE, WP5e-decisions" in text and "DC-10 stays unchanged" in text
+    assert "none of the four proposed kinds is added" in text
+    assert (
+        "Trigger to add a kind: a second pairing (ANT, in WP6) declares a rule that the same kind would cover"
+        in text
+    )
+    assert "Noted, not F1's" in text and "SCAT-FM-SHAPE" in text and "open point 1" in text
+    flat = text.replace("`bridge-mapping.md`", "").replace("BRIDGE_EXCEPTIONS", "")
+    assert "bridge" not in flat.lower()
