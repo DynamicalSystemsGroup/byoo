@@ -11,12 +11,11 @@ import shutil
 from pathlib import Path
 
 import pytest
+import scat_tools
 from adoptkit import ACTOR, SAMPLES, page_at, tree
 from scat_tools import records
 from scat_tools.tbox import TBOX
 from scat_tools.vault import read_vault
-
-import scat_tools
 
 RULE = "SCAT-RECORDS"
 
@@ -81,11 +80,7 @@ def test_every_result_is_the_same_with_and_without_a_store(key, sub, tmp_path, t
     assert len(asked) > 20
     others = dict(calls(without))
     assert asked.keys() == others.keys()
-    differing = [
-        k
-        for k in asked
-        if document(asked[k], with_store) != document(others[k], without)
-    ]
+    differing = [k for k in asked if document(asked[k], with_store) != document(others[k], without)]
     assert differing == []
 
 
@@ -96,7 +91,9 @@ def test_the_only_difference_in_the_files_is_the_store(key, sub, tmp_path, ticke
     after, before = tree(with_store), tree(without)
     assert {k for k in after if k not in before} == {k for k in after if k.startswith(".byoo/")}
     assert {k for k in before if k not in after} == set()
-    assert {k for k in before if after[k] != before[k]} == set()  # no page, index or config rewritten
+    assert {
+        k for k in before if after[k] != before[k]
+    } == set()  # no page, index or config rewritten
     written = [k for k in after if k.startswith(".byoo/")]
     # a record per page above the initial status, and the marker
     above = sum(
@@ -125,5 +122,7 @@ def test_where_a_hand_edit_parts_page_and_store_only_the_findings_of_the_rule_di
     for page in read_vault(without).pages:
         x = scat_tools.check(page.path, root=with_store)
         y = scat_tools.check(page.path, root=without)
-        assert [p.to_dict() for p in x.problems if p.rule != RULE] == [p.to_dict() for p in y.problems]
+        assert [p.to_dict() for p in x.problems if p.rule != RULE] == [
+            p.to_dict() for p in y.problems
+        ]
         assert [p for p in x.problems if p.rule == RULE] == ([] if page.name != name else mine)

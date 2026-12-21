@@ -49,7 +49,11 @@ def test_the_rule_is_declared_a_warning_with_no_status_behaviour():
     rule = REGISTRY.rules[RULE] if hasattr(REGISTRY, "rules") else None
     assert SEVERITY[RULE] == "warning"  # a fixed tier, not the marker of a rule graded by status
     assert RULE not in coupling.LADDERED
-    assert rule is not None and (rule.kind, rule.tier, rule.sense) == ("exception", "warning", "soft")
+    assert rule is not None and (rule.kind, rule.tier, rule.sense) == (
+        "exception",
+        "warning",
+        "soft",
+    )
 
 
 # ------------------------------------------------------------------------------------ (a) a status with no record
@@ -73,7 +77,9 @@ def test_the_finding_is_given_at_page_scope_for_that_page_only(examples, ticker)
     name, other = page_at(examples, "done", "concern"), "quick-checkout"
     edit_status(examples, name, "done", "draft")
     assert len(ours(examples, name)) == 1
-    other = next(p.name for p in read_vault(examples).pages if p.name != name and p.type == "concern")
+    other = next(
+        p.name for p in read_vault(examples).pages if p.name != name and p.type == "concern"
+    )
     assert ours(examples, other) == []
 
 
@@ -158,7 +164,9 @@ def test_a_renaming_record_clears_the_orphan_and_the_unrecorded_status(examples,
     orphan = next(p for p in ours(examples) if p.what.startswith("orphan-record"))
     words = command_of(orphan.fix_data.options[0])
     assert words[0] == "renaming" and words[words.index("--from") + 1] == old
-    assert words[words.index("--to") + 1] == "<new-page-name>"  # the new name is the author's to fill
+    assert (
+        words[words.index("--to") + 1] == "<new-page-name>"
+    )  # the new name is the author's to fill
     words[words.index("--to") + 1] = "renamed-by-hand"
     assert records.main([*words, "--actor", ACTOR]) == 0
     assert ours(examples) == []

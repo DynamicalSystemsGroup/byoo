@@ -9,12 +9,11 @@ import json
 import shutil
 
 import pytest
-from adoptkit import SAMPLES, tree
 import scat_tools
+from adoptkit import SAMPLES, tree
 from scat_tools import checks, records
 from scat_tools.checks import ctx
 from scat_tools.vault import read_vault
-
 
 RULE = "SCAT-RECORDS"
 

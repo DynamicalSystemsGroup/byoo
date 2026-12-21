@@ -243,7 +243,9 @@ def check(rows, sev, emitters) -> list[str]:
         elif r["route"] == "shape" and r["cls"] not in PLAIN | WITH_FACTS | RELAYS:
             out.append(f"{i}: route `shape` for a rule classed `{r['cls']}`, which no shape equals")
         if r["cls"] == "U" and r["route"] != "function":
-            out.append(f"{i}: class `U` (not tried as a shape) is a rule that stays on its function")
+            out.append(
+                f"{i}: class `U` (not tried as a shape) is a rule that stays on its function"
+            )
         if not set(r["loader"].replace(" ", "").split(",")) <= LOADER:
             out.append(f"{i}: loader code `{r['loader']}` is not one the document defines")
         if len(r["why"]) < 20 or len(r["tests"]) < 10:
