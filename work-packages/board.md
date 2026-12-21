@@ -56,25 +56,30 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5c-U2 | Python developer | WP5c-U2 | merged | | coupling form, evaluator |
 | WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
-| WP5c-U12 | test engineer | WP5c-U12 | review | fresh reviewer | R-11 independence checks (R-28, R-29) |
+| WP5c-U12 | test engineer | WP5c-U12 | merged |  | R-11 independence checks (R-28, R-29) |
 | WP5d | ACE (PM: PM4 session) | dev | active | U1 to U9 | records store, export, SCAT adoption |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
-| WP5d-U2 | Python developer | WP5d-U2 | merged | | deterministic export; ordinal tests added | deterministic export |
+| WP5d-U2 | Python developer | WP5d-U2 | merged |  | deterministic export; ordinal tests added |
 | WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
 | WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
-| WP5c-U3 | Python developer | WP5c-U3 | active | | derived aggregate |
-| WP5c-U4 | Python developer | WP5c-U4 | active | | SCAT adopts thresholds and ladders |
-| WP5c-U9 | Python developer | WP5c-U9 | review | fresh reviewer; RR-67 and RR-60 aggregation half wait on U3 | check 3, tier half of check 1 |
-| WP5e-U2 | ontology engineer | WP5e-U2 | active | | the eight rules classified by run |
+| WP5c-U3 | Python developer | WP5c-U3 | merged |  | derived aggregate (CC-6); merged-tree --full green, SCAT equals baseline |
+| WP5c-U4 | Python developer | WP5c-U4 | review | fresh reviewer; --full gate | SCAT adopts thresholds and ladders |
+| WP5c-U9 | Python developer | WP5c-U9 | merged | RR-67 and RR-60 aggregation half in U9b | check 3, tier half of check 1 |
+| WP5e-U2 | ontology engineer | WP5e-U2 | active | push-back applied; re-review | the eight rules classified by run |
 | WP5a-U5 | Python developer | WP5a-U5 | merged | | done refusal, roles, permissions |
 | WP5a-U6 | Python developer | WP5a-U6 | merged | | vocabulary script, process assembly, trace test |
 | WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
 | WP5b-U7 | acceptance reviewer | WP5b-U7 | merged | | WP5b-review.md |
 | WP5a-F1 | release engineer | WP5a-F1 | merged | | fresh-checkout fix: root tests run with --all-packages |
 | WP5c-F1 | Python developer | WP5c-F1 | merged | | fix forward: coupling names the vocabulary check flags (dev fast check red) |
-| WP5d-U3 | trade analyst | WP5d-U3 | review | joint-consistency TS-5 section (ACE decided TS-5), fresh reviewer | TS-5 |
+| WP5d-U3 | trade analyst | WP5d-U3 | merged |  | TS-5 decided (L3, W1, I4) |
 | WP3-F2 | technical writer | WP3-F2 | merged | | refusal in glossary.yaml |
 | WP5b-F1 | Python test engineer | WP5b-F1 | merged | | guard word rule on data files |
-| WP5c-U13 | test engineer | WP5c-U13 | review | fresh reviewer; SCAT clause skipped until U4 | R-11 with a coupling (R-30) |
-| WP5d-U4 | Python developer | WP5d-U4 | active | | records core, L3 one file per record, W1 |
+| WP5c-U13 | test engineer | WP5c-U13 | merged | SCAT clause enabled by U4 (runs under BYOO_FULL) | R-11 with a coupling (R-30) |
+| WP5d-U4 | Python developer | WP5d-U4 | review | WP5c-F3 merged first; fresh re-review; --full gate | records core, L3 one file per record, W1; ledger order (at, id) |
+| WP5c-U9b | Python developer | WP5c-U9b | active |  | RR-67 and RR-60 aggregation-half tests |
+| WP5c-F2 | release engineer | WP5c-F2 | merged |  | check.sh --full exports BYOO_FULL=1 |
+| WP5c-F3 | Python test engineer | WP5c-F3 | review | --full gate on merged tree | ledger order is (at, id) in the contract |
+| WP5d-F1 | Python developer | WP5d-F1 | merged |  | spike prototype fixes |
+| WP5e-U6a | Python developer | WP5e-U6a | active |  | real-loader adapter and differential replay |
