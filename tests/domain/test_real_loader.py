@@ -12,7 +12,7 @@ graph, and the shapes over the adapter's graph. Every disagreement is classified
 
     a loader fact missing     the adapter's input differs from the stand-in's, the stand-in's answer is the
                               oracle's: the real loader does not state a fact the shapes need (its id, L1 to
-                              L12, is named from the predicate that differs)
+                              L13, is named from the predicate that differs)
     a defect in a shape       the stand-in and the adapter agree and the oracle does not
     a defect in the stand-in  the adapter agrees with the oracle and the stand-in does not
 
@@ -25,8 +25,16 @@ as small as the evidence allows.
 check context, and the input graph of every vault of the corpus built with `Ctx` replaced by a stub that raises
 on construction (the oracle's findings having been recorded before the stub is installed).
 
-Slow (gated: runs only with BYOO_FULL=1, as `scripts/check.sh --full` sets it): the replay runs the checks, the engine over the stand-in's graphs and the engine over the adapter's graphs
-for every vault of the corpus (about the time of two differentials). It runs in this environment (`--all-packages`).
+Coverage (WP5e-U6b): all 31 rules, over the loader facts L1 to L13, in both tiers. The adapter states L7 to L13
+(`docs/rule-form/loader-facts.md`) from SCAT's loading layer, and the stand-in's graph is `records_with_facts`.
+
+Two tiers. Fast (ungated): a quick subset of the probe corpus (`QUICK`: each variant of the eight broken one at a
+time, and narratives that tell statements), replayed by the same code, with the empty tables, the seeded loader
+facts L7 to L13 and the stub of `Ctx` over the same vaults; no test takes 20 s. Slow (gated: runs only with
+BYOO_FULL=1, as `scripts/check.sh --full` sets it): the whole recorded corpus and the whole probe corpus (the
+recorded corpus is what SCAT's authors thought of, and leaves some of the eight silent; the probes make each fire).
+The replay runs the checks, the engine over the stand-in's graphs and the engine over the adapter's graphs for every
+vault. It runs in this environment (`--all-packages`).
 """
 
 import ast
@@ -54,6 +62,7 @@ from scat_tools.vault import read_vault
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"
 CORPUS = DOMAIN / "data" / "scat_corpus.json.gz"
+PROBES = DOMAIN / "data" / "scat_corpus_probes.json.gz"
 SHAPES = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 SCAT_SRC = ROOT / "packages" / "scat-tools" / "src" / "scat_tools"
 ADAPTER = DOMAIN / "scat_vault_adapter.py"
@@ -67,7 +76,7 @@ UNCLASSIFIED = "unclassified"
 
 # The expected mismatches of findings: (class, rule id, fact id) -> why. Empty: over the whole corpus the
 # adapter's input gives the shapes the same findings as the stand-in's, and both equal the oracle's. A row is
-# added only for evidence, with the fact the real loader does not state (L1 to L12 of the rule classification).
+# added only for evidence, with the fact the real loader does not state (L1 to L13 of `loader-facts.md`).
 EXPECTED_MISMATCHES: dict[tuple[str, str, str], str] = {}
 
 # The expected differences of input (a triple one graph has and the other does not), whatever they do to the
@@ -218,12 +227,49 @@ def test_no_oracle_input_static_scan_of_the_adapter_and_the_input_builders():
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
     }
     assert "read_vault" in called, "the adapter does not call read_vault"
-    named = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | {
-        n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)
-    }
-    assert not named & READS_FILES, f"the adapter reaches files itself: {named & READS_FILES}"
+    assert not file_reads(ADAPTER.read_text()), (
+        f"the adapter reaches files outside `{FILE_READER}`: {file_reads(ADAPTER.read_text())}"
+    )
     builders = functions_source(THIS, INPUT_BUILDERS)
     assert violations(builders) == [], "an input builder uses the oracle"
+
+
+# What no reader of SCAT states is the vault's own files: the entries of its folder (L8) and the text of `scat.toml`
+# (L9, L13). The adapter reads them in ONE function, which takes the vault's root and nothing else, and no other
+# function of the adapter touches a file. (WP5e-U6b; `circularity.md` says why: `read_vault` keeps the markdown pages
+# and an interpretation of `scat.toml`, and drops the rest of what the loader facts are about.)
+FILE_READER = "vault_files"
+
+
+def file_reads(source: str, allowed=(FILE_READER,)) -> set[str]:
+    """The names of a source that read files, outside the functions `allowed`."""
+    tree = ast.parse(source)
+    named = set()
+    for top in tree.body:
+        if isinstance(top, ast.FunctionDef) and top.name in allowed:
+            continue
+        named |= {n.id for n in ast.walk(top) if isinstance(n, ast.Name)}
+        named |= {n.attr for n in ast.walk(top) if isinstance(n, ast.Attribute)}
+    return named & READS_FILES
+
+
+def test_no_oracle_input_the_scan_of_file_reads_finds_what_it_is_to_find():
+    assert file_reads("def f(root):\n    return root.read_text()") == {"read_text"}
+    assert file_reads("def f(root):\n    return sorted(root.rglob('*'))") == {"rglob"}
+    assert file_reads("X = open('f')") == {"open"}
+    assert file_reads(f"def {FILE_READER}(root):\n    return root.read_bytes()") == set()
+    assert file_reads(
+        f"def {FILE_READER}(root):\n    return root.read_bytes()\ndef g(r):\n    return r.iterdir()"
+    ) == {"iterdir"}
+
+
+def test_no_oracle_input_the_adapter_reads_files_in_one_function_of_the_root_only():
+    tree = ast.parse(ADAPTER.read_text())
+    (reader,) = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == FILE_READER]
+    assert [a.arg for a in reader.args.args] == ["root"], (
+        "the reader sees the vault's root, not its pages"
+    )
+    assert violations(ast.unparse(reader)) == [], "the reader uses the oracle"
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -286,25 +332,24 @@ def record_oracle(prep: Prepared, ruled) -> list[list[tuple]]:
 
 
 def standin_graphs(prep: Prepared) -> dict:
-    """The stand-in's input graphs (it calls SCAT's check context; `circularity.md` lists where)."""
+    """The stand-in's input graphs, L1 to L13 (it calls SCAT's check context; `circularity.md` lists where)."""
     out = {}
     for gkey, ns in prep.ns.items():
         vault = prep.vaults[gkey[0]]
         as_done = next((p for p in vault.pages if p.path == gkey[1]), None) if gkey[1] else None
-        out[gkey] = scat_records.records(vault, as_done, ns)
+        out[gkey] = scat_records.records_with_facts(vault, as_done, ns)
     return out
 
 
-# The eight of WP5e-U5 are shapes over the loader facts L7 to L12, which neither graph of this replay states yet (the
-# stand-in's `records` is L1 to L6; the adapter states L1 to L6): this replay is of the 23, as it was before them.
-# The adapter stating L7 to L12 and joining the eight is the loader-facts follow-up of U6.
-THE_23 = sorted(
-    {
+def all_rules() -> set[str]:
+    """Every rule the shapes file states: the 31 (the 23 of WP5b and the eight of WP5e-U5). Nothing is left out of the replay."""
+    return {
         str(o)
         for o in Graph().parse(SHAPES, format="turtle").objects(None, differential.CONFORM.rule)
     }
-    - differential.EIGHT
-)
+
+
+RULES = sorted(all_rules())
 
 
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
@@ -319,7 +364,7 @@ def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
             chunks[i % workers].append(texts[ns])
         for chunk in chunks:
             if chunk:
-                jobs.append((str(SHAPES), THE_23, chunk))
+                jobs.append((str(SHAPES), None, chunk))  # no restriction: the 31
                 labels.append(side)
     with multiprocessing.get_context("fork").Pool(workers) as pool:
         parts = pool.map(differential._conform_chunk, jobs)
@@ -330,7 +375,7 @@ def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
     return keyed
 
 
-# the facts of `docs/domain-rules.md` (L1 to L6) a triple belongs to, by the part of the records it states
+# the facts of `docs/rule-form/loader-facts.md` (L1 to L13) a triple belongs to, by the part of the records it states
 L3_TYPES = {"Row", "WellFormedRow", "Cell", "TypeCell", "EndCell", "AccountLink"}
 L3_PREDICATES = {"tableRow", "statementName", "tellsNode", "tells", "accountLink"}
 L5_TYPES = {"Page", "BodyLink", "AmbiguousName", "Vault"}
@@ -340,15 +385,68 @@ L5_PREDICATES |= {
     "column",
     "inPage",
 }  # of a link; of a row or a cell they are L3 (by the subject)
+# L7 to L13: by the predicate or class they state, and (the nodes the facts make) by the subject
+FACT_PREDICATES = {
+    "L7": {"frontmatterErrorLine"},
+    "L8": {"hasEntry"},
+    "L9": {"configParse", "configKey", "capsKind", "capEntry", "layer", "value"},
+    "L10": {
+        "tableHeaderLine",
+        "tableHeaderColumn",
+        "headerCell",
+        "separatorCell",
+        "cellCount",
+        "closed",
+        "at",
+    },
+    "L11": {
+        "linkCount",
+        "leadText",
+        "trailText",
+        "linkOf",
+        "pos",
+        "hopOf",
+        "fromLink",
+        "toLink",
+        "word",
+    },
+    "L12": {"inNarrative", "inStatement", "hopFrom", "hopTo", "occurrenceIn", "occurrenceOf"},
+    "L13": {"oldShapeRemnant"},
+}
+FACT_CLASSES = {
+    "L10": {"HeaderCell", "SeparatorCell"},
+    "L11": {"StatementItem", "ItemLink", "Hop"},
+    "L12": {"Statement", "ToldHop", "Occurrence"},
+}
+FACT_SUBJECTS = {  # the kind of node (`urn:scat:<ns><kind>:`) each fact makes
+    "cap": "L9",
+    "hcell": "L10",
+    "scell": "L10",
+    "stmt": "L11",
+    "slink": "L11",
+    "shop": "L11",
+    "stat": "L12",
+    "thop": "L12",
+}
 
 
 def fact_of(triple) -> str:
-    """The loader fact a differing triple belongs to: L1 to L6 of `docs/domain-rules.md`; `unmapped:<p>` when no
-    fact says it (and then no expected table can list it, which is the point)."""
+    """The loader fact a differing triple belongs to: L1 to L13 of `loader-facts.md`; `unmapped:<p>` when no fact
+    says it (and then no expected table can list it, which is the point)."""
     s, p, o = triple
     name = str(p).rsplit("#", 1)[-1]
     kind = (re.match(r"urn:scat:(?:g\d+:)?([a-z]+):", str(s)) or [None, ""])[1]
     kind_o = str(o).rsplit("#", 1)[-1]
+    if str(s).startswith("urn:occ:"):
+        return "L12"
+    if kind in FACT_SUBJECTS:
+        return FACT_SUBJECTS[kind]
+    for fact, names in FACT_PREDICATES.items():
+        if name in names:
+            return fact
+    for fact, classes in FACT_CLASSES.items():
+        if p == RDF.type and kind_o in classes:
+            return fact
     if p == SKOS.broader:
         return "L6"
     if isinstance(o, Literal) and o.datatype in (REC.Empty, REC.Structured):
@@ -418,8 +516,8 @@ def compare(prep, oracle, standin, adapter, keyed, ruled) -> Replay:
             sides[side] = [
                 k
                 for k in keyed[side][prep.ns[gkey]]
-                if (k[0] in differential.VAULT_RULES and whole_run)
-                or (k[0] not in differential.VAULT_RULES and k[1] in checked)
+                if (differential.vault_level(k) and whole_run)
+                or (not differential.vault_level(k) and k[1] in checked)
             ]
         for rule in {k[0] for k in (*found, *sides["standin"], *sides["adapter"])} | ruled:
             o = {k for k in found if k[0] == rule}
@@ -438,10 +536,7 @@ def compare(prep, oracle, standin, adapter, keyed, ruled) -> Replay:
 def replay(corpus: dict, calls, tmp: Path, build=scat_vault_adapter.load) -> Replay:
     """The whole replay over `calls` of the corpus, the adapter's builder being `build`."""
     started = time.time()
-    shapes = Graph().parse(SHAPES, format="turtle")
-    ruled = {
-        str(o) for o in shapes.objects(None, differential.CONFORM.rule)
-    } - differential.EIGHT  # the 23 (see THE_23)
+    ruled = set(RULES)
     prep = materialise(calls, corpus["blobs"], tmp)
     oracle = record_oracle(prep, ruled)  # first: the check functions, before anything else
     standin = standin_graphs(prep)
@@ -483,26 +578,72 @@ def unlisted(result: Replay) -> tuple[set, set]:
     )
 
 
+# The probe vaults of the fast tier: the control; a cap file that is missing, not TOML, not a table, and with a cap
+# that is not an integer; front matter that does not parse and one that has the wrong shape; a header with an extra cell;
+# a row of too many cells; a vault with every kind of old-shape remnant and one with a bad mode; narratives that tell
+# statements (one with a lead and a trail, one with a verb that is no edge type), and a chain that another narrative
+# completes (two parts in the narrative that tells it). Each of the eight fires, and each of L7 to L13 is stated.
+QUICK = [
+    "control",
+    "cap-1",
+    "cap-2",
+    "cap-3",
+    "cap-4",
+    "fm-parse",
+    "fm-shape-2",
+    "header-extra-cell@done",
+    "row-extra@done",
+    "old-all",
+    "mode-bad-value",
+    "stmt-lead-and-trail",
+    "stmt-bad-verb@done",
+    "hops-chain-5-gap-told-elsewhere",
+]
+
+
+def read_corpus(path: Path) -> dict:
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
 @pytest.fixture(scope="module")
 def corpus():
-    with gzip.open(CORPUS, "rt", encoding="utf-8") as f:
-        return json.load(f)
+    """The whole recorded corpus and the whole probe corpus, one list of calls (the blobs are keyed by their hash)."""
+    recorded_calls, probes = read_corpus(CORPUS), read_corpus(PROBES)
+    return {
+        "blobs": {**recorded_calls["blobs"], **probes["blobs"]},
+        "calls": [*recorded_calls["calls"], *probes["calls"]],
+    }
+
+
+@pytest.fixture(scope="module")
+def quick():
+    """The probe vaults of `QUICK`: a corpus of its own."""
+    probes = read_corpus(PROBES)
+    calls = [c for c in probes["calls"] if c.get("probe") in QUICK]
+    assert sorted(c["probe"] for c in calls) == sorted(QUICK), set(QUICK) - {
+        c["probe"] for c in calls
+    }
+    return {"blobs": probes["blobs"], "calls": calls}
 
 
 @pytest.fixture(scope="module")
 def recorded(corpus, tmp_path_factory):
     """The vaults of the corpus, and the oracle's findings for it, recorded before any test installs a stub."""
-    shapes = Graph().parse(SHAPES, format="turtle")
-    ruled = {
-        str(o) for o in shapes.objects(None, differential.CONFORM.rule)
-    } - differential.EIGHT  # the 23 (see THE_23)
     prep = materialise(corpus["calls"], corpus["blobs"], tmp_path_factory.mktemp("real-loader"))
-    return prep, record_oracle(prep, ruled), ruled
+    return prep, record_oracle(prep, set(RULES)), set(RULES)
 
 
 @pytest.fixture(scope="module")
 def result(corpus, tmp_path_factory):
     out = replay(corpus, corpus["calls"], tmp_path_factory.mktemp("replay"))
+    print("\n" + table(out))
+    return out
+
+
+@pytest.fixture(scope="module")
+def quick_result(quick, tmp_path_factory):
+    out = replay(quick, quick["calls"], tmp_path_factory.mktemp("quick-replay"))
     print("\n" + table(out))
     return out
 
@@ -519,7 +660,8 @@ def test_every_mismatch_is_classified_and_listed(result):
 
 @slow
 def test_the_replay_proves_something(result):
-    """A rule that never fires in the corpus proves nothing (as in WP5b R-7)."""
+    """A rule that never fires in the corpus proves nothing (as in WP5b R-7). All 31 rules are in the replay."""
+    assert set(result.totals) == set(RULES) and len(RULES) == 31
     for rule, c in result.totals.items():
         assert c["oracle"] > 0, f"{rule} never fires in the corpus"
         assert c["standin"] > 0 and c["adapter"] > 0, rule
@@ -531,6 +673,74 @@ def test_the_adapter_answers_the_oracle_where_the_standin_does(result):
     for rule, c in result.totals.items():
         if not any(k[1] == rule for k in result.mismatches):
             assert c["oracle"] == c["standin"] == c["adapter"], rule
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The fast tier: the same replay over the quick probes, every rule of the 31 in it
+# ---------------------------------------------------------------------------------------------------------
+
+
+def test_quick_the_replay_covers_all_31_rules_and_the_tables_are_empty(quick_result):
+    """No assertion of the slow tier is weakened: the same tables, empty, over a small part of the same corpus."""
+    out = quick_result
+    assert len(RULES) == 31 and set(out.totals) == set(RULES), "a rule is left out of the replay"
+    assert not EXPECTED_MISMATCHES and not EXPECTED_INPUT_DIFFERENCES
+    new, stale = unlisted(out)
+    assert not new and not stale, table(out)
+    assert not out.mismatches and not out.input_differences, table(out)
+    assert out.graphs_differing == 0, table(out)
+
+
+def test_quick_the_three_sides_are_equal_for_every_rule_and_the_eight_fire(quick_result):
+    for rule, c in quick_result.totals.items():
+        assert c["oracle"] == c["standin"] == c["adapter"], (rule, dict(c))
+    for rule in differential.EIGHT | {"SCAT-MODE-CONFIG"}:
+        c = quick_result.totals[rule]
+        assert c["oracle"] > 0 and c["standin"] > 0 and c["adapter"] > 0, f"{rule} never fires"
+
+
+# the facts L7 to L13 the real loader states, and the predicate of each that the seeded loader drops
+SEEDED_FACTS = {
+    "L7": [REC.frontmatterErrorLine],
+    "L8": [REC.hasEntry],
+    "L9": [REC.configParse, REC.capsKind, REC.capEntry],
+    "L10": [REC.cellCount, REC.headerCell],
+    "L11": [REC.leadText],
+    "L12": [REC.hopFrom],
+    "L13": [REC.oldShapeRemnant],
+}
+# the rule each fact is the input of, in the order of the facts
+SEEDED_RULES = {
+    "L7": "SCAT-FM-PARSE",
+    "L8": "SCAT-CAP-CONFIG",
+    "L9": "SCAT-CAP-CONFIG",
+    "L10": "SCAT-TABLE-ROW",
+    "L11": "SCAT-STATEMENT",
+    "L12": "SCAT-NARRATIVE-PARTS",
+    "L13": "SCAT-OLD-SHAPE",
+}
+
+
+def test_quick_a_fact_l7_to_l13_missing_from_the_real_loader_is_classified_and_not_passed(
+    quick, tmp_path
+):
+    """Seeded: an adapter that drops one fact of each of L7 to L13. The mismatches are classified as a loader fact
+    missing, name each fact, and the empty table refuses them."""
+    drops = [pred for preds in SEEDED_FACTS.values() for pred in preds]
+
+    def without_facts(root, as_done, ns):
+        g = scat_vault_adapter.load(root, as_done, ns)
+        for pred in drops:
+            g.remove((None, pred, None))
+        return g
+
+    out = replay(quick, quick["calls"], tmp_path, build=without_facts)
+    assert {c for c, _, _ in out.mismatches} == {LOADER_FACT}, table(out)
+    named = {f for _, _, facts in out.mismatches for f in facts.split("+")}
+    assert named == set(SEEDED_FACTS), table(out)
+    assert {r for _, r, _ in out.mismatches} >= set(SEEDED_RULES.values()), table(out)
+    new, _ = unlisted(out)
+    assert new, "the table accepted a mismatch it does not list"
 
 
 def test_the_classifier_names_each_class():
@@ -599,6 +809,21 @@ def test_no_oracle_input_the_graph_is_built_without_the_check_context(recorded, 
     assert all(len(g) > 0 for g in graphs.values())
     # the findings recorded before are untouched by it
     assert sum(len(f) for f in oracle) > 0
+
+
+def test_quick_no_oracle_input_the_quick_probes_are_built_without_the_check_context(
+    quick, tmp_path, monkeypatch
+):
+    """The fast tier's version of the stub test: the adapter's graphs, L1 to L13, of the quick probe vaults, with
+    `Ctx` unable to exist."""
+    prep = materialise(quick["calls"], quick["blobs"], tmp_path)
+    monkeypatch.setattr(Ctx, "__init__", refuse)
+    graphs = adapter_graphs(prep, scat_vault_adapter.load)
+    assert len(graphs) == len(prep.ns) >= len(QUICK)
+    assert all(len(g) > 0 for g in graphs.values())
+    assert any(len(list(g.subjects(RDF.type, REC.Occurrence))) for g in graphs.values()), (
+        "the facts of L12 are built"
+    )
 
 
 def test_no_oracle_input_the_stub_leaves_the_check_context_whole(tmp_path):

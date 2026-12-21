@@ -11,7 +11,7 @@ and the line and column the problem names. Only the rules the shapes file states
 once for a vault (and for each page judged as done), and a call keeps the findings of the pages it checked.
 
 WP5e-U5 adds: the eight rules of `docs/rule-form/classification.md` (they are compared whether or not the shapes
-file states them yet, so a missing shape shows as a difference), the loader facts L7 to L12 in the graph
+file states them yet, so a missing shape shows as a difference), the loader facts L7 to L13 in the graph
 (`scat_records.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
 (`repeat`) and as many times as the shapes report it, and the report lists, for every rule, the calls where the two
 counts differ. Options:
