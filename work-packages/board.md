@@ -64,9 +64,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5e | ACE (PM: PM4 session) | dev | active | U3 to U8 | declared rule form, real-loader differential |
 | WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
 | WP5c-U3 | Python developer | WP5c-U3 | merged |  | derived aggregate (CC-6); merged-tree --full green, SCAT equals baseline |
-| WP5c-U4 | Python developer | WP5c-U4 | review | fresh reviewer; --full gate | SCAT adopts thresholds and ladders |
+| WP5c-U4 | Python developer | WP5c-U4 | merged |  | SCAT adopts thresholds and ladders; review PASS, narrow re-review PASS, --full green (5747/26/5773, +1 guard case for coupling.py) |
 | WP5c-U9 | Python developer | WP5c-U9 | merged | RR-67 and RR-60 aggregation half in U9b | check 3, tier half of check 1 |
-| WP5e-U2 | ontology engineer | WP5e-U2 | active | push-back applied; re-review | the eight rules classified by run |
+| WP5e-U2 | ontology engineer | WP5e-U2 | merged |  | the eight rules classified by run; 23/5/3, no form |
 | WP5a-U5 | Python developer | WP5a-U5 | merged | | done refusal, roles, permissions |
 | WP5a-U6 | Python developer | WP5a-U6 | merged | | vocabulary script, process assembly, trace test |
 | WP5a-U7 | Python developer / writer | WP5a-U7 | merged | | cleanup, glossary block, WP5a-review.md |
@@ -77,8 +77,11 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP3-F2 | technical writer | WP3-F2 | merged | | refusal in glossary.yaml |
 | WP5b-F1 | Python test engineer | WP5b-F1 | merged | | guard word rule on data files |
 | WP5c-U13 | test engineer | WP5c-U13 | merged | SCAT clause enabled by U4 (runs under BYOO_FULL) | R-11 with a coupling (R-30) |
-| WP5d-U4 | Python developer | WP5d-U4 | review | WP5c-F3 merged first; fresh re-review; --full gate | records core, L3 one file per record, W1; ledger order (at, id) |
-| WP5c-U9b | Python developer | WP5c-U9b | active |  | RR-67 and RR-60 aggregation-half tests |
+| WP5d-U4 | Python developer | WP5d-U4 | merged |  | records core, L3, W1, ledger order (at, id); two reviews, --full green |
+| WP5c-U9b | Python developer | WP5c-U9b | merged |  | RR-67/RR-60 aggregation-half tests, BI-76; second commit checked by the PM (reviewer saw the content), ACE OK |
 | WP5c-F2 | release engineer | WP5c-F2 | merged |  | check.sh --full exports BYOO_FULL=1 |
-| WP5c-F3 | Python test engineer | WP5c-F3 | review | --full gate on merged tree | ledger order is (at, id) in the contract |
-| WP5e-U6a | Python developer | WP5e-U6a | active |  | real-loader adapter and differential replay |
+| WP5c-F3 | Python test engineer | WP5c-F3 | merged |  | ledger order is (at, id) in the contract; fresh review PASS, --full green |
+| WP5e-U6a | Python developer | WP5e-U6a | merged |  | real-loader adapter and differential (gated with BYOO_FULL) |
+| WP5c-U5 | Python developer | WP5c-U5 | active | U4 merged | SCAT adopts the hypothetical status (as_done) |
+| WP5d-U5 | Python developer | WP5d-U5 | active | U4 merged | reconciliation, port, combined read; L3 trigger measurement |
+| WP5e-U5 | Python developer | WP5e-U5 | active | U2 merged | loader facts L7-L12, the eight shapes, 5/8/20-hop and branching chains |
