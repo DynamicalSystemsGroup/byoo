@@ -116,4 +116,4 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
 | WP5f-C3 | technical writer | WP5f-C3 | review | merges with U3 | STATE_CHANGED under PC-31 (ACE) |
 | WP5f-U7 | test engineer | WP5f-U7 | review | fresh review running; to be amended after U8 (drop dataclasses.replace) | SCAT merge/rename equality test (15 cases + 4 mutants), WP5f-review.md, glossary block |
-| WP5f-U8 | ontology engineer | WP5f-U8 | active | | SCAT instance: written record types for merge and rename; test that the unreplaced instance trials both (ACE) |
+| WP5f-U8 | ontology engineer | WP5f-U8 | review | fresh review running | SCAT instance: written record types for all twelve writing actions; 64-case test incl. merge/rename trials through the step (ACE, widened) |
