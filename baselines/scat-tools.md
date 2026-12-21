@@ -1,6 +1,6 @@
-Passed: 5750
+Passed: 5751
 Skipped: 26
-Total: 5776
+Total: 5777
 Environment-skips: 7
 Failed: 0
 
@@ -168,6 +168,11 @@ WP5c-U10 adds one file under `packages/scat-tools/src/scat_tools/`: `pairing.py`
 
 WP5d-U7 adds one file of a suffix the guard scans under `packages/scat-tools/src/scat_tools/`: `records.py` (SCAT's adapter to the records base). `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains one passing case, `tests/test_stakeholder_guard.py[src/scat_tools/records.py]` (5774 collected before the file, on dev with WP5c-U10's `pairing.py`, 5775 after; the guard also scans the file for the old words, and passes). `Passed:` goes from 5748 to 5749 and `Total:` from 5774 to 5775 (5749 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost, changed or turned into a skip; no SCAT test was edited (the new tests are at the repository root, `tests/scat_records/`). This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12).
 
-## Mon 21 Dec 2026, WP5d-U8: +1 guard case for a new file
+## Mon 21 Dec 2026, WP5d-U8: +2 cases, a guard case for a new file and the seeded-defect test of the new rule
 
-WP5d-U8 adds one file of a suffix the guard scans under `packages/scat-tools/src/scat_tools/`: `checks/records.py` (SCAT's reconciliation check, the rule `SCAT-RECORDS`; the section it adds to `checks/rules.ini` has the suffix `.ini`, which the guard does not scan, and adds none). `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains one passing case, `tests/test_stakeholder_guard.py[src/scat_tools/checks/records.py]` (5775 collected on dev, 5776 after; the guard also scans the file for the old words, and passes). `Passed:` goes from 5749 to 5750 and `Total:` from 5775 to 5776 (5750 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost, changed or turned into a skip; no SCAT test was edited (the new tests are at the repository root, `tests/scat_records/`). This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12).
+WP5d-U8 adds two cases to the SCAT suite.
+
+1. One file of a suffix the guard scans under `packages/scat-tools/src/scat_tools/`: `checks/records.py` (SCAT's reconciliation check, the rule `SCAT-RECORDS`; the section it adds to `checks/rules.ini` has the suffix `.ini`, which the guard does not scan, and adds none). `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains one passing case, `tests/test_stakeholder_guard.py[src/scat_tools/checks/records.py]` (5775 collected on dev, 5776 with the file; the guard also scans the file for the old words, and passes). This is the ACE's rule in `work-packages/WP5a-decisions.md` (Sun 20 Dec 2026, 14:12).
+2. One test, `tests/checks/test_records_rule.py::test__scat_records__a_hand_edit_of_status_is_one_warning_and_a_vault_with_no_store_none`: `tests/checks/test_coverage.py::test__every_rule_has_a_seeded_test` requires a `test__scat_records__...` test for each rule of the catalogue, and the catalogue now lists `SCAT-RECORDS`. The ACE approved this count change (WP5d-U8, Mon 21 Dec 2026).
+
+`Passed:` goes from 5749 to 5751 and `Total:` from 5775 to 5777 (5751 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. No existing test was lost or turned into a skip. Four existing tests changed, each only in a rule count or id list (31 to 32): `tests/domain/test_registry.py`, `tests/assembly/test_scat_pairing.py`, `packages/scat-tools/tests/checks/test_coverage.py` and `test_scopes.py`; the new tests of the check are at the repository root, `tests/scat_records/`.
