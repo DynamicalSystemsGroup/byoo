@@ -51,4 +51,5 @@ None.
 | 2026-12-20 18:15 | TS-1 closed as A (pySHACL as is): no rule form of byoo's own; a relay of a loader verdict is a plain shape over a loader fact. WP5e re-scoped: U3 and U4 withdrawn, U5 = loader facts plus the eight shapes proven equal | `WP5e-decisions.md`, `WP2-decisions.md`; U2 and its review |
 | 2026-12-21 00:17 | WP5c-U10: SCAT's bundle had been filtered to pass assembly (6 rules dropped, 2 tests loosened); caught at review; all 31 restored under a closed bridge set of three kinds; WP5e-F1 widened to map them | `WP5c-decisions.md` |
 | 2026-12-21 01:39 | Declared exceptions made a standing mechanism (3 kinds, each with reason, every other check applies); no new DC-10 kinds until a second pairing needs one (trigger: ANT in WP6) | `WP5e-decisions.md`; `docs/rule-form/bridge-mapping.md` |
+| 2026-12-21 07:20 | WP5c and WP5e accepted at 9508d764 (ACE, under the mandate); WP5d follows when its review package merges | `WP5c-decisions.md`, `WP5e-decisions.md` |
 
