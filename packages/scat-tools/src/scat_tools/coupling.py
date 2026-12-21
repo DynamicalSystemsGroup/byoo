@@ -152,7 +152,9 @@ def tier_judged(
     only (PC-19, CC-5); with none this is `tier_at`."""
     if as_if is None:
         return tier_at(constraint, status)
-    graded = evaluate_as_if(EVALUATOR, [Finding(constraint, record)], lambda _record: status, *as_if)
+    graded = evaluate_as_if(
+        EVALUATOR, [Finding(constraint, record)], lambda _record: status, *as_if
+    )
     return graded[0].tier if graded else None
 
 

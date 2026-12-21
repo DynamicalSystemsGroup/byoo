@@ -53,7 +53,8 @@ class Ctx:
             None if as_done is None else (as_done.path, coupling.TOP)
         )
         if self.hypothetical is not None:
-            coupling.EVALUATOR.evaluate((), None, as_if=self.hypothetical)  # the base admits the status
+            # the base admits the status
+            coupling.EVALUATOR.evaluate((), None, as_if=self.hypothetical)
         self.whole = False  # True when the whole vault is being checked
         self.focus: Page | None = None  # the page a page or neighborhood check is of
         self._lines: dict[str, list[str]] = {}
