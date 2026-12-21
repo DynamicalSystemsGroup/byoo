@@ -1,0 +1,40 @@
+# Scratch shapes of WP5e-U2 (SCAT-NARRATIVE-PARTS). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries;
+# `x:relay true` marks a shape that only repeats a verdict the loader states.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-NARRATIVE-PARTS, attempt 1: the walk is over the PAGES the hops join. The loader states a hop's ends as
+# occurrences of a page in the narrative (L12, `rec:occurrenceOf` names the page); here each end is taken as that
+# page, and the path walks the hops of the whole graph: SPARQL has no way to restrict a path to the hops one
+# record tells (a property path takes a predicate, not a filter), so a hop that another narrative tells joins the
+# parts. `parts_scoped.shacl` walks the occurrences instead.
+:PartsGlobal a sh:NodeShape ;
+    conform:rule "SCAT-NARRATIVE-PARTS" ; conform:place "statements" ;
+    x:variant "SCAT-NARRATIVE-PARTS/1" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Narrative ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              ?s1 rec:inNarrative $this . ?h1 rec:inStatement ?s1 . { ?h1 rec:hopFrom/rec:occurrenceOf ?x } UNION { ?h1 rec:hopTo/rec:occurrenceOf ?x }
+              ?s2 rec:inNarrative $this . ?h2 rec:inStatement ?s2 . { ?h2 rec:hopFrom/rec:occurrenceOf ?y } UNION { ?h2 rec:hopTo/rec:occurrenceOf ?y }
+              FILTER (STR(?x) < STR(?y))
+              FILTER NOT EXISTS { ?x (^rec:occurrenceOf/(^rec:hopFrom/rec:hopTo|^rec:hopTo/rec:hopFrom)/rec:occurrenceOf)* ?y }
+            }""" ] .

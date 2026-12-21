@@ -1,0 +1,61 @@
+# Scratch shapes of WP5e-U2 (SCAT-FM-SHAPE). Not part of packages/scat-tools/ontology/rules.shacl and never merged into it.
+# They are tried by docs/rule-form/classify.py over the records graph (today's, or with the facts L7 to L12 of
+# docs/rule-form/classification.md). `x:variant` names the variant of docs/rule-form/variants.py a shape tries.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] ,
+               [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# SCAT-FM-SHAPE, variant 1: a one-line field is not text. A value that is not text is kept raw in the graph as a
+# `rec:Structured` literal (L2), so the shape says no listed one-line field is one. `type` is judged on every page;
+# the others on the types that list them (`rec:Empty` is a missing value and passes).
+:FmShapeType a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; x:variant "SCAT-FM-SHAPE/1" ;
+    sh:severity sh:Violation ;
+    sh:targetClass rec:Page ;
+    sh:property [ sh:path rec:type ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeStatusTitleDescription a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; x:variant "SCAT-FM-SHAPE/1" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Stakeholder , scat:Concern , scat:Affordance , scat:Technology , scat:Narrative ;
+    sh:property [ sh:path rec:status ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:title ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:description ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeContributor a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; x:variant "SCAT-FM-SHAPE/1" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Contributor ;
+    sh:property [ sh:path rec:status ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:title ; sh:not [ sh:datatype rec:Structured ] ] .
+
+:FmShapeNarrative a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; x:variant "SCAT-FM-SHAPE/1" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:property [ sh:path rec:claim_type ; sh:not [ sh:datatype rec:Structured ] ] ,
+                [ sh:path rec:kind ; sh:not [ sh:datatype rec:Structured ] ] .
+
+# SCAT-FM-SHAPE, variant 2: `attributed_to` is not a list of text, when the vault's mode lets a narrative name
+# anyone. The vault's mode is a property of the vault record (L1); a vault with no usable mode, or `disallowed`,
+# is silent (that case is SCAT-ATTR-DISALLOWED's). A value that is not a list of text is a `rec:Structured` literal.
+:FmShapeList a sh:NodeShape ;
+    conform:rule "SCAT-FM-SHAPE" ; x:variant "SCAT-FM-SHAPE/2" ; conform:place "attributed_to" ;
+    sh:severity sh:Violation ;
+    sh:targetClass scat:Narrative ;
+    sh:or ( [ sh:property [ sh:path ( rec:vault rec:attribution ) ; sh:in ( "disallowed" ) ] ]
+            [ sh:property [ sh:path rec:attributed_to ; sh:not [ sh:datatype rec:Structured ] ] ] ) .

@@ -1,0 +1,53 @@
+# Scratch shapes of WP5e-U2 (SCAT-NARRATIVE-PARTS). Not part of packages/scat-tools/ontology/rules.shacl and never
+# merged into it. NOT run by the adapter: it needs `iterate_rules=True`, which `byoo.domain.conform` does not pass,
+# and its rules write triples into the data graph. `classify.py` runs it with the engine called directly, to say
+# how far the stretch of SHACL-AF reaches.
+
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix scat:    <https://w3id.org/scat#> .
+@prefix rec:     <https://w3id.org/scat/records#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix x:       <https://w3id.org/byoo/classify#> .
+@prefix :        <https://w3id.org/scat/shapes#> .
+
+<https://w3id.org/scat/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "rec" ; sh:namespace "https://w3id.org/scat/records#"^^xsd:anyURI ] ,
+               [ sh:prefix "scat" ; sh:namespace "https://w3id.org/scat#"^^xsd:anyURI ] .
+
+# Rule 1: each hop a narrative tells joins its two pages, both ways. Rule 2: two joined pairs join (closure).
+# Both mark the pair with a node named from the narrative and the two pages, so that a pair is made once.
+:PartsReach a sh:NodeShape ;
+    sh:targetClass scat:Narrative ;
+    sh:rule [ a sh:SPARQLRule ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:construct """
+            CONSTRUCT { ?r a rec:Reach ; rec:ofNarrative $this ; rec:rx ?x ; rec:ry ?y }
+            WHERE {
+              ?s rec:inNarrative $this . ?h rec:inStatement ?s .
+              { ?h rec:hopFrom ?x ; rec:hopTo ?y } UNION { ?h rec:hopTo ?x ; rec:hopFrom ?y }
+              BIND (IRI(CONCAT("urn:reach:", ENCODE_FOR_URI(STR($this)), "/", ENCODE_FOR_URI(STR(?x)), "/", ENCODE_FOR_URI(STR(?y)))) AS ?r)
+            }""" ] ,
+        [ a sh:SPARQLRule ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:construct """
+            CONSTRUCT { ?r a rec:Reach ; rec:ofNarrative $this ; rec:rx ?x ; rec:ry ?z }
+            WHERE {
+              ?p1 a rec:Reach ; rec:ofNarrative $this ; rec:rx ?x ; rec:ry ?y .
+              ?p2 a rec:Reach ; rec:ofNarrative $this ; rec:rx ?y ; rec:ry ?z .
+              BIND (IRI(CONCAT("urn:reach:", ENCODE_FOR_URI(STR($this)), "/", ENCODE_FOR_URI(STR(?x)), "/", ENCODE_FOR_URI(STR(?z)))) AS ?r)
+            }""" ] .
+
+# The constraint: two pages the narrative tells that its hops do not join are two parts.
+:PartsClosed a sh:NodeShape ;
+    conform:rule "SCAT-NARRATIVE-PARTS" ; conform:place "statements" ;
+    x:variant "SCAT-NARRATIVE-PARTS/1" ;
+    sh:severity sh:Warning ;
+    sh:targetClass scat:Narrative ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:prefixes <https://w3id.org/scat/shapes> ;
+        sh:select """
+            SELECT DISTINCT $this WHERE {
+              ?s1 rec:inNarrative $this . ?h1 rec:inStatement ?s1 . { ?h1 rec:hopFrom ?x } UNION { ?h1 rec:hopTo ?x }
+              ?s2 rec:inNarrative $this . ?h2 rec:inStatement ?s2 . { ?h2 rec:hopFrom ?y } UNION { ?h2 rec:hopTo ?y }
+              FILTER (STR(?x) < STR(?y))
+              FILTER NOT EXISTS { ?p a rec:Reach ; rec:ofNarrative $this ; rec:rx ?x ; rec:ry ?y }
+            }""" ] .

@@ -23,6 +23,11 @@ document defines, or a class is not backed by a reason; when the code line a row
 id, or the test file it cites is missing or does not mention the id; and when the counts block of the
 document differs from the counts computed here.
 
+WP5e-U2: the class of each of the eight rows must equal the class `docs/rule-form/classify.py` found by run, as
+recorded in the per-rule table of `docs/rule-form/classification.md` (F: plain with new loader facts; V: a relay
+of a loader verdict, a plain shape over a parse-verdict fact; N: no shape; the classes S and Q are plain over
+today's graph).
+
 D-6 (WP5b U6, R-13): the same run also checks the section "Status readers" of the document. It scans the domain
 files of packages/scat-tools (checks/**, tbox.py, tbox_view.py, ontology/scat.ttl, guides/**, mcp_server/prompts.py)
 for the status tokens `done`, `stub`, `BY_STATUS`, `required_from`, `requiredFrom` and for the read calls
@@ -73,11 +78,17 @@ STATUS = {"none", "threshold", "ladder", "done-only"}
 CLASSES = {
     "S": "plain shape, SHACL Core",
     "Q": "plain shape, SHACL-SPARQL",
-    "W": "not plain: written form",
-    "E": "not plain: configuration or environment",
-    "R": "not plain: registered function",
+    "F": "plain shape only once the loader states new raw facts (WP5e-U2: docs/rule-form/classification.md)",
+    "V": "relay: a variant is a plain shape over a parse-verdict fact the loader states (a parser's rejection)",
+    "N": "no shape equals the check (none by run)",
 }
 PLAIN = {"S", "Q"}
+WITH_FACTS = {"F"}
+RELAYS = {"V"}
+# a rule whose shipped shape is a relay (it repeats a verdict the loader gives and judges nothing; `rules.shacl`,
+# `:ModeConfig` tests only `rec:attributionProblem`): it is among the plain shapes and is counted apart
+SHIPPED_RELAYS = {"SCAT-MODE-CONFIG"}
+CLASSIFICATION = REPO / "docs/rule-form/classification.md"
 KINDS = {
     "field presence",
     "value in value set",
@@ -92,7 +103,7 @@ KINDS = {
     "configuration",
     "exception",
 }
-LOADER = {"-", "L1", "L2", "L3", "L4", "L5", "L6"}
+LOADER = {"-", "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "L11", "L12"}
 
 
 def literals(node: ast.AST, consts: dict[str, str]) -> set[str]:
@@ -230,6 +241,40 @@ def check(rows, sev, emitters) -> list[str]:
     return out
 
 
+def classified() -> dict[str, str]:
+    """Rule id -> the class its row must have, from the per-rule table of `docs/rule-form/classification.md`
+    (the table `classify.py` generates from its run): V or N if any variant is; else F if any needs new facts;
+    else Q or S."""
+    text = CLASSIFICATION.read_text(encoding="utf-8")
+    out = {}
+    for m in re.finditer(r"^\| `(SCAT-[A-Z-]+)` \| \d+ \| ([^|]+) \|", text, re.MULTILINE):
+        classes = [c.strip() for c in m.group(2).split(",")]
+        if "V" in classes or "N" in classes:
+            out[m.group(1)] = "V" if "V" in classes else "N"
+        elif any(c.endswith("+F") for c in classes):
+            out[m.group(1)] = "F"
+        else:
+            out[m.group(1)] = "Q" if "Q" in classes else "S"
+    return out
+
+
+def check_classified(rows) -> list[str]:
+    """The eight rows agree with the run of `docs/rule-form/classify.py` (WP5e-U2)."""
+    want = classified()
+    out = [
+        f"{i}: classed by run in classification.md but has no row"
+        for i in sorted(set(want) - {r["id"] for r in rows})
+    ]
+    for r in rows:
+        if r["id"] in want and r["cls"] != want[r["id"]]:
+            out.append(
+                f"{r['id']}: class `{r['cls']}`, but classification.md (by run) says `{want[r['id']]}`"
+            )
+        if r["id"] not in want and r["cls"] in WITH_FACTS | RELAYS | {"N"}:
+            out.append(f"{r['id']}: class `{r['cls']}` has no run in classification.md")
+    return out
+
+
 def check_evidence(r) -> list[str]:
     i, out = r["id"], []
     m = re.fullmatch(r"([a-z]+\.py):(\d+)", r["code"])
@@ -250,7 +295,10 @@ def check_evidence(r) -> list[str]:
 def counts(rows, emitters) -> str:
     cls = Counter(r["cls"] for r in rows)
     plain = sum(cls[c] for c in PLAIN)
+    facts = sum(cls[c] for c in WITH_FACTS)
+    relay_ids = sum(cls[c] for c in RELAYS)
     n = len(rows)
+    relays = SHIPPED_RELAYS & {r["id"] for r in rows if r["cls"] in PLAIN}
     sev = Counter(r["severity"] for r in rows)
     stat = Counter(r["status"] for r in rows)
     dep = sum(1 for r in rows if r["cls"] in PLAIN and r["loader"] != "-")
@@ -261,9 +309,16 @@ def counts(rows, emitters) -> str:
         f"rule ids: {n} (registered functions: {len(funcs)})",
         f"plain shape: {plain} (SHACL Core {cls['S']}, SHACL-SPARQL {cls['Q']})",
         f"plain shape with no loader dependency: {plain - dep}",
-        "not plain: {} (written form {}, configuration or environment {}, registered function {})".format(
-            n - plain, cls["W"], cls["E"], cls["R"]
+        "of the plain shapes, a relay of a loader verdict: {} ({})".format(
+            len(relays), ", ".join(sorted(relays))
         ),
+        f"judging shapes over today's graph: {plain - len(relays)} (plain shapes {plain}, less the shipped relay)",
+        f"judging shapes once the loader states facts: {facts}",
+        "relays (each a plain shape over a parse-verdict fact the loader states): {} "
+        "(shipped: {}; of the eight: {})".format(
+            relay_ids + len(relays), ", ".join(sorted(relays)), relay_ids
+        ),
+        f"no shape equals the check: {cls['N']}",
         f"engine route: shape {route['shape']} (proven equal by the differential test), function {route['function']}",
         "not on the engine: " + ", ".join(stay),
         "severity: error {}, warning {}, by status {}".format(
@@ -272,8 +327,9 @@ def counts(rows, emitters) -> str:
         "status behaviour: none {}, threshold {}, ladder {}, done-only {}".format(
             stat["none"], stat["threshold"], stat["ladder"], stat["done-only"]
         ),
-        "TS-1 trigger (all but at most two plain): {} ({} not plain)".format(
-            "met" if n - plain <= 2 else "not met", n - plain
+        (
+            "TS-1: closed as A (WP5e-decisions): every rule is a pySHACL shape over the graph and the loader's facts; "
+            "no rule form of byoo's own is built"
         ),
     ]
     return "\n".join(lines)
@@ -459,7 +515,7 @@ def main() -> int:
     args = ap.parse_args()
     sev, emitters, problems = registry()
     rows, text, more = read_rows(args.table)
-    problems += more + check(rows, sev, emitters)
+    problems += more + check(rows, sev, emitters) + check_classified(rows)
     block = counts(rows, emitters)
     m = re.search(rf"{BEGIN}\n```\n(.*?)\n```\n{END}", text, re.DOTALL)
     if args.update and m:
