@@ -117,3 +117,11 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
 | WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
+| WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
+| WP6-U0 | data engineer | WP6-U0 | active | | ant-entry package skeleton, snapshot of ant-rdf at d71b34e (koi excluded), manifest, notices, provenance test, uv.lock member |
+| WP6-U1 | ontology engineer | WP6-U1 | todo | U0 | ANT domain entry, alignment, oracle |
+| WP6-U2 | Python developer | WP6-U2 | todo | U0 | ANT light process entry replacing the light fixture, provisional attributes |
+| WP6-U3 | test engineer | WP6-U3 | todo | U1, U2, koi answer | pairing, readers, two worked cases |
+| WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
+| WP6-U5 | Python developer | WP6-U5 | todo | U1, U2 | ANT words read from the entry |
+| WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
