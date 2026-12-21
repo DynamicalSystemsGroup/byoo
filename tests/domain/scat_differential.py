@@ -9,21 +9,32 @@ the problems SCAT's functions return, and the findings the adapter returns for t
 vault's records. A finding is compared by (rule id, file, location, severity), location being the `where` text
 and the line and column the problem names. Only the rules the shapes file states are compared; the shapes run
 once for a vault (and for each page judged as done), and a call keeps the findings of the pages it checked.
+
+WP5e-U5 adds: the eight rules of `docs/rule-form/classification.md` (they are compared whether or not the shapes
+file states them yet, so a missing shape shows as a difference), the loader facts L7 to L12 in the graph
+(`scat_records.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
+(`repeat`) and as many times as the shapes report it, and the report lists, for every rule, the calls where the two
+counts differ. Options:
+
+    --only R1,R2   compare only those rules, and run only the shapes that state them
+    --seed N1,N2   run with seeded defects in a scratch copy of loader facts (`FACT_SEEDS`), to show the comparison fails
+
+    uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json [options]
 """
 
+import argparse
 import gzip
 import hashlib
 import json
 import multiprocessing
 import os
-import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import scat_records
-from rdflib import Graph, URIRef
+from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import SH
 from scat_tools.checks import run as checks_run
 from scat_tools.checks.ctx import NODE_TYPES
@@ -34,6 +45,19 @@ from byoo.domain import CONFORM, conform
 
 TIERS = {SH.Violation: "error", SH.Warning: "warning"}
 VAULT_FILE = "scat.toml"
+# the eight rules of WP5e (docs/rule-form/classification.md): compared even where the shapes file does not state them
+EIGHT = frozenset(
+    {
+        "SCAT-CAP-CONFIG",
+        "SCAT-FM-PARSE",
+        "SCAT-FM-SHAPE",
+        "SCAT-NARRATIVE-PARTS",
+        "SCAT-OLD-SHAPE",
+        "SCAT-STATEMENT",
+        "SCAT-TABLE-HEADER",
+        "SCAT-TABLE-ROW",
+    }
+)
 
 
 def page_path(iri) -> str:
@@ -107,10 +131,66 @@ def body_where(finding, graph):
     return (page_path(finding.record), "body", None, None)
 
 
+def fm_parse_where(finding, graph):
+    """The page and the line the parser named (L7), when it named one."""
+    node = URIRef(finding.record)
+    line = graph.value(node, scat_records.REC.frontmatterErrorLine)
+    return (page_path(finding.record), "frontmatter", int(line) if line is not None else None, None)
+
+
+def old_shape_where(finding, graph):
+    """SCAT-OLD-SHAPE: the one finding for the vault (`vault shape`), or a narrative's old key."""
+    _, kind, _ = scat_records.decode(finding.record)
+    if kind == "vault":
+        return (VAULT_FILE, "vault shape", None, None)
+    return where_of(finding, graph)
+
+
+def table_header_where(finding, graph):
+    """SCAT-TABLE-HEADER: the page, `table header`, and the header's line and column (L10)."""
+    node, rec = URIRef(finding.record), scat_records.REC
+    return (
+        page_path(finding.record),
+        "table header",
+        int(graph.value(node, rec.tableHeaderLine)),
+        int(graph.value(node, rec.tableHeaderColumn)),
+    )
+
+
+def item_where(finding, graph):
+    """SCAT-STATEMENT: the page of the item, `statement`, the item's line (L11), column 1."""
+    node, rec = URIRef(finding.record), scat_records.REC
+    return (
+        page_path(graph.value(node, rec.inPage)),
+        "statement",
+        int(graph.value(node, rec.line)),
+        1,
+    )
+
+
+def parts_where(finding, graph):
+    """SCAT-NARRATIVE-PARTS: the narrative, `statements`, the line of the first statement of the second part (the
+    focus node of the shape is that statement, L12), column 1."""
+    node, rec = URIRef(finding.record), scat_records.REC
+    return (
+        page_path(graph.value(node, rec.inNarrative)),
+        "statements",
+        int(graph.value(node, rec.line)),
+        1,
+    )
+
+
 # rule id -> where a finding of that rule is: (file, where, line, column) from the finding and the graph
 LOCATION = {
     "SCAT-MODE-CONFIG": vault_where,
     "SCAT-CAP": vault_where,
+    "SCAT-CAP-CONFIG": vault_where,
+    "SCAT-FM-PARSE": fm_parse_where,
+    "SCAT-OLD-SHAPE": old_shape_where,
+    "SCAT-TABLE-HEADER": table_header_where,
+    "SCAT-TABLE-ROW": row_where,
+    "SCAT-STATEMENT": item_where,
+    "SCAT-NARRATIVE-PARTS": parts_where,
     "SCAT-LINK-DANGLING-BODY": link_where,
     "SCAT-NAME": frontmatter_where,
     "SCAT-UNCODED": body_where,
@@ -125,7 +205,61 @@ LOCATION = {
 VAULT_RULES = {
     "SCAT-MODE-CONFIG",
     "SCAT-CAP",
-}  # the rules that run at vault scope (`checks/ctx.py` VAULT_RULES)
+    "SCAT-CAP-CONFIG",
+}  # the rules that run at vault scope (`checks/ctx.py` VAULT_RULES); SCAT-OLD-SHAPE is both (see `vault_level`)
+
+
+def vault_level(key) -> bool:
+    """A finding that SCAT makes only when the vault rules run: a vault rule's, or SCAT-OLD-SHAPE's on `scat.toml`
+    (its other variant, a narrative's old key, is a page rule)."""
+    return key[0] in VAULT_RULES or key[1] == VAULT_FILE
+
+
+# seeded defects in a scratch copy of a loader fact (R-8): each edits the records graph of a vault after the loader
+# stated it, and the comparison must then fail for the rule named
+def _seed_drop_invalid_toml(g):
+    g.remove((None, scat_records.REC.configParse, Literal("invalid")))
+
+
+def _seed_front_matter_line(g):
+    for s_, _, o in list(g.triples((None, scat_records.REC.frontmatterErrorLine, None))):
+        g.set((s_, scat_records.REC.frontmatterErrorLine, Literal(int(o) + 1)))
+
+
+def _seed_drop_attribution_problem(g):
+    g.remove((None, scat_records.REC.attributionProblem, None))
+
+
+def _seed_cell_count(g):
+    for s_, _, o in list(g.triples((None, scat_records.REC.cellCount, None))):
+        g.set((s_, scat_records.REC.cellCount, Literal(int(o) + 1)))
+
+
+def _seed_drop_group_folder(g):
+    g.remove((None, scat_records.REC.hasEntry, Literal("group/")))
+
+
+def _seed_unscoped_occurrences(g):
+    """Each end of a hop is the page itself, not the page as one narrative tells it: a path leaves the narrative."""
+    rec = scat_records.REC
+    for pred in (rec.hopFrom, rec.hopTo):
+        for hop, _, occ in list(g.triples((None, pred, None))):
+            g.set((hop, pred, g.value(occ, rec.occurrenceOf)))
+
+
+def _seed_statement_links_blind(g):
+    g.remove((None, scat_records.REC.leadText, None))
+
+
+FACT_SEEDS = {
+    "relay-config-parse-dropped": ("SCAT-CAP-CONFIG", _seed_drop_invalid_toml),
+    "relay-front-matter-line-off": ("SCAT-FM-PARSE", _seed_front_matter_line),
+    "relay-attribution-problem-dropped": ("SCAT-MODE-CONFIG", _seed_drop_attribution_problem),
+    "fact-cell-count-off": ("SCAT-TABLE-ROW", _seed_cell_count),
+    "fact-group-folder-dropped": ("SCAT-OLD-SHAPE", _seed_drop_group_folder),
+    "fact-occurrences-unscoped": ("SCAT-NARRATIVE-PARTS", _seed_unscoped_occurrences),
+    "fact-statement-lead-text-dropped": ("SCAT-STATEMENT", _seed_statement_links_blind),
+}
 
 
 def shape_key(f, graph) -> tuple:
@@ -137,29 +271,56 @@ def problem_key(p) -> tuple:
     return (p["rule"], p["file"], p["where"], p["severity"], p["line"], p["column"])
 
 
+def restrict(shapes: Graph, rules: set[str]) -> Graph:
+    """The shapes graph without the shapes of any rule but `rules` (a top-level shape names its rule)."""
+    for top in list(shapes.subjects(CONFORM.rule, None)):
+        if str(shapes.value(top, CONFORM.rule)) in rules:
+            continue
+        todo = [top]
+        while todo:
+            n = todo.pop()
+            todo += [o for o in shapes.objects(n, None) if isinstance(o, BNode)]
+            shapes.remove((n, None, None))
+    return shapes
+
+
 def _conform_chunk(args):
     """In a worker: the findings of the shapes over the records of some vaults, as keys by namespace."""
-    shapes_path, texts = args
+    shapes_path, only, texts = args
     data = Graph()
     for text in texts:
         data.parse(data=text, format="nt")
     shapes = Graph().parse(shapes_path, format="turtle")
+    if only:
+        restrict(shapes, only)
     found = conform(data, shapes, registry=REGISTRY, tiers=TIERS)
     return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
-def main(corpus_path, shapes_path, out_path):
+def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
     blobs, calls = corpus["blobs"], corpus["calls"]
     shapes = Graph().parse(shapes_path, format="turtle")
-    ruled = {str(o) for o in shapes.objects(None, CONFORM.rule)}
+    ruled = {str(o) for o in shapes.objects(None, CONFORM.rule)} | EIGHT
+    if only:
+        ruled &= only
     tmp = Path(tempfile.mkdtemp(prefix="differential-"))
     vaults = {}
     stats = defaultdict(
-        lambda: {"calls": 0, "oracle": 0, "shape": 0, "oracle_dups": 0, "mismatches": []}
+        lambda: {
+            "calls": 0,
+            "oracle": 0,
+            "shape": 0,
+            "oracle_dups": 0,
+            "oracle_n": 0,
+            "shape_n": 0,
+            "mismatches": [],
+            "mult_mismatches": [],
+        }
     )
+    probes = {}  # a call that names itself ("probe"): rule -> (SCAT's findings, the shapes'), for the eight
     prepared = []  # (call index, call, graph key, pages)
     graphs = {}  # graph key -> its namespace
     texts = {}  # namespace -> the records of that vault as N-Triples
@@ -182,9 +343,10 @@ def main(corpus_path, shapes_path, out_path):
             gkey not in graphs
         ):  # the records of each distinct vault go in one graph, each under its own namespace
             graphs[gkey] = f"g{len(graphs)}:"
-            texts[graphs[gkey]] = scat_records.records(vault, as_done, graphs[gkey]).serialize(
-                format="nt"
-            )
+            records = scat_records.records_with_facts(vault, as_done, graphs[gkey])
+            for name in seed or ():
+                FACT_SEEDS[name][1](records)
+            texts[graphs[gkey]] = records.serialize(format="nt")
         prepared.append((n, call, gkey, pages))
     workers = max(1, min(8, os.cpu_count() or 1))
     chunks = [[] for _ in range(workers)]
@@ -192,7 +354,7 @@ def main(corpus_path, shapes_path, out_path):
         chunks[i % workers].append(texts[ns])  # the largest first, dealt round the workers
     with multiprocessing.get_context("fork").Pool(workers) as pool:
         # the shapes run in the workers while this process runs the check functions
-        pending = pool.map_async(_conform_chunk, [(str(shapes_path), c) for c in chunks if c])
+        pending = pool.map_async(_conform_chunk, [(str(shapes_path), only, c) for c in chunks if c])
         oracles = []
         for n, call, gkey, pages in prepared:
             vault = vaults[gkey[0]]
@@ -202,12 +364,22 @@ def main(corpus_path, shapes_path, out_path):
             report = checks_run._run(
                 vault, pages, call["whole"], focus, as_done, call["vault_rules"]
             )
-            oracles.append([problem_key(p.to_dict()) for p in report.problems if p.rule in ruled])
+            # each problem, once for each identical message it stands for (`repeat`)
+            oracles.append(
+                [
+                    (problem_key(d), d["repeat"])
+                    for d in (p.to_dict() for p in report.problems if p.rule in ruled)
+                ]
+            )
         keyed = defaultdict(list)  # namespace -> keys of the findings of that vault
         for part in pending.get():
             for ns, key in part:
                 keyed[ns].append(key)
-    for (n, call, gkey, pages), oracle in zip(prepared, oracles, strict=True):
+    for (n, call, gkey, pages), oracle_rep in zip(prepared, oracles, strict=True):
+        oracle = [k for k, _ in oracle_rep]
+        oracle_multi = Counter()
+        for k, repeat in oracle_rep:
+            oracle_multi[k] += repeat
         checked = set(call["pages"])
         whole_run = call["vault_rules"]
         if whole_run is None:
@@ -215,7 +387,8 @@ def main(corpus_path, shapes_path, out_path):
         shape = [
             k
             for k in keyed[graphs[gkey]]
-            if (k[0] in VAULT_RULES and whole_run) or (k[0] not in VAULT_RULES and k[1] in checked)
+            if k[0] in ruled
+            and ((vault_level(k) and whole_run) or (not vault_level(k) and k[1] in checked))
         ]
         o, s = Counter(oracle), Counter(shape)
         for rule in {k[0] for k in (*oracle, *shape)} | ruled:
@@ -226,6 +399,10 @@ def main(corpus_path, shapes_path, out_path):
             st["oracle"] += len(ok)
             st["shape"] += len(sk)
             st["oracle_dups"] += sum(1 for k in ok if sum(1 for q in oracle if q == k) > 1)
+            om = {k: c for k, c in oracle_multi.items() if k[0] == rule}
+            sm = {k: c for k, c in s.items() if k[0] == rule}
+            st["oracle_n"] += sum(om.values())
+            st["shape_n"] += sum(sm.values())
             if ok != sk and len(st["mismatches"]) < 5:
                 st["mismatches"].append(
                     {
@@ -236,15 +413,43 @@ def main(corpus_path, shapes_path, out_path):
                 )
             if ok != sk:
                 st["mismatch_calls"] = st.get("mismatch_calls", 0) + 1
+            if call.get("probe") and rule in EIGHT:
+                probes.setdefault(call["probe"], {})[rule] = {
+                    "oracle": sum(om.values()),
+                    "shape": sum(sm.values()),
+                    "equal": om == sm,
+                }
+            if om != sm:
+                st["mult_mismatch_calls"] = st.get("mult_mismatch_calls", 0) + 1
+                if len(st["mult_mismatches"]) < 5:
+                    st["mult_mismatches"].append(
+                        {
+                            "call": n,
+                            "oracle": sorted(([*k, c] for k, c in om.items()), key=str),
+                            "shape": sorted(([*k, c] for k, c in sm.items()), key=str),
+                        }
+                    )
     out = {
         "calls": len(calls),
         "vaults": len(vaults),
         "graphs": len(graphs),
         "seconds": round(time.time() - started, 1),
         "rules": stats,
+        "probes": probes,
     }
     Path(out_path).write_text(json.dumps(out, indent=1, default=list))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("corpus")
+    ap.add_argument("shapes")
+    ap.add_argument("out")
+    ap.add_argument("--only", default="", help="comma-separated rule ids: compare only these")
+    ap.add_argument("--seed", default="", help="comma-separated names of FACT_SEEDS to apply")
+    a = ap.parse_args()
+    seeds = [n for n in a.seed.split(",") if n]
+    unknown = [n for n in seeds if n not in FACT_SEEDS]
+    if unknown:
+        ap.error(f"no such fact seed: {unknown}; they are {sorted(FACT_SEEDS)}")
+    main(a.corpus, a.shapes, a.out, {r for r in a.only.split(",") if r} or None, seeds)
