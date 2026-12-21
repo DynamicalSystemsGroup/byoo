@@ -233,3 +233,48 @@ def test_the_drawing_leaves_the_instances_top_status_unlabelled(monkeypatch):
     monkeypatch.setattr(instance, "TOP", "draft")
     assert draw._label({"name": "n", "status": "draft"}) == "n"
     assert draw._label({"name": "n", "status": "done"}) == "n (done)"
+
+
+# 6. merge and rename name the status a narrative stays at
+
+
+@pytest.fixture
+def draft_is_top(monkeypatch):
+    """A process instance whose top status is `draft`, and whose merge and rename keep a `draft` narrative as it is."""
+    monkeypatch.setattr(instance, "TOP", "draft")
+    monkeypatch.setattr(instance, "keeps_status", lambda action, status: status == "draft")
+
+
+@pytest.mark.parametrize(
+    ("call", "text"),
+    [
+        (
+            lambda root: scat_tools.merge("borrowers", "volunteer-staff", plan=True, root=root),
+            "merge",
+        ),
+        (lambda root: scat_tools.rename("borrowers", "lenders", plan=True, root=root), "rename"),
+    ],
+    ids=["merge", "rename"],
+)
+def test_merge_and_rename_name_the_instances_top_status(vault, draft_is_top, call, text):
+    root = vault("draft")
+    result = call(root)
+    assert result.ok, str(result)
+    assert result.done_narratives == ("saturday-at-the-lending-desk",)
+    assert "1 `draft` narrative (they stay `draft`): saturday-at-the-lending-desk" in str(result)
+    assert "a `draft` narrative whose text changes stays `draft`: read it again" in str(result)
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        lambda root: scat_tools.merge("borrowers", "volunteer-staff", plan=True, root=root),
+        lambda root: scat_tools.rename("borrowers", "lenders", plan=True, root=root),
+    ],
+    ids=["merge", "rename"],
+)
+def test_merge_and_rename_text_is_unchanged_for_scats_instance(vault, call):
+    result = call(vault("done"))
+    assert result.ok, str(result)
+    assert "1 `done` narrative (they stay `done`): saturday-at-the-lending-desk" in str(result)
+    assert "a `done` narrative whose text changes stays `done`: read it again" in str(result)
