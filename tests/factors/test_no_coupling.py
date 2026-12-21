@@ -42,6 +42,7 @@ def test_no_coupling_pair_declares_none():
 
 
 def test_no_coupling_the_factors_are_independent_both_directions(report):
+    """Elements: CC-1."""
     print(listing(report))
     assert report["base"] == str(REAL_SRC / "byoo"), "the probe must run on the real base"
     assert report["violations"] == [], listing(report)

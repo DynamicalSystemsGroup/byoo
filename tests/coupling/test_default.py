@@ -15,6 +15,7 @@ def never_read(record):
 
 
 def test_default_gives_domain_findings_alone_without_reading_x_p():
+    """Elements: CC-1."""
     out = Evaluator((), FACTS).evaluate(FINDINGS, never_read)
     assert [(g.constraint, g.record, g.tier) for g in out] == [
         (f.constraint, f.record, OWN[f.constraint]) for f in FINDINGS
@@ -23,17 +24,20 @@ def test_default_gives_domain_findings_alone_without_reading_x_p():
 
 
 def test_default_without_a_status_source_at_all():
+    """Elements: CC-1."""
     assert len(Evaluator((), FACTS).evaluate(FINDINGS)) == 3
 
 
 @pytest.mark.parametrize("status", STATUSES)
 def test_default_changing_a_status_changes_no_finding(status):
+    """Elements: CC-1."""
     evaluator = Evaluator((), FACTS)
     base = evaluator.evaluate(FINDINGS, lambda r: "seed")
     assert evaluator.evaluate(FINDINGS, lambda r: status) == base
 
 
 def test_default_a_declaration_on_another_constraint_leaves_this_one_unread():
+    """Elements: CC-1."""
     from .shelf import threshold
 
     seen = []

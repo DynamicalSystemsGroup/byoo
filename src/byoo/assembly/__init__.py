@@ -12,6 +12,9 @@ out the engines that read it (admissibility, permissions, the status gate, the c
 and the waiver desk). Assembly judges form and not policy: a pairing with another permission rule, stage set or
 tier set is accepted equally if it is well formed and compatible, and one that declares no coupling is accepted
 and then runs as two independent factors (CC-1).
+
+Elements held: the composition of check 1 (the tier half, AX-7, beside WP5a's AX-1 to AX-6), check 2 (AX-8 to
+AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28 and RR-29 to RR-70.
 """
 
 from __future__ import annotations

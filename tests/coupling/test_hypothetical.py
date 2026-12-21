@@ -18,6 +18,7 @@ DECLS = (
 
 
 def test_state_is_unchanged_and_threshold_and_ladder_are_reached():
+    """Elements: PC-19, CC-5, CC-7 (b)."""
     ev = Evaluator(DECLS, FACTS)
     before = copy.deepcopy(STATE)
     plain = ev.evaluate(FINDINGS, STATE.__getitem__)
@@ -33,12 +34,14 @@ def test_state_is_unchanged_and_threshold_and_ladder_are_reached():
 
 
 def test_other_records_keep_their_recorded_status():
+    """Elements: PC-19, CC-5."""
     ev = Evaluator(DECLS, FACTS)
     out = evaluate_as_if(ev, FINDINGS, STATE.__getitem__, "p1", "bloom")
     assert all(g.record != "p2" for g in out)
 
 
 def test_status_not_in_the_set_is_refused_with_a_reason():
+    """Elements: PC-19, CC-5."""
     ev = Evaluator(DECLS, FACTS)
     with pytest.raises(HypotheticalRefused) as info:
         evaluate_as_if(ev, FINDINGS, STATE.__getitem__, "p1", "fruit")
@@ -48,6 +51,7 @@ def test_status_not_in_the_set_is_refused_with_a_reason():
 
 
 def test_a_guard_refuses_while_a_top_tier_finding_stands_under_the_substituted_status():
+    """Elements: PC-19, CC-5."""
     ev = Evaluator(DECLS, FACTS)
 
     def guard(subject):
