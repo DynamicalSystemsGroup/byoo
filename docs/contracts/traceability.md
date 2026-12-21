@@ -96,7 +96,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | PC-24 | process | both | O-007, O-009, P-42, P-52, K-049, P-36, T-059 |  |
 | PC-25 | process | both | O-081, P-2, P-3, O-044, X-30 |  |
 | PC-26 | process | both | O-049, P-37, O-039, O-041, G-11, G-7 |  |
-| PC-27 | process | ANT | G-7 | no code seam yet |
+| PC-27 | process | ANT | G-7 | no code seam yet in D-1; since WP6, ANT's light process carries it on its attestation when given (docs/ant/process.md, tests/ant/test_process_entry.py) |
 | PC-28 | process | both | G-10, K-021, X-13 |  |
 | PC-29 | process | ANT | G-4, G-10, K-021 | no code seam for the waiver itself (SCAT has none, G-4); K-021 is the nearest seam |
 | PC-30 | process | both | G-12, O-068, O-077, O-058 |  |
