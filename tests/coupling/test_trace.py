@@ -6,6 +6,18 @@ A test names an element in its function name (`test_cc3_...`, `test_rr48_...`) o
 `Elements: CC-3, CC-4`). A range written in a docstring ("AX-8 to AX-14") names the ends only. Every test
 file under `tests/` counts, this one excepted. Reasons of assembly (RR) must be named by a function name:
 R-17 and R-18 say "one test per RR".
+
+What the module check can say, and what it cannot. The scope lists elements per module nowhere: the blast
+radius table names paths and what they hold in words. So each new module is held only to this: its docstring
+names at least one element, and each id it names exists in `docs/contracts`. The one place the scope does
+list ids against files is the row of unit U2 of the unit split (the form and evaluator of coupling, four
+modules): there the docstrings of those modules together must name every id of that row, read from the row.
+SCAT's `coupling.py` and `pairing.py` are held to the first rule too. `scat_tools/tiers.py` is not a module
+of WP5c (it is SCAT's own, older, and unrelated to PC-28).
+
+CC-7 is named by the tests with the part of it each exercises: (a) reading the status on each check, (b) under
+a substituted status, (d) the report of a finding. CC-7 (c), the trial copy of an action, belongs to PC-30 and
+PC-31 (WP5f, `WP5c-scope-of-work.md` OD4): no test here exercises it and none claims it.
 """
 
 import ast
@@ -21,6 +33,8 @@ MODULES = [
     *sorted((SRC / "tiers").glob("*.py")),
     *sorted((SRC / "assembly").glob("*.py")),
     SRC / "domain" / "completeness.py",
+    ROOT / "packages" / "scat-tools" / "src" / "scat_tools" / "coupling.py",
+    ROOT / "packages" / "scat-tools" / "src" / "scat_tools" / "pairing.py",
 ]
 
 _ID = re.compile(r"\b(CC|PC|DC|AX|RR)-(\d+)(?: to (?:(?:CC|PC|DC|AX|RR)-)?(\d+))?")
@@ -29,6 +43,14 @@ _ID = re.compile(r"\b(CC|PC|DC|AX|RR)-(\d+)(?: to (?:(?:CC|PC|DC|AX|RR)-)?(\d+))
 def _row(name: str) -> str:
     text = SCOPE.read_text()
     return next(line for line in text.splitlines() if line.startswith(f"| {name} "))
+
+
+def _expand(text: str) -> set[str]:
+    """The ids `text` names, with ranges ("CC-1 to CC-5") expanded."""
+    ids: set[str] = set()
+    for prefix, lo, hi in _ID.findall(text):
+        ids |= {f"{prefix}-{n}" for n in range(int(lo), int(hi or lo) + 1)}
+    return ids
 
 
 def elements() -> set[str]:
@@ -129,3 +151,19 @@ def test_trace_the_module_docstrings_name_only_elements_of_the_list_or_the_contr
                 assert f"{prefix}-{n}" in known, (
                     f"{path.name} names {prefix}-{n}, which no contract has"
                 )
+
+
+def test_trace_the_modules_of_unit_u2_together_name_the_ids_of_its_row():
+    """The one row of the scope that lists ids against modules: U2, the coupling form and evaluator."""
+    cells = [c.strip() for c in _row("U2").split("|")]
+    wanted = _expand(cells[3])
+    files = re.search(r"`(src/byoo/coupling/)\{([^}]*)\}\.py`", cells[4])
+    paths = [ROOT / f"{files.group(1)}{name}.py" for name in files.group(2).split(",")]
+    assert wanted == {f"CC-{n}" for n in (1, 2, 3, 4, 5, 7, 8, 9)}
+    assert [p.stem for p in paths] == ["declaration", "evaluate", "validate", "hypothetical"]
+    held: set[str] = set()
+    for path in paths:
+        held |= _expand(ast.get_docstring(ast.parse(path.read_text())) or "")
+    assert not wanted - held, (
+        f"no docstring of {[p.name for p in paths]} names {sorted(wanted - held)}"
+    )
