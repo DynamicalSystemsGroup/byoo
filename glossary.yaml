@@ -164,3 +164,58 @@ relay: >-
   since parsing YAML or TOML is the loader's work and not a rule's; four of SCAT's rule ids are relays.
 declared exceptions: >-
   Constraints that a pairing declares under one of three named kinds (`written-form`, `configuration`, `exception`), each with its reason, which check 2 accepts while every other check still applies and the outcome lists.
+
+# WP5f: terms of the action declaration, the step and local checks (src/byoo/process/{ontology,attachments}.py, src/byoo/step/, src/byoo/domain/{registry,region,neighbourhood}.py). Each is the sense the code or the record gives it (PC-13, PC-25, PC-26, PC-30 to PC-32, DC-15, DC-16, MX-3 to MX-5).
+action declaration: >-
+  What a process ontology declares of one action (PC-13): its effect, the record types it may write (an upper bound
+  on what a trial of it may create, alter or remove), its attachments, whether it supports plan mode and whether
+  plan mode is its default (`supports_trial`, `trial_default`); attribution is read as the actor attachment's
+  requirement, so an older declaration means what it meant.
+attachment: >-
+  A named item an action must, may or may not carry when it is proposed (required, optional, none), declared per
+  action with whether it lands in X_P as a process record, whether only a person role may supply it and whether it
+  is an attestation (PC-32); the process ontology says what it means, and the base checks only its presence, the
+  kind of role that supplies it and its landing, never its content.
+signature: >-
+  A recorded attestation by an identity in a role that a stated move or predicate holds (PC-26), with the identity,
+  the role, the time, what it attests and, when given, a guidance version (PC-27): the attachment of kind
+  attestation, supplied by a person role only and appended to X_P when its action lands, never edited.
+trial: >-
+  The result of running a proposed action without applying it (plan mode's review artefact, PC-30): the changes, the
+  touched set, the findings the proposed state would have and the required attachments not yet supplied, or the
+  refusal the action would get; it changes no state and appends nothing (`Step.trial`).
+land: >-
+  To make the trial copy of an action the new state whole or not at all, appending in the same act the attachments
+  that land and one trajectory record (PC-31, `Step.land`); the checks before it run in a fixed order (admit; a
+  person's second act on a trial when trial is the default; the declaration; the state unchanged since the trial;
+  the judgement), and the first refusal wins.
+touched set: >-
+  The records a trial creates, alters or removes, found by comparing the trial copy with the state and never taken
+  from the action's word; the record types among them must be ones the action declares it may write.
+locality: >-
+  How far a rule looks from the record it judges, declared per rule (DC-15): record (the record alone),
+  neighbourhood (the record and the records within a declared reach), or global (the whole state, with its reason);
+  a rule that declares none is global.
+declared reach: >-
+  The number of hops, at least one, that a neighbourhood rule declares it looks from the record it judges, counted
+  along references and edges in either direction (DC-15).
+checked region: >-
+  For a change, the records it creates, alters or removes, widened for each rule by that rule's reach in the state
+  before or the state after; the record and neighbourhood rules are run over it, global rules over the whole state,
+  and the findings outside it are carried from the state before (DC-15's equivalence statement).
+introduced finding: >-
+  A hard finding of a trial copy whose kind (constraint, completeness rule or coupling constraint), id and record
+  have no hard finding in the state before (DC-16); only an introduced finding makes a result refused as outside the
+  state space, and a finding already present is reported without refusing.
+not in the state space: >-
+  The one refusal kind of the domain side (DC-16, code `NOT_IN_STATE_SPACE`): the trial copy has an introduced
+  finding, and the refusal carries each one as what was found, where and what is required.
+declaration not met: >-
+  The tenth refusal kind of the process side (PC-25, code `DECLARATION_UNMET`): a required attachment missing, an
+  attachment the action does not declare or one supplied by a role that may not supply it, a record type written
+  outside the declaration, or a trial asked of an action that does not support one; an attestation from a machine
+  role keeps the kind of PC-10 and PC-21.
+state changed since the trial: >-
+  The base's own refusal of a landing on a state that differs from the one its trial was made on (PC-31, code
+  `STATE_CHANGED`), issued on behalf of the base's apply and outside the process side's ten kinds and the domain
+  side's one; the state is left as it was.
