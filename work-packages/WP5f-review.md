@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Scope of work** | `work-packages/WP5f-scope-of-work.md` (R-1 to R-18; G1 to G7; D-1 to D-7), approved by the ACE under the mandate, Mon 21 Dec 2026, 08:54 (`WP5f-decisions.md`) |
-| **Work reviewed** | The branch `WP5f-U7`: `dev` at `8359a73a` plus the merges of `WP5f-C3` (contract text, `8d52d659`) and `WP5f-U3` at `0706e573` (the step, `d6d47b1f`), which go to `dev` when their gate passes. "The package" below is everything from the scope's first draft (`db8751e5`) to this branch's head: `git diff db8751e5^..HEAD`. |
+| **Work reviewed** | The branch `WP5f-U7`: `dev` at `8359a73a` plus the merges of `WP5f-C3` (contract text, `8d52d659`) and `WP5f-U3` at `0706e573` (the step, `d6d47b1f`), and `WP5f-U8` at `0338274f` (SCAT's declared writes, `3f8e4228`), which go to `dev` when their gate passes. "The package" below is everything from the scope's first draft (`db8751e5`) to this branch's head: `git diff db8751e5^..HEAD`. |
 | **Written by** | The test engineer of unit WP5f-U7, in the worktree `byoo-wt/WP5f-U7`, Mon 21 Dec 2026 from about 11:50 to 13:00 New York (machine clock), `BYOO_FULL` unset, at a load average of 11 to 14 from other sessions. Every command below was run by the writer unless it says otherwise; nothing was repaired while writing. |
 | **Not done by the writer** | `scripts/check.sh --full`, the PM's gate on the merged tree. **final --full gate: recorded by the PM in WP5f-decisions.md and board.md after the merged-tree run.** The fresh reviewer and the ACE's own verification come after this file. |
 | **Acceptance** | The ACE's, quoted in `WP5f-decisions.md`, then the supervisor's by merging the M3 milestone PR. This file makes no acceptance claim. |
@@ -28,7 +28,7 @@
 | R-14 | met, and the result is against the hope | recorded in `docs/mechanics/locality.md`: **the region check is slower than the whole check on SCAT's corpus** (984 s against 658 s); not re-measured by the writer |
 | R-15 | met | `check_vocabulary.py` rc 0 (102 terms); `tests/test_check_vocabulary.py` 42 passed |
 | R-16 | met | `check_vocabulary.py --imports` rc 0 |
-| R-17 | met with note | no line of SCAT's `ops/`, `mcp_server/`, `checks/*.py` changed; `test_scat_equality.py` 19 passed; **SCAT's instance declares no written types for merge and rename**, and the test supplies them |
+| R-17 | met with note | no line of SCAT's `ops/`, `mcp_server/`, `checks/*.py` changed; `test_scat_equality.py` 19 passed under SCAT's instance **as it is** (U8 declared the written types; no test-side replace); `test_scat_instance_trial.py` 64 passed; 15 cases give 7 distinct touched path-sets |
 | R-18 | met with note | per-merge file lists read against the blast table; nine out-of-table paths or regions listed below, each with its authority (U4's new `byoo.domain` modules accepted by the ACE as a blast-table addition after this file's first version) |
 
 ## The three shapes (R-5, D-2)
@@ -48,7 +48,7 @@ Commands are run from the worktree root; `pytest` is `uv run --frozen --all-pack
 
 ### R-1: regression oracle
 
-- `git diff db8751e5^..HEAD --stat -- packages/scat-tools/tests`: **empty**. `git diff db8751e5^..HEAD --stat -- baselines`: **empty**. `git diff db8751e5^..HEAD --name-only --diff-filter=A -- packages/scat-tools`: **empty** (no file added under SCAT, so no guard case and no baseline change; WP5f edited two existing SCAT files, `rules.ini` and `process/instance.py`).
+- `git diff db8751e5^..HEAD --stat -- packages/scat-tools/tests`: **empty**. `git diff db8751e5^..HEAD --stat -- baselines`: **empty**. `git diff db8751e5^..HEAD --name-only --diff-filter=A -- packages/scat-tools`: **empty** (no file added under `scat_tools/` or SCAT's tests, so no guard case and no baseline change: SCAT's counts stay 5757 / 26 / 5783; WP5f edited two existing SCAT files, `rules.ini` and `process/instance.py`, the latter by U2 and U8). Checked again after the U8 merge (`3f8e4228`): all three still empty.
 - SCAT's guard tests by name, `cd packages/scat-tools && uv run --frozen --all-packages pytest tests/test_stakeholder_guard.py tests/docs/test_residue_patterns.py -q`: **666 passed, 13 skipped** in 2.1 s.
 - The fast targeted run, `pytest tests/step tests/mechanics tests/process tests/domain tests/assembly tests/records tests/pairings tests/coupling -rs`: **1670 passed, 78 skipped** in 181 s (3:02 wall). Every skip is a `BYOO_FULL` skip naming `--full` (31 + 8 + 1 + 1 + 26 + 2 + 1 in `test_differential.py`, 5 in `test_real_loader.py`, 1 in `test_locality.py`, 1 in `test_load_measurement.py`); none is in `tests/step` or `tests/mechanics`.
 - `tests/scat_records` with `tests/test_stakeholder_guard_data_files.py`: 232 passed in 210 s.
@@ -119,22 +119,22 @@ Not re-measured by the writer. `docs/mechanics/locality.md` records, and this fi
 
 ### R-17: SCAT's runtime unchanged; merge and rename trials equal
 
-- `git diff db8751e5^..HEAD --stat -- packages/scat-tools/src`: `checks/rules.ini` (+35, one `locality` key per rule section) and `process/instance.py` (+24 −1, declarations). No line of `ops/`, `mcp_server/`, `checks/*.py`, `coupling.py`, `vault.py`. A grep of SCAT's `src` for `supports_trial`, `.attachments`, `SIGNATURE`, `SIGNED` outside `instance.py` finds none (one unrelated `_SIGNATURE` prose constant in `mcp_server/stage.py`, last changed at `4e41443d`, before WP5f): SCAT's runtime does not read the new declarations.
+- `git diff db8751e5^..HEAD --stat -- packages/scat-tools/src`: `checks/rules.ini` (+35, one `locality` key per rule section) and `process/instance.py` (+54 −1, declarations: U2's signature and trial support, U8's `WRITES` table). No line of `ops/`, `mcp_server/`, `checks/*.py`, `coupling.py`, `vault.py`. A grep of SCAT's `src` for `supports_trial`, `.attachments`, `SIGNATURE`, `SIGNED` outside `instance.py` finds none (one unrelated `_SIGNATURE` prose constant in `mcp_server/stage.py`, last changed at `4e41443d`, before WP5f): SCAT's runtime does not read the new declarations.
 - `pytest tests/mechanics/test_scat_equality.py`: **19 passed** in 4.4 s (fast tier; no skip). How it is built:
   - **SCAT's side** is SCAT's own trial: `scat_tools.merge(a, b, plan=True)` and `scat_tools.rename(a, c, plan=True)` (built, written and judged in a temporary copy, nothing written). Its touched set is `changed ∪ removed ∪ created` for a merge and `changed ∪ moved` for a rename, as vault paths.
   - **The base's side** reads the same vault through SCAT's loading layer (`read_vault`, the reader of the domain adapter) into the step's records, one per page keyed by its path (type, name, status, body-link targets, a link page's `node`), plus one record per index file. The operation is written in the test over those records (links and link-page nodes to `a` pointed at `b` or `c`; a merge removes a's record and makes sure the index records exist, as SCAT's merge docstring says; a rename moves the record to the new path). `Step.trial` finds the touched set by comparison (OD4 (a)); the test never tells it.
-  - **The process ontology** is SCAT's instance at the stage `synthesise`, with one change, see the note.
+  - **The process ontology** is SCAT's instance **as it is** (`scat_tools.process.instance.ontology()`), at the stage `synthesise`. No `dataclasses.replace` and no test-side bound: each base trial is asserted to be a `Trial`, not a refusal, so the touched records also stay inside SCAT's own declared writes.
   - **Cases**, all from SCAT's own tests (`packages/scat-tools/tests/ops/mergeutil.py`, `test_ops_merge.py`, `test_ops_rename.py`): the clean merge, the merge of a page with a body, the merge that joins two rows, each in the three node-page vaults (9); the range vault's clean merge (1); the link-page merge in the small vault SCAT's `test_a_link_page_of_a_follows_to_b` writes (1); the rename in the three vaults (3) and after SCAT's `link_page` makes a link page (1): 15 cases, plus 4 mutant tests. **The 15 give 7 distinct touched path-sets**, not 15: the three attribution vaults give identical touched sets for each operation (clean merge 2 paths, with-body merge 9, rows-joined merge 3, rename 3), and the range merge (2), the link-page merge (8, of which 5 index files) and the link-page rename (4) add one each. Rows-joined differs from clean only in which pages are touched, not in a different kind of edit at the path level (counted by the writer with a scratch script over the test's own cases). The equality compares touched **paths**, not the content of the touched records or pages.
   - **The oracle's limit.** The recorded corpus (`tests/domain/data/scat_corpus.json.gz`) records the vault states SCAT's checks were called on, not the operations, so it holds no merge or rename case as such; the equality rests on the cases of SCAT's own ops tests (their fixtures), which are what SCAT's own merge and rename tests run on. The link-page merge vault is rebuilt in the test from the text of SCAT's test (no SCAT file is read for it).
   - **Mutation check.** Kept in the file: an operation touching one record more, and one touching one record fewer, each for merge and rename, gives a touched set that differs from SCAT's by exactly one path (4 passed). Run by hand on a scratch copy of the test and restored (`cmp` clean): dropping the link-page `node` rewrite turns 2 tests red, dropping the index records 1, keeping a's record 13, touching b always 13, skipping the narratives in a rename 6.
-  - **Note (for the ACE): SCAT's instance declares no record types written for merge and rename.** `scat_tools.process.instance.ontology().action("merge")` prints `writes=()` (the same for `rename`). The step bounds a trial by the declared types (PC-13, OD4 (a)), so a trial of SCAT's merge under SCAT's instance as it stands is refused `DECLARATION_UNMET` (`write-undeclared`) before any touched set is compared. The test gives both actions the page types as their written types (`dataclasses.replace` on the instance, in the test) and changes nothing else. It does not affect SCAT's runtime (OD5), and it is not a difference in what is touched. Declaring the types is a one-line change to SCAT's instance (U2's file), for the ACE to route: now, or with the stage-move declaration to whichever package moves SCAT onto the step.
+  - **The written types, resolved by U8.** U7's first version found that SCAT's instance declared `writes=()` for merge and rename, so the step refused both trials with `DECLARATION_UNMET` (`write-undeclared`), and the test supplied the page types with `dataclasses.replace`. The ACE ruled a unit U8 (12:52 (1)), widened at 12:55 to every writing action. U8 (`26373945` tests first, `0338274f`) adds a `WRITES` table to `packages/scat-tools/src/scat_tools/process/instance.py` declaring the record types of all twelve writing actions (`stub`, `stub_links`, `set_broader`, `link_page`, `index`, `set_status`, `record_edge`, `remove_edge`, `record_statement`, `remove_statement`, `merge`, `rename`): merge writes the four node types, the narrative, the link page and the index; rename the same without the index. Declarations only: SCAT's runtime does not read them (R-17). Its test, `tests/mechanics/test_scat_instance_trial.py` (new, 64 passed), assembles the unreplaced instance, trials merge and rename through the step on SCAT's node-page vault (with and without its index files, and with a link page), checks structurally that each of the twelve writing actions declares types (setting one back to nothing fails it), checks for every writing action that the declaration covers what SCAT's own operation touches in a scenario, refuses a rename that would make an index file, and keeps mutants (a declaration narrowed by one type refuses a trial that needs it; an operation writing outside it is refused). U7's equality test then dropped its `replace` (`82fd9cbf`); the 15 equalities hold unchanged, and the hand mutants give the same counts as before (2, 1, 13, 13, 6 red). The `.ttl` records SCAT appends under a records store (on `set_status`, merge, rename) are process records in X_P, not domain record types: the declared writes bound a trial's X_D changes, and X_P appends go through attachments and the trajectory.
   - **Not compared:** the findings, the refusals and the texts. The equality is of the touched set only; SCAT's trial judges the result with its own check and the base's trial here runs with no judge.
 
 **SCAT's instance is met for status changes only.** It declares the signature on `set_status`; the stage move (`set_stage`) is a stage tool outside every stage's tool list and declares none. Declaring it would change four pinned admissibility tests for a declaration SCAT's runtime never reads (OD5). The heavy shape carries both, so R-5 tests the signed stage move there. ACE ruling, 11:05 (1) (b): the stage move belongs to whichever later package moves SCAT onto the base's step.
 
 ### R-18: the blast radius, and the amendments
 
-`git diff --name-only <merge>^1 <merge>` for each unit's merge (U6 `6836be2f`, U0 `62b856f1`, U1 `1beab82e`, U4 `f74c4cb7`, C1 `dd8f52f1`, U2 `392a8a30`, C2 `8236c7a6`; on this branch C3 `8d52d659` and U3 `d6d47b1f`), read against the blast table. Inside the table, or ruled:
+`git diff --name-only <merge>^1 <merge>` for each unit's merge (U6 `6836be2f`, U0 `62b856f1`, U1 `1beab82e`, U4 `f74c4cb7`, C1 `dd8f52f1`, U2 `392a8a30`, C2 `8236c7a6`; on this branch C3 `8d52d659`, U3 `d6d47b1f` and U8 `3f8e4228`), read against the blast table. U8's two files are inside it: `process/instance.py` (declarations only, the table's row for that file) and `tests/mechanics/test_scat_instance_trial.py` (new, under `tests/mechanics/`); its merge also carries the PM's and the ACE's record rows (`WP5f-decisions.md`, `board.md`, `driver-log.md`). Inside the table, or ruled:
 
 | Path outside the literal table | Unit | Authority |
 |---|---|---|
@@ -146,7 +146,7 @@ Not re-measured by the writer. `docs/mechanics/locality.md` records, and this fi
 | `docs/mechanics/shapes.md` | U3 (`ef5abcb4`) | U1's record; names `supports_trial` and `trial_default` after ACE 11:05 |
 | `tests/process/test_attachments_person_only.py` | U3 | ACE 11:30 (the mutant's killing test, "in U3 or U7") |
 | `src/byoo/process/__init__.py` | U2 | the exports of the new names; implied by D-1 |
-| **`src/byoo/domain/region.py`, `src/byoo/domain/neighbourhood.py` (new), `src/byoo/domain/__init__.py`** | U4 | **accepted by the ACE as a blast-table addition** (recorded in `WP5f-decisions.md` on `dev` after this review raised it; not on this branch's copy). The table gave U4 the `Rule` region of `registry.py` and `conform.py`'s focus, and put "the checked region" under `src/byoo/step/`; U4 put the region helpers in `byoo.domain` (`8ca2a5ec`: "the region functions are exported by byoo.domain"), and U3's `RegionJudge` imports them |
+| **`src/byoo/domain/region.py`, `src/byoo/domain/neighbourhood.py` (new), `src/byoo/domain/__init__.py`** | U4 | **accepted by the ACE as a blast-table addition**, 12:52 (2) (`WP5f-decisions.md`, after this review raised it). The table gave U4 the `Rule` region of `registry.py` and `conform.py`'s focus, and put "the checked region" under `src/byoo/step/`; U4 put the region helpers in `byoo.domain` (`8ca2a5ec`: "the region functions are exported by byoo.domain"), and U3's `RegionJudge` imports them |
 
 Also in the package's range and not WP5f units: `notes/directions/*` (three "Direction" commits), `work-packages/INDEX.md` (`2ee8bfdc`, M2 records), `MISSION-decisions.md`, `board.md`, `driver-log.md` (the PM's and the ACE's records).
 
@@ -175,6 +175,10 @@ Also in the package's range and not WP5f units: `notes/directions/*` (three "Dir
 | Per-action rulings: an attachment supplied where "none" is declared is `DECLARATION_UNMET`; an attestation with no actor is `ACTOR_MISSING`; admissibility asks every named record's status | step | 09:27 (3); 11:55 (2), (3) |
 | SCAT's instance declares the signature on the status change only | `instance.py` | 11:05 (1) (b) |
 | PC-30's second act stays "a person"; option (b), a declared role, noted for the chief engineer's M3 review, not built | — | 08:54 OD6 |
+| The actor travels in the request's own field (an `actor` key among the attachments is undeclared); the person-only mutant gets a killing test | step; `tests/process/test_attachments_person_only.py` | 11:30 (F1, mutant) |
+| SCAT's instance declares the record types merge and rename write (unit U8); the equality uses the instance as it is; the corpus limit stated | `instance.py` | 12:52 (1) |
+| U4's `byoo.domain` region modules: an accepted blast-table addition | blast table | 12:52 (2) |
+| U8 widened (b): written types declared for all twelve writing actions, with a structural test that a writing action declares some; assembly refusing a writing action with no declared types (a new RR) is a WP6b candidate (R2) | `instance.py`, `test_scat_instance_trial.py` | 12:55 |
 
 ## The m1 note
 
@@ -186,7 +190,8 @@ m1 is SCAT's `coupling.reopened()` (`packages/scat-tools/src/scat_tools/coupling
 - A locality for couplings: couplings are judged whole on the trial copy in WP5f (09:27 (2)).
 - The agentic word list (`scripts/agentic_terms.txt`) is hand-seeded; WP6b replaces it with a reading of the agentic instance.
 - A graph without a vault hub, to show the saving of local checks (R-14 found none on SCAT's graph); reach along the predicates a rule reads; incremental forms for the global rules (10:01).
-- The SCAT equality is of touched sets on SCAT's test fixtures; a switch of SCAT's runtime onto the step (OD5 (b)) would need its findings and texts compared too, and the written-types and stage-move declarations of SCAT's instance (R-17 notes).
+- The SCAT equality is of touched paths on SCAT's test fixtures (7 distinct path-sets); a switch of SCAT's runtime onto the step (OD5 (b)) would need its findings and texts compared too, and the stage-move declaration of SCAT's instance (R-17 note).
+- An assembly reason refusing a writing action that declares no written types (a new RR): a WP6b candidate (ACE 12:55, R2).
 
 ## Known limits
 
@@ -212,26 +217,26 @@ One block appended to `glossary.yaml` ("WP5f: terms of the action declaration, t
 
 ## Final check
 
-The writer's one `./scripts/check.sh` (fast, no argument, `BYOO_FULL` unset), run on this branch at `af0456d2` (the test, this file and the glossary block committed; only this paste follows), Mon 21 Dec about 13:05, load average about 12:
+The writer's `./scripts/check.sh` (fast, no argument, `BYOO_FULL` unset), last run on this branch at `82fd9cbf` (the U8 merge `3f8e4228` and the equality test without `replace`; this file's R-17 edits uncommitted, docs only), Mon 21 Dec about 13:40. An earlier run at `af0456d2`, before U8, gave 2243 passed, 81 skipped, EXIT 0. The U8 head merged after this run (`fab52c8c`, one more test case) was checked with the targeted tests named in R-17, not with another `check.sh`.
 
 ```
 $ ./scripts/check.sh
 ==> tests
-=========== 2243 passed, 81 skipped, 3 warnings in 439.06s (0:07:19) ===========
+=========== 2307 passed, 81 skipped, 3 warnings in 449.07s (0:07:29) ===========
 ==> lint
 All checks passed!
 ==> format
-374 files already formatted
+375 files already formatted
 ==> lock
-Resolved 76 packages in 6ms
+Resolved 76 packages in 15ms
 ==> attribution
 ==> contracts (docs/contracts/check.py)
-ok   ... (13 lines, all ok; R-11 "proposed glossary additions; flagged section last" among them)
+ok   ... (13 lines, all ok)
 ==> vocabulary (scripts/check_vocabulary.py)
 vocabulary: no SCAT, ANT or agentic word in .../src/byoo (102 terms)
 imports: none forbidden in .../src/byoo
 check passed
-./scripts/check.sh  528.43s user 306.43s system 187% cpu 7:25.69 total
+./scripts/check.sh  530.49s user 363.02s system 193% cpu 7:40.95 total
 EXIT 0
 ```
 
