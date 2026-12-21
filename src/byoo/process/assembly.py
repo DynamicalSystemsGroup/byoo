@@ -1,15 +1,16 @@
 """The process half of assembly (mission R-3): is a process ontology, taken alone, well formed?
 
-Holds check 1 of `docs/contracts/assembly-checks.md` (AX-1 to AX-6) for the reasons RR-1 to RR-10,
-RR-12 to RR-22, RR-24 and RR-25, over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20, PC-22 and
-PC-23. RR-11 is withdrawn (C-9); RR-23 and RR-26 to RR-28 (plan mode, tiers, waivers) and the checks that
-need a domain ontology are part (c). The check judges form and not policy: any set of stages, statuses,
-roles and rules is accepted if it is well formed.
+Holds check 1 of `docs/contracts/assembly-checks.md` (AX-1 to AX-6, AX-21) for the reasons RR-1 to RR-10,
+RR-12 to RR-23, RR-24, RR-25, RR-76 and RR-77, over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20,
+PC-22, PC-23, PC-30 and PC-32. RR-11 is withdrawn (C-9); RR-26 to RR-28 (tiers, waivers) and the checks that
+need a domain ontology are the pair and tier checks. The check judges form and not policy: any set of
+stages, statuses, roles and rules is accepted if it is well formed.
 
 Every reason found is reported, not the first. A rejection has the form of a refusal (PC-25): what was
 found, where, and what is required, with its code. A status named by a declaration is checked against the
 declared status sets only when at least one set is declared: with none, there is nothing to check it
-against. A signature (PC-26) is not in the structures yet, so the signature half of RR-8 is part (c).
+against. A signature (PC-26) is the attachment of kind attestation (PC-32): RR-8 refuses a move that needs
+one and has no person among its deciders.
 """
 
 from __future__ import annotations
@@ -19,8 +20,10 @@ from dataclasses import dataclass
 from enum import Enum
 
 from byoo.process.ontology import (
+    ACTOR_ATTACHMENT,
     Attribution,
     Direction,
+    Effect,
     Enforcement,
     PredicateKind,
     ProcessOntology,
@@ -112,6 +115,30 @@ def check_process(
                     "at least one person role as decider",
                 )
 
+    def move_attestations(effect: Effect) -> list[tuple[str, str]]:
+        """(action, attachment) for each attestation attachment declared by an action of `effect`."""
+        return [
+            (a.name, n.name)
+            for a in o.actions
+            if a.effect == effect
+            for n in a.attachments
+            if n.attests
+        ]
+
+    def check_signed_move(what: str, move_id: str, decider: str, effect: Effect) -> None:
+        """RR-8, the signature half: a move whose action declares an attestation needs a person decider."""
+        kinds = [roles[r] for r in decider_roles(decider) if r in roles]
+        if not (kinds and all(k == RoleKind.MACHINE for k in kinds)):
+            return
+        for action, attachment in move_attestations(effect):
+            reject(
+                "RR-8",
+                f"a {what} whose action {action!r} declares the attestation {attachment!r}, "
+                f"and whose deciders are all machine roles ({decider!r})",
+                f"{what} {move_id}",
+                "at least one person role as decider",
+            )
+
     # AX-1 and AX-2: stages, transitions, deciders (PC-7, PC-8, PC-10, PC-12)
     for i, t in enumerate(o.transitions):
         where = f"transition {t.id}"
@@ -131,6 +158,7 @@ def check_process(
             if not _is(value, kind):
                 reject("RR-5", f"predicate {what} {value!r}", where, "values from the closed sets")
         check_decider(t.id, "transition", t.decider, t.trigger == PredicateKind.PERSON)
+        check_signed_move("stage move", t.id, t.decider, Effect.STAGE)
         if t.trigger == PredicateKind.DETECT and t.predicate not in readers:
             reject(
                 "RR-10",
@@ -169,6 +197,7 @@ def check_process(
         if c.id in [u.id for u in o.status_changes[:i]]:
             reject("RR-2", f"status change id {c.id!r} again", where, "transition ids unique")
         check_decider(c.id, "status change", c.decider, False)
+        check_signed_move("status change", c.id, c.decider, Effect.STATUS)
     for r in o.roles:
         if not _is(r.kind, RoleKind):
             reject(
@@ -229,7 +258,7 @@ def check_process(
                     "both statuses members of the set",
                 )
 
-    # AX-5: actions and admissibility (PC-13 to PC-16)
+    # AX-5: actions and admissibility (PC-13 to PC-16, PC-30)
     for e in o.admissibility:
         where = f"admissibility entry for {e.action}"
         if e.action not in actions:
@@ -281,6 +310,40 @@ def check_process(
                 f"action {a.name}",
                 "required, optional or none",
             )
+    # AX-5 and AX-21: plan mode and attachments (PC-13, PC-21, PC-26, PC-30, PC-32)
+    for a in o.actions:
+        where = f"action {a.name}"
+        if a.trial_default and not a.supports_trial:
+            reject(
+                "RR-23",
+                f"action {a.name!r} marked as a trial by default and not declared to support trials",
+                where,
+                "trials supported by every action marked as a trial by default",
+            )
+        names = [ACTOR_ATTACHMENT, *(n.name for n in a.attachments)]
+        for i, n in enumerate(a.attachments):
+            if n.name in names[: i + 1]:
+                what = "the actor's" if n.name == ACTOR_ATTACHMENT else "an earlier attachment's"
+                reject(
+                    "RR-76",
+                    f"attachment name {n.name!r} again, the name of {what} declaration",
+                    f"{where}, attachment {n.name}",
+                    "each attachment named once per action",
+                )
+            if not _is(n.requirement, Attribution):
+                reject(
+                    "RR-25",
+                    f"requirement {n.requirement!r} of attachment {n.name!r}",
+                    f"{where}, attachment {n.name}",
+                    "required, optional or none",
+                )
+            if n.attests and not n.person_only:
+                reject(
+                    "RR-77",
+                    f"attestation {n.name!r} not declared as supplied by a person role only",
+                    f"{where}, attachment {n.name}",
+                    "an attestation attachment supplied by a person role only",
+                )
     return tuple(out)
 
 

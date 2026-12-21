@@ -111,8 +111,8 @@ def test_pc8_any_other_move_is_refused_naming_the_move_and_writes_nothing(frm, t
     assert port.stage == frm and port.writes == 0
 
 
-def test_pc25_the_refusal_kinds_are_a_closed_set_of_nine():
-    assert len(list(RefusalKind)) == 9
+def test_pc25_the_refusal_kinds_are_a_closed_set_of_ten():
+    assert len(list(RefusalKind)) == 10
 
 
 def test_pc12_decider_enforced_when_declared():
