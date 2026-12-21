@@ -63,7 +63,13 @@ def _excepted(**over):
     """SCAT's declaration with one more constraint of the bridge kind, with what `over` changes."""
     d = scat.PAIRING.domain
     c = Constraint(
-        "X-1", "written-form", "error", "soft", ("narrative",), (("narrative", "title"),)
+        "X-1",
+        "written-form",
+        "error",
+        "soft",
+        ("narrative",),
+        (("narrative", "title"),),
+        reason="the layout of a test table",  # a rule of an exception kind states its own reason
     )
     return replace(d, constraints=(*d.constraints, replace(c, **over)))
 
