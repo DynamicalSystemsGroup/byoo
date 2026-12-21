@@ -10,6 +10,8 @@ command layer passes the error through and is not tested here.
 
 from __future__ import annotations
 
+import shutil
+
 import pytest
 
 from byoo.process import RefusalKind
@@ -137,10 +139,31 @@ def test_no_from_on_a_subject_with_a_head_is_refused(store):
     assert err.detail == {"subject": "page", "heads": ["draft"]}
 
 
-def test_status_change_fills_from_with_the_one_head_so_the_caller_need_not_say_it(store):
-    """The store's own convenience, kept: with one head and no `from` given, `from` is that head's `to`."""
+def test_status_change_with_no_from_on_one_head_is_refused_there_is_no_fill(store):
+    """A caller with a stale view that omits `from` must not silently record the move from the current head."""
     store.status_change("page", "draft")
-    assert store.status_change("page", "done")["from"] == "draft"
+    err = refused_with(store, FROM_MISSING, lambda: store.status_change("page", "done"))
+    assert err.detail == {"subject": "page", "heads": ["draft"]}
+    assert store.status_change("page", "done", from_="draft")["from"] == "draft"
+
+
+def test_status_change_with_no_from_under_a_renamed_name_with_a_head_is_refused(store):
+    store.status_change("old", "draft")
+    store.append("Renaming", from_="old", to="new", how=CARRIES)
+    refused_with(store, FROM_MISSING, lambda: store.status_change("new", "done"))
+
+
+def test_the_stale_view_two_clones(store, make_store):
+    """A moves s1 to s2; B, which last saw s1, calls with `from` s1 after merging: refused, whatever B passes."""
+    store.status_change("page", "s1")
+    b = make_store(name="clone-b")
+    shutil.copytree(store.directory, b.directory, dirs_exist_ok=True)
+    moved = store.status_change("page", "s2", from_="s1")
+    shutil.copy(store.directory / f"{moved.id}.ttl", b.directory / f"{moved.id}.ttl")  # the merge
+    err = refused_with(b, FROM_NOT_HEAD, lambda: b.status_change("page", "s3", from_="s1"))
+    assert err.detail == {"subject": "page", "from": "s1", "heads": ["s2"]}
+    refused_with(b, FROM_MISSING, lambda: b.status_change("page", "s3"))
+    assert b.status_change("page", "s3", from_="s2")["from"] == "s2"
 
 
 # ---------------------------------------------------------------- the carries chain
