@@ -1,6 +1,6 @@
 # Mission amendment 1: two registries
 
-Drafted by the ACE from the chief engineer's direction of Mon 21 Dec 2026, 08:24 to 08:40, and **approved by him as drafted on Mon 21 Dec 2026, 08:30** (both quoted in `MISSION-decisions.md`); `MISSION.md` carries it. The glossary's source is `/Users/z/Documents/GitHub/glossary-complex`. M2 is unchanged: this lands in M3.
+Drafted by the ACE from the chief engineer's direction of Mon 21 Dec 2026, 08:24 to 08:28, and **approved by him as drafted on Mon 21 Dec 2026, 08:30** (both quoted in `MISSION-decisions.md`); `MISSION.md` carries it. The glossary's source is `/Users/z/Documents/GitHub/glossary-complex`. M2 is unchanged: this lands in M3.
 
 ## The change
 

@@ -4,7 +4,7 @@ Method and author: Michael Zargham (`mzargham`), who is the accountable supervis
 
 ## What this repository is for
 
-It holds an abstract base for ontology-governed models: a generalised dynamical system whose **domain ontology** characterises the state space and whose **process ontology** characterises the admissible actions. The base holds the mechanism and no policy. A concrete tool is the base equipped with one instance of each. The base is derived from SCAT (`DynamicalSystemsGroup/scat-tools`, branch `dev`). SCAT and ANT (`mzargham/ant-rdf`) are the two test pairings. Terms are defined in `glossary.yaml`.
+It holds an abstract base for ontology-governed models: a generalised dynamical system whose **domain ontology** characterises the state space and whose **process ontology** characterises the admissible actions. The base holds the mechanism and no policy. A concrete tool is the base equipped with one instance of each. The base is derived from SCAT (`DynamicalSystemsGroup/scat-tools`, branch `dev`). Two registries test it (mission amendment 1): process ontologies (agentic, heavy human as in SCAT, light as in ANT `mzargham/ant-rdf`) and domain ontologies (SCAT, ANT, and the glossary knowledge complex in `glossary-complex`, read only). Terms are defined in `glossary.yaml`.
 
 ## Process
 
