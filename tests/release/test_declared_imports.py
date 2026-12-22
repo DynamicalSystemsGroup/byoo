@@ -126,6 +126,22 @@ def test_R10_a_dropped_declaration_is_caught(tmp_path):
     assert set(undeclared(dropped, PROVIDERS)) == {"starlette"}
 
 
+def test_R10_only_a_type_checking_block_is_exempt(tmp_path):
+    """An import under any other condition is a direct import and must be declared."""
+    copy = _scratch_copy(tmp_path, "byoo-ant")
+    _plant(copy, "import os\nif os.name:\n    import yaml\nelse:\n    import matplotlib\n")
+    got = imports(copy.sources, copy.top_modules)
+    assert not got.typing_only and not got.guarded
+    assert set(undeclared(copy, PROVIDERS)) == {"yaml", "matplotlib"}
+
+
+def test_R10_typing_dot_type_checking_is_exempt_too(tmp_path):
+    copy = _scratch_copy(tmp_path, "byoo-ant")
+    _plant(copy, "import typing\nif typing.TYPE_CHECKING:\n    import yaml\n")
+    assert set(imports(copy.sources, copy.top_modules).typing_only) == {"yaml"}
+    assert undeclared(copy, PROVIDERS) == {}
+
+
 def test_R10_type_checking_and_guarded_imports_need_no_declaration(tmp_path):
     copy = _scratch_copy(tmp_path, "byoo-ant")
     _plant(

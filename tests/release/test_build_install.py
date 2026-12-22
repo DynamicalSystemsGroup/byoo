@@ -126,9 +126,12 @@ ANT = SimpleNamespace(
 '''
 
 SMOKE = """\
-import importlib.resources as r
+import importlib.resources as r, pathlib, sys
 import byoo, byoo_surface, ant_entry, scat_tools
-from ant_entry import cases
+from ant_entry import cases, pairing
+site = pathlib.Path(sys.argv[1]).resolve()
+for m in (byoo, byoo_surface, ant_entry, scat_tools, cases, pairing):
+    assert site in pathlib.Path(m.__file__).resolve().parents, f"{m.__name__} from {m.__file__}"
 assert cases.read_case("hotel-keys"), "hotel-keys case is empty"
 assert r.files("scat_tools").joinpath("scat.ttl").is_file(), "scat.ttl is not installed"
 print("smoke ok")
@@ -159,7 +162,7 @@ def test_R12_the_release_set_builds_installs_cleanly_and_runs(tmp_path_factory):
     assert ROOT not in work.parents
     dist_dir = work / "dist"
     dist_dir.mkdir()
-    build(dist_dir)
+    build(dist_dir, from_sdist=True)  # the wheels installed are those built from the sdists
     wheels = []
     for dist in DISTS:
         found = list(dist_dir.glob(f"{artefact_stem(dist.name, dist.version)}-*.whl"))
@@ -194,10 +197,11 @@ def test_R12_the_release_set_builds_installs_cleanly_and_runs(tmp_path_factory):
             or '"editable": true' not in (info / "direct_url.json").read_text()
         )
 
-    env = _clean_env() | {"PYTHONPATH": str(work / "bundle")}
+    env = _clean_env() | {"PYTHONPATH": str(work / "bundle")}  # the bundle only: no workspace path
+    assert ROOT not in (work / "bundle").parents
     (work / "bundle").mkdir()
     (work / "bundle" / "release_bundle.py").write_text(BUNDLE, encoding="utf-8")
-    assert "smoke ok" in _run([str(python), "-c", SMOKE], cwd=work, env=env).stdout
+    assert "smoke ok" in _run([str(python), "-c", SMOKE, str(site)], cwd=work, env=env).stdout
 
     described = _run(
         [str(venv / "bin" / "byoo-surface"), "--installed", "release_bundle:ANT",
