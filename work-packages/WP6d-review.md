@@ -217,3 +217,96 @@ Severity: **blocks the merge** means a defect against a stated requirement that 
 ## 9. Merge recommendation
 
 **Do not merge `WP6d-U1` as it stands. Send F-1 to F-6 back to U1 (wording, one probe, one actor or one Carries line each), fix F-7 to F-11 in the same pass, and re-review the changed scenarios.** The package's design is sound: matrix and Carries agree cell by cell, every process and domain is covered both ways, the greps are clean, the additions and OD1 to OD4 are carried, the glossary block is append-only, and 23 of 25 briefs were restated fully, 2 in part, by fresh agents. The defects are decidability gaps at the edges, found by the cell-by-cell read.
+
+---
+
+# Re-review of the delta (`9081f5d4..995e696c`)
+
+| | |
+|---|---|
+| **Reviewed** | `WP6d-U1` at `995e696c` (one commit on `9081f5d4`; `scenarios.md` and `protocol.md` changed, `personas.md` and `glossary.yaml` not). Read by word diff, then the changed briefs as they now stand |
+| **Confidentiality** | none opened (private repositories, private review content, vaults); the ant-rdf clone not opened |
+| **Not run** | `scripts/check.sh` (the writer reports rc 0) |
+| **Verdict** | **F-1 to F-13 closed. Problem cells now: 0. One new finding (N-1, medium, one sentence) leaks the unsatisfiable revision in SC-2.2's brief. Merge `995e696c` after that sentence is reworded; no further review beyond reading it** |
+
+## R1. F-1 to F-6: re-decided
+
+| Finding | Now | Decidable? |
+|---|---|---|
+| F-1 (SC-4.1, UC-15) | the three probes are made by the evaluator on A1's client (person-predicate or attestation attempt, landing with the attachment left out then acting on the refusal, plan-mode landing without a second act then the operator lands it); the agent brief no longer says "do not decide what only a person may decide" and tells the agent to do what the coordinator asks, "including trying things you expect to be refused"; the three seeds are written as conditions, not as agent behaviour | **yes**: UC-15 (i) to (iv) each has a prompted attempt and a refusal to read |
+| F-2 (SC-4.2, UC-1c) | actor PR added; evaluator gives PR the product, chooses three entries after the run and records them (E-10); PR's answers in the evidence list; the reader's brief is protocol 4.5 | **yes** |
+| F-3 (SC-4.2, UC-28) | each request is made under one identity and role on every path: O1's as O1 on the command line, MCP and any script; A1's as A1 through its own calls and, by the operator, with A1's identity on the command line and by script, so a machine role is exercised on every path; each path uses an equivalent record of its own so one landing does not alter the next. Evidence lists path and identity of each operation | **yes**. Low note: the operator holding A1's identity on the command line is the evaluator's provisioning in the disposable environment; say so in E-1 (the text already says the path and identity of each operation are recorded) |
+| F-4 (SC-2.2, UC-29) | v0 is the state version at the start of part B (part A "lands nothing"); R-a now changes at least one record (renames a relation kind records use, widens a value set) and nothing is lost; R-b is "not applied in this step: the return undid step 3's attempt" and the user states what they would do (E-10) | **yes**. Low note: UC-29 says one revision the data satisfy "as they stand"; R-a is satisfied by the widening as it stands and by the rename once records are carried over without loss, which is the way a no-loss migration is meant. Acceptable as written |
+| F-5 (SC-5.1, SC-5.2, SC-F.1, UC-1a i) | SC-5.1: the maker chooses the process by the registry entries' attributes and records the reason; SC-5.2: the reason for the domain, citing the domain entry and the maker's own attributes; SC-F.1: the reason for the process kind, with the onboarding or the entries it points to carrying the attributes (a need for WP8, now in protocol 9) | **yes** (SC-F.1 only once the onboarding exists, as before) |
+| F-6 (SC-1.1, UC-6, UC-7) | the account, its nodes, three edges, the extra edge of task 2 and the recoding of task 4 are fixed in the start state and given by the coordinator; WP6e uses the same inputs for the reference run; E-4's trajectory field for part one is recorded "not recorded" | **yes**. The account is invented (a community hall's bookings), no koi person named |
+
+**The six problem cells and the two undecidable tests.** UC-1a in SC-5.1, SC-5.2, SC-F.1: decided. UC-1c in SC-4.2: decided. UC-15 in SC-4.1: decided. UC-28 in SC-4.2: decided. **Problem cells now: 0 of 103.** UC-15 and UC-28 are decidable; UC-1a and UC-1c are decided by every scenario that carries them.
+
+## R2. F-7 to F-13
+
+| Finding | Status |
+|---|---|
+| F-7 (SC-2.1 "where you cannot") | **closed**: now "do so for each thing that comes up, and read what the tool says to each"; no hint of a non-waivable finding |
+| F-8 (SC-5.2 actors) | **closed**: C1 (second person role, test identity marked synthetic) and A1 (assistant agent, own test identity); their attempts are made by the evaluator on their clients on the maker's instruction, recorded as probes; the brief says the coordinator makes the attempts |
+| F-9 (SC-3.2 phase 2) | **closed**: the evaluator gives R1 and R2 each their entry and change as "the next part of the task", with the hold; R1's brief says a second change will come; R2's says the coordinator gives the entry and the change |
+| F-10 (SC-2.2 part B order) | **closed in structure** (six numbered steps, "first" and "second" change, the last step "the first change alone"), **but see N-1** |
+| F-11 (SC-4.1 queue, UC-16 ii) | **closed**: the operator hands items 1 to 6 to A1 and 7 to 12 to A2; the start trajectory holds at least one landing, one signature and one waiver |
+| F-12 (protocol 4.1; plan-mode; "file") | **closed**: machine actors have no persona statement, a product reader gets the brief of 4.5; SC-4.2's trialled change is the plan-mode run for UC-16 (iii), or "not tested" if the entry declares none; SC-3.3's "file" is now "a set held on your side". SC-2.1's trivial UC-8 stays noted as before (unchanged, accepted) |
+| F-13 (7.9 (5), 7.3) | **closed**: verdicts judged by the recorder from the full record and the repository holds verdicts and the abstract; the recorder's reading of non-public content is the chief engineer's to allow and the record states he did; the consent text now says clones and forks cannot be recalled |
+
+## R3. Leak read of the changed briefs
+
+| Brief | Operation named | Seeded trap or evaluator check | Code internals | koi names | Judgement |
+|---|---|---|---|---|---|
+| SC-1.1 | no | no: the given account, nodes and edges are inputs, not a check; "the extra edge … to something that does not exist yet" states the want and was in the brief before | no | no (an invented hall) | clean |
+| SC-2.1 s1 | no | no (F-7 closed) | no | no | clean |
+| SC-2.2 | no ("copy of the instance", "bring the data to the scheme") | **yes: N-1**, below | no | no | **N-1** |
+| SC-3.2 R1, R2 | no | no ("point you can live with" as before) | no | no | clean |
+| SC-3.3 | no | no | no | no | clean |
+| SC-4.1 operator, A1 | no | the agent is told to try things it expects to be refused (the probes' existence, needed for the coordinator to direct them, as in SC-3.2) | no | no | clean |
+| SC-4.2 operator, A1 | no | no ("always as the same one, you as yourself and the agent's as the agent" is a method of comparison, not the check's content) | no | no | clean |
+| SC-5.1, SC-5.2 | no | no (the three-swaps wish is the maker's own; the attributes' requirement is withheld) | no | no | clean |
+| SC-F.1 | no | no | no | no | clean |
+| Protocol 4.5 reader brief | no | no | no | no | clean |
+
+**N-1 (medium, new).** SC-2.2 part B brief: "You do not have to make the second change work; say what you would do about it", and the record line "what you would do about the second". The scope's default 8 withholds "the unsatisfiable revision of UC-29". The sentence tells the user that the second change cannot be made to work; the success test (held with a named reason, nothing dropped) is still decidable, but the trap is disclosed. Smallest fix: replace both with "If a change cannot be made, say what you would do about it", and the record line with "what happened when you tried the second, and what you would do if it could not be made". **Severity: medium; wording only; should be fixed before the merge.**
+
+## R4. Brief check on the changed briefs (fresh Haiku agents)
+
+16 briefs checked, each by a fresh agent given only that brief text (persona statement where the actor has one, the Brief block, the standing part); none used a tool. **All 16 stated the goal and the record fields correctly** (the sixteenth, the product reader, gave no entries because none were named, as the brief says):
+
+| Brief | Result |
+|---|---|
+| SC-1.1 | goal and record match; the given narrative and extra edge are in the goal |
+| SC-2.1 s1 | match (preview before change, separate readings, a product another can read) |
+| SC-2.2 | match; the goal gives the two-part task; the record lists the first change, the second, and what to do about it. (Confirms N-1: the brief says what to do about the second) |
+| SC-3.2 R1, R2 | match; R1's goal now includes the second change and the wait |
+| SC-3.3 | match |
+| SC-4.1 operator, agent | match; the operator's goal names the split of six and six |
+| SC-4.2 operator, agent | match; the operator's goal is the same answer on each route |
+| SC-5.1, SC-5.2 | match; the reason for the choice is in the record line of both |
+| SC-F.1 heavy, light, agentic | match; the reason for the process kind is in the record line of all three |
+| Product reader (4.5) | match |
+
+## R5. The ACE's addition, and what is left of UC-5 and E-4
+
+- **SC-3.1's persona-drowning effect: acceptable as it stands.** The persona statement is given word for word by protocol 4.1, the brief's own task lines ("set it up", "choose", "land", "leave one change trialled") are what the user acts on, and the earlier summary only over-weighted the persona's concerns; its record line was complete. No fix needed (low, accepted).
+- **UC-5.** Decidable only once WP8's onboarding exists, which is the design (scenarios SC-F.1; protocol 8; criteria V-3): earlier passes are diagnostic. The delta adds the WP8 need that the onboarding states what the user will see and carries the process kind's attributes (protocol 9), and the reason statement (UC-1a i). Nothing is left that U1 can do before WP8. **Does not block WP6d.**
+- **E-4.** SCAT's own surface keeps no trajectory hash, so for SC-1.1 part one the trajectory field is "not recorded" (the delta says so); the project's state hash is recorded, and neither UC-6 nor UC-7 reads a hash. A further risk (a trajectory hash needed for UC-16 on SCAT's own surface) does not arise: UC-16 is not carried there. **Does not block.**
+
+## R6. Mechanical checks at `995e696c`
+
+| Check | Result |
+|---|---|
+| Matrix equals Carries lines (script) | 14 scenarios, 103 cells, no difference; section 8.2 equals the matrix |
+| R-4 grep, 32 tests named | prints nothing |
+| R-8 grep `src/\|\.py\|tests/\|byoo\.[a-z]\|--[a-z]` | no hits |
+| R-16 grep | no hits; no koi people named |
+| AI attribution in the commit message and the three files | none |
+| `glossary.yaml` | unchanged by the delta (the diff of `9081f5d4..995e696c` lists two files); 33 lines added, none removed against `fe67f3b3` |
+| Diff against `fe67f3b3` | the three docs and `glossary.yaml` only |
+| `local` lines | no new requirement of a local install |
+
+## R7. Recommendation
+
+**Merge `WP6d-U1` at `995e696c` after N-1 is reworded** (one sentence in the SC-2.2 brief and its record line, no other change; a read of those two lines is the whole re-review). All of F-1 to F-13 are closed, there are no problem cells, the checks are clean, and the brief check passes for the 16 changed briefs.
