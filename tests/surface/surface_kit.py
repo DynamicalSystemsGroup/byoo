@@ -40,6 +40,12 @@ def clock() -> datetime:
 # ---- the entries, installed through the adapter ------------------------------------------------------
 
 
+def _installed(bundle) -> Installed:
+    got = installed_of(bundle)
+    assert isinstance(got, Installed), got
+    return got
+
+
 def crates_installed(**changes) -> Installed:
     return dataclasses.replace(_installed(crates_bundle()), **changes)
 
@@ -54,12 +60,6 @@ def scat_installed() -> Installed:
 
 def ant_installed() -> Installed:
     return _installed(ant_bundle())
-
-
-def _installed(bundle) -> Installed:
-    got = installed_of(bundle)
-    assert isinstance(got, Installed), got
-    return got
 
 
 # ---- identities and surfaces ------------------------------------------------------------------------

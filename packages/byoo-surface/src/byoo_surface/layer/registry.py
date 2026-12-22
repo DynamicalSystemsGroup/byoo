@@ -10,7 +10,9 @@ the landed process records, the marks part (which records are flags, working mat
 interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
 
-The registry maps a name to an installed pairing. It is filled from the operator's configuration, a list of
+The registry maps a name to an installed pairing. It takes an installed pairing, or an entry's bundle of the
+base's own types, which the adapter turns into one (`bundle.installed_of`; a malformed bundle stops with the
+surface's error naming its part). It is filled from the operator's configuration, a list of
 `module:attribute` references read at service start, so the surface names no entry, and is replaced by a
 fuller registry through the same lookup. Each installed pairing is run through the base's assembly once
 (`byoo.assembly.check`): an accepted one is offered, and a refused one is listed with every reason, unchanged,
@@ -126,9 +128,12 @@ def _entry(installed: Installed) -> Entry:
 class Registry:
     """The registry lookup: installed pairings by name, each checked once by assembly."""
 
-    def __init__(self, installed: Iterable[Installed]):
+    def __init__(self, installed: Iterable[Any]):
+        from byoo_surface.layer.bundle import as_installed  # the adapter reads this module's form
+
         self._entries: dict[str, Entry] = {}
-        for inst in installed:
+        for given in installed:
+            inst = as_installed(given)
             if inst.name in self._entries:
                 raise ValueError(f"two installed pairings named {inst.name!r}")
             self._entries[inst.name] = _entry(inst)
