@@ -2421,3 +2421,12 @@ def test_the_waiver_records_messages_name_a_time_by_its_kind():
     with pytest.raises(ValueError) as caught:
         kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
     assert str(caught.value) == 'at the str "2027-01-01T00:00:00" carries no UTC offset'
+
+
+@pytest.mark.parametrize("where", ["attachment", "parameter"])
+def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, where):
+    given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
+    request = put({"b3": book("Three")}, **given)
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        f"{where} `{'n' * 80}... (10000000 characters)`", "str", "_S"
+    )
