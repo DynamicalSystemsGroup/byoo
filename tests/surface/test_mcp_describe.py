@@ -156,8 +156,11 @@ def test_R5_an_operation_the_catalogue_gains_is_offered_with_no_change_to_the_ad
         False,
         ("generic", "gained"),
     )
+    svc = service(three["crates"])
+    first, _ = listed(svc)
+    assert tools.tool(extra) not in first
     monkeypatch.setattr(catalogue, "GENERIC_SPECS", (*catalogue.GENERIC_SPECS, extra))
-    got, _ = listed(service(three["crates"]))
+    got, _ = listed(svc)  # the same running service: the catalogue is read, never a stored copy
     assert got[-1] == tools.tool(extra)
 
 
