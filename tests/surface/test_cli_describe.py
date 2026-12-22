@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import io
 import json
 import os
 import subprocess
@@ -256,3 +257,41 @@ def test_R6_the_command_line_offers_the_generic_operations_before_an_instance_is
     assert set(commands) == {command_of(sp.name) for sp in catalogue.GENERIC_SPECS}
     # the layer's unbound, not a usage error
     assert run(s, "fresh", "act", "pack", "--mode", "land")[0] == 4
+
+
+# ---- describe from the installed pairing alone: no instance, no identity ------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_R6_describe_json_needs_no_instance_and_no_identity(kind):
+    s = surface(kind_installed(kind))  # no binding at all
+    out = io.StringIO()
+    status = cli_main.main(
+        ["describe", "--entry", kind, "--json"],
+        environ={},
+        build=lambda config, open_store: s,
+        out=out,
+    )
+    assert status == 0, out.getvalue()
+    expected = catalogue.catalogue(kind_installed(kind).pairing)
+    assert json.loads(out.getvalue())["value"]["operations"] == as_json(data(expected))
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_R6_describe_json_as_a_program_needs_no_instance_and_no_identity(kind):
+    got = subprocess.run(
+        [sys.executable, "-m", "byoo_surface.cli", "--installed",
+         f"test_cli_paths:{kind.upper()}", "describe", "--entry", kind, "--json"],
+        capture_output=True, text=True, cwd=ROOT, check=False,
+        env={k: v for k, v in os.environ.items() if k != "BYOO_ACTOR"}
+        | {"PYTHONPATH": str(ROOT / "tests" / "surface")},
+    )  # fmt: skip
+    assert got.returncode == 0, got.stdout + got.stderr
+    expected = catalogue.catalogue(kind_installed(kind).pairing)
+    assert json.loads(got.stdout)["value"]["operations"] == as_json(data(expected))
+
+
+def test_R6_describe_on_a_named_instance_still_goes_through_the_binding():
+    s, instance = local_started("crates")
+    status, printed = run_json(s, instance, "describe", "--entry", "crates")  # no actor
+    assert status == 4 and printed["kind"] == "surface:unbound"

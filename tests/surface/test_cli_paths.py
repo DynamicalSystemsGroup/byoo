@@ -30,12 +30,16 @@ import traceback
 import pytest
 from byoo_surface.cli import main as cli_main
 from byoo_surface.cli import remote
+from byoo_surface.layer import catalogue
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.identity import LOCAL, Binding, Claim
 from byoo_surface.layer.memory import MemoryStore, MemoryView
 from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     NO_INSTANCE,
+    NO_OPERATION,
+    NOT_INSTALLED,
+    RAISED,
     UNBOUND,
     data,
     encode,
@@ -59,6 +63,13 @@ KINDS = ("crates", "scat", "ant")
 SUBJECTS = ("ana", "bo", "bot")
 FOB = "https://w3id.org/ant/cases/hotel-keys/actant/fob"
 REFUSED, ERROR, USAGE, OK = 3, 4, 2, 0
+
+
+def __getattr__(name: str):
+    """`test_cli_paths:SCAT`, `test_cli_paths:ANT`: installed pairings an operator reference can name."""
+    if name in ("SCAT", "ANT", "CRATES"):
+        return kind_installed(name.lower())
+    raise AttributeError(name)
 
 
 # ---- helpers, shared with test_cli_describe ---------------------------------------------------------
@@ -459,14 +470,13 @@ def test_R5_remote_mode_renders_the_service_s_operations_and_sends_each_command(
     params = {"name": "c3", "crate": crate()}
     out = io.StringIO()
     status = cli_main.main(
-        ["--service", "https://service.example.test/mcp", "--actor", "ana"]
-        + [*act_argv("pack", {}, params), "--json"],
+        ["--service", "https://service.example.test/mcp", *act_argv("pack", {}, params), "--json"],
         environ={},
         connect=lambda url: fake,
         out=out,
     )
     assert status == OK
-    # an actor typed in remote mode is never sent: the service binds the identity it signed in
+    # no actor and no role sent: the service binds the identity its client signed in with
     assert fake.sent == [("act.pack", {"mode": "land", "params": params})]
     _, by_local = run_json(local, instance, *act_argv("pack", {}, params), actor="bo")
     assert json.loads(out.getvalue()) == by_local
@@ -622,3 +632,276 @@ def test_R11_the_binding_file_gives_the_actor_recorded_and_the_role(tmp_path):
     bindings.write_text("{not json")
     assert cli_main.main([*head, "--actor", "ana", "whoami"], environ={}, out=out) == ERROR
     assert json.loads(out.getvalue())["kind"] == BAD_ARGUMENTS
+
+
+# ---- the fix round: collisions, raised errors, describe alone, and the points the mutants found ----
+
+
+def collided(name: str):
+    """The crates with the attachment of `excuse` renamed to `name`."""
+    import dataclasses
+
+    from surface_kit import WORDS
+
+    installed = kind_installed("crates")
+    process = installed.pairing.process
+    renamed = dataclasses.replace(WORDS, name=name)
+    actions = tuple(
+        dataclasses.replace(a, attachments=(renamed,)) if a.name == "excuse" else a
+        for a in process.actions
+    )
+    pairing = dataclasses.replace(
+        installed.pairing, process=dataclasses.replace(process, actions=actions)
+    )
+    return dataclasses.replace(installed, pairing=pairing)
+
+
+COLLIDING = ("help", "json", "arguments-json", "argument", "mode", "trial", "params", "h")
+
+
+@pytest.mark.parametrize("name", COLLIDING)
+def test_R5_a_declared_name_colliding_with_the_command_line_s_own_options_breaks_nothing(name):
+    instance = "crates-c"
+    s = surface(collided(name), bindings=local_bindings("crates", instance))
+    got = ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
+    assert type(got).__name__ == "Admitted", got
+    for argv in (["entries"], ["whoami"], ["state"]):
+        assert run(s, instance, *argv, "--json", actor="ana")[0] == OK, (name, argv)
+    status, printed = run_json(s, instance, "describe", "--entry", "crates", actor="ana")
+    assert status == OK
+    want = catalogue.catalogue(collided(name).pairing)
+    assert printed["value"]["operations"] == json.loads(json.dumps(data(want), default=str))
+    status, text = run(s, instance, "act", "excuse", "--help")
+    assert status == OK and name in text
+    # the attachment reaches the layer and the base through the namespaced form
+    status, printed = run_json(
+        s, instance, "act", "excuse", "--mode", "land", "--argument", f"{name}=the words",
+        actor="ana",
+    )  # fmt: skip
+    twin = surface(collided(name), bindings=local_bindings("crates", instance))
+    ops.start(twin.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
+    arguments = {name: "the words", "mode": "land"} if name != "mode" else {"mode": "land"}
+    if name in ("trial", "params"):
+        arguments = {"mode": "land", name: "the words"}
+    library = ops.call(twin, Claim(LOCAL, "ana"), instance, "act.excuse", arguments)
+    assert printed == json.loads(json.dumps(encode(library), default=str)), name
+    if name not in ("mode", "trial", "params"):
+        assert status == OK, printed
+        (rec,) = printed["value"]["landing"]["process_records"]
+        assert (rec["name"], rec["content"]) == (name, "the words")
+
+
+def _module(tmp_path, monkeypatch, text):
+    (tmp_path / "quux_installed.py").write_text(text)
+    monkeypatch.syspath_prepend(str(tmp_path))
+    sys.modules.pop("quux_installed", None)
+
+
+def test_R5_an_installed_module_that_raises_on_import_is_a_surface_error(tmp_path, monkeypatch):
+    _module(tmp_path, monkeypatch, "raise RuntimeError('broken on import')\n")
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--installed", "quux_installed:X", "--instance", "i", "describe", "--entry", "x"],
+        environ={},
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == NOT_INSTALLED
+    assert "broken on import" in printed["found"]
+
+
+def test_R5_a_store_opener_that_raises_is_a_surface_error():
+    def open_store(root):
+        raise OSError("the repository is unreadable")
+
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--installed", "surface_kit:CRATES", "--store", "r", "--instance", "i", "state"],
+        environ={},
+        open_store=open_store,
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == RAISED
+    assert "unreadable" in printed["found"] and "store" in printed["where"]
+
+
+@pytest.mark.parametrize("where", ["operations", "call"])
+def test_R5_a_remote_client_that_raises_is_a_surface_error(where):
+    s, instance = local_started("crates")
+    client = FakeRemote(s, Claim(LOCAL, "ana"), instance)
+
+    def broken(*a, **k):
+        raise ConnectionError("the service hung up")
+
+    setattr(client, where, broken)
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--service", "https://service.example.test/mcp", "state"],
+        environ={},
+        connect=lambda url: client,
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == RAISED and "hung up" in printed["found"]
+
+
+def test_R5_a_raise_inside_the_layer_s_call_is_the_surface_s_own_error(monkeypatch):
+    s, instance = local_started("crates")
+
+    def broken(*a, **k):
+        raise RuntimeError("deep inside")
+
+    monkeypatch.setattr(ops, "call", broken)
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--instance", instance, "--actor", "ana", "--pairing", "crates", "state"],
+        environ={},
+        build=lambda c, o: s,
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == RAISED and "deep inside" in printed["found"]
+
+
+@pytest.mark.parametrize("value", ["5", "[1]", '"text"'])
+def test_R5_params_of_any_json_shape_reach_the_layer(value):
+    s, instance = local_started("crates")
+    status, printed = run_json(
+        s, instance, "act", "pack", "--mode", "land", "--params", value, actor="ana"
+    )
+    assert status in (REFUSED, ERROR), printed
+    library = ops.call(
+        local_started("crates")[0],
+        Claim(LOCAL, "ana"),
+        instance,
+        "act.pack",
+        {"mode": "land", "params": json.loads(value)},
+    )
+    assert printed == json.loads(json.dumps(encode(library), default=str))
+
+
+def test_R11_the_bound_role_ignores_every_environment_variable():
+    s, instance = local_started("crates")
+    environ = {"BYOO_ROLE": "robot", "BYOO_SURFACE_ROLE": "robot", "ROLE": "robot"}
+    status, printed = run_json(s, instance, "whoami", actor="ana", environ=environ)
+    assert status == OK and printed["value"]["role"] == "keeper"
+
+
+def test_R5_two_actions_whose_names_differ_only_in_case_are_offered_as_the_layer_offers_them():
+    import dataclasses
+
+    from byoo.process import Action, Effect
+
+    installed = kind_installed("crates")
+    process = installed.pairing.process
+    process = dataclasses.replace(
+        process,
+        actions=(*process.actions, Action("Pack", Effect.READ)),
+        always_admissible=process.always_admissible | {"Pack"},
+    )
+    copy = dataclasses.replace(
+        installed, pairing=dataclasses.replace(installed.pairing, process=process)
+    )
+    s = surface(copy, bindings=local_bindings("crates", "x"))
+    offer = cli_main.offer(s, None, "x", "crates")
+    layer = ops.describe(s, "crates")
+    if offer.blocked is None:
+        names = {o["name"] for o in offer.operations}
+        assert {"act.Pack", "act.pack"} <= names
+        assert names == {sp.name for sp in layer.operations}
+    else:
+        assert offer.blocked == json.loads(json.dumps(encode(layer), default=str))
+
+
+def test_R5_a_double_dash_after_the_settings_changes_nothing():
+    s, instance = local_started("crates")
+    plain = run(s, instance, "whoami", "--json", actor="ana")
+    dashed = run(s, instance, "--", "whoami", "--json", actor="ana")
+    assert plain == dashed and plain[0] == OK
+
+
+def test_R5_explicit_options_win_over_the_namespaced_forms():
+    s, instance = local_started("crates")
+    params = json.dumps({"name": "c3", "crate": crate()})
+    status, printed = run_json(
+        s, instance, "act", "pack", "--arguments-json", '{"mode": "trial"}',
+        "--argument", "mode=trial", "--mode", "land", "--params", params, actor="ana",
+    )  # fmt: skip
+    assert status == OK and "landing" in printed["value"], printed
+    status, printed = run_json(
+        s, instance, "act", "pack", "--arguments-json", '{"mode": "land"}',
+        "--argument", "mode=trial", "--params", params, actor="ana",
+    )  # fmt: skip
+    assert status == OK and "handle" in printed["value"], printed  # `--argument` over the object
+
+
+def test_R5_a_repeated_option_keeps_its_last_value():
+    s, instance = local_started("crates")
+    params = json.dumps({"name": "c3", "crate": crate()})
+    status, printed = run_json(
+        s, instance, "act", "pack", "--mode", "trial", "--mode", "land", "--params", params,
+        actor="ana",
+    )  # fmt: skip
+    assert status == OK and "landing" in printed["value"]
+
+
+def test_R5_an_undeclared_action_reaches_the_layer_s_unknown_operation():
+    s, instance = local_started("crates")
+    status, printed = run_json(s, instance, "act", "nosuch", "--mode", "land", actor="ana")
+    assert status == ERROR and printed["kind"] == NO_OPERATION
+
+
+def test_R5_an_action_named_with_a_leading_dash_is_reached_after_a_double_dash():
+    import dataclasses
+
+    from byoo.process import Action, Effect
+
+    installed = kind_installed("crates")
+    process = installed.pairing.process
+    process = dataclasses.replace(
+        process,
+        actions=(*process.actions, Action("-quux", Effect.READ)),
+        always_admissible=process.always_admissible | {"-quux"},
+    )
+    copy = dataclasses.replace(
+        installed, pairing=dataclasses.replace(installed.pairing, process=process)
+    )
+    clis = surface(copy, bindings=local_bindings("crates", "x"))
+    lib = surface(copy, bindings=local_bindings("crates", "x"))
+    for one in (clis, lib):
+        ops.start(one.session(Claim(LOCAL, "ana"), "x"), "crates", "first", "two")
+    offered = {o["name"] for o in cli_main.offer(clis, Claim(LOCAL, "ana"), "x").operations}
+    assert "act.-quux" in offered
+    status, printed = run_json(
+        clis, "x", "act", "--", "-quux", "--argument", "mode=land", actor="ana"
+    )
+    library = ops.call(lib, Claim(LOCAL, "ana"), "x", "act.-quux", {"mode": "land"})
+    assert printed == json.loads(json.dumps(encode(library), default=str))
+    assert status != USAGE
+
+
+@pytest.mark.parametrize(
+    "setting",
+    [
+        ["--actor", "ana"],
+        ["--instance", "i"],
+        ["--installed", "surface_kit:CRATES"],
+        ["--bindings", "b.json"],
+        ["--store", "r"],
+        ["--pairing", "crates"],
+    ],
+)
+def test_R5_remote_mode_refuses_the_settings_of_local_mode(setting):
+    s, instance = local_started("crates")
+    fake = FakeRemote(s, Claim(LOCAL, "ana"), instance)
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--service", "https://service.example.test/mcp", *setting, "whoami"],
+        environ={},
+        connect=lambda url: fake,
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == BAD_ARGUMENTS
+    assert setting[0] in printed["found"] and fake.sent == []
