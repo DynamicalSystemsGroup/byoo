@@ -130,5 +130,6 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6c-U2 | reviewer | | todo | WP6c-U1 | WP6c-review.md (R-4, R-6, R-13) |
 | WP6d | ACE (PM: pm agent) | | todo | WP6c | personas, scenarios, protocol for real users (amendment 2) |
 | WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
+| WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
 | WP8 | ACE (PM: pm agent) | | todo | WP6e | onboarding, documentation, release readiness (amendment 4); its scope is drafted alongside WP6f and finished after WP6e; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
