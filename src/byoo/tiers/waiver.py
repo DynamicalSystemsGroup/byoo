@@ -124,7 +124,9 @@ class Reported:
 class WaiverDesk:
     """The only way waivers get in: permission (PC-22), then waivability (PC-29), then append.
 
-    Offers no edit and no remove. The ledger is not touched when a refusal is returned.
+    Offers no edit and no remove. The ledger is not touched when a refusal is returned. It knows one action
+    and no waiver rules: a role permitted that action may waive at any waivable tier, whichever rule's action
+    names it (`byoo.tiers.route` states the limit; the step's route matches the rule to the tier).
     """
 
     def __init__(

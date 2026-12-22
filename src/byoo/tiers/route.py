@@ -9,6 +9,24 @@ that of the finding of the rule on the record in the state the landing is made o
 or, where no such finding stands, the rule's own tier. A landed waive action is the waiver: `ledger` reads
 the waivers from the trajectory and the process records alone, and `marked` marks the findings the waivers
 in force excuse (`apply_waivers`). Nothing here reads a clock or names a pairing.
+
+Which rule a landing is under. The rule is one of the landed action's rules whose own parameters name the
+finding, and whose tier equals the tier read for it (every tier read, where the judge reports several); a
+finding at a waivable tier that no such rule is for is refused as not waivable, naming that tier's waive
+action. Two rules at the same tier on one action are resolved by the first declared; RR-85 does not refuse
+that declaration today, and a later check may.
+
+Limits, stated:
+
+- The read-back does not know the tier read at landing (only the parameters are kept). With two rules on
+  one action, a declaration RR-85 accepts makes every rule's justification required, so all of them land on
+  every landing; the read-back then takes the rule for the rule's own tier, so a finding graded to another
+  rule's tier, landed under that rule, reads back the justification of its own tier's rule, not of the rule
+  it landed under. The filter on which justification landed only matters for a declaration RR-85 refuses.
+- The waiver desk (`WaiverDesk(action=...)`) has no notion of waiver rules: a role permitted the one action
+  the desk is given may waive a finding at any waivable tier through it, including a tier whose rule names
+  another action the role is denied (the bypass the rule match closes on the step). The desk and the step
+  agree only where a pairing has one waive action; routing the desk through the rules is a later change.
 """
 
 from __future__ import annotations
@@ -201,8 +219,9 @@ class WaiverRoute:
         Each trajectory entry owns the next process records, as many as the attachments it lists, in order.
         A landing of a waive action whose parameters name a finding and whose records carry its justification
         is a waiver: its actor is the person and its landing time the time. Where several rules of the action
-        fit, the rule is the one whose justification landed, and among those the one for the rule's own tier
-        (the tier read at landing is not kept). Records that do not make a well-formed waiver are not one."""
+        fit, the rule is the one whose justification landed, and among those the first for the rule's own tier
+        (the tier read at landing is not kept: see the limits above). Records that do not make a well-formed
+        waiver are not one."""
         out = InMemoryLedger()
         held = list(process_records)
         i = 0
