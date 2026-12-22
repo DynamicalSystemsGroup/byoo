@@ -10,12 +10,14 @@ service publicly or spends money; the steps that do are the operator's who goes 
 
 | File | What it is |
 |---|---|
-| `Containerfile` | The service image: Python 3.12 (base image pinned by tag), the `git` program, the workspace installed from `uv.lock` with no development tools, a user of its own (uid 10001, not root), the persistent volume `/var/lib/byoo-surface` (the git store's repositories), port 8000, a health check on the protected resource metadata the service publishes, and the entry point `python -m byoo_surface.mcp`. It holds no operator module and no test code. |
-| `Containerfile.dockerignore` | The build context's rules for the `Containerfile` (the context is the repository root; BuildKit reads this file beside the Containerfile, under its name): everything left out but the root project and lock, the licence files, each package's project file and sources and the data files a wheel takes in from outside its sources; no tests, no `.git`, no caches. |
-| `compose.yaml` | The disposable environment: the service and its proxy on the developer's machine. The proxy is published on `127.0.0.1:8443` only; the service is reached only through it. The store is a throwaway named volume. The service is configured by the entry point's own options, given as its command. |
-| `proxy/Caddyfile` | The hosted proxy, a provider-neutral example: TLS terminated by Caddy with a certificate it obtains itself, no response buffering, the service behind it. The DNS name and contact address are placeholders under `.invalid`. |
-| `disposable/Caddyfile` | The disposable environment's proxy: TLS from Caddy's own local authority (`tls internal`), no ACME, nothing fetched, the name `surface.test`. |
-| `disposable/operator/byoo_disposable.py` | The operator's references for the disposable environment, mounted read-only into the container: `surface` (the tests' synthetic pairing, the git store on the volume, the tests' three identities bound as test identities) and `hook` (the test token hook over this run's bearer values, every claim marked as a test identity, so every act is recorded under a `synthetic:` actor). Not for a hosted service. |
+| `Containerfile` | The service image: Python 3.12 (base image pinned by tag), the `git` program, the workspace installed from `uv.lock` with no development tools, a user of its own (uid 10001, not root), the persistent volume `/var/lib/byoo-surface` (the git store's repositories), port 8000, the hosted form's defaults as environment (`BYOO_SURFACE_HTTP=1`, `BYOO_SURFACE_HOST=0.0.0.0`, `BYOO_SURFACE_PORT=8000`, `BYOO_SURFACE_STORE=/var/lib/byoo-surface/store`), a health check on the readiness route `/healthz` (empty body, 200 when the store answers, 503 when not; answered whatever the Host header), and the entry point `python -m byoo_surface.mcp` with no command: it is configured by environment alone. It holds no operator module and no test code. |
+| `Containerfile.dockerignore` | The build context's rules for the `Containerfile` (the context is the repository root; BuildKit reads this file beside the Containerfile, under its name): everything left out but the root project and lock, the licence files, each package's project file and sources and, named one by one, the data files a wheel takes in from outside its sources (its `force-include`); no tests, no `.git`, no caches. |
+| `compose.yaml` | The disposable environment: the service and its proxy on the developer's machine. The proxy is published on `127.0.0.1:8443` only; the service is reached only through it. The store is a throwaway named volume. The service is configured by environment alone, over the image's defaults: the installed pairing, the binding file, the instance, the resource URL `https://surface.test:8443/mcp`, the tests' issuer, the test token hook, and `BYOO_SURFACE_TEST_IDENTITIES=1`, which only this file sets (the service takes it only on a resource whose host is reserved for tests, and starts with a warning line). |
+| `hosted.env` | The hosted service's environment, a provider-neutral example with placeholders only (names under `.invalid`, no secret): the installed pairings, the binding file, the instance and its first pairing, the resource URL and the issuer. The image sets the rest. The operator replaces every value. |
+| `proxy/Caddyfile` | The hosted proxy, a provider-neutral example: TLS terminated by Caddy with a certificate it obtains itself, no response buffering, the Host header passed on as it came (Caddy's default, never overridden), the service behind it. The DNS name and contact address are placeholders under `.invalid`. |
+| `disposable/Caddyfile` | The disposable environment's proxy: TLS from Caddy's own local authority (`tls internal`), no ACME, nothing fetched, the name `surface.test`, the Host header passed on as it came (`surface.test:8443`, the resource URL's own, which the service answers). |
+| `disposable/operator/byoo_disposable.py` | The operator's references for the disposable environment, mounted read-only into the container's working directory: `CRATES` (the tests' synthetic pairing, named by `BYOO_SURFACE_INSTALLED`) and `hook` (the test token hook over this run's bearer values, named by `BYOO_SURFACE_TOKEN_HOOK`, every claim marked as a test identity, so every act is recorded under a `synthetic:` actor). The entry point's own operator builds the surface from them, the git store on the volume and the binding file. Not for a hosted service. |
+| `disposable/operator/bindings.json` | The disposable environment's binding file (`BYOO_SURFACE_BINDINGS`): the tests' three identities (two persons and one agent) bound on `crates-1` in their roles, each through its own client and each a test identity. |
 | `disposable/up.sh` | Brings the disposable environment up, always under the project name `byoo-surface-disposable` (as the other two scripts do, so an exported project name never points them at another project): makes throwaway bearer values for `ana`, `bo` and `bot` in `disposable/run/` (ignored by git) and prints them, then starts both containers and waits for the service's health check. It never fetches or builds anything. |
 | `disposable/down.sh` | Stops the disposable environment and keeps the store's volume. |
 | `disposable/reset.sh` | Throws the disposable environment away: stops it, deletes its volumes and this run's bearer values. |
@@ -40,6 +42,20 @@ values. No account and no charge.
    reads it from `BYOO_SURFACE_TOKEN`. The first call starts the instance (`surface.start`, by `ana` or `bo`).
 4. `deploy/disposable/down.sh` to stop, keeping the instance; `deploy/disposable/reset.sh` to throw it all away.
 
+## Allowed hosts behind the proxy
+
+The service answers only the Host header values it is allowed (the SDK's protection against DNS rebinding: another
+Host gets 421, another Origin 403) and, unset, allows only the resource URL's own host and port. The proxies
+pass the Host header on as the client sent it, so:
+
+- **Disposable**: the client sends `surface.test:8443`, the resource URL's own; nothing to set.
+- **Hosted**: leave `BYOO_SURFACE_ALLOWED_HOSTS` and `BYOO_SURFACE_ALLOWED_ORIGINS` unset when the resource URL's
+  host is the proxy's site name, on the default port (`https://<his name>/mcp` behind a Caddyfile site `<his name>`).
+  When the proxy forwards another Host (another name, a port, a platform's own router), set both to exactly what
+  it forwards. A wildcard stops the service.
+
+The health check is not affected: the readiness route `/healthz` is answered whatever the Host header.
+
 The surface's tests do not need any of this: they start the same hosted app in-process on a local port
 (`tests/surface/test_mcp_paths.py`, `tests/surface/test_forms.py`, `tests/surface/test_deploy.py`). One smoke
 test brings this compose environment up and down; it runs with `scripts/check.sh --full` only, and only when a
@@ -48,11 +64,9 @@ container runtime is running and the image is built.
 ## What is not done here
 
 - No provider is chosen, no account is created, no image is pushed to a registry, nothing is exposed.
-- The hosted token hook is not written: the service needs one that verifies the identity provider's signed
-  tokens (signature against the provider's keys, issuer, audience equal to the resource URL, expiry, client).
-  The disposable hook is not it.
-- The hosted operator module (the installed pairings, the binding, the store's place on the volume) is the
-  operator's to write; the entry point is configured by its options, not by environment variables.
+- The installed pairings a hosted service serves and its binding file are the operator's (`hosted.env` names
+  them with placeholders); the token verification is the surface's built-in verifier of the identity provider's
+  signed tokens, configured by `BYOO_SURFACE_ISSUER` and `BYOO_SURFACE_RESOURCE`. The disposable hook is not it.
 - The base images are pinned by tag, not by digest: the digest is read from the registry when the image is
   built for a hosted service.
 - Backups, restore, monitoring and the cost are the operator's who goes live (`docs/surface/readiness.md`).

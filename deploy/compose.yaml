@@ -12,24 +12,20 @@ services:
       dockerfile: deploy/Containerfile
     image: byoo-surface:disposable
     working_dir: /opt/byoo-surface/operator
-    command:
-      - --surface
-      - byoo_disposable:surface
-      - --instance
-      - crates-1
-      - --entry
-      - crates
-      - --http
-      - --resource
-      - https://surface.test:8443/mcp
-      - --issuer
-      - https://issuer.example.test
-      - --token-hook
-      - byoo_disposable:hook
-      - --host
-      - 0.0.0.0
-      - --port
-      - "8000"
+    # Configured by environment alone, over the image's defaults (serve over HTTP on 0.0.0.0:8000, the store
+    # at /var/lib/byoo-surface/store). The installed pairing and the token hook are the operator module's in
+    # the working directory; the binding file sits beside it. Test identities are allowed here only, on a
+    # resource under the name `surface.test`, reserved for tests: the service starts with a warning line saying
+    # so, and refuses the setting on any other name. The production example, deploy/hosted.env, never sets it.
+    environment:
+      BYOO_SURFACE_INSTALLED: byoo_disposable:CRATES
+      BYOO_SURFACE_BINDINGS: /opt/byoo-surface/operator/bindings.json
+      BYOO_SURFACE_INSTANCE: crates-1
+      BYOO_SURFACE_ENTRY: crates
+      BYOO_SURFACE_RESOURCE: https://surface.test:8443/mcp
+      BYOO_SURFACE_ISSUER: https://issuer.example.test
+      BYOO_SURFACE_TOKEN_HOOK: byoo_disposable:hook
+      BYOO_SURFACE_TEST_IDENTITIES: "1"
     volumes:
       - store:/var/lib/byoo-surface
       - ./disposable/operator:/opt/byoo-surface/operator:ro

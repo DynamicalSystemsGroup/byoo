@@ -36,10 +36,20 @@ USER 10001:10001
 # The service's port inside the container; only the proxy publishes anything.
 EXPOSE 8000
 
-# Liveness: the protected resource metadata (RFC 9728) the service publishes for its resource `/mcp`.
-HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/.well-known/oauth-protected-resource/mcp', timeout=4).status == 200 else 1)"]
+# The hosted form's defaults, the same for every deployment of the image: serve over HTTP, on every address
+# inside the container (only the proxy reaches it), on port 8000, the store under the persistent volume. The
+# rest is the operator's, set in the container's environment (deploy/hosted.env; the disposable environment's
+# in compose.yaml): the installed pairings, the binding file, the instance, the resource URL and the issuer.
+ENV BYOO_SURFACE_HTTP=1 \
+    BYOO_SURFACE_HOST=0.0.0.0 \
+    BYOO_SURFACE_PORT=8000 \
+    BYOO_SURFACE_STORE=/var/lib/byoo-surface/store
 
-# Configured by the entry point's options (python -m byoo_surface.mcp --help); compose.yaml gives them.
+# Liveness and readiness: the readiness route (empty body; 200 when the store answers for the instance, 503
+# when not). It reads no token and is the one route answered whatever the Host header, so the health check's
+# own Host (127.0.0.1:8000) is not an allowed host to configure.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status == 200 else 1)"]
+
+# Configured by environment alone (python -m byoo_surface.mcp --help lists every variable); no command.
 ENTRYPOINT ["/opt/byoo-surface/app/.venv/bin/python", "-m", "byoo_surface.mcp"]
-CMD ["--help"]

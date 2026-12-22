@@ -561,7 +561,8 @@ def test_D7_the_disposable_binding_file_binds_the_kit_s_identities_as_test_ident
     assert len(rows) == 3 and all(r.get("test") is True for r in rows)
     for expected, claim in zip(bindings_for("crates", instance), (ANA, BO, BOT), strict=True):
         got = bound.bind(claim, instance)
-        assert (got.actor, got.role, got.test) == (expected.actor, expected.role, True), claim
+        expected_actor = f"{SYNTHETIC}{expected.actor}"  # a test identity is recorded as such
+        assert (got.actor, got.role, got.test) == (expected_actor, expected.role, True), claim
 
 
 def test_D7_test_identities_are_allowed_in_the_disposable_environment_only():
