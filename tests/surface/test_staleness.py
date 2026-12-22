@@ -84,6 +84,16 @@ def test_R15_a_ground_changed_and_changed_back_has_still_drifted():
     assert names == ["r2", "r3"]
 
 
+def test_R15_a_ground_changed_back_after_the_interpretation_was_restated_has_drifted():
+    s, instance = started()
+    seeded = held(s, instance)[1].records["c4"]
+    land(s, BOT, instance, "stow", {"record": "c4", "crate": crate(weight=1)})
+    land(s, ANA, instance, "restate", {"record": "r2", "fields": {"text": "c4 is light now"}})
+    assert staleness.stale(s.session(BOT, instance)).drifted == ()
+    land(s, BOT, instance, "stow", {"record": "c4", "crate": seeded})
+    assert [x.name for x in staleness.stale(s.session(BOT, instance)).drifted] == ["r2"]
+
+
 def test_R15_a_store_that_keeps_no_state_by_version_is_the_surface_s_error():
     s, instance = started(store=MemoryStore())
     got = staleness.stale(s.session(BOT, instance))

@@ -21,7 +21,7 @@ from byoo_surface.layer import flags, promote
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.refusals import Refused
-from sets_kit import held, started
+from sets_kit import SetMarks, held, started
 from surface_kit import ANA, BOT
 
 from byoo.process import RefusalKind
@@ -50,6 +50,17 @@ def test_R12_flags_are_instance_data_and_absent_from_the_product():
     assert not names & {"q1", "q2"}
     text = json.dumps([p.record for p in product.records])
     assert "spelling" not in text and "bleu" not in text and "remark" not in text
+
+
+def test_R12_no_flag_is_presented_in_the_product_whatever_else_its_marks_say():
+    class Everything(SetMarks):
+        def deliverable(self, name, record):
+            return True
+
+    s, instance = started(marks=Everything())
+    names = {p.name for p in promote.deliverable(s.session(BOT, instance)).records}
+    assert not names & {"q1", "q2"} and not names & {"s2"}  # flags and working material stay out
+    assert {"c1", "s1", "r1"} <= names
 
 
 def test_R12_a_batch_sign_off_is_one_landing_naming_the_batch():
