@@ -125,7 +125,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
 | WP6-U5 | Python developer | WP6-U5 | todo | U1, U2 | ANT words read from the entry |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
-| WP6c | ACE (PM: pm agent) | WP6c-scope | active | scope draft (agent ae4c...) for the ACE | acceptance criteria (mission amendment 2); needs no candidate solution |
+| WP6c | ACE (PM: pm agent) | dev | active | WP6c-U1, WP6c-U2 | scope APPROVED 21 Dec 19:23 (2f24d695, merged to dev); criteria written and reviewed; fast check.sh gate |
+| WP6c-U1 | technical writer | WP6c-U1 | active | | docs/user-testing/criteria.md and the glossary block (R-1 to R-12) |
+| WP6c-U2 | reviewer | | todo | WP6c-U1 | WP6c-review.md (R-4, R-6, R-13) |
 | WP6d | ACE (PM: pm agent) | | todo | WP6c | personas, scenarios, protocol for real users (amendment 2) |
 | WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
