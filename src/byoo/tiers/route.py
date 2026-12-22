@@ -1,0 +1,202 @@
+"""The step route of a waiver (PC-29, MX-6; WP6b-1): a waiver lands as a landing of its rule's action.
+
+`WaiverRoute` holds what the step needs to judge such a landing and what a reader needs to read the waivers
+back: the waiver rules, the tiers (the process side's, keyed by the domain's names through the name map's tier
+part, PC-35) and each domain rule's own tier (DC-9). Before a landing of a waive action, the step asks
+`check`: the parameters must name a finding (a rule and a record), the tier of that finding must be waivable,
+the justification must be given and an expiry, where given, must be a time after the landing's. The tier is
+that of the finding of the rule on the record in the state the landing is made on, as the judge reports it,
+or, where no such finding stands, the rule's own tier. A landed waive action is the waiver: `ledger` reads
+the waivers from the trajectory and the process records alone, and `marked` marks the findings the waivers
+in force excuse (`apply_waivers`). Nothing here reads a clock or names a pairing.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+from byoo.process.refusal import Refusal, RefusalKind
+from byoo.tiers.ledger import WaiverLedger
+from byoo.tiers.memory import InMemoryLedger
+from byoo.tiers.tierset import Tier, TierSet
+from byoo.tiers.waiver import (
+    Finding,
+    Reported,
+    Waiver,
+    WaiverRule,
+    _moment,
+    apply_waivers,
+    not_waivable,
+    waiver_finding,
+)
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+class WaiverRoute:
+    """The waiver rules of a pairing, with the tiers and the domain rules' tiers they are read against.
+
+    `tiers` is the process side's tier set; `rules` the waiver rules (each naming its action, attachments and
+    parameter names); `rule_tiers` maps each domain rule id to its own tier, in the domain's names; `tier_map`
+    is the tier part of the pairing's name map, a process tier name to the domain's (identity where absent).
+    """
+
+    def __init__(
+        self,
+        tiers: TierSet,
+        rules: Iterable[WaiverRule],
+        rule_tiers: Mapping[str, str],
+        tier_map: Mapping[str, str] | None = None,
+    ):
+        names = dict(tier_map or {})
+        self.tiers = tiers
+        self.rules = tuple(rules)
+        self.rule_tiers = dict(rule_tiers)
+        self.domain_tiers = TierSet(
+            tuple(
+                Tier(names.get(t.name, t.name), t.blocks, t.waivable, t.advisory)
+                for t in tiers.tiers
+            )
+        )
+
+    def rules_for(self, action: str) -> tuple[WaiverRule, ...]:
+        """The waiver rules whose waive action is `action`."""
+        return tuple(r for r in self.rules if r.action == action)
+
+    def _named(
+        self, rules: Sequence[WaiverRule], params: Mapping[str, Any]
+    ) -> tuple[WaiverRule, str, str] | None:
+        for r in rules:
+            c = params.get(r.constraint) if r.constraint else None
+            s = params.get(r.record) if r.record else None
+            if _text(c) and _text(s):
+                return r, c, s
+        return None
+
+    def check(
+        self,
+        action: str,
+        params: Mapping[str, Any],
+        attachments: Mapping[str, Any],
+        actor: str | None,
+        findings: Iterable[Any],
+        at: str,
+    ) -> Refusal | None:
+        """The refusal of a landing of `action` as a waiver, or None when it may land (or is no waive action).
+
+        `findings` are the judge's findings of the state the landing is made on; `at` is the landing's time.
+        """
+        rules = self.rules_for(action)
+        if not rules:
+            return None
+        where = f"action `{action}`"
+        named = self._named(rules, params)
+        if named is None:
+            r = rules[0]
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                found=(
+                    f"a waiver whose parameters name no finding (`{r.constraint}`: "
+                    f"{params.get(r.constraint)!r}, `{r.record}`: {params.get(r.record)!r})"
+                ),
+                where=where,
+                required=f"the parameters `{r.constraint}` (the rule) and `{r.record}` (the record)",
+                cause="waiver-names-no-finding",
+            )
+        rule, constraint, subject = named
+        where = f"{where}: rule `{constraint}` on `{subject}`"
+        found = [f.tier for f in findings if f.id == constraint and f.record == subject]
+        if not found:
+            own = self.rule_tiers.get(constraint)
+            if own is None:
+                return Refusal(
+                    RefusalKind.DECLARATION_UNMET,
+                    found=f"rule `{constraint}`, which the domain does not declare and which has no finding on `{subject}`",
+                    where=where,
+                    required="a rule of the domain, or a finding standing on the record",
+                    cause="waiver-names-no-rule",
+                )
+            found = [own]
+        for name in dict.fromkeys(found):
+            tier = self.domain_tiers.tier(name)
+            if not tier.waivable:
+                return not_waivable(Finding(constraint, subject, name), tier)
+        if not actor:
+            return Refusal(
+                RefusalKind.ACTOR_MISSING,
+                found="a waiver landed with no acting identity",
+                where=where,
+                required="the person who gives the waiver, named",
+                cause="waiver",
+            )
+        if rule.justification and not _text(attachments.get(rule.justification)):
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                found=f"justification `{rule.justification}` missing or empty",
+                where=where,
+                required=f"a justification in `{rule.justification}`, stated by a person",
+                cause="waiver-unjustified",
+                detail=rule.justification,
+            )
+        expiry = attachments.get(rule.expiry) if rule.expiry else None
+        if expiry is not None:
+            try:
+                ends = _moment("expires", expiry)
+            except ValueError:
+                return Refusal(
+                    RefusalKind.DECLARATION_UNMET,
+                    found=f"expiry `{rule.expiry}` {expiry!r}, which is not an ISO 8601 time with a UTC offset",
+                    where=where,
+                    required="an expiry given as an ISO 8601 time with a UTC offset",
+                    cause="waiver-expiry-malformed",
+                    detail=rule.expiry,
+                )
+            if ends <= _moment("at", at):
+                return Refusal(
+                    RefusalKind.DECLARATION_UNMET,
+                    found=f"expiry `{rule.expiry}` {expiry!r}, at or before the landing's time {at}",
+                    where=where,
+                    required="an expiry after the landing's time",
+                    cause="waiver-expired",
+                    detail=rule.expiry,
+                )
+        return None
+
+    def ledger(self, trajectory: Sequence[Any], process_records: Sequence[Any]) -> WaiverLedger:
+        """The waivers landed, read from the trajectory and the process records alone (MX-9, SN-15).
+
+        Each trajectory entry owns the next process records, as many as the attachments it lists, in order.
+        A landing of a waive action whose parameters name a finding and whose records carry its justification
+        is a waiver: its actor is the person and its landing time the time. Records that do not make a
+        well-formed waiver are not one."""
+        out = InMemoryLedger()
+        held = list(process_records)
+        i = 0
+        for entry in trajectory:
+            mine = held[i : i + len(entry.attachments)]
+            i += len(entry.attachments)
+            named = self._named(self.rules_for(entry.action), entry.parameters)
+            if named is None:
+                continue
+            rule, constraint, subject = named
+            contents = {r.name: r.content for r in mine if r.action == entry.action}
+            justification = contents.get(rule.justification) if rule.justification else None
+            expiry = contents.get(rule.expiry) if rule.expiry else None
+            try:
+                w = Waiver(constraint, subject, justification, entry.actor, entry.at, expiry)
+            except (TypeError, ValueError):
+                continue
+            out.append(w)
+        return out
+
+    def marked(
+        self, findings: Iterable[Any], ledger: WaiverLedger, *, at: str
+    ) -> tuple[Reported, ...]:
+        """The judge's findings as reported at `at`, each marked waived where a waiver in force names it (by
+        rule id and record), its tier kept and read through the name map."""
+        return apply_waivers(
+            [waiver_finding(f) for f in findings], ledger, self.domain_tiers, at=at
+        )

@@ -8,7 +8,7 @@ trajectory are records of the store, appended together and all or nothing (`byoo
   the time, and the action, the attachment's name and, when given, the guidance version (PC-27); the
   participation names the identity and role that signed;
 - any other attachment that lands is an `Attached` record (action, name, content);
-- each landed action is a `Landed` record (MX-9).
+- each landed action is a `Landed` record (MX-9), with its parameters (`params`, SN-15).
 
 `STEP_KINDS` is the store's kind registry for this: WP5d's five kinds, `SignOff` taking the three optional
 fields above, and the two kinds added. A replacement writes the state first and then the records; a failure
@@ -58,7 +58,7 @@ def _kinds() -> KindRegistry:
         KindSpec(
             LANDED,
             required={"action": TEXT, "seq": TEXT},
-            optional={"decider": TEXT, "attachments": TEXT, "findings": TEXT},
+            optional={"decider": TEXT, "attachments": TEXT, "findings": TEXT, "params": TEXT},
         )
     )
     return KindRegistry(specs)
@@ -164,6 +164,7 @@ class RecordsTrialPort(InMemoryTrialPort):
             "findings": json.dumps([_finding_data(f) for f in entry.findings], sort_keys=True)
             if entry.findings
             else None,
+            "params": entry.params or None,
         }
         out.append(Record(LANDED, _given(landed)))
         return out
@@ -198,6 +199,7 @@ def _entry(r: Record) -> TrajectoryEntry:
         at=r["at"],
         attachments=tuple(json.loads(attachments)) if attachments else (),
         findings=tuple(Finding(**d) for d in json.loads(findings)) if findings else (),
+        params=r.get("params") or "",
     )
 
 
