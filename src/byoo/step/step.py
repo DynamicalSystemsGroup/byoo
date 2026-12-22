@@ -14,13 +14,16 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
 2. the declaration: the attachments (`check_attachments`: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON`
    for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
    signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
-   trial copy is computed on the state as it now is, for this);
+   trial copy is computed on the state as it now is, for this), then that every attachment that lands and
+   every parameter is a value a record holds as it is (else `DECLARATION_UNMET` naming it, the same on every
+   port);
 3. that the state is unchanged since the trial, when one is given (a changed state is refused with the
    step's own kind, `StepRefusalKind.STATE_CHANGED`, never overwritten);
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
 
 then it applies everything at once through the port: the state, the attachments that land (X_P) and one
-trajectory record, which keeps the landing's parameters (MX-9, SN-15).
+trajectory record, which keeps the landing's parameters (MX-9, SN-15). A refusal the port raises (an exception
+carrying a PC-25 `refusal`) is returned; any other failure of the port is raised.
 
 A step given a waiver route (`waivers`, PC-29, MX-6) judges a landing of a waiver rule's action as a waiver,
 after the declaration (2) and before the state check (3): its parameters must name a finding, the tier of that
@@ -314,7 +317,13 @@ class Step:
             findings=judgement.after,
             params=params_text(request.params),
         )
-        self.port.replace(run.copy, landed, entry)
+        try:
+            self.port.replace(run.copy, landed, entry)
+        except Exception as err:
+            refusal = getattr(err, "refusal", None)
+            if isinstance(refusal, Refusal):
+                return refusal
+            raise
         return Landing(request.action, run.touched, entry, landed)
 
     # ---- the checks
@@ -438,7 +447,10 @@ class Step:
                 cause="attestation",
                 detail=signs[0],
             )
-        return check_writes(self.ontology, name, run.written)
+        refusal = check_writes(self.ontology, name, run.written)
+        if refusal is not None:
+            return refusal
+        return _unheld(request, act)
 
     # ---- the trial copy
 
@@ -517,6 +529,59 @@ def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
         if status not in out:
             out.append(status)
     return out or [None]
+
+
+_CONTENT = (
+    "a content that is a text, a number, a truth value, none, bytes, or a list, tuple, set, frozenset or "
+    "mapping of these (with no cycle)"
+)
+_PARAMETER = (
+    "a parameter that is a text, a number, a truth value, none, or a list, tuple or mapping with text keys "
+    "of these (with no cycle): what canonical JSON holds"
+)
+
+
+def _unheld(request: Request, act) -> Refusal | None:
+    """`DECLARATION_UNMET` (PC-32, SN-19) for an attachment that lands, or a parameter, that no record can
+    hold as it is: the step asks it the same of every port, so every port gives the same answer."""
+    for a in act.attachments:
+        content = request.attachments.get(a.name)
+        if a.lands and content is not None:
+            found = _held(content, (), content_kinds=True)
+            if found is not None:
+                where = f"attachment `{a.name}` of action `{request.action}`"
+                return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=a.name)
+    for key, value in request.params.items():
+        found = _held(value, (), content_kinds=False)
+        if found is not None:
+            where = f"parameter `{key}` of action `{request.action}`"
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _PARAMETER, detail=key)
+    return None
+
+
+def _held(value: Any, within: tuple[int, ...], *, content_kinds: bool) -> str | None:
+    """None when a record holds `value` as it is, else what was found. A content may also be bytes, a set or
+    a frozenset, and a mapping's keys may be of any of these kinds; a parameter is kept as canonical JSON."""
+    if value is None or isinstance(value, bool | int | float | str):
+        return None
+    if content_kinds and isinstance(value, bytes):
+        return None
+    if id(value) in within:
+        return "a value that holds itself"
+    inner = (*within, id(value))
+    if isinstance(value, list | tuple) or (content_kinds and isinstance(value, set | frozenset)):
+        items: list[Any] = list(value)
+    elif isinstance(value, Mapping):
+        if not content_kinds and not all(isinstance(k, str) for k in value):
+            return "a mapping with a key that is not a text"
+        items = [*value.keys(), *value.values()]
+    else:
+        return f"a value of kind {type(value).__name__}"
+    for item in items:
+        found = _held(item, inner, content_kinds=content_kinds)
+        if found is not None:
+            return found
+    return None
 
 
 def _named_where(params: Mapping[str, Any]) -> str:
