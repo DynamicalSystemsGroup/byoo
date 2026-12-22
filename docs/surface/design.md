@@ -91,7 +91,7 @@ OD2 (a) makes a hosted service run only pairings its operator installed. The bas
 | `name`, `versions` | the process entry's and the domain entry's names and versions (the pairing version, F-9) | yes | ANT's `NAME`, `VERSION` (its N-6) |
 | `form` | the X_D codec: files of the store to the step's records and back (section 7.2) | no: the generic codec when absent | SCAT's page form; ANT's per-scope Turtle |
 | `attributes` | the when-and-why attributes as the entry states them (R-7) | no | ANT's `ATTRIBUTES` |
-| `waivers` | from the landed process records, the waivers in force (F-2, R-8) | no: no finding reads as waived when absent | ANT's waiver rule |
+| `waivers` | retired: the waivers in force (F-2, R-8) are read through the pairing's own waiver route (`tool.waiver_route()`); a bundle that still carries a `waivers` part is refused with `surface:not-installed` | no part | none |
 | `marks` | which record types are working material, review flags or interpretations, and an interpretation's grounds (F-6, F-7, F-10) | no | the synthetic pairing (scope default 5) |
 | `migrations` | from an earlier pairing version, the records under this one, with records held and their reasons (F-9) | no: records carried as they are | the revised copy of a real entry (R-14) |
 

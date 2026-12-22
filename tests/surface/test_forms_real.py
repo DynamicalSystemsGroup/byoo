@@ -179,12 +179,14 @@ def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page():
         {"concerns/c1.txt": {"type": "concern"}},
         {"templates/c1.md": {"type": "concern"}},
         {"concerns/c1.md": {"status": "stub"}},
-        {"concerns/c1.md": {"type": "concern", "links": ["a|b"]}},
     ):
         with pytest.raises(ValueError):
             codec(SCAT_FORM).write(bad)
-    with pytest.raises(ValueError):
-        codec(ANT_FORM).write({FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}})
+    # what a page or a Turtle file can hold, though not as a link line or a folder, is kept exactly
+    odd = {"concerns/c1.md": {"type": "concern", "links": ["a|b"]}}
+    assert codec(SCAT_FORM).read(codec(SCAT_FORM).write(odd)) == odd
+    scoped = {FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}}
+    assert codec(ANT_FORM).read(codec(ANT_FORM).write(scoped)) == scoped
 
 
 # ---- the fallback, and two pairings over one store ---------------------------------------------------

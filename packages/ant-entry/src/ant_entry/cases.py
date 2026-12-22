@@ -29,6 +29,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -224,36 +225,98 @@ def report(findings: Iterable[Finding], ledger: WaiverLedger, *, at: str) -> tup
 # ---- the entry's form: its records as Turtle files, placed as the worked cases are -------------------
 
 
-def _members(value: Any) -> list[str]:
+_FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*")
+_RDF_JSON = URIRef(str(RDF) + "JSON")
+
+
+def _members(value: Any) -> list[str] | None:
     out = list(value) if isinstance(value, list | tuple) else [value]
-    for m in out:
-        if not isinstance(m, str) or not m or "/" in m or m.startswith("."):
-            raise ValueError(f"{m!r} cannot name a folder of the snapshot")
-    return out
+    if all(isinstance(m, str) and _FOLDER.fullmatch(m) for m in out):
+        return out
+    return None
+
+
+def _folders(scope: Any) -> list[str]:
+    if not isinstance(scope, Mapping):
+        return ["shared"]
+    in_cases = _members(scope["case"]) if "case" in scope else []
+    perspectives = _members(scope["perspective"]) if "perspective" in scope else []
+    if in_cases is None or perspectives is None or (perspectives and len(in_cases) != 1):
+        return [
+            "shared"
+        ]  # a scope no folder of the snapshot gives: the record is read with no scope
+    if not in_cases:
+        return ["shared"]
+    if perspectives:
+        return [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
+    return [f"cases/{c}" for c in in_cases]
 
 
 def places(name: str, record: Mapping[str, Any]) -> list[str]:
     """The files that hold a record, placed as the snapshot places them so that each file's place gives its
     scope (`scope_of`): `cases/<case>/perspectives/<perspective>/`, `cases/<case>/`, or `shared/`; one file
-    per record type in each place."""
-    scope = record.get("scope", {})
-    in_cases = _members(scope["case"]) if "case" in scope else []
-    perspectives = _members(scope["perspective"]) if "perspective" in scope else []
-    if perspectives and len(in_cases) != 1:
-        raise ValueError(f"a perspective needs exactly one case: {scope!r}")
-    if not in_cases:
-        folders = ["shared"]
-    elif perspectives:
-        folders = [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
-    else:
-        folders = [f"cases/{c}" for c in in_cases]
-    return [f"{f}/{str(record['type']).lower()}.ttl" for f in folders]
+    per record type in each place. A scope that names no folder (a member that is not a folder's name, a
+    perspective without exactly one case) is placed in `shared/`."""
+    kind = record.get("type")
+    stem = kind.lower() if isinstance(kind, str) and _FOLDER.fullmatch(kind) else "records"
+    return [f"{f}/{stem}.ttl" for f in _folders(record.get("scope", {}))]
+
+
+class _AsWritten(Literal):
+    """A typed literal written in its long form, `"TRUE"^^xsd:boolean`, so its lexical form is the one given
+    (Turtle's short forms, `true` and `42`, would write the value's canonical form instead)."""
+
+    def _literal_n3(self, use_plain: bool = False, qname_callback=None) -> str:
+        return super()._literal_n3(False, qname_callback)
+
+
+def _written(value: Any):
+    """A field's value as the term written for it: a text as a plain literal, a value object as its term (a
+    typed literal with its lexical form as written), any other value as an `rdf:JSON` literal of its JSON."""
+    if isinstance(value, str) and _encodes(value):
+        return Literal(value)
+    if isinstance(value, Mapping) and set(value) == {"@id"} and isinstance(value["@id"], str):
+        return URIRef(value["@id"])
+    if (
+        isinstance(value, Mapping)
+        and "@value" in value
+        and isinstance(value["@value"], str)
+        and _encodes(value["@value"])
+        and set(value) in ({"@value"}, {"@value", "@language"}, {"@value", "@type"})
+    ):
+        kind = value.get("@type")
+        if kind:
+            return _AsWritten(value["@value"], datatype=URIRef(kind), normalize=False)
+        return Literal(value["@value"], lang=value.get("@language"))
+    text = json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=True)
+    return Literal(text, datatype=_RDF_JSON)
+
+
+def _encodes(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def written_graph(records: Mapping[str, Mapping[str, Any]]) -> Graph:
-    """The graph of some records as the entry writes it to a file (`graph_of`, with ANT's prefix bound)."""
-    g = graph_of(records)
+    """The graph of some records as the entry writes it to a file: the graph its checks read (`graph_of`) for
+    the types and fields it declares, each value written as `_written` writes it, with ANT's prefix bound. A
+    type or field it does not declare has no triple."""
+    g = Graph()
     g.bind("ant", domain.ANT)
+    for name, rec in records.items():
+        s = URIRef(name)
+        local = LOCAL.get(rec.get("type")) if isinstance(rec.get("type"), str) else None
+        if local is not None:
+            g.add((s, RDF.type, domain.CLASS_OF[local]))
+        fields = rec.get("fields", {})
+        for key, values in fields.items() if isinstance(fields, Mapping) else ():
+            predicate = domain.FIELD_PREDICATES.get(key)
+            if predicate is not None and isinstance(values, list):
+                for v in values:
+                    g.add((s, predicate, _written(v)))
     return g
 
 

@@ -165,41 +165,45 @@ LINKS = "links"
 
 
 def read_pages(files):
-    """Records from page files (path to bytes), read by SCAT's own vault reader: each page's front matter as
-    the record's fields, and its page links, where the page lists them under the links heading, as `links`."""
+    """Records from page files (path to bytes), each read by SCAT's own page reader as the vault reader reads
+    it: the page's front matter as the record's fields, and its page links, where the page lists them under
+    the links heading, as `links`. Each file is read alone, under its own name (so two names a case-blind file
+    system would take for one are two pages); a file the vault reader would skip (in a folder beginning with a
+    dot, or in the templates folder) is skipped."""
     import tempfile
     from pathlib import Path
 
-    from scat_tools.vault import read_vault
+    from scat_tools.vault import DEFAULT_TEMPLATES_FOLDER, _read_page
 
-    with tempfile.TemporaryDirectory() as root:
-        for name, blob in files.items():
-            target = Path(root, name)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(blob)
-        vault = read_vault(root)
-    if vault.non_pages:
-        raise ValueError(f"files that are not pages: {sorted(vault.non_pages)}")
     out = {}
-    for page in vault.pages:
-        if page.frontmatter_error is not None:
-            raise ValueError(f"{page.path}: {page.frontmatter_error.reason}")
-        record = dict(page.fields)
-        if FORM["heading"] in page.body.split("\n"):
-            record[LINKS] = [link.target for link in page.links]
-        out[page.path] = record
+    with tempfile.TemporaryDirectory() as root:
+        for name, blob in sorted(files.items()):
+            parts = name.split("/")
+            if parts[0] == DEFAULT_TEMPLATES_FOLDER or any(p.startswith(".") for p in parts[:-1]):
+                continue
+            held = Path(root, "file.md")
+            held.write_bytes(blob)
+            page = _read_page(held, name)
+            if page is None:
+                raise ValueError(f"{name}: not a page")
+            if page.frontmatter_error is not None:
+                raise ValueError(f"{name}: {page.frontmatter_error.reason}")
+            record = dict(page.fields)
+            if FORM["heading"] in page.body.split("\n"):
+                record[LINKS] = [link.target for link in page.links]
+            out[name] = record
     return out
 
 
 def page_check(name, record):
     """Refuse a record SCAT's reader would not read back as a page: one under the templates folder (which the
-    reader skips) or one with no type (which is not a page)."""
+    vault reader skips) or one with no `type` field (a file whose front matter has none is not a page)."""
     from scat_tools.vault import DEFAULT_TEMPLATES_FOLDER
 
     if name.split("/")[0] == DEFAULT_TEMPLATES_FOLDER:
-        raise ValueError(f"{name!r} is in the templates folder, which the vault reader skips")
-    if not isinstance(record.get("type"), str):
-        raise ValueError(f"the record {name!r} has no type, so it is not a page")  # noqa: TRY004
+        raise ValueError(f"record `{name}`: in the templates folder, which the vault reader skips")
+    if "type" not in record:
+        raise ValueError(f"record `{name}`: no `type` field, so its file is not a page")
 
 
 FORM = {

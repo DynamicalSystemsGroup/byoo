@@ -167,6 +167,12 @@ def test_R19_the_page_codec_refuses_only_what_a_page_cannot_hold_naming_the_reco
 # ---- the Turtle codec, through ANT's own reader -------------------------------------------------------------
 
 
+def _copies(blob: bytes) -> list:
+    """The exact copies a Turtle file holds."""
+    graph = Graph().parse(data=blob.decode(), format="turtle")
+    return list(graph.triples((None, URIRef(forms().EXACT), None)))
+
+
 def turtle():
     return forms().resolve(ANT_FORM)
 
@@ -235,7 +241,7 @@ def test_R19_ant_s_worked_case_is_written_as_plain_turtle_with_no_exact_copy():
 
     records = cases.read_case("hotel-keys")
     files = turtle().write(records)
-    assert not any(forms().EXACT.encode() in blob for blob in files.values())
+    assert not any(_copies(blob) for blob in files.values())
     assert same(turtle().read(files), records)
 
 
@@ -246,7 +252,7 @@ def test_R19_a_change_made_to_the_turtle_outside_wins_over_the_exact_copy():
         {"@id": CASE + "a"},
     ]
     files = turtle().write(records)
-    ((path, blob),) = [(p, b) for p, b in files.items() if forms().EXACT.encode() in b]
+    ((path, blob),) = [(p, b) for p, b in files.items() if _copies(b)]
     graph = Graph().parse(data=blob.decode(), format="turtle")
     subject, label = URIRef(CASE + "actant/p"), URIRef("http://www.w3.org/2000/01/rdf-schema#label")
     graph.set(
@@ -398,3 +404,34 @@ def test_R19_a_state_the_form_cannot_hold_is_refused_and_the_instance_stays_read
     assert "a b" in shown and "\n" not in shown
     after = ops.state(opened().session(ANA, instance))  # read back, never bricked
     assert same(after.records, before.records) and after.version == before.version
+
+
+# ---- the guard itself, and the lexical form in the file ------------------------------------------------
+
+
+def test_R19_the_guard_refuses_a_state_an_entry_s_reader_would_not_give_back():
+    def losing(files):  # a reader that drops a field: what it reads is not what was written
+        got = forms().resolve(SCAT_FORM).read(files)
+        return {name: {k: v for k, v in rec.items() if k != "lost"} for name, rec in got.items()}
+
+    form = forms().resolve({**SCAT_FORM, "read": losing})
+    with pytest.raises(ValueError, match="record `concerns/c.md`"):
+        form.write({"concerns/c.md": page(lost="x")})
+    assert form.write({"concerns/c.md": page()})  # what it does give back is written
+
+    def failing(parsed):
+        raise RuntimeError("cannot read")
+
+    turtle_form = forms().resolve({**ANT_FORM, "read": failing})
+    with pytest.raises(ValueError, match="record `"):
+        turtle_form.write(actant("p", "d"))
+
+
+def test_R19_a_typed_literal_is_written_to_the_turtle_with_its_lexical_form():
+    graph = ANT_FORM["graph"](actant("p", {"@value": "042", "@type": XSD + "integer"}))
+    text = graph.serialize(format="turtle")
+    assert "042" in text and " 42" not in text
+    graph = ANT_FORM["graph"](actant("q", {"@value": "TRUE", "@type": XSD + "boolean"}))
+    assert '"TRUE"' in graph.serialize(format="turtle") or "TRUE" in graph.serialize(
+        format="turtle"
+    )

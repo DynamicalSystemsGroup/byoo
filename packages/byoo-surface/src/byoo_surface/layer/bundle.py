@@ -17,10 +17,13 @@ object with these attributes is one; the entry imports nothing from here):
 | `readers` | mapping of declared reader name to a function of a `TrialCopy` | no |
 | `seeds` | mapping of seed name to a function giving a `TrialCopy` | no |
 | `attributes` | the when-and-why attributes, as the entry states them | no |
-| `waivers` | an object with `ledger` and `finding` (`registry.Waivers`'s shape) or None | no |
 | `marks` | an object with `flag`, `working`, `deliverable`, `grounds` (`registry.Marks`) or None | no |
 | `form` | a named form: a mapping with `key` naming one of the surface's codecs (`byoo_surface.forms`) and the settings it takes, or None | no |
 | `migrations` | a function from a `TrialCopy` to the revised state (`migrate.Carried`), or None | no |
+
+A bundle has no waiver part: the surface reads the waivers landed through the pairing's waiver route, as the
+step reads them (a waiver rule the pairing declares), so a bundle that still carries a `waivers` part other
+than None is refused, naming the part.
 
 The named form is resolved to its codec when the registry installs the pairing (`registry`), so an unknown key
 refuses the pairing at start with one line naming it.
@@ -62,7 +65,6 @@ DEFAULTS: dict[str, Any] = {
     "readers": {},
     "seeds": {},
     "attributes": None,
-    "waivers": None,
     "marks": None,
     "form": None,
     "migrations": None,
@@ -97,7 +99,6 @@ CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "readers": (_functions, "a mapping of reader names to functions"),
     "seeds": (_functions, "a mapping of seed names to functions"),
     "attributes": (lambda v: True, "anything"),
-    "waivers": (_with("ledger", "finding"), "an object with `ledger` and `finding`, or none"),
     "marks": (
         _with("flag", "working", "deliverable", "grounds"),
         "an object with `flag`, `working`, `deliverable` and `grounds`, or none",
@@ -120,6 +121,15 @@ def installed_of(bundle: Any) -> Installed | SurfaceError:
     """The installed pairing `bundle` gives, or `surface:not-installed` naming the part that keeps it."""
     label = getattr(bundle, "name", None)
     where = f"the bundle `{label}`" if isinstance(label, str) and label else "a bundle"
+    retired = getattr(bundle, "waivers", None)
+    if retired is not None:
+        return SurfaceError(
+            NOT_INSTALLED,
+            f"a `waivers` part ({type(retired).__name__})"[:300],
+            where,
+            "no waiver part: the surface reads waivers through the pairing's waiver route "
+            "(declare a waiver rule)",
+        )
     parts: dict[str, Any] = {}
     for part in PARTS:
         value = getattr(bundle, part, _MISSING)

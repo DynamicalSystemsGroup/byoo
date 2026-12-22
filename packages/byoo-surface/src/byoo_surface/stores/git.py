@@ -68,7 +68,7 @@ from typing import Any
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_IN_STATE_SPACE, SNAPSHOT_EXISTS, stop
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
 
@@ -98,7 +98,6 @@ SERVICE = "byoo surface"
 MAIL = "surface.invalid"
 
 _HANDLE = re.compile(r"[A-Za-z0-9_-]{1,128}")
-_TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 _ENCODED = "=json:"
 
 
@@ -120,6 +119,7 @@ class GitMissing(GitFailure):
 
 
 def canonical(value: Any) -> str:
+    """`value` as canonical JSON text (keys sorted, ASCII): the settings, the generic codec, the history."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
@@ -150,22 +150,24 @@ class JsonForm:
 # ---- process records as the records store holds them -------------------------------------------------
 
 
-def put(content: Any) -> str:
-    """An attachment's content as a text the records store holds: as it is when it is a plain text, else
-    marked canonical JSON (the records store's text fields take only non-empty text). A text that itself
-    begins with the mark is marked too, so it reads back unchanged. The codec is JSON: a tuple is written
-    as an array and reads back as a list, and a value JSON cannot hold is refused (nothing is written)."""
+def put(content: Any) -> Any:
+    """An attachment's content as the records store is given it: as it is, for the base's records port keeps a
+    content of any kind it takes, typed (`byoo.step.records_port`). A text that begins with the mark of the
+    stores written before typed content (`=json:`) is given marked, its JSON a JSON string, so `got` reads it
+    back as that text; no content (None), which the records port keeps as no field, is given as the mark's
+    `null`."""
     if (
-        isinstance(content, str)
-        and content.strip()
-        and not content.startswith(_ENCODED)
-        and not _TEXT_BAD.search(content)
-    ):
-        return content
-    return _ENCODED + canonical(content)
+        content is None
+    ):  # no content is no field to the records port: kept as the mark's JSON `null`
+        return _ENCODED + "null"
+    if isinstance(content, str) and str.startswith(content, _ENCODED):
+        return _ENCODED + json.dumps(str.__str__(content), ensure_ascii=True)
+    return content
 
 
 def got(content: Any) -> Any:
+    """A content as it was given: a text marked `=json:` (by a store written before typed content, or by
+    `put` for a text that begins with the mark) read back from its JSON."""
     if isinstance(content, str) and content.startswith(_ENCODED):
         return json.loads(content[len(_ENCODED) :])
     return content
@@ -800,7 +802,17 @@ class GitStore:
                     raise GitFailure(f"a landing would change the held record {f.name}")
                 new[path] = f.read_bytes()
             settings = view.intent.settings if view.intent.settings is not None else base.settings()
-            for name, content in self.form_for(settings).write(copy.records).items():
+            form = self.form_for(settings)
+            try:
+                written = form.write(copy.records)
+            except ValueError as err:  # a state the form cannot hold: refused, nothing written
+                raise stop(
+                    NOT_IN_STATE_SPACE,
+                    str(err).split("\n")[0][:400],
+                    f"the form `{getattr(form, 'key', type(form).__name__)}` of instance `{instance}`",
+                    "a state the instance's form holds and reads back as written",
+                ) from None
+            for name, content in written.items():
                 new[f"{FORM}/{name}"] = content
             new[STAGE] = copy.stage.encode()
             if view.intent.settings is not None:
