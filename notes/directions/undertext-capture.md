@@ -93,6 +93,13 @@ The chief engineer's position: what makes controls like these legible and trustw
 
 But byoo's process records (WP5d: `SignOff`, `Participation` and the rest, serialized as plain rdflib output under TS-5) use the base's own terms, not these vocabularies, although the prior-art survey named CAIE's EPO (P-Plan, EARL, PROV-O) as a process ontology built on them. So X_P is checkable inside byoo but not legible to an assurance reader outside it in a standard form. Under mission R-12 that is a choice for a trade study, not a default. It goes to WP6b as an input: **X_P in standard vocabularies**, with options (a) a mapping and export of the base's records to PROV-O, EARL and GSN, leaving the base unchanged; (b) those vocabularies as the record kinds themselves; (c) the base's own terms only. The agentic process, written in WP6b, is the first consumer.
 
+## Since then: DEER as the reference shape (21 Dec 2026, evening)
+
+The chief engineer has since named DEER as how operated byoo instances will "look and feel", and has added an operating surface with data products, hosted for collective work (mission amendment 3, which maps the DEER layers onto byoo). That turns this note's standards question into a concrete one for WP6f:
+- **The Evidence layer is X_P.** If X_P can be exported in the standard vocabularies above (PROV, EARL, GSN, P-Plan), an assurance reader outside byoo can read an operated instance's evidence.
+- **A Capture trace or an Undertext seal** would then be one more evidence item inside that export, rather than a format of its own.
+- **WP6b's trade study** (byoo's own terms, mapped and exported, or native standard terms) also decides an export form for WP6f.
+
 ## Status
 
 A direction. It would fit WP6b's agentic process as an optional evidence attachment (a Capture trace, or an Undertext seal, filling the justification and log attachments), or come later as a fourth process entry or an export adapter. Nothing is planned until the chief engineer says which.

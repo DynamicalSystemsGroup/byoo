@@ -25,15 +25,16 @@ under CC-BY-4.0 and are not changed. The vocabulary's founding texts are cited i
 the `dcterms:source` of each term; the frame of the cases is Rennie et al. (2026), DOI 10.1111/epic.70009, as
 ant-rdf cites it.
 
+## The koi case
+
+The koi case (`instances/cases/koi/`, 15 files) is copied unmodified and listed in `MANIFEST.tsv`, and the
+CC-BY-4.0 notice and attribution above cover it. It was held back until the chief engineer answered about the
+people it names; he answered that it is kept as published, not pseudonymised (`work-packages/WP6-decisions.md`).
+
 ## Not copied (and where it is, for a later copy)
 
 Paths are relative to the root of ant-rdf at the same commit. Nothing below is in this directory.
 
-- **koi case, waiting for the chief engineer's answer on the people it names.** Everything under
-  `instances/cases/koi/` (15 files: two perspectives with six record files each, `architectural` and
-  `ethnographic`; the stub `_default` perspective with only `_perspective.ttl`; and two `uploads/*.ttl`
-  records). A later copy is `cp -R` of that directory to the same path here, one manifest row per file, and
-  the koi guard in `tests/ant/test_provenance.py` changed in the same commit by the ACE's word.
 - **scallops case** (`instances/cases/scallops/`, 6 files) and **pi-learning case**
   (`instances/cases/pi-learning/`, 6 files): not named by WP6's scope, so not copied.
 - Everything else of ant-rdf: code (`src/`, `tools/`, `tests/`), `wiki/`, `briefs/`, `adr/`, `docs/`, the
