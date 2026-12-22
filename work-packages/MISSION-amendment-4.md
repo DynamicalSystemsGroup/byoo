@@ -36,7 +36,7 @@ Zero remaining packages is the moment the chief engineer starts using byoo. So t
 
 ## Plan
 
-- **A new package, WP8 (onboarding, documentation and release readiness).** It is drafted alongside WP6f and finished after WP6e, so that it documents the surface as user testing left it. Its onboarding is itself tested in WP6e's loop.
+- **A new package, WP8 (onboarding, documentation and release readiness).** It is drafted alongside WP6f. Its onboarding lands before WP6e's last pass, so that pass tests it, and WP8 finishes after WP6e, documenting the surface as user testing left it.
 - **WP7's close gains D-13**, the recommended future work.
 - **Scope rises from 19 to 20.** Under the ACE's mandate to add packages justified by mission fulfilment (`MISSION-decisions.md`), WP8 is justified by G9: without it, zero remaining would not mean ready to use.
 
