@@ -454,3 +454,9 @@ def test_the_name_and_version_are_pinned_and_held_beside_the_declaration():
     # the declaration has no field for them (DC-14 is met beside it: docs/ant/needs.md, N-6)
     names = {f.name for f in dataclasses.fields(DomainDeclaration)}
     assert not names & {"name", "version"}
+
+
+def test_every_type_is_identified_by_its_iri(decl):
+    assert "IRI" in entry.IDENTITY
+    for t in decl.types:
+        assert t.identity == entry.IDENTITY, t.key
