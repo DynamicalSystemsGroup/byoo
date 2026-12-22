@@ -20,6 +20,16 @@ NAME_SHOWN = 1000
 """The most characters of a request's name (an action, an attachment, a parameter, a rule, a record) a refusal
 shows: about fifteen times the longest real name measured (66 characters)."""
 _DETAIL_DEPTH = 100
+DETAIL_ENTRIES = 1000
+"""The most entries a container in a refusal keeps (a dict's pairs, a list's, tuple's or set's elements); the
+rest are counted in a last entry, ``and <N> more``."""
+DETAIL_NODES = 10_000
+DETAIL_CHARACTERS = 40_000
+"""What one refusal's detail may hold in all: nodes (strings, other values, containers) and characters (strings,
+counted as JSON writes them). With the four texts at most `REFUSAL_TEXT_BOUND` each, a refusal written as JSON
+stays under 64 KiB whatever it was built from. The longest real detail measured is one string of 234 characters
+and real details hold tens of entries (docs/records-store.md), so real refusals pass unchanged."""
+_DETAIL_INT_BITS = 13_288
 
 
 def bounded_text(text: str) -> str:
@@ -38,47 +48,110 @@ def shown_name(name: str) -> str:
     return f"{str.__getitem__(name, slice(0, NAME_SHOWN))}... ({n} characters)"
 
 
-def _bounded(value: Any, depth: int, path: frozenset[int]) -> Any:
-    """`value` with every string in it bounded (dict keys and values, elements, a dataclass's fields), the same
-    object when nothing in it changes; deeper than `_DETAIL_DEPTH`, or holding itself, it is named instead."""
+class _Budget:
+    """What one refusal may still hold: nodes (strings, other values, containers) and characters."""
+
+    __slots__ = ("characters", "nodes")
+
+    def __init__(self) -> None:
+        self.nodes = DETAIL_NODES
+        self.characters = DETAIL_CHARACTERS
+
+    def spent(self) -> bool:
+        return self.nodes <= 0 or self.characters <= 0
+
+    def take(self, characters: int) -> None:
+        self.nodes -= 1
+        self.characters -= characters
+
+
+def _more(rest: int) -> str:
+    return f"and {rest} more"
+
+
+def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> Any:
+    """`value` with every string in it bounded (dict keys and values, elements, a dataclass's fields) and the
+    whole within `budget`: a container keeps its first `DETAIL_ENTRIES` entries, and none once the budget is
+    spent, and names how many it left out (``and <N> more``); the same object when nothing in it changes;
+    deeper than `_DETAIL_DEPTH`, or holding itself, it is named instead. No method of the value runs."""
     t = type(value)
     if issubclass(t, str):
-        return bounded_text(value)
+        text = bounded_text(value)
+        n = str.__len__(text)
+        if n + 2 > budget.characters:
+            keep = max(budget.characters - 60, 0)
+            whole = str.__len__(value)
+            head = str.__getitem__(value, slice(0, keep))
+            text = f"{head}... (first {keep} shown, {whole} characters)"
+            n = str.__len__(text)
+        budget.take(n + 2)
+        return text
     if depth > _DETAIL_DEPTH or id(value) in path:
-        return "a value nested too deeply, or holding itself, not shown"
+        text = "a value nested too deeply, or holding itself, not shown"
+        budget.take(len(text) + 2)
+        return text
+    if issubclass(t, int) and int.bit_length(value) > _DETAIL_INT_BITS:
+        text = f"an int of {int.bit_length(value)} bits"
+        budget.take(len(text) + 2)
+        return text
     inner = path | {id(value)}
     if issubclass(t, dict):
-        pairs = [
-            (_bounded(k, depth + 1, inner), _bounded(v, depth + 1, inner))
-            for k, v in dict.items(value)
-        ]
-        if all(a is k and b is v for (a, b), (k, v) in zip(pairs, dict.items(value), strict=True)):
+        budget.take(2)
+        total = dict.__len__(value)
+        pairs: list[tuple[Any, Any]] = []
+        changed = False
+        for k, v in dict.items(value):
+            if len(pairs) >= DETAIL_ENTRIES or budget.spent():
+                break
+            nk = _bounded(k, depth + 1, inner, budget)
+            nv = _bounded(v, depth + 1, inner, budget)
+            changed = changed or nk is not k or nv is not v
+            pairs.append((nk, nv))
+        rest = total - len(pairs)
+        if not changed and not rest:
             return value
-        return dict(pairs)
+        out = dict(pairs)
+        if rest:
+            out[_more(rest)] = None
+            budget.take(len(_more(rest)) + 8)
+        return out
     if issubclass(t, (list, tuple, set, frozenset)):
+        budget.take(2)
         base = next(b for b in (list, tuple, frozenset, set) if issubclass(t, b))
-        items = list(base.__iter__(value))
-        new = [_bounded(x, depth + 1, inner) for x in items]
-        if all(a is b for a, b in zip(new, items, strict=True)):
+        total = base.__len__(value)
+        items: list[Any] = []
+        new: list[Any] = []
+        for x in base.__iter__(value):
+            if len(new) >= DETAIL_ENTRIES or budget.spent():
+                break
+            items.append(x)
+            new.append(_bounded(x, depth + 1, inner, budget))
+        rest = total - len(new)
+        if not rest and all(a is b for a, b in zip(new, items, strict=True)):
             return value
+        if rest:
+            new.append(_more(rest))
+            budget.take(len(_more(rest)) + 2)
         make = getattr(t, "_make", None)
-        return make(new) if base is tuple and make is not None else base(new)
+        return make(new) if base is tuple and make is not None and not rest else base(new)
     if dataclasses.is_dataclass(t):
-        changed = {}
+        budget.take(2)
+        changed_fields = {}
         for f in dataclasses.fields(value):
             old = getattr(value, f.name, None)
-            new = _bounded(old, depth + 1, inner)
-            if new is not old:
-                changed[f.name] = new
-        if not changed:
+            moved = _bounded(old, depth + 1, inner, budget)
+            if moved is not old:
+                changed_fields[f.name] = moved
+        if not changed_fields:
             return value
         try:
-            return dataclasses.replace(value, **changed)
+            return dataclasses.replace(value, **changed_fields)
         except Exception:  # noqa: BLE001 (a dataclass that will not be rebuilt is shown by its fields)
             return {
-                f.name: _bounded(getattr(value, f.name, None), depth + 1, inner)
+                f.name: changed_fields.get(f.name, getattr(value, f.name, None))
                 for f in dataclasses.fields(value)
             }
+    budget.take(8)
     return value
 
 
@@ -113,9 +186,10 @@ class Refusal:
     detail: Any = None
 
     def __post_init__(self) -> None:
-        """The one choke point: every string in the refusal is bounded here (`REFUSAL_TEXT_BOUND`)."""
+        """The one choke point: every string in the refusal is bounded here (`REFUSAL_TEXT_BOUND`), and its
+        detail as a whole (`DETAIL_ENTRIES`, `DETAIL_NODES`, `DETAIL_CHARACTERS`)."""
         for name in ("found", "where", "required", "cause", "detail"):
             value = getattr(self, name)
-            bounded = _bounded(value, 0, frozenset())
+            bounded = _bounded(value, 0, frozenset(), _Budget())
             if bounded is not value:
                 object.__setattr__(self, name, bounded)

@@ -501,6 +501,8 @@ ports, with `where` naming the attachment (``attachment `<name>` of action `<act
 | the request's action not a text, or its actor, role or guidance version neither a text nor none | ``the action: a value of kind <kind>`` (likewise) |
 | any string in any refusal, built anywhere (its `found`, `where`, `required`, `cause`, and every string in its `detail`), longer than 4000 characters (`byoo.process.refusal.REFUSAL_TEXT_BOUND`) | its first 3900 characters, then ``... (first 3900 shown, <N> characters)`` |
 | a request's name (an action, an attachment, a parameter, a rule, a record) longer than 1000 characters, where a refusal names it | its first 1000 characters, then ``... (<N> characters)`` |
+| a container in a refusal's `detail` (a dict, list, tuple, set or frozenset, at any depth) with more than 1000 entries (`DETAIL_ENTRIES`) | its first 1000 entries, then one entry ``and <N> more`` (a dict: that key, with none) |
+| a refusal's `detail` as a whole beyond 10000 nodes (`DETAIL_NODES`: strings, other values, containers) or 40000 characters (`DETAIL_CHARACTERS`, strings counted as JSON writes them); nested deeper than 100 levels or holding itself; an integer over 13288 bits | no further entries kept, each open container ending with ``and <N> more``; ``a value nested too deeply, or holding itself, not shown``; ``an int of <N> bits`` (with the four texts, a refusal written as JSON stays under 64 KiB) |
 
 No refusal text is unbounded (round 9, one choke point). The `Refusal` type bounds every string it holds at
 construction (`found`, `where`, `required`, `cause`, and every string anywhere in `detail`: dict keys and values,
@@ -510,7 +512,9 @@ bound is chosen from evidence: over the whole test suite (5053 tests, SCAT's rec
 entry on its synthetic and hotel-keys data) the longest real refusal text is 260 characters (a `required` listing
 an action's record types), the longest real `detail` string 234, the longest real name 66 (an ANT IRI) and the
 longest text in ANT's process declaration 296; 4000 is about fifteen times the longest real text, so real texts
-pass intact. Where a site names a request's name it shows it whole up to `NAME_SHOWN` (1000 characters, about
+pass intact. The detail is also bounded as a whole (round 10: entries per container, nodes and characters per
+refusal, the table above): real details hold one string of at most 234 characters or tens of entries, and ANT's
+whole process, domain and tier declarations passed as a detail come through unchanged. Where a site names a request's name it shows it whole up to `NAME_SHOWN` (1000 characters, about
 fifteen times the longest real name), else its first 1000 and its length (``<first 1000>... (<N> characters)``);
 a kind's name at most 80 characters; a waiver's expiry or parameters by kind in a bounded form, never their repr
 (`the str "<up to 40 characters>"`, `a str of <N> characters (first 40 shown: "...")`, `the int <n>` or
