@@ -475,3 +475,33 @@ cause and the same on both ports, and nothing is written. The records port copie
 An integer of more than 64 bits is written as `{"int": "<hex>"}` and read with `int(text, 16)`, so it is written
 and read whatever the interpreter's digit limit; no integer was ever stored in decimal above 64 bits by an earlier
 version of this unit (it is unreleased: none exist). `tests/step/test_records_port_content.py` holds it.
+
+**The bounds and the exact refusal wording (for SN-19).** Each is PC-25's `DECLARATION_UNMET`, the same on both
+ports, with `where` naming the attachment (``attachment `<name>` of action `<action>` ``), the parameter
+(``parameter `<key>` of action `<action>` ``), or the request's dict (``the attachments of action `<action>` ``,
+``the parameters of action `<action>` ``, ``the trial's parameters of action `<action>` ``); `found` is:
+
+| Cause | `found` |
+|---|---|
+| a content's integer over 14284 bits (written in hexadecimal, `{"int": "<hex>"}`, above 64 bits) | `a number too long to write as text` |
+| a parameter's integer over 2126 bits (640 decimal digits: parameters are canonical JSON, SN-15, decimal) | `a number too long to write as text` |
+| containers nested more than 200 deep | `a value nested too deeply (more than 200 levels)` |
+| a container that holds itself | `a value that holds itself` |
+| a mapping that is not a `dict`, inside a content or a parameter | `a mapping that is not a dict (kind <kind>): pass a dict` |
+| the request's attachments, parameters or a trial's parameters not a `dict` (never read) | `a mapping that is not a dict: pass a dict` |
+| a NaN in a dict key or a set element | `a NaN in a mapping key or a set element (it does not read back as itself)` |
+| keys (or request names) equal once copied | `a mapping whose keys are equal once copied` |
+| set elements equal once copied | `a set whose elements are equal once copied` |
+| a parameter's dict key not a text | `a mapping with a key that is not a text` |
+| a request name not a text | `a name that is not a text, or a mapping that cannot be read` |
+| another kind (an object, a plain `Enum` or `Flag` member, a generator; bytes or a set in a parameter) | `a value of kind <kind>` |
+| any error while copying | `a value that raised an error when read` |
+
+Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
+NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
+or a list element lands. NaN and the infinities are written as JSON's `NaN`, `Infinity` and `-Infinity`, which
+Python reads and writes but which are not standard JSON. Data effects of the copy, as ruled: an rdflib `Literal`
+lands as its lexical text only (`Literal("lit", lang="en")` as `"lit"`, `Literal(5)` as `"5"`: the language and the
+datatype are not kept; a surface or an entry that needs them encodes an RDF term's language and datatype itself, and
+the base stays free of rdflib); a `URIRef` lands as its text; a `dict` subclass lands as a `dict`; a
+`MappingProxyType` or any other mapping that is not a `dict` is refused.

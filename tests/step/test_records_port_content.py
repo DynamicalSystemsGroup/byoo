@@ -2064,3 +2064,16 @@ def test_the_binding_check_catches_each_planted_form(label):
     planted = [indent + line for line in PLANTED[label].splitlines()]
     fn = ast.parse("\n".join([*lines[: at + 1], *planted, *lines[at + 1 :]])).body[0]
     assert _binds(fn, "request"), label
+
+
+def test_an_rdflib_literal_lands_as_its_lexical_text_only(tmp_path):
+    """Read through `str`, a Literal keeps neither its language nor its datatype: a caller that needs them
+    encodes them itself (the base stays free of rdflib)."""
+    content = [rdflib.Literal("lit", lang="en"), rdflib.Literal(5), rdflib.URIRef("urn:x")]
+    land_both(tmp_path / "r", content)
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], ["lit", "5", "urn:x"])
+
+
+def test_nan_and_infinity_are_written_as_json_does(tmp_path):
+    land_both(tmp_path / "r", [math.nan, math.inf, -math.inf])
+    assert _written_content(tmp_path / "r") == "[NaN,Infinity,-Infinity]"

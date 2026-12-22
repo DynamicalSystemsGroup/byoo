@@ -14,7 +14,10 @@ stack), and its bounds are enforced while copying:
 - an integer of a content has at most `INT_BITS` (14284) bits, about 4300 decimal digits; an integer of a
   parameter at most `PARAM_INT_BITS` (2126) bits, at most 640 decimal digits, which canonical JSON writes and
   reads under any setting of the interpreter's digit limit (whose smallest setting is 640);
-- a dict whose keys, or a set whose elements, become equal once copied is refused (the copy would lose one).
+- a dict whose keys, or a set whose elements, become equal once copied is refused (the copy would lose one);
+- a NaN in a dict key or a set element is refused: NaN is not equal to itself, so two NaN keys are two keys in
+  memory, while JSON reads every NaN back as one value and the records port would give back one key;
+- a mapping that is not a `dict` is refused (its own methods would have to be called): pass a dict.
 
 Anything else (another kind, a plain `Enum` or `Flag` member, a generator, a cycle, a value too deep or too
 long, or any error raised while copying) is `Uncopyable`; the step refuses it with `DECLARATION_UNMET`.
@@ -22,6 +25,8 @@ long, or any error raised while copying) is `Uncopyable`; the step refuses it wi
 
 from __future__ import annotations
 
+import math
+from collections.abc import Mapping
 from typing import Any
 
 CONTENT_DEPTH = 200
@@ -39,6 +44,7 @@ KEYS_COLLIDE = "a mapping whose keys are equal once copied"
 ELEMENTS_COLLIDE = "a set whose elements are equal once copied"
 UNHASHABLE = "a set element or mapping key that holds a list or dict"
 RAISED = "a value that raised an error when read"
+NAN_KEY = "a NaN in a mapping key or a set element (it does not read back as itself)"
 
 _NAME = type.__dict__["__name__"]
 
@@ -112,6 +118,8 @@ def _copy(root: Any, params: bool) -> Any:
             shape, elements = _FROZENSET, list(frozenset.__iter__(value))
         elif not params and issubclass(t, set):
             shape, elements = _SET, list(set.__iter__(value))
+        elif issubclass(t, Mapping):
+            raise Uncopyable(f"a mapping that is not a dict (kind {_kind_name(t)}): pass a dict")
         else:
             raise Uncopyable(f"a value of kind {_kind_name(t)}")
         ident = id(value)
@@ -136,18 +144,35 @@ def _built(shape: int, items: list[Any], params: bool) -> Any:
     try:
         if shape == _DICT:
             keys = items[0::2]
+            if any(_holds_nan(k) for k in keys):
+                raise Uncopyable(NAN_KEY)
             if params and any(type(k) is not str for k in keys):
                 raise Uncopyable(KEY_NOT_TEXT)
             out = dict(zip(keys, items[1::2], strict=True))
             if len(out) != len(keys):
                 raise Uncopyable(KEYS_COLLIDE)
             return out
+        if any(_holds_nan(x) for x in items):
+            raise Uncopyable(NAN_KEY)
         made = frozenset(items) if shape == _FROZENSET else set(items)
     except TypeError:
         raise Uncopyable(UNHASHABLE) from None
     if len(made) != len(items):
         raise Uncopyable(ELEMENTS_COLLIDE)
     return made
+
+
+def _holds_nan(value: Any) -> bool:
+    """Whether a copied key or element is, or holds, a NaN (a key is a scalar, a tuple or a frozenset)."""
+    stack = [value]
+    while stack:
+        x = stack.pop()
+        t = type(x)
+        if t is float and math.isnan(x):
+            return True
+        if t is tuple or t is frozenset:
+            stack.extend(x)
+    return False
 
 
 __all__ = ["CONTENT_DEPTH", "INT_BITS", "PARAM_INT_BITS", "Uncopyable", "canonical"]

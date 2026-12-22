@@ -65,7 +65,7 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
-from byoo.step.canonical import CONTENT_DEPTH, Uncopyable, canonical  # noqa: F401 (CONTENT_DEPTH re-exported)
+from byoo.step.canonical import CONTENT_DEPTH, KEYS_COLLIDE, Uncopyable, canonical  # noqa: F401 (CONTENT_DEPTH re-exported)
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
 from byoo.tiers import WaiverRoute
@@ -271,6 +271,12 @@ class Step:
         if isinstance(copied, Refusal):
             return copied
         request = copied
+        if trial is not None:
+            where = f"the trial's parameters of action `{request.action}`"
+            trial_params = _canonical_params(trial.params, where, request.action)
+            if isinstance(trial_params, Refusal):
+                return trial_params
+            trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self.port.copy()
         admitted = self._admit(request, before)
@@ -554,56 +560,60 @@ def _canonical_request(request: Request) -> Request | Refusal:
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
     action = request.action
+    pairs = _named_pairs(request.attachments)
+    if isinstance(pairs, str):
+        where = f"the attachments of action `{action}`"
+        return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
     attachments: dict[str, Any] = {}
-    for name, value in _named_pairs(request.attachments):
-        where = f"attachment `{name}` of action `{action}`"
-        if name is None:
-            return Refusal(
-                RefusalKind.DECLARATION_UNMET,
-                _NOT_NAMED,
-                f"the attachments of action `{action}`",
-                _NAMED,
-            )
+    for name, value in pairs:
         try:
             attachments[name] = None if value is None else canonical(value, params=False)
         except Uncopyable as err:
+            where = f"attachment `{name}` of action `{action}`"
             return Refusal(RefusalKind.DECLARATION_UNMET, err.found, where, _CONTENT, detail=name)
-    params: dict[str, Any] = {}
-    for key, value in _named_pairs(request.params):
-        if key is None:
-            return Refusal(
-                RefusalKind.DECLARATION_UNMET,
-                _NOT_NAMED,
-                f"the parameters of action `{action}`",
-                _NAMED,
-            )
-        try:
-            params[key] = canonical(value, params=True)
-        except Uncopyable as err:
-            where = f"parameter `{key}` of action `{action}`"
-            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, where, _PARAMETER, detail=key)
+    params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
+    if isinstance(params, Refusal):
+        return params
     return replace(request, attachments=attachments, params=params)
 
 
+def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
+    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`."""
+    pairs = _named_pairs(given)
+    if isinstance(pairs, str):
+        return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
+    params: dict[str, Any] = {}
+    for key, value in pairs:
+        try:
+            params[key] = canonical(value, params=True)
+        except Uncopyable as err:
+            named = f"parameter `{key}` of action `{action}`"
+            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, named, _PARAMETER, detail=key)
+    return params
+
+
 _NOT_NAMED = "a name that is not a text, or a mapping that cannot be read"
-_NAMED = "a mapping of texts to values"
+_NOT_A_DICT = "a mapping that is not a dict: pass a dict"
+_NAMED = "a dict of texts to values"
 
 
-def _named_pairs(given: Any) -> list[tuple[str | None, Any]]:
-    """The (name, value) pairs of a request's mapping, each name a plain text, read through `dict`'s own items
-    for a dict; a name that is not a text, or a mapping that raises when read, gives one `(None, None)`."""
+def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
+    """The (name, value) pairs of a request's dict, each name a plain text, read through `dict`'s own items (a
+    mapping that is not a dict is never read); else what was found."""
     try:
-        t = type(given)
-        pairs = list(dict.items(given)) if issubclass(t, dict) else list(given.items())
-        out: list[tuple[str | None, Any]] = []
-        for key, value in pairs:
+        if not issubclass(type(given), dict):
+            return _NOT_A_DICT
+        out: list[tuple[str, Any]] = []
+        for key, value in list(dict.items(given)):
             kt = type(key)
             if not issubclass(kt, str):
-                return [(None, None)]
+                return _NOT_NAMED
             out.append((key if kt is str else str.__str__(key), value))
-        return out
     except Exception:  # noqa: BLE001
-        return [(None, None)]
+        return _NOT_NAMED
+    if len({key for key, _ in out}) != len(out):
+        return KEYS_COLLIDE
+    return out
 
 
 def _named_where(params: Mapping[str, Any]) -> str:
