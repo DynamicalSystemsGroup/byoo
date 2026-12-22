@@ -747,6 +747,7 @@ def test_D7_the_docs_state_the_startup_refusals_and_the_loopback_warning():
             "a port out of range",
             "a character that cannot be printed",
             "a host with a percent sign",
+            "a host the service's URL parser refuses",
             "a non-ASCII host that is not a valid internationalised name",
             "under 1 KiB",
             "one line naming the variable and the host",
@@ -1319,13 +1320,23 @@ def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
 # ---- every claim the docs make about the code, against the code -------------------------------------------
 
 REFUSALS = {
-    "an empty host": "https:///mcp",
-    "a port out of range": "https://surface.byoo-operator.net:99999/mcp",
-    "a host with a percent sign": "https://a%2Eb.byoo-operator.net/mcp",
-    "a non-ASCII host that is not a valid internationalised name": "https://a\u200cb.byoo-operator.net/mcp",
-    "a character that cannot be printed": "https://a\x07b.byoo-operator.net/mcp",
+    "an empty host": ("https:///mcp", "names no host"),
+    "a port out of range": (
+        "https://surface.byoo-operator.net:99999/mcp",
+        "not a URL with a usable host and port",
+    ),
+    "a host with a percent sign": ("https://a%2Eb.byoo-operator.net/mcp", "percent sign"),
+    "a host the service's URL parser refuses": (
+        "https://a\u200cb.byoo-operator.net/mcp",
+        "URL parser refuses",
+    ),
+    "a character that cannot be printed": (
+        "https://a\x07b.byoo-operator.net/mcp",
+        "cannot be printed",
+    ),
 }
-"""The refusals the docs list beside the placeholder names, each with a value the code refuses for it."""
+"""The refusals the docs list beside the placeholder names: for each, a value the code refuses and the
+words of the code's own refusal line."""
 
 
 def _flat(text: str) -> str:
@@ -1350,11 +1361,12 @@ def _url_host_raises() -> int:
 def test_D7_the_docs_list_exactly_the_refusals_the_code_makes():
     good = filled(hosted_env())
     messages = set()
-    for phrase, value in REFUSALS.items():
+    for phrase, (value, words) in REFUSALS.items():
         with pytest.raises(config.SettingsError) as stopped:
             config.settings([], {**good, config.RESOURCE_VARIABLE: value})
         messages.add(str(stopped.value))
         assert config.RESOURCE_VARIABLE in str(stopped.value), phrase
+        assert words in str(stopped.value), (phrase, str(stopped.value))
     # Every refusal of the host check is listed (the joiner rule is one of the IDNA refusal's).
     assert len(messages) >= _url_host_raises() - 1, messages
     for path in (README, READINESS):
@@ -1499,3 +1511,92 @@ def test_D7_the_health_check_reaches_a_wildcard_bind_on_the_loopback_address():
         check=False,
     )
     assert default.stdout.strip().endswith(f":{image_env()[config.PORT_VARIABLE]}{sdk.READY_PATH}")
+
+
+# ---- the settings the start refuses beyond the URLs, and the allowed hosts' forms --------------------------
+
+SETTING_REFUSALS = {
+    "a control character": "a\x01b",
+    "a lone surrogate": "a\ud800b",
+    "a line or paragraph separator": "a\u2028b",
+    "a bidirectional control": "a\u202eb",
+}
+"""What any setting may not hold, with a value of each."""
+
+
+def test_D7_the_docs_state_the_settings_and_forms_the_start_refuses():
+    good = filled(hosted_env())
+    for value in SETTING_REFUSALS.values():
+        with pytest.raises(config.SettingsError, match=config.INSTANCE_VARIABLE):
+            config.settings([], {**good, config.INSTANCE_VARIABLE: value})
+    for bind in ("[::1]", "a b", "host:80", "-x.net"):
+        with pytest.raises(config.SettingsError, match=config.HOST_VARIABLE):
+            config.settings([], {**good, config.HOST_VARIABLE: bind})
+    for value in ("https://a.net", "a.net/", "a.net,a.net", "user@a.net", "a.net,"):
+        with pytest.raises(config.SettingsError, match=config.ALLOWED_HOSTS_VARIABLE):
+            config.settings([], {**good, config.ALLOWED_HOSTS_VARIABLE: value})
+    for value in ("a.net", "ftp://a.net", "https://a.net/x", "https://u@a.net"):
+        with pytest.raises(config.SettingsError, match=config.ALLOWED_ORIGINS_VARIABLE):
+            config.settings([], {**good, config.ALLOWED_ORIGINS_VARIABLE: value})
+    for path in (README, READINESS):
+        text = _flat(path.read_text())
+        for said in (
+            *SETTING_REFUSALS,
+            "a bind address (`BYOO_SURFACE_HOST`) that is neither an IP address nor a host name",
+            "a bind address that does not resolve",
+            "a port already taken",
+            "`name` or `name:port`",
+            "`scheme://name[:port]`",
+        ):
+            assert said in text, (path, said)
+
+
+def test_D7_the_readme_s_allowed_hosts_and_origins_examples_pass_the_code_s_checks():
+    text = README.read_text()
+    hosts = allowed_examples(text, config.ALLOWED_HOSTS_VARIABLE)
+    origins = allowed_examples(text, config.ALLOWED_ORIGINS_VARIABLE)
+    env = {
+        **filled(hosted_env()),
+        config.ALLOWED_HOSTS_VARIABLE: ",".join(hosts),
+        config.ALLOWED_ORIGINS_VARIABLE: ",".join(origins),
+    }
+    s = config.settings([], env)
+    assert s.allowed_hosts == tuple(hosts) and s.allowed_origins == tuple(origins)
+
+
+def _start(environ: dict[str, str]) -> subprocess.CompletedProcess:
+    """The entry point started as a program with `environ` (and this machine's PATH)."""
+    return subprocess.run(
+        [sys.executable, "-m", "byoo_surface.mcp"],
+        env={
+            "PATH": os.environ.get("PATH", ""),
+            "PYTHONPATH": str(ROOT / "tests" / "surface"),
+            **environ,
+        },
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+
+
+def test_D7_probe_a_taken_port_or_an_unresolvable_bind_stops_the_program_before_it_serves(tmp_path):
+    env = {
+        **filled(hosted_env()),
+        config.INSTALLED_VARIABLE: "surface_kit:CRATES",
+        config.BINDINGS_VARIABLE: str(BINDING_FILE),
+        config.INSTANCE_VARIABLE: "crates-1",
+        config.ENTRY_VARIABLE: "crates",
+        config.STORE_VARIABLE: str(tmp_path / "store"),
+        config.HOST_VARIABLE: "127.0.0.1",
+    }
+    with socket.socket() as held:
+        held.bind(("127.0.0.1", 0))
+        held.listen()
+        done = _start({**env, config.PORT_VARIABLE: str(held.getsockname()[1])})
+    assert done.returncode == 2 and config.PORT_VARIABLE in done.stderr, done.stderr
+    assert done.stderr.count("\n") == 1 and "byoo-surface: instance" not in done.stderr
+    done = _start({**env, config.HOST_VARIABLE: "no-such-host.invalid", config.PORT_VARIABLE: "0"})
+    assert done.returncode == 2 and config.HOST_VARIABLE in done.stderr, done.stderr
+    assert done.stderr.count("\n") == 1
