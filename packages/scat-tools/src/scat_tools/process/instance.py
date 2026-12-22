@@ -18,12 +18,13 @@ mode, as a trial that is not applied (PC-30). Every action that writes also decl
 write (PC-13), the upper bound the step holds a trial to. None is plan-mode-by-default. The stage move is not a declared
 action here (the stage tools are base mechanism, PC-7), so it declares no signature.
 
-The ontology also states its name and version (PC-34; the lifecycle is versioned by the log entry of its last
-approved amendment, D-243) and its when-and-why attributes (PC-33), each answer citing the declarations of
+The ontology also states its name and version (PC-34; the version is that of the scat-tools package that
+declares it) and its when-and-why attributes (PC-33), each answer citing the declarations of
 this module that make it true, the tiers cited being those SCAT's pairing carries (`pairing.TIERS`).
 """
 
 from functools import lru_cache
+from importlib import metadata
 
 from byoo.process import (
     ANY,
@@ -234,8 +235,8 @@ PERMISSIONS = (
 NAME = "SCAT lifecycle"
 """The process ontology's name (PC-34)."""
 
-VERSION = "D-243"
-"""The process ontology's version (PC-34): the log entry of the lifecycle's last approved amendment."""
+VERSION = metadata.version("scat-tools")
+"""The process ontology's version (PC-34): the version of the scat-tools package that declares it."""
 
 
 def _cite(kind: str, *names: str) -> Citation:

@@ -97,7 +97,11 @@ def test_the_pairing_version_is_the_two_labels_and_nothing_of_the_registry():
 def test_scat_states_its_process_name_and_version():
     from scat_tools.pairing import PAIRING
 
-    v = assemble(PAIRING).pairing_version
+    from byoo.assembly import ConcreteTool
+
+    v = ConcreteTool(
+        PAIRING
+    ).pairing_version  # the report, apart from whether SCAT's pairing assembles
     assert v.process.name and v.process.name.strip()
     assert v.process.version and v.process.version.strip()
 
