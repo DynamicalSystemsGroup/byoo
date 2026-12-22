@@ -459,13 +459,15 @@ def test_R5_remote_mode_renders_the_service_s_operations_and_sends_each_command(
     params = {"name": "c3", "crate": crate()}
     out = io.StringIO()
     status = cli_main.main(
-        ["--service", "https://service.example.test/mcp", *act_argv("pack", {}, params), "--json"],
+        ["--service", "https://service.example.test/mcp", "--actor", "ana"]
+        + [*act_argv("pack", {}, params), "--json"],
         environ={},
         connect=lambda url: fake,
         out=out,
     )
     assert status == OK
-    assert fake.sent == [("act.pack", {"mode": "land", "params": params})]  # no actor, no role sent
+    # an actor typed in remote mode is never sent: the service binds the identity it signed in
+    assert fake.sent == [("act.pack", {"mode": "land", "params": params})]
     _, by_local = run_json(local, instance, *act_argv("pack", {}, params), actor="bo")
     assert json.loads(out.getvalue()) == by_local
     out = io.StringIO()
@@ -574,6 +576,7 @@ def test_R5_python_m_runs_the_command_line_with_its_exit_statuses(tmp_path):
     got = _program("whoami", "--json", environ=env)
     assert got.returncode == OK, got.stderr
     assert json.loads(got.stdout)["value"]["role"] == "keeper"
+    assert json.loads(got.stdout)["value"]["actor"] == "Ana"  # as the binding file records it
     got = _program("state", environ=env)  # a fresh process, no store root: never started here
     assert got.returncode == ERROR and json.loads(got.stdout)["kind"] == NO_INSTANCE
     got = _program("--no-such-option", environ=env)
@@ -593,3 +596,29 @@ def test_R5_the_command_line_imports_no_mcp_and_names_no_pairing():
             for n in names:
                 assert n.split(".")[0] != "mcp", f"{path}: imports {n}"
                 assert n.split(".")[0] not in {"scat_tools", "ant_entry"}, f"{path}: imports {n}"
+
+
+def test_R11_the_binding_file_gives_the_actor_recorded_and_the_role(tmp_path):
+    bindings = tmp_path / "bindings.json"
+    rows = [
+        {"instance": "c", "subject": "ana", "actor": "Ana of the yard", "role": "keeper"},
+        {"instance": "c", "subject": "bot", "actor": "Bot 7", "role": "robot", "test": True},
+    ]
+    bindings.write_text(json.dumps({"bindings": rows}))
+    head = ["--installed", "surface_kit:CRATES", "--bindings", str(bindings), "--instance", "c"]
+    for subject, actor, role, test in (
+        ("ana", "Ana of the yard", "keeper", False),
+        ("bot", "synthetic:Bot 7", "robot", True),
+    ):
+        out = io.StringIO()
+        status = cli_main.main([*head, "--actor", subject, "whoami", "--json"], environ={}, out=out)
+        value = json.loads(out.getvalue())["value"]
+        assert status == OK and (value["actor"], value["role"], value["test"]) == (
+            actor,
+            role,
+            test,
+        )
+    out = io.StringIO()
+    bindings.write_text("{not json")
+    assert cli_main.main([*head, "--actor", "ana", "whoami"], environ={}, out=out) == ERROR
+    assert json.loads(out.getvalue())["kind"] == BAD_ARGUMENTS
