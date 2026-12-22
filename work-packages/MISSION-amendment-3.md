@@ -42,6 +42,25 @@ The chief engineer: "we don't need force byoo to be local like scat, its safe to
 - **Making a live service and its accounts is the chief engineer's act.** WP6f delivers a deployable service, tested locally and in a disposable test environment. Putting it on a provider, creating accounts there, or exposing it publicly waits for his word.
 - **Collective data products** (glossaries, ANT models) are the motivating case alongside his literature review.
 
+## Reference shape: DEER and CA/CP (Mon 21 Dec 2026, 19:21)
+
+The chief engineer: "in practice i think these systems will look and feel more like whats described in the DEER framework here https://dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework. MBSE using opensysml and flexo is a collaborative data product use case, albeit a more sophisticated one that byoo targets." The ADCS demo's framework maps onto an operated byoo instance as follows. This is a reading, to be tested by WP6c to WP6f, not a design:
+
+| DEER layer | In the ADCS demo | In an operated byoo instance |
+|---|---|---|
+| **Declaration** | architecture and requirements, SysML v2, stored in Flexo MMS | the pairing: the process and domain ontologies from the registries, plus the data product's declared shape |
+| **Execution** | scenarios and analysis pipelines, software in Git | the actions and operations that the step runs, and the agents and people who propose them |
+| **Evidence** | datasets in append-only stores, each tagged with a Git SHA | X_P: the trajectory, findings, signatures, justifications and waivers, append-only, each landing tied to the state's version |
+| **Realization** | images and a hosted Flexo service | the operating surface as a hosted (or local) service, and its store |
+
+**CA/CP.** Continuous analysis and continuous publication match the step's loop. Each landing re-judges the state (the trial and its findings) and republishes the data products. The person closes the loop: "a tool says pass, a person says satisfied" is PC-30's second act and PC-26's signature. "Contradictory evidence is expected; the engineer's judgment, with rationale, becomes part of the model" is the waiver, with its justification, recorded in X_P.
+
+**Consequences for the packages:**
+- **WP6c's criteria** include a full CA/CP cycle on a collective data product.
+- **WP6d's scenarios** include one written in DEER terms.
+- **WP6f's shared-store trade study** lists Flexo MMS (OpenMBEE's versioned RDF model store) as a candidate beside simpler stores, since byoo's canonical model is RDF already.
+- **MBSE with OpenSysML and Flexo** is the more sophisticated use of the same shape, and a direction beyond this mission (`notes/directions/undertext-capture.md` already records the ADCS standards: PROV, EARL, GSN, P-Plan).
+
 ## Agent's defaults (the ACE's, under the mandate)
 
 1. A dependency the surface leans on, such as the MCP library already locked for SCAT, is chosen by R-12's recorded trade study, with stable tools first.
