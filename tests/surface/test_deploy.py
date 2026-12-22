@@ -51,10 +51,12 @@ import httpx
 import pytest
 import yaml  # in the workspace lock (scat-tools depends on it); used here to read compose.yaml
 from byoo_surface.layer.identity import SYNTHETIC
+from byoo_surface.mcp import __main__ as entry
 from byoo_surface.mcp import operator, sdk
 from byoo_surface.mcp import settings as config
 from byoo_surface.mcp.identity import TOKEN_VARIABLE
-from byoo_surface.mcp.oidc import KEY_GRACE, KEY_SET_TTL, LEEWAY
+from byoo_surface.mcp.lines import one_line
+from byoo_surface.mcp.oidc import FETCH_DEADLINE, KEY_GRACE, KEY_SET_TTL, LEEWAY, REFETCH_GAP
 from byoo_surface.mcp.server import Service, hosted_app
 from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, bindings_for, started
 from test_mcp_paths import hook_for
@@ -224,12 +226,27 @@ def deploy_variables() -> set[str]:
     return names
 
 
-def health_url() -> tuple[int, str]:
-    """The port and path the container's health check fetches."""
+def health_command() -> list[str]:
+    """The container's health check: its exec-form command."""
     (rest,) = [r for k, r in instructions() if k == "HEALTHCHECK"]
-    found = re.search(r"http://127\.0\.0\.1:(\d+)(/[^'\"\s)]*)", rest)
-    assert found, rest
-    return int(found.group(1)), found.group(2)
+    form = rest.split("CMD", 1)[1].strip()
+    assert form.startswith("["), f"the health check is not exec form: {rest}"
+    return json.loads(form)
+
+
+def health_url() -> tuple[int, str]:
+    """The port and path the container's health check fetches with the image's own environment."""
+    code = health_command()[-1]
+    found = re.search(r"(/[a-z]+)'", code)
+    assert found, code
+    return int(image_env()[config.PORT_VARIABLE]), found.group(1)
+
+
+def run_health_check(environ: dict[str, str]) -> int:
+    """The health check's exit status, run here with this Python and `environ` as the container's."""
+    command = [sys.executable, *health_command()[1:]]
+    done = subprocess.run(command, env=environ, capture_output=True, timeout=30, check=False)
+    return done.returncode
 
 
 def sites(path: Path) -> list[tuple[str, str]]:
@@ -608,7 +625,6 @@ def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked
     assert got["outcome"] == "result", got
     assert got["value"]["entry"]["actor"].startswith(SYNTHETIC), got["value"]["entry"]
     assert whoami["value"]["role"] == "robot"
-    # Without the setting, every marked token of the disposable hook is refused (the transport's 401).
     # Without the setting the disposable service does not start at all (its issuer is a name reserved
     # for tests), and the guard refuses every marked token of its hook (the transport's 401).
     with pytest.raises(config.SettingsError, match=config.ISSUER_VARIABLE):
@@ -1138,6 +1154,8 @@ def test_D7_the_readiness_record_states_the_issuer_s_requirements_as_the_code_ha
         f"{KEY_SET_TTL} s",
         f"{config.KEY_GRACE_CAP} s",
         f"{config.KEY_GRACE_WARNING} s",
+        f"at most once in any {REFETCH_GAP} s",
+        f"is cut at {FETCH_DEADLINE} s",
     ):
         assert figure in section, figure
     assert "audience" in section and "clock" in section and "rotat" in section
@@ -1160,3 +1178,277 @@ def test_D7_the_readiness_steps_verify_from_outside_before_the_service_is_announ
     announce = next(i for i, line in enumerate(numbered) if "public exposure" in line)
     assert first < verify <= announce, (first, verify, announce)
     assert "Commission" not in "\n".join(numbered)  # the hook and operator module are in the code
+
+
+# ---- the health check follows the port and address settings ------------------------------------------
+
+
+def test_D7_the_health_check_reads_the_port_and_address_from_the_environment():
+    # The image's port and bind address are settings: a container started with another port must not
+    # report itself unhealthy for ever. The check is run here as the container runs it.
+    assert health_command()[0].startswith("/opt/byoo-surface/app/.venv/")  # the image's own Python
+    s, instance = started("crates")
+    port = sdk.free_port()
+    resource = setting(config.RESOURCE_VARIABLE)
+    app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
+    base = {"PATH": os.environ.get("PATH", "")}
+    with sdk.background_http(app, port):
+        for host in ("0.0.0.0", "127.0.0.1"):
+            env = {**base, config.PORT_VARIABLE: str(port), config.HOST_VARIABLE: host}
+            assert run_health_check(env) == 0, host
+        other = sdk.free_port()
+        assert run_health_check({**base, config.PORT_VARIABLE: str(other)}) != 0
+
+
+# ---- the reviewer's probes, committed as tests ------------------------------------------------------------
+
+REAL_RESOURCE = "https://surface.byoo-operator.net/mcp"
+
+
+def test_D7_probe_the_hosted_example_s_host_matrix():
+    good = filled(hosted_env())
+    refused = [
+        "x.invalid", "x.example", "x.test", "a.localhost", "example.com", "www.example.com",
+        "example.net", "example.org", "a.example.org", "x.example.invalid", "EXAMPLE.COM",
+        "Surface.INVALID", "x.invalid.", "example.com.", "[fe80::1%25eth0]", "fe80::1%eth0",
+        "a\u200cb.net", "ex%41mple.net", "a%2Eb.net", "x.net:99999", "x.net:abc",
+        "\uff25\uff38\uff21\uff2d\uff30\uff2c\uff25.\uff23\uff2f\uff2d", "example\u3002com",
+        "x.invalid\u3002", "a.b.localhost.",
+    ]  # fmt: skip
+    taken = ["x.net", "x.org", "bücher.net", "[2001:db8::1]", "192.0.2.1", "10.0.0.1", "127.0.0.1"]
+    taken += ["localhost", "LOCALHOST", "[::1]"]
+    for host in refused:
+        with pytest.raises(config.SettingsError) as stopped:
+            config.settings([], {**good, config.RESOURCE_VARIABLE: f"https://{host}/mcp"})
+        assert config.RESOURCE_VARIABLE in str(stopped.value), host
+    for host in taken:
+        assert config.settings([], {**good, config.RESOURCE_VARIABLE: f"https://{host}/mcp"}), host
+    for variable in (config.ISSUER_VARIABLE, config.JWKS_VARIABLE):
+        for host in ("x.invalid", "example.org", "[fe80::1%25eth0]", "a\u200cb.net"):
+            with pytest.raises(config.SettingsError, match=variable):
+                config.settings([], {**good, variable: f"https://{host}/k"})
+    for variable in (config.ALLOWED_HOSTS_VARIABLE, config.ALLOWED_ORIGINS_VARIABLE):
+        for value in ("*", "*.byoo-operator.net", "a,*"):
+            with pytest.raises(config.SettingsError, match=variable):
+                config.settings([], {**good, variable: value})
+
+
+def test_D7_probe_the_start_lines_warn_of_a_loopback_url_only_under_a_wide_bind():
+    good = filled(hosted_env())
+
+    def warnings(**changed: str) -> list[str]:
+        s = config.settings([], {**good, **changed})
+        return [w for w in operator.startup_lines(s, ["h"]) if w.startswith("WARNING:")]
+
+    assert warnings() == []
+    loop = {
+        config.ISSUER_VARIABLE: "http://127.0.0.1:9000",
+        config.RESOURCE_VARIABLE: "http://[::1]:8000/mcp",
+        config.JWKS_VARIABLE: "http://LOCALHOST/k",
+    }
+    (warned,) = warnings(**loop)
+    for variable in loop:
+        assert variable in warned, variable
+    assert warnings(**loop, **{config.HOST_VARIABLE: "127.0.0.1"}) == []
+    for issuer in (
+        "http://127.0.0.1:9",
+        "http://LocalHost:9",
+        "http://[::1]:9",
+        "https://127.0.0.1",
+    ):
+        assert len(warnings(**{config.ISSUER_VARIABLE: issuer})) == 1, issuer
+    for issuer in (
+        "http://0.0.0.0:9",
+        "http://[::]:9",
+        "http://a.localhost:9",
+        "http://localhost%2e:9",
+    ):
+        try:
+            got = warnings(**{config.ISSUER_VARIABLE: issuer})
+        except config.SettingsError:
+            continue
+        assert len(got) == 1, issuer  # never taken silently
+
+
+def test_D7_probe_every_start_line_and_refusal_stays_under_a_kibibyte(capsys):
+    good = filled(hosted_env())
+    for changed in (
+        {config.INSTANCE_VARIABLE: "\u00e9" * 5000},
+        {config.INSTANCE_VARIABLE: "\U00010348" * 3000},
+        {config.ALLOWED_HOSTS_VARIABLE: ",".join(f"h{i}.net" for i in range(3000))},
+    ):
+        s = config.settings([], {**good, **changed})
+        for line in operator.startup_lines(s, list(s.allowed_hosts or ["h"])):
+            assert len(one_line(line).encode()) < 1024
+    for changed in (
+        {config.RESOURCE_VARIABLE: "https://" + "\U0001f600" * 3000 + ".net/mcp"},
+        {config.RESOURCE_VARIABLE: "https://" + "\u0645" * 3000 + ".invalid/mcp"},
+        {config.RESOURCE_VARIABLE: "https://" + "\u0645" * 3000 + ".net:99999/mcp"},
+    ):
+        assert entry.main([], {**good, **changed}) == 2
+        err = capsys.readouterr().err
+        assert err.count("\n") == 1 and len(err.encode()) < 1024, err[:120]
+
+
+def test_D7_probe_the_hosted_example_stops_the_entry_point_with_one_line(tmp_path, capsys):
+    env = {**hosted_env(), config.STORE_VARIABLE: str(tmp_path / "store")}
+    assert entry.main([], env) == 2
+    err = capsys.readouterr().err
+    host = urlparse(env[config.RESOURCE_VARIABLE]).hostname
+    assert err.count("\n") == 1 and config.RESOURCE_VARIABLE in err and repr(host) in err, err
+    assert not (tmp_path / "store").exists()  # a failed start makes nothing on disk
+
+
+def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
+    # The image installs no test tools; the mounted kits must import without them.
+    code = (
+        "import sys; sys.path.insert(0, 'tests/surface'); import surface_kit; "
+        "print(sorted(m for m in sys.modules if m in ('pytest', 'yaml', 'httpx', 'hypothesis')))"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert done.returncode == 0 and done.stdout.strip() == "[]", done.stdout + done.stderr
+
+
+# ---- every claim the docs make about the code, against the code -------------------------------------------
+
+REFUSALS = {
+    "an empty host": "https:///mcp",
+    "a port out of range": "https://surface.byoo-operator.net:99999/mcp",
+    "a host with a percent sign": "https://a%2Eb.byoo-operator.net/mcp",
+    "a non-ASCII host that is not a valid internationalised name": "https://a\u200cb.byoo-operator.net/mcp",
+    "a character that cannot be printed": "https://a\x07b.byoo-operator.net/mcp",
+}
+"""The refusals the docs list beside the placeholder names, each with a value the code refuses for it."""
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _listed_refusals(text: str) -> set[str]:
+    """The refusals a doc lists in its sentence `... which has A, B, ... or Z, is refused at startup`."""
+    found = re.search(r"which has (.+?), is refused at startup", _flat(text))
+    assert found, "the doc lists the refusals"
+    plain = re.sub(r"\s*\([^()]*\)", "", found.group(1))
+    return {item.strip() for item in re.split(r", | or ", plain) if item.strip()}
+
+
+def _url_host_raises() -> int:
+    """How many distinct refusals the code's URL host check raises (read from its source)."""
+    tree = ast.parse((PACKAGE / "src/byoo_surface/mcp/settings.py").read_text())
+    (fn,) = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "_url_host"]
+    return sum(isinstance(n, ast.Raise) for n in ast.walk(fn))
+
+
+def test_D7_the_docs_list_exactly_the_refusals_the_code_makes():
+    good = filled(hosted_env())
+    messages = set()
+    for phrase, value in REFUSALS.items():
+        with pytest.raises(config.SettingsError) as stopped:
+            config.settings([], {**good, config.RESOURCE_VARIABLE: value})
+        messages.add(str(stopped.value))
+        assert config.RESOURCE_VARIABLE in str(stopped.value), phrase
+    # Every refusal of the host check is listed (the joiner rule is one of the IDNA refusal's).
+    assert len(messages) >= _url_host_raises() - 1, messages
+    for path in (README, READINESS):
+        assert _listed_refusals(path.read_text()) == set(REFUSALS), path
+
+
+def test_D7_the_docs_state_the_host_check_s_answers_as_the_app_gives_them():
+    s, instance = started("crates")
+    port = sdk.free_port()
+    resource = f"http://127.0.0.1:{port}/mcp"
+    app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
+    with sdk.background_http(app, port) as base:
+        host = httpx.get(f"{base}/mcp", headers={"Host": "elsewhere.net"}, timeout=10).status_code
+        origin = httpx.get(
+            f"{base}/mcp", headers={"Origin": "https://elsewhere.net"}, timeout=10
+        ).status_code
+        ready = httpx.get(f"{base}{sdk.READY_PATH}", headers={"Host": "x.net"}, timeout=10)
+    assert (host, origin, ready.status_code) == (421, 403, 200)
+    readme = _flat(README.read_text())
+    assert f"another Host gets {host}, another Origin {origin}" in readme
+    assert f"`{sdk.READY_PATH}` is answered whatever the Host header" in readme
+    (verify,) = [
+        l for l in steps_of(READINESS.read_text()) if "**His act.** Verify from outside" in l
+    ]
+    assert f"another Host is refused ({host})" in verify, verify
+    assert "answers 401 with a `WWW-Authenticate` header" in verify, verify
+
+
+def test_D7_the_docs_state_the_definitions_values_as_the_files_have_them(tmp_path, capsys):
+    image = image_env()
+    disposable = compose_env()
+    for path in (README, READINESS):
+        text = path.read_text()
+        for variable, value in re.findall(r"`(BYOO_SURFACE_[A-Z_]+)=([^`\s]+)`", text):
+            if variable in image:
+                assert value == image[variable], (path, variable, value)
+            elif variable in disposable:
+                assert value == disposable[variable], (path, variable, value)
+    # The exit status of a refused start, as the entry point gives it.
+    status = entry.main([], {**hosted_env(), config.STORE_VARIABLE: str(tmp_path / "s")})
+    capsys.readouterr()
+    for path in (README, READINESS):
+        for said in re.findall(r"exit status (\d+)", path.read_text()):
+            assert int(said) == status, (path, said)
+    readme = _flat(README.read_text())
+    uid = [r for k, r in instructions() if k == "USER"][-1].split(":")[0]
+    assert f"(uid {uid}, not root)" in readme
+    (published,) = compose()["services"][PROXY_SERVICE]["ports"]
+    address = published.rsplit(":", 1)[0]
+    assert f"published on `{address}` only" in readme, address
+    assert "which only this file sets" in readme  # test identities: the compose row
+    assert "host is the proxy's site name, on the default port" in readme
+    readiness = _flat(READINESS.read_text())
+    assert (
+        f"`{config.TEST_IDENTITIES_VARIABLE}=1` is set in `deploy/compose.yaml` only" in readiness
+    )
+
+
+def test_D7_the_configuration_check_step_says_what_the_start_line_holds():
+    good = filled(hosted_env())
+    s = config.settings([], good)
+    (line,) = operator.startup_lines(s, ["h"])
+    head = line.split(" at ", 1)[0].rsplit(" ", 1)[0]  # the line's opening words, from the code
+    warned = operator.startup_lines(
+        config.settings([], {**good, config.ISSUER_VARIABLE: "http://127.0.0.1:9"}), ["h"]
+    )
+    prefix = warned[0].split(" ", 1)[0]
+    (check,) = [
+        l for l in steps_of(READINESS.read_text()) if "**His act.** Check the configuration" in l
+    ]
+    assert f"`{head}`" in check and f"no `{prefix}` line" in check, check
+    for named in ("instance", "resource", "issuer", "hosts"):
+        assert named in check.split(head, 1)[1], named
+    assert "ready to deploy" not in check and "stop the container" in check, check
+
+
+def test_D7_the_proxies_mention_the_host_only_in_their_proxying_directives():
+    allowed = {"reverse_proxy", "tls", "flush_interval", "transport"}
+    for path in (PROXY, DISPOSABLE_PROXY):
+        for _, body in sites(path):
+            for line in body.splitlines():
+                plain = line.replace('"', "").replace("'", "").replace("`", "")
+                words = plain.split()
+                if words and "host" in plain.lower():
+                    assert words[0] in allowed, (path, line)
+
+
+def test_D7_no_url_in_the_definitions_carries_a_user_or_password():
+    for name, env in (
+        ("hosted", env_file(HOSTED_ENV)),
+        ("compose", compose_env()),
+        ("image", image_env()),
+    ):
+        for variable, value in env.items():
+            if "://" in value:
+                parts = urlparse(value)
+                assert parts.username is None and parts.password is None, (name, variable)
