@@ -1774,3 +1774,53 @@ def test_a_mapping_that_is_not_a_dict_is_refused_on_both_ports(tmp_path):
 
     request = put({"b3": book("Three")}, attachments={"note": types.MappingProxyType({"a": 1})})
     assert _refusal_text_on_both(tmp_path, request) == "a value of kind mappingproxy"
+
+
+def test_the_copy_is_iterative_it_needs_no_stack_for_depth(tmp_path):
+    """With the recursion limit just above what the step itself uses, a 200-deep content still lands on the
+    in-memory port: the copy holds its own stack."""
+    import inspect
+
+    content = _deep("list", 200)
+    step, port = make()
+    limit = sys.getrecursionlimit()
+    sys.setrecursionlimit(len(inspect.stack(0)) + 120)
+    try:
+        got = step.land(put({"b3": book("Three")}, attachments={"note": content}))
+    finally:
+        sys.setrecursionlimit(limit)
+    assert isinstance(got, Landing)
+    assert port.process_records()[0].content == content
+
+
+def test_names_of_parameters_and_attachments_are_copied_as_plain_texts(tmp_path):
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        request = Request(
+            "put",
+            "Kim",
+            "keeper",
+            {_Lt("note"): "n"},
+            {_Lt("books"): {"b3": book("Three")}, _Lt("odd"): 1},
+        )
+        got = step.land(request)
+        assert isinstance(got, Landing), kind
+        params = port.trajectory()[-1].parameters
+        assert params == {"books": {"b3": book("Three")}, "odd": 1}
+        assert all(type(k) is str for k in params)
+        assert port.process_records()[-1].content == "n"
+
+
+def test_a_name_that_is_not_a_text_is_refused_on_both_ports(tmp_path):
+    got = set()
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        refusal = step.land(Request("put", "Kim", "keeper", {}, {"books": {}, 3: "x"}))
+        assert isinstance(refusal, Refusal) and refusal.kind is RefusalKind.DECLARATION_UNMET
+        got.add((refusal.found, refusal.where))
+    assert got == {
+        (
+            "a name that is not a text, or a mapping that cannot be read",
+            "the parameters of action `put`",
+        )
+    }
