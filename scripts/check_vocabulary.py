@@ -3,13 +3,15 @@
     uv run python scripts/check_vocabulary.py             both checks
     uv run python scripts/check_vocabulary.py --words     the vocabulary only
     uv run python scripts/check_vocabulary.py --imports   the import rule only
-    options: --base DIR (default src/byoo), --ant-terms FILE (default scripts/ant_terms.txt),
+    options: --base DIR (default src/byoo), --ant-terms FILE (optional extra ANT words, default none),
              --agentic-terms FILE (default scripts/agentic_terms.txt)
 
 The vocabulary. SCAT's terms (its stage names, status values, record types, role names and action or tool
 names, and the name of its guard) are read from SCAT's process instance, so the list cannot drift from it.
-ANT's are read from the listed term file, scripts/ant_terms.txt (hand-seeded until WP6 supplies ANT's
-instance). The agentic process's (byoo's own practice: decision, ADR, supervisor, work package, ACE, PM...) are read
+ANT's are read from ANT's entry (`ant_entry`, WP6): the names of its record types, fields, edge types, the
+members of its value sets, its roles, actions, attachments and tiers, so the list cannot drift from the entry.
+The script reads the entry; the base never imports it (`--imports` checks that). Words the entry declares that
+the base is itself built of are the collisions of `ANT_COLLISIONS`, ruled in docs/ant/vocabulary.md. The agentic process's (byoo's own practice: decision, ADR, supervisor, work package, ACE, PM...) are read
 from scripts/agentic_terms.txt, hand-seeded until WP6b supplies the agentic instance (WP5f R-15); the file says
 which of its words are ordinary English (under `[ordinary]`) and why each is listed. The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
 `coder_role` holds the word `coder`. Every hit is named with its file and line and the script exits 1.
@@ -42,11 +44,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = ROOT / "src" / "byoo"
-DEFAULT_ANT_TERMS = ROOT / "scripts" / "ant_terms.txt"
 DEFAULT_AGENTIC_TERMS = ROOT / "scripts" / "agentic_terms.txt"
 
 PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 """The names of SCAT itself; the base does not name the pairing it is derived from."""
+
+ANT_PAIRING_NAMES = ("ant-rdf", "ant_rdf")
+"""The names of ANT's source (ant-rdf); the entry declares none of them, so they are listed here."""
+
+ANT_ENTRY_PACKAGE = "ant_entry"
+"""The importable name of ANT's entry (`packages/ant-entry`): read by this script, imported by no part of the base."""
+
+ANT_COLLISIONS = {
+    "label": "declared",
+    "description": "declared",
+    "source": "declared",
+    "opposes": "declared",
+    "query": "declared",
+    "verify": "declared",
+    "compile": "declared",
+    "justification": "declared",
+    "expiry": "declared",
+    "waive": "declared",
+    "remove record": "declared",
+    "scope": "not carried",
+}
+"""Words of ANT that are also the base's own, with the kind of collision. `declared`: the entry declares the name
+(a field, an edge type, an action or an attachment) and the base uses the same word for its own (the domain
+loader's label and description, a status read's source, an edge's `opposes`, the store's and ledger's reading
+verbs, the waiver contract PC-29, the step state's `remove_record`): never scanned. `not carried`: ant-rdf has
+the term and the entry does not carry it (`ant:Scope`, default 7 of WP6), so no entry name is excluded, and the
+base's DC-7 word stays free. The rulings are in docs/ant/vocabulary.md, and a test pins that list to this one."""
 
 BASE_WORDS = frozenset({"status", "check", "attribution"})
 """SCAT tool names that are also the base's own words (PC-6, the assembly check, PC-23): never scanned."""
@@ -123,14 +151,79 @@ def scat_terms() -> dict[str, str]:
     return got
 
 
-def ant_terms(path: Path) -> dict[str, str]:
-    """ANT's terms, read from the listed term file."""
+def _import_ant():
+    try:
+        from ant_entry import domain, process
+    except ImportError:
+        sys.path[:0] = [str(ROOT / "src"), str(ROOT / "packages" / "ant-entry" / "src")]
+        try:
+            from ant_entry import domain, process
+        except ImportError as err:
+            raise SystemExit(
+                f"cannot read ANT's entry ({err}); run with uv run --all-packages"
+            ) from err
+    return domain, process
+
+
+def _canon(name: str) -> str:
+    """A declared name as words: `hasMoment`, `has-moment` and `has_moment` are all `has moment`."""
+    return _snake(name).replace("-", " ").replace("_", " ")
+
+
+def ant_entry_names() -> dict[str, list[str]]:
+    """What ANT's entry declares, by kind: kind -> names as the entry spells them (not yet normalised)."""
+    domain, process = _import_ant()
+    dom = domain.DOMAIN
+    onto = process.ONTOLOGY
+    return {
+        "record type": list(dom.record_types),
+        "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
+        "edge type": list(dom.edge_types),
+        "value": [v.rsplit("#", 1)[-1] for vs in dom.value_sets().values() for v in vs],
+        "role": [r.name for r in onto.roles],
+        "action": [a.name for a in onto.actions],
+        "attachment": [at.name for a in onto.actions for at in a.attachments],
+        "tier": [t.name for t in process.TIERS.tiers],
+    }
+
+
+PLURAL_KINDS = ("record type", "role")
+"""The kinds whose names are nouns for things: their plurals (`actants`, `ethnographers`) are terms too."""
+
+
+def ant_terms(extra: Path | None = None) -> dict[str, str]:
+    """ANT's terms, read from ANT's entry: term -> where it comes from.
+
+    The names of its record types, fields, edge types, value-set members, roles, actions, attachments and tiers,
+    as words (`ANT_COLLISIONS` left out), the plurals of its record types and roles, the names of ant-rdf, and the
+    words of the optional `extra` file (one per line, `#` starts a comment)."""
     got: dict[str, str] = {}
-    for raw in path.read_text().splitlines():
-        word = raw.split("#", 1)[0].strip()
-        if word:
-            got[word.lower()] = "ANT term file"
+    for kind, names in ant_entry_names().items():
+        for name in names:
+            word = _canon(name)
+            if word and ANT_COLLISIONS.get(word) != "declared":
+                got.setdefault(word, f"ANT {kind}")
+                if kind in PLURAL_KINDS and not word.endswith("s"):
+                    got.setdefault(word + "s", f"ANT {kind}")
+    for name in ANT_PAIRING_NAMES:
+        got.setdefault(name, "ANT pairing name")
+    if extra is not None:
+        for raw in extra.read_text().splitlines():
+            word = raw.split("#", 1)[0].strip()
+            if word:
+                got.setdefault(word.lower(), "ANT term file")
     return got
+
+
+def build_terms(
+    extra_ant: Path | None = None, agentic_path: Path = DEFAULT_AGENTIC_TERMS
+) -> tuple[dict[str, str], frozenset[str]]:
+    """Every term the scan uses (SCAT's, ANT's, the agentic process's) and the ones that are ordinary words."""
+    agentic, agentic_ordinary = agentic_terms(agentic_path)
+    ant = ant_terms(extra_ant)
+    terms = {**agentic, **ant, **scat_terms()}
+    ant_ordinary = {t for t in ant if t.removesuffix("s") in ORDINARY}
+    return terms, ORDINARY | agentic_ordinary | ant_ordinary
 
 
 def agentic_terms(path: Path) -> tuple[dict[str, str], frozenset[str]]:
@@ -298,7 +391,7 @@ def scan_imports(base: Path) -> list[str]:
                 names = [mod] + ([f"{mod}.{a.name}" for a in node.names] if mod == "byoo" else [])
             for name in names:
                 top = name.split(".")[0]
-                if top == "scat_tools":
+                if top in {"scat_tools", ANT_ENTRY_PACKAGE}:
                     problems.append(
                         f"{rel}:{node.lineno}: imports {name} (the base imports no pairing)"
                     )
@@ -312,7 +405,7 @@ def scan_imports(base: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
-    ap.add_argument("--ant-terms", type=Path, default=DEFAULT_ANT_TERMS)
+    ap.add_argument("--ant-terms", type=Path, default=None, help="extra ANT words, one per line")
     ap.add_argument("--agentic-terms", type=Path, default=DEFAULT_AGENTIC_TERMS)
     ap.add_argument("--words", action="store_true", help="the vocabulary check only")
     ap.add_argument("--imports", action="store_true", help="the import rule only")
@@ -320,15 +413,14 @@ def main(argv: list[str] | None = None) -> int:
     both = not (args.words or args.imports)
     failed = False
     if args.words or both:
-        if not args.ant_terms.is_file():
+        if args.ant_terms is not None and not args.ant_terms.is_file():
             print(f"cannot read the ANT term file {args.ant_terms}", file=sys.stderr)
             return 2
         if not args.agentic_terms.is_file():
             print(f"cannot read the agentic term file {args.agentic_terms}", file=sys.stderr)
             return 2
-        agentic, agentic_ordinary = agentic_terms(args.agentic_terms)
-        terms = {**agentic, **ant_terms(args.ant_terms), **scat_terms()}
-        hits = scan_vocabulary(args.base, terms, ORDINARY | agentic_ordinary)
+        terms, ordinary = build_terms(args.ant_terms, args.agentic_terms)
+        hits = scan_vocabulary(args.base, terms, ordinary)
         for h in hits:
             print(h)
         if hits:
