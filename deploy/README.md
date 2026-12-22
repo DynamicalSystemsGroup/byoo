@@ -51,8 +51,16 @@ pass the Host header on as the client sent it, so:
 - **Disposable**: the client sends `surface.test:8443`, the resource URL's own; nothing to set.
 - **Hosted**: leave `BYOO_SURFACE_ALLOWED_HOSTS` and `BYOO_SURFACE_ALLOWED_ORIGINS` unset when the resource URL's
   host is the proxy's site name, on the default port (`https://<his name>/mcp` behind a Caddyfile site `<his name>`).
-  When the proxy forwards another Host (another name, a port, a platform's own router), set both to exactly what
-  it forwards. A wildcard stops the service.
+  Otherwise (another name, a port, a platform's own router), set the two apart, each to what its header carries:
+  `BYOO_SURFACE_ALLOWED_HOSTS` to the Host values the proxy forwards (a name and port, no scheme), and
+  `BYOO_SURFACE_ALLOWED_ORIGINS` to the origins clients send in their Origin header (a scheme, a name and a port,
+  no path): the origin the clients reach, which is not the forwarded Host. For a service reached at
+  `https://surface.example.invalid:8443/mcp`, say:
+
+      BYOO_SURFACE_ALLOWED_HOSTS=surface.example.invalid:8443
+      BYOO_SURFACE_ALLOWED_ORIGINS=https://surface.example.invalid:8443
+
+  Each lists every value answered, comma-separated; a wildcard stops the service.
 
 The health check is not affected: the readiness route `/healthz` is answered whatever the Host header.
 
