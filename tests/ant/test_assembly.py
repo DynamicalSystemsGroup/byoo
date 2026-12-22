@@ -85,7 +85,12 @@ def test_the_bundle_is_the_two_entries_and_nothing_else():
 
 
 def test_every_writing_action_has_its_operation_and_no_other_is_supplied():
-    writing = {a.name for a in process.ONTOLOGY.actions if a.effect is Effect.RECORD}
+    # WP6b-1 (P-1): the waiver appends to X_P only and has that effect; the step still runs its operation
+    writing = {
+        a.name
+        for a in process.ONTOLOGY.actions
+        if a.effect in (Effect.RECORD, Effect.PROCESS_RECORD)
+    }
     assert set(pairing.PAIRING.pair.operations) == writing == set(operations.OPERATIONS)
     assert set(process.WRITES) == writing
 

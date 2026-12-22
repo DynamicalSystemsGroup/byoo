@@ -17,6 +17,10 @@ requires a person's signature (an attestation attachment, PC-26, PC-32), and mer
 mode, as a trial that is not applied (PC-30). Every action that writes also declares the record types it can
 write (PC-13), the upper bound the step holds a trial to. None is plan-mode-by-default. The stage move is not a declared
 action here (the stage tools are base mechanism, PC-7), so it declares no signature.
+
+The ontology also states its name and version (PC-34; the lifecycle is versioned by the log entry of its last
+approved amendment, D-243) and its when-and-why attributes (PC-33), each answer citing the declarations of
+this module that make it true, the tiers cited being those SCAT's pairing carries (`pairing.TIERS`).
 """
 
 from functools import lru_cache
@@ -28,7 +32,9 @@ from byoo.process import (
     AdmissibilityEntry,
     Admission,
     Attachment,
+    Attribute,
     Attribution,
+    Citation,
     Direction,
     Effect,
     Exemption,
@@ -225,6 +231,67 @@ PERMISSIONS = (
 """What the assistant never does, enforced by the base for the identity the MCP front-end binds."""
 
 
+NAME = "SCAT lifecycle"
+"""The process ontology's name (PC-34)."""
+
+VERSION = "D-243"
+"""The process ontology's version (PC-34): the log entry of the lifecycle's last approved amendment."""
+
+
+def _cite(kind: str, *names: str) -> Citation:
+    return Citation(kind, names)
+
+
+ATTRIBUTES = (
+    Attribute(
+        "who-acts",
+        "Both. The person roles the lifecycle names (the organiser and the coder) decide the stage moves "
+        "and the status changes; the assistant, a machine role, runs the tools and decides nothing, and "
+        "never sets a page to done or moves one out of it.",
+        (
+            _cite("role", "organiser"),
+            _cite("role", "coder"),
+            _cite("role", ASSISTANT),
+            _cite("permission rule", ASSISTANT, SET_STATUS),
+        ),
+    ),
+    Attribute(
+        "what-is-carried",
+        "A status change carries a person's signature; reaching done passes the done check as its guard; "
+        "a stage move by a person predicate is the say-so of its deciding role; an action on a done "
+        "narrative's rows or statements is refused.",
+        (
+            _cite("attachment", SET_STATUS, SIGNATURE.name),
+            _cite("status change", "reach-done"),
+            _cite("transition", "L2"),
+            _cite("admissibility entry", "record_edge"),
+        ),
+    ),
+    Attribute(
+        "how-deep",
+        "A page reaches done only when SCAT's check of the page, run as if it were done, passes; moving "
+        "from coding to synthesis is detected from every narrative being done with no error. Findings are "
+        "graded error, which blocks, and warning, which only advises; no finding can be waived.",
+        (
+            _cite("status change", "reach-done"),
+            _cite("transition", "L5"),
+            _cite("tier", "error"),
+            _cite("tier", "warning"),
+        ),
+    ),
+    Attribute(
+        "what-is-signed",
+        "A status change: a person's signature, an attestation, lands with it. Leaving done is the coder's.",
+        (
+            _cite("attachment", SET_STATUS, SIGNATURE.name),
+            _cite("status change", "leave-done"),
+            _cite("role", "coder"),
+        ),
+    ),
+)
+"""The when-and-why attributes of SCAT's process (PC-33), each citing the declarations that make it true."""
+
+
 def build(inst: dict) -> ProcessOntology:
     """SCAT's process ontology (stages, deciders, admissibility), from a parsed lifecycle instance."""
     deciders = sorted({t["decides"] for t in inst["transitions"]})
@@ -246,6 +313,9 @@ def build(inst: dict) -> ProcessOntology:
         status_schemes=(STATUS_SCHEME,),
         status_changes=STATUS_CHANGES,
         permissions=PERMISSIONS,
+        attributes=ATTRIBUTES,
+        name=NAME,
+        version=VERSION,
     )
 
 

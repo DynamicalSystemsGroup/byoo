@@ -451,9 +451,10 @@ def test_the_name_and_version_are_pinned_and_held_beside_the_declaration():
     assert g.value(onto, OWL.versionInfo) is not None
     assert entry.NAME == "ANT domain entry (ant-rdf core vocabulary, conformed)"
     assert entry.VERSION == "0.1.0-draft+d71b34e.1"
-    # the declaration has no field for them (DC-14 is met beside it: docs/ant/needs.md, N-6)
+    # WP6b-1 (N-6's domain half, DC-14): the declaration has fields for them, and holds the entry's values
     names = {f.name for f in dataclasses.fields(DomainDeclaration)}
-    assert not names & {"name", "version"}
+    assert names >= {"name", "version"}
+    assert (entry.declaration().name, entry.declaration().version) == (entry.NAME, entry.VERSION)
 
 
 def test_every_type_is_identified_by_its_iri(decl):
