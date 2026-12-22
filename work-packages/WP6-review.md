@@ -30,7 +30,7 @@
 | R-12 | met, with a note | `tests/ant/test_locality_ant.py` 75 passed (the file is named `test_locality_ant.py`, not the scope's `test_locality.py`); need N-15 |
 | R-13 | met | `check_vocabulary.py` rc 0 (173 terms); `test_check_vocabulary.py` 108 passed; the dropped-escape mutant is killed (5 cases red) |
 | R-14 | **partly** | `test_provenance.py` 10 passed, 0 skipped (the clone is present); the clone's status now is empty and it has no `.venv`; **the "before" status is in no record**, so the before-and-after paste the requirement asks for cannot be made |
-| R-15 | met, with notes | per-merge file lists read against the unit table; four out-of-table paths, each additions only, listed below. Two unit rows (U3 built on the branch `WP6-U1b`; the added unit U5b) are recorded on the board and not in `WP6-decisions.md` |
+| R-15 | met, with notes | per-merge file lists read against the unit table; five out-of-table paths, all additions apart from one changed line, listed below. U1b is named in the ACE's rows of 23:09 and 23:22 (merge conditions); no ACE row approved U3 editing U1's files, or added U5b, until the "Record gaps closed" row of Tue 22 Dec 2026, 00:34, which records and accepts both |
 
 ## The commands
 
@@ -81,7 +81,7 @@ No contradiction between records was found in these numbers. The two stale numbe
 
 ### R-2: the base is unchanged (met)
 
-`git diff --stat a3384668..HEAD -- src/byoo` and `git diff --stat 7efbe239..HEAD -- src/byoo`: both empty. No per-unit merge lists a path under `src/byoo/` (the lists are under R-15). Every need is in "The needs table" below, each re-checked against `src/byoo` at `2c9e1cd2`. Outcomes are the ACE's to record: **no need has an ACE outcome in `WP6-decisions.md` yet**, which "good enough" requires ("Every need raised has an outcome recorded by the ACE").
+`git diff --stat a3384668..HEAD -- src/byoo` and `git diff --stat 7efbe239..HEAD -- src/byoo`: both empty. No per-unit merge lists a path under `src/byoo/` (the lists are under R-15). Every need is in "The needs table" below, each re-checked against `src/byoo` at `2c9e1cd2`. Outcomes are the ACE's to record. When this file was first written (`ef589f01`), no need had one. The ACE's row of Tue 22 Dec 2026, 00:34 ("The needs table decided") now gives each of the 17 an outcome, as "good enough" requires.
 
 ### R-3: ANT's domain in the domain contract (met)
 
@@ -142,9 +142,9 @@ No contradiction between records was found in these numbers. The two stale numbe
 | U0 (`813b7a2c`) | `packages/ant-entry/{pyproject.toml, src/ant_entry/__init__.py, src/ant_entry/cases/**}` (licences, manifest, notice, the hotel-keys and koi case files, `practices.ttl`, the ontology and shapes), `tests/ant/test_provenance.py`, `uv.lock` | in. `uv.lock` adds only the workspace member `ant-entry`, which depends only on `byoo` (OD1 (a), the ACE's word) |
 | U2 (`3d9f2420`) | `docs/ant/process.md`, the PC-27 rows of `docs/contracts/{assembly-checks,traceability}.md`, `docs/mechanics/shapes.md`, `ant_entry/{attributes,process}.py`, `tests/ant/test_{attributes,process_entry}.py`, `tests/mechanics/shapes/light.py` | in |
 | U1 (`1489d0ba`) | `docs/ant/{alignment.md, alignment.tsv, needs.md}`, the DC-14 rows, `ant_entry/domain/**`, `tests/ant/{ant_reference,test_alignment,test_domain_entry,test_oracle}.py` | in. `needs.md` is not named in U1's row, but sits in WP6's `docs/ant/` and is the amendment process's note |
-| U3, branch `WP6-U1b` (`7f1a3dff`) | `docs/ant/{cases.md, needs.md}`, `ant_entry/{cases,operations,pairing}.py`, `tests/ant/test_{assembly,cases,readings}.py`, **`ant_entry/domain/__init__.py` (+6 -1) and `tests/ant/test_domain_entry.py` (+19 -0)** | **two of U1's files**: the N-11 fix, which makes the domain entry's `findings` hand `conform` a copy of the shapes, and its test. Additions only, apart from one changed line in `__init__.py`. The board records "with the N-11 fix". There is no ACE row for it in `WP6-decisions.md` |
+| U3, branch `WP6-U1b` (`7f1a3dff`) | `docs/ant/{cases.md, needs.md}`, `ant_entry/{cases,operations,pairing}.py`, `tests/ant/test_{assembly,cases,readings}.py`, **`ant_entry/domain/__init__.py` (+6 -1) and `tests/ant/test_domain_entry.py` (+19 -0)** | **two of U1's files**: the N-11 fix, which makes the domain entry's `findings` hand `conform` a copy of the shapes, and its test. Additions only, apart from one changed line in `__init__.py`. **Also `docs/ant/needs.md` (+14 -0)**, U3's section of needs (N-10 to N-14), outside U3's row. The board records "with the N-11 fix". U1b is named in the ACE's rows of 23:09 and 23:22 as merge conditions. No ACE row approved the edit of U1's files until 00:34 ("Record gaps closed", item 1: "accepted and recorded here") |
 | U5 (`f4448091`) | `docs/ant/vocabulary.md`, `ant_entry/vocabulary.py`, `scripts/ant_terms.txt` (deleted), `scripts/check_vocabulary.py`, `tests/test_check_vocabulary.py` | in. `vocabulary.py` in the entry is by the ACE's ruling of 21:38 |
-| U5b (`2c3cd559`) | `scripts/check_vocabulary.py`, `tests/test_check_vocabulary.py` | U5's zone. **U5b is not in the scope's unit table.** It is a board row, with no row in `WP6-decisions.md` |
+| U5b (`2c3cd559`) | `scripts/check_vocabulary.py`, `tests/test_check_vocabulary.py` | U5's zone. **U5b is not in the scope's unit table.** The ACE's row of 00:34 ("Record gaps closed", item 2) records it as a unit added by the ACE's instruction |
 | U4 (`d123fa71`) | `docs/ant/cases.md` (the "Locality" section, +90 -0), **`docs/ant/needs.md` (+9 -0, N-15)**, `tests/ant/test_locality_ant.py` | `needs.md` is outside U4's row (additions only, the amendment note). `rules.ini` is unchanged: every locality was found as declared |
 
 No WP6 merge touches `src/byoo/`, `packages/scat-tools/`, `baselines/`, `pyproject.toml`, `scripts/check.sh`, `.github/` or the records the ACE and PM own. WP6's own records in this unit: `glossary.yaml` (+14 -0, append-only), `docs/ant/needs.md` (the recommendations table, additions only) and this file.
@@ -160,7 +160,7 @@ Needs found outside the goals: none that needed a mission change (outcome (iii))
 | G3 ANT's light process as an entry | met | R-6, R-7, R-8 |
 | G4 the pairing, assembled and run | met | R-9 (no coupling), R-10, R-11 on koi and hotel-keys |
 | G5 assembly refuses broken ANT instances | met | R-9: at least one broken copy for each of checks 1, 2 and 3 |
-| G6 the base is unchanged | met for the diff; **the needs' outcomes are open** | R-2 empty; 17 needs listed with recommendations, and none has an ACE outcome yet |
+| G6 the base is unchanged | met | R-2 empty; 17 needs listed with recommendations, each with the ACE's outcome (00:34 row) |
 | G7 behaviour is preserved | partly until the final gate | R-1: SCAT diff empty; U5b has no `--full` on record |
 
 ## Deliverables
@@ -174,11 +174,11 @@ Needs found outside the goals: none that needed a mission change (outcome (iii))
 | D-5 broken instances | met | `tests/ant/test_assembly.py` |
 | D-6 oracle and locality record | met | `tests/ant/test_oracle.py`; `tests/ant/test_locality_ant.py` and `cases.md`, "Locality" |
 | D-7 vocabulary | met | `scripts/check_vocabulary.py` reads the entry; `ant_terms.txt` deleted; `docs/ant/vocabulary.md` |
-| D-8 regression evidence and records | partly | the base-diff record, the changed tests, the needs and this file are here; the glossary block is `d1fc4287`; **the final `--full` and the ACE's outcomes for the needs are pending** |
+| D-8 regression evidence and records | partly | the base-diff record, the changed tests, the needs and this file are here; the glossary block is `d1fc4287`; the needs' outcomes are the ACE's 00:34 row; **the final `--full` is pending** |
 
 ## The needs table
 
-Every candidate need raised in WP6, in one table. Each was re-checked against `src/byoo` and the contracts at `2c9e1cd2`: **all are still true**. N-11 is closed on the entry side only. The recommendation is one of: fix in WP6, route to WP6b, route to WP6f, route to WP7 (D-13), amendment candidate AC (a base or contract change), or no action. They are proposals. The ACE decides at acceptance. P-1 and P-2 are the process entry's two needs (`process.md`, "NEEDS"). Its other two rows there are met (i) with nothing further.
+Every candidate need raised in WP6, in one table. Each was re-checked against `src/byoo` and the contracts at `2c9e1cd2`: **all are still true**. N-11 is closed on the entry side only. The recommendation is one of: fix in WP6, route to WP6b, route to WP6f, route to WP7 (D-13), amendment candidate AC (a base or contract change), or no action. The line between the two kinds used most: **route** means a package that already holds the lever; **AC** means the need first needs an amendment record. They were proposals. The ACE decided them in its row of Tue 22 Dec 2026, 00:34 ("The needs table decided"); its outcomes are in the table after the counts, and the recommendations below are left as proposed. P-1 and P-2 are the process entry's two needs (`process.md`, "NEEDS"). Its other two rows there are met (i) with nothing further.
 
 | Id | Need (one line) | Evidence, re-checked at `2c9e1cd2` | Blocks / the entry's workaround | Recommendation, with reason |
 |---|---|---|---|---|
@@ -194,13 +194,24 @@ Every candidate need raised in WP6, in one table. Each was re-checked against `s
 | P-1 | no effect value for an action that only appends to X_P (the ledger-only `waive`) | `Effect` is read, record, status, stage (`process/ontology.py:40-45`) | `waive` declared `record` with no types and listed in `LEDGER_ONLY`; a structural test allows only it | **route to WP6b**: it has two users (SCAT's U8 rule and ANT), and WP5f already routed the matching assembly reason to WP6b |
 | P-2 | the waiver desk does not read the `waive` action's declared attachments | `WaiverDesk.waive(role, finding, justification, by, at, expires)` reads no declaration (`tiers/waiver.py:104`) | justification enforced by `Waiver`; the person by the scribe's deny rule | **AC**: one amendment with N-14, SN-6 and SN-14 (a waiver rule naming its action and attachments, and the findings mapping) |
 | N-10 | RR-47 does not see a waiver class declared as an ordinary type | RR-47 refuses status members, stages, signatures, roles, permissions and deciders only (`assembly/domain.py:372-389`) | the waiver class is not carried; the broken copy declares decider and signature | **no action**: DC-13 says the base infers nothing from a name, by design |
-| N-11 | `conform` hands the caller's shapes graph to pySHACL, which adds two axioms to it | `conform.py:120` still passes `shacl_graph=shapes` uncopied | **closed on the entry side** by `63a027f9` (U3: the domain entry's `findings` judges over a copy), held by `test_judging_leaves_the_entrys_graphs_unchanged` | **AC** for the base side: a small base fix (validate over a copy). Any caller of `conform` that reuses its shapes graph meets it |
+| N-11 | `conform` hands the caller's shapes graph to pySHACL, which adds two axioms to it | `conform.py:120` still passes `shacl_graph=shapes` uncopied | **closed on the entry side** by `63a027f9` (U3: the domain entry's `findings` judges over a copy), held by `test_judging_leaves_the_entrys_graphs_unchanged` | **AC** for the base side: a small base fix (validate over a copy). Any caller of `conform` that reuses its shapes graph meets it. The base side changes no contract: `conform` changing the caller's graph is a defect against its own interface, so on the line above it needs no amendment record and is better read as a route (a base fix, test first). The ACE's 00:34 row reads it so: routed to WP6b as a defect |
 | N-12 | check 3 does not compare an action's written types with the domain's types | AX-15 in `pair.py` checks status-bearing types (RR-48) and process-state fields (RR-49) only | `cases.LOCAL` and `TYPE_NAME` map the names; a test asserts every written type has a domain type | **route to WP6b**, with P-1: both are assembly reasons about written types, which the registry's two real entries can test |
 | N-13 | a record of the step carries no scope | as N-2 | the reader keeps the scope beside the fields | **no action**: met here; the base need is N-2 |
 | N-14 | a `waive` landed on the step reads no tier; only the desk refuses a tier-1 waiver | the step does not read tiers or waivers (`step/step.py`); the desk does (`tiers/waiver.py:117`) | the cases waive through `ConcreteTool.waiver_desk` | **AC**, with P-2 |
 | N-15 | the base's region route runs only shape-stated rules; a rule with a base checker and no shape is neither run nor carried | `judge_region`'s docstring says so (`domain/region.py:103-117`); true only for a rule declared global | the test runs the five cross-reference rules over their region itself; no step judges by region | **route to WP6b**: WP5f's locality levers already sit there |
 
 **Counts by recommendation:** fix in WP6 0; route to WP6b 5 (N-2, N-6, P-1, N-12, N-15); route to WP6f 0; route to WP7 (D-13) 4 (N-3, N-5, N-7, N-8); amendment candidate AC 4 (N-1, P-2, N-11 base side, N-14); no action 4 (N-4, N-9, N-10, N-13). 17 rows.
+
+**The ACE's outcomes** (`WP6-decisions.md`, Tue 22 Dec 2026, 00:34, "The needs table decided"; "Each has an outcome, as good enough requires"):
+
+| Id | ACE outcome | Same as proposed? |
+|---|---|---|
+| N-2, N-6, P-1, N-12, N-15 | route to WP6b | yes |
+| N-11 (base side) | route to WP6b, a defect (`conform` mutates the caller's shapes graph), not an amendment; fixed test first | no: proposed AC |
+| P-2, N-14 | one amendment candidate for WP6b's scope to take through outcome (ii): the waiver rule names its action and attachments, and the step reads the tier (with WP6f's SN-6 and SN-14) | yes (AC), owner named as WP6b |
+| N-1 | the cheaper form: correct DC-10 to name the conform route, owned by WP6b | yes (AC), owner named as WP6b |
+| N-3, N-5, N-7, N-8 | route to WP7 as D-13 candidates | yes |
+| N-4, N-9, N-10, N-13 | no action | yes |
 
 **WP6f's candidate needs (pointer only).** SN-1 to SN-14 are in `docs/surface/needs.md` (on `dev` at `2c9e1cd2`; there is no SN-15 or SN-16 yet). They belong to WP6f's review. Three of them meet WP6's needs: SN-7 extends N-6, SN-12 carries N-2, and SN-6 and SN-14 join P-2 and N-14.
 
@@ -216,13 +227,15 @@ None. Every requirement has its stated test, and each passed above. The two part
 
 ## Flags for the ACE
 
-1. **No need has an ACE outcome yet.** "Good enough" asks for one for each (17 rows above).
-2. **U5b has no `--full` on record** (R-1). The PM's final gate covers it.
-3. **R-14's "before" status of the clone is in no record.**
-4. **Two units are not in `WP6-decisions.md`:** U3's build on the branch `WP6-U1b`, with its edit of two U1 files (the N-11 fix), and the added unit U5b. Both are on the board only.
-5. **One changed test assertion was not listed** (U5b, `ece36916`). It is listed above.
+Each flag as first written at `ef589f01`, with what `WP6-decisions.md` records now:
+
+1. **No need had an ACE outcome.** Closed: the 00:34 row "The needs table decided" gives each one.
+2. **U5b has no `--full` on record** (R-1). The 00:34 "Record gaps closed" row says the ACE's acceptance `--full` on `dev` covers U5b and R-1. Still open until that run.
+3. **R-14's "before" status of the clone is in no record.** Accepted as is (00:34, item 4). One difference from that row: it says the one command run inside the clone was the disclosed `ls`. This review also ran the read-only `git -C <clone> status --porcelain` and `git -C <clone> rev-parse --short HEAD` (see "The commands").
+4. **No ACE row approved U3 editing U1's files, or added U5b.** U1b itself is named in the 23:09 and 23:22 rows as merge conditions. Closed: the 00:34 row (items 1 and 2) records and accepts both.
+5. **One changed test assertion was not listed** (U5b, `ece36916`). It is listed above, and the 00:34 row (item 3) records it.
 6. The brief's numbers "R-1 to R-17", "SN-1 to SN-16" and "114 passed" (for `tests/ant` and `tests/mechanics`) do not match the records: the scope has R-1 to R-15, `docs/surface/needs.md` has SN-1 to SN-14, and 114 is `tests/mechanics` alone (with `tests/ant`, 438).
-7. `test_provenance.py` hard-codes this machine's path to the clone, in a public repository.
+7. `test_provenance.py` hard-codes this machine's path to the clone, in a public repository. The 00:34 row (item 5) orders the fix in WP6 before acceptance (unit U6b: the path comes from an environment variable).
 
 ## Final check
 
