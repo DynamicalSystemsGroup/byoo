@@ -55,7 +55,7 @@ from rdflib.namespace import RDF, SH
 
 from byoo.domain import Registry, run
 from byoo.domain.neighbourhood import widen
-from byoo.domain.region import checked_region, judge_region, reach_of
+from byoo.domain.region import CheckedRegion, checked_region, judge_region, reach_of, touched_set
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES_DOC = ROOT / "docs" / "ant" / "cases.md"
@@ -125,9 +125,11 @@ def run_over_region(registry: Registry, after: Graph, region) -> list:
     return out
 
 
-def by_region(registry: Registry, before: Graph, after: Graph, before_findings, shapes=SHAPES):
-    """The findings of `after` judged over the checked region of the change from `before`."""
-    region = checked_region(registry, before, after)
+def by_region(
+    registry: Registry, before: Graph, after: Graph, before_findings, shapes=SHAPES, region=None
+):
+    """The findings of `after` judged over the checked region of the change from `before` (or over `region`)."""
+    region = checked_region(registry, before, after) if region is None else region
     found = list(judge_region(registry, shapes, after, region, before_findings, tiers=TIERS))
     found += run_over_region(registry, after, region)
     return region, found
@@ -308,6 +310,7 @@ def judge_case_change(change: dict) -> dict:
         "findings": len(f_after),
         "went": went["differs"],
         "back": back["differs"],
+        "back_touched": back["touched"],
         "touched": went["touched"],
         "region": went["region"],
         "seconds_whole": seconds_whole,
@@ -664,8 +667,9 @@ def judge_seed(i: int) -> dict:
         "untouched_at": stands,
         "touched": len(touched),
         "went": check_change(REGISTRY, before, after, f_before, f_after)["differs"],
-        "back": check_change(REGISTRY, after, before, f_after, f_before)["differs"],
     }
+    back = check_change(REGISTRY, after, before, f_after, f_before)
+    out |= {"back": back["differs"], "back_touched": back["touched"]}
     if kind == "neighbour" and reach:  # a rule declared record or global has no hop to lower
         short = lowered(rule)
         out["short_went"] = check_change(short, before, after, f_before, f_after)["differs"]
@@ -774,6 +778,71 @@ def test_n15_the_base_region_route_alone_lacks_the_cross_reference_findings_on_t
     alone = judge_region(REGISTRY, SHAPES, after, region, f_before, tiers=TIERS)
     assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1}
     assert not difference([*alone, *run_over_region(REGISTRY, after, region)], f_after)
+
+
+def test_r12_2_the_removed_direction_is_judged_on_every_worked_case_change(case_results):
+    """The change after -> before (the record or file removed) is judged over its own region, and equals."""
+    assert all(r["back_touched"] >= 1 for r in case_results)
+    bad = [(r["case"], r["by"], r["n"], r["back"]) for r in case_results if r["back"]]
+    assert not bad, "; ".join(f"{c} {by} {n}: {explain(d)}" for c, by, n, d in bad[:5])
+
+
+def test_r12_2_the_removed_direction_is_judged_on_every_seed(seed_results):
+    assert all(r["back_touched"] >= 1 for r in seed_results)
+    bad = [(SEEDS[i][0], SEEDS[i][1], r["back"]) for i, r in enumerate(seed_results) if r["back"]]
+    assert not bad, "; ".join(f"{rule} {v}: {explain(d)}" for rule, v, d in bad)
+
+
+def one_state_region(registry: Registry, before: Graph, after: Graph, state: Graph):
+    """The region of the change widened over one state only (the base widens over both)."""
+    touched = touched_set(before, after)
+    reaches = {0, *(r for r in map(reach_of, registry.rules.values()) if r is not None)}
+    return CheckedRegion(touched, {k: widen((state,), touched, k) for k in sorted(reaches)})
+
+
+def test_r12_2_a_neighbour_reached_in_one_state_only_is_judged_in_both_directions():
+    """The carrier seed: the actant's `hasProgram` joins it to the program in one state only. Written (the
+    carrier drops it), the program is reached only in the state before; removed (the carrier takes it back),
+    only in the state after, where the program's finding is cleared. Both directions equal the whole run, and
+    a region widened over the wrong single state differs in that direction, naming the rule."""
+    i = next(i for i, s in enumerate(SEEDS) if s[1] == "carrier-drops-it")
+    before, after = seed_states(i)
+    f_before, f_after = whole(before), whole(after)
+    assert not check_change(REGISTRY, before, after, f_before, f_after)["differs"]
+    assert not check_change(REGISTRY, after, before, f_after, f_before)["differs"]
+    # written: widened over the state after alone, the program goes unseen and its new finding is missed
+    region = one_state_region(REGISTRY, before, after, after)
+    _, got = by_region(REGISTRY, before, after, f_before, region=region)
+    assert difference(got, f_after) == {"ANT-PROGRAM-CARRIED": 1}
+    # removed: widened over the state the change starts from alone, the program's cleared finding is carried
+    region = one_state_region(REGISTRY, after, before, after)
+    _, got = by_region(REGISTRY, after, before, f_after, region=region)
+    assert difference(got, f_before) == {"ANT-PROGRAM-CARRIED": 1}
+
+
+def test_the_cross_reference_region_run_hands_the_base_only_the_records_within_reach(monkeypatch):
+    """The base's `run` is handed the records within one hop of the region, not the whole state: for the
+    neighbour seed of `ANT-XREF-ACTANT`, strictly fewer records than the case has."""
+    import sys
+
+    i = next(i for i, s in enumerate(SEEDS) if s[1] == "spoken-for-removed")
+    before, after = seed_states(i)
+    region = checked_region(REGISTRY, before, after)
+    handed = []
+    real = run
+
+    def spy(registry, dom, records, *a, **kw):
+        records = list(records)
+        handed.append(records)
+        return real(registry, dom, records, *a, **kw)
+
+    monkeypatch.setattr(sys.modules[__name__], "run", spy)
+    run_over_region(REGISTRY, after, region)
+    assert handed
+    within = {str(n) for n in widen((after,), region.around[1], 1)}
+    for records in handed:
+        assert {r.id for r in records} <= within
+        assert len(records) < len(domain.records(after))
 
 
 # ---- R-12.3: the record of the counts and times
