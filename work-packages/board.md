@@ -117,7 +117,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
 | WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
-| WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
+| WP6 | ACE (PM: PM4) | dev | accepted | | accepted by the ACE at ebf254db (3985d095); his --full with the clone set: rc 0, root 2888 passed, 0 skipped, SCAT at the baseline |
 | WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
 | WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
@@ -149,3 +149,4 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6f-U9 | developer | WP6f-U9 | active | | command line (R-5, R-6 CLI half); remote mode against U8 later |
 | WP6f-U10 | developer | WP6f-U10 | active | | export W1 + X0 (R-16) |
 | WP6f-U4b | developer | | todo | U5, U6, U7 landed | integration: wire SPECS/CALLS, state_at and replace_whole (SN-17), marks part (SN-18), form part, tests for the offered set |
+| WP6b scope | scope agent | WP6b-scope | draft | ACE approval | the scope of work for WP6b (glossary domain, agentic process, attribute schema, registries, matrix, routed needs); a scope only, no build |
