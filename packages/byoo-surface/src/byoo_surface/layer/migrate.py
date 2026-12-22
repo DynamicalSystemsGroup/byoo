@@ -43,6 +43,7 @@ from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     NOT_IN_STATE_SPACE,
     VERSION_MOVED,
+    NotCurrent,
     Refused,
     SurfaceError,
     answers,
@@ -154,6 +155,7 @@ class Migrated:
     taken: Admitted
     admitted: Admitted
     summary: Summary
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 def _changes(
@@ -256,6 +258,7 @@ def migrate(
 ) -> Migrated | Refused | SurfaceError:
     """Migrate the instance to the installed pairing `revision`: a snapshot first, then the whole revised
     state admitted, or the whole migration refused with nothing written."""
+    given = {"revision": revision, "justification": justification, "looked_at": looked_at}
     look, candidate, revised, settings = _look(session, revision)
     m = look.summary
     where = f"`{MARK}{MIGRATE}` to `{revision}` on instance `{session.instance}`"
@@ -269,7 +272,7 @@ def migrate(
         )
     if not session.bound.may(MIGRATE, revised.installed.pairing.process):
         # Asked of the routine before the snapshot, so that a refused grant writes nothing.
-        return admit(MIGRATE, candidate, {}, justification, session, revised)
+        return admit(MIGRATE, candidate, {}, justification, session, revised, parameters=given)
     if isinstance(look.refusal, SurfaceError):
         return look.refusal
     if look.refusal is not None:
@@ -308,6 +311,7 @@ def migrate(
         revised,
         expected_version=taken.version,
         intent=Intent(after),
+        parameters=given,
     )
     if not isinstance(got, Admitted):
         return got

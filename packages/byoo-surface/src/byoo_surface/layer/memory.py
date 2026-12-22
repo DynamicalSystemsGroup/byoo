@@ -5,7 +5,8 @@ chain over the previous version and the act, so it changes with every act and ne
 brings the state back to an earlier one. A view pins the version and takes a copy of everything at its first
 read; `replace()` checks under a lock that the instance is still at the pinned version, then applies the new
 state, appends the records and the entry, and moves the version, all at once, or raises `VersionMoved` and
-changes nothing.
+changes nothing. It keeps the state made at each version (`state_at`), and a view's `replace_whole` lands a
+whole set at one version, with one act per landing, all at that version.
 """
 
 from __future__ import annotations
@@ -82,12 +83,24 @@ class MemoryView:
         pinned = self._pin().version
         self.written = self._store._write(self._instance, pinned, copy, records, entry, self.intent)
 
+    def replace_whole(
+        self,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entries: Sequence[TrajectoryEntry],
+    ) -> None:
+        pinned = self._pin().version
+        self.written = self._store._write_whole(
+            self._instance, pinned, copy, records, entries, self.intent
+        )
+
 
 class MemoryStore:
     """Instances held in memory; the store protocol."""
 
     def __init__(self) -> None:
         self._held: dict[str, _Held] = {}
+        self._states: dict[tuple[str, str], TrialCopy] = {}
         self._lock = threading.Lock()
 
     def _get(self, instance: str) -> _Held:
@@ -124,17 +137,51 @@ class MemoryStore:
                     f"instance {instance!r} is at {held.version[:12]}, not {pinned[:12]}"
                 )
             version = _next(pinned, copy, records, entry)
-            state = _copy.deepcopy(copy.records)
-            held.stage = copy.stage
-            held.records = state
-            held.process = (*held.process, *records)
-            held.trajectory = (*held.trajectory, entry)
-            if intent.settings is not None:
-                held.settings = dict(intent.settings)
-            act = Act(version, entry.action, entry.actor, entry.role, entry.at)
-            held.history = (*held.history, act)
-            held.version = version
+            self._apply(instance, held, version, copy, records, (entry,), intent)
             return version
+
+    def _write_whole(
+        self,
+        instance: str,
+        pinned: str,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entries: Sequence[TrajectoryEntry],
+        intent: Intent,
+    ) -> str:
+        with self._lock:
+            held = self._get(instance)
+            if held.version != pinned:
+                raise VersionMoved(
+                    f"instance {instance!r} is at {held.version[:12]}, not {pinned[:12]}"
+                )
+            version = pinned
+            for entry in entries:
+                version = _next(version, copy, records, entry)
+            self._apply(instance, held, version, copy, records, tuple(entries), intent)
+            return version
+
+    def _apply(
+        self,
+        instance: str,
+        held: _Held,
+        version: str,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entries: tuple[TrajectoryEntry, ...],
+        intent: Intent,
+    ) -> None:
+        """Make `copy` the state at `version`, appending the records and entries (under the lock)."""
+        held.stage = copy.stage
+        held.records = _copy.deepcopy(copy.records)
+        held.process = (*held.process, *records)
+        held.trajectory = (*held.trajectory, *entries)
+        if intent.settings is not None:
+            held.settings = dict(intent.settings)
+        acts = tuple(Act(version, e.action, e.actor, e.role, e.at) for e in entries)
+        held.history = (*held.history, *acts)
+        held.version = version
+        self._states[(instance, version)] = TrialCopy(copy.stage, _copy.deepcopy(copy.records))
 
     def open(self, instance: str) -> MemoryView:
         return MemoryView(self, instance)
@@ -148,6 +195,11 @@ class MemoryStore:
         with self._lock:
             held = self._held.get(instance)
             return () if held is None else held.history
+
+    def state_at(self, instance: str, version: str) -> TrialCopy | None:
+        with self._lock:
+            got = self._states.get((instance, version))
+            return None if got is None else TrialCopy(got.stage, _copy.deepcopy(got.records))
 
     def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
         with self._lock:

@@ -8,6 +8,10 @@ that version (a conditional write), else raises `VersionMoved` and writes nothin
 operation and is then dropped. `replace()` is the store's one write entry for state, X_P and the trajectory
 (R-3); after a write, `written` holds the version it made.
 
+A view also offers `replace_whole(copy, records, entries)`: one conditional write of a whole set of
+landings (each landing's records are the attachments its entry names, in order), making one version for the
+whole set, or `VersionMoved` and nothing written (the work on sets, design 7.3).
+
 A view also carries the operation's `Intent`, set by the layer before the step or the admission runs and read
 by `replace()`: what the call cannot carry in its arguments.
 
@@ -16,15 +20,16 @@ every writer. The **digest** is the base's own `state_version` over the stage an
 
 Beside the state, a store keeps side data that is not state and never moves the version: the instance's
 settings (its installed pairing and pairing version), the history of acts by version, and the trial table.
+A store also reads the state (stage and X_D) as it was at any version of its history (`state_at`).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
-from byoo.step import TrialCopy, TrialPort
+from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
 from byoo.step.state import state_version
 
 
@@ -58,6 +63,15 @@ class View(TrialPort, Protocol):
     intent: Intent
     written: str | None
 
+    def replace_whole(
+        self,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entries: Sequence[TrajectoryEntry],
+    ) -> None:
+        """One conditional write of a whole set: one version for every landing, or `VersionMoved`."""
+        ...
+
 
 class Store(Protocol):
     """What the layer asks of a store."""
@@ -74,6 +88,11 @@ class Store(Protocol):
         """The acts of the instance in order, each with the version it made."""
         ...
 
+    def state_at(self, instance: str, version: str) -> TrialCopy | None:
+        """The stage and X_D as they were at `version` of the history (a fresh copy), or None when
+        `version` is no version of it."""
+        ...
+
     def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
         """Keep (or update) a trial under its handle; side data, never state."""
         ...
@@ -81,6 +100,15 @@ class Store(Protocol):
     def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None: ...
 
     def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]: ...
+
+
+class Form(Protocol):
+    """X_D as files and back (an installed pairing's `form` part): deterministic, and `read(write(r)) == r`
+    for the records it writes. Paths are relative and use `/`."""
+
+    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]: ...
+
+    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]: ...
 
 
 def digest(copy: TrialCopy) -> str:

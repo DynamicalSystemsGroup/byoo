@@ -13,9 +13,9 @@ and one of the generic group becomes `<name>`; each declared parameter becomes t
 the parameter's description as its help. No command is written per action.
 
 Every command also takes the namespaced forms `--argument NAME=VALUE` (text, repeatable) and
-`--arguments-json OBJECT`, which reach any declared name. A declared name whose option would collide with the
-command line's own options (`--help`, `--json`, `--argument`, `--arguments-json`) or with another parameter of
-the same operation gets no option of its own; `--help` names it, and it is given through the namespaced forms.
+`--arguments-json OBJECT`, which reach any declared name. No declared name collides with the command line's
+own options (`--help`, `--json`, `--argument`, `--arguments-json`): the registry refuses a pairing that
+declares one (`catalogue.RESERVED`), and assembly refuses an attachment named twice in one action.
 When one name is given several ways, the per-name option wins over `--argument`, which wins over
 `--arguments-json`; an option given twice keeps its last value. A name the group does not offer
 (`act <undeclared>`), or one that starts with `-` (`act -- <name>`), is sent to the layer as it is, with the
@@ -245,30 +245,19 @@ def _command(holder: Any, word: str, spec: Mapping[str, Any]) -> None:
         allow_abbrev=False,
     )
     _namespaced(sub)
-    dests, without = [], []
+    dests = []
     for i, parameter in enumerate(spec["parameters"]):
         dest = f"_p{i}"
         kind = parameter["kind"]
-        try:
-            sub.add_argument(
-                f"--{parameter['name']}",
-                dest=dest,
-                metavar=kind.upper(),
-                type=str if kind in TEXT_KINDS else _json_value,
-                help=_help(parameter),
-            )
-        except (argparse.ArgumentError, ValueError):
-            without.append(parameter["name"])
-            continue
-        dests.append((dest, parameter["name"]))
-    epilog = f"returns: {spec['returns']}. {DASHED}"
-    if without:
-        epilog += (
-            ". Declared names with no option of their own (they collide with the command line's own "
-            f"options or another parameter), given with --{PAIRS} NAME=VALUE or --{FURTHER}: "
-            + ", ".join(without)
+        sub.add_argument(
+            f"--{parameter['name']}",
+            dest=dest,
+            metavar=kind.upper(),
+            type=str if kind in TEXT_KINDS else _json_value,
+            help=_help(parameter),
         )
-    sub.epilog = _escape(epilog)
+        dests.append((dest, parameter["name"]))
+    sub.epilog = _escape(f"returns: {spec['returns']}. {DASHED}")
     sub.set_defaults(**{OPERATION: spec["name"], DESTS: tuple(dests)})
 
 

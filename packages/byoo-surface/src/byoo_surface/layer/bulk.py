@@ -30,7 +30,7 @@ not offer it cannot land a set, and says so before anything runs.
 from __future__ import annotations
 
 import copy as _copy
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -45,7 +45,8 @@ from byoo.step import (
     TrialCopy,
 )
 from byoo_surface.layer import trials
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, Refused, answers, stop
+from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, NotCurrent, Refused, answers, stop
 from byoo_surface.layer.session import Session
 from byoo_surface.layer.store import Act, Intent, VersionMoved, View
 
@@ -96,6 +97,7 @@ class SetLanded:
     version: str
     landings: tuple[Landing, ...]
     handles: tuple[str, ...]
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -271,9 +273,70 @@ def land(
     )
 
 
+def _candidates(given: Any) -> tuple[Candidate, ...]:
+    """The candidates of a set as a call carries them: a list of objects, each with its `action`, and its
+    `params` and `attachments` when it has any."""
+    required = "a list of objects, each with a text `action`, and optional `params` and `attachments` objects"
+    if not isinstance(given, list | tuple):
+        raise stop(BAD_ARGUMENTS, f"candidates {given!r}", "a set", required)
+    out = []
+    for i, c in enumerate(given):
+        ok = (
+            isinstance(c, Mapping)
+            and isinstance(c.get("action"), str)
+            and isinstance(c.get("params", {}), Mapping)
+            and isinstance(c.get("attachments", {}), Mapping)
+        )
+        if not ok:
+            raise stop(BAD_ARGUMENTS, f"candidate {i}: {c!r}", "a set", required)
+        out.append(
+            Candidate(c["action"], dict(c.get("params", {})), dict(c.get("attachments", {})))
+        )
+    return tuple(out)
+
+
+SPECS = (
+    Spec(
+        GENERIC + "bulk-trial",
+        "Trial a set of candidates, each a declared action with its parameters and attachments, in order on "
+        "the state at one version: which would land and which are refused, with the base's refusal. "
+        "Nothing is written.",
+        (
+            Parameter(
+                "candidates", "list", True, "the candidates: each `action`, `params`, `attachments`"
+            ),
+        ),
+        "each candidate's outcome, the findings after the set, whether it would land, and its handles",
+        False,
+        ("generic", "bulk-trial"),
+    ),
+    Spec(
+        GENERIC + "bulk-land",
+        "Land a trialled set whole, in one write, or refuse it whole.",
+        (
+            Parameter("handles", "list", True, "the handles the set's trial returned, in order"),
+            Parameter(
+                "attachments", "list", False, "one object of attachments per handle, in order"
+            ),
+        ),
+        "the set landed, or the candidate refused with the base's refusal",
+        True,
+        ("generic", "bulk-land"),
+    ),
+)
+"""The generic operations of bulk trial and land, the same for every pairing."""
+
+CALLS: dict[str, Callable[[Session, Mapping[str, Any]], Any]] = {
+    "bulk-trial": lambda s, a: trial(s, _candidates(a["candidates"])),
+    "bulk-land": lambda s, a: land(s, list(a["handles"]), a.get("attachments")),
+}
+"""Each operation of `SPECS`, by its generic name, and the layer call it is."""
+
 __all__ = [
+    "CALLS",
     "NO_WHOLE",
     "REFUSED",
+    "SPECS",
     "WOULD_LAND",
     "Batch",
     "Candidate",

@@ -7,7 +7,8 @@ One list of operation specifications, which every adapter renders and nothing el
   object the step hands to the action's operation) and one parameter per declared attachment, required or
   optional as the declaration says;
 - one read operation per reader the pairing declares (`Pairing.readers`, PC-11), named `read.<reader>`;
-- the generic operations, the same for every pairing, named `surface.<name>`.
+- the generic operations, the same for every pairing, named `surface.<name>`: the core's (`GENERIC_SPECS`)
+  and every other module's, joined in `wiring`.
 
 A declared name becomes an operation name by keeping letters, digits, `_` and `-` and joining the rest with
 `_`; the specification keeps the declared name, which is what the call carries to the base. The schema
@@ -18,8 +19,11 @@ at a trial). No operation is hidden, reordered or offered by
 role, and the catalogue reads the declarations only, never the state.
 
 `problems(pairing)` lists what keeps a pairing from being offered at all, as surface errors: a declared action
-whose name starts with `@` (the admissions' mark), a declared name that forms no operation name, and two
-declared names that form the same one.
+whose name starts with `@` (the admissions' mark), a declared name that forms no operation name, two
+declared names that form the same one, and a declared attachment whose name is reserved (`RESERVED`): one of
+the layer's own arguments of an action's operation (`LAYER_ARGUMENTS`, read from the specification this
+module builds) or a name the adapters reserve (`ADAPTER_RESERVED`), compared with `_` and `-` read alike
+and letter case ignored.
 """
 
 from __future__ import annotations
@@ -154,7 +158,7 @@ GENERIC_SPECS = (
         ("generic", "whoami"),
     ),
 )
-"""The generic operations, the same for every pairing."""
+"""The core's generic operations, the same for every pairing; `wiring.SPECS` joins every module's."""
 
 
 def operation_name(declared: str) -> str:
@@ -166,6 +170,30 @@ def _flag(value: bool) -> str:
     return "yes" if value else "no"
 
 
+def _own_parameters() -> list[Parameter]:
+    """The layer's own arguments of an action's operation, beside its declared attachments."""
+    return [
+        _p("mode", "text", True, "`trial` runs the action without applying it; `land` applies it"),
+        _p("trial", "handle", False, "the handle of a trial, when this landing is its second act"),
+        _p("params", "object", False, "the parameters handed to the action's operation, as given"),
+    ]
+
+
+LAYER_ARGUMENTS = frozenset(p.name for p in _own_parameters())
+"""The layer's own argument names of an action's operation."""
+
+ADAPTER_RESERVED = ("help", "json", "arguments-json", "argument")
+"""The names the adapters reserve: names a command line takes for itself, which no declared attachment may
+take. The command-line and MCP adapters import this tuple rather than keeping a copy."""
+
+RESERVED = LAYER_ARGUMENTS | frozenset(ADAPTER_RESERVED)
+"""Every name a declared attachment may not take."""
+
+
+def _spelt(name: str) -> str:
+    return name.lower().replace("_", "-")
+
+
 def _action_spec(a: Action) -> Spec:
     lines = [
         f"Declared action `{a.name}`.",
@@ -174,11 +202,7 @@ def _action_spec(a: Action) -> Spec:
         f"Carries its actor: {a.attribution.value}.",
         f"Supports a trial: {_flag(a.supports_trial)}; a trial by default: {_flag(a.trial_default)}.",
     ]
-    params = [
-        _p("mode", "text", True, "`trial` runs the action without applying it; `land` applies it"),
-        _p("trial", "handle", False, "the handle of a trial, when this landing is its second act"),
-        _p("params", "object", False, "the parameters handed to the action's operation, as given"),
-    ]
+    params = _own_parameters()
     for at in a.attachments:
         params.append(
             _p(
@@ -212,11 +236,16 @@ def _reader_spec(name: str) -> Spec:
 
 
 def catalogue(pairing: Pairing) -> tuple[Spec, ...]:
-    """The operations offered for `pairing`: its actions, its readers, then the generic operations."""
+    """The operations offered for `pairing`: its actions, its readers, then every generic operation (the
+    core's and the other modules', joined in `wiring`)."""
+    from byoo_surface.layer import (
+        wiring,  # joined after every module that states operations is loaded
+    )
+
     return (
         *(_action_spec(a) for a in pairing.process.actions),
         *(_reader_spec(r) for r in pairing.readers),
-        *GENERIC_SPECS,
+        *wiring.specs(),
     )
 
 
@@ -262,4 +291,18 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
             )
             continue
         seen[full] = name
+    reserved = {_spelt(r): r for r in RESERVED}
+    for a in pairing.process.actions:
+        for at in a.attachments:
+            if _spelt(at.name) in reserved:
+                out.append(
+                    SurfaceError(
+                        NOT_INSTALLED,
+                        f"`{at.name}` is a name the surface reserves "
+                        f"(as `{reserved[_spelt(at.name)]}`)",
+                        f"declared attachment `{at.name}` of action `{a.name}`",
+                        "an attachment name none of the surface's reserved names takes: "
+                        + ", ".join(sorted(RESERVED)),
+                    )
+                )
     return tuple(out)

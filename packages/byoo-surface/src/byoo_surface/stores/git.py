@@ -5,8 +5,10 @@ shared between writers). The version ref is `refs/heads/state`; the **version** 
 at, which changes with every act, never repeats (every commit names its parent) and is the same for every
 writer. An instance never written is at the zero id. Each commit's tree holds:
 
-    form/      X_D in the pairing's own form (a `Form` codec; the generic codec writes one canonical JSON
-               file per record when none is given)
+    form/      X_D in the pairing's own form: the `form` part of the installed pairing named by the
+               commit's own settings (the surface hands the store its registry's forms, `use_forms`);
+               the store's fallback codec (the generic one, one canonical JSON file per record, unless
+               another is given) for a pairing that declares none
     stage      the stage, as text (empty for a stageless process)
     records/   X_P and the trajectory: the base's records store, one Turtle file per record named by its id,
                written by the base's own mapping (`RecordsTrialPort`), so a checkout of it is a valid
@@ -58,16 +60,20 @@ import tempfile
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, stop
-from byoo_surface.layer.store import Act, Intent, VersionMoved
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
+from byoo_surface.layer.session import ENTRY
+from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
+
+FORM_CLASH = "surface:form-clash"
+"""The store's refusal of a surface that names a pairing in a form other than the one the store holds."""
 
 ZERO = "0" * 40
 """The version of an instance never written: the id git gives a ref that does not exist."""
@@ -96,9 +102,10 @@ _TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 _ENCODED = "=json:"
 
 
-SNAPSHOT_TAKEN = "surface:snapshot-name-taken"
-"""The store's own error for a snapshot name already taken, or clashing with a taken one as a folder of
-it or a name it is a folder of (`a` and `a/b`); raised from the write entry as the surface's error."""
+SNAPSHOT_TAKEN = SNAPSHOT_EXISTS
+"""The surface's one error for a snapshot name already taken (`surface:snapshot-exists`), which the store
+also raises from its write entry for a name clashing with a taken one as a folder of it or a name it is a
+folder of (`a` and `a/b`)."""
 
 
 class GitFailure(RuntimeError):
@@ -110,14 +117,6 @@ class GitMissing(GitFailure):
 
 
 # ---- the codec of X_D -------------------------------------------------------------------------------
-
-
-class Form(Protocol):
-    """X_D as files and back: deterministic, and `read(write(r)) == r` for the records it writes."""
-
-    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]: ...
-
-    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]: ...
 
 
 def canonical(value: Any) -> str:
@@ -387,7 +386,7 @@ class Tree:
             files = self.state_files()
             form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
             stage = files.get(STAGE, b"").decode()
-            self._copy = TrialCopy(stage, self._store.form.read(form))
+            self._copy = TrialCopy(stage, self._store.form_for(self.settings()).read(form))
         return TrialCopy(self._copy.stage, _copy.deepcopy(self._copy.records))
 
     def settings(self) -> Mapping[str, Any] | None:
@@ -499,6 +498,7 @@ class GitStore:
     ):
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
+        self.forms: dict[str, Form] = {}
         self.checkout = None if checkout is None else Path(checkout)
         self.service = service
         self._lock = threading.Lock()
@@ -506,6 +506,33 @@ class GitStore:
         self._parsed: dict[str, Record | None] = {}
         self._held_blobs: dict[str, bytes] = {}
         self._repos: dict[str, Repository] = {}
+
+    # ---- the forms
+
+    def use_forms(self, forms: Callable[[str], Form | None], names: Iterable[str]) -> None:
+        """Take each instance's form by the name of its installed pairing: `forms(name)` for each of
+        `names`, the store's fallback codec where it gives none. Every surface over this store adds its
+        registry's forms; a pairing another surface already named with a different form is refused
+        (`FORM_CLASH`), with nothing added, since the files the instance holds are in one form only."""
+        given = {name: forms(name) or self.form for name in names}
+        with self._lock:
+            for name, form in given.items():
+                held = self.forms.get(name)
+                if held is not None and not _same_form(held, form):
+                    raise stop(
+                        FORM_CLASH,
+                        f"the installed pairing `{name}` is held in the form {type(held).__name__} "
+                        f"and is now given the form {type(form).__name__}",
+                        f"the git store at {self.root}",
+                        "one form for each installed pairing, the same in every surface over the store",
+                    )
+            self.forms.update((n, f) for n, f in given.items() if n not in self.forms)
+
+    def form_for(self, settings: Mapping[str, Any] | None) -> Form:
+        """The form of the installed pairing `settings` names, or the store's fallback codec."""
+        if settings is not None:
+            return self.forms.get(settings.get(ENTRY), self.form)
+        return self.form
 
     # ---- places
 
@@ -772,7 +799,8 @@ class GitStore:
                 if path in blobs:
                     raise GitFailure(f"a landing would change the held record {f.name}")
                 new[path] = f.read_bytes()
-            for name, content in self.form.write(copy.records).items():
+            settings = view.intent.settings if view.intent.settings is not None else base.settings()
+            for name, content in self.form_for(settings).write(copy.records).items():
                 new[f"{FORM}/{name}"] = content
             new[STAGE] = copy.stage.encode()
             if view.intent.settings is not None:
@@ -796,7 +824,7 @@ class GitStore:
         if parent == ZERO and accept is not None:
             parent = accept.written
         new_commit = self._commit_tree(repo, tree, parent, entries, view.intent)
-        self._move(repo, pinned, new_commit, entries[-1], view.intent, accept)
+        self._move(repo, pinned, new_commit, entries[-1], view.intent, accept, instance)
         self._refresh_checkout(instance, new_commit)
         return new_commit
 
@@ -866,6 +894,7 @@ class GitStore:
         entry: TrajectoryEntry,
         intent: Intent,
         accept: Any,
+        instance: str = "",
     ) -> None:
         """One ref transaction: the version ref and the last-written ref from what was pinned to `new`,
         and a snapshot's tag created; aborted whole if any ref moved or is locked."""
@@ -897,7 +926,7 @@ class GitStore:
         # Near-equivalent mutant: this clash check is masked by `_check_tag` before the build; it is
         # reached only when another writer takes the name between that check and this move.
         if name and _clash(name, now):
-            raise _taken(name)
+            raise _taken(name, instance)
         if "File exists" in done.stderr:
             raise VersionMoved(
                 "another writer holds a lock of the transaction: " + done.stderr.strip()
@@ -917,7 +946,7 @@ class GitStore:
                     "a snapshot name git can hold as a ref name",
                 )
         if _clash(name, refs):
-            raise _taken(name)
+            raise _taken(name, instance)
 
     # ---- the local form's copy of the state files
 
@@ -947,6 +976,15 @@ class GitStore:
         }
 
 
+def _same_form(one: Form, other: Form) -> bool:
+    """Whether two forms are one: the same object, or of one class with the same settings."""
+    if one is other:
+        return True
+    return type(one) is type(other) and getattr(one, "__dict__", None) == getattr(
+        other, "__dict__", 0
+    )
+
+
 def _in_line(refs: Mapping[str, str]) -> bool:
     if refs.get(STATE_REF) != refs.get(WRITTEN_REF):
         return False
@@ -961,11 +999,11 @@ def _clash(name: str, refs: Mapping[str, str]) -> bool:
     return any(h == name or h.startswith(name + "/") or name.startswith(h + "/") for h in held)
 
 
-def _taken(name: str) -> Exception:
+def _taken(name: str, instance: str) -> Exception:
     return stop(
-        SNAPSHOT_TAKEN,
+        SNAPSHOT_EXISTS,
         f"the snapshot name `{name}` is taken, or clashes with a taken one",
-        f"snapshot `{name}`",
+        f"snapshot `{name}` on instance `{instance}`",
         "a snapshot name not taken, neither a folder of a taken name nor one a taken name is a folder of",
     )
 

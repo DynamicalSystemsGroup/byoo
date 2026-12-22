@@ -33,6 +33,20 @@ GENERIC = {
     "surface.trajectory",
     "surface.pairing-version",
     "surface.whoami",
+    "surface.snapshot",
+    "surface.snapshots",
+    "surface.snapshot-read",
+    "surface.return",
+    "surface.migrate-look",
+    "surface.migrate",
+    "surface.bulk-trial",
+    "surface.bulk-land",
+    "surface.flags",
+    "surface.signoff",
+    "surface.promote-trial",
+    "surface.promote",
+    "surface.deliverable",
+    "surface.stale",
 }
 """The generic operations, spelled out here so that a change of the set is seen."""
 
