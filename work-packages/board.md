@@ -126,10 +126,10 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U5 | Python developer | WP6-U5 | todo | U1, U2 | ANT words read from the entry |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | dev | active | WP6c-U1, WP6c-U2 | scope APPROVED 21 Dec 19:23 (2f24d695, merged to dev); criteria written and reviewed; fast check.sh gate |
-| WP6c-U1 | technical writer | WP6c-U1 | active | | docs/user-testing/criteria.md and the glossary block (R-1 to R-12) |
-| WP6c-U2 | reviewer | | todo | WP6c-U1 | WP6c-review.md (R-4, R-6, R-13) |
+| WP6c-U1 | technical writer | WP6c-U1 | active | | criteria.md head 3b6ddcde (28 criteria) being amended per the ACE's four rulings (hosting blocking, WP8 timing, UC-23, migration criterion) |
+| WP6c-U2 | reviewer | WP6c-U2 | active | WP6c-U1 amendment | WP6c-review.md (R-4, R-6, R-13); first pass on 3b6ddcde, then the delta |
 | WP6d | ACE (PM: pm agent) | | todo | WP6c | personas, scenarios, protocol for real users (amendment 2) |
 | WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
 | WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
-| WP8 | ACE (PM: pm agent) | | todo | WP6e | onboarding, documentation, release readiness (amendment 4); its scope is drafted alongside WP6f and finished after WP6e; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
+| WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
