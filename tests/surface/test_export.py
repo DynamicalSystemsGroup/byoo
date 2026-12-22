@@ -22,8 +22,10 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
 import rdflib
@@ -133,11 +135,13 @@ def parsed(ex: Exporter, instance: str) -> dict:
         if isinstance(o, rdflib.Literal)
     }
     records = {}
+    currency = {}
     for r in g.subjects(rdflib.RDF.type, t("Record")):
         fields = {}
         for f in g.objects(r, t("field")):
             fields[one(g, f, t("name"))] = one(g, f, t("value"))
         records[one(g, r, t("id"))] = fields
+        currency[one(g, r, t("id"))] = (one(g, r, t("isCurrent")), one(g, r, t("whyNotCurrent")))
     landings = []
     for n in g.subjects(rdflib.RDF.type, t("Landing")):
         attached = []
@@ -178,6 +182,7 @@ def parsed(ex: Exporter, instance: str) -> dict:
         "records": records,
         "landings": landings,
         "findings": findings,
+        "currency": currency,
         "graph": g,
     }
 
@@ -270,7 +275,7 @@ def test_R16_each_landing_carries_actor_role_time_and_justification_or_signature
     assert len(landing_blocks) == len(tr.entries)
     rest = list(tr.process_records)
     for block, entry in zip(landing_blocks, tr.entries, strict=True):
-        assert f"`{entry.action}`" in block.splitlines()[0]
+        assert json.dumps(entry.action) in block.splitlines()[0]
         assert f"- actor: {json.dumps(entry.actor)}" in block
         assert f"- role: {json.dumps(entry.role)}" in block
         assert f"- time: {json.dumps(entry.at)}" in block
@@ -471,7 +476,7 @@ def test_R16_a_fault_mid_build_leaves_the_previous_product_whole(tmp_path, monke
 def test_R16_a_fault_in_the_exporter_never_fails_the_landing(tmp_path, monkeypatch):
     s, instance, ex = exported("crates", tmp_path)
 
-    def broken(session, records):
+    def broken(session):
         raise RuntimeError("the deliverable broke")
 
     monkeypatch.setattr(ex, "deliverable", broken)
@@ -483,9 +488,45 @@ def test_R16_a_fault_in_the_exporter_never_fails_the_landing(tmp_path, monkeypat
 # ---- R-16: the deliverable -----------------------------------------------------------------------------
 
 
-def withhold_uncoloured(session, records):
-    """A fake deliverable: records marked as working material (here: a crate with no colour) stay out."""
-    return {k: v for k, v in records.items() if "colour" in v}
+@dataclass(frozen=True)
+class FakePresented:
+    """Shaped as the layer's promotion module presents a record: name, record, current, why."""
+
+    name: str
+    record: Any
+    current: bool
+    why: str | None = None
+
+
+@dataclass(frozen=True)
+class FakeDeliverable:
+    version: str
+    records: tuple[FakePresented, ...]
+
+
+def presenting(keep=lambda name, rec: True, stale=None, version=None):
+    """A fake deliverable shaped as the promotion module's: it reads its own view; `keep` says which records
+    are in it, `stale` maps a name to the reason it is not current, `version` overrides the version read."""
+    stale = stale or {}
+
+    def deliver(session):
+        view = session.view()
+        copy = view.copy()
+        got = view.version() if version is None else version(view.version())
+        return FakeDeliverable(
+            got,
+            tuple(
+                FakePresented(n, r, n not in stale, stale.get(n))
+                for n, r in sorted(copy.records.items())
+                if keep(n, r)
+            ),
+        )
+
+    return deliver
+
+
+withhold_uncoloured = presenting(keep=lambda name, rec: "colour" in rec)
+"""Records marked as working material (here: a crate with no colour) stay out."""
 
 
 def test_R16_the_deliverable_withholds_marked_records_and_their_findings(tmp_path):
@@ -671,7 +712,11 @@ def expected_triples(r: Reading) -> set:
     }
     for rid, fields in r.records.items():
         s = name("record", rid)
-        out |= {(s, rdflib.RDF.type, t("Record")), (s, t("id"), val(rid))}
+        out |= {
+            (s, rdflib.RDF.type, t("Record")),
+            (s, t("id"), val(rid)),
+            (s, t("isCurrent"), val(rid not in r.not_current)),
+        }
         for f, v in fields.items():
             fn = name("record", rid, "field", f)
             out |= {
@@ -725,3 +770,310 @@ of rdflib that changes these bytes is TS-F5's revisit trigger for W1: this test 
 def test_R16_the_turtle_bytes_are_pinned_under_the_locked_rdflib(tmp_path):
     got = _run(tmp_path)
     assert hashlib.sha256(got["product.ttl"]).hexdigest() == PINNED_TURTLE
+
+
+# ---- R-16: the deliverable as the promotion module presents it ----------------------------------------
+
+
+def test_R16_every_record_of_the_default_deliverable_is_stated_current(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    st, _, _ = read_now(s, instance)
+    assert parsed(ex, instance)["currency"] == {n: (True, None) for n in st.records}
+    assert "not current" not in (folder(ex, instance) / "product.md").read_text()
+
+
+def test_R16_a_stale_record_is_shown_not_current_with_its_reason(tmp_path):
+    why = "its ground changed after it: c1"
+    s, instance, ex = exported("crates", tmp_path, deliverable=presenting(stale={"c2": why}))
+    st, _, _ = read_now(s, instance)
+    got = parsed(ex, instance)
+    assert got["records"] == st.records  # nothing withheld that it was not told to withhold
+    assert got["currency"]["c2"] == (False, why)
+    assert got["currency"]["c1"] == (True, None)
+    sections = dict(_record_sections((folder(ex, instance) / "product.md").read_text()))
+    assert f"not current: {json.dumps(why)}" in sections["c2"]
+    assert "not current" not in sections["c1"]
+
+
+def test_R16_a_deliverable_read_at_another_version_is_read_again(tmp_path):
+    calls = []
+
+    def once_elsewhere(v):
+        calls.append(v)
+        return "elsewhere" if len(calls) == 1 else v
+
+    _s, instance, ex = exported("crates", tmp_path, deliverable=presenting(version=once_elsewhere))
+    assert isinstance(ex.outcome(instance), Built) and len(calls) == 2
+
+
+def test_R16_a_deliverable_always_at_another_version_leaves_the_product_not_current(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    ex.deliverable = presenting(version=lambda v: "elsewhere")
+    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    out = ex.outcome(instance)
+    assert isinstance(out, NotCurrent) and "elsewhere" in out.reason
+    assert manifest(ex, instance)["version"] != read_now(s, instance)[0].version
+
+
+def test_R16_a_deliverable_that_answers_a_surface_error_leaves_the_product_not_current(tmp_path):
+    from byoo_surface.layer.refusals import SurfaceError
+
+    s, instance, ex = exported("crates", tmp_path)
+    ex.deliverable = lambda session: SurfaceError("surface:no-past", "no past", "here", "a past")
+    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    out = ex.outcome(instance)
+    assert isinstance(out, NotCurrent) and "surface:no-past" in out.reason
+
+
+def test_R16_a_read_torn_between_two_versions_is_read_again_then_refused(tmp_path, monkeypatch):
+    from byoo_surface.export import reading as reading_module
+    from byoo_surface.export.reading import RETRIES, ExportFault
+
+    s, instance, _ = exported("crates", tmp_path)
+    real = reading_module.ops.trajectory
+    torn = {"n": 1}
+
+    def moved(session):
+        got = real(session)
+        if torn["n"] > 0:
+            torn["n"] -= 1
+            return ops.TrajectoryRead("moved", got.entries, got.process_records)
+        return got
+
+    monkeypatch.setattr(reading_module.ops, "trajectory", moved)
+    assert take(s.session(ANA, instance)).version == read_now(s, instance)[0].version
+    torn["n"] = RETRIES
+    with pytest.raises(ExportFault):
+        take(s.session(ANA, instance))
+
+
+# ---- R-16: whole under faults, and the folders kept -----------------------------------------------------
+
+
+def _complete(path: Path) -> dict:
+    """The manifest of the product folder `path`, after checking every output's sha256 against it."""
+    got = json.loads((path / "manifest.json").read_text())
+    for o in got["outputs"]:
+        assert hashlib.sha256((path / o["name"]).read_bytes()).hexdigest() == o["sha256"]
+    return got
+
+
+def test_R16_a_fault_on_the_manifest_write_leaves_the_previous_product(tmp_path, monkeypatch):
+    s, instance, ex = exported("crates", tmp_path)
+    before = files(folder(ex, instance))
+    real = build._write
+
+    def no_manifest(path, data):
+        if path.name == "manifest.json":
+            raise OSError("manifest write failed, injected")
+        return real(path, data)
+
+    monkeypatch.setattr(build, "_write", no_manifest)
+    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert files(folder(ex, instance)) == before
+    assert isinstance(ex.outcome(instance), NotCurrent)
+
+
+def test_R16_a_fault_in_the_pointer_swap_leaves_the_previous_product(tmp_path, monkeypatch):
+    s, instance, ex = exported("crates", tmp_path)
+    where = folder(ex, instance)
+    before = files(where)
+
+    def no_swap(a, b):
+        raise OSError("rename failed, injected")
+
+    monkeypatch.setattr(build, "_swap", no_swap)
+    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert folder(ex, instance) == where
+    assert files(where) == before
+    _complete(where)
+    assert isinstance(ex.outcome(instance), NotCurrent)
+    assert [p.name for p in ex.home(instance).iterdir() if p.name.startswith(".current")] == []
+
+
+def test_R16_the_current_and_the_previous_build_are_kept_and_no_other(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    builds = ex.home(instance) / "builds"
+    assert len(list(builds.iterdir())) == 1
+    previous = folder(ex, instance)
+    for n in range(4):
+        land(s, instance, ANA, "pack", {}, {"name": f"k{n}", "crate": crate()})
+        now = folder(ex, instance)
+        assert sorted(builds.iterdir()) == sorted({now, previous})
+        _complete(previous)
+        previous = now
+
+
+def test_R16_the_manifest_names_the_builder_and_its_version(tmp_path):
+    from importlib import metadata
+
+    _, instance, ex = exported("crates", tmp_path)
+    version = metadata.version("byoo-surface")
+    assert manifest(ex, instance)["builder"] == f"byoo-surface {version} layout 1"
+
+
+def test_R16_a_rebuild_inside_a_build_fails_fast_and_names_itself(tmp_path):
+    _s, instance, ex = exported("crates", tmp_path)
+
+    def again(session):
+        ex.build(instance)  # a build asked for while this exporter is building, in the same thread
+        return presenting()(session)
+
+    ex.deliverable = again
+    out = ex.build(instance)
+    assert isinstance(out, NotCurrent) and "Reentered" in out.reason
+
+
+# ---- R-16: two exporters on one root ------------------------------------------------------------------
+
+
+def test_R16_two_exporters_on_one_root_keep_current_whole_and_never_move_it_back(tmp_path):
+    s, instance, a = exported("crates", tmp_path)
+    b = Exporter(s, ANA, tmp_path)
+    seen = []
+    for n in range(4):
+        land(s, instance, ANA, "pack", {}, {"name": f"t{n}", "crate": crate()})
+        for ex in (b, a) if n % 2 else (a, b):
+            assert isinstance(ex.build(instance), Built)
+            got = _complete(folder(a, instance))
+            assert folder(a, instance) == folder(b, instance)
+            seen.append(got["landings"])
+    assert seen == sorted(seen)
+    old = take(s.session(ANA, instance))
+    land(s, instance, ANA, "pack", {}, {"name": "late", "crate": crate()})
+    assert isinstance(b.build(instance), Built)
+    newer = folder(b, instance)
+    out = a.put(old)
+    assert isinstance(out, build.Superseded)
+    assert folder(a, instance) == newer
+    assert _complete(newer)["version"] == read_now(s, instance)[0].version
+    assert sorted((a.home(instance) / "builds").iterdir()) == sorted(
+        {newer, *[p for p in (a.home(instance) / "builds").iterdir() if p != newer]}
+    )
+    assert len(list((a.home(instance) / "builds").iterdir())) <= 2
+
+
+RACE = """
+import fcntl, hashlib, json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[2])
+import test_export as te
+from surface_kit import ANA, crate
+root, rounds = Path(sys.argv[1]), int(sys.argv[3])
+s, instance, ex = te.exported("crates", root)
+seen = []
+for n in range(rounds):
+    te.land(s, instance, ANA, "pack", {}, {"name": f"r{n}", "crate": crate()})
+    home = ex.home(instance)
+    with open(home / ".lock", "a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        got = te._complete((home / "current").resolve())
+        fcntl.flock(held, fcntl.LOCK_UN)
+    seen.append(got["landings"])
+print(json.dumps(seen))
+"""
+
+
+def test_R16_two_processes_on_one_root_keep_current_whole_and_never_move_it_back(tmp_path):
+    rounds = "200" if os.environ.get("BYOO_FULL") == "1" else "12"
+    here = str(ROOT / "tests" / "surface")
+    runs = [
+        subprocess.Popen(
+            [sys.executable, "-c", RACE, str(tmp_path), here, rounds],
+            cwd=ROOT,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+        )
+        for seed in ("1", "2")
+    ]
+    for run in runs:
+        out, err = run.communicate(timeout=60)
+        assert run.returncode == 0, err
+        seen = json.loads(out.strip().splitlines()[-1])
+        assert seen == sorted(seen)
+    (home,) = [p for p in tmp_path.iterdir() if p.is_dir()]
+    got = _complete((home / "current").resolve())
+    assert got["landings"] == int(rounds) + 1
+    assert len(list((home / "builds").iterdir())) <= 2
+
+
+# ---- R-16: the Watched store classifies every entry of the protocol ------------------------------------
+
+
+def _protocol_members(cls) -> set[str]:
+    out = set()
+    for klass in cls.__mro__:
+        if klass.__module__.startswith(("byoo_surface.layer.store", "byoo.step")):
+            out |= {n for n in vars(klass) if not n.startswith("_")}
+            out |= set(getattr(klass, "__annotations__", {}))
+    return out
+
+
+def test_R16_every_entry_of_the_store_protocol_is_classified_read_or_write():
+    from byoo_surface.layer.store import Store, View
+
+    assert _protocol_members(Store) <= build.STORE_READS | build.STORE_SIDE | {"open"}
+    assert _protocol_members(View) <= build.VIEW_READS | build.VIEW_WRITES | build.VIEW_ATTRIBUTES
+    assert "replace" in build.VIEW_WRITES
+
+
+def test_R16_every_write_through_the_watched_store_notifies_and_nothing_unclassified_passes(
+    tmp_path,
+):
+    watched = Watched(MemoryStore())
+    heard = []
+    watched.subscribe(lambda instance, version: heard.append((instance, version)))
+    s = Surface(
+        Registry([kit.kind_installed("crates")]),
+        watched,
+        kit.Bindings(kit.bindings_for("crates", "w-1")),
+        clock=kit.clock,
+    )
+    ops.start(s.session(ANA, "w-1"), "crates", "first", SEED["crates"])
+    landed = land(s, "w-1", ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert heard[-1] == ("w-1", landed.version) and len(heard) == 2
+    view = watched.open("w-1")
+    for name in sorted(build.VIEW_WRITES):
+        if hasattr(view._inner, name):
+            assert callable(getattr(view, name))
+    with pytest.raises(AttributeError):
+        view.some_write_nobody_classified  # noqa: B018
+    with pytest.raises(AttributeError):
+        watched.some_write_nobody_classified  # noqa: B018
+
+
+# ---- R-16: hostile names in the Markdown --------------------------------------------------------------
+
+
+def test_R16_hostile_names_do_not_break_the_markdown(tmp_path):
+    from byoo.step import Finding, TrajectoryEntry
+
+    s, instance, _ = exported("crates", tmp_path)
+    r = take(s.session(ANA, instance))
+    bad = "a`b\n### 9. `x`\n## Records\r\n<b>"
+    hostile_r = Reading(
+        **{
+            **r.__dict__,
+            "entries": (TrajectoryEntry(bad, bad, bad, bad, bad, (), ()),),
+            "process": (),
+            "findings": (ops.Reported(Finding(bad, bad, bad, bad, bad, bad), True, bad),),
+            "records": {bad: {bad: bad, "status": bad}},
+            "not_current": {bad: bad},
+        }
+    )
+    md = markdown.render(hostile_r).decode()
+    lines = md.splitlines()
+    assert [x for x in lines if x.startswith("#")] == [
+        lines[0],
+        "## Records",
+        f"#### {markdown.shown(bad)}",
+        "## Findings",
+        f"### Tier {markdown.shown(bad)}",
+        "## Landings",
+        f"### 1. {markdown.shown(bad)}",
+    ]
+    assert "`" not in md.replace("`" + r.version + "`", "").replace("`" + r.digest + "`", "")
+    assert "<b>" not in md
+    assert json.loads(markdown.shown(bad)) == bad
