@@ -3,6 +3,44 @@
 Kept by the ACE. Two lists: what is waiting for the chief engineer, and the calls the ACE made under the mandate, each
 with its basis, so he can audit them at any time. His own words are quoted in the decisions files, not here.
 
+## Re-entry (the ACE reads this first, after any compaction or restart)
+
+1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
+   files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
+2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
+3. The PM is the app session `local_a03dc906-ddaf-4d03-8ccf-bf149790b009` ("byoo PM"). Its agents' briefs are under
+   `work-packages/briefs/`. Read its latest message with `list_events` (limit 10); never read a transcript whole.
+4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
+5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
+   committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
+
+## Standing rules (one line each; the decisions row holds the basis and his words)
+
+| Rule | Where it is recorded |
+|---|---|
+| The ACE holds the gates; a PR per milestone; only the chief engineer merges to `main`, tags, releases, publishes | `MISSION-decisions.md` (2026-12-20) |
+| Defects are fixed, test first, under the mandate: never a limit, a D-13 candidate or an escalation | `WP6b-1-decisions.md` 09:06 (22 Dec) |
+| Unbounded echo is one class: one helper, a repo-wide test | `WP6b-1-decisions.md` (aab69b77) |
+| Review triage by threat model: a raise, hang, wrong result, data loss, contract disagreement or release hazard blocks; hostile core edge cases go to named acceptance tests | `WP6b-1-decisions.md` 13:57 (84f5d080) |
+| At the hosted surface every hostile finding blocks the slice that owns it | `WP6f-decisions.md` (a227e6f9) |
+| Logging at the surface is by allow-list; full detail only on loopback, opt-in | `WP6f-decisions.md` (b2fb54d7, d0c6d150) |
+| Gates: a partial re-gate is separate real logs, never a hand-built log; BYOO_FULL=1 for --full-only tests | `WP6b-1-decisions.md` (cdc3356f) |
+| Small units: one concern, about 600 source lines or fewer; review judges the unit's own diff; findings outside it become new small units; a third failed round means re-cut | `WP6f-decisions.md` (b09e166e) |
+| Gates sized to the slice: no change under `src/`, `packages/scat-tools/`, `packages/*-entry/`, `baselines/` or `uv.lock` means the fast check plus `tests/surface` under BYOO_FULL=1 | `WP6f-decisions.md` (ba9a0840), `WP6b-1-decisions.md` (8e4ff510) |
+| No slice leaves dev's hosted form weaker than it is | `WP6f-decisions.md` (ba9a0840) |
+| Resource cap: at load above 25 on 10 CPUs nothing new starts; at most two agent suite runs plus one gate, each `-n 2` or less; the gate first; kill only by PID after checking the command line | this file (recorded 22 Dec 18:50; given to the PM 22 Dec, about 15:40) |
+| After a milestone PR merges: merge `main` back into `dev`, check behind = 0 | `AGENTS.md` (9a761068) |
+| Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
+| Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
+
+## Recurring jobs (the ACE's session; create again if missing)
+
+- **Periodic report**, at :07 and :37: from git, the board, this file and the PM's latest message, under ~200 words.
+  Landed, working, waiting, calls, and what is his to decide. Correct a stalled pipeline first.
+- **Drift check**, at :04, :24 and :44: is the PM working, piped, and within the rules? Silent, "pm ok", unless action is needed.
+- **Step-back**, every two hours at :53: measure merges, rounds, unit sizes, load and disk. Re-cut, clean up stale
+  state, rotate the PM at a quiet point. Then **refresh the two sections below and "Standing rules" in this file**.
+
 ## The mandate (2026-12-20, verbatim in `MISSION-decisions.md`)
 
 - **Gates:** "ACE holds them". The ACE writes or approves every package scope and amendment inside `MISSION.md`, accepts
@@ -18,16 +56,26 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- The M3 milestone PR, when M3 closes (after WP7).
+- Nothing to decide now. Later: building the container image (about 200 to 300 MB of downloads), when WP6f-U11b is
+  ready to gate; the M3 milestone PR, when M3 closes; publishing on PyPI, after he has used the tool.
+- To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
+As of Tue 22 Dec 2026, 18:50. The board holds the rows. Here are only the threads the ACE is holding.
 
-| Who | Waits on | Board row |
+| Thread | State | Next |
 |---|---|---|
-| The PM (PM4) | the M2 tidiness pass (`M2-tidiness.md`, T-1 to T-6): in review on branch `M2-T1456`, with the renames and the cruft of T-2 and T-3 from branch `M2-T2T3` merged into it; a fresh reviewer on the whole pass, then the merged-tree `--full` gate through the PM's gate script, then the merge into `dev` | `M2 tidiness`: review |
-| The ACE | the tidiness pass merged, then `M2-reviewers-guide.md` and the M2 PR (`dev` to `main`): the ACE opens it | `M2 PR`: todo |
+| WP6f-U13 (sign-in), six slices U13-1 to U13-6 | a fresh writer cuts the stack from `WP6f-U13` at 7c77e471 (53 red tests of round 12 committed) | U13-1 identity is reviewed and gated first (a full `--full`, because it changes `uv.lock`) |
+| WP6b-A6c-1 (name map, RR-89) | in review at 00ebb4b5 | gate, merge |
+| WP6b-A6c-2 (text helper) | cut approved: 2a, 2b-i, 2b-ii, 2c to 2g | the writer starts when a slot frees |
+| WP6b-A8 (scope values) | part 1 in review at 16bcb3d3; part 2 (status field, RR-90) being written | the ACE gets the PC-3 sentence and RR-90 verbatim; one merge |
+| WP6f-U12 (worked examples) | review of rounds 5 and 6 | findings outside its diff become small units |
+| WP6f-U11b (deployment) | ready at 75cfaaf2 | after U13-6; container image build waits on the chief engineer |
+| Later | WP6f-U12b, WP6f-U14, WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
+| Docker | Colima runs (`colima start`); `docker run hello-world` passed | the image build, when his turn comes |
+
+From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions files, not in the table below.
 
 ## Calls made under the mandate
 
