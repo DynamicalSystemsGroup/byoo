@@ -32,7 +32,9 @@ from byoo.domain import load_domain
 from byoo.process import (
     REQUIRED_KEYS,
     Action,
+    Attachment,
     Attribute,
+    Attribution,
     Citation,
     Direction,
     Effect,
@@ -46,6 +48,7 @@ from byoo.process import (
     Transition,
     check_process,
 )
+from byoo.tiers import WaiverRule
 
 ROOT = Path(__file__).resolve().parents[2]
 SHELF = ROOT / "tests/domain/data/shelf.ttl"
@@ -53,7 +56,10 @@ SHELF = ROOT / "tests/domain/data/shelf.ttl"
 T1 = TierDecl("t1", blocks=True, waivable=False, advisory=False)
 T2 = TierDecl("t2", blocks=False, waivable=True, advisory=False)
 T3 = TierDecl("t3", blocks=False, waivable=False, advisory=True)
-TIERS = TierDeclaration(tiers=(T1, T2, T3), waiver_rules=("t2",))
+# WP6b-A6b: the waiver rule names its waive action (a7), its justification and parameters (RR-85, now
+# judged by `check()`)
+WAIVER = WaiverRule("t2", "a7", "j", None, "rule", "record")
+TIERS = TierDeclaration(tiers=(T1, T2, T3), waiver_rules=(WAIVER,))
 
 
 def process() -> ProcessOntology:
@@ -78,6 +84,12 @@ def process() -> ProcessOntology:
             Action("a2", Effect.STATUS, writes=("T1",)),
             Action("a3", Effect.READ),
             Action("a6", Effect.STAGE),
+            # WP6b-A6b: the waive action of t2's rule, appending its justification to X_P only (PC-13)
+            Action(
+                "a7",
+                Effect.PROCESS_RECORD,
+                attachments=(Attachment("j", Attribution.REQUIRED, lands=True),),
+            ),
         ),
         exemptions=(Exemption("a1", "s2"),),
         attributes=tuple(
@@ -373,7 +385,9 @@ def test_rr55_a_hard_constraint_on_a_tier_that_blocks_and_is_waivable():
     Elements: AX-18.
     """
     t4 = TierDecl("t4", blocks=True, waivable=True, advisory=False)
-    tiers = TierDeclaration(tiers=(T1, T2, T3, t4), waiver_rules=("t2", "t4"))
+    tiers = TierDeclaration(
+        tiers=(T1, T2, T3, t4), waiver_rules=(WAIVER, replace(WAIVER, tier="t4"))
+    )
     assert check_tiers(tiers) == ()
     only("RR-55", dom=with_constraint(domain(), "c2", tier="t4"), tiers=tiers)
 

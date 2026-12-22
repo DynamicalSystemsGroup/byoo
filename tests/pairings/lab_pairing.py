@@ -25,7 +25,9 @@ from byoo.coupling import Coupling, Rung
 from byoo.domain import KINDS, Record, load_domain, load_registry, run
 from byoo.process import (
     Action,
+    Attachment,
     Attribute,
+    Attribution,
     Citation,
     Direction,
     Effect,
@@ -34,6 +36,7 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
+from byoo.tiers import WaiverRule
 
 ROOT = Path(__file__).resolve().parents[2]
 SHELF_TTL = ROOT / "tests/domain/data/shelf.ttl"
@@ -147,8 +150,16 @@ def process():
         ),
         status_schemes=(StatusScheme(("book",), STATUSES, STATUSES[0]),),
         # WP6b-1: the waiver appends to X_P only, so it takes the effect of only appending process records
-        # (P-1) and lists no written type (RR-84 asks types of record and status effects only)
-        actions=(*onto.actions, Action("waive", Effect.PROCESS_RECORD)),
+        # (P-1) and lists no written type (RR-84 asks types of record and status effects only); WP6b-A6b:
+        # it carries the waiver's justification, required and landing in X_P, as its rule names it (RR-85)
+        actions=(
+            *onto.actions,
+            Action(
+                "waive",
+                Effect.PROCESS_RECORD,
+                attachments=(Attachment("justification", Attribution.REQUIRED, lands=True),),
+            ),
+        ),
         # who may append a waiver is a permission rule (PC-22): the editor alone, enforced by the base
         permissions=(*onto.permissions, PermissionRule("editor", "waive", allow=True)),
         attributes=ATTRIBUTES,
@@ -191,7 +202,12 @@ def tiers(waivable_rule: bool = True) -> TierDeclaration:
             TierDecl("flag", blocks=False, waivable=True, advisory=False),
             TierDecl("advisory", blocks=False, waivable=False, advisory=True),
         ),
-        waiver_rules=("flag",) if waivable_rule else (),
+        # WP6b-A6b: the rule names its waive action, justification and parameters (PC-29, RR-85)
+        waiver_rules=(
+            (WaiverRule("flag", "waive", "justification", None, "rule", "record"),)
+            if waivable_rule
+            else ()
+        ),
     )
 
 
