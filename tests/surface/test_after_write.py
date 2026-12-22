@@ -30,6 +30,7 @@ from byoo_surface.layer import snapshot as snap
 from byoo_surface.layer.memory import MemoryStore, MemoryView
 from byoo_surface.layer.migrate import Revised, migrate
 from byoo_surface.layer.refusals import NotCurrent
+from byoo_surface.layer.session import OBSERVER_DEPTH
 from byoo_surface.layer.store import View
 from byoo_surface.stores import outside
 from byoo_surface.stores.git import GitStore, GitView
@@ -450,7 +451,14 @@ def test_SN20_an_observer_writing_through_new_sessions_does_not_recurse_without_
     s.observe(writer)
     got = ops.act(s.session(ANA, instance), "pack", "land", params={"name": "c5", "crate": crate()})
     assert isinstance(got, ops.Landed)
-    assert 0 < len(writes) <= 8  # bounded
+    assert len(writes) == OBSERVER_DEPTH  # one write at each depth the hook calls observers
     deepest = [n for w in writes for n in w.not_current if n.observer == "observer-recursion"]
     deepest += [n for n in got.not_current if n.observer == "observer-recursion"]
     assert deepest and all("recursion" in n.reason for n in deepest)
+    # the depth is restored: a fresh landing after the capped one calls the observers as fully again
+    writes.clear()
+    again = ops.act(
+        s.session(ANA, instance), "pack", "land", params={"name": "c6", "crate": crate()}
+    )
+    assert isinstance(again, ops.Landed)
+    assert len(writes) == OBSERVER_DEPTH
