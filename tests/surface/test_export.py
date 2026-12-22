@@ -1038,10 +1038,12 @@ def test_R16_every_write_through_the_watched_store_notifies_and_nothing_unclassi
     for name in sorted(build.VIEW_WRITES):
         if hasattr(view._inner, name):
             assert callable(getattr(view, name))
+    view._inner.write_nobody_classified = lambda *a: None  # the inner view has it ...
+    watched.store.write_nobody_classified = lambda *a: None  # ... and so has the inner store
     with pytest.raises(AttributeError):
-        view.some_write_nobody_classified  # noqa: B018
+        view.write_nobody_classified  # noqa: B018  (... and the wrapper does not forward it)
     with pytest.raises(AttributeError):
-        watched.some_write_nobody_classified  # noqa: B018
+        watched.write_nobody_classified  # noqa: B018
 
 
 # ---- R-16: hostile names in the Markdown --------------------------------------------------------------
