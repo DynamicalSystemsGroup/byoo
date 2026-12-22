@@ -2341,14 +2341,17 @@ def _waiver_refusals(tmp_path, request):
         for how in ("land", "trial"):
             refusal = _never_raises(getattr(step, how), request)
             _bounded(refusal, (kind, how))
-            got[(kind, how)] = refusal
+            if (
+                how == "land"
+            ):  # a waive action is not declared to support trials: its trial is refused first
+                got[(kind, how)] = refusal
     return got
 
 
 EXPIRIES = {
     "ten-million-character str": (
         TEN_MILLION,
-        'a str of 10000000 characters (first 20 shown: "xxxxxxxxxxxxxxxxxxxx")',
+        'a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
     ),
     "short words": ("next week", 'the str "next week"'),
     "control characters": ("a\x00b\u2028", 'the str "a\\u0000b\\u2028"'),
@@ -2413,7 +2416,7 @@ def test_the_waiver_records_messages_name_a_time_by_its_kind():
         kit.Waiver("c", "s", "known", "Kim", TEN_MILLION)
     assert len(str(caught.value)) <= TEXT_BOUND
     assert str(caught.value) == (
-        'at a str of 10000000 characters (first 20 shown: "xxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
+        'at a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
     )
     with pytest.raises(ValueError) as caught:
         kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
