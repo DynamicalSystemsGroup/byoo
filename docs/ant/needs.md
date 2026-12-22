@@ -13,3 +13,17 @@ Each need found while declaring ANT's domain in byoo's domain contract, with how
 | N-7 | The Tier-3 lint judges the ontology's own documentation, not records. | DC-9, check 2 | Not carried: ant-rdf's default run has no `--lint`, so the oracle does not need it. | (ii): a check of a domain ontology's documentation would be a new reason of check 2 |
 | N-8 | An edge type's symmetry has no slot in the loader's edge type, though DC-6 lists "whether it is symmetric". `ant:readsSameProgramAs` and `ant:correspondsTo` are symmetric. | DC-6 | Noted in the alignment; ant-rdf runs no inference, and its shapes list both directions explicitly, so the conformed shapes do too. | (i); a symmetry slot is (ii) |
 | N-9 | A rule stated by a shape that holds more than its kind (a presence beside a cardinality, a value-set field under a reference cardinality). | DC-10 | Each shape is one rule, declared with the kind of its main constraint; the note of the rule and the alignment say what else it holds. | (i) |
+
+## Candidates for an amendment to the base or the contracts (outcome (ii))
+
+For the packages that follow (the registries, the architecture note). None is needed by ANT's entry today; each is what the base or a contract would change to meet the need in the base rather than around it.
+
+| # | What would change | Where |
+|---|---|---|
+| N-1 | Checkers of reference cardinality, edge ends and identity equal across scopes in the base's registry, or DC-10 corrected to say the conform route provides them | `byoo.domain.registry.CHECKERS`; DC-10 |
+| N-2 | A scope value on a record, read by the runner and the step, so that a rule can be judged per scope | DC-7; the record and the step |
+| N-3 | Dimension members declared as the records of a type, beside fixed labels | `DomainDeclaration.dimensions`; DC-7 |
+| N-5 | A reference with several target types | the loader's field (`targetType`) and the declaration's reference; DC-4 |
+| N-6 | A name and a version in the declaration, so that check 2 and a process record can read them there | `DomainDeclaration`; DC-14 |
+| N-7 | An assembly reason judging a domain ontology's own documentation (ant-rdf's Tier-3 lint) | check 2 |
+| N-8 | A symmetry slot on an edge type | the loader's edge type; DC-6 |
