@@ -940,8 +940,10 @@ def test_every_tier_found_for_the_finding_must_have_a_rule_of_the_action():
     assert isinstance(step.land(waive(rule_of("low"), "b2")), Landing)
 
 
-def test_two_rules_at_the_same_tier_on_one_action_are_resolved_by_the_first_declared():
-    """The first declared rule's expiry attachment is the one read (documented in `WaiverRoute`)."""
+def test_two_rules_at_the_same_tier_on_one_action_are_refused_at_assembly_and_the_route_reads_the_first():
+    """WP6b-A6b, the ACE's ruling: assembly refuses a second rule at one tier (RR-85), so no assembled tool
+    reaches this; a route built directly from such a declaration reads the first declared rule's expiry
+    (documented in `WaiverRoute`)."""
     rules = (
         WaiverRule("low", "waive", JUST, "exp-1", RULE_P, RECORD_P),
         WaiverRule("low", "waive", JUST, "exp-2", RULE_P, RECORD_P),
@@ -952,6 +954,15 @@ def test_two_rules_at_the_same_tier_on_one_action_are_resolved_by_the_first_decl
         Attachment("exp-2", Attribution.OPTIONAL, lands=True, person_only=True),
     )
     step, port, _, _ = _two_rule_world(rules, attachments)
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(a, attachments=attachments) if a.name == "waive" else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    decl = TierDeclaration((TierDecl("low", False, True, False),), waiver_rules=rules)
+    assert [r.id for r in check_tiers(decl, onto)] == ["RR-85"]
     bad_first = {JUST: "x", "exp-1": "words", "exp-2": LATER}
     got = step.land(
         Request("waive", "Kim", PERSON, bad_first, {RULE_P: rule_of("low"), RECORD_P: "b1"})

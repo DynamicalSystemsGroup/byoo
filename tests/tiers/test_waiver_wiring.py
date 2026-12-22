@@ -486,3 +486,61 @@ def test_desk_and_step_agree_in_a_world_of_two_rules_on_one_action():
         ("waive", "low"),
         ("pardon", "odd"),
     }
+
+
+# ---- the fix round: a second rule at one tier, the desk's unknown tier and unknown action ------------------
+
+
+def test_a_second_waiver_rule_at_one_tier_is_refused_rr85():
+    """The ACE's ruling: PC-29 declares one waiver rule per waivable tier, so a second rule at the same tier
+    is refused at assembly (an RR-85 reason, naming the tier), on one action or on two."""
+    for second in (full("low"), full("low", "pardon", "why-p")):
+        p = pairing(
+            actions=(waive_action("waive", "why"), waive_action("pardon", "why-p")),
+            rules=(full("low"), second),
+        )
+        got = [r for r in rr85(p) if "second waiver rule" in r.found]
+        assert len(got) == 1, [str(r) for r in check(p).reasons]
+        assert "waiver rule for tier low" in got[0].where and "`low`" in got[0].found
+        assert not check(p).accepted
+
+
+def test_two_rules_at_two_tiers_on_one_action_are_still_accepted():
+    p = pairing(
+        tiers=(GATE, waivable("high"), LOW),
+        actions=(waive_action("waive", "why-high", "why-low"),),
+        rules=(full("high", "waive", "why-high"), full("low", "waive", "why-low")),
+    )
+    assert check(p).accepted, [str(r) for r in check(p).reasons]
+
+
+def test_the_desk_refuses_a_finding_whose_tier_is_no_tier_of_the_pairing_read_through_the_map():
+    """A finding carrying the process side's tier name where the domain's is mapped (`low` read as
+    `soft-ish`) names no tier the desk reads: refused as not waivable, not raised, and nothing appended. The
+    step reads its findings from the judge in the domain's names, and a rule's own tier likewise; the desk
+    gives the same kind for a tier it cannot find as for one that is not waivable."""
+    p = pairing(tier_map={"low": "soft-ish"})
+    ledger = InMemoryLedger()
+    got = assemble(p).waiver_desk(ledger).waive(SENIOR, finding(p, "low"), "w", "Kim", AT)
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    assert got.found and got.where and got.required and "`low`" in got.found
+    assert ledger.records() == ()
+
+
+def test_the_desk_on_an_undeclared_action_gives_the_step_s_answer_not_admissible():
+    """A desk given an action the process does not declare refuses as the step refuses a landing of it:
+    not admissible (PC-14), with the step's own refusal."""
+    p = pairing()
+    tool, step, port = stepped(p)
+    by_desk = tool.waiver_desk(InMemoryLedger(), action="pardon").waive(
+        SENIOR, finding(p, "low"), "w", "Kim", AT
+    )
+    by_step = step.land(waive("low", "pardon"))
+    assert isinstance(by_desk, Refusal) and by_desk.kind is RefusalKind.NOT_ADMISSIBLE, by_desk
+    assert (by_desk.kind, by_desk.found, by_desk.where, by_desk.required) == (
+        by_step.kind,
+        by_step.found,
+        by_step.where,
+        by_step.required,
+    )
+    assert port.process_records() == ()

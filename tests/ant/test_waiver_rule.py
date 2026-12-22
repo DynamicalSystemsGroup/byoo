@@ -249,3 +249,30 @@ def test_without_the_domain_the_region_route_misses_the_cross_reference_break():
     with pytest.raises(ValueError):
         region_judge(domain=domain.DOMAIN)(TrialCopy("", before), TrialCopy("", after))
     assert URIRef(referrer)  # an IRI, named by the base as the state names it
+
+
+# ---- the fix round: the report through the route, the region judge's guard at construction ------------
+
+
+def test_ant_s_report_marks_through_the_pairing_s_route(monkeypatch):
+    """`cases.report` asks the route (`route.marked`), not the filter by itself."""
+    route = cases._route()
+    calls = []
+
+    class Spy:
+        def marked(self, findings, ledger, *, at):
+            calls.append(at)
+            return route.marked(findings, ledger, at=at)
+
+    monkeypatch.setattr(cases, "_route", lambda: Spy())
+    port = cases.case_port("hotel-keys")
+    found = cases.judge()(port.copy(), port.copy()).after
+    assert cases.report(found, InMemoryLedger(), at=AT) == found
+    assert calls == [AT]
+
+
+@pytest.mark.parametrize("given", ["domain", "records_of"])
+def test_a_region_judge_given_one_of_the_domain_and_the_reader_is_refused_at_construction(given):
+    kw = {"domain": domain.DOMAIN} if given == "domain" else {"records_of": domain.records}
+    with pytest.raises(ValueError):
+        region_judge(**kw)
