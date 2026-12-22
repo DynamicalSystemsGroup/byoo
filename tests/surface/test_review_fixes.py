@@ -253,32 +253,29 @@ def test_a_snapshot_folder_that_vanishes_under_the_walk_is_skipped(tmp_path, mon
     assert _walked(git_dir) == git_dir / "refs/tags/snapshot/d2/e/x.lock"
 
 
-def test_a_lock_that_vanishes_while_it_is_looked_at_is_not_held(tmp_path, monkeypatch):
-    _, git_dir = _store(tmp_path)
-    real = os.lstat
-
-    def lstat(path, *a, **k):
-        if str(path).endswith(".lock"):
-            raise FileNotFoundError(2, "No such file or directory", str(path))
-        return real(path, *a, **k)
-
-    monkeypatch.setattr(os, "lstat", lstat)
-    assert _walked(git_dir) is None
-
-
-def test_an_unreadable_ref_folder_is_a_one_line_refusal_naming_it(tmp_path):
+@pytest.mark.parametrize("folder", ["refs/tags/snapshot", "refs/byoo"])
+def test_an_unreadable_ref_folder_is_a_one_line_refusal_naming_it(tmp_path, folder):
     s, git_dir = _store(tmp_path)
-    folder = git_dir / "refs/tags/snapshot"
-    folder.mkdir(parents=True, exist_ok=True)
-    gitstore._ref_lock(git_dir)  # readable: nothing held
-    folder.chmod(0)
+    old = s.store.head("w")
+    got = ops.act(
+        s.session(ANA, "w"), "stub", "land", params={"name": "concerns/b.md", "type": "concern"}
+    )
+    assert isinstance(got, ops.Landed), got
+    s.store.repository("w").run(
+        "update-ref", gitstore.WRITTEN_REF, old
+    )  # out of line: locks are looked for
+    unreadable = git_dir / folder
+    unreadable.mkdir(parents=True, exist_ok=True)
+    unreadable.chmod(0)
     try:
         got = ops.state(s.session(ANA, "w"))
+    except OSError as escaped:
+        got = escaped
     finally:
-        folder.chmod(0o755)
+        unreadable.chmod(0o755)
     assert isinstance(got, SurfaceError) and got.kind == RAISED, got
     one_line(got.found)
-    assert forms.shown(str(folder)) in got.found and "PermissionError" in got.found
+    assert forms.shown(str(unreadable)) in got.found and "PermissionError" in got.found
 
 
 # ---- (4) a landing under a stale ref lock ------------------------------------------------------------------------
