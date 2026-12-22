@@ -208,6 +208,29 @@ def test_R12_a_store_moved_since_the_trial_refuses_the_whole_set_by_the_base():
     assert held(s, instance) == before
 
 
+@pytest.mark.parametrize("whole", [False, True])
+def test_R12_a_refused_set_carries_every_act_landed_since_its_trial(whole):
+    """Two acts land after the set's trial, as two versions or as one whole set at one version: the base's
+    STATE_CHANGED carries both in `since`, in order."""
+    s, instance = started()
+    tried = bulk.trial(s.session(BOT, instance), (UC20[0],))
+    moves = (
+        C("stow", {"record": "c8", "crate": crate(weight=8)}),
+        C("stow", {"record": "c9", "crate": crate(weight=9)}),
+    )
+    if whole:
+        other = bulk.trial(s.session(BO, instance), moves)
+        assert isinstance(bulk.land(s.session(BO, instance), other.handles), bulk.SetLanded)
+    else:
+        for c in moves:
+            land(s, BO, instance, c.action, c.params)
+    got = bulk.land(s.session(BOT, instance), tried.handles)
+    assert isinstance(got, bulk.SetRefused)
+    assert got.refused.refusal.kind is StepRefusalKind.STATE_CHANGED
+    assert [(a.action, a.actor) for a in got.refused.since] == [("stow", "Bo"), ("stow", "Bo")]
+    assert len({a.version for a in got.refused.since}) == (1 if whole else 2)
+
+
 def test_R12_a_store_moved_under_the_set_s_write_is_re_run_and_refused_by_the_base(monkeypatch):
     s, instance = started()
     tried = bulk.trial(s.session(BOT, instance), (UC20[0],))
