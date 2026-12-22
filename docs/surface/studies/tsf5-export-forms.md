@@ -273,6 +273,12 @@ This is a recommendation, not a decision. The ACE decides and records the decisi
 
 Consequence for other units and the mission: none for the mission. **For U10:** W1 as above, with the manifest holding the state version (and the store's version where TS-F2's store has one), the form and a fingerprint per output; one extension point for a further graph; and a test that the PROV-O namespace is not used until a mapping is decided. **For WP6b, through the PM:** TS-F5 will consume its X_P mapping as a function from records at a version to a graph, and asks that the mapping name every node, so the output stays byte-repeatable (TS-3's blank-node finding). **No dependency is added** by this recommendation.
 
+## Open points for the ACE
+
+1. **When must the further form land, relative to WP6b's mapping?** The scope says "a further form is added as TS-F5 decides" (F-11) and default 8 makes it a D-13 candidate if the mapping has not landed. It sets no date by which the mapping must be on `dev` for U10 to take it. This study reads "when U10 starts" as that date.
+2. **GSN has no standard RDF form.** The scope names GSN among the candidate vocabularies. GSN v3 is a graphical notation, SACM's RDF describes the specification only, and OntoGSN is a research formalisation. A GSN rendering also needs claims that no current pairing states.
+3. **P-Plan's licence is CC BY-NC-SA 2.0** (non-commercial). Using its IRIs is not barred, but republishing or extending it in a public product is a licence question for the ACE before X2, or any WP6b mapping that uses P-Plan, is adopted.
+
 ## Checks on this study
 
 | Constraint | Checked by | Result |

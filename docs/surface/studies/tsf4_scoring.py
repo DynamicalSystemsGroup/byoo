@@ -109,11 +109,11 @@ STUDY = tradelib.make_study(
             ),
             (
                 3,
-                "compatible with SCAT's pin (mcp>=1.24,<2) and close to the SDK's FastMCP class, but a different API from SCAT's server",
+                "FastMCP needs mcp>=1.24,<2, inside SCAT's pin of mcp>=1.2,<2, so both resolve together; close to the SDK's FastMCP class, but a different API from SCAT's server",
             ),
             (
                 2,
-                "22 server dependencies beside the SDK (cyclopts, openapi-pydantic, websockets, watchfiles and others)",
+                "21 server dependencies beside the SDK (cyclopts, openapi-pydantic, websockets, watchfiles and others)",
             ),
             (
                 3,
