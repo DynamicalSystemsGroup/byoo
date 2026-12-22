@@ -14,8 +14,8 @@ Branch `WP6-U1` (dev a3384668 + U0 c00380c9). Nothing under `src/byoo`, `package
 
 ## Next
 
-1. koi: when U0's koi is merged into this branch, `CASES` finds it with no change; run `uv run --all-packages pytest tests/ant`. If an AD occurs on koi, `test_the_oracle_is_equal_on_each_case` fails and the difference must be named, not hidden.
-2. The DC-14 rows (`docs/contracts/assembly-checks.md` coverage row stays `deferred`, its reason saying ANT declares NAME/VERSION; traceability Notes only): left undone because the PM's brief confined docs to `docs/ant/`. PM to decide.
+1. koi: done. dev (U0, koi) merged in (e7489a75); the oracle is equal on koi (54 records; 2 tier-2 findings, ANT-TRANSLATION-ANCHORED; no tier-1; no allowed difference occurs). tests/ant: 141 passed.
+2. The DC-14 rows (`docs/contracts/assembly-checks.md` coverage row stays `deferred`, its reason saying ANT declares NAME/VERSION; traceability Notes only): left undone because the PM's brief confined docs to `docs/ant/`. Wait for the PM's word (after U2 merges into dev).
 3. When complete: remove this file in a separate commit.
 
 ## Open needs (docs/ant/needs.md)
