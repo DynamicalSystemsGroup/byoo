@@ -1555,11 +1555,7 @@ def test_D7_the_docs_state_the_settings_and_forms_the_start_refuses():
                 "labels of letters, digits, hyphens and underscores (an internationalised name in its "
                 "IDNA form)"
             ),
-            (
-                "a bind address that does not resolve or is not an address of this machine (naming "
-                "`BYOO_SURFACE_HOST`)"
-            ),
-            "a port already taken or not the service's to take (naming `BYOO_SURFACE_PORT`)",
+            BIND_ONCE,
             "`localhost`, a 127.0.0.0/8 address or `::1`, however it is spelt (`127.1` included)",
             "`name` or `name:port`",
             "`scheme://name[:port]`",
@@ -1711,3 +1707,78 @@ def test_D7_the_docs_name_the_ipv4_mapped_loopback_form():
         assert oidc.url_host(url) == "[::ffff:7f00:1]" and oidc.loopback(oidc.url_host(url)), url
     for path in (README, READINESS):
         assert MAPPED_LOOPBACK in _flat(path.read_text()), path
+
+
+BIND_ONCE = (
+    "the bind address and port are bound once exactly as the HTTP server binds them: a bind address that "
+    "does not resolve, is not an address of this machine, or is one the server's sockets cannot take (an "
+    "IPv4-mapped IPv6 address such as `::ffff:127.0.0.1`) is refused naming `BYOO_SURFACE_HOST`, and a "
+    "port already taken or not the service's to take naming `BYOO_SURFACE_PORT`"
+)
+LOG_DETAIL_SAID = (
+    (
+        "`BYOO_SURFACE_LOG_DETAIL` takes `fixed` (the default) or `full`; any other value is refused at start "
+        "naming the variable."
+    ),
+    (
+        "`full` is refused at start unless the resource is on the local machine (loopback), and is announced "
+        "by a `WARNING:` line at start."
+    ),
+    (
+        "With `fixed` the service's own loggers write fixed messages and every other logger is written as its "
+        "event name and exception class names, never a value a request carried."
+    ),
+)
+
+
+def test_D7_the_docs_state_the_log_detail_setting_as_the_code_has_it():
+    good = filled(hosted_env())
+    assert config.settings([], good).log_detail == "fixed"
+    with pytest.raises(config.SettingsError, match=config.LOG_DETAIL_VARIABLE):
+        config.settings([], {**good, config.LOG_DETAIL_VARIABLE: "verbose"})
+    with pytest.raises(config.SettingsError, match=config.LOG_DETAIL_VARIABLE):
+        config.settings(
+            [], {**good, config.LOG_DETAIL_VARIABLE: "full"}
+        )  # a resource off the machine
+    local = {
+        **good,
+        config.RESOURCE_VARIABLE: "http://127.0.0.1:8000/mcp",
+        config.HOST_VARIABLE: "127.0.0.1",
+        config.LOG_DETAIL_VARIABLE: "full",
+    }
+    warned = [
+        w
+        for w in operator.startup_lines(config.settings([], local), ["h"])
+        if w.startswith("WARNING:")
+    ]
+    assert any(config.LOG_DETAIL_VARIABLE in w for w in warned), warned
+    for name, env in (
+        ("image", image_env()),
+        ("compose", compose_env()),
+        ("hosted", env_file(HOSTED_ENV)),
+    ):
+        assert config.LOG_DETAIL_VARIABLE not in env, (
+            name
+        )  # every definition keeps the default, `fixed`
+    for path in (README, READINESS):
+        text = _flat(path.read_text())
+        for said in LOG_DETAIL_SAID:
+            assert said in text, (path, said)
+
+
+def test_D7_probe_an_ipv4_mapped_bind_address_stops_the_program_naming_the_host(tmp_path):
+    env = {
+        **filled(hosted_env()),
+        config.INSTALLED_VARIABLE: "surface_kit:CRATES",
+        config.BINDINGS_VARIABLE: str(BINDING_FILE),
+        config.INSTANCE_VARIABLE: "crates-1",
+        config.ENTRY_VARIABLE: "crates",
+        config.STORE_VARIABLE: str(tmp_path / "store"),
+        config.HOST_VARIABLE: "::ffff:127.0.0.1",
+        config.PORT_VARIABLE: "0",
+    }
+    done = _start(env)
+    assert done.returncode == 2 and config.HOST_VARIABLE in done.stderr, done.stderr
+    assert done.stderr.count("\n") == 1 and "byoo-surface: instance" not in done.stderr
+    for path in (README, READINESS):
+        assert BIND_ONCE in _flat(path.read_text()), path
