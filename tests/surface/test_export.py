@@ -703,3 +703,25 @@ def test_R16_two_hundred_hostile_ids_and_values_round_trip_exactly(tmp_path):
     assert got - want == set()
     assert want - got == set()
     assert turtle.render(r) == data
+
+
+def test_R16_the_turtle_binds_its_own_prefixes_and_no_other(tmp_path):
+    _, instance, ex = exported("crates", tmp_path)
+    text = (folder(ex, instance) / "product.ttl").read_text()
+    head = [line for line in text.splitlines() if line.startswith("@prefix")]
+    assert head == [
+        "@prefix by: <urn:byoo:surface:> .",
+        "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .",
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .",
+    ]
+    assert not re.search(r"\bns\d+:", text)
+
+
+PINNED_TURTLE = "fd2ce435f052ac4b635dc4357283f58317adbd0140da49ac458554831230c5ae"
+"""The sha256 of the synthetic pairing's Turtle product after one landing, under the locked rdflib. A change
+of rdflib that changes these bytes is TS-F5's revisit trigger for W1: this test names it when it happens."""
+
+
+def test_R16_the_turtle_bytes_are_pinned_under_the_locked_rdflib(tmp_path):
+    got = _run(tmp_path)
+    assert hashlib.sha256(got["product.ttl"]).hexdigest() == PINNED_TURTLE
