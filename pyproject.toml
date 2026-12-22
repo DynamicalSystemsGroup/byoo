@@ -1,6 +1,6 @@
 [project]
 name = "byoo"
-version = "0.0.0"
+version = "0.1.0"
 description = "Abstract base for ontology-governed models."
 requires-python = ">=3.12"
 license = "Apache-2.0"

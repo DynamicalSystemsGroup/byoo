@@ -1,9 +1,20 @@
 [project]
 name = "byoo-surface"
-version = "0.0.0"
+version = "0.1.0"
 description = "The operating surface over byoo's base: one operations layer, derived from a pairing's declarations"
 requires-python = ">=3.12"
-dependencies = ["byoo", "mcp>=1.2,<2", "rdflib>=7.6,<8"]
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = [
+    "byoo>=0.1.0,<0.2",
+    "anyio>=4.5,<5",
+    "httpx>=0.27.1,<1",
+    "mcp>=1.2,<2",
+    "pydantic>=2.11,<3",
+    "rdflib>=7.6,<8",
+    "starlette>=0.27,<2",
+    "uvicorn>=0.31.1,<1",
+]
 
 [project.scripts]
 byoo-surface = "byoo_surface.cli.main:main"
@@ -12,7 +23,7 @@ byoo-surface = "byoo_surface.cli.main:main"
 byoo = { workspace = true }
 
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
