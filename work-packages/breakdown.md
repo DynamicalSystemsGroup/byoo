@@ -40,7 +40,7 @@ tradespace practice).
 
 - **M1:** D-1 and this breakdown. Opened when this file lands.
 - **M2:** WP2 to WP5e: the contracts, the base, the SCAT pairing, the storage record (D-2, D-3, D-4, D-6). WP5f is not in M2 (the chief engineer, 2026-12-20, `MISSION-decisions.md`).
-- **M3** (re-cut by mission amendment 1): WP5f (signatures, plan mode, atomic apply in the base) first, since the agentic and heavy processes both need signatures; WP6 (ANT's two registry entries: its domain and its light process); WP6b (the glossary knowledge complex as a domain, the agentic process, the attribute schema for process ontologies, the two registries and the nine-pairing matrix with its couplings; the registry's physical form by a trade study); WP7 (the architecture note, D-8 closed).
+- **M3** (re-cut by mission amendment 1): WP5f (signatures, plan mode, atomic apply in the base) first, since the agentic and heavy processes both need signatures; WP6 (ANT's two registry entries: its domain and its light process); WP6b (the glossary knowledge complex as a domain, the agentic process, the attribute schema for process ontologies, the two registries and the nine-pairing matrix with its couplings; the registry's physical form by a trade study); then user testing (amendment 2): WP6c (the acceptance criteria) and WP6d (the tests: personas and scenarios), which may run alongside WP6 and WP6b, and WP6e (iterative refinement on the candidate solution until the criteria are met per the tests), after WP6b; WP7 (the architecture note, which takes the findings into account; D-8 closed).
 
 ## What is not decided here
 

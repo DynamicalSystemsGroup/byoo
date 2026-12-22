@@ -37,6 +37,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 - **G4. ANT as a pairing.** Any material-semiotic reading can be done in a tool assembled from a conformed ANT domain ontology and a lighter process ontology of its own, written from ant-rdf's practice (dry run, review, the ethnographer's confirmation, commit; tiered severity; waivers). The ANT ontology may be re-implemented to conform.
 - **G5. The architecture, documented.** The base, the two contracts, the registries and the matrix are described at the level of logic, well enough to add a fourth registry entry (e.g. the corpus) from the documentation.
 - **G6. The registries and the matrix** (amendment 1). Both registries with their entries; each process ontology carries attributes saying when and why it would be used; every process is tried with every domain (nine pairings), and each pairing assembles with no coupling or is refused by assembly with a named reason; coupling rules are codified only where a pairing needs them, live on the pairing, and at least one is codified on a pairing other than SCAT's own.
+- **G7. Tested by its users** (amendment 2). Acceptance criteria stated before the candidate solution exists; personas and scenarios that test them across every registry entry; and user-testing loops on the candidate solution until the criteria are met per the tests, every finding dispositioned.
 
 ## Non-goals
 
@@ -62,6 +63,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 | D-7 | **Architecture note:** base, contracts, registries and the matrix at the level of logic | G5 |
 | D-8 | **Decisions log**, and the work breakdown that follows approval | process |
 | D-9 | **The registries** (amendment 1): the process-ontology and domain-ontology registries with their entries, the attribute schema for process ontologies, the pairing matrix with each outcome, and the codified couplings | G6 |
+| D-10 | **User-testing record** (amendment 2): the acceptance criteria, the personas and scenarios, each pass's findings with their dispositions, and the protocol for real users | G7 |
 
 ## Requirements
 
@@ -80,6 +82,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 | R-11 | Process state is a factor of its own (X = X_D × X_P). With no coupling constraint declared, the factors are checked independently; a declared coupling constraint is checked by the base's generic mechanism. The mission delivers the coupling the registries' pairings need and no more (amendment 1; was: SCAT needs) | A test pairing with no coupling; the SCAT pairing with `requiredFrom` as a coupling constraint |
 | R-12 | Physical choices that are hard to undo (canonical store, conformance engine, serialization, dependencies the base's interfaces lean on) are made by a recorded trade study over stable, available tools, including reuse as is; nothing is built that such a tool already does well enough unless the study says why | Trade-study records (D-6 and others), listed in D-8 |
 | R-13 | Each process ontology states its when-and-why attributes, and assembly refuses one that does not (amendment 1) | A broken instance with the attributes missing |
+| R-14 | Each criterion is tested by at least one scenario; each persona's scenarios run on the candidate solution; each finding has a disposition; the last pass meets every criterion (amendment 2) | D-10 |
 
 ## Definition of good
 
@@ -91,7 +94,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 
 <!-- Stopping criterion: when met, stop and present for review. Concrete and checkable. -->
 
-- R-1 to R-13 met; D-1 to D-9 complete.
+- R-1 to R-14 met; D-1 to D-10 complete.
 
 ## Definition of done
 

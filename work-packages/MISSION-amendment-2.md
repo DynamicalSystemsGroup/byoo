@@ -1,6 +1,6 @@
 # Mission amendment 2: personas, scenarios and user-testing loops
 
-**DRAFT**, by the ACE from the chief engineer's direction of Mon 21 Dec 2026, 19:12 (quoted in `MISSION-decisions.md`). It awaits his approval; nothing here is in force.
+Drafted by the ACE from the chief engineer's direction of Mon 21 Dec 2026, 19:12 (quoted in `MISSION-decisions.md`). **Approved by him on Mon 21 Dec 2026, 19:15, recut into three packages** (quoted in `MISSION-decisions.md`). The sections below are as approved.
 
 ## The change
 
@@ -18,21 +18,25 @@ Once a candidate solution exists, the base is tested by its users, not only by i
   - a candidate for a later package;
   - or, if it changes the problem, an amendment.
   
-  The fixes are made, then the scenarios are run again. **The loop stops** when a full pass finds no blocking issue for any persona, or after three passes, whichever comes first, with every finding dispositioned. The protocol is written so that real people, the chief engineer first, can run the same scenarios.
+  The fixes are made, then the scenarios are run again. **The loop stops when the criteria are met per the tests** (the chief engineer's words), with every finding dispositioned. If three passes do not converge, the ACE brings the criteria and the findings to the chief engineer rather than stopping silently. The protocol is written so that real people, the chief engineer first, can run the same scenarios.
 
 ## What it changes in `MISSION.md`
 
 | Where | Now | Amended |
 |---|---|---|
-| new G7 | none | **Tested by its users.** Personas and scenarios cover every registry entry, and user-testing loops on the candidate solution run until a pass finds no blocking issue (or three passes), with every finding dispositioned |
-| new D-10 | none | **User-testing record**: the personas, the scenarios, each pass's findings and their dispositions, and the protocol for real users |
-| new R-14 | none | Each persona's scenarios are run on the candidate solution; each finding has a disposition; the last pass's blocking findings are none. Checked by the user-testing record |
+| new G7 | none | **Tested by its users.** Stated acceptance criteria; personas and scenarios that cover every registry entry and test those criteria; and user-testing loops on the candidate solution that run until the criteria are met per the tests, with every finding dispositioned |
+| new D-10 | none | **User-testing record**: the acceptance criteria, the personas and scenarios, each pass's findings and their dispositions, and the protocol for real users |
+| new R-14 | none | Each criterion is tested by at least one scenario; each persona's scenarios are run on the candidate solution; each finding has a disposition; the last pass meets every criterion. Checked by the user-testing record |
 | Non-goals | "New interfaces, performance work and releases" | Unchanged. A finding that calls for a new interface becomes a candidate, not built under this amendment |
 | Good enough | as now | Adds: G7's stopping rule is met |
 
-## Plan
+## Plan (as approved: three packages)
 
-A new package, **WP6c (user testing)**, sits after WP6b and before WP7. WP7's architecture note and its cold read then take the findings into account. M3 becomes WP5f (accepted), WP6, WP6b, WP6c, WP7, and the burn-down scope rises from 15 to 16.
+- **WP6c, the acceptance criteria.** What "usable" means for each persona: the success tests, what counts as a blocking finding, and the measures. It needs no candidate solution, so it may run alongside WP6 and WP6b. Criteria written before the candidate exists are not fitted to it.
+- **WP6d, the tests.** The personas and the scenarios, each scenario tied to the criteria it tests, covering every process and every domain at least once, with the protocol for real users. It follows WP6c, and may also run alongside WP6b.
+- **WP6e, iterative refinement.** The loops on the candidate solution, which is the state after WP6b, until the criteria are met per the tests. It follows WP6b and WP6d.
+
+WP7's architecture note and its cold read take the findings into account. M3 becomes WP5f (accepted), WP6, WP6b, WP6c, WP6d, WP6e and WP7. The burn-down scope rises from 15 to 18.
 
 ## Agent's defaults
 
