@@ -249,3 +249,14 @@ def test_rr_55_a_tier_1_constraint_made_waivable_is_refused():
 def test_the_entry_is_unchanged_by_the_broken_copies():
     assert pairing.PAIRING.domain == domain.declaration()
     assert check(pairing.PAIRING).accepted
+
+
+def test_every_type_an_action_writes_is_a_type_of_the_domain():
+    """Check 3 does not compare an action's written types with the domain's (docs/ant/needs.md): the
+    pairing's reader maps the process's names (ant-rdf's class local names) onto the domain's type keys, and
+    every written type has its domain type."""
+    from ant_entry import cases
+
+    declared = {t.key for t in pairing.DOMAIN.types}
+    for t in process.RECORD_TYPES:
+        assert cases.LOCAL[t] in declared, t
