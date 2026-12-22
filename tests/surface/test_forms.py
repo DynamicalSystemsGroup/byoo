@@ -68,11 +68,12 @@ SCENARIO: list[tuple[str, str, dict]] = [
 ]  # fmt: skip
 
 COMMIT = re.compile(r"\b[0-9a-f]{12,40}\b")  # a commit id, whole or abbreviated
-SET_ASIDE = {"at": "<time>", "version": "<version>", "handle": "<handle>"}
+SET_ASIDE = {"at": "<time>"}  # versions and handles are set aside wherever they appear, below
 
 
 def set_aside(outcome, handles: set[str]):
-    """`outcome` with time and identity values set aside: times, versions (commit ids) and trial handles."""
+    """`outcome` with time and identity values set aside: times (by their key), and versions (commit ids,
+    whole or abbreviated) and trial handles in any text, a field's value or a message."""
     if isinstance(outcome, dict):
         return {
             k: (SET_ASIDE[k] if k in SET_ASIDE and v is not None else set_aside(v, handles))

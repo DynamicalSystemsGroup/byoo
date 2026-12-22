@@ -389,7 +389,7 @@ def test_R21_the_disposable_scripts_stay_on_the_local_machine():
 def test_D7_every_deploy_file_is_named_in_the_readme():
     text = README.read_text()
     for path in deploy_files():
-        assert str(path.relative_to(DEPLOY)) in text, path
+        assert f"| `{path.relative_to(DEPLOY)}` |" in text, f"{path}: no row in the README's table"
 
 
 # ---- the disposable environment's operator references, in-process --------------------------------------
