@@ -889,3 +889,24 @@ def test_a_synthetic_hyphenated_term_from_the_extra_file_is_caught_in_a_scratch_
     lines = [x for x in got.stdout.splitlines() if "frob-nicate" in x and "'" in x]
     assert got.returncode != 0 and len(lines) == 2, got.stdout
     assert any("stage.py" in x for x in lines) and any("guard.py" in x for x in lines)
+
+
+@pytest.mark.parametrize("term", ["frob.nicate", "c++", "a(b)", "x[1]", "f?o|o"])
+def test_a_term_with_a_regex_special_character_matches_only_itself(tmp_path, term):
+    """A character of the pattern language in a term is a plain character: the pattern compiles, finds the
+    term as written, and finds nothing the character would stand for as a pattern (`.` for any letter)."""
+    mod = load_script()
+    pattern = mod._word(term)
+    assert pattern.search(f"see {term} here")
+    assert pattern.search(term.upper().lower())
+    for other in ("frobxnicate", "c+", "cc", "a(c)", "x1", "fo", "f?o", "ooo", "oo"):
+        if other != term:
+            assert not pattern.search(other), (term, other)
+    got = scan_text(mod, tmp_path, f"# the {term} turns", {term: "ANT probe"}, frozenset())
+    assert [h.term for h in got] == [term]
+    assert (
+        scan_text(
+            mod, tmp_path, "# the frobxnicate turns", {"frob.nicate": "ANT probe"}, frozenset()
+        )
+        == []
+    )
