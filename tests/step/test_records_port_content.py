@@ -1763,6 +1763,19 @@ def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path)
     _sweep(tmp_path, SEEDS[:FAST_SEEDS])
 
 
+def test_sweep_seed_127_a_bare_nan_lands_and_reads_back_alike(tmp_path):
+    """The gate's one failure under --full: seed 127's value is a bare NaN, which lands and reads back as a NaN;
+    the sweep compared it with `==` (nan != nan). Pinned here so the fast tier runs it."""
+    value = _hostile_value(random.Random(127))
+    assert isinstance(value, float) and math.isnan(value)
+    _sweep_one(tmp_path, value, LIMITS[127 % len(LIMITS)])
+
+
+@pytest.mark.parametrize("value", [float("nan"), [float("nan"), -0.0], {"k": (float("nan"), 0.0)}])
+def test_a_nan_or_a_signed_zero_lands_and_reads_back_alike(tmp_path, value):
+    _sweep_one(tmp_path, value, LIMITS[0])
+
+
 @pytest.mark.skipif(
     os.environ.get("BYOO_FULL") != "1",
     reason="slow (the other 160 seeds): run with scripts/check.sh --full (BYOO_FULL=1)",
