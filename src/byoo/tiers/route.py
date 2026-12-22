@@ -1,4 +1,4 @@
-"""The step route of a waiver (PC-29, MX-6; WP6b-1): a waiver lands as a landing of its rule's action.
+"""The step route of a waiver (PC-29, MX-6): a waiver lands as a landing of its rule's action.
 
 `WaiverRoute` holds what the step needs to judge such a landing and what a reader needs to read the waivers
 back: the waiver rules, the tiers (the process side's, keyed by the domain's names through the name map's tier
@@ -52,6 +52,7 @@ class WaiverRoute:
         tier_map: Mapping[str, str] | None = None,
     ):
         names = dict(tier_map or {})
+        self._names = names
         self.tiers = tiers
         self.rules = tuple(rules)
         self.rule_tiers = dict(rule_tiers)
@@ -66,15 +67,26 @@ class WaiverRoute:
         """The waiver rules whose waive action is `action`."""
         return tuple(r for r in self.rules if r.action == action)
 
-    def _named(
+    def tier_of(self, rule: WaiverRule) -> str:
+        """The tier a rule is for, in the domain's names (through the name map's tier part)."""
+        return self._names.get(rule.tier, rule.tier)
+
+    def _all_named(
         self, rules: Sequence[WaiverRule], params: Mapping[str, Any]
-    ) -> tuple[WaiverRule, str, str] | None:
+    ) -> list[tuple[WaiverRule, str, str]]:
+        out = []
         for r in rules:
             c = params.get(r.constraint) if r.constraint else None
             s = params.get(r.record) if r.record else None
             if _text(c) and _text(s):
-                return r, c, s
-        return None
+                out.append((r, c, s))
+        return out
+
+    def _named(
+        self, rules: Sequence[WaiverRule], params: Mapping[str, Any]
+    ) -> tuple[WaiverRule, str, str] | None:
+        got = self._all_named(rules, params)
+        return got[0] if got else None
 
     def check(
         self,
@@ -106,7 +118,7 @@ class WaiverRoute:
                 required=f"the parameters `{r.constraint}` (the rule) and `{r.record}` (the record)",
                 cause="waiver-names-no-finding",
             )
-        rule, constraint, subject = named
+        _, constraint, subject = named
         where = f"{where}: rule `{constraint}` on `{subject}`"
         found = [f.tier for f in findings if f.id == constraint and f.record == subject]
         if not found:
@@ -124,6 +136,24 @@ class WaiverRoute:
             tier = self.domain_tiers.tier(name)
             if not tier.waivable:
                 return not_waivable(Finding(constraint, subject, name), tier)
+        # the rule the waiver lands under is the one of this action for the tier read (PC-29): a waivable
+        # tier whose rule names another action is not waivable through this one
+        mine = [r for r, c, s in self._all_named(rules, params) if (c, s) == (constraint, subject)]
+        chosen: list[WaiverRule] = []
+        for name in dict.fromkeys(found):
+            match = [r for r in mine if self.tier_of(r) == name]
+            if not match:
+                others = sorted({str(r.action) for r in self.rules if self.tier_of(r) == name})
+                return Refusal(
+                    RefusalKind.NOT_WAIVABLE,
+                    found=f"tier `{name}` of the finding, which no waiver rule of `{action}` is for",
+                    where=f"constraint `{constraint}` on `{subject}`",
+                    required="a landing of the waive action of tier "
+                    + f"`{name}` ({', '.join(f'`{a}`' for a in others) or 'none declared'})",
+                    cause="waiver-other-tier",
+                )
+            chosen.append(match[0])
+        rule = chosen[0]
         if not actor:
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
@@ -170,19 +200,23 @@ class WaiverRoute:
 
         Each trajectory entry owns the next process records, as many as the attachments it lists, in order.
         A landing of a waive action whose parameters name a finding and whose records carry its justification
-        is a waiver: its actor is the person and its landing time the time. Records that do not make a
-        well-formed waiver are not one."""
+        is a waiver: its actor is the person and its landing time the time. Where several rules of the action
+        fit, the rule is the one whose justification landed, and among those the one for the rule's own tier
+        (the tier read at landing is not kept). Records that do not make a well-formed waiver are not one."""
         out = InMemoryLedger()
         held = list(process_records)
         i = 0
         for entry in trajectory:
             mine = held[i : i + len(entry.attachments)]
             i += len(entry.attachments)
-            named = self._named(self.rules_for(entry.action), entry.parameters)
-            if named is None:
-                continue
-            rule, constraint, subject = named
             contents = {r.name: r.content for r in mine if r.action == entry.action}
+            named = self._all_named(self.rules_for(entry.action), entry.parameters)
+            # the rule whose justification landed; among several, the one for the rule's own tier
+            named = [n for n in named if n[0].justification in contents] or named
+            if not named:
+                continue
+            own = [n for n in named if self.tier_of(n[0]) == self.rule_tiers.get(n[1])]
+            rule, constraint, subject = (own or named)[0]
             justification = contents.get(rule.justification) if rule.justification else None
             expiry = contents.get(rule.expiry) if rule.expiry else None
             try:

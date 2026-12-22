@@ -8,7 +8,7 @@ accepted if well formed. Every reason found is reported, not the first. Who may 
 permission rule (RR-24, check 1 of WP5a), not a waiver rule. A waiver rule for a tier the declaration does
 not list is a waiver rule for a tier that is not waivable (RR-27).
 
-A waiver rule (`WaiverRule`, WP6b-1) names its tier, its waive action, that action's justification and
+A waiver rule (`WaiverRule`) names its tier, its waive action, that action's justification and
 optional expiry attachments, and the two parameter names of a landing that name the finding (PC-29). RR-85
 refuses a rule whose action or attachments do not resolve against the process ontology, whose justification
 is not required or does not land, or that omits a parameter name; a rule given as its tier's name alone

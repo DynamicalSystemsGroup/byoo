@@ -1,4 +1,4 @@
-"""Tiers, waivers, the waiver ledger interface and the step route of a waiver (WP5c-U1, WP6b-1; PC-28,
+"""Tiers, waivers, the waiver ledger interface and the step route of a waiver (WP5c-U1; PC-28,
 PC-29, CC-10)."""
 
 from byoo.tiers.ledger import WaiverLedger
