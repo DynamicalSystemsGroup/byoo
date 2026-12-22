@@ -23,7 +23,7 @@ byoo-surface = "byoo_surface.cli.main:main"
 byoo = { workspace = true }
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.sdist]
