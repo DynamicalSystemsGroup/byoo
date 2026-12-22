@@ -20,21 +20,25 @@ value given, of the same kind (SN-19). An ordinary text, one a text field of the
 control character the store refuses), is written as it is, byte for byte as before. Any other content (a
 mapping, a sequence, a number, a truth value, an empty or blank text, a text with such a control character) is
 written as tagged JSON and the record names that field in `typed`: a list is an array, a tuple is
-`{"tuple": [...]}`, a mapping is `{"map": [[key, value], ...]}` with its pairs sorted by the written key (key
-order is not part of a mapping's equality, and the same mapping writes the same bytes), and every text, number,
-truth value and none is JSON's own, written in ASCII. A field is read as tagged JSON only when its record names it
+`{"tuple": [...]}`, a set `{"set": [...]}` and a frozenset `{"frozenset": [...]}` with the elements sorted by
+their written form, bytes `{"bytes": "<base64>"}`, a mapping is `{"map": [[key, value], ...]}` with its pairs
+sorted by the written key (key order is not part of a mapping's equality, and the same mapping writes the same
+bytes), and every text, number, truth value and none is JSON's own, written in ASCII. A field is read as tagged JSON only when its record names it
 in `typed`, a field no record held before; so a text that looks like tagged JSON reads back as that text, and a
-record written before reads back as it did. A content of another kind (a set, bytes, an object) is refused, and
-nothing is written.
+record written before reads back as it did. A content of another kind (an object, a bytearray) or one that holds
+itself is refused with PC-25's `DECLARATION_UNMET` naming the field, and nothing is written.
 """
 
 from __future__ import annotations
 
+import base64
+import binascii
 import copy as _copy
 import json
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from byoo.process import RefusalKind
 from byoo.records import (
     KINDS,
     Field,
@@ -45,9 +49,9 @@ from byoo.records import (
     RecordStore,
     Refused,
     StoreError,
+    takes_text,
 )
 from byoo.records.batch import append_together
-from byoo.records.kinds import _FORBIDDEN_CHARACTERS
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
 
@@ -213,42 +217,51 @@ class RecordsTrialPort(InMemoryTrialPort):
         return out
 
 
-def _ordinary(value: Any) -> bool:
-    """A text the store's text field takes as it is."""
-    return (
-        isinstance(value, str) and bool(value.strip()) and not _FORBIDDEN_CHARACTERS.search(value)
-    )
-
-
 def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
     """The fields that hold `value` in field `name`: itself when it is an ordinary text, else its tagged JSON
     and `typed` naming the field; none for None (an absent content)."""
     if value is None:
         return {}
-    if _ordinary(value):
+    if takes_text(value):
         return {name: value}
-    return {name: _dumps(_tag(value, f"{kind} field `{name}`")), TYPED: name}
+    return {name: _dumps(_tag(value, f"{kind} field `{name}`", ())), TYPED: name}
 
 
 def _dumps(value: Any) -> str:
     return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
 
 
-def _tag(value: Any, where: str) -> Any:
+_TAKEN = (
+    "a content that is a text, a number, a truth value, none, bytes, or a list, tuple, set, frozenset or "
+    "mapping of these (with no cycle)"
+)
+
+
+def _tag(value: Any, where: str, within: tuple[int, ...]) -> Any:
+    """`value` as tagged JSON; `within` holds the ids of the containers it lies in (a cycle is refused)."""
     if value is None or isinstance(value, bool | int | float | str):
         return value
+    if isinstance(value, bytes):
+        return {"bytes": base64.b64encode(value).decode("ascii")}
+    if id(value) in within:
+        raise _refused("a content that holds itself", where)
+    inner = (*within, id(value))
     if isinstance(value, list):
-        return [_tag(v, where) for v in value]
+        return [_tag(v, where, inner) for v in value]
     if isinstance(value, tuple):
-        return {"tuple": [_tag(v, where) for v in value]}
+        return {"tuple": [_tag(v, where, inner) for v in value]}
+    if isinstance(value, set | frozenset):
+        tag = "frozenset" if isinstance(value, frozenset) else "set"
+        return {tag: sorted((_tag(v, where, inner) for v in value), key=_dumps)}
     if isinstance(value, Mapping):
-        pairs = [[_tag(k, where), _tag(v, where)] for k, v in value.items()]
+        pairs = [[_tag(k, where, inner), _tag(v, where, inner)] for k, v in value.items()]
         return {"map": sorted(pairs, key=lambda pair: _dumps(pair[0]))}
-    raise Refused(
-        f"a content of kind {type(value).__name__}",
-        where,
-        "a content that is a text, a number, a truth value, none, a list, a tuple or a mapping of these",
-    )
+    raise _refused(f"a content of kind {type(value).__name__}", where)
+
+
+def _refused(found: str, where: str) -> Refused:
+    """PC-25's `DECLARATION_UNMET` (PC-32: what lands in X_P), in the store's found, where, required form."""
+    return Refused(found, where, _TAKEN, RefusalKind.DECLARATION_UNMET)
 
 
 def _untag(value: Any) -> Any:
@@ -259,7 +272,13 @@ def _untag(value: Any) -> Any:
             return tuple(_untag(v) for v in value["tuple"])
         if value.keys() == {"map"} and isinstance(value["map"], list):
             return {_untag(k): _untag(v) for k, v in value["map"]}
-        raise ValueError(f"an object that is not a tagged tuple or mapping: {sorted(value)}")
+        if value.keys() == {"set"} and isinstance(value["set"], list):
+            return {_untag(v) for v in value["set"]}
+        if value.keys() == {"frozenset"} and isinstance(value["frozenset"], list):
+            return frozenset(_untag(v) for v in value["frozenset"])
+        if value.keys() == {"bytes"} and isinstance(value["bytes"], str):
+            return base64.b64decode(value["bytes"], validate=True)
+        raise ValueError(f"an object that is not a tagged value: {sorted(value)}")
     return value
 
 
@@ -270,7 +289,7 @@ def _read(r: Record, name: str) -> Any:
         return value
     try:
         return _untag(json.loads(value))
-    except (ValueError, TypeError) as err:
+    except (ValueError, TypeError, binascii.Error) as err:
         raise StoreError(f"record {r.id}: field `{name}` is not tagged JSON ({err})") from None
 
 

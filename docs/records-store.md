@@ -454,8 +454,10 @@ was refused, while the step's other port and the contracts accept any content. A
 a structured manifest (a sealed trace among them, the scope's default 8) needs a mapping.
 
 **How the port writes it (unit A7; the port's choice, not a contract).** An ordinary text, one the store's text
-field takes, is written as it is, byte for byte as before. Any other content is written as tagged JSON (a tuple and
-a mapping tagged, a mapping's pairs sorted by the written key, in ASCII), and the record names that field in an
+field takes (`byoo.records.takes_text`, the store's own text rule), is written as it is, byte for byte as before.
+Any other content is written as tagged JSON (a tuple, a set, a frozenset, bytes and a mapping tagged, a set's
+elements and a mapping's pairs sorted by their written form, in ASCII), and the record names that field in an
 optional field `typed` that `SignOff`, `Attached` and `Landed` gain in `STEP_KINDS`; only a field so named is read
 as tagged JSON, so a text that looks like it reads back as text and a store written before reads back unchanged.
-A set, bytes or another object is refused. `tests/step/test_records_port_content.py` holds it.
+Another object, or a content that holds itself, is refused with PC-25's `DECLARATION_UNMET` naming the field, and
+nothing is written. `tests/step/test_records_port_content.py` holds it.

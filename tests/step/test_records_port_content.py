@@ -247,7 +247,7 @@ def test_a_none_content_given_to_the_port_directly_is_refused_as_before(tmp_path
 def test_a_content_no_record_can_hold_is_refused_and_nothing_is_written(tmp_path):
     port = RecordsTrialPort(store_at(tmp_path / "r"), stage="", records={"b1": {"type": "book"}})
     entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
-    for content in ({1, 2}, b"bytes", object(), {"k": {3}}, {frozenset(): 1}):
+    for content in (object(), bytearray(b"x"), {"k": {object()}}, {object(): 1}):
         record = ProcessRecord("note", content, "put", "Kim", "keeper", AT)
         with pytest.raises(Refused):
             port.replace(port.copy(), [record], entry)
