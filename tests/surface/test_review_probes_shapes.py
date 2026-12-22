@@ -60,9 +60,10 @@ def test_R9_a_huge_key_on_the_path_to_a_bad_term_is_shown_bounded(nested):
 
 def test_R9_the_bounded_text_keeps_its_first_3900_characters_and_says_how_many_there_are():
     shown = forms.shown("y" * 5000)
-    assert shown.startswith('"' + "y" * 3900) and "(first 3900 shown, 5000 characters)" in shown
+    assert shown.startswith("`" + "y" * 3900) and "(first 3900 shown, 5000 characters)" in shown
     assert len(shown) <= 4000
-    assert forms.shown("short") == '"short"'
+    assert forms.shown("short") == "`short`"
+    assert forms.shown("a`b") == "`a\\`b`"
     for odd in ("a\nb", "a\x00b", "a\u2028b", "a\x85b", "\x1b[2J", "a\rb", "a\ud800b"):
         one_line(forms.shown(odd))
 
@@ -110,7 +111,7 @@ def _mcp_cases() -> dict:
         "newline-key": {"@value": "x", "a\nb": 1},
         "huge-type": {"@value": "x", "@type": BIG},
         "huge-id": {"@id": BIG},
-        "huge-language": {"@value": "x", "@language": BIG},
+        "huge-language": {"@value": "x", "@language": BIG + " x"},
         "none-value": {"@value": None},
         "bool-value": {"@value": True},
         "list-id": {"@id": ["a"]},
@@ -187,7 +188,7 @@ def test_R9_through_the_mcp_adapter_a_deeply_nested_term_is_refused_or_never_sen
                 assert tree_hash(tmp_path / "svc") == before
                 continue
             if got["outcome"] == "result":
-                assert kind == "list" and depth < 199, (kind, depth)
+                assert kind in ("list", "plain") and depth < 199, (kind, depth)
                 continue
             assert got["kind"] != "surface:raised", got
             one_line(got["found"])
@@ -269,7 +270,7 @@ def _library_cases() -> dict:
     return {
         "huge-type": {"@value": "x", "@type": BIG},
         "huge-id": {"@id": BIG},
-        "huge-lang": {"@value": "x", "@language": BIG},
+        "huge-lang": {"@value": "x", "@language": BIG + " x"},
         "huge-key": {"@value": "x", BIG: 1},
         "huge-extra-keys": {"@value": "x", **{f"k{i}": 1 for i in range(20000)}},
         "none-value": {"@value": None},
@@ -329,16 +330,16 @@ def test_R9_through_the_library_every_malformed_term_is_refused_on_one_line_and_
     assert not isinstance(ops.state(s.session(ANA, "probe")), Exception)
 
 
-def test_R9_a_plain_nested_object_in_an_ant_field_is_refused_by_the_entry_never_raised(tmp_path):
+def test_R9_a_plain_nested_object_in_an_ant_field_lands_as_json_and_reads_back_never_raised(
+    tmp_path,
+):
     s = started(tmp_path / "store")
-    before = tree_hash(tmp_path / "store")
     got = ops.act(
         s.session(BOT, "probe"),
         "create_record",
         "land",
         params=_actant("actant/plain", {"a": [[1]]}),
     )
-    assert not isinstance(got, ops.Landed)
-    assert getattr(got, "kind", None) != "surface:raised", got
-    one_line(found_of(got))
-    assert tree_hash(tmp_path / "store") == before
+    assert isinstance(got, ops.Landed), got
+    held = ops.state(s.session(ANA, "probe")).records[CASE + "actant/plain"]
+    assert held["fields"]["description"] == [{"a": [[1]]}]

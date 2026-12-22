@@ -68,6 +68,7 @@ from typing import Any
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_IN_STATE_SPACE, SNAPSHOT_EXISTS, stop
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
@@ -803,12 +804,24 @@ class GitStore:
                 new[path] = f.read_bytes()
             settings = view.intent.settings if view.intent.settings is not None else base.settings()
             form = self.form_for(settings)
+            # What the form does not write is kept from the state's files as they stand: as found outside
+            # for an admission of them, else as the base holds them.
+            if accept is not None and accept.files is not None:
+                before = dict(accept.files)
+            else:
+                held = base.state_files()
+                before = {
+                    p[len(FORM) + 1 :]: b for p, b in held.items() if p.startswith(FORM + "/")
+                }
             try:
-                written = form.write(copy.records)
+                if getattr(form, "keeps", False):
+                    written = form.write(copy.records, before)
+                else:
+                    written = form.write(copy.records)
             except ValueError as err:  # a state the form cannot hold: refused, nothing written
                 raise stop(
                     NOT_IN_STATE_SPACE,
-                    str(err).split("\n")[0][:400],
+                    forms.bounded(str(err)),
                     f"the form `{getattr(form, 'key', type(form).__name__)}` of instance `{instance}`",
                     "a state the instance's form holds and reads back as written",
                 ) from None

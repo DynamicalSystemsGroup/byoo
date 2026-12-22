@@ -98,7 +98,8 @@ def outsider(s, instance: str, tmp: Path, edit) -> None:
     env = _env(tmp)
     _git(env, "clone", "-q", str(repo), str(work))
     edit(work)
-    _git(env, "add", "-A", cwd=work)
+    if not getattr(edit, "indexed", False):
+        _git(env, "add", "-A", cwd=work)
     _git(env, "commit", "-q", "--allow-empty", "-m", "an edit made outside", cwd=work)
     _git(env, "push", "-q", "origin", "HEAD:" + gitstore.STATE_REF, cwd=work)
 
@@ -109,6 +110,27 @@ def write_file(path: str, data: bytes | str):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(data if isinstance(data, bytes) else data.encode())
 
+    return edit
+
+
+def index_file(path: str, data: str):
+    """An edit that adds a file to the commit through git's index alone, as a program on a file system that
+    keeps case would (this one may not)."""
+
+    def edit(work: Path) -> None:
+        env = _env(work.parent)
+        made = subprocess.run(
+            ["git", "hash-object", "-w", "--stdin"],
+            input=data.encode(),
+            cwd=work,
+            env=env,
+            capture_output=True,
+            check=True,
+        )
+        oid = made.stdout.decode().strip()
+        _git(env, "update-index", "--add", "--cacheinfo", f"100644,{oid},{path}", cwd=work)
+
+    edit.indexed = True
     return edit
 
 

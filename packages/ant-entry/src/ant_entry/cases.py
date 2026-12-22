@@ -94,6 +94,8 @@ def _value(term) -> Any:
 def _term(value: Any):
     if isinstance(value, Mapping) and "@id" in value:
         return URIRef(value["@id"])
+    if isinstance(value, Mapping) and "@value" not in value:
+        return _written(value)
     if isinstance(value, Mapping):
         dt = value.get("@type")
         return Literal(

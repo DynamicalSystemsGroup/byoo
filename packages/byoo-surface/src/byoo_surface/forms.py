@@ -9,9 +9,23 @@ lies) is a function the entry supplies, never something this module imports.
 
 Each codec is faithful: what it writes, the entry's reader reads back equal, of the same kinds (a float to the
 bit, NaN as NaN), and the same records always give the same bytes. Each `write` ends with a guard: it reads the
-files back and refuses, with a `ValueError` of one line naming the record and the cause and before anything is
+files back and refuses, with a `ValueError` of one line naming the record or the file and before anything is
 written, a state that does not read back equal. The guard refuses only what the form cannot represent at all
 (`write`'s list under each codec); everything else is written faithfully.
+
+A codec owns only what it writes. Given the state's files as they stand (`write(records, before)`), it keeps
+everything else in them as found and writes it back unchanged: a file holding a record that did not change is
+written back byte for byte; a file that holds no record (a Markdown file with no front matter, a text file) is
+kept as it is; and in a file it writes anew, the text it did not write (a page's prose, a front-matter line
+whose value did not change, a Turtle statement the entry's reading does not take in) is kept as written. A
+write that would change a value the kept text also states is refused, naming the file. Every file the state
+holds, written or kept, must be one a file system holds as itself beside the others (`paths_problem`): no file
+is a folder of another, no two are one on a file system that ignores case or Unicode normalisation, no part of
+a path is longer than 255 bytes and no path longer than `PATH_BYTES`; else the write is refused naming both.
+
+Reading is bounded: a file larger than `FILE_BYTES`, one a reader cannot read, or a record nesting deeper than
+`READ_DEPTH` (or, on a page, expanding past `NODES` values through YAML aliases) is refused with one line naming
+the file, never a raise of another kind.
 
 - `markdown-front-matter` (`MarkdownFrontMatter`, `text/markdown`): one Markdown file per record at the record's
   own name (a relative path ending `.md`). The record's fields are the front matter, one `key: value` line
@@ -22,12 +36,14 @@ written, a state that does not read back equal. The guard refuses only what the 
   as a plain key written as an explicit key (`? key`). One field the entry names (`listed`) is written in
   the body instead, under the heading the entry names (`heading`), one `- [[member]]` line per member, when
   its value is a list of texts each of which such a line gives back (printable, trimmed, with none of
-  `[ ] | # ^ . / \\` or a backquote); any other value of it stays in the front matter. The entry supplies the
-  reader (`read`, the files to records) and may supply `check` (a record's name and data; `ValueError` for
-  one its reader would not read as one of its files). The guard refuses: a name that is not a relative path
-  to a `.md` file or has a part beginning with a dot (a YAML-and-Markdown file there is not read back); what
-  `check` refuses; a tuple, a frozenset or a mapping key of either (YAML's safe kinds have no tuple and no
-  frozen set: they would read back as a list and a set).
+  `[ ] | # ^ . / \\` or a backquote); any other value of it stays in the front matter. A page's own text
+  outside those lines is kept; when the kept text names members too, the members written under the heading
+  are those it does not. The entry supplies the reader (`read`, the files to records; a file it reads as no
+  record is kept) and may supply `check` (a record's name and data; `ValueError` for one its reader would not
+  read as one of its files). The guard refuses: a name that is not a relative path to a `.md` file or has a
+  part beginning with a dot (a YAML-and-Markdown file there is not read back); what `check` refuses; a tuple,
+  a frozenset or a mapping key of either (YAML's safe kinds have no tuple and no frozen set: they would read
+  back as a list and a set).
 - `rdf-turtle` (`RdfTurtle`, `text/turtle`): Turtle files. The entry supplies `graph` (records to an rdflib
   graph), `places` (a record's name and data to the relative paths of the files that hold it) and `read`
   (each file's path and parsed graph to the records). Where the entry's reading of its graph does not give a
@@ -37,7 +53,11 @@ written, a state that does not read back equal. The guard refuses only what the 
   triple: the record's exact copy, `<record> <EXACT> "{...}"^^rdf:JSON`, with a digest of what the entry read
   when it was written. On reading, the copy stands for the record only while the entry still reads the same
   from the other triples; once the Turtle was changed outside the surface, the entry's reading wins. A record
-  the entry's reader gives back exactly gets no copy, so an entry's worked records are plain Turtle. The guard
+  the entry's reader gives back exactly gets no copy, so an entry's worked records are plain Turtle. A file
+  is read with no base: a relative IRI (one the file's own `@base` does not make absolute) would be read
+  against the service's working folder, so the file is refused, naming it; so is a copy that is not one. A
+  statement the entry's reading does not take in is kept after the line `# kept as found`, as written (a
+  statement that mixes such triples with the codec's own keeps those triples, one per line). The guard
   refuses: a record name that is not an IRI (the subject of its triples); a value object that is no RDF term
   (`terms_problem`); a kind JSON has no form for (a tuple, a set, a frozenset, bytes, a mapping key that is
   not a text: they would read back as something else).
@@ -51,7 +71,9 @@ text.
 
 A request's RDF terms are checked by `terms_problem` before the step runs: a mapping with a key beginning `@` is
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
-`{"@value": text, "@type": IRI}` or `{"@id": IRI}`.
+`{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
+value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
+character outside the printable set escaped, so a refusal is one line.
 """
 
 from __future__ import annotations
@@ -61,6 +83,7 @@ import hashlib
 import json
 import math
 import re
+import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -75,34 +98,124 @@ FENCE = "---"
 EXACT = "urn:x-byoo-surface:exact"
 """The predicate of a record's exact copy in a Turtle file."""
 RDF_JSON = "http://www.w3.org/1999/02/22-rdf-syntax-ns#JSON"
+KEPT = "# kept as found"
+"""The line after which a Turtle file holds what it keeps as found."""
 
-SHOWN = 80
-"""The most characters of a value a refusal shows."""
+SHOWN = 3900
+"""The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
+READ_DEPTH = 250
+"""How deeply a record read from a file may nest."""
+NODES = 100_000
+"""The most values one page's record may hold once its YAML aliases are expanded."""
+FILE_BYTES = 16 * 1024 * 1024
+"""The largest file a codec reads."""
+PART_BYTES = 255
+"""The longest part of a path a file system holds."""
+PATH_BYTES = 800
+"""The longest path of a state file under the state's folder (a local copy's folder comes before it)."""
 
 _IRI = re.compile(r"[A-Za-z][A-Za-z0-9+.\-]*:[^\x00-\x20<>\"{}|^`\\\x7f-\x9f]*")
-_TAG = re.compile(r"[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*")
+_TAG = re.compile(r"[A-Za-z]+(?:-[A-Za-z0-9]+)*")
+"""A language tag as Turtle takes one."""
 _MEMBER_BAD = re.compile(r"[\[\]|#^./\\`]")
+_MEMBER_LINE = re.compile(rb"- \[\[(.+)\]\]")
 _LONG_KEY = 1000
 """A YAML reader takes a plain key of at most 1024 characters; a longer one is written as an explicit key."""
+_NO_BASE = "http://x-byoo-surface-relative.invalid/"
+"""The base a Turtle file is read against: an IRI that comes out under it was relative."""
+_READ_ERRORS = (
+    ValueError,
+    TypeError,
+    RuntimeError,
+    LookupError,
+    AttributeError,
+    ArithmeticError,
+    SyntaxError,
+    OSError,
+    AssertionError,
+)
+"""What an entry's reader or a parser may raise on a file it cannot read."""
+_ESCAPES_SHOWN = {"\n": "\\n", "\r": "\\r", "\t": "\\t"}
+
+
+# ---- texts as a refusal shows them -------------------------------------------------------------------------
+
+
+def _escaped(c: str, quoted: bool) -> str:
+    if quoted and c in "`\\":
+        return "\\" + c
+    if c.isprintable():
+        return c
+    if c in _ESCAPES_SHOWN:
+        return _ESCAPES_SHOWN[c]
+    o = ord(c)
+    if o < 0x100:
+        return f"\\x{o:02x}"
+    if o < 0x10000:
+        return f"\\u{o:04x}"
+    return f"\\U{o:08x}"
+
+
+def _bounded(text: str, quoted: bool) -> str:
+    out, length, taken = [], 0, 0
+    for c in text[:SHOWN]:
+        piece = _escaped(c, quoted)
+        if length + len(piece) > SHOWN:
+            break
+        out.append(piece)
+        length += len(piece)
+        taken += 1
+    body = "".join(out)
+    if taken < len(text):
+        body += f"... (first {taken} shown, {len(text)} characters)"
+    return body
+
+
+def bounded(text: str) -> str:
+    """`text` as one printable line of at most 4000 characters: each character outside the printable set
+    escaped, and past the first `SHOWN` characters only how many there are."""
+    return _bounded(str.__str__(text), quoted=False)
 
 
 def shown(value: Any) -> str:
-    """`value` as a refusal shows it: a text whole up to `SHOWN` characters, else its first characters and its
-    length; any other value by its kind."""
+    """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
+    and a backslash escaped too); any other value by its kind."""
     if isinstance(value, str):
-        text = str.__str__(value)
-        if len(text) > SHOWN:
-            text = f"{text[:SHOWN]}... ({len(text)} characters)"
-        return json.dumps(text, ensure_ascii=True)
+        return "`" + _bounded(str.__str__(value), quoted=True) + "`"
     return type(value).__name__
 
 
+def _key_text(key: Any) -> str:
+    return str.__str__(key) if isinstance(key, str) else repr(key)
+
+
+# ---- plain data ---------------------------------------------------------------------------------------------
+
+
+class _TooLarge(Exception):
+    pass
+
+
 def plain(value: Any) -> Any:
-    """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars."""
+    """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
+    nesting deeper than `READ_DEPTH` raises `ValueError`."""
+    try:
+        return _plain(value, [None], 0)
+    except _TooLarge as big:
+        raise ValueError(str(big)) from None
+
+
+def _plain(value: Any, left: list, depth: int) -> Any:
     from rdflib.term import BNode, Literal, URIRef
 
+    if depth > READ_DEPTH:
+        raise _TooLarge(f"a value nested more than {READ_DEPTH} levels")
+    if left[0] is not None:
+        left[0] -= 1
+        if left[0] < 0:
+            raise _TooLarge(f"more than {NODES} values once its YAML aliases are expanded")
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -115,9 +228,9 @@ def plain(value: Any) -> Any:
             return {"@value": text, "@type": str.__str__(value.datatype)}
         return text
     if isinstance(value, Mapping):
-        return {_key(k): plain(v) for k, v in value.items()}
+        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
     if isinstance(value, list | tuple):
-        return [plain(v) for v in value]
+        return [_plain(v, left, depth + 1) for v in value]
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, str):
@@ -158,16 +271,21 @@ def term_problem(value: Mapping[str, Any]) -> str | None:
         return None
     if "@id" in value:
         if set(keys) != {"@id"}:
-            others = ", ".join(sorted(f"`{k}`" for k in keys if k != "@id"))
-            return f"an `@id` object with other keys ({others})"
+            others = ", ".join(sorted(_key_text(k) for k in keys if k != "@id"))
+            return f"an `@id` object with other keys ({shown(others)})"
         if not is_iri(value["@id"]):
             return f"`@id` {shown(value['@id'])} is not an IRI"
         return None
     if "@value" not in value:
-        return f"a value object with no `@value` (keys {', '.join(f'`{k}`' for k in keys)})"
+        return (
+            f"a value object with no `@value` (keys {shown(', '.join(_key_text(k) for k in keys))})"
+        )
     extra = [k for k in keys if k not in ("@value", "@language", "@type")]
     if extra:
-        return f"a value object with a key besides `@value`, `@language` and `@type`: `{extra[0]}`"
+        return (
+            "a value object with a key besides `@value`, `@language` and `@type`: "
+            f"{shown(_key_text(extra[0]))}"
+        )
     if "@language" in value and "@type" in value:
         return "a value object with both `@language` and `@type`"
     if type(value["@value"]) is not str:
@@ -181,9 +299,13 @@ def term_problem(value: Mapping[str, Any]) -> str | None:
     return None
 
 
+def _segment(key: Any) -> str:
+    return _key_text(key)[:SHOWN]
+
+
 def terms_problem(value: Any) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
-    is, or None."""
+    is, as one bounded line (`bounded`), or None."""
     stack: list[tuple[Any, str, int]] = [(value, "", 0)]
     while stack:
         item, at, depth = stack.pop()
@@ -192,8 +314,8 @@ def terms_problem(value: Any) -> str | None:
         if isinstance(item, Mapping):
             problem = term_problem(item)
             if problem is not None:
-                return f"{at or 'the value'}: {problem}"
-            children = [(v, f"{at}.{k}" if at else str(k)) for k, v in item.items()]
+                return bounded(f"{problem}, at {at}" if at else problem)
+            children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
         elif isinstance(item, list | tuple):
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
         else:
@@ -202,7 +324,7 @@ def terms_problem(value: Any) -> str | None:
     return None
 
 
-# ---- equality and the guard ----------------------------------------------------------------------------
+# ---- equality, the guard and the paths of a state's files -------------------------------------------------
 
 
 def same(a: Any, b: Any) -> bool:
@@ -238,21 +360,18 @@ def _guard(
     """`files` when they read back equal to `records`; else the one-line `ValueError` naming the record."""
     try:
         got = read(files)
-    except Exception as exc:  # noqa: BLE001 (a file the reader cannot read: named below)
+    except ValueError as exc:
+        first = next(iter(records), "")
         raise ValueError(
-            f"record `{_first(records)}`: the files written do not read back ({type(exc).__name__})"
+            bounded(f"record {shown(first)}: the files written do not read back: {exc}")
         ) from None
     for name, rec in records.items():
         if name not in got or not same(got[name], rec):
-            raise ValueError(f"record `{name}`: the form does not read it back as written")
+            raise ValueError(f"record {shown(name)}: the form does not read it back as written")
     extra = sorted(set(got) - set(records))
     if extra:
-        raise ValueError(f"record `{extra[0]}`: the form reads back a record not written")
+        raise ValueError(f"record {shown(extra[0])}: the form reads back a record not written")
     return files
-
-
-def _first(records: Mapping[str, Any]) -> str:
-    return next(iter(records), "")
 
 
 def _path_ok(name: Any, suffix: str) -> bool:
@@ -266,6 +385,56 @@ def _path_ok(name: Any, suffix: str) -> bool:
         and "\\" not in name
         and not any(ord(c) < 0x20 for c in name)
     )
+
+
+def _fold(path: str) -> str:
+    return unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", path).casefold())
+
+
+def paths_problem(owners: Mapping[str, str]) -> str | None:
+    """Why the files at these paths (each with what holds it, as a refusal names it) cannot all be held by a
+    file system as themselves, or None: a part longer than `PART_BYTES` or a path longer than `PATH_BYTES`
+    bytes; a file that would be a folder of another; two files or folders that would be one on a file system
+    that ignores case or Unicode normalisation."""
+    seen: dict[str, tuple[str, str, bool]] = {}
+    for path in sorted(owners):
+        owner = owners[path]
+        size = len(path.encode("utf-8", "surrogatepass"))
+        if size > PATH_BYTES:
+            return (
+                f"{owner}: its file {shown(path)} has a path of {size} bytes, longer than the "
+                f"{PATH_BYTES} a file system safely holds"
+            )
+        parts = path.split("/")
+        if any(len(p.encode("utf-8", "surrogatepass")) > PART_BYTES for p in parts):
+            return (
+                f"{owner}: its file {shown(path)} has a part longer than {PART_BYTES} bytes, which "
+                "no common file system holds"
+            )
+        for i in range(1, len(parts) + 1):
+            prefix, is_file = "/".join(parts[:i]), i == len(parts)
+            held = seen.setdefault(_fold(prefix), (prefix, owner, is_file))
+            if held == (prefix, owner, is_file) or (
+                held[0] == prefix and not held[2] and not is_file
+            ):
+                continue
+            if held[0] == prefix:
+                return (
+                    f"{held[1]} and {owner}: the file {shown(prefix)} of one would be a folder of "
+                    "the other"
+                )
+            return (
+                f"{held[1]} and {owner}: {shown(held[0])} and {shown(prefix)} would be one file or "
+                "folder on a file system that ignores case or Unicode normalisation"
+            )
+    return None
+
+
+def _read_bounded(path: str, blob: bytes) -> None:
+    if len(blob) > FILE_BYTES:
+        raise ValueError(
+            f"file {shown(path)}: more than {FILE_BYTES} bytes, more than the form reads"
+        )
 
 
 # ---- markdown with front matter ---------------------------------------------------------------------------
@@ -366,11 +535,68 @@ def _member_ok(member: Any) -> bool:
     )
 
 
+def _front_key(line: str) -> str | None:
+    """The key a top-level front-matter line begins with, as far as its text tells, or None."""
+    if line.startswith('"'):
+        try:
+            key, end = json.JSONDecoder().raw_decode(line)
+        except ValueError:
+            return None
+        return key if isinstance(key, str) and line[end:].lstrip().startswith(":") else None
+    if line.startswith("'"):
+        end, out = 1, []
+        while end < len(line):
+            if line[end] == "'":
+                if line[end + 1 : end + 2] == "'":
+                    out.append("'")
+                    end += 2
+                    continue
+                rest = line[end + 1 :].lstrip()
+                return "".join(out) if rest.startswith(":") else None
+            out.append(line[end])
+            end += 1
+        return None
+    if line.startswith(("? ", "{", "[", "&", "*", "!", "|", ">")):
+        return None
+    cut = line.find(": ")
+    if cut < 0 and line.rstrip().endswith(":"):
+        cut = len(line.rstrip()) - 1
+    return line[:cut].strip() or None if cut > 0 else None
+
+
+@dataclass
+class _Page:
+    """A page's file cut into its parts: what comes before the front matter, the fence lines, the front
+    matter's lines and the body's lines (as bytes, line ends as found)."""
+
+    lead: bytes
+    opening: bytes
+    front: list[bytes]
+    closing: bytes
+    body: list[bytes]
+
+    def joined(self, front: bytes, body: list[bytes]) -> bytes:
+        return self.lead + self.opening + b"\n" + front + self.closing + b"\n" + b"\n".join(body)
+
+    @classmethod
+    def cut(cls, blob: bytes) -> _Page | None:
+        lead = b"\xef\xbb\xbf" if blob.startswith(b"\xef\xbb\xbf") else b""
+        lines = blob[len(lead) :].split(b"\n")
+        if len(lines) < 2 or lines[0].rstrip(b"\r") != FENCE.encode():
+            return None
+        for i in range(1, len(lines)):
+            if lines[i].rstrip(b"\r") in (b"---", b"..."):
+                return cls(lead, lines[0], lines[1:i], lines[i], lines[i + 1 :])
+        return None
+
+
 class MarkdownFrontMatter:
     """Markdown with YAML front matter, one file per record (see the module note)."""
 
     key = MARKDOWN
     media_type = "text/markdown"
+    keeps = True
+    """`write` takes the state's files as they stand and keeps what it does not write."""
 
     def __init__(
         self,
@@ -390,39 +616,237 @@ class MarkdownFrontMatter:
             return members
         return None
 
-    def _file(self, name: Any, rec: Any) -> bytes:
-        if not _path_ok(name, ".md"):
-            raise ValueError(
-                f"record `{name}`: its name is not a relative path to a `.md` file with no part "
-                "beginning with a dot"
-            )
-        if type(rec) is not dict:
-            raise ValueError(f"record `{name}`: a {type(rec).__name__}, not a mapping of fields")
-        if self.check is not None:
-            self.check(name, rec)
-        members = self._body(rec)
-        lines = [FENCE]
+    def _front_lines(self, rec: Mapping[str, Any], members: list[str] | None) -> list[str]:
+        lines = []
         try:
             for k, v in rec.items():
                 if members is not None and k == self.listed:
                     continue
                 lines.append(_block_pair(k, v))
         except _NotHeld as missing:
-            raise ValueError(f"record `{name}`: {missing.found}") from None
-        lines.append(FENCE)
+            raise ValueError(missing.found) from None
+        return lines
+
+    def _file(self, name: Any, rec: Any) -> bytes:
+        if not _path_ok(name, ".md"):
+            raise ValueError(
+                f"record {shown(name)}: its name is not a relative path to a `.md` file with no part "
+                "beginning with a dot"
+            )
+        if type(rec) is not dict:
+            raise ValueError(
+                f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
+            )
+        if self.check is not None:
+            try:
+                self.check(name, rec)
+            except ValueError as refused:
+                raise ValueError(bounded(str(refused))) from None
+        members = self._body(rec)
+        try:
+            lines = [FENCE, *self._front_lines(rec, members), FENCE]
+        except ValueError as missing:
+            raise ValueError(f"record {shown(name)}: {missing}") from None
         text = "\n".join(lines) + "\n"
         if members is not None:
             text += f"\n{self.heading}\n\n" + "".join(f"- [[{m}]]\n" for m in members)
         return text.encode("utf-8")
 
-    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]:
-        files = {name: self._file(name, rec) for name, rec in records.items()}
+    def _one(self, name: str, blob: bytes) -> dict[str, Any] | None:
+        """The record one file holds, read alone; None when it holds none or is not read."""
+        try:
+            return self.read({name: blob}).get(name)
+        except ValueError:
+            return None
+
+    def _section(self, body: list[bytes]) -> tuple[int, int] | None:
+        """Where the lines the codec writes under its heading lie in a body: the heading's line and the last
+        member line (the heading's own when it has none)."""
+        heading = (self.heading or "").encode("utf-8")
+        for i, line in enumerate(body):
+            if self.heading is not None and line.rstrip(b"\r") == heading:
+                last, j = i, i + 1
+                while j < len(body):
+                    text = body[j].rstrip(b"\r")
+                    if text == b"":
+                        j += 1
+                        continue
+                    m = _MEMBER_LINE.fullmatch(text)
+                    if m is None or not _member_ok(m.group(1).decode("utf-8", "replace")):
+                        break
+                    last = j
+                    j += 1
+                return i, last
+        return None
+
+    def _members_with(self, name: str, page: _Page, lines: list[bytes]) -> list[Any] | None:
+        """The members the entry's reader reads from the page with `lines` for its body (None when none)."""
+        got = self._one(name, page.joined(b"".join(f + b"\n" for f in page.front), lines))
+        return None if got is None else got.get(self.listed)
+
+    def _kept_body(self, name: str, rec: Mapping[str, Any], page: _Page) -> list[bytes] | None:
+        """A page's body with its own text kept and the codec's lines under the heading written for `rec`;
+        None when the members its own text names do not fit `rec`'s."""
+        members = self._body(rec)
+        where = self._section(page.body)
+        if where is None:
+            before, old, after = page.body, [], []
+        else:
+            before, old = page.body[: where[0]], page.body[where[0] : where[1] + 1]
+            after = page.body[where[1] + 1 :]
+            if not any(line.strip() for line in after):
+                after = [b""]
+        if members is None:
+            return before + after
+        heading = (self.heading or "").encode("utf-8")
+        head = self._members_with(name, page, [*before, heading])
+        tail = self._members_with(name, page, [heading, *after])
+        if head is None or tail is None or len(members) < len(head) + len(tail):
+            return None
+        if members[: len(head)] != head or members[len(members) - len(tail) :] != tail:
+            return None
+        middle = members[len(head) : len(members) - len(tail)]
+        listed = [
+            _MEMBER_LINE.fullmatch(x.rstrip(b"\r")).group(1).decode()
+            for x in old[1:]
+            if x.rstrip(b"\r")
+        ]
+        mine = (
+            old
+            if old and listed == middle
+            else [heading, b"", *(f"- [[{m}]]".encode() for m in middle)]
+        )
+        if where is None:
+            pad = [b""] if before and before[-1] != b"" else []
+            return [*before, *pad, *mine, b""]
+        return [*before, *mine, *after]
+
+    def _kept_front(
+        self, rec: Mapping[str, Any], old: Mapping[str, Any], page: _Page
+    ) -> bytes | None:
+        """The front matter for `rec` with each line of the old one whose value did not change kept as written;
+        None when a line's key cannot be told from its text."""
+        try:
+            texts = [line.decode("utf-8") for line in page.front]
+        except UnicodeDecodeError:
+            return None
+        members = self._body(rec)
+        wanted = {k: v for k, v in rec.items() if not (members is not None and k == self.listed)}
+        items: list[tuple[str | None, list[str]]] = []
+        for text in texts:
+            if text[:1] in (" ", "\t", "-") and items and items[-1][0] is not None:
+                items[-1][1].append(text)
+            elif text.strip() == "" or text.lstrip().startswith("#"):
+                items.append((None, [text]))
+            else:
+                key = _front_key(text)
+                if key is None:
+                    return None
+                items.append((key, [text]))
+        out, used = [], set()
+        try:
+            for key, lines in items:
+                if key is None:
+                    out.extend(lines)
+                elif key in wanted and key not in used:
+                    used.add(key)
+                    keep = key in old and same(old[key], wanted[key])
+                    out.extend(lines if keep else [_block_pair(key, wanted[key])])
+            for k, v in wanted.items():
+                if not (isinstance(k, str) and k in used):
+                    out.append(_block_pair(k, v))
+        except _NotHeld:
+            return None
+        return "".join(line + "\n" for line in out).encode("utf-8")
+
+    def _kept(self, name: str, rec: Mapping[str, Any], old: bytes, fresh: bytes) -> bytes:
+        """The file of a changed record whose file holds text of its own: that text kept, the rest written."""
+        was = self._one(name, old)
+        if was is not None and same(was, rec):
+            return old
+        page = _Page.cut(old)
+        if page is None or was is None:
+            return fresh
+        body = self._kept_body(name, rec, page)
+        if body is None:
+            raise ValueError(
+                f"file {shown(name)}: the write changes what the file's own text kept as found also states"
+            )
+        fronts = [
+            self._kept_front(rec, was, page),
+            "".join(line + "\n" for line in self._front_lines(rec, self._body(rec))).encode(
+                "utf-8"
+            ),
+        ]
+        for front in fronts:
+            if front is None:
+                continue
+            blob = page.joined(front, body)
+            got = self._one(name, blob)
+            if got is not None and same(got, rec):
+                return blob
+        raise ValueError(
+            f"file {shown(name)}: the write changes what the file's own text kept as found also states"
+        )
+
+    def write(
+        self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
+    ) -> dict[str, bytes]:
+        before = dict(before or {})
+        files = {}
+        for name, rec in records.items():
+            fresh = self._file(name, rec)
+            old = before.get(name)
+            files[name] = (
+                fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
+            )
+        owners = {name: f"record {shown(name)}" for name in files}
+        for path in sorted(set(before) - set(records)):
+            if self._one_or_raise(path, before[path]) is None:
+                files[path] = before[path]
+                owners[path] = f"the file kept as found {shown(path)}"
+        problem = paths_problem(owners)
+        if problem is not None:
+            raise ValueError(problem)
         return _guard(records, files, self.read)
+
+    def _one_or_raise(self, path: str, blob: bytes) -> dict[str, Any] | None:
+        try:
+            return self.read({path: blob}).get(path)
+        except ValueError:
+            return None
 
     def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
         if not files:
             return {}
-        return plain(dict(self.reader(files)))
+        for path, blob in files.items():
+            _read_bounded(path, blob)
+        try:
+            got = dict(self.reader(files))
+        except _READ_ERRORS as exc:
+            raise ValueError(_unread(files, exc, self.reader)) from None
+        out = {}
+        for name, rec in got.items():
+            try:
+                out[_key(name)] = _plain(rec, [NODES], 0)
+            except _TooLarge as big:
+                raise ValueError(f"file {shown(name)}: {big}") from None
+        return out
+
+
+def _unread(files: Mapping[str, Any], exc: Exception, reader: Callable) -> str:
+    """The one line refusing files a reader raised on, naming the first file it raises on read alone."""
+    culprit = next(iter(files), "")
+    if len(files) > 1:
+        for path in sorted(files):
+            try:
+                reader({path: files[path]})
+            except _READ_ERRORS:
+                culprit = path
+                break
+    return bounded(
+        f"file {shown(culprit)}: the form does not read it ({type(exc).__name__}: {exc})"
+    )
 
 
 # ---- RDF Turtle -------------------------------------------------------------------------------------------
@@ -441,10 +865,14 @@ def _json_problem(value: Any) -> str | None:
         elif kind is dict:
             for k, v in item.items():
                 if type(k) is not str:
-                    return f"{at or 'the record'}: a mapping key that is a {type(k).__name__}, not a text"
-                stack.append((v, f"{at}.{k}" if at else k))
+                    return bounded(
+                        f"a mapping key that is a {type(k).__name__}, not a text, at {at}"
+                    )
+                stack.append((v, f"{at}.{_segment(k)}" if at else _segment(k)))
         else:
-            return f"{at or 'the record'}: a {kind.__name__}, which JSON has no form for"
+            return bounded(
+                f"a {kind.__name__}, which JSON has no form for, at {at or 'the record'}"
+            )
     return None
 
 
@@ -453,11 +881,83 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()[:32]
 
 
+def _pieces(text: str) -> list[str]:
+    """A Turtle text cut into its pieces: each statement or directive, each with the comments before it."""
+    out, i, start, depth, n = [], 0, 0, 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == "#":
+            end = text.find("\n", i)
+            i = n if end < 0 else end
+            continue
+        if c == "<":
+            end = text.find(">", i)
+            i = n if end < 0 else end + 1
+            continue
+        if c in "\"'":
+            quote = c * 3 if text.startswith(c * 3, i) else c
+            j = i + len(quote)
+            while j < n and not text.startswith(quote, j):
+                j += 2 if text[j] == "\\" else 1
+            i = j + len(quote)
+            continue
+        if c in "[(":
+            depth += 1
+        elif c in "])":
+            depth -= 1
+        elif c == "." and depth == 0 and (i + 1 >= n or text[i + 1] in " \t\r\n#"):
+            out.append(text[start : i + 1])
+            start = i + 1
+        i += 1
+    if text[start:].strip():
+        out.append(text[start:])
+    cut = []
+    for piece in out:
+        body = "\n".join(
+            line for line in piece.strip().split("\n") if not line.lstrip().startswith("#")
+        ).lstrip()
+        word = body.split(None, 1)[0].upper() if body.split() else ""
+        if word in ("PREFIX", "BASE") and ">" in body:
+            at = piece.index(">", piece.upper().index(word)) + 1
+            cut += [piece[:at], piece[at:]] if piece[at:].strip() else [piece[:at]]
+        else:
+            cut.append(piece)
+    return [p.strip("\n") for p in cut if p.strip()]
+
+
+def _directive(statement: str) -> bool:
+    body = "\n".join(
+        line for line in statement.split("\n") if not line.lstrip().startswith("#")
+    ).lstrip()
+    word = body.split(None, 1)[0] if body.split() else ""
+    return word in ("@prefix", "@base") or word.upper() in ("PREFIX", "BASE")
+
+
+def _n_triple(triple: tuple) -> str:
+    return " ".join(term.n3() for term in triple) + " ."
+
+
+def _copy_of(obj: Any) -> dict[str, Any] | None:
+    """A record's exact copy as the form writes it (`{"read": digest, "record": {...}}`), or None."""
+    from rdflib import Literal
+
+    if not isinstance(obj, Literal):
+        return None
+    try:
+        held = json.loads(str.__str__(obj))
+    except (ValueError, RecursionError):
+        return None
+    ok = isinstance(held, dict) and isinstance(held.get("read"), str)
+    return held if ok and isinstance(held.get("record"), dict) else None
+
+
 class RdfTurtle:
     """RDF Turtle files, placed and read by the entry's own functions (see the module note)."""
 
     key = TURTLE
     media_type = "text/turtle"
+    keeps = True
+    """`write` takes the state's files as they stand and keeps what it does not write."""
 
     def __init__(
         self,
@@ -472,26 +972,29 @@ class RdfTurtle:
     def _held(self, name: Any, rec: Any) -> None:
         if not is_iri(name):
             raise ValueError(
-                f"record `{name}`: its name is not an IRI, which a Turtle subject must be"
+                f"record {shown(name)}: its name is not an IRI, which a Turtle subject must be"
             )
         problem = _json_problem(rec) or terms_problem(rec)
         if problem is not None:
-            raise ValueError(f"record `{name}`: {problem}")
+            raise ValueError(bounded(f"record {shown(name)}: {problem}"))
 
-    def _files(
-        self, records: Mapping[str, Mapping[str, Any]], exact: Mapping[str, str]
-    ) -> dict[str, bytes]:
-        from rdflib import Literal, URIRef
-
+    def _grouped(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, dict[str, Any]]:
         grouped: dict[str, dict[str, Mapping[str, Any]]] = {}
         for name, rec in records.items():
             paths = list(self.places(name, rec))
             if not paths:
-                raise ValueError(f"record `{name}`: the entry places it in no file")
+                raise ValueError(f"record {shown(name)}: the entry places it in no file")
             for path in paths:
                 if not _path_ok(path, ".ttl"):
-                    raise ValueError(f"record `{name}`: the entry places it at {shown(path)}")
+                    raise ValueError(f"record {shown(name)}: the entry places it at {shown(path)}")
                 grouped.setdefault(path, {})[name] = rec
+        return grouped
+
+    def _files(
+        self, grouped: Mapping[str, Mapping[str, Any]], exact: Mapping[str, str]
+    ) -> dict[str, bytes]:
+        from rdflib import Literal, URIRef
+
         out = {}
         for path, held in sorted(grouped.items()):
             graph = self.graph(held)
@@ -507,28 +1010,158 @@ class RdfTurtle:
             out[path] = graph.serialize(format="turtle").encode("utf-8")
         return out
 
-    def _parsed(self, files: Mapping[str, bytes]) -> tuple[dict[str, Any], dict[str, str]]:
-        from rdflib import Graph, URIRef
+    @staticmethod
+    def _parse(path: str, blob: bytes) -> Any:
+        from rdflib import Graph, Literal, URIRef
+
+        _read_bounded(path, blob)
+        try:
+            text = blob.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError(f"file {shown(path)}: not UTF-8 text") from None
+        try:
+            graph = Graph().parse(data=text, format="turtle", publicID=_NO_BASE)
+        except _READ_ERRORS as exc:
+            raise ValueError(
+                f"file {shown(path)}: not Turtle the form reads ({type(exc).__name__})"
+            ) from None
+        relative = sorted(
+            str.__str__(iri)[len(_NO_BASE) :]
+            for triple in graph
+            for iri in (t.datatype if isinstance(t, Literal) else t for t in triple)
+            if isinstance(iri, URIRef) and str.__str__(iri).startswith(_NO_BASE)
+        )
+        if relative:
+            raise ValueError(
+                f"file {shown(path)}: a relative IRI {shown(relative[0])}, which would be read "
+                "against the service's working folder"
+            )
+        return graph
+
+    def _parsed(self, files: Mapping[str, bytes]) -> tuple[dict[str, Any], dict[str, dict]]:
+        from rdflib import URIRef
 
         parsed, copies = {}, {}
         for path, blob in sorted(files.items()):
-            graph = Graph().parse(data=blob.decode("utf-8"), format="turtle")
+            if not path.endswith(".ttl"):
+                continue  # a file that is no Turtle file holds no record: it is kept as found
+            graph = self._parse(path, blob)
             for subject, predicate, obj in list(graph.triples((None, URIRef(EXACT), None))):
-                copies[str.__str__(subject)] = str.__str__(obj)
+                name = str.__str__(subject)
+                held = _copy_of(obj)
+                if held is None:
+                    raise ValueError(
+                        f"file {shown(path)}: the exact copy of {shown(name)} is not one the form wrote"
+                    )
+                copies[name] = held
                 graph.remove((subject, predicate, obj))
             parsed[path] = graph
         return parsed, copies
 
-    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]:
+    def _seen(self, parsed: Mapping[str, Any]) -> dict[str, Any]:
+        try:
+            return plain(dict(self.reader(parsed)))
+        except _READ_ERRORS as exc:
+            raise ValueError(_unread(parsed, exc, self.reader)) from None
+
+    def _old_at(self, before: Mapping[str, bytes]) -> Callable[[str], dict[str, Any]]:
+        held: list[dict[str, dict[str, Any]]] = []
+
+        def at(path: str) -> dict[str, Any]:
+            if not held:
+                grouped: dict[str, dict[str, Any]] = {}
+                for name, rec in self.read(before).items():
+                    try:
+                        paths = list(self.places(name, rec))
+                    except _READ_ERRORS:
+                        paths = []
+                    for p in paths:
+                        grouped.setdefault(p, {})[name] = rec
+                held.append(grouped)
+            return held[0].get(path, {})
+
+        return at
+
+    def _kept_text(self, path: str, blob: bytes, old: Mapping[str, Any]) -> bytes:
+        """What a file as found states that the entry's reading does not take in, as written, after
+        the `KEPT` line (and, of a statement that mixes them with the codec's own, those triples)."""
+        from rdflib import Graph, URIRef
+
+        text = blob.decode("utf-8")
+        mark = text.find("\n" + KEPT + "\n")
+        region = text if mark < 0 else text[mark + len(KEPT) + 2 :]
+        written = self.graph(dict(old)) if old else Graph()
+        ours = set(
+            Graph().parse(
+                data=written.serialize(format="turtle"), format="turtle", publicID=_NO_BASE
+            )
+        )
+        kept, extra, directives = [], [], []
+        for statement in _pieces(region):
+            if _directive(statement):
+                directives.append(statement)
+                continue
+            triples = set(
+                Graph().parse(
+                    data="\n".join(directives) + "\n" + statement,
+                    format="turtle",
+                    publicID=_NO_BASE,
+                )
+            )
+            if any(p == URIRef(EXACT) for _, p, _ in triples):
+                continue
+            mine = triples & ours
+            if not mine:
+                kept.append(statement)
+            elif mine != triples:
+                extra += sorted(_n_triple(t) for t in triples - mine)
+        if not kept and not extra:
+            return b""
+        return ("\n" + "\n".join([KEPT, *directives, *kept, *extra]) + "\n").encode("utf-8")
+
+    def _kept(
+        self,
+        grouped: Mapping[str, Mapping[str, Any]],
+        files: dict[str, bytes],
+        before: Mapping[str, bytes],
+    ) -> dict[str, str]:
+        """Each file of the state as found kept where its records did not change, its own text kept where
+        they did; returns what holds each file, as a refusal names it."""
+        owners = {p: f"record {shown(next(iter(grouped[p])))}" for p in files}
+        old_at = self._old_at(before)
+        for path in sorted(before):
+            blob = before[path]
+            if not path.endswith(".ttl") or (path not in files and not old_at(path)):
+                if path not in files:
+                    files[path] = blob
+                    owners[path] = f"the file kept as found {shown(path)}"
+                continue
+            if files.get(path) == blob:
+                continue
+            new, old = grouped.get(path, {}), old_at(path)
+            if path in files and set(new) == set(old) and all(same(new[n], old[n]) for n in new):
+                files[path] = blob
+                continue
+            kept = self._kept_text(path, blob, old)
+            if kept:
+                files[path] = files.get(path, b"") + kept
+                owners.setdefault(path, f"the file kept as found {shown(path)}")
+        return owners
+
+    def write(
+        self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
+    ) -> dict[str, bytes]:
         for name, rec in records.items():
             self._held(name, rec)
-        files = self._files(records, {})
+        grouped = self._grouped(records)
+        files = self._files(grouped, {})
         try:
             parsed, _ = self._parsed(files)
-            seen = plain(dict(self.reader(parsed)))
-        except Exception as exc:  # noqa: BLE001 (files the entry's reader cannot read: refused, naming them)
+            seen = self._seen(parsed)
+        except ValueError as exc:
+            first = next(iter(records), "")
             raise ValueError(
-                f"record `{_first(records)}`: the files written do not read back ({type(exc).__name__})"
+                bounded(f"record {shown(first)}: the files written do not read back: {exc}")
             ) from None
         exact = {
             name: json.dumps(
@@ -541,14 +1174,38 @@ class RdfTurtle:
             if not same(seen.get(name), rec)
         }
         if exact:
-            files = self._files(records, exact)
-        return _guard(records, files, self.read)
+            files = self._files(grouped, exact)
+        owners = {p: f"record {shown(next(iter(grouped[p])))}" for p in files}
+        generated = dict(files)
+        if before:
+            owners = self._kept(grouped, files, before)
+        problem = paths_problem(owners)
+        if problem is not None:
+            raise ValueError(problem)
+        try:
+            _guard(records, files, self.read)
+        except ValueError:
+            self._conflict(records, generated, files)
+            raise
+        return files
+
+    def _conflict(
+        self, records: Mapping[str, Any], generated: Mapping[str, bytes], files: Mapping[str, bytes]
+    ) -> None:
+        """Refuse naming the first file whose text kept as found states what the write changes."""
+        for path in sorted(p for p in files if files[p] != generated.get(p)):
+            try:
+                _guard(records, {**generated, path: files[path]}, self.read)
+            except ValueError:
+                raise ValueError(
+                    f"file {shown(path)}: the write changes what the file's own text kept as found "
+                    "also states"
+                ) from None
 
     def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
         parsed, copies = self._parsed(files)
-        got = plain(dict(self.reader(parsed)))
-        for name, text in copies.items():
-            held = json.loads(text)
+        got = self._seen(parsed)
+        for name, held in copies.items():
             if held["read"] == _digest(got.get(name)):  # the other triples still say what they said
                 got[name] = held["record"]
         return got
@@ -623,6 +1280,8 @@ def is_spec(value: Any) -> bool:
 __all__ = [
     "CODECS",
     "EXACT",
+    "FILE_BYTES",
+    "KEPT",
     "KEY",
     "MARKDOWN",
     "RDF_JSON",
@@ -630,11 +1289,14 @@ __all__ = [
     "Codec",
     "MarkdownFrontMatter",
     "RdfTurtle",
+    "bounded",
     "is_iri",
     "is_spec",
+    "paths_problem",
     "plain",
     "resolve",
     "same",
+    "shown",
     "term_problem",
     "terms_problem",
 ]

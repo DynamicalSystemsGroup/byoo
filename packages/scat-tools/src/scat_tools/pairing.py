@@ -168,8 +168,10 @@ def read_pages(files):
     """Records from page files (path to bytes), each read by SCAT's own page reader as the vault reader reads
     it: the page's front matter as the record's fields, and its page links, where the page lists them under
     the links heading, as `links`. Each file is read alone, under its own name (so two names a case-blind file
-    system would take for one are two pages); a file the vault reader would skip (in a folder beginning with a
-    dot, or in the templates folder) is skipped."""
+    system would take for one are two pages); a file the vault reader would skip (not a `.md` file, in a folder
+    beginning with a dot, or in the templates folder) or would list as no page (no front matter, or front
+    matter with no `type`) holds no record, as in the vault reader; front matter that does not parse is
+    refused, naming the file."""
     import tempfile
     from pathlib import Path
 
@@ -179,13 +181,17 @@ def read_pages(files):
     with tempfile.TemporaryDirectory() as root:
         for name, blob in sorted(files.items()):
             parts = name.split("/")
-            if parts[0] == DEFAULT_TEMPLATES_FOLDER or any(p.startswith(".") for p in parts[:-1]):
+            if (
+                not name.endswith(".md")
+                or parts[0] == DEFAULT_TEMPLATES_FOLDER
+                or any(p.startswith(".") for p in parts[:-1])
+            ):
                 continue
             held = Path(root, "file.md")
             held.write_bytes(blob)
             page = _read_page(held, name)
             if page is None:
-                raise ValueError(f"{name}: not a page")
+                continue
             if page.frontmatter_error is not None:
                 raise ValueError(f"{name}: {page.frontmatter_error.reason}")
             record = dict(page.fields)

@@ -24,10 +24,10 @@ from probes_kit import (
     change_first,
     form_files,
     found_of,
+    index_file,
     one_line,
     outsider,
     started,
-    write_file,
 )
 from rdflib import Graph, Literal, URIRef
 from surface_kit import ANA, BOT, ROOT
@@ -38,6 +38,7 @@ PROSE = b"\nSome prose I added by hand, with *emphasis* and a list:\n\n- one\n- 
 C1 = "concerns/c1.md"
 ACTANTS = "cases/hotel-keys/perspectives/_default/actant.ttl"
 FOB = CASE + "actant/fob"
+SIGNED = {"signature": "Ana signs"}
 
 
 def _body(blob: bytes) -> bytes:
@@ -74,7 +75,10 @@ def test_R19_prose_and_an_unknown_key_added_by_hand_survive_admission_and_two_la
     assert PROSE in found and hand in found
     ana = s.session(ANA, "kp")
     assert isinstance(
-        ops.act(ana, "set_status", "land", params={"record": C1, "to": "draft"}), ops.Landed
+        ops.act(
+            ana, "set_status", "land", attachments=SIGNED, params={"record": C1, "to": "draft"}
+        ),
+        ops.Landed,
     )
     first = form_files(s, "kp")[C1]
     assert _body(first) == _body(found)
@@ -190,7 +194,7 @@ def test_R19_a_kept_file_a_file_system_would_take_for_a_record_s_folder_is_refus
     tmp_path, kind, path
 ):
     s = started(tmp_path / "store", kind=kind, instance="kp")
-    outsider(s, "kp", tmp_path / "out", write_file(path, "kept"))
+    outsider(s, "kp", tmp_path / "out", index_file(path, "kept"))
     head = s.store.head("kp")
     got = outside.admit_outside(s.session(ANA, "kp"), "take it")
     assert isinstance(got, SurfaceError), got
