@@ -10,21 +10,44 @@ trajectory are records of the store, appended together and all or nothing (`byoo
 - any other attachment that lands is an `Attached` record (action, name, content);
 - each landed action is a `Landed` record (MX-9), with its parameters (`params`, SN-15).
 
-`STEP_KINDS` is the store's kind registry for this: WP5d's five kinds, `SignOff` taking the three optional
-fields above, and the two kinds added. A replacement writes the state first and then the records; a failure
+`STEP_KINDS` is the store's kind registry for this: WP5d's five kinds, `SignOff` taking the optional fields
+above, and the two kinds added. A replacement writes the state first and then the records; a failure
 in either leaves both as they were. Every record carries `seq`, the place of its landing in the trajectory,
 so that the trajectory reads back in the order it was made whatever the times.
+
+A content (an attachment's `content`, an attestation's `note`, a landing's `params`) reads back equal to the
+value given, of the same kind (SN-19). An ordinary text, one a text field of the store takes (non-blank, no
+control character the store refuses), is written as it is, byte for byte as before. Any other content (a
+mapping, a sequence, a number, a truth value, an empty or blank text, a text with such a control character) is
+written as tagged JSON and the record names that field in `typed`: a list is an array, a tuple is
+`{"tuple": [...]}`, a mapping is `{"map": [[key, value], ...]}` with its pairs sorted by the written key (key
+order is not part of a mapping's equality, and the same mapping writes the same bytes), and every text, number,
+truth value and none is JSON's own, written in ASCII. A field is read as tagged JSON only when its record names it
+in `typed`, a field no record held before; so a text that looks like tagged JSON reads back as that text, and a
+record written before reads back as it did. A content of another kind (a set, bytes, an object) is refused, and
+nothing is written.
 """
 
 from __future__ import annotations
 
 import copy as _copy
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
-from byoo.records import KINDS, Field, FieldType, KindRegistry, KindSpec, Record, RecordStore
+from byoo.records import (
+    KINDS,
+    Field,
+    FieldType,
+    KindRegistry,
+    KindSpec,
+    Record,
+    RecordStore,
+    Refused,
+    StoreError,
+)
 from byoo.records.batch import append_together
+from byoo.records.kinds import _FORBIDDEN_CHARACTERS
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
 
@@ -33,6 +56,12 @@ SIGNED = "SignOff"
 TAKEN = "Participation"
 ATTACHED = "Attached"
 LANDED = "Landed"
+TYPED = "typed"
+"""The field of a record that names its one field written as tagged JSON (absent: every field is as written)."""
+
+
+def _typed(name: str) -> Field:
+    return Field(FieldType.TEXT, choices=frozenset({name}))
 
 
 def _kinds() -> KindRegistry:
@@ -48,17 +77,28 @@ def _kinds() -> KindRegistry:
                     "name": TEXT,
                     "version": TEXT,
                     "seq": TEXT,
+                    TYPED: _typed("note"),
                 },
             )
         specs.append(spec)
     specs.append(
-        KindSpec(ATTACHED, required={"action": TEXT, "name": TEXT, "content": TEXT, "seq": TEXT})
+        KindSpec(
+            ATTACHED,
+            required={"action": TEXT, "name": TEXT, "content": TEXT, "seq": TEXT},
+            optional={TYPED: _typed("content")},
+        )
     )
     specs.append(
         KindSpec(
             LANDED,
             required={"action": TEXT, "seq": TEXT},
-            optional={"decider": TEXT, "attachments": TEXT, "findings": TEXT, "params": TEXT},
+            optional={
+                "decider": TEXT,
+                "attachments": TEXT,
+                "findings": TEXT,
+                "params": TEXT,
+                TYPED: _typed("params"),
+            },
         )
     )
     return KindRegistry(specs)
@@ -76,10 +116,13 @@ class RecordsTrialPort(InMemoryTrialPort):
     ):
         registry = store.declaration.registry
         missing = [k for k in (SIGNED, TAKEN, ATTACHED, LANDED) if k not in registry]
-        if missing or "seq" not in registry[SIGNED].fields():
+        if missing or any(
+            f not in registry[k].fields()
+            for k, f in ((SIGNED, "seq"), (SIGNED, TYPED), (ATTACHED, TYPED), (LANDED, TYPED))
+        ):
             raise ValueError(
                 "the store's kinds are not STEP_KINDS: "
-                + (", ".join(missing) or "SignOff without its added fields")
+                + (", ".join(missing) or "a kind without its added fields")
             )
         super().__init__(stage, records)
         self.store = store
@@ -126,7 +169,7 @@ class RecordsTrialPort(InMemoryTrialPort):
                         {
                             **common,
                             "over": p.over,
-                            "note": p.content,
+                            **_written("note", p.content, SIGNED),
                             "action": p.action,
                             "name": p.name,
                             "version": p.guidance_version,
@@ -147,7 +190,7 @@ class RecordsTrialPort(InMemoryTrialPort):
                                 **common,
                                 "action": p.action,
                                 "name": p.name,
-                                "content": p.content,
+                                **_written("content", p.content, ATTACHED),
                                 "seq": seq,
                             }
                         ),
@@ -164,10 +207,71 @@ class RecordsTrialPort(InMemoryTrialPort):
             "findings": json.dumps([_finding_data(f) for f in entry.findings], sort_keys=True)
             if entry.findings
             else None,
-            "params": entry.params or None,
+            **_written("params", entry.params or None, LANDED),
         }
         out.append(Record(LANDED, _given(landed)))
         return out
+
+
+def _ordinary(value: Any) -> bool:
+    """A text the store's text field takes as it is."""
+    return (
+        isinstance(value, str) and bool(value.strip()) and not _FORBIDDEN_CHARACTERS.search(value)
+    )
+
+
+def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
+    """The fields that hold `value` in field `name`: itself when it is an ordinary text, else its tagged JSON
+    and `typed` naming the field; none for None (an absent content)."""
+    if value is None:
+        return {}
+    if _ordinary(value):
+        return {name: value}
+    return {name: _dumps(_tag(value, f"{kind} field `{name}`")), TYPED: name}
+
+
+def _dumps(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":"))
+
+
+def _tag(value: Any, where: str) -> Any:
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    if isinstance(value, list):
+        return [_tag(v, where) for v in value]
+    if isinstance(value, tuple):
+        return {"tuple": [_tag(v, where) for v in value]}
+    if isinstance(value, Mapping):
+        pairs = [[_tag(k, where), _tag(v, where)] for k, v in value.items()]
+        return {"map": sorted(pairs, key=lambda pair: _dumps(pair[0]))}
+    raise Refused(
+        f"a content of kind {type(value).__name__}",
+        where,
+        "a content that is a text, a number, a truth value, none, a list, a tuple or a mapping of these",
+    )
+
+
+def _untag(value: Any) -> Any:
+    if isinstance(value, list):
+        return [_untag(v) for v in value]
+    if isinstance(value, dict):
+        if value.keys() == {"tuple"} and isinstance(value["tuple"], list):
+            return tuple(_untag(v) for v in value["tuple"])
+        if value.keys() == {"map"} and isinstance(value["map"], list):
+            return {_untag(k): _untag(v) for k, v in value["map"]}
+        raise ValueError(f"an object that is not a tagged tuple or mapping: {sorted(value)}")
+    return value
+
+
+def _read(r: Record, name: str) -> Any:
+    """The content field `name` of a record as it was given: decoded when the record names it in `typed`."""
+    value = r.get(name)
+    if value is None or r.get(TYPED) != name:
+        return value
+    try:
+        return _untag(json.loads(value))
+    except (ValueError, TypeError) as err:
+        raise StoreError(f"record {r.id}: field `{name}` is not tagged JSON ({err})") from None
 
 
 def _given(fields: dict[str, Any]) -> dict[str, Any]:
@@ -199,7 +303,7 @@ def _entry(r: Record) -> TrajectoryEntry:
         at=r["at"],
         attachments=tuple(json.loads(attachments)) if attachments else (),
         findings=tuple(Finding(**d) for d in json.loads(findings)) if findings else (),
-        params=r.get("params") or "",
+        params=_read(r, "params") or "",
     )
 
 
@@ -207,7 +311,7 @@ def _process(r: Record) -> ProcessRecord:
     if r.kind == SIGNED:
         return ProcessRecord(
             name=r["name"],
-            content=r.get("note"),
+            content=_read(r, "note"),
             action=r["action"],
             actor=r.get("by"),
             role=r.get("role"),
@@ -218,7 +322,7 @@ def _process(r: Record) -> ProcessRecord:
         )
     return ProcessRecord(
         name=r["name"],
-        content=r["content"],
+        content=_read(r, "content"),
         action=r["action"],
         actor=r.get("by"),
         role=r.get("role"),
