@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT**, for the ACE's approval under the mandate. Not approved; nothing is executed until the approval is recorded |
+| **Status** | **APPROVED** by the ACE under the mandate, Mon 21 Dec 2026, with OD1 (b), OD2 to OD4 (a), the 14 defaults, the eight readings, and three additions (synthetic persons' acts under a marked test identity; the chief engineer's ordinary use recorded as real-user runs; scenarios never name an operation) (`WP6d-decisions.md`) |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6d-scope-of-work.md`, drafted on the branch `WP6d-scope` from `dev` at `f78f3f19` |
 | **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP6d-decisions.md` (to be opened by the ACE). Under the chief engineer's mandate (`driver-log.md`, `ORG.md`) the ACE holds this gate, as for WP6 and WP6c. A change to `MISSION.md`, to an amendment or to WP6c's accepted criteria is not this package's: the first two go to the chief engineer under mission R-10, the third needs an amendment to WP6c's accepted record (criteria V-6) |
