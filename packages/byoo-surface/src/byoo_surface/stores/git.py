@@ -841,7 +841,9 @@ def _grouped(
     for entry in entries:
         mine = tuple(records[at : at + len(entry.attachments)])
         if [(r.action, r.name) for r in mine] != [(entry.action, n) for n in entry.attachments]:
-            raise GitFailure(f"the set's records do not follow its landings at `{entry.action}`")
+            raise GitFailure(
+                f"the set's records are out of step with its landings at `{entry.action}`"
+            )
         out.append((mine, entry))
         at += len(mine)
     if at != len(records):
