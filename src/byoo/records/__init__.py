@@ -45,6 +45,7 @@ from byoo.records.kinds import (
     Refused,
     StoreError,
     normalise_instant,
+    takes_text,
 )
 from byoo.records.ledger import RecordLedger
 from byoo.records.port import ForkFound, RecordsStatePort, RecordStatusReader, StatusRead
@@ -121,6 +122,7 @@ __all__ = [
     "subcommand_name",
     "subcommand_names",
     "system_clock",
+    "takes_text",
     "to_turtle",
     "waivers_applying",
 ]
