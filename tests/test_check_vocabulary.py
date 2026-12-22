@@ -910,3 +910,55 @@ def test_a_term_with_a_regex_special_character_matches_only_itself(tmp_path, ter
         )
         == []
     )
+
+
+# ---- the repository's licence text (WP8 W-A, ACE ruling): skipped only as a byte-identical copy --------
+
+LICENCE = ROOT / "LICENSE"
+
+
+def test_a_byte_identical_copy_of_the_root_licence_is_not_scanned(copy):
+    assert "contributor" in LICENCE.read_text().lower()  # the text holds a SCAT word
+    (copy / "LICENSE").write_bytes(LICENCE.read_bytes())
+    got = run(base=copy)
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
+def test_a_licence_copy_with_one_byte_changed_is_scanned_and_its_hits_fire(copy):
+    text = LICENCE.read_bytes()
+    edited = text.replace(b"Apache License", b"Apache Licensf", 1)
+    assert len(edited) == len(text) and sum(a != b for a, b in zip(text, edited)) == 1
+    (copy / "LICENSE").write_bytes(edited)
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0 and "LICENSE:" in out and "contributor" in out
+
+
+def test_beside_a_skipped_licence_other_files_are_still_scanned(copy):
+    (copy / "LICENSE").write_bytes(LICENCE.read_bytes())
+    plant(copy, "# the stakeholder reads the page")
+    (copy / "LICENSE-EXTRA").write_text("the stakeholder signs\n")
+    (copy / "NOTICE").write_text("the stakeholder is named\n")
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0
+    for name in ("process/stage.py:", "LICENSE-EXTRA:", "NOTICE:"):
+        assert any(name in line and "stakeholder" in line for line in out.splitlines()), name
+    assert "/LICENSE:" not in out
+
+
+def test_a_licence_copy_with_text_appended_is_scanned_and_its_hits_fire(copy):
+    (copy / "LICENSE").write_bytes(LICENCE.read_bytes() + b"\nthe stakeholder signs\n")
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0
+    assert any("/LICENSE:" in line and "stakeholder" in line for line in out.splitlines())
+
+
+def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(copy):
+    crlf = LICENCE.read_bytes().replace(b"\n", b"\r\n")
+    assert crlf != LICENCE.read_bytes()
+    (copy / "LICENSE").write_bytes(crlf)
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0 and "/LICENSE:" in out and "contributor" in out
