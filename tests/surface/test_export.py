@@ -268,11 +268,17 @@ def test_R16_each_landing_carries_actor_role_time_and_justification_or_signature
     blocks = md.split("\n### ")[1:]
     landing_blocks = [b for b in blocks if re.match(r"\d+\. ", b)]
     assert len(landing_blocks) == len(tr.entries)
+    rest = list(tr.process_records)
     for block, entry in zip(landing_blocks, tr.entries, strict=True):
         assert f"`{entry.action}`" in block.splitlines()[0]
         assert f"- actor: {json.dumps(entry.actor)}" in block
         assert f"- role: {json.dumps(entry.role)}" in block
         assert f"- time: {json.dumps(entry.at)}" in block
+        mine, rest = rest[: len(entry.attachments)], rest[len(entry.attachments) :]
+        for r in mine:  # the justification or signature itself, as it landed
+            content = json.dumps(r.content, sort_keys=True, ensure_ascii=False)
+            assert f"{json.dumps(r.name)}" in block and f": {content}" in block
+            assert ("attesting over" in block) or not r.attests
 
 
 def test_R16_the_product_holds_no_time_but_the_trajectory_s(tmp_path):
