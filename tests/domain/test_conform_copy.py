@@ -8,11 +8,13 @@ triple for triple, and a second call sees what the first saw. The shapes are the
 
 from rdflib import RDF, Graph, Literal, Namespace
 from rdflib.compare import isomorphic, to_isomorphic
+from rdflib.namespace import SH
 
 from byoo.domain import conform
 
 EX = Namespace("urn:example:shelf:")
 CONFORM = "https://w3id.org/byoo/conform#"
+CONFORM_NS = Namespace(CONFORM)
 
 TURTLE = f"""
 @prefix sh: <http://www.w3.org/ns/shacl#> .
@@ -106,3 +108,32 @@ def test_the_findings_are_those_of_a_fresh_shapes_graph():
         ("R-TITLE", "warning", "b", "title"),
         ("R-TITLE", "warning", "d", "title"),
     ]
+
+
+def test_the_callers_store_is_unchanged():
+    """A graph over the caller's store, under another name, would add the axioms beside the caller's graph."""
+    s, d = shapes(), data()
+    size, contexts = len(s.store), len(list(s.store.contexts()))
+    conform(d, s)
+    conform(d, s, focus=[EX.d], reach=1)
+    assert len(s.store) == size
+    assert len(list(s.store.contexts())) == contexts
+
+
+def test_the_engine_writes_its_messages_with_the_callers_prefixes():
+    """The copy keeps the shapes graph's prefixes: the engine's message names the datatype `ex:Odd`."""
+    (finding,) = [f for f in conform(data(), shapes()) if f.rule == "R-NOT"]
+    assert finding.message.endswith("must not conform to shape [ sh:datatype ex:Odd ]")
+
+
+def test_a_change_to_the_callers_shapes_is_seen_by_the_next_call():
+    """No copy is kept between calls: the shapes judged are the caller's graph as it is at each call."""
+    s, d = shapes(), data()
+    assert "R-TITLE" in {f.rule for f in conform(d, s)}
+    s.remove((EX.Titled, None, None))
+    assert "R-TITLE" not in {f.rule for f in conform(d, s)}
+    s.add((EX.Titled, CONFORM_NS.rule, Literal("R-TITLE")))
+    s.add((EX.Titled, SH.targetClass, EX.Book))
+    assert "R-TITLE" not in {f.rule for f in conform(d, s)}  # its property shape is no longer held
+    s.add((EX.Titled, SH.property, next(s.subjects(SH.maxLength, None))))
+    assert "R-TITLE" in {f.rule for f in conform(d, s)}
