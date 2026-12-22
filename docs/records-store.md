@@ -461,13 +461,14 @@ optional field `typed` that `SignOff`, `Attached` and `Landed` gain in `STEP_KIN
 as tagged JSON, so a text that looks like it reads back as text and a store written before reads back unchanged.
 **One canonical copy at the boundary (round 5, the ACE's ruling).** The step first rebuilds every attachment's
 content and every parameter as a canonical plain copy (`byoo.step.canonical`): builtin values only, read by exact
-type and, for a subclass of a plain kind (a `str`, `int`, `float`, `bytes`, `list`, `tuple`, `dict`, `set` or
-`frozenset` subclass: an rdflib `URIRef` or `Literal`, an `IntEnum` or `StrEnum` member, a named tuple, an
-`OrderedDict`), through the base type's own operations, so no method the subclass defines is called; iterative,
+type and, for a subclass of a plain container kind (a `list`, `tuple`, `dict`, `set` or `frozenset` subclass: a
+named tuple, an `OrderedDict`) or an `IntEnum` or `StrEnum` member, through the base type's own operations, so no
+method the subclass defines is called (a subclass of a plain scalar kind is refused: round 7, below); iterative,
 nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A content's integer has at most `INT_BITS` (14284) bits; a
 parameter's at most `PARAM_INT_BITS` (2126), at most 640 decimal digits, because parameters are kept as canonical
 JSON (SN-15) and 640 is the smallest setting of the interpreter's digit limit. Both ports, and everything after the
-boundary, read only the copy: a subclass lands, and reads back from either port, as its base kind. What cannot be
+boundary, read only the copy: a container subclass or an enum member lands, and reads back from either port, as its
+base kind. What cannot be
 copied (another kind, among them a plain `Enum` or `Flag` member, a generator, a mapping that is not a `dict`;
 a cycle; a value too deep; an integer too long; keys or set elements that become equal once copied; any error
 while copying) is refused with PC-25's `DECLARATION_UNMET` naming the attachment or parameter, one wording per
@@ -500,15 +501,19 @@ ports, with `where` naming the attachment (``attachment `<name>` of action `<act
 Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
 NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
 or a list element lands. NaN and the infinities are written as JSON's `NaN`, `Infinity` and `-Infinity`, which
-Python reads and writes but which are not standard JSON. Data effects of the copy, as ruled: an rdflib `Literal`
-lands as its lexical text only (`Literal("lit", lang="en")` as `"lit"`, `Literal(5)` as `"5"`: the language and the
-datatype are not kept; a surface or an entry that needs them encodes an RDF term's language and datatype itself, and
-the base stays free of rdflib); a `URIRef` lands as its text; a `dict` subclass lands as a `dict`; a
-`MappingProxyType` or any other mapping that is not a `dict` is refused.
+Python reads and writes but which are not standard JSON. A `dict` subclass lands as a `dict`; a `MappingProxyType`
+or any other mapping that is not a `dict` is refused.
 
-**The scalar-subclass policy (one switch, pending the chief engineer's decision).** Whether a subclass of a plain
-scalar kind (`str`, `int`, `float`, `bytes`) is converted or refused is `byoo.step.canonical.SCALAR_SUBCLASS_POLICY`,
-applied in one function (`_scalar_subclass`). The default is `"convert"`, as described above. Under `"refuse"`, such
-a value is refused with `a value of kind <kind>, a subclass of <base>: pass the plain value (e.g. <base>(...)) and
-encode language/datatype explicitly`, while `IntEnum` and `StrEnum` members, `bool` and exact builtins still land;
-both settings are tested on both ports.
+**Subclasses of the scalar kinds are refused (round 7, the ACE's ruling).** A subclass of `str`, `int`, `float` or
+`bytes` can carry what its base kind cannot hold (an rdflib `Literal` carries a language and a datatype; converting
+it kept only its lexical text, a silent loss), so it is refused at every level (a request's name, a value, a nested
+element, a dict key, a set element, a parameter, a trial's parameter), with PC-25's `DECLARATION_UNMET` and `found`
+naming the field first:
+``<field>: a <base> subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly``,
+where `<field>` is ``attachment `<name>` ``, ``parameter `<key>` ``, `a name` (a request's attachment or parameter
+name), or, at the records port, ``<record kind> field `<field>` ``; `<kind>` is the kind's own name read through
+`type` (no method of the value runs, no repr), at most 80 characters shown. A caller encodes such a value explicitly
+(`str(term)` for an IRI, or a JSON-LD value object such as `{"@value": "lit", "@language": "en"}`). `IntEnum` and
+`StrEnum` members and `bool` still land as their base values; exact builtins land unchanged. The rule is one switch,
+`byoo.step.canonical.SCALAR_SUBCLASS_POLICY` (default `"refuse"`), decided in one function
+(`scalar_subclass_refusal`); `"convert"`, the alternative, is kept proven by the tests on both ports.

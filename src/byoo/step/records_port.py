@@ -231,7 +231,7 @@ def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
     try:
         plain = canonical(value)
     except Uncopyable as err:
-        raise _refused(err.found, where) from None
+        raise _refused(err.found_at(where), where) from None
     if takes_text(plain):
         return {name: plain}
     return {name: _dumps(_tag(plain)), TYPED: name}

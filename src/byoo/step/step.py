@@ -65,7 +65,13 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
-from byoo.step.canonical import CONTENT_DEPTH, KEYS_COLLIDE, Uncopyable, canonical  # noqa: F401 (CONTENT_DEPTH re-exported)
+from byoo.step.canonical import (
+    CONTENT_DEPTH,  # noqa: F401 (re-exported)
+    KEYS_COLLIDE,
+    Uncopyable,
+    canonical,
+    scalar_subclass_refusal,
+)
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
 from byoo.tiers import WaiverRoute
@@ -570,7 +576,8 @@ def _canonical_request(request: Request) -> Request | Refusal:
             attachments[name] = None if value is None else canonical(value, params=False)
         except Uncopyable as err:
             where = f"attachment `{name}` of action `{action}`"
-            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, where, _CONTENT, detail=name)
+            found = err.found_at(f"attachment `{name}`")
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
     params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
     if isinstance(params, Refusal):
         return params
@@ -588,7 +595,8 @@ def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | R
             params[key] = canonical(value, params=True)
         except Uncopyable as err:
             named = f"parameter `{key}` of action `{action}`"
-            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, named, _PARAMETER, detail=key)
+            found = err.found_at(f"parameter `{key}`")
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
 
 
@@ -608,6 +616,10 @@ def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
             kt = type(key)
             if not issubclass(kt, str):
                 return _NOT_NAMED
+            if kt is not str:
+                refused = scalar_subclass_refusal(kt, str)
+                if refused is not None:
+                    return f"a name: {refused}"
             out.append((key if kt is str else str.__str__(key), value))
     except Exception:  # noqa: BLE001
         return _NOT_NAMED

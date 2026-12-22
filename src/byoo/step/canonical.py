@@ -30,11 +30,13 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-SCALAR_SUBCLASS_POLICY = "convert"
-"""What the copy does with a subclass of a plain scalar kind (`str`, `int`, `float`, `bytes`): "convert" (read it
-through the base type: an rdflib `Literal` lands as its lexical text, without its language or datatype) or
-"refuse" (refused, naming the kind; `IntEnum` and `StrEnum` members are converted either way). The rule is
-`_scalar_subclass`, the one place it is applied."""
+SCALAR_SUBCLASS_POLICY = "refuse"
+"""What the copy does with a subclass of a plain scalar kind (`str`, `int`, `float`, `bytes`), at every level (a
+name, a value, a nested element, a key, a parameter): "refuse" (the default, as ruled: refused naming the field and
+the kind, since such a value can carry what its base kind cannot hold, as an rdflib `Literal` carries a language
+and a datatype) or "convert" (read through the base type's own operation, the alternative kept proven). `IntEnum`
+and `StrEnum` members, and `bool`, land as their base values under either. The rule is `scalar_subclass_refusal`,
+the one place it is decided."""
 
 CONTENT_DEPTH = 200
 """How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or dict counts one)."""
@@ -57,16 +59,28 @@ _NAME = type.__dict__["__name__"]
 
 
 class Uncopyable(Exception):
-    def __init__(self, found: str):
+    """`found` says what cannot be copied; when `names_field` is set, the refusal puts the field's name first."""
+
+    def __init__(self, found: str, *, names_field: bool = False):
         super().__init__(found)
         self.found = found
+        self.names_field = names_field
+
+    def found_at(self, field: str) -> str:
+        """The refusal's text for a value given in `field` (e.g. "attachment `note`")."""
+        return f"{field}: {self.found}" if self.names_field else self.found
+
+
+KIND_NAME_LENGTH = 80
 
 
 def _kind_name(t: type) -> str:
+    """The kind's own name, read through `type` (no method of the kind runs), at most 80 characters shown."""
     try:
-        return str.__str__(_NAME.__get__(t, type))
+        name = str.__str__(_NAME.__get__(t, type))
     except Exception:  # noqa: BLE001
         return "an unnamed kind"
+    return name if len(name) <= KIND_NAME_LENGTH else name[:KIND_NAME_LENGTH] + "..."
 
 
 _LIST, _TUPLE, _SET, _FROZENSET, _DICT = range(5)
@@ -151,17 +165,22 @@ def _scalar_base(t: type, params: bool) -> type | None:
     return None
 
 
+def scalar_subclass_refusal(t: type, base: type) -> str | None:
+    """THE scalar-subclass rule, in one place: for a proper subclass `t` of the plain scalar kind `base`, the
+    refusal's text (without the field) under `SCALAR_SUBCLASS_POLICY` "refuse", or None when it is converted
+    (under "convert", and for an `IntEnum` or `StrEnum` member under either). No method of `t` runs."""
+    if SCALAR_SUBCLASS_POLICY != "refuse" or issubclass(t, enum.IntEnum | enum.StrEnum):
+        return None
+    return (
+        f"a {_kind_name(base)} subclass (kind {_kind_name(t)}): pass the plain value and encode a term's "
+        "language and datatype explicitly"
+    )
+
+
 def _scalar_subclass(value: Any, t: type, base: type) -> Any:
-    """THE scalar-subclass rule, in one place: under `SCALAR_SUBCLASS_POLICY` "convert" (the default) a
-    subclass of a plain scalar kind is read through the base type's own operation and lands as the base kind;
-    under "refuse" it is refused, except an `IntEnum` or `StrEnum` member, which is converted either way."""
-    if SCALAR_SUBCLASS_POLICY == "refuse" and not issubclass(t, enum.IntEnum | enum.StrEnum):
-        name = _kind_name(t)
-        plain = _kind_name(base)
-        raise Uncopyable(
-            f"a value of kind {name}, a subclass of {plain}: pass the plain value (e.g. {plain}(...)) "
-            "and encode language/datatype explicitly"
-        )
+    refused = scalar_subclass_refusal(t, base)
+    if refused is not None:
+        raise Uncopyable(refused, names_field=True)
     return _CONVERTS[base](value)
 
 
