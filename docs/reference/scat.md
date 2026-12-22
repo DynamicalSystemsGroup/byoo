@@ -93,7 +93,7 @@ The installed pairing scat: the operations offered for it beside the [generic op
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
 | params | object | optional | the parameters handed to the action's operation, as given |
-| signature | attachment | required | declared attachment \`signature\`: requirement required; lands: yes; attests: yes; a person role only: yes |
+| signature | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`signature\`: requirement required; lands: yes; attests: yes; a person role only: yes |
 
 ### act.stub\_links
 

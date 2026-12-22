@@ -16,6 +16,7 @@ The [generic operations](generic.md) (24) are offered for every pairing.
 ## Reading these pages
 
 - An operation named `act.<action>` runs a declared action; `read.<reader>` runs a declared reader; `surface.<name>` is a generic operation. On the command line `act.code` is `act code` and `surface.state` is `state`; over MCP the name is the tool's name.
-- Required describes and never gates: nothing is refused before the base for a missing parameter. The base checks a declared attachment when an action lands and lists the missing ones at a trial.
-- Text is shown as `describe` states it: markup characters are escaped so that they show literally, and a control character is shown as `\u{hex}`.
+- Required marks a parameter the layer itself needs to run the call: a call without it, or with an argument the operation does not name, is answered with the surface's error `surface:bad-arguments` before the base is asked. These are the parameters the MCP input schema lists as required and the command line marks "(required)". An optional parameter may be left out.
+- A declared attachment (kind `attachment`) is the pairing's, supplied with the act. Its cell gives the pairing's declaration: "declared required; checked by the base when the act lands, not before" or "declared optional". The layer never refuses a call for a missing attachment; the base refuses a landing that lacks a required one, and lists the missing ones at a trial.
+- Text is shown as `describe` states it: markup characters are escaped so that they show literally, and a control character, a leading or trailing space, or a quote inside a quoted item is shown as `\u{hex}`; the items of a citation are each quoted.
 - The refusals an operation can answer are not listed: `describe` does not state them.

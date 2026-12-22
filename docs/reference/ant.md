@@ -63,7 +63,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
 | params | object | optional | the parameters handed to the action's operation, as given |
-| confirmation | attachment | required | declared attachment \`confirmation\`: requirement required; lands: yes; attests: yes; a person role only: yes |
+| confirmation | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`confirmation\`: requirement required; lands: yes; attests: yes; a person role only: yes |
 
 ### act.upload
 
@@ -139,8 +139,8 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
 | params | object | optional | the parameters handed to the action's operation, as given |
-| justification | attachment | required | declared attachment \`justification\`: requirement required; lands: yes; attests: no; a person role only: yes |
-| expiry | attachment | optional | declared attachment \`expiry\`: requirement optional; lands: yes; attests: no; a person role only: yes |
+| justification | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`justification\`: requirement required; lands: yes; attests: no; a person role only: yes |
+| expiry | attachment | declared optional | declared attachment \`expiry\`: requirement optional; lands: yes; attests: no; a person role only: yes |
 
 ## Attributes
 
@@ -150,39 +150,39 @@ The pairing's when-and-why attributes, as it states them, key by key.
 
 - answer: Both. The scribe, a machine, reads, runs the dry run of an ingest, uploads inscriptions and creates and edits records. The ethnographer, a person, confirms an ingest batch, removes records and waives findings.
 - cites:
-  - role, ethnographer
-  - role, scribe
-  - permission, \*, create\_record
-  - permission, \*, edit\_record
-  - permission, scribe, remove\_record
-  - permission, scribe, waive
+  - "role", "ethnographer"
+  - "role", "scribe"
+  - "permission", "\*", "create\_record"
+  - "permission", "\*", "edit\_record"
+  - "permission", "scribe", "remove\_record"
+  - "permission", "scribe", "waive"
 
 ### what a decision must carry to be admitted
 
 - answer: Every action that changes the record carries its actor. An ingest lands only on the ethnographer's second act after a dry run, carrying the confirmation. A waiver carries the ethnographer's justification and may carry an expiry. No stage or status gates an action.
 - cites:
-  - action, ingest
-  - attachment, ingest, confirmation
-  - attachment, waive, justification
-  - attachment, waive, expiry
-  - admissibility, ingest
-  - admissibility, waive
+  - "action", "ingest"
+  - "attachment", "ingest", "confirmation"
+  - "attachment", "waive", "justification"
+  - "attachment", "waive", "expiry"
+  - "admissibility", "ingest"
+  - "admissibility", "waive"
 
 ### how deep review goes
 
 - answer: Light. A person reviews an ingest batch as a whole, from its dry run, before it lands; records created or edited one at a time are not reviewed before they land. Findings are judged in three tiers: tier-1 blocks and cannot be waived, tier-2 may be waived by the ethnographer, tier-3 only advises.
 - cites:
-  - action, ingest
-  - action, create\_record
-  - tier, tier-1
-  - tier, tier-2
-  - tier, tier-3
-  - waiver rule, tier-2
+  - "action", "ingest"
+  - "action", "create\_record"
+  - "tier", "tier-1"
+  - "tier", "tier-2"
+  - "tier", "tier-3"
+  - "waiver rule", "tier-2"
 
 ### what is signed and by whom
 
 - answer: One thing: the ethnographer's confirmation of an ingest batch, a signature that lands in the process record. A waiver's justification lands too, and is a person's, but is not a signature.
 - cites:
-  - attachment, ingest, confirmation
-  - role, ethnographer
-  - attachment, waive, justification
+  - "attachment", "ingest", "confirmation"
+  - "role", "ethnographer"
+  - "attachment", "waive", "justification"

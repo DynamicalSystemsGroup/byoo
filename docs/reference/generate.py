@@ -45,8 +45,9 @@ from pathlib import Path
 from typing import Any
 
 from byoo_surface.layer import operations as ops
+from byoo_surface.layer.catalogue import ATTACHMENT
 from byoo_surface.layer.identity import Bindings
-from byoo_surface.layer.refusals import RESULT, encode
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, RESULT, encode
 from byoo_surface.layer.registry import Installed, Registry
 from byoo_surface.layer.session import Surface
 
@@ -55,11 +56,25 @@ COMMAND = "uv run --frozen --all-packages python docs/reference/generate.py"
 INDEX = "README.md"
 GENERIC = "generic.md"
 
+# THE ATTRIBUTE SOURCE: the one place the generator says where each real entry's attributes come from.
+# Today ANT's are the provisional module `ant_entry.attributes` and SCAT states none. When the entries'
+# declarations carry their attributes (or the entries export installable bundles), change this place, and
+# only this place, to read them from there.
 DEFAULTS = (
     ("ant", "ant_entry.pairing:PAIRING", "ant_entry.attributes:ATTRIBUTES"),
     ("scat", "scat_tools.pairing:PAIRING", None),
 )
 """The real entries: the installed pairing's name, its pairing, and its attributes (None: it states none)."""
+
+ATTACHMENT_REQUIRED = "declared required; checked by the base when the act lands, not before"
+ATTACHMENT_OPTIONAL = "declared optional"
+LEADING = re.compile(r"[-+=]|\d+[.)]")
+"""A line-start marker (list item, setext underline, ordered item) that text must not open."""
+
+
+class GenerateError(Exception):
+    """What keeps the reference from being generated, as one line for the person running it."""
+
 
 ENCODED = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
 MARKUP = frozenset("\\`*_[]<>&|~!$#")
@@ -89,8 +104,29 @@ def describe_only(name: str, pairing: Any, attributes: Any = None) -> Installed:
 
 
 def _resolve(reference: str) -> Any:
-    module, _, attribute = reference.partition(":")
-    return getattr(importlib.import_module(module), attribute)
+    """The object a `module:attribute` reference names, or `GenerateError` saying why there is none."""
+    module, colon, attribute = reference.partition(":")
+    if not colon or not module or not attribute:
+        raise GenerateError(f"`{reference}`: a reference is `module:attribute`")
+    try:
+        found = importlib.import_module(module)
+    except Exception as exc:  # noqa: BLE001 (a module may raise anything on import)
+        raise GenerateError(f"`{reference}`: module {module} does not import ({exc!r})") from None
+    if not hasattr(found, attribute):
+        raise GenerateError(f"`{reference}`: module {module} has no `{attribute}`")
+    return getattr(found, attribute)
+
+
+def _accepted(reference: str, given: Any) -> Any:
+    """`given` when the surface accepts it as an installed pairing; else `GenerateError`."""
+    (entry,) = Registry([given]).entries()
+    if not entry.accepted:
+        why = [str(getattr(p, "found", p)) for p in entry.problems]
+        why += [str(getattr(r, "found", r)) for r in entry.outcome.reasons]
+        raise GenerateError(
+            f"`{reference}` is not an installed pairing the surface accepts: " + "; ".join(why)
+        )
+    return given
 
 
 def default_installed() -> list[Installed]:
@@ -122,21 +158,46 @@ def surface_of(installed: Iterable[Any], store: Any = None, bindings: Any = None
 # ---- escaping
 
 
-def escape(text: str) -> str:
-    """`text` as markdown that shows it, on one line, with no markup of its own."""
+def _visible(c: str) -> str:
+    return f"\\u{{{ord(c):04x}}}"
+
+
+def _hidden(c: str, quoted: bool, at_edge: bool) -> bool:
+    """Whether `c` is shown as `\\u{hex}`: a control, format or separator character; a quote inside a
+    quoted item; a space at either end of an unquoted text (which markdown would drop)."""
+    if unicodedata.category(c) in ENCODED:
+        return True
+    return c == '"' if quoted else c == " " and at_edge
+
+
+def escape(text: str, quoted: bool = False) -> str:
+    """`text` as markdown that shows it, on one line, with no markup of its own: not even at the start of a
+    line, and with its leading and trailing spaces shown. `quoted` shows it between double quotes, a quote
+    inside shown as `\\u{22}`, so that items shown side by side stay distinct."""
     shown = []
-    for c in text:
+    for i, c in enumerate(text):
         if c == "\\":
             shown.append("\\\\")
-        elif unicodedata.category(c) in ENCODED:
-            shown.append(f"\\u{{{ord(c):04x}}}")
+        elif _hidden(c, quoted, i in (0, len(text) - 1)):
+            shown.append(_visible(c))
         else:
             shown.append(c)
-    return "".join("\\" + c if c in MARKUP else c for c in "".join(shown))
+    out = "".join("\\" + c if c in MARKUP else c for c in "".join(shown))
+    if quoted:
+        return f'"{out}"'
+    lead = LEADING.match(out)
+    if lead:
+        end = lead.end()
+        out = out[: end - 1] + "\\" + out[end - 1 :]
+    return out
 
 
 def _cell(value: Any) -> str:
     return escape(value if isinstance(value, str) else repr(value))
+
+
+def _quoted(value: Any) -> str:
+    return escape(value if isinstance(value, str) else repr(value), quoted=True)
 
 
 def _page_name(name: str) -> str:
@@ -152,7 +213,7 @@ def described(surface: Surface) -> dict[str, dict[str, Any]]:
     for name in sorted(e.name for e in surface.registry.entries()):
         got = encode(ops.describe(surface, name))
         if got.get("outcome") != RESULT:
-            raise SystemExit(f"describe refused installed pairing {name!r}: {got}")
+            raise GenerateError(f"describe refused installed pairing {name!r}: {got}")
         out[name] = got["value"]
     return out
 
@@ -177,7 +238,10 @@ def _operation(op: Mapping[str, Any]) -> list[str]:
         return [*lines, "No parameters.", ""]
     lines += ["| Name | Kind | Required | Description |", "|---|---|---|---|"]
     for p in op["parameters"]:
-        flag = "required" if p["required"] else "optional"
+        if p["kind"] == ATTACHMENT:
+            flag = ATTACHMENT_REQUIRED if p["required"] else ATTACHMENT_OPTIONAL
+        else:
+            flag = "required" if p["required"] else "optional"
         lines.append(
             f"| {_cell(p['name'])} | {_cell(p['kind'])} | {flag} | {_cell(p['description'])} |"
         )
@@ -198,7 +262,7 @@ def _value(value: Any, depth: int) -> list[str]:
         out = []
         for v in value:
             if isinstance(v, list) and not any(isinstance(x, Mapping | list) for x in v):
-                out.append(f"{pad}- " + ", ".join(_cell(x) for x in v))
+                out.append(f"{pad}- " + ", ".join(_quoted(x) for x in v))
             elif isinstance(v, Mapping | list):
                 out += [f"{pad}-", *_value(v, depth + 1)]
             else:
@@ -239,10 +303,10 @@ def render(surface: Surface) -> dict[str, str]:
         if generic is None:
             generic = common
         elif common != generic:
-            raise SystemExit(f"installed pairing {name!r} is offered other generic operations")
+            raise GenerateError(f"installed pairing {name!r} is offered other generic operations")
         page = _page_name(name) + ".md"
         if page in (INDEX, GENERIC, ".md") or page in pages.values():
-            raise SystemExit(f"installed pairing {name!r} forms no page name of its own")
+            raise GenerateError(f"installed pairing {name!r} forms no page name of its own")
         pages[name] = page
         lines = [
             f"# {escape(name)}",
@@ -317,13 +381,22 @@ def render(surface: Surface) -> dict[str, str]:
             "`act code` and `surface.state` is `state`; over MCP the name is the tool's name."
         ),
         (
-            "- Required describes and never gates: nothing is refused before the base for a missing "
-            "parameter. The base checks a declared attachment when an action lands and lists the missing "
-            "ones at a trial."
+            "- Required marks a parameter the layer itself needs to run the call: a call without it, or "
+            f"with an argument the operation does not name, is answered with the surface's error "
+            f"`{BAD_ARGUMENTS}` before the base is asked. These are the parameters the MCP input schema "
+            'lists as required and the command line marks "(required)". An optional parameter may be '
+            "left out."
+        ),
+        (
+            "- A declared attachment (kind `attachment`) is the pairing's, supplied with the act. Its "
+            f'cell gives the pairing\'s declaration: "{ATTACHMENT_REQUIRED}" or '
+            f'"{ATTACHMENT_OPTIONAL}". The layer never refuses a call for a missing attachment; the '
+            "base refuses a landing that lacks a required one, and lists the missing ones at a trial."
         ),
         (
             "- Text is shown as `describe` states it: markup characters are escaped so that they show literally, "
-            "and a control character is shown as `\\u{hex}`."
+            "and a control character, a leading or trailing space, or a quote inside a quoted item is shown as "
+            "`\\u{hex}`; the items of a citation are each quoted."
         ),
         "- The refusals an operation can answer are not listed: `describe` does not state them.",
         "",
@@ -365,9 +438,16 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.installed and args.out is None:
         p.error("--installed needs --out")
-    installed = [_resolve(r) for r in args.installed] if args.installed else default_installed()
+    try:
+        if args.installed:
+            installed = [_accepted(r, _resolve(r)) for r in args.installed]
+        else:
+            installed = default_installed()
+        files = render(surface_of(installed))
+    except GenerateError as exc:
+        print("generate.py: " + " ".join(str(exc).split()), file=sys.stderr)
+        return 2
     out = args.out if args.out is not None else HERE
-    files = render(surface_of(installed))
     if args.check:
         differ = stale(files, out)
         if differ:
