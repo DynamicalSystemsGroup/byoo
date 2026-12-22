@@ -24,6 +24,7 @@ from byoo.step.judge import (
     introduced,
 )
 from byoo.step.records_port import STEP_KINDS, RecordsTrialPort
+from byoo.step.scopes import SCOPES, ScopeDeclaration
 from byoo.step.state import (
     InMemoryTrialPort,
     ProcessRecord,
@@ -45,6 +46,7 @@ __all__ = [
     "COMPLETENESS_RULE",
     "CONSTRAINT",
     "COUPLING_CONSTRAINT",
+    "SCOPES",
     "STEP_KINDS",
     "DomainRefusalKind",
     "Finding",
@@ -58,6 +60,7 @@ __all__ = [
     "RecordsTrialPort",
     "RegionJudge",
     "Request",
+    "ScopeDeclaration",
     "StateSpaceRefusal",
     "Step",
     "StepRefusalKind",

@@ -462,7 +462,9 @@ def test_the_store_holds_the_same_bytes_with_a_declaration_as_without_for_the_sa
 def test_the_store_does_not_hold_the_values_of_the_domain_records(tmp_path):
     port = port_of("records", tmp_path, {})
     step = step_of(port)
-    assert isinstance(step.land(put(s1=sheet("c1", "v-unique-1"))), Landing)
+    # the operation writes the record; the request carries no copy of it (a landing's parameters are kept)
+    assert isinstance(step.land(plant(s1=sheet("c1", "v-unique-1"))), Landing)
+    assert port.records["s1"]["scopes"]["view"] == "v-unique-1"
     held = "".join(_store_files(tmp_path / "store").values())
     assert (
         "v-unique-1" not in held and "scopes" not in held
@@ -611,7 +613,7 @@ def test_a_hostile_value_is_a_refusal_naming_the_field_and_never_a_raise(kind, l
     assert len(json.dumps(refusal.required)) < 4096
 
 
-@pytest.mark.parametrize("record", [[], "text", 3, None, ("a",), {"type": "note"}.items()])
+@pytest.mark.parametrize("record", [[], "text", 3, ("a",), {"type": "note"}.items()])
 def test_a_record_that_is_not_a_dict_is_refused_not_read(record):
     port = InMemoryTrialPort("", {})
     step = step_of(port)

@@ -1,0 +1,225 @@
+"""Scope values on records (DC-7; ANT's N-2, the surface's SN-12; OD4 (b)): the declaration, the check of a
+written record, and the read restricted to a scope.
+
+A pairing may declare scope dimensions (`DomainDeclaration.dimensions`: a dimension and the members it lists,
+none listed meaning any text) and, for each record type, the dimensions it uses (`TypeDecl.scopes`). A record of
+a type that uses dimensions holds one value for each, in its one reserved key `SCOPES` (`scopes`): a dict of
+dimension to value, each value a text (a member, where the dimension lists any). A record of a type that uses
+none holds no such key, and a pairing declaring no dimension has no such key on any record: there is one
+implicit scope and nothing here is asked.
+
+The state's records are plain data (a dict per record, held by the port as it holds every field), so the values
+are an ordinary field: they travel with the record through the trial copy and the landed state, change the
+state's version like any content, and are written nowhere else (X_P and the trajectory in the records store are
+unchanged by them).
+
+`ScopeDeclaration.check` is the step's check of a record it would write: it is exact about what it reads (only
+a `dict`, only a `str` of its own kind: no method of a value is called) and says what it found as a refusal
+(`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
+is in a scope when it holds exactly those values for those dimensions; a record that holds none, or malformed
+ones, is in no restricted scope and never breaks a read. Judging a rule per scope is not here (OD4 (b)).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection, Mapping
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from byoo.process import Refusal, RefusalKind
+from byoo.process.refusal import shown_name
+from byoo.records import takes_text
+from byoo.step.canonical import kind_name
+
+if TYPE_CHECKING:
+    from byoo.assembly.domain import DomainDeclaration
+
+SCOPES = "scopes"
+"""The key of a record that holds its scope values (a dict of dimension to value)."""
+CAUSE = "scope-value"
+"""The `cause` of the refusal of a written record whose scope values are not one per declared dimension."""
+
+_UNHELD = "a blank text, or one holding a control character the records refuse"
+_REQUIRED = (
+    "a dict under the field `scopes` holding one text for each scope dimension the record's type uses (one of "
+    "the dimension's members, where it lists any), and no such field for a type that uses none"
+)
+
+
+def _text(value: Any) -> bool:
+    return type(value) is str and takes_text(value)
+
+
+def _kind(value: Any) -> str:
+    return f"`{kind_name(type(value))}`"
+
+
+@dataclass(frozen=True)
+class ScopeDeclaration:
+    """The declared dimensions (name to the members it lists, none listed for any text) and, for each record
+    type, the dimensions it uses. Built from a domain declaration by `of`; malformed (a name that is not a
+    text the records hold, a repeated member or dimension, a type using an undeclared dimension) is a
+    `ValueError` when it is made."""
+
+    dimensions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    uses: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.dimensions, Mapping) or not isinstance(self.uses, Mapping):
+            raise ValueError(  # noqa: TRY004 (one error for every malformed declaration)
+                "a scope declaration is two mappings: dimensions and the types' uses"
+            )
+        dims: dict[str, tuple[str, ...]] = {}
+        for name, members in self.dimensions.items():
+            if not _text(name):
+                raise ValueError(
+                    f"a scope dimension that is not a text the records hold: {name!r:.60}"
+                )
+            if isinstance(members, str) or not isinstance(members, Collection):
+                raise ValueError(  # noqa: TRY004
+                    f"the members of dimension {name!r:.60} are not a collection of texts"
+                )
+            kept = tuple(members)
+            if not all(_text(m) for m in kept) or len(set(kept)) != len(kept):
+                raise ValueError(f"the members of dimension {name!r:.60} are not distinct texts")
+            dims[name] = kept
+        used: dict[str, tuple[str, ...]] = {}
+        for record_type, names in self.uses.items():
+            if not _text(record_type):
+                raise ValueError(
+                    f"a record type that is not a text the records hold: {record_type!r:.60}"
+                )
+            if isinstance(names, str) or not isinstance(names, Collection):
+                raise ValueError(  # noqa: TRY004
+                    f"the dimensions of type {record_type!r:.60} are not a collection"
+                )
+            kept = tuple(names)
+            if len(set(kept)) != len(kept) or any(n not in dims for n in kept):
+                raise ValueError(
+                    f"type {record_type!r:.60} uses a dimension twice, or one that is not declared"
+                )
+            used[record_type] = kept
+        object.__setattr__(self, "dimensions", dims)
+        object.__setattr__(self, "uses", used)
+
+    @classmethod
+    def of(cls, domain: DomainDeclaration) -> ScopeDeclaration:
+        """What a domain declaration declares: its dimensions and, for each type that uses any, which."""
+        return cls(
+            dict(domain.dimensions),
+            {t.key: tuple(t.scopes) for t in domain.types if t.scopes},
+        )
+
+    # ---- the step's check of what a trial copy changed
+
+    def refuse(self, names: Collection[Any], records: Mapping[Any, Any]) -> Refusal | None:
+        """The refusal of the first (in order of name) of the records `names` of `records` whose values are not
+        the ones its type asks for, else None. Records that are not held (removed) are not read."""
+        if not self.dimensions:
+            return None
+        for name in sorted(names):
+            if name not in records:
+                continue
+            problems = self._problems(records[name])
+            if problems:
+                return self._refusal(name, records[name], problems)
+        return None
+
+    def _problems(self, record: Any) -> list[str]:
+        if not isinstance(record, dict):
+            return ["a record that is not a dict, so it holds no `scopes` field"]
+        kind = dict.get(record, "type")
+        expected = self.uses.get(kind, ()) if type(kind) is str else ()
+        if not dict.__contains__(record, SCOPES):
+            ours = ", ".join(f"`{shown_name(d)}`" for d in expected)
+            return [f"no `scopes` field; a value is needed for {ours}"] if expected else []
+        held = dict.get(record, SCOPES)
+        if not expected:
+            return ["a `scopes` field on a record of a type that uses no scope dimension"]
+        if type(held) is not dict:
+            return [f"the field `scopes` is {_kind(held)}, not a dict of dimension to value"]
+        out: list[str] = []
+        pairs = list(dict.items(held))
+        keys = [k for k, _ in pairs if type(k) is str]
+        for k, _ in pairs:
+            if type(k) is not str:
+                out.append(f"a key of the field `scopes` that is {_kind(k)}, not a text")
+        for d in sorted(set(keys) - set(expected)):
+            out.append(
+                f"`scopes` holds a value for `{shown_name(d)}`, a dimension the type does not use"
+            )
+        for d in sorted(set(expected) - set(keys)):
+            out.append(f"`scopes` holds no value for `{d}`")
+        for key, value in sorted(
+            ((k, v) for k, v in pairs if type(k) is str and k in expected), key=lambda p: p[0]
+        ):
+            problem = self._value_problem(key, value)
+            if problem:
+                out.append(problem)
+        return out
+
+    def _value_problem(
+        self, dimension: str, value: Any, holds: str = "`scopes` holds, for"
+    ) -> str | None:
+        if type(value) is not str:
+            return f"{holds} `{dimension}`, {_kind(value)}, not a text"
+        if not takes_text(value):
+            return f"{holds} `{dimension}`, {_UNHELD}"
+        members = self.dimensions[dimension]
+        if members and value not in members:
+            return f"{holds} `{dimension}`, `{shown_name(value)}`, not one of its members"
+        return None
+
+    def _refusal(self, name: Any, record: Any, problems: list[str]) -> Refusal:
+        shown = shown_name(name) if type(name) is str else _kind(name)
+        kind = dict.get(record, "type") if isinstance(record, dict) else None
+        of_type = f" of type `{shown_name(kind)}`" if type(kind) is str else ""
+        return Refusal(
+            RefusalKind.DECLARATION_UNMET,
+            found=f"record `{shown}`{of_type}: " + "; ".join(problems),
+            where=f"record `{shown}`, field `{SCOPES}`",
+            required=_REQUIRED,
+            cause=CAUSE,
+            detail=name if type(name) is str else None,
+        )
+
+    # ---- a read restricted to a scope
+
+    def restriction(self, scope: Any) -> dict[str, str]:
+        """`scope` (dimension to value) as a read may be restricted by it: every dimension declared, every value
+        a text (a member, where the dimension lists any); else a `ValueError` saying which."""
+        if type(scope) is not dict:
+            raise ValueError("a scope to read is a dict of dimension to value")
+        out: dict[str, str] = {}
+        for dimension, value in dict.items(scope):
+            if type(dimension) is not str or dimension not in self.dimensions:
+                shown = shown_name(dimension) if type(dimension) is str else _kind(dimension)
+                raise ValueError(f"scope dimension {shown} is not one the pairing declares")
+            problem = self._value_problem(dimension, value, "the scope value for")
+            if problem:
+                raise ValueError(problem)
+            out[dimension] = value
+        return out
+
+
+def in_scope(record: Any, scope: Mapping[str, str]) -> bool:
+    """Whether `record` holds exactly `scope`'s value for each of its dimensions. A record with no values, or
+    with malformed ones, is in no restricted scope; no method of a value is called and nothing is raised."""
+    try:
+        if not scope:
+            return True  # no restriction: every record, the one implicit scope
+        if not isinstance(record, dict):
+            return False
+        held = dict.get(record, SCOPES)
+        if type(held) is not dict:
+            return False
+        for dimension, value in scope.items():
+            got = dict.get(held, dimension)
+            if type(got) is not str or type(value) is not str or not str.__eq__(got, value):
+                return False
+        return True
+    except Exception:  # noqa: BLE001 (a record that cannot be read is in no scope)
+        return False
+
+
+__all__ = ["CAUSE", "SCOPES", "ScopeDeclaration", "in_scope"]

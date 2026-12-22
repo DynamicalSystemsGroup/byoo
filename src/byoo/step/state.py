@@ -9,7 +9,9 @@ that changes one.
 
 The in-memory form of a state is plain data: a stage (a string, empty for a stageless process) and records,
 a mapping of a record name to a dict with at least `type`; a status-bearing record holds its status under
-`status`. That is this port's convention, not a rule of any process.
+`status`. That is this port's convention, not a rule of any process. A record of a type that uses scope
+dimensions holds its values under `scopes` (`byoo.step.scopes`); `records_in` and `TrialCopy.scoped` read the
+records of one scope.
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 from byoo.step.judge import Finding
+from byoo.step.scopes import in_scope
 
 
 @dataclass
@@ -35,6 +38,13 @@ class TrialCopy:
         """The status of a record of the copy, or None when it has none or does not exist."""
         rec = self.records.get(name)
         return None if rec is None else rec.get("status")
+
+    def scoped(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
+        """Copies of the records of one scope: those holding exactly `scope`'s value for each of its dimensions
+        (all of them for an empty `scope`). A record that holds no scope values is in no restricted scope."""
+        return {
+            name: _copy.deepcopy(rec) for name, rec in self.records.items() if in_scope(rec, scope)
+        }
 
 
 @dataclass(frozen=True)
@@ -131,6 +141,10 @@ class InMemoryTrialPort:
 
     def version(self) -> str:
         return state_version(self.stage, self.records)
+
+    def records_in(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
+        """Copies of the records of one scope (`TrialCopy.scoped`), read from the state held."""
+        return TrialCopy(self.stage, self.records).scoped(scope)
 
     def trajectory(self) -> tuple[TrajectoryEntry, ...]:
         return tuple(self._trajectory)
