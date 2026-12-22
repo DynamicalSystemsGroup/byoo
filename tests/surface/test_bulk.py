@@ -3,12 +3,13 @@
 **Pairing.** The extended `crates` pairing of `sets_kit`, since neither SCAT's nor ANT's entry declares what
 the set needs (a process refusal that protects reviewed work, chosen per record): see `sets_kit`'s note.
 
-The UC-20 shape: a set holding a candidate that fits, one outside the domain's shape (a crate with no weight,
+The UC-20 shape: a set holding candidates that fit, two outside the domain's shape (crates with no weight,
 a hard finding) and one matching a record already reviewed (a crate sealed with a stamp, which the process
 does not let `stow` rewrite). A bulk trial shows the findings and which candidates would land and which are
 refused, with the base's refusal, before any write: nothing moves. It follows design 7.3: the candidates are
-trialled in order on a batch view whose overlay takes each trial and moves to `<pinned>+<n>`; a refused
-candidate stops the trial phase, and the candidates after it are not trialled. A set lands whole, in trial
+trialled in order on a batch view whose overlay takes each accepted trial and moves to `<pinned>+<n>`;
+every candidate is trialled, each on the overlay of the earlier accepted ones only, and every refusal is
+listed with its reason (the ACE's ruling on bulk trial). A set lands whole, in trial
 order on a fresh batch view, in one write, or is refused whole; the reviewed record is unchanged either way.
 
 R-3 for bulk: the store's write entries are spied. Each landing of the set is `Step.land` calling the batch
@@ -45,38 +46,65 @@ UC20 = (
     C("stow", {"record": "c5", "crate": crate(weight=2, colour=None)}),
     C("stow", {"record": "c1", "crate": crate(weight=1, colour="pink")}),
     C("stow", {"record": "c6", "crate": crate(weight=None)}),
+    C("stow", {"record": "c7", "crate": crate(weight=7)}),
+    C("stow", {"record": "c8", "crate": crate(weight=None, colour="white")}),
 )
 
 
-def test_R12_a_bulk_trial_shows_findings_and_the_would_land_and_refused_sets_before_any_write():
+def test_R12_a_bulk_trial_lists_every_refusal_with_its_reason_before_any_write():
+    """UC-20's shape: two candidates outside the domain's shape and one matching a reviewed record, among
+    two that fit. Every candidate is trialled; each refusal is listed with the base's reason; the
+    would-land and would-refuse sets are complete; nothing is written; the reviewed record is unchanged."""
     s, instance = started()
-    _reviewed(s, instance)
+    record, stamps = _reviewed(s, instance)
     before = held(s, instance)
     got = bulk.trial(s.session(BOT, instance), UC20)
     assert isinstance(got, bulk.SetTrial)
     assert held(s, instance) == before  # nothing written, the version unchanged
     assert got.version == before[0] and not got.lands and got.handles == ()
-    landing, reviewed, after = got.candidates
-    assert landing.outcome == bulk.WOULD_LAND and landing.refusal is None
-    assert [(f.id, f.record) for f in landing.trial.findings] == [("crate-colour", "c5")]
-    assert reviewed.outcome == bulk.REFUSED and reviewed.trial is None
-    assert reviewed.refusal.kind is RefusalKind.NOT_ADMISSIBLE
-    assert "a shut crate stays as it is" in reviewed.refusal.required + reviewed.refusal.found
-    assert after.outcome == bulk.NOT_TRIED and after.trial is None and after.refusal is None
     assert [c.candidate for c in got.candidates] == list(UC20)
+    outcomes = [c.outcome for c in got.candidates]
+    assert outcomes == [bulk.WOULD_LAND, bulk.REFUSED, bulk.REFUSED, bulk.WOULD_LAND, bulk.REFUSED]
+    assert not any(c.outcome == "not trialled" for c in got.candidates)
+    c5, c1, c6, c7, c8 = got.candidates
+    assert [(f.id, f.record) for f in c5.trial.findings] == [("crate-colour", "c5")]
+    assert c1.trial is None and c1.refusal.kind is RefusalKind.NOT_ADMISSIBLE
+    assert "a shut crate stays as it is" in c1.refusal.required + c1.refusal.found
+    for bad, name in ((c6, "c6"), (c8, "c8")):
+        assert bad.trial is None and isinstance(bad.refusal, StateSpaceRefusal)
+        assert [(f.id, f.record, f.sense) for f in bad.refusal.findings] == [
+            ("crate-weight", name, "hard")
+        ]
+        assert bad.refusal.found and bad.refusal.required
+    assert c7.trial is not None and c7.refusal is None
+    assert c7.trial.version == f"{got.version}+1"  # judged on the overlay of the accepted c5 only
+    view = s.store.open(instance)
+    assert view.copy().records["c1"] == record
+    assert [r for r in view.process_records() if r.name == "stamp"] == stamps
 
 
-def test_R12_a_candidate_outside_the_domain_s_shape_is_refused_with_its_findings():
+def test_R12_a_refused_candidate_does_not_enter_the_overlay_of_later_candidates():
+    """Reading: each candidate is judged on the state with the EARLIER ACCEPTED candidates applied, and
+    no refused one. Here a refused candidate would have made `c9` a shut crate; the later `stow c9` is
+    judged as if it never came, so it would land, and the set is still refused whole."""
     s, instance = started()
-    before = held(s, instance)
-    got = bulk.trial(s.session(BOT, instance), (UC20[0], UC20[2], UC20[1]))
-    assert held(s, instance) == before
-    _, outside, rest = got.candidates
-    assert outside.outcome == bulk.REFUSED and isinstance(outside.refusal, StateSpaceRefusal)
-    assert [(f.id, f.record, f.sense) for f in outside.refusal.findings] == [
-        ("crate-weight", "c6", "hard")
-    ]
-    assert rest.outcome == bulk.NOT_TRIED and not got.lands and got.handles == ()
+    shut_no_weight = crate(weight=None, status="shut")
+    set_ = (
+        C("stow", {"record": "c9", "crate": shut_no_weight}),
+        C("stow", {"record": "c9", "crate": crate(weight=3)}),
+    )
+    got = bulk.trial(s.session(BOT, instance), set_)
+    first, later = got.candidates
+    assert first.outcome == bulk.REFUSED and isinstance(first.refusal, StateSpaceRefusal)
+    assert later.outcome == bulk.WOULD_LAND and later.trial.version == got.version
+    assert later.trial.changes["c9"][0] is None  # c9 did not exist in the state it was judged on
+    assert not got.lands and got.handles == ()
+    # the control: had the first been accepted, the second meets a shut crate and is refused
+    accepted = bulk.trial(
+        s.session(BOT, instance),
+        (C("stow", {"record": "c9", "crate": crate(weight=1, status="shut")}), set_[1]),
+    )
+    assert [c.outcome for c in accepted.candidates] == [bulk.WOULD_LAND, bulk.REFUSED]
 
 
 def test_R12_a_set_that_would_land_lands_whole_in_one_write():
