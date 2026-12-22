@@ -333,7 +333,7 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | PC-24 | process | deferred | role voice is text; assembly cannot decide whether a sentence is addressed to a role, and the domain's silence about roles is tested by RR-47 on declarations only | WP5 |
 | PC-25 | process | deferred | the closed set of refusal kinds is the base's per-action output; all ten kinds appear in the per-action table above | WP5 (a test per kind) |
 | PC-26 | process | AX-2, AX-21 | | |
-| PC-27 | process | deferred | allowed and not required; assembly does not require it and has nothing to reject (g7-spike.md, section 5) | WP6 |
+| PC-27 | process | deferred | allowed and not required; assembly does not require it and has nothing to reject (g7-spike.md, section 5). ANT's light process declares its one signature as an attestation that lands in X_P, and the signature carries the guidance version when the landing names one; ANT does not require it (docs/ant/process.md, tests/ant/test_process_entry.py) | none further: settled for ANT's entry by WP6 |
 | PC-28 | process | AX-7, AX-18, AX-19 | | |
 | PC-29 | process | AX-7 | | |
 | PC-30 | process | AX-5 | | |
