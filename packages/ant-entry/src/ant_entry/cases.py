@@ -1,0 +1,202 @@
+"""The readers of ANT's worked cases: a case snapshot read into the step's records, and judged by the entry.
+
+A worked case is the set of Turtle files of one directory of the snapshot (`cases/instances/cases/<case>/`),
+read with the shared practices (`cases/instances/shared/`), as ant-rdf reads it: one graph, the union of the
+files (ADR-0001, decision 5 of ant-rdf). Each file's place gives its scope (DC-7): a file under
+`perspectives/<p>/` is in case and perspective `p`; any other file of a case directory is in the case only;
+a shared file is in no case.
+
+`read(scoped)` makes the step's records out of such files. A record is a subject with exactly one carried type
+on the union (the entry's rule, `domain.records`), held under its IRI as a plain dict:
+
+    {"type": <the ant-rdf class local name, as the process entry's actions write it>,
+     "fields": {<field key>: [values]},          # each value text, or {"@id": <IRI>}
+     "scope": {<dimension>: <member or members>}}
+
+The fields are those the record's type declares, with the values of the union. The scope holds the dimensions
+the type uses (`domain.SCOPES`): the case, and the perspectives whose files state something of the subject. A
+shared actant (DC-8) is therefore one record whose perspective lists every perspective that declares it.
+
+`graph_of(records)` is the inverse the entry's checks read: the graph whose findings the step judges.
+`judge()` is the judge handed to the step: each whole state's graph through the entry's findings (its shapes
+through `conform` and its cross-reference rules through the base's runner), each finding named as the step
+names one (constraint or completeness rule, rule id, record). `report` is what a person is shown: the
+findings that no waiver in force excuses.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import RDF
+
+from byoo.step import COMPLETENESS_RULE, CONSTRAINT, Finding, InMemoryTrialPort, WholeJudge
+from byoo.tiers import Finding as WaivableFinding
+from byoo.tiers import Tier, TierSet, WaiverLedger, apply_waivers
+
+from . import domain, process
+from .operations import union
+
+INSTANCES = domain.SNAPSHOT / "instances"
+
+LOCAL = {str(cls).rsplit("#", 1)[-1]: key for key, cls in domain.CLASS_OF.items()}
+"""A record's type as the process writes it (the class local name) -> the domain's type key."""
+TYPE_NAME = {key: local for local, key in LOCAL.items()}
+"""The domain's type key -> the class local name."""
+
+
+@dataclass(frozen=True)
+class Scoped:
+    """One file of a case and its scope: dimension -> member."""
+
+    path: Path
+    scope: Mapping[str, str]
+    graph: Graph
+
+
+def scope_of(path: Path) -> dict[str, str]:
+    """The scope a file's place in the snapshot gives it."""
+    parts = path.relative_to(INSTANCES).parts
+    if parts[0] != "cases":
+        return {}
+    out = {"case": parts[1]}
+    if len(parts) > 4 and parts[2] == "perspectives":
+        out["perspective"] = parts[3]
+    return out
+
+
+def scoped_graphs(case: str) -> tuple[Scoped, ...]:
+    """The shared practices and one worked case's files, each parsed alone, with its scope."""
+    return tuple(
+        Scoped(f, scope_of(f), Graph().parse(f, format="turtle"))
+        for f in (*domain.SHARED, *domain.CASES[case])
+    )
+
+
+def _value(term) -> Any:
+    if isinstance(term, URIRef):
+        return {"@id": str(term)}
+    if isinstance(term, Literal) and term.language:
+        return {"@value": str(term), "@language": term.language}
+    if isinstance(term, Literal) and term.datatype is not None:
+        return {"@value": str(term), "@type": str(term.datatype)}
+    return str(term)
+
+
+def _term(value: Any):
+    if isinstance(value, Mapping) and "@id" in value:
+        return URIRef(value["@id"])
+    if isinstance(value, Mapping):
+        dt = value.get("@type")
+        return Literal(
+            value["@value"],
+            lang=value.get("@language"),
+            datatype=URIRef(dt) if dt else None,
+        )
+    return Literal(value)
+
+
+def read(scoped: Iterable[Scoped]) -> dict[str, dict[str, Any]]:
+    """The records of a set of scoped files, by IRI (see the module note)."""
+    files = tuple(scoped)
+    union_graph = Graph()
+    for s in files:
+        for t in s.graph:
+            union_graph.add(t)
+    out: dict[str, dict[str, Any]] = {}
+    for rec in domain.records(union_graph):
+        subject = URIRef(rec.id)
+        rt = domain.DOMAIN.record_type(rec.type)
+        fields = {}
+        for f in rt.fields:
+            values = union(
+                [],
+                (_value(o) for o in union_graph.objects(subject, domain.FIELD_PREDICATES[f.key])),
+            )
+            if values:
+                fields[f.key] = values
+        scope: dict[str, Any] = {}
+        for dim in domain.SCOPES.get(rec.type, tuple(domain.DIMENSIONS)):
+            members = sorted(
+                {s.scope[dim] for s in files if dim in s.scope and (subject, None, None) in s.graph}
+            )
+            if dim == "case" and len(members) == 1:
+                scope[dim] = members[0]
+            elif members:
+                scope[dim] = members
+        out[rec.id] = {"type": TYPE_NAME[rec.type], "fields": fields, "scope": scope}
+    return out
+
+
+def read_case(case: str) -> dict[str, dict[str, Any]]:
+    """One worked case's records, read from the snapshot."""
+    return read(scoped_graphs(case))
+
+
+def case_port(case: str, port_type=InMemoryTrialPort, **kw) -> InMemoryTrialPort:
+    """A trial port holding one worked case's records (stageless: the stage is empty)."""
+    return port_type(stage="", records=read_case(case), **kw)
+
+
+def graph_of(records: Mapping[str, Mapping[str, Any]]) -> Graph:
+    """The graph of a state's records, as the entry's checks read it."""
+    g = Graph()
+    for name, rec in records.items():
+        s = URIRef(name)
+        g.add((s, RDF.type, domain.CLASS_OF[LOCAL[rec["type"]]]))
+        for key, values in rec.get("fields", {}).items():
+            for v in values:
+                g.add((s, domain.FIELD_PREDICATES[key], _term(v)))
+    return g
+
+
+def step_findings(graph: Graph) -> tuple[Finding, ...]:
+    """The entry's findings on `graph`, named as the step names a finding."""
+    out = []
+    for f in domain.findings(graph):
+        rule = domain.REGISTRY.rules[f.rule]
+        kind = COMPLETENESS_RULE if rule.kind.startswith("completeness-") else CONSTRAINT
+        out.append(Finding(kind, f.rule, f.record, f.tier, f.sense, f.message, f.place))
+    return tuple(sorted(out, key=lambda f: (f.id, f.record, f.place or "", f.message)))
+
+
+def _digest(records: Mapping[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(records, sort_keys=True).encode()).hexdigest()
+
+
+def judge() -> WholeJudge:
+    """The step's judge for ANT's pairing: each whole state through the entry's findings. A state judged once
+    is not judged again (the findings of a state depend on the state alone)."""
+    held: dict[str, tuple[Finding, ...]] = {}
+
+    def findings_of(copy) -> tuple[Finding, ...]:
+        key = _digest(copy.records)
+        if key not in held:
+            held[key] = step_findings(graph_of(copy.records))
+        return held[key]
+
+    return WholeJudge(findings_of)
+
+
+TIER_SET = TierSet(
+    tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in process.TIERS.tiers)
+)
+"""The process entry's tiers, as the base's waiver filter reads them."""
+
+
+def waivable(f: Finding) -> WaivableFinding:
+    """A finding as a waiver names it: the rule, the record, the tier."""
+    return WaivableFinding(f.id, f.record, f.tier)
+
+
+def report(findings: Iterable[Finding], ledger: WaiverLedger, *, at: str) -> tuple[Finding, ...]:
+    """The findings a person is shown at `at`: those that no waiver in force excuses."""
+    found = tuple(findings)
+    reported = apply_waivers([waivable(f) for f in found], ledger, TIER_SET, at=at)
+    return tuple(f for f, r in zip(found, reported, strict=True) if not r.waived)
