@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT**, for the ACE's approval. Not approved; nothing is executed until the approval is recorded. |
+| **Status** | **APPROVED** by the ACE under the mandate, Mon 21 Dec 2026, with OD1 (a), OD2 (a), OD3 and OD4 as recommended, the defaults, units and study plan, and the rulings in `WP6f-decisions.md` (the ACE decides store, MCP and export; for hosting and identity only the category; the chief engineer picks the provider when he goes live) |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6f-scope-of-work.md`, drafted on the branch `WP6f-scope` from `dev` at `ae847573` |
 | **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP6f-decisions.md` (to be opened by the ACE). Under the chief engineer's mandate (`driver-log.md`, `ORG.md`) the ACE holds this gate, as for WP6 and WP6d. A change to `MISSION.md` or an amendment goes to the chief engineer under mission R-10. A change to WP6c's accepted criteria needs an amendment to WP6c's record (criteria V-6) and is never made here. |
