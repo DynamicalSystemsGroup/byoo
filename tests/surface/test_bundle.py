@@ -159,3 +159,15 @@ def test_a_bad_bundle_with_no_name_is_listed_under_a_name_of_its_own():
     assert "crates" in names and len(names) == 2
     (bad,) = [e for e in registry.entries() if e.name != "crates"]
     assert not bad.accepted and bad.problems[0].kind == NOT_INSTALLED
+
+
+def test_a_bad_bundle_has_no_form_and_its_attributes_are_refused_with_every_reason():
+    from byoo_surface.layer import operations as ops
+    from surface_kit import surface
+
+    s = surface(_without("judge"), scat_bundle())
+    assert s.registry.form_of("crates") is None
+    got = ops.attributes(s, "crates")
+    assert isinstance(got, SurfaceError) and got.kind == NOT_INSTALLED
+    (error,) = got.detail["surface"]
+    assert "`judge`" in error.found
