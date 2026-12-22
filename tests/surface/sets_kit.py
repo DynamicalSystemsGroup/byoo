@@ -22,25 +22,21 @@ The extension, over the crates' roles (`keeper`, a person; `robot`, a machine) a
 - `SetMarks`, the installed pairing's marks part, which says which records are flags, working material, part
   of the deliverable, and interpretations with their grounds; `ClaimMarks` also states each reading's claim.
 
-`Marked` is the installed-pairing form with the marks part beside it, since the layer core's form does
-not carry one yet (need SN-18); the layer reads it where it is. `SetStore` is the in-memory store with the
-two capabilities the layer asks of a store for this work and the core's in-memory store does not yet offer:
-the state at each version of the history (design 3.1, item 4; 7.6) and one conditional write of a whole set
-(design 7.3). Both are need SN-17 in `docs/surface/needs.md`.
+The installed pairing carries its marks part (`Installed.marks`, need SN-18). `SetStore` is the core's in-memory
+store, which offers the two capabilities this work asks of a store (need SN-17: the state at each version of
+the history and one conditional write of a whole set), with a count of whole writes beside it; `Lacking` is a
+store that offers neither.
 """
 
 from __future__ import annotations
 
-import copy as _copy
 import dataclasses
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
 from typing import Any
 
 from byoo_surface.layer import operations as ops
-from byoo_surface.layer.memory import MemoryStore, MemoryView, _next
+from byoo_surface.layer.memory import MemoryStore, MemoryView
 from byoo_surface.layer.registry import Installed
-from byoo_surface.layer.store import Act, Intent, VersionMoved
 from surface_kit import ANA, ROLES, bindings_for, clock, crate, surface
 
 from byoo.assembly import Pairing
@@ -63,7 +59,7 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
-from byoo.step import Finding, ProcessRecord, TrajectoryEntry, TrialCopy, WholeJudge
+from byoo.step import Finding, TrialCopy, WholeJudge
 
 NAME = "crates"
 
@@ -323,16 +319,9 @@ class ClaimMarks(SetMarks):
         return bool(weights) and max(weights, key=lambda n: weights[n]) == said["heaviest"]
 
 
-@dataclass(frozen=True)
-class Marked(Installed):
-    """An installed pairing with its marks part beside it (design 2.3, `marks`)."""
-
-    marks: Any = None
-
-
-def installed(marks: Any = None, **changes) -> Marked:
+def installed(marks: Any = None, **changes) -> Installed:
     """The extended crates; `marks` None gives `SetMarks`, False gives no marks part at all."""
-    base = Marked(
+    base = Installed(
         name=NAME,
         pairing=PAIRING,
         operations=OPERATIONS,
@@ -345,67 +334,48 @@ def installed(marks: Any = None, **changes) -> Marked:
     return dataclasses.replace(base, **changes)
 
 
-# ---- the store with the two capabilities ------------------------------------------------------------
+# ---- the store -----------------------------------------------------------------------------------------
 
 
 class SetView(MemoryView):
-    """A view of a `SetStore`: the core's in-memory view, and one conditional write of a whole set."""
-
-    def replace_whole(
-        self,
-        copy: TrialCopy,
-        records: Sequence[ProcessRecord],
-        entries: Sequence[TrajectoryEntry],
-    ) -> None:
-        pinned = self._pin().version
-        self.written = self._store._write_whole(self._instance, pinned, copy, records, entries)
+    """A view of a `SetStore`: the core's in-memory view as it is (its `replace_whole` included)."""
 
 
 class SetStore(MemoryStore):
-    """The in-memory store, keeping the state at every version and taking a whole set in one write.
+    """The core's in-memory store, with a count of its whole writes beside it.
 
-    `_write_whole` records the set's N acts at ONE version (one write), as one commit of the git store will
-    hold them; the history is then N acts sharing a version. Staleness and a refusal's acts since a trial
-    read history by version, so both shapes give the same answer
+    A whole write records the set's N acts at ONE version, as one commit of the git store holds them; the
+    history is then N acts sharing a version. Staleness and a refusal's acts since a trial read history by
+    version, so both shapes give the same answer
     (`test_staleness.py::test_R15_a_whole_set_and_the_same_acts_one_by_one_give_the_same_staleness`)."""
 
     def __init__(self) -> None:
         super().__init__()
-        self._states: dict[tuple[str, str], TrialCopy] = {}
         self.wholes = 0
 
     def open(self, instance: str) -> SetView:
         return SetView(self, instance)
 
-    def _write(self, instance, pinned, copy, records, entry, intent: Intent) -> str:
-        version = super()._write(instance, pinned, copy, records, entry, intent)
-        self._states[(instance, version)] = TrialCopy(copy.stage, _copy.deepcopy(copy.records))
+    def _write_whole(self, *args, **kwargs) -> str:
+        version = super()._write_whole(*args, **kwargs)
+        self.wholes += 1
         return version
 
-    def _write_whole(self, instance, pinned, copy, records, entries) -> str:
-        with self._lock:
-            held = self._get(instance)
-            if held.version != pinned:
-                raise VersionMoved(f"instance {instance!r} moved from {pinned[:12]}")
-            version = pinned
-            for entry in entries:
-                version = _next(version, copy, records, entry)
-            held.stage = copy.stage
-            held.records = _copy.deepcopy(copy.records)
-            held.process = (*held.process, *records)
-            held.trajectory = (*held.trajectory, *entries)
-            held.history = (
-                *held.history,
-                *(Act(version, e.action, e.actor, e.role, e.at) for e in entries),
-            )
-            held.version = version
-            self._states[(instance, version)] = TrialCopy(copy.stage, _copy.deepcopy(copy.records))
-            self.wholes += 1
-            return version
 
-    def state_at(self, instance: str, version: str) -> TrialCopy | None:
-        got = self._states.get((instance, version))
-        return None if got is None else TrialCopy(got.stage, _copy.deepcopy(got.records))
+class LackingView(MemoryView):
+    """A view that offers no whole write."""
+
+    replace_whole = None  # type: ignore[assignment]
+
+
+class Lacking(MemoryStore):
+    """A store that offers neither the state by version nor a whole write: what the layer says of a store
+    without them (`surface:no-past`, `surface:no-whole-write`)."""
+
+    state_at = None  # type: ignore[assignment]
+
+    def open(self, instance: str) -> LackingView:
+        return LackingView(self, instance)
 
 
 # ---- surfaces -------------------------------------------------------------------------------------------

@@ -6,10 +6,13 @@ arguments of its step. `Installed` is that one plain form: the pairing, its oper
 and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
 versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
 when-and-why attributes as the entry states them, and the waiver part that reads the waivers in force from
-the landed process records. Every part is data or a function the pairing supplies; the surface interprets
+the landed process records, the marks part (which records are flags, working material, the deliverable or
+interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
 
-The registry maps a name to an installed pairing. It is filled from the operator's configuration, a list of
+The registry maps a name to an installed pairing. It takes an installed pairing, or an entry's bundle of the
+base's own types, which the adapter turns into one (`bundle.installed_of`; a malformed bundle stops with the
+surface's error naming its part). It is filled from the operator's configuration, a list of
 `module:attribute` references read at service start, so the surface names no entry, and is replaced by a
 fuller registry through the same lookup. Each installed pairing is run through the base's assembly once
 (`byoo.assembly.check`): an accepted one is offered, and a refused one is listed with every reason, unchanged,
@@ -30,7 +33,8 @@ from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy
 from byoo.tiers import Finding as WaivableFinding
 from byoo.tiers import WaiverLedger
 from byoo_surface.layer import catalogue
-from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError, stop
+from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
+from byoo_surface.layer.store import Form
 
 
 class Waivers(Protocol):
@@ -40,6 +44,26 @@ class Waivers(Protocol):
     def ledger(self, records: tuple[ProcessRecord, ...]) -> WaiverLedger: ...
 
     def finding(self, finding: Finding) -> WaivableFinding: ...
+
+
+class Marks(Protocol):
+    """The part of an installed pairing that marks records. Each function reads one record of the state
+    (its name and its data) and the surface acts on the answer only; the records stay in X_D.
+
+    `flag`: for a flag, its category, the record it is about, its before and its after; else None.
+    `working`: for working material, the reason it is not yet part of the deliverable; else None.
+    `deliverable`: whether the record is part of what the product presents.
+    `grounds`: for an interpretation, the names of the records it rests on; else None.
+    A pairing that states its interpretations' claims also supplies `claim(name, record, copy)`: True when
+    the claim holds on the state `copy`, False when it does not, None when the record states no claim."""
+
+    def flag(self, name: str, record: Mapping[str, Any]) -> tuple[str, str, Any, Any] | None: ...
+
+    def working(self, name: str, record: Mapping[str, Any]) -> str | None: ...
+
+    def deliverable(self, name: str, record: Mapping[str, Any]) -> bool: ...
+
+    def grounds(self, name: str, record: Mapping[str, Any]) -> tuple[str, ...] | None: ...
 
 
 @dataclass(frozen=True)
@@ -57,21 +81,25 @@ class Installed:
     seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
     attributes: Any = None
     waivers: Waivers | None = None
+    marks: Marks | None = None
+    form: Form | None = None
 
 
 @dataclass(frozen=True)
 class Entry:
     """One installed pairing and what the registry found: the assembly outcome and the surface's own
-    reasons; `tool` is the concrete tool when both accept it."""
+    reasons; `tool` is the concrete tool when both accept it. A bundle the adapter could not read has no
+    `installed` part: it is refused under `label` with the adapter's error as its problem."""
 
-    installed: Installed
+    installed: Installed | None
     outcome: Outcome
     problems: tuple[SurfaceError, ...]
     tool: ConcreteTool | None
+    label: str = ""
 
     @property
     def name(self) -> str:
-        return self.installed.name
+        return self.installed.name if self.installed is not None else self.label
 
     @property
     def accepted(self) -> bool:
@@ -99,15 +127,29 @@ def _entry(installed: Installed) -> Entry:
     return Entry(installed, outcome, found, tool)
 
 
+def _unread(given: Any, place: int, refused: Stop) -> Entry:
+    """A bundle the adapter refused, as a refused entry under its own name (or its place when it has none);
+    assembly never ran on it."""
+    name = getattr(given, "name", None)
+    label = name if isinstance(name, str) and name else f"unnamed bundle {place}"
+    return Entry(None, Outcome((), (), None), (refused.error,), None, label)
+
+
 class Registry:
     """The registry lookup: installed pairings by name, each checked once by assembly."""
 
-    def __init__(self, installed: Iterable[Installed]):
+    def __init__(self, installed: Iterable[Any]):
+        from byoo_surface.layer.bundle import as_installed  # the adapter reads this module's form
+
         self._entries: dict[str, Entry] = {}
-        for inst in installed:
-            if inst.name in self._entries:
-                raise ValueError(f"two installed pairings named {inst.name!r}")
-            self._entries[inst.name] = _entry(inst)
+        for place, given in enumerate(installed, start=1):
+            try:
+                entry = _entry(as_installed(given))
+            except Stop as refused:  # listed as refused, the other entries still served
+                entry = _unread(given, place, refused)
+            if entry.name in self._entries:
+                raise ValueError(f"two installed pairings named {entry.name!r}")
+            self._entries[entry.name] = entry
 
     @classmethod
     def load(cls, references: Iterable[str]) -> Registry:
@@ -121,6 +163,11 @@ class Registry:
                 )
             found.append(getattr(importlib.import_module(module), attribute))
         return cls(found)
+
+    def form_of(self, name: str) -> Form | None:
+        """The form part of the installed pairing called `name`, or None (none installed, or no form)."""
+        entry = self._entries.get(name)
+        return None if entry is None or entry.installed is None else entry.installed.form
 
     def entries(self) -> tuple[Entry, ...]:
         return tuple(self._entries.values())

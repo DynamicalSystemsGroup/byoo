@@ -1,25 +1,52 @@
 """The surface and a caller's session: one bound identity on one instance.
 
 `Surface` holds what a service is made of: the registry lookup, the store, the operator's binding and a clock.
+A store that keeps X_D in each pairing's own form (`use_forms`) is handed the registry's forms, so it writes
+an instance's X_D with the form part of the installed pairing the instance runs under.
 `Surface.session(claim, instance)` binds the claim (`surface:unbound` otherwise) and returns a `Session`.
 Each surface operation that may change state builds, from the session: a fresh view of the store; the base's
 step over that view, from the instance's installed pairing (`ConcreteTool.step` with its operations, guards,
 deciders, judge and the surface's clock); and the base's `Request`, whose actor and role come from the bound
 identity and from nothing the caller sends. A fresh step per operation keeps one caller's view out of
 another's.
+
+**After a write.** A service registers observers on the surface (`Surface.observe`, an `AfterWrite`). Every
+write of the layer is made through a view the session opened, so when the outermost public operation of a
+session returns, the session calls each observer once per version written (`Session.settle`) and the
+operation's result carries what they report (`not_current`). The store is never wrapped for this.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+import contextlib
+import dataclasses
+import threading
+from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
 from byoo.step import Request, Step
 from byoo_surface.layer.identity import Bindings, Bound, Claim
-from byoo_surface.layer.refusals import NO_INSTANCE, NOT_INSTALLED, stop
+from byoo_surface.layer.refusals import NO_INSTANCE, NOT_INSTALLED, Answered, NotCurrent, stop
 from byoo_surface.layer.registry import Entry, Registry
 from byoo_surface.layer.store import Store, View
+
+AfterWrite = Callable[["Session", str], NotCurrent | None]
+"""An after-write observer: called as `observer(session, version)` after every successful write, once per
+version written, with the session the write was made in and the version it made. It answers None when the
+product it keeps is current, or a `NotCurrent`; if it raises, the write is reported as not current with what
+it raised. It never undoes the write.
+
+An observer that writes is not refused, with two limits. A write it makes through the session it is handed
+is reported at that session's next operation, not in the result being settled. A write through a new
+session is settled there and calls the observers again; that recursion stops at `OBSERVER_DEPTH` nested
+calls, where the version is reported not current as `OBSERVER_RECURSION` and no observer is called."""
+
+OBSERVER_DEPTH = 4
+"""How many after-write calls may nest (observers writing through new sessions) before the hook stops."""
+
+OBSERVER_RECURSION = "observer-recursion"
+"""The observer named in the `NotCurrent` reported when the hook stops at `OBSERVER_DEPTH`."""
 
 ENTRY = "entry"
 MADE_UNDER = "made under"
@@ -45,6 +72,43 @@ class Surface:
         self.store = store
         self.bindings = bindings
         self.clock = clock or _now
+        self.observers: list[AfterWrite] = []
+        self._calling = threading.local()
+        use_forms = getattr(store, "use_forms", None)
+        if callable(use_forms):
+            use_forms(registry.form_of, [e.name for e in registry.entries()])
+
+    def observe(self, observer: AfterWrite) -> AfterWrite:
+        """Register `observer` to be called after every successful write (see `AfterWrite`)."""
+        self.observers.append(observer)
+        return observer
+
+    def after_write(self, session: Session, version: str) -> tuple[NotCurrent, ...]:
+        """Call every observer for `version`; what they report, in order of registration. Nested deeper than
+        `OBSERVER_DEPTH` (observers writing through new sessions), no observer is called and the version is
+        reported not current as `OBSERVER_RECURSION`."""
+        depth = getattr(self._calling, "depth", 0)
+        if depth >= OBSERVER_DEPTH:
+            why = (
+                f"observer recursion: after-write calls nested {depth} deep; no observer was called"
+            )
+            return (NotCurrent(version, OBSERVER_RECURSION, why, {"depth": depth}),)
+        self._calling.depth = depth + 1
+        try:
+            out = []
+            for observer in self.observers:
+                name = getattr(observer, "__qualname__", None) or type(observer).__name__
+                try:
+                    got = observer(session, version)
+                except Exception as exc:  # noqa: BLE001 (an observer's failure is reported, never raised)
+                    got = NotCurrent(
+                        version, name, f"{type(exc).__name__}: {exc}", type(exc).__name__
+                    )
+                if got is not None:
+                    out.append(got)
+            return tuple(out)
+        finally:
+            self._calling.depth = depth
 
     def now(self) -> str:
         """The time recorded, as the step records it."""
@@ -61,6 +125,39 @@ class Session:
     def __init__(self, surface: Surface, bound: Bound):
         self.surface = surface
         self.bound = bound
+        self._local = threading.local()
+
+    def _opened(self) -> list[View]:
+        if not hasattr(self._local, "opened"):
+            self._local.opened, self._local.depth = [], 0
+        return self._local.opened
+
+    @contextlib.contextmanager
+    def answering(self) -> Iterator[bool]:
+        """Inside one public operation of this session; yields whether it is the outermost one."""
+        self._opened()
+        self._local.depth += 1
+        try:
+            yield self._local.depth == 1
+        finally:
+            self._local.depth -= 1
+
+    def settle(self, result: Any) -> Any:
+        """Report each version written under the views this session opened to the surface's observers,
+        once, and put their reports into `result`."""
+        opened = self._opened()
+        written = [v.written for v in opened if getattr(v, "written", None)]
+        opened.clear()
+        reports: list[NotCurrent] = []
+        for version in dict.fromkeys(written):
+            reports.extend(self.surface.after_write(self, version))
+        if not reports:
+            return result
+        if dataclasses.is_dataclass(result) and any(
+            f.name == "not_current" for f in dataclasses.fields(result)
+        ):
+            return dataclasses.replace(result, not_current=(*result.not_current, *reports))
+        return Answered(result, tuple(reports))
 
     @property
     def instance(self) -> str:
@@ -92,7 +189,11 @@ class Session:
         return entry
 
     def view(self) -> View:
-        return self.surface.store.open(self.instance)
+        """A fresh view of the store (the store's own, never wrapped), noted so that a write made through
+        it is reported to the observers when the operation returns."""
+        view = self.surface.store.open(self.instance)
+        self._opened().append(view)
+        return view
 
     def step(self, view: View, entry: Entry) -> Step:
         """The base's step over `view`, from the installed pairing of `entry`."""

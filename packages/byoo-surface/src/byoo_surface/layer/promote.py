@@ -26,7 +26,7 @@ none, `deliverable` answers `surface:no-past` whenever the marks part gives any 
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -34,6 +34,7 @@ from byoo.process import Refusal
 from byoo.step import Finding, Trial
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer import trials
+from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.flags import Marks, marks_of
 from byoo_surface.layer.refusals import Refused, answers, stop
 from byoo_surface.layer.session import Session
@@ -171,4 +172,62 @@ def deliverable(session: Session) -> Deliverable:
     return Deliverable(stale.version, presented)
 
 
-__all__ = ["WORKING", "Deliverable", "Presented", "PromotionTrial", "deliverable", "land", "trial"]
+SPECS = (
+    Spec(
+        GENERIC + "promote-trial",
+        "Trial the promotion of records by a declared action: what would enter the deliverable, the "
+        "findings, and the working material left out with its reason. Nothing is changed.",
+        (
+            Parameter("action", "text", True, "the declared action that promotes"),
+            Parameter("records", "list", True, "the records to promote"),
+            Parameter(
+                "attachments", "object", False, "the declared action's attachments, as given"
+            ),
+        ),
+        "the promotion trial and its handle, or the base's refusal",
+        False,
+        ("generic", "promote-trial"),
+    ),
+    Spec(
+        GENERIC + "promote",
+        "Land a promotion trial as its second act, through the base's step.",
+        (
+            Parameter("handle", "handle", True, "the handle of the promotion trial"),
+            Parameter(
+                "attachments", "object", False, "the declared action's attachments, as given"
+            ),
+        ),
+        "the landing, or the refusal",
+        True,
+        ("generic", "promote"),
+    ),
+    Spec(
+        GENERIC + "deliverable",
+        "The deliverable at one version, as the product presents it, each record marked current or not "
+        "with the reason.",
+        (),
+        "the records of the deliverable",
+        False,
+        ("generic", "deliverable"),
+    ),
+)
+"""The generic operations of promotion and the deliverable, the same for every pairing."""
+
+CALLS: dict[str, Callable[[Session, Mapping[str, Any]], Any]] = {
+    "promote-trial": lambda s, a: trial(s, a["action"], list(a["records"]), a.get("attachments")),
+    "promote": lambda s, a: land(s, a["handle"], a.get("attachments")),
+    "deliverable": lambda s, a: deliverable(s),
+}
+"""Each operation of `SPECS`, by its generic name, and the layer call it is."""
+
+__all__ = [
+    "CALLS",
+    "SPECS",
+    "WORKING",
+    "Deliverable",
+    "Presented",
+    "PromotionTrial",
+    "deliverable",
+    "land",
+    "trial",
+]
