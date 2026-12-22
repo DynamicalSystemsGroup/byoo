@@ -1,0 +1,443 @@
+"""WP6b-1 unit A7, SN-19 (D-4; R-9): an attachment's content lands and reads back equal through the records port.
+
+`docs/records-store.md` (attachment content is typed content): `RecordsTrialPort` keeps the content of an
+attachment that lands in X_P as the value the landing was given and gives the same value back, equal and of
+the same kind: a mapping (nested, keys of their own kinds), a sequence, an empty string, text holding a control
+character. The same holds for an attestation's content (a `SignOff`'s `note`) and a landing's parameters. Every
+read here is made by a fresh port over the same directory, so nothing comes from a value held in memory.
+
+What does not change: the bytes of a record whose content is an ordinary text (the golden records below were
+written by the port before this unit), and so a store written before reads back as it did; WP5d's store and
+its tests are untouched.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from step_kit import SEED, T0, book, make, put
+
+from byoo.records import Declaration, RecordStore
+from byoo.records.kinds import Refused
+from byoo.step import (
+    STEP_KINDS,
+    InMemoryTrialPort,
+    Landing,
+    ProcessRecord,
+    RecordsTrialPort,
+    TrajectoryEntry,
+)
+
+ROOT = Path(__file__).resolve().parents[2]
+AT = T0.isoformat()
+
+CONTROLS = [*range(0x20), 0x7F, 0x85, 0x2028, 0x2029]
+
+CONTENTS: dict[str, Any] = {
+    "mapping": {"a": 1, "b": "two"},
+    "empty mapping": {},
+    "nested": {"m": {"k": [1, {"x": None, "y": [True, 2.5]}]}, "t": (1, "two", (3,)), "s": ""},
+    "keys of their own kinds": {1: "one", "1": "text one", (2, "b"): [None], None: {}, 2.5: False},
+    "sequence": [1, "a", None, {"k": "v"}],
+    "empty sequence": [],
+    "tuple": (1, "b", [2]),
+    "empty tuple": (),
+    "empty string": "",
+    "a blank": " ",
+    "a line feed alone": "\n",
+    "unicode": "Grüße, 世界, \U0001f600",
+    "true": True,
+    "false": False,
+    "zero": 0,
+    "integer": -12345678901234567890,
+    "float": 1.5,
+    "none inside": [None],
+    "long text": "x" * 100_000,
+    "long text with a control character": "y" * 50_000 + "\x00" + "z" * 50_000,
+    "long mapping": {f"k{i:06d}": i for i in range(5_000)},
+}
+for code in CONTROLS:
+    CONTENTS[f"text with U+{code:04X}"] = f"before{chr(code)}after"
+    CONTENTS[f"U+{code:04X} alone"] = chr(code)
+
+# texts that look like a typed content as the port might write it: each must read back as the same text
+LOOKALIKES = [
+    '{"map":[["a",1]]}',
+    '{"tuple":[1,2]}',
+    "[1,2,3]",
+    '"quoted"',
+    "null",
+    "true",
+    "0",
+    "=json:{}",
+    "=json:" + json.dumps({"a": 1}),
+]
+
+
+def same(a: Any, b: Any) -> bool:
+    """Equal, and of the same kind all the way down (a tuple is not a list, 1 is not True or 1.0)."""
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(
+            same(k, next(j for j in b if j == k)) and same(v, b[k]) for k, v in a.items()
+        )
+    if isinstance(a, list | tuple):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b, strict=True))
+    return a == b
+
+
+def store_at(directory: Path) -> RecordStore:
+    return RecordStore(directory, Declaration(kinds=STEP_KINDS))
+
+
+def fresh(directory: Path) -> RecordsTrialPort:
+    """A new port over the directory: everything it gives back is read from the files."""
+    return RecordsTrialPort(store_at(directory), stage="")
+
+
+def stepped(directory: Path):
+    port = RecordsTrialPort(store_at(directory), stage="", records=json.loads(json.dumps(SEED)))
+    step, _ = make(port=port)
+    return step, port
+
+
+def land_both(directory: Path, content: Any) -> Landing:
+    """One landing through the step whose two attachments (an `Attached` note and an attesting stamp,
+    a `SignOff`) both carry `content`."""
+    step, _ = stepped(directory)
+    got = step.land(put({"b3": book("Three")}, attachments={"note": content, "stamp": content}))
+    assert isinstance(got, Landing), got
+    return got
+
+
+def contents_of(port) -> dict[str, Any]:
+    return {p.name: p.content for p in port.process_records()}
+
+
+def files_of(directory: Path) -> dict[str, str]:
+    return {p.name: p.read_text(encoding="utf-8") for p in sorted(directory.iterdir())}
+
+
+# ---- the requirement: each content lands through the step and a fresh port reads it back equal ----------
+
+
+@pytest.mark.parametrize("label", list(CONTENTS))
+def test_a_content_lands_through_the_step_and_reads_back_equal(tmp_path, label):
+    content = CONTENTS[label]
+    land_both(tmp_path / "r", content)
+    got = contents_of(fresh(tmp_path / "r"))
+    assert set(got) == {"note", "stamp"}
+    assert same(got["note"], content), (label, got["note"])
+    assert same(got["stamp"], content), (label, got["stamp"])
+
+
+@pytest.mark.parametrize("label", list(CONTENTS))
+def test_the_records_port_gives_back_what_the_in_memory_port_gives_back(tmp_path, label):
+    content = CONTENTS[label]
+    step, memory = make()
+    step.land(put({"b3": book("Three")}, attachments={"note": content, "stamp": content}))
+    land_both(tmp_path / "r", content)
+    stored = fresh(tmp_path / "r").process_records()
+    assert len(stored) == len(memory.process_records()) == 2
+    for m, s in zip(memory.process_records(), stored, strict=True):
+        assert same(s.content, m.content)
+        assert (s.name, s.action, s.actor, s.role, s.at, s.attests, s.over) == (
+            m.name,
+            m.action,
+            m.actor,
+            m.role,
+            m.at,
+            m.attests,
+            m.over,
+        )
+
+
+@pytest.mark.parametrize("text", LOOKALIKES)
+def test_a_text_that_looks_like_a_typed_content_reads_back_as_that_text(tmp_path, text):
+    land_both(tmp_path / "r", text)
+    got = contents_of(fresh(tmp_path / "r"))
+    assert same(got["note"], text) and same(got["stamp"], text)
+
+
+def test_a_typed_content_and_the_text_of_its_written_form_are_two_contents(tmp_path):
+    """The text the port writes for a mapping, landed as a text, reads back as that text, and the
+    mapping reads back as the mapping."""
+    mapping = {"a": [1, (2, 3)]}
+    land_both(tmp_path / "m", mapping)
+    (attached,) = [r for r in store_at(tmp_path / "m").records() if r.kind == "Attached"]
+    written = attached["content"]
+    land_both(tmp_path / "t", written)
+    assert same(contents_of(fresh(tmp_path / "t"))["note"], written)
+    assert same(contents_of(fresh(tmp_path / "m"))["note"], mapping)
+
+
+def test_every_kind_in_one_landing_and_in_landings_one_after_another(tmp_path):
+    step, _ = stepped(tmp_path / "r")
+    labels = list(CONTENTS)
+    for label in labels:
+        got = step.land(
+            put(
+                {"b3": book("Three")},
+                attachments={"note": CONTENTS[label], "stamp": CONTENTS[label]},
+            )
+        )
+        assert isinstance(got, Landing), label
+    records = fresh(tmp_path / "r").process_records()
+    assert len(records) == 2 * len(labels)
+    for i, label in enumerate(labels):
+        note, stamp = records[2 * i], records[2 * i + 1]
+        assert (note.name, stamp.name) == ("note", "stamp")
+        assert same(note.content, CONTENTS[label]), label
+        assert same(stamp.content, CONTENTS[label]), label
+    assert len(fresh(tmp_path / "r").trajectory()) == len(labels)
+
+
+# ---- what was not supplied stays absent, as before -------------------------------------------------
+
+
+def test_an_attachment_not_supplied_has_no_record(tmp_path):
+    step, _ = stepped(tmp_path / "r")
+    assert isinstance(step.land(put({"b3": book("Three")})), Landing)
+    assert isinstance(
+        step.land(put({"b4": book("Four")}, attachments={"note": None, "stamp": None})), Landing
+    )
+    port = fresh(tmp_path / "r")
+    assert port.process_records() == ()
+    assert [e.attachments for e in port.trajectory()] == [(), ()]
+
+
+def test_an_empty_string_is_a_content_and_not_an_absent_one(tmp_path):
+    land_both(tmp_path / "r", "")
+    port = fresh(tmp_path / "r")
+    assert [(p.name, p.content) for p in port.process_records()] == [("note", ""), ("stamp", "")]
+    assert port.trajectory()[0].attachments == ("note", "stamp")
+
+
+def test_a_none_content_given_to_the_port_directly_is_refused_as_before(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", None, "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused):
+        port.replace(port.copy(), [record], entry)
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+def test_a_content_no_record_can_hold_is_refused_and_nothing_is_written(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="", records={"b1": {"type": "book"}})
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    for content in ({1, 2}, b"bytes", object(), {"k": {3}}, {frozenset(): 1}):
+        record = ProcessRecord("note", content, "put", "Kim", "keeper", AT)
+        with pytest.raises(Refused):
+            port.replace(port.copy(), [record], entry)
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+    assert port.records == {"b1": {"type": "book"}}
+
+
+# ---- an attestation's content and a landing's parameters (the same requirement) --------------------
+
+
+@pytest.mark.parametrize(
+    "params",
+    ["", " ", "\n", "tab\there", "nul\x00here", "esc\x1bhere", "{}", '{"a": 1}', "x" * 100_000],
+)
+def test_a_landings_parameters_read_back_equal(tmp_path, params):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, (), (), params)
+    port.replace(port.copy(), [], entry)
+    (got,) = fresh(tmp_path / "r").trajectory()
+    assert got == entry and same(got.params, params)
+
+
+def test_parameters_with_control_characters_land_through_the_step(tmp_path):
+    step, _ = stepped(tmp_path / "r")
+    books = {"b3": book("Three\nwith a line\x00and a nul", colour="red\x1b")}
+    assert isinstance(step.land(put(books)), Landing)
+    (entry,) = fresh(tmp_path / "r").trajectory()
+    assert entry.parameters == {"books": books}
+
+
+def test_an_attestation_given_to_the_port_directly_keeps_its_content(tmp_path):
+    content = {"signed": ["a", "b"], "with": "a\x00nul"}
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord(
+        "stamp", content, "put", "Kim", "keeper", AT, attests=True, over="put {}"
+    )
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("stamp",))
+    port.replace(port.copy(), [record], entry)
+    (got,) = fresh(tmp_path / "r").process_records()
+    assert got == record and same(got.content, content)
+
+
+# ---- the waiver route: a justification holding control characters lands on the records port ---------
+
+
+def _waiver_kit():
+    name = "_waiver_kit_for_content"
+    if name not in sys.modules:
+        path = ROOT / "tests" / "tiers" / "test_waiver_step.py"
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+@pytest.mark.parametrize(
+    "justification",
+    ["two lines\nof reasons", "a nul\x00and an escape\x1b", "\x7f\x85\u2028 and \x0c a form feed"],
+)
+def test_a_waiver_justification_lands_on_the_records_port_and_reads_back(tmp_path, justification):
+    kit = _waiver_kit()
+    decl = kit.with_rules(kit.SOURCES["lab"])
+    seed = {"b1": {"type": "book"}, "b2": {"type": "book"}}
+    memory = InMemoryTrialPort(stage="", records=json.loads(json.dumps(seed)))
+    stored = RecordsTrialPort(
+        store_at(tmp_path / "r"), stage="", records=json.loads(json.dumps(seed))
+    )
+    for port in (memory, stored):
+        step, _, _, _ = kit.world(decl, port=port)
+        got = step.land(kit.waive(kit.rule_of("flag"), "b1", justification=justification))
+        assert isinstance(got, Landing), got
+    again = fresh(tmp_path / "r")
+    _, _, route, _ = kit.world(decl)
+    from_store = route.ledger(again.trajectory(), again.process_records()).records()
+    from_memory = route.ledger(memory.trajectory(), memory.process_records()).records()
+    assert from_store == from_memory
+    (waiver,) = from_store
+    assert same(waiver.justification, justification)
+
+
+# ---- determinism and the bytes of what was there before ---------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "label", ["mapping", "nested", "keys of their own kinds", "empty string", "text with U+0000"]
+)
+def test_the_same_content_writes_the_same_bytes_twice(tmp_path, label):
+    land_both(tmp_path / "one", CONTENTS[label])
+    land_both(tmp_path / "two", CONTENTS[label])
+    assert files_of(tmp_path / "one") == files_of(tmp_path / "two")
+
+
+def test_a_mapping_writes_the_same_bytes_whatever_the_order_of_its_keys(tmp_path):
+    """Key order is not part of a mapping's equality (dicts compare equal in any order), so the
+    written form is the same in any order and reads back equal."""
+    first = {"b": 1, "a": {"y": 2, "x": 3}, 1: "one", "1": "text"}
+    second = {"1": "text", 1: "one", "a": {"x": 3, "y": 2}, "b": 1}
+    assert list(first) != list(second)
+    land_both(tmp_path / "one", first)
+    land_both(tmp_path / "two", second)
+    assert files_of(tmp_path / "one") == files_of(tmp_path / "two")
+    assert same(contents_of(fresh(tmp_path / "one"))["note"], first)
+    assert contents_of(fresh(tmp_path / "two"))["note"] == second
+
+
+def test_an_ordinary_text_attachment_writes_the_bytes_it_always_did(tmp_path):
+    """The golden records were written by the port before typed content: the same landing writes them
+    byte for byte."""
+    step, _ = stepped(tmp_path / "g")
+    step.land(
+        put({"b3": book("Three")}, attachments={"note": ORDINARY_NOTE, "stamp": ORDINARY_STAMP})
+    )
+    assert files_of(tmp_path / "g") == GOLDEN
+
+
+def test_a_store_written_before_reads_back_as_it_did(tmp_path):
+    directory = tmp_path / "old"
+    directory.mkdir()
+    for name, text in GOLDEN.items():
+        (directory / name).write_text(text, encoding="utf-8")
+    port = fresh(directory)
+    assert [(p.name, p.content, p.attests) for p in port.process_records()] == [
+        ("note", ORDINARY_NOTE, False),
+        ("stamp", ORDINARY_STAMP, True),
+    ]
+    (entry,) = port.trajectory()
+    assert entry.parameters == {"books": {"b3": book("Three")}}
+    assert entry.attachments == ("note", "stamp")
+
+
+def test_a_typed_content_leaves_the_ordinary_records_of_a_landing_as_they_were(tmp_path):
+    """A landing whose note is a mapping writes the stamp (an ordinary text) and the trajectory record
+    byte for byte as a landing whose note is an ordinary text does, apart from the note itself."""
+    step, _ = stepped(tmp_path / "t")
+    step.land(put({"b3": book("Three")}, attachments={"note": {"a": 1}, "stamp": ORDINARY_STAMP}))
+    typed = files_of(tmp_path / "t")
+    signoff = next(k for k, v in GOLDEN.items() if "b:SignOff" in v)
+    participation = next(k for k, v in GOLDEN.items() if "b:Participation" in v)
+    assert typed[signoff] == GOLDEN[signoff]
+    assert typed[participation] == GOLDEN[participation]
+    landed = next(k for k, v in GOLDEN.items() if "b:Landed" in v)
+    assert typed[landed] == GOLDEN[landed]
+
+
+ORDINARY_NOTE = "plain words\twith a tab\nand a line"
+ORDINARY_STAMP = "I attest"
+
+GOLDEN = {
+    "0913135c14a02f56ecd7f431088a80ef.ttl": (
+        "@prefix b: <urn:byoo:> .\n"
+        "@prefix r: <urn:byoo:rec/> .\n"
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+        "\n"
+        "r:0913135c14a02f56ecd7f431088a80ef a b:SignOff ;\n"
+        '    b:action "put" ;\n'
+        '    b:at "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;\n'
+        '    b:by "Kim" ;\n'
+        '    b:name "stamp" ;\n'
+        '    b:note "I attest" ;\n'
+        '    b:over "put {\\"books\\": {\\"b3\\": {\\"colour\\": \\"red\\", \\"title\\": \\"Three\\", \\"type\\": \\"book\\"}}}" ;\n'
+        '    b:role "keeper" ;\n'
+        '    b:seq "00000001.002" .\n'
+        "\n"
+    ),
+    "3f0198f9a703089c68808a4408b1d9d5.ttl": (
+        "@prefix b: <urn:byoo:> .\n"
+        "@prefix r: <urn:byoo:rec/> .\n"
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+        "\n"
+        "r:3f0198f9a703089c68808a4408b1d9d5 a b:Attached ;\n"
+        '    b:action "put" ;\n'
+        '    b:at "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;\n'
+        '    b:by "Kim" ;\n'
+        '    b:content """plain words\twith a tab\n'
+        'and a line""" ;\n'
+        '    b:name "note" ;\n'
+        '    b:role "keeper" ;\n'
+        '    b:seq "00000001.001" .\n'
+        "\n"
+    ),
+    "5e652464b82899977e84b091071dda73.ttl": (
+        "@prefix b: <urn:byoo:> .\n"
+        "@prefix r: <urn:byoo:rec/> .\n"
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+        "\n"
+        "r:5e652464b82899977e84b091071dda73 a b:Landed ;\n"
+        '    b:action "put" ;\n'
+        '    b:at "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;\n'
+        '    b:attachments "[\\"note\\", \\"stamp\\"]" ;\n'
+        '    b:by "Kim" ;\n'
+        '    b:params "{\\"books\\": {\\"b3\\": {\\"colour\\": \\"red\\", \\"title\\": \\"Three\\", \\"type\\": \\"book\\"}}}" ;\n'
+        '    b:role "keeper" ;\n'
+        '    b:seq "00000001" .\n'
+        "\n"
+    ),
+    "7a10bd4c41b5c64dae75a78ccc29930d.ttl": (
+        "@prefix b: <urn:byoo:> .\n"
+        "@prefix r: <urn:byoo:rec/> .\n"
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+        "\n"
+        "r:7a10bd4c41b5c64dae75a78ccc29930d a b:Participation ;\n"
+        '    b:at "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;\n'
+        '    b:role "keeper" ;\n'
+        "    b:signoff r:0913135c14a02f56ecd7f431088a80ef ;\n"
+        '    b:who "Kim" .\n'
+        "\n"
+    ),
+}
