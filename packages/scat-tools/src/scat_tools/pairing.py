@@ -118,7 +118,8 @@ def _domain() -> DomainDeclaration:
     ontology = graph.value(predicate=RDF.type, object=OWL.Ontology)
     return replace(
         base,
-        name=str(graph.value(ontology, RDFS.label)),  # the domain's label (DC-14), from scat.ttl's header
+        # the domain's label (DC-14), from scat.ttl's header
+        name=str(graph.value(ontology, RDFS.label)),
         version=str(graph.value(ontology, OWL.versionInfo)),
         exceptions=dict(REGISTRY.exceptions),
         types=types,
