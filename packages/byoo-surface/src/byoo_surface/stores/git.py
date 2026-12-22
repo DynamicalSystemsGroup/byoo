@@ -977,8 +977,8 @@ class GitStore:
 
 
 def _same_form(one: Form, other: Form) -> bool:
-    """Whether two forms are one: the same object, equal, or of one class with the same settings."""
-    if one is other or one == other:
+    """Whether two forms are one: the same object, or of one class with the same settings."""
+    if one is other:
         return True
     return type(one) is type(other) and getattr(one, "__dict__", None) == getattr(
         other, "__dict__", 0
