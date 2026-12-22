@@ -711,8 +711,15 @@ def test_D7_the_hosted_form_refuses_unusable_hosts_and_warns_of_a_loopback_one()
 
 def test_D7_the_docs_state_the_startup_refusals_and_the_loopback_warning():
     reason = loopback_warning()
-    for path in (README, READINESS):
-        text = " ".join(path.read_text().split())
+    readme = README.read_text().split("## What stops the service at start", 1)
+    assert len(readme) == 2, "the README has the section"
+    (bullet,) = [
+        line
+        for line in READINESS.read_text().splitlines()
+        if line.startswith("- **What stops the service at start.**")
+    ]
+    for path, said_in in ((README, readme[1].split("\n## ", 1)[0]), (READINESS, bullet)):
+        text = " ".join(said_in.split())
         for name in (*config.EXAMPLE_DOMAINS, *config.RESERVED_SUFFIXES):
             assert f"`{name}`" in text or f"`*{name}`" in text, (path, name)
         for said in (
