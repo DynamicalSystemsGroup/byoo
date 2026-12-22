@@ -24,13 +24,12 @@ Requirement R-12 holds three parts, each tested here under its own id:
   run as JSON.
 
 The region route. `judge_region` of the base runs the rules a shape states, by reach, over the sub-graph of the
-records within reach of the region (`byoo.domain.conform`), and carries the findings of the state before; a rule
-no shape states it does not run (it reads such a rule as a global one its pairing runs whole). ANT's five
-cross-reference rules are stated by no shape and run by the base's checker of their kind (`byoo.domain.run`),
-and are declared a neighbourhood of one hop. Here they are run over their region in the same way as `conform`
-runs a shape (the base's `run` over the records of the sub-graph within reach of the region, keeping the
-findings on the region), and `judge_region` carries their findings outside it. That the base's region route has
-no such step is need N-15 (`docs/ant/needs.md`).
+records within reach of the region (`byoo.domain.conform`), and carries the findings of the state before. ANT's
+five cross-reference rules are stated by no shape and run by the base's checker of their kind (`byoo.domain.run`),
+and are declared a neighbourhood of one hop. Handed the entry's domain and its reader of records, `judge_region`
+runs them over their region in the same way as a shape (the base's `run` over the records of the sub-graph within
+reach of the region, keeping the findings on the region) and carries their findings outside it. Before WP6b the
+base had no such step and this test ran them itself: need N-15 (`docs/ant/needs.md`), retired by WP6b-A9.
 
 Nothing of koi's own text is restated: records are chosen by their type and their structure, seeds add records
 with invented IRIs in an example namespace, and only counts and rule ids are reported.
@@ -53,7 +52,7 @@ from ant_entry import domain
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
-from byoo.domain import Registry, run
+from byoo.domain import Registry
 from byoo.domain.neighbourhood import widen
 from byoo.domain.region import CheckedRegion, checked_region, judge_region, reach_of, touched_set
 
@@ -88,50 +87,23 @@ def whole(graph: Graph, registry: Registry = REGISTRY):
     return domain.findings(graph, registry=registry)
 
 
-def run_rules(registry: Registry) -> dict[int | None, list[str]]:
-    """The rules no shape states (run by the base's checker of their kind), by reach."""
-    out: dict[int | None, list[str]] = {}
-    for rid, rule in registry.rules.items():
-        if rid not in domain.SHAPE_RULES:
-            out.setdefault(reach_of(rule), []).append(rid)
-    return out
-
-
-def sub_graph(graph: Graph, nodes) -> Graph:
-    """The triples of `graph` whose subject or object is one of `nodes` (what `conform` shows the engine)."""
-    out = Graph()
-    for t in graph:
-        if t[0] in nodes or t[2] in nodes:
-            out.add(t)
-    return out
-
-
-def run_over_region(registry: Registry, after: Graph, region) -> list:
-    """The findings of the rules no shape states, each over the records of its region: the base's `run` over the
-    records within the rule's reach of the region, keeping the findings about the region (as `conform` does)."""
-    out = []
-    for reach, ids in run_rules(registry).items():
-        rules = Registry({rid: registry.rules[rid] for rid in ids}, registry.exceptions)
-        if reach is None:
-            out += run(rules, domain.DOMAIN, domain.records(after))
-            continue
-        focus = {n for n in region.around[reach] if isinstance(n, URIRef)}
-        if not focus:
-            continue
-        seen = sub_graph(after, widen((after,), focus, reach))
-        out += [
-            f for f in run(rules, domain.DOMAIN, domain.records(seen)) if URIRef(f.record) in focus
-        ]
-    return out
-
-
 def by_region(
     registry: Registry, before: Graph, after: Graph, before_findings, shapes=SHAPES, region=None
 ):
     """The findings of `after` judged over the checked region of the change from `before` (or over `region`)."""
     region = checked_region(registry, before, after) if region is None else region
-    found = list(judge_region(registry, shapes, after, region, before_findings, tiers=TIERS))
-    found += run_over_region(registry, after, region)
+    found = list(
+        judge_region(
+            registry,
+            shapes,
+            after,
+            region,
+            before_findings,
+            tiers=TIERS,
+            domain=domain.DOMAIN,
+            records_of=domain.records,
+        )
+    )
     return region, found
 
 
@@ -769,15 +741,17 @@ def test_a_rule_declared_global_is_judged_whole_and_still_equals():
 
 
 def test_n15_the_base_region_route_alone_lacks_the_cross_reference_findings_on_the_region():
-    """Need N-15 (`docs/ant/needs.md`): `judge_region` runs only shaped rules, so without the run over the region
-    the neighbour seed's cross-reference finding is missing; with it, the region equals the whole."""
+    """Need N-15 (`docs/ant/needs.md`), retired by WP6b-A9: judging by the shapes alone (no domain and no reader
+    of records handed to it), `judge_region` misses the neighbour seed's cross-reference finding; handed them,
+    the base's region route alone equals the whole, with no run of this test's own."""
     i = next(i for i, s in enumerate(SEEDS) if s[1] == "spoken-for-removed")
     before, after = seed_states(i)
     f_before, f_after = whole(before), whole(after)
     region = checked_region(REGISTRY, before, after)
     alone = judge_region(REGISTRY, SHAPES, after, region, f_before, tiers=TIERS)
     assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1}
-    assert not difference([*alone, *run_over_region(REGISTRY, after, region)], f_after)
+    _, base = by_region(REGISTRY, before, after, f_before, region=region)
+    assert not difference(base, f_after)
 
 
 def test_r12_2_the_removed_direction_is_judged_on_every_worked_case_change(case_results):
@@ -823,21 +797,21 @@ def test_r12_2_a_neighbour_reached_in_one_state_only_is_judged_in_both_direction
 def test_the_cross_reference_region_run_hands_the_base_only_the_records_within_reach(monkeypatch):
     """The base's `run` is handed the records within one hop of the region, not the whole state: for the
     neighbour seed of `ANT-XREF-ACTANT`, strictly fewer records than the case has."""
-    import sys
+    import byoo.domain.region as region_route
 
     i = next(i for i, s in enumerate(SEEDS) if s[1] == "spoken-for-removed")
     before, after = seed_states(i)
     region = checked_region(REGISTRY, before, after)
     handed = []
-    real = run
+    real = region_route.run
 
     def spy(registry, dom, records, *a, **kw):
         records = list(records)
         handed.append(records)
         return real(registry, dom, records, *a, **kw)
 
-    monkeypatch.setattr(sys.modules[__name__], "run", spy)
-    run_over_region(REGISTRY, after, region)
+    monkeypatch.setattr(region_route, "run", spy)
+    by_region(REGISTRY, before, after, whole(before), region=region)
     assert handed
     within = {str(n) for n in widen((after,), region.around[1], 1)}
     for records in handed:
