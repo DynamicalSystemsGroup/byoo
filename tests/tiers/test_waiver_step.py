@@ -125,7 +125,8 @@ def _sources() -> dict[str, TierDeclaration]:
     """Every tier declaration the pairings carry: SCAT, ANT and the test pairings."""
     lab = _load("tests/pairings/lab_pairing.py")
     worked = _load("tests/pairings/test_worked_examples.py")
-    crates = _load("tests/surface/surface_kit.py")
+    crates = _load("tests/surface/entries_kit.py")  # the crates are declared here since WP6f-U4b
+    _load("tests/surface/surface_kit.py")  # sets_kit imports it by name
     sets = _load("tests/surface/sets_kit.py")
     check3 = _load("tests/assembly/test_check3.py")
     return {
