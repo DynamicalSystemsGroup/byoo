@@ -16,6 +16,10 @@ Every difference must be one of the allowed differences, each named by a row of 
   that its record's type does not declare (ant-rdf reports it).
 - AD-5: a dangling value of a waiver property (ant-rdf reports it; the waiver is not a domain record here).
 - AD-6: a reference to a subject that is no record (ant-rdf counts it as resolved; the entry reports it).
+- AD-7: a reference reaching a record of a type the field's target does not list (DC-4): the entry's reference-type
+  rule (ANT-REF-*) reports it; ant-rdf checks existence only. A reference reaching no record is the ANT-XREF
+  rule's alone (the ANT-REF rules declare `existence = elsewhere`), so a dangling value is one finding, as in
+  ant-rdf.
 
 Seeds show each rule fire with the oracle still equal, and each allowed difference occur. Mutants of the entry
 (a shape removed, a shape stating another rule, a cross-reference rule removed, the tiers swapped) must each
@@ -64,7 +68,16 @@ def _local(iri) -> str:
 SHAPE_RULE = {
     s: str(r) for s, r in entry.SHAPES.subject_objects(CONFORM.rule) if isinstance(s, URIRef)
 }
-XREF_RULE = {f: rid for rid in entry.RUN_RULES for f in entry.REGISTRY.rules[rid].fields}
+XREF_RULE = {
+    f: rid
+    for rid in entry.RUN_RULES
+    if entry.REGISTRY.rules[rid].kind == "completeness-reference-resolution"
+    for f in entry.REGISTRY.rules[rid].fields
+}
+# WP6b-1 A11 (DC-4): the reference-type rules (ANT-REF-*), which ant-rdf has no counterpart of
+REF_RULES = frozenset(
+    rid for rid in entry.RUN_RULES if entry.REGISTRY.rules[rid].kind == "reference-resolves"
+)
 NOT_CARRIED_SHAPES = {
     ANT[row["term"].removeprefix("ant:")]
     for row in _alignment()
@@ -121,7 +134,16 @@ def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparis
     for key, n in (mine - ant).items():
         rule, record, _, place = key
         why: Counter = Counter()
-        if rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
+        if rule in REF_RULES and place in entry.FIELD_PREDICATES:
+            targets = entry.DOMAIN.record_type(records[record].type).field(place).target_types
+            for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
+                # a value that reaches no record is no difference: it is the ANT-XREF rule's alone
+                reached = isinstance(v, URIRef) and str(v) in records
+                if reached and records[str(v)].type not in targets:
+                    why["AD-7"] += 1  # a record of a type the field's target does not list
+                elif not isinstance(v, URIRef) and not str(v).strip():
+                    why["AD-3"] += 1  # a blank literal: the existence rule reads it as absent
+        elif rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
                 if not isinstance(v, URIRef):
                     why["AD-3"] += 1
@@ -170,7 +192,7 @@ def test_tiers_are_mapped_as_the_alignment_says():
 
 def test_every_allowed_difference_has_its_row_in_the_alignment():
     rows = {row["term"]: row for row in _alignment() if row["kind"] == "difference"}
-    assert set(rows) == {f"AD-{n}" for n in range(1, 7)}
+    assert set(rows) == {f"AD-{n}" for n in range(1, 8)}
     for row in rows.values():
         assert row["status"] in ("mapped", "not carried") and row["how_or_why"].strip()
 
@@ -223,7 +245,19 @@ SEEDS = {
     + " .",
     "ANT-XREF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}missing> .",
     "ANT-XREF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}missing> .",
+    # WP6b-1 A11: the reference-type rules, each broken by a value reaching a record of the wrong type
+    "ANT-REF-ACTANT": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}act> .",
+    "ANT-REF-TRANSLATION": "<{s}x> a ant:Enrolment ; ant:authoredUnder <{s}net> .",
+    "ANT-REF-CHARACTERIZATION": "<{s}x> a ant:Characterization ; ant:perPractice <{s}net> ; "
+    + FULL_CHAR
+    + " .",
+    "ANT-REF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}act> .",
+    "ANT-REF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}act> .",
 }
+# WP6b-1 A11: the allowed differences each seed makes occur: a seed of an ANT-REF rule is a wrong type (AD-7).
+# Every other seed, the dangling seeds of the ANT-XREF rules included: none.
+SEED_DIFFERENCES = {rid: {"AD-7"} for rid in SEEDS if rid.startswith("ANT-REF-")}
 
 DIFFERENCE_SEEDS = {
     # allowed difference: Turtle that makes it occur, and no other
@@ -236,6 +270,8 @@ DIFFERENCE_SEEDS = {
     "AD-5": "<{s}u> ant:waivedBy <{s}nobody> .",
     "AD-6": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
     'ant:participatesIn <{s}untyped> . <{s}untyped> rdfs:label "no type" .',
+    "AD-7": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}act> .",
 }
 
 
@@ -259,7 +295,7 @@ def test_each_rule_fires_on_its_seed_and_the_oracle_stays_equal(case, rule):
     g, x = seeded(case, SEEDS[rule])
     assert any(f.rule == rule and f.record == x for f in entry.findings(g)), rule
     c = compare(g)
-    assert c.unexplained == [] and not c.explained, c
+    assert c.unexplained == [] and set(c.explained) == SEED_DIFFERENCES.get(rule, set()), c
 
 
 def test_every_rule_has_a_seed():
@@ -328,7 +364,13 @@ def test_a_mutant_without_a_carried_shape_is_seen(shape):
 def test_a_mutant_without_a_cross_reference_rule_is_seen(rule):
     g, _ = seeded("hotel-keys", SEEDS[rule])
     rules = {k: v for k, v in entry.REGISTRY.rules.items() if k != rule}
-    assert compare(g, registry=Registry(rules, entry.REGISTRY.exceptions)).unexplained
+    c = compare(g, registry=Registry(rules, entry.REGISTRY.exceptions))
+    if rule in REF_RULES:
+        # WP6b-1 A11: ant-rdf has no counterpart of a reference-type rule, so without it the oracle stays equal;
+        # what is seen is that the wrong type its seed makes is no longer found (AD-7 is gone)
+        assert c.unexplained == [] and "AD-7" not in c.explained, c
+    else:
+        assert c.unexplained
 
 
 def test_a_mutant_with_the_tiers_swapped_is_seen():
@@ -356,3 +398,41 @@ def test_koi_has_two_soft_findings_of_unanchored_translations_and_no_hard_one():
     """Counts only: the case's records are read from its files and none of their content is restated."""
     found = entry.findings(entry.case_graph("koi"))
     assert Counter((f.rule, f.tier) for f in found) == {("ANT-TRANSLATION-ANCHORED", "tier-2"): 2}
+
+
+@pytest.mark.parametrize("case", ["hotel-keys", "koi"])
+@pytest.mark.parametrize("rule", sorted(r for r in SEEDS if r.startswith("ANT-XREF-")))
+def test_a_dangling_value_is_one_finding_of_the_cross_reference_rule_alone(case, rule):
+    """WP6b-1 A11 (ACE ruling, option (b)): a fault reported twice is a defect. A value that reaches no record is
+    found by the ANT-XREF rule of its field and by no ANT-REF rule, so the entry reports it once, as ant-rdf does."""
+    g, x = seeded(case, SEEDS[rule])
+    on_x = [f for f in entry.findings(g) if f.record == x and f.rule in entry.RUN_RULES]
+    assert {f.rule for f in on_x} == {rule}, (
+        on_x
+    )  # the ANT-XREF rule finds it; no ANT-REF rule does
+
+
+BLANKS_AND_WORDS = {
+    "empty": '""',
+    "space": '" "',
+    "zero-width-space": '"\\u200B"',
+    "word": '"a network"',
+}
+
+
+@pytest.mark.parametrize("literal", list(BLANKS_AND_WORDS.values()), ids=list(BLANKS_AND_WORDS))
+def test_a_literal_on_a_reference_field_is_the_third_difference_once(case, literal):
+    """WP6b-1 A11 round 6 (the reviewer's p_oracle.py): ant-rdf checks only IRIs (verify.py at d71b34e,
+    `_check_crossrefs`, line 363: a value that is not an IRI is skipped), so any literal the entry reports is
+    AD-3. A blank literal is the ANT-REF rule's finding (the existence rule reads it as absent), any other
+    literal the ANT-XREF rule's: one finding either way, explained as AD-3."""
+    g, x = seeded(
+        case,
+        f'<{{s}}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+        f"ant:participatesIn {literal} .",
+    )
+    c = compare(g)
+    assert c.unexplained == [], c
+    assert dict(c.explained) == {"AD-3": 1}, c
+    on_x = [f.rule for f in entry.findings(g) if f.record == x and f.rule in entry.RUN_RULES]
+    assert len(on_x) == 1, on_x

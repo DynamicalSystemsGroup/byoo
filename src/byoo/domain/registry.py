@@ -57,7 +57,14 @@ _RULE_KEYS = {
     "note",
     "count",
     "locality",
+    "existence",
 }
+# The one value of the optional key `existence` of a `reference-resolves` rule (DC-9): existence is checked by a
+# completeness rule of reference resolution (DC-11) over the same types and fields, so the rule reports only a
+# value that reaches a record of a type its reference does not list, or a blank value, which the completeness
+# rule reads as absent (a fault is reported once).
+EXISTENCE_ELSEWHERE = "elsewhere"
+_EXISTENCE_KIND = "reference-resolves"
 _LOCALITY_FORMS = "record, neighbourhood <n> (n hops, 1 or more) or global: <reason>"
 NOT_DECLARED = "no locality is declared, so the rule is read as global"
 
@@ -104,6 +111,10 @@ class Rule:
     reach: int | None = None
     locality_reason: str | None = NOT_DECLARED
     locality_declared: bool = False
+    # DC-9: a `reference-resolves` rule declaring `existence = elsewhere` reports only a value that reaches a
+    # record of an unlisted type, or a blank value; with the key absent (the default) it reports a value that
+    # reaches no record too.
+    existence_elsewhere: bool = False
 
 
 @dataclass(frozen=True)
@@ -175,7 +186,7 @@ def load_registry(
     """Read declared rules against the domain ontology they are written for.
 
     `declarations` is `{"rules": {id: {...}}, "exceptions": {kind: reason}}`; the keys of a rule are `kind`,
-    `tier`, `sense`, `types`, `fields`, `edge_types`, `note` and `locality`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
+    `tier`, `sense`, `types`, `fields`, `edge_types`, `note`, `count`, `locality` and `existence`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
     bad: list[Refusal] = []
@@ -288,15 +299,55 @@ def load_registry(
                     zip(("locality", "reach", "locality_reason"), read, strict=True),
                     locality_declared=True,
                 )
+        if "existence" in raw:
+            value = raw["existence"]
+            if kind is not None and kind != _EXISTENCE_KIND:
+                refuse(
+                    "existence",
+                    f"a rule of kind `{kind}` takes no `existence`",
+                    f"the key on a `{_EXISTENCE_KIND}` rule only",
+                )  # RR-87
+            elif _text(value) != EXISTENCE_ELSEWHERE:
+                refuse(
+                    "existence",
+                    f"existence `{value}` is not `{EXISTENCE_ELSEWHERE}`",
+                    f"{EXISTENCE_ELSEWHERE}, or the key left out",
+                )  # RR-86
+            elif kind is not None:
+                stated["existence_elsewhere"] = True
         if kind is not None and tier is not None and sense is not None:
             rules[rid] = Rule(
                 rid, kind, tier, sense, tuple(types), tuple(fields), tuple(edges),
                 _text(raw.get("note")), completeness.read_count(raw.get("count"))[0],
                 **stated,
             )  # fmt: skip
+    bad.extend(_existence_left_to_no_rule(rules))
     if bad:
         raise DeclarationError(bad)
     return Registry(rules, exceptions)
+
+
+def _existence_left_to_no_rule(rules: Mapping[str, Rule]) -> list[Refusal]:
+    """RR-88: a rule that leaves existence elsewhere, for each type and field no completeness rule of reference
+    resolution covers (one listing no fields covers every reference field of its types)."""
+    resolving = [r for r in rules.values() if r.kind == completeness.REFERENCE_RESOLUTION]
+    out = []
+    for r in rules.values():
+        if not r.existence_elsewhere:
+            continue
+        for t in r.types:
+            for f in r.fields:
+                if not any(t in c.types and (not c.fields or f in c.fields) for c in resolving):
+                    out.append(
+                        Refusal(
+                            f"rule {r.id}, key `existence`",
+                            "existence is left elsewhere, and no completeness rule of reference "
+                            f"resolution covers type `{t}`, field `{f}`",
+                            f"a `{completeness.REFERENCE_RESOLUTION}` rule over each of the rule's "
+                            "types and fields, or the key left out",
+                        )
+                    )
+    return out
 
 
 _LISTS = ("types", "fields", "edge_types")
@@ -400,16 +451,33 @@ def _value_in_set(rule, domain, records):
                         yield r.id, f"`{v}` is not in the value set of `{f}`", f
 
 
+def _reached(by_id: dict, v) -> str | None:
+    """The type of the record `v` names; None when it names none (a mapping or a nested list names none)."""
+    try:
+        return by_id.get(v)
+    except TypeError:
+        return None
+
+
+def _read_as_absent(v) -> bool:
+    """A blank text (empty, or white space only), which a completeness rule reads as absent (`_present`)."""
+    return isinstance(v, str) and not v.strip()
+
+
 def _reference_resolves(rule, domain, records):
     by_id = {r.id: r.type for r in records}
     for r in records:
         if r.type in rule.types:
             for f in rule.fields:
                 decl = domain.record_type(r.type).field(f)
-                target = decl.target_type if decl else None
-                for v in _values(r.values.get(f)) if target else ():
-                    if by_id.get(v) != target:
-                        yield r.id, f"`{v}` does not reach a `{target}` record", f
+                targets = decl.target_types if decl and decl.target_type else ()
+                reach = " or ".join(f"`{t}`" for t in targets)
+                for v in _values(r.values.get(f)) if targets else ():
+                    reached = _reached(by_id, v)
+                    if reached is None and rule.existence_elsewhere and not _read_as_absent(v):
+                        continue  # existence is another rule's (DC-9, `existence = elsewhere`)
+                    if reached not in targets:
+                        yield r.id, f"`{v}` does not reach a {reach} record", f
 
 
 def _identity_unique(rule, domain, records):

@@ -2,13 +2,19 @@
 
 A domain ontology is an RDF graph (or a file of one) written in the loader's meta-vocabulary: record
 types with a key, fields (required or optional, unconditionally, DC-2), value sets (DC-3), reference
-fields that name a record type (DC-4) and edge types with their end pairs (DC-6). The meta-vocabulary
+fields that name one or more record types (DC-4) and edge types with their end pairs (DC-6). The meta-vocabulary
 has fixed local names; the namespace they sit in is a parameter, so any pairing declares its domain
 in a namespace of its own. The loader holds no name of any record type, field or edge type.
 
 It takes a graph or a path and returns values. It writes nothing and opens no store of its own. A
 status, a threshold or an order is not interpreted: the one status-like declaration a field may carry
 (`required_from`) is handed on as the opaque text it is, for the coupling part of the base to read.
+
+The target of a reference field (`targetType`) is one type name, held as that text, or an RDF list of names,
+held as a tuple in the order declared. A list that names no type, names a type twice or holds a member that is
+not a string, and a field with two `targetType` values (which have no order, so no list to read), are refused
+with a `ValueError` naming the field and the member. The list is walked strictly: a blank node that is no list, a
+node with no or two `rdf:first` or `rdf:rest`, and a cycle are refused naming the field, never read in part.
 """
 
 from __future__ import annotations
@@ -16,9 +22,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from rdflib import RDFS, Graph, Namespace
+from rdflib import RDFS, BNode, Graph, Literal, Namespace
 from rdflib.collection import Collection
-from rdflib.namespace import RDF, SKOS
+from rdflib.namespace import RDF, SKOS, XSD
 
 TEXT = "text"
 VALUE_SET = "value-set"
@@ -32,8 +38,18 @@ class FieldDecl:
     key: str  # the key by which a record holds it
     definition: str | None
     value_set: tuple[str, ...] | None  # the permitted values, in the order declared (DC-3)
-    target_type: str | None  # a reference field (DC-4): the record type its values must reach
+    # a reference field (DC-4): the record type its values must reach, or the types, in the order declared
+    target_type: str | tuple[str, ...] | None
     required_from: str | None = None  # opaque text of a declared threshold, None when none (DC-2)
+
+    @property
+    def target_types(self) -> tuple[str, ...]:
+        """The record types a reference's values may reach, in the order declared; empty for no reference."""
+        if self.target_type is None:
+            return ()
+        if isinstance(self.target_type, str):
+            return (self.target_type,)
+        return tuple(self.target_type)
 
     @property
     def kind(self) -> str:
@@ -105,8 +121,8 @@ class Domain:
             if f.value_set is not None
         }
 
-    def references(self) -> list[tuple[str, str, str]]:
-        """(record type, field key, target record type) for every reference field."""
+    def references(self) -> list[tuple[str, str, str | tuple[str, ...]]]:
+        """(record type, field key, target) for every reference field: the target as the field holds it."""
         return sorted(
             (rt.key, f.key, f.target_type)
             for rt in self.record_types.values()
@@ -133,14 +149,99 @@ def _value_set(g: Graph, vs) -> tuple[str, ...]:
     return tuple(str(v) for v in Collection(g, vs))
 
 
+SHOWN = 200  # a name in a refusal is shown whole up to this many characters, else by its head and length
+REFUSAL_MAX = 999  # no refusal of the loader is longer
+
+
+def _q(v: object) -> str:
+    """A value as a refusal shows it: whole when short, else its head and its length (the one choke point)."""
+    text = str(v)
+    if len(text) > SHOWN:
+        text = f"{text[:SHOWN]}... ({len(text)} characters)"
+    return f"`{text}`"
+
+
+def _refusal(where: str, body: str) -> ValueError:
+    """A refusal of the loader: the place (the field and the key), then what was found and what is required."""
+    message = f"{where}: {body}"
+    return ValueError(
+        message if len(message) <= REFUSAL_MAX else message[: REFUSAL_MAX - 3] + "..."
+    )
+
+
+def _list(g: Graph, head, where: str) -> list:
+    """The members of the RDF list at `head`, walked strictly: each node has one rdf:first and one rdf:rest, and
+    the walk ends in rdf:nil without returning to a node. Anything else is refused, never read in part."""
+    members, seen, node = [], set(), head
+    while node != RDF.nil:
+        if node in seen:
+            raise _refusal(
+                where,
+                f"the list returns to the node {_q(node)} (a cycle); "
+                "required: a list that ends in rdf:nil",
+            )
+        seen.add(node)
+        firsts, rests = list(g.objects(node, RDF.first)), list(g.objects(node, RDF.rest))
+        if len(firsts) != 1:
+            got = "no rdf:first" if not firsts else f"{len(firsts)} rdf:first values"
+            raise _refusal(
+                where, f"the list node {_q(node)} has {got}; required: one member per list node"
+            )
+        if len(rests) != 1:
+            got = "no rdf:rest" if not rests else f"{len(rests)} rdf:rest values"
+            raise _refusal(
+                where, f"the list node {_q(node)} has {got}; required: one rest per list node"
+            )
+        members.append(firsts[0])
+        node = rests[0]
+    return members
+
+
+def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, ...] | None:
+    """The target of a reference field: its one name as text, or its list of names in order (DC-4)."""
+    stated = list(g.objects(node, ns.targetType))
+    if not stated:
+        return None
+    where = f"field {_q(key)}, key `targetType`"
+    if len(stated) > 1:
+        raise _refusal(
+            where,
+            f"{len(stated)} values, which have no order; required: one name, or one list of names",
+        )
+    (o,) = stated
+    is_list = (
+        o == RDF.nil
+        or isinstance(o, BNode)
+        or (o, RDF.first, None) in g
+        or (o, RDF.rest, None) in g
+    )
+    if not is_list:
+        return str(o)  # one name, read as it always was
+    names: list[str] = []
+    seen: set[str] = set()
+    for m in _list(g, o, where):
+        if not isinstance(m, Literal) or m.datatype not in (None, XSD.string) or m.language:
+            raise _refusal(where, f"the member {_q(m)} is not a type name; required: strings")
+        if str(m) in seen:
+            raise _refusal(
+                where, f"the type {_q(m)} is named more than once; required: each type once"
+            )
+        seen.add(str(m))
+        names.append(str(m))
+    if not names:
+        raise _refusal(where, "the list names no type; required: at least one type")
+    return tuple(names)
+
+
 def _field(g: Graph, ns: Namespace, node) -> FieldDecl:
     vs = g.value(node, ns.valueSet)
     required_from = g.value(node, ns.requiredFrom)
+    key = _text(g, node, ns.key)
     return FieldDecl(
-        key=_text(g, node, ns.key),
+        key=key,
         definition=_text(g, node, SKOS.definition),
         value_set=None if vs is None else _value_set(g, vs),
-        target_type=_text(g, node, ns.targetType),
+        target_type=_target(g, ns, node, key),
         required_from=None if required_from is None else _text(g, required_from, SKOS.notation),
     )
 
