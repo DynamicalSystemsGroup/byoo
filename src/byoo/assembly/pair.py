@@ -176,6 +176,19 @@ def check_pair(
                     f"name map, {part} part, {source}",
                     "every target a name of its kind on the domain side; one process tier per domain tier",
                 )
+    # AX-15: the name map is idempotent (RR-89): no target is itself the source of an entry that sends it elsewhere
+    for part, mapping, _targets, _kind in parts:
+        for source, target in mapping.items():
+            onward = mapping.get(target, target)
+            if onward != target:
+                reject(
+                    "RR-89",
+                    f"the entry {_q(source)} -> {_q(target)} and the entry {_q(target)} -> {_q(onward)}: "
+                    f"{_q(target)} is both a target and a source, so reading it through the map twice "
+                    "differs from reading it once",
+                    f"name map, {part} part, {source}",
+                    "an idempotent name map: no target of an entry the source of an entry that sends it elsewhere",
+                )
     reached: dict[str, list[str]] = {}
     for t in tiers.tiers:
         reached.setdefault(names.tiers.get(t.name, t.name), []).append(t.name)

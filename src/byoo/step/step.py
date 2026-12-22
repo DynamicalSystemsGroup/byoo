@@ -176,8 +176,11 @@ def _utc_now() -> datetime:
 class _CopyPort:
     """The stage engine's view of a trial copy: it reads the stage and never writes it."""
 
-    def __init__(self, copy: TrialCopy, role: str | None):
+    def __init__(
+        self, copy: TrialCopy, role: str | None, record_names: Mapping[str, str] | None = None
+    ):
         self._copy, self._role = copy, role
+        self._names = record_names or {}
 
     def read_stage(self) -> str:
         return self._copy.stage
@@ -189,7 +192,12 @@ class _CopyPort:
         return self._copy.status_of(record)
 
     def records_of(self, record_type: str) -> tuple[str, ...]:
-        return tuple(n for n, r in self._copy.records.items() if r.get("type") == record_type)
+        """The records of `record_type`, compared by the mapped images of the two types (PC-35)."""
+        want = self._image(record_type)
+        return tuple(n for n, r in self._copy.records.items() if self._image(r.get("type")) == want)
+
+    def _image(self, name: Any) -> Any:
+        return self._names.get(name, name) if isinstance(name, str) else name
 
     def acting_role(self) -> str:
         return self._role or ""
@@ -202,7 +210,10 @@ class Step:
     the copy in place (an action that only reads, or only appends process records, needs none: PC-13). `guards` holds the guard functions a status
     change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
     `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
-    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29).
+    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29);
+    `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
+    of a written record's type with the mapped images of the types the action lists (PC-13), and of a
+    status-bearing type with a record's type, a name with no entry being its own image.
     """
 
     def __init__(
@@ -216,6 +227,7 @@ class Step:
         judge: Judge | None = None,
         clock: Callable[[], datetime] | None = None,
         waivers: WaiverRoute | None = None,
+        record_names: Mapping[str, str] | None = None,
     ):
         self.ontology = ontology
         self.port = port
@@ -225,6 +237,7 @@ class Step:
         self.judge = judge
         self.clock = clock or _utc_now
         self.waivers = waivers
+        self.record_names: Mapping[str, str] = dict(record_names or {})
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -255,7 +268,7 @@ class Step:
         if refusal is not None:
             return refusal
         run = self._run(request, before)
-        refusal = check_writes(self.ontology, request.action, run.written)
+        refusal = check_writes(self.ontology, request.action, run.written, self.record_names)
         if refusal is not None:
             return refusal
         judgement = self._judge(before, run.copy)
@@ -415,7 +428,7 @@ class Step:
                 raise ValueError(f"a stage move `{name}` needs the param `to`")
             engine = StageEngine(
                 self.ontology,
-                _CopyPort(state, request.role),
+                _CopyPort(state, request.role, self.record_names),
                 enforce_deciders=self.enforce_deciders,
             )
             move = engine.resolve_move(params["to"])
@@ -490,7 +503,7 @@ class Step:
                 cause="attestation",
                 detail=signs[0],
             )
-        return check_writes(self.ontology, name, run.written)
+        return check_writes(self.ontology, name, run.written, self.record_names)
 
     # ---- the trial copy
 
