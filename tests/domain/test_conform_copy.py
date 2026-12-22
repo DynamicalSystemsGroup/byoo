@@ -96,7 +96,9 @@ def test_repeated_calls_give_the_same_findings_and_carry_nothing():
 
 def test_the_findings_are_those_of_a_fresh_shapes_graph():
     """The findings are what they were before the copy: each call on a fresh graph gives the reference."""
-    got = sorted((f.rule, f.tier, f.record.rsplit(":", 1)[-1], f.place) for f in conform(data(), shapes()))
+    got = sorted(
+        (f.rule, f.tier, f.record.rsplit(":", 1)[-1], f.place) for f in conform(data(), shapes())
+    )
     assert got == [
         ("R-NOT", "violation", "d", "title"),
         ("R-SHELF", "violation", "c", None),
