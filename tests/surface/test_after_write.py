@@ -209,10 +209,26 @@ PATHS = [
 ]
 
 
+def _library_modules() -> list[str]:
+    """The package's importable library modules: every module but an entry point (`__main__`), which runs
+    a program when imported."""
+    found = pkgutil.walk_packages(byoo_surface.__path__, byoo_surface.__name__ + ".")
+    return [m.name for m in found if m.name.rsplit(".", 1)[-1] != "__main__"]
+
+
 def _public_operations() -> set[str]:
-    for m in pkgutil.walk_packages(byoo_surface.__path__, byoo_surface.__name__ + "."):
-        importlib.import_module(m.name)
+    for name in _library_modules():
+        importlib.import_module(name)
     return {f"{f.__module__}.{f.__qualname__}" for f in refusals.ANSWERED}
+
+
+def test_SN20_the_walk_takes_every_library_module_and_no_entry_point():
+    names = _library_modules()
+    every = [m.name for m in pkgutil.walk_packages(byoo_surface.__path__, "byoo_surface.")]
+    entry_points = [n for n in every if n.endswith(".__main__")]
+    assert entry_points  # the package has entry points, and the walk leaves each out
+    assert sorted(names) == sorted(n for n in every if n not in entry_points)
+    assert "byoo_surface.layer.operations" in names and "byoo_surface.stores.outside" in names
 
 
 def test_SN20_every_public_operation_is_classified_as_a_read_or_a_write():
@@ -354,3 +370,87 @@ def test_SN20_an_outcome_with_no_place_for_the_reports_carries_them_beside_it(tm
     assert [n.version for n in got.not_current] == [view.written]
     encoded = refusals.encode(got)
     assert encoded["value"] == got.outcome and encoded["not_current"][0]["version"] == view.written
+
+
+# ---- the hook's limits and the reports that must not be lost ---------------------------------------
+
+
+def test_SN20_every_observer_s_report_appears(tmp_path):
+    s, _instance, run = _land("memory", tmp_path)
+    s.observe(lambda session, version: NotCurrent(version, "first", "the first is behind"))
+    s.observe(lambda session, version: NotCurrent(version, "second", "the second is behind"))
+    got = run()
+    assert [n.reason for n in got.not_current] == ["the first is behind", "the second is behind"]
+
+
+def test_SN20_a_session_used_for_two_landings_reports_each_only_its_own_version(tmp_path):
+    s, instance = _crates("memory", tmp_path)
+    s.observe(lambda session, version: NotCurrent(version, "probe", "behind"))
+    session = s.session(ANA, instance)
+    first = ops.act(session, "pack", "land", params={"name": "c5", "crate": crate()})
+    second = ops.act(session, "pack", "land", params={"name": "c6", "crate": crate()})
+    assert [n.version for n in first.not_current] == [first.version]
+    assert [n.version for n in second.not_current] == [second.version]
+
+
+def test_SN20_a_migration_refused_after_its_snapshot_still_reports_the_snapshot(
+    monkeypatch, tmp_path
+):
+    from byoo_surface.layer import migrate as migrating
+    from byoo_surface.layer.refusals import VERSION_MOVED, stop
+
+    s, instance, run = _migrate("memory", tmp_path)
+    s.observe(lambda session, version: NotCurrent(version, "probe", "behind"))
+
+    def moved(*args, **kwargs):
+        raise stop(VERSION_MOVED, "moved under the migration", "here", "a new look")
+
+    monkeypatch.setattr(migrating, "admit", moved)
+    before = _version(s, instance)
+    got = run()
+    after = _version(s, instance)
+    assert after != before  # the snapshot was written
+    assert isinstance(got, refusals.Answered), got
+    assert isinstance(got.outcome, refusals.SurfaceError) and got.outcome.kind == VERSION_MOVED
+    assert [n.version for n in got.not_current] == [after]
+
+
+def test_SN20_an_observer_writing_in_the_same_session_is_reported_at_its_next_operation(tmp_path):
+    s, instance = _crates("memory", tmp_path)
+    session = s.session(ANA, instance)
+    made = []
+
+    def writer(sess, version):
+        if not made:
+            got = ops.act(sess, "pack", "land", params={"name": "c8", "crate": crate()})
+            made.append(got.version)
+        return NotCurrent(version, "writer", "behind")
+
+    s.observe(writer)
+    first = ops.act(session, "pack", "land", params={"name": "c5", "crate": crate()})
+    assert [n.version for n in first.not_current] == [first.version]
+    second = ops.state(session)
+    assert isinstance(second, refusals.Answered)
+    assert [n.version for n in second.not_current] == made
+
+
+def test_SN20_an_observer_writing_through_new_sessions_does_not_recurse_without_bound(tmp_path):
+    s, instance = _crates("memory", tmp_path)
+    writes = []
+
+    def writer(session, version):
+        got = ops.act(
+            s.session(ANA, instance),
+            "pack",
+            "land",
+            params={"name": f"w{len(writes)}", "crate": crate()},
+        )
+        writes.append(got)
+
+    s.observe(writer)
+    got = ops.act(s.session(ANA, instance), "pack", "land", params={"name": "c5", "crate": crate()})
+    assert isinstance(got, ops.Landed)
+    assert 0 < len(writes) <= 8  # bounded
+    deepest = [n for w in writes for n in w.not_current if n.observer == "observer-recursion"]
+    deepest += [n for n in got.not_current if n.observer == "observer-recursion"]
+    assert deepest and all("recursion" in n.reason for n in deepest)
