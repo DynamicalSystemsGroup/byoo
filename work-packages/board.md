@@ -121,16 +121,16 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
 | WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
-| WP6-U3 | test engineer | WP6-U3 | active | | pairing.py, cases.py, operations.py, tests/ant/test_assembly, test_cases, test_readings, docs/ant/cases.md Worked cases (R-9, R-10, R-11) |
+| WP6-U3 | developer | WP6-U3 | review passed | gate with U1b | head d95e78c3; reviewer PASS, 22/23 mutants (survivor: edit_record empty list, killing test to add); folded into WP6-U1b |
 | WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
-| WP6-U5 | Python developer | WP6-U5 | active | | check_vocabulary reads ANT terms from the entry; ant_terms.txt deleted (R-13) |
+| WP6-U5 | developer | WP6-U5 | active | ACE ruling: coverage must not shrink | extras move into the entry; re-review of the delta then gate |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
 | WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
-| WP6d | ACE (PM: pm agent) | dev | active | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
-| WP6d-U1 | technical writer | WP6d-U1 | review | N-1 wording fix; then fast check on the merged tree | head 995e696c: 14 scenarios, 32/32 tests covered; review F-1..F-13 closed, 0 problem cells; N-1 (one sentence in SC-2.2 part B) being fixed |
-| WP6d-U2 | reviewer | WP6d-U2 | review | WP6d-U1 N-1 fix | WP6d-review.md with the re-review (a2f3f61d): merge recommended after N-1 |
+| WP6d | ACE (PM: pm agent) | dev | in acceptance | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
+| WP6d-U1 | technical writer | WP6d-U1 | merged | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
+| WP6d-U2 | reviewer | WP6d-U2 | merged | | merged f135433a; WP6d-review.md with the re-review |
 | WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies TS-F1..F5 and the joint view in progress |
 | WP6f-U2 | trade analyst | WP6f-U2 | active | | TS-F4 MCP framework and TS-F5 export forms (tsf4-*, tsf5-*); options and criteria, no choices; ACE decides at the gate |
 | WP6f-U1 | trade analyst | WP6f-U1 | active | | TS-F1 hosting, TS-F3 identity and the joint view (tsf1-*, tsf3-*, joint-*); options and criteria, no choices; ACE decides at the gate |
