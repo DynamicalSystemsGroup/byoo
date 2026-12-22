@@ -137,10 +137,10 @@ def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparis
         if rule in REF_RULES and place in entry.FIELD_PREDICATES:
             targets = entry.DOMAIN.record_type(records[record].type).field(place).target_types
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
-                if isinstance(v, URIRef) and str(v) in records:
-                    if records[str(v)].type not in targets:
-                        why["AD-7"] += 1  # a record of a type the field's target does not list
                 # a value that reaches no record is no difference: it is the ANT-XREF rule's alone
+                reached = isinstance(v, URIRef) and str(v) in records
+                if reached and records[str(v)].type not in targets:
+                    why["AD-7"] += 1  # a record of a type the field's target does not list
         elif rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
                 if not isinstance(v, URIRef):
@@ -405,4 +405,6 @@ def test_a_dangling_value_is_one_finding_of_the_cross_reference_rule_alone(case,
     found by the ANT-XREF rule of its field and by no ANT-REF rule, so the entry reports it once, as ant-rdf does."""
     g, x = seeded(case, SEEDS[rule])
     on_x = [f for f in entry.findings(g) if f.record == x and f.rule in entry.RUN_RULES]
-    assert {f.rule for f in on_x} == {rule}, on_x  # the ANT-XREF rule finds it; no ANT-REF rule does
+    assert {f.rule for f in on_x} == {rule}, (
+        on_x
+    )  # the ANT-XREF rule finds it; no ANT-REF rule does

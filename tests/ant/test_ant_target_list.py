@@ -179,10 +179,13 @@ def test_the_seeds_find_the_wrong_types_and_leave_the_dangling_values_to_the_cro
         "`translation` or `problematization` or `interessement` or `enrolment` or `mobilization`"
     )
     found = {(r, p, m) for _, r, p, m in typed(graphs()["seeded"]) if p in SINGLE}
-    assert found == {
-        ("c3", "characterizes", f"`{s}net` does not reach a `actant` or `translation` record"),
-        ("tr", "hasMoment", f"`{s}act` does not reach a {moments} record"),
-    }  # `gone` reaches no record: the ANT-REF rules declare `existence = elsewhere` (the ANT-XREF rules find it)
+    assert (
+        found
+        == {
+            ("c3", "characterizes", f"`{s}net` does not reach a `actant` or `translation` record"),
+            ("tr", "hasMoment", f"`{s}act` does not reach a {moments} record"),
+        }
+    )  # `gone` reaches no record: the ANT-REF rules declare `existence = elsewhere` (the ANT-XREF rules find it)
 
 
 def test_a_record_written_with_its_process_side_type_name_is_judged_by_its_mapped_image():
@@ -231,7 +234,9 @@ def test_the_entry_finds_a_wrong_type_on_synthetic_data_as_a_hard_tier_1_finding
     assert ("ANT-XREF-CHARACTERIZATION", "c3", "characterizes") not in found
     assert ("ANT-REF-CHARACTERIZATION", "c4", "characterizes") not in found
     assert ("ANT-XREF-CHARACTERIZATION", "c4", "characterizes") in found
-    assert [k for k in found if k[1] == "c4"] == [("ANT-XREF-CHARACTERIZATION", "c4", "characterizes")]
+    assert [k for k in found if k[1] == "c4"] == [
+        ("ANT-XREF-CHARACTERIZATION", "c4", "characterizes")
+    ]
     assert ("ANT-REF-TRANSLATION", "tr", "hasMoment") in found
     assert not any(r in ("c1", "c2") for _, r, _ in found)
 

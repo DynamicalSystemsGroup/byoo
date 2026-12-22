@@ -185,15 +185,23 @@ def test_rr87_the_key_on_a_rule_of_another_kind_is_refused(other):
     assert required == "the key on a `reference-resolves` rule only"
 
 
+UNCOVERED = (
+    "existence is left elsewhere, and no completeness rule of reference resolution covers type "
+    "`book`, field `place`"
+)
+COVER_NEEDED = (
+    "a `completeness-reference-resolution` rule over each of the rule's types and fields, "
+    "or the key left out"
+)
+
+
 def test_rr88_the_key_with_no_completeness_rule_covering_the_field_is_refused():
     got = refusals(REF=ref(existence="elsewhere"))
     assert got == [
         (
             "rule REF, key `existence`",
-            "existence is left elsewhere, and no completeness rule of reference resolution covers type "
-            "`book`, field `place`",
-            "a `completeness-reference-resolution` rule over each of the rule's types and fields, "
-            "or the key left out",
+            UNCOVERED,
+            COVER_NEEDED,
         )
     ]
 
@@ -207,10 +215,7 @@ def test_rr88_a_completeness_rule_over_another_field_does_not_cover():
 def test_rr88_each_uncovered_field_is_refused_in_order():
     two = ref(fields=["place", "shelf"], existence="elsewhere")
     got = refusals(XREF=xref(fields=["shelf"]), REF=two)
-    assert [r for _, r, _ in got] == [
-        "existence is left elsewhere, and no completeness rule of reference resolution covers type "
-        "`book`, field `place`",
-    ]
+    assert [r for _, r, _ in got] == [UNCOVERED]
 
 
 # SCAT does not move: it declares no such key, and its reference rules report as before.
