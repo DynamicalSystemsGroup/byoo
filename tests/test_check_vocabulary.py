@@ -358,6 +358,11 @@ def words(name: str) -> str:
     return re.sub(r"[-_ ]+", " ", spaced).lower().strip()
 
 
+def key(kind: str, name: str) -> str:
+    """The term a name becomes: words for a declared name, the word as spelled for an extra."""
+    return name.lower() if kind == "extra" else words(name)
+
+
 def entry_ordinary() -> frozenset[str]:
     """The entry's words that are ordinary English, read from the entry (scanned in code only)."""
     from ant_entry import vocabulary
@@ -411,7 +416,7 @@ def test_every_name_the_entry_declares_is_a_term_or_a_ruled_collision(kind):
     names = entry_names()[kind]
     assert names, f"the entry declares no {kind}"
     for name in names:
-        w = words(name)
+        w = key(kind, name)
         assert w in terms or w in collisions(mod), (kind, name)
 
 
@@ -435,7 +440,7 @@ def test_each_name_of_the_entry_is_caught_in_prose_or_in_code_when_planted(kind,
     terms, ordinary = mod.build_terms()
     skipped = collisions(mod)
     for name in entry_names()[kind]:
-        w = words(name)
+        w = key(kind, name)
         if w in skipped:
             continue
         assert w in terms, name
@@ -443,7 +448,7 @@ def test_each_name_of_the_entry_is_caught_in_prose_or_in_code_when_planted(kind,
             got = scan_text(mod, tmp_path, f'KIND = "{name.lower()}"', terms, ordinary)
         else:
             got = scan_text(mod, tmp_path, f"# the {name}", terms, ordinary)
-        assert any(h.term == w for h in got), (kind, name, [str(h) for h in got])
+        assert any(words(h.term) == words(w) for h in got), (kind, name, [str(h) for h in got])
 
 
 def test_a_case_difference_does_not_hide_a_planted_ant_term(tmp_path):

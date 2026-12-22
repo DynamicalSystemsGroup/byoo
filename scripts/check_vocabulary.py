@@ -49,9 +49,6 @@ DEFAULT_AGENTIC_TERMS = ROOT / "scripts" / "agentic_terms.txt"
 PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 """The names of SCAT itself; the base does not name the pairing it is derived from."""
 
-ANT_PAIRING_NAMES = ("ant-rdf", "ant_rdf")
-"""The names of ANT's source (ant-rdf); the entry declares none of them, so they are listed here."""
-
 ANT_ENTRY_PACKAGE = "ant_entry"
 """The importable name of ANT's entry (`packages/ant-entry`): read by this script, imported by no part of the base."""
 
@@ -94,12 +91,10 @@ ORDINARY = frozenset(
         # SCAT tool names
         "find", "item", "index", "follow", "plot", "trace", "evidence", "review", "overview",
         "statements", "merge", "rename", "layered", "link", "fingerprint", "recurrence",
-        # ANT's states and method words
-        "practice", "perspective", "translation", "ingest", "proposed", "reviewed", "confirmed",
-        "committed", "surfaced", "lapsed", "forming",
     }
 )  # fmt: skip
-"""Terms that are ordinary English words: scanned in string values and declared names, not in prose."""
+"""SCAT's terms that are ordinary English words: scanned in string values and declared names, not in prose.
+ANT's ordinary words are declared by the entry (`ant_entry.vocabulary.ORDINARY`), not here."""
 
 
 class Hit:
@@ -153,16 +148,16 @@ def scat_terms() -> dict[str, str]:
 
 def _import_ant():
     try:
-        from ant_entry import domain, process
+        from ant_entry import domain, process, vocabulary
     except ImportError:
         sys.path[:0] = [str(ROOT / "src"), str(ROOT / "packages" / "ant-entry" / "src")]
         try:
-            from ant_entry import domain, process
+            from ant_entry import domain, process, vocabulary
         except ImportError as err:
             raise SystemExit(
                 f"cannot read ANT's entry ({err}); run with uv run --all-packages"
             ) from err
-    return domain, process
+    return domain, process, vocabulary
 
 
 def _canon(name: str) -> str:
@@ -172,10 +167,11 @@ def _canon(name: str) -> str:
 
 def ant_entry_names() -> dict[str, list[str]]:
     """What ANT's entry declares, by kind: kind -> names as the entry spells them (not yet normalised)."""
-    domain, process = _import_ant()
+    domain, process, vocabulary = _import_ant()
     dom = domain.DOMAIN
     onto = process.ONTOLOGY
     return {
+        "extra": list(vocabulary.EXTRAS),
         "record type": list(dom.record_types),
         "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
         "edge type": list(dom.edge_types),
@@ -195,18 +191,16 @@ def ant_terms(extra: Path | None = None) -> dict[str, str]:
     """ANT's terms, read from ANT's entry: term -> where it comes from.
 
     The names of its record types, fields, edge types, value-set members, roles, actions, attachments and tiers,
-    as words (`ANT_COLLISIONS` left out), the plurals of its record types and roles, the names of ant-rdf, and the
-    words of the optional `extra` file (one per line, `#` starts a comment)."""
+    as words (`ANT_COLLISIONS` left out), the plurals of its record types and roles, the extra words the entry
+    declares (`ant_entry.vocabulary.EXTRAS`), and the words of the optional `extra` file (one per line, `#` starts a comment)."""
     got: dict[str, str] = {}
     for kind, names in ant_entry_names().items():
         for name in names:
-            word = _canon(name)
+            word = name.lower() if kind == "extra" else _canon(name)
             if word and ANT_COLLISIONS.get(word) != "declared":
                 got.setdefault(word, f"ANT {kind}")
                 if kind in PLURAL_KINDS and not word.endswith("s"):
                     got.setdefault(word + "s", f"ANT {kind}")
-    for name in ANT_PAIRING_NAMES:
-        got.setdefault(name, "ANT pairing name")
     if extra is not None:
         for raw in extra.read_text().splitlines():
             word = raw.split("#", 1)[0].strip()
@@ -222,7 +216,8 @@ def build_terms(
     agentic, agentic_ordinary = agentic_terms(agentic_path)
     ant = ant_terms(extra_ant)
     terms = {**agentic, **ant, **scat_terms()}
-    ant_ordinary = {t for t in ant if t.removesuffix("s") in ORDINARY}
+    entry_ordinary = _import_ant()[2].ORDINARY
+    ant_ordinary = {t for t in ant if t in entry_ordinary or t.removesuffix("s") in entry_ordinary}
     return terms, ORDINARY | agentic_ordinary | ant_ordinary
 
 

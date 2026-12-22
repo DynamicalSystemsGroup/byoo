@@ -6,24 +6,31 @@ ANT's entry (`packages/ant-entry`), and the hand-seeded `scripts/ant_terms.txt` 
 
 ## Where the terms come from
 
-The script imports `ant_entry.domain` and `ant_entry.process` and reads, by name: the entry's record types, its
-fields, its edge types, the members of its value sets (a role a characterization assigns, a status, a
-durability), its process roles, its actions, the attachments of its actions and its tiers. Each name becomes
-words (`hasMoment`, `has-moment` and `has_moment` are `has moment`), is scanned as a whole word in every text file
-of the base, and is reported with its source (`ANT record type`, `ANT role`...). The plurals of the record types
-and the roles (`actants`, `ethnographers`) are terms too. The two names of ant-rdf itself (`ant-rdf`, `ant_rdf`)
-are listed in the script, as SCAT's pairing names are, because no entry declares them. An optional
-`--ant-terms FILE` adds words for a one-off scan; by default there is none.
+The script imports `ant_entry.domain`, `ant_entry.process` and `ant_entry.vocabulary` and reads, by name: the
+entry's record types, its fields, its edge types, the members of its value sets (a role a characterization
+assigns, a status, a durability), its process roles, its actions, the attachments of its actions, its tiers and
+its extra words. Each name becomes words (`hasMoment`, `has-moment` and `has_moment` are `has moment`), is scanned
+as a whole word in every text file of the base, and is reported with its source (`ANT record type`, `ANT
+role`, `ANT extra`...). The plurals of the record types and the roles (`actants`, `ethnographers`) are terms too.
+The script holds no list of ANT's words: it only reads. An optional `--ant-terms FILE` adds words for a one-off
+scan; by default there is none.
+
+**Coverage does not shrink.** The retired file held 25 words. 13 are carried by the entry's names and their
+plurals: `ethnographer`, `ethnographers`, `scribe`, `actant`, `actants`, `inscription`, `inscriptions`,
+`characterization`, `characterizations`, `perspective`, `practice`, `translation` and `ingest`. The other 12 are
+**extras**, which the entry declares in `packages/ant-entry/src/ant_entry/vocabulary.py` with a reason each:
+`ant-rdf`, `ant_rdf`, `facilitator`, `characterisation`, `invariance` and the states `proposed`, `reviewed`,
+`confirmed`, `committed`, `surfaced`, `lapsed` and `forming`. The same module says which of the entry's words are ordinary English (`ORDINARY`), so
+the script's own `ORDINARY` list holds SCAT's words only. `tests/test_check_vocabulary.py` freezes the retired
+list as a literal and fails if any of its words is no term, or is not caught when planted in any case; dropping
+one extra turns it red.
 
 The script is a script, not the base: it reads the entry and the base never imports it. `check_vocabulary.py
 --imports` flags an import of `ant_entry`, as it flags one of `scat_tools`. If the entry is not importable the
 script stops with a message (`uv run --all-packages`).
 
-Ordinary English words among the entry's names (`practice`, `perspective`, `translation`, `ingest`, with their
-plurals) are scanned in code only (string values and declared names), as the script's `ORDINARY` list says. The
-words the retired file listed that no entry declares (a `facilitator`, an `invariance`, the British spelling
-`characterisation`, the states of an ingest batch such as `proposed` and `lapsed`) are no longer scanned: the
-entry is the authority, and a word it does not declare is not ANT's in the base's sense.
+Ordinary English words among the entry's names and extras (`practice`, `perspective`, `translation`, `ingest`,
+the states, with their plurals) are scanned in code only (string values and declared names).
 
 ## The collisions
 
