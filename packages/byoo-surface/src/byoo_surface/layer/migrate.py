@@ -19,6 +19,11 @@ reason. Without one, records are carried as they are. Every part is the pairing'
   moved to the revision in the same write. The migration's summary (the look's) is kept as the admission's
   facts, beside the held records' content, and the trajectory records `@migrate` with actor, role, time and
   justification. Who may migrate is the operator's grant (by default an identity bound in a person role).
+
+A migration is not run again when the instance moves under it. A write landing between its snapshot and its
+admission ends it with `surface:version-moved` and nothing migrated; the snapshot it took stays, harmless. Its
+name, `before-<revision>-<version>`, carries the version it was taken at, so a rerun on the moved instance
+takes a new snapshot under a new name rather than reusing that one.
 """
 
 from __future__ import annotations

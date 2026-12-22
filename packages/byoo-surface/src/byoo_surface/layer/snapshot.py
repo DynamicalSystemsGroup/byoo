@@ -9,9 +9,11 @@ identity, a return by an identity bound in a person role).
   hard findings that stand (the step refuses only those a landing introduces), and a snapshot is never refused
   for them; the routine is told to tolerate every finding the state has. The admission's facts keep what the
   snapshot holds: its name, the version it was taken at, the digest, the stage and X_D, the pairing version
-  (the entry and its versions) and the findings the state had when it was taken, hard ones included. Those facts are a process record, so X_P's
-  append-only rule keeps a snapshot from being moved or edited, and every store holds it the same way. A store
-  that can also mark the version (a tag) reads the snapshot's name from the view's intent (`Tagged`).
+  (the entry and its versions) and the findings the state had when it was taken, hard ones included. Those
+  facts are a process record, so X_P's append-only rule keeps a snapshot from being moved or edited, and every
+  store holds it the same way. Each snapshot therefore copies the whole of X_D into X_P: a large instance pays
+  that size per snapshot. A store that can also mark the version (a tag) reads the snapshot's name from the
+  view's intent (`Tagged`).
 - **Read.** `snapshots` lists them in the order taken; `snapshot_read` reads one by name.
 - **Return.** The candidate is the snapshot's state: its X_D and stage, and its pairing version, which must
   still be installed at the same versions. Every X_P record and trajectory entry is kept, and the return adds
@@ -257,7 +259,7 @@ def _pairing_of(session: Session, k: Kept) -> Entry:
 def return_to(
     session: Session, name: str, justification: str, looked_at: str | None = None
 ) -> Admitted | Refused:
-    """Return the instance to the state of the snapshot `name`, keeping every record (OP-1)."""
+    """Return the instance to the state of the snapshot `name`, keeping every record and trajectory entry."""
     where = f"`{MARK}{RETURN}` to snapshot `{name}` on instance `{session.instance}`"
     for _ in range(RETRIES):
         view = session.view()
