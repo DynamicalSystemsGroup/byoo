@@ -1452,3 +1452,43 @@ def test_D7_no_url_in_the_definitions_carries_a_user_or_password():
             if "://" in value:
                 parts = urlparse(value)
                 assert parts.username is None and parts.password is None, (name, variable)
+
+
+def test_D7_the_health_check_reaches_a_wildcard_bind_on_the_loopback_address():
+    # Which URL the check fetches for each bind address, read by running its code with a fetch that only
+    # records the URL (no network).
+    code = health_command()[-1]
+    fake = (
+        "import urllib.request as u\n"
+        "class R:\n    status = 200\n"
+        "def fetch(url, timeout):\n    print(url)\n    return R()\n"
+        "u.urlopen = fetch\n"
+    )
+    expected = {
+        "0.0.0.0": "http://127.0.0.1:9100/healthz",
+        "::": "http://[::1]:9100/healthz",
+        "10.1.2.3": "http://10.1.2.3:9100/healthz",
+        "": "http://127.0.0.1:9100/healthz",
+    }
+    for bind, url in expected.items():
+        env = {"PATH": os.environ.get("PATH", ""), config.PORT_VARIABLE: "9100"}
+        if bind:
+            env[config.HOST_VARIABLE] = bind
+        done = subprocess.run(
+            [sys.executable, "-c", fake + code],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        assert done.returncode == 0 and done.stdout.strip() == url, (bind, done.stdout, done.stderr)
+    default = subprocess.run(
+        [sys.executable, "-c", fake + code],
+        env={"PATH": os.environ.get("PATH", "")},
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert default.stdout.strip().endswith(f":{image_env()[config.PORT_VARIABLE]}{sdk.READY_PATH}")
