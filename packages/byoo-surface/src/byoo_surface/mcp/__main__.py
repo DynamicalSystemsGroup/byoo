@@ -36,7 +36,8 @@ def _surface(reference: str) -> Surface:
     return got if isinstance(got, Surface) else got()
 
 
-def main(argv: list[str] | None = None) -> int:
+def parser() -> argparse.ArgumentParser:
+    """The entry point's options; the host defaults to the local machine only."""
     p = argparse.ArgumentParser(prog="python -m byoo_surface.mcp")
     p.add_argument("--surface", required=True)
     p.add_argument("--instance", required=True)
@@ -48,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--token-hook")
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--port", type=int, default=8000)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = parser()
     a = p.parse_args(argv)
     surface = _surface(a.surface)
     if not a.http:

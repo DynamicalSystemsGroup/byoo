@@ -3,13 +3,13 @@
 The adapter never decides who a caller is from what the call says: the arguments of a call carry no identity,
 and an argument naming one is an undeclared argument the layer refuses. The identity is the session's:
 
-- **Hosted (TS-F3 Q).** The transport carries a bearer token. The operator supplies a token hook, a callable
+- **Hosted.** The transport carries a bearer token. The operator supplies a token hook, a callable
   that turns a token into a `Verified` claim or `None` (for a real service, the verification against the
   operator's identity provider; in a disposable environment, a test verifier). The SDK's resource-server
   middleware calls it before a request reaches the server, and refuses a missing or unverified token, or one
   issued for another resource, with the transport's own 401. A verified claim reaches the layer, which binds it
   to a role or refuses it with `surface:unbound`.
-- **Local (TS-F3 T).** Over stdio, the actor comes from a flag, then from the environment variable
+- **Local.** Over stdio, the actor comes from a flag, then from the environment variable
   `BYOO_SURFACE_ACTOR`, and is claimed under the issuer `local`. With neither, the call carries no identity,
   and the layer refuses it. The local form is one user's: nothing stops a local user typing another's name.
 

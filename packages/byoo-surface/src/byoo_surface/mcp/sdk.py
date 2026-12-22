@@ -21,7 +21,14 @@ What it offers the rest of the surface, in plain data:
   is the same client over the in-process streams.
 - The client side: `memory_client(server)` (the SDK's in-process streams), `stdio_client(...)` and
   `http_client(url, token)`, each giving a `Client` whose `list_tools()` returns the tools as plain mappings and
-  whose `call_tool(name, arguments)` returns a `tools.Rendered`.
+  whose `call_tool(name, arguments)` returns a `tools.Rendered`. The HTTP client is a plain `httpx` client
+  handed to the SDK's transport, its public way to set headers.
+
+Notes for whoever runs it. starlette, uvicorn, anyio, httpx and pydantic are used here as `mcp`'s own
+dependencies, through the lock; the surface's package does not declare them itself. The operator's token hook
+is called synchronously inside the SDK's asynchronous verifier, so a hook that blocks (one that fetches a
+provider's keys from afar, say) blocks the event loop while it runs: such a hook must be wrapped to
+run off the loop. Naming a hook (or a surface) by `module:attribute` imports that module, which runs its code.
 """
 
 from __future__ import annotations
@@ -35,6 +42,7 @@ from contextlib import asynccontextmanager, contextmanager
 from typing import Any
 
 import anyio
+import httpx
 import uvicorn
 from mcp import types
 from mcp.client.session import ClientSession
@@ -52,7 +60,6 @@ from mcp.server.auth.routes import build_resource_metadata_url, create_protected
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
-from mcp.shared._httpx_utils import create_mcp_http_client
 from mcp.shared.memory import create_connected_server_and_client_session
 from pydantic import AnyHttpUrl
 from starlette.applications import Starlette
@@ -250,7 +257,7 @@ async def http_client(url: str, token: str | None) -> AsyncIterator[Client]:
     """A client of a hosted service at `url`, presenting `token` as its bearer token."""
     headers = {"Authorization": f"Bearer {token}"} if token else None
     async with (
-        create_mcp_http_client(headers=headers) as http,
+        httpx.AsyncClient(headers=headers, timeout=httpx.Timeout(30, read=300)) as http,
         streamable_http_client(url, http_client=http) as (read, write, _),
         ClientSession(read, write) as session,
     ):

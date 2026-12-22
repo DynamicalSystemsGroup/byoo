@@ -13,7 +13,7 @@ low-level server holds (`sdk.server`):
   the arguments; binding it to a role, refusing an unbound or borrowed identity, and every refusal of the base
   are the layer's and the base's, passed through unchanged.
 
-The instance's installed pairing is fixed while the service runs (OD2 (a)): the one the instance was started
+The instance's installed pairing is fixed while the service runs (an operator installs it): the one the instance was started
 from, or, before it is started, the one the operator names.
 """
 
