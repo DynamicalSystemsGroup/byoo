@@ -514,6 +514,5 @@ where `<field>` is ``attachment `<name>` ``, ``parameter `<key>` ``, `a name` (a
 name), or, at the records port, ``<record kind> field `<field>` ``; `<kind>` is the kind's own name read through
 `type` (no method of the value runs, no repr), at most 80 characters shown. A caller encodes such a value explicitly
 (`str(term)` for an IRI, or a JSON-LD value object such as `{"@value": "lit", "@language": "en"}`). `IntEnum` and
-`StrEnum` members and `bool` still land as their base values; exact builtins land unchanged. The rule is one switch,
-`byoo.step.canonical.SCALAR_SUBCLASS_POLICY` (default `"refuse"`), decided in one function
-(`scalar_subclass_refusal`); `"convert"`, the alternative, is kept proven by the tests on both ports.
+`StrEnum` members and `bool` still land as their base values; exact builtins land unchanged. The rule is
+`byoo.step.canonical.scalar_subclass_refusal`, and no path converts such a subclass.
