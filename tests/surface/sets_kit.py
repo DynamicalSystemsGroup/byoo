@@ -47,7 +47,9 @@ from byoo.process import (
     Action,
     AdmissibilityEntry,
     Attachment,
+    Attribute,
     Attribution,
+    Citation,
     Direction,
     Effect,
     PermissionRule,
@@ -60,11 +62,13 @@ from byoo.process import (
     Transition,
 )
 from byoo.step import Finding, TrialCopy, WholeJudge
+from byoo.tiers import WaiverRule
 
 NAME = "crates"
 
 STAMP = Attachment("stamp", Attribution.REQUIRED, lands=True, person_only=True, attests=True)
 SIGN = Attachment("sign", Attribution.REQUIRED, lands=True, person_only=True, attests=True)
+WORDS = Attachment("words", Attribution.REQUIRED, lands=True, person_only=True)
 
 PROCESS = ProcessOntology(
     roles=(Role("keeper", RoleKind.PERSON), Role("robot", RoleKind.MACHINE)),
@@ -98,7 +102,10 @@ PROCESS = ProcessOntology(
             "seal", Effect.STATUS, Attribution.REQUIRED, writes=("crate",), attachments=(STAMP,)
         ),
         Action("check", Effect.STATUS, Attribution.REQUIRED, writes=("scrap",)),
-        Action("endorse", Effect.RECORD, Attribution.REQUIRED, attachments=(SIGN,)),
+        # the sign-off appends its signature to X_P only and writes no record (PC-13, RR-84)
+        Action("endorse", Effect.PROCESS_RECORD, Attribution.REQUIRED, attachments=(SIGN,)),
+        # the waive action of the nudge tier (PC-29, RR-85): its words land in X_P
+        Action("excuse", Effect.PROCESS_RECORD, Attribution.REQUIRED, attachments=(WORDS,)),
         Action(
             "lift",
             Effect.RECORD,
@@ -127,9 +134,50 @@ PROCESS = ProcessOntology(
         AdmissibilityEntry("lift", status="open", admit=False, reason="a crate is no scrap"),
         AdmissibilityEntry("lift"),
         AdmissibilityEntry("restate"),
+        AdmissibilityEntry("excuse"),
     ),
     permissions=(
         PermissionRule("robot", "unstow", allow=False, reason="a keeper takes crates away"),
+    ),
+    attributes=(
+        Attribute(
+            "who-acts",
+            "Both: a keeper, a person, seals, signs off and takes crates away; a robot, a machine, stows.",
+            (
+                Citation("role", ("keeper",)),
+                Citation("role", ("robot",)),
+                Citation("permission rule", ("robot", "unstow")),
+            ),
+        ),
+        Attribute(
+            "what-is-carried",
+            "Hoisting, sealing and lifting carry a keeper's stamp; a sign-off carries one signature over a "
+            "batch; an excuse carries the keeper's words.",
+            (
+                Citation("attachment", ("hoist", "stamp")),
+                Citation("attachment", ("seal", "stamp")),
+                Citation("attachment", ("endorse", "sign")),
+                Citation("attachment", ("excuse", "words")),
+            ),
+        ),
+        Attribute(
+            "how-deep",
+            "Findings are graded stop, which blocks, and nudge, which a keeper may excuse; a seal is the review.",
+            (
+                Citation("tier", ("stop",)),
+                Citation("tier", ("nudge",)),
+                Citation("waiver rule", ("nudge",)),
+                Citation("status change", ("seal",)),
+            ),
+        ),
+        Attribute(
+            "what-is-signed",
+            "A batch, by one signature of a person over the records named; hoists, seals and lifts by a stamp.",
+            (
+                Citation("attachment", ("endorse", "sign")),
+                Citation("attachment", ("lift", "stamp")),
+            ),
+        ),
     ),
 )
 
@@ -173,7 +221,8 @@ DOMAIN = DomainDeclaration(
 
 TIERS = TierDeclaration(
     (TierDecl("stop", True, False, False), TierDecl("nudge", False, True, False)),
-    waiver_rules=("nudge",),
+    # PC-29: a waiver of a nudge lands through the step as an `excuse` whose parameters name the finding
+    waiver_rules=(WaiverRule("nudge", "excuse", "words", None, "rule", "record"),),
 )
 
 PAIR = PairDeclaration(

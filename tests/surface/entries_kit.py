@@ -15,12 +15,13 @@ then it lives here): its fields are base types and functions the entry supplies,
   tests use, a guard standing in for its done check, a judge standing in for its page checks (a narrative
   with no rows is a soft finding) and a function for its one declared reader.
 - `ant`: ANT's pairing as it is, with its own operations, judge, attributes and worked case `hotel-keys` as
-  a seed; the waiver part reads a waiver from the landed justification, whose content names the rule and
-  the record.
+  a seed; the waiver part reads a waiver from the landed justification, whose text names the rule and
+  the record as the landing's parameters do (`words_of`).
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -33,7 +34,9 @@ from byoo.process import (
     Action,
     AdmissibilityEntry,
     Attachment,
+    Attribute,
     Attribution,
+    Citation,
     Direction,
     Effect,
     GuardRegistry,
@@ -49,7 +52,7 @@ from byoo.process import (
 )
 from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy, WholeJudge
 from byoo.tiers import Finding as WaivableFinding
-from byoo.tiers import InMemoryLedger, Waiver
+from byoo.tiers import InMemoryLedger, Waiver, WaiverRule
 
 
 @dataclass(frozen=True)
@@ -108,7 +111,8 @@ CRATES_PROCESS = ProcessOntology(
         ),
         Action("seal", Effect.STATUS, Attribution.REQUIRED, writes=("crate",)),
         Action("move", Effect.STAGE, Attribution.REQUIRED),
-        Action("excuse", Effect.RECORD, Attribution.REQUIRED, attachments=(WORDS,)),
+        # appends to X_P only (PC-13): a waiver lands its words and writes no record type (RR-84)
+        Action("excuse", Effect.PROCESS_RECORD, Attribution.REQUIRED, attachments=(WORDS,)),
     ),
     admissibility=(
         AdmissibilityEntry("pack", stage="yard"),
@@ -120,6 +124,41 @@ CRATES_PROCESS = ProcessOntology(
     ),
     always_admissible=frozenset({"weigh"}),
     permissions=(PermissionRule("robot", "unpack", allow=False, reason="a keeper unpacks"),),
+    attributes=(
+        Attribute(
+            "who-acts",
+            "Both: a keeper, a person, decides the moves and unpacks; a robot, a machine, packs.",
+            (
+                Citation("role", ("keeper",)),
+                Citation("role", ("robot",)),
+                Citation("permission rule", ("robot", "unpack")),
+            ),
+        ),
+        Attribute(
+            "what-is-carried",
+            "Every writing action carries its actor; loading all crates carries a keeper's stamp on a "
+            "trial; an excuse carries the keeper's words; shipping passes the weighed guard.",
+            (
+                Citation("attachment", ("load_all", "stamp")),
+                Citation("attachment", ("excuse", "words")),
+                Citation("status change", ("ship",)),
+            ),
+        ),
+        Attribute(
+            "how-deep",
+            "Findings are graded stop, which blocks, and nudge, which a keeper may excuse.",
+            (
+                Citation("tier", ("stop",)),
+                Citation("tier", ("nudge",)),
+                Citation("waiver rule", ("nudge",)),
+            ),
+        ),
+        Attribute(
+            "what-is-signed",
+            "A load of all crates, by the keeper's stamp.",
+            (Citation("attachment", ("load_all", "stamp")),),
+        ),
+    ),
 )
 
 CRATES_DOMAIN = DomainDeclaration(
@@ -142,7 +181,8 @@ CRATES_DOMAIN = DomainDeclaration(
 
 CRATES_TIERS = TierDeclaration(
     (TierDecl("stop", True, False, False), TierDecl("nudge", False, True, False)),
-    waiver_rules=("nudge",),
+    # PC-29: a waiver of a nudge lands through the step as an `excuse` whose parameters name the finding
+    waiver_rules=(WaiverRule("nudge", "excuse", "words", None, "rule", "record"),),
 )
 
 CRATES_PAIR = PairDeclaration(
@@ -222,22 +262,52 @@ def _weighed(subject) -> GuardVerdict:
     )
 
 
-class ExcuseWaivers:
-    """The crates' waiver part: a landed `words` attachment of `excuse` names the rule and the record.
+def words_of(rule: str, record: str, words: str) -> str:
+    """A waiver's justification as these tests land it: text naming the rule and the record beside the words.
 
-    The rule and record come from the justification's content and are not checked against the landing's
-    params (which the step does not keep: need SN-15 in docs/surface/needs.md), so the text decides the
-    waiver's subject.
-    """
+    Since WP6b-A6b a waiver lands through the step as a landing of its rule's action, whose parameters `rule`
+    and `record` name the finding (PC-29) and whose justification is text. The surface's waiver part
+    (`registry.Waivers.ledger`) is handed the process records alone, not the trajectory that keeps the
+    parameters, so it cannot read the waivers through the base's `WaiverRoute.ledger`; until it can (a need of
+    the surface, reported by WP6b-A6b), the words carry the same names as JSON text, and the parts below read
+    them from there. The step checks the parameters; the text must name the same finding."""
+    return json.dumps({"rule": rule, "record": record, "words": words}, sort_keys=True)
+
+
+def waiver_params(rule: str, record: str) -> dict[str, str]:
+    """The parameters of a waive landing that name the finding (the kits' waiver rules: `rule`, `record`)."""
+    return {"rule": rule, "record": record}
+
+
+def _named(content: Any) -> Mapping[str, Any] | None:
+    """The rule, record and words a justification names (`words_of`), or None when it names none."""
+    if isinstance(content, str):
+        try:
+            content = json.loads(content)
+        except ValueError:
+            return None
+    if isinstance(content, Mapping) and {"rule", "record", "words"} <= set(content):
+        return content
+    return None
+
+
+def _waivers(records: tuple[ProcessRecord, ...], action: str, name: str) -> InMemoryLedger:
+    out = InMemoryLedger()
+    for r in records:
+        named = _named(r.content) if r.action == action and r.name == name else None
+        if named is not None:
+            out.append(Waiver(named["rule"], named["record"], named["words"], r.actor, r.at))
+    return out
+
+
+class ExcuseWaivers:
+    """The crates' waiver part: a landed `words` attachment of `excuse` names the rule and the record
+    (`words_of`); the landing's parameters name the same finding, checked by the step (PC-29)."""
 
     action = "excuse"
 
     def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
-        return InMemoryLedger(
-            Waiver(r.content["rule"], r.content["record"], r.content["words"], r.actor, r.at)
-            for r in records
-            if r.action == self.action and r.name == "words"
-        )
+        return _waivers(records, self.action, "words")
 
     def finding(self, finding: Finding) -> WaivableFinding:
         return WaivableFinding(finding.id, finding.record, finding.tier)
@@ -345,20 +415,11 @@ def scat_bundle() -> EntryBundle:
 
 
 class JustificationWaivers:
-    """ANT's waiver part, as these tests install it: a landed `justification` of `waive` whose content
-    names the rule and the record (`{"rule", "record", "words"}`).
-
-    The rule and record come from the justification's content and are not checked against the landing's
-    params (which the step does not keep: need SN-15 in docs/surface/needs.md), so the text decides the
-    waiver's subject.
-    """
+    """ANT's waiver part, as these tests install it: a landed `justification` of `waive` names the rule and
+    the record (`words_of`); the landing's parameters name the same finding, checked by the step (PC-29)."""
 
     def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
-        return InMemoryLedger(
-            Waiver(r.content["rule"], r.content["record"], r.content["words"], r.actor, r.at)
-            for r in records
-            if r.action == "waive" and r.name == "justification"
-        )
+        return _waivers(records, "waive", "justification")
 
     def finding(self, finding: Finding) -> WaivableFinding:
         return WaivableFinding(finding.id, finding.record, finding.tier)
