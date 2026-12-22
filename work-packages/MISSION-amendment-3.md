@@ -34,7 +34,7 @@ A new package, **WP6f (the operating surface)**, after WP6, since it needs SCAT 
 
 The chief engineer: "we don't need force byoo to be local like scat, its safe to assume we'll move to cloud hosted mcp servers as a lower friction option, especially for data products like glossaries or ant models that will be built and maintained collectively". So:
 
-- **Hosting is in scope by design.** The MCP adapter serves over a remote transport (streamable HTTP) as well as locally, and runs as a hosted service. Several people and agents work on one instance, so the surface carries:
+- **Hosting is in scope by design.** Hosted is a first-class target: the MCP adapter serves over a remote transport (streamable HTTP) and runs as a hosted service. **Local is always an option but not a requirement** (the chief engineer). Several people and agents work on one instance, so the surface carries:
   - **identity binding**: each call's acting identity and role, bound at the surface (MX-2 leaves recognition outside the base, and the surface is where it is done);
   - **concurrent writers**: the base's stale-trial refusal, `STATE_CHANGED`, is what keeps two writers apart;
   - **a shared store**, not a local folder.
@@ -46,4 +46,4 @@ The chief engineer: "we don't need force byoo to be local like scat, its safe to
 
 1. A dependency the surface leans on, such as the MCP library already locked for SCAT, is chosen by R-12's recorded trade study, with stable tools first.
 2. Export forms: Turtle (the canonical model) and Markdown (readable), with others as candidates.
-3. The surface runs locally for development and as a hosted remote MCP server in operation. It is not published as a package.
+3. The surface runs as a hosted remote MCP server or locally, whichever suits the instance. Local is an option, not a requirement. It is not published as a package.
