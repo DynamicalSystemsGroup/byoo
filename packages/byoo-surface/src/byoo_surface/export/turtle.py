@@ -5,8 +5,8 @@ The graph is built with rdflib's terms and written by its Turtle serialiser, whi
 writes subjects, predicates and objects in sorted order, so the bytes depend on the triples alone. The
 prefixes are bound by name on a graph that binds none of its own (`by`, `rdf`, `xsd`), so no generated prefix
 appears. There is no blank node: every node is named here, from the instance and the ids it carries, each
-percent-encoded so that any id forms a valid IRI (rdflib does not check the IRIs it is given). Triples are
-added in sorted order as well, so nothing depends on the order the records were written in.
+percent-encoded so that any id forms a valid IRI (rdflib does not check the IRIs it is given). Since the
+serialiser sorts, nothing depends on the order the triples are added in or the records were written in.
 
 The terms (`urn:byoo:surface:`):
 
@@ -182,7 +182,7 @@ def graph(reading: Reading) -> Graph:
     g = Graph(bind_namespaces="none")
     for prefix, namespace in PREFIXES:
         g.bind(prefix, namespace, override=True, replace=True)
-    for t in sorted(triples(reading)):
+    for t in triples(reading):
         g.add(t)
     return g
 
