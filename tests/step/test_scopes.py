@@ -353,6 +353,9 @@ def test_a_value_matches_by_its_exact_text_only():
         def __eq__(self, other):
             return True
 
+        def __ne__(self, other):
+            return False
+
         __hash__ = str.__hash__
 
     copy = TrialCopy(
@@ -653,6 +656,18 @@ def test_every_problem_of_a_record_is_named_in_a_fixed_order():
     for name in ("alpha", "zeta", "case", "view"):
         assert f"`{name}`" in text
     assert text == b.found and text.index("alpha") < text.index("zeta")
+
+
+def test_the_first_record_by_name_is_the_one_refused_whatever_the_order_written():
+    port = InMemoryTrialPort("", {})
+    step = step_of(port)
+    names = [f"bad{n:02d}" for n in range(40)]
+    PLANTED.update({name: {"type": "sheet"} for name in reversed(names)})
+    got = step.trial(Request("plant", "Kim", "keeper", {}, {}))
+    assert isinstance(got, Refusal) and got.detail == "bad00" and "`bad00`" in got.found
+    records = {name: {"type": "sheet"} for name in reversed(names)}
+    direct = declaration().refuse(frozenset(names), records)  # a set has no order of its own
+    assert direct is not None and direct.detail == "bad00"
 
 
 @pytest.mark.parametrize("kind", PORTS)
