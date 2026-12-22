@@ -32,8 +32,8 @@ def test_rr23_plan_mode_default_without_plan_mode_support():
 def test_rr23_every_such_action_is_reported():
     acts = (
         *GOOD.actions,
-        Action("a4", Effect.RECORD, trial_default=True),
-        Action("a5", Effect.RECORD, trial_default=True),
+        Action("a4", Effect.RECORD, writes=("T1",), trial_default=True),
+        Action("a5", Effect.RECORD, writes=("T1",), trial_default=True),
     )
     assert codes(broken(actions=acts)) == ["RR-23", "RR-23"]
 

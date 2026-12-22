@@ -25,6 +25,7 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.refusals import BUSY, Refused, SurfaceError
 from byoo_surface.layer.store import VersionMoved, digest
+from entries_kit import waiver_params, words_of
 from surface_kit import (
     ANA,
     BO,
@@ -200,8 +201,8 @@ def test_R8_a_waiver_landed_with_a_justification_is_reported_as_waived(kind):
     session = s.session(ANA, instance)
     soft = next(r.finding for r in ops.findings(session).findings if r.finding.sense == "soft")
     action, name = ("waive", "justification") if kind == "ant" else ("excuse", "words")
-    words = {"rule": soft.id, "record": soft.record, "words": "seen, and fine for now"}
-    got = _act(s, instance, ANA, action, {name: words}, {"record": soft.record})
+    words = words_of(soft.id, soft.record, "seen, and fine for now")
+    got = _act(s, instance, ANA, action, {name: words}, waiver_params(soft.id, soft.record))
     assert isinstance(got, ops.Landed), got
     reported = {(r.finding.id, r.finding.record): r for r in ops.findings(session).findings}
     assert reported[(soft.id, soft.record)].waived

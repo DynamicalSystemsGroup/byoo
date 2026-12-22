@@ -13,7 +13,9 @@ form `cases.py` reads: `{"type": <ant-rdf class local name>, "fields": {<field k
 - `create_record` adds one record; a name the state holds is an error.
 - `edit_record` replaces the values of the fields given (`params["fields"]`); an empty list removes a field.
 - `remove_record` removes one record.
-- `waive` writes nothing: a waiver is appended through the base's waiver desk, to X_P only.
+- `waive` writes nothing: a waiver lands through the step as a landing of `waive` (its parameters name the
+  finding, its justification and expiry land in X_P); the action needs no operation (PC-13), and this no-op
+  is kept so that the entry's operations stay one per declared action.
 
 `batch` and `candidate` build the parameters of an ingest. The actions each operation serves are the writing
 actions of the process entry (`process.WRITES`), one operation each.

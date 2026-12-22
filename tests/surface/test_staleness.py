@@ -19,9 +19,9 @@ from __future__ import annotations
 import sys
 
 from byoo_surface.layer import promote, staleness
-from byoo_surface.layer.memory import MemoryStore, MemoryView
+from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.refusals import SurfaceError
-from sets_kit import ClaimMarks, held, land, started
+from sets_kit import ClaimMarks, Lacking, held, land, started
 from surface_kit import ANA, BOT, crate
 
 
@@ -123,7 +123,7 @@ def test_R15_a_whole_set_and_the_same_acts_one_by_one_give_the_same_staleness():
 
 
 def test_R15_a_store_that_keeps_no_state_by_version_is_the_surface_s_error():
-    s, instance = started(store=MemoryStore())
+    s, instance = started(store=Lacking())
     got = staleness.stale(s.session(BOT, instance))
     assert isinstance(got, SurfaceError) and got.kind == staleness.NO_PAST
 

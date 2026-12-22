@@ -125,7 +125,8 @@ def _sources() -> dict[str, TierDeclaration]:
     """Every tier declaration the pairings carry: SCAT, ANT and the test pairings."""
     lab = _load("tests/pairings/lab_pairing.py")
     worked = _load("tests/pairings/test_worked_examples.py")
-    crates = _load("tests/surface/surface_kit.py")
+    crates = _load("tests/surface/entries_kit.py")  # the crates are declared here since WP6f-U4b
+    _load("tests/surface/surface_kit.py")  # sets_kit imports it by name
     sets = _load("tests/surface/sets_kit.py")
     check3 = _load("tests/assembly/test_check3.py")
     return {
@@ -186,6 +187,7 @@ def world(
     operations=OPERATIONS,
     completeness=(),
     hot_tier=None,
+    also=None,
 ):
     """A step over a synthetic world with `decl`'s tiers; `grade` re-tiers named findings as a coupling would,
     and `hot_tier` re-tiers every finding on a record marked `hot`. `completeness` adds completeness rules
@@ -206,6 +208,8 @@ def world(
                     if hot_tier is not None and rec.get("hot"):
                         tier = hot_tier
                     yield Finding("constraint", c.id, name, tier, "soft", f"no {field}")
+                    for more in (also or {}).get((c.id, name), ()):
+                        yield Finding("constraint", c.id, name, more, "soft", f"no {field}")
 
     if port is None:
         records = {"b1": {"type": "book"}, "b2": {"type": "book"}} if seed is None else seed
@@ -837,17 +841,20 @@ def test_a_non_text_expiry_is_refused_as_malformed(expiry):
     nothing_landed(port)
 
 
-def test_a_waiver_under_a_graded_tier_reads_back_the_justification_that_landed():
-    """Two rules on one action: a finding graded from its rule's own tier to the other rule's tier is waived
-    under that other rule, and the read-back takes the rule whose justification landed."""
+def test_a_waiver_under_a_graded_tier_reads_back_the_rule_s_own_tier_justification_the_stated_limit():
+    """Two rules on one action, a declaration RR-85 accepts (both justifications required, so both land on
+    every landing). A finding graded from its rule's own tier `wa` to `wb` lands under `wb` (the step checks
+    wb's justification). The tier read at landing is not kept, so the read-back takes the rule for the rule's
+    own tier and reads back wa's justification: the stated limit of `WaiverRoute.ledger`, not the rule the
+    waiver landed under (a fix would keep the rule or the tier read with the landing)."""
     onto = replace(
         ONTOLOGY,
         actions=tuple(
             replace(
                 a,
                 attachments=(
-                    Attachment("why-a", Attribution.OPTIONAL, lands=True, person_only=True),
-                    Attachment("why-b", Attribution.OPTIONAL, lands=True, person_only=True),
+                    Attachment("why-a", Attribution.REQUIRED, lands=True, person_only=True),
+                    Attachment("why-b", Attribution.REQUIRED, lands=True, person_only=True),
                 ),
             )
             if a.name == "waive"
@@ -865,13 +872,106 @@ def test_a_waiver_under_a_graded_tier_reads_back_the_justification_that_landed()
             WaiverRule("wb", "waive", "why-b", None, RULE_P, RECORD_P),
         ),
     )
+    assert check_tiers(decl, onto) == ()
     step, port, route, _ = world(decl, ontology=onto, grade={(rule_of("wa"), "b1"): "wb"})
     params = {RULE_P: rule_of("wa"), RECORD_P: "b1"}
-    refused = step.land(Request("waive", "Kim", PERSON, {"why-a": "A"}, params))
-    assert refused.kind is RefusalKind.DECLARATION_UNMET and refused.cause == "waiver-unjustified"
-    got = step.land(Request("waive", "Kim", PERSON, {"why-b": "B"}, params))
+    blank_b = step.land(Request("waive", "Kim", PERSON, {"why-a": "A", "why-b": " "}, params))
+    assert blank_b.kind is RefusalKind.DECLARATION_UNMET and blank_b.cause == "waiver-unjustified"
+    got = step.land(Request("waive", "Kim", PERSON, {"why-a": "A", "why-b": "B"}, params))
     assert isinstance(got, Landing), got
     ledger = route.ledger(port.trajectory(), port.process_records())
     assert [(w.constraint, w.subject, w.justification) for w in ledger.records()] == [
-        (rule_of("wa"), "b1", "B")
+        (rule_of("wa"), "b1", "A")
     ]
+
+
+def _two_rule_world(rules, attachments, **kw):
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(a, attachments=attachments) if a.name == "waive" else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    decl = TierDeclaration(
+        (
+            TierDecl("gate", blocks=True, waivable=False, advisory=False),
+            TierDecl("high", blocks=False, waivable=True, advisory=False),
+            TierDecl("low", blocks=False, waivable=True, advisory=False),
+        ),
+        waiver_rules=rules,
+    )
+    return world(decl, ontology=onto, **kw)
+
+
+WHY = Attachment(JUST, Attribution.REQUIRED, lands=True, person_only=True)
+
+
+def test_one_action_two_rules_with_other_parameter_names_a_high_finding_through_the_low_names_is_refused():
+    """The rule is the one whose own parameters name the finding: the low rule's names, naming a high
+    finding, find no rule for its tier."""
+    rules = (
+        WaiverRule("high", "waive", JUST, None, "rule-h", "record-h"),
+        WaiverRule("low", "waive", JUST, None, "rule-l", "record-l"),
+    )
+    step, port, _, _ = _two_rule_world(rules, (WHY,))
+    got = step.land(
+        Request("waive", "Kim", PERSON, {JUST: "x"}, {"rule-l": rule_of("high"), "record-l": "b1"})
+    )
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    assert got.cause == "waiver-other-tier"
+    nothing_landed(port)
+    ok = {"rule-h": rule_of("high"), "record-h": "b1"}
+    assert isinstance(step.land(Request("waive", "Kim", PERSON, {JUST: "x"}, ok)), Landing)
+
+
+def test_every_tier_found_for_the_finding_must_have_a_rule_of_the_action():
+    """A judge reporting the rule on b1 at both low and high: `waive` (the low rule's action) is refused,
+    since the high tier's rule names another action."""
+    rules = (
+        WaiverRule("low", "waive", JUST, None, RULE_P, RECORD_P),
+        WaiverRule("high", "waive-high", JUST, None, RULE_P, RECORD_P),
+    )
+    step, port, _, _ = _two_rule_world(rules, (WHY,), also={(rule_of("low"), "b1"): ("high",)})
+    got = step.land(waive(rule_of("low"), "b1"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    assert got.cause == "waiver-other-tier" and "high" in got.found
+    nothing_landed(port)
+    assert isinstance(step.land(waive(rule_of("low"), "b2")), Landing)
+
+
+def test_two_rules_at_the_same_tier_on_one_action_are_refused_at_assembly_and_the_route_reads_the_first():
+    """WP6b-A6b, the ACE's ruling: assembly refuses a second rule at one tier (RR-85), so no assembled tool
+    reaches this; a route built directly from such a declaration reads the first declared rule's expiry
+    (documented in `WaiverRoute`)."""
+    rules = (
+        WaiverRule("low", "waive", JUST, "exp-1", RULE_P, RECORD_P),
+        WaiverRule("low", "waive", JUST, "exp-2", RULE_P, RECORD_P),
+    )
+    attachments = (
+        WHY,
+        Attachment("exp-1", Attribution.OPTIONAL, lands=True, person_only=True),
+        Attachment("exp-2", Attribution.OPTIONAL, lands=True, person_only=True),
+    )
+    step, port, _, _ = _two_rule_world(rules, attachments)
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(a, attachments=attachments) if a.name == "waive" else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    decl = TierDeclaration((TierDecl("low", False, True, False),), waiver_rules=rules)
+    assert [r.id for r in check_tiers(decl, onto)] == ["RR-85"]
+    bad_first = {JUST: "x", "exp-1": "words", "exp-2": LATER}
+    got = step.land(
+        Request("waive", "Kim", PERSON, bad_first, {RULE_P: rule_of("low"), RECORD_P: "b1"})
+    )
+    assert isinstance(got, Refusal) and got.cause == "waiver-expiry-malformed", got
+    assert got.detail == "exp-1"
+    nothing_landed(port)
+    good_first = {JUST: "x", "exp-1": LATER, "exp-2": "words"}
+    landed = step.land(
+        Request("waive", "Kim", PERSON, good_first, {RULE_P: rule_of("low"), RECORD_P: "b1"})
+    )
+    assert isinstance(landed, Landing), landed

@@ -124,16 +124,38 @@ class Reported:
 class WaiverDesk:
     """The only way waivers get in: permission (PC-22), then waivability (PC-29), then append.
 
-    Offers no edit and no remove. The ledger is not touched when a refusal is returned.
+    Offers no edit and no remove. The ledger is not touched when a refusal is returned. Given the pairing's
+    waiver route (`route`, a `byoo.tiers.WaiverRoute`), it matches the rule to the tier as the step does
+    (PC-29): its action appends a waiver only at a tier whose rule names that action, and any other tier is
+    refused as not waivable with the step's own refusal. Given none, it knows its one action and no rules.
+    An assembled pairing holds one rule per waivable tier (a second is refused by RR-85), so the rule a
+    tier matches is that one; no "first declared" choice is reachable through the assembled tool.
+
+    Given the process's `admissibility` (the assembled tool gives it with the route), an action the process
+    does not declare is refused as the step refuses a landing of it: not admissible (PC-14), before the
+    permission. With a route, a finding whose tier is no tier the desk reads (for instance a process-side
+    name where the name map gives the domain's) is refused as not waivable, like a tier that is not
+    waivable: no waivable tier is named, so nothing can be appended. A desk with no route (a pairing that
+    declares no waiver rule) answers as before: not waivable at every tier it knows, and an unknown tier
+    raises.
     """
 
     def __init__(
-        self, ledger: WaiverLedger, tiers: TierSet, permissions: Permissions, action: str = ACTION
+        self,
+        ledger: WaiverLedger,
+        tiers: TierSet,
+        permissions: Permissions,
+        action: str = ACTION,
+        *,
+        route: Any = None,
+        admissibility: Any = None,
     ):
         self._ledger = ledger
         self._tiers = tiers
         self._permissions = permissions
         self._action = action
+        self._route = route
+        self._admissibility = admissibility
 
     def waive(
         self,
@@ -144,12 +166,34 @@ class WaiverDesk:
         at: str,
         expires: str | None = None,
     ) -> Waiver | Refusal:
+        if self._admissibility is not None:
+            admitted = self._admissibility.check(self._action)
+            if isinstance(admitted, Refusal):
+                return admitted
         verdict = self._permissions.check(role, self._action)
         if isinstance(verdict, Refusal):
             return verdict
-        tier = self._tiers.tier(finding.tier)
+        try:
+            tier = self._tiers.tier(finding.tier)
+        except KeyError:
+            if self._route is None:
+                raise
+            named = ", ".join(f"`{t.name}`" for t in self._tiers.tiers if t.waivable) or "none"
+            return Refusal(
+                RefusalKind.NOT_WAIVABLE,
+                found=f"tier `{finding.tier}` of the finding, which is no tier the desk reads",
+                where=f"constraint `{finding.constraint}` on `{finding.subject}`",
+                required=f"a finding at a waivable tier ({named})",
+                cause="waiver-unknown-tier",
+            )
         if not tier.waivable:
             return not_waivable(finding, tier)
+        if self._route is not None:
+            matched = self._route.match(
+                self._action, [finding.tier], finding.constraint, finding.subject
+            )
+            if isinstance(matched, Refusal):
+                return matched
         w = Waiver(finding.constraint, finding.subject, justification, by, at, expires)
         self._ledger.append(w)
         return w

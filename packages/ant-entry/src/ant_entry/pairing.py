@@ -4,7 +4,9 @@
 (`process.ONTOLOGY`), its tiers and waiver rule (`process.TIERS`), the domain declaration
 (`domain.declaration()`: the TBox of `ant.ttl`, the rules of `rules.ini`, and what the loader keeps none of),
 and what check 3 reads beside them (`PAIR`): the operations the domain side supplies for the writing actions
-(`operations.OPERATIONS`). It declares no coupling (CC-1), so the tool runs as two independent factors. It
+(`operations.OPERATIONS`), and the name map (`NAMES`, PC-35), whose record-type part reads each type the
+process writes (ant-rdf's class local name, `Actant`) as the domain's type key (`actant`), the map the case
+reader holds (`cases.LOCAL`; N-12). It declares no coupling (CC-1), so the tool runs as two independent factors. It
 lists no process field (ANT has no status-bearing type), no guard and no reader function (PC-11): the light
 process asks the domain nothing. The readers of the worked cases (`cases.py`) read data into the step, and
 are not readers in that sense.
@@ -16,7 +18,7 @@ operations and the judge of `cases.py`.
 from __future__ import annotations
 
 from byoo.assembly import ConcreteTool, Pairing, assemble
-from byoo.assembly.pair import PairDeclaration
+from byoo.assembly.pair import NameMap, PairDeclaration
 from byoo.step import Step, TrialPort
 
 from . import cases, domain, process
@@ -26,8 +28,11 @@ ONTOLOGY = process.ONTOLOGY
 TIERS = process.TIERS
 DOMAIN = domain.declaration()
 
-PAIR = PairDeclaration(operations=frozenset(OPERATIONS))
-"""Beside the two ontologies: one operation per writing action, and nothing else (no coupling)."""
+NAMES = NameMap(record_types={t: cases.LOCAL[t] for t in process.RECORD_TYPES})
+"""The name map (PC-35): each written type, as the process names it, to the domain's type key."""
+
+PAIR = PairDeclaration(operations=frozenset(OPERATIONS), names=NAMES)
+"""Beside the two ontologies: one operation per writing action and the name map, nothing else (no coupling)."""
 
 PAIRING = Pairing(process=ONTOLOGY, domain=DOMAIN, tiers=TIERS, pair=PAIR, readers=())
 

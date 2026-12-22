@@ -24,11 +24,12 @@ cannot judge drift, and says so.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import TrialCopy
+from byoo_surface.layer.catalogue import GENERIC, Spec
 from byoo_surface.layer.flags import Marks, marks_of
 from byoo_surface.layer.refusals import answers, stop
 from byoo_surface.layer.session import Session
@@ -136,4 +137,32 @@ def stale(session: Session) -> StaleRead:
     return stale_of(session, marks_of(entry), session.view())
 
 
-__all__ = ["CLAIMS_STATED", "NO_CLAIMS", "NO_PAST", "Stale", "StaleRead", "stale", "stale_of"]
+SPECS = (
+    Spec(
+        GENERIC + "stale",
+        "The interpretations at one version whose grounds are gone (orphaned) or changed after them "
+        "(drifted), and those whose stated claim no longer holds.",
+        (),
+        "the stale interpretations, and what can be said of claims",
+        False,
+        ("generic", "stale"),
+    ),
+)
+"""The generic operation of staleness, the same for every pairing."""
+
+CALLS: dict[str, Callable[[Session, Mapping[str, Any]], Any]] = {
+    "stale": lambda s, a: stale(s),
+}
+"""Each operation of `SPECS`, by its generic name, and the layer call it is."""
+
+__all__ = [
+    "CALLS",
+    "CLAIMS_STATED",
+    "NO_CLAIMS",
+    "NO_PAST",
+    "SPECS",
+    "Stale",
+    "StaleRead",
+    "stale",
+    "stale_of",
+]

@@ -9,6 +9,26 @@ that of the finding of the rule on the record in the state the landing is made o
 or, where no such finding stands, the rule's own tier. A landed waive action is the waiver: `ledger` reads
 the waivers from the trajectory and the process records alone, and `marked` marks the findings the waivers
 in force excuse (`apply_waivers`). Nothing here reads a clock or names a pairing.
+
+Which rule a landing is under. The rule is one of the landed action's rules whose own parameters name the
+finding, and whose tier equals the tier read for it (every tier read, where the judge reports several); a
+finding at a waivable tier that no such rule is for is refused as not waivable, naming that tier's waive
+action. Two rules at the same tier are refused at assembly (RR-85: one rule per waivable tier, PC-29), so
+no assembled tool holds them; a route built directly from such a declaration would take the first declared
+(`match`), a case no assembled pairing reaches.
+
+Limits, stated:
+
+- The read-back does not know the tier read at landing (only the parameters are kept). With two rules on
+  one action, a declaration RR-85 accepts makes every rule's justification required, so all of them land on
+  every landing; the read-back then takes the rule for the rule's own tier, so a finding graded to another
+  rule's tier, landed under that rule, reads back the justification of its own tier's rule, not of the rule
+  it landed under. The filter on which justification landed only matters for a declaration RR-85 refuses.
+
+The waiver desk goes through the same match (`match`): a desk given a route (`WaiverDesk(..., route=...)`, as
+the assembled tool builds it) appends a waiver through its action only at a tier whose rule names that action,
+and refuses any other tier with the step's own refusal, so the desk and the step agree for pairings with any
+number of waive actions (WP6b-A6b). A desk given no route knows no rules, as before.
 """
 
 from __future__ import annotations
@@ -88,6 +108,38 @@ class WaiverRoute:
         got = self._all_named(rules, params)
         return got[0] if got else None
 
+    def match(
+        self,
+        action: str,
+        tiers: Iterable[str],
+        constraint: str,
+        subject: str,
+        rules: Sequence[WaiverRule] | None = None,
+    ) -> tuple[WaiverRule, ...] | Refusal:
+        """The rule of `action` for each tier read for a finding (`tiers`, in the domain's names), or the
+        refusal of a tier no rule of `action` is for (PC-29): such a tier is not waivable through `action`. The
+        step and the waiver desk both ask it, so the two routes match a rule to a tier alike. `rules` narrows
+        the rules of `action` to those whose parameters name the finding (the step's case); by default every
+        rule of `action` is a candidate (the desk's). An assembled pairing has one rule per tier (a second
+        is refused by RR-85), so the rule found is that one; the first is taken only on a route built from a
+        declaration assembly refuses."""
+        mine = self.rules_for(action) if rules is None else tuple(rules)
+        chosen: list[WaiverRule] = []
+        for name in dict.fromkeys(tiers):
+            found = [r for r in mine if self.tier_of(r) == name]
+            if not found:
+                others = sorted({str(r.action) for r in self.rules if self.tier_of(r) == name})
+                return Refusal(
+                    RefusalKind.NOT_WAIVABLE,
+                    found=f"tier `{name}` of the finding, which no waiver rule of `{action}` is for",
+                    where=f"constraint `{constraint}` on `{subject}`",
+                    required="a landing of the waive action of tier "
+                    + f"`{name}` ({', '.join(f'`{a}`' for a in others) or 'none declared'})",
+                    cause="waiver-other-tier",
+                )
+            chosen.append(found[0])
+        return tuple(chosen)
+
     def check(
         self,
         action: str,
@@ -139,20 +191,9 @@ class WaiverRoute:
         # the rule the waiver lands under is the one of this action for the tier read (PC-29): a waivable
         # tier whose rule names another action is not waivable through this one
         mine = [r for r, c, s in self._all_named(rules, params) if (c, s) == (constraint, subject)]
-        chosen: list[WaiverRule] = []
-        for name in dict.fromkeys(found):
-            match = [r for r in mine if self.tier_of(r) == name]
-            if not match:
-                others = sorted({str(r.action) for r in self.rules if self.tier_of(r) == name})
-                return Refusal(
-                    RefusalKind.NOT_WAIVABLE,
-                    found=f"tier `{name}` of the finding, which no waiver rule of `{action}` is for",
-                    where=f"constraint `{constraint}` on `{subject}`",
-                    required="a landing of the waive action of tier "
-                    + f"`{name}` ({', '.join(f'`{a}`' for a in others) or 'none declared'})",
-                    cause="waiver-other-tier",
-                )
-            chosen.append(match[0])
+        chosen = self.match(action, found, constraint, subject, mine)
+        if isinstance(chosen, Refusal):
+            return chosen
         rule = chosen[0]
         if not actor:
             return Refusal(
@@ -201,8 +242,9 @@ class WaiverRoute:
         Each trajectory entry owns the next process records, as many as the attachments it lists, in order.
         A landing of a waive action whose parameters name a finding and whose records carry its justification
         is a waiver: its actor is the person and its landing time the time. Where several rules of the action
-        fit, the rule is the one whose justification landed, and among those the one for the rule's own tier
-        (the tier read at landing is not kept). Records that do not make a well-formed waiver are not one."""
+        fit, the rule is the one whose justification landed, and among those the first for the rule's own tier
+        (the tier read at landing is not kept: see the limits above). Records that do not make a well-formed
+        waiver are not one."""
         out = InMemoryLedger()
         held = list(process_records)
         i = 0

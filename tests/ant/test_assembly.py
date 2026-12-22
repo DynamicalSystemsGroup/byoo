@@ -85,7 +85,12 @@ def test_the_bundle_is_the_two_entries_and_nothing_else():
 
 
 def test_every_writing_action_has_its_operation_and_no_other_is_supplied():
-    writing = {a.name for a in process.ONTOLOGY.actions if a.effect is Effect.RECORD}
+    # WP6b-1 (P-1): the waiver appends to X_P only and has that effect; the step still runs its operation
+    writing = {
+        a.name
+        for a in process.ONTOLOGY.actions
+        if a.effect in (Effect.RECORD, Effect.PROCESS_RECORD)
+    }
     assert set(pairing.PAIRING.pair.operations) == writing == set(operations.OPERATIONS)
     assert set(process.WRITES) == writing
 
@@ -235,7 +240,11 @@ def test_rr_55_a_tier_1_constraint_made_waivable_is_refused():
             TierDecl(t.name, t.blocks, True, t.advisory) if t.name == "tier-1" else t
             for t in process.TIERS.tiers
         ),
-        waiver_rules=("tier-1", *process.TIERS.waiver_rules),
+        # WP6b-A6b: a full rule (RR-85), so that check 1 accepts the tiers and check 3 runs
+        waiver_rules=(
+            dataclasses.replace(process.TIERS.waiver_rules[0], tier="tier-1"),
+            *process.TIERS.waiver_rules,
+        ),
     )
     out = _refused_in(_broken(tiers=tiers), "check3", "RR-55")
     hard = {c.id for c in pairing.DOMAIN.constraints if c.sense == "hard"}

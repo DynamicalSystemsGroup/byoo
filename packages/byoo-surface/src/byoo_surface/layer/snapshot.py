@@ -43,6 +43,7 @@ from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     BUSY,
     NOT_INSTALLED,
+    SNAPSHOT_EXISTS,
     VERSION_MOVED,
     Refused,
     Stop,
@@ -57,7 +58,6 @@ SNAPSHOT = "snapshot"
 RETURN = "return"
 
 NO_SNAPSHOT = "surface:unknown-snapshot"
-SNAPSHOT_EXISTS = "surface:snapshot-exists"
 
 NAME_RULE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 """A snapshot's name: a letter or digit, then letters, digits, `.`, `_` or `-`, at most 100 in all, so that
@@ -159,7 +159,7 @@ def take(
     at_version: str | None = None,
 ) -> Admitted | Refused:
     """Take the snapshot `name` of the state (at `at_version` when given), through the admission routine."""
-    where = f"`{MARK}{SNAPSHOT}` on instance `{session.instance}`"
+    where = f"`{MARK}{SNAPSHOT}` `{name}` on instance `{session.instance}`"
     if not isinstance(name, str) or not NAME_RULE.fullmatch(name):
         raise stop(
             BAD_ARGUMENTS,
@@ -208,6 +208,7 @@ def take(
                 entry,
                 expected_version=version,
                 intent=Tagged(tag=name),
+                parameters={"name": name, "justification": justification},
                 tolerate=found,
             )
         except Stop as stopped:
@@ -288,6 +289,7 @@ def return_to(
                 entry,
                 expected_version=looked_at if looked_at is not None else version,
                 intent=Intent(after),
+                parameters={"name": name, "justification": justification, "looked_at": looked_at},
                 tolerate=k.findings,
             )
         except Stop as stopped:

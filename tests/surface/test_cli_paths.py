@@ -41,6 +41,7 @@ from byoo_surface.layer.refusals import (
     NOT_INSTALLED,
     RAISED,
     UNBOUND,
+    SurfaceError,
     data,
     encode,
     refusal_fields,
@@ -637,6 +638,11 @@ def test_R11_the_binding_file_gives_the_actor_recorded_and_the_role(tmp_path):
 # ---- the fix round: collisions, raised errors, describe alone, and the points the mutants found ----
 
 
+EXCUSED = json.dumps({"rule": "crate-colour", "record": "c2"})
+"""The parameters of an `excuse` naming the soft finding of the seed `two` (PC-29: since WP6b-A6b a waiver's
+parameters name its finding, and the step checks them)."""
+
+
 def collided(name: str):
     """The crates with the attachment of `excuse` renamed to `name`."""
     import dataclasses
@@ -650,18 +656,58 @@ def collided(name: str):
         dataclasses.replace(a, attachments=(renamed,)) if a.name == "excuse" else a
         for a in process.actions
     )
+    # since WP6b-A6b the attachment is also named by the attributes' citation (RR-81) and by the waiver
+    # rule's justification (RR-85): renamed there too, so the pairing stays one assembly accepts
+    attributes = tuple(
+        dataclasses.replace(
+            at,
+            cites=tuple(
+                dataclasses.replace(c, names=("excuse", name))
+                if c.kind == "attachment" and tuple(c.names) == ("excuse", WORDS.name)
+                else c
+                for c in at.cites
+            ),
+        )
+        for at in process.attributes
+    )
+    tiers = installed.pairing.tiers
+    rules = tuple(
+        dataclasses.replace(r, justification=name) if r.action == "excuse" else r
+        for r in tiers.waiver_rules
+    )
     pairing = dataclasses.replace(
-        installed.pairing, process=dataclasses.replace(process, actions=actions)
+        installed.pairing,
+        process=dataclasses.replace(process, actions=actions, attributes=attributes),
+        tiers=dataclasses.replace(tiers, waiver_rules=rules),
     )
     return dataclasses.replace(installed, pairing=pairing)
 
 
-COLLIDING = ("help", "json", "arguments-json", "argument", "mode", "trial", "params", "h")
+RESERVED_NAMES = ("help", "json", "arguments-json", "argument", "mode", "trial", "params")
+"""Declared names the command line or the layer takes for itself, which `catalogue.problems` refuses."""
 
 
-@pytest.mark.parametrize("name", COLLIDING)
-def test_R5_a_declared_name_colliding_with_the_command_line_s_own_options_breaks_nothing(name):
+@pytest.mark.parametrize("name", RESERVED_NAMES)
+def test_R5_a_declared_name_the_command_line_reserves_is_refused_naming_it(name):
     instance = "crates-c"
+    s = surface(collided(name), bindings=local_bindings("crates", instance))
+    got = ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
+    assert isinstance(got, SurfaceError) and got.kind == NOT_INSTALLED, got
+    status, printed = run_json(s, instance, "entries", actor="ana")
+    assert status == OK, printed
+    (listed,) = [e for e in printed["value"] if e["name"] == "crates"]
+    assert listed["accepted"] is False
+    (problem,) = listed["problems"]
+    assert problem["kind"] == NOT_INSTALLED
+    assert problem["where"] == f"declared attachment `{name}` of action `excuse`", problem
+    assert (catalogue.problems(collided(name).pairing)[0].where) == problem["where"]
+    status, printed = run_json(s, instance, "describe", "--entry", "crates", actor="ana")
+    assert status == ERROR and printed["kind"] == NOT_INSTALLED, printed
+    assert f"`{name}`" in json.dumps(printed["detail"]), printed
+
+
+def test_R5_a_declared_name_close_to_the_command_line_s_own_options_has_an_option_of_its_own():
+    name, instance = "h", "crates-c"
     s = surface(collided(name), bindings=local_bindings("crates", instance))
     got = ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
     assert type(got).__name__ == "Admitted", got
@@ -672,25 +718,22 @@ def test_R5_a_declared_name_colliding_with_the_command_line_s_own_options_breaks
     want = catalogue.catalogue(collided(name).pairing)
     assert printed["value"]["operations"] == json.loads(json.dumps(data(want), default=str))
     status, text = run(s, instance, "act", "excuse", "--help", actor="ana")
-    assert status == OK and name in text
-    if name in ("help", "json", "arguments-json", "argument", "mode", "trial", "params"):
-        assert "no option of their own" in " ".join(text.split()), text  # and how to give it
-    # the attachment reaches the layer and the base through the namespaced form
-    status, printed = run_json(
-        s, instance, "act", "excuse", "--mode", "land", "--argument", f"{name}=the words",
-        actor="ana",
-    )  # fmt: skip
-    twin = surface(collided(name), bindings=local_bindings("crates", instance))
-    ops.start(twin.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
-    arguments = {name: "the words", "mode": "land"} if name != "mode" else {"mode": "land"}
-    if name in ("trial", "params"):
-        arguments = {"mode": "land", name: "the words"}
-    library = ops.call(twin, Claim(LOCAL, "ana"), instance, "act.excuse", arguments)
-    assert printed == json.loads(json.dumps(encode(library), default=str)), name
-    if name not in ("mode", "trial", "params"):
+    assert status == OK and f"--{name}" in text
+    # the per-name option and the namespaced form reach the layer and the base alike
+    for argv in (["--h", "the words"], ["--argument", f"{name}=the words"]):
+        status, printed = run_json(
+            s, instance, "act", "excuse", "--mode", "land", *argv, "--params", EXCUSED, actor="ana"
+        )  # fmt: skip
+        twin = surface(collided(name), bindings=local_bindings("crates", instance))
+        ops.start(twin.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
+        arguments = {name: "the words", "mode": "land", "params": json.loads(EXCUSED)}
+        library = ops.call(twin, Claim(LOCAL, "ana"), instance, "act.excuse", arguments)
+        assert printed == json.loads(json.dumps(encode(library), default=str)), argv
         assert status == OK, printed
         (rec,) = printed["value"]["landing"]["process_records"]
         assert (rec["name"], rec["content"]) == (name, "the words")
+        s = surface(collided(name), bindings=local_bindings("crates", instance))
+        ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
 
 
 def _module(tmp_path, monkeypatch, text):
@@ -963,8 +1006,9 @@ def test_R5_a_per_name_option_for_a_non_ascii_declared_name_reaches_the_base():
     s = surface(collided("naïve"), bindings=local_bindings("crates", instance))
     ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
     status, printed = run_json(
-        s, instance, "act", "excuse", "--mode", "land", "--naïve", "the words", actor="ana"
-    )
+        s, instance, "act", "excuse", "--mode", "land", "--naïve", "the words", "--params", EXCUSED,
+        actor="ana",
+    )  # fmt: skip
     assert status == OK, printed
     (rec,) = printed["value"]["landing"]["process_records"]
     assert (rec["name"], rec["content"]) == ("naïve", "the words")

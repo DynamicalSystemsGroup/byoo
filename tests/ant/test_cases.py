@@ -523,7 +523,12 @@ def test_a_waiver_landed_through_the_step_writes_no_record_and_its_justification
     port = cases.case_port("koi")
     step = pairing.step(port, clock=lambda: T0)
     state, _ = hashes(port)
-    got = step.land(Request("waive", EVE, process.ETHNOGRAPHER, {process.JUSTIFICATION: JUSTIFIED}))
+    # WP6b-A6b: a waiver lands through the step with parameters naming the finding it excuses (PC-29)
+    soft = next(f for f in step.judge(port.copy(), port.copy()).after if f.tier == "tier-2")
+    params = {process.RULE_PARAM: soft.id, process.RECORD_PARAM: soft.record}
+    got = step.land(
+        Request("waive", EVE, process.ETHNOGRAPHER, {process.JUSTIFICATION: JUSTIFIED}, params)
+    )
     assert isinstance(got, Landing), got
     assert got.touched == frozenset() and hashes(port)[0] == state
     assert [(p.name, p.content) for p in port.process_records()] == [

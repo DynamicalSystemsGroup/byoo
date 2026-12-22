@@ -40,7 +40,7 @@ The record types are the local names of the classes of ant-rdf's core vocabulary
 | `create_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Perspective`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
 | `edit_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
 | `remove_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Perspective`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
-| `waive` | record | required | none | `justification`, `expiry` | no | no |
+| `waive` | process-record | required | none | `justification`, `expiry` | no | no |
 
 Where each comes from in ant-rdf: `ingest` is `ant ingest notes` (`--dry-run`, then `--commit` "only after
 the ethnographer confirms the review document"); `upload` is `ant ingest upload`; `create_record` and
@@ -70,10 +70,12 @@ landing request names a guidance version, the signature carries it (PC-27): allo
 | `tier-2` | no | yes | no | SHACL Warning: surfaces, can be waived |
 | `tier-3` | no | no | yes | SHACL Info: advisory |
 
-One waiver rule, for `tier-2` (`WAIVER_RULE`): the `waive` action, by the ethnographer, with a
-justification and an optional expiry. The waiver itself goes through the base's waiver desk, which refuses
-a waiver of a tier that is not waivable (`tier-1`, `tier-3`) and a waiver by a role the permission rules
-refuse.
+One waiver rule, for `tier-2` (a `WaiverRule` in `TIERS`, PC-29): the `waive` action, with the
+`justification` attachment (required, landing in X_P) and the optional `expiry`, and the landing's
+parameters `rule` and `record` naming the finding excused. A waiver lands through the step as a landing of
+`waive` (MX-6); the step refuses a waiver of a finding at a tier that is not waivable (`tier-1`, `tier-3`),
+and the permission rules refuse a waiver by the scribe. The base's waiver desk goes through the same rule
+and gives the same answers (R-8).
 
 ## Permission rules
 
