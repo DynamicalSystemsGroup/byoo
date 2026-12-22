@@ -24,7 +24,7 @@ import pytest
 from step_kit import SEED, T0, book, make, put
 
 from byoo import records as records_module
-from byoo.process import RefusalKind
+from byoo.process import Refusal, RefusalKind
 from byoo.records import Declaration, RecordStore, StoreError
 from byoo.records.kinds import Refused
 from byoo.step import (
@@ -667,3 +667,88 @@ def test_the_port_writes_a_text_as_it_is_exactly_when_the_predicate_says_yes(tmp
 )
 def test_takes_text_is_the_text_fields_rule(raw, taken):
     assert takes_text(raw) is taken
+
+
+# ---- the step returns the refusal, never raises; both ports give the same one (the ACE's ruling) ------
+
+
+def _ports(tmp_path):
+    seed = json.loads(json.dumps(SEED))
+    return {
+        "memory": InMemoryTrialPort(stage="", records=json.loads(json.dumps(seed))),
+        "records": RecordsTrialPort(store_at(tmp_path / "r"), stage="", records=seed),
+    }
+
+
+UNHELD_PARAMS = {
+    "an object": _Opaque(),
+    "a self-referencing list": _cycle(),
+    "a set": {1, 2},
+    "bytes": b"x",
+    "a mapping with a number key": {1: "one"},
+    "an object nested": [{"k": (1, _Opaque())}],
+}
+
+
+def _refused_on_both(tmp_path, request, where):
+    got = {}
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        before = (port.records, port.trajectory(), port.process_records())
+        before = json.loads(json.dumps(before[0])), before[1], before[2]
+        refusal = step.land(request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        assert refusal.kind is RefusalKind.DECLARATION_UNMET, (kind, refusal)
+        assert refusal.where == where, (kind, refusal.where)
+        assert (port.records, port.trajectory(), port.process_records()) == before, kind
+        got[kind] = refusal
+    assert got["memory"] == got["records"]
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+@pytest.mark.parametrize("label", list(UNENCODABLE))
+@pytest.mark.parametrize("name", ["note", "stamp"])
+def test_an_attachment_no_record_can_hold_is_a_refusal_naming_it_on_both_ports(
+    tmp_path, label, name
+):
+    request = put({"b3": book("Three")}, attachments={name: UNENCODABLE[label]})
+    _refused_on_both(tmp_path, request, f"attachment `{name}` of action `put`")
+
+
+@pytest.mark.parametrize("label", list(UNHELD_PARAMS))
+def test_a_parameter_no_record_can_hold_is_a_refusal_naming_it_on_both_ports(tmp_path, label):
+    request = put({"b3": book("Three")}, odd=UNHELD_PARAMS[label])
+    _refused_on_both(tmp_path, request, "parameter `odd` of action `put`")
+
+
+def test_parameters_canonical_json_holds_still_land_on_both_ports(tmp_path):
+    params = {"n": None, "t": True, "i": 3, "f": 1.5, "s": "a\x00b", "l": [1, {"k": "v"}]}
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        assert isinstance(step.land(put({"b3": book("Three")}, **params)), Landing)
+        assert port.trajectory()[-1].parameters == {"books": {"b3": book("Three")}, **params}
+
+
+class _RefusingPort(InMemoryTrialPort):
+    def __init__(self, error):
+        super().__init__(stage="", records=json.loads(json.dumps(SEED)))
+        self.error = error
+
+    def replace(self, copy, records, entry):
+        raise self.error
+
+
+def test_a_refusal_the_port_raises_is_returned_by_the_step():
+    raised = Refused("x", "the port", "y", RefusalKind.ACTOR_MISSING)
+    step, _ = make(port=_RefusingPort(raised))
+    got = step.land(put({"b3": book("Three")}))
+    assert got == raised.refusal
+
+
+@pytest.mark.parametrize(
+    "error", [RuntimeError("boom"), StoreError("altered"), Refused("x", "record", "y")]
+)
+def test_a_port_failure_that_is_no_refusal_is_raised(error):
+    step, _ = make(port=_RefusingPort(error))
+    with pytest.raises(type(error)):
+        step.land(put({"b3": book("Three")}))
