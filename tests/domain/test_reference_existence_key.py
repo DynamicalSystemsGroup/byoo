@@ -349,3 +349,17 @@ def test_scat_declares_no_existence_key_and_its_rules_keep_the_default():
     assert "existence" not in RULES_INI.read_text(encoding="utf-8")
     problem = load_problem()
     assert not any(elsewhere(r) for r in problem.REGISTRY.rules.values())
+
+
+def test_the_contracts_name_the_blank_value():
+    """WP6b-1 A11 round 6 (the review's survivors O5 and O6): DC-9 and amendment 12 of the traceability say that
+    with the key a blank value is still the resolving rule's."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    contract = (root / "docs/contracts/domain-contract.md").read_text(encoding="utf-8")
+    (dc9,) = [line for line in contract.splitlines() if line.startswith("| DC-9 |")]
+    assert "`existence = elsewhere`" in dc9 and "or a blank value (empty or white space only" in dc9
+    trace = (root / "docs/contracts/traceability.md").read_text(encoding="utf-8")
+    (a12,) = [line for line in trace.splitlines() if line.startswith("| 12. ")]
+    assert "of an unlisted type, or a blank value" in a12

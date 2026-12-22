@@ -252,3 +252,20 @@ def test_the_reference_type_rules_leave_existence_to_the_cross_reference_rules()
             assert (twin.types, twin.fields) == (r.types, r.fields), rid
         else:
             assert not getattr(r, "existence_elsewhere", False), rid
+
+
+def test_the_documents_say_a_blank_value_is_the_reference_type_rules():
+    """WP6b-1 A11 round 6: where the alignment, the rules and the cases say a value that reaches no record is the
+    ANT-XREF rule's alone, they also say a blank one is the ANT-REF rule's (and AD-3)."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    alignment = (root / "docs/ant/alignment.md").read_text(encoding="utf-8")
+    (para,) = [p for p in alignment.split("\n\n") if "existence = elsewhere" in p]
+    assert "blank" in para and "AD-3" in para
+    rules = entry.RULES.read_text(encoding="utf-8")
+    comment = rules[rules.index("# Reference types") : rules.index("[ANT-REF-ACTANT]")]
+    assert "blank" in comment and "AD-3" in comment
+    cases = (root / "docs/ant/cases.md").read_text(encoding="utf-8")
+    (para,) = [p for p in cases.split("\n\n") if "existence = elsewhere" in p]
+    assert "blank" in para

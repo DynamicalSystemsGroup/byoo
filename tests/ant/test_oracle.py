@@ -408,3 +408,29 @@ def test_a_dangling_value_is_one_finding_of_the_cross_reference_rule_alone(case,
     assert {f.rule for f in on_x} == {rule}, (
         on_x
     )  # the ANT-XREF rule finds it; no ANT-REF rule does
+
+
+BLANKS_AND_WORDS = {
+    "empty": '""',
+    "space": '" "',
+    "zero-width-space": '"\\u200B"',
+    "word": '"a network"',
+}
+
+
+@pytest.mark.parametrize("literal", list(BLANKS_AND_WORDS.values()), ids=list(BLANKS_AND_WORDS))
+def test_a_literal_on_a_reference_field_is_the_third_difference_once(case, literal):
+    """WP6b-1 A11 round 6 (the reviewer's p_oracle.py): ant-rdf checks only IRIs (verify.py at d71b34e,
+    `_check_crossrefs`, line 363: a value that is not an IRI is skipped), so any literal the entry reports is
+    AD-3. A blank literal is the ANT-REF rule's finding (the existence rule reads it as absent), any other
+    literal the ANT-XREF rule's: one finding either way, explained as AD-3."""
+    g, x = seeded(
+        case,
+        f'<{{s}}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+        f"ant:participatesIn {literal} .",
+    )
+    c = compare(g)
+    assert c.unexplained == [], c
+    assert dict(c.explained) == {"AD-3": 1}, c
+    on_x = [f.rule for f in entry.findings(g) if f.record == x and f.rule in entry.RUN_RULES]
+    assert len(on_x) == 1, on_x
