@@ -38,6 +38,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 - **G5. The architecture, documented.** The base, the two contracts, the registries and the matrix are described at the level of logic, well enough to add a fourth registry entry (e.g. the corpus) from the documentation.
 - **G6. The registries and the matrix** (amendment 1). Both registries with their entries; each process ontology carries attributes saying when and why it would be used; every process is tried with every domain (nine pairings), and each pairing assembles with no coupling or is refused by assembly with a named reason; coupling rules are codified only where a pairing needs them, live on the pairing, and at least one is codified on a pairing other than SCAT's own.
 - **G7. Tested by its users** (amendment 2). Acceptance criteria stated before the candidate solution exists; personas and scenarios that test them across every registry entry; and user-testing loops on the candidate solution until the criteria are met per the tests, every finding dispositioned.
+- **G8. Usable in operation** (amendment 3). A person or an agent sets a process, operates it, and produces and maintains a data product through a generic operating surface (an MCP server and a command line) that holds no process content.
 
 ## Non-goals
 
@@ -48,7 +49,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 - **ant-rdf's tooling** (CLI, compilers, briefs, wiki): neither replaced nor matched.
 - **e-bike, AICC or `dsg-governed-*` processes.** They may become process-ontology instances later, but not in this package.
 - **Changes to SCAT's user-facing behaviour**, guide content or field practices (consent, attribution, facilitation).
-- **New interfaces, performance work and releases.**
+- **Performance work and releases.** A graphical interface, hosting and publishing packages are out. The operating surface of G8 is in (amendment 3).
 
 ## Deliverables
 
@@ -64,6 +65,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 | D-8 | **Decisions log**, and the work breakdown that follows approval | process |
 | D-9 | **The registries** (amendment 1): the process-ontology and domain-ontology registries with their entries, the attribute schema for process ontologies, the pairing matrix with each outcome, and the codified couplings | G6 |
 | D-10 | **User-testing record** (amendment 2): the acceptance criteria, the personas and scenarios, each pass's findings with their dispositions, and the protocol for real users | G7 |
+| D-11 | **The operating surface** (amendment 3): the operations layer, the MCP adapter, the command line, and data-product export, with a worked instance run end to end on a registry pairing | G8 |
 
 ## Requirements
 
@@ -83,6 +85,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 | R-12 | Physical choices that are hard to undo (canonical store, conformance engine, serialization, dependencies the base's interfaces lean on) are made by a recorded trade study over stable, available tools, including reuse as is; nothing is built that such a tool already does well enough unless the study says why | Trade-study records (D-6 and others), listed in D-8 |
 | R-13 | Each process ontology states its when-and-why attributes, and assembly refuses one that does not (amendment 1) | A broken instance with the attributes missing |
 | R-14 | Each criterion is tested by at least one scenario; each persona's scenarios run on the candidate solution; each finding has a disposition; the last pass meets every criterion (amendment 2) | D-10 |
+| R-15 | Every operation of the surface goes through the base's step and holds no pairing vocabulary or policy; one instance per process kind (heavy, light, agentic) is set up, operated and exported through it (amendment 3) | Tests; the vocabulary scan over the surface's code |
 
 ## Definition of good
 
@@ -94,7 +97,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 
 <!-- Stopping criterion: when met, stop and present for review. Concrete and checkable. -->
 
-- R-1 to R-14 met; D-1 to D-10 complete.
+- R-1 to R-15 met; D-1 to D-11 complete.
 
 ## Definition of done
 
