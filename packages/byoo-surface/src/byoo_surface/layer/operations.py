@@ -478,7 +478,7 @@ GENERIC: dict[str, Callable[..., Any]] = {
 def _spec(session: Session, name: str) -> catalogue.Spec:
     from byoo_surface.layer import wiring
 
-    by_name = {s.name: s for s in wiring.SPECS}
+    by_name = {s.name: s for s in wiring.specs()}
     if name not in by_name:
         offered = catalogue.catalogue(session.entry().installed.pairing)
         by_name = {s.name: s for s in offered}

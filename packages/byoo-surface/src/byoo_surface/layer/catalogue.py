@@ -245,7 +245,7 @@ def catalogue(pairing: Pairing) -> tuple[Spec, ...]:
     return (
         *(_action_spec(a) for a in pairing.process.actions),
         *(_reader_spec(r) for r in pairing.readers),
-        *wiring.SPECS,
+        *wiring.specs(),
     )
 
 

@@ -1,9 +1,10 @@
 """The generic operations joined: every module's own operations (`SPECS`) and the layer call each one is
 (`CALLS`), as one list the catalogue offers and the dispatcher runs (R-5, R-6).
 
-The parts are the core's (`catalogue.GENERIC_SPECS` and `operations.GENERIC`), snapshot and return
-(`snapshot`), versioned pairings and migrate (`migrate`), and the work on sets (`bulk`, `flags`, `promote`,
-`staleness`). `joined` refuses a list in which an operation has no call, a call has no operation, or two
+The parts are snapshot and return (`snapshot`), versioned pairings and migrate (`migrate`), the work on
+sets (`bulk`, `flags`, `promote`, `staleness`), and the core's (`catalogue.GENERIC_SPECS` and
+`operations.GENERIC`). Each is read where its module states it, at call time, so an operation a module
+gains on a running service is offered at once. `joined` refuses a list in which an operation has no call, a call has no operation, or two
 operations share a name, so no operation is offered that the dispatcher cannot run and none is dropped.
 
 Each generic operation that may change state is one of two kinds. An **admission** (OD1) is an act no
@@ -30,16 +31,31 @@ from byoo_surface.layer import (
 )
 from byoo_surface.layer.catalogue import Spec
 
-PARTS: tuple[tuple[tuple[Spec, ...], Mapping[str, Callable[..., Any]]], ...] = (
-    (catalogue.GENERIC_SPECS, operations.GENERIC),
-    (snapshot.SPECS, snapshot.CALLS),
-    (migrate.SPECS, migrate.CALLS),
-    (bulk.SPECS, bulk.CALLS),
-    (flags.SPECS, flags.CALLS),
-    (promote.SPECS, promote.CALLS),
-    (staleness.SPECS, staleness.CALLS),
+_SOURCES = (
+    (snapshot, "SPECS", snapshot, "CALLS"),
+    (migrate, "SPECS", migrate, "CALLS"),
+    (bulk, "SPECS", bulk, "CALLS"),
+    (flags, "SPECS", flags, "CALLS"),
+    (promote, "SPECS", promote, "CALLS"),
+    (staleness, "SPECS", staleness, "CALLS"),
+    (catalogue, "GENERIC_SPECS", operations, "GENERIC"),
 )
-"""Each module's operations and calls, in the order offered."""
+"""Where each module states its operations and calls, in the order offered: the core's last, so an operation
+the core gains later is offered last."""
+
+
+def parts() -> tuple[tuple[tuple[Spec, ...], Mapping[str, Callable[..., Any]]], ...]:
+    """Each module's operations and calls as they stand now (read at call time, never a stored copy)."""
+    return tuple((getattr(sm, sa), getattr(cm, ca)) for sm, sa, cm, ca in _SOURCES)
+
+
+def specs() -> tuple[Spec, ...]:
+    """Every generic operation as the modules state them now, in the order offered."""
+    return tuple(s for part, _ in parts() for s in part)
+
+
+PARTS = parts()
+"""Each module's operations and calls as loaded."""
 
 ADMISSIONS = {"start": "start", "snapshot": "snapshot", "return": "return", "migrate": "migrate"}
 """The generic operations that are admissions (OD1), and the act each is admitted as."""
@@ -75,11 +91,12 @@ def joined(
 
 
 SPECS, _ = joined(
-    tuple(s for part, _ in PARTS for s in part),
+    specs(),
     {name: call for _, part in PARTS for name, call in part.items()},
 )
 CALLS: Mapping[str, Callable[..., Any]] = ChainMap(*(part for _, part in PARTS))  # type: ignore[arg-type]
 """Every generic operation, and the layer call each one is: read through to each module's own `CALLS`, so
-the call run is always the module's own."""
+the call run is always the module's own. `SPECS` is the list as loaded, checked whole by `joined`;
+`specs()` is the list now, which the catalogue offers and the dispatcher reads."""
 
-__all__ = ["ADMISSIONS", "CALLS", "PARTS", "SPECS", "THROUGH_STEP", "joined", "problems"]
+__all__ = ["ADMISSIONS", "CALLS", "PARTS", "SPECS", "THROUGH_STEP", "joined", "parts", "problems", "specs"]
