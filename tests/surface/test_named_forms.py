@@ -180,6 +180,7 @@ def test_R4_the_named_codecs_import_no_pairing_and_no_entry():
         "collections",
         "dataclasses",
         "typing",
+        "unicodedata",
         "rdflib",
     }
     for source in SOURCE.rglob("*.py"):

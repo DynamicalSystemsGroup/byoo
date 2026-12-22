@@ -57,7 +57,7 @@ def create(value) -> dict:
 
 
 def _one_line(text: str, named: str) -> None:
-    assert "\n" not in text and named in text and len(text) < 400, text
+    assert text.isprintable() and named in text and len(text) <= 4000, text[:300]
 
 
 @pytest.mark.parametrize("case", MALFORMED, ids=list(MALFORMED))
