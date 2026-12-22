@@ -1046,3 +1046,54 @@ def test_a_subclass_reads_back_from_the_records_port_as_its_base_kind(tmp_path, 
     land_both(tmp_path / "r", value)
     got = contents_of(fresh(tmp_path / "r"))["note"]
     assert type(got) is base and got == value
+
+
+# ---- what each refusal found (kills mutants whose refusal arrives by another road) -------------------
+
+
+def _found_on_both(tmp_path, request) -> str:
+    found = set()
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        refusal = step.land(request)
+        assert isinstance(refusal, Refusal) and refusal.kind is RefusalKind.DECLARATION_UNMET
+        found.add(refusal.found)
+    (one,) = found
+    return one
+
+
+def test_a_cycle_two_levels_down_is_found_as_a_cycle(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _deeper_cycle()})
+    assert _found_on_both(tmp_path, request) == "a value that holds itself"
+    port = RecordsTrialPort(store_at(tmp_path / "d"), stage="")
+    record = ProcessRecord("note", _deeper_cycle(), "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert caught.value.found == "a content that holds itself"
+
+
+def test_depth_is_found_as_depth(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _deep("list", _depth() + 1)})
+    assert "nested too deeply" in _found_on_both(tmp_path, request)
+
+
+@pytest.mark.parametrize("extra", [1, 10_000])
+def test_the_records_port_finds_depth_as_depth(tmp_path, extra):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", _deep("list", _depth() + extra), "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert "nested too deeply" in caught.value.found
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+def test_a_value_whose_class_raises_is_found_by_its_type(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _Hostile()})
+    assert _found_on_both(tmp_path, request) == "a value of kind _Hostile"
+
+
+def test_a_set_of_texts_with_a_quote_is_sorted_by_its_written_form(tmp_path):
+    land_both(tmp_path / "r", {"it's", "b"})
+    assert _written_content(tmp_path / "r") == '{"set":["b","it\'s"]}'
