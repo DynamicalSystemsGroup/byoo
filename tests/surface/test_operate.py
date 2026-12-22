@@ -429,3 +429,12 @@ def test_R3_admission_records_its_entry_in_the_base_s_own_form():
     (entry,) = ops.trajectory(s.session(ANA, instance)).entries
     assert entry.action.startswith("@") and entry.decider is None
     assert all(isinstance(f, Finding) for f in entry.findings)
+
+
+def test_R8_a_reader_not_declared_is_the_surface_s_own_error():
+    from byoo_surface.layer.refusals import NO_OPERATION
+
+    s, instance = started("crates")
+    got = ops.read(s.session(ANA, instance), "not-declared")
+    assert isinstance(got, SurfaceError) and got.kind == NO_OPERATION
+    assert ops.read(s.session(ANA, instance), "tally").answer == 2

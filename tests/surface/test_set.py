@@ -27,6 +27,7 @@ from byoo_surface.layer.refusals import (
 from byoo_surface.layer.registry import Registry
 from surface_kit import (
     ANA,
+    BO,
     BOT,
     CRATES_PAIRING,
     SEED,
@@ -230,3 +231,33 @@ def test_R7_an_instance_is_started_once(three):
     again = ops.start(session, "crates", "again", None)
     assert isinstance(again, SurfaceError) and again.kind == INSTANCE_EXISTS
     assert ops.state(session) == before
+
+
+def test_R7_two_racing_starts_leave_one_start_and_the_loser_writes_nothing(three):
+    """The loser's write is held until the winner's start has landed (between its check and its write)."""
+    s = surface(three["crates"], bindings=bindings_for("crates", "i-1"))
+    original = s.store.open
+    held = []
+
+    def open_(name):
+        view = original(name)
+        real = view.replace
+
+        def replace(copy, records, entry):
+            if not held:  # the first write to arrive is the loser's: the winner starts first
+                held.append(True)
+                won.append(ops.start(s.session(BO, "i-1"), "crates", "the winner", "two"))
+            return real(copy, records, entry)
+
+        view.replace = replace
+        return view
+
+    won = []
+    s.store.open = open_
+    lost = ops.start(s.session(ANA, "i-1"), "crates", "the loser", None)
+    s.store.open = original
+    assert isinstance(won[0], Admitted)
+    assert isinstance(lost, SurfaceError) and lost.kind == INSTANCE_EXISTS
+    entries = ops.trajectory(s.session(ANA, "i-1")).entries
+    assert [(e.action, e.actor) for e in entries] == [("@start", "Bo")]
+    assert set(ops.state(s.session(ANA, "i-1")).records) == {"c1", "c2"}
