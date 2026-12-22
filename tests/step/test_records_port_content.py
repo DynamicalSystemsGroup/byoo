@@ -1773,7 +1773,10 @@ def test_a_mapping_that_is_not_a_dict_is_refused_on_both_ports(tmp_path):
     import types
 
     request = put({"b3": book("Three")}, attachments={"note": types.MappingProxyType({"a": 1})})
-    assert _refusal_text_on_both(tmp_path, request) == "a value of kind mappingproxy"
+    assert (
+        _refusal_text_on_both(tmp_path, request)
+        == "a mapping that is not a dict (kind mappingproxy): pass a dict"
+    )
 
 
 def test_the_copy_is_iterative_it_needs_no_stack_for_depth(tmp_path):
@@ -1824,3 +1827,240 @@ def test_a_name_that_is_not_a_text_is_refused_on_both_ports(tmp_path):
             "the parameters of action `put`",
         )
     }
+
+
+# ---- round 6: the request's own mappings, NaN keys, the trial's parameters, every binding form ----------
+
+import dataclasses as _dataclasses
+import inspect as _inspect
+import textwrap as _textwrap
+import types as _types
+
+
+def _never_raises(call, *args):
+    try:
+        return call(*args)
+    except Exception as err:  # noqa: BLE001
+        pytest.fail(f"step.land raised {type(err).__name__}")
+
+
+def _refusal_on_both(tmp_path, request, trial_of=None):
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        before = json.loads(json.dumps(port.records)), port.trajectory(), port.process_records()
+        trial = trial_of(step) if trial_of else None
+        args = (request, trial) if trial is not None else (request,)
+        refusal = _never_raises(step.land, *args)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        assert (port.records, port.trajectory(), port.process_records()) == before
+        got.add((refusal.kind, refusal.found, refusal.where))
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+    (one,) = got
+    return one
+
+
+def test_attachment_names_equal_once_copied_are_refused(tmp_path):
+    request = Request(
+        "put", "Kim", "keeper", {_Twin("note"): "first", "note": "second"}, {"books": {}}
+    )
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping whose keys are equal once copied",
+        "the attachments of action `put`",
+    )
+
+
+def test_parameter_names_equal_once_copied_are_refused(tmp_path):
+    request = Request(
+        "put", "Kim", "keeper", {}, {"books": {}, _Twin("books"): {"b3": book("Three")}}
+    )
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping whose keys are equal once copied",
+        "the parameters of action `put`",
+    )
+
+
+class _Counting(collections.abc.Mapping):
+    calls = 0
+
+    def __init__(self, data):
+        self.data = data
+
+    def __getitem__(self, key):
+        type(self).calls += 1
+        return self.data[key]
+
+    def __iter__(self):
+        type(self).calls += 1
+        return iter(self.data)
+
+    def __len__(self):
+        type(self).calls += 1
+        return len(self.data)
+
+    def items(self):
+        type(self).calls += 1
+        return self.data.items()
+
+
+@pytest.mark.parametrize("where", ["attachments", "parameters"])
+@pytest.mark.parametrize(
+    "make_mapping", [_types.MappingProxyType, _Counting], ids=["proxy", "counting"]
+)
+def test_a_request_mapping_that_is_not_a_dict_is_refused_and_never_read(
+    tmp_path, where, make_mapping
+):
+    _Counting.calls = 0
+    if where == "attachments":
+        request = Request("put", "Kim", "keeper", make_mapping({"note": "n"}), {"books": {}})
+    else:
+        request = Request("put", "Kim", "keeper", {}, make_mapping({"books": {}}))
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping that is not a dict: pass a dict",
+        f"the {where} of action `put`",
+    )
+    assert _Counting.calls == 0
+
+
+def _trial_with(params):
+    def made(step):
+        trial = step.trial(put({"b3": book("Three")}))
+        assert not isinstance(trial, Refusal)
+        return _dataclasses.replace(trial, params=params)
+
+    return made
+
+
+def test_a_trial_whose_parameters_are_a_hostile_dict_is_read_as_a_dict(tmp_path):
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        trial = _trial_with(HostileDict({"books": {"b3": book("Three")}}))(step)
+        got = _never_raises(step.land, put({"b3": book("Three")}), trial)
+        assert isinstance(got, Landing), kind
+
+
+def test_a_trial_whose_hostile_parameters_differ_is_not_a_trial_of_the_request(tmp_path):
+    request = put({"b3": book("Three")})
+    kind, _, _ = _refusal_on_both(tmp_path, request, _trial_with(HostileDict({"books": {}})))
+    assert kind is RefusalKind.PLAN_WITHOUT_PERSON
+
+
+def test_a_trial_whose_parameters_are_not_a_dict_is_refused(tmp_path):
+    request = put({"b3": book("Three")})
+    trial_of = _trial_with(_types.MappingProxyType({"books": {"b3": book("Three")}}))
+    assert _refusal_on_both(tmp_path, request, trial_of) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping that is not a dict: pass a dict",
+        "the trial's parameters of action `put`",
+    )
+
+
+def _two_nan_tuple_keys() -> dict:
+    out = {}
+    for i in (1, 2):
+        out[(1, float("nan"))] = i
+    return out
+
+
+NAN_WORDING = "a NaN in a mapping key or a set element (it does not read back as itself)"
+NAN_CASES = {
+    "two NaN keys": lambda: {math.nan: 1, float("nan"): 2},
+    "one NaN key": lambda: {math.nan: 1},
+    "NaN inside a tuple key": lambda: _two_nan_tuple_keys(),
+    "a NaN element": lambda: {math.nan, 1},
+    "a NaN in a frozenset": lambda: frozenset({float("nan")}),
+    "nested": lambda: [{"k": {frozenset({(math.nan,)})}}],
+}
+
+
+@pytest.mark.parametrize("label", list(NAN_CASES))
+def test_a_nan_key_or_element_is_refused_on_both_ports(tmp_path, label):
+    request = put({"b3": book("Three")}, attachments={"note": NAN_CASES[label]()})
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        NAN_WORDING,
+        "attachment `note` of action `put`",
+    )
+
+
+def test_a_nan_value_still_lands(tmp_path):
+    land_both(tmp_path / "r", {"k": math.nan, "l": [math.nan, math.nan]})
+    got = contents_of(fresh(tmp_path / "r"))["note"]
+    assert math.isnan(got["k"]) and all(math.isnan(v) for v in got["l"]) and len(got["l"]) == 2
+
+
+# every binding form of `request` after the boundary is caught
+
+
+def _binds(fn: ast.AST, name: str) -> list[str]:
+    """Every way `fn` (any nesting) binds or unbinds `name` after its first three statements."""
+    found = []
+    body = [
+        n for n in fn.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))
+    ]
+    for node in body[3:]:
+        for sub in ast.walk(node):
+            if (
+                isinstance(sub, ast.Name)
+                and sub.id == name
+                and isinstance(sub.ctx, ast.Store | ast.Del)
+            ):
+                found.append(type(sub.ctx).__name__)
+            elif isinstance(sub, ast.ExceptHandler) and sub.name == name:
+                found.append("except")
+            elif isinstance(sub, ast.MatchAs | ast.MatchStar) and sub.name == name:
+                found.append("match")
+            elif isinstance(sub, ast.MatchMapping) and sub.rest == name:
+                found.append("match rest")
+            elif isinstance(sub, ast.alias) and (sub.asname or sub.name.split(".")[0]) == name:
+                found.append("import")
+            elif (
+                isinstance(sub, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef)
+                and sub.name == name
+            ):
+                found.append("def")
+            elif isinstance(sub, ast.Global | ast.Nonlocal) and name in sub.names:
+                found.append("global")
+            elif isinstance(sub, ast.arg) and sub.arg == name:
+                found.append("argument")
+    return found
+
+
+@pytest.mark.parametrize("name", ["land", "trial"])
+def test_nothing_after_the_boundary_binds_request_in_any_form(name):
+    tree = ast.parse((ROOT / "src" / "byoo" / "step" / "step.py").read_text(encoding="utf-8"))
+    assert _binds(_function(tree, "Step", name), "request") == []
+
+
+PLANTED = {
+    "assign": "request = 1",
+    "except": "try:\n    pass\nexcept Exception as request:\n    pass",
+    "match": "match 1:\n    case int() as request:\n        pass",
+    "match star": "match []:\n    case [*request]:\n        pass",
+    "match rest": "match {}:\n    case {**request}:\n        pass",
+    "import": "import json as request",
+    "import plain": "import request",
+    "with": "with open('x') as request:\n    pass",
+    "for": "for request in ():\n    pass",
+    "walrus": "(request := 1)",
+    "del": "del request",
+    "nested": "def inner():\n    nonlocal request\n    request = 2",
+    "nested argument": "lambda request: request",
+    "def": "def request():\n    pass",
+    "augmented": "request += 1",
+    "tuple target": "a, request = 1, 2",
+}
+
+
+@pytest.mark.parametrize("label", list(PLANTED))
+def test_the_binding_check_catches_each_planted_form(label):
+    source = _textwrap.dedent(_inspect.getsource(step_module.Step.land))
+    lines = source.splitlines()
+    (at,) = [i for i, line in enumerate(lines) if line.strip() == "request = copied"]
+    indent = lines[at][: len(lines[at]) - len(lines[at].lstrip())]
+    planted = [indent + line for line in PLANTED[label].splitlines()]
+    fn = ast.parse("\n".join([*lines[: at + 1], *planted, *lines[at + 1 :]])).body[0]
+    assert _binds(fn, "request"), label
