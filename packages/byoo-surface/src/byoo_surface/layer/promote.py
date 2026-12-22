@@ -12,13 +12,16 @@ How working material is told apart from the deliverable is the installed pairing
 - `land` lands a kept promotion trial as its second act, through the base's step: whether that act needs a
   person, and whether an agent's attempt is refused, is the base's own check (PC-30, PC-21). A trial that names
   a record which is working material on the state as it now stands is not landed by the promotion
-  (`surface:working-material`), whoever made it. The landing's findings are the base's judgement of the state
-  after it.
+  (`surface:working-material`), whoever made it. That refusal holds only on `land`: the same trial can be
+  landed directly as the declared action (`operations.act`), which the surface does not stop, since a
+  promotion is offered, not forced, unless the process itself declares a gate. The landing's findings are the
+  base's judgement of the state after it.
 
 `deliverable` is the deliverable at one version, as the product presents it: the records the marks part counts
 as deliverable, without flags or working material, each marked current or not, with the reason; a stale
 interpretation (`staleness`) is never presented as current. An installed pairing with no marks part presents
-its whole state, all of it current.
+its whole state, all of it current. Telling drift needs the store's states by version: on a store that keeps
+none, `deliverable` answers `surface:no-past` whenever the marks part gives any record grounds.
 """
 
 from __future__ import annotations

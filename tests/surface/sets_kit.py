@@ -362,7 +362,12 @@ class SetView(MemoryView):
 
 
 class SetStore(MemoryStore):
-    """The in-memory store, keeping the state at every version and taking a whole set in one write."""
+    """The in-memory store, keeping the state at every version and taking a whole set in one write.
+
+    `_write_whole` records the set's N acts at ONE version (one write), as one commit of the git store will
+    hold them; the history is then N acts sharing a version. Staleness and a refusal's acts since a trial
+    read history by version, so both shapes give the same answer
+    (`test_staleness.py::test_R15_a_whole_set_and_the_same_acts_one_by_one_give_the_same_staleness`)."""
 
     def __init__(self) -> None:
         super().__init__()

@@ -8,7 +8,9 @@ turns each named scrap into a crate.
 A promotion trial shows what would enter the deliverable and the findings it would have, leaves the working
 material out with the marks' reason, and changes nothing. Landing it needs a person's act: the base's own check
 of the second act on a trial (PC-30), so an agent's attempt is the base's refusal. A trial that names working
-material is not landed by the promotion. At landing the deliverable is judged again, and the findings
+material is not landed by the promotion; that holds only on the promotion's own landing, since the declared
+action can land the same trial directly (a promotion is offered, not forced, unless the process declares a
+gate). At landing the deliverable is judged again, and the findings
 reported equal a fresh read after; the deliverable then holds the promoted record and no working material.
 """
 

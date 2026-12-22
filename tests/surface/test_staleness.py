@@ -94,6 +94,34 @@ def test_R15_a_ground_changed_back_after_the_interpretation_was_restated_has_dri
     assert [x.name for x in staleness.stale(s.session(BOT, instance)).drifted] == ["r2"]
 
 
+def test_R15_a_whole_set_and_the_same_acts_one_by_one_give_the_same_staleness():
+    """N acts at one version (a bulk landing's one write) and N acts over N versions read the same."""
+    from byoo_surface.layer import bulk
+
+    acts = (
+        bulk.Candidate("stow", {"record": "c4", "crate": crate(weight=20, colour="black")}),
+        bulk.Candidate("stow", {"record": "c9", "crate": crate(weight=1)}),
+    )
+    whole, one_by_one = started(marks=ClaimMarks()), started(marks=ClaimMarks())
+    s, instance = whole
+    tried = bulk.trial(s.session(BOT, instance), acts)
+    assert isinstance(bulk.land(s.session(BOT, instance), tried.handles), bulk.SetLanded)
+    assert len({a.version for a in s.store.history(instance)[-2:]}) == 1  # one version, two acts
+    t, other = one_by_one
+    for c in acts:
+        land(t, BOT, other, c.action, c.params)
+    assert len({a.version for a in t.store.history(other)[-2:]}) == 2
+
+    def read(surface, inst):
+        got = staleness.stale(surface.session(BOT, inst))
+        return ([(x.name, x.changed) for x in got.drifted], got.orphaned, got.unsupported)
+
+    assert read(s, instance) == read(t, other) == ([("r2", ("c4",))], (), ("r3",))
+    land(s, ANA, instance, "restate", {"record": "r2", "fields": {"text": "c4 is heavy"}})
+    land(t, ANA, other, "restate", {"record": "r2", "fields": {"text": "c4 is heavy"}})
+    assert read(s, instance) == read(t, other) == ([], (), ("r3",))
+
+
 def test_R15_a_store_that_keeps_no_state_by_version_is_the_surface_s_error():
     s, instance = started(store=MemoryStore())
     got = staleness.stale(s.session(BOT, instance))
