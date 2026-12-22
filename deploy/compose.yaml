@@ -1,0 +1,59 @@
+# The disposable environment: the surface's service and its proxy on the developer's machine. No account,
+# no provider, nothing public: the proxy is published on 127.0.0.1 only, the store is a throwaway volume,
+# and the identities are the tests' test identities with bearer values made for one run.
+# Brought up and down by deploy/disposable/{up,down,reset}.sh; the image is built once beforehand
+# (deploy/README.md).
+name: byoo-surface-disposable
+
+services:
+  surface:
+    build:
+      context: ..
+      dockerfile: deploy/Containerfile
+    image: byoo-surface:disposable
+    working_dir: /opt/byoo-surface/operator
+    command:
+      - --surface
+      - byoo_disposable:surface
+      - --instance
+      - crates-1
+      - --entry
+      - crates
+      - --http
+      - --resource
+      - https://surface.test:8443/mcp
+      - --issuer
+      - https://issuer.example.test
+      - --token-hook
+      - byoo_disposable:hook
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    volumes:
+      - store:/var/lib/byoo-surface
+      - ./disposable/operator:/opt/byoo-surface/operator:ro
+      - ../tests/surface:/opt/byoo-surface/kits:ro
+      - ./disposable/run:/run/byoo-surface:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  proxy:
+    image: caddy:2.8.4-alpine
+    depends_on:
+      surface:
+        condition: service_healthy
+    ports:
+      - 127.0.0.1:8443:443
+    volumes:
+      - ./disposable/Caddyfile:/etc/caddy/Caddyfile:ro
+      - proxy-data:/data
+
+volumes:
+  store: {}
+  proxy-data: {}
