@@ -252,7 +252,13 @@ def test_a_renamed_status_field_gives_the_outcomes_of_the_default(kind, own, tmp
 @pytest.mark.parametrize("kind", ["memory", "records"])
 def test_the_status_a_step_reads_is_each_types_own_field(kind, tmp_path):
     port = port_of(kind, tmp_path, records_of(NAMES["renamed"]), onto("renamed"))
-    step = Step(onto("renamed"), port, operations=operations_for(NAMES["renamed"]), clock=clock)
+    step = Step(
+        onto("renamed"),
+        port,
+        operations=operations_for(NAMES["renamed"]),
+        guards=guards_for(NAMES["renamed"]),
+        clock=clock,
+    )
     # admitted at `draft` and at `open` only: a sheet's `state` and a note's `phase` are what is asked
     assert isinstance(step.trial(advance("s1", "done")), Trial)
     assert isinstance(step.trial(advance("n1", "shut")), Trial)

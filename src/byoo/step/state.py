@@ -23,6 +23,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
+from byoo.process import STATUS_FIELD
 from byoo.step.judge import Finding
 from byoo.step.scopes import in_scope
 
@@ -33,11 +34,20 @@ class TrialCopy:
 
     stage: str
     records: dict[str, dict[str, Any]] = field(default_factory=dict)
+    status_fields: Mapping[str, str] = field(default_factory=dict)
+    """The field that holds the status, by record type (PC-3: `ProcessOntology.status_fields()`); a type not
+    named here, and a record that has no type, holds it under `status`."""
 
     def status_of(self, name: str) -> Any:
         """The status of a record of the copy, or None when it has none or does not exist."""
         rec = self.records.get(name)
-        return None if rec is None else rec.get("status")
+        if rec is None:
+            return None
+        try:
+            held = self.status_fields.get(rec.get("type"), STATUS_FIELD)
+        except TypeError:  # a type that cannot be a key (it is no type)
+            held = STATUS_FIELD
+        return rec.get(held)
 
     def scoped(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
         """Copies of the records of one scope: those holding exactly `scope`'s value for each of its dimensions
@@ -129,15 +139,21 @@ class InMemoryTrialPort:
     make one of them fail; a replacement that fails part way is undone.
     """
 
-    def __init__(self, stage: str = "", records: dict[str, dict[str, Any]] | None = None):
+    def __init__(
+        self,
+        stage: str = "",
+        records: dict[str, dict[str, Any]] | None = None,
+        status_fields: Mapping[str, str] | None = None,
+    ):
         self.stage = stage
+        self.status_fields: Mapping[str, str] = dict(status_fields or {})
         self.records: dict[str, dict[str, Any]] = {} if records is None else records
         self._trajectory: list[TrajectoryEntry] = []
         self._process: list[ProcessRecord] = []
 
     # reads
     def copy(self) -> TrialCopy:
-        return TrialCopy(self.stage, _copy.deepcopy(self.records))
+        return TrialCopy(self.stage, _copy.deepcopy(self.records), self.status_fields)
 
     def version(self) -> str:
         return state_version(self.stage, self.records)

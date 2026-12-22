@@ -22,6 +22,9 @@ from enum import Enum
 
 from byoo.process.ontology import (
     ACTOR_ATTACHMENT,
+    RESERVED_RECORD_KEYS,
+    STATUS_FIELD,
+    STATUS_FIELD_LENGTH,
     Attribution,
     Direction,
     Effect,
@@ -71,6 +74,45 @@ def _is(value: object, kind: type[Enum]) -> bool:
 def _dupes(values: tuple) -> list:
     seen: set = set()
     return [v for v in values if v in seen or seen.add(v)]
+
+
+_FIELD_REQUIRED = (
+    f"a status field name that is a text of 1 to {STATUS_FIELD_LENGTH} printable characters, not blank, not a "
+    f"key the base reserves for a record ({', '.join(f'`{k}`' for k in sorted(RESERVED_RECORD_KEYS))}), the "
+    "same name in every status set of a type, and only the default for a set with no type"
+)
+
+
+def _shown_name(name: object) -> str:
+    """A name as a reason shows it: a text as written (at most 60 characters, and its length beyond), any other
+    value by the name of its kind; no method of the value is called."""
+    if type(name) is str:
+        n = str.__len__(name)
+        return (
+            repr(name)
+            if n <= 60
+            else f"{str.__getitem__(name, slice(0, 60))!r}... ({n} characters)"
+        )
+    try:
+        kind = str.__str__(type.__dict__["__name__"].__get__(type(name), type))[:80]
+    except Exception:  # noqa: BLE001
+        kind = "an unnamed kind"
+    return f"a value of kind {kind}"
+
+
+def _field_problem(name: object) -> str | None:
+    """What is wrong with a status field name (RR-90), or None."""
+    if type(name) is not str:
+        return "not a text"
+    if str.__len__(name) > STATUS_FIELD_LENGTH:
+        return f"longer than {STATUS_FIELD_LENGTH} characters"
+    if not str.strip(name):
+        return "empty or blank"
+    if not str.isprintable(name):
+        return "holds a character that is not printable"
+    if name in RESERVED_RECORD_KEYS:
+        return "a key the base reserves for a record"
+    return None
 
 
 def check_process(
@@ -227,6 +269,21 @@ def check_process(
                 where,
                 "status sets exactly for the status-bearing types",
             )
+        problem = _field_problem(s.status_field)
+        if problem is not None:
+            reject(
+                "RR-90",
+                f"status field name {_shown_name(s.status_field)}: {problem}",
+                where,
+                _FIELD_REQUIRED,
+            )
+        elif not s.record_types and s.status_field != STATUS_FIELD:
+            reject(
+                "RR-90",
+                f"status field name {_shown_name(s.status_field)} for no status-bearing type",
+                where,
+                _FIELD_REQUIRED,
+            )
         if not s.values:
             continue
         if not ordered:
@@ -248,6 +305,21 @@ def check_process(
                 f"initial status {s.initial!r}",
                 where,
                 "an initial status that is a member of the type's set",
+            )
+    named: dict[str, list[str]] = {}
+    for s in o.status_schemes:
+        if type(s.status_field) is str:
+            for t in s.record_types:
+                got = named.setdefault(t, [])
+                if s.status_field not in got:
+                    got.append(s.status_field)
+    for t, got in named.items():
+        if len(got) > 1:
+            reject(
+                "RR-90",
+                f"status field names {', '.join(_shown_name(n) for n in got)} for one type",
+                f"status sets of {t}",
+                _FIELD_REQUIRED,
             )
     for c in o.status_changes:
         for value in (c.from_, c.to):

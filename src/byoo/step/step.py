@@ -232,6 +232,7 @@ class Step:
         self.clock = clock or _utc_now
         self.waivers = waivers
         self.scopes = scopes
+        self._status_fields = ontology.status_fields()
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -261,7 +262,7 @@ class Step:
             return copied
         request = copied
         version = self.port.version()
-        before = self.port.copy()
+        before = self._state()
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -305,7 +306,7 @@ class Step:
                 return trial_params
             trial = replace(trial, params=trial_params)
         version = self.port.version()
-        before = self.port.copy()
+        before = self._state()
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -512,6 +513,14 @@ class Step:
             )
         return check_writes(self.ontology, name, run.written)
 
+    def _state(self) -> TrialCopy:
+        """The port's copy of the state, reading each status-bearing type's status from the field the process
+        ontology declares for it (PC-3), where it declares any."""
+        copy = self.port.copy()
+        if self._status_fields:
+            copy.status_fields = self._status_fields
+        return copy
+
     def _scoped(self, run: _Run) -> Refusal | None:
         """DC-7: the scope values of the records the trial copy changed, where a declaration is given."""
         if self.scopes is None:
@@ -521,7 +530,7 @@ class Step:
     # ---- the trial copy
 
     def _run(self, request: Request, before: TrialCopy) -> _Run:
-        copy = TrialCopy(before.stage, json_copy(before.records))
+        copy = TrialCopy(before.stage, json_copy(before.records), before.status_fields)
         op = self.operations.get(request.action)
         if op is not None:
             op(copy, dict(request.params))
