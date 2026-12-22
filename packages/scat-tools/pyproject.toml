@@ -35,6 +35,17 @@ docs = [
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
+[tool.hatch.build.targets.sdist]
+only-include = [
+    "src",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "ontology/scat.ttl",
+    "contracts/lifecycle.md",
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/scat_tools"]
 

@@ -26,6 +26,10 @@ The base's own words. A few SCAT tool names are words the base itself is built o
 `attribution` is PC-23, `check` is the assembly check). They are not policy and are not scanned
 (`BASE_WORDS`). The list is short on purpose; adding to it needs a reason.
 
+The repository's licence text. A file byte-identical to the root `LICENSE` (the Apache-2.0 text a package
+carries as its licence file) is not scanned: it is legal text, not the scanned package's vocabulary. An edited
+copy, or any other file of any name (a `NOTICE`), is scanned like the rest.
+
 The import rule. `src/byoo/` imports nothing from a pairing (`scat_tools`), and `byoo.process` imports
 nothing from `byoo.domain` (the process side is checked on its own, PH-1).
 
@@ -45,6 +49,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = ROOT / "src" / "byoo"
 DEFAULT_AGENTIC_TERMS = ROOT / "scripts" / "agentic_terms.txt"
+LICENCE_TEXT = (ROOT / "LICENSE").read_bytes()
+"""The root licence: a byte-identical copy of it is not scanned (see the module note)."""
 
 PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 """The names of SCAT itself; the base does not name the pairing it is derived from."""
@@ -367,6 +373,8 @@ def scan_vocabulary(
     hits: list[Hit] = []
     for path in sorted(base.rglob("*")):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix in {".pyc", ".pyo"}:
+            continue
+        if path.read_bytes() == LICENCE_TEXT:
             continue
         hits += scan_file(path, path.relative_to(base.parent), terms, ordinary_words)
     return hits

@@ -1,5 +1,5 @@
 [project]
-name = "ant-entry"
+name = "byoo-ant"
 version = "0.1.0"
 description = "ANT's entry in the registries: its domain ontology, its process and its worked cases"
 requires-python = ">=3.12"
@@ -20,6 +20,9 @@ byoo = { workspace = true }
 [build-system]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "pyproject.toml", "LICENSE", "NOTICE"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ant_entry"]
