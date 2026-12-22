@@ -699,6 +699,9 @@ def test_D7_the_hosted_form_refuses_unusable_hosts_and_warns_of_a_loopback_one()
         "https:///mcp",
         "https://surface.byoo-operator.net:99999/mcp",
         "https://a\x07b.net/mcp",
+        "https://surface%2ebyoo-operator.net/mcp",  # a percent sign: an escaped character
+        "https://[fe80::1%25eth0]/mcp",  # a percent sign: a zone id
+        "https://a\u200cb.byoo-operator.net/mcp",  # a joiner IDNA2008 does not allow there
     ]
     for variable in (config.RESOURCE_VARIABLE, config.ISSUER_VARIABLE, config.JWKS_VARIABLE):
         for value in refused:
@@ -727,6 +730,9 @@ def test_D7_the_docs_state_the_startup_refusals_and_the_loopback_warning():
             "an empty host",
             "a port out of range",
             "a character that cannot be printed",
+            "a host with a percent sign",
+            "a non-ASCII host that is not a valid internationalised name",
+            "under 1 KiB",
             "one line naming the variable and the host",
             config.JWKS_VARIABLE,
             "one warning line",
