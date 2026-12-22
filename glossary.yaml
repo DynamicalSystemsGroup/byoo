@@ -253,3 +253,36 @@ pass: >-
 measure: >-
   A quantity every run records (operations taken, documents consulted, refusals met, time, times stopped, findings),
   with no threshold; read for trend across passes and never part of a verdict.
+
+# WP6d: terms of the tests (docs/user-testing/{personas,scenarios,protocol}.md). Each is the sense those documents give it.
+brief: >-
+  What a user is given for a run: the persona statement, the scenario's start and goal as the user sees them with the
+  statements the user will be asked to record, the standing part of every brief, and the documents of the persona by
+  kind. Nothing else: no evaluator's checks, no seeded conditions, no code.
+evaluator: >-
+  The role in a run that prepares the start, coordinates the actors by the scenario's holds, releases and probes only,
+  chooses after the run the entries a success test leaves to the evaluator, and judges each success test from the run
+  record alone. Never the user.
+product reader: >-
+  A person or an agent given only an exported data product, who answers the evaluator's questions about entries
+  chosen after the run (UC-1c, UC-13) or about each landing (UC-2).
+fresh user: >-
+  A user with no memory of an earlier session of the same instance: a fresh agent, or the person on another day,
+  given only what the run record says of the end of the earlier session (UC-1d).
+variant: >-
+  One run of a scenario on a stated pairing and form, written `SC-k.n/<pairing or form>`. Variants of one scenario are
+  one task, not several.
+dry-run read: >-
+  A reviewer's walk through each scenario, before the candidate solution exists, against the criteria and the
+  contracts, with a check that a fresh agent given only a brief states its goal and what it must record.
+run record: >-
+  The evidence a run leaves, in the one form of the criteria (E-1 to E-10 and M-1 to M-6), the same for synthetic and
+  real users, with each field's author stated (protocol.md, section 6).
+test identity: >-
+  An identity of the disposable test environment, marked synthetic, under which a synthetic user plays a person in a
+  person role. A synthetic person's act never counts as a real person's acceptance, and the run record shows which
+  it was.
+ordinary-use run: >-
+  A real-user run made from the chief engineer's own use of byoo, with no brief, no scenario and no session ritual: the
+  run record is filled afterwards from the instance's own records and his findings, and a field that cannot be
+  filled is "not recorded".

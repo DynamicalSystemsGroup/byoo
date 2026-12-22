@@ -119,19 +119,23 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
 | WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
 | WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
-| WP6-U1 | ontology engineer | WP6-U1 | review | --full gate (gate-u1: dev 7ec8852c + U1 fe3d47f3) and fresh review running | head fe3d47f3: R-3, R-4, R-5 green on hotel-keys and koi (oracle equal), DC-14 rows, needs list; merge on gate OK |
+| WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
-| WP6-U3 | test engineer | WP6-U3 | todo | U1, U2, koi answer | pairing, readers, two worked cases |
-| WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
-| WP6-U5 | Python developer | WP6-U5 | todo | U1, U2 | ANT words read from the entry |
+| WP6-U3 | developer | WP6-U1b | gate | merge on gate OK | U3 + N-11 fix (78d8710c); review PASS, delta review PASS; --full gate running |
+| WP6-U4 | test engineer | WP6-U4 | active | | locality on ANT rules (R-12), started on U1b head; rebases when U1b lands |
+| WP6-U5 | developer | WP6-U5 | gate | merge on gate OK | head 21e56180; review PASS incl. delta re-check; --full gate running |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
 | WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
-| WP6d | ACE (PM: pm agent) | dev | active | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
-| WP6d-U1 | technical writer | WP6d-U1 | active | | docs/user-testing/{personas,scenarios,protocol}.md and the glossary block |
-| WP6d-U2 | reviewer | | todo | WP6d-U1 | WP6d-review.md (cell check, leak read, dry-run read, brief check) |
-| WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
+| WP6d | ACE (PM: pm agent) | dev | accepted | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
+| WP6d-U1 | technical writer | WP6d-U1 | done | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
+| WP6d-U2 | reviewer | WP6d-U2 | done | | merged f135433a; WP6d-review.md with the re-review |
+| WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies TS-F1..F5 and the joint view in progress |
+| WP6f-U2 | trade analyst | WP6f-U2 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U3 | systems architect | WP6f-U3 | active | | design note docs/surface/design.md and needs.md; then U4 (layer core) |
+| WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
 | WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
