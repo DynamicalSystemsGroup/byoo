@@ -46,6 +46,7 @@ from byoo.tiers.waiver import (
     Waiver,
     WaiverRule,
     _moment,
+    _shown,
     apply_waivers,
     not_waivable,
     waiver_finding,
@@ -164,7 +165,7 @@ class WaiverRoute:
                 RefusalKind.DECLARATION_UNMET,
                 found=(
                     f"a waiver whose parameters name no finding (`{r.constraint}`: "
-                    f"{params.get(r.constraint)!r}, `{r.record}`: {params.get(r.record)!r})"
+                    f"{_shown(params.get(r.constraint))}, `{r.record}`: {_shown(params.get(r.record))})"
                 ),
                 where=where,
                 required=f"the parameters `{r.constraint}` (the rule) and `{r.record}` (the record)",
@@ -219,7 +220,7 @@ class WaiverRoute:
             except ValueError:
                 return Refusal(
                     RefusalKind.DECLARATION_UNMET,
-                    found=f"expiry `{rule.expiry}` {expiry!r}, which is not an ISO 8601 time with a UTC offset",
+                    found=f"expiry `{rule.expiry}` {_shown(expiry)}, which is not an ISO 8601 time with a UTC offset",
                     where=where,
                     required="an expiry given as an ISO 8601 time with a UTC offset",
                     cause="waiver-expiry-malformed",
@@ -228,7 +229,7 @@ class WaiverRoute:
             if ends <= _moment("at", at):
                 return Refusal(
                     RefusalKind.DECLARATION_UNMET,
-                    found=f"expiry `{rule.expiry}` {expiry!r}, at or before the landing's time {at}",
+                    found=f"expiry `{rule.expiry}` {_shown(expiry)}, at or before the landing's time {at}",
                     where=where,
                     required="an expiry after the landing's time",
                     cause="waiver-expired",

@@ -71,6 +71,7 @@ from byoo.step.canonical import (
     Uncopyable,
     canonical,
     scalar_subclass_refusal,
+    shown_name,
 )
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
@@ -575,8 +576,8 @@ def _canonical_request(request: Request) -> Request | Refusal:
         try:
             attachments[name] = None if value is None else canonical(value, params=False)
         except Uncopyable as err:
-            where = f"attachment `{name}` of action `{action}`"
-            found = err.found_at(f"attachment `{name}`")
+            where = f"attachment `{shown_name(name)}` of action `{action}`"
+            found = err.found_at(f"attachment `{shown_name(name)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
     params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
     if isinstance(params, Refusal):
@@ -594,8 +595,8 @@ def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | R
         try:
             params[key] = canonical(value, params=True)
         except Uncopyable as err:
-            named = f"parameter `{key}` of action `{action}`"
-            found = err.found_at(f"parameter `{key}`")
+            named = f"parameter `{shown_name(key)}` of action `{action}`"
+            found = err.found_at(f"parameter `{shown_name(key)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
 

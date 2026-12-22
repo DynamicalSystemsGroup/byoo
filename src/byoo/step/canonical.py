@@ -66,6 +66,13 @@ class Uncopyable(Exception):
 KIND_NAME_LENGTH = 80
 
 
+def shown_name(name: str) -> str:
+    """A request's name as a refusal shows it: whole up to 80 characters, else its first 80 and its length."""
+    if len(name) <= KIND_NAME_LENGTH:
+        return name
+    return f"{name[:KIND_NAME_LENGTH]}... ({len(name)} characters)"
+
+
 def _kind_name(t: type) -> str:
     """The kind's own name, read through `type` (no method of the kind runs), at most 80 characters shown."""
     try:

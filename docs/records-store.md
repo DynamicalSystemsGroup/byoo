@@ -498,6 +498,13 @@ ports, with `where` naming the attachment (``attachment `<name>` of action `<act
 | another kind (an object, a plain `Enum` or `Flag` member, a generator; bytes or a set in a parameter) | `a value of kind <kind>` |
 | any error while copying | `a value that raised an error when read` |
 
+No refusal text is unbounded: a request's name is shown whole up to 80 characters, else as its first 80 and its
+length (``<first 80>... (<N> characters)``), a kind's name at most 80 characters, and a waiver's expiry or
+parameters by kind in a bounded form, never their repr (`the str "<up to 40 characters>"`,
+`a str of <N> characters (first 40 shown: "...")`, `the int <n>` or `an int of <N> bits` past 64 bits,
+`the float <x>`, `the bool <b>`, `bytes of <N> bytes`, `a list of <N> items`, `a dict of <N> entries`); every
+`found`, `where` and `required` stays within 500 characters for any cause, hostile values and long names included.
+
 Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
 NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
 or a list element lands. NaN and the infinities are written as JSON's `NaN`, `Infinity` and `-Infinity`, which
