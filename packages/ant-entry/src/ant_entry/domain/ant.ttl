@@ -33,7 +33,7 @@ entry:ConflictEdgeType a owl:Class ; rdfs:subClassOf entry:EdgeType .
 
 # Record types (DC-1): one per carried class.
 
-ant:Actant ;
+ant:Actant
     a owl:Class ;
     rdfs:label "Actant"@en ;
     rdfs:comment "Any human or non-human entity participating in a web of relations. Methodological category for the analyst; NOT an ontological commitment about the world. The deliberately pre-categorical term refuses the human/non-human split that material semiotics dissolves (per C2)."@en ;
@@ -42,7 +42,7 @@ ant:Actant ;
     entry:requiredField entry:field-description, entry:field-label ;
     entry:optionalField entry:field-correspondsTo, entry:field-drawsOn, entry:field-enrols, entry:field-hasProgram, entry:field-inscribes, entry:field-internalizes, entry:field-manifestsAs, entry:field-participatesIn, entry:field-passesThrough, entry:field-source, entry:field-speaksFor, entry:field-translates .
 
-ant:Network ;
+ant:Network
     a owl:Class ;
     rdfs:label "Network"@en ;
     rdfs:comment "An analyst's named summary of a heterogeneous, traceable set of associations. NOT a container — networks ARE their traces. A Network record is an act-4 (documentation) artifact: the analyst's commitment to a particular reading of a region of the graph. Distinct from ant:Scope (act-1, what is in view) and ant:Analysis (act-3, computation). See ADR-0000 R5 (the four acts)."@en ;
@@ -51,7 +51,7 @@ ant:Network ;
     entry:requiredField entry:field-description, entry:field-label ;
     entry:optionalField entry:field-source .
 
-ant:Translation ;
+ant:Translation
     a owl:Class ;
     rdfs:label "Translation"@en ;
     rdfs:comment "The process by which one actant enrols others into a program of action — transformation of interests, alignment of associations. Abstract superclass of the four Callon moments (Problematization, Interessement, Enrolment, Mobilization). Translation is always insecure (Callon 1986; Law 2008) — a process susceptible to failure."@en ;
@@ -60,7 +60,7 @@ ant:Translation ;
     entry:requiredField entry:field-hasMoment ;
     entry:optionalField entry:field-authoredUnder, entry:field-description, entry:field-hasDurability, entry:field-hasStatus, entry:field-label, entry:field-readsSameProgramAs, entry:field-source, entry:field-tracesToPassage .
 
-ant:Problematization ;
+ant:Problematization
     a owl:Class ;
     rdfs:label "Problematization"@en ;
     rdfs:comment "Moment 1 of translation: an actant defines a problem and positions itself as indispensable to the network's resolution of it."@en ;
@@ -68,7 +68,7 @@ ant:Problematization ;
     entry:key "problematization" ;
     entry:optionalField entry:field-authoredUnder, entry:field-description, entry:field-hasDurability, entry:field-hasMoment, entry:field-hasStatus, entry:field-label, entry:field-readsSameProgramAs, entry:field-source, entry:field-tracesToPassage .
 
-ant:Interessement ;
+ant:Interessement
     a owl:Class ;
     rdfs:label "Interessement"@en ;
     rdfs:comment "Moment 2 of translation: locking other actants into the proposed roles, cutting alternative associations."@en ;
@@ -76,7 +76,7 @@ ant:Interessement ;
     entry:key "interessement" ;
     entry:optionalField entry:field-authoredUnder, entry:field-description, entry:field-hasDurability, entry:field-hasMoment, entry:field-hasStatus, entry:field-label, entry:field-readsSameProgramAs, entry:field-source, entry:field-tracesToPassage .
 
-ant:Enrolment ;
+ant:Enrolment
     a owl:Class ;
     rdfs:label "Enrolment (moment)"@en ;
     rdfs:comment "Moment 3 of translation: definition and coordination of the roles actants will play. Disambiguated from the v1.1 reified ant:EnrolmentRelation (a qualified edge carrying strength/time/contestation) — this class is the Callon process-moment, not the relational state. See R4."@en ;
@@ -84,7 +84,7 @@ ant:Enrolment ;
     entry:key "enrolment" ;
     entry:optionalField entry:field-authoredUnder, entry:field-description, entry:field-hasDurability, entry:field-hasMoment, entry:field-hasStatus, entry:field-label, entry:field-readsSameProgramAs, entry:field-source, entry:field-tracesToPassage .
 
-ant:Mobilization ;
+ant:Mobilization
     a owl:Class ;
     rdfs:label "Mobilization"@en ;
     rdfs:comment "Moment 4 of translation: spokespersons become representative; the network speaks with one voice."@en ;
@@ -92,7 +92,7 @@ ant:Mobilization ;
     entry:key "mobilization" ;
     entry:optionalField entry:field-authoredUnder, entry:field-description, entry:field-hasDurability, entry:field-hasMoment, entry:field-hasStatus, entry:field-label, entry:field-readsSameProgramAs, entry:field-source, entry:field-tracesToPassage .
 
-ant:Inscription ;
+ant:Inscription
     a owl:Class ;
     rdfs:label "Inscription"@en ;
     rdfs:comment "A material trace (text, graph, instrument reading, photograph, file) that allows action at a distance and accumulation in centres of calculation. Inscriptions are perspective-agnostic by convention — they are raw materials any perspective may characterize. Candidate alignment: crm:E34_Inscription (see ant-cidoc-align.ttl)."@en ;
@@ -100,7 +100,7 @@ ant:Inscription ;
     entry:key "inscription" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-source .
 
-ant:ImmutableMobile ;
+ant:ImmutableMobile
     a owl:Class ;
     rdfs:label "Immutable mobile"@en ;
     rdfs:comment "An inscription / entity that holds form constant while circulating, enabling long-distance control (Law 1986: Portuguese ships, charts, almanacs). Compare ant:FluidObject (de Laet & Mol 2000) which works by mutability instead."@en ;
@@ -108,7 +108,7 @@ ant:ImmutableMobile ;
     entry:key "immutable-mobile" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-source .
 
-ant:FluidObject ;
+ant:FluidObject
     a owl:Class ;
     rdfs:label "Fluid object"@en ;
     rdfs:comment "An inscription whose persistence works through controlled mutability: it holds identity and lineage while its content changes, so it can be absorbed, repurposed, or redirected in ways an immutable mobile cannot. Being drawn on (ant:drawsOn) may alter it; a consumer keeps developing the living object (the varied, Mediator-like pole). A git repository is the paradigm case: a commit hash is an ant:ImmutableMobile snapshot of it, while the living repository is the fluid object. Sibling of ant:ImmutableMobile (not a subclass of it), which instead works by holding form constant. See ADR-0005."@en ;
@@ -116,7 +116,7 @@ ant:FluidObject ;
     entry:key "fluid-object" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-source .
 
-ant:ProgramOfAction ;
+ant:ProgramOfAction
     a owl:Class ;
     rdfs:label "Program of action"@en ;
     rdfs:comment "A scripted course of action that an actant (typically a designed artifact) prescribes. Paired with ant:AntiProgram."@en ;
@@ -124,7 +124,7 @@ ant:ProgramOfAction ;
     entry:key "program-of-action" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-opposes, entry:field-source .
 
-ant:AntiProgram ;
+ant:AntiProgram
     a owl:Class ;
     rdfs:label "Anti-program"@en ;
     rdfs:comment "An opposing program of action."@en ;
@@ -132,7 +132,7 @@ ant:AntiProgram ;
     entry:key "anti-program" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-opposes, entry:field-source .
 
-ant:Characterization ;
+ant:Characterization
     a owl:Class ;
     rdfs:label "Characterization"@en ;
     rdfs:comment "A reified n-ary relation that assigns a role to a target actant or interaction *within a context*: a network, an authoring practice, and (where relevant) the invariance criterion being tracked. The mechanism that lets the same actant be simultaneously characterized as Mediator under one practice and Intermediary under another without OWL inconsistency. Also used for the dual PROV-Agent / PROV-Influencer alignment (ADR-0000 R2) and for ethnographer-asserted OPP assignment (ADR-0000 R6)."@en ;
@@ -141,7 +141,7 @@ ant:Characterization ;
     entry:requiredField entry:field-assignsRole, entry:field-characterizes, entry:field-withinNetwork ;
     entry:optionalField entry:field-description, entry:field-invarianceCriterion, entry:field-label, entry:field-perPractice, entry:field-source .
 
-ant:Perspective ;
+ant:Perspective
     a owl:Class ;
     rdfs:label "Perspective"@en ;
     rdfs:comment "A named analysis scope on a fieldsite. A perspective is the relation between a perspective-haver (an analyst or team) and what is being seen — so perspectives belong inside cases (per R9a). In v1 a first-class RDF subject; in v2 the same IRI becomes the URI of a named graph (no migration). See C6."@en ;
@@ -150,7 +150,7 @@ ant:Perspective ;
     entry:requiredField entry:field-label, entry:field-perspectiveHeldBy ;
     entry:optionalField entry:field-description, entry:field-perspectiveGroundedIn, entry:field-perspectiveTracksInvariance, entry:field-source .
 
-ant:Practice ;
+ant:Practice
     a owl:Class ;
     rdfs:label "Practice"@en ;
     rdfs:comment "A patterned, situated doing that enacts a reality (Mol; Law). Practices ground perspectives — a perspective is grounded in one or more practices. Used as the value of ant:perPractice on Characterizations to make the observer-frame explicit."@en ;
@@ -158,7 +158,7 @@ ant:Practice ;
     entry:key "practice" ;
     entry:optionalField entry:field-description, entry:field-label, entry:field-source .
 
-ant:BlackBox ;
+ant:BlackBox
     a owl:Class ;
     rdfs:label "Black box"@en ;
     rdfs:comment "A network so successfully stabilized that it is treated as a single actant; its internal complexity is invisible. Latour 2005: simplification or 'black boxing' is a necessary part of agency. Linked back to the network it punctualizes via ant:isPunctualizationOf."@en ;
@@ -166,7 +166,7 @@ ant:BlackBox ;
     entry:key "black-box" ;
     entry:optionalField entry:field-description, entry:field-isPunctualizationOf, entry:field-label, entry:field-source .
 
-ant:ModeOfOrdering ;
+ant:ModeOfOrdering
     a owl:Class ;
     rdfs:label "Mode of ordering"@en ;
     rdfs:comment "A mini-discourse that patterns relations within an organization or assemblage (Law 1994: Enterprise, Bureaucracy, Vocation, Vision). Distinct from Mol's enactment-multiplicity but adjacent. Likely modeled as a SKOS concept scheme in v1.1."@en ;
@@ -352,25 +352,25 @@ entry:field-withinNetwork a entry:Field ;
 
 # The carried properties, as ant-rdf states them, and the edge types (DC-6) among them.
 
-ant:assignsRole ;
+ant:assignsRole
     a owl:ObjectProperty ;
     rdfs:label "assigns role"@en ;
     rdfs:comment "The role being assigned by this Characterization — typically one of ant:Mediator, ant:Intermediary, ant:Spokesperson, ant:ObligatoryPassagePoint, ant:ProvAgent, ant:ProvInfluencer."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R3 (observer-relative roles via Characterization)." .
 
-ant:authoredUnder ;
+ant:authoredUnder
     a owl:ObjectProperty ;
     rdfs:label "authored under"@en ;
     rdfs:comment "The perspective (observer-frame) a Translation is authored under / enacted within — the translation analogue of a Characterization's withinNetwork / perPractice. It makes a translation's frame derivable from the graph rather than only from file routing, so cross-perspective compilers and per-frame briefs can be reproduced from the union graph alone."@en ;
     dcterms:source "Synthesized per ADR-0004 (graph-derivable translation frame provenance)." .
 
-ant:characterizes ;
+ant:characterizes
     a owl:ObjectProperty ;
     rdfs:label "characterizes"@en ;
     rdfs:comment "The target an ant:Characterization is about (typically an Actant or Translation)."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R3 (observer-relative roles via Characterization)." .
 
-ant:correspondsTo ;
+ant:correspondsTo
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "corresponds to"@en ;
     rdfs:comment "Cross-frame correspondence between actants that name the same or a tightly-coupled referent read differently by frame. Weaker than identity; symmetric. Cf. skos:closeMatch."@en ;
@@ -380,7 +380,7 @@ ant:correspondsTo ;
     entry:endpointOrder
         ( ant:Actant ant:Actant ) .
 
-ant:drawsOn ;
+ant:drawsOn
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "draws on"@en ;
     rdfs:comment "An actant draws on (consumes, builds upon) an inscription it did not necessarily produce; the consuming complement of ant:inscribes. Drawing on an ant:FluidObject may alter it (the consumer keeps developing the living object), whereas drawing on an ant:ImmutableMobile leaves it unaltered (it is referenced, not changed) — the same invariance/variance distinction that separates a Mediator from an Intermediary, here on the material trace itself. See ADR-0005."@en ;
@@ -392,7 +392,7 @@ ant:drawsOn ;
         ( ant:Actant ant:ImmutableMobile ) ,
         ( ant:Actant ant:FluidObject ) .
 
-ant:enrols ;
+ant:enrols
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "enrols"@en ;
     rdfs:comment "An actant enrols another into a program of action / aligns its interests with the network."@en ;
@@ -402,13 +402,13 @@ ant:enrols ;
     entry:endpointOrder
         ( ant:Actant ant:Actant ) .
 
-ant:hasDurability ;
+ant:hasDurability
     a owl:ObjectProperty ;
     rdfs:label "has durability"@en ;
     rdfs:comment "Wires the ant:Durability tree (Material / Strategic / Discursive; Law 2008) to a translation: how the holding configuration this translation effects is made durable."@en ;
     dcterms:source "Law, J. (2008); ADR-0002." .
 
-ant:hasMoment ;
+ant:hasMoment
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "has moment"@en ;
     rdfs:comment "A Translation has one of the four Callon moments as a step within it."@en ;
@@ -442,7 +442,7 @@ ant:hasMoment ;
         ( ant:Mobilization ant:Enrolment ) ,
         ( ant:Mobilization ant:Mobilization ) .
 
-ant:hasProgram ;
+ant:hasProgram
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "has program"@en ;
     rdfs:comment "An actant has / carries a program of action."@en ;
@@ -453,13 +453,13 @@ ant:hasProgram ;
         ( ant:Actant ant:ProgramOfAction ) ,
         ( ant:Actant ant:AntiProgram ) .
 
-ant:hasStatus ;
+ant:hasStatus
     a owl:ObjectProperty ;
     rdfs:label "has status"@en ;
     rdfs:comment "The translation's current behavioral standing: an ant:TranslationStatus (Stabilized / Precarious / Unravelled). Absence means 'forming / not yet assessed'."@en ;
     dcterms:source "Callon, M. (1986); ADR-0002." .
 
-ant:inscribes ;
+ant:inscribes
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "inscribes"@en ;
     rdfs:comment "An actant inscribes (produces, generates) an inscription."@en ;
@@ -471,7 +471,7 @@ ant:inscribes ;
         ( ant:Actant ant:ImmutableMobile ) ,
         ( ant:Actant ant:FluidObject ) .
 
-ant:internalizes ;
+ant:internalizes
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "internalizes"@en ;
     rdfs:comment "A persona actant internalizes the perspective-frame it stands for: in a reflexive reading where one observer holds several frames at once, each frame may be represented as an internalized persona linked to the frame's ant:Perspective record."@en ;
@@ -481,13 +481,13 @@ ant:internalizes ;
     entry:endpointOrder
         ( ant:Actant ant:Perspective ) .
 
-ant:invarianceCriterion ;
+ant:invarianceCriterion
     a owl:DatatypeProperty ;
     rdfs:label "invariance criterion"@en ;
     rdfs:comment "Names the INVARIANT this Characterization tracks: what is held constant (the regulation goal). It is what is PRESERVED regardless of role; the role says HOW: an Intermediary preserves it by pass-through, a Mediator preserves it by regulating (varying OTHER dimensions to keep this invariant — requisite variety). So the reading is 'passes through X' (Intermediary) or 'regulates to preserve X' (Mediator); X is the invariant in both, never the thing varied. An actant may carry two Characterizations at once (Mediator on the dimensions it regulates, Intermediary on those it passes through); the perspective selects which are coded. v1: free-text string. v1.1: candidate reification to ant:Invariance class (structured dimensions). See ADR-0006."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R3 (observer-relative roles via Characterization)." .
 
-ant:isPunctualizationOf ;
+ant:isPunctualizationOf
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "is punctualization of"@en ;
     rdfs:comment "A BlackBox is a punctualization of a Network — the network has been so stabilized it is treated as a single actant."@en ;
@@ -497,7 +497,7 @@ ant:isPunctualizationOf ;
     entry:endpointOrder
         ( ant:BlackBox ant:Network ) .
 
-ant:manifestsAs ;
+ant:manifestsAs
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "manifests as"@en ;
     rdfs:comment "An actant is manifested as (present in the field as) an inscription: an optional, non-forced link recording that a named material trace is also a live actant — the same worldly thing read in two registers (C9). Unlike ant:inscribes (produces a separate trace) and ant:drawsOn (consumes one), this relates an actant to ITSELF in the other register. The shift from immutable mobile to fluid object is what confers agency: a frozen document merely circulates, whereas a living repository acts, so the same repository is both an inscription and an actant. The inscription is typically an ant:FluidObject but the range is ant:Inscription (not enforced). The textbook case is an open-source project, at once a community that governs and acts and a codebase tightly coupled to it. Recover the reverse reading (this inscription is also an actant) by querying the subjects of ant:manifestsAs. The two registers are non-disjoint; the relation is never inferred, only asserted. See ADR-0007."@en ;
@@ -509,7 +509,7 @@ ant:manifestsAs ;
         ( ant:Actant ant:ImmutableMobile ) ,
         ( ant:Actant ant:FluidObject ) .
 
-ant:opposes ;
+ant:opposes
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "opposes"@en ;
     rdfs:comment "One program of action opposes another (program / anti-program relation)."@en ;
@@ -522,7 +522,7 @@ ant:opposes ;
         ( ant:AntiProgram ant:ProgramOfAction ) ,
         ( ant:AntiProgram ant:AntiProgram ) .
 
-ant:participatesIn ;
+ant:participatesIn
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "participates in"@en ;
     rdfs:comment "An actant participates in an analyst-named network (act-4 documentation membership). Note: networks are summaries, not containers — membership is a documented commitment by the analyst, not an ontological fact about the actant."@en ;
@@ -532,7 +532,7 @@ ant:participatesIn ;
     entry:endpointOrder
         ( ant:Actant ant:Network ) .
 
-ant:passesThrough ;
+ant:passesThrough
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "passes through"@en ;
     rdfs:comment "An actant passes through an obligatory passage point (the OPP role within a network)."@en ;
@@ -542,31 +542,31 @@ ant:passesThrough ;
     entry:endpointOrder
         ( ant:Actant ant:Actant ) .
 
-ant:perPractice ;
+ant:perPractice
     a owl:ObjectProperty ;
     rdfs:label "per practice"@en ;
     rdfs:comment "The practice (observer-frame) under which a Characterization is asserted. Makes the analyst's apparatus accountable and inspectable (Law 2008's 'ontological politics' move)."@en ;
     dcterms:source "Synthesized for this vocabulary (ADR-0000 R3); Law, J. (2008); Mol, A. (2002)." .
 
-ant:perspectiveGroundedIn ;
+ant:perspectiveGroundedIn
     a owl:ObjectProperty ;
     rdfs:label "perspective grounded in"@en ;
     rdfs:comment "The practice(s) that ground this perspective."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R9a (perspective metadata) and C6 (quad-readiness)." .
 
-ant:perspectiveHeldBy ;
+ant:perspectiveHeldBy
     a owl:ObjectProperty ;
     rdfs:label "perspective held by"@en ;
     rdfs:comment "The analyst / team holding this perspective. Recommended range: prov:Agent (kept open here so foaf:Person and other agent types work)."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R9a (perspective metadata) and C6 (quad-readiness)." .
 
-ant:perspectiveTracksInvariance ;
+ant:perspectiveTracksInvariance
     a owl:DatatypeProperty ;
     rdfs:label "perspective tracks invariance"@en ;
     rdfs:comment "An invariance this perspective cares about (free-text string in v1)."@en ;
     dcterms:source "Synthesized for this vocabulary; ADR-0000 R9a (perspective metadata) and C6 (quad-readiness)." .
 
-ant:readsSameProgramAs ;
+ant:readsSameProgramAs
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "reads same program as"@en ;
     rdfs:comment "Links two ant:Translation records that read the same underlying program from different perspective-frames — one program seen several ways. Symmetric."@en ;
@@ -600,7 +600,7 @@ ant:readsSameProgramAs ;
         ( ant:Mobilization ant:Enrolment ) ,
         ( ant:Mobilization ant:Mobilization ) .
 
-ant:speaksFor ;
+ant:speaksFor
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "speaks for"@en ;
     rdfs:comment "A spokesperson actant speaks for / represents another actant or set of actants."@en ;
@@ -610,7 +610,7 @@ ant:speaksFor ;
     entry:endpointOrder
         ( ant:Actant ant:Actant ) .
 
-ant:tracesToPassage ;
+ant:tracesToPassage
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "traces to passage"@en ;
     rdfs:comment "A translation (a commitment / program of action) traces to an obligatory passage point it must clear, named by the actant that is characterized as an OPP (possibly in another frame). Complements ant:passesThrough (whose subject is an Actant)."@en ;
@@ -624,7 +624,7 @@ ant:tracesToPassage ;
         ( ant:Enrolment ant:Actant ) ,
         ( ant:Mobilization ant:Actant ) .
 
-ant:translates ;
+ant:translates
     a owl:ObjectProperty, entry:EdgeType ;
     rdfs:label "translates"@en ;
     rdfs:comment "An actant translates another — both 'makes equivalent' (traduction) and 'shifts' (trahison). Loosely, the most generic ANT-relation."@en ;
@@ -634,7 +634,7 @@ ant:translates ;
     entry:endpointOrder
         ( ant:Actant ant:Actant ) .
 
-ant:withinNetwork ;
+ant:withinNetwork
     a owl:ObjectProperty ;
     rdfs:label "within network"@en ;
     rdfs:comment "The network within which a Characterization is asserted."@en ;
