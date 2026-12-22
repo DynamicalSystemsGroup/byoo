@@ -1743,18 +1743,27 @@ def test_the_fixed_integer_cases_under_every_digit_limit(tmp_path, limit, index)
     _sweep_one(tmp_path, FIXED[index], limit)
 
 
-def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path):
-    started = time.monotonic()
-    full = os.environ.get("BYOO_FULL") == "1"
-    for seed in SEEDS:
+FAST_SEEDS = 40  # always run; the rest run under scripts/check.sh --full
+
+
+def _sweep(tmp_path, seeds):
+    for seed in seeds:
         rng = random.Random(seed)
         value = _hostile_value(rng)
         limit = LIMITS[seed % len(LIMITS)]
         _sweep_one(tmp_path / str(seed), value, limit)
-        if not full and time.monotonic() - started > 20:
-            pytest.skip(
-                f"over 20 s at seed {seed}: run the rest with scripts/check.sh --full (BYOO_FULL=1)"
-            )
+
+
+def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path):
+    _sweep(tmp_path, SEEDS[:FAST_SEEDS])
+
+
+@pytest.mark.skipif(
+    os.environ.get("BYOO_FULL") != "1",
+    reason="slow (the other 160 seeds): run with scripts/check.sh --full (BYOO_FULL=1)",
+)
+def test_hostile_values_never_make_the_step_raise_at_every_seed(tmp_path):
+    _sweep(tmp_path, SEEDS[FAST_SEEDS:])
 
 
 # the boundary: after the copy, the step reads only the copy
@@ -2823,3 +2832,114 @@ def test_a_detail_of_many_small_values_is_bounded_by_its_count_of_nodes():
     detail = [[[] for _ in range(1000)] for _ in range(1000)]
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=detail)
     assert _nodes(got.detail) <= 10_000 + 100
+
+
+# ---- round 11: the records port never raises a store refusal; the whole refusal in UTF-8 bytes ---------
+
+HOSTILE_TEXTS = {
+    "nul": "Kim\x00",
+    "empty": "",
+    "blank": " ",
+    "U+FFFE": "Kim\ufffe",
+    "lone surrogate": "Kim\ud800",
+    "a million control characters": "\x01" * 1_000_000,
+}
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_TEXTS))
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_an_actor_or_role_the_records_cannot_hold_is_a_refusal_on_both_ports(
+    tmp_path, field, label
+):
+    base = put({"b3": book("Three")})
+    given = {"actor": base.actor, "role": base.role, field: HOSTILE_TEXTS[label]}
+    request = Request(base.action, given["actor"], given["role"], {}, base.params)
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        for how in ("land", "trial"):
+            refusal = _never_raises(getattr(step, how), request)
+            assert isinstance(refusal, Refusal), (kind, how, refusal)
+            _all_bounded(refusal, (kind, how))
+            got.add((refusal.kind, refusal.where, refusal.found[: len(field) + 6]))
+        assert port.trajectory() == ()
+    assert got == {(RefusalKind.DECLARATION_UNMET, "the request", f"the {field}: ")}
+
+
+@pytest.mark.parametrize("with_kind", [False, True])
+def test_every_store_refusal_raised_at_landing_becomes_a_bounded_refusal(
+    tmp_path, monkeypatch, with_kind
+):
+    def raising(*args, **kwargs):
+        kind = RefusalKind.DECLARATION_UNMET if with_kind else None
+        raise Refused("x" * 1_000_000, "Landed field `by`", "a text", kind)
+
+    got = set()
+    for name, port in _ports(tmp_path).items():
+        monkeypatch.setattr(port, "replace", raising)
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, put({"b3": book("Three")}))
+        assert isinstance(refusal, Refusal), name
+        _all_bounded(refusal, name)
+        got.add((refusal.kind, refusal.where, refusal.found[:10]))
+    assert got == {(RefusalKind.DECLARATION_UNMET, "Landed field `by`", "x" * 10)}
+
+
+def _plain(x):
+    t = type(x)
+    if issubclass(t, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return [_plain(v) for v in x]
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return {f.name: _plain(getattr(x, f.name)) for f in _dataclasses.fields(x)}
+    return x
+
+
+def _utf8_size(refusal) -> int:
+    parts = ("kind", "found", "where", "required", "cause", "detail")
+    body = {p: _plain(getattr(refusal, p)) for p in parts}
+    text = json.dumps(body, ensure_ascii=False, default=repr)
+    return len(text.encode("utf-8", "surrogatepass"))
+
+
+WIDE = {
+    "nul": "\x00",
+    "CJK": "\u4e2d",
+    "U+1F600": "\U0001f600",
+    "mixed": 'a\x00\u4e2d\U0001f600"\\\n',
+}
+
+
+@pytest.mark.parametrize("label", list(WIDE))
+def test_a_refusal_written_as_json_in_utf8_stays_under_64_kib(label):
+    big = WIDE[label] * 1_000_000
+    detail = [big] * 20 + [{big: big}, (big,), _Evidence(big, (big,))]
+    got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
+    assert _utf8_size(got) < REFUSAL_BYTES, (label, _utf8_size(got))
+    alone = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big)
+    assert _utf8_size(alone) < REFUSAL_BYTES, (label, _utf8_size(alone))
+
+
+def test_the_huge_details_are_under_64_kib_in_utf8_too():
+    for label, build in HUGE_DETAILS.items():
+        got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=build())
+        assert _utf8_size(got) < REFUSAL_BYTES, (label, _utf8_size(got))
+
+
+NESTED_TOO_DEEPLY = "a value nested too deeply, or holding itself, not shown"
+
+
+def test_a_detail_nested_100_deep_is_whole_and_101_deep_is_cut_at_the_bottom():
+    whole = _deep("list", 100)
+    assert Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=whole).detail is whole
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=_deep("list", 101)).detail
+    for _ in range(100):
+        got = got[0]
+    assert got == [NESTED_TOO_DEEPLY]
+
+
+def test_a_huge_integer_in_a_detail_is_named_by_its_bits_and_the_refusal_writes_as_json():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=1 << 100_000)
+    assert got.detail == "an int of 100001 bits"
+    assert _utf8_size(got) < REFUSAL_BYTES
