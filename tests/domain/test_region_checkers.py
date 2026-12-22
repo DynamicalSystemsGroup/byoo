@@ -453,3 +453,100 @@ def test_a_caller_that_omits_the_domain_and_reader_gets_the_shape_rules_alone_an
     region = checked_region(REGISTRY, before, after)
     got = judge_region(REGISTRY, SHAPES, after, region, whole(before))
     assert sorted(got) == sorted(conform(after, SHAPES, registry=REGISTRY))
+
+
+# ---- killing tests of the review round (each against a named mutant of the route)
+
+
+def _add(g: Graph, node, type_, **values) -> None:
+    g.add((EX[node], RDF.type, EX[type_]))
+    for k, v in values.items():
+        g.add((EX[node], EX[k.rstrip("_")], EX[v[1:]] if v.startswith("@") else Literal(v)))
+
+
+def _equal_both_ways(before: Graph, after: Graph, registry: Registry = REGISTRY) -> None:
+    f_before, f_after = whole(before, registry), whole(after, registry)
+    _, went = by_region(registry, before, after, f_before)
+    assert difference(went, f_after) == {}, "before -> after"
+    _, back = by_region(registry, after, before, f_after)
+    assert difference(back, f_before) == {}, "after -> before"
+
+
+def test_a_shelf_in_the_region_is_shown_the_edge_that_ends_at_it_from_outside():
+    """Reach 1, connectivity: b5 is edited (distance 0); its shelf s5 is in the region one hop out, and the
+    edge e5 that ends at s5 (an incoming triple) stands two hops from the edit. The route must widen along
+    incoming triples too, or s5 reads as unconnected and a finding is made that the whole check has not."""
+    before = base_state()
+    _add(before, "s5", "shelf", title="Cellar")
+    _add(before, "b5", "book", title="Iliad", genre="poetry", shelf="@s5")
+    _add(before, "e5", "stands-on", from_="@b3", to="@s5")
+    after = copy_graph(before)
+    after.set((EX.b5, EX.genre, Literal("essay")))
+    assert whole(before) == () and whole(after) == ()
+    _equal_both_ways(before, after)
+
+
+def test_a_reader_at_the_edge_of_a_reach_two_region_is_shown_its_book_two_hops_further_out():
+    """Reach 2, coverage: the shelf s8 is edited; the reader r6 stands two hops from it (through the edge m8),
+    and the book b6 that covers r6 stands two hops further out (through the edge l6). Run with one hop of
+    sub-graph in place of two, r6 reads as uncovered."""
+    before = base_state()
+    _add(before, "s8", "shelf", title="Porch")
+    _add(before, "r6", "reader", title="Di")
+    _add(before, "b6", "book", title="Aeneid", genre="poetry")
+    _add(before, "m8", "likes", from_="@r6", to="@s8")
+    _add(before, "l6", "likes", from_="@r6", to="@b6")
+    after = copy_graph(before)
+    after.set((EX.s8, EX.title, Literal("Veranda")))
+    region = checked_region(REGISTRY, before, after)
+    assert EX.r6 in region.around[2] and EX.l6 not in region.around[2]
+    assert [f.rule for f in whole(after)] == ["R-CONNECT"]  # s8 stands on nothing; r6 is covered
+    _equal_both_ways(before, after)
+
+
+def test_the_route_hands_the_runner_the_edge_records_the_reader_reads():
+    """An edit that breaks nothing next to an edge record: the edge e2 must reach the runner, or s2 reads as
+    unconnected over the region."""
+    before = base_state()
+    after = copy_graph(before)
+    after.set((EX.b2, EX.genre, Literal("poetry")))
+    assert whole(after) == ()
+    _equal_both_ways(before, after)
+
+
+def test_a_domain_without_a_reader_is_refused():
+    g = base_state()
+    with pytest.raises(ValueError, match="together"):
+        judge_region(REGISTRY, SHAPES, g, checked_region(REGISTRY, g, g), (), domain=DOMAIN)
+
+
+def test_a_reader_without_a_domain_is_refused():
+    g = base_state()
+    with pytest.raises(ValueError, match="together"):
+        judge_region(REGISTRY, SHAPES, g, checked_region(REGISTRY, g, g), (), records_of=records)
+
+
+def test_a_finding_made_twice_is_kept_twice_by_the_region_route():
+    """Two identical constraints in the shape: the engine reports the missing title twice, the same finding
+    twice. The region keeps both, as the whole check does (sets with multiplicity)."""
+    twice = Graph().parse(
+        data=f"""
+@prefix sh: <{SH}> . @prefix conform: <{CONFORM}> . @prefix ex: <{EX}> .
+ex:ShelfTitled a sh:NodeShape ; sh:targetClass ex:shelf ; conform:rule "R-SHAPE" ;
+    sh:property [ sh:path ex:title ; sh:minCount 1 ] , [ sh:path ex:title ; sh:minCount 1 ] .
+""",
+        format="turtle",
+    )
+    before, after = seed_states(0)
+    f_after = conform(after, twice, registry=REGISTRY) + run(RUN_RULES, DOMAIN, records(after))
+    assert collections.Counter(f_after).most_common(1)[0][1] == 2
+    region = checked_region(REGISTRY, before, after)
+    got = judge_region(REGISTRY, twice, after, region, (), domain=DOMAIN, records_of=records)
+    assert collections.Counter(got) == collections.Counter(f_after)
+
+
+def copy_graph(g: Graph) -> Graph:
+    out = Graph()
+    for t in g:
+        out.add(t)
+    return out
