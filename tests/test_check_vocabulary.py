@@ -319,7 +319,7 @@ def test_the_contract_terms_already_in_the_base_still_pass():
     assert "StatusGate" in base_text and "decider" in base_text.lower()
 
 
-# ---- WP6 R-13: ANT's terms are read from ANT's entry (ant_entry), not from a file ----
+# ---- R-13: ANT's terms are read from ANT's entry (ant_entry), not from a file ----
 
 VOCABULARY_DOC = ROOT / "docs" / "ant" / "vocabulary.md"
 ANT_CORE = (
@@ -632,7 +632,7 @@ RETIRED = (
     "perspective", "practice", "translation", "invariance", "ingest", "proposed", "reviewed", "confirmed",
     "committed", "surfaced", "lapsed", "forming",
 )  # fmt: skip
-"""The words of the retired `scripts/ant_terms.txt` (as it stood at the start of WP6), kept as a literal."""
+"""The words of the retired `scripts/ant_terms.txt` (as it stood before the entry supplied ANT's terms), kept as a literal."""
 
 
 def missing_retired(mod, tmp_path: Path) -> list[str]:

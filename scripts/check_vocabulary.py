@@ -8,7 +8,7 @@
 
 The vocabulary. SCAT's terms (its stage names, status values, record types, role names and action or tool
 names, and the name of its guard) are read from SCAT's process instance, so the list cannot drift from it.
-ANT's are read from ANT's entry (`ant_entry`, WP6): the names of its record types, fields, edge types, the
+ANT's are read from ANT's entry (`ant_entry`): the names of its record types, fields, edge types, the
 members of its value sets, its roles, actions, attachments and tiers, so the list cannot drift from the entry.
 The script reads the entry; the base never imports it (`--imports` checks that). Words the entry declares that
 the base is itself built of are the collisions of `ANT_COLLISIONS`, ruled in docs/ant/vocabulary.md. The agentic process's (byoo's own practice: decision, ADR, supervisor, work package, ACE, PM...) are read
@@ -70,7 +70,7 @@ ANT_COLLISIONS = {
 (a field, an edge type, an action or an attachment) and the base uses the same word for its own (the domain
 loader's label and description, a status read's source, an edge's `opposes`, the store's and ledger's reading
 verbs, the waiver contract PC-29, the step state's `remove_record`): never scanned. `not carried`: ant-rdf has
-the term and the entry does not carry it (`ant:Scope`, default 7 of WP6), so no entry name is excluded, and the
+the term and the entry does not carry it (`ant:Scope`, a stub the entry leaves out), so no entry name is excluded, and the
 base's DC-7 word stays free. The rulings are in docs/ant/vocabulary.md, and a test pins that list to this one."""
 
 BASE_WORDS = frozenset({"status", "check", "attribution"})

@@ -1,7 +1,7 @@
 # ANT's words in the vocabulary check
 
 Mission R-1: the base, `src/byoo/`, names no SCAT word, no ANT word and no word of the agentic process.
-`scripts/check_vocabulary.py` scans for them. WP6 R-13 changes where ANT's words come from: they are read from
+`scripts/check_vocabulary.py` scans for them. Requirement R-13 changes where ANT's words come from: they are read from
 ANT's entry (`packages/ant-entry`), and the hand-seeded `scripts/ant_terms.txt` is retired.
 
 ## Where the terms come from
@@ -53,12 +53,11 @@ is excluded for it; it is listed so that its ruling is on record.
 | `expiry` | declared | As `justification`: the waiver's optional expiry (PC-29, `expires`). Free. |
 | `waive` | declared | ANT's action, and the waiver mechanism's own action name in the base (`byoo.tiers.waiver.ACTION`, PC-29). Free. |
 | `remove record` | declared | ANT's action `remove_record`, and the step state's own single write that removes a record (`State.remove_record`). Free. |
-| `scope` | not carried | ant-rdf's `ant:Scope` is not carried (default 7 of WP6; a stub act artefact), so no ANT term is "scope". The base's word (DC-7, the records store's "scope root") stays free. If a later entry carries `ant:Scope`, it is renamed on entry, not forbidden in the base. |
+| `scope` | not carried | ant-rdf's `ant:Scope` is not carried (a stub act artefact), so no ANT term is "scope". The base's word (DC-7, the records store's "scope root") stays free. If a later entry carries `ant:Scope`, it is renamed on entry, not forbidden in the base. |
 
 ## Changed tests
 
-One existing test changes, as a change of data source forced by R-13 (the file it read is deleted). The PM
-approved it; no other assertion of an existing test changes.
+One existing test changes, as a change of data source forced by R-13 (the file it read is deleted). No other assertion of an existing test changes.
 
 | Test | Old line | New line | Reason |
 |---|---|---|---|
