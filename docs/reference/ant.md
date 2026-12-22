@@ -129,7 +129,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 
 | Field | Value |
 |---|---|
-| Description | Declared action \`waive\`. Effect: record. Record types it may write: none. Carries its actor: required. Supports a trial: no; a trial by default: no. |
+| Description | Declared action \`waive\`. Effect: process-record. Record types it may write: none. Carries its actor: required. Supports a trial: no; a trial by default: no. |
 | Returns | with \`trial\`: the trial and its handle; with \`land\`: the landing; or the base's refusal |
 | Changes state | yes |
 | Source | action: waive |
