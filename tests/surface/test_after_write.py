@@ -337,3 +337,20 @@ def test_SN20_a_migration_reports_both_its_writes(tmp_path):
     assert got.not_current[-1].version == got.admitted.version
     assert got.not_current[0].version == got.taken.version
     assert dataclasses.is_dataclass(got)
+
+
+def test_SN20_an_outcome_with_no_place_for_the_reports_carries_them_beside_it(tmp_path):
+    s, instance = _crates("memory", tmp_path)
+    s.observe(lambda session, version: NotCurrent(version, "probe", "behind"))
+    session = s.session(ANA, instance)
+    with session.answering():
+        view = session.view()
+        view.version()
+        last = ops.trajectory(s.session(ANA, instance)).entries[-1]
+        view.replace(view.copy(), (), last)
+        got = session.settle("an outcome with no field for them")
+    assert isinstance(got, refusals.Answered)
+    assert got.outcome == "an outcome with no field for them"
+    assert [n.version for n in got.not_current] == [view.written]
+    encoded = refusals.encode(got)
+    assert encoded["value"] == got.outcome and encoded["not_current"][0]["version"] == view.written

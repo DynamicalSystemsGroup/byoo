@@ -6,6 +6,10 @@ beside it and never inside it, the acts landed since the trial. The encoder writ
 field: kind, found, where, required, cause, detail and, for a domain refusal, its findings and present
 findings. Nothing is reworded, merged or dropped.
 
+After a write, the surface's observers may report the product not current (`NotCurrent`); the operation's
+result carries the reports in its `not_current` field, or, for an outcome with no such field, beside it
+(`Answered`).
+
 The surface's own errors are `SurfaceError` values whose kind is in the `surface:` namespace. They have the
 same form (found, where, required: MX-7, PH-14) and never take a base kind. Inside the layer one is carried
 out of nested code by raising `Stop`; every public operation returns it as a value.
@@ -68,15 +72,52 @@ def stop(kind: str, found: str, where: str, required: str, detail: Any = None) -
     return Stop(SurfaceError(kind, found, where, required, detail))
 
 
+@dataclass(frozen=True)
+class NotCurrent:
+    """A product that is not current after a write: the version written, the observer that says so (its
+    name), and why (an observer that raised says what it raised)."""
+
+    version: str
+    observer: str
+    reason: str
+    detail: Any = None
+
+
+@dataclass(frozen=True)
+class Answered:
+    """An outcome that cannot carry the reports of the writes made under it (`not_current`), with them."""
+
+    outcome: Any
+    not_current: tuple[NotCurrent, ...]
+
+
+ANSWERED: list[Callable[..., Any]] = []
+"""Every public operation (each function `answers` wraps), as written."""
+
+
 def answers[**P, R](operation: Callable[P, R]) -> Callable[P, R | SurfaceError]:
-    """A public operation: a surface error raised inside it is returned as a value."""
+    """A public operation: a surface error raised inside it is returned as a value.
+
+    An operation whose first argument is a session (anything with `settle`) is also where the session's
+    writes are reported: when the outermost public operation of the session returns, the session calls its
+    surface's after-write observers for each version written under it and puts what they report into the
+    result (`settle`), whatever came back."""
+    ANSWERED.append(operation)
 
     @functools.wraps(operation)
     def run(*args: P.args, **kwargs: P.kwargs) -> R | SurfaceError:
-        try:
-            return operation(*args, **kwargs)
-        except Stop as stopped:
-            return stopped.error
+        settle = getattr(args[0], "settle", None) if args else None
+        if not callable(settle):
+            try:
+                return operation(*args, **kwargs)
+            except Stop as stopped:
+                return stopped.error
+        with args[0].answering() as outermost:  # type: ignore[attr-defined]
+            try:
+                result: Any = operation(*args, **kwargs)
+            except Stop as stopped:
+                result = stopped.error
+            return settle(result) if outermost else result
 
     return run
 
@@ -147,6 +188,8 @@ def outcome_fields(outcome: Outcome) -> dict[str, Any]:
 
 def encode(outcome: Any) -> dict[str, Any]:
     """Any outcome of a surface operation as plain data, for every adapter alike."""
+    if isinstance(outcome, Answered):
+        return {**encode(outcome.outcome), "not_current": data(outcome.not_current)}
     if isinstance(outcome, Refused):
         return {
             "outcome": REFUSED,

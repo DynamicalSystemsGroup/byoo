@@ -43,6 +43,7 @@ from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     NOT_IN_STATE_SPACE,
     VERSION_MOVED,
+    NotCurrent,
     Refused,
     SurfaceError,
     answers,
@@ -154,6 +155,7 @@ class Migrated:
     taken: Admitted
     admitted: Admitted
     summary: Summary
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 def _changes(

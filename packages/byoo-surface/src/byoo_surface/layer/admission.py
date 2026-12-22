@@ -42,6 +42,7 @@ from byoo_surface.layer.refusals import (
     NOT_GRANTED,
     NOT_IN_STATE_SPACE,
     VERSION_MOVED,
+    NotCurrent,
     Refused,
     data,
     stop,
@@ -65,6 +66,7 @@ class Admitted:
     version: str
     entry: TrajectoryEntry
     records: tuple[ProcessRecord, ...]
+    not_current: tuple[NotCurrent, ...] = ()
 
     @property
     def findings(self) -> tuple[Finding, ...]:

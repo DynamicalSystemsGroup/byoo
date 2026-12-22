@@ -46,7 +46,7 @@ from byoo.step import (
 )
 from byoo_surface.layer import trials
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, Refused, answers, stop
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, NotCurrent, Refused, answers, stop
 from byoo_surface.layer.session import Session
 from byoo_surface.layer.store import Act, Intent, VersionMoved, View
 
@@ -97,6 +97,7 @@ class SetLanded:
     version: str
     landings: tuple[Landing, ...]
     handles: tuple[str, ...]
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 @dataclass(frozen=True)

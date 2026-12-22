@@ -27,7 +27,7 @@ from typing import Any
 from byoo.step import TrialCopy
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
-from byoo_surface.layer.refusals import Refused, answers
+from byoo_surface.layer.refusals import NotCurrent, Refused, answers
 from byoo_surface.layer.registry import Entry, Marks
 from byoo_surface.layer.session import Session
 
@@ -60,6 +60,7 @@ class Signed:
 
     batch: tuple[str, ...]
     landed: ops.Landed
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 def flags_of(marks: Marks | None, copy: TrialCopy) -> tuple[Flag, ...]:

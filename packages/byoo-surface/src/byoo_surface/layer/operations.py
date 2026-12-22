@@ -49,6 +49,7 @@ from byoo_surface.layer.refusals import (
     INSTANCE_EXISTS,
     NO_OPERATION,
     RAISED,
+    NotCurrent,
     Refused,
     Stop,
     SurfaceError,
@@ -178,6 +179,7 @@ class Landed:
 
     landing: Landing
     version: str
+    not_current: tuple[NotCurrent, ...] = ()
 
 
 @dataclass(frozen=True)
