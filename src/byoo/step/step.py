@@ -346,9 +346,8 @@ class Step:
         )
         try:
             self.port.replace(run.copy, landed, entry)
-        except (
-            Refused
-        ) as err:  # every store refusal is a refusal, with a kind of PC-25 or without one
+        # every store refusal is a refusal, with a kind of PC-25 or without one
+        except Refused as err:
             refusal = err.refusal
             if refusal is not None:
                 return refusal
