@@ -12,6 +12,7 @@ from __future__ import annotations
 import io
 import json
 
+import pytest
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.bundle import installed_of
@@ -28,6 +29,9 @@ PORTER = f"{CASE}/actant/porter"
 BELL = f"{CASE}/actant/bell"
 NETWORK = f"{CASE}/network"
 XSD_DATE = "http://www.w3.org/2001/XMLSchema#date"
+XSD_INTEGER = "http://www.w3.org/2001/XMLSchema#integer"
+XSD_DECIMAL = "http://www.w3.org/2001/XMLSchema#decimal"
+XSD_BOOLEAN = "http://www.w3.org/2001/XMLSchema#boolean"
 
 LANGUAGE = {"@value": "Gepäckträger", "@language": "de"}
 TYPED = {"@value": "2026-12-22", "@type": XSD_DATE}
@@ -205,3 +209,43 @@ def test_R19_the_turtle_codec_hands_on_plain_values_whatever_the_entry_s_reader_
         [LANGUAGE, TYPED], key=json.dumps
     )
     assert exactly_plain(got)
+
+
+@pytest.mark.parametrize(
+    "term, expected",
+    [
+        (Literal("x", lang="en-US"), {"@value": "x", "@language": "en-US"}),
+        (Literal("x", lang="EN"), {"@value": "x", "@language": "EN"}),
+        (
+            Literal("042", datatype=URIRef(XSD_INTEGER), normalize=False),
+            {"@value": "042", "@type": XSD_INTEGER},
+        ),
+        (Literal("7", datatype=URIRef(XSD_INTEGER)), {"@value": "7", "@type": XSD_INTEGER}),
+        (
+            Literal("1.50", datatype=URIRef(XSD_DECIMAL), normalize=False),
+            {"@value": "1.50", "@type": XSD_DECIMAL},
+        ),
+        (
+            Literal("TRUE", datatype=URIRef(XSD_BOOLEAN), normalize=False),
+            {"@value": "TRUE", "@type": XSD_BOOLEAN},
+        ),
+    ],
+    ids=["en-US", "EN", "integer-042", "integer", "decimal", "boolean"],
+)
+def test_R19_a_reader_s_term_keeps_its_language_as_written_and_its_datatype_and_lexical_form(
+    term, expected
+):
+    """An entry's reader returning terms as rdflib gives them: language case, datatype and lexical form kept."""
+    from byoo_surface import forms
+
+    assert forms.plain(term) == expected
+    form = forms.resolve(
+        {
+            "key": "rdf-turtle",
+            "graph": lambda records: Graph(),
+            "places": lambda n, r: ["all.ttl"],
+            "read": lambda parsed: {"r": {"v": [term]}},
+        }
+    )
+    got = form.read({"all.ttl": b""})
+    assert got == {"r": {"v": [expected]}} and exactly_plain(got)

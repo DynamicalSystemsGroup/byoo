@@ -1,7 +1,8 @@
-"""The surface's tests hold no placeholder: no test function whose body, after its docstring, is only a skip,
-a `pass`, a bare `return` or a `raise` of a "not reached" error, and none marked skipped with no condition.
-A test skipped on a condition (a missing optional part, a slow run) is not a placeholder; a module skipped
-whole on a condition (`pytest.skip(..., allow_module_level=True)`) is neither.
+"""The surface's tests hold no placeholder: no test function whose body, after its docstring, is only a
+`pass`, a bare `return` or a `raise` of a "not reached" error, none that calls `pytest.skip` anywhere in its
+body (a skip inside the test hides it whatever its condition: a test runs, or is marked `skipif` on a
+condition pytest reports), and none marked skipped with no condition. A module skipped whole on a condition
+(`pytest.skip(..., allow_module_level=True)`) is not a test function.
 """
 
 from __future__ import annotations
@@ -34,7 +35,7 @@ def _empty(fn: ast.FunctionDef) -> bool:
         return True
     if isinstance(first, ast.Raise):
         return True
-    return isinstance(first, ast.Expr) and _is_skip_call(first.value)
+    return any(_is_skip_call(node) for node in ast.walk(fn))
 
 
 def _skipped_unconditionally(fn: ast.FunctionDef) -> bool:
@@ -68,7 +69,9 @@ def test_the_check_finds_a_placeholder():
     ):
         (fn,) = ast.parse(body).body
         assert _empty(fn) or _skipped_unconditionally(fn), body
-    (fine,) = ast.parse(
+    (hidden,) = ast.parse(
         "def test_x():\n    if not ok:\n        pytest.skip('no')\n    assert 1\n"
     ).body
+    assert _empty(hidden)  # a skip anywhere in the body
+    (fine,) = ast.parse("@pytest.mark.skipif(slow, reason='r')\ndef test_x():\n    assert 1\n").body
     assert not _empty(fine) and not _skipped_unconditionally(fine)

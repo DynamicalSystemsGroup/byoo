@@ -32,8 +32,7 @@ def _two_soft(kind: str):
         assert isinstance(done, ops.Landed), done
     soft = _soft(s.session(ANA, instance))
     pairs = [(a, b) for a in soft for b in soft if a.id == b.id and a.record != b.record]
-    if not pairs:
-        pytest.skip(f"{kind}'s seed has no two soft findings of one rule")
+    assert pairs, f"{kind}'s seed has no two soft findings of one rule"
     return s, instance, pairs[0]
 
 
@@ -82,3 +81,37 @@ def test_R8_a_landing_of_the_waive_action_that_names_no_finding_waives_nothing()
         for r in ops.findings(s.session(ANA, instance)).findings
     }
     assert not reported[(one.id, one.record)] and not reported[(other.id, other.record)], got
+
+
+# ---- no waiver part beside the route ------------------------------------------------------------------
+
+
+def test_R8_a_bundle_with_a_waiver_part_is_refused_naming_the_part_and_the_route():
+    import dataclasses
+
+    from byoo_surface.layer.bundle import installed_of
+    from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError
+    from entries_kit import crates_bundle
+
+    class OldPart:  # the shape a waiver part had: it read waivers from the process records alone
+        def ledger(self, records):
+            return ()
+
+        def finding(self, finding):
+            return finding
+
+    got = installed_of(dataclasses.replace(crates_bundle(), waivers=OldPart()))
+    assert isinstance(got, SurfaceError) and got.kind == NOT_INSTALLED, got
+    assert "`waivers`" in got.found and "route" in got.required and "\n" not in got.found
+
+
+def test_R8_the_installed_pairing_has_no_waiver_part_and_the_layer_reads_none():
+    import dataclasses
+
+    from byoo_surface.layer.registry import Installed
+    from surface_kit import PACKAGE
+
+    assert "waivers" not in {f.name for f in dataclasses.fields(Installed)}
+    layer = PACKAGE / "src" / "byoo_surface" / "layer"
+    for source in layer.glob("*.py"):
+        assert ".waivers" not in source.read_text(), source.name

@@ -490,15 +490,25 @@ def test_R5_remote_mode_renders_the_service_s_operations_and_sends_each_command(
     assert status == REFUSED and json.loads(out.getvalue())["kind"] == "not-permitted"
 
 
-def test_R5_without_the_mcp_client_remote_mode_is_a_surface_error_and_local_mode_still_works():
-    import importlib.util
-
-    if importlib.util.find_spec("byoo_surface.mcp") is not None:
-        pytest.skip("the MCP adapter is present: the hosted remote test covers this path")
+def test_R5_without_the_mcp_client_remote_mode_is_a_surface_error_and_local_mode_still_works(
+    monkeypatch,
+):
+    """A build without the MCP adapter, made here by hiding the adapter's package from the import system."""
+    monkeypatch.setitem(
+        sys.modules, "byoo_surface.mcp", None
+    )  # `import byoo_surface.mcp` now fails
+    monkeypatch.setitem(sys.modules, "byoo_surface.mcp.sdk", None)
     out = io.StringIO()
     status = cli_main.main(["--service", "https://service.example.test/mcp", "state"], out=out)
     assert status == ERROR and json.loads(out.getvalue())["kind"] == BAD_ARGUMENTS
     assert callable(remote.connect)
+    local, instance = local_started("crates")
+    status, state = run_json(local, instance, "state", actor="ana")
+    assert (
+        status == OK
+        and state["value"]["records"]
+        == ops.state(local.session(Claim(LOCAL, "ana"), instance)).records
+    )
 
 
 def test_R5_remote_mode_against_a_hosted_service_through_the_mcp_client(tmp_path, monkeypatch):

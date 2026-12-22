@@ -93,7 +93,11 @@ def test_R19_the_registry_keeps_each_entry_s_form_apart():
         ),
         ({**ANT_FORM, "places": "cases"}, "`places`"),
         ({**SCAT_FORM, "colour": "blue"}, "`colour`"),
-        ({"key": "markdown-front-matter", "listed": "links"}, "`heading`"),
+        (
+            {"key": "markdown-front-matter", "read": SCAT_FORM.get("read"), "listed": "x"},
+            "`heading`",
+        ),
+        ({"key": "markdown-front-matter"}, "`read`"),
         ({"key": 7}, "`7`"),
     ],
     ids=[
@@ -102,6 +106,7 @@ def test_R19_the_registry_keeps_each_entry_s_form_apart():
         "wrong-kind",
         "unknown-setting",
         "half-pair",
+        "no-reader",
         "not-text",
     ],
 )
@@ -178,16 +183,32 @@ def test_R4_the_named_codecs_import_no_pairing_and_no_entry():
         assert not _imports(source) & {"scat_tools", "ant_entry"}, source
 
 
-def test_R19_the_markdown_codec_round_trips_its_own_writing_without_an_entry_reader():
+def _yaml_pages(files):
+    """A reader of pages any entry could supply: YAML front matter by PyYAML, links from the body's lines."""
+    import yaml
+
+    out = {}
+    for name, blob in files.items():
+        _, front, body = blob.decode().split("---\n", 2)
+        rec = yaml.safe_load(front)
+        if "## To" in body.split("\n"):
+            rec["to"] = [line[4:-2] for line in body.split("\n") if line.startswith("- [[")]
+        out[name] = rec
+    return out
+
+
+def test_R19_the_markdown_codec_is_generic_over_the_entry_s_reader():
     module = forms()
-    form = module.resolve({"key": "markdown-front-matter", "listed": "to", "heading": "## To"})
+    form = module.resolve(
+        {"key": "markdown-front-matter", "read": _yaml_pages, "listed": "to", "heading": "## To"}
+    )
     records = {
         "a/one.md": {"kind": "note", "n": 3, "weird key": [1, {"x": None}], "to": ["two", "three"]},
         "b.md": {"kind": "note", "to": []},
-        "c.md": {"kind": "note"},
+        "c.md": {"kind": "note", "to": ["a]]b"]},  # not a link line: kept in the front matter
     }
     assert form.read(form.write(records)) == records
-    for bad in ({"../up.md": {}}, {"x.txt": {}}, {"d.md": {"to": ["a]]b"]}}):
+    for bad in ({"../up.md": {}}, {"x.txt": {}}, {".h/x.md": {}}):
         with pytest.raises(ValueError):
             form.write(bad)
 
