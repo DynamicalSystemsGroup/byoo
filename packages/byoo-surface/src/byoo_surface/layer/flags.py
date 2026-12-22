@@ -20,12 +20,13 @@ person's attestation is the base's refusal, unchanged.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import TrialCopy
 from byoo_surface.layer import operations as ops
+from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import Refused, answers
 from byoo_surface.layer.registry import Entry, Marks
 from byoo_surface.layer.session import Session
@@ -101,4 +102,51 @@ def signoff(
     return got  # the base's refusal, or the surface's own error, unchanged
 
 
-__all__ = ["Flag", "FlagsRead", "Marks", "Signed", "flags_of", "listed", "marks_of", "signoff"]
+SPECS = (
+    Spec(
+        GENERIC + "flags",
+        "The flags of the state at one version, as the installed pairing marks them: category, the record "
+        "each is about, its before and its after.",
+        (),
+        "the flags",
+        False,
+        ("generic", "flags"),
+    ),
+    Spec(
+        GENERIC + "signoff",
+        "Land a declared action once over a batch of records (`params.records`), through the base's step: "
+        "one landing, its attestation naming the batch.",
+        (
+            Parameter("action", "text", True, "the declared action that signs over the batch"),
+            Parameter(
+                "attachments", "object", False, "the declared action's attachments, as given"
+            ),
+            Parameter(
+                "batch", "list", False, "the records of the batch; every flag when not given"
+            ),
+        ),
+        "the batch and the landing, or the base's refusal",
+        True,
+        ("generic", "signoff"),
+    ),
+)
+"""The generic operations of flags and sign-off by batch, the same for every pairing."""
+
+CALLS: dict[str, Callable[[Session, Mapping[str, Any]], Any]] = {
+    "flags": lambda s, a: listed(s),
+    "signoff": lambda s, a: signoff(s, a["action"], a.get("attachments") or {}, a.get("batch")),
+}
+"""Each operation of `SPECS`, by its generic name, and the layer call it is."""
+
+__all__ = [
+    "CALLS",
+    "SPECS",
+    "Flag",
+    "FlagsRead",
+    "Marks",
+    "Signed",
+    "flags_of",
+    "listed",
+    "marks_of",
+    "signoff",
+]

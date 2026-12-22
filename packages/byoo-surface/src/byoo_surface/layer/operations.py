@@ -470,11 +470,13 @@ GENERIC: dict[str, Callable[..., Any]] = {
     "pairing-version": lambda s, a: pairing_version(s),
     "whoami": lambda s, a: whoami(s),
 }
-"""Each generic operation of the catalogue, and the layer call it is."""
+"""Each of the core's generic operations, and the layer call it is; `wiring.CALLS` joins every module's."""
 
 
 def _spec(session: Session, name: str) -> catalogue.Spec:
-    by_name = {s.name: s for s in catalogue.GENERIC_SPECS}
+    from byoo_surface.layer import wiring
+
+    by_name = {s.name: s for s in wiring.SPECS}
     if name not in by_name:
         offered = catalogue.catalogue(session.entry().installed.pairing)
         by_name = {s.name: s for s in offered}
@@ -491,7 +493,9 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
 def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -> Any:
     kind, declared = spec.source
     if kind == "generic":
-        return GENERIC[declared](session, arguments)
+        from byoo_surface.layer import wiring
+
+        return wiring.CALLS[declared](session, arguments)
     if kind == "reader":
         return read(session, declared)
     named = {p.name for p in spec.parameters if p.kind == catalogue.ATTACHMENT}

@@ -6,5 +6,6 @@ lookup (`registry`). Its modules: `catalogue` (the operations derived from a pai
 `registry` (installed pairings and the lookup), `identity` (the binding of a claim to a role), `session`
 (a bound identity on an instance), `operations` (set, read, trial and land, and the dispatcher), `admission`
 (MX-8's routine for the acts no process declares), `trials` (the trial table), `refusals` (the outcomes and
-their encoder), `store` (the store protocol) and `memory` (the in-memory store).
+their encoder), `store` (the store protocol), `memory` (the in-memory store), and `wiring` (every module's generic
+operations joined, which the catalogue offers and the dispatcher runs).
 """

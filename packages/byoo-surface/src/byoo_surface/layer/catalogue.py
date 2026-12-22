@@ -7,7 +7,8 @@ One list of operation specifications, which every adapter renders and nothing el
   object the step hands to the action's operation) and one parameter per declared attachment, required or
   optional as the declaration says;
 - one read operation per reader the pairing declares (`Pairing.readers`, PC-11), named `read.<reader>`;
-- the generic operations, the same for every pairing, named `surface.<name>`.
+- the generic operations, the same for every pairing, named `surface.<name>`: the core's (`GENERIC_SPECS`)
+  and every other module's, joined in `wiring`.
 
 A declared name becomes an operation name by keeping letters, digits, `_` and `-` and joining the rest with
 `_`; the specification keeps the declared name, which is what the call carries to the base. The schema
@@ -157,7 +158,7 @@ GENERIC_SPECS = (
         ("generic", "whoami"),
     ),
 )
-"""The generic operations, the same for every pairing."""
+"""The core's generic operations, the same for every pairing; `wiring.SPECS` joins every module's."""
 
 
 def operation_name(declared: str) -> str:
@@ -235,11 +236,16 @@ def _reader_spec(name: str) -> Spec:
 
 
 def catalogue(pairing: Pairing) -> tuple[Spec, ...]:
-    """The operations offered for `pairing`: its actions, its readers, then the generic operations."""
+    """The operations offered for `pairing`: its actions, its readers, then every generic operation (the
+    core's and the other modules', joined in `wiring`)."""
+    from byoo_surface.layer import (
+        wiring,  # joined after every module that states operations is loaded
+    )
+
     return (
         *(_action_spec(a) for a in pairing.process.actions),
         *(_reader_spec(r) for r in pairing.readers),
-        *GENERIC_SPECS,
+        *wiring.SPECS,
     )
 
 
