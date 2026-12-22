@@ -22,11 +22,11 @@ The extension, over the crates' roles (`keeper`, a person; `robot`, a machine) a
 - `SetMarks`, the installed pairing's marks part, which says which records are flags, working material, part
   of the deliverable, and interpretations with their grounds; `ClaimMarks` also states each reading's claim.
 
-`Marked` is the installed-pairing form with the marks part beside it, since the layer core's form does not
-carry one yet; the layer reads it where it is. `SetStore` is the in-memory store with the two capabilities the
-layer asks of a store for this work and the core's in-memory store does not yet offer: the state at each
-version of the history (design 3.1, item 4; 7.6) and one conditional write of a whole set (design 7.3). Both
-are recorded as a candidate need in `docs/surface/needs.md`.
+`Marked` is the installed-pairing form with the marks part beside it, since the layer core's form does
+not carry one yet (need SN-18); the layer reads it where it is. `SetStore` is the in-memory store with the
+two capabilities the layer asks of a store for this work and the core's in-memory store does not yet offer:
+the state at each version of the history (design 3.1, item 4; 7.6) and one conditional write of a whole set
+(design 7.3). Both are need SN-17 in `docs/surface/needs.md`.
 """
 
 from __future__ import annotations
