@@ -1764,6 +1764,11 @@ def test_D7_the_docs_state_the_log_detail_setting_as_the_code_has_it():
         text = _flat(path.read_text())
         for said in LOG_DETAIL_SAID:
             assert said in text, (path, said)
+        assert "A hosted service leaves it unset." in text, path
+    (configure,) = [
+        line for line in steps_of(READINESS.read_text()) if "Set the configuration" in line
+    ]
+    assert f"`{config.LOG_DETAIL_VARIABLE}` stays unset (`fixed`)." in configure
 
 
 def test_D7_probe_an_ipv4_mapped_bind_address_stops_the_program_naming_the_host(tmp_path):
