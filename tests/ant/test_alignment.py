@@ -201,7 +201,7 @@ def _resolve(token: str, term: str, r: dict) -> str | None:
         if name not in ("name", "version") or not getattr(entry, name.upper()):
             return f"no {name}"
     elif kind == "difference":
-        if name not in {f"AD-{n}" for n in range(1, 7)}:
+        if name not in {f"AD-{n}" for n in range(1, 9)}:  # AD-7, AD-8: WP6b-1 A11
             return f"no difference {name}"
     else:
         return f"unknown kind of id {kind}"

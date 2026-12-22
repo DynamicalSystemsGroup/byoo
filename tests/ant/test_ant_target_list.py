@@ -113,12 +113,17 @@ def graphs():
     return out
 
 
+def existence(findings):
+    """The findings of every rule but the reference-type rules (ANT-REF-*, which judge the targets)."""
+    return Counter(f for f in findings if not f.rule.startswith("ANT-REF-"))
+
+
 @pytest.mark.parametrize("name", sorted(graphs()))
-def test_findings_are_those_of_the_single_target_entry(name, monkeypatch):
+def test_findings_but_the_type_rules_are_those_of_the_single_target_entry(name, monkeypatch):
     g = graphs()[name]
-    now = Counter(entry.findings(g))
+    now = existence(entry.findings(g))
     monkeypatch.setattr(entry, "DOMAIN", single_target_domain())
-    before = Counter(entry.findings(g))
+    before = existence(entry.findings(g))
     assert now == before
 
 
@@ -126,35 +131,23 @@ def test_the_seeds_find_the_dangling_references_as_before():
     found = {
         (f.rule, f.record.rsplit("/", 1)[-1], f.place)
         for f in entry.findings(graphs()["seeded"])
-        if f.place in SINGLE
+        if f.place in SINGLE and f.rule.startswith("ANT-XREF-")
     }
     assert any(r == "c4" and p == "characterizes" for _, r, p in found)
     assert any(r == "tr" and p == "hasMoment" for _, r, p in found)
     assert not any(r in ("c1", "c2", "c3") for _, r, _ in found)
 
 
-# Round 2 (DC-4, wrong-type references): ANT's references judged by the base's checker of `reference-resolves`,
-# which compares types. The entry's own cross-reference rules stay existence only (ant-rdf's check), so these
-# tests state the same fields under `reference-resolves` and run them over the entry's data.
+# DC-4, wrong-type references: the entry's reference-type rules (ANT-REF-*), run by the base's checker of
+# `reference-resolves`, which compares types; the cross-reference rules (ANT-XREF-*) stay existence only.
 
 
 def typed_registry():
-    from byoo.domain import Registry, load_registry
+    from byoo.domain import Registry
 
-    rules = {
-        rid: {
-            "kind": "reference-resolves",
-            "tier": r.tier,
-            "sense": r.sense,
-            "types": list(r.types),
-            "fields": list(r.fields),
-        }
-        for rid, r in entry.REGISTRY.rules.items()
-        if rid.startswith("ANT-XREF-")
-    }
-    reg = load_registry({"rules": rules}, entry.DOMAIN, entry.TIERS)
-    assert isinstance(reg, Registry) and len(reg.rules) == 5
-    return reg
+    rules = {rid: r for rid, r in entry.REGISTRY.rules.items() if rid.startswith("ANT-REF-")}
+    assert len(rules) == 5 and {r.kind for r in rules.values()} == {"reference-resolves"}
+    return Registry(rules, entry.REGISTRY.exceptions)
 
 
 def typed(graph):
@@ -177,7 +170,7 @@ def test_with_the_single_names_each_moment_would_be_of_the_wrong_type(name, monk
     monkeypatch.setattr(entry, "DOMAIN", single_target_domain())
     found = typed(entry.case_graph(name))
     assert found, name
-    assert {(rule, place) for rule, _, place, _ in found} == {("ANT-XREF-TRANSLATION", "hasMoment")}
+    assert {(rule, place) for rule, _, place, _ in found} == {("ANT-REF-TRANSLATION", "hasMoment")}
 
 
 def test_the_seeds_find_the_wrong_types_and_the_dangling_values():
@@ -220,3 +213,25 @@ def test_a_record_written_with_its_process_side_type_name_is_judged_by_its_mappe
     }
     found = {r for _, r, p, _ in typed(cases.graph_of(records)) if p == "characterizes"}
     assert found == {"bad"}
+
+
+def test_the_entry_finds_a_wrong_type_on_synthetic_data_as_a_hard_tier_1_finding():
+    """A synthetic case in the manner of hotel-keys (its graph and a few seeded records): the entry's own findings
+    hold the wrong types, from the ANT-REF rules, as tier-1 hard findings worded by the base; a dangling value is
+    found by both the ANT-XREF and the ANT-REF rule (AD-8 of the alignment)."""
+    s = "https://w3id.org/ant/cases/seed/"
+    found = {
+        (f.rule, f.record.rsplit("/", 1)[-1], f.place): (f.tier, f.sense, f.message)
+        for f in entry.findings(graphs()["seeded"])
+        if f.place in SINGLE
+    }
+    assert found.get(("ANT-REF-CHARACTERIZATION", "c3", "characterizes")) == (
+        "tier-1",
+        "hard",
+        f"`{s}net` does not reach a `actant` or `translation` record",
+    )
+    assert ("ANT-XREF-CHARACTERIZATION", "c3", "characterizes") not in found
+    assert ("ANT-REF-CHARACTERIZATION", "c4", "characterizes") in found
+    assert ("ANT-XREF-CHARACTERIZATION", "c4", "characterizes") in found
+    assert ("ANT-REF-TRANSLATION", "tr", "hasMoment") in found
+    assert not any(r in ("c1", "c2") for _, r, _ in found)

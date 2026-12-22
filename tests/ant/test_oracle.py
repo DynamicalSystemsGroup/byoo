@@ -16,6 +16,10 @@ Every difference must be one of the allowed differences, each named by a row of 
   that its record's type does not declare (ant-rdf reports it).
 - AD-5: a dangling value of a waiver property (ant-rdf reports it; the waiver is not a domain record here).
 - AD-6: a reference to a subject that is no record (ant-rdf counts it as resolved; the entry reports it).
+- AD-7: a reference reaching a record of a type the field's target does not list (DC-4): the entry's reference-type
+  rule (ANT-REF-*) reports it; ant-rdf checks existence only.
+- AD-8: a reference reaching no record is reported by both the ANT-XREF and the ANT-REF rule of its field, where
+  ant-rdf reports it once: one ant-rdf dangling finding is XREF + REF; a wrong type is REF only.
 
 Seeds show each rule fire with the oracle still equal, and each allowed difference occur. Mutants of the entry
 (a shape removed, a shape stating another rule, a cross-reference rule removed, the tiers swapped) must each
@@ -64,7 +68,16 @@ def _local(iri) -> str:
 SHAPE_RULE = {
     s: str(r) for s, r in entry.SHAPES.subject_objects(CONFORM.rule) if isinstance(s, URIRef)
 }
-XREF_RULE = {f: rid for rid in entry.RUN_RULES for f in entry.REGISTRY.rules[rid].fields}
+XREF_RULE = {
+    f: rid
+    for rid in entry.RUN_RULES
+    if entry.REGISTRY.rules[rid].kind == "completeness-reference-resolution"
+    for f in entry.REGISTRY.rules[rid].fields
+}
+# WP6b-1 A11 (DC-4): the reference-type rules (ANT-REF-*), which ant-rdf has no counterpart of
+REF_RULES = frozenset(
+    rid for rid in entry.RUN_RULES if entry.REGISTRY.rules[rid].kind == "reference-resolves"
+)
 NOT_CARRIED_SHAPES = {
     ANT[row["term"].removeprefix("ant:")]
     for row in _alignment()
@@ -121,7 +134,15 @@ def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparis
     for key, n in (mine - ant).items():
         rule, record, _, place = key
         why: Counter = Counter()
-        if rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
+        if rule in REF_RULES and place in entry.FIELD_PREDICATES:
+            targets = entry.DOMAIN.record_type(records[record].type).field(place).target_types
+            for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
+                if isinstance(v, URIRef) and str(v) in records:
+                    if records[str(v)].type not in targets:
+                        why["AD-7"] += 1  # a record of a type the field's target does not list
+                else:
+                    why["AD-8"] += 1  # no record: the ANT-XREF rule finds it too
+        elif rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
                 if not isinstance(v, URIRef):
                     why["AD-3"] += 1
@@ -170,7 +191,7 @@ def test_tiers_are_mapped_as_the_alignment_says():
 
 def test_every_allowed_difference_has_its_row_in_the_alignment():
     rows = {row["term"]: row for row in _alignment() if row["kind"] == "difference"}
-    assert set(rows) == {f"AD-{n}" for n in range(1, 7)}
+    assert set(rows) == {f"AD-{n}" for n in range(1, 9)}
     for row in rows.values():
         assert row["status"] in ("mapped", "not carried") and row["how_or_why"].strip()
 
@@ -223,6 +244,21 @@ SEEDS = {
     + " .",
     "ANT-XREF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}missing> .",
     "ANT-XREF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}missing> .",
+    # WP6b-1 A11: the reference-type rules, each broken by a value reaching a record of the wrong type
+    "ANT-REF-ACTANT": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}act> .",
+    "ANT-REF-TRANSLATION": "<{s}x> a ant:Enrolment ; ant:authoredUnder <{s}net> .",
+    "ANT-REF-CHARACTERIZATION": "<{s}x> a ant:Characterization ; ant:perPractice <{s}net> ; "
+    + FULL_CHAR
+    + " .",
+    "ANT-REF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}act> .",
+    "ANT-REF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}act> .",
+}
+# WP6b-1 A11: the allowed differences each seed makes occur: a dangling seed of an ANT-XREF rule is found by the
+# ANT-REF rule of its field too (AD-8); a seed of an ANT-REF rule is a wrong type (AD-7). Every other seed: none.
+SEED_DIFFERENCES = {
+    **{rid: {"AD-8"} for rid in SEEDS if rid.startswith("ANT-XREF-")},
+    **{rid: {"AD-7"} for rid in SEEDS if rid.startswith("ANT-REF-")},
 }
 
 DIFFERENCE_SEEDS = {
@@ -236,7 +272,13 @@ DIFFERENCE_SEEDS = {
     "AD-5": "<{s}u> ant:waivedBy <{s}nobody> .",
     "AD-6": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
     'ant:participatesIn <{s}untyped> . <{s}untyped> rdfs:label "no type" .',
+    "AD-7": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}act> .",
+    "AD-8": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
+    "ant:participatesIn <{s}missing> .",
 }
+# WP6b-1 A11: a value that reaches no record is also found by the ANT-REF rule of its field (AD-8)
+DIFFERENCE_ALSO = {"AD-2": {"AD-8"}, "AD-3": {"AD-8"}, "AD-6": {"AD-8"}}
 
 
 def seeded(case: str, turtle: str) -> tuple[Graph, str]:
@@ -259,7 +301,7 @@ def test_each_rule_fires_on_its_seed_and_the_oracle_stays_equal(case, rule):
     g, x = seeded(case, SEEDS[rule])
     assert any(f.rule == rule and f.record == x for f in entry.findings(g)), rule
     c = compare(g)
-    assert c.unexplained == [] and not c.explained, c
+    assert c.unexplained == [] and set(c.explained) == SEED_DIFFERENCES.get(rule, set()), c
 
 
 def test_every_rule_has_a_seed():
@@ -271,7 +313,7 @@ def test_each_allowed_difference_occurs_on_its_seed_and_is_named(label):
     g, _ = seeded("hotel-keys", DIFFERENCE_SEEDS[label])
     c = compare(g)
     assert c.unexplained == [], c
-    assert set(c.explained) == {label}, c
+    assert set(c.explained) == {label} | DIFFERENCE_ALSO.get(label, set()), c
 
 
 def test_a_doubly_typed_subject_is_no_record_and_its_references_are_the_fourth_difference():
@@ -328,7 +370,13 @@ def test_a_mutant_without_a_carried_shape_is_seen(shape):
 def test_a_mutant_without_a_cross_reference_rule_is_seen(rule):
     g, _ = seeded("hotel-keys", SEEDS[rule])
     rules = {k: v for k, v in entry.REGISTRY.rules.items() if k != rule}
-    assert compare(g, registry=Registry(rules, entry.REGISTRY.exceptions)).unexplained
+    c = compare(g, registry=Registry(rules, entry.REGISTRY.exceptions))
+    if rule in REF_RULES:
+        # WP6b-1 A11: ant-rdf has no counterpart of a reference-type rule, so without it the oracle stays equal;
+        # what is seen is that the wrong type its seed makes is no longer found (AD-7 is gone)
+        assert c.unexplained == [] and "AD-7" not in c.explained, c
+    else:
+        assert c.unexplained
 
 
 def test_a_mutant_with_the_tiers_swapped_is_seen():

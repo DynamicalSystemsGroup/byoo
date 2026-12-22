@@ -319,3 +319,104 @@ def test_a_long_list_loads_in_linear_time():
 def test_a_duplicate_far_down_a_long_list_is_refused():
     why = built(lambda g, f: chain(g, f, [*(f"t{i}" for i in range(50_000)), "t7"]))
     assert "`place`" in why and "`t7`" in why and "more than once" in why
+
+
+# Round 3: every refusal of the loader is bounded (a long name is shown by its head and its length), and type
+# names are compared as written (case-sensitive).
+
+BIG = "x" * 10_000_000
+PREFIX = "field `place`, key `targetType`: "
+
+
+def bounded(why: str, prefix: str = PREFIX) -> None:
+    assert len(why) < 1000, len(why)
+    assert why.startswith(prefix), why[:80]
+    assert " characters)`" in why
+
+
+def test_a_long_language_tagged_member_is_refused_in_bounded_words():
+    why = built(lambda g, f: chain_terms(g, f, [Literal(BIG, lang="en")]))
+    bounded(why)
+    assert "not a type name" in why
+
+
+def test_a_long_duplicate_is_refused_in_bounded_words():
+    why = built(lambda g, f: chain(g, f, [BIG, BIG]))
+    bounded(why)
+    assert "more than once" in why
+
+
+def test_a_long_token_typed_member_is_refused_in_bounded_words():
+    from rdflib.namespace import XSD
+
+    why = built(lambda g, f: chain_terms(g, f, [Literal(BIG, datatype=XSD.token)]))
+    bounded(why)
+    assert "not a type name" in why
+
+
+def test_a_long_list_node_iri_is_refused_in_bounded_words():
+    from rdflib import URIRef
+
+    node = URIRef("https://example.org/" + BIG)
+
+    def build(g, f):
+        g.add((f, LIB.targetType, node))
+        g.add((node, RDF.rest, RDF.nil))
+
+    why = built(build)
+    bounded(why)
+    assert "no rdf:first" in why
+
+
+def test_a_long_field_key_is_shown_in_bounded_words():
+    g = Graph().parse(data=HEAD, format="turtle")
+    f = LIB["f-long"]
+    g.add((LIB.Book, LIB.optionalField, f))
+    g.add((f, RDF.type, LIB.Field))
+    g.add((f, LIB.key, Literal(BIG)))
+    g.add((f, LIB.targetType, RDF.nil))
+    with pytest.raises(ValueError) as e:
+        load_domain(g, LIB)
+    why = str(e.value)
+    assert len(why) < 1000 and why.startswith("field `x") and ", key `targetType`: " in why
+    assert "10000000 characters" in why and "names no type" in why
+
+
+def test_a_long_cycle_node_and_two_long_values_are_refused_in_bounded_words():
+    from rdflib import URIRef
+
+    node = URIRef("https://example.org/" + BIG)
+
+    def cycle(g, f):
+        g.add((f, LIB.targetType, node))
+        g.add((node, RDF.first, Literal("shelf")))
+        g.add((node, RDF.rest, node))
+
+    why = built(cycle)
+    bounded(why)
+    assert "cycle" in why
+    two = built(lambda g, f: [g.add((f, LIB.targetType, Literal(BIG + c))) for c in "ab"])
+    assert len(two) < 1000 and two.startswith(PREFIX) and "no order" in two
+
+
+def chain_terms(g, field, terms):
+    """A list of the given RDF terms as the target of `field`."""
+    nodes = [BNode() for _ in terms]
+    for i, (n, t) in enumerate(zip(nodes, terms, strict=True)):
+        g.add((n, RDF.first, t))
+        g.add((n, RDF.rest, nodes[i + 1] if i + 1 < len(nodes) else RDF.nil))
+    g.add((field, LIB.targetType, nodes[0]))
+
+
+def test_type_names_are_case_sensitive():
+    ttl = HEAD + (
+        'lib:B1 a owl:Class ; rdfs:label "b" ; lib:key "b" .\n'
+        'lib:B2 a owl:Class ; rdfs:label "B" ; lib:key "B" .\n'
+        'lib:f-place a lib:Field ; lib:key "place" ; lib:targetType ( "b" "B" ) .\n'
+    )
+    f = (
+        load_domain(Graph().parse(data=ttl, format="turtle"), LIB)
+        .record_type("book")
+        .field("place")
+    )
+    assert f.target_types == ("b", "B")

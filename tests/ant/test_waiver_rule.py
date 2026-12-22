@@ -155,11 +155,18 @@ def keyed(findings) -> collections.Counter:
 
 
 XREF = {rid for rid in domain.REGISTRY.rules if rid not in domain.SHAPE_RULES}
+"""The rules no shape states: the five cross-reference rules and, since WP6b-1 A11, the five reference-type rules."""
 
 
 def test_ant_has_cross_reference_rules_no_shape_states():
-    kinds = {domain.REGISTRY.rules[r].kind for r in XREF}
-    assert len(XREF) == 5 and kinds == {"completeness-reference-resolution"}, (XREF, kinds)
+    kinds = {r: domain.REGISTRY.rules[r].kind for r in XREF}
+    assert len(XREF) == 10, XREF
+    assert {r for r, k in kinds.items() if k == "completeness-reference-resolution"} == {
+        r for r in XREF if r.startswith("ANT-XREF-")
+    } and len([r for r in XREF if r.startswith("ANT-XREF-")]) == 5, kinds
+    assert {r for r, k in kinds.items() if k == "reference-resolves"} == {
+        r for r in XREF if r.startswith("ANT-REF-")
+    } and len([r for r in XREF if r.startswith("ANT-REF-")]) == 5, kinds
 
 
 @pytest.mark.parametrize("case", sorted(domain.CASES))

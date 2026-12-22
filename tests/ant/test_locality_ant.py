@@ -3,7 +3,7 @@
 Requirement R-12 holds three parts, each tested here under its own id:
 
 - **R-12.1 (DC-15) every rule states its locality**, explicitly in `rules.ini`, and each global one its reason. ANT
-  declares 11 record rules and 7 rules of a neighbourhood of one hop (two shape rules and the five cross-reference rules), and no global rule. A shape rule is a
+  declares 11 record rules and 12 rules of a neighbourhood of one hop (two shape rules, the five cross-reference rules and the five reference-type rules of WP6b-1 A11), and no global rule. A shape rule is a
   record rule exactly when its shape reads only the record's own statements, and a neighbourhood rule when it
   reads a statement another record makes (an inverse path); a cross-reference rule reads whether what a value
   names is a record, one hop away.
@@ -13,8 +13,8 @@ Requirement R-12 holds three parts, each tested here under its own id:
   sets with multiplicity, in both directions of the change.
   - *worked cases*: in each case, each record is taken as the record just written (the state before is the case
     without its statements), and each file as the file just read (the state before is the case without it);
-  - *seeded breaks*: one seed for each of the 18 rules, on hotel-keys, each first shown found by the whole run;
-  - *neighbour seeds* (ACE 10:01 of WP5f): for each of the 7 neighbourhood rules, a break of the rule on a record
+  - *seeded breaks*: one seed for each of the 23 rules, on hotel-keys, each first shown found by the whole run;
+  - *neighbour seeds* (ACE 10:01 of WP5f): for each of the 12 neighbourhood rules, a break of the rule on a record
     A made by an edit to a neighbour B only. A is untouched and stands exactly the declared hops from what the
     edit touched; the region of the declared reach finds it; the same seed judged with the rule's reach lowered
     by one hop differs from the whole run, the difference being that rule's alone (so the reach is not
@@ -168,12 +168,12 @@ def copy_of(graph: Graph) -> Graph:
 
 
 def test_r12_1_every_rule_of_ants_domain_states_its_locality_in_rules_ini():
-    assert len(REGISTRY.rules) == 18
+    assert len(REGISTRY.rules) == 23  # 18, and the five ANT-REF rules of WP6b-1 A11
     undeclared = [rid for rid, r in REGISTRY.rules.items() if not r.locality_declared]
     assert not undeclared, f"rules with no locality in rules.ini (read as global): {undeclared}"
     text = domain.RULES.read_text(encoding="utf-8")
     sections = re.split(r"^\[", text, flags=re.MULTILINE)[1:]
-    assert len(sections) == 18
+    assert len(sections) == 23
     for section in sections:
         assert re.search(r"^locality = ", section, flags=re.MULTILINE), section.split("]")[0]
 
@@ -184,9 +184,12 @@ def test_r12_1_each_global_rule_states_its_reason():
     assert globals_ == {}, "ANT declares no global rule; a new one needs its reason and a seed"
 
 
-def test_r12_1_the_localities_are_11_record_rules_and_7_of_one_hop():
+def test_r12_1_the_localities_are_11_record_rules_and_12_of_one_hop():
     counts = collections.Counter((r.locality, r.reach) for r in REGISTRY.rules.values())
-    assert counts == {("record", None): 11, ("neighbourhood", 1): 7}
+    assert counts == {
+        ("record", None): 11,
+        ("neighbourhood", 1): 12,
+    }  # 7, and the five ANT-REF rules
     assert {rid for rid, r in REGISTRY.rules.items() if r.locality == "neighbourhood"} == {
         "ANT-TRANSLATION-ANCHORED",
         "ANT-PROGRAM-CARRIED",
@@ -235,7 +238,13 @@ def test_r12_1_a_shape_rule_is_local_to_the_record_exactly_when_its_shape_reads_
 @pytest.mark.parametrize("rule_id", sorted(domain.RUN_RULES))
 def test_r12_1_a_cross_reference_rule_looks_one_hop_to_what_its_values_name(rule_id):
     rule = REGISTRY.rules[rule_id]
-    assert rule.kind == "completeness-reference-resolution"
+    # WP6b-1 A11: the cross-reference rules (existence) and the reference-type rules (DC-4) over the same fields
+    expected = (
+        "reference-resolves"
+        if rule_id.startswith("ANT-REF-")
+        else "completeness-reference-resolution"
+    )
+    assert rule_id.startswith(("ANT-XREF-", "ANT-REF-")) and rule.kind == expected
     assert (rule.locality, rule.reach) == ("neighbourhood", 1)
 
 
@@ -404,6 +413,18 @@ def _prep_black_box(g):
 
 def _no_prep(g):
     pass
+
+
+def retype(g: Graph, s, key: str) -> None:
+    """The record `s` given another carried type (its statements kept): what reaches it now reaches a `key`."""
+    g.remove((s, RDF.type, None))
+    g.add((s, RDF.type, domain.CLASS_OF[key]))
+
+
+def _prep_black_box_of_network(g):
+    add_record(g, SEED.network, "network", label=Literal("a"), description=Literal("b"))
+    add_record(g, SEED.blackBox, "black-box", label=Literal("c"))
+    g.add((SEED.blackBox, P("isPunctualizationOf"), SEED.network))
 
 
 def _edit_anchor_removed(g):
@@ -596,6 +617,80 @@ SEEDS = [
         _no_prep,
         lambda g: remove_record(g, g.value(program_that_opposes(g), P("opposes"))),
     ),
+    # WP6b-1 A11 (DC-4): the reference-type rules, each broken by a value reaching a record of the wrong type;
+    # the neighbour seed gives the record reached another type, leaving the referring record untouched
+    (
+        "ANT-REF-ACTANT",
+        "wrong-type",
+        "direct",
+        _no_prep,
+        lambda g: g.add((actant(g), P("participatesIn"), records_of(g, "actant")[1])),
+    ),
+    (
+        "ANT-REF-ACTANT",
+        "spoken-for-retyped",
+        "neighbour",
+        _prep_spoken_for,
+        lambda g: retype(g, SEED.spokenFor, "network"),
+    ),
+    (
+        "ANT-REF-TRANSLATION",
+        "wrong-type",
+        "direct",
+        _no_prep,
+        lambda g: g.add((translation(g), P("hasMoment"), actant(g))),
+    ),
+    (
+        "ANT-REF-TRANSLATION",
+        "moment-retyped",
+        "neighbour",
+        _prep_extra_moment,
+        lambda g: retype(g, SEED.moment, "actant"),
+    ),
+    (
+        "ANT-REF-CHARACTERIZATION",
+        "wrong-type",
+        "direct",
+        _no_prep,
+        lambda g: g.add((characterization(g), P("withinNetwork"), actant(g))),
+    ),
+    (
+        "ANT-REF-CHARACTERIZATION",
+        "practice-retyped",
+        "neighbour",
+        _prep_own_practice,
+        lambda g: retype(g, SEED.practice, "network"),
+    ),
+    (
+        "ANT-REF-BLACKBOX",
+        "wrong-type",
+        "direct",
+        _no_prep,
+        lambda g: add_record(
+            g, SEED.blackBox, "black-box", label=Literal("a"), isPunctualizationOf=actant(g)
+        ),
+    ),
+    (
+        "ANT-REF-BLACKBOX",
+        "network-retyped",
+        "neighbour",
+        _prep_black_box_of_network,
+        lambda g: retype(g, SEED.network, "actant"),
+    ),
+    (
+        "ANT-REF-PROGRAM",
+        "wrong-type",
+        "direct",
+        _no_prep,
+        lambda g: g.add((program_that_opposes(g), P("opposes"), actant(g))),
+    ),
+    (
+        "ANT-REF-PROGRAM",
+        "opposed-retyped",
+        "neighbour",
+        _no_prep,
+        lambda g: retype(g, g.value(program_that_opposes(g), P("opposes")), "actant"),
+    ),
 ]
 SEED_PARAMS = [pytest.param(i, id=f"{s[0]}-{s[1]}") for i, s in enumerate(SEEDS)]
 
@@ -612,7 +707,10 @@ def seed_states(i: int) -> tuple[Graph, Graph]:
 def judge_seed(i: int) -> dict:
     """In a worker: the whole runs, the break and where it stands, and the region runs (declared and lowered)."""
     rule, _, kind, _, _ = SEEDS[i]
-    reach = reach_of(REGISTRY.rules[rule])
+    declared = REGISTRY.rules.get(
+        rule
+    )  # a seed of an undeclared rule finds nothing (its tests fail, never error)
+    reach = reach_of(declared) if declared is not None else None
     before, after = seed_states(i)
     f_before, f_after = whole(before), whole(after)
     new = collections.Counter(f_after) - collections.Counter(f_before)
@@ -673,7 +771,7 @@ def test_r12_2_a_seeded_break_is_found_and_the_region_equals_the_whole(i, seed_r
 @pytest.mark.parametrize("i", [p for p in SEED_PARAMS if SEEDS[p.values[0]][2] == "neighbour"])
 def test_r12_2_a_neighbour_seed_breaks_an_untouched_record_at_the_declared_reach(i, seed_results):
     rule = SEEDS[i][0]
-    reach = reach_of(REGISTRY.rules[rule])
+    reach = reach_of(REGISTRY.rules[rule]) if rule in REGISTRY.rules else 1
     got = seed_results[i]
     assert reach in got["untouched_at"], (
         f"{rule}: no introduced finding stands {reach} hop(s) from what the edit touched without "
@@ -749,7 +847,8 @@ def test_n15_the_base_region_route_alone_lacks_the_cross_reference_findings_on_t
     f_before, f_after = whole(before), whole(after)
     region = checked_region(REGISTRY, before, after)
     alone = judge_region(REGISTRY, SHAPES, after, region, f_before, tiers=TIERS)
-    assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1}
+    # WP6b-1 A11: the removed neighbour leaves a dangling value, found by the existence and the type rule
+    assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1, "ANT-REF-ACTANT": 1}
     _, base = by_region(REGISTRY, before, after, f_before, region=region)
     assert not difference(base, f_after)
 

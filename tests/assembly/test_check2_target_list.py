@@ -11,8 +11,10 @@ applied to a domain reference's targets: they are domain names as written.
 
 from __future__ import annotations
 
+import time
 from dataclasses import replace
 
+import pytest
 from rdflib import Graph, Namespace
 
 from byoo.assembly.domain import (
@@ -134,3 +136,55 @@ def test_reading_the_declaration_twice_gives_the_same_targets():
     g = Graph().parse(data=TTL, format="turtle")
     ns = Namespace("https://example.org/shelf#")
     assert declaration_from(load_domain(g, ns)) == declaration_from(load_domain(g, ns))
+
+
+# Round 3: a target that is neither a name nor an ordered list is refused, never crashes check 2 and never
+# passes it silently; the duplicate check is linear.
+
+
+def judged(d) -> tuple:
+    """Check 2's reasons, exactly one expected; a crash or a silent pass fails the assertion, never errors."""
+    try:
+        out = check_domain(d)
+    except Exception as e:  # noqa: BLE001 (the crash is what is being tested against)
+        out = (f"check 2 crashed: {e!r}",)
+    assert len(out) == 1, out
+    assert isinstance(out[0], Rejection), out
+    return out
+
+
+@pytest.mark.parametrize(
+    "target",
+    [5, 5.0, {"T1", "T2"}, frozenset({"T2"}), {"a": 1}, b"T2", None],
+    ids=["int", "float", "set", "frozenset", "dict", "bytes", "none"],
+)
+def test_a_target_that_is_no_name_and_no_ordered_list_is_refused(target):
+    (r,) = judged(decl(target))
+    assert r.id == "RR-33" and r.where == WHERE + "type T1, reference r"
+    assert "`r`" in r.found and "not a type name" in r.found
+
+
+def test_a_nested_list_member_is_refused_as_not_a_type_name():
+    (r,) = judged(decl(("T2", ["T3"])))
+    assert r.id == "RR-33" and "not a type name" in r.found and "`['T3']`" in r.found
+
+
+def test_a_bytes_member_is_refused_as_not_a_type_name():
+    (r,) = judged(decl(("T2", b"T3")))
+    assert r.id == "RR-33" and "not a type name" in r.found
+
+
+def test_a_long_target_list_is_judged_in_linear_time():
+    names = tuple(f"T{i}" for i in range(100_000))
+    types = (
+        TypeDecl(
+            "T1",
+            "by key",
+            fields=(FieldDecl("r", "reference", target=names, role="to", cardinality="any"),),
+        ),
+    ) + tuple(TypeDecl(n, "by key") for n in names if n != "T1")
+    start = time.perf_counter()
+    out = check_domain(DomainDeclaration(types=types))
+    took = time.perf_counter() - start
+    assert out == ()
+    assert took < 10, f"{took:.1f} s for 100000 members"
