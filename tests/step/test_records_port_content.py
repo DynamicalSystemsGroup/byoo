@@ -746,13 +746,18 @@ def test_a_refusal_the_port_raises_is_returned_by_the_step():
     assert got == raised.refusal
 
 
-@pytest.mark.parametrize(
-    "error", [RuntimeError("boom"), StoreError("altered"), Refused("x", "record", "y")]
-)
+@pytest.mark.parametrize("error", [RuntimeError("boom"), StoreError("altered")])
 def test_a_port_failure_that_is_no_refusal_is_raised(error):
     step, _ = make(port=_RefusingPort(error))
     with pytest.raises(type(error)):
         step.land(put({"b3": book("Three")}))
+
+
+def test_a_store_refusal_without_a_kind_is_returned_as_the_declaration_unmet():
+    """Round 11 (D1): every store refusal is a refusal, never raised; it used to be raised."""
+    step, _ = make(port=_RefusingPort(Refused("x", "record", "y")))
+    got = step.land(put({"b3": book("Three")}))
+    assert got == Refusal(RefusalKind.DECLARATION_UNMET, "x", "record", "y")
 
 
 # ---- the review's third round: depth, hostile values, set and bytes forms, the waiver's parameters ----
@@ -1370,7 +1375,8 @@ class _TwinT(tuple):
 
 def subclass_wording(field: str, base: str, kind: str) -> str:
     return (
-        f"{field}: a {base} subclass (kind {kind}): pass the plain value and encode a term's "
+        f"{field}: {'an' if base[0] in 'aeiou' else 'a'} {base} subclass (kind {kind}): pass the plain "
+        "value and encode a term's "
         "language and datatype explicitly"
     )
 
@@ -1673,20 +1679,6 @@ def _hostile_value(rng: random.Random, depth: int = 0) -> Any:
     return items
 
 
-def _plain(value: Any) -> bool:
-    """A value the copy gives back as it is: builtins only, self-equal (no NaN)."""
-    t = type(value)
-    if value is None or t in (bool, int, str, bytes):
-        return True
-    if t is float:
-        return value == value  # noqa: PLR0124
-    if t in (list, tuple, set, frozenset):
-        return all(_plain(v) for v in value)
-    if t is dict:
-        return all(_plain(k) and _plain(v) for k, v in value.items())
-    return False
-
-
 SEEDS = range(200)
 FIXED = [  # the deterministic cases the integer mutants must fail on, whatever the seed count
     1 << 14284,
@@ -1720,9 +1712,33 @@ def _sweep_one(tmp_path, value, limit):
             elif route == "attachment":
                 kept = stored.process_records[-1].content
                 again = contents_of(fresh(tmp_path / route / "r"))["note"]
-                if _plain(kept):
-                    assert again == kept
+                assert _same(again, kept), (again, kept)
                 assert _only_builtins(again)
+
+
+def _same(a: Any, b: Any) -> bool:
+    """Structural equality, type-exact, that reads a NaN as equal to a NaN and keeps the sign of a zero (the
+    store gives both back as they were): through lists, tuples, dicts, sets and frozensets."""
+    t = type(a)
+    if t is not type(b):
+        return False
+    if t is float:
+        if math.isnan(a) or math.isnan(b):
+            return math.isnan(a) and math.isnan(b)
+        return a == b and math.copysign(1.0, a) == math.copysign(1.0, b)
+    if t in (list, tuple):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b, strict=True))
+    if t is dict:
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if t in (set, frozenset):
+        rest = list(b)
+        for x in a:
+            match = next((i for i, y in enumerate(rest) if _same(x, y)), None)
+            if match is None:
+                return False
+            rest.pop(match)
+        return not rest
+    return a == b
 
 
 def _only_builtins(value: Any) -> bool:
@@ -1742,18 +1758,40 @@ def test_the_fixed_integer_cases_under_every_digit_limit(tmp_path, limit, index)
     _sweep_one(tmp_path, FIXED[index], limit)
 
 
-def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path):
-    started = time.monotonic()
-    full = os.environ.get("BYOO_FULL") == "1"
-    for seed in SEEDS:
+FAST_SEEDS = 40  # always run; the rest run under scripts/check.sh --full
+
+
+def _sweep(tmp_path, seeds):
+    for seed in seeds:
         rng = random.Random(seed)
         value = _hostile_value(rng)
         limit = LIMITS[seed % len(LIMITS)]
         _sweep_one(tmp_path / str(seed), value, limit)
-        if not full and time.monotonic() - started > 20:
-            pytest.skip(
-                f"over 20 s at seed {seed}: run the rest with scripts/check.sh --full (BYOO_FULL=1)"
-            )
+
+
+def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path):
+    _sweep(tmp_path, SEEDS[:FAST_SEEDS])
+
+
+def test_sweep_seed_127_a_bare_nan_lands_and_reads_back_alike(tmp_path):
+    """The gate's one failure under --full: seed 127's value is a bare NaN, which lands and reads back as a NaN;
+    the sweep compared it with `==` (nan != nan). Pinned here so the fast tier runs it."""
+    value = _hostile_value(random.Random(127))
+    assert isinstance(value, float) and math.isnan(value)
+    _sweep_one(tmp_path, value, LIMITS[127 % len(LIMITS)])
+
+
+@pytest.mark.parametrize("value", [float("nan"), [float("nan"), -0.0], {"k": (float("nan"), 0.0)}])
+def test_a_nan_or_a_signed_zero_lands_and_reads_back_alike(tmp_path, value):
+    _sweep_one(tmp_path, value, LIMITS[0])
+
+
+@pytest.mark.skipif(
+    os.environ.get("BYOO_FULL") != "1",
+    reason="slow (the other 160 seeds): run with scripts/check.sh --full (BYOO_FULL=1)",
+)
+def test_hostile_values_never_make_the_step_raise_at_every_seed(tmp_path):
+    _sweep(tmp_path, SEEDS[FAST_SEEDS:])
 
 
 # the boundary: after the copy, the step reads only the copy
@@ -2256,7 +2294,7 @@ def test_enum_members_bool_and_exact_builtins_still_land_at_every_level(tmp_path
 
 # ---- no refusal text is unbounded: the expiry named by kind, never repr (the ACE's expiry round) ---------
 
-TEXT_BOUND = 500
+TEXT_BOUND = 4000  # round 9: the clamp at Refusal construction (evidence in docs/records-store.md)
 TEN_MILLION = "x" * 10_000_000
 HOSTILE_PIECES = {
     "huge int": 1 << 20000,
@@ -2428,5 +2466,956 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
     given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
     request = put({"b3": book("Three")}, **given)
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-        f"{where} `{'n' * 80}... (10000000 characters)`", "str", "_S"
+        f"{where} `{'n' * 1000}... (10000000 characters)`", "str", "_S"
     )
+
+
+# ---- round 9: one choke point: every Refusal's text bounded at construction ----------------------------
+
+import ant_entry.pairing as _ant_pairing
+
+BIG = "y" * 10_000_000
+NAME_SHOWN = 1000
+
+
+def _clamped(text: str) -> str:
+    return f"{text[: TEXT_BOUND - 100]}... (first {TEXT_BOUND - 100} shown, {len(text)} characters)"
+
+
+def _shown_name(name: str) -> str:
+    return name if len(name) <= NAME_SHOWN else f"{name[:NAME_SHOWN]}... ({len(name)} characters)"
+
+
+def _strings(x, depth=0):
+    """Every string anywhere in `x` (keys, values, elements, dataclass fields), nested."""
+    assert depth < 300
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield from _strings(k, depth + 1)
+            yield from _strings(v, depth + 1)
+    elif isinstance(x, (list, tuple, set, frozenset)):
+        for v in x:
+            yield from _strings(v, depth + 1)
+    elif _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        for f in _dataclasses.fields(x):
+            yield from _strings(getattr(x, f.name), depth + 1)
+
+
+def _all_bounded(refusal, context=None):
+    assert isinstance(refusal, Refusal), (context, refusal)
+    for name in ("found", "where", "required", "cause", "detail"):
+        for text in _strings(getattr(refusal, name)):
+            assert len(text) <= TEXT_BOUND, (context, name, len(text), text[:100])
+
+
+@_dataclasses.dataclass(frozen=True)
+class _Evidence:
+    rule: str
+    seen: tuple
+
+
+_Point = collections.namedtuple("_Point", "label value")
+
+
+def test_the_refusal_type_carries_the_bound():
+    from byoo.process import refusal as refusal_module
+
+    assert getattr(refusal_module, "REFUSAL_TEXT_BOUND", None) == TEXT_BOUND
+
+
+def test_a_refusal_built_with_huge_texts_anywhere_is_bounded_at_construction():
+    detail = {
+        BIG: [BIG, (BIG, {BIG}), frozenset({BIG})],
+        "point": _Point(BIG, [BIG]),
+        "evidence": _Evidence(BIG, (BIG, 1)),
+    }
+    got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=detail)
+    _all_bounded(got)
+    assert got.found == got.where == got.required == got.cause == _clamped(BIG)
+    assert got.detail["point"] == _Point(_clamped(BIG), [_clamped(BIG)])
+    assert type(got.detail["point"]) is _Point
+    assert got.detail["evidence"] == _Evidence(_clamped(BIG), (_clamped(BIG), 1))
+    assert got.detail[_clamped(BIG)][1] == (_clamped(BIG), {_clamped(BIG)})
+    again = _dataclasses.replace(got, found=BIG + "z", detail=[BIG])
+    _all_bounded(again)
+    assert again.found == _clamped(BIG + "z")
+    _all_bounded(Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=BIG))
+
+
+def test_a_refusal_with_real_texts_is_unchanged():
+    ant = sorted(set(_strings(_ant_pairing.ONTOLOGY)) | set(_strings(_ant_pairing.DOMAIN)), key=len)
+    longest = ant[-1]
+    names = [t for t in ant if " " not in t]
+    detail = {"names": tuple(names), "longest": longest}
+    got = Refusal(
+        RefusalKind.NOT_ADMISSIBLE, longest, names[-1], "r" * 260, cause="c", detail=detail
+    )
+    assert (got.found, got.where, got.required) == (longest, names[-1], "r" * 260)
+    assert got.detail == detail and got.detail["names"] is detail["names"]
+    member = RefusalKind.NOT_PERMITTED
+    assert Refusal(member, "f", "w", "r", detail=member).detail is member
+
+
+def test_a_real_name_up_to_the_shown_length_passes_through_a_refusal_intact(tmp_path):
+    name = "n" * NAME_SHOWN
+    got = set()
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        refusal = step.land(put({"b3": book("Three")}, attachments={name: "fine"}))
+        assert isinstance(refusal, Refusal)
+        got.add((refusal.found, refusal.detail))
+    assert got == {(f"attachment `{name}`, which `put` does not declare", name)}
+
+
+SITES = [
+    "content",
+    "parameter",
+    "attachment name",
+    "parameter name",
+    "action",
+    "actor",
+    "role",
+    "guidance",
+]
+
+
+def _site_request(site, value):
+    base = put({"b3": book("Three")})
+    fields = {
+        "action": base.action,
+        "actor": base.actor,
+        "role": base.role,
+        "attachments": dict(base.attachments),
+        "params": dict(base.params),
+    }
+    if site == "content":
+        fields["attachments"]["note"] = [value, _Opaque()]
+    elif site == "parameter":
+        fields["params"]["odd"] = value
+    elif site == "attachment name":
+        fields["attachments"][value if type(value) is str else BIG] = "fine"
+    elif site == "parameter name":
+        fields["params"][value if type(value) is str else BIG] = 1
+    elif site in ("action", "actor", "role"):
+        fields[site] = value
+    else:
+        return Request(**fields, guidance_version=value)
+    return Request(**fields)
+
+
+HOSTILE_FOR_SITES = {
+    "ten-million str": BIG,
+    "ten-million str subclass": _S(BIG),
+    "huge int": 1 << 20000,
+    "a million items": None,
+    "deep": None,
+}
+
+
+def _site_value(label):
+    if label == "a million items":
+        return [BIG] * 3
+    if label == "deep":
+        return _deep("list", 10_000)
+    return HOSTILE_FOR_SITES[label]
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_FOR_SITES))
+@pytest.mark.parametrize("site", SITES)
+def test_no_string_anywhere_in_a_refusal_exceeds_the_bound_at_any_site(tmp_path, site, label):
+    request = _site_request(site, _site_value(label))
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        for how in ("land", "trial"):
+            got = _never_raises(getattr(step, how), request)
+            if isinstance(
+                got, Refusal
+            ):  # a request that lands or trials has no refusal text to bound
+                _all_bounded(got, (kind, how, site, label))
+
+
+WAIVER_SITES = ["rule", "record", "expiry", "justification", "rule and record"]
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_FOR_SITES))
+@pytest.mark.parametrize("site", WAIVER_SITES)
+def test_no_string_anywhere_in_a_waiver_refusal_exceeds_the_bound(tmp_path, site, label):
+    kit = _waiver_kit()
+    value = _site_value(label)
+    rule, record = kit.rule_of("flag"), "b1"
+    if site in ("rule", "rule and record"):
+        rule = value
+    if site in ("record", "rule and record"):
+        record = value
+    expiry = value if site == "expiry" else "not a time"
+    justification = value if site == "justification" else "known"
+    request = kit.waive(rule, record, justification=justification, expiry=expiry)
+    for kind, port in _waiver_ports(tmp_path).items():
+        step = _waiver_world(port)
+        for how in ("land", "trial"):
+            got = _never_raises(getattr(step, how), request)
+            _all_bounded(got, (kind, how, site, label))
+
+
+def test_a_long_action_is_shown_bounded_where_the_boundary_names_it(tmp_path):
+    action = "a" * 10_000_000
+    request = Request(action, "Kim", "keeper", {"note": _Opaque()}, {})
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got = step.land(request)
+        assert got.where == f"attachment `note` of action `{_shown_name(action)}`"
+        request2 = Request(action, "Kim", "keeper", {}, {"odd": _Opaque()})
+        assert step.land(request2).where == f"parameter `odd` of action `{_shown_name(action)}`"
+        request3 = Request(action, "Kim", "keeper", _types.MappingProxyType({}), {})
+        assert step.land(request3).where.endswith(f"of action `{_shown_name(action)}`")
+
+
+def test_a_waiver_names_a_long_rule_and_record_bounded(tmp_path):
+    kit = _waiver_kit()
+    rule = "r" * 10_000_000
+    record = "d" * 10_000_000
+    got = _waiver_refusals(tmp_path / "rule", kit.waive(rule, "b1"))
+    (one,) = {(r.found, r.where, r.cause) for r in got.values()}
+    assert one == (
+        f"rule `{_shown_name(rule)}`, which the domain does not declare and which has no finding on `b1`",
+        f"action `waive`: rule `{_shown_name(rule)}` on `b1`",
+        "waiver-names-no-rule",
+    )
+    got = _waiver_refusals(
+        tmp_path / "record", kit.waive(kit.rule_of("flag"), record, expiry="soon")
+    )
+    (one,) = {(r.where, r.cause) for r in got.values()}
+    assert one == (
+        f"action `waive`: rule `{kit.rule_of('flag')}` on `{_shown_name(record)}`",
+        "waiver-expiry-malformed",
+    )
+
+
+def test_an_undeclared_long_attachment_name_is_shown_bounded(tmp_path):
+    name = "u" * 10_000_000
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={name: "fine"}))
+        assert got.found == f"attachment `{_shown_name(name)}`, which `put` does not declare"
+        assert got.detail == _clamped(name)
+        _all_bounded(got)
+
+
+@pytest.mark.parametrize("field", ["action", "actor", "role", "guidance_version"])
+def test_a_str_subclass_in_the_requests_own_texts_is_refused_naming_the_field(tmp_path, field):
+    base = put({"b3": book("Three")})
+    given = {
+        "action": base.action,
+        "actor": base.actor,
+        "role": base.role,
+        "attachments": base.attachments,
+        "params": base.params,
+        "guidance_version": None,
+    }
+    given[field] = _S(given[field] or "v1")
+    shown = {"guidance_version": "the guidance version"}.get(field, f"the {field}")
+    assert _refusal_on_both(tmp_path, Request(**given)) == (
+        RefusalKind.DECLARATION_UNMET,
+        subclass_wording(shown, "str", "_S"),
+        "the request",
+    )
+
+
+class _ActionName(enum.StrEnum):
+    PUT = "put"
+
+
+def test_a_str_enum_action_and_plain_texts_land_as_plain_texts(tmp_path):
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        base = put({"b3": book("Three")})
+        got = step.land(Request(_ActionName.PUT, base.actor, base.role, {}, base.params))
+        assert isinstance(got, Landing), kind
+        assert type(port.trajectory()[-1].action) is str
+
+
+class _TwinEnum(enum.StrEnum):
+    NOTE = "note"
+
+    def __hash__(self):
+        return 7
+
+    def __eq__(self, other):
+        return self is other
+
+
+def test_names_equal_once_copied_from_a_str_enum_member_are_refused(tmp_path):
+    request = Request(
+        "put", "Kim", "keeper", {_TwinEnum.NOTE: "first", "note": "second"}, {"books": {}}
+    )
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping whose keys are equal once copied",
+        "the attachments of action `put`",
+    )
+
+
+# ---- round 10: the whole refusal bounded, not only each string (the ACE's probe) ----------------
+
+REFUSAL_BYTES = 64 * 1024
+DETAIL_ENTRIES = 1000
+
+
+def _serialised_size(x) -> int:
+    """The size of `x` written as JSON would write it (strings quoted, containers bracketed, a
+    dataclass as the mapping of its fields), without building the text."""
+    t = type(x)
+    if issubclass(t, str):
+        return len(x) + 2
+    if x is None or issubclass(t, (bool, int, float)):
+        return len(repr(x)) if not issubclass(t, int) or x.bit_length() < 64 else 40
+    if issubclass(t, dict):
+        return 2 + sum(_serialised_size(k) + _serialised_size(v) + 2 for k, v in x.items())
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return 2 + sum(_serialised_size(v) + 1 for v in x)
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        fields = _dataclasses.fields(x)
+        return 2 + sum(len(f.name) + 3 + _serialised_size(getattr(x, f.name)) for f in fields)
+    return 40
+
+
+def _refusal_size(refusal) -> int:
+    parts = ("kind", "found", "where", "required", "cause", "detail")
+    return sum(_serialised_size(getattr(refusal, p)) for p in parts)
+
+
+HUGE_DETAILS = {
+    "a million short keys": lambda: {f"k{i}": i for i in range(1_000_000)},
+    "a million-element list": lambda: [f"s{i}" for i in range(1_000_000)],
+    "a hundred-thousand-deep nest": lambda: _deep("list", 100_000),
+    "a set of a million strings": lambda: {f"e{i}" for i in range(1_000_000)},
+    "a thousand lists of a thousand": lambda: [
+        [f"a{i}.{j}" for j in range(1000)] for i in range(1000)
+    ],
+    "a thousand long strings": lambda: ["z" * 3999] * 1000,
+    "a million empty lists": lambda: [[[] for _ in range(1000)] for _ in range(1000)],
+    "mixed": lambda: {
+        "keys": {f"k{i}": [f"v{i}"] * 3 for i in range(100_000)},
+        "rows": tuple(_Evidence(f"r{i}", (f"x{i}",)) for i in range(100_000)),
+        "long": ["z" * 3999] * 1000,
+        "deep": _deep("mapping", 100_000),
+    },
+}
+
+
+@pytest.mark.parametrize("label", list(HUGE_DETAILS))
+def test_a_refusal_whose_detail_holds_many_strings_is_bounded_as_a_whole(label):
+    detail = HUGE_DETAILS[label]()
+    start = time.perf_counter()
+    got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=detail)
+    assert time.perf_counter() - start < 2, label
+    assert _refusal_size(got) < REFUSAL_BYTES, (label, _refusal_size(got))
+    _all_bounded(got, label)
+
+
+def test_a_long_container_keeps_its_first_entries_and_counts_the_rest():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=[f"s{i}" for i in range(5000)])
+    assert got.detail[:DETAIL_ENTRIES] == [f"s{i}" for i in range(DETAIL_ENTRIES)]
+    assert got.detail[DETAIL_ENTRIES:] == ["and 4000 more"]
+    got = Refusal(
+        RefusalKind.NOT_PERMITTED, "f", "w", "r", detail={f"k{i}": i for i in range(1500)}
+    )
+    assert list(got.detail)[:DETAIL_ENTRIES] == [f"k{i}" for i in range(DETAIL_ENTRIES)]
+    assert len(got.detail) == DETAIL_ENTRIES + 1 and got.detail["and 500 more"] is None
+    nested = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail={"rows": tuple(range(3000))})
+    assert nested.detail["rows"] == (*range(DETAIL_ENTRIES), "and 2000 more")
+
+
+def test_the_strings_of_a_detail_are_bounded_together_not_only_each():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["z" * 3999] * 500)
+    assert sum(len(s) for s in _strings(got.detail)) < 52_000  # round 11: one budget of 52000 bytes
+    assert got.detail[0] == "z" * 3999
+    assert got.detail[-1].startswith("and ") and got.detail[-1].endswith(" more")
+
+
+def test_real_details_pass_through_the_whole_refusal_bound_unchanged():
+    for real in (_ant_pairing.ONTOLOGY, _ant_pairing.DOMAIN, _ant_pairing.TIERS):
+        got = Refusal(RefusalKind.NOT_ADMISSIBLE, "f", "w", "r", detail=real)
+        assert got.detail is real
+    names = tuple(sorted(set(_strings(_ant_pairing.ONTOLOGY)) | set(_strings(_ant_pairing.DOMAIN))))
+    got = Refusal(RefusalKind.NOT_ADMISSIBLE, "f", "w", "r", detail={"names": names})
+    assert got.detail["names"] is names
+
+
+def _nodes(x) -> int:
+    """Strings, other values and containers in `x`, a dataclass counted as a container of its fields."""
+    t = type(x)
+    if issubclass(t, dict):
+        return 1 + sum(_nodes(k) + _nodes(v) for k, v in x.items())
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return 1 + sum(_nodes(v) for v in x)
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return 1 + sum(_nodes(getattr(x, f.name)) for f in _dataclasses.fields(x))
+    return 1
+
+
+def test_a_detail_of_many_small_values_is_bounded_by_its_count_of_nodes():
+    detail = [[[] for _ in range(1000)] for _ in range(1000)]
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=detail)
+    assert _nodes(got.detail) <= 10_000 + 100
+
+
+# ---- round 11: the records port never raises a store refusal; the whole refusal in UTF-8 bytes ---------
+
+HOSTILE_TEXTS = {
+    "nul": "Kim\x00",
+    "U+FFFE": "Kim\ufffe",
+    "lone surrogate": "Kim\ud800",
+    "a million control characters": "\x01" * 1_000_000,
+}
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_TEXTS))
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_an_actor_or_role_the_records_cannot_hold_is_a_refusal_on_both_ports(
+    tmp_path, field, label
+):
+    base = put({"b3": book("Three")})
+    given = {"actor": base.actor, "role": base.role, field: HOSTILE_TEXTS[label]}
+    request = Request(base.action, given["actor"], given["role"], {}, base.params)
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        # round 13: a trial never refuses it (the store raised only at a landing that writes it)
+        assert isinstance(_never_raises(step.trial, request), Trial), kind
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        _all_bounded(refusal, kind)
+        got.add((refusal.kind, refusal.where, refusal.found[: len(field) + 6]))
+        assert port.trajectory() == ()
+    assert got == {(RefusalKind.DECLARATION_UNMET, "the request", f"the {field}: ")}
+
+
+@pytest.mark.parametrize("with_kind", [False, True])
+def test_every_store_refusal_raised_at_landing_becomes_a_bounded_refusal(
+    tmp_path, monkeypatch, with_kind
+):
+    def raising(*args, **kwargs):
+        kind = RefusalKind.DECLARATION_UNMET if with_kind else None
+        raise Refused("x" * 1_000_000, "Landed field `by`", "a text", kind)
+
+    got = set()
+    for name, port in _ports(tmp_path).items():
+        monkeypatch.setattr(port, "replace", raising)
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, put({"b3": book("Three")}))
+        assert isinstance(refusal, Refusal), name
+        _all_bounded(refusal, name)
+        got.add((refusal.kind, refusal.where, refusal.found[:10]))
+    assert got == {(RefusalKind.DECLARATION_UNMET, "Landed field `by`", "x" * 10)}
+
+
+def _plain_copy(x):
+    t = type(x)
+    if issubclass(t, dict):
+        return {k: _plain_copy(v) for k, v in x.items()}
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return [_plain_copy(v) for v in x]
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return {f.name: _plain_copy(getattr(x, f.name)) for f in _dataclasses.fields(x)}
+    return x
+
+
+def _utf8_size(refusal) -> int:
+    parts = ("kind", "found", "where", "required", "cause", "detail")
+    body = {p: _plain_copy(getattr(refusal, p)) for p in parts}
+    text = json.dumps(body, ensure_ascii=False, default=repr)
+    return len(text.encode("utf-8", "surrogatepass"))
+
+
+WIDE = {
+    "nul": "\x00",
+    "CJK": "\u4e2d",
+    "U+1F600": "\U0001f600",
+    "mixed": 'a\x00\u4e2d\U0001f600"\\\n',
+}
+
+
+@pytest.mark.parametrize("label", list(WIDE))
+def test_a_refusal_written_as_json_in_utf8_stays_under_64_kib(label):
+    big = WIDE[label] * 1_000_000
+    detail = [big] * 20 + [{big: big}, (big,), _Evidence(big, (big,))]
+    got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
+    assert _utf8_size(got) < REFUSAL_BYTES, (label, _utf8_size(got))
+    alone = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big)
+    assert _utf8_size(alone) < REFUSAL_BYTES, (label, _utf8_size(alone))
+
+
+def test_the_huge_details_are_under_64_kib_in_utf8_too():
+    for label, build in HUGE_DETAILS.items():
+        got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=build())
+        assert _utf8_size(got) < REFUSAL_BYTES, (label, _utf8_size(got))
+
+
+NESTED_TOO_DEEPLY = "a value nested too deeply, or holding itself, not shown"
+
+
+def test_a_detail_nested_100_deep_is_whole_and_101_deep_is_cut_at_the_bottom():
+    whole = _deep("list", 100)
+    assert Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=whole).detail is whole
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=_deep("list", 101)).detail
+    for _ in range(100):
+        got = got[0]
+    assert got == [NESTED_TOO_DEEPLY]
+
+
+def test_a_huge_integer_in_a_detail_is_named_by_its_bits_and_the_refusal_writes_as_json():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=1 << 100_000)
+    assert got.detail == "an int of 100001 bits"
+    assert _utf8_size(got) < REFUSAL_BYTES
+
+
+# ---- the reviewer's round-11 probes (rv-a7b probe5, probe3d), committed as tests -------------------------
+
+PROBE_UNHELD = {
+    "escape": "Kim\x1b",
+    **HOSTILE_TEXTS,
+}
+
+
+@pytest.mark.parametrize("label", list(PROBE_UNHELD))
+def test_probe5_a_guidance_version_the_records_cannot_hold_is_a_refusal_on_both_ports(
+    tmp_path, label
+):
+    # round 13: refused where the landing writes the version (an attestation); `put` writes none, and lands
+    request = _signed(guidance_version=PROBE_UNHELD[label])
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        got.add((refusal.kind, refusal.where, refusal.found[:22]))
+    assert got == {(RefusalKind.DECLARATION_UNMET, "the request", "the guidance version: ")}
+
+
+@pytest.mark.parametrize("label", ["escape"])
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_probe5_an_escape_in_the_actor_or_role_is_a_refusal_on_both_ports(tmp_path, field, label):
+    base = put({"b3": book("Three")})
+    given = {"actor": base.actor, "role": base.role, field: PROBE_UNHELD[label]}
+    request = Request(base.action, given["actor"], given["role"], {}, base.params)
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        assert refusal.found.startswith(f"the {field}: "), kind
+
+
+@pytest.mark.parametrize(
+    "actor",
+    ["Kim\n", "\u202eKim", "K" * 1_000_000],
+    ids=["newline", "bidi", "a million characters"],
+)
+def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, actor):
+    base = put({"b3": book("Three")})
+    request = Request(base.action, actor, base.role, {}, base.params)
+    got = []
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got.append(type(_never_raises(step.land, request)))
+    assert got[0] is got[1], got
+
+
+@pytest.mark.parametrize(
+    "char",
+    ["a", "\x00", "\U0001f600", "\u4e16", '"'],
+    ids=["ascii", "NUL", "astral", "CJK", "quote"],
+)
+def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_in_utf8(char):
+    big = char * 1_000_000
+    detail = [big] * 20 + [char * 2000 for _ in range(1_000_000)]
+    start = time.perf_counter()
+    got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
+    assert time.perf_counter() - start < 2
+    assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
+
+
+# ---- round 12: a blank actor, role or guidance version keeps the kind the step gave before round 11 --------
+# The ACE's rule: an input that was already refused keeps its kind (PC-23: an act that must carry its actor is
+# refused without one, and a blank actor is none); only a value that used to raise at the records port (it
+# reached the write) becomes DECLARATION_UNMET, the same on both ports. A value the records cannot hold for
+# another reason (a control character, U+FFFE, U+FFFF, a lone surrogate) stays DECLARATION_UNMET at the request.
+
+from step_kit import ONTOLOGY, OPERATIONS, fixed_clock, shelf_findings
+
+from byoo.process import Action, AdmissibilityEntry, Attribution, Effect
+from byoo.step import Step, Trial, WholeJudge
+
+BLANKS = {"empty": "", "space": " ", "tab": "\t", "nbsp": "\xa0", "em space": "\u2003"}
+UNHELD_NOT_BLANK = {
+    "nul": "Kim\x00",
+    "unit separator alone": "\x1f",
+    "U+FFFE": "Kim\ufffe",
+    "lone surrogate": "Kim\ud800",
+}
+NO_IDENTITY = "attestation `stamp` supplied with no acting identity"
+
+
+def _signed(**given):
+    fields = {"actor": "Kim", "role": "keeper", "guidance_version": None, **given}
+    return Request(
+        "signed",
+        fields["actor"],
+        fields["role"],
+        {"stamp": "signed by hand"},
+        {"books": {"b3": book("Three")}},
+        guidance_version=fields["guidance_version"],
+    )
+
+
+def _named_step(port):
+    named = Action(
+        "named",
+        Effect.RECORD,
+        attribution=Attribution.REQUIRED,
+        writes=("book",),
+        supports_trial=True,
+    )
+    ontology = _dataclasses.replace(
+        ONTOLOGY,
+        actions=(*ONTOLOGY.actions, named),
+        admissibility=(*ONTOLOGY.admissibility, AdmissibilityEntry("named")),
+    )
+    operations = {**OPERATIONS, "named": OPERATIONS["put"]}
+    return Step(
+        ontology, port, operations=operations, judge=WholeJudge(shelf_findings), clock=fixed_clock
+    )
+
+
+def _on_both(tmp_path, request, how="land", step_of=None):
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step = step_of(port) if step_of else make(port=port)[0]
+        out = _never_raises(getattr(step, how), request)
+        if isinstance(out, Refusal):
+            _all_bounded(out, (kind, how))
+            got.add((out.kind, out.where, out.found))
+        else:
+            got.add(type(out))
+        if isinstance(out, Refusal) or how == "trial":
+            assert port.trajectory() == (), kind
+    return got
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_actor_on_an_attested_landing_is_actor_missing_on_both_ports(tmp_path, label):
+    got = _on_both(tmp_path, _signed(actor=BLANKS[label]))
+    assert got == {(RefusalKind.ACTOR_MISSING, "action `signed`", NO_IDENTITY)}
+
+
+@pytest.mark.parametrize("how", ["land", "trial"])
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_actor_on_an_action_that_must_carry_one_is_actor_missing_on_both_ports(
+    tmp_path, label, how
+):
+    request = Request("named", BLANKS[label], "keeper", {}, {"books": {"b3": book("Three")}})
+    got = _on_both(tmp_path, request, how, step_of=_named_step)
+    assert got == {(RefusalKind.ACTOR_MISSING, "action `named`", "action `named` has no actor")}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_role_on_an_attested_landing_keeps_its_attachment_refusal_on_both_ports(
+    tmp_path, label
+):
+    got = _on_both(tmp_path, _signed(role=BLANKS[label]))
+    ((kind, where, found),) = got
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "action `signed`")
+    assert found.startswith("attachment `stamp` supplied by role "), found
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_a_blank_actor_or_role_that_would_reach_the_records_is_declaration_unmet_on_both_ports(
+    tmp_path, field, label
+):
+    base = put({"b3": book("Three")})
+    request = _dataclasses.replace(base, **{field: BLANKS[label]})
+    ((kind, where, found),) = _on_both(tmp_path, request)
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+    assert found.startswith(f"the {field}: a text the records cannot hold"), found
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_a_blank_text_in_a_trial_is_no_refusal_as_before_on_both_ports(tmp_path, field, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: BLANKS[label]})
+    assert _on_both(tmp_path, request, "trial") == {Trial}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_guidance_version_lands_where_nothing_attests_on_both_ports(tmp_path, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), guidance_version=BLANKS[label])
+    assert _on_both(tmp_path, request) == {Landing}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_guidance_version_on_an_attestation_is_declaration_unmet_on_both_ports(
+    tmp_path, label
+):
+    ((kind, where, found),) = _on_both(tmp_path, _signed(guidance_version=BLANKS[label]))
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+    assert found.startswith("the guidance version: a text the records cannot hold"), found
+
+
+@pytest.mark.parametrize("label", list(UNHELD_NOT_BLANK))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_a_text_the_records_cannot_hold_and_not_blank_stays_declaration_unmet_at_the_request(
+    tmp_path, field, label
+):
+    shown = field.replace("_", " ")
+    request = _signed(**{field: UNHELD_NOT_BLANK[label]})
+    (tmp_path / "land").mkdir()
+    ((kind, where, found),) = _on_both(tmp_path / "land", request)
+    if field == "role":
+        # round 13: the check that refused it before (a role that is no person attests) keeps its kind
+        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "action `signed`")
+        assert found.startswith("attachment `stamp` supplied by role "), found
+    else:
+        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+        assert found.startswith(f"the {shown}: a text the records cannot hold"), found
+    # round 13: a trial never refuses it
+    (tmp_path / "trial").mkdir()
+    assert _on_both(tmp_path / "trial", request, "trial") == {Trial}
+    request = Request(
+        "named", UNHELD_NOT_BLANK[label], "keeper", {}, {"books": {"b3": book("Three")}}
+    )
+    if field == "actor":
+        at = tmp_path / "named"
+        at.mkdir()
+        ((kind, _, _),) = _on_both(at, request, step_of=_named_step)
+        assert kind is RefusalKind.DECLARATION_UNMET
+
+
+# ---- round 13: the boundary refusal exists exactly where the store would have raised (the ACE, literal) ------
+# At a landing, for a text the landing writes (the entry's actor and role; an attestation's guidance version),
+# and nowhere else: a trial never refuses such a text, a check that refused the input before (PLAN_WITHOUT_PERSON,
+# PC-23's ACTOR_MISSING, a role that is no person attesting) keeps its kind, and a guidance version nothing writes
+# lands. The reviewer's probes (rv-a7c p_table, p_matrix, p_actor, p_blank2) as tests.
+
+TABLE_VALUES = {
+    "None": None,
+    "empty": "",
+    "space": " ",
+    "nl": "\n",
+    "tab": "\t",
+    "nul": "a\x00",
+    "x1f": "a\x1f",
+    "x1b": "a\x1b",
+    "fffe": "a\ufffe",
+    "lone": "a\ud800",
+    "del": "a\x7f",
+    "ok": "Kim",
+    "a-nl-b": "a\nb",
+    "bidi": "\u202eKim",
+    "nel": "a\x85",
+    "blank+nul": " \x00",
+}
+ATTESTED = ("signed", "bulk")
+
+
+def _table_one(directory, port_kind, action, how, **given):
+    seed = json.loads(json.dumps(SEED))
+    if port_kind == "memory":
+        port = InMemoryTrialPort(stage="", records=seed)
+    else:
+        port = RecordsTrialPort(store_at(directory / "r"), stage="", records=seed)
+    step = _named_step(port)
+    attachments = {"stamp": "signed by hand"} if action in ATTESTED else {}
+    fields = {"actor": "Kim", "role": "keeper", "guidance_version": None, **given}
+    request = Request(
+        action,
+        fields["actor"],
+        fields["role"],
+        attachments,
+        {"books": {"b3": book("Three")}},
+        guidance_version=fields["guidance_version"],
+    )
+    got = _never_raises(getattr(step, how), request)
+    if isinstance(got, Refusal):
+        return got.kind.value, got.where
+    return type(got).__name__, None
+
+
+def _stand_in(value):
+    """A held value the step before round 11 treated alike: none for a blank text (PC-23 reads a blank actor as
+    none), a held name for any other text the records cannot hold (the step reads only whether a text is empty,
+    and a role by its name)."""
+    if value is None or takes_text(value):
+        return value
+    if not str.strip(value) and takes_text("x" + value):
+        return None
+    return "Zed"
+
+
+def _writes(action, field):
+    return field in ("actor", "role") or action in ATTESTED
+
+
+@pytest.mark.parametrize("action", ["put", "named", "signed", "bulk"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_rv_a7c_p_table_a_text_the_records_cannot_hold_is_refused_only_where_a_landing_writes_it(
+    tmp_path, action, field
+):
+    mismatches = []
+    for label, value in TABLE_VALUES.items():
+        stand_in = _stand_in(value)
+        for how in ("trial", "land"):
+            seen = set()
+            for port_kind in ("memory", "records"):
+                at = tmp_path / f"{label}-{how}-{port_kind}"
+                at.mkdir()
+                got = _table_one(at / "v", port_kind, action, how, **{field: value})
+                before = _table_one(at / "s", port_kind, action, how, **{field: stand_in})
+                expected = before
+                unheld = value is not None and not takes_text(value)
+                if how == "land" and before[0] == "Landing" and unheld and _writes(action, field):
+                    expected = (RefusalKind.DECLARATION_UNMET.value, "the request")
+                if got != expected:
+                    mismatches.append((label, how, port_kind, got, expected))
+                seen.add(got)
+            if len(seen) != 1:
+                mismatches.append((label, how, "ports differ", seen))
+    assert mismatches == []
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "x1f", "fffe", "lone", "del"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_round_13a_a_trial_of_a_text_the_records_cannot_hold_is_a_trial_on_both_ports(
+    tmp_path, field, label
+):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: TABLE_VALUES[label]})
+    assert _on_both(tmp_path, request, "trial") == {Trial}
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "fffe", "lone", "del"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_round_13b_a_trial_default_landing_without_a_trial_keeps_plan_without_person(
+    tmp_path, field, label
+):
+    request = Request(
+        "bulk",
+        "Kim",
+        "keeper",
+        {"stamp": "signed by hand"},
+        {"books": {"b3": book("Three")}},
+        guidance_version=None,
+    )
+    request = _dataclasses.replace(request, **{field: TABLE_VALUES[label]})
+    kinds = {k for k, _, _ in _on_both(tmp_path, request)}
+    assert kinds == {RefusalKind.PLAN_WITHOUT_PERSON}
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "x1f", "fffe", "lone", "del", "blank+nul"])
+def test_round_13c_a_guidance_version_nothing_writes_lands_on_both_ports(tmp_path, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), guidance_version=TABLE_VALUES[label])
+    assert _on_both(tmp_path, request) == {Landing}
+
+
+@pytest.mark.parametrize("action", ["look", "put", "named", "bulk"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+@pytest.mark.parametrize("value", ["", " ", "\n"], ids=["empty", "space", "nl"])
+def test_rv_a7c_p_blank2_a_trial_then_its_landing_alike_on_both_ports(
+    tmp_path, action, field, value
+):
+    outcomes = []
+    for port in _ports(tmp_path).values():
+        step = _named_step(port)
+        attachments = {"stamp": "signed by hand"} if action == "bulk" else {}
+        params = {} if action == "look" else {"books": {"b3": book("Three")}}
+        request = _dataclasses.replace(
+            Request(action, "Kim", "keeper", attachments, params), **{field: value}
+        )
+        trial = _never_raises(step.trial, request)
+        landing = _never_raises(step.land, request, None if isinstance(trial, Refusal) else trial)
+        outcomes.append(
+            tuple(
+                (type(x).__name__, x.kind if isinstance(x, Refusal) else None)
+                for x in (trial, landing)
+            )
+        )
+    assert outcomes[0] == outcomes[1], outcomes
+
+
+MATRIX_VALUES = {
+    "nul": "a\x00b",
+    "esc": "a\x1bb",
+    "nel": "a\x85b",
+    "fffe": "a\ufffeb",
+    "ffff": "a\uffffb",
+    "lone": "a\ud800b",
+    "del": "a\x7fb",
+    "nl": "a\nb",
+    "bidi": "\u202ea",
+    "tab": "a\tb",
+    "ok": "Kim",
+    "blank": "",
+    "sp": " ",
+    "nlonly": "\n",
+}
+MATRIX_VALUES.update(
+    {
+        f"10^6 {k}": (v + "x") * (10**6 // 4)
+        for k, v in list(MATRIX_VALUES.items())
+        if k not in ("blank", "sp", "nlonly")
+    }
+)
+
+
+@pytest.mark.parametrize("label", list(MATRIX_VALUES))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_rv_a7c_p_matrix_a_landing_alike_on_both_ports_and_bounded(tmp_path, field, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: MATRIX_VALUES[label]})
+    got = []
+    for port_kind, port in _ports(tmp_path).items():
+        step = _named_step(port)
+        out = _never_raises(step.land, request)
+        if isinstance(out, Refusal):
+            _all_bounded(out, port_kind)
+            got.append((out.kind, out.where))
+        else:
+            got.append(type(out))
+    assert got[0] == got[1], got
+
+
+@pytest.mark.parametrize("action", ["put", "named"])
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("actor", None),
+        ("actor", ""),
+        ("actor", " "),
+        ("actor", "Kim"),
+        ("role", None),
+        ("role", ""),
+        ("role", " "),
+        ("role", "keeper"),
+        ("guidance_version", None),
+        ("guidance_version", ""),
+        ("guidance_version", " "),
+    ],
+)
+def test_rv_a7c_p_actor_a_landing_alike_on_both_ports(tmp_path, action, field, value):
+    request = _dataclasses.replace(
+        Request(action, "Kim", "keeper", {}, {"books": {"b3": book("Three")}}), **{field: value}
+    )
+    got = []
+    for port in _ports(tmp_path).values():
+        out = _never_raises(_named_step(port).land, request)
+        got.append((type(out).__name__, getattr(out, "kind", None)))
+    assert got[0] == got[1], got
+
+
+def test_a_lone_surrogate_costs_its_six_byte_escape_in_the_budget():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["\ud800" * 3900] * 20)
+    fields = {
+        p: _plain_copy(getattr(got, p))
+        for p in ("kind", "found", "where", "required", "cause", "detail")
+    }
+    assert len(json.dumps(fields, default=repr).encode()) < 65536

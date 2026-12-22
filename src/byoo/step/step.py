@@ -65,11 +65,14 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.records import takes_text
+from byoo.records.kinds import Refused
 from byoo.step.canonical import (
-    CONTENT_DEPTH,  # noqa: F401 (re-exported)
+    CONTENT_DEPTH,
     KEYS_COLLIDE,
     Uncopyable,
     canonical,
+    kind_name,
     scalar_subclass_refusal,
     shown_name,
 )
@@ -279,7 +282,7 @@ class Step:
             return copied
         request = copied
         if trial is not None:
-            where = f"the trial's parameters of action `{request.action}`"
+            where = f"the trial's parameters of action `{shown_name(request.action)}`"
             trial_params = _canonical_params(trial.params, where, request.action)
             if isinstance(trial_params, Refusal):
                 return trial_params
@@ -341,8 +344,24 @@ class Step:
             findings=judgement.after,
             params=params_text(request.params),
         )
+        refusal = _unwritable(entry, landed)
+        if refusal is not None:
+            return refusal
         try:
             self.port.replace(run.copy, landed, entry)
+        # every store refusal is a refusal, with a kind of PC-25 or without one
+        except Refused as err:
+            refusal = err.refusal
+            if refusal is not None:
+                return refusal
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                err.found,
+                err.where,
+                err.required,
+                err.cause,
+                err.detail,
+            )
         except Exception as err:
             refusal = getattr(err, "refusal", None)
             if isinstance(refusal, Refusal):
@@ -373,7 +392,7 @@ class Step:
             got = self._admissibility.check(name, stage=stage, status=asked)
             if isinstance(got, Refusal):
                 return got
-        refusal = self._permissions.require_actor(name, request.actor)
+        refusal = self._permissions.require_actor(name, _named_actor(request.actor))
         if refusal is not None:
             return refusal
         role = request.role or ""
@@ -462,7 +481,7 @@ class Step:
             for a in act.attachments
             if a.attests and request.attachments.get(a.name) is not None
         ]
-        if signs and not request.actor:
+        if signs and not _named_actor(request.actor):
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
                 found=f"attestation `{signs[0]}` supplied with no acting identity",
@@ -566,7 +585,11 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
-    action = request.action
+    texts = _plain_texts(request)
+    if isinstance(texts, Refusal):
+        return texts
+    request = replace(request, **texts)
+    action = shown_name(request.action)
     pairs = _named_pairs(request.attachments)
     if isinstance(pairs, str):
         where = f"the attachments of action `{action}`"
@@ -579,10 +602,79 @@ def _canonical_request(request: Request) -> Request | Refusal:
             where = f"attachment `{shown_name(name)}` of action `{action}`"
             found = err.found_at(f"attachment `{shown_name(name)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
-    params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
+    params = _canonical_params(
+        request.params, f"the parameters of action `{action}`", request.action
+    )
     if isinstance(params, Refusal):
         return params
     return replace(request, attachments=attachments, params=params)
+
+
+_TEXT_FIELDS = (
+    ("action", "the action", False),
+    ("actor", "the actor", True),
+    ("role", "the role", True),
+    ("guidance_version", "the guidance version", True),
+)
+_UNHELD_TEXT = (
+    "a text the records cannot hold (blank, or holding a control character, U+FFFE, U+FFFF or a lone "
+    "surrogate)"
+)
+_PLAIN_TEXT = "a plain text for the action, and a plain text or none for the actor, the role and the guidance version"
+
+
+def _blank(value: str) -> bool:
+    """Whether `value` is blank (empty or whitespace only) and holds nothing else the records refuse: PC-23 reads
+    such an actor as none."""
+    return not str.strip(value) and takes_text("x" + value)
+
+
+def _named_actor(actor: str | None) -> str | None:
+    """The actor PC-23 reads: none for a blank one."""
+    return None if actor is None or _blank(actor) else actor
+
+
+def _unwritable(entry: TrajectoryEntry, landed: tuple[ProcessRecord, ...]) -> Refusal | None:
+    """`DECLARATION_UNMET` for an actor, role or guidance version the records cannot hold (`takes_text`) that this
+    landing would write (the entry's actor and role, an attestation's guidance version), else None: the same on
+    every port. This is the only place such a text is refused: exactly where the store would raise, after every
+    check that refused the request before (a trial never refuses it, and a version nothing writes lands)."""
+    written = [("the actor", entry.actor), ("the role", entry.role)]
+    written += [("the guidance version", r.guidance_version) for r in landed]
+    for field_name, value in written:
+        if value is not None and not takes_text(value):
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                f"{field_name}: {_UNHELD_TEXT}",
+                "the request",
+                _PLAIN_TEXT,
+            )
+    return None
+
+
+def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
+    """The request's own texts (action, actor, role, guidance version) as plain `str` (a `StrEnum` member read
+    through `str`), or `DECLARATION_UNMET` naming the field: a `str` subclass is refused as content is, and a
+    value that is not a text (or none, where none is allowed) is refused naming its kind. A text the records cannot
+    hold passes here: it is refused only where a landing writes it (`_unwritable`). No method runs."""
+    out: dict[str, Any] = {}
+    for name, field_name, may_be_none in _TEXT_FIELDS:
+        value = getattr(request, name)
+        t = type(value)
+        if value is None and may_be_none:
+            continue
+        found = None
+        if t is not str and issubclass(t, str):
+            refused = scalar_subclass_refusal(t, str)
+            if refused is None:
+                value = out[name] = str.__str__(value)
+            else:
+                found = f"{field_name}: {refused}"
+        elif t is not str:
+            found = f"{field_name}: {Uncopyable(f'a value of kind {kind_name(t)}').found}"
+        if found is not None:
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, "the request", _PLAIN_TEXT)
+    return out
 
 
 def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
@@ -595,7 +687,7 @@ def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | R
         try:
             params[key] = canonical(value, params=True)
         except Uncopyable as err:
-            named = f"parameter `{shown_name(key)}` of action `{action}`"
+            named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
             found = err.found_at(f"parameter `{shown_name(key)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
@@ -632,3 +724,20 @@ def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
 def _named_where(params: Mapping[str, Any]) -> str:
     names = _named(params)
     return f" on records {', '.join(f'`{n}`' for n in names)}" if names else ""
+
+
+__all__ = [
+    "CONTENT_DEPTH",
+    "NOT_A_PERSON",
+    "NOT_THIS_TRIAL",
+    "NO_TRIAL",
+    "STATE_CHANGED",
+    "GuardSubject",
+    "Landing",
+    "Operation",
+    "Request",
+    "Step",
+    "StepRefusalKind",
+    "Trial",
+    "json_copy",
+]

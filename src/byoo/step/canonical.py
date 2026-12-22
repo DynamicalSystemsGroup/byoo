@@ -30,6 +30,8 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
+from byoo.process.refusal import shown_name
+
 CONTENT_DEPTH = 200
 """How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or dict counts one)."""
 INT_BITS = 14284
@@ -64,13 +66,6 @@ class Uncopyable(Exception):
 
 
 KIND_NAME_LENGTH = 80
-
-
-def shown_name(name: str) -> str:
-    """A request's name as a refusal shows it: whole up to 80 characters, else its first 80 and its length."""
-    if len(name) <= KIND_NAME_LENGTH:
-        return name
-    return f"{name[:KIND_NAME_LENGTH]}... ({len(name)} characters)"
 
 
 def _kind_name(t: type) -> str:
@@ -164,6 +159,15 @@ def _scalar_base(t: type, params: bool) -> type | None:
     return None
 
 
+def kind_name(t: type) -> str:
+    """A kind's own name, read through `type` (no method of the kind runs), at most 80 characters shown."""
+    return _kind_name(t)
+
+
+def _article(base: type) -> str:
+    return "an" if _kind_name(base)[:1] in "aeiou" else "a"
+
+
 def scalar_subclass_refusal(t: type, base: type) -> str | None:
     """For a proper subclass `t` of the plain scalar kind `base` (at any level: a name, a value, a nested element,
     a key, a parameter), the refusal's text without the field; None only for an `IntEnum` or `StrEnum` member,
@@ -172,8 +176,8 @@ def scalar_subclass_refusal(t: type, base: type) -> str | None:
     if issubclass(t, enum.IntEnum | enum.StrEnum):
         return None
     return (
-        f"a {_kind_name(base)} subclass (kind {_kind_name(t)}): pass the plain value and encode a term's "
-        "language and datatype explicitly"
+        f"{_article(base)} {_kind_name(base)} subclass (kind {_kind_name(t)}): pass the plain value and encode a "
+        "term's language and datatype explicitly"
     )
 
 
@@ -224,4 +228,14 @@ def _holds_nan(value: Any) -> bool:
     return False
 
 
-__all__ = ["CONTENT_DEPTH", "INT_BITS", "PARAM_INT_BITS", "Uncopyable", "canonical"]
+__all__ = [
+    "CONTENT_DEPTH",
+    "INT_BITS",
+    "KEYS_COLLIDE",
+    "PARAM_INT_BITS",
+    "Uncopyable",
+    "canonical",
+    "kind_name",
+    "scalar_subclass_refusal",
+    "shown_name",
+]
