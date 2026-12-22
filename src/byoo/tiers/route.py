@@ -36,7 +36,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.refusal import Refusal, RefusalKind, shown_name
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.memory import InMemoryLedger
 from byoo.tiers.tierset import Tier, TierSet
@@ -133,7 +133,7 @@ class WaiverRoute:
                 return Refusal(
                     RefusalKind.NOT_WAIVABLE,
                     found=f"tier `{name}` of the finding, which no waiver rule of `{action}` is for",
-                    where=f"constraint `{constraint}` on `{subject}`",
+                    where=f"constraint `{shown_name(constraint)}` on `{shown_name(subject)}`",
                     required="a landing of the waive action of tier "
                     + f"`{name}` ({', '.join(f'`{a}`' for a in others) or 'none declared'})",
                     cause="waiver-other-tier",
@@ -172,14 +172,17 @@ class WaiverRoute:
                 cause="waiver-names-no-finding",
             )
         _, constraint, subject = named
-        where = f"{where}: rule `{constraint}` on `{subject}`"
+        where = f"{where}: rule `{shown_name(constraint)}` on `{shown_name(subject)}`"
         found = [f.tier for f in findings if f.id == constraint and f.record == subject]
         if not found:
             own = self.rule_tiers.get(constraint)
             if own is None:
                 return Refusal(
                     RefusalKind.DECLARATION_UNMET,
-                    found=f"rule `{constraint}`, which the domain does not declare and which has no finding on `{subject}`",
+                    found=(
+                        f"rule `{shown_name(constraint)}`, which the domain does not declare and which has no "
+                        f"finding on `{shown_name(subject)}`"
+                    ),
                     where=where,
                     required="a rule of the domain, or a finding standing on the record",
                     cause="waiver-names-no-rule",

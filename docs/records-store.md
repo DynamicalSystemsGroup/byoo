@@ -497,13 +497,25 @@ ports, with `where` naming the attachment (``attachment `<name>` of action `<act
 | a request name not a text | `a name that is not a text, or a mapping that cannot be read` |
 | another kind (an object, a plain `Enum` or `Flag` member, a generator; bytes or a set in a parameter) | `a value of kind <kind>` |
 | any error while copying | `a value that raised an error when read` |
+| the request's action, actor, role or guidance version a `str` subclass (`where`: `the request`) | ``the action: a str subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly`` (and `the actor`, `the role`, `the guidance version`) |
+| the request's action not a text, or its actor, role or guidance version neither a text nor none | ``the action: a value of kind <kind>`` (likewise) |
+| any string in any refusal, built anywhere (its `found`, `where`, `required`, `cause`, and every string in its `detail`), longer than 4000 characters (`byoo.process.refusal.REFUSAL_TEXT_BOUND`) | its first 3900 characters, then ``... (first 3900 shown, <N> characters)`` |
+| a request's name (an action, an attachment, a parameter, a rule, a record) longer than 1000 characters, where a refusal names it | its first 1000 characters, then ``... (<N> characters)`` |
 
-No refusal text is unbounded: a request's name is shown whole up to 80 characters, else as its first 80 and its
-length (``<first 80>... (<N> characters)``), a kind's name at most 80 characters, and a waiver's expiry or
-parameters by kind in a bounded form, never their repr (`the str "<up to 40 characters>"`,
-`a str of <N> characters (first 40 shown: "...")`, `the int <n>` or `an int of <N> bits` past 64 bits,
-`the float <x>`, `the bool <b>`, `bytes of <N> bytes`, `a list of <N> items`, `a dict of <N> entries`); every
-`found`, `where` and `required` stays within 500 characters for any cause, hostile values and long names included.
+No refusal text is unbounded (round 9, one choke point). The `Refusal` type bounds every string it holds at
+construction (`found`, `where`, `required`, `cause`, and every string anywhere in `detail`: dict keys and values,
+elements, a dataclass's fields), so no site, present or future, can emit an unbounded text: a string longer than
+`REFUSAL_TEXT_BOUND` (4000 characters) keeps its first 3900 and its length; `detail` stays structured data. The
+bound is chosen from evidence: over the whole test suite (5053 tests, SCAT's records and pairing shapes, ANT's
+entry on its synthetic and hotel-keys data) the longest real refusal text is 260 characters (a `required` listing
+an action's record types), the longest real `detail` string 234, the longest real name 66 (an ANT IRI) and the
+longest text in ANT's process declaration 296; 4000 is about fifteen times the longest real text, so real texts
+pass intact. Where a site names a request's name it shows it whole up to `NAME_SHOWN` (1000 characters, about
+fifteen times the longest real name), else its first 1000 and its length (``<first 1000>... (<N> characters)``);
+a kind's name at most 80 characters; a waiver's expiry or parameters by kind in a bounded form, never their repr
+(`the str "<up to 40 characters>"`, `a str of <N> characters (first 40 shown: "...")`, `the int <n>` or
+`an int of <N> bits` past 64 bits, `the float <x>`, `the bool <b>`, `bytes of <N> bytes`, `a list of <N> items`,
+`a dict of <N> entries`).
 
 Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
 NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
@@ -511,12 +523,19 @@ or a list element lands. NaN and the infinities are written as JSON's `NaN`, `In
 Python reads and writes but which are not standard JSON. A `dict` subclass lands as a `dict`; a `MappingProxyType`
 or any other mapping that is not a `dict` is refused.
 
+**What the step accepts (the records-store half of PC-32's note).** The step accepts only builtin content (text,
+number, truth value, none, bytes, and lists, tuples, sets, frozensets and dicts of these), within the bounds this
+section states. A subclass of str, int, float or bytes, other than an IntEnum or StrEnum member, is refused under the
+tenth kind of PC-25 naming the attachment, because it can carry what its base kind cannot hold.
+
 **Subclasses of the scalar kinds are refused (round 7, the ACE's ruling).** A subclass of `str`, `int`, `float` or
 `bytes` can carry what its base kind cannot hold (an rdflib `Literal` carries a language and a datatype; converting
 it kept only its lexical text, a silent loss), so it is refused at every level (a request's name, a value, a nested
-element, a dict key, a set element, a parameter, a trial's parameter), with PC-25's `DECLARATION_UNMET` and `found`
+element, a dict key, a set element, a parameter, a trial's parameter, and the request's action, actor, role and
+guidance version, each copied as a plain `str`), with PC-25's `DECLARATION_UNMET` and `found`
 naming the field first:
-``<field>: a <base> subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly``,
+``<field>: a <base> subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly``
+(`an int subclass`: the article follows the kind's first letter),
 where `<field>` is ``attachment `<name>` ``, ``parameter `<key>` ``, `a name` (a request's attachment or parameter
 name), or, at the records port, ``<record kind> field `<field>` ``; `<kind>` is the kind's own name read through
 `type` (no method of the value runs, no repr), at most 80 characters shown. A caller encodes such a value explicitly

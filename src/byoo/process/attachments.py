@@ -21,7 +21,7 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from byoo.process.ontology import Action, Attribution, ProcessOntology, RoleKind
-from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.refusal import Refusal, RefusalKind, shown_name
 
 
 def _present(supplied: Mapping[str, Any]) -> list[str]:
@@ -50,7 +50,7 @@ def check_attachments(
     missing in declaration order.
     """
     act = ontology.action(action)
-    where = f"action `{action}`"
+    where = f"action `{shown_name(action)}`"
     kinds = {r.name: r.kind for r in ontology.roles}
     kind = kinds.get(role) if role is not None else None
     given = _present(supplied)
@@ -61,7 +61,7 @@ def check_attachments(
             listed = ", ".join(f"`{n}`" for n in sorted(declared)) or "none"
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
-                found=f"attachment `{name}`, which `{action}` does not declare",
+                found=f"attachment `{shown_name(name)}`, which `{shown_name(action)}` does not declare",
                 where=where,
                 required=f"only the attachments the action declares ({listed})",
                 cause="attachment-undeclared",
@@ -70,7 +70,7 @@ def check_attachments(
     for a in act.attachments:
         if a.name not in given:
             continue
-        who = f"role `{role}`" if role is not None else "no role"
+        who = f"role `{shown_name(role)}`" if role is not None else "no role"
         if a.requirement is Attribution.NONE:
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,

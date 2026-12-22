@@ -70,6 +70,7 @@ from byoo.step.canonical import (
     KEYS_COLLIDE,
     Uncopyable,
     canonical,
+    kind_name,
     scalar_subclass_refusal,
     shown_name,
 )
@@ -279,7 +280,7 @@ class Step:
             return copied
         request = copied
         if trial is not None:
-            where = f"the trial's parameters of action `{request.action}`"
+            where = f"the trial's parameters of action `{shown_name(request.action)}`"
             trial_params = _canonical_params(trial.params, where, request.action)
             if isinstance(trial_params, Refusal):
                 return trial_params
@@ -566,7 +567,11 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
-    action = request.action
+    texts = _plain_texts(request)
+    if isinstance(texts, Refusal):
+        return texts
+    request = replace(request, **texts)
+    action = shown_name(request.action)
     pairs = _named_pairs(request.attachments)
     if isinstance(pairs, str):
         where = f"the attachments of action `{action}`"
@@ -579,10 +584,43 @@ def _canonical_request(request: Request) -> Request | Refusal:
             where = f"attachment `{shown_name(name)}` of action `{action}`"
             found = err.found_at(f"attachment `{shown_name(name)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
-    params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
+    params = _canonical_params(
+        request.params, f"the parameters of action `{action}`", request.action
+    )
     if isinstance(params, Refusal):
         return params
     return replace(request, attachments=attachments, params=params)
+
+
+_TEXT_FIELDS = (
+    ("action", "the action", False),
+    ("actor", "the actor", True),
+    ("role", "the role", True),
+    ("guidance_version", "the guidance version", True),
+)
+_PLAIN_TEXT = "a plain text for the action, and a plain text or none for the actor, the role and the guidance version"
+
+
+def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
+    """The request's own texts (action, actor, role, guidance version) as plain `str` (a `StrEnum` member read
+    through `str`), or `DECLARATION_UNMET` naming the field: a `str` subclass is refused as content is, and a
+    value that is not a text (or none, where none is allowed) is refused naming its kind. No method runs."""
+    out: dict[str, Any] = {}
+    for name, field_name, may_be_none in _TEXT_FIELDS:
+        value = getattr(request, name)
+        t = type(value)
+        if t is str or (value is None and may_be_none):
+            continue
+        if issubclass(t, str):
+            refused = scalar_subclass_refusal(t, str)
+            if refused is None:
+                out[name] = str.__str__(value)
+                continue
+            found = f"{field_name}: {refused}"
+        else:
+            found = f"{field_name}: {Uncopyable(f'a value of kind {kind_name(t)}').found}"
+        return Refusal(RefusalKind.DECLARATION_UNMET, found, "the request", _PLAIN_TEXT)
+    return out
 
 
 def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
@@ -595,7 +633,7 @@ def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | R
         try:
             params[key] = canonical(value, params=True)
         except Uncopyable as err:
-            named = f"parameter `{shown_name(key)}` of action `{action}`"
+            named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
             found = err.found_at(f"parameter `{shown_name(key)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
