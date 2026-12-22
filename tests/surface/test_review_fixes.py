@@ -293,6 +293,11 @@ def test_a_landing_under_a_stale_lock_with_the_refs_in_line_names_the_lock_and_h
     lock = Path(repo.path) / (gitstore.STATE_REF + ".lock")
     lock.write_text(first.version + "\n")
     refs = repo.run("for-each-ref").stdout
+
+    def waited(refs):  # a wait of 0 never looks at the lock again
+        raise AssertionError("the landing waited on the lock with lock_wait 0")
+
+    s.store.on_unsettled = waited
     got = ops.act(
         s.session(ANA, "sl"), "stub", "land", params={"name": "concerns/c.md", "type": "concern"}
     )
