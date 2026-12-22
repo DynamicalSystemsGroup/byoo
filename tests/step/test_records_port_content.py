@@ -2718,3 +2718,90 @@ def test_names_equal_once_copied_from_a_str_enum_member_are_refused(tmp_path):
         "a mapping whose keys are equal once copied",
         "the attachments of action `put`",
     )
+
+
+# ---- round 10: the whole refusal bounded, not only each string (the ACE's probe) ----------------
+
+REFUSAL_BYTES = 64 * 1024
+DETAIL_ENTRIES = 1000
+
+
+def _serialised_size(x) -> int:
+    """The size of `x` written as JSON would write it (strings quoted, containers bracketed, a
+    dataclass as the mapping of its fields), without building the text."""
+    t = type(x)
+    if issubclass(t, str):
+        return len(x) + 2
+    if x is None or issubclass(t, (bool, int, float)):
+        return len(repr(x)) if not issubclass(t, int) or x.bit_length() < 64 else 40
+    if issubclass(t, dict):
+        return 2 + sum(_serialised_size(k) + _serialised_size(v) + 2 for k, v in x.items())
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return 2 + sum(_serialised_size(v) + 1 for v in x)
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        fields = _dataclasses.fields(x)
+        return 2 + sum(len(f.name) + 3 + _serialised_size(getattr(x, f.name)) for f in fields)
+    return 40
+
+
+def _refusal_size(refusal) -> int:
+    parts = ("kind", "found", "where", "required", "cause", "detail")
+    return sum(_serialised_size(getattr(refusal, p)) for p in parts)
+
+
+HUGE_DETAILS = {
+    "a million short keys": lambda: {f"k{i}": i for i in range(1_000_000)},
+    "a million-element list": lambda: [f"s{i}" for i in range(1_000_000)],
+    "a hundred-thousand-deep nest": lambda: _deep("list", 100_000),
+    "a set of a million strings": lambda: {f"e{i}" for i in range(1_000_000)},
+    "a thousand lists of a thousand": lambda: [
+        [f"a{i}.{j}" for j in range(1000)] for i in range(1000)
+    ],
+    "a thousand long strings": lambda: ["z" * 3999] * 1000,
+    "a million empty lists": lambda: [[[] for _ in range(1000)] for _ in range(1000)],
+    "mixed": lambda: {
+        "keys": {f"k{i}": [f"v{i}"] * 3 for i in range(100_000)},
+        "rows": tuple(_Evidence(f"r{i}", (f"x{i}",)) for i in range(100_000)),
+        "long": ["z" * 3999] * 1000,
+        "deep": _deep("mapping", 100_000),
+    },
+}
+
+
+@pytest.mark.parametrize("label", list(HUGE_DETAILS))
+def test_a_refusal_whose_detail_holds_many_strings_is_bounded_as_a_whole(label):
+    detail = HUGE_DETAILS[label]()
+    start = time.perf_counter()
+    got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=detail)
+    assert time.perf_counter() - start < 2, label
+    assert _refusal_size(got) < REFUSAL_BYTES, (label, _refusal_size(got))
+    _all_bounded(got, label)
+
+
+def test_a_long_container_keeps_its_first_entries_and_counts_the_rest():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=[f"s{i}" for i in range(5000)])
+    assert got.detail[:DETAIL_ENTRIES] == [f"s{i}" for i in range(DETAIL_ENTRIES)]
+    assert got.detail[DETAIL_ENTRIES:] == ["and 4000 more"]
+    got = Refusal(
+        RefusalKind.NOT_PERMITTED, "f", "w", "r", detail={f"k{i}": i for i in range(1500)}
+    )
+    assert list(got.detail)[:DETAIL_ENTRIES] == [f"k{i}" for i in range(DETAIL_ENTRIES)]
+    assert len(got.detail) == DETAIL_ENTRIES + 1 and got.detail["and 500 more"] is None
+    nested = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail={"rows": tuple(range(3000))})
+    assert nested.detail["rows"] == (*range(DETAIL_ENTRIES), "and 2000 more")
+
+
+def test_the_strings_of_a_detail_are_bounded_together_not_only_each():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["z" * 3999] * 500)
+    assert sum(len(s) for s in _strings(got.detail)) < 48_000
+    assert got.detail[0] == "z" * 3999
+    assert got.detail[-1].startswith("and ") and got.detail[-1].endswith(" more")
+
+
+def test_real_details_pass_through_the_whole_refusal_bound_unchanged():
+    for real in (_ant_pairing.ONTOLOGY, _ant_pairing.DOMAIN, _ant_pairing.TIERS):
+        got = Refusal(RefusalKind.NOT_ADMISSIBLE, "f", "w", "r", detail=real)
+        assert got.detail is real
+    names = tuple(sorted(set(_strings(_ant_pairing.ONTOLOGY)) | set(_strings(_ant_pairing.DOMAIN))))
+    got = Refusal(RefusalKind.NOT_ADMISSIBLE, "f", "w", "r", detail={"names": names})
+    assert got.detail["names"] is names
