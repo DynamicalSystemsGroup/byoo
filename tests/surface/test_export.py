@@ -1255,3 +1255,29 @@ def test_R16_two_surfaces_over_one_git_store_and_one_root_keep_current_whole(tmp
     land(b, instance, ANA, "pack", {}, {"name": "late", "crate": crate()})
     assert isinstance(ea.put(old), build.Superseded)
     assert _complete(folder(ea, instance))["version"] == _version(b, instance)
+
+
+def test_R16_a_superseded_build_is_reported_not_current_by_the_observer(tmp_path, monkeypatch):
+    s, instance, ex = exported("crates", tmp_path)
+    old = take(s.session(ANA, instance))
+    landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    monkeypatch.setattr(build, "take", lambda session, deliverable: old)
+    told = ex.observer(s.session(ANA, instance), landed.version)
+    assert told is not None and isinstance(told.detail, build.Superseded)
+    assert told.observer == build.OBSERVER and landed.version in told.reason
+    assert manifest(ex, instance)["version"] == landed.version
+
+
+def test_R16_an_observer_call_during_a_build_answers_reentered_under_its_own_name(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    inner = []
+
+    def asks_again(session):
+        inner.append(ex.observer(session, read_now(s, instance)[0].version))
+        return presenting()(session)
+
+    ex.deliverable = asks_again
+    assert isinstance(ex.build(instance), Built)
+    (told,) = inner
+    assert told.observer == build.OBSERVER and "Reentered" in told.reason
+    assert isinstance(told.detail, build.Reentered)
