@@ -1682,3 +1682,32 @@ def test_D7_the_docs_say_hosts_and_origins_are_compared_without_case_and_default
             "hosts and origins are compared without case, and the scheme's default port is the same as "
             "none" in text
         ), path
+
+
+NAME_LIMITS = (
+    "each label 1 to 63 characters, at most 253 in all, no label empty or beginning or ending with a "
+    "hyphen, a non-ASCII name taken in its IDNA form"
+)
+MAPPED_LOOPBACK = (
+    "the IPv4-mapped form (`[::ffff:7f00:1]`, as the URL parser reads `[::ffff:127.0.0.1]`)"
+)
+
+
+def test_D7_the_docs_state_the_bind_name_limits_the_code_enforces():
+    good = filled(hosted_env())
+    longest = ".".join(["a" * 63] * 3) + "." + "a" * 61
+    assert len(longest) == 253
+    for taken in ("a" * 63 + ".net", longest, "\u00e4.net"):
+        assert config.settings([], {**good, config.HOST_VARIABLE: taken}).host == taken
+    for refused in ("a" * 64 + ".net", longest + "a", "-a", "a-", "a..b"):
+        with pytest.raises(config.SettingsError, match=config.HOST_VARIABLE):
+            config.settings([], {**good, config.HOST_VARIABLE: refused})
+    for path in (README, READINESS):
+        assert NAME_LIMITS in _flat(path.read_text()), path
+
+
+def test_D7_the_docs_name_the_ipv4_mapped_loopback_form():
+    for url in ("http://[::ffff:7f00:1]:9", "http://[::ffff:127.0.0.1]:9"):
+        assert oidc.url_host(url) == "[::ffff:7f00:1]" and oidc.loopback(oidc.url_host(url)), url
+    for path in (README, READINESS):
+        assert MAPPED_LOOPBACK in _flat(path.read_text()), path
