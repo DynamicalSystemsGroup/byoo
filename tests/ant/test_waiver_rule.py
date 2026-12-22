@@ -20,8 +20,8 @@ from ant_entry import cases, domain, pairing, process
 from rdflib import URIRef
 
 from byoo.assembly import check
-from byoo.step import Finding, InMemoryTrialPort, Landing, RegionJudge, Request, TrialCopy
 from byoo.process import Refusal, RefusalKind
+from byoo.step import Finding, InMemoryTrialPort, Landing, RegionJudge, Request, TrialCopy
 from byoo.tiers import InMemoryLedger, Waiver, WaiverDesk, WaiverRule, waiver_finding
 
 T0 = datetime(2026, 12, 22, 12, 0, 0, tzinfo=UTC)
@@ -32,7 +32,12 @@ WORDS = "seen, fine for now"
 def test_ant_s_tier_2_is_a_waiver_rule_and_the_dictionary_is_retired():
     (rule,) = process.TIERS.waiver_rules
     assert rule == WaiverRule(
-        "tier-2", "waive", process.JUSTIFICATION, process.EXPIRY, process.RULE_PARAM, process.RECORD_PARAM
+        "tier-2",
+        "waive",
+        process.JUSTIFICATION,
+        process.EXPIRY,
+        process.RULE_PARAM,
+        process.RECORD_PARAM,
     )
     assert not hasattr(process, "WAIVER_RULE")
     out = check(pairing.PAIRING)
@@ -72,7 +77,8 @@ def test_desk_results_are_kept_on_every_worked_case_desk_and_step_mark_the_same_
         by_new = desk.waive(process.ETHNOGRAPHER, w, WORDS, "Ana", AT)
         by_step = step.land(_waive(f))
         kinds = {
-            "appended" if isinstance(x, Waiver | Landing) else x.kind for x in (by_old, by_new, by_step)
+            "appended" if isinstance(x, Waiver | Landing) else x.kind
+            for x in (by_old, by_new, by_step)
         }
         assert len(kinds) == 1, (f.id, f.tier, by_old, by_new, by_step)
         answers[f.tier, kinds.pop()] += 1
@@ -81,7 +87,11 @@ def test_desk_results_are_kept_on_every_worked_case_desk_and_step_mark_the_same_
     route = step.waivers
     from_step = route.ledger(port.trajectory(), port.process_records())
     marked = {
-        name: {(r.finding.constraint, r.finding.subject) for r in route.marked(found, ledger, at=AT) if r.waived}
+        name: {
+            (r.finding.constraint, r.finding.subject)
+            for r in route.marked(found, ledger, at=AT)
+            if r.waived
+        }
         for name, ledger in (("old", old), ("new", new), ("step", from_step))
     }
     assert marked["old"] == marked["new"] == marked["step"] == tier2
@@ -108,13 +118,15 @@ def test_a_tier_1_rule_stays_refused_on_the_old_desk_the_new_desk_and_the_step(r
     record where it stands not; the step reads the rule's own tier (PC-29), the desks the finding's. All three
     refuse as not waivable, and nothing lands."""
     port = cases.case_port("hotel-keys")
-    record = sorted(port.copy().records)[0]
+    record = min(port.copy().records)
     f = Finding("constraint", rule, record, "tier-1", "hard")
     step = pairing.step(port, clock=lambda: T0)
     ledger = InMemoryLedger()
     got = [
         _old_desk(ledger).waive(process.ETHNOGRAPHER, waiver_finding(f), WORDS, "Ana", AT),
-        pairing.tool().waiver_desk(ledger).waive(process.ETHNOGRAPHER, waiver_finding(f), WORDS, "Ana", AT),
+        pairing.tool()
+        .waiver_desk(ledger)
+        .waive(process.ETHNOGRAPHER, waiver_finding(f), WORDS, "Ana", AT),
         step.land(_waive(f)),
     ]
     assert all(isinstance(g, Refusal) and g.kind is RefusalKind.NOT_WAIVABLE for g in got), got
@@ -152,17 +164,19 @@ def test_ant_has_cross_reference_rules_no_shape_states():
 
 @pytest.mark.parametrize("case", sorted(domain.CASES))
 def test_through_the_step_the_region_equals_the_whole_on_each_worked_case(case):
-    """Each worked case, its last records taken as the ones a create just wrote: the step's trial judged by the
+    """Each worked case, its last records taken as the ones an ingest just wrote (the ingest's trial): the step's trial judged by the
     region route (with the domain and the reader of records) finds what the whole check finds, cross-reference
     rules included; counts and rule ids only."""
     records = cases.read_case(case)
-    names = sorted(records)[-3:]
+    names = sorted(n for n, r in records.items() if r["type"] in process.INGESTED)[-3:]
     for name in names:
         before = {n: r for n, r in records.items() if n != name}
         port = InMemoryTrialPort(stage="", records=before)
         step = pairing.step(port, judge=with_checkers(), clock=lambda: T0)
         trial = step.trial(
-            Request("create_record", "Ana", process.ETHNOGRAPHER, {}, {"name": name, "record": records[name]})
+            Request(
+                "ingest", "Ana", process.ETHNOGRAPHER, {}, {"candidates": {name: records[name]}}
+            )
         )
         whole = cases.judge()(TrialCopy("", records), TrialCopy("", records)).after
         if isinstance(trial, Refusal):
@@ -203,10 +217,33 @@ def test_the_region_route_finds_a_cross_reference_break_on_an_untouched_neighbou
     )
 
 
+def test_a_cross_reference_finding_standing_before_outside_the_region_is_carried():
+    """The state before is judged whole with the base's checkers too: a cross-reference break standing in it,
+    on a record the change does not reach, is carried into the trial copy's findings. The change adds one
+    record that names nothing, with an invented IRI in an example namespace."""
+    _, broken, whole_broken, referrer = _xref_seed()
+    template = next(r for r in broken.values() if r["type"] == "Actant")
+    fresh = {
+        "type": "Actant",
+        "fields": {
+            k: [v for v in vs if not isinstance(v, dict)]
+            for k, vs in template.get("fields", {}).items()
+            if any(not isinstance(v, dict) for v in vs)
+        },
+        "scope": dict(template.get("scope", {})),
+    }
+    after = {**broken, "https://example.org/byoo-a6b-seed#lone": fresh}
+    judgement = with_checkers()(TrialCopy("", broken), TrialCopy("", after))
+    assert keyed(judgement.before) == keyed(whole_broken)
+    whole_after = cases.judge()(TrialCopy("", after), TrialCopy("", after)).after
+    assert keyed(judgement.after) == keyed(whole_after)
+    assert any(f.id in XREF and f.record == referrer for f in judgement.after)
+
+
 def test_without_the_domain_the_region_route_misses_the_cross_reference_break():
     """The control: the route as it was (no domain, no reader) misses the break, so the test above is not
     vacuous; one without the other is refused."""
-    before, after, whole, referrer = _xref_seed()
+    before, after, _, referrer = _xref_seed()
     judgement = region_judge()(TrialCopy("", before), TrialCopy("", after))
     assert not any(f.id in XREF and f.record == referrer for f in judgement.after)
     with pytest.raises(ValueError):

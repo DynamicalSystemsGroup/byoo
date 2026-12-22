@@ -65,10 +65,14 @@ def test_the_crates_excuse_lands_through_the_step_and_a_stop_tier_finding_is_ref
     step = tool.step(port, bundle.operations, judge=bundle.judge, guards=bundle.guards)
     assert step.waivers is not None
     words = {"words": "the paint is coming"}
-    got = step.land(Request("excuse", "Ana", "keeper", words, {"rule": "crate-colour", "record": "c2"}))
+    got = step.land(
+        Request("excuse", "Ana", "keeper", words, {"rule": "crate-colour", "record": "c2"})
+    )
     assert isinstance(got, Landing), got
     port2 = InMemoryTrialPort(stage=port_weightless.stage, records=dict(port_weightless.records))
     step2 = tool.step(port2, bundle.operations, judge=bundle.judge, guards=bundle.guards)
-    refused = step2.land(Request("excuse", "Ana", "keeper", words, {"rule": "crate-weight", "record": "c9"}))
+    refused = step2.land(
+        Request("excuse", "Ana", "keeper", words, {"rule": "crate-weight", "record": "c9"})
+    )
     assert isinstance(refused, Refusal) and refused.kind is RefusalKind.NOT_WAIVABLE, refused
     assert isinstance(seed, TrialCopy)

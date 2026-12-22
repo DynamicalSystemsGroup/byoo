@@ -52,6 +52,7 @@ RULE_P, RECORD_P = "rule", "record"
 SENIOR, JUNIOR, HELPER = "senior", "junior", "helper"
 
 GATE = TierDecl("gate", blocks=True, waivable=False, advisory=False)
+LOW = TierDecl("low", blocks=False, waivable=True, advisory=False)
 
 
 def waivable(name: str) -> TierDecl:
@@ -87,7 +88,7 @@ SILENT = tuple(Attribute(k, silent=True, reason="a test pairing") for k in sorte
 
 
 def pairing(
-    tiers=(GATE, waivable("low")),
+    tiers=(GATE, LOW),
     rules=None,
     actions=None,
     permissions=(),
@@ -124,7 +125,9 @@ def pairing(
     domain = DomainDeclaration(
         types=(
             TypeDecl(
-                "book", identity="by its name", fields=tuple(FieldDecl(field_of(n)) for n in domain_tiers)
+                "book",
+                identity="by its name",
+                fields=tuple(FieldDecl(field_of(n)) for n in domain_tiers),
             ),
         ),
         constraints=tuple(
@@ -194,17 +197,31 @@ def test_check_refuses_a_waivable_tier_whose_rule_names_its_tier_alone_rr85():
 
 
 def test_check_refuses_a_rule_whose_justification_is_not_required_rr85():
-    p = pairing(actions=(Action("waive", Effect.PROCESS_RECORD, Attribution.REQUIRED, attachments=(
-        attachment("why", Attribution.OPTIONAL),
-    )),))
+    p = pairing(
+        actions=(
+            Action(
+                "waive",
+                Effect.PROCESS_RECORD,
+                Attribution.REQUIRED,
+                attachments=(attachment("why", Attribution.OPTIONAL),),
+            ),
+        )
+    )
     (got,) = rr85(p)
     assert "waiver rule for tier low" in got.where and "does not require" in got.found, str(got)
 
 
 def test_check_refuses_a_rule_whose_justification_does_not_land_rr85():
-    p = pairing(actions=(Action("waive", Effect.PROCESS_RECORD, Attribution.REQUIRED, attachments=(
-        attachment("why", lands=False),
-    )),))
+    p = pairing(
+        actions=(
+            Action(
+                "waive",
+                Effect.PROCESS_RECORD,
+                Attribution.REQUIRED,
+                attachments=(attachment("why", lands=False),),
+            ),
+        )
+    )
     (got,) = rr85(p)
     assert "waiver rule for tier low" in got.where and "does not land" in got.found, str(got)
 
@@ -234,7 +251,7 @@ def test_scat_and_ant_are_accepted_with_rr85_on():
 
 
 def test_the_tool_s_step_carries_the_pairing_s_waiver_route():
-    tool, step, _ = stepped(pairing())
+    _, step, _ = stepped(pairing())
     assert isinstance(step.waivers, WaiverRoute)
     assert step.waivers.rules == (full("low"),)
 
@@ -262,7 +279,11 @@ def test_through_the_tool_s_step_a_waiver_of_a_gate_finding_is_refused_and_a_low
     assert isinstance(landed, Landing), landed
     ledger = step.waivers.ledger(port.trajectory(), port.process_records())
     now = tuple(findings_of(p.domain)(port.copy()))
-    waived = {(r.finding.constraint, r.finding.subject) for r in step.waivers.marked(now, ledger, at=AT) if r.waived}
+    waived = {
+        (r.finding.constraint, r.finding.subject)
+        for r in step.waivers.marked(now, ledger, at=AT)
+        if r.waived
+    }
     assert waived == {(rule_of("low"), "b1")}
 
 
@@ -271,7 +292,7 @@ def test_through_the_tool_s_step_the_tier_of_a_finding_is_read_through_the_name_
     `soft-ish` is waivable through the map, and the gate is still not."""
     p = pairing(tier_map={"low": "soft-ish"})
     assert check(p).accepted, [str(r) for r in check(p).reasons]
-    _, step, port = stepped(p)
+    _, step, _ = stepped(p)
     landed = step.land(
         Request("waive", "Kim", SENIOR, {"why": "known"}, {RULE_P: "rule-soft-ish", RECORD_P: "b1"})
     )
@@ -356,7 +377,9 @@ def test_a_desk_built_with_a_route_refuses_the_bypass_too():
     p = _high_low()
     tool = assemble(p)
     route = tool.step(InMemoryTrialPort(stage="", records={}), {"put": _put}).waivers
-    desk = WaiverDesk(InMemoryLedger(), route.domain_tiers, tool.permissions(), "waive-low", route=route)
+    desk = WaiverDesk(
+        InMemoryLedger(), route.domain_tiers, tool.permissions(), "waive-low", route=route
+    )
     assert desk.waive(JUNIOR, finding(p, "high"), "mine", "Jo", AT).kind is RefusalKind.NOT_WAIVABLE
     assert isinstance(desk.waive(JUNIOR, finding(p, "low"), "mine", "Jo", AT), Waiver)
 
@@ -365,7 +388,9 @@ def test_the_tool_s_desk_defaults_to_the_one_waive_action_of_the_rules():
     """A pairing whose rules all name one action gets a desk on that action (the crates' `excuse`, ANT's
     `waive`); with several actions the desk is given its action."""
     p = pairing(actions=(waive_action("excuse", "why"),), rules=(full("low", "excuse"),))
-    assert isinstance(assemble(p).waiver_desk().waive(SENIOR, finding(p, "low"), "w", "Kim", AT), Waiver)
+    assert isinstance(
+        assemble(p).waiver_desk().waive(SENIOR, finding(p, "low"), "w", "Kim", AT), Waiver
+    )
 
 
 def _outcome(got):
@@ -402,7 +427,9 @@ def test_desk_and_step_agree_in_a_world_of_three_waivable_tiers_each_with_its_ow
     p = pairing(
         tiers=tiers,
         actions=tuple(waive_action(a, why) for a, why in acts),
-        rules=tuple(full(t, a, why) for t, (a, why) in zip(("t-a", "t-b", "t-c"), acts, strict=True)),
+        rules=tuple(
+            full(t, a, why) for t, (a, why) in zip(("t-a", "t-b", "t-c"), acts, strict=True)
+        ),
         permissions=(PermissionRule(JUNIOR, "w-a", allow=False, reason="seniors waive t-a"),),
     )
     assert check(p).accepted, [str(r) for r in check(p).reasons]
