@@ -127,8 +127,11 @@ def parsed(ex: Exporter, instance: str) -> dict:
     g = rdflib.Graph()
     g.parse(data=(folder(ex, instance) / "product.ttl").read_text(), format="turtle")
     (product,) = g.subjects(rdflib.RDF.type, t("Product"))
-    header = {p.removeprefix(TERM): value(o) for p, o in g.predicate_objects(product)
-              if isinstance(o, rdflib.Literal)}
+    header = {
+        p.removeprefix(TERM): value(o)
+        for p, o in g.predicate_objects(product)
+        if isinstance(o, rdflib.Literal)
+    }
     records = {}
     for r in g.subjects(rdflib.RDF.type, t("Record")):
         fields = {}
@@ -144,8 +147,17 @@ def parsed(ex: Exporter, instance: str) -> dict:
                     one(g, a, t("position")),
                     {
                         k: one(g, a, t(k))
-                        for k in ("name", "content", "action", "actor", "role", "at", "attests",
-                                  "over", "guidanceVersion")
+                        for k in (
+                            "name",
+                            "content",
+                            "action",
+                            "actor",
+                            "role",
+                            "at",
+                            "attests",
+                            "over",
+                            "guidanceVersion",
+                        )
                     },
                 )
             )
@@ -161,8 +173,13 @@ def parsed(ex: Exporter, instance: str) -> dict:
     findings = []
     for f in g.subjects(rdflib.RDF.type, t("Finding")):
         findings.append({k: one(g, f, t(k)) for k in ("findingId", "record", "tier", "waived")})
-    return {"header": header, "records": records, "landings": landings, "findings": findings,
-            "graph": g}
+    return {
+        "header": header,
+        "records": records,
+        "landings": landings,
+        "findings": findings,
+        "graph": g,
+    }
 
 
 def read_now(s, instance):
@@ -244,8 +261,9 @@ def test_R16_each_landing_carries_actor_role_time_and_justification_or_signature
             for r in mine
         ]
     assert records == []
-    assert len({e.at for e in tr.entries}) == len(tr.entries)  # the clock ticks: times are each landing's
-    assert any(r.name for r in tr.process_records)  # a justification or signature landed
+    # the clock ticks: the times are each landing's own
+    assert len({e.at for e in tr.entries}) == len(tr.entries)
+    assert any(not r.action.startswith("@") for r in tr.process_records)  # a why of a landing
     md = (folder(ex, instance) / "product.md").read_text()
     blocks = md.split("\n### ")[1:]
     landing_blocks = [b for b in blocks if re.match(r"\d+\. ", b)]
@@ -281,8 +299,14 @@ def test_R16_statuses_are_stated_as_the_records_hold_them(tmp_path):
 
 def test_R16_a_record_holding_no_status_is_given_none(tmp_path):
     s, instance, ex = exported("crates", tmp_path)
-    land(s, instance, ANA, "pack", {}, {"name": "c7", "crate": {"type": "crate", "weight": 2,
-                                                                 "colour": "blue"}})
+    land(
+        s,
+        instance,
+        ANA,
+        "pack",
+        {},
+        {"name": "c7", "crate": {"type": "crate", "weight": 2, "colour": "blue"}},
+    )
     md = (folder(ex, instance) / "product.md").read_text()
     sections = dict(_record_sections(md))
     assert "status" not in sections["c7"]
@@ -300,8 +324,9 @@ def _record_sections(md: str):
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_R16_after_each_landing_the_product_is_at_the_new_version_with_no_step_between(kind,
-                                                                                       tmp_path):
+def test_R16_after_each_landing_the_product_is_at_the_new_version_with_no_step_between(
+    kind, tmp_path
+):
     s, instance, ex = exported(kind, tmp_path)
     first = manifest(ex, instance)["version"]
     who, action, attachments, params = LANDINGS[kind]
@@ -335,7 +360,7 @@ def _run(root: Path) -> dict[str, bytes]:
 
 
 def test_R16_exporting_the_same_state_twice_gives_the_same_bytes(tmp_path):
-    s, instance, ex = exported("crates", tmp_path / "a")
+    _, instance, ex = exported("crates", tmp_path / "a")
     first = files(folder(ex, instance))
     again = ex.build(instance)
     assert isinstance(again, Built)
@@ -356,8 +381,13 @@ def test_R16_two_processes_give_the_same_bytes(tmp_path):
     here = {k: hashlib.sha256(v).hexdigest() for k, v in _run(tmp_path / "here").items()}
     for seed in ("1", "2"):
         got = subprocess.run(
-            [sys.executable, "-c", SCRIPT, str(tmp_path / f"there{seed}"),
-             str(ROOT / "tests" / "surface")],
+            [
+                sys.executable,
+                "-c",
+                SCRIPT,
+                str(tmp_path / f"there{seed}"),
+                str(ROOT / "tests" / "surface"),
+            ],
             check=True,
             capture_output=True,
             text=True,
@@ -368,9 +398,11 @@ def test_R16_two_processes_give_the_same_bytes(tmp_path):
 
 
 def test_R16_ordering_does_not_depend_on_the_order_records_were_written(tmp_path):
-    s, instance, ex = exported("crates", tmp_path)
+    s, instance, _ = exported("crates", tmp_path)
     reading = take(s.session(ANA, instance))
-    flipped = Reading(**{**reading.__dict__, "records": dict(reversed(list(reading.records.items())))})
+    flipped = Reading(
+        **{**reading.__dict__, "records": dict(reversed(list(reading.records.items())))}
+    )
     assert list(flipped.records) != list(reading.records)
     assert turtle.render(flipped) == turtle.render(reading)
     assert markdown.render(flipped) == markdown.render(reading)
@@ -392,8 +424,7 @@ def test_R16_the_manifest_lists_each_output_s_digest(kind, tmp_path):
     pv = ops.pairing_version(s.session(ANA, instance))
     assert got["version"] == st.version and got["digest"] == st.digest
     assert got["instance"] == instance
-    assert got["pairing"] == {"entry": pv.entry, "made under": pv.made_under,
-                              "current": pv.current}
+    assert got["pairing"] == {"entry": pv.entry, "made under": pv.made_under, "current": pv.current}
     assert got["builder"].startswith("byoo-surface ")
 
 
@@ -489,7 +520,7 @@ def test_R16_a_waived_finding_is_stated_as_waived(tmp_path):
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_R16_no_further_form_is_built_so_prov_o_is_not_used(kind, tmp_path):
-    s, instance, ex = exported(kind, tmp_path)
+    _, instance, ex = exported(kind, tmp_path)
     for data in files(folder(ex, instance)).values():
         assert b"http://www.w3.org/ns/prov#" not in data
     g = parsed(ex, instance)["graph"]
@@ -498,8 +529,12 @@ def test_R16_no_further_form_is_built_so_prov_o_is_not_used(kind, tmp_path):
 
 def test_R16_the_export_code_holds_no_pairing_word():
     got = subprocess.run(
-        [sys.executable, str(ROOT / "scripts" / "check_vocabulary.py"), "--base",
-         str(kit.PACKAGE / "src" / "byoo_surface" / "export")],
+        [
+            sys.executable,
+            str(ROOT / "scripts" / "check_vocabulary.py"),
+            "--base",
+            str(kit.PACKAGE / "src" / "byoo_surface" / "export"),
+        ],
         check=False,
         capture_output=True,
         text=True,
@@ -508,11 +543,14 @@ def test_R16_the_export_code_holds_no_pairing_word():
     assert got.returncode == 0, got.stdout + got.stderr
 
 
+def _canon(v) -> str:
+    return hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()
+
+
 def test_R16_the_ant_product_agrees_by_counts_and_digests(tmp_path):
     s, instance, ex = exported("ant", tmp_path)
     st, tr, _ = read_now(s, instance)
     got = parsed(ex, instance)
     assert len(got["records"]) == len(st.records) > 0
-    canon = lambda v: hashlib.sha256(json.dumps(v, sort_keys=True).encode()).hexdigest()  # noqa: E731
-    assert canon(got["records"]) == canon(st.records)
+    assert _canon(got["records"]) == _canon(st.records)
     assert len(got["landings"]) == len(tr.entries)
