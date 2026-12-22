@@ -30,6 +30,7 @@ from byoo.records.kinds import (
 )
 from byoo.records.reconcile import Names, heads_of
 from byoo.records.serialize import from_turtle, to_turtle
+from byoo.shown import joined, shown_name, shown_repr, sorted_names
 
 SUFFIX = ".ttl"
 
@@ -102,7 +103,7 @@ class RecordStore:
         ):
             raise self._actor_missing(record.kind)
         text = to_turtle(record, registry)
-        path = self.directory / f"{record.id}{SUFFIX}"
+        path = self.directory / f"{shown_name(record.id)}{SUFFIX}"
         if path.exists():
             if path.read_text(encoding="utf-8") != text:
                 raise StoreError(f"{path.name} exists with other bytes than the record to write")
@@ -113,7 +114,7 @@ class RecordStore:
         except StoreError:
             raise Refused(
                 "a value that does not survive the Turtle round trip",
-                f"{record.kind} record",
+                f"{shown_name(record.kind)} record",
                 "values that read back equal to what was written",
             ) from None
         self._check_against_store(record, held)
@@ -186,7 +187,7 @@ class RecordStore:
     def _actor_missing(kind: str) -> Refused:
         return Refused(
             "no actor",
-            f"{kind} record",
+            f"{shown_name(kind)} record",
             "an actor (`by`) that resolves, as the pairing declares this kind attributed",
             RefusalKind.ACTOR_MISSING,
         )
@@ -203,9 +204,9 @@ class RecordStore:
                 target = held.get(ref)
                 if target is None or target.kind != spec.refers:
                     raise Refused(
-                        f"{ref} is not a held {spec.refers} record",
-                        f"{record.kind} field `{name}`",
-                        f"the id of a {spec.refers} record held in this store",
+                        f"{shown_name(ref)} is not a held {shown_name(spec.refers)} record",
+                        f"{shown_name(record.kind)} field `{shown_name(name)}`",
+                        f"the id of a {shown_name(spec.refers)} record held in this store",
                     )
         if record.kind == "StatusChange":
             self._check_status_change(record, records)
@@ -215,17 +216,17 @@ class RecordStore:
         allowed = self.declaration.statuses(subject) if self.declaration.statuses else None
         if allowed is not None and to not in allowed:
             raise Refused(
-                f"status {to!r}",
-                f"StatusChange field `to` of {subject}",
-                f"one of {', '.join(sorted(allowed))}",
+                f"status {shown_repr(to)}",
+                f"StatusChange field `to` of {shown_name(subject)}",
+                f"one of {joined(sorted_names(allowed))}",
             )
         names = Names(records)
         carried_to = names.resolve(subject)
         if carried_to != subject:
             raise Refused(
-                f"a status change under {subject}, a name the renaming to {carried_to} carried away",
-                f"StatusChange field `subject` of {subject}",
-                f"the name that carries the history, {carried_to}",
+                f"a status change under {shown_name(subject)}, a name the renaming to {shown_name(carried_to)} carried away",
+                f"StatusChange field `subject` of {shown_name(subject)}",
+                f"the name that carries the history, {shown_name(carried_to)}",
                 RefusalKind.NOT_ADMISSIBLE,
                 cause=SUBJECT_CARRIED_AWAY,
                 detail={"subject": subject, "carried_to": carried_to},
@@ -242,14 +243,14 @@ class RecordStore:
         ]
         if wrong:
             raise Refused(
-                f"`after` names {wrong[0]}, which is no status change of {subject}",
+                f"`after` names {shown_name(wrong[0])}, which is no status change of {shown_name(subject)}",
                 "StatusChange field `after`",
-                f"ids of status changes of {subject}",
+                f"ids of status changes of {shown_name(subject)}",
             )
         missing = [h.id for h in current if h.id not in after]
         if missing:
             raise Refused(
-                f"`after` does not list the head {missing[0]} of {subject}",
+                f"`after` does not list the head {shown_name(missing[0])} of {shown_name(subject)}",
                 "StatusChange field `after`",
                 "every current head of the subject's history (a fork stays until one change follows all heads)",
             )
@@ -263,9 +264,9 @@ class RecordStore:
         if given is None:
             if current:
                 raise Refused(
-                    f"a status change of {subject} with no `from`, and the subject has a head",
-                    f"StatusChange field `from` of {subject}",
-                    f"the `to` of a current head of {subject}: one of {', '.join(heads)} (`from` is absent only "
+                    f"a status change of {shown_name(subject)} with no `from`, and the subject has a head",
+                    f"StatusChange field `from` of {shown_name(subject)}",
+                    f"the `to` of a current head of {shown_name(subject)}: one of {', '.join(heads)} (`from` is absent only "
                     "for the first record of a subject)",
                     RefusalKind.NOT_ADMISSIBLE,
                     cause=FROM_MISSING,
@@ -273,9 +274,9 @@ class RecordStore:
                 )
         elif str(given) not in heads:
             raise Refused(
-                f"`from` {given!r}, which is the `to` of no current head of {subject}",
-                f"StatusChange field `from` of {subject}",
-                f"the `to` of a current head of {subject}: "
+                f"`from` {shown_repr(given)}, which is the `to` of no current head of {shown_name(subject)}",
+                f"StatusChange field `from` of {shown_name(subject)}",
+                f"the `to` of a current head of {shown_name(subject)}: "
                 + (
                     ", ".join(heads)
                     if heads
@@ -295,7 +296,7 @@ class RecordStore:
             first = problems[0]
             raise StoreError(
                 f"{len(problems)} problem(s) in {self.directory}; first: "
-                f"{first.kind} {first.record_id} {first.detail}".strip()
+                f"{shown_name(first.kind)} {shown_name(first.record_id)} {shown_name(first.detail)}".strip()
             )
         return tuple(sorted(found.values(), key=lambda r: (r["at"], r.id)))
 
@@ -354,7 +355,9 @@ class RecordStore:
             try:
                 record = from_turtle(path.read_text(encoding="utf-8"), registry)
                 if record.id != path.stem:
-                    raise AlteredRecord(f"the file is named {path.stem} and holds {record.id}")
+                    raise AlteredRecord(
+                        f"the file is named {path.stem} and holds {shown_name(record.id)}"
+                    )
             except AlteredRecord as err:
                 problems.append(Problem("altered", path.stem, str(err)))
             except (StoreError, UnicodeDecodeError) as err:

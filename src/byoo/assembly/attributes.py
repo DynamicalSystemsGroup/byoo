@@ -16,11 +16,9 @@ from collections.abc import Callable
 from byoo.assembly.reason import Rejection
 from byoo.assembly.tiers import TierDeclaration
 from byoo.process import ACTOR_ATTACHMENT, REQUIRED_KEYS, Attribution, CitationKind, ProcessOntology
-from byoo.process.assembly import WHERE  # the attribute half is part of check 1
-
-
-def _q(v: object) -> str:
-    return f"`{v}`"
+from byoo.process.assembly import WHERE, member_of  # the attribute half is part of check 1
+from byoo.shown import joined, plain_text, shown_name
+from byoo.shown import quoted as _q
 
 
 def _ruled_tiers(tiers: TierDeclaration) -> set[str]:
@@ -80,13 +78,13 @@ def check_attributes(
     # RR-80: each required key answered with a citation, or declared silent with its reason
     for key in REQUIRED_KEYS:
         stated = by_key.get(key, [])
-        where = f"attributes, key {key}"
+        where = f"attributes, key {shown_name(key)}"
         required = "the key answered with at least one citation, or declared silent with its reason"
         if not stated:
             reject("RR-80", f"no statement for the key {_q(key)}", where, required)
             continue
         for a in stated:
-            if a.silent and not str(a.reason).strip():
+            if a.silent and not plain_text(a.reason).strip():
                 reject(
                     "RR-80", f"the key {_q(key)} declared silent with no reason", where, required
                 )
@@ -102,11 +100,10 @@ def check_attributes(
     resolve = _resolvers(ontology, tiers)
     for a in ontology.attributes:
         for c in a.cites:
-            where = f"attributes, key {a.key}, citation {c.kind} {' '.join(map(str, c.names))}"
+            where = f"attributes, key {shown_name(a.key)}, citation {shown_name(c.kind)} {joined(c.names, ' ')}"
             required = "a citation of a kind of the set that names a declaration"
-            try:
-                kind = CitationKind(c.kind)
-            except ValueError:
+            kind = member_of(CitationKind, c.kind)
+            if kind is None:
                 reject(
                     "RR-81",
                     f"a citation of the kind {_q(c.kind)}, outside the set "
@@ -124,8 +121,8 @@ def check_attributes(
                 )
                 reject(
                     "RR-81",
-                    f"a citation of the {kind.value} {_q(' '.join(map(str, names)))}, "
-                    f"which names no declaration of {place}",
+                    f"a citation of the {shown_name(kind.value)} {_q(joined(names, ' '))}, "
+                    f"which names no declaration of {shown_name(place)}",
                     where,
                     required,
                 )

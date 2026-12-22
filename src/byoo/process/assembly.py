@@ -20,6 +20,7 @@ from collections.abc import Collection
 from dataclasses import dataclass
 from enum import Enum
 
+from byoo.bounded import bound_fields
 from byoo.process.ontology import (
     ACTOR_ATTACHMENT,
     Attribution,
@@ -31,6 +32,7 @@ from byoo.process.ontology import (
     RoleKind,
 )
 from byoo.process.stage import ANY
+from byoo.shown import joined, shown_list, shown_name, shown_repr, sorted_names
 
 WHERE = "check 1, process ontology, "
 
@@ -46,6 +48,9 @@ class Rejection:
     where: str
     required: str
 
+    def __post_init__(self) -> None:
+        bound_fields(self, "id", "found", "where", "required")
+
     def __str__(self) -> str:
         return f"{self.id}: found {self.found}; at {self.where}; required {self.required}."
 
@@ -60,12 +65,19 @@ class AssemblyError(ValueError):
         super().__init__("\n".join([*(str(r) for r in rejections), *notes]))
 
 
-def _is(value: object, kind: type[Enum]) -> bool:
+def member_of(kind: type[Enum], value: object) -> Enum | None:
+    """The member of `kind` that `value` names, or None. Read through the enumeration's own table of values, so
+    that no `ValueError` is built (its text would call the `repr` of a value the declaration got wrong)."""
+    if isinstance(value, kind):
+        return value
     try:
-        kind(value)
-    except ValueError:
-        return False
-    return True
+        return kind._value2member_map_.get(value)  # type: ignore[return-value]
+    except TypeError:  # an unhashable value names no member
+        return None
+
+
+def _is(value: object, kind: type[Enum]) -> bool:
+    return member_of(kind, value) is not None
 
 
 def _dupes(values: tuple) -> list:
@@ -96,22 +108,22 @@ def check_process(
         return list(roles) if decider == ANY else [decider]
 
     def check_decider(code_id: str, what: str, decider: str, person_only: bool) -> None:
-        where = f"{what} {code_id}"
+        where = f"{what} {shown_name(code_id)}"
         if not decider:
             reject(
                 "RR-7",
-                f"{what} {code_id} with no decider",
+                f"{what} {shown_name(code_id)} with no decider",
                 where,
                 "one decider role per transition",
             )
         elif decider != ANY and decider not in roles:
-            reject("RR-6", f"decider {decider!r}", where, "a declared role")
+            reject("RR-6", f"decider {shown_repr(decider)}", where, "a declared role")
         elif person_only:
             kinds = [roles[r] for r in decider_roles(decider)]
             if kinds and all(k == RoleKind.MACHINE for k in kinds):
                 reject(
                     "RR-8",
-                    f"a person predicate whose deciders are all machine roles ({decider!r})",
+                    f"a person predicate whose deciders are all machine roles ({shown_repr(decider)})",
                     where,
                     "at least one person role as decider",
                 )
@@ -134,37 +146,47 @@ def check_process(
         for action, attachment in move_attestations(effect):
             reject(
                 "RR-8",
-                f"a {what} whose action {action!r} declares the attestation {attachment!r}, "
-                f"and whose deciders are all machine roles ({decider!r})",
-                f"{what} {move_id}",
+                f"a {what} whose action {shown_repr(action)} declares the attestation {shown_repr(attachment)}, "
+                f"and whose deciders are all machine roles ({shown_repr(decider)})",
+                f"{what} {shown_name(move_id)}",
                 "at least one person role as decider",
             )
 
     # AX-1 and AX-2: stages, transitions, deciders (PC-7, PC-8, PC-10, PC-12)
     for i, t in enumerate(o.transitions):
-        where = f"transition {t.id}"
+        where = f"transition {shown_name(t.id)}"
         if stages:
             ends = (("from", t.from_, stage_names | {ANY}), ("to", t.to, stages | {ANY}))
             for end, value, ok in ends:
                 if value not in ok:
                     reject(
-                        "RR-1", f"{end} stage {value!r}", where, "from and to each a declared stage"
+                        "RR-1",
+                        f"{shown_name(end)} stage {shown_repr(value)}",
+                        where,
+                        "from and to each a declared stage",
                     )
         if t.id in [u.id for u in o.transitions[:i]]:
-            reject("RR-2", f"transition id {t.id!r} again", where, "transition ids unique")
+            reject(
+                "RR-2", f"transition id {shown_repr(t.id)} again", where, "transition ids unique"
+            )
         for what, value, kind in (
             ("kind", t.trigger, PredicateKind),
             ("direction", t.direction, Direction),
         ):
             if not _is(value, kind):
-                reject("RR-5", f"predicate {what} {value!r}", where, "values from the closed sets")
+                reject(
+                    "RR-5",
+                    f"predicate {what} {shown_repr(value)}",
+                    where,
+                    "values from the closed sets",
+                )
         check_decider(t.id, "transition", t.decider, t.trigger == PredicateKind.PERSON)
         check_signed_move("stage move", t.id, t.decider, Effect.STAGE)
         if t.trigger == PredicateKind.DETECT and t.predicate not in readers:
             reject(
                 "RR-10",
-                f"reader {t.predicate!r}",
-                f"{where}, reader {t.predicate}",
+                f"reader {shown_repr(t.predicate)}",
+                f"{where}, reader {shown_name(t.predicate)}",
                 "a supplied reader function of that name",
             )
     if o.transitions and not stages:
@@ -189,28 +211,30 @@ def check_process(
             if s not in reached:
                 reject(
                     "RR-3",
-                    f"stage {s!r} that no listed transition enters",
-                    f"stage {s}",
+                    f"stage {shown_repr(s)} that no listed transition enters",
+                    f"stage {shown_name(s)}",
                     "every declared stage reachable by listed transitions from the unrecorded stage",
                 )
     for i, c in enumerate(o.status_changes):
-        where = f"status change {c.id}"
+        where = f"status change {shown_name(c.id)}"
         if c.id in [u.id for u in o.status_changes[:i]]:
-            reject("RR-2", f"status change id {c.id!r} again", where, "transition ids unique")
+            reject(
+                "RR-2", f"status change id {shown_repr(c.id)} again", where, "transition ids unique"
+            )
         check_decider(c.id, "status change", c.decider, False)
         check_signed_move("status change", c.id, c.decider, Effect.STATUS)
     for r in o.roles:
         if not _is(r.kind, RoleKind):
             reject(
                 "RR-9",
-                f"role {r.name!r} with kind {r.kind!r}",
-                f"role {r.name}",
+                f"role {shown_repr(r.name)} with kind {shown_repr(r.kind)}",
+                f"role {shown_name(r.name)}",
                 "a kind in {person, machine}",
             )
 
     # AX-4: status sets (PC-3 to PC-6)
     for s in o.status_schemes:
-        types = ", ".join(s.record_types) or "no type"
+        types = joined(s.record_types) or "no type"
         where = f"status set of {types}"
         ordered = isinstance(s.values, tuple | list)
         if not s.values and s.record_types:
@@ -223,7 +247,7 @@ def check_process(
         if s.values and not s.record_types:
             reject(
                 "RR-16",
-                f"a status set {tuple(s.values)!r} for no status-bearing type",
+                f"a status set {shown_list(s.values, '()')} for no status-bearing type",
                 where,
                 "status sets exactly for the status-bearing types",
             )
@@ -232,20 +256,25 @@ def check_process(
         if not ordered:
             reject(
                 "RR-12",
-                f"status values {sorted(s.values)!r} with no order",
+                f"status values {shown_list(sorted_names(s.values))} with no order",
                 where,
                 "a total order over the values",
             )
         else:
             for v in _dupes(tuple(s.values)):
-                reject("RR-14", f"value {v!r} repeated", where, "each value once")
+                reject("RR-14", f"value {shown_repr(v)} repeated", where, "each value once")
         least = s.declared_least
         if least is not None and (least not in s.values or (ordered and s.values[0] != least)):
-            reject("RR-13", f"least element {least!r}", where, "a least element that is a member")
+            reject(
+                "RR-13",
+                f"least element {shown_repr(least)}",
+                where,
+                "a least element that is a member",
+            )
         if s.initial not in s.values:
             reject(
                 "RR-15",
-                f"initial status {s.initial!r}",
+                f"initial status {shown_repr(s.initial)}",
                 where,
                 "an initial status that is a member of the type's set",
             )
@@ -254,45 +283,55 @@ def check_process(
             if set_values and value != ANY and value not in set_values:
                 reject(
                     "RR-17",
-                    f"status {value!r}",
-                    f"status change {c.id}",
+                    f"status {shown_repr(value)}",
+                    f"status change {shown_name(c.id)}",
                     "both statuses members of the set",
                 )
 
     # AX-5: actions and admissibility (PC-13 to PC-16, PC-30)
     for e in o.admissibility:
-        where = f"admissibility entry for {e.action}"
+        where = f"admissibility entry for {shown_name(e.action)}"
         if e.action not in actions:
-            reject("RR-18", f"action {e.action!r}", where, "a declared action")
+            reject("RR-18", f"action {shown_repr(e.action)}", where, "a declared action")
         if set_values and e.status not in (None, ANY) and e.status not in set_values:
-            reject("RR-19", f"status {e.status!r}", where, "a member of the set (or any)")
+            reject("RR-19", f"status {shown_repr(e.status)}", where, "a member of the set (or any)")
         if e.stage not in (None, ANY) and e.stage not in stage_names:
-            reject("RR-20", f"stage {e.stage!r}", where, "a declared stage (or any)")
+            reject("RR-20", f"stage {shown_repr(e.stage)}", where, "a declared stage (or any)")
     for x in o.exemptions:
-        where = f"exemption for {x.action}"
+        where = f"exemption for {shown_name(x.action)}"
         if x.action not in actions:
-            reject("RR-21", f"action {x.action!r}", where, "a declared action and a member status")
+            reject(
+                "RR-21",
+                f"action {shown_repr(x.action)}",
+                where,
+                "a declared action and a member status",
+            )
         if set_values and x.status not in set_values:
-            reject("RR-21", f"status {x.status!r}", where, "a declared action and a member status")
+            reject(
+                "RR-21",
+                f"status {shown_repr(x.status)}",
+                where,
+                "a declared action and a member status",
+            )
     for a in o.actions:
         if a.effect in (Effect.RECORD, Effect.STATUS) and not a.writes:
             reject(
                 "RR-84",
-                f"action {a.name!r}, declared to change a {Effect(a.effect).value}, listing no record type it may write",
-                f"action {a.name}",
+                f"action {shown_repr(a.name)}, declared to change a {Effect(a.effect).value}, listing no record type it may write",
+                f"action {shown_name(a.name)}",
                 "at least one record type listed for every action that changes a record or a status",
             )
     for name in sorted(o.always_admissible - actions):
         reject(
             "RR-22",
-            f"{name!r} among the always-admissible actions",
+            f"{shown_repr(name)} among the always-admissible actions",
             "the always-admissible set",
             "declared actions only",
         )
 
     # AX-6: permissions, enforcement, attribution (PC-12, PC-22, PC-23)
     for p in o.permissions:
-        where = f"permission rule {p.role} {p.action}"
+        where = f"permission rule {shown_name(p.role)} {shown_name(p.action)}"
         names = (
             ("role", p.role, p.role == ANY or p.role in roles),
             ("action", p.action, p.action in actions),
@@ -300,14 +339,14 @@ def check_process(
         )
         for what, value, ok in names:
             if not ok:
-                reject("RR-24", f"{what} {value!r}", where, "declared names only")
+                reject("RR-24", f"{what} {shown_repr(value)}", where, "declared names only")
         for what, value in (("status", p.status), ("status left", p.from_status)):
             if set_values and value not in (None, ANY) and value not in set_values:
-                reject("RR-24", f"{what} {value!r}", where, "declared names only")
+                reject("RR-24", f"{what} {shown_repr(value)}", where, "declared names only")
         if not _is(p.enforcement, Enforcement):
             reject(
                 "RR-25",
-                f"enforcement {p.enforcement!r}",
+                f"enforcement {shown_repr(p.enforcement)}",
                 where,
                 "enforced by the base or enforced outside it",
             )
@@ -315,17 +354,17 @@ def check_process(
         if not _is(a.attribution, Attribution):
             reject(
                 "RR-25",
-                f"attribution {a.attribution!r}",
-                f"action {a.name}",
+                f"attribution {shown_repr(a.attribution)}",
+                f"action {shown_name(a.name)}",
                 "required, optional or none",
             )
     # AX-5 and AX-21: plan mode and attachments (PC-13, PC-21, PC-26, PC-30, PC-32)
     for a in o.actions:
-        where = f"action {a.name}"
+        where = f"action {shown_name(a.name)}"
         if a.trial_default and not a.supports_trial:
             reject(
                 "RR-23",
-                f"action {a.name!r} marked as a trial by default and not declared to support trials",
+                f"action {shown_repr(a.name)} marked as a trial by default and not declared to support trials",
                 where,
                 "trials supported by every action marked as a trial by default",
             )
@@ -335,22 +374,22 @@ def check_process(
                 what = "the actor's" if n.name == ACTOR_ATTACHMENT else "an earlier attachment's"
                 reject(
                     "RR-76",
-                    f"attachment name {n.name!r} again, the name of {what} declaration",
-                    f"{where}, attachment {n.name}",
+                    f"attachment name {shown_repr(n.name)} again, the name of {what} declaration",
+                    f"{where}, attachment {shown_name(n.name)}",
                     "each attachment named once per action",
                 )
             if not _is(n.requirement, Attribution):
                 reject(
                     "RR-25",
-                    f"requirement {n.requirement!r} of attachment {n.name!r}",
-                    f"{where}, attachment {n.name}",
+                    f"requirement {shown_repr(n.requirement)} of attachment {shown_repr(n.name)}",
+                    f"{where}, attachment {shown_name(n.name)}",
                     "required, optional or none",
                 )
             if n.attests and not n.person_only:
                 reject(
                     "RR-77",
-                    f"attestation {n.name!r} not declared as supplied by a person role only",
-                    f"{where}, attachment {n.name}",
+                    f"attestation {shown_repr(n.name)} not declared as supplied by a person role only",
+                    f"{where}, attachment {shown_name(n.name)}",
                     "an attestation attachment supplied by a person role only",
                 )
     return tuple(out)

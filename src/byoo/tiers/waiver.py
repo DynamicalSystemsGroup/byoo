@@ -12,8 +12,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from byoo.bounded import bound_fields
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
+from byoo.shown import shown_name
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.tierset import Tier, TierSet
 
@@ -50,19 +52,19 @@ def _shown(value: Any) -> str:
     if t is dict:
         return f"a dict of {dict.__len__(value)} entries"
     if t in _COUNTED:
-        return f"a {_COUNTED[t]} of {t.__len__(value)} items"
+        return f"a {shown_name(_COUNTED[t])} of {t.__len__(value)} items"
     name = type.__dict__["__name__"].__get__(t, type)
     name = str.__str__(name) if issubclass(type(name), str) else "an unnamed kind"
-    return f"a value of kind {name[:80]}"
+    return f"a value of kind {shown_name(name[:80])}"
 
 
 def _moment(field: str, value: str) -> datetime:
     try:
         t = datetime.fromisoformat(value)
     except (TypeError, ValueError):
-        raise ValueError(f"{field} {_shown(value)} is not an ISO 8601 time") from None
+        raise ValueError(f"{shown_name(field)} {_shown(value)} is not an ISO 8601 time") from None
     if t.tzinfo is None:
-        raise ValueError(f"{field} {_shown(value)} carries no UTC offset")
+        raise ValueError(f"{shown_name(field)} {_shown(value)} carries no UTC offset")
     return t
 
 
@@ -82,7 +84,7 @@ class Waiver:
         for f in ("constraint", "subject", "justification", "by"):
             v = getattr(self, f)
             if not isinstance(v, str) or not v.strip():
-                raise ValueError(f"waiver {f} must be a non-empty string")
+                raise ValueError(f"waiver {shown_name(f)} must be a non-empty string")
         at = _moment("at", self.at)
         if self.expires is not None and _moment("expires", self.expires) <= at:
             raise ValueError("waiver expires must be after at")
@@ -114,6 +116,9 @@ class Finding:
     subject: str
     tier: str
 
+    def __post_init__(self) -> None:
+        bound_fields(self, "constraint", "subject", "tier")
+
 
 def waiver_finding(finding: Any) -> Finding:
     """The finding a waiver names, for a finding the step's judge reports (SN-14): the rule id is the
@@ -142,8 +147,8 @@ def not_waivable(finding: Finding, tier: Tier) -> Refusal:
     """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
     return Refusal(
         RefusalKind.NOT_WAIVABLE,
-        found=f"tier `{tier.name}` of the finding is not waivable",
-        where=f"constraint `{finding.constraint}` on `{finding.subject}`",
+        found=f"tier `{shown_name(tier.name)}` of the finding is not waivable",
+        where=f"constraint `{shown_name(finding.constraint)}` on `{shown_name(finding.subject)}`",
         required="a finding at a waivable tier",
     )
 
@@ -214,12 +219,15 @@ class WaiverDesk:
         except KeyError:
             if self._route is None:
                 raise
-            named = ", ".join(f"`{t.name}`" for t in self._tiers.tiers if t.waivable) or "none"
+            named = (
+                ", ".join(f"`{shown_name(t.name)}`" for t in self._tiers.tiers if t.waivable)
+                or "none"
+            )
             return Refusal(
                 RefusalKind.NOT_WAIVABLE,
-                found=f"tier `{finding.tier}` of the finding, which is no tier the desk reads",
-                where=f"constraint `{finding.constraint}` on `{finding.subject}`",
-                required=f"a finding at a waivable tier ({named})",
+                found=f"tier `{shown_name(finding.tier)}` of the finding, which is no tier the desk reads",
+                where=f"constraint `{shown_name(finding.constraint)}` on `{shown_name(finding.subject)}`",
+                required=f"a finding at a waivable tier ({shown_name(named)})",
                 cause="waiver-unknown-tier",
             )
         if not tier.waivable:

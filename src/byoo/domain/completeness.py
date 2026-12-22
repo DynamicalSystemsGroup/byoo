@@ -28,6 +28,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from byoo.shown import joined as joined_names
+from byoo.shown import shown_name, sorted_names
+
 REFERENCE_RESOLUTION = "completeness-reference-resolution"
 CONNECTIVITY = "completeness-connectivity"
 COVERAGE = "completeness-coverage"
@@ -35,8 +38,42 @@ FAMILIES = (REFERENCE_RESOLUTION, CONNECTIVITY, COVERAGE)
 FROM, TO = "from", "to"  # the keys by which an edge record names its ends
 
 
+def plain(value: object) -> bool:
+    """Whether `value` is a text, a number or bytes whose hash and equality are the built-in kind's: one that can
+    be held in a table and compared with no method of its own running (a record's value is data, and may be any
+    object; one of another kind names no record)."""
+    t = type(value)
+    for base in (str, int, float, bytes):
+        if issubclass(t, base):
+            return t.__hash__ is base.__hash__ and t.__eq__ is base.__eq__
+    return value is None
+
+
+def held(value: object, container) -> bool:
+    """`value in container` for a container of names: false for a value that names nothing (not plain, or
+    unhashable)."""
+    if not plain(value):
+        return False
+    try:
+        return value in container
+    except TypeError:
+        return False
+
+
+def listed(v) -> list:
+    """The values of a field: a list or tuple's members (read through the built-in kind's own iteration), else the
+    one value; none is no value."""
+    if v is None:
+        return []
+    if isinstance(v, list):
+        return list(list.__iter__(v))
+    if isinstance(v, tuple):
+        return list(tuple.__iter__(v))
+    return [v]
+
+
 def _values(v) -> list:
-    return [] if v is None else list(v) if isinstance(v, (list, tuple)) else [v]
+    return listed(v)
 
 
 def _present(values, field) -> list:
@@ -58,12 +95,11 @@ def check_reference_resolution(rule, domain, records):
         if r.type in rule.types:
             for f in _reference_fields(domain, r.type, rule.fields):
                 for v in _present(r.values, f):
-                    try:
-                        missing = v not in ids
-                    except TypeError:  # a mapping or a nested list is no name: it reaches no record
-                        missing = True
+                    missing = not held(
+                        v, ids
+                    )  # a mapping, a nested list or an object names no record
                     if missing:
-                        yield r.id, f"`{v}` in `{f}` reaches no record", f
+                        yield r.id, f"`{shown_name(v)}` in `{shown_name(f)}` reaches no record", f
 
 
 def _edges_at(rule, records) -> dict[str, list]:
@@ -86,15 +122,19 @@ def check_connectivity(rule, domain, records):
             continue
         counted = rule.fields or not rule.edge_types
         fields = _reference_fields(domain, r.type, rule.fields) if counted else []
-        refs = sum(1 for f in fields for v in _present(r.values, f) if v in ids)
+        refs = sum(1 for f in fields for v in _present(r.values, f) if held(v, ids))
         have = refs + len(edges.get(r.id, ()))
         if have < need:
-            yield r.id, f"it has {have} connections and needs at least {need}", None
+            yield (
+                r.id,
+                f"it has {shown_name(have)} connections and needs at least {shown_name(need)}",
+                None,
+            )
 
 
 def _refers(domain, a, b) -> bool:
     """Whether record `a` holds a reference to record `b`, through a reference field `a`'s type declares."""
-    return any(b.id in _present(a.values, f) for f in _reference_fields(domain, a.type, ()))
+    return any(held(b.id, _present(a.values, f)) for f in _reference_fields(domain, a.type, ()))
 
 
 def check_coverage(rule, domain, records):
@@ -117,8 +157,12 @@ def check_coverage(rule, domain, records):
             and (_refers(domain, q, s) or _refers(domain, s, q) or q.id in joined)
         }
         if len(related) < need:
-            kinds = "/".join(sorted(covering))
-            yield s.id, f"it has {len(related)} related {kinds} records and needs {need}", None
+            kinds = joined_names(sorted_names(covering), "/")
+            yield (
+                s.id,
+                f"it has {len(related)} related {shown_name(kinds)} records and needs {shown_name(need)}",
+                None,
+            )
 
 
 CHECKERS = {
@@ -147,7 +191,7 @@ def refusals(kind, types, fields, raw_count, domain) -> list[tuple[str, str, str
     count, ok = read_count(raw_count)
     if not ok:
         need = "an integer of 1 or more"
-        out.append(("count", f"count `{raw_count}` is not a positive integer", need))
+        out.append(("count", f"count `{shown_name(raw_count)}` is not a positive integer", need))
     elif raw_count is not None and kind not in FAMILIES:
         out.append(("count", "only a completeness rule takes a count", "a completeness kind"))
     if kind not in FAMILIES:
@@ -165,6 +209,10 @@ def refusals(kind, types, fields, raw_count, domain) -> list[tuple[str, str, str
             decl = rt.field(f)
             if decl is not None and decl.target_type is None:
                 out.append(
-                    ("fields", f"field `{f}` of `{t}` is not a reference", "a reference field")
+                    (
+                        "fields",
+                        f"field `{shown_name(f)}` of `{shown_name(t)}` is not a reference",
+                        "a reference field",
+                    )
                 )
     return out

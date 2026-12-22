@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from byoo.records.kinds import Record, normalise_instant
+from byoo.shown import shown_list, shown_name
 
 
 def _ordered(records: Iterable[Record]) -> list[Record]:
@@ -55,7 +56,7 @@ class ForkError(Exception):
 
     def __init__(self, fork: Fork):
         super().__init__(
-            f"{fork.subject}: heads {list(fork.ids)} (to {[r['to'] for r in fork.heads]})"
+            f"{shown_name(fork.subject)}: heads {shown_list(fork.ids)} (to {shown_list([r['to'] for r in fork.heads])})"
         )
         self.fork = fork
 

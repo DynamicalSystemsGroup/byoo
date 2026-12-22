@@ -55,6 +55,7 @@ from byoo.records import (
     takes_text,
 )
 from byoo.records.batch import append_together
+from byoo.shown import shown_name
 from byoo.step.canonical import Uncopyable, canonical
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
@@ -227,7 +228,7 @@ def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
     canonical plain form (`byoo.step.canonical`, as the step copies it), and only the copy is read."""
     if value is None:
         return {}
-    where = f"{kind} field `{name}`"
+    where = f"{shown_name(kind)} field `{shown_name(name)}`"
     try:
         plain = canonical(value)
     except Uncopyable as err:
@@ -308,7 +309,9 @@ def _read(r: Record, name: str) -> Any:
     try:
         return _untag(json.loads(value))
     except (ValueError, TypeError, binascii.Error) as err:
-        raise StoreError(f"record {r.id}: field `{name}` is not tagged JSON ({err})") from None
+        raise StoreError(
+            f"record {shown_name(r.id)}: field `{shown_name(name)}` is not tagged JSON ({shown_name(err)})"
+        ) from None
 
 
 def _given(fields: dict[str, Any]) -> dict[str, Any]:

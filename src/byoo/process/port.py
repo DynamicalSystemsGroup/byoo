@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
+from byoo.shown import shown_repr
+
 
 @runtime_checkable
 class StatePort(Protocol):
@@ -45,7 +47,7 @@ class InMemoryPort:
         try:
             return self.records[record][1]
         except KeyError:
-            raise KeyError(f"record {record!r} is not in the state") from None
+            raise KeyError(f"record {shown_repr(record)} is not in the state") from None
 
     def records_of(self, record_type: str) -> tuple[str, ...]:
         return tuple(name for name, (kind, _) in self.records.items() if kind == record_type)

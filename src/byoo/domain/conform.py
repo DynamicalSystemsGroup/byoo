@@ -26,6 +26,7 @@ from rdflib.namespace import RDF, SH
 
 from byoo.domain.neighbourhood import widen
 from byoo.domain.registry import Finding, Registry
+from byoo.shown import shown_name
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
 
@@ -135,14 +136,18 @@ def conform(
         source = report.value(res, SH.sourceShape)
         rule = _rule_of(shapes, source)
         if rule is None:
-            raise ValueError(f"shape {source} states no rule: it needs a `conform:rule` id")
+            raise ValueError(
+                f"shape {shown_name(source)} states no rule: it needs a `conform:rule` id"
+            )
         severity = report.value(res, SH.resultSeverity)
         tier = tiers.get(severity)
         if tier is None:
-            raise ValueError(f"severity {severity} of shape {source} maps to no tier")
+            raise ValueError(
+                f"severity {shown_name(severity)} of shape {shown_name(source)} maps to no tier"
+            )
         focus = report.value(res, SH.focusNode)
         place = _place_of(shapes, source, report.value(res, SH.resultPath))
         message = str(report.value(res, SH.resultMessage) or "")
-        record = str(focus) if not isinstance(focus, BNode) else f"_:{focus}"
+        record = str(focus) if not isinstance(focus, BNode) else f"_:{shown_name(focus)}"
         found.append(Finding(rule, tier, _sense(registry, rule, tier), record, message, place))
     return tuple(sorted(found, key=lambda f: (f.rule, f.record, f.place or "", f.message)))

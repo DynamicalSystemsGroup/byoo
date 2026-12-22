@@ -47,6 +47,8 @@ from byoo.coupling import (
 )
 from byoo.coupling import TierSet as CouplingTiers
 from byoo.process import Effect, ProcessOntology
+from byoo.shown import joined, plain_text, shown_list, shown_name, shown_names
+from byoo.shown import quoted as _q
 
 WHERE = "check 3, pair, "
 QUESTIONS = ("findings-of-check", "findings-of-scope", "count-by-status", "finding-at-severity")
@@ -96,12 +98,8 @@ class PairDeclaration:
     names: NameMap = field(default_factory=NameMap)
 
 
-def _q(v: object) -> str:
-    return f"`{v}`"
-
-
 def _unresolved(name: str) -> str:
-    return f"unresolved name {name} (no mapping)"
+    return f"unresolved name {shown_name(name)} (no mapping)"
 
 
 def _reason_of(r) -> Rejection:
@@ -152,7 +150,7 @@ def check_pair(
     tier_by_name = {t.name: t for t in tiers.tiers}
     names = pair.names
     rule_tiers = {c.tier for c in domain.constraints} | {k.tier for k in domain.completeness}
-    rule_tiers = {t for t in rule_tiers if t is not None and str(t).strip()}
+    rule_tiers = {t for t in rule_tiers if t is not None and plain_text(t).strip()}
 
     def found_type(t: str, what: str) -> str:
         """The found part for a process type name that does not resolve through the map."""
@@ -172,8 +170,8 @@ def check_pair(
             if target not in targets:
                 reject(
                     "RR-83",
-                    f"the entry {_q(source)} -> {_q(target)}, whose target is not {kind}",
-                    f"name map, {part} part, {source}",
+                    f"the entry {_q(source)} -> {_q(target)}, whose target is not {shown_name(kind)}",
+                    f"name map, {part} part, {shown_name(source)}",
                     "every target a name of its kind on the domain side; one process tier per domain tier",
                 )
     # AX-15: the name map is idempotent (RR-89): no target is itself the source of an entry that sends it elsewhere
@@ -186,7 +184,7 @@ def check_pair(
                     f"the entry {_q(source)} -> {_q(target)} and the entry {_q(target)} -> {_q(onward)}: "
                     f"{_q(target)} is both a target and a source, so reading it through the map twice "
                     "differs from reading it once",
-                    f"name map, {part} part, {source}",
+                    f"name map, {part} part, {shown_name(source)}",
                     "an idempotent name map: no target of an entry the source of an entry that sends it elsewhere",
                 )
     reached: dict[str, list[str]] = {}
@@ -196,8 +194,8 @@ def check_pair(
         if len(sources) > 1 and any(s in names.tiers for s in sources):
             reject(
                 "RR-83",
-                f"the process tiers {', '.join(_q(s) for s in sources)} all read as the domain tier {_q(target)}",
-                f"name map, tier part, {target}",
+                f"the process tiers {shown_names(sources, ', ')} all read as the domain tier {_q(target)}",
+                f"name map, tier part, {shown_name(target)}",
                 "every target a name of its kind on the domain side; one process tier per domain tier",
             )
 
@@ -208,7 +206,7 @@ def check_pair(
                 reject(
                     "RR-48",
                     found_type(t, "status-bearing type"),
-                    f"process declaration of type {t}",
+                    f"process declaration of type {shown_name(t)}",
                     "every status-bearing type a declared domain type, as written or through the name map",
                 )
     for a in process.actions:
@@ -217,7 +215,7 @@ def check_pair(
                 reject(
                     "RR-82",
                     found_type(t, "written type"),
-                    f"action {a.name}, written type {t}",
+                    f"action {shown_name(a.name)}, written type {shown_name(t)}",
                     "every written type a declared domain type, as written or through the name map",
                 )
     for t, f in pair.state_fields:
@@ -225,7 +223,7 @@ def check_pair(
             reject(
                 "RR-49",
                 f"field {_q(f)} of type {_q(t)} listed as process state, not a field of the type",
-                f"process-state listing of {t}.{f}",
+                f"process-state listing of {shown_name(t)}.{shown_name(f)}",
                 "a field the domain type has",
             )
 
@@ -235,7 +233,7 @@ def check_pair(
             reject(
                 "RR-50",
                 f"action {_q(a.name)} that changes a record and has no operation on the domain side",
-                f"action {a.name}",
+                f"action {shown_name(a.name)}",
                 "one domain operation per such action",
             )
 
@@ -245,16 +243,16 @@ def check_pair(
         if g.name in named:
             reject(
                 "RR-75",
-                f"a second {g.kind} supplied under the name {_q(g.name)}",
-                f"{g.kind} {g.name}",
+                f"a second {shown_name(g.kind)} supplied under the name {_q(g.name)}",
+                f"{shown_name(g.kind)} {shown_name(g.name)}",
                 "guard and reader names unique",
             )
         named.add(g.name)
-        where = f"{g.kind} {g.name}"
+        where = f"{shown_name(g.kind)} {shown_name(g.name)}"
         if g.writes:
             reject(
                 "RR-52",
-                f"{g.kind} {_q(g.name)} that writes",
+                f"{shown_name(g.kind)} {_q(g.name)} that writes",
                 where,
                 "only the permitted questions, read only",
             )
@@ -262,20 +260,20 @@ def check_pair(
             if ask.question not in QUESTIONS:
                 reject(
                     "RR-52",
-                    f"{g.kind} {_q(g.name)} asking {_q(ask.question)}",
+                    f"{shown_name(g.kind)} {_q(g.name)} asking {_q(ask.question)}",
                     where,
                     f"only the permitted questions ({', '.join(QUESTIONS)}), read only",
                 )
             if ask.question == "findings-of-check" and ask.check is None:
                 reject(
                     "RR-51",
-                    f"{g.kind} {_q(g.name)} asking for the findings of a check and naming none",
+                    f"{shown_name(g.kind)} {_q(g.name)} asking for the findings of a check and naming none",
                     where,
                     "a domain check the domain ontology offers",
                 )
             elif ask.check is not None and names.checks.get(ask.check, ask.check) not in checks:
                 found = (
-                    f"{g.kind} {_q(g.name)} naming the check {_q(ask.check)}, read through the name map "
+                    f"{shown_name(g.kind)} {_q(g.name)} naming the check {_q(ask.check)}, read through the name map "
                     f"as {_q(names.checks[ask.check])}"
                     if ask.check in names.checks
                     else _unresolved(ask.check)
@@ -295,9 +293,9 @@ def check_pair(
                 if ask.status not in allowed:
                     reject(
                         "RR-53",
-                        f"{g.kind} {_q(g.name)} asking under status {_q(ask.status)}",
+                        f"{shown_name(g.kind)} {_q(g.name)} asking under status {_q(ask.status)}",
                         where,
-                        f"a member of the set {list(allowed)}",
+                        f"a member of the set {shown_list(allowed)}",
                     )
 
     for what, items in (
@@ -309,7 +307,7 @@ def check_pair(
                 reject(
                     "RR-73",
                     f"guard {_q(item.guard)} named by {what} {_q(item.id)}, which the pairing does not supply",
-                    f"{what} {item.id}",
+                    f"{what} {shown_name(item.id)}",
                     "a guard the pairing supplies",
                 )
 
@@ -317,7 +315,7 @@ def check_pair(
     judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
     judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
     for id_, tier, sense, what in judged:
-        if tier is None or not str(tier).strip():
+        if tier is None or not plain_text(tier).strip():
             continue  # no tier is RR-42 of check 2
         sources = reached.get(tier, [])
         declared = tier_by_name.get(sources[0]) if sources else None
@@ -325,16 +323,16 @@ def check_pair(
             reject(
                 "RR-54",
                 _unresolved(tier),
-                f"{what} {id_}",
-                f"a tier of the process side, as named or through the name map ({', '.join(tier_by_name)})",
+                f"{what} {shown_name(id_)}",
+                f"a tier of the process side, as named or through the name map ({joined(tier_by_name)})",
             )
         elif sense == "hard" and not (declared.blocks and not declared.waivable):
             through = f" (the process tier {_q(declared.name)})" if declared.name != tier else ""
             reject(
                 "RR-55",
-                f"hard constraint {_q(id_)} with tier {_q(tier)}{through}, declared "
+                f"hard constraint {_q(id_)} with tier {_q(tier)}{shown_name(through)}, declared "
                 + ("waivable" if declared.waivable else "not blocking"),
-                f"constraint {id_}",
+                f"constraint {shown_name(id_)}",
                 "a tier declared blocking and not waivable",
             )
 
@@ -349,8 +347,8 @@ def check_pair(
         for second in same[1:]:
             reject(
                 "RR-71",
-                f"a second {kind} law {_q(second.id)} on {_q(constraint)} (first {_q(same[0].id)})",
-                f"coupling constraint {second.id}",
+                f"a second {shown_name(kind)} law {_q(second.id)} on {_q(constraint)} (first {_q(same[0].id)})",
+                f"coupling constraint {shown_name(second.id)}",
                 "one law of each kind per domain constraint",
             )
     for constraint in {c for c, _ in laws}:
@@ -360,7 +358,7 @@ def check_pair(
                 "RR-71",
                 f"threshold {_q(a.id)} reading the status of {_q(a.status_type)} and ladder "
                 f"{_q(b.id)} reading the status of {_q(b.status_type)} on {_q(constraint)}",
-                f"coupling constraint {b.id}",
+                f"coupling constraint {shown_name(b.id)}",
                 "one status-bearing type read by every law on a domain constraint",
             )
 
@@ -370,8 +368,8 @@ def check_pair(
         if a is not None and a.effect in (Effect.STATUS, Effect.STAGE):
             reject(
                 "RR-69",
-                f"an exemption naming action {_q(x.action)}, declared to change a {a.effect.value}",
-                f"exemption for {x.action}",
+                f"an exemption naming action {_q(x.action)}, declared to change a {shown_name(a.effect.value)}",
+                f"exemption for {shown_name(x.action)}",
                 "an action declared to change a record only",
             )
     for a in process.actions:
@@ -379,14 +377,14 @@ def check_pair(
             reject(
                 "RR-70",
                 f"action {_q(a.name)} declared to change a status and no declared status change",
-                f"action {a.name}",
+                f"action {shown_name(a.name)}",
                 "a declared change for every such action",
             )
         if a.effect == Effect.STAGE and not process.transitions:
             reject(
                 "RR-70",
                 f"action {_q(a.name)} declared to change a stage and no declared transition",
-                f"action {a.name}",
+                f"action {shown_name(a.name)}",
                 "a declared change for every such action",
             )
     return tuple(out)

@@ -67,6 +67,7 @@ from byoo.process import (
 )
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
+from byoo.shown import shown_repr
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,
@@ -171,6 +172,16 @@ class _Run:
 
 def _utc_now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
+
+
+def _hashable(kind: object) -> object:
+    """A record's type as a set holds it: itself when it can be held, else the text that names it (a record
+    whose `type` is a list is not a type the action lists, and is refused as such, not raised on)."""
+    try:
+        hash(kind)
+    except TypeError:
+        return shown_name(kind)
+    return kind
 
 
 class _CopyPort:
@@ -335,7 +346,7 @@ class Step:
                     f"the state's version at land ({version[:12]}) differs from the one the trial was "
                     f"made on ({trial.version[:12]})"
                 ),
-                where=f"action `{request.action}`" + _named_where(request.params),
+                where=f"action `{shown_name(request.action)}`" + _named_where(request.params),
                 required="a state unchanged since the trial, or a new trial",
                 cause=STATE_CHANGED,
             )
@@ -392,10 +403,10 @@ class Step:
             got = self._admissibility.check(name)
             if isinstance(got, Refusal):
                 return got
-            raise LookupError(f"action {name!r} is always admissible and not declared")
+            raise LookupError(f"action {shown_repr(name)} is always admissible and not declared")
         act = self.ontology.action(name)
         if act.effect not in (Effect.READ, Effect.PROCESS_RECORD) and name not in self.operations:
-            raise LookupError(f"no operation is given for action {name!r}")
+            raise LookupError(f"no operation is given for action {shown_repr(name)}")
         params = request.params
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
@@ -411,7 +422,9 @@ class Step:
         role = request.role or ""
         if act.effect is Effect.STATUS:
             if not isinstance(record, str) or "to" not in params:
-                raise ValueError(f"a status change `{name}` needs params `record` and `to`")
+                raise ValueError(
+                    f"a status change `{shown_name(name)}` needs params `record` and `to`"
+                )
             subject = GuardSubject(record, params["to"], _frozen(state.records))
             decided = self._gate.decide(
                 name, status, params["to"], role=role, subject=subject, stage=stage
@@ -425,7 +438,7 @@ class Step:
                 return allowed
         if act.effect is Effect.STAGE:
             if "to" not in params:
-                raise ValueError(f"a stage move `{name}` needs the param `to`")
+                raise ValueError(f"a stage move `{shown_name(name)}` needs the param `to`")
             engine = StageEngine(
                 self.ontology,
                 _CopyPort(state, request.role, self.record_names),
@@ -451,13 +464,13 @@ class Step:
     ) -> Refusal | None:
         """PC-30: an action whose default is a trial lands only on a person's act on a trial of it."""
         name = request.action
-        where = f"action `{name}`"
+        where = f"action `{shown_name(name)}`"
         if trial is not None and (
             trial.action != name or dict(trial.params) != dict(request.params)
         ):
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"the trial given is of `{trial.action}` with other parameters, not of this request",
+                found=f"the trial given is of `{shown_name(trial.action)}` with other parameters, not of this request",
                 where=where,
                 required="the second act on a trial of this same request",
                 cause=NOT_THIS_TRIAL,
@@ -467,7 +480,7 @@ class Step:
         if trial is None:
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"`{name}` landed with no trial",
+                found=f"`{shown_name(name)}` landed with no trial",
                 where=where,
                 required="a trial of the action first, and a person's act on it",
                 cause=NO_TRIAL,
@@ -475,7 +488,7 @@ class Step:
         if self._kinds.get(request.role) is not RoleKind.PERSON:
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"the second act is by role `{request.role}`, which is not a person role",
+                found=f"the second act is by role `{shown_name(request.role)}`, which is not a person role",
                 where=where,
                 required="a person's act on the trial",
                 cause=NOT_A_PERSON,
@@ -497,8 +510,8 @@ class Step:
         if signs and not _named_actor(request.actor):
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
-                found=f"attestation `{signs[0]}` supplied with no acting identity",
-                where=f"action `{name}`",
+                found=f"attestation `{shown_name(signs[0])}` supplied with no acting identity",
+                where=f"action `{shown_name(name)}`",
                 required="the identity that attests, named (a signature names who made it)",
                 cause="attestation",
                 detail=signs[0],
@@ -519,7 +532,7 @@ class Step:
             if before.records.get(n) != copy.records.get(n)
         }
         written = {
-            rec["type"]
+            _hashable(rec["type"])
             for pair in changes.values()
             for rec in pair
             if isinstance(rec, Mapping) and "type" in rec
@@ -532,7 +545,7 @@ class Step:
         return self.judge(before, after)
 
     def _landed(self, request: Request, act, at: str) -> tuple[ProcessRecord, ...]:
-        over = f"{request.action} {json.dumps(dict(request.params), sort_keys=True, default=str)}"
+        over = f"{shown_name(request.action)} {json.dumps(dict(request.params), sort_keys=True, default=str)}"
         return tuple(
             ProcessRecord(
                 name=a.name,
@@ -658,7 +671,7 @@ def _unwritable(entry: TrajectoryEntry, landed: tuple[ProcessRecord, ...]) -> Re
         if value is not None and not takes_text(value):
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
-                f"{field_name}: {_UNHELD_TEXT}",
+                f"{field_name}: {shown_name(_UNHELD_TEXT)}",
                 "the request",
                 _PLAIN_TEXT,
             )
@@ -736,7 +749,7 @@ def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
 
 def _named_where(params: Mapping[str, Any]) -> str:
     names = _named(params)
-    return f" on records {', '.join(f'`{n}`' for n in names)}" if names else ""
+    return f" on records {', '.join(f'`{shown_name(n)}`' for n in names)}" if names else ""
 
 
 __all__ = [

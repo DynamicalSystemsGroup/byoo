@@ -34,8 +34,10 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol
 
+from byoo.bounded import bound_fields
 from byoo.records.history import Fork
 from byoo.records.kinds import RETIRES, Record
+from byoo.shown import shown_name
 
 if TYPE_CHECKING:
     from byoo.records.store import RecordStore
@@ -86,6 +88,9 @@ class Finding:
     where: str
     required: str
     fix: tuple[Fix, ...]
+
+    def __post_init__(self) -> None:
+        bound_fields(self, "kind", "subject", "found", "where", "required")
 
     @property
     def message(self) -> str:
@@ -171,8 +176,8 @@ def fork_finding(subject: str, heads: Iterable[Record]) -> Finding:
         FORK,
         subject,
         tuple(r.id for r in hs),
-        f"{len(hs)} heads, to {tos}",
-        f"history of {subject}",
+        f"{len(hs)} heads, to {shown_name(tos)}",
+        f"history of {shown_name(subject)}",
         "one head",
         (Fix(APPEND_STATUS_CHANGE_AFTER_HEADS, subject),),
     )
@@ -205,9 +210,9 @@ def reconcile_records(
                     ORPHAN_RECORD,
                     name,
                     tuple(sorted(r.id for r in history)),
-                    f"status changes of {name}, which is no page of the vault",
-                    f"records of {name}",
-                    f"a page named {name}, or a Renaming of {name} to the page's name",
+                    f"status changes of {shown_name(name)}, which is no page of the vault",
+                    f"records of {shown_name(name)}",
+                    f"a page named {shown_name(name)}, or a Renaming of {shown_name(name)} to the page's name",
                     (Fix(APPEND_RENAMING, name), Fix(RESTORE_PAGE, name)),
                 )
             )
@@ -232,9 +237,9 @@ def reconcile_records(
                 UNRECORDED_STATUS,
                 name,
                 ids,
-                f"page status {status}, which matches no record",
-                f"page {name}, field `status`",
-                f"{said}, or a status change to {status}",
+                f"page status {shown_name(status)}, which matches no record",
+                f"page {shown_name(name)}, field `status`",
+                f"{shown_name(said)}, or a status change to {shown_name(status)}",
                 (Fix(RECORD_STATUS, name, status), Fix(RESTORE_PAGE_STATUS, name, required)),
             )
         )

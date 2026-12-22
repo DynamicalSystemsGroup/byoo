@@ -23,7 +23,9 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Any
 
+from byoo.bounded import bound_refusal
 from byoo.process import Attribution, Refusal, RefusalKind
+from byoo.shown import joined, shown_name, shown_repr, sorted_names
 
 CARRIES = "carries"
 """A renaming whose new name continues the history of the old one."""
@@ -53,6 +55,7 @@ class Refused(Exception):
         cause: str | None = None,
         detail: Any = None,
     ):
+        found, where, required, cause, detail = bound_refusal(found, where, required, cause, detail)
         super().__init__(f"found: {found}; where: {where}; required: {required}")
         self.found, self.where, self.required = found, where, required
         self.kind, self.cause, self.detail = kind, cause, detail
@@ -134,13 +137,17 @@ class KindRegistry:
         for spec in specs:
             if not _NAME.fullmatch(spec.name) or spec.name in self._specs:
                 raise ValueError(
-                    f"kind name {spec.name!r} is not a fresh name of letters and digits"
+                    f"kind name {shown_repr(spec.name)} is not a fresh name of letters and digits"
                 )
             for name in spec.fields():
                 if not _NAME.fullmatch(name):
-                    raise ValueError(f"field name {name!r} of {spec.name} is not a plain name")
+                    raise ValueError(
+                        f"field name {shown_repr(name)} of {shown_name(spec.name)} is not a plain name"
+                    )
                 if name in COMMON and not (name == "role" and not spec.actor_role):
-                    raise ValueError(f"field {name!r} of {spec.name} is a common field")
+                    raise ValueError(
+                        f"field {shown_repr(name)} of {shown_name(spec.name)} is a common field"
+                    )
             self._specs[spec.name] = spec
 
     def __getitem__(self, name: str) -> KindSpec:
@@ -235,12 +242,18 @@ def normalise_instant(value: str | datetime) -> str:
             moment = datetime.fromisoformat(value)
         except (TypeError, ValueError):
             raise Refused(
-                f"{value!r}", "an instant", "an ISO 8601 time with a UTC offset, to the second"
+                f"{shown_repr(value)}",
+                "an instant",
+                "an ISO 8601 time with a UTC offset, to the second",
             ) from None
     if moment.tzinfo is None or moment.utcoffset() is None:
-        raise Refused(f"{value!r} with no UTC offset", "an instant", "an instant with a UTC offset")
+        raise Refused(
+            f"{shown_repr(value)} with no UTC offset", "an instant", "an instant with a UTC offset"
+        )
     if moment.microsecond:
-        raise Refused(f"{value!r} below the second", "an instant", "an instant to the second")
+        raise Refused(
+            f"{shown_repr(value)} below the second", "an instant", "an instant to the second"
+        )
     return moment.astimezone(UTC).isoformat()
 
 
@@ -309,7 +322,7 @@ def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record
     Structural only: references to other records and the pairing's declarations are the store's.
     """
     if kind not in registry:
-        raise Refused(f"kind {kind!r}", "record", f"one of {', '.join(registry.names())}")
+        raise Refused(f"kind {shown_repr(kind)}", "record", f"one of {joined(registry.names())}")
     types = registry.field_types(kind)
     spec = registry[kind]
     values: dict[str, Value] = {}
@@ -318,52 +331,60 @@ def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record
             continue
         if name not in types:
             raise Refused(
-                f"field {name!r}, which the kind does not have",
-                f"{kind} record",
-                f"fields {', '.join(sorted(types))}",
+                f"field {shown_repr(name)}, which the kind does not have",
+                f"{shown_name(kind)} record",
+                f"fields {joined(sorted_names(types))}",
             )
         values[name] = _value(kind, name, types[name], raw)
         if values[name] == ():
             del values[name]
     for name in ("at", *spec.required):
         if name not in values:
-            raise Refused(f"no `{name}`", f"{kind} record", f"a non-empty `{name}`")
+            raise Refused(
+                f"no `{shown_name(name)}`",
+                f"{shown_name(kind)} record",
+                f"a non-empty `{shown_name(name)}`",
+            )
     for name, spec_field in types.items():
         if spec_field.after_at and name in values and values[name] <= values["at"]:
             raise Refused(
-                f"{values[name]!r}",
-                f"{kind} field `{name}`",
-                f"an instant later than `at` ({values['at']})",
+                f"{shown_repr(values[name])}",
+                f"{shown_name(kind)} field `{shown_name(name)}`",
+                f"an instant later than `at` ({shown_name(values['at'])})",
             )
     return Record(kind, values)
 
 
 def _value(kind: str, name: str, spec: Field, raw: Any) -> Value:
-    where = f"{kind} field `{name}`"
+    where = f"{shown_name(kind)} field `{shown_name(name)}`"
     match spec.type:
         case FieldType.TEXT:
             if not takes_text(raw):
                 if not isinstance(raw, str):
-                    raise Refused(f"{type(raw).__name__} {raw!r}", where, "a text")
+                    raise Refused(f"{type(raw).__name__} {shown_repr(raw)}", where, "a text")
                 if not str.strip(raw):
                     raise Refused("an empty text", where, "a non-empty text")
                 raise Refused(
-                    f"{raw!r} with a control character", where, "text without control characters"
+                    f"{shown_repr(raw)} with a control character",
+                    where,
+                    "text without control characters",
                 )
             if spec.choices is not None and raw not in spec.choices:
-                raise Refused(f"{raw!r}", where, f"one of {', '.join(sorted(spec.choices))}")
+                raise Refused(
+                    f"{shown_repr(raw)}", where, f"one of {joined(sorted_names(spec.choices))}"
+                )
             return raw
         case FieldType.ID:
             if not isinstance(raw, str) or not ID_PATTERN.fullmatch(raw):
-                raise Refused(f"{raw!r}", where, "a record id (32 hex digits)")
+                raise Refused(f"{shown_repr(raw)}", where, "a record id (32 hex digits)")
             return raw
         case FieldType.IDS:
             if isinstance(raw, str) or not isinstance(raw, Iterable):
-                raise Refused(f"{raw!r}", where, "a list of record ids")
+                raise Refused(f"{shown_repr(raw)}", where, "a list of record ids")
             ids = {i for i in raw}
             bad = sorted(i for i in ids if not isinstance(i, str) or not ID_PATTERN.fullmatch(i))
             if bad:
-                raise Refused(f"{bad[0]!r}", where, "record ids (32 hex digits)")
+                raise Refused(f"{shown_repr(bad[0])}", where, "record ids (32 hex digits)")
             return tuple(sorted(ids))
         case FieldType.INSTANT:
             try:

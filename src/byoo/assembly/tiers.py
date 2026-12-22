@@ -26,6 +26,8 @@ from byoo.assembly.domain import DomainDeclaration
 from byoo.assembly.reason import Rejection
 from byoo.process import Attribution, ProcessOntology
 from byoo.process.assembly import WHERE  # the tier half is part of check 1
+from byoo.shown import joined, shown_name
+from byoo.shown import quoted as _q
 from byoo.tiers import Tier, TierSet, WaiverRoute, WaiverRule
 
 
@@ -54,10 +56,6 @@ def rule_tier(rule: str | WaiverRule) -> str:
     return rule.tier if isinstance(rule, WaiverRule) else rule
 
 
-def _q(v: object) -> str:
-    return f"`{v}`"
-
-
 def check_tiers(
     decl: TierDeclaration, process: ProcessOntology | None = None
 ) -> tuple[Rejection, ...]:
@@ -79,7 +77,7 @@ def check_tiers(
             reject(
                 "RR-72",
                 f"a second tier named {_q(t.name)}",
-                f"tier {t.name}",
+                f"tier {shown_name(t.name)}",
                 "tier names unique",
             )
         seen.add(t.name)
@@ -90,7 +88,7 @@ def check_tiers(
             reject(
                 "RR-26",
                 f"tier {_q(t.name)} declared waivable and no waiver rule for it",
-                f"tier {t.name}",
+                f"tier {shown_name(t.name)}",
                 "a waiver rule for every waivable tier",
             )
 
@@ -102,7 +100,7 @@ def check_tiers(
             reject(
                 "RR-27",
                 f"a waiver rule for tier {_q(name)}, which is {why}",
-                f"waiver rule for tier {name}",
+                f"waiver rule for tier {shown_name(name)}",
                 "waiver rules only for waivable tiers",
             )
 
@@ -127,8 +125,8 @@ def check_tiers(
         if unsaid:
             reject(
                 "RR-28",
-                f"tier {_q(t.name)} that does not say {' or '.join(unsaid)}",
-                f"tier {t.name}",
+                f"tier {_q(t.name)} that does not say {joined(unsaid, ' or ')}",
+                f"tier {shown_name(t.name)}",
                 "an ordered set, each tier saying whether it blocks, is waivable and is advisory",
             )
 
@@ -140,7 +138,7 @@ def check_tiers(
             reject(
                 "RR-85",
                 f"a second waiver rule for tier {_q(name)}",
-                f"waiver rule for tier {name}",
+                f"waiver rule for tier {shown_name(name)}",
                 "one waiver rule for each waivable tier",
             )
         held.add(name)

@@ -6,9 +6,11 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
+from byoo.bounded import bound_fields
 from byoo.coupling.declaration import Coupling, Facts, Reason
 from byoo.coupling.hypothetical import HypotheticalRefused
 from byoo.coupling.validate import check
+from byoo.shown import shown_list, shown_name, shown_repr
 
 
 @dataclass(frozen=True)
@@ -17,6 +19,9 @@ class Finding:
 
     constraint: str
     record: str
+
+    def __post_init__(self) -> None:
+        bound_fields(self, "constraint", "record")
 
 
 @dataclass(frozen=True)
@@ -42,11 +47,15 @@ class Evaluator:
             if slot is None:
                 continue  # aggregates are evaluated by the aggregate module
             if c.constraint in slot:
-                raise ValueError(f"more than one {c.kind} declared on {c.constraint}")
+                raise ValueError(
+                    f"more than one {shown_name(c.kind)} declared on {shown_name(c.constraint)}"
+                )
             slot[c.constraint] = c
         for k in self._threshold.keys() & self._ladder.keys():
             if self._threshold[k].status_type != self._ladder[k].status_type:
-                raise ValueError(f"threshold and ladder on {k} read different status types")
+                raise ValueError(
+                    f"threshold and ladder on {shown_name(k)} read different status types"
+                )
 
     def evaluate(
         self,
@@ -85,8 +94,8 @@ class Evaluator:
         )
         return Reason(
             "PC-19",
-            f"status {status!r}",
-            f"hypothetical status of {record}",
+            f"status {shown_repr(status)}",
+            f"hypothetical status of {shown_name(record)}",
             f"a member of {required}",
         )
 
@@ -104,11 +113,13 @@ class Evaluator:
                 raise HypotheticalRefused(self._refusal(f.record, status, [sset.names]))
         else:
             if status_of is None:
-                raise ValueError(f"a status source is needed to grade {f.constraint} on {f.record}")
+                raise ValueError(
+                    f"a status source is needed to grade {shown_name(f.constraint)} on {shown_name(f.record)}"
+                )
             status = status_of(f.record)
             if status not in sset:
                 raise ValueError(
-                    f"recorded status {status!r} of {f.record} is not in {list(sset.names)}"
+                    f"recorded status {shown_repr(status)} of {shown_name(f.record)} is not in {shown_list(sset.names)}"
                 )
         rank = sset.rank(status)
         if ld is not None:

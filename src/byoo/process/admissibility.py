@@ -26,6 +26,7 @@ from enum import StrEnum
 
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind
+from byoo.shown import shown_name
 
 
 class AdmissibilityCause(StrEnum):
@@ -73,7 +74,12 @@ class Admissibility:
                 if stage is not None and stage == onto.unrecorded
                 else AdmissibilityCause.NO_ENTRY
             )
-            return self._refuse(action, where, cause, f"an entry admitting `{action}` {where}")
+            return self._refuse(
+                action,
+                where,
+                cause,
+                f"an entry admitting `{shown_name(action)}` {where}",
+            )
         refusing = [e for e in matching if not e.admit]
         if refusing:
             for x in onto.exemptions:
@@ -107,7 +113,7 @@ class Admissibility:
     def _refuse(action: str, where: str, cause: AdmissibilityCause, required: str) -> Refusal:
         return Refusal(
             RefusalKind.NOT_ADMISSIBLE,
-            found=f"action `{action}` {where}",
+            found=f"action `{shown_name(action)}` {where}",
             where=where,
             required=required,
             cause=cause,
@@ -117,9 +123,9 @@ class Admissibility:
 def _where(stage: str | None, status: str | None) -> str:
     parts = []
     if stage is not None:
-        parts.append(f"at stage `{stage}`")
+        parts.append(f"at stage `{shown_name(stage)}`")
     if status is not None:
-        parts.append(f"on a record with status `{status}`")
+        parts.append(f"on a record with status `{shown_name(status)}`")
     return " ".join(parts) if parts else "anywhere"
 
 

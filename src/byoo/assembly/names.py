@@ -14,10 +14,8 @@ from collections import Counter
 from byoo.assembly.reason import Rejection
 from byoo.process import ProcessOntology
 from byoo.process.assembly import WHERE  # part of check 1
-
-
-def _q(v: object) -> str:
-    return f"`{v}`"
+from byoo.shown import quoted as _q
+from byoo.shown import shown_name
 
 
 def check_names(ontology: ProcessOntology) -> tuple[Rejection, ...]:
@@ -33,8 +31,8 @@ def check_names(ontology: ProcessOntology) -> tuple[Rejection, ...]:
                 out.append(
                     Rejection(
                         "RR-74",
-                        f"{n} {what}s declared with the name {_q(name)}",
-                        f"{WHERE}{what} {name}",
+                        f"{shown_name(n)} {what}s declared with the name {_q(name)}",
+                        f"{WHERE}{what} {shown_name(name)}",
                         f"each {what} name declared once",
                     )
                 )
