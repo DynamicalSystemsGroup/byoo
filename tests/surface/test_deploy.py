@@ -141,6 +141,15 @@ def hosted_env() -> dict[str, str]:
     return {**image_env(), **env_file(HOSTED_ENV)}
 
 
+FILLED = ".example.org"
+"""What the tests put in place of the hosted example's `.invalid` placeholders: a name the code takes."""
+
+
+def filled(env: dict[str, str]) -> dict[str, str]:
+    """`env` with every placeholder name under `.example.invalid` replaced, as the operator replaces it."""
+    return {k: v.replace(".example.invalid", FILLED) for k, v in env.items()}
+
+
 def setting(variable: str) -> str:
     """The disposable environment's value of `variable`."""
     env = disposable_env()
@@ -294,7 +303,7 @@ def test_D7_the_service_is_configured_by_its_environment_alone():
     )  # inside the container; compose publishes only the proxy, on 127.0.0.1
     exposed = {int(r.split("/")[0]) for k, r in instructions() if k == "EXPOSE"}
     assert exposed == {s.port} and health_url()[0] == s.port
-    assert config.settings([], hosted_env()).port == s.port
+    assert config.settings([], filled(hosted_env())).port == s.port
 
 
 def test_D7_every_variable_the_definitions_set_is_an_entry_point_setting():
@@ -315,7 +324,7 @@ def test_D7_each_definition_sets_every_setting_the_hosted_form_requires():
         config.RESOURCE_VARIABLE,
         config.ISSUER_VARIABLE,
     }  # the derivation finds the code's
-    for name, env in (("disposable", disposable_env()), ("hosted", hosted_env())):
+    for name, env in (("disposable", disposable_env()), ("hosted", filled(hosted_env()))):
         s = config.settings([], env)
         assert s.http, name
         # The installed pairings, the store and the binding file are read (an operator's surface
@@ -574,7 +583,7 @@ def test_D7_test_identities_are_allowed_in_the_disposable_environment_only():
     for name, env in (("image", image_env()), ("hosted", env_file(HOSTED_ENV))):
         assert config.TEST_IDENTITIES_VARIABLE not in env, name
         assert config.TOKEN_HOOK_VARIABLE not in env, name  # hosted: the built-in verifier
-    assert not config.settings([], hosted_env()).test_identities
+    assert not config.settings([], filled(hosted_env())).test_identities
 
 
 def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked_test_identities(
@@ -600,10 +609,13 @@ def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked
     assert got["value"]["entry"]["actor"].startswith(SYNTHETIC), got["value"]["entry"]
     assert whoami["value"]["role"] == "robot"
     # Without the setting, every marked token of the disposable hook is refused (the transport's 401).
-    off = disposable_settings(
-        monkeypatch, tmp_path / "store", resource, **{config.TEST_IDENTITIES_VARIABLE: "0"}
-    )
-    assert operator.token_hook(off)("b-1") is None
+    # Without the setting the disposable service does not start at all (its issuer is a name reserved
+    # for tests), and the guard refuses every marked token of its hook (the transport's 401).
+    with pytest.raises(config.SettingsError, match=config.ISSUER_VARIABLE):
+        disposable_settings(
+            monkeypatch, tmp_path / "store", resource, **{config.TEST_IDENTITIES_VARIABLE: "0"}
+        )
+    assert operator.guarded(operator.named(s.token_hook), False)("b-1") is None
 
 
 def test_D7_the_proxies_pass_the_host_header_on_as_it_came():
@@ -625,8 +637,44 @@ def test_D7_the_proxies_pass_the_host_header_on_as_it_came():
     hosted = hosted_env()
     name = urlparse(hosted[config.RESOURCE_VARIABLE])
     assert name.port is None and name.hostname in site_hosts(PROXY), (name, site_hosts(PROXY))
-    allowed = config.settings([], hosted).allowed_hosts
-    assert allowed is None or name.hostname in allowed
+    allowed = config.settings([], filled(hosted)).allowed_hosts
+    assert allowed is None or urlparse(filled(hosted)[config.RESOURCE_VARIABLE]).hostname in allowed
+
+
+def test_D7_the_hosted_example_as_it_stands_refuses_to_start_naming_the_placeholder_host():
+    # Every other setting is valid: the image's defaults and the example's own. Left as it stands, the
+    # example stops the service with one line naming the variable and the host, one placeholder at a time.
+    env = hosted_env()
+    for variable in (config.RESOURCE_VARIABLE, config.ISSUER_VARIABLE):
+        host = urlparse(env[variable]).hostname
+        assert host and host.endswith(".invalid"), (variable, host)
+        with pytest.raises(config.SettingsError) as refused:
+            config.settings([], env)
+        line = str(refused.value)
+        assert variable in line and repr(host) in line and "\n" not in line, line
+        env = {**env, variable: filled({variable: env[variable]})[variable]}
+    assert config.settings([], env).http  # every placeholder replaced: it starts
+    assert env == filled(hosted_env())
+
+
+def test_D7_the_docs_say_the_hosted_example_refuses_to_start_until_its_placeholders_are_replaced():
+    header = [line for line in HOSTED_ENV.read_text().splitlines() if line.startswith("#")]
+    assert "refuses to start" in " ".join(header), "hosted.env says it refuses as it stands"
+    (row,) = [
+        line for line in README.read_text().splitlines() if line.startswith("| `hosted.env` |")
+    ]
+    assert "refuses to start" in row and "names the variable and the host" in row, row
+    numbered = steps_of(READINESS.read_text())
+    check = next(
+        (i for i, line in enumerate(numbered) if "**His act.** Check the configuration" in line),
+        None,
+    )
+    assert check is not None, "a step checks the configuration before the first deploy"
+    line = numbered[check]
+    assert "names the variable and the host" in line and ".invalid" in line, line
+    assert config.RESOURCE_VARIABLE in line and config.ISSUER_VARIABLE in line, line
+    first = next(i for i, line in enumerate(numbered) if "**His act.** First deploy" in line)
+    assert check < first, (check, first)
 
 
 def test_D7_the_hosted_definitions_hold_placeholders_only():
