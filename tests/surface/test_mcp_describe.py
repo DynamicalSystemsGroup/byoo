@@ -23,7 +23,7 @@ import sys
 
 import anyio
 import pytest
-from byoo_surface.layer import catalogue
+from byoo_surface.layer import catalogue, wiring
 from byoo_surface.mcp import sdk, tools
 from byoo_surface.mcp.server import Service
 from surface_kit import (
@@ -91,7 +91,7 @@ def test_R6_tools_list_equals_the_catalogue(kind, three):
     declared = [f"act.{_slug(a.name)}" for a in pairing.process.actions]
     declared += [f"read.{_slug(r)}" for r in pairing.readers]
     assert names[: len(declared)] == declared
-    assert set(names[len(declared) :]) == {s.name for s in catalogue.GENERIC_SPECS}
+    assert set(names[len(declared) :]) == {s.name for s in wiring.SPECS}
     # the same list `surface.describe` returns
     assert not described.is_error
     assert [o["name"] for o in described.structured["value"]["operations"]] == names
