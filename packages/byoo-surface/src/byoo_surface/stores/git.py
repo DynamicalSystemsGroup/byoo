@@ -722,6 +722,21 @@ class GitStore:
             refs = again
         return refs
 
+    def _wait_unlocked(self, repo: Repository) -> None:
+        """Return once no ref lock is held; a lock still held `lock_wait` seconds after it was first met (on
+        `clock`; at once for 0) is refused (`BUSY`) on one line naming the lock file, as a read refuses it.
+        `on_unsettled`, when set, is called with the refs each time the lock is looked at again."""
+        first_held: float | None = None
+        while (held := _ref_lock(Path(repo.path))) is not None:
+            now = self.clock()
+            first_held = now if first_held is None else first_held
+            if now - first_held >= self.lock_wait:
+                raise _locked(held, self.lock_wait)
+            if self.on_unsettled is not None:
+                self.on_unsettled(self._refs(repo))
+            else:
+                time.sleep(0.01)  # the other git process's time to end its transaction
+
     def _pin(self, instance: str, intent: Intent) -> Pinned:
         from byoo_surface.stores import outside
 
@@ -1024,6 +1039,8 @@ class GitStore:
         now = repo.refs(STATE_REF, WRITTEN_REF, SNAPSHOT_REF, TAKEN_REF)
         written = pinned.written if accept is not None else pinned.version
         moved = now.get(STATE_REF, ZERO) != pinned.version or now.get(WRITTEN_REF, ZERO) != written
+        if not moved:
+            self._wait_unlocked(repo)  # a ref lock another git process holds: waited on, or refused
         if moved or any(f"cannot lock ref '{r}'" in done.stderr for r in (STATE_REF, WRITTEN_REF)):
             raise VersionMoved(
                 f"the version ref is at {now.get(STATE_REF, ZERO)[:12]}, not {pinned.version[:12]}, "
