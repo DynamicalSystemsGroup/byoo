@@ -342,6 +342,9 @@ def test_the_step_reads_the_tier_of_the_standing_finding_not_only_the_rule_s_own
     assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE
     complete(got)
     assert "gate" in got.found
+    assert (
+        got.cause is None
+    )  # the tier itself is not waivable (the desk's form), not a rule mismatch
     nothing_landed(port)
     assert isinstance(step.land(waive(rule_of("flag"), "b2")), Landing)  # b2's finding is at flag
 
@@ -832,3 +835,43 @@ def test_a_non_text_expiry_is_refused_as_malformed(expiry):
     assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, got
     assert got.cause == "waiver-expiry-malformed"
     nothing_landed(port)
+
+
+def test_a_waiver_under_a_graded_tier_reads_back_the_justification_that_landed():
+    """Two rules on one action: a finding graded from its rule's own tier to the other rule's tier is waived
+    under that other rule, and the read-back takes the rule whose justification landed."""
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(
+                a,
+                attachments=(
+                    Attachment("why-a", Attribution.OPTIONAL, lands=True, person_only=True),
+                    Attachment("why-b", Attribution.OPTIONAL, lands=True, person_only=True),
+                ),
+            )
+            if a.name == "waive"
+            else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    decl = TierDeclaration(
+        (
+            TierDecl("wa", blocks=False, waivable=True, advisory=False),
+            TierDecl("wb", blocks=False, waivable=True, advisory=False),
+        ),
+        waiver_rules=(
+            WaiverRule("wa", "waive", "why-a", None, RULE_P, RECORD_P),
+            WaiverRule("wb", "waive", "why-b", None, RULE_P, RECORD_P),
+        ),
+    )
+    step, port, route, _ = world(decl, ontology=onto, grade={(rule_of("wa"), "b1"): "wb"})
+    params = {RULE_P: rule_of("wa"), RECORD_P: "b1"}
+    refused = step.land(Request("waive", "Kim", PERSON, {"why-a": "A"}, params))
+    assert refused.kind is RefusalKind.DECLARATION_UNMET and refused.cause == "waiver-unjustified"
+    got = step.land(Request("waive", "Kim", PERSON, {"why-b": "B"}, params))
+    assert isinstance(got, Landing), got
+    ledger = route.ledger(port.trajectory(), port.process_records())
+    assert [(w.constraint, w.subject, w.justification) for w in ledger.records()] == [
+        (rule_of("wa"), "b1", "B")
+    ]
