@@ -23,9 +23,9 @@ import sys
 import pytest
 from byoo_surface.layer import bulk
 from byoo_surface.layer import operations as ops
-from byoo_surface.layer.memory import MemoryStore, MemoryView
+from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.refusals import Refused, SurfaceError
-from sets_kit import SetView, held, land, started
+from sets_kit import Lacking, SetView, held, land, started
 from surface_kit import ANA, BO, BOT, crate
 
 from byoo.process import RefusalKind
@@ -249,7 +249,7 @@ def test_R12_a_store_moved_under_the_set_s_write_is_re_run_and_refused_by_the_ba
 
 
 def test_R12_bulk_land_on_a_store_with_no_whole_write_is_the_surface_s_error_and_writes_nothing():
-    s, instance = started(store=MemoryStore())
+    s, instance = started(store=Lacking())
     tried = bulk.trial(s.session(BOT, instance), (UC20[0],))
     assert tried.lands
     before = held(s, instance)
