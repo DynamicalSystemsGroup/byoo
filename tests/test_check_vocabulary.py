@@ -724,7 +724,8 @@ def test_a_planted_extra_from_the_entry_in_a_scratch_base_is_caught_and_named(co
     got = run(base=copy)
     assert got.returncode != 0, got.stdout
     hit = [x for x in got.stdout.splitlines() if "admissibility.py" in x]
-    assert len(hit) == 1 and "ANT extra" in hit[0], got.stdout
+    twins = [w for w in entry_names()[kind] if words(w) == words(name)]
+    assert len(hit) == len(twins) and all("ANT extra" in x for x in hit), got.stdout
 
 
 def test_each_ordinary_word_the_entry_declares_is_a_term_scanned_in_code_only(tmp_path):
