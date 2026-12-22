@@ -1,0 +1,133 @@
+"""WP6b-1 A11 (N-5, DC-4): ANT's two references with several target types, and its findings unchanged.
+
+ant-rdf's `ant:characterizes` reaches an actant or a translation, and `ant:hasMoment` reaches a translation or any
+of the four Callon moments (the moments its edge type's end pairs list). The entry now declares each with its
+list of targets, in that order. Every other reference keeps its single name. The base checks that a reference
+reaches a record (the cross-reference rules, completeness reference resolution) and the shapes are ant-rdf's
+own, so no finding changes: the entry's findings on every worked case, and on seeds that reach each listed type,
+a type not listed and nothing, equal those of the entry as it stood with the single names.
+"""
+
+from __future__ import annotations
+
+from collections import Counter
+
+import pytest
+from ant_entry import domain as entry
+from rdflib import Graph, Literal, Namespace
+
+from byoo.assembly import check
+from byoo.assembly.domain import check_domain
+from byoo.domain import load_domain
+
+ANT = Namespace("https://w3id.org/ant#")
+MOMENTS = ("translation", "problematization", "interessement", "enrolment", "mobilization")
+SINGLE = {"characterizes": "actant", "hasMoment": "translation"}  # the targets before A11
+
+pytestmark = pytest.mark.filterwarnings("ignore:Dataset.*deprecated:DeprecationWarning")
+
+
+def single_target_domain():
+    """The entry's domain as it stood before A11: the two references with their single names."""
+    g = Graph()
+    for t in entry.TBOX:
+        g.add(t)
+    for node in g.subjects(entry.ENTRY.key, None):
+        key = str(g.value(node, entry.ENTRY.key))
+        if key in SINGLE and (node, entry.ENTRY.targetType, None) in g:
+            g.remove((node, entry.ENTRY.targetType, None))
+            g.add((node, entry.ENTRY.targetType, Literal(SINGLE[key])))
+    return load_domain(g, entry.ENTRY)
+
+
+def test_characterizes_reaches_an_actant_or_a_translation():
+    f = entry.DOMAIN.record_type("characterization").field("characterizes")
+    assert f.target_types == ("actant", "translation")
+
+
+def test_has_moment_reaches_a_translation_or_any_moment():
+    for t in MOMENTS:
+        f = entry.DOMAIN.record_type(t).field("hasMoment")
+        assert f.target_types == MOMENTS, t
+
+
+def test_every_other_reference_keeps_its_single_name():
+    before = {(t, k): v for t, k, v in single_target_domain().references()}
+    after = {(t, k): v for t, k, v in entry.DOMAIN.references()}
+    assert before.keys() == after.keys()
+    changed = {tk for tk in after if after[tk] != before[tk]}
+    assert {k for _, k in changed} == set(SINGLE)
+    for tk, v in after.items():
+        if tk[1] not in SINGLE:
+            assert type(v) is str, tk
+
+
+def test_the_declaration_carries_the_lists_and_is_accepted():
+    decl = entry.declaration()
+    fields = {(t.key, f.key): f for t in decl.types for f in t.fields}
+    char = fields[("characterization", "characterizes")]
+    assert (char.target, char.role, char.cardinality) == (
+        ("actant", "translation"),
+        "characterizes",
+        "exactly-one",
+    )
+    moment = fields[("translation", "hasMoment")]
+    assert (moment.target, moment.cardinality) == (MOMENTS, "at-least-one")
+    assert check_domain(decl) == ()
+
+
+def test_the_pairing_is_accepted_and_target_members_are_domain_names_as_written():
+    from ant_entry.pairing import PAIRING
+
+    assert check(PAIRING).accepted
+    declared = {t.key for t in PAIRING.domain.types}
+    for t in PAIRING.domain.types:
+        for f in t.fields:
+            assert set(f.targets) <= declared, (t.key, f.key)
+
+
+SEEDS = """
+@prefix ant: <https://w3id.org/ant#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix s: <https://w3id.org/ant/cases/seed/> .
+s:net a ant:Network ; rdfs:label "n" ; dcterms:description "d" .
+s:act a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; ant:participatesIn s:net .
+s:tr a ant:Translation ; rdfs:label "t" ; ant:hasMoment s:pr, s:tr2, s:act, s:gone .
+s:tr2 a ant:Translation ; rdfs:label "t2" ; ant:hasMoment s:en .
+s:pr a ant:Problematization ; rdfs:label "p" ; ant:hasMoment s:mo .
+s:en a ant:Enrolment ; rdfs:label "e" .
+s:mo a ant:Mobilization ; rdfs:label "m" .
+s:c1 a ant:Characterization ; ant:characterizes s:act ; ant:withinNetwork s:net ; ant:assignsRole ant:Mediator .
+s:c2 a ant:Characterization ; ant:characterizes s:tr ; ant:withinNetwork s:net ; ant:assignsRole ant:Mediator .
+s:c3 a ant:Characterization ; ant:characterizes s:net ; ant:withinNetwork s:net ; ant:assignsRole ant:Mediator .
+s:c4 a ant:Characterization ; ant:characterizes s:gone ; ant:withinNetwork s:net ; ant:assignsRole ant:Mediator .
+"""
+
+
+def graphs():
+    out = {name: entry.case_graph(name) for name in entry.CASES}
+    seeded = entry.case_graph("hotel-keys")
+    seeded.parse(data=SEEDS, format="turtle")
+    out["seeded"] = seeded
+    return out
+
+
+@pytest.mark.parametrize("name", sorted(graphs()))
+def test_findings_are_those_of_the_single_target_entry(name, monkeypatch):
+    g = graphs()[name]
+    now = Counter(entry.findings(g))
+    monkeypatch.setattr(entry, "DOMAIN", single_target_domain())
+    before = Counter(entry.findings(g))
+    assert now == before
+
+
+def test_the_seeds_find_the_dangling_references_as_before():
+    found = {
+        (f.rule, f.record.rsplit("/", 1)[-1], f.place)
+        for f in entry.findings(graphs()["seeded"])
+        if f.place in SINGLE
+    }
+    assert any(r == "c4" and p == "characterizes" for _, r, p in found)
+    assert any(r == "tr" and p == "hasMoment" for _, r, p in found)
+    assert not any(r in ("c1", "c2", "c3") for _, r, _ in found)

@@ -280,7 +280,8 @@ def test_the_characterization_is_a_record_of_typed_references_with_roles_and_car
         k: (f.target, f.role, f.cardinality) for k, f in fields.items() if f.kind == "reference"
     }
     assert refs == {
-        "characterizes": ("actant", "characterizes", "exactly-one"),
+        # WP6b-1 A11 (N-5): ant:characterizes reaches an actant or a translation
+        "characterizes": (("actant", "translation"), "characterizes", "exactly-one"),
         "withinNetwork": ("network", "withinNetwork", "at-least-one"),
         "perPractice": ("practice", "perPractice", "any"),
     }
