@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trade-studies"))
-import tradelib  # noqa: E402
+import tradelib
 
 STUDY_FILE = "tsf4-mcp-server-framework.md"
 
@@ -111,7 +111,10 @@ STUDY = tradelib.make_study(
                 3,
                 "compatible with SCAT's pin (mcp>=1.24,<2) and close to the SDK's FastMCP class, but a different API from SCAT's server",
             ),
-            (2, "22 server dependencies beside the SDK (cyclopts, openapi-pydantic, websockets, watchfiles and others)"),
+            (
+                2,
+                "22 server dependencies beside the SDK (cyclopts, openapi-pydantic, websockets, watchfiles and others)",
+            ),
             (
                 3,
                 "the adapter comes to lean on the framework's providers and auth classes, so leaving costs more than leaving the SDK",
@@ -151,8 +154,14 @@ STUDY = tradelib.make_study(
                 4,
                 "TypeScript SDK 1.32.3 on npm, MIT, 13,960 stars; Rust rmcp 3.16.0 on 2026-12-17, Apache-2.0; both active on 2026-12-22",
             ),
-            (1, "not Python: SCAT's pattern cannot be carried, and the service becomes two processes"),
-            (1, "a second runtime (Node or a Rust toolchain) and a wire boundary to the Python layer"),
+            (
+                1,
+                "not Python: SCAT's pattern cannot be carried, and the service becomes two processes",
+            ),
+            (
+                1,
+                "a second runtime (Node or a Rust toolchain) and a wire boundary to the Python layer",
+            ),
             (2, "a second codebase and a wire format between it and the layer"),
             (2, "two runtimes to patch and run in one service"),
         ],
