@@ -8,9 +8,9 @@ trajectory, and every collection is written in a sorted or trajectory order, so 
 same bytes.
 
 `build.Exporter` writes each product into a fresh folder and then moves the instance's `current` pointer to
-it with one rename, so a build that fails leaves the previous product as it was. `build.Watched` wraps a
-store so that every write that moves the version is followed, before the operation returns, by the
-callables subscribed to it: an exporter subscribes its `after_landing`.
+it with one rename, so a build that fails leaves the previous product as it was. `build.Exporter.attach` registers the exporter with the layer's after-write hook, so every write that moves
+the version is followed, before the operation returns, by a build of the new version; a product left not
+current is reported in the operation's result.
 
 Which records are in the product is the `Deliverable`'s answer (`reading.Deliverable`): by default the whole
 of X_D; an installed pairing's marks plug in there, to keep flags and working material out of the product

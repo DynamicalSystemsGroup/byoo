@@ -19,14 +19,15 @@ A build waits for another builder at most the exporter's `wait` (`WAIT` by defau
 `Busy`, a `NotCurrent`: since a build runs inside the write that asked for it, a stuck builder would
 otherwise hold up every landing on the instance; with no wait set (None) it waits for ever.
 
-**Kept current.** `Watched` wraps a store (the layer's store protocol, which the `Surface` is handed): every
-write through a view's write entries (`VIEW_WRITES`) that succeeds is followed, before it returns and so
-before the operation does, by each callable subscribed to it, called with the instance and the version
-written. An exporter subscribes its `after_landing`. A subscriber's fault never fails the write: the write has
-already committed, and the exporter keeps the outcome (`outcome(instance)`). Every entry of the store protocol
-is classified here as a read, a write or side data; an entry nobody classified is not forwarded
-(`AttributeError`), so a write entry added to the protocol cannot land unseen. The wrapped store stays
-reachable as `Watched.store`: a handle to it bypasses the exporter by design, as the operator's wiring.
+**Kept current.** `Exporter.attach(surface)` registers the exporter's `observer` with the layer's one
+after-write hook (`Surface.observe`): when the outermost operation of a session that wrote returns, the
+observer is called once per version written, with that session and the version, on every write path and over
+every store, with no store wrapped. It checks that the version is one the instance's history holds, reads the
+instance through the layer with that session (the version itself, or a later one if the instance has moved
+on, which the product then states), and builds. It answers None when the product is current, and otherwise
+the layer's `NotCurrent` (observer `OBSERVER`, the reason, and the exporter's own outcome as the detail: a
+failed build, `Superseded`, `Busy`, or `Reentered`), which the operation's result carries in `not_current`.
+The write is never undone.
 
 Layout under the exporter's root, per instance (its name percent-encoded): `builds/<folder>/` holding
 `product.ttl`, `product.md`, `manifest.json` and any further form's output; `current`, the pointer to the
@@ -44,20 +45,21 @@ import shutil
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Self
+from typing import Self
 from urllib.parse import quote
 
-from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy
 from byoo_surface.export import manifest, markdown, turtle
 from byoo_surface.export.reading import Deliverable, ExportFault, Reading, take, whole_state
+from byoo_surface.layer import refusals
 from byoo_surface.layer.identity import Claim
 from byoo_surface.layer.refusals import Stop
-from byoo_surface.layer.session import Surface
-from byoo_surface.layer.store import Intent, Store, View
+from byoo_surface.layer.session import Session, Surface
 
+OBSERVER = "export"
+"""The name the exporter reports under, as an after-write observer."""
 CURRENT = "current"
 BUILDS = "builds"
 LOCK = ".lock"
@@ -217,9 +219,48 @@ class Exporter:
         return out
 
     def build(self, instance: str, version: str | None = None) -> Built | NotCurrent | Superseded:
-        """Build the instance's product at its version now and make it current, or leave the previous one.
+        """Build the instance's product at its version now, reading as the exporter's own identity, and make
+        it current, or leave the previous one.
 
         Raises `Reentered` when asked for while this exporter is building in the same thread."""
+        try:
+            session = self.surface.session(self.claim, instance)
+        except Stop as stopped:
+            got = NotCurrent(instance, version, f"{stopped.error.kind}: {stopped.error.found}")
+            self._outcomes[instance] = got
+            return got
+        return self._build(session, version)
+
+    def attach(self, surface: Surface) -> Callable[[Session, str], refusals.NotCurrent | None]:
+        """Register this exporter with `surface`'s after-write hook; the observer registered."""
+        return surface.observe(self.observer)
+
+    def observer(self, session: Session, version: str) -> refusals.NotCurrent | None:
+        """After a write of `version` in `session`: build, and answer None when the product is current, or
+        the layer's `NotCurrent` with the reason and the exporter's outcome as its detail."""
+        try:
+            written = {a.version for a in session.surface.store.history(session.instance)}
+            if version not in written:
+                got: Built | NotCurrent | Superseded = NotCurrent(
+                    session.instance,
+                    version,
+                    f"version {version} is not in the history of instance {session.instance!r}",
+                )
+                self._outcomes[session.instance] = got
+            else:
+                got = self._build(session, version)
+        except Exception as exc:  # noqa: BLE001 (Reentered, or anything else: reported, never raised)
+            return refusals.NotCurrent(version, OBSERVER, f"{type(exc).__name__}: {exc}", exc)
+        if isinstance(got, Built):
+            return None
+        if isinstance(got, Superseded):
+            why = f"superseded: the product already states the later version {got.current}"
+        else:
+            why = got.reason
+        return refusals.NotCurrent(version, OBSERVER, why, got)
+
+    def _build(self, session: Session, version: str | None) -> Built | NotCurrent | Superseded:
+        instance = session.instance
         me = threading.get_ident()
         if self._building == me:
             raise Reentered(
@@ -233,7 +274,7 @@ class Exporter:
             self._building = me
             try:
                 try:
-                    reading = take(self.surface.session(self.claim, instance), self.deliverable)
+                    reading = take(session, self.deliverable)
                 except Stop as stopped:
                     got = NotCurrent(
                         instance, version, f"{stopped.error.kind}: {stopped.error.found}"
@@ -295,123 +336,3 @@ class Exporter:
             return int(got["landings"]), str(got["version"])
         except (OSError, ValueError, KeyError, TypeError):
             return None
-
-    def after_landing(self, instance: str, version: str) -> Built | NotCurrent | Superseded:
-        """Rebuild after a write that made `version`; the product states the version it read, which is
-        `version` or a later one."""
-        return self.build(instance, version)
-
-
-# ---- the store wrapper ---------------------------------------------------------------------------
-
-STORE_READS = frozenset({"settings", "history", "kept_trial", "kept_trials"})
-"""The store's entries that read; forwarded as they are."""
-STORE_SIDE = frozenset({"keep_trial"})
-"""The store's entries that write side data, which is not state and never moves the version; forwarded."""
-VIEW_READS = frozenset({"version", "copy", "trajectory", "process_records"})
-"""A view's entries that read; forwarded as they are."""
-VIEW_WRITES = frozenset({"replace", "replace_whole"})
-"""A view's write entries (the one-act write, and the whole-set write the protocol is to gain): each that
-succeeds is followed by the subscribers."""
-VIEW_ATTRIBUTES = frozenset({"intent", "written"})
-"""A view's attributes: the operation's intent (read and set) and the version last written."""
-
-
-class WatchedView:
-    """A view of the wrapped store whose successful writes are followed by the subscribers."""
-
-    def __init__(self, owner: Watched, instance: str, inner: View):
-        self._owner = owner
-        self._instance = instance
-        self._inner = inner
-
-    @property
-    def intent(self) -> Intent:
-        return self._inner.intent
-
-    @intent.setter
-    def intent(self, value: Intent) -> None:
-        self._inner.intent = value
-
-    @property
-    def written(self) -> str | None:
-        return self._inner.written
-
-    def version(self) -> str:
-        return self._inner.version()
-
-    def copy(self) -> TrialCopy:
-        return self._inner.copy()
-
-    def trajectory(self) -> tuple[TrajectoryEntry, ...]:
-        return self._inner.trajectory()
-
-    def process_records(self) -> tuple[ProcessRecord, ...]:
-        return self._inner.process_records()
-
-    def replace(
-        self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
-    ) -> None:
-        self._inner.replace(copy, records, entry)
-        self._heard()
-
-    def _heard(self) -> None:
-        assert self._inner.written is not None
-        self._owner.written(self._instance, self._inner.written)
-
-    def __getattr__(self, name: str) -> Any:
-        if name in VIEW_WRITES:
-            write = getattr(self._inner, name)
-
-            def then_heard(*args: Any, **kwargs: Any) -> Any:
-                got = write(*args, **kwargs)
-                self._heard()
-                return got
-
-            return then_heard
-        if name in VIEW_READS:
-            return getattr(self._inner, name)
-        raise AttributeError(f"{name!r} is not an entry of the view this wrapper knows")
-
-
-class Watched:
-    """A store whose writes are followed by the callables subscribed to it; otherwise the store it wraps,
-    for the entries classified above and no other."""
-
-    def __init__(self, store: Store, subscribers: Iterable[Callable[[str, str], Any]] = ()):
-        self.store = store
-        self._subscribers = list(subscribers)
-
-    def subscribe(self, subscriber: Callable[[str, str], Any]) -> None:
-        """Call `subscriber(instance, version)` after every write that moves an instance's version."""
-        self._subscribers.append(subscriber)
-
-    def written(self, instance: str, version: str) -> None:
-        for subscriber in self._subscribers:
-            try:
-                subscriber(instance, version)
-            except Exception:  # noqa: BLE001, S112 (the write has committed; a subscriber keeps its own outcome)
-                continue
-
-    def open(self, instance: str) -> WatchedView:
-        return WatchedView(self, instance, self.store.open(instance))
-
-    def settings(self, instance: str) -> Mapping[str, Any] | None:
-        return self.store.settings(instance)
-
-    def history(self, instance: str):
-        return self.store.history(instance)
-
-    def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
-        self.store.keep_trial(instance, handle, kept)
-
-    def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None:
-        return self.store.kept_trial(instance, handle)
-
-    def kept_trials(self, instance: str):
-        return self.store.kept_trials(instance)
-
-    def __getattr__(self, name: str) -> Any:
-        if name in STORE_READS | STORE_SIDE:
-            return getattr(self.store, name)
-        raise AttributeError(f"{name!r} is not an entry of the store this wrapper knows")
