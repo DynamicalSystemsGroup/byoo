@@ -156,11 +156,12 @@ over their region, given the findings of the state before.
 slightly less on single records of koi and slightly more on files. A whole run is under 15 ms on either case,
 and the region run pays one engine run per group of rules of one reach, plus the cross-reference run, on a
 sub-graph it builds: at this size the set-up is most of the cost. The network record is a hub, as SCAT's vault
-was: every actant and every characterization of both cases is one hop from a network (7 and 4 of hotel-keys' 30
-records are next to its one network; 27 of koi's 54 are next to one of its two). A change to a network's record
-has a one-hop region of 12 records in hotel-keys and of 16 or 17 in koi. The shared practices are a second hub:
-the change that reads their file has a one-hop region of 25 of koi's 54 records. No ratio is claimed. The levers named by WP5f (reach along the predicates
-a rule reads, and a cheaper sub-graph) stay with WP6b.
+was: every actant and every characterization of both cases is one hop from a network (11 of hotel-keys' 30
+records are next to its one network, 7 actants and 4 characterizations; 27 of koi's 54 are next to one of its
+two). A change to a network's record has a one-hop region of 12 records in hotel-keys and of 16 or 17 in koi.
+The shared practices are a second hub: the change that reads their file has a one-hop region of 25 of koi's 54
+records. No ratio is claimed. The levers named by WP5f (reach along the predicates a rule reads, and a cheaper
+sub-graph) stay with WP6b.
 
 **Reproduce.**
 
