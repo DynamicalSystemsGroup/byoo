@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any
@@ -22,7 +23,7 @@ from typing import Any
 import pytest
 from step_kit import SEED, T0, book, make, put
 
-from byoo.records import Declaration, RecordStore
+from byoo.records import Declaration, RecordStore, StoreError
 from byoo.records.kinds import Refused
 from byoo.step import (
     STEP_KINDS,
@@ -448,3 +449,74 @@ GOLDEN = {
         "\n"
     ),
 }
+
+
+# ---- the review's round: the port's checks on the kinds and on what it reads -----------------------
+
+
+def test_the_port_refuses_a_registry_whose_kinds_lack_the_typed_field(tmp_path):
+    from byoo.records import KindRegistry, KindSpec
+
+    specs = []
+    for spec in STEP_KINDS:
+        if spec.name == "SignOff":
+            optional = {k: v for k, v in spec.optional.items() if k != "typed"}
+            spec = KindSpec(spec.name, required=spec.required, optional=optional)
+        specs.append(spec)
+    registry = KindRegistry(specs)
+    assert "seq" in registry["SignOff"].fields()
+    with pytest.raises(ValueError):
+        RecordsTrialPort(RecordStore(tmp_path / "r", Declaration(kinds=registry)), stage="")
+
+
+@pytest.mark.parametrize(
+    ("kind", "fields"),
+    [
+        ("Attached", {"action": "put", "name": "n", "content": "c", "seq": "1", "typed": "note"}),
+        ("Attached", {"action": "put", "name": "n", "content": "c", "seq": "1", "typed": "name"}),
+        ("Landed", {"action": "put", "seq": "1", "params": "p", "typed": "content"}),
+        ("SignOff", {"over": "o", "note": "c", "seq": "1", "typed": "content"}),
+        ("SignOff", {"over": "o", "note": "c", "seq": "1", "typed": "over"}),
+    ],
+)
+def test_the_store_refuses_typed_naming_a_field_other_than_the_kinds_content(
+    tmp_path, kind, fields
+):
+    with pytest.raises(Refused):
+        store_at(tmp_path / "r").append(kind, at=AT, **fields)
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, -math.inf])
+def test_a_float_that_is_not_finite_reads_back_as_itself(tmp_path, value):
+    land_both(tmp_path / "r", {"x": value, "in": [value]})
+    for content in contents_of(fresh(tmp_path / "r")).values():
+        for got in (content["x"], content["in"][0]):
+            assert type(got) is float
+            if math.isnan(value):
+                assert math.isnan(got)
+            else:
+                assert math.isinf(got) and got == value
+
+
+@pytest.mark.parametrize(
+    "text", ["not json", '{"tuple":[1],"extra":2}', '{"other":[1]}', '{"map":[[1]]}']
+)
+def test_a_typed_field_that_is_not_tagged_json_is_a_store_error_on_read(tmp_path, text):
+    store_at(tmp_path / "r").append(
+        "Attached",
+        at=AT,
+        action="put",
+        name="note",
+        content=text,
+        seq="00000001.001",
+        typed="content",
+    )
+    with pytest.raises(StoreError):
+        fresh(tmp_path / "r").process_records()
+
+
+def test_a_mapping_that_looks_like_a_tagged_tuple_reads_back_as_a_mapping(tmp_path):
+    content = {"tuple": [1, 2], "extra": 3}
+    land_both(tmp_path / "r", content)
+    for got in contents_of(fresh(tmp_path / "r")).values():
+        assert same(got, content)
