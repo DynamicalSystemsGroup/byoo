@@ -847,8 +847,7 @@ def test_n15_the_base_region_route_alone_lacks_the_cross_reference_findings_on_t
     f_before, f_after = whole(before), whole(after)
     region = checked_region(REGISTRY, before, after)
     alone = judge_region(REGISTRY, SHAPES, after, region, f_before, tiers=TIERS)
-    # WP6b-1 A11: the removed neighbour leaves a dangling value, found by the existence and the type rule
-    assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1, "ANT-REF-ACTANT": 1}
+    assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1}
     _, base = by_region(REGISTRY, before, after, f_before, region=region)
     assert not difference(base, f_after)
 

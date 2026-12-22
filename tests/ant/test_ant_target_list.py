@@ -173,7 +173,7 @@ def test_with_the_single_names_each_moment_would_be_of_the_wrong_type(name, monk
     assert {(rule, place) for rule, _, place, _ in found} == {("ANT-REF-TRANSLATION", "hasMoment")}
 
 
-def test_the_seeds_find_the_wrong_types_and_the_dangling_values():
+def test_the_seeds_find_the_wrong_types_and_leave_the_dangling_values_to_the_cross_reference_rules():
     s = "https://w3id.org/ant/cases/seed/"
     moments = (
         "`translation` or `problematization` or `interessement` or `enrolment` or `mobilization`"
@@ -181,10 +181,8 @@ def test_the_seeds_find_the_wrong_types_and_the_dangling_values():
     found = {(r, p, m) for _, r, p, m in typed(graphs()["seeded"]) if p in SINGLE}
     assert found == {
         ("c3", "characterizes", f"`{s}net` does not reach a `actant` or `translation` record"),
-        ("c4", "characterizes", f"`{s}gone` does not reach a `actant` or `translation` record"),
         ("tr", "hasMoment", f"`{s}act` does not reach a {moments} record"),
-        ("tr", "hasMoment", f"`{s}gone` does not reach a {moments} record"),
-    }
+    }  # `gone` reaches no record: the ANT-REF rules declare `existence = elsewhere` (the ANT-XREF rules find it)
 
 
 def test_a_record_written_with_its_process_side_type_name_is_judged_by_its_mapped_image():
@@ -218,7 +216,7 @@ def test_a_record_written_with_its_process_side_type_name_is_judged_by_its_mappe
 def test_the_entry_finds_a_wrong_type_on_synthetic_data_as_a_hard_tier_1_finding():
     """A synthetic case in the manner of hotel-keys (its graph and a few seeded records): the entry's own findings
     hold the wrong types, from the ANT-REF rules, as tier-1 hard findings worded by the base; a dangling value is
-    found by both the ANT-XREF and the ANT-REF rule (AD-8 of the alignment)."""
+    one finding, of the ANT-XREF rule alone (a fault reported twice is a defect: ACE ruling, option (b))."""
     s = "https://w3id.org/ant/cases/seed/"
     found = {
         (f.rule, f.record.rsplit("/", 1)[-1], f.place): (f.tier, f.sense, f.message)
@@ -231,7 +229,21 @@ def test_the_entry_finds_a_wrong_type_on_synthetic_data_as_a_hard_tier_1_finding
         f"`{s}net` does not reach a `actant` or `translation` record",
     )
     assert ("ANT-XREF-CHARACTERIZATION", "c3", "characterizes") not in found
-    assert ("ANT-REF-CHARACTERIZATION", "c4", "characterizes") in found
+    assert ("ANT-REF-CHARACTERIZATION", "c4", "characterizes") not in found
     assert ("ANT-XREF-CHARACTERIZATION", "c4", "characterizes") in found
+    assert [k for k in found if k[1] == "c4"] == [("ANT-XREF-CHARACTERIZATION", "c4", "characterizes")]
     assert ("ANT-REF-TRANSLATION", "tr", "hasMoment") in found
     assert not any(r in ("c1", "c2") for _, r, _ in found)
+
+
+def test_the_reference_type_rules_leave_existence_to_the_cross_reference_rules():
+    """Each ANT-REF rule declares `existence = elsewhere`, and its ANT-XREF twin (same types and fields) checks
+    existence; no ANT-XREF rule declares the key."""
+    for rid, r in entry.REGISTRY.rules.items():
+        if rid.startswith("ANT-REF-"):
+            assert getattr(r, "existence_elsewhere", False), rid
+            twin = entry.REGISTRY.rules[rid.replace("ANT-REF-", "ANT-XREF-")]
+            assert twin.kind == "completeness-reference-resolution"
+            assert (twin.types, twin.fields) == (r.types, r.fields), rid
+        else:
+            assert not getattr(r, "existence_elsewhere", False), rid

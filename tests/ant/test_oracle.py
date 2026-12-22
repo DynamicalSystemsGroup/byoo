@@ -17,9 +17,9 @@ Every difference must be one of the allowed differences, each named by a row of 
 - AD-5: a dangling value of a waiver property (ant-rdf reports it; the waiver is not a domain record here).
 - AD-6: a reference to a subject that is no record (ant-rdf counts it as resolved; the entry reports it).
 - AD-7: a reference reaching a record of a type the field's target does not list (DC-4): the entry's reference-type
-  rule (ANT-REF-*) reports it; ant-rdf checks existence only.
-- AD-8: a reference reaching no record is reported by both the ANT-XREF and the ANT-REF rule of its field, where
-  ant-rdf reports it once: one ant-rdf dangling finding is XREF + REF; a wrong type is REF only.
+  rule (ANT-REF-*) reports it; ant-rdf checks existence only. A reference reaching no record is the ANT-XREF
+  rule's alone (the ANT-REF rules declare `existence = elsewhere`), so a dangling value is one finding, as in
+  ant-rdf.
 
 Seeds show each rule fire with the oracle still equal, and each allowed difference occur. Mutants of the entry
 (a shape removed, a shape stating another rule, a cross-reference rule removed, the tiers swapped) must each
@@ -140,8 +140,7 @@ def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparis
                 if isinstance(v, URIRef) and str(v) in records:
                     if records[str(v)].type not in targets:
                         why["AD-7"] += 1  # a record of a type the field's target does not list
-                else:
-                    why["AD-8"] += 1  # no record: the ANT-XREF rule finds it too
+                # a value that reaches no record is no difference: it is the ANT-XREF rule's alone
         elif rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
                 if not isinstance(v, URIRef):
@@ -191,7 +190,7 @@ def test_tiers_are_mapped_as_the_alignment_says():
 
 def test_every_allowed_difference_has_its_row_in_the_alignment():
     rows = {row["term"]: row for row in _alignment() if row["kind"] == "difference"}
-    assert set(rows) == {f"AD-{n}" for n in range(1, 9)}
+    assert set(rows) == {f"AD-{n}" for n in range(1, 8)}
     for row in rows.values():
         assert row["status"] in ("mapped", "not carried") and row["how_or_why"].strip()
 
@@ -254,12 +253,9 @@ SEEDS = {
     "ANT-REF-BLACKBOX": "<{s}x> a ant:BlackBox ; ant:isPunctualizationOf <{s}act> .",
     "ANT-REF-PROGRAM": "<{s}x> a ant:AntiProgram ; ant:opposes <{s}act> .",
 }
-# WP6b-1 A11: the allowed differences each seed makes occur: a dangling seed of an ANT-XREF rule is found by the
-# ANT-REF rule of its field too (AD-8); a seed of an ANT-REF rule is a wrong type (AD-7). Every other seed: none.
-SEED_DIFFERENCES = {
-    **{rid: {"AD-8"} for rid in SEEDS if rid.startswith("ANT-XREF-")},
-    **{rid: {"AD-7"} for rid in SEEDS if rid.startswith("ANT-REF-")},
-}
+# WP6b-1 A11: the allowed differences each seed makes occur: a seed of an ANT-REF rule is a wrong type (AD-7).
+# Every other seed, the dangling seeds of the ANT-XREF rules included: none.
+SEED_DIFFERENCES = {rid: {"AD-7"} for rid in SEEDS if rid.startswith("ANT-REF-")}
 
 DIFFERENCE_SEEDS = {
     # allowed difference: Turtle that makes it occur, and no other
@@ -274,11 +270,7 @@ DIFFERENCE_SEEDS = {
     'ant:participatesIn <{s}untyped> . <{s}untyped> rdfs:label "no type" .',
     "AD-7": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
     "ant:participatesIn <{s}act> .",
-    "AD-8": '<{s}x> a ant:Actant ; rdfs:label "a" ; dcterms:description "d" ; '
-    "ant:participatesIn <{s}missing> .",
 }
-# WP6b-1 A11: a value that reaches no record is also found by the ANT-REF rule of its field (AD-8)
-DIFFERENCE_ALSO = {"AD-2": {"AD-8"}, "AD-3": {"AD-8"}, "AD-6": {"AD-8"}}
 
 
 def seeded(case: str, turtle: str) -> tuple[Graph, str]:
@@ -313,7 +305,7 @@ def test_each_allowed_difference_occurs_on_its_seed_and_is_named(label):
     g, _ = seeded("hotel-keys", DIFFERENCE_SEEDS[label])
     c = compare(g)
     assert c.unexplained == [], c
-    assert set(c.explained) == {label} | DIFFERENCE_ALSO.get(label, set()), c
+    assert set(c.explained) == {label}, c
 
 
 def test_a_doubly_typed_subject_is_no_record_and_its_references_are_the_fourth_difference():
@@ -404,3 +396,13 @@ def test_koi_has_two_soft_findings_of_unanchored_translations_and_no_hard_one():
     """Counts only: the case's records are read from its files and none of their content is restated."""
     found = entry.findings(entry.case_graph("koi"))
     assert Counter((f.rule, f.tier) for f in found) == {("ANT-TRANSLATION-ANCHORED", "tier-2"): 2}
+
+
+@pytest.mark.parametrize("case", ["hotel-keys", "koi"])
+@pytest.mark.parametrize("rule", sorted(r for r in SEEDS if r.startswith("ANT-XREF-")))
+def test_a_dangling_value_is_one_finding_of_the_cross_reference_rule_alone(case, rule):
+    """WP6b-1 A11 (ACE ruling, option (b)): a fault reported twice is a defect. A value that reaches no record is
+    found by the ANT-XREF rule of its field and by no ANT-REF rule, so the entry reports it once, as ant-rdf does."""
+    g, x = seeded(case, SEEDS[rule])
+    on_x = [f for f in entry.findings(g) if f.record == x and f.rule in entry.RUN_RULES]
+    assert {f.rule for f in on_x} == {rule}, on_x  # the ANT-XREF rule finds it; no ANT-REF rule does
