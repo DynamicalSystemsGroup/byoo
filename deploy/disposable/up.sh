@@ -28,5 +28,5 @@ for value, who in made.items():
     print(f"{who}: {value}")
 PY
 
-docker compose --file "${compose_file}" up --detach --wait --pull never --no-build
+docker compose --project-name byoo-surface-disposable --file "${compose_file}" up --detach --wait --pull never --no-build
 echo "up: ${resource} (on 127.0.0.1:8443; the proxy's local root certificate is in its data volume)"

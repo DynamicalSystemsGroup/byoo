@@ -4,5 +4,5 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-docker compose --file "${here}/../compose.yaml" down --volumes --remove-orphans
+docker compose --project-name byoo-surface-disposable --file "${here}/../compose.yaml" down --volumes --remove-orphans
 rm -f "${here}/run/bearers.json"

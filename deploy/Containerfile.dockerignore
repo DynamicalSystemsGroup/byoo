@@ -1,0 +1,18 @@
+# The build context for deploy/Containerfile. The context is the repository root (compose.yaml: context ..);
+# BuildKit reads this file because it sits beside the Containerfile under the Containerfile's own name, and
+# it wins over any root .dockerignore. Everything is left out, then only what `uv sync --frozen --no-dev`
+# installs is let back in: the root project and lock, the licence files, each package's project file and
+# sources, and the two data files scat-tools' wheel takes in (its pyproject's force-include).
+*
+!pyproject.toml
+!uv.lock
+!LICENSE
+!NOTICE
+!src
+!packages/*/pyproject.toml
+!packages/*/src
+!packages/scat-tools/ontology/scat.ttl
+!packages/scat-tools/contracts/lifecycle.md
+**/__pycache__
+**/*.pyc
+**/tests

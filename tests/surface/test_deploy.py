@@ -521,7 +521,8 @@ def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(
     try:
         subprocess.run(["bash", str(up)], check=True, capture_output=True, timeout=300)
         subprocess.run(
-            ["docker", "compose", "-f", str(COMPOSE), "cp", local_root, str(root)],
+            ["docker", "compose", "--project-name", compose()["name"], "-f", str(COMPOSE)]
+            + ["cp", local_root, str(root)],
             check=True,
             capture_output=True,
             timeout=60,

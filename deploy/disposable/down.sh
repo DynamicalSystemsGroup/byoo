@@ -4,4 +4,4 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-docker compose --file "${here}/../compose.yaml" down
+docker compose --project-name byoo-surface-disposable --file "${here}/../compose.yaml" down
