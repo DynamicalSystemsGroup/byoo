@@ -350,3 +350,9 @@ def test_ant_rdf_side_reads_the_unmodified_shapes():
         g = Graph().parse(f)
         assert CONFORM.rule not in set(g.predicates())
         assert set(g.subjects(RDF.type, SH.NodeShape))
+
+
+def test_koi_has_two_soft_findings_of_unanchored_translations_and_no_hard_one():
+    """Counts only: the case's records are read from its files and none of their content is restated."""
+    found = entry.findings(entry.case_graph("koi"))
+    assert Counter((f.rule, f.tier) for f in found) == {("ANT-TRANSLATION-ANCHORED", "tier-2"): 2}
