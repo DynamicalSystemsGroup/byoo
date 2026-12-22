@@ -2252,3 +2252,169 @@ def test_enum_members_bool_and_exact_builtins_still_land_at_every_level(tmp_path
             step, _ = make(port=port)
             got = step.land(put({"b3": book("Three")}, attachments=attachments, **params))
             assert isinstance(got, Landing), (level, kind)
+
+
+# ---- no refusal text is unbounded: the expiry named by kind, never repr (the ACE's expiry round) ---------
+
+TEXT_BOUND = 500
+TEN_MILLION = "x" * 10_000_000
+HOSTILE_PIECES = {
+    "huge int": 1 << 20000,
+    "ten-million-character str": TEN_MILLION,
+    "deep": None,  # built per use: _deep("list", 10_000)
+    "a million items": None,  # built per use: list(range(1_000_000))
+    "a hundred thousand entries": None,  # built per use
+}
+
+
+def _hostile_piece(label):
+    if label == "deep":
+        return _deep("list", 10_000)
+    if label == "a million items":
+        return list(range(1_000_000))
+    if label == "a hundred thousand entries":
+        return {str(i): i for i in range(100_000)}
+    return HOSTILE_PIECES[label]
+
+
+def _bounded(refusal, context):
+    assert isinstance(refusal, Refusal), context
+    for part in (refusal.found, refusal.where, refusal.required):
+        assert isinstance(part, str) and len(part) <= TEXT_BOUND, (context, len(part), part[:120])
+
+
+def _bounded_on_both(tmp_path, request, step_of=None):
+    """`request` is refused by land and by trial on both ports, every text at most TEXT_BOUND characters."""
+    for kind, port in _ports(tmp_path).items():
+        step = step_of(port) if step_of else make(port=port)[0]
+        _bounded(_never_raises(step.land, request), (kind, "land"))
+        _bounded(_never_raises(step.trial, request), (kind, "trial"))
+
+
+LONG_NAME = "n" * 10_000_000
+
+
+@pytest.mark.parametrize(("label", "given", "text"), CAUSES, ids=[c[0] for c in CAUSES])
+@pytest.mark.parametrize("variant", ["as is", "hostile sibling", "long name"])
+def test_no_refusal_text_is_longer_than_the_bound_for_any_cause(
+    tmp_path, label, given, text, variant
+):
+    given = dict(given)
+    attachments = dict(given.pop("attachments", {}))
+    if given.pop("deep", False):
+        attachments = {"note": _deep("list", 201)}
+    if variant == "hostile sibling":
+        attachments["stamp"] = TEN_MILLION
+    if variant == "long name":
+        attachments = {(LONG_NAME if k == "note" else k): v for k, v in attachments.items()}
+        given = {(LONG_NAME if k == "odd" else k): v for k, v in given.items()}
+    _bounded_on_both(tmp_path, put({"b3": book("Three")}, attachments=attachments, **given))
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_PIECES))
+def test_a_hostile_value_under_a_long_name_is_refused_with_bounded_text(tmp_path, label):
+    value = [_hostile_piece(label), _Opaque()]
+    _bounded_on_both(tmp_path, put({"b3": book("Three")}, attachments={LONG_NAME: value}))
+    _bounded_on_both(tmp_path / "p", put({"b3": book("Three")}, **{LONG_NAME: value}))
+
+
+def _waiver_world(port):
+    kit = _waiver_kit()
+    step, _, _, _ = kit.world(kit.with_rules(kit.SOURCES["lab"]), port=port)
+    return step
+
+
+def _waiver_ports(tmp_path):
+    seed = {"b1": {"type": "book"}, "b2": {"type": "book"}}
+    return {
+        "memory": InMemoryTrialPort(stage="", records=json.loads(json.dumps(seed))),
+        "records": RecordsTrialPort(
+            store_at(tmp_path / "r"), stage="", records=json.loads(json.dumps(seed))
+        ),
+    }
+
+
+def _waiver_refusals(tmp_path, request):
+    got = {}
+    for kind, port in _waiver_ports(tmp_path).items():
+        step = _waiver_world(port)
+        for how in ("land", "trial"):
+            refusal = _never_raises(getattr(step, how), request)
+            _bounded(refusal, (kind, how))
+            got[(kind, how)] = refusal
+    return got
+
+
+EXPIRIES = {
+    "ten-million-character str": (
+        TEN_MILLION,
+        'a str of 10000000 characters (first 20 shown: "xxxxxxxxxxxxxxxxxxxx")',
+    ),
+    "short words": ("next week", 'the str "next week"'),
+    "control characters": ("a\x00b\u2028", 'the str "a\\u0000b\\u2028"'),
+    "a long run of escapes": ("\x00" * 1000, None),
+    "int": (1 << 60, "the int 1152921504606846976"),
+    "int over 64 bits": (1 << 1000, "an int of 1001 bits"),
+    "float": (2.5, "the float 2.5"),
+    "bool": (True, "the bool True"),
+    "list": ([1] * 1_000_000, "a list of 1000000 items"),
+    "dict": ({str(i): i for i in range(100_000)}, "a dict of 100000 entries"),
+    "tuple": ((1, 2), "a tuple of 2 items"),
+    "frozenset": (frozenset({1}), "a frozenset of 1 items"),
+    "bytes": (b"\x00" * 100_000, "bytes of 100000 bytes"),
+    "deep": (_deep("list", 150), "a list of 1 items"),
+}
+
+
+@pytest.mark.parametrize("label", list(EXPIRIES))
+def test_a_malformed_expiry_is_named_by_its_kind_in_a_bounded_form(tmp_path, label):
+    kit = _waiver_kit()
+    expiry, shown = EXPIRIES[label]
+    request = kit.waive(kit.rule_of("flag"), "b1", expiry=expiry)
+    got = _waiver_refusals(tmp_path, request)
+    founds = {r.found for r in got.values()}
+    assert len(founds) == 1
+    (found,) = founds
+    assert all(r.cause == "waiver-expiry-malformed" for r in got.values())
+    if shown is not None:
+        assert found == (
+            f"expiry `{kit.EXP}` {shown}, which is not an ISO 8601 time with a UTC offset"
+        )
+
+
+def test_an_expired_expiry_is_named_by_its_kind(tmp_path):
+    kit = _waiver_kit()
+    got = _waiver_refusals(tmp_path, kit.waive(kit.rule_of("flag"), "b1", expiry=kit.EARLIER))
+    (found,) = {r.found for r in got.values()}
+    assert found == (
+        f'expiry `{kit.EXP}` the str "{kit.EARLIER}", at or before the landing\'s time {kit.AT}'
+    )
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_PIECES))
+def test_a_waiver_naming_no_finding_names_its_parameters_in_a_bounded_form(tmp_path, label):
+    kit = _waiver_kit()
+    piece = _hostile_piece(label)
+    request = kit.waive(None, None)
+    request = Request(
+        request.action,
+        request.actor,
+        request.role,
+        request.attachments,
+        {kit.RULE_P: piece, kit.RECORD_P: [TEN_MILLION]},
+    )
+    for refusal in _waiver_refusals(tmp_path, request).values():
+        assert TEN_MILLION[:100] not in refusal.found
+
+
+def test_the_waiver_records_messages_name_a_time_by_its_kind():
+    kit = _waiver_kit()
+    with pytest.raises(ValueError) as caught:
+        kit.Waiver("c", "s", "known", "Kim", TEN_MILLION)
+    assert len(str(caught.value)) <= TEXT_BOUND
+    assert str(caught.value) == (
+        'at a str of 10000000 characters (first 20 shown: "xxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
+    )
+    with pytest.raises(ValueError) as caught:
+        kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
+    assert str(caught.value) == 'at the str "2027-01-01T00:00:00" carries no UTC offset'
