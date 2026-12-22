@@ -4,6 +4,7 @@ Two worked cases of ant-rdf (commit `d71b34e`, the snapshot in `packages/ant-ent
 into the base's step through ANT's pairing (`ant_entry.pairing.PAIRING`): `hotel-keys` and `koi`. The koi case
 names real people as holders of its perspectives. It is kept as published, and this record gives counts and
 structure only: no name, label or text of koi is restated here or in the tests.
+The provenance tests that compare the snapshot with ant-rdf read the clone's path from `BYOO_ANT_RDF_CLONE` (set it to a local clone of ant-rdf at `d71b34e`); the tests that need the clone skip when it is unset.
 
 ## Worked cases
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import os
 import shutil
 from pathlib import Path
 
@@ -22,7 +23,9 @@ NOTICE_NAME = "NOTICE.md"
 OWN_FILES = {MANIFEST_NAME, NOTICE_NAME}
 """The two files written here, not copied. Every other file in the snapshot is a copy and has a row."""
 
-CLONE = Path("/Users/z/Documents/GitHub/byoo-refs/ant-rdf")
+CLONE_VARIABLE = "BYOO_ANT_RDF_CLONE"
+"""The environment variable that names a local clone of ant-rdf at COMMIT. The tests that compare the snapshot
+with the clone skip when it is unset."""
 COMMIT = "d71b34ea76413a44764623ee583852debfe4e067"
 SOURCE_REPO = "github.com/mzargham/ant-rdf"
 COLUMNS = ["path", "source_repo", "source_path", "commit", "sha256", "licence", "licence_file"]
@@ -37,6 +40,16 @@ published, not pseudonymised)."""
 EXCLUDED_CASES = ("scallops", "pi-learning")
 """Cases of ant-rdf that WP6 does not use: they must stay out."""
 KOI_FILE_COUNT = 15
+
+
+def clone_root() -> Path:
+    """The clone named by the environment variable; the test skips when the variable is unset."""
+    setting = os.environ.get(CLONE_VARIABLE)
+    if not setting:
+        pytest.skip(
+            f"{CLONE_VARIABLE} is unset (set it to a local clone of ant-rdf at {COMMIT[:7]})"
+        )
+    return Path(setting)
 
 
 def digest(path: Path) -> str:
@@ -154,6 +167,7 @@ def test_koi_is_present_and_listed() -> None:
 
 
 def test_koi_equals_the_clone_where_it_is_present() -> None:
+    CLONE = clone_root()
     clone_koi = CLONE / "instances" / "cases" / "koi"
     if not clone_koi.is_dir():
         pytest.skip(f"the ant-rdf clone's koi case is absent at {clone_koi}")
@@ -166,6 +180,7 @@ def test_koi_equals_the_clone_where_it_is_present() -> None:
 
 
 def test_the_snapshot_equals_the_clone_where_it_is_present() -> None:
+    CLONE = clone_root()
     head = CLONE / ".git" / "HEAD"
     if not CLONE.is_dir():
         pytest.skip(f"the ant-rdf clone is absent at {CLONE}")
