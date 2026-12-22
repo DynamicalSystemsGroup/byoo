@@ -33,6 +33,7 @@ from byoo.step import (
     Landing,
     ProcessRecord,
     RecordsTrialPort,
+    Request,
     TrajectoryEntry,
 )
 
@@ -752,3 +753,296 @@ def test_a_port_failure_that_is_no_refusal_is_raised(error):
     step, _ = make(port=_RefusingPort(error))
     with pytest.raises(type(error)):
         step.land(put({"b3": book("Three")}))
+
+
+# ---- the review's third round: depth, hostile values, set and bytes forms, the waiver's parameters ----
+
+import byoo.step.step as step_module
+
+
+def _depth() -> int:
+    return step_module.CONTENT_DEPTH
+
+
+def _deep(kind: str, n: int) -> Any:
+    x: Any = 0
+    for _ in range(n):
+        x = {
+            "list": lambda v: [v],
+            "mapping": lambda v: {"k": v},
+            "tuple": lambda v: (v,),
+            "frozenset": lambda v: frozenset({v}),
+        }[kind](x)
+    return x
+
+
+DEEP_KINDS = ["list", "mapping", "tuple", "frozenset"]
+
+
+@pytest.mark.parametrize("kind", DEEP_KINDS)
+@pytest.mark.parametrize("extra", [1, 2000, 10_000])
+@pytest.mark.parametrize("name", ["note", "stamp"])
+def test_content_nested_too_deeply_is_the_same_refusal_on_both_ports(tmp_path, kind, extra, name):
+    content = _deep(kind, _depth() + extra)
+    request = put({"b3": book("Three")}, attachments={name: content})
+    _refused_on_both(tmp_path, request, f"attachment `{name}` of action `put`")
+
+
+@pytest.mark.parametrize("kind", ["list", "mapping", "tuple"])
+@pytest.mark.parametrize("extra", [1, 10_000])
+def test_a_parameter_nested_too_deeply_is_the_same_refusal_on_both_ports(tmp_path, kind, extra):
+    request = put({"b3": book("Three")}, odd=_deep(kind, _depth() + extra))
+    _refused_on_both(tmp_path, request, "parameter `odd` of action `put`")
+
+
+@pytest.mark.parametrize("kind", DEEP_KINDS)
+def test_content_just_within_the_depth_lands_and_reads_back_on_both_ports(tmp_path, kind):
+    content = _deep(kind, _depth())
+    for port_kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={"note": content, "stamp": content}))
+        assert isinstance(got, Landing), (port_kind, got)
+    again = contents_of(fresh(tmp_path / "r"))
+    assert again["note"] == content and again["stamp"] == content
+
+
+def test_parameters_just_within_the_depth_land_on_both_ports(tmp_path):
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        assert isinstance(
+            step.land(put({"b3": book("Three")}, odd=_deep("list", _depth() - 1))), Landing
+        )
+
+
+def test_the_records_port_refuses_content_nested_too_deeply_given_directly(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", _deep("list", 10_000), "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert caught.value.refusal.kind is RefusalKind.DECLARATION_UNMET
+
+
+class _Hostile:
+    @property
+    def __class__(self):
+        raise RuntimeError("no class")
+
+    def __getattr__(self, name):
+        raise RuntimeError(name)
+
+
+class _BadMapping(dict):
+    def items(self):
+        raise RuntimeError("no items")
+
+    def keys(self):
+        raise RuntimeError("no keys")
+
+    def values(self):
+        raise RuntimeError("no values")
+
+    def __iter__(self):
+        raise RuntimeError("no iteration")
+
+
+HOSTILE = {
+    "a class that raises": _Hostile(),
+    "nested": [1, {"k": _Hostile()}],
+    "a mapping that raises": _BadMapping(a=1),
+}
+
+
+@pytest.mark.parametrize("label", list(HOSTILE))
+def test_a_hostile_value_is_a_refusal_on_both_ports(tmp_path, label):
+    request = put({"b3": book("Three")}, attachments={"note": HOSTILE[label]})
+    _refused_on_both(tmp_path, request, "attachment `note` of action `put`")
+    request = put({"b3": book("Three")}, odd=HOSTILE[label])
+    _refused_on_both(tmp_path / "p", request, "parameter `odd` of action `put`")
+
+
+@pytest.mark.parametrize("label", list(HOSTILE))
+def test_the_records_port_refuses_a_hostile_value_given_directly(tmp_path, label):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", HOSTILE[label], "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert caught.value.refusal.kind is RefusalKind.DECLARATION_UNMET
+
+
+def _deeper_cycle() -> list:
+    a: list = []
+    a.append([a])
+    return a
+
+
+def test_a_cycle_two_levels_down_is_refused_on_both_ports_and_by_the_records_port(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _deeper_cycle()})
+    _refused_on_both(tmp_path, request, "attachment `note` of action `put`")
+    port = RecordsTrialPort(store_at(tmp_path / "d"), stage="")
+    record = ProcessRecord("note", _deeper_cycle(), "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused):
+        port.replace(port.copy(), [record], entry)
+
+
+def test_a_shared_value_that_is_no_cycle_lands(tmp_path):
+    shared = [1, 2]
+    content = {"a": shared, "b": [shared, shared]}
+    land_both(tmp_path / "r", content)
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], content)
+
+
+def _written_content(directory: Path) -> str:
+    (attached,) = [r for r in store_at(directory).records() if r.kind == "Attached"]
+    return attached["content"]
+
+
+@pytest.mark.parametrize(
+    ("content", "written"),
+    [
+        ({"b", "a", "c", "aa"}, '{"set":["a","aa","b","c"]}'),
+        (
+            frozenset({"z", 1, None, (1,), b"q"}),
+            '{"frozenset":["z",1,null,{"bytes":"cQ=="},{"tuple":[1]}]}',
+        ),
+        (bytes(range(256)), None),
+        (b"\xfb\xff\xfe>?", '{"bytes":"+//+Pj8="}'),
+        (b"a", '{"bytes":"YQ=="}'),
+    ],
+)
+def test_the_written_form_of_sets_and_bytes(tmp_path, content, written):
+    land_both(tmp_path / "r", content)
+    import base64
+
+    expected = written or '{"bytes":"' + base64.b64encode(content).decode("ascii") + '"}'
+    assert _written_content(tmp_path / "r") == expected
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], content)
+
+
+def test_bytes_with_every_value_round_trip(tmp_path):
+    content = {"all": bytes(range(256)), "again": bytes(range(255, -1, -1))}
+    land_both(tmp_path / "r", content)
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], content)
+
+
+@pytest.mark.parametrize("text", ['{"bytes":"@@@"}', '{"bytes":"YQ"}', '{"bytes":"Y-_Q"}'])
+def test_a_typed_bytes_that_is_not_strict_base64_is_a_store_error_on_read(tmp_path, text):
+    store_at(tmp_path / "r").append(
+        "Attached",
+        at=AT,
+        action="put",
+        name="note",
+        content=text,
+        seq="00000001.001",
+        typed="content",
+    )
+    with pytest.raises(StoreError):
+        fresh(tmp_path / "r").process_records()
+
+
+_SEEDED = """
+import json, pathlib, sys
+sys.path.insert(0, {kit!r})
+from step_kit import SEED, book, make, put
+from byoo.records import Declaration, RecordStore
+from byoo.step import STEP_KINDS, RecordsTrialPort
+d = pathlib.Path(sys.argv[1])
+port = RecordsTrialPort(RecordStore(d, Declaration(kinds=STEP_KINDS)), stage="", records=json.loads(json.dumps(SEED)))
+step, _ = make(port=port)
+content = {{"s": {{"alpha", "beta", "gamma", "delta", "x", "y", 1, 2.5, None, (1, "t")}},
+           "f": frozenset({{"one", "two", "three", b"b", b"a"}}), "k": {{frozenset({{"p", "q"}}): "v"}}}}
+step.land(put({{"b3": book("Three")}}, attachments={{"note": content, "stamp": content}}))
+"""
+
+
+def test_the_same_sets_write_the_same_bytes_under_any_hash_seed(tmp_path):
+    import os
+    import subprocess
+
+    script = tmp_path / "seeded.py"
+    script.write_text(_SEEDED.format(kit=str(ROOT / "tests" / "step")), encoding="utf-8")
+    out = {}
+    for seed in ("0", "1", "2"):
+        directory = tmp_path / f"seed{seed}"
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        subprocess.run([sys.executable, str(script), str(directory)], check=True, env=env)
+        out[seed] = files_of(directory)
+    assert out["0"] == out["1"] == out["2"]
+    assert len(out["0"]) == 4
+
+
+def test_a_waiver_landing_with_a_parameter_no_record_can_hold_is_refused_on_both_ports(tmp_path):
+    kit = _waiver_kit()
+    decl = kit.with_rules(kit.SOURCES["lab"])
+    seed = {"b1": {"type": "book"}, "b2": {"type": "book"}}
+    got = {}
+    ports = {
+        "memory": InMemoryTrialPort(stage="", records=json.loads(json.dumps(seed))),
+        "records": RecordsTrialPort(
+            store_at(tmp_path / "r"), stage="", records=json.loads(json.dumps(seed))
+        ),
+    }
+    for kind, port in ports.items():
+        step, _, _, _ = kit.world(decl, port=port)
+        request = kit.waive(kit.rule_of("flag"), "b1", justification="known")
+        request = Request(
+            request.action,
+            request.actor,
+            request.role,
+            request.attachments,
+            {**request.params, "odd": _Opaque()},
+        )
+        refusal = step.land(request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        assert refusal.kind is RefusalKind.DECLARATION_UNMET
+        assert refusal.where == "parameter `odd` of action `waive`"
+        assert port.trajectory() == ()
+        got[kind] = refusal
+    assert got["memory"] == got["records"]
+
+
+# subclasses: the records port gives back the base kind (equal); the in-memory port keeps the instance
+
+import collections
+import enum
+
+
+class _Bytes(bytes):
+    pass
+
+
+class _Set(set):
+    pass
+
+
+class _Int(enum.IntEnum):
+    ONE = 1
+
+
+class _Str(enum.StrEnum):
+    A = "a text"
+
+
+_Pair = collections.namedtuple("_Pair", "x y")
+
+SUBCLASSED = {
+    "bytes": (_Bytes(b"ab"), bytes),
+    "set": (_Set({1, 2}), set),
+    "namedtuple": (_Pair(1, "y"), tuple),
+    "IntEnum": (_Int.ONE, int),
+    "StrEnum": (_Str.A, str),
+    "OrderedDict": (collections.OrderedDict([("b", 1), ("a", 2)]), dict),
+}
+
+
+@pytest.mark.parametrize("label", list(SUBCLASSED))
+def test_a_subclass_reads_back_from_the_records_port_as_its_base_kind(tmp_path, label):
+    value, base = SUBCLASSED[label]
+    step, memory = make()
+    step.land(put({"b3": book("Three")}, attachments={"note": value}))
+    assert memory.process_records()[0].content is value
+    land_both(tmp_path / "r", value)
+    got = contents_of(fresh(tmp_path / "r"))["note"]
+    assert type(got) is base and got == value
