@@ -14,8 +14,10 @@ dependencies = ["byoo>=0.1.0,<0.2", "pydantic>=2.11,<3", "PyYAML>=6.0.1,<7", "rd
 byoo = { workspace = true }
 
 [project.optional-dependencies]
-draw = ["matplotlib>=3.8"]
-mcp = ["mcp>=1.2,<2", "pydantic-core>=2,<3", "uvicorn"]
+# matplotlib keeps its 3.8 floor, the first release with Python 3.12 wheels, below the locked 3.11;
+# uvicorn takes the floor byoo-surface declares, below the locked 0.58, and stays on its 0.x line.
+draw = ["matplotlib>=3.8,<4"]
+mcp = ["mcp>=1.2,<2", "pydantic-core>=2,<3", "uvicorn>=0.31.1,<1"]
 
 [project.scripts]
 scat = "scat_tools.cli:main"
