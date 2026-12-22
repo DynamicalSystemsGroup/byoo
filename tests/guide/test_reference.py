@@ -1,0 +1,458 @@
+"""R-6 (WP8, unit W-B1; needs H-10, H-11): the generated reference in `docs/reference/`.
+
+The reference is rendered from the surface's `describe` (the list the MCP adapter's `tools/list` and
+`byoo-surface describe --json` give) over each installed pairing alone, with no instance and no binding. These
+tests derive every expectation from `describe` itself, never from a copied list:
+
+- (a) coverage both ways: per installed pairing, every operation name and, per operation, every parameter name
+  (with its required flag) that `describe` returns is rendered, and the reference renders nothing else; every
+  top-level attribute key the pairing states is rendered;
+- (b) two generations give the same bytes, in one process and in fresh processes with other hash seeds, with LF
+  newlines, a trailing newline and no absolute path;
+- (c) the committed `docs/reference/` equals a fresh generation, file for file and byte for byte;
+- (d) the generator needs no instance and no binding: it runs with a store and a binding that raise on any
+  access, and never opens a session;
+- (e) a hostile description, parameter name or attribute (markdown, HTML, pipes, backticks, newlines, Unicode
+  control characters) renders escaped, keeps every table row to its cells, and reads back as the same text;
+- (f) an operation added to the catalogue appears in the next generation;
+- (g) every relative link resolves, and the index links each installed pairing's page.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import os
+import re
+import subprocess
+import sys
+import unicodedata
+from pathlib import Path
+
+import pytest
+from byoo_surface.layer import catalogue, session
+from byoo_surface.layer import operations as ops
+from byoo_surface.layer.refusals import encode
+
+ROOT = Path(__file__).resolve().parents[2]
+REF = ROOT / "docs" / "reference"
+SCRIPT = REF / "generate.py"
+COMMAND = "uv run --frozen --all-packages python docs/reference/generate.py"
+INDEX = "README.md"
+PARAMS_HEADER = "| Name | Kind | Required | Description |"
+ENCODED = {"Cc", "Cf", "Cs", "Zl", "Zp"}
+"""The Unicode categories the reference never writes raw (control, format, surrogate, line and paragraph
+separators)."""
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("byoo_reference_generate", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture(scope="module")
+def gen():
+    return load()
+
+
+@pytest.fixture(scope="module")
+def surface(gen):
+    return gen.surface_of(gen.default_installed())
+
+
+# ---- reading the rendered markdown back, independently of the generator
+
+
+def unescape(cell: str) -> str:
+    """Markdown text as written by the reference, back to the text it shows, then to the original: a
+    backslash before ASCII punctuation is dropped (CommonMark's escape); then `\\\\` is one backslash and
+    `\\u{hex}` the character it names."""
+    shown, i = [], 0
+    while i < len(cell):
+        c = cell[i]
+        if c == "\\" and i + 1 < len(cell) and cell[i + 1] in _PUNCT:
+            shown.append(cell[i + 1])
+            i += 2
+            continue
+        shown.append(c)
+        i += 1
+    text = "".join(shown)
+    out, i = [], 0
+    while i < len(text):
+        if text.startswith("\\\\", i):
+            out.append("\\")
+            i += 2
+            continue
+        m = re.match(r"\\u\{([0-9a-f]+)\}", text[i:])
+        if m:
+            out.append(chr(int(m.group(1), 16)))
+            i += m.end()
+            continue
+        out.append(text[i])
+        i += 1
+    return "".join(out)
+
+
+_PUNCT = set("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
+
+
+def cells(row: str) -> list[str]:
+    """A table row's cells, split on pipes not escaped by a backslash."""
+    assert row.startswith("|") and row.endswith("|"), row
+    out, cur, i = [], [], 1
+    body = row[:-1]
+    while i < len(body):
+        c = body[i]
+        if c == "\\" and i + 1 < len(body):
+            cur.append(body[i : i + 2])
+            i += 2
+            continue
+        if c == "|":
+            out.append("".join(cur).strip())
+            cur = []
+        else:
+            cur.append(c)
+        i += 1
+    out.append("".join(cur).strip())
+    return out
+
+
+def operations_of(text: str) -> dict[str, dict]:
+    """Every operation a page renders (a `### ` heading in its operations sections), with its fields and
+    parameters, read back to plain text."""
+    found: dict[str, dict] = {}
+    current = None
+    section = None
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if line.startswith("## "):
+            section = line[3:]
+            current = None
+        elif line.startswith("### ") and section is not None and "perations" in section:
+            current = unescape(line[4:])
+            assert current not in found, f"operation {current!r} rendered twice"
+            found[current] = {"fields": {}, "parameters": {}}
+        elif current is not None and line == PARAMS_HEADER:
+            i += 2  # the header and its separator
+            while i < len(lines) and lines[i].startswith("|"):
+                row = cells(lines[i])
+                assert len(row) == 4, lines[i]
+                name = unescape(row[0])
+                assert name not in found[current]["parameters"], (current, name)
+                found[current]["parameters"][name] = {
+                    "kind": unescape(row[1]),
+                    "required": row[2],
+                    "description": unescape(row[3]),
+                }
+                i += 1
+            continue
+        elif current is not None and line.startswith("| ") and not line.startswith("| Field"):
+            row = cells(line)
+            assert len(row) == 2, line
+            found[current]["fields"][row[0]] = unescape(row[1])
+        i += 1
+    return found
+
+
+def attribute_keys(text: str) -> list[str]:
+    keys, inside = [], False
+    for line in text.split("\n"):
+        if line.startswith("## "):
+            inside = line == "## Attributes"
+        elif inside and line.startswith("### "):
+            keys.append(unescape(line[4:]))
+    return keys
+
+
+def links(text: str) -> list[tuple[str, str]]:
+    return [(unescape(t), u) for t, u in re.findall(r"\[((?:[^\]\\]|\\.)*)\]\(([^)\s]+)\)", text)]
+
+
+def pages(files: dict[str, str]) -> dict[str, str]:
+    """Each installed pairing's page, by the pairing's name, read from the index's links."""
+    out = {}
+    for text, target in links(files[INDEX]):
+        if target.endswith(".md") and target != "generic.md":
+            out[text] = target
+    return out
+
+
+def described(surface) -> dict[str, dict]:
+    """`describe` for every installed pairing, as plain data (what `describe --json` prints)."""
+    out = {}
+    for entry in surface.registry.entries():
+        got = encode(ops.describe(surface, entry.name))
+        assert got["outcome"] == "result", got
+        out[entry.name] = got["value"]
+    return out
+
+
+def expected(value: dict) -> dict[str, dict[str, bool]]:
+    return {
+        op["name"]: {p["name"]: p["required"] for p in op["parameters"]}
+        for op in value["operations"]
+    }
+
+
+def rendered(files: dict[str, str], name: str) -> dict[str, dict]:
+    page = files[pages(files)[name]]
+    both = {**operations_of(files["generic.md"])}
+    own = operations_of(page)
+    assert not set(both) & set(own), set(both) & set(own)
+    both.update(own)
+    return both
+
+
+# ---- (a) coverage, both ways
+
+
+def test_R6_the_installed_pairings_are_the_real_entries(gen, surface):
+    names = {e.name for e in surface.registry.entries()}
+    assert names == {"ant", "scat"}
+    assert all(e.accepted for e in surface.registry.entries())
+
+
+def test_R6_every_operation_and_parameter_describe_returns_is_rendered_and_nothing_else(
+    gen, surface
+):
+    files = gen.render(surface)
+    for name, value in described(surface).items():
+        want = expected(value)
+        got = rendered(files, name)
+        assert set(got) == set(want), (name, set(want) ^ set(got))
+        for op, params in want.items():
+            have = got[op]["parameters"]
+            assert set(have) == set(params), (name, op, set(params) ^ set(have))
+            for p, required in params.items():
+                assert have[p]["required"] == ("required" if required else "optional"), (op, p)
+
+
+def test_R6_the_pairings_own_operations_are_on_its_page_and_the_generic_ones_once(gen, surface):
+    files = gen.render(surface)
+    generic = operations_of(files["generic.md"])
+    for name, value in described(surface).items():
+        own = operations_of(files[pages(files)[name]])
+        assert set(own) == {
+            op["name"] for op in value["operations"] if op["source"][0] != "generic"
+        }
+        assert set(generic) == {
+            op["name"] for op in value["operations"] if op["source"][0] == "generic"
+        }
+
+
+def test_R6_every_field_describe_returns_for_an_operation_is_rendered(gen, surface):
+    files = gen.render(surface)
+    for name, value in described(surface).items():
+        got = rendered(files, name)
+        for op in value["operations"]:
+            fields = got[op["name"]]["fields"]
+            assert fields["Description"] == op["description"], op["name"]
+            assert fields["Returns"] == op["returns"], op["name"]
+            assert fields["Changes state"] == ("yes" if op["changes_state"] else "no")
+            for p in op["parameters"]:
+                row = got[op["name"]]["parameters"][p["name"]]
+                assert row["kind"] == p["kind"] and row["description"] == p["description"]
+
+
+def test_R6_every_attribute_key_the_pairing_states_is_rendered(gen, surface):
+    files = gen.render(surface)
+    for name, value in described(surface).items():
+        keys = attribute_keys(files[pages(files)[name]])
+        stated = value["attributes"]
+        assert keys == (list(stated) if isinstance(stated, dict) else []), name
+
+
+# ---- (b) reproducible bytes
+
+
+def _check_bytes(files: dict[str, str], *forbidden: str) -> None:
+    for path, text in files.items():
+        assert text.endswith("\n") and not text.endswith("\n\n"), path
+        assert "\r" not in text, path
+        for f in forbidden:
+            assert f not in text, (path, f)
+
+
+def test_R6_two_generations_in_one_process_give_the_same_bytes(gen, surface):
+    first = gen.render(surface)
+    again = gen.render(gen.surface_of(gen.default_installed()))
+    assert first == again
+    _check_bytes(first, str(ROOT), str(Path.home()))
+
+
+def test_R6_generations_in_fresh_processes_give_the_same_bytes(gen, surface, tmp_path):
+    want = gen.render(surface)
+    for seed in ("1", "2"):
+        out = tmp_path / f"seed-{seed}"
+        env = {**os.environ, "PYTHONHASHSEED": seed}
+        run = subprocess.run(
+            [sys.executable, str(SCRIPT), "--out", str(out)],
+            check=False,
+            cwd=tmp_path,
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        assert run.returncode == 0, run.stderr
+        got = {
+            p.relative_to(out).as_posix(): p.read_bytes().decode()
+            for p in out.rglob("*")
+            if p.is_file()
+        }
+        assert got == want
+        _check_bytes(got, str(ROOT), str(out), str(tmp_path), str(Path.home()))
+
+
+# ---- (c) committed equals fresh
+
+
+def test_R6_the_committed_reference_equals_a_fresh_generation(gen, surface):
+    want = gen.render(surface)
+    committed = {
+        p.relative_to(REF).as_posix() for p in REF.rglob("*") if p.is_file() and p != SCRIPT
+    }
+    committed = {p for p in committed if "__pycache__" not in p}
+    hint = f"the committed reference is stale: regenerate it with `{COMMAND}` and commit docs/reference/"
+    assert committed == set(want), f"{hint} (files differ: {sorted(committed ^ set(want))})"
+    for path, text in want.items():
+        assert (REF / path).read_bytes() == text.encode(), f"{hint} ({path} differs)"
+
+
+def test_R6_the_check_mode_passes_on_the_committed_reference(gen):
+    assert gen.main(["--check"]) == 0
+
+
+def test_R6_the_check_mode_fails_on_a_changed_copy_naming_the_command(
+    gen, surface, tmp_path, capsys
+):
+    files = gen.render(surface)
+    gen.write(files, tmp_path)
+    page = tmp_path / pages(files)["ant"]
+    page.write_bytes(page.read_bytes() + b" ")
+    assert gen.main(["--check", "--out", str(tmp_path)]) == 1
+    assert COMMAND in capsys.readouterr().out
+
+
+# ---- (d) no instance, no binding
+
+
+class Exploding:
+    """A store or binding that fails the test on any access. The surface asks a store, once when it is
+    made, whether it keeps pairing forms (`use_forms`): answered with none."""
+
+    def __getattribute__(self, name):
+        if name != "use_forms":
+            raise AssertionError(f"the generator touched the store or the binding: `{name}`")
+
+
+def test_R6_the_generator_needs_no_store_no_binding_and_no_session(gen, surface, monkeypatch):
+    want = gen.render(surface)
+
+    def no_session(*args, **kwargs):
+        raise AssertionError("the generator opened a session")
+
+    monkeypatch.setattr(session.Surface, "session", no_session)
+    alone = gen.surface_of(gen.default_installed(), store=Exploding(), bindings=Exploding())
+    assert gen.render(alone) == want
+
+
+def test_R6_the_default_surface_has_no_store_to_open(gen, surface):
+    with pytest.raises(Exception):  # noqa: B017 (any refusal to open will do)
+        surface.store.settings("any")
+
+
+# ---- (e) hostile text
+
+
+HOSTILE = (
+    "a | b `c` *d* _e_ <script>x</script> & &amp; [l](http://x) ![i](y) ~s~ $m$ \\ \\u{41}\n"
+    "# head\r\n- item \x07 \x1b[31m \u202e\u2066 \u2028 \u2029 \x85 \ufeff é 名"
+)
+
+
+def test_R6_hostile_text_renders_escaped_and_reads_back_as_the_same_text(gen, monkeypatch):
+    extra = catalogue.Spec(
+        catalogue.GENERIC + "hostile",
+        HOSTILE,
+        (catalogue.Parameter("p|q\n`r`", "te|xt", True, HOSTILE),),
+        HOSTILE,
+        False,
+        ("generic", "hostile"),
+    )
+    monkeypatch.setattr(catalogue, "GENERIC_SPECS", (*catalogue.GENERIC_SPECS, extra))
+    from ant_entry.pairing import PAIRING
+
+    installed = gen.describe_only(
+        "ant", PAIRING, {HOSTILE: {"answer": HOSTILE, "cites": [[HOSTILE]]}}
+    )
+    files = gen.render(gen.surface_of([installed]))
+    for path, text in files.items():
+        assert not any(unicodedata.category(c) in ENCODED for c in text.replace("\n", "")), path
+        assert "<script>" not in text and "<" not in text.replace("\\<", ""), path
+    got = operations_of(files["generic.md"])["surface.hostile"]
+    assert got["fields"]["Description"] == HOSTILE
+    assert got["fields"]["Returns"] == HOSTILE
+    assert list(got["parameters"]) == ["p|q\n`r`"]
+    row = got["parameters"]["p|q\n`r`"]
+    assert row == {"kind": "te|xt", "required": "required", "description": HOSTILE}
+    page = files[pages(files)["ant"]]
+    assert attribute_keys(page) == [HOSTILE]
+    assert gen.escape(HOSTILE) in page
+
+
+@pytest.mark.parametrize("text", ["plain", "", "\\", "\\u{7}", "|", "\n", "\x00", "a\\|b"])
+def test_R6_escape_reads_back(gen, text):
+    assert unescape(gen.escape(text)) == text
+
+
+# ---- (f) an operation added later
+
+
+def test_R6_an_operation_added_to_the_catalogue_appears_in_the_next_generation(gen, monkeypatch):
+    extra = catalogue.Spec(
+        catalogue.GENERIC + "quux-extra",
+        "An operation the catalogue gained.",
+        (catalogue.Parameter("zork", "text", False, "a parameter of it"),),
+        "something",
+        False,
+        ("generic", "quux-extra"),
+    )
+    monkeypatch.setattr(catalogue, "GENERIC_SPECS", (*catalogue.GENERIC_SPECS, extra))
+    files = gen.render(gen.surface_of(gen.default_installed()))
+    got = operations_of(files["generic.md"])
+    assert "surface.quux-extra" in got
+    assert got["surface.quux-extra"]["parameters"] == {
+        "zork": {"kind": "text", "required": "optional", "description": "a parameter of it"}
+    }
+
+
+# ---- (g) links
+
+
+def _assert_links_resolve(base: Path, files: dict[str, str]) -> None:
+    for path, text in files.items():
+        for _, target in links(text):
+            if re.match(r"[a-z]+:", target) or target.startswith("#"):
+                continue
+            resolved = (base / path).parent / target.split("#")[0]
+            assert resolved.is_file(), (path, target)
+
+
+def test_R6_every_relative_link_resolves_and_the_index_links_each_pairing(gen, surface, tmp_path):
+    files = gen.render(surface)
+    gen.write(files, tmp_path)
+    _assert_links_resolve(tmp_path, files)
+    linked = pages(files)
+    assert set(linked) == {e.name for e in surface.registry.entries()}
+    for name, target in linked.items():
+        assert files[target].split("\n")[0] == "# " + gen.escape(name)
+    assert ("generic operations", "generic.md") in [(t.lower(), u) for t, u in links(files[INDEX])]
+
+
+def test_R6_every_relative_link_in_the_committed_reference_resolves():
+    files = {p.relative_to(REF).as_posix(): p.read_text() for p in REF.rglob("*.md") if p.is_file()}
+    assert INDEX in files
+    _assert_links_resolve(REF, files)
