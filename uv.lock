@@ -16,6 +16,7 @@ resolution-markers = [
 members = [
     "ant-entry",
     "byoo",
+    "byoo-surface",
     "scat-tools",
 ]
 
@@ -110,6 +111,17 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
+
+[[package]]
+name = "byoo-surface"
+version = "0.0.0"
+source = { editable = "packages/byoo-surface" }
+dependencies = [
+    { name = "byoo" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "byoo", editable = "." }]
 
 [[package]]
 name = "certifi"
