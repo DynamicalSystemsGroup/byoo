@@ -85,9 +85,9 @@ def test_the_terms_are_read_from_scats_process_instance_so_they_cannot_drift():
         assert word in terms, word
 
 
-def test_the_ant_terms_come_from_the_listed_file():
+def test_the_ant_terms_come_from_the_entry():
     mod = load_script()
-    terms = mod.ant_terms(ROOT / "scripts" / "ant_terms.txt")
+    terms = mod.ant_terms()
     assert "ethnographer" in terms and "actant" in terms
     assert not any(t.startswith("#") for t in terms)
 
@@ -317,3 +317,482 @@ def test_the_contract_terms_already_in_the_base_still_pass():
         assert word not in terms, word
     base_text = "\n".join(p.read_text() for p in BASE.rglob("*.py"))
     assert "StatusGate" in base_text and "decider" in base_text.lower()
+
+
+# ---- R-13: ANT's terms are read from ANT's entry (ant_entry), not from a file ----
+
+VOCABULARY_DOC = ROOT / "docs" / "ant" / "vocabulary.md"
+ANT_CORE = (
+    ROOT / "packages" / "ant-entry" / "src" / "ant_entry" / "cases" / "ontology"
+    / "material-semiotics-core.ttl"
+)  # fmt: skip
+KINDS = (
+    "record type", "field", "edge type", "value", "role", "action", "attachment", "tier", "extra"
+)  # fmt: skip
+"""What the entry declares: the names the script reads, by kind."""
+
+
+def entry_names() -> dict[str, list[str]]:
+    """The entry's names, read here from the entry itself, not from the script (an independent reading)."""
+    from ant_entry import domain, process, vocabulary
+
+    dom = domain.DOMAIN
+    return {
+        "extra": list(vocabulary.EXTRAS),
+        "record type": list(dom.record_types),
+        "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
+        "edge type": list(dom.edge_types),
+        "value": [v.rsplit("#", 1)[-1] for vs in dom.value_sets().values() for v in vs],
+        "role": [r.name for r in process.ONTOLOGY.roles],
+        "action": [a.name for a in process.ONTOLOGY.actions],
+        "attachment": [at.name for a in process.ONTOLOGY.actions for at in a.attachments],
+        "tier": [t.name for t in process.TIERS.tiers],
+    }
+
+
+def words(name: str) -> str:
+    """A name as lower-case words, split at capitals, hyphens and underscores (independent of the script)."""
+    import re
+
+    spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
+    return re.sub(r"[-_ ]+", " ", spaced).lower().strip()
+
+
+def key(kind: str, name: str) -> str:
+    """The term a name becomes: words for a declared name, the word as spelled for an extra."""
+    return name.lower() if kind == "extra" else words(name)
+
+
+def entry_ordinary() -> frozenset[str]:
+    """The entry's words that are ordinary English, read from the entry (scanned in code only)."""
+    from ant_entry import vocabulary
+
+    return frozenset(vocabulary.ORDINARY)
+
+
+def collisions(mod) -> set[str]:
+    return {w for w, kind in mod.ANT_COLLISIONS.items() if kind == "declared"}
+
+
+def scan_text(mod, tmp_path: Path, text: str, terms=None, ordinary=None, name="probe.py"):
+    """Scan one file holding `text` with the script's own terms; the hits."""
+    if terms is None:
+        terms, ordinary = mod.build_terms()
+    f = tmp_path / name
+    f.write_text(text + "\n")
+    return mod.scan_file(f, Path(name), terms, ordinary)
+
+
+def test_the_ant_term_file_is_retired():
+    assert not (ROOT / "scripts" / "ant_terms.txt").exists()
+
+
+def test_the_script_names_no_term_file_default():
+    import inspect
+
+    assert "ant_terms.txt" not in inspect.getsource(load_script())
+
+
+def test_the_ant_terms_come_from_the_entry_each_kind_with_its_source():
+    terms = load_script().ant_terms()
+    assert "ant record type" in terms["actant"].lower()
+    assert "ant role" in terms["ethnographer"].lower() and "ant role" in terms["scribe"].lower()
+    assert "ant action" in terms["ingest"].lower() and "ant action" in terms["upload"].lower()
+    assert "ant attachment" in terms["confirmation"].lower()
+    assert "ant tier" in terms["tier 1"].lower()
+    assert (
+        "ant edge type" in terms["speaks for"].lower() or "ant field" in terms["speaks for"].lower()
+    )
+    assert (
+        "ant field" in terms["has moment"].lower() or "ant edge type" in terms["has moment"].lower()
+    )
+    assert "ant value" in terms["mediator"].lower()
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_every_name_the_entry_declares_is_a_term_or_a_ruled_collision(kind):
+    mod = load_script()
+    terms = mod.ant_terms()
+    names = entry_names()[kind]
+    assert names, f"the entry declares no {kind}"
+    for name in names:
+        w = key(kind, name)
+        assert w in terms or w in collisions(mod), (kind, name)
+
+
+def test_no_term_is_blank_or_a_comment_and_the_names_of_ant_rdf_are_terms():
+    terms = load_script().ant_terms()
+    assert terms and all(t.strip() == t and t and not t.startswith("#") for t in terms)
+    assert "ant-rdf" in terms and "ant_rdf" in terms
+
+
+def test_the_plurals_of_the_record_types_and_the_roles_are_terms():
+    terms = load_script().ant_terms()
+    for word in ("actants", "inscriptions", "ethnographers", "scribes"):
+        assert word in terms, word
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_each_name_of_the_entry_is_caught_in_prose_or_in_code_when_planted(kind, tmp_path):
+    """Every name of the kind, spelled as the entry spells it, is a hit wherever the scan applies to it: in a
+    comment for a distinctive word, in a string value and a declared name for an ordinary English one."""
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    skipped = collisions(mod)
+    for name in entry_names()[kind]:
+        w = key(kind, name)
+        if w in skipped:
+            continue
+        assert w in terms, name
+        if w in ordinary:
+            got = scan_text(mod, tmp_path, f'KIND = "{name.lower()}"', terms, ordinary)
+        else:
+            got = scan_text(mod, tmp_path, f"# the {name}", terms, ordinary)
+        assert any(words(h.term) == words(w) for h in got), (kind, name, [str(h) for h in got])
+
+
+def test_a_case_difference_does_not_hide_a_planted_ant_term(tmp_path):
+    mod = load_script()
+    for name in entry_names()["role"] + entry_names()["record type"][:3]:
+        for spelled in (name.upper(), name.title(), name.swapcase()):
+            got = scan_text(mod, tmp_path, f"# {spelled}")
+            ordinary = words(name) in mod.build_terms()[1]
+            assert bool(got) != ordinary, (spelled, [str(h) for h in got])
+
+
+@pytest.mark.parametrize("kind", ["record type", "role", "action", "attachment", "tier"])
+def test_a_planted_ant_term_from_the_entry_in_a_scratch_base_is_caught_and_named(copy, kind):
+    mod = load_script()
+    _terms, ordinary = mod.build_terms()
+    skipped = collisions(mod)
+    name = next(
+        n for n in entry_names()[kind] if words(n) not in skipped and words(n) not in ordinary
+    )
+    plant(copy, f"# the {name} confirms", "process/admissibility.py")
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    hit = [x for x in got.stdout.splitlines() if "admissibility.py" in x]
+    assert len(hit) == 1 and f"ANT {kind}" in hit[0] and repr(words(name)) in hit[0], got.stdout
+
+
+def test_a_planted_ant_term_in_code_not_only_in_a_comment_is_caught(copy):
+    name = entry_names()["role"][0]
+    plant(copy, f'ROLE_LABEL = "{name}"', "process/guard.py")
+    plant(copy, f"def {name}_of():\n    return 1", "process/port.py")
+    got = run(base=copy)
+    assert got.returncode != 0
+    assert "guard.py" in got.stdout and "port.py" in got.stdout
+
+
+def test_an_ordinary_word_of_the_entry_is_a_hit_in_code_and_not_in_prose(copy, tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    ant = mod.ant_terms()
+    word = next(
+        w
+        for w in sorted(ant)
+        if w in ordinary and " " not in w and w.removesuffix("s") in entry_ordinary()
+    )
+    assert word in ant
+    assert scan_text(mod, tmp_path, f"# a {word} in prose", terms, ordinary) == []
+    plant(copy, f'KIND = "{word}"', "process/guard.py")
+    got = run(base=copy)
+    assert got.returncode != 0 and "guard.py" in got.stdout and "ANT" in got.stdout
+
+
+def test_a_collision_word_is_not_scanned_and_the_real_base_has_no_hit(copy):
+    mod = load_script()
+    for word in collisions(mod):
+        plant(copy, f"# the {word} stands")
+    got = run(base=copy)
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
+def test_the_base_with_every_term_has_no_hit_from_scat_ant_or_agentic_words():
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    assert any(s.startswith("ANT ") for s in terms.values())
+    assert any(s.startswith("SCAT ") for s in terms.values())
+    assert any(s.startswith("agentic ") for s in terms.values())
+    assert mod.scan_vocabulary(BASE, terms, ordinary) == []
+
+
+# ---- the collisions: listed with their ruling, and the script's list pinned to the document's ----
+
+
+def doc_collision_rows() -> dict[str, str]:
+    """The rows of the collision table in docs/ant/vocabulary.md: word -> kind (column 2)."""
+    rows: dict[str, str] = {}
+    section = False
+    for line in VOCABULARY_DOC.read_text().splitlines():
+        if line.startswith("## "):
+            section = line.strip().lower() == "## the collisions"
+            continue
+        if section and line.startswith("|") and not line.startswith("|---"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if cells[0].lower() != "word":
+                rows[cells[0].strip("`")] = cells[1]
+    return rows
+
+
+def test_the_document_lists_the_script_collisions_with_a_ruling_each():
+    mod = load_script()
+    rows = doc_collision_rows()
+    assert {w: k for w, k in rows.items()} == dict(mod.ANT_COLLISIONS)
+    for line in VOCABULARY_DOC.read_text().splitlines():
+        if line.startswith("| `"):
+            assert len(line.strip("|").split("|")) >= 3 and line.strip("|").split("|")[2].strip()
+
+
+def test_scope_is_listed_as_a_base_word_and_ant_scope_as_not_carried():
+    mod = load_script()
+    assert mod.ANT_COLLISIONS["scope"] == "not carried"
+    assert "scope" not in mod.ant_terms()
+    assert "scope" in ANT_CORE.read_text().lower().replace("ant:scope", "scope")
+    assert "ant:Scope" in ANT_CORE.read_text()
+    text = "\n".join(p.read_text(errors="replace") for p in BASE.rglob("*.py"))
+    assert "scope" in text.lower()
+
+
+def test_each_declared_collision_is_a_name_of_the_entry_and_a_word_of_the_base(tmp_path):
+    """The list is as short as it can be: drop any word and the real base would hit."""
+    mod = load_script()
+    declared = {n for names in entry_names().values() for n in map(words, names)}
+    for word in sorted(collisions(mod)):
+        assert word in declared, word
+        hits = mod.scan_vocabulary(BASE, {word: "ANT probe"}, frozenset())
+        assert hits, f"the base does not use {word!r}: remove it from ANT_COLLISIONS"
+
+
+def test_an_entry_name_equal_to_a_base_word_not_in_the_list_is_a_hit(tmp_path, monkeypatch):
+    """The ruling is explicit: an entry name that the base uses and the list does not rule is caught."""
+    mod = load_script()
+    monkeypatch.setitem(mod.ANT_COLLISIONS, "label", "not carried")
+    terms, ordinary = mod.build_terms()
+    assert "label" in terms
+    assert mod.scan_vocabulary(BASE, terms, ordinary)
+
+
+def test_a_not_carried_word_is_not_an_entry_term_and_ant_rdf_has_it():
+    mod = load_script()
+    terms = mod.ant_terms()
+    for word, kind in mod.ANT_COLLISIONS.items():
+        if kind == "not carried":
+            assert word not in terms
+            assert f"ant:{word.title()}" in ANT_CORE.read_text()
+        else:
+            assert kind == "declared"
+
+
+# ---- the entry is read by the script, never imported by the base ----
+
+
+def test_the_base_imports_nothing_of_the_entry(copy):
+    for path in BASE.rglob("*.py"):
+        assert "ant_entry" not in path.read_text(), path
+    plant(copy, "import ant_entry", "process/port.py")
+    plant(copy, "from ant_entry.domain import DOMAIN", "domain/conform.py")
+    got = run("--imports", base=copy)
+    assert got.returncode != 0
+    assert got.stdout.count("ant_entry") >= 2 and "process/port.py" in got.stdout
+
+
+def test_an_extra_term_file_adds_words_and_a_missing_one_is_an_error(copy, tmp_path):
+    extra = tmp_path / "extra.txt"
+    extra.write_text("frobnicator  # a test word\n")
+    plant(copy, "# the frobnicator turns")
+    assert run(base=copy).returncode == 0
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(copy), "--ant-terms", str(extra)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert got.returncode != 0 and "frobnicator" in got.stdout and "ANT" in got.stdout
+
+
+def test_the_plural_of_an_ordinary_entry_word_is_an_ordinary_word_too(tmp_path):
+    """`practices` is as ordinary as `practice`: a hit in a string value, none in prose."""
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    plurals = [w for w in mod.ant_terms() if w.endswith("s") and w[:-1] in entry_ordinary()]
+    assert {"practices", "perspectives", "translations"} <= set(plurals)
+    for word in plurals:
+        assert word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} say", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+# ---- coverage does not shrink: the retired file's words, frozen here as the oracle ----
+
+RETIRED = (
+    "ant-rdf", "ant_rdf", "ethnographer", "ethnographers", "facilitator", "scribe", "actant", "actants",
+    "inscription", "inscriptions", "characterization", "characterisation", "characterizations",
+    "perspective", "practice", "translation", "invariance", "ingest", "proposed", "reviewed", "confirmed",
+    "committed", "surfaced", "lapsed", "forming",
+)  # fmt: skip
+"""The words of the retired `scripts/ant_terms.txt` (as it stood before the entry supplied ANT's terms), kept as a literal."""
+
+
+def missing_retired(mod, tmp_path: Path) -> list[str]:
+    """The retired words the script would not catch: not a term, or not a hit when planted (code for an
+    ordinary English word, prose for the others), in any case."""
+    terms, ordinary = mod.build_terms()
+    out = []
+    for word in RETIRED:
+        for spelled in (word, word.upper(), word.title()):
+            text = f'KIND = "{spelled}"' if word in ordinary else f"# the {spelled}"
+            if word not in terms or not scan_text(mod, tmp_path, text, terms, ordinary):
+                out.append(word)
+                break
+    return out
+
+
+def test_the_entry_terms_plus_its_extras_hold_every_word_of_the_retired_file(tmp_path):
+    assert len(RETIRED) == 25 and len(set(RETIRED)) == 25
+    assert missing_retired(load_script(), tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "dropped", ["facilitator", "invariance", "lapsed", "characterisation", "ant-rdf"]
+)
+def test_dropping_one_extra_word_turns_the_retired_words_pin_red(tmp_path, monkeypatch, dropped):
+    from ant_entry import vocabulary
+
+    assert dropped in vocabulary.EXTRAS
+    monkeypatch.setattr(
+        vocabulary, "EXTRAS", {w: r for w, r in vocabulary.EXTRAS.items() if w != dropped}
+    )
+    assert missing_retired(load_script(), tmp_path) == [dropped]
+
+
+def test_the_extras_are_declared_by_the_entry_with_a_reason_and_are_not_derivable_from_names():
+    from ant_entry import vocabulary
+
+    mod = load_script()
+    assert vocabulary.EXTRAS and all(r.strip() for r in vocabulary.EXTRAS.values())
+    names = {words(n) for kind, ns in entry_names().items() if kind != "extra" for n in ns}
+    plural = {n + "s" for k in ("record type", "role") for n in map(words, entry_names()[k])}
+    for word in vocabulary.EXTRAS:
+        assert word == word.lower() and word.strip() == word
+        assert words(word) not in names | plural, f"{word!r} is a name of the entry already"
+        assert word in mod.ant_terms()
+    assert set(vocabulary.ORDINARY) <= set(mod.ant_terms())
+    assert not {"ant-rdf", "ant_rdf"} - set(vocabulary.EXTRAS)
+
+
+def test_the_entry_source_names_no_work_package_or_decision():
+    import re
+
+    from ant_entry import vocabulary
+
+    text = Path(vocabulary.__file__).read_text()
+    assert not re.search(r"\b(WP\d|OD\d|U\d|default \d|D-\d)", text)
+
+
+def test_the_script_holds_no_list_of_ant_words():
+    """The script only reads: no retired word stands as a literal in it, and no ANT constant is left."""
+    import ast
+
+    mod = load_script()
+    assert not hasattr(mod, "ANT_PAIRING_NAMES")
+    tree = ast.parse(SCRIPT.read_text())
+    docstrings = {
+        id(n.body[0].value)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Module | ast.FunctionDef | ast.ClassDef)
+        and n.body
+        and isinstance(n.body[0], ast.Expr)
+    }
+    literals = {
+        n.value.lower()
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings
+    }
+    assert not literals & set(RETIRED), literals & set(RETIRED)
+    assert not set(RETIRED) & set(mod.ORDINARY)
+
+
+@pytest.mark.parametrize("kind", ["extra"])
+def test_a_planted_extra_from_the_entry_in_a_scratch_base_is_caught_and_named(copy, kind):
+    mod = load_script()
+    _terms, ordinary = mod.build_terms()
+    name = next(w for w in entry_names()[kind] if w not in ordinary and w not in collisions(mod))
+    plant(copy, f"# the {name} confirms", "process/admissibility.py")
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    hit = [x for x in got.stdout.splitlines() if "admissibility.py" in x]
+    assert len(hit) == 1 and "ANT extra" in hit[0], got.stdout
+
+
+def test_each_ordinary_word_the_entry_declares_is_a_term_scanned_in_code_only(tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    assert entry_ordinary()
+    for word in sorted(entry_ordinary()):
+        assert word in terms and word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} here", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+RETIRED_ORDINARY = (
+    "practice", "perspective", "translation", "ingest", "proposed", "reviewed", "confirmed",
+    "committed", "surfaced", "lapsed", "forming",
+)  # fmt: skip
+"""The words the script's own `ORDINARY` list held for ANT before the entry declared them: they stay free in prose."""
+
+
+def test_the_ant_words_that_were_ordinary_are_still_scanned_in_code_only(tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    for word in RETIRED_ORDINARY:
+        assert word in terms and word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} here", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+# ---- an entry that cannot be read is an error, never an empty term set or a pass ----
+
+UNREADABLE = (
+    "import runpy, sys\n"
+    "sys.modules['ant_entry'] = None  # an import of ant_entry now raises ImportError\n"
+    f"sys.argv = [{str(SCRIPT)!r}, *sys.argv[1:]]\n"
+    f"runpy.run_path({str(SCRIPT)!r}, run_name='__main__')\n"
+)
+
+
+def run_without_the_entry(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-c", UNREADABLE, *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+
+def test_an_entry_that_cannot_be_imported_is_an_error_with_a_message_not_a_pass():
+    got = run_without_the_entry("--words")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "cannot read ANT's entry" in got.stderr and "uv run --all-packages" in got.stderr
+    assert "no SCAT, ANT or agentic word" not in got.stdout
+
+
+def test_the_loader_raises_when_the_entry_cannot_be_imported_and_never_returns_no_terms(
+    monkeypatch,
+):
+    mod = load_script()
+    monkeypatch.setitem(sys.modules, "ant_entry", None)
+    for name in [m for m in sys.modules if m.startswith("ant_entry.")]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(SystemExit) as err:
+        mod.ant_terms()
+    assert "cannot read ANT's entry" in str(err.value)
+    with pytest.raises(SystemExit):
+        mod.build_terms()
+
+
+def test_the_import_rule_alone_does_not_need_the_entry():
+    got = run_without_the_entry("--imports")
+    assert got.returncode == 0, got.stdout + got.stderr
