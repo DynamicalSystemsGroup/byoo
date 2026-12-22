@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from typing import Any
 
 import anyio
@@ -39,12 +40,13 @@ from byoo_surface.layer.identity import LOCAL, Binding, Claim
 from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, UNBOUND, refusal_fields
 from byoo_surface.mcp import sdk, tools
-from byoo_surface.mcp.identity import ACTOR_VARIABLE, Verified
+from byoo_surface.mcp.identity import ACTOR_VARIABLE, Verified, local_actor
 from byoo_surface.mcp.server import Service, hosted_app, local
 from surface_kit import (
     ANA,
     BO,
     BOT,
+    BOT_MARKED,
     ISSUER,
     ROLES,
     ROOT,
@@ -328,6 +330,10 @@ def hook_for(resource: str):
     def hook(token: str) -> Verified | None:
         if token == "t-elsewhere":
             return Verified(ANA, "https://elsewhere.example.test/mcp")
+        if token == "t-expired":
+            return Verified(ANA, resource, expires=int(time.time()) - 60)
+        if token == "t-bot-marked":
+            return Verified(BOT_MARKED, resource)
         claim = TOKENS.get(token)
         return None if claim is None else Verified(claim, resource)
 
@@ -413,6 +419,77 @@ def test_R11_hosted_no_token_or_a_token_for_another_resource_is_the_transport_s_
         assert got.status_code == 200
 
 
+def _post(url, token=None, query=""):
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    headers = {"Accept": "application/json, text/event-stream"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    return httpx.post(url + query, json=body, headers=headers, timeout=10).status_code
+
+
+def test_R11_hosted_a_token_in_the_query_string_or_an_expired_token_is_the_transport_s_401():
+    s, instance = started("crates")
+    with Hosted(s, instance) as h:
+        assert _post(h.url, query="?access_token=t-ana") == 401
+        assert _post(h.url, "t-expired") == 401
+        assert _post(h.url, "t-ana") == 200
+
+
+def test_R11_hosted_a_marked_token_of_a_test_identity_is_recorded_as_synthetic():
+    s, instance = started("crates", test=True)
+    with Hosted(s, instance) as h:
+        (who,) = h.calls("t-bot-marked", [("surface.whoami", {})])
+        assert who.structured["value"]["test"] is True
+        (got,) = h.calls(
+            "t-bot-marked",
+            [("act.pack", {"mode": "land", "params": {"name": "c9", "crate": crate()}})],
+        )
+    assert not got.is_error, got.structured
+    last = ops.trajectory(s.session(ANA, instance)).entries[-1]
+    assert last.actor == "synthetic:Bot"
+    # the marker is carried through: a marked token for an entry not bound as a test identity is refused
+    plain, other = started("crates")
+    with Hosted(plain, other) as h:
+        (refused,) = h.calls("t-bot-marked", [("surface.whoami", {})])
+    assert refused.is_error and refused.structured["kind"] == UNBOUND
+
+
+def test_R5_hosted_an_ill_typed_call_or_a_missing_attachment_reaches_the_layer():
+    s, instance = started("crates")
+    with Hosted(s, instance) as h:
+        typed, unmet = h.calls(
+            "t-ana",
+            [
+                ("act.pack", {"mode": 5, "params": "x"}),
+                ("act.excuse", {"mode": "land", "params": {}}),
+            ],
+        )
+    assert typed.is_error and typed.structured["kind"] == BAD_ARGUMENTS, typed.text
+    assert unmet.is_error and unmet.structured["kind"] == "declaration-unmet", unmet.text
+
+
+def test_R3_every_write_through_the_hosted_path_goes_through_the_step(monkeypatch):
+    callers = []
+    original = MemoryView.replace
+
+    def replace(view, copy, records, entry):
+        callers.append(sys._getframe(1).f_code)
+        return original(view, copy, records, entry)
+
+    monkeypatch.setattr(MemoryView, "replace", replace)
+    s, instance = started("crates")
+    callers.clear()
+    with Hosted(s, instance) as h:
+        for token, claim in (("t-ana", ANA), ("t-bot", BOT)):
+            calls = [
+                (f"act.{action}", _arguments(mode, attachments, params, None))
+                for who, action, mode, attachments, params, trial in REQUESTS["crates"]
+                if trial is None and who == claim
+            ]
+            h.calls(token, calls)
+    assert callers and set(callers) <= ALLOWED, callers
+
+
 def test_R18_the_hosted_form_runs_on_the_memory_store_in_a_disposable_local_service():
     s, instance = started("crates")
     with Hosted(s, instance) as h:
@@ -423,9 +500,9 @@ def test_R18_the_hosted_form_runs_on_the_memory_store_in_a_disposable_local_serv
     assert st.structured["value"]["version"] == ops.state(s.session(ANA, instance)).version
 
 
-@pytest.mark.skip(reason="needs the git store (WP6f-U5), which is not yet on dev")
 def test_R18_the_hosted_form_runs_on_the_git_store():
     """The same hosted calls over the git store: written when the git store is on dev."""
+    pytest.skip("needs the git store, which is not yet on dev")
 
 
 # ---- local: stdio, the actor from the environment ---------------------------------------------------
@@ -463,7 +540,7 @@ def _stdio(actor: str | None, calls):
     return anyio.run(go)
 
 
-def test_R14_locally_over_stdio_the_actor_comes_from_the_environment():
+def test_R11_F14_locally_over_stdio_the_actor_comes_from_the_environment():
     listed, (who, refused) = _stdio(
         "bot",
         [("surface.whoami", {}), ("act.unpack", {"mode": "land", "params": {"record": "c1"}})],
@@ -481,3 +558,32 @@ def test_R11_the_local_form_binds_the_named_actor_and_none_without_one():
     assert got.structured["value"]["role"] == "keeper"
     (none,) = mcp(local(s, "local-1", None, None), [("surface.whoami", {})])
     assert none.structured["kind"] == UNBOUND
+
+
+def test_R11_an_actor_argument_never_overrides_the_local_actor():
+    s = stdio_surface()
+    before = ops.state(s.session(Claim(LOCAL, "ana"), "local-1"))
+    (got,) = mcp(
+        local(s, "local-1", None, "bot"),
+        [("act.unpack", {"mode": "land", "params": {"record": "c1"}, "actor": "ana"})],
+    )
+    assert got.is_error and got.structured["kind"] == BAD_ARGUMENTS
+    assert ops.state(s.session(Claim(LOCAL, "ana"), "local-1")) == before
+
+
+def test_R11_the_local_actor_is_the_flag_then_the_environment():
+    assert local_actor("ana", {ACTOR_VARIABLE: "bot"}) == "ana"
+    assert local_actor(None, {ACTOR_VARIABLE: "bot"}) == "bot"
+    assert local_actor(None, {}) is None
+    assert local_actor("", {ACTOR_VARIABLE: ""}) is None
+
+
+def test_F14_every_entry_point_binds_the_local_host_by_default():
+    import inspect
+
+    from byoo_surface.mcp import __main__ as entry
+
+    got = entry.parser().parse_args(["--surface", "m:a", "--instance", "i", "--http"])
+    assert got.host == "127.0.0.1"
+    for f in (sdk.background_http, sdk.free_port):
+        assert inspect.signature(f).parameters["host"].default == "127.0.0.1"
