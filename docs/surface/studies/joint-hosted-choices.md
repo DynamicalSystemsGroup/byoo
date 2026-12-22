@@ -12,6 +12,8 @@ Three hosted choices are in play: the hosting platform (TS-F1, a category only),
 
 ## The studies' own recommendations
 
+The TS-F2 row is typed from U0's study (`tsf2-shared-store.md` at `8d054b39`), not checked by `--check`; if that study changes, this row must be updated together with `F2`, `F2_NETWORK` and `F2_RECOMMENDED` in `joint_scoring.py`.
+
 | Study | Recommended | Score | Runner-up | Robustness (the study's verdict) |
 |---|---|---|---|---|
 | TS-F1 hosting platform | C Virtual machine the operator runs | 4.18 | A Managed container service, 4.12 | not robust: a near tie with A, turning on the operator's burden and on the store |
@@ -209,7 +211,7 @@ The recommended TS-F1 C Virtual machine the operator runs and TS-F3 Q MCP author
 | G S3-compatible object store | compatible, compatible, compatible | compatible | costly | 8.50 | TS-F1 A, TS-F3 Q | 8.58 (8.58) | no: TS-F1 A, TS-F3 Q |
 <!-- conditional:end -->
 
-Reading the table: under TS-F2's recommendation B the recommended TS-F1 C and TS-F3 Q are compatible pair by pair and feasible in the disposable environment, and no other surviving set ranks higher. Under a store reached over the network that a managed container service can use directly (D, G) or that is heavy to keep beside one machine (E), TS-F1's own assumption raises the managed container service's store cell, and A with Q leads by 0.08. Under C (an RDF server) and F (Dolt), the store is a second container that a virtual machine holds at no extra cost, so C with Q holds. G is compatible pair by pair but costly in the disposable environment, because TS-F2 found no local S3-compatible server with a verified conditional write.
+Reading the table: under TS-F2's recommendation B the recommended TS-F1 C and TS-F3 Q are compatible pair by pair and feasible in the disposable environment, and no other surviving set ranks higher. Under a store reached over the network that a managed container service can use directly (D, G) or that is heavy to keep beside one machine (E), TS-F1's own assumption raises the managed container service's store cell, and A with Q leads by 0.08. Under C (an RDF server) and F (Dolt), the store is a second container that a virtual machine holds at no extra cost, so C with Q holds. G is compatible pair by pair but costly in the disposable environment, because TS-F2 found no local S3-compatible server with a verified conditional write. **Sensitivity to the penalty:** the table uses 0.10 per costly pair; below 0.08, stores C and F also flip TS-F1 to A (A with Q at 8.58 less one costly pair, against C with Q at 8.50 with none). Under TS-F2 A and B no penalty flips it, since A with Q sums 8.44 before any penalty.
 
 ## What changes if one recommendation changes
 
@@ -250,8 +252,8 @@ The ACE's ruling of 21:30 makes the provider his choice and asks this view to sa
 |---|---|---|---|---|---|
 | TS-F1 C virtual machine | Hetzner Cloud | from EUR 5.49 (Regular Performance); the repository on the machine's disk | patches, TLS renewal, backups, monitoring of one machine | none beyond the machine's address | high: the same image and compose file move to any host |
 | TS-F1 C virtual machine | DigitalOcean Droplet | from USD 4.00 (512 MiB, which may be too small; not measured) | as for Hetzner | none beyond the machine's address | high, as for Hetzner |
-| TS-F1 A managed container | Google Cloud Run | within the free monthly allowance at a small team's load, if scaled to zero; a minimum instance is charged at the idle rate; an NFS file service for the git store is extra (not priced here) | the provider's console and IAM; the store as a second service; one instance held for the git store | the service definition and any managed store | medium: the image moves; the store's NFS or managed database must be migrated |
-| TS-F1 A managed container | AWS ECS Express Mode | not priced here (AWS's successor to App Runner, which closed to new customers on 2026-04-30) | as for Cloud Run, with AWS's IAM | as for Cloud Run | medium |
+| TS-F1 A managed container | Google Cloud Run | the service itself within the free monthly allowance at a small team's load if scaled to zero, but the git store needs one instance held and an NFS share: one idle minimum instance of 1 vCPU and 0.5 GiB is about USD 10 a month at the idle rates before the free allowance (computed from the pricing page), and Filestore Basic HDD is about USD 164 a month at its 1 TiB floor for Cloud Run (USD 49 at 100 GiB is offered only to GKE); about USD 175 a month in all, the main cost of this route | the provider's console and IAM; the NFS share as a second service; one instance held for the git store | the service definition and the Filestore share | medium: the image moves; the repository is pushed to a remote anyway |
+| TS-F1 A managed container | AWS ECS Express Mode | not priced: Express Mode has no charge of its own, and the Fargate, Application Load Balancer and file-share rates it bills were not fetched (AWS's successor to App Runner, which closed to new customers on 2026-04-30) | as for Cloud Run, with AWS's IAM | as for Cloud Run | medium |
 | TS-F1 D platform-as-a-service | Render | USD 7 for 0.5 CPU and 512 MB, plus disk USD 0.25 per GB-month; Pro workspace USD 25 if team features are wanted | push to deploy; TLS and the platform managed; the disk tied to one instance | a small config file; the disk's data must be copied out | high for the image; the repository is pushed to a remote anyway |
 | TS-F1 D platform-as-a-service | Fly.io | USD 2.19 for shared-cpu-1x 256 MB (likely too small; not measured), volume USD 0.15 per GB-month | as for Render; a card unlocks USD 5 of monthly usage | as for Render | high, as for Render |
 | TS-F1 D platform-as-a-service | Railway | Hobby USD 5 a month including USD 5 of usage; volumes about USD 0.15 per GB-month; Free services sleep after 5 to 10 min | as for Render | as for Render | high, as for Render |
@@ -263,7 +265,7 @@ The ACE's ruling of 21:30 makes the provider his choice and asks this view to sa
 | TS-F3 R platform identity | Google IAP, AWS Cognito, Cloudflare Access | Cognito: 10,000 monthly users free, machine tokens charged per token with no free tier; Cloudflare Access free to 50 users, then USD 7 per user | little if already on that platform | the surface's code tied to one platform (against the ACE's ruling) | low |
 | TS-F3 S operator-signed tokens | none (PyJWT) | no fee | minting, handing out, rotating and revoking tokens by hand | none | high: standard JWT, replaced by Q later |
 
-One line: under the recommended set the floor is one small machine (from about USD 4 to EUR 5.49 a month) plus a free hosted identity tier or a self-hosted provider beside it, with his time on upkeep as the main cost; a managed container with a managed store removes the upkeep and adds standing charges for the store; a PaaS sits between them.
+One line (unchanged in rank by the Filestore price, which makes the managed-container route with a git store about USD 175 a month): under the recommended set the floor is one small machine (from about USD 4 to EUR 5.49 a month) plus a free hosted identity tier or a self-hosted provider beside it, with his time on upkeep as the main cost; a managed container with a managed store removes the upkeep and adds standing charges for the store; a PaaS sits between them.
 
 ## Joint verdict
 
@@ -271,7 +273,7 @@ One line: under the recommended set the floor is one small machine (from about U
 Joint verdict: the recommended set TS-F1 C, TS-F2 B, TS-F3 Q is jointly feasible and compatible (sum of TS-F1 and TS-F3 8.50), in the disposable environment as hosted, and it is the best surviving set under that store. TS-F1 C with TS-F3 Q is compatible as a pair; with the other stores the pair is compatible and feasible under TS-F2 A, TS-F2 B, TS-F2 C, TS-F2 D, TS-F2 F, costly under TS-F2 E, TS-F2 G and incompatible under none. What changes with the store: under TS-F2 D the best set is TS-F1 A with TS-F3 Q; under TS-F2 E the best set is TS-F1 A with TS-F3 Q; under TS-F2 G the best set is TS-F1 A with TS-F3 Q.
 <!-- verdict:end -->
 
-What the ACE decides, then: (1) TS-F2 on its own study, knowing that B asks TS-F1 for one writer with a persistent disk; (2) given that, TS-F1's category: C (a virtual machine), or D (a platform-as-a-service with a volume) if the chief engineer prefers less upkeep at some cost in provider stability, with A (a managed container) only if TS-F2 is decided as D, E or G; (3) TS-F3's category (Q) on its own study, since it is compatible with every hosting category and store that survives.
+What the ACE decides, then: (1) TS-F2 on its own study, knowing that B asks TS-F1 for one writer with a persistent disk; (2) given that, TS-F1's category: C (a virtual machine), or D (a platform-as-a-service with a volume) if the chief engineer prefers less upkeep at some cost in provider stability; A (a managed container) if TS-F2 is decided as D, E or G, or, by TS-F1's own trigger, if the chief engineer will not patch and back up a machine (C's burden cell at 1), knowing that with TS-F2 B that route carries the NFS share's cost (about USD 175 a month above); (3) TS-F3's category (Q) on its own study, since it is compatible with every hosting category and store that survives.
 
 ## Findings for the ACE
 
@@ -292,5 +294,8 @@ What the ACE decides, then: (1) TS-F2 on its own study, knowing that B asks TS-F
 
 - `docs/surface/studies/tsf1-hosting-platform.md` and `tsf1_scoring.py`, and `docs/surface/studies/tsf3-identity-provider-and-binding.md` and `tsf3_scoring.py`, on this branch: the scores, assumptions and sources (each provider's price and stability, accessed 2026-12-21) this view reads.
 - `git show 8d054b39:docs/surface/studies/tsf2-shared-store.md` (branch WP6f-U0): TS-F2's alternatives A to G, its recommendation B with its robustness, its assumptions about TS-F1 and TS-F3, and its operating table, read 2026-12-21.
+- https://cloud.google.com/filestore/pricing accessed 2026-12-21 - Basic HDD price and instance fee; below 1 TiB only for GKE (provider table).
+- https://cloud.google.com/run/pricing accessed 2026-12-21 - idle rates of a minimum instance (provider table).
+- https://docs.aws.amazon.com/AmazonECS/latest/developerguide/express-service-overview.html accessed 2026-12-21 - no charge for Express Mode itself; Fargate and a load balancer billed (found by search).
 - https://docs.cloud.google.com/run/docs/container-contract accessed 2026-12-21 - in-memory filesystem, NFS volume mounts (finding 1).
 - `work-packages/WP6f-scope-of-work.md` (the "Joint view" row, R-10, R-18, R-21, default 11) and `work-packages/WP6f-decisions.md` (the rulings of 21:30), on dev at `aefb4d19`.

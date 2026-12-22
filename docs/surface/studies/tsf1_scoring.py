@@ -44,7 +44,7 @@ STUDY = tradelib.make_study(
             (5, "the same OCI image runs under a local container runtime with no account"),
             (
                 4,
-                "no server to patch, scale to zero, a free monthly allowance; the store is a second service to run and pay for",
+                "no server to patch, scale to zero, a free monthly allowance; the store is a second service to run and pay for (an NFS share for a git store from about USD 164 a month)",
             ),
             (
                 4,
@@ -121,7 +121,7 @@ STUDY = tradelib.make_study(
             ),
             (
                 3,
-                "smaller companies; Heroku moved to sustaining engineering in 2026; no user-base figures fetched",
+                "smaller companies than A's and B's providers (Render, Fly.io, Railway), in operation with published prices; no user-base figures fetched",
             ),
             (
                 3,

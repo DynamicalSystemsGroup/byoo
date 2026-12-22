@@ -51,6 +51,8 @@ F2 = [
     ("F", "Versioned SQL store (Dolt)", True),
     ("G", "S3-compatible object store", True),
 ]
+# The source is U0's study: if it changes, update F2, F2_NETWORK and F2_RECOMMENDED here and the
+# hand-typed TS-F2 row of "The studies' own recommendations" in joint-hosted-choices.md together.
 F2_RECOMMENDED = "B"  # TS-F2's own recommendation (WP6f-U0 at 8d054b39), robust in that study
 F2_NAMES = {g: n for g, n, _ in F2}
 F2_NETWORK = {g: net for g, _, net in F2}
