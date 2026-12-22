@@ -1370,7 +1370,8 @@ class _TwinT(tuple):
 
 def subclass_wording(field: str, base: str, kind: str) -> str:
     return (
-        f"{field}: a {base} subclass (kind {kind}): pass the plain value and encode a term's "
+        f"{field}: {'an' if base[0] in 'aeiou' else 'a'} {base} subclass (kind {kind}): pass the plain "
+        "value and encode a term's "
         "language and datatype explicitly"
     )
 
@@ -2256,7 +2257,7 @@ def test_enum_members_bool_and_exact_builtins_still_land_at_every_level(tmp_path
 
 # ---- no refusal text is unbounded: the expiry named by kind, never repr (the ACE's expiry round) ---------
 
-TEXT_BOUND = 500
+TEXT_BOUND = 4000  # round 9: the clamp at Refusal construction (evidence in docs/records-store.md)
 TEN_MILLION = "x" * 10_000_000
 HOSTILE_PIECES = {
     "huge int": 1 << 20000,
@@ -2428,5 +2429,292 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
     given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
     request = put({"b3": book("Three")}, **given)
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-        f"{where} `{'n' * 80}... (10000000 characters)`", "str", "_S"
+        f"{where} `{'n' * 1000}... (10000000 characters)`", "str", "_S"
+    )
+
+
+# ---- round 9: one choke point: every Refusal's text bounded at construction ----------------------------
+
+import ant_entry.pairing as _ant_pairing
+
+BIG = "y" * 10_000_000
+NAME_SHOWN = 1000
+
+
+def _clamped(text: str) -> str:
+    return f"{text[: TEXT_BOUND - 100]}... (first {TEXT_BOUND - 100} shown, {len(text)} characters)"
+
+
+def _shown_name(name: str) -> str:
+    return name if len(name) <= NAME_SHOWN else f"{name[:NAME_SHOWN]}... ({len(name)} characters)"
+
+
+def _strings(x, depth=0):
+    """Every string anywhere in `x` (keys, values, elements, dataclass fields), nested."""
+    assert depth < 300
+    if isinstance(x, str):
+        yield x
+    elif isinstance(x, dict):
+        for k, v in x.items():
+            yield from _strings(k, depth + 1)
+            yield from _strings(v, depth + 1)
+    elif isinstance(x, (list, tuple, set, frozenset)):
+        for v in x:
+            yield from _strings(v, depth + 1)
+    elif _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        for f in _dataclasses.fields(x):
+            yield from _strings(getattr(x, f.name), depth + 1)
+
+
+def _all_bounded(refusal, context=None):
+    assert isinstance(refusal, Refusal), (context, refusal)
+    for name in ("found", "where", "required", "cause", "detail"):
+        for text in _strings(getattr(refusal, name)):
+            assert len(text) <= TEXT_BOUND, (context, name, len(text), text[:100])
+
+
+@_dataclasses.dataclass(frozen=True)
+class _Evidence:
+    rule: str
+    seen: tuple
+
+
+_Point = collections.namedtuple("_Point", "label value")
+
+
+def test_the_refusal_type_carries_the_bound():
+    from byoo.process import refusal as refusal_module
+
+    assert getattr(refusal_module, "REFUSAL_TEXT_BOUND", None) == TEXT_BOUND
+
+
+def test_a_refusal_built_with_huge_texts_anywhere_is_bounded_at_construction():
+    detail = {
+        BIG: [BIG, (BIG, {BIG}), frozenset({BIG})],
+        "point": _Point(BIG, [BIG]),
+        "evidence": _Evidence(BIG, (BIG, 1)),
+    }
+    got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=detail)
+    _all_bounded(got)
+    assert got.found == got.where == got.required == got.cause == _clamped(BIG)
+    assert got.detail["point"] == _Point(_clamped(BIG), [_clamped(BIG)])
+    assert type(got.detail["point"]) is _Point
+    assert got.detail["evidence"] == _Evidence(_clamped(BIG), (_clamped(BIG), 1))
+    assert got.detail[_clamped(BIG)][1] == (_clamped(BIG), {_clamped(BIG)})
+    again = _dataclasses.replace(got, found=BIG + "z", detail=[BIG])
+    _all_bounded(again)
+    assert again.found == _clamped(BIG + "z")
+    _all_bounded(Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=BIG))
+
+
+def test_a_refusal_with_real_texts_is_unchanged():
+    ant = sorted(set(_strings(_ant_pairing.ONTOLOGY)) | set(_strings(_ant_pairing.DOMAIN)), key=len)
+    longest = ant[-1]
+    names = [t for t in ant if " " not in t]
+    detail = {"names": tuple(names), "longest": longest}
+    got = Refusal(
+        RefusalKind.NOT_ADMISSIBLE, longest, names[-1], "r" * 260, cause="c", detail=detail
+    )
+    assert (got.found, got.where, got.required) == (longest, names[-1], "r" * 260)
+    assert got.detail == detail and got.detail["names"] is detail["names"]
+    member = RefusalKind.NOT_PERMITTED
+    assert Refusal(member, "f", "w", "r", detail=member).detail is member
+
+
+def test_a_real_name_up_to_the_shown_length_passes_through_a_refusal_intact(tmp_path):
+    name = "n" * NAME_SHOWN
+    got = set()
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        refusal = step.land(put({"b3": book("Three")}, attachments={name: "fine"}))
+        assert isinstance(refusal, Refusal)
+        got.add((refusal.found, refusal.detail))
+    assert got == {(f"attachment `{name}`, which `put` does not declare", name)}
+
+
+SITES = [
+    "content",
+    "parameter",
+    "attachment name",
+    "parameter name",
+    "action",
+    "actor",
+    "role",
+    "guidance",
+]
+
+
+def _site_request(site, value):
+    base = put({"b3": book("Three")})
+    fields = {
+        "action": base.action,
+        "actor": base.actor,
+        "role": base.role,
+        "attachments": dict(base.attachments),
+        "params": dict(base.params),
+    }
+    if site == "content":
+        fields["attachments"]["note"] = [value, _Opaque()]
+    elif site == "parameter":
+        fields["params"]["odd"] = value
+    elif site == "attachment name":
+        fields["attachments"][value if type(value) is str else BIG] = "fine"
+    elif site == "parameter name":
+        fields["params"][value if type(value) is str else BIG] = 1
+    elif site in ("action", "actor", "role"):
+        fields[site] = value
+    else:
+        return Request(**fields, guidance_version=value)
+    return Request(**fields)
+
+
+HOSTILE_FOR_SITES = {
+    "ten-million str": BIG,
+    "ten-million str subclass": _S(BIG),
+    "huge int": 1 << 20000,
+    "a million items": None,
+    "deep": None,
+}
+
+
+def _site_value(label):
+    if label == "a million items":
+        return [BIG] * 3
+    if label == "deep":
+        return _deep("list", 10_000)
+    return HOSTILE_FOR_SITES[label]
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_FOR_SITES))
+@pytest.mark.parametrize("site", SITES)
+def test_no_string_anywhere_in_a_refusal_exceeds_the_bound_at_any_site(tmp_path, site, label):
+    request = _site_request(site, _site_value(label))
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        for how in ("land", "trial"):
+            got = _never_raises(getattr(step, how), request)
+            if isinstance(got, Refusal):
+                _all_bounded(got, (kind, how, site, label))
+            else:
+                assert site in ("content",) and label != "ten-million str subclass", (site, label)
+
+
+WAIVER_SITES = ["rule", "record", "expiry", "justification", "rule and record"]
+
+
+@pytest.mark.parametrize("label", list(HOSTILE_FOR_SITES))
+@pytest.mark.parametrize("site", WAIVER_SITES)
+def test_no_string_anywhere_in_a_waiver_refusal_exceeds_the_bound(tmp_path, site, label):
+    kit = _waiver_kit()
+    value = _site_value(label)
+    rule, record = kit.rule_of("flag"), "b1"
+    if site in ("rule", "rule and record"):
+        rule = value
+    if site in ("record", "rule and record"):
+        record = value
+    expiry = value if site == "expiry" else "not a time"
+    justification = value if site == "justification" else "known"
+    request = kit.waive(rule, record, justification=justification, expiry=expiry)
+    for kind, port in _waiver_ports(tmp_path).items():
+        step = _waiver_world(port)
+        for how in ("land", "trial"):
+            got = _never_raises(getattr(step, how), request)
+            _all_bounded(got, (kind, how, site, label))
+
+
+def test_a_long_action_is_shown_bounded_where_the_boundary_names_it(tmp_path):
+    action = "a" * 10_000_000
+    request = Request(action, "Kim", "keeper", {"note": _Opaque()}, {})
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got = step.land(request)
+        assert got.where == f"attachment `note` of action `{_shown_name(action)}`"
+        request2 = Request(action, "Kim", "keeper", {}, {"odd": _Opaque()})
+        assert step.land(request2).where == f"parameter `odd` of action `{_shown_name(action)}`"
+        request3 = Request(action, "Kim", "keeper", collections.OrderedDict(), {})
+        assert step.land(request3).where.endswith(f"of action `{_shown_name(action)}`")
+
+
+def test_a_waiver_names_a_long_rule_and_record_bounded(tmp_path):
+    kit = _waiver_kit()
+    rule = "r" * 10_000_000
+    record = "d" * 10_000_000
+    got = _waiver_refusals(tmp_path / "rule", kit.waive(rule, "b1"))
+    (one,) = {(r.found, r.where, r.cause) for r in got.values()}
+    assert one == (
+        f"rule `{_shown_name(rule)}`, which the domain does not declare and which has no finding on `b1`",
+        f"action `waive`: rule `{_shown_name(rule)}` on `b1`",
+        "waiver-names-no-rule",
+    )
+    got = _waiver_refusals(
+        tmp_path / "record", kit.waive(kit.rule_of("flag"), record, expiry="soon")
+    )
+    (one,) = {(r.where, r.cause) for r in got.values()}
+    assert one == (
+        f"action `waive`: rule `{kit.rule_of('flag')}` on `{_shown_name(record)}`",
+        "waiver-expiry-malformed",
+    )
+
+
+def test_an_undeclared_long_attachment_name_is_shown_bounded(tmp_path):
+    name = "u" * 10_000_000
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={name: "fine"}))
+        assert got.found == f"attachment `{_shown_name(name)}`, which `put` does not declare"
+        assert got.detail == _clamped(name)
+        _all_bounded(got)
+
+
+@pytest.mark.parametrize("field", ["action", "actor", "role", "guidance_version"])
+def test_a_str_subclass_in_the_requests_own_texts_is_refused_naming_the_field(tmp_path, field):
+    base = put({"b3": book("Three")})
+    given = {
+        "action": base.action,
+        "actor": base.actor,
+        "role": base.role,
+        "attachments": base.attachments,
+        "params": base.params,
+        "guidance_version": None,
+    }
+    given[field] = _S(given[field] or "v1")
+    shown = {"guidance_version": "the guidance version"}.get(field, f"the {field}")
+    assert _refusal_on_both(tmp_path, Request(**given)) == (
+        RefusalKind.DECLARATION_UNMET,
+        subclass_wording(shown, "str", "_S"),
+        "the request",
+    )
+
+
+class _ActionName(enum.StrEnum):
+    PUT = "put"
+
+
+def test_a_str_enum_action_and_plain_texts_land_as_plain_texts(tmp_path):
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        base = put({"b3": book("Three")})
+        got = step.land(Request(_ActionName.PUT, base.actor, base.role, {}, base.params))
+        assert isinstance(got, Landing), kind
+        assert type(port.trajectory()[-1].action) is str
+
+
+class _TwinEnum(enum.StrEnum):
+    NOTE = "note"
+
+    def __hash__(self):
+        return 7
+
+    def __eq__(self, other):
+        return self is other
+
+
+def test_names_equal_once_copied_from_a_str_enum_member_are_refused(tmp_path):
+    request = Request(
+        "put", "Kim", "keeper", {_TwinEnum.NOTE: "first", "note": "second"}, {"books": {}}
+    )
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        "a mapping whose keys are equal once copied",
+        "the attachments of action `put`",
     )
