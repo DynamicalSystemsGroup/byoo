@@ -940,3 +940,37 @@ def test_R10_a_git_program_gone_after_the_start_is_a_named_error_on_read_and_wri
         store.open(INSTANCE).version()
     with pytest.raises(gitstore.GitMissing):
         store.history(INSTANCE)
+
+
+@pytest.mark.parametrize("read", ["view", "settings", "surface"])
+def test_R10_a_git_failure_in_the_second_read_of_a_torn_pair_is_a_named_error_never_an_empty_instance(
+    read, tmp_path
+):
+    """The first read of the refs meets a landing half applied; git fails in the read again. The
+    failure reaches the caller as itself: never an instance read as empty, never started, or changed
+    outside the surface."""
+    a, _ = _pair("git", tmp_path)
+    store = a.store
+    real = store._refs
+    calls = [0]
+
+    def refs(repo):
+        calls[0] += 1
+        if calls[0] == 1:
+            got = dict(real(repo))
+            assert got[gitstore.STATE_REF] == got[gitstore.WRITTEN_REF] != gitstore.ZERO
+            got.pop(gitstore.WRITTEN_REF)
+            return got
+        if calls[0] == 2:
+            raise gitstore.GitFailure("git for-each-ref failed: injected")
+        return real(repo)
+
+    store._refs = refs
+    with pytest.raises(gitstore.GitFailure, match="injected"):
+        if read == "view":
+            store.open(INSTANCE).version()
+        elif read == "settings":
+            store.settings(INSTANCE)
+        else:
+            ops.state(a.session(ANA, INSTANCE))
+    assert calls[0] == 2

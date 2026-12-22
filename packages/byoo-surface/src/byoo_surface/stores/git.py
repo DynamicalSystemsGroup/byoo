@@ -203,7 +203,10 @@ _PROGRAM: list[str] = []
 
 def program() -> str:
     """The `git` program: the binary in git's own exec path when there is one (it skips a launcher
-    such as macOS's `/usr/bin/git`, which costs tens of milliseconds a call), else `git` from the path."""
+    such as macOS's `/usr/bin/git`, which costs tens of milliseconds a call), else `git` from the path.
+
+    Near-equivalent mutant: dropping this handler survives, since `Repository.raw` raises GitMissing
+    for the same missing program a moment later."""
     if not _PROGRAM:
         found = "git"
         try:
@@ -591,7 +594,12 @@ class GitStore:
         """The refs, read until they are in line (the version ref at the last-written version, each
         snapshot tag at its note) or two reads a moment apart agree. Git applies one ref transaction
         ref by ref, so a single read during another writer's landing can see one ref moved and its
-        partner not yet: that instant is never taken for a change made outside."""
+        partner not yet: that instant is never taken for a change made outside. A git failure in a
+        read again is raised as itself, never read as an empty instance.
+
+        Near-equivalent mutants: the last read returned after eight reads that never agree is reached
+        only by a writer landing every few milliseconds without pause; the sleep lengths change
+        timing only."""
         refs = self._refs(repo)
         for i in range(8):
             if _in_line(refs):
@@ -886,6 +894,8 @@ class GitStore:
                 f"the version ref is at {now.get(STATE_REF, ZERO)[:12]}, not {pinned.version[:12]}, "
                 "or another writer holds its lock: " + done.stderr.strip()
             )
+        # Near-equivalent mutant: this clash check is masked by `_check_tag` before the build; it is
+        # reached only when another writer takes the name between that check and this move.
         if name and _clash(name, now):
             raise _taken(name)
         if "File exists" in done.stderr:
