@@ -71,6 +71,7 @@ def test_the_defaults_are_16_mib_a_file_and_100000_values_once_aliases_are_expan
     assert layer_store.LIMIT_VARIABLES == {
         "file_bytes": "BYOO_SURFACE_FILE_BYTES",
         "expanded_values": "BYOO_SURFACE_EXPANDED_VALUES",
+        "lock_wait": "BYOO_SURFACE_LOCK_WAIT",
     }
 
 
@@ -267,9 +268,14 @@ def _cli(tmp_path, environ, opened):
 
 def test_the_command_line_gives_the_variables_to_the_store_it_opens(tmp_path):
     opened: list = []
-    environ = {"BYOO_SURFACE_FILE_BYTES": "123456", "BYOO_SURFACE_EXPANDED_VALUES": "999"}
+    environ = {
+        "BYOO_SURFACE_FILE_BYTES": "123456",
+        "BYOO_SURFACE_EXPANDED_VALUES": "999",
+        "BYOO_SURFACE_LOCK_WAIT": "2.5",
+    }
     _cli(tmp_path, environ, opened)
     assert opened and opened[0].limits == forms.Limits(file_bytes=123456, expanded_values=999)
+    assert opened[0].lock_wait == 2.5
 
 
 def test_the_command_line_refuses_an_invalid_variable_naming_it(tmp_path):
@@ -315,3 +321,57 @@ def test_the_design_note_names_each_setting_its_variable_and_its_default():
     assert "(2^40 bytes; 10^9 values)" in sentence
     assert "`GitStore(root, file_bytes=..., expanded_values=...)` (or `set_limits`)" in sentence
     assert "names the file, the limit, its value and the setting that raises it" in sentence
+
+
+# ---- how long a reader waits on a ref lock -------------------------------------------------------------------
+
+
+def test_the_lock_wait_defaults_to_10_seconds_and_takes_0_to_3600(tmp_path):
+    assert GitStore(tmp_path / "s").lock_wait == 10
+    assert layer_store.LOCK_WAIT == 10 and layer_store.LOCK_WAIT_MAX == 3600
+    for value in (0, 0.5, 3, 3600, 3600.0):
+        assert GitStore(tmp_path / "s", lock_wait=value).lock_wait == value
+    store = GitStore(tmp_path / "s")
+    store.set_limits(lock_wait=1.25)
+    assert store.lock_wait == 1.25 and store.limits == forms.Limits()
+
+
+@pytest.mark.parametrize(
+    "value", [True, False, -1, -0.5, "5", float("nan"), float("inf"), 3600.5, 10**30], ids=repr
+)
+def test_an_invalid_lock_wait_is_refused_naming_the_setting(tmp_path, value):
+    with pytest.raises(Stop) as refused:
+        GitStore(tmp_path / "s", lock_wait=value)
+    error = refused.value.error
+    one_line(error.found)
+    assert "`lock_wait`" in error.found and "`lock_wait`" in error.where
+
+
+@pytest.mark.parametrize(
+    "text", ["", "x", "-1", "1e3", "nan", "inf", "3601", " 2", "2.", ".5", "١"]
+)
+def test_an_invalid_lock_wait_variable_is_refused_naming_it(text):
+    with pytest.raises(Stop) as refused:
+        layer_store.limits_from({"BYOO_SURFACE_LOCK_WAIT": text})
+    error = refused.value.error
+    one_line(error.found)
+    assert "BYOO_SURFACE_LOCK_WAIT" in error.found and "BYOO_SURFACE_LOCK_WAIT" in error.where
+
+
+@pytest.mark.parametrize("text,value", [("0", 0), ("10", 10), ("2.5", 2.5), ("3600", 3600)])
+def test_the_lock_wait_variable_gives_the_setting(text, value):
+    assert layer_store.limits_from({"BYOO_SURFACE_LOCK_WAIT": text}) == {"lock_wait": value}
+
+
+def test_the_design_note_names_the_lock_wait_its_variable_its_default_and_what_0_means():
+    text = (ROOT / "docs" / "surface" / "design.md").read_text()
+    sentence = next(line for line in text.split("\n") if "`lock_wait`" in line)
+    assert "`BYOO_SURFACE_LOCK_WAIT`" in sentence and "`GitStore(root, lock_wait=...)`" in sentence
+    assert "by default 10 seconds" in sentence and "from 0 to 3600 seconds" in sentence
+    assert "0 does not wait" in sentence
+    assert "never reports a change made outside while a lock is held" in sentence
+    assert (
+        "a landing is in progress or a git process stopped mid-move; if no git process runs, remove"
+        in (sentence)
+    )
+    assert "with no limit on the reads" in sentence
