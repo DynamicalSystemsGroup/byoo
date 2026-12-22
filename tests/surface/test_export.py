@@ -1077,3 +1077,39 @@ def test_R16_hostile_names_do_not_break_the_markdown(tmp_path):
     assert "`" not in md.replace("`" + r.version + "`", "").replace("`" + r.digest + "`", "")
     assert "<b>" not in md
     assert json.loads(markdown.shown(bad)) == bad
+
+
+def test_R16_a_build_waits_for_the_lock_another_builder_holds(tmp_path):
+    import fcntl
+    import threading
+    import time
+
+    s, instance, ex = exported("crates", tmp_path)
+    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    before = folder(ex, instance)
+    results = []
+    with open(ex.home(instance) / ".lock", "a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        worker = threading.Thread(target=lambda: results.append(ex.build(instance)))
+        worker.start()
+        time.sleep(0.3)
+        assert results == [] and folder(ex, instance) == before  # waiting on the other builder
+        fcntl.flock(held, fcntl.LOCK_UN)
+    worker.join(10)
+    assert isinstance(results[0], Built) and folder(ex, instance) != before
+
+
+def test_R16_a_whole_set_write_through_the_watched_store_notifies(tmp_path):
+    class Inner:
+        intent = None
+        written = None
+
+        def replace_whole(self, *args):
+            self.written = "v-whole"
+
+    watched = Watched(MemoryStore())
+    heard = []
+    watched.subscribe(lambda instance, version: heard.append((instance, version)))
+    view = build.WatchedView(watched, "w-2", Inner())
+    view.replace_whole("anything")
+    assert heard == [("w-2", "v-whole")]
