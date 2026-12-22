@@ -117,8 +117,14 @@ def conform(
         return tuple(f for f in found if f.record in wanted)
 
     tiers = {**_SHACL_TIERS, **(tiers or {})}
+    # the engine adds axioms to the shapes graph it is handed: it is handed a copy (same triples, blank nodes and
+    # prefixes), so that the caller's graph is never changed (N-11)
+    engine_shapes = Graph(bind_namespaces="none")
+    for prefix, namespace in shapes.namespaces():
+        engine_shapes.bind(prefix, namespace)
+    engine_shapes += shapes
     _, report, text = validate(
-        data, shacl_graph=shapes, inference="none", advanced=True, allow_warnings=True
+        data, shacl_graph=engine_shapes, inference="none", advanced=True, allow_warnings=True
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
