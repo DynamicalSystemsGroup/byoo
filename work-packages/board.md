@@ -128,9 +128,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
 | WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
-| WP6d | ACE (PM: pm agent) | dev | in acceptance | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
-| WP6d-U1 | technical writer | WP6d-U1 | merged | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
-| WP6d-U2 | reviewer | WP6d-U2 | merged | | merged f135433a; WP6d-review.md with the re-review |
+| WP6d | ACE (PM: pm agent) | dev | accepted | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
+| WP6d-U1 | technical writer | WP6d-U1 | done | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
+| WP6d-U2 | reviewer | WP6d-U2 | done | | merged f135433a; WP6d-review.md with the re-review |
 | WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies TS-F1..F5 and the joint view in progress |
 | WP6f-U2 | trade analyst | WP6f-U2 | active | | TS-F4 MCP framework and TS-F5 export forms (tsf4-*, tsf5-*); options and criteria, no choices; ACE decides at the gate |
 | WP6f-U1 | trade analyst | WP6f-U1 | active | | TS-F1 hosting, TS-F3 identity and the joint view (tsf1-*, tsf3-*, joint-*); options and criteria, no choices; ACE decides at the gate |
