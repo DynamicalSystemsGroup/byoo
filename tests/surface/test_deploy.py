@@ -1328,7 +1328,7 @@ REFUSALS = {
     "port 0": ("https://surface.byoo-operator.net:0/mcp", "port 0"),
     "a host with a percent sign": ("https://a%2Eb.byoo-operator.net/mcp", "percent sign"),
     "a backslash": ("https://a\\b.byoo-operator.net/mcp", "backslash"),
-    "a host that parser does not read as a name or address": (
+    "a host that parser reads as neither a name nor an address": (
         "https://a'b.byoo-operator.net/mcp",
         "is not a host name, an address or an internationalised name",
     ),
