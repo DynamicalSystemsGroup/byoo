@@ -814,8 +814,13 @@ class MarkdownFrontMatter:
         was = self._one(name, old)
         if was is not None and same(was, rec):
             return old
+        if was is None:  # the file holds no record: it is kept as found, never written over
+            raise ValueError(
+                f"record {shown(name)} and the file kept as found {shown(name)}: the write would "
+                "replace the kept file"
+            )
         page = _Page.cut(old)
-        if page is None or was is None:
+        if page is None:
             return fresh
         body = self._kept_body(name, rec, page)
         if body is None:
