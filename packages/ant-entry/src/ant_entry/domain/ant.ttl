@@ -10,7 +10,7 @@
 # rdfs:domain of are optional on it. A field's key is the local name of the RDF predicate it reads
 # (entry:predicate). docs/ant/alignment.md lists every term of ant-rdf and what became of it.
 # A reference field's entry:targetType is one type key, or a list of keys in order where the
-# property reaches several types (ant:characterizes, ant:hasMoment; WP6b-1, N-5).
+# property reaches several types (ant:characterizes, ant:hasMoment; DC-4).
 
 @prefix ant:     <https://w3id.org/ant#> .
 @prefix entry:   <https://w3id.org/byoo/ant-entry#> .

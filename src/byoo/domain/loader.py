@@ -13,7 +13,8 @@ status, a threshold or an order is not interpreted: the one status-like declarat
 The target of a reference field (`targetType`) is one type name, held as that text, or an RDF list of names,
 held as a tuple in the order declared. A list that names no type, names a type twice or holds a member that is
 not a string, and a field with two `targetType` values (which have no order, so no list to read), are refused
-with a `ValueError` naming the field and the member.
+with a `ValueError` naming the field and the member. The list is walked strictly: a blank node that is no list, a
+node with no or two `rdf:first` or `rdf:rest`, and a cycle are refused naming the field, never read in part.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from rdflib import RDFS, Graph, Literal, Namespace
+from rdflib import RDFS, BNode, Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, SKOS, XSD
 
@@ -152,6 +153,33 @@ def _q(v: object) -> str:
     return f"`{v}`"
 
 
+def _list(g: Graph, head, where: str) -> list:
+    """The members of the RDF list at `head`, walked strictly: each node has one rdf:first and one rdf:rest, and
+    the walk ends in rdf:nil without returning to a node. Anything else is refused, never read in part."""
+    members, seen, node = [], set(), head
+    while node != RDF.nil:
+        if node in seen:
+            raise ValueError(
+                f"{where}: the list returns to the node {_q(node)} (a cycle); "
+                "required: a list that ends in rdf:nil"
+            )
+        seen.add(node)
+        firsts, rests = list(g.objects(node, RDF.first)), list(g.objects(node, RDF.rest))
+        if len(firsts) != 1:
+            got = "no rdf:first" if not firsts else f"{len(firsts)} rdf:first values"
+            raise ValueError(
+                f"{where}: the list node {_q(node)} has {got}; required: one member per list node"
+            )
+        if len(rests) != 1:
+            got = "no rdf:rest" if not rests else f"{len(rests)} rdf:rest values"
+            raise ValueError(
+                f"{where}: the list node {_q(node)} has {got}; required: one rest per list node"
+            )
+        members.append(firsts[0])
+        node = rests[0]
+    return members
+
+
 def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, ...] | None:
     """The target of a reference field: its one name as text, or its list of names in order (DC-4)."""
     stated = list(g.objects(node, ns.targetType))
@@ -164,16 +192,24 @@ def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, 
             "required: one name, or one list of names"
         )
     (o,) = stated
-    if o != RDF.nil and g.value(o, RDF.first) is None:
+    is_list = (
+        o == RDF.nil
+        or isinstance(o, BNode)
+        or (o, RDF.first, None) in g
+        or (o, RDF.rest, None) in g
+    )
+    if not is_list:
         return str(o)  # one name, read as it always was
     names: list[str] = []
-    for m in Collection(g, o):
+    seen: set[str] = set()
+    for m in _list(g, o, where):
         if not isinstance(m, Literal) or m.datatype not in (None, XSD.string) or m.language:
             raise ValueError(f"{where}: the member {_q(m)} is not a type name; required: strings")
-        if str(m) in names:
+        if str(m) in seen:
             raise ValueError(
                 f"{where}: the type {_q(m)} is named more than once; required: each type once"
             )
+        seen.add(str(m))
         names.append(str(m))
     if not names:
         raise ValueError(f"{where}: the list names no type; required: at least one type")
