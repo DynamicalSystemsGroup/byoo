@@ -64,5 +64,5 @@ The chief engineer: "in practice i think these systems will look and feel more l
 ## Agent's defaults (the ACE's, under the mandate)
 
 1. A dependency the surface leans on, such as the MCP library already locked for SCAT, is chosen by R-12's recorded trade study, with stable tools first.
-2. Export forms: Turtle (the canonical model) and Markdown (readable), with others as candidates.
+2. Export forms: Turtle (the canonical model) and Markdown (readable). A candidate form is the Evidence layer (X_P) in standard evidence vocabularies (PROV, EARL, GSN, P-Plan), following WP6b's trade study and `notes/directions/undertext-capture.md`.
 3. The surface runs as a hosted remote MCP server or locally, whichever suits the instance. Local is an option, not a requirement. It is not published as a package.
