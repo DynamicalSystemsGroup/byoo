@@ -470,3 +470,22 @@ def test_no_subject_is_followed_by_a_semicolon(path):
 
     bad = re.findall(r"(?m)^[^\s#@][^\s]*[ \t]*;[ \t]*$", path.read_text(encoding="utf-8"))
     assert bad == []
+
+
+def test_judging_leaves_the_entrys_graphs_unchanged():
+    """Order-independent: the module's shapes and vocabulary graphs, triple for triple, are the same after the
+    domain module judges, reads and declares (the engine may add axioms to a shapes graph it is handed), and so
+    is a shapes graph a caller passes in."""
+    shapes_before, tbox_before = set(entry.SHAPES), set(entry.TBOX)
+    given = Graph()
+    for t in entry.SHAPES:
+        given.add(t)
+    for name in entry.CASES:
+        g = entry.case_graph(name)
+        entry.findings(g)
+        entry.findings(g, shapes=given)
+        entry.records(g)
+    entry.declaration()
+    assert set(entry.SHAPES) == shapes_before
+    assert set(entry.TBOX) == tbox_before
+    assert set(given) == shapes_before
