@@ -230,7 +230,7 @@ def test_the_three_reads_take_any_mapping_and_agree(label, kind, tmp_path):
     make = KINDS[kind]
     assert _reads(label, tmp_path, make({"region": "r1"})) == ({"a"},) * 4
     assert _reads(label, tmp_path, make({})) == ({"a", "b", "c"},) * 4
-    assert _reads(label, tmp_path, make({"region": "r9"})) == (set(),) * 4
+    assert _reads(label, tmp_path, make({"region": "r3"})) == (set(),) * 4
 
 
 @pytest.mark.parametrize("label", PORTS)
@@ -342,8 +342,11 @@ def test_what_a_refusal_shows_of_a_key_or_a_value_is_one_line(label, tmp_path):
     assert r.found.isprintable() and "k" in r.found
     r = refused(label, tmp_path, {"x": {"type": "tag", "scopes": {"region": "r\n9"}}})
     assert r.found.isprintable() and "`region`" in r.found
-    r = refused(label, tmp_path, {"x": {"type": "d\no" + "c" * 5000, "scopes": {"region": "r1"}}})
-    assert r.found.isprintable() and len(r.found) < 3000
+    odd = {"type": "d\no" + "c" * 5000, "scopes": {"region": "r1"}}
+    r = decl().refuse(
+        frozenset({"x"}), {"x": odd}
+    )  # a type no action lists is judged here, not by the listing
+    assert r is not None and r.found.isprintable() and len(r.found) < 3000
 
 
 @pytest.mark.parametrize("kind", [Sort.DOC, Line("doc")], ids=["a str enum", "a hostile text"])

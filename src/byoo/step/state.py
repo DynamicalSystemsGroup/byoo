@@ -25,7 +25,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from byoo.process import STATUS_FIELD
 from byoo.step.judge import Finding
-from byoo.step.scopes import in_scope
+from byoo.step.scopes import in_scope, scope_pairs
 
 
 @dataclass
@@ -51,9 +51,12 @@ class TrialCopy:
 
     def scoped(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
         """Copies of the records of one scope: those holding exactly `scope`'s value for each of its dimensions
-        (all of them for an empty `scope`). A record that holds no scope values is in no restricted scope."""
+        (all of them for an empty `scope`, or none given). A record that holds no scope values is in no restricted
+        scope. `scope` is a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`; any other kind is a
+        `ValueError` (the same as `ScopeDeclaration.restriction` and `Step.records_in` say)."""
+        asked = scope_pairs(scope)
         return {
-            name: _copy.deepcopy(rec) for name, rec in self.records.items() if in_scope(rec, scope)
+            name: _copy.deepcopy(rec) for name, rec in self.records.items() if in_scope(rec, asked)
         }
 
 

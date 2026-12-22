@@ -2,9 +2,9 @@
 written record, and the read restricted to a scope.
 
 A pairing may declare scope dimensions (`DomainDeclaration.dimensions`: a dimension and the members it lists,
-none listed meaning any text) and, for each record type, the dimensions it uses (`TypeDecl.scopes`). A record of
+none listed meaning any one printable line) and, for each record type, the dimensions it uses (`TypeDecl.scopes`). A record of
 a type that uses dimensions holds one value for each, in its one reserved key `SCOPES` (`scopes`): a dict of
-dimension to value, each value a text (a member, where the dimension lists any). A record of a type that uses
+dimension to value, each value one printable line of at most 1000 characters (a member, where the dimension lists any). A record of a type that uses
 none holds no such key, and a pairing declaring no dimension has no such key on any record: there is one
 implicit scope and nothing here is asked.
 
@@ -13,22 +13,24 @@ are an ordinary field: they travel with the record through the trial copy and th
 state's version like any content, and are written nowhere else (X_P and the trajectory in the records store are
 unchanged by them).
 
-`ScopeDeclaration.check` is the step's check of a record it would write: it is exact about what it reads (only
+`ScopeDeclaration.refuse` is the step's check of a record it would write: it is exact about what it reads (only
 a `dict`, only a `str` of its own kind: no method of a value is called) and says what it found as a refusal
 (`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
-is in a scope when it holds exactly those values for those dimensions; a record that holds none, or malformed
+is in a scope when it holds exactly those values for those dimensions (the scope is given as a `dict`, `OrderedDict`,
+`defaultdict` or `MappingProxyType`, or none for every record: `scope_pairs`); a record that holds none, or malformed
 ones, is in no restricted scope and never breaks a read. Judging a rule per scope is not here (OD4 (b)).
 """
 
 from __future__ import annotations
 
+import collections
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from byoo.process import Refusal, RefusalKind
-from byoo.process.refusal import shown_name
-from byoo.records import takes_text
+from byoo.process.refusal import NAME_SHOWN
 from byoo.step.canonical import kind_name
 
 if TYPE_CHECKING:
@@ -39,15 +41,38 @@ SCOPES = "scopes"
 CAUSE = "scope-value"
 """The `cause` of the refusal of a written record whose scope values are not one per declared dimension."""
 
-_UNHELD = "a blank text, or one holding a control character the records refuse"
+LINE_LENGTH = 1000
+"""The most characters of a scope value, a dimension, a member: one printable line (the length the base shows a name to)."""
+
+_UNHELD = f"not one printable line of at most {LINE_LENGTH} characters"
 _REQUIRED = (
-    "a dict under the field `scopes` holding one text for each scope dimension the record's type uses (one of "
-    "the dimension's members, where it lists any), and no such field for a type that uses none"
+    "a dict under the field `scopes` holding, for each scope dimension the record's type uses, one value that is "
+    f"one printable line of at most {LINE_LENGTH} characters (one of the dimension's members, where it lists "
+    "any), and no such field for a type that uses none"
 )
+_PLAIN = (dict, collections.OrderedDict, collections.defaultdict)
 
 
 def _text(value: Any) -> bool:
-    return type(value) is str and takes_text(value)
+    """One printable line: an exact text of 1 to `LINE_LENGTH` characters, not blank, with no control character,
+    line break, tab or lone surrogate."""
+    return (
+        type(value) is str
+        and 0 < str.__len__(value) <= LINE_LENGTH
+        and bool(str.strip(value))
+        and str.isprintable(value)
+    )
+
+
+def _shown(value: Any) -> str:
+    """What a refusal shows of a value: a text as one line (what is not printable written as an escape), whole up
+    to `NAME_SHOWN` characters, else its first ones and its length; any other value by the name of its kind."""
+    if type(value) is not str:
+        return _kind(value).strip("`")
+    n = str.__len__(value)
+    head = str.__getitem__(value, slice(0, NAME_SHOWN))
+    shown = "".join(c if str.isprintable(c) else ascii(c)[1:-1] for c in head)
+    return shown if n <= NAME_SHOWN else f"{shown}... ({n} characters)"
 
 
 def _kind(value: Any) -> str:
@@ -131,7 +156,7 @@ class ScopeDeclaration:
         kind = dict.get(record, "type")
         expected = self.uses.get(kind, ()) if type(kind) is str else ()
         if not dict.__contains__(record, SCOPES):
-            ours = ", ".join(f"`{shown_name(d)}`" for d in expected)
+            ours = ", ".join(f"`{_shown(d)}`" for d in expected)
             return [f"no `scopes` field; a value is needed for {ours}"] if expected else []
         held = dict.get(record, SCOPES)
         if not expected:
@@ -146,7 +171,7 @@ class ScopeDeclaration:
                 out.append(f"a key of the field `scopes` that is {_kind(k)}, not a text")
         for d in sorted(set(keys) - set(expected)):
             out.append(
-                f"`scopes` holds a value for `{shown_name(d)}`, a dimension the type does not use"
+                f"`scopes` holds a value for `{_shown(d)}`, a dimension the type does not use"
             )
         for d in sorted(set(expected) - set(keys)):
             out.append(f"`scopes` holds no value for `{d}`")
@@ -163,17 +188,17 @@ class ScopeDeclaration:
     ) -> str | None:
         if type(value) is not str:
             return f"{holds} `{dimension}`, {_kind(value)}, not a text"
-        if not takes_text(value):
+        if not _text(value):
             return f"{holds} `{dimension}`, {_UNHELD}"
         members = self.dimensions[dimension]
         if members and value not in members:
-            return f"{holds} `{dimension}`, `{shown_name(value)}`, not one of its members"
+            return f"{holds} `{dimension}`, `{_shown(value)}`, not one of its members"
         return None
 
     def _refusal(self, name: Any, record: Any, problems: list[str]) -> Refusal:
-        shown = shown_name(name) if type(name) is str else _kind(name)
+        shown = _shown(name)
         kind = dict.get(record, "type") if isinstance(record, dict) else None
-        of_type = f" of type `{shown_name(kind)}`" if type(kind) is str else ""
+        of_type = f" of type `{_shown(kind)}`" if type(kind) is str else ""
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
             found=f"record `{shown}`{of_type}: " + "; ".join(problems),
@@ -187,19 +212,37 @@ class ScopeDeclaration:
 
     def restriction(self, scope: Any) -> dict[str, str]:
         """`scope` (dimension to value) as a read may be restricted by it: every dimension declared, every value
-        a text (a member, where the dimension lists any); else a `ValueError` saying which."""
-        if type(scope) is not dict:
-            raise ValueError("a scope to read is a dict of dimension to value")
+        one printable line (a member, where the dimension lists any); else a `ValueError` saying which."""
         out: dict[str, str] = {}
-        for dimension, value in dict.items(scope):
+        for dimension, value in scope_pairs(scope).items():
             if type(dimension) is not str or dimension not in self.dimensions:
-                shown = shown_name(dimension) if type(dimension) is str else _kind(dimension)
-                raise ValueError(f"scope dimension {shown} is not one the pairing declares")
+                raise ValueError(
+                    f"scope dimension {_shown(dimension)} is not one the pairing declares"
+                )
             problem = self._value_problem(dimension, value, "the scope value for")
             if problem:
                 raise ValueError(problem)
             out[dimension] = value
         return out
+
+
+def scope_pairs(scope: Any) -> dict[Any, Any]:
+    """A scope to read (dimension to value) as a plain dict, whichever mapping it was given in: a `dict`,
+    `OrderedDict`, `defaultdict` or `MappingProxyType`, read through the dict's own operations; none is no
+    restriction. Any other kind of mapping is a `ValueError` (no method of it is called)."""
+    if scope is None:
+        return {}
+    kind = type(scope)
+    try:
+        if kind in _PLAIN:
+            return dict(dict.items(scope))
+        if kind is MappingProxyType:
+            return dict(scope)
+    except Exception:  # noqa: BLE001 (a mapping that cannot be read)
+        raise ValueError("a scope to read is a mapping that could not be read") from None
+    raise ValueError(
+        f"a scope to read is a dict of dimension to value (or a mapping read as one), not {_kind(scope)}"
+    )
 
 
 def in_scope(record: Any, scope: Mapping[str, str]) -> bool:
@@ -222,4 +265,4 @@ def in_scope(record: Any, scope: Mapping[str, str]) -> bool:
         return False
 
 
-__all__ = ["CAUSE", "SCOPES", "ScopeDeclaration", "in_scope"]
+__all__ = ["CAUSE", "SCOPES", "ScopeDeclaration", "in_scope", "scope_pairs"]
