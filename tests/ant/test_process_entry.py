@@ -33,7 +33,7 @@ from byoo.process import (
     check_process,
 )
 from byoo.step import InMemoryTrialPort, Landing, Request, Step, Trial
-from byoo.tiers import Finding, InMemoryLedger, Tier, TierSet, Waiver, WaiverDesk
+from byoo.tiers import Finding, InMemoryLedger, Tier, TierSet, Waiver, WaiverDesk, WaiverRule
 
 REPO = Path(__file__).resolve().parents[2]
 DOC = REPO / "docs" / "ant" / "process.md"
@@ -163,14 +163,13 @@ def test_three_tiers_the_first_blocks_the_second_is_waivable_the_third_advises()
         ("tier-2", False, True, False),
         ("tier-3", False, False, True),
     ]
-    assert t.waiver_rules == ("tier-2",)
-    assert ant.WAIVER_RULE == {
-        "tier": "tier-2",
-        "action": "waive",
-        "by": ant.ETHNOGRAPHER,
-        "justification": ant.JUSTIFICATION,
-        "expiry": ant.EXPIRY,
-    }
+    # WP6b-A6b: the one waiver rule is a `WaiverRule` (PC-29, RR-85), the dictionary beside it retired; who
+    # waives (the ethnographer) is the permission rule denying the scribe `waive` (PC-22), tested below
+    assert t.waiver_rules == (
+        WaiverRule(
+            "tier-2", "waive", ant.JUSTIFICATION, ant.EXPIRY, ant.RULE_PARAM, ant.RECORD_PARAM
+        ),
+    )
 
 
 def _desk():

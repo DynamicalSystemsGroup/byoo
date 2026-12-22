@@ -240,7 +240,11 @@ def test_rr_55_a_tier_1_constraint_made_waivable_is_refused():
             TierDecl(t.name, t.blocks, True, t.advisory) if t.name == "tier-1" else t
             for t in process.TIERS.tiers
         ),
-        waiver_rules=("tier-1", *process.TIERS.waiver_rules),
+        # WP6b-A6b: a full rule (RR-85), so that check 1 accepts the tiers and check 3 runs
+        waiver_rules=(
+            dataclasses.replace(process.TIERS.waiver_rules[0], tier="tier-1"),
+            *process.TIERS.waiver_rules,
+        ),
     )
     out = _refused_in(_broken(tiers=tiers), "check3", "RR-55")
     hard = {c.id for c in pairing.DOMAIN.constraints if c.sense == "hard"}
