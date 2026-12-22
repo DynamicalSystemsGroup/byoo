@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 from byoo_surface.layer import bundle
 from byoo_surface.layer.migrate import Revised
-from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError
+from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError
 from byoo_surface.layer.registry import Installed, Registry
 from entries_kit import ant_bundle, crates_bundle, scat_bundle
 from forms_kit import PageForm
@@ -138,7 +138,24 @@ def loaded_bundle():
     return CRATES_BUNDLE
 
 
-def test_the_registry_refuses_a_bad_bundle_with_the_surface_s_error():
-    with pytest.raises(Stop) as stopped:
-        Registry([_without("judge")])
-    assert stopped.value.error.kind == NOT_INSTALLED and "`judge`" in stopped.value.error.found
+def test_the_registry_lists_a_bad_bundle_as_refused_and_serves_the_others():
+    registry = Registry([_without("judge"), scat_bundle()])
+    assert registry.lookup("scat").accepted
+    (bad,) = [e for e in registry.entries() if e.name != "scat"]
+    assert not bad.accepted and bad.installed is None and bad.name == "crates"
+    (error,) = bad.problems
+    assert error.kind == NOT_INSTALLED and "`judge`" in error.found
+    from byoo_surface.layer import operations as ops
+    from surface_kit import surface
+
+    listed = {x.name: x for x in ops.entries(surface(_without("judge"), scat_bundle()))}
+    assert not listed["crates"].accepted and listed["crates"].problems == (error,)
+    assert listed["scat"].accepted
+
+
+def test_a_bad_bundle_with_no_name_is_listed_under_a_name_of_its_own():
+    registry = Registry([types.SimpleNamespace(), crates_bundle()])
+    names = [e.name for e in registry.entries()]
+    assert "crates" in names and len(names) == 2
+    (bad,) = [e for e in registry.entries() if e.name != "crates"]
+    assert not bad.accepted and bad.problems[0].kind == NOT_INSTALLED
