@@ -25,9 +25,16 @@ long, or any error raised while copying) is `Uncopyable`; the step refuses it wi
 
 from __future__ import annotations
 
+import enum
 import math
 from collections.abc import Mapping
 from typing import Any
+
+SCALAR_SUBCLASS_POLICY = "convert"
+"""What the copy does with a subclass of a plain scalar kind (`str`, `int`, `float`, `bytes`): "convert" (read it
+through the base type: an rdflib `Literal` lands as its lexical text, without its language or datatype) or
+"refuse" (refused, naming the kind; `IntEnum` and `StrEnum` members are converted either way). The rule is
+`_scalar_subclass`, the one place it is applied."""
 
 CONTENT_DEPTH = 200
 """How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or dict counts one)."""
@@ -92,20 +99,12 @@ def _copy(root: Any, params: bool) -> Any:
         if value is None or t is bool:
             sink[index] = value
             continue
-        if issubclass(t, int):
-            n = value if t is int else int.__int__(value)
-            if n.bit_length() > bits:
+        scalar = _scalar_base(t, params)
+        if scalar is not None:
+            plain = value if t is scalar else _scalar_subclass(value, t, scalar)
+            if scalar is int and plain.bit_length() > bits:
                 raise Uncopyable(TOO_LONG)
-            sink[index] = n
-            continue
-        if issubclass(t, float):
-            sink[index] = value if t is float else float.__float__(value)
-            continue
-        if issubclass(t, str):
-            sink[index] = value if t is str else str.__str__(value)
-            continue
-        if not params and issubclass(t, bytes):
-            sink[index] = value if t is bytes else bytes.__bytes__(value)
+            sink[index] = plain
             continue
         if issubclass(t, dict):
             shape = _DICT
@@ -133,6 +132,37 @@ def _copy(root: Any, params: bool) -> Any:
         for i in range(len(elements) - 1, -1, -1):
             stack.append((False, elements[i], depth + 1, items, i))
     return holder[0]
+
+
+_SCALARS: tuple[tuple[type, Any], ...] = (
+    (int, int.__int__),
+    (float, float.__float__),
+    (str, str.__str__),
+    (bytes, bytes.__bytes__),
+)
+_CONVERTS = dict(_SCALARS)
+
+
+def _scalar_base(t: type, params: bool) -> type | None:
+    """The plain scalar kind `t` is or derives from (bytes only in a content), else None."""
+    for base, _ in _SCALARS:
+        if issubclass(t, base) and not (params and base is bytes):
+            return base
+    return None
+
+
+def _scalar_subclass(value: Any, t: type, base: type) -> Any:
+    """THE scalar-subclass rule, in one place: under `SCALAR_SUBCLASS_POLICY` "convert" (the default) a
+    subclass of a plain scalar kind is read through the base type's own operation and lands as the base kind;
+    under "refuse" it is refused, except an `IntEnum` or `StrEnum` member, which is converted either way."""
+    if SCALAR_SUBCLASS_POLICY == "refuse" and not issubclass(t, enum.IntEnum | enum.StrEnum):
+        name = _kind_name(t)
+        plain = _kind_name(base)
+        raise Uncopyable(
+            f"a value of kind {name}, a subclass of {plain}: pass the plain value (e.g. {plain}(...)) "
+            "and encode language/datatype explicitly"
+        )
+    return _CONVERTS[base](value)
 
 
 def _built(shape: int, items: list[Any], params: bool) -> Any:

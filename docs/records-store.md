@@ -505,3 +505,10 @@ lands as its lexical text only (`Literal("lit", lang="en")` as `"lit"`, `Literal
 datatype are not kept; a surface or an entry that needs them encodes an RDF term's language and datatype itself, and
 the base stays free of rdflib); a `URIRef` lands as its text; a `dict` subclass lands as a `dict`; a
 `MappingProxyType` or any other mapping that is not a `dict` is refused.
+
+**The scalar-subclass policy (one switch, pending the chief engineer's decision).** Whether a subclass of a plain
+scalar kind (`str`, `int`, `float`, `bytes`) is converted or refused is `byoo.step.canonical.SCALAR_SUBCLASS_POLICY`,
+applied in one function (`_scalar_subclass`). The default is `"convert"`, as described above. Under `"refuse"`, such
+a value is refused with `a value of kind <kind>, a subclass of <base>: pass the plain value (e.g. <base>(...)) and
+encode language/datatype explicitly`, while `IntEnum` and `StrEnum` members, `bool` and exact builtins still land;
+both settings are tested on both ports.
