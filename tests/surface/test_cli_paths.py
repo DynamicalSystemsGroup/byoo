@@ -953,3 +953,62 @@ def test_R5_a_value_that_starts_with_a_dash_is_given_as_name_equals_value():
         s, instance, "act", "pack", "--mode", "land", "--trial=-quux", actor="ana"
     )
     assert status == ERROR and printed["kind"] == "surface:unknown-trial", printed
+
+
+# ---- last round: non-ASCII names, the double dash on the undeclared path, its precedence, the help ----
+
+
+def test_R5_a_per_name_option_for_a_non_ascii_declared_name_reaches_the_base():
+    instance = "crates-c"
+    s = surface(collided("naïve"), bindings=local_bindings("crates", instance))
+    ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
+    status, printed = run_json(
+        s, instance, "act", "excuse", "--mode", "land", "--naïve", "the words", actor="ana"
+    )
+    assert status == OK, printed
+    (rec,) = printed["value"]["landing"]["process_records"]
+    assert (rec["name"], rec["content"]) == ("naïve", "the words")
+
+
+def test_R5_an_undeclared_dashed_name_after_a_double_dash_reaches_the_layer():
+    s, instance = local_started("crates")
+    status, printed = run_json(s, instance, "act", "--", "-nosuch", "--mode", "land", actor="ana")
+    assert status == ERROR and printed["kind"] == NO_OPERATION, printed
+
+
+def test_R5_on_the_undeclared_path_a_bare_option_wins_over_the_namespaced_argument():
+    import dataclasses
+
+    from byoo.process import Action, Effect
+
+    installed = kind_installed("crates")
+    process = installed.pairing.process
+    process = dataclasses.replace(
+        process,
+        actions=(*process.actions, Action("-quux", Effect.READ, supports_trial=True)),
+        always_admissible=process.always_admissible | {"-quux"},
+    )
+    copy = dataclasses.replace(
+        installed, pairing=dataclasses.replace(installed.pairing, process=process)
+    )
+    clis = surface(copy, bindings=local_bindings("crates", "x"))
+    lib = surface(copy, bindings=local_bindings("crates", "x"))
+    for one in (clis, lib):
+        ops.start(one.session(Claim(LOCAL, "ana"), "x"), "crates", "first", "two")
+    status, printed = run_json(
+        clis, "x", "act", "--", "-quux", "--mode", "trial", "--argument", "mode=land", actor="ana"
+    )
+    library = json.loads(
+        json.dumps(encode(ops.call(lib, Claim(LOCAL, "ana"), "x", "act.-quux", {"mode": "trial"})))
+    )
+    assert status == OK and library["outcome"] == "result" and "trial" in library["value"]
+    # a trial, as the library made with mode=trial (handles are unguessable, so set aside)
+    assert printed["value"]["trial"] == library["value"]["trial"], printed
+    assert "landing" not in printed["value"]
+
+
+def test_R6_each_command_s_help_says_how_to_give_a_name_or_value_that_starts_with_a_dash():
+    s, instance = local_started("crates")
+    for argv in (["act", "pack", "--help"], ["state", "--help"]):
+        status, text = run(s, instance, *argv, actor="ana")
+        assert status == OK and "--argument=-x=v" in " ".join(text.split()), text
