@@ -89,6 +89,20 @@ def test_R12_entry_point_scripts_name_importable_functions(dist: Dist):
         )
 
 
+OWN_NAME = {"scat-tools"}
+"""Distributions that keep their project's own name; the rest are `byoo` or `byoo-` prefixed (OD2)."""
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_names_are_byoo_prefixed(dist: Dist):
+    assert dist.name in OWN_NAME or dist.name == "byoo" or dist.name.startswith("byoo-")
+
+
+def test_R12_ants_entry_is_byoo_ant_and_imports_as_ant_entry():
+    ant = NAMES["byoo-ant"]
+    assert ant.directory == ROOT / "packages" / "ant-entry" and ant.top_modules == {"ant_entry"}
+
+
 def test_R12_byoo_surface_offers_its_command():
     assert NAMES["byoo-surface"].project["scripts"]["byoo-surface"] == "byoo_surface.cli.main:main"
 

@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from release_kit import (
     ROOT,
@@ -71,6 +72,18 @@ def test_R10_every_constraint_admits_the_locked_version(dist: Dist):
     assert not wrong, f"{dist.name}: " + "; ".join(wrong)
 
 
+TESTED_FLOORS = {"byoo-surface": {"mcp": ">=1.30,<2"}}
+"""Constraints the ACE set to what was tested (the surface's MCP code is exercised on mcp 1.30)."""
+
+
+def test_R10_constraints_start_at_what_was_tested():
+    for name, wanted in TESTED_FLOORS.items():
+        dist = next(d for d in DISTS if d.name == name)
+        given = {canonicalize_name(r.name): r.specifier for r in dist.requirements}
+        for dep, spec in wanted.items():
+            assert given[dep] == SpecifierSet(spec), f"{name}: {dep}{given[dep]}"
+
+
 def test_R10_the_lock_records_what_the_metadata_declares():
     """uv.lock's requires-dist for each workspace distribution names the declared requirements."""
     lock = {canonicalize_name(p["name"]): p for p in read_toml(ROOT / "uv.lock")["package"]}
@@ -98,7 +111,7 @@ def _plant(dist: Dist, text: str) -> None:
 
 
 def test_R10_a_planted_undeclared_import_is_caught(tmp_path):
-    copy = _scratch_copy(tmp_path, "ant-entry")
+    copy = _scratch_copy(tmp_path, "byoo-ant")
     assert undeclared(copy, PROVIDERS) == {}
     _plant(copy, "def f():\n    import yaml\n    return yaml\n")
     assert set(undeclared(copy, PROVIDERS)) == {"yaml"}
@@ -114,7 +127,7 @@ def test_R10_a_dropped_declaration_is_caught(tmp_path):
 
 
 def test_R10_type_checking_and_guarded_imports_need_no_declaration(tmp_path):
-    copy = _scratch_copy(tmp_path, "ant-entry")
+    copy = _scratch_copy(tmp_path, "byoo-ant")
     _plant(
         copy,
         "from typing import TYPE_CHECKING\n"
