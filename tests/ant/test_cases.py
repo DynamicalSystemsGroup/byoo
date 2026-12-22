@@ -495,3 +495,11 @@ def test_an_ingest_merges_a_candidate_into_the_record_it_names():
     assert operations.merge(held, drifted)["fields"]["label"] == ["a", "b"]
     with pytest.raises(ValueError):
         operations.merge(held, candidate("Network", {}))
+
+
+def test_judging_a_case_leaves_the_entrys_shapes_as_they_are():
+    """pySHACL adds axioms to the shapes graph it is handed; the pairing's judge hands it a copy, so that the
+    entry's own shapes (read by other checks) stay as they were read."""
+    held = set(entry.SHAPES)
+    cases.judge()(cases.case_port("koi").copy(), cases.case_port("hotel-keys").copy())
+    assert set(entry.SHAPES) == held
