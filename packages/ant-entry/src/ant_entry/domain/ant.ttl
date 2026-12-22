@@ -9,6 +9,8 @@
 # type with no inheritance: a subclass is a type of its own, and the fields its superclass is the
 # rdfs:domain of are optional on it. A field's key is the local name of the RDF predicate it reads
 # (entry:predicate). docs/ant/alignment.md lists every term of ant-rdf and what became of it.
+# A reference field's entry:targetType is one type key, or a list of keys in order where the
+# property reaches several types (ant:characterizes, ant:hasMoment; WP6b-1, N-5).
 
 @prefix ant:     <https://w3id.org/ant#> .
 @prefix entry:   <https://w3id.org/byoo/ant-entry#> .
@@ -207,7 +209,7 @@ entry:field-characterizes a entry:Field ;
     entry:key "characterizes" ;
     entry:predicate ant:characterizes ;
     skos:definition "The target an ant:Characterization is about (typically an Actant or Translation)." ;
-    entry:targetType "actant" .
+    entry:targetType ( "actant" "translation" ) .
 
 entry:field-correspondsTo a entry:Field ;
     entry:key "correspondsTo" ;
@@ -237,7 +239,7 @@ entry:field-hasMoment a entry:Field ;
     entry:key "hasMoment" ;
     entry:predicate ant:hasMoment ;
     skos:definition "A Translation has one of the four Callon moments as a step within it." ;
-    entry:targetType "translation" .
+    entry:targetType ( "translation" "problematization" "interessement" "enrolment" "mobilization" ) .
 
 entry:field-hasProgram a entry:Field ;
     entry:key "hasProgram" ;

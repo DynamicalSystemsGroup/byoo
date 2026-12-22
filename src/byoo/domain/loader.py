@@ -2,13 +2,18 @@
 
 A domain ontology is an RDF graph (or a file of one) written in the loader's meta-vocabulary: record
 types with a key, fields (required or optional, unconditionally, DC-2), value sets (DC-3), reference
-fields that name a record type (DC-4) and edge types with their end pairs (DC-6). The meta-vocabulary
+fields that name one or more record types (DC-4) and edge types with their end pairs (DC-6). The meta-vocabulary
 has fixed local names; the namespace they sit in is a parameter, so any pairing declares its domain
 in a namespace of its own. The loader holds no name of any record type, field or edge type.
 
 It takes a graph or a path and returns values. It writes nothing and opens no store of its own. A
 status, a threshold or an order is not interpreted: the one status-like declaration a field may carry
 (`required_from`) is handed on as the opaque text it is, for the coupling part of the base to read.
+
+The target of a reference field (`targetType`) is one type name, held as that text, or an RDF list of names,
+held as a tuple in the order declared. A list that names no type, names a type twice or holds a member that is
+not a string, and a field with two `targetType` values (which have no order, so no list to read), are refused
+with a `ValueError` naming the field and the member.
 """
 
 from __future__ import annotations
@@ -16,9 +21,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from rdflib import RDFS, Graph, Namespace
+from rdflib import RDFS, Graph, Literal, Namespace
 from rdflib.collection import Collection
-from rdflib.namespace import RDF, SKOS
+from rdflib.namespace import RDF, SKOS, XSD
 
 TEXT = "text"
 VALUE_SET = "value-set"
@@ -32,8 +37,18 @@ class FieldDecl:
     key: str  # the key by which a record holds it
     definition: str | None
     value_set: tuple[str, ...] | None  # the permitted values, in the order declared (DC-3)
-    target_type: str | None  # a reference field (DC-4): the record type its values must reach
+    # a reference field (DC-4): the record type its values must reach, or the types, in the order declared
+    target_type: str | tuple[str, ...] | None
     required_from: str | None = None  # opaque text of a declared threshold, None when none (DC-2)
+
+    @property
+    def target_types(self) -> tuple[str, ...]:
+        """The record types a reference's values may reach, in the order declared; empty for no reference."""
+        if self.target_type is None:
+            return ()
+        if isinstance(self.target_type, str):
+            return (self.target_type,)
+        return tuple(self.target_type)
 
     @property
     def kind(self) -> str:
@@ -105,8 +120,8 @@ class Domain:
             if f.value_set is not None
         }
 
-    def references(self) -> list[tuple[str, str, str]]:
-        """(record type, field key, target record type) for every reference field."""
+    def references(self) -> list[tuple[str, str, str | tuple[str, ...]]]:
+        """(record type, field key, target) for every reference field: the target as the field holds it."""
         return sorted(
             (rt.key, f.key, f.target_type)
             for rt in self.record_types.values()
@@ -133,14 +148,47 @@ def _value_set(g: Graph, vs) -> tuple[str, ...]:
     return tuple(str(v) for v in Collection(g, vs))
 
 
+def _q(v: object) -> str:
+    return f"`{v}`"
+
+
+def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, ...] | None:
+    """The target of a reference field: its one name as text, or its list of names in order (DC-4)."""
+    stated = list(g.objects(node, ns.targetType))
+    if not stated:
+        return None
+    where = f"field {_q(key)}, key `targetType`"
+    if len(stated) > 1:
+        raise ValueError(
+            f"{where}: {len(stated)} values, which have no order; "
+            "required: one name, or one list of names"
+        )
+    (o,) = stated
+    if o != RDF.nil and g.value(o, RDF.first) is None:
+        return str(o)  # one name, read as it always was
+    names: list[str] = []
+    for m in Collection(g, o):
+        if not isinstance(m, Literal) or m.datatype not in (None, XSD.string) or m.language:
+            raise ValueError(f"{where}: the member {_q(m)} is not a type name; required: strings")
+        if str(m) in names:
+            raise ValueError(
+                f"{where}: the type {_q(m)} is named more than once; required: each type once"
+            )
+        names.append(str(m))
+    if not names:
+        raise ValueError(f"{where}: the list names no type; required: at least one type")
+    return tuple(names)
+
+
 def _field(g: Graph, ns: Namespace, node) -> FieldDecl:
     vs = g.value(node, ns.valueSet)
     required_from = g.value(node, ns.requiredFrom)
+    key = _text(g, node, ns.key)
     return FieldDecl(
-        key=_text(g, node, ns.key),
+        key=key,
         definition=_text(g, node, SKOS.definition),
         value_set=None if vs is None else _value_set(g, vs),
-        target_type=_text(g, node, ns.targetType),
+        target_type=_target(g, ns, node, key),
         required_from=None if required_from is None else _text(g, required_from, SKOS.notation),
     )
 

@@ -406,10 +406,11 @@ def _reference_resolves(rule, domain, records):
         if r.type in rule.types:
             for f in rule.fields:
                 decl = domain.record_type(r.type).field(f)
-                target = decl.target_type if decl else None
-                for v in _values(r.values.get(f)) if target else ():
-                    if by_id.get(v) != target:
-                        yield r.id, f"`{v}` does not reach a `{target}` record", f
+                targets = decl.target_types if decl and decl.target_type else ()
+                reach = " or ".join(f"`{t}`" for t in targets)
+                for v in _values(r.values.get(f)) if targets else ():
+                    if by_id.get(v) not in targets:
+                        yield r.id, f"`{v}` does not reach a {reach} record", f
 
 
 def _identity_unique(rule, domain, records):

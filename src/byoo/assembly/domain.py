@@ -11,12 +11,16 @@ is only required to be present here; whether the process declares it is check 3 
 `declaration_from` reads a loaded `Domain` (the loader of `byoo.domain`) into a declaration. The loader
 keeps no identity statement, role name or cardinality, so the adapter states them: a type is identified
 by its key, a reference's role is its field key, and a reference is exactly one when its field is
-required and any otherwise.
+required and any otherwise. A reference's target is handed on as the loader holds it.
+
+A reference's `target` is one type name, or a sequence of type names in the order declared (DC-4: "one or more
+declared types"). RR-33 judges each member as it judges one name, and refuses a sequence that names no type, a
+member that is not a string and a type named twice.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from byoo.assembly.reason import Rejection
@@ -45,9 +49,18 @@ class FieldDecl:
     key: str
     kind: str | None = TEXT
     value_set: str | None = None  # the name of a declared value set
-    target: str | None = None
+    target: str | Sequence[str] | None = None  # one type name, or the names in the order declared
     role: str | None = None
     cardinality: str | None = None
+
+    @property
+    def targets(self) -> tuple:
+        """The members of the target, in order: one for a single name, none for no target."""
+        if self.target is None:
+            return ()
+        if isinstance(self.target, str):
+            return (self.target,)
+        return tuple(self.target)
 
 
 @dataclass(frozen=True)
@@ -188,13 +201,41 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         refs = [f for f in t.fields if f.kind == REFERENCE]
         for f in refs:
             where = f"type {t.key}, reference {f.key}"
-            if f.target not in declared:
-                reject(
-                    "RR-33",
-                    f"reference {_q(f.key)} naming type {_q(f.target)}",
-                    where,
-                    "declared types only",
-                )
+            if f.target is None or isinstance(f.target, str):
+                members: tuple = (f.target,)  # one name, judged as it always was
+            else:
+                members = f.targets
+                if not members:
+                    reject(
+                        "RR-33",
+                        f"reference {_q(f.key)} naming no type",
+                        where,
+                        "declared types only, at least one",
+                    )
+            named: list = []
+            for m in members:
+                if m is not None and not isinstance(m, str):
+                    reject(
+                        "RR-33",
+                        f"reference {_q(f.key)} naming {_q(m)}, which is not a type name",
+                        where,
+                        "declared types only, named by their keys",
+                    )
+                elif m in named:
+                    reject(
+                        "RR-33",
+                        f"reference {_q(f.key)} naming type {_q(m)} more than once",
+                        where,
+                        "declared types only, each named once",
+                    )
+                elif m not in declared:
+                    reject(
+                        "RR-33",
+                        f"reference {_q(f.key)} naming type {_q(m)}",
+                        where,
+                        "declared types only",
+                    )
+                named.append(m)
             if f.cardinality not in CARDINALITIES:
                 reject(
                     "RR-35",
