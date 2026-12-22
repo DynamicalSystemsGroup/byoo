@@ -666,7 +666,7 @@ def judge_seed(i: int) -> dict:
         "went": check_change(REGISTRY, before, after, f_before, f_after)["differs"],
         "back": check_change(REGISTRY, after, before, f_after, f_before)["differs"],
     }
-    if kind == "neighbour":
+    if kind == "neighbour" and reach:  # a rule declared record or global has no hop to lower
         short = lowered(rule)
         out["short_went"] = check_change(short, before, after, f_before, f_after)["differs"]
     return out
@@ -710,6 +710,9 @@ def test_r12_2_a_neighbour_seed_with_the_reach_lowered_by_one_hop_differs_naming
     i, seed_results
 ):
     rule = SEEDS[i][0]
+    assert "short_went" in seed_results[i], (
+        f"{rule} has a neighbour seed but declares no hop to lower"
+    )
     differs = seed_results[i]["short_went"]
     assert list(differs) == [rule], (
         f"{rule}: a reach one hop short passes its neighbour seed: over-declared"
