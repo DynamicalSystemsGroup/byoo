@@ -1,0 +1,144 @@
+# SPDX-License-Identifier: CC0-1.0
+#
+# ANT's entry: ant-rdf's Tier-1 shapes, conformed. Copied from ant-rdf's
+# ontology/shapes/ant-shapes-core.ttl at commit d71b34ea76413a44764623ee583852debfe4e067 (CC0-1.0).
+# Changes, and only these: each carried shape states the rule it is (`conform:rule`, read by byoo's
+# conform route); ant:ConstraintWaiverShape is removed (not carried: docs/ant/alignment.md says why).
+# ant-rdf's own header follows.
+#
+# SPDX-License-Identifier: CC0-1.0
+#
+# ant-rdf — SHACL shapes (Tier 1: load-bearing)
+# Severity: sh:Violation
+#
+# These shapes enforce STRUCTURAL INTEGRITY only. If violated, downstream
+# tooling (compilers, wiki generators, cross-reference resolvers) cannot
+# operate. Tier-1 violations are NEVER waivable — `ant verify` rejects any
+# ant:ConstraintWaiver targeting a Tier-1 shape.
+#
+# Per R9b (ADR-0000): keep deliberately minimal. Analytical openness requires
+# SHACL silence on places where ANT's commitments resist pre-decision.
+
+@prefix ant:     <https://w3id.org/ant#> .
+@prefix conform: <https://w3id.org/byoo/conform#> .
+@prefix sh:      <http://www.w3.org/ns/shacl#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+# =============================================================================
+# Network — must have label and description
+# =============================================================================
+
+ant:NetworkShape
+    a sh:NodeShape ;
+    conform:rule "ANT-NETWORK" ;
+    sh:targetClass ant:Network ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ant:Network requires rdfs:label (anonymous networks are uncitable)." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:description ;
+        sh:minCount 1 ;
+        sh:message "ant:Network requires dcterms:description (briefs cannot render without it)." ;
+    ] .
+
+# =============================================================================
+# Actant — exactly one frame-neutral identity (cross-frame drift guard; ADR-0003)
+# =============================================================================
+#
+# A shared actant may be declared in more than one place (once per perspective,
+# or once in the case's shared home). Its identity triples (rdfs:label,
+# dcterms:description) MUST be frame-neutral and byte-identical everywhere it
+# is declared — R3 applied to storage: the actant is frame-invariant; the
+# observer-relative reading lives in ant:Characterization. rdflib dedupes
+# byte-identical triples in the union, so sh:maxCount 1 passes when identity
+# agrees and FAILS the moment any declaration drifts, turning a silent
+# description-bleed into a hard error.
+
+ant:ActantShape
+    a sh:NodeShape ;
+    conform:rule "ANT-ACTANT-IDENTITY" ;
+    sh:targetClass ant:Actant ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ant:Actant must have exactly one rdfs:label; >1 means a shared actant's label drifted across frames (must be byte-identical — ADR-0003)." ;
+    ] ;
+    sh:property [
+        sh:path dcterms:description ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "ant:Actant must have exactly one dcterms:description; >1 means a shared actant's description drifted across frames (must be byte-identical — ADR-0003)." ;
+    ] .
+
+# =============================================================================
+# Perspective — must have label and a holder
+# =============================================================================
+
+ant:PerspectiveShape
+    a sh:NodeShape ;
+    conform:rule "ANT-PERSPECTIVE" ;
+    sh:targetClass ant:Perspective ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "ant:Perspective requires rdfs:label (the IRI also becomes the v2 named-graph URI)." ;
+    ] ;
+    sh:property [
+        sh:path ant:perspectiveHeldBy ;
+        sh:minCount 1 ;
+        sh:message "ant:Perspective requires a holder (perspective = relation between holder and seen-thing)." ;
+    ] .
+
+# =============================================================================
+# Translation — must have at least one moment
+# =============================================================================
+
+ant:TranslationShape
+    a sh:NodeShape ;
+    conform:rule "ANT-TRANSLATION" ;
+    sh:targetClass ant:Translation ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path ant:hasMoment ;
+        sh:minCount 1 ;
+        sh:message "ant:Translation must have at least one ant:hasMoment (a translation with zero moments is degenerate; nothing for translationtrace to render). Tier-2 will warn if fewer than 4 moments are present." ;
+    ] .
+
+# =============================================================================
+# Characterization — must have a target and a role
+# =============================================================================
+
+ant:CharacterizationShape
+    a sh:NodeShape ;
+    conform:rule "ANT-CHARACTERIZATION" ;
+    sh:targetClass ant:Characterization ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path ant:characterizes ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "ant:Characterization requires exactly one ant:characterizes target." ;
+    ] ;
+    sh:property [
+        sh:path ant:assignsRole ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:message "ant:Characterization requires exactly one ant:assignsRole." ;
+    ] ;
+    sh:property [
+        sh:path ant:withinNetwork ;
+        sh:minCount 1 ;
+        sh:message "ant:Characterization requires ant:withinNetwork (a role assignment with no network is contextless)." ;
+    ] .

@@ -1,0 +1,102 @@
+term	kind	status	entry	how_or_why
+<https://w3id.org/ant>	ontology	mapped	meta:name meta:version	The entry's own ontology header (https://w3id.org/byoo/ant-entry) names the domain and its version (DC-14) and cites ant-rdf's ontology, its version 0.1.0-draft and the commit it was taken from.
+ant:Actant	class	carried	type:actant	The same IRI and sense, as a record type (DC-1).
+ant:Network	class	carried	type:network	The same IRI and sense, as a record type (DC-1).
+ant:Translation	class	carried	type:translation	The same IRI and sense, as a record type (DC-1).
+ant:Problematization	class	mapped	type:problematization	A record type of its own, with no inheritance from ant:Translation: the fields ant:Translation is the rdfs:domain of are optional on it, and a shape on ant:Translation does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:Interessement	class	mapped	type:interessement	A record type of its own, with no inheritance from ant:Translation: the fields ant:Translation is the rdfs:domain of are optional on it, and a shape on ant:Translation does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:Enrolment	class	mapped	type:enrolment	A record type of its own, with no inheritance from ant:Translation: the fields ant:Translation is the rdfs:domain of are optional on it, and a shape on ant:Translation does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:Mobilization	class	mapped	type:mobilization	A record type of its own, with no inheritance from ant:Translation: the fields ant:Translation is the rdfs:domain of are optional on it, and a shape on ant:Translation does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:Inscription	class	carried	type:inscription	The same IRI and sense, as a record type (DC-1).
+ant:ImmutableMobile	class	mapped	type:immutable-mobile	A record type of its own, with no inheritance from ant:Inscription: the fields ant:Inscription is the rdfs:domain of are optional on it, and a shape on ant:Inscription does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:FluidObject	class	mapped	type:fluid-object	A record type of its own, with no inheritance from ant:Inscription: the fields ant:Inscription is the rdfs:domain of are optional on it, and a shape on ant:Inscription does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:ProgramOfAction	class	carried	type:program-of-action	The same IRI and sense, as a record type (DC-1).
+ant:AntiProgram	class	mapped	type:anti-program	A record type of its own, with no inheritance from ant:ProgramOfAction: the fields ant:ProgramOfAction is the rdfs:domain of are optional on it, and a shape on ant:ProgramOfAction does not reach it (ant-rdf validates direct types only, so its findings are unchanged).
+ant:Characterization	class	carried	type:characterization	The same IRI and sense, as a record type (DC-1).
+ant:Perspective	class	carried	type:perspective	The same IRI and sense, as a record type (DC-1).
+ant:Practice	class	carried	type:practice	The same IRI and sense, as a record type (DC-1).
+ant:BlackBox	class	carried	type:black-box	The same IRI and sense, as a record type (DC-1).
+ant:ModeOfOrdering	class	carried	type:mode-of-ordering	The same IRI and sense, as a record type (DC-1).
+ant:Mediator	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:Intermediary	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:Spokesperson	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:ObligatoryPassagePoint	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:ProvAgent	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:ProvInfluencer	class	mapped	value:assignsRole	A role is not a record: the class IRI is a member of the value set of assignsRole on a characterization (DC-3). ant-rdf also leaves it out of its cross-reference check.
+ant:Durability	class	mapped	value:hasDurability	The value set of hasDurability on the translation types: its members are the three subclasses.
+ant:MaterialDurability	class	mapped	value:hasDurability	A member of the value set of hasDurability (DC-3), not a record type.
+ant:StrategicDurability	class	mapped	value:hasDurability	A member of the value set of hasDurability (DC-3), not a record type.
+ant:DiscursiveStability	class	mapped	value:hasDurability	A member of the value set of hasDurability (DC-3), not a record type.
+ant:TranslationStatus	class	mapped	value:hasStatus	The value set of hasStatus on the translation types: its members are its three individuals, a claim the domain holds about a translation (G-9), which gates nothing.
+ant:Stabilized	individual	mapped	value:hasStatus	A member of the value set of hasStatus (DC-3).
+ant:Precarious	individual	mapped	value:hasStatus	A member of the value set of hasStatus (DC-3).
+ant:Unravelled	individual	mapped	value:hasStatus	A member of the value set of hasStatus (DC-3).
+ant:Scope	class	not carried	-	An act artefact that is a stub in ant-rdf's tooling and that no case uses; byoo uses scope for its own scope dimensions (DC-7).
+ant:Analysis	class	not carried	-	An act artefact that is a stub in ant-rdf's tooling and that no case uses; byoo uses scope for its own scope dimensions (DC-7).
+ant:AnalysisReport	class	not carried	-	An act artefact that is a stub in ant-rdf's tooling and that no case uses; byoo uses scope for its own scope dimensions (DC-7).
+ant:ConstraintWaiver	class	not carried	-	A waiver is a process record (PC-29) and has no place in a domain ontology (DC-13); ANT's waivers are the base's waiver records.
+ant:waivesShape	object-property	not carried	-	A property of ant:ConstraintWaiver, which is not carried: the waiver's shape, target, author, justification and expiry are the base's waiver record (PC-29).
+ant:waivesForTarget	object-property	not carried	-	A property of ant:ConstraintWaiver, which is not carried: the waiver's shape, target, author, justification and expiry are the base's waiver record (PC-29).
+ant:waivedBy	object-property	not carried	-	A property of ant:ConstraintWaiver, which is not carried: the waiver's shape, target, author, justification and expiry are the base's waiver record (PC-29).
+ant:waiverJustification	datatype-property	not carried	-	A property of ant:ConstraintWaiver, which is not carried: the waiver's shape, target, author, justification and expiry are the base's waiver record (PC-29).
+ant:waiverExpires	datatype-property	not carried	-	A property of ant:ConstraintWaiver, which is not carried: the waiver's shape, target, author, justification and expiry are the base's waiver record (PC-29).
+ant:assignsRole	object-property	mapped	value:assignsRole field:assignsRole	A value-set field (DC-3) whose members are the six role class IRIs, not a reference to a record.
+ant:authoredUnder	object-property	carried	field:authoredUnder	The same IRI and sense, as a field keyed by its local name (a reference, DC-4).
+ant:characterizes	object-property	carried	field:characterizes	The same IRI and sense, as a field keyed by its local name (a reference, DC-4). A reference names one target type; ant-rdf's values reach more than one, which is unchanged because only existence is checked.
+ant:correspondsTo	object-property	carried	field:correspondsTo edge:corresponds-to	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6). Symmetric in ant-rdf: the edge type has no slot for symmetry, so both directions are listed where it matters (as ant-rdf's own shapes do).
+ant:drawsOn	object-property	carried	field:drawsOn edge:draws-on	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:enrols	object-property	carried	field:enrols edge:enrols	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:hasDurability	object-property	mapped	field:hasDurability value:hasDurability	A value-set field (DC-3) whose members are the three durability classes.
+ant:hasMoment	object-property	carried	field:hasMoment edge:has-moment	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6). A reference names one target type; ant-rdf's values reach more than one, which is unchanged because only existence is checked.
+ant:hasProgram	object-property	carried	field:hasProgram edge:has-program	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:hasStatus	object-property	mapped	field:hasStatus value:hasStatus	A value-set field (DC-3) whose members are the three status individuals.
+ant:inscribes	object-property	carried	field:inscribes edge:inscribes	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:internalizes	object-property	carried	field:internalizes edge:internalizes	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:isPunctualizationOf	object-property	carried	field:isPunctualizationOf edge:is-punctualization-of	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:manifestsAs	object-property	carried	field:manifestsAs edge:manifests-as	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:opposes	object-property	carried	field:opposes edge:opposes	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:participatesIn	object-property	carried	field:participatesIn edge:participates-in	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:passesThrough	object-property	carried	field:passesThrough edge:passes-through	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:perPractice	object-property	carried	field:perPractice	The same IRI and sense, as a field keyed by its local name (a reference, DC-4).
+ant:perspectiveGroundedIn	object-property	carried	field:perspectiveGroundedIn	The same IRI and sense, as a field keyed by its local name (a reference, DC-4).
+ant:perspectiveHeldBy	object-property	mapped	field:perspectiveHeldBy	A text field holding the agent's IRI: agents are not records here, and ant-rdf does not resolve them either.
+ant:readsSameProgramAs	object-property	carried	field:readsSameProgramAs edge:reads-same-program-as	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6). Symmetric in ant-rdf: the edge type has no slot for symmetry, so both directions are listed where it matters (as ant-rdf's own shapes do).
+ant:speaksFor	object-property	carried	field:speaksFor edge:speaks-for	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:tracesToPassage	object-property	carried	field:tracesToPassage edge:traces-to-passage	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:translates	object-property	carried	field:translates edge:translates	The same IRI and sense, as a field keyed by its local name and an edge type held as that reference field (DC-6).
+ant:withinNetwork	object-property	carried	field:withinNetwork	The same IRI and sense, as a field keyed by its local name (a reference, DC-4).
+ant:invarianceCriterion	datatype-property	carried	field:invarianceCriterion	The same IRI and sense, as a field keyed by its local name.
+ant:perspectiveTracksInvariance	datatype-property	carried	field:perspectiveTracksInvariance	The same IRI and sense, as a field keyed by its local name.
+rdfs:label	annotation	carried	field:label	Used by the cases on every kind of record: a text field of every record type, keyed by its local name.
+dcterms:description	annotation	carried	field:description	Used by the cases on every kind of record: a text field of every record type, keyed by its local name.
+dcterms:source	annotation	carried	field:source	Used by the cases on every kind of record: a text field of every record type, keyed by its local name.
+ant:ActantLabelShape	shape	carried	rule:ANT-ACTANT-LABEL	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:ActantShape	shape	carried	rule:ANT-ACTANT-IDENTITY	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:CharacterizationInvarianceShape	shape	carried	rule:ANT-CHAR-INVARIANCE	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:CharacterizationPracticeShape	shape	carried	rule:ANT-CHAR-PRACTICE	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:CharacterizationShape	shape	carried	rule:ANT-CHARACTERIZATION	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:InscriptionSourceShape	shape	carried	rule:ANT-INSCRIPTION-SOURCE	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:NetworkShape	shape	carried	rule:ANT-NETWORK	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:PerspectiveShape	shape	carried	rule:ANT-PERSPECTIVE	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:ProgramCarriedShape	shape	carried	rule:ANT-PROGRAM-CARRIED	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:TranslationAnchoredShape	shape	carried	rule:ANT-TRANSLATION-ANCHORED	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:TranslationCompletenessShape	shape	carried	rule:ANT-TRANSLATION-COMPLETENESS	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:TranslationFrameShape	shape	carried	rule:ANT-TRANSLATION-FRAME	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:TranslationShape	shape	carried	rule:ANT-TRANSLATION	Copied unchanged into the entry's shapes with only its conform:rule added; run by byoo's conform route.
+ant:ConstraintWaiverShape	shape	not carried	-	It judges ant:ConstraintWaiver, which is not carried (a waiver is a process record). Allowed difference AD-1.
+ant:BareMediatorPatternShape	shape	not carried	-	It judges a resource typed both as an actant and as a role class; a record has one type, so it cannot fire in the conformed form. Allowed difference AD-1.
+ant:BareIntermediaryPatternShape	shape	not carried	-	It judges a resource typed both as an actant and as a role class; a record has one type, so it cannot fire in the conformed form. Allowed difference AD-1.
+ant:OntologyClassSourceShape	shape	not carried	-	Tier-3 lint: it judges the ontology's own documentation, not records, and runs only with ant verify --lint. A check of a domain ontology's documentation would be a new assembly reason (raised in docs/ant/needs.md).
+ant:OntologyObjectPropertySourceShape	shape	not carried	-	Tier-3 lint: it judges the ontology's own documentation, not records, and runs only with ant verify --lint. A check of a domain ontology's documentation would be a new assembly reason (raised in docs/ant/needs.md).
+ant:OntologyDatatypePropertySourceShape	shape	not carried	-	Tier-3 lint: it judges the ontology's own documentation, not records, and runs only with ant verify --lint. A check of a domain ontology's documentation would be a new assembly reason (raised in docs/ant/needs.md).
+ontology/ant-prov-align.ttl	module	not carried	-	The optional PROV-O alignment module: imported separately in ant-rdf, and used by no case.
+src/ant_rdf/verify.py#_check_crossrefs	check	mapped	rule:ANT-XREF-ACTANT rule:ANT-XREF-TRANSLATION rule:ANT-XREF-CHARACTERIZATION rule:ANT-XREF-BLACKBOX rule:ANT-XREF-PROGRAM	ant-rdf's cross-reference check in code, declared as five completeness rules of reference resolution (DC-11) run by the base's checker; their fields are its property list less the two waiver properties.
+sh:Violation	severity	mapped	tier:tier-1	Tier 1, hard: blocks and cannot be waived.
+sh:Warning	severity	mapped	tier:tier-2	Tier 2, soft: can be waived with a justification.
+sh:Info	severity	mapped	tier:tier-3	Tier 3, advisory. No carried rule has it (the lint is not carried).
+AD-1	difference	not carried	difference:AD-1	A finding of a shape the entry does not carry (the waiver shape, the two bare role shapes): ant-rdf reports it, the entry does not.
+AD-2	difference	mapped	difference:AD-2	A reference to an IRI outside ant-rdf's namespace that no triple describes: the entry reports it (every reference must reach a record), ant-rdf does not flag references into other namespaces.
+AD-3	difference	mapped	difference:AD-3	A reference whose value is not an IRI (a literal or a blank node): the entry reports it, ant-rdf skips it.
+AD-4	difference	mapped	difference:AD-4	A reference on a subject that is no record (untyped, of a type not carried, or of two carried types), or that its record's type does not declare: ant-rdf reports it, the entry reads no such record or field.
+AD-5	difference	not carried	difference:AD-5	A dangling value of a waiver property (waivesForTarget, waivedBy): ant-rdf reports it; the waiver is not a domain record here.
+AD-6	difference	mapped	difference:AD-6	A reference to a subject that is no record (it has triples but no carried type, or two): ant-rdf counts it as resolved, the entry reports it.

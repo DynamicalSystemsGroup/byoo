@@ -47,6 +47,9 @@ SHAPE_FILES = tuple(
 ALIGNMENT = ROOT / "docs" / "ant" / "alignment.tsv"
 WAIVER_PROPERTIES = {ANT.waivesForTarget, ANT.waivedBy}
 
+# pySHACL reads ant-rdf's shapes from an rdflib Dataset, as ant-rdf does; rdflib warns on each access.
+pytestmark = pytest.mark.filterwarnings("ignore:Dataset.*deprecated:DeprecationWarning")
+
 
 def _alignment() -> list[dict[str, str]]:
     with ALIGNMENT.open(newline="", encoding="utf-8") as handle:

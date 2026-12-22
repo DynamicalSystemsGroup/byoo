@@ -184,7 +184,7 @@ def _resolve(token: str, term: str, r: dict) -> str | None:
         }
         if not members:
             return f"no value set on field {name}"
-        if str(iri(term)) not in members:
+        if r["kind"] in ("class", "individual") and str(iri(term)) not in members:
             # a class may name the whole set: its members are its instances or its subclasses
             core = Graph().parse(CORE)
             below = {str(s) for s in core.subjects(RDF.type, iri(term))}
