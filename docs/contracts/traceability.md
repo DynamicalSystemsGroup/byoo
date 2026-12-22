@@ -115,7 +115,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | DC-11 | domain | both | G-5, K-056, K-090, K-064, C-045 |  |
 | DC-12 | domain | SCAT | O-013, O-014, O-015, C-053, O-007, O-009, T-169, K-049, K-109 |  |
 | DC-13 | domain | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
-| DC-14 | domain | ANT | G-7, T-003 |  |
+| DC-14 | domain | ANT | G-7, T-003 | since WP6, ANT's domain entry declares a name and a version beside its declaration (docs/ant/needs.md, N-6; tests/ant/test_domain_entry.py) |
 | DC-15 | domain | both | K-006, K-021 |  |
 | DC-16 | domain | both | K-021, G-13 |  |
 | CC-1 | coupling | both | X-38, X-37, X-39, T-033 |  |

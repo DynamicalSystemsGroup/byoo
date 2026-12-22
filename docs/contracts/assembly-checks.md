@@ -304,7 +304,7 @@ Every `PC-`, `DC-` and `CC-` element is either tested by a requirement above, or
 | DC-11 | domain | AX-12, AX-13 | | |
 | DC-12 | domain | AX-8 | | |
 | DC-13 | domain | AX-14 | | |
-| DC-14 | domain | deferred | optional name and version; a pairing that declares none is accepted and the base binds nothing on how a version is compared | WP6 |
+| DC-14 | domain | deferred | optional name and version; a pairing that declares none is accepted and the base binds nothing on how a version is compared. ANT's domain entry declares a name and a version, read from its ontology header and held beside the declaration, which has no field for them (docs/ant/needs.md, N-6; tests/ant/test_domain_entry.py) | none further: settled for ANT's entry by WP6 |
 | DC-15 | domain | AX-12 | | |
 | DC-16 | domain | AX-12 | | |
 | PC-1 | process | deferred | X_P is a factor of its own is a property of the mechanism, shown by running a pairing with no coupling, not by a declaration to reject | WP5 (test of CC-1) |
