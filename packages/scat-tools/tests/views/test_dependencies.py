@@ -19,6 +19,7 @@ BOUNDS = {
     "PyYAML": ">=6.0.1,<7",
     "rdflib": ">=7.6,<8",
 }
+DRAW = {"matplotlib": ">=3.8,<4"}
 
 
 def _bounded(requirements):
@@ -41,9 +42,9 @@ def test_core_dependencies_are_exactly_byoo_pydantic_pyyaml_rdflib():
     got = _bounded(project["dependencies"])
     assert set(got) == CORE
     assert got == {n: SpecifierSet(s) for n, s in BOUNDS.items()}
-    assert [re.split(r"[<>=!~ ]", d)[0] for d in project["optional-dependencies"]["draw"]] == [
-        "matplotlib"
-    ]
+    draw = project["optional-dependencies"]["draw"]
+    assert [re.split(r"[<>=!~ ]", d)[0] for d in draw] == ["matplotlib"]
+    assert _bounded(draw) == {n: SpecifierSet(s) for n, s in DRAW.items()}
 
 
 def test_the_built_wheel_requires_only_the_four_and_offers_the_draw_extra(tmp_path):
@@ -67,4 +68,7 @@ def test_the_built_wheel_requires_only_the_four_and_offers_the_draw_extra(tmp_pa
         n.lower(): SpecifierSet(s) for n, s in BOUNDS.items()
     }
     assert "Provides-Extra: draw" in header.splitlines()
-    assert any("matplotlib" in r and re.search(r"extra == ['\"]draw['\"]", r) for r in requires)
+    (drawn,) = [r for r in requires if re.search(r"extra == ['\"]draw['\"]", r)]
+    drawn = Requirement(drawn)
+    assert drawn.name == "matplotlib" and drawn.specifier == SpecifierSet(DRAW["matplotlib"])
+    _bounded(str(Requirement(r)).split(";")[0] for r in requires)  # every extra's too
