@@ -3153,6 +3153,7 @@ def test_a_text_the_records_cannot_hold_and_not_blank_stays_declaration_unmet_at
     if field == "role":
         # round 13: the check that refused it before (a role that is no person attests) keeps its kind
         assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "action `signed`")
+        assert found.startswith("attachment `stamp` supplied by role "), found
     else:
         assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
         assert found.startswith(f"the {shown}: a text the records cannot hold"), found
