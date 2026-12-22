@@ -17,6 +17,7 @@ from byoo_surface.layer.refusals import (
     RAISED,
     Refused,
     SurfaceError,
+    data,
     encode,
     refusal_fields,
     rejection_fields,
@@ -58,10 +59,18 @@ def assert_whole(s, instance, got, who, action, attachments, params, kind):
     assert got.refusal.kind == kind_of(direct)
     encoded = encode(got)
     assert encoded["outcome"] == "refused"
-    for field, value in refusal_fields(direct).items():
-        assert encoded[field] == value
-    assert encoded["kind"] == direct.kind.value
+    assert_fields(encoded, direct)
     return got.refusal
+
+
+def assert_fields(encoded, refusal):
+    """The encoded refusal against the base's object, field by field, named here."""
+    assert encoded["kind"] == refusal.kind.value
+    assert encoded["found"] == refusal.found
+    assert encoded["where"] == refusal.where
+    assert encoded["required"] == refusal.required
+    assert encoded["cause"] == refusal.cause
+    assert encoded["detail"] == data(refusal.detail)
 
 
 def kind_of(r: Refusal):
@@ -192,6 +201,7 @@ def test_R9_not_waivable_the_desk_s_own_object_passes_the_encoder_whole():
     )
     assert isinstance(refusal, Refusal) and refusal.kind is RefusalKind.NOT_WAIVABLE
     assert encode(refusal) == {"outcome": "refused", **refusal_fields(refusal)}
+    assert_fields(encode(refusal), refusal)
     assert encode(Refused(refusal))["kind"] == "not-waivable"
 
 
@@ -203,7 +213,7 @@ def test_R9_actor_missing_the_base_s_own_object_passes_the_encoder_whole():
     )
     assert direct.kind is RefusalKind.ACTOR_MISSING
     assert encode(Refused(direct))["kind"] == "actor-missing"
-    assert {k: encode(direct)[k] for k in refusal_fields(direct)} == refusal_fields(direct)
+    assert_fields(encode(direct), direct)
 
 
 def test_R9_a_sample_of_assembly_reasons_is_encoded_field_for_field():
@@ -224,6 +234,13 @@ def test_R9_a_sample_of_assembly_reasons_is_encoded_field_for_field():
             r
         )
     assert encode(outcome)["reasons"] == [rejection_fields(r) for r in outcome.reasons]
+    for r, e in zip(outcome.reasons, encode(outcome)["reasons"], strict=True):
+        assert (e["id"], e["found"], e["where"], e["required"]) == (
+            r.id,
+            r.found,
+            r.where,
+            r.required,
+        )
     assert encode(outcome)["note"] == outcome.note
 
 
