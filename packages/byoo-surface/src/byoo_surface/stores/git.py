@@ -69,9 +69,23 @@ from typing import Any
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
 from byoo_surface import forms
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_IN_STATE_SPACE, SNAPSHOT_EXISTS, stop
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    BUSY,
+    NOT_IN_STATE_SPACE,
+    SNAPSHOT_EXISTS,
+    stop,
+)
 from byoo_surface.layer.session import ENTRY
-from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
+from byoo_surface.layer.store import (
+    LOCK_WAIT,
+    LOCK_WAIT_MAX,
+    Act,
+    Form,
+    Intent,
+    VersionMoved,
+    lock_wait_problem,
+)
 
 FORM_CLASH = "surface:form-clash"
 """The store's refusal of a surface that names a pairing in a form other than the one the store holds."""
@@ -502,10 +516,14 @@ class GitStore:
         service: str = SERVICE,
         file_bytes: int | None = None,
         expanded_values: int | None = None,
+        lock_wait: float | None = None,
     ):
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
+        self.clock: Callable[[], float] = time.monotonic
+        """The clock a reader's wait on a ref lock is measured by (a test seam)."""
         self.limits = forms.Limits()
-        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values)
+        self.lock_wait: float = LOCK_WAIT
+        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
         self.forms: dict[str, Form] = {}
@@ -520,12 +538,24 @@ class GitStore:
     # ---- the read limits
 
     def set_limits(
-        self, *, file_bytes: int | None = None, expanded_values: int | None = None
+        self,
+        *,
+        file_bytes: int | None = None,
+        expanded_values: int | None = None,
+        lock_wait: float | None = None,
     ) -> None:
-        """Set the read limits the store's codecs run with: `file_bytes`, the largest state file, and
-        `expanded_values`, the most values one page's record holds once its YAML aliases are expanded (None
-        keeps a limit as it is). A value that is not a whole number in range is refused naming the setting,
-        and nothing is set."""
+        """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
+        one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
+        `lock_wait`, how many seconds a reader waits on a ref lock (None keeps a limit as it is). A value out
+        of range is refused naming the setting, and nothing is set."""
+        problem = None if lock_wait is None else lock_wait_problem(lock_wait)
+        if problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                problem,
+                "store setting `lock_wait`",
+                f"a number of seconds from 0 to {LOCK_WAIT_MAX}",
+            )
         given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
         for setting, value in given.items():
             problem = None if value is None else forms.limit_problem(setting, value)
@@ -539,6 +569,8 @@ class GitStore:
         self.limits = dataclasses.replace(
             self.limits, **{k: v for k, v in given.items() if v is not None}
         )
+        if lock_wait is not None:
+            self.lock_wait = lock_wait
 
     def read_form(self, form: Form, files: Mapping[str, bytes]) -> dict[str, Any]:
         """The records `files` hold in `form`, read under the store's limits where the form takes them."""
@@ -663,16 +695,24 @@ class GitStore:
         during another writer's landing can see one ref of a pair moved and its partner not yet. A read
         out of line is taken as the refs stand only when no lock is held on a ref read and a read again
         gives the same refs: a transaction under way at the first read either still holds a lock or, done,
-        has moved a ref since. Otherwise the refs are read again, with no limit on the reads: the writer's
-        last move ends the tear. Only a consistent pair is ever compared with the surface's last write. A
-        git failure in a read again is raised as itself, never read as an empty instance.
+        has moved a ref since. So a change made outside is never reported while a lock is held. Refs that
+        changed under the read, with no lock held, are read again with no limit on the reads: the writer's
+        last move ends the tear. A lock still held `lock_wait` seconds after it was first met (on `clock`;
+        at once for 0) is refused (`BUSY`) on one line naming the lock file, which the store never removes.
+        A git failure in a read again is raised as itself, never read as an empty instance.
 
         `on_unsettled`, when set, is called with the refs each time they are read again (a test seam)."""
         refs = self._refs(repo)
+        first_held: float | None = None
         while not _in_line(refs):
-            held = _ref_locks(Path(repo.path))
+            held = _ref_lock(Path(repo.path))
+            if held is not None:
+                now = self.clock()
+                first_held = now if first_held is None else first_held
+                if now - first_held >= self.lock_wait:
+                    raise _locked(held, self.lock_wait)
             again = self._refs(repo)
-            if not held and again == refs:
+            if held is None and again == refs:
                 return refs
             if self.on_unsettled is not None:
                 self.on_unsettled(refs)
@@ -1056,15 +1096,29 @@ def _same_form(one: Form, other: Form) -> bool:
     )
 
 
-def _ref_locks(git_dir: Path) -> bool:
-    """Whether a ref transaction holds a lock on a ref the store reads (or on the packed refs)."""
-    if (git_dir / "packed-refs.lock").exists():
-        return True
-    if any((git_dir / (ref + ".lock")).exists() for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)):
-        return True
-    return any(
-        next((git_dir / folder.rstrip("/")).rglob("*.lock"), None) is not None
-        for folder in (SNAPSHOT_REF, TAKEN_REF)
+def _ref_lock(git_dir: Path) -> Path | None:
+    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None."""
+    ends = [git_dir / "packed-refs.lock"]
+    ends += [git_dir / (ref + ".lock") for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)]
+    for lock in ends:
+        if lock.exists():
+            return lock
+    for folder in (SNAPSHOT_REF, TAKEN_REF):
+        lock = next((git_dir / folder.rstrip("/")).rglob("*.lock"), None)
+        if lock is not None:
+            return lock
+    return None
+
+
+def _locked(lock: Path, waited: float) -> Exception:
+    return stop(
+        BUSY,
+        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: a landing is in "
+        "progress or a git process stopped mid-move; if no git process runs, remove "
+        f"{forms.shown(str(lock))}",
+        "the refs of the instance's repository",
+        "no ref lock held longer than the store setting `lock_wait`",
+        detail={"lock": str(lock)},
     )
 
 

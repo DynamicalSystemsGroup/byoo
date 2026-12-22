@@ -38,33 +38,63 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, stop
 LIMIT_VARIABLES = {
     "file_bytes": "BYOO_SURFACE_FILE_BYTES",
     "expanded_values": "BYOO_SURFACE_EXPANDED_VALUES",
+    "lock_wait": "BYOO_SURFACE_LOCK_WAIT",
 }
 """The environment variables that give a store its read limits, by setting (the command line and the MCP entry
 point read them)."""
+LOCK_WAIT = 10
+"""How many seconds a reader waits on a ref lock another git process holds, by default (`lock_wait`)."""
+LOCK_WAIT_MAX = 3600
+"""The longest wait the setting `lock_wait` takes."""
 
 
-def limits_from(environ: Mapping[str, str]) -> dict[str, int]:
+def lock_wait_problem(value: Any) -> str | None:
+    """Why `value` cannot be the setting `lock_wait`, or None: a number of seconds from 0 (do not wait) to
+    `LOCK_WAIT_MAX`."""
+    ok = type(value) in (int, float) and 0 <= value <= LOCK_WAIT_MAX  # NaN fails the comparison
+    if ok:
+        return None
+    shown_value = forms.shown(value) if isinstance(value, str) else forms.bounded(repr(value))
+    return f"the store setting `lock_wait` is {shown_value}, not a number of seconds from 0 to {LOCK_WAIT_MAX}"
+
+
+def _parsed(setting: str, text: str) -> int | float | None:
+    if setting == "lock_wait":
+        if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,6})?", text):
+            return None
+        value: int | float = float(text) if "." in text else int(text)
+        return None if lock_wait_problem(value) is not None else value
+    if not re.fullmatch(r"[0-9]{1,20}", text):
+        return None
+    return None if forms.limit_problem(setting, int(text)) is not None else int(text)
+
+
+def limits_from(environ: Mapping[str, str]) -> dict[str, int | float]:
     """The read-limit settings the environment gives, by setting (none set: none). A variable that is not a
-    whole number in decimal digits from 1 to its setting's largest is refused naming the variable."""
-    out = {}
+    whole number in decimal digits from 1 to its setting's largest (for `lock_wait`, a number of seconds from 0
+    to `LOCK_WAIT_MAX`, with at most six decimals) is refused naming the variable."""
+    out: dict[str, int | float] = {}
     for setting, variable in LIMIT_VARIABLES.items():
         text = environ.get(variable)
         if text is None:
             continue
-        value = int(text) if re.fullmatch(r"[0-9]{1,20}", text) else None
-        if value is None or forms.limit_problem(setting, value) is not None:
-            top = forms.LIMIT_MAX[setting]
+        value = _parsed(setting, text)
+        if value is None:
+            if setting == "lock_wait":
+                wanted = f"a number of seconds from 0 to {LOCK_WAIT_MAX}"
+            else:
+                wanted = f"a whole number from 1 to {forms.LIMIT_MAX[setting]}"
             raise stop(
                 BAD_ARGUMENTS,
-                f"`{variable}` is {forms.shown(text)}, not a whole number from 1 to {top}",
+                f"`{variable}` is {forms.shown(text)}, not {wanted}",
                 f"environment variable `{variable}`",
-                f"a whole number from 1 to {top}, in decimal digits",
+                f"{wanted}, in decimal digits",
             )
         out[setting] = value
     return out
 
 
-def apply_limits(store: Any, limits: Mapping[str, int], where: str) -> None:
+def apply_limits(store: Any, limits: Mapping[str, int | float], where: str) -> None:
     """Give `store` the read limits `limits` (from `limits_from`); none given asks nothing of it. A store that
     takes no limits is refused naming the variables set."""
     if not limits:
