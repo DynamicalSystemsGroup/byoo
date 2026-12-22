@@ -156,10 +156,19 @@ def graph_of(records: Mapping[str, Mapping[str, Any]]) -> Graph:
     return g
 
 
+def _shapes() -> Graph:
+    g = Graph()
+    for t in domain.SHAPES:
+        g.add(t)
+    return g
+
+
 def step_findings(graph: Graph) -> tuple[Finding, ...]:
-    """The entry's findings on `graph`, named as the step names a finding."""
+    """The entry's findings on `graph`, named as the step names a finding. The shapes are handed to the
+    engine as a copy: pySHACL adds axioms to the shapes graph it validates with, and the entry's own graph
+    is read by other checks as it was read."""
     out = []
-    for f in domain.findings(graph):
+    for f in domain.findings(graph, shapes=_shapes()):
         rule = domain.REGISTRY.rules[f.rule]
         kind = COMPLETENESS_RULE if rule.kind.startswith("completeness-") else CONSTRAINT
         out.append(Finding(kind, f.rule, f.record, f.tier, f.sense, f.message, f.place))
