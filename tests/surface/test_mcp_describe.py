@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import ast
 import dataclasses
+import json
 import re
 import subprocess
 import sys
@@ -114,6 +115,20 @@ def test_R6_a_listing_reads_back_whole_and_a_dropped_parameter_is_seen(three):
     short = dict(got[3])
     short["inputSchema"] = {**got[3]["inputSchema"], "properties": {}}
     assert tools.tools([spec])[0] != short
+
+
+def test_R6_the_remote_client_gives_the_catalogue_as_data_and_the_encoded_outcome(three):
+    from byoo_surface.layer import operations as ops
+    from byoo_surface.layer.refusals import data, encode
+
+    svc = started_service("crates")
+    remote = sdk.memory_remote(svc.server())
+    assert remote.operations() == data(catalogue.catalogue(three["crates"].pairing))
+    call = ("act.excuse", {"mode": "land", "params": {}})
+    got = remote.call(*call)
+    expected = encode(ops.call(svc.surface, ANA, svc.instance, *call))
+    assert got == json.loads(json.dumps(expected))
+    assert {"kind", "found", "where", "required"} <= set(got) and got["outcome"] == "refused"
 
 
 # ---- R-5: the tools follow the declarations ---------------------------------------------------------

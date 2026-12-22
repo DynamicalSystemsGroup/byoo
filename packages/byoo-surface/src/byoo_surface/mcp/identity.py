@@ -27,6 +27,9 @@ from byoo_surface.layer.identity import LOCAL, Claim
 ACTOR_VARIABLE = "BYOO_SURFACE_ACTOR"
 """The environment variable that names the local actor when no flag does."""
 
+TOKEN_VARIABLE = "BYOO_SURFACE_TOKEN"
+"""The environment variable holding the bearer token a remote client presents when none is given."""
+
 
 @dataclass(frozen=True)
 class Verified:

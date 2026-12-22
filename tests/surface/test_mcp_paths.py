@@ -417,6 +417,9 @@ def test_R18_the_hosted_form_runs_on_the_memory_store_in_a_disposable_local_serv
     s, instance = started("crates")
     with Hosted(s, instance) as h:
         (st,) = h.calls("t-ana", [("surface.state", {})])
+        remote = sdk.client(h.url, "t-ana")  # the command line's blocking client, with a token
+        assert remote.call("surface.state", {}) == st.structured
+        assert [o["name"] for o in remote.operations()] == [o["name"] for o in h.listed("t-ana")]
     assert st.structured["value"]["version"] == ops.state(s.session(ANA, instance)).version
 
 

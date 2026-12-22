@@ -14,6 +14,11 @@ What it offers the rest of the surface, in plain data:
   local port for the length of a `with` block.
 - `bearer_of(server)`: inside a call, the verified token of the request that carries it, as a
   `identity.Bearer`, or None.
+- `client(url, token)`: a blocking client of a hosted service for the command line: `operations()` gives the
+  catalogue as data, in the catalogue's own shape (read back from `tools/list`), and `call(name, arguments)`
+  gives the layer's encoded outcome, the structured content whole. The token defaults to the environment
+  variable `BYOO_SURFACE_TOKEN`; signing in is left to the operator's identity provider. `memory_remote(server)`
+  is the same client over the in-process streams.
 - The client side: `memory_client(server)` (the SDK's in-process streams), `stdio_client(...)` and
   `http_client(url, token)`, each giving a `Client` whose `list_tools()` returns the tools as plain mappings and
   whose `call_tool(name, arguments)` returns a `tools.Rendered`.
@@ -21,6 +26,7 @@ What it offers the rest of the surface, in plain data:
 
 from __future__ import annotations
 
+import os
 import socket
 import threading
 import time
@@ -54,8 +60,9 @@ from starlette.middleware import Middleware
 from starlette.middleware.authentication import AuthenticationMiddleware
 from starlette.routing import Route
 
-from byoo_surface.mcp.identity import Bearer, TokenHook
-from byoo_surface.mcp.tools import Rendered
+from byoo_surface.layer.refusals import data
+from byoo_surface.mcp.identity import TOKEN_VARIABLE, Bearer, TokenHook
+from byoo_surface.mcp.tools import Rendered, specs
 
 NAME = "byoo-surface"
 PATH = "/mcp"
@@ -249,3 +256,36 @@ async def http_client(url: str, token: str | None) -> AsyncIterator[Client]:
     ):
         await session.initialize()
         yield Client(session)
+
+
+class Remote:
+    """A blocking client: each method opens one session with `connect()` and closes it."""
+
+    def __init__(self, connect: Callable[[], Any]):
+        self._connect = connect
+
+    def _run(self, use: Callable[[Client], Any]) -> Any:
+        async def go() -> Any:
+            async with self._connect() as c:
+                return await use(c)
+
+        return anyio.run(go)
+
+    def operations(self) -> list[dict[str, Any]]:
+        """The operations the service offers: the catalogue as data, read back from `tools/list`."""
+        return data(specs(self._run(lambda c: c.list_tools())))
+
+    def call(self, name: str, arguments: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        """The layer's encoded outcome of `name` called with `arguments`, whole."""
+        return self._run(lambda c: c.call_tool(name, arguments)).structured
+
+
+def client(url: str, token: str | None = None) -> Remote:
+    """A blocking client of the hosted service at `url`, presenting `token` (or `BYOO_SURFACE_TOKEN`)."""
+    given = token if token is not None else os.environ.get(TOKEN_VARIABLE)
+    return Remote(lambda: http_client(url, given))
+
+
+def memory_remote(app: Server) -> Remote:
+    """The same blocking client, over the SDK's in-process streams to `app`."""
+    return Remote(lambda: memory_client(app))
