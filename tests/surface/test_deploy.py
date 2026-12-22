@@ -28,12 +28,15 @@ from __future__ import annotations
 import ast
 import importlib.util
 import json
+import math
 import os
 import re
 import shutil
 import socket
 import ssl
 import subprocess
+import tomllib
+from collections import Counter
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -337,25 +340,49 @@ SECRET_PATTERNS = (
     re.compile(r"\b[0-9a-fA-F]{32,}\b"),
     re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key|bearer)\s*[=:]\s*\S"),
     re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
 )
+SEGMENT = re.compile(r"[A-Za-z0-9]{20,}")
+
+
+def entropy(text: str) -> float:
+    """Shannon entropy of `text`, in bits per character."""
+    counts = Counter(text)
+    return -sum(n / len(text) * math.log2(n / len(text)) for n in counts.values())
 
 
 def secrets_in(text: str) -> list[str]:
     """Long base64-like runs mixing digits, small and capital letters (a path or a word mixes none of
-    them), long hex runs, `password=`-style literals and private keys."""
+    them), long unbroken runs of letters and digits of high entropy, long hex runs, `password=`-style
+    literals, cloud access key ids and private keys."""
     found = [
         m.group(0)
         for m in LONG.finditer(text)
         if all(re.search(c, m.group(0)) for c in (r"\d", r"[a-z]", r"[A-Z]"))
     ]
+    found += [
+        m.group(0)
+        for m in SEGMENT.finditer(text)
+        if re.search(r"\d", m.group(0))
+        and re.search(r"[A-Za-z]", m.group(0))
+        and entropy(m.group(0)) >= 3.5
+    ]  # a long unbroken run of letters and digits that looks random; a path breaks at its separators
     return found + [m.group(0) for p in SECRET_PATTERNS for m in p.finditer(text)]
 
 
 def test_R21_no_deploy_file_holds_a_secret():
     assert secrets_in("token=abc") and secrets_in("aB3" * 12) and secrets_in("f0" * 20)
-    assert not secrets_in(
-        "/.well-known/oauth-protected-resource/mcp"
-    )  # the scan finds what it looks for
+    assert secrets_in(
+        "k3j9x0q2m7v1z8w4p6r5t0y9u2i8o7a1s3"
+    )  # 34 characters, small letters and digits
+    assert secrets_in("AKIA" + "ABCDEFGHIJ234567")
+    for plain in (
+        "/.well-known/oauth-protected-resource/mcp",
+        "cpython-3-12-12-macos-aarch64-none",
+        "byoo-surface-disposable",
+        "python:3.12.8-slim-bookworm",
+    ):
+        assert not secrets_in(plain), plain
     for path in deploy_files():
         assert not secrets_in(path.read_text()), (path, secrets_in(path.read_text()))
 
@@ -379,6 +406,7 @@ def test_R21_the_disposable_scripts_stay_on_the_local_machine():
             assert not re.search(r"\b(curl|wget)\b.*\|\s*(ba|z)?sh\b", line), (path, line)
             assert "push" not in words, (path, line)
             assert not words & CLOUD, (path, line)
+            assert not words & {"curl", "wget"}, (path, line)
             assert not re.search(
                 r"\b(pull|build)\b", line.replace("--pull never", "").replace("--no-build", "")
             ), (path, line)
@@ -507,3 +535,166 @@ def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(
 def test_D7_the_image_holds_no_operator_module_and_no_tests():
     copied = " ".join(r for k, r in instructions() if k in ("COPY", "ADD"))
     assert copied and "deploy" not in copied and "tests" not in copied, copied
+
+
+# ---- the build context, the project name, the container's privileges, the scripts' deletions ----------
+
+IGNORE = DEPLOY / "Containerfile.dockerignore"
+
+
+def _pattern(rule: str) -> re.Pattern:
+    out = ""
+    i = 0
+    while i < len(rule):
+        if rule.startswith("**", i):
+            out += ".*"
+            i += 2
+        elif rule[i] == "*":
+            out += "[^/]*"
+            i += 1
+        elif rule[i] == "?":
+            out += "[^/]"
+            i += 1
+        else:
+            out += re.escape(rule[i])
+            i += 1
+    return re.compile(out)
+
+
+def ignored(path: str, rules: list[str]) -> bool:
+    """Whether the build context leaves `path` out: the last rule that matches it or a folder above it
+    decides, `!` re-including (the rule form of a `.dockerignore`)."""
+    parts = path.split("/")
+    prefixes = ["/".join(parts[: i + 1]) for i in range(len(parts))]
+    out = False
+    for rule in rules:
+        negated = rule.startswith("!")
+        body = rule[1:] if negated else rule
+        body = body.strip("/")
+        if body.startswith("**/"):
+            regexes = [_pattern(body), _pattern(body[3:])]
+        else:
+            regexes = [_pattern(body)]
+        if any(r.fullmatch(p) for r in regexes for p in prefixes):
+            out = not negated
+    return out
+
+
+def ignore_rules() -> list[str]:
+    lines = [line.strip() for line in IGNORE.read_text().splitlines()]
+    return [line for line in lines if line and not line.startswith("#")]
+
+
+def tracked() -> list[str]:
+    done = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True)
+    return done.stdout.split()
+
+
+def test_D7_the_build_context_leaves_out_tests_and_git_and_keeps_what_the_image_installs():
+    rules = ignore_rules()
+    for left_out in (
+        ".git/HEAD",
+        ".venv/bin/python",
+        "tests/surface/test_deploy.py",
+        "packages/scat-tools/tests/test_cli.py",
+        "packages/byoo-surface/src/byoo_surface/__pycache__/x.cpython-312.pyc",
+        "deploy/compose.yaml",
+        "work-packages/INDEX.md",
+        "docs/surface/design.md",
+    ):
+        assert ignored(left_out, rules), left_out
+    needed = ["pyproject.toml", "uv.lock", "LICENSE", "NOTICE"]
+    for name in tracked():
+        parts = name.split("/")
+        if parts[0] == "src" or (parts[0] == "packages" and len(parts) > 2 and parts[2] == "src"):
+            needed.append(name)
+        if parts[0] == "packages" and parts[-1] == "pyproject.toml" and len(parts) == 3:
+            needed.append(name)
+            hatch = tomllib.loads((ROOT / name).read_text()).get("tool", {}).get("hatch", {})
+            extra = (
+                hatch.get("build", {}).get("targets", {}).get("wheel", {}).get("force-include", {})
+            )
+            needed += [f"{parts[0]}/{parts[1]}/{f}" for f in extra]
+    for name in needed:
+        assert (ROOT / name).exists(), name
+        assert not ignored(name, rules), name
+    copied = " ".join(r for k, r in instructions() if k == "COPY" and "--from" not in r)
+    sources = [w for w in copied.split() if not w.startswith("./")]
+    assert set(sources) <= {"pyproject.toml", "uv.lock", "LICENSE", "NOTICE", "src", "packages"}
+    for name in tracked():
+        if "tests" in name.split("/") or name.startswith(("deploy/", ".git")):
+            assert ignored(name, rules), name
+
+
+def test_D7_the_build_context_rule_reader_reads_docker_s_rules():
+    rules = ["*", "!src", "**/__pycache__", "**/tests"]
+    assert ignored("README.md", rules) and not ignored("src/a.py", rules)
+    assert ignored("src/__pycache__/a.pyc", rules) and ignored("src/x/tests/t.py", rules)
+
+
+def compose_lines(path: Path) -> list[str]:
+    return [line for line in script_lines(path) if "docker compose" in line]
+
+
+def test_R21_every_script_names_the_disposable_project_so_it_touches_no_other():
+    name = compose()["name"]
+    for path in SCRIPTS:
+        lines = compose_lines(path)
+        assert lines, path
+        for line in lines:
+            assert f"--project-name {name}" in line, (path, line)
+
+
+def test_R21_the_containers_hold_no_privilege_beyond_their_own():
+    text = COMPOSE.read_text()
+    assert "docker.sock" not in text
+    for name, svc in compose()["services"].items():
+        assert not svc.get("privileged"), name
+        assert "cap_add" not in svc, name
+        assert svc.get("network_mode") not in ("host",), name
+        assert "pid" not in svc and "ipc" not in svc, name
+        for mount in svc.get("volumes", []):
+            assert "/var/run" not in str(mount), (name, mount)
+    surface = compose()["services"][SERVICE]
+    assert "ALL" in surface.get("cap_drop", [])
+    assert "no-new-privileges:true" in surface.get("security_opt", [])
+
+
+def test_R21_the_scripts_delete_only_named_files_quoted():
+    for path in SCRIPTS:
+        for line in script_lines(path):
+            words = line.split()
+            if "rm" not in words:
+                continue
+            flags = [w for w in words[words.index("rm") + 1 :] if w.startswith("-")]
+            assert all("r" not in f.lower() for f in flags), (path, line)
+            unquoted = re.sub(r'"[^"]*"', "", line)
+            assert "$" not in unquoted and "*" not in unquoted, (path, line)
+
+
+def test_D7_the_image_installs_git_and_the_workspace_from_the_lock_as_it_is():
+    runs = [r for k, r in instructions() if k == "RUN"]
+    installs = [r for r in runs if "apt-get install" in r]
+    assert installs and all(re.search(r"\bgit\b", r) for r in installs), installs
+    syncs = [r for r in runs if "uv sync" in r]
+    assert syncs and all("--frozen" in r and "--no-dev" in r for r in syncs), syncs
+
+
+def test_D7_the_readiness_steps_open_the_ports_before_the_certificate_is_obtained():
+    text = READINESS.read_text()
+    steps = text.split("## The chief engineer's steps", 1)[1].split("\n## ", 1)[0]
+    numbered = [line for line in steps.splitlines() if re.match(r"^\d+\. ", line)]
+    opened = next(
+        i for i, line in enumerate(numbered) if "ports 80 and 443" in line and "open" in line
+    )
+    first = next(i for i, line in enumerate(numbered) if "First deploy" in line)
+    assert opened < first or "DNS-01" in numbered[first], (opened, first)
+
+
+def test_D7_the_readiness_record_marks_the_needs_another_unit_addresses_as_pending():
+    text = READINESS.read_text()
+    for need in ("N-1", "N-3", "N-4", "N-5", "N-9"):
+        (row,) = [line for line in text.splitlines() if line.startswith(f"| {need} |")]
+        assert "addressed by U13 (pending)" in row, need
+    for note in ("SBOM", "SIGTERM", "log level", "file descriptors", "NFS"):
+        assert note in text, note

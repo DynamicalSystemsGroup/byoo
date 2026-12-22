@@ -257,9 +257,24 @@ def _uses_hosted(fn: ast.AST) -> bool:
     return False
 
 
+STORES = {"GitStore", "MemoryStore"}
+
+
+def _is_store(node: ast.AST) -> bool:
+    """A store object: a store built in place (`GitStore(...)`), or a name or attribute called `store`."""
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        return node.func.id in STORES
+    if isinstance(node, ast.Name):
+        return node.id == "store" or node.id.endswith("_store")
+    if isinstance(node, ast.Attribute):
+        return node.attr == "store" or node.attr.endswith("_store")
+    return False
+
+
 def store_reads(source: str) -> list[str]:
     """In each function or class of `source` that uses the hosted form: every read of the file system or a
-    store path (an `open`, a path read or listing, a git command, a `.git` or `refs/` path, a store's root)."""
+    store path (an `open`, a path read or listing, a git command, a `.git` or `refs/` path, a store's root),
+    and every call of a store's own methods (`GitStore(...).history(...)`, `s.store.open(...)`)."""
     found = []
     tree = ast.parse(source)
     scopes = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef | ast.ClassDef)]
@@ -272,6 +287,12 @@ def store_reads(source: str) -> list[str]:
                     found.append(f"{scope.name}: open(...)")
             elif isinstance(node, ast.Attribute) and node.attr in FILE_READS | {"root"}:
                 found.append(f"{scope.name}: .{node.attr}")
+            elif (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and _is_store(node.func.value)
+            ):
+                found.append(f"{scope.name}: a store's own .{node.func.attr}(...)")
             elif (
                 isinstance(node, ast.Constant)
                 and isinstance(node.value, str)
@@ -291,6 +312,11 @@ def test_R18_the_check_finds_a_hosted_test_that_reads_the_store():
     assert store_reads(reading)
     assert store_reads("def f(r):\n    sdk.client(u)\n    return open(r)\n")
     assert not store_reads("def f(r):\n    return open(r)\n")  # not a hosted test
+    assert store_reads("def f(p):\n    with Hosted(s, i):\n        GitStore(p).history('i')\n")
+    assert store_reads("def f(s):\n    with Hosted(s, i):\n        s.store.state_at('i', 'v')\n")
+    assert not store_reads(
+        "def f(p):\n    with Hosted(Surface(r, GitStore(p), b), i):\n        pass\n"
+    )
 
 
 def test_R18_no_hosted_test_reads_the_store_through_the_file_system():
