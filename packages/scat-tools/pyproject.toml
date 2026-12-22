@@ -5,7 +5,7 @@ description = "Tools for checking and working on a SCAT knowledge-graph vault"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-# Each floor is at or below the locked version (the only one tested): byoo's own 0.1 line (OD4);
+# Each floor is at or below the locked version (the only one tested): byoo's own 0.1 line (one number across byoo's distributions);
 # pydantic and rdflib at the floors byoo-surface and byoo declare, so the release set resolves alike;
 # PyYAML 6.0.1, the first 6.x with Python 3.12 wheels (requires-python is >=3.12).
 dependencies = ["byoo>=0.1.0,<0.2", "pydantic>=2.11,<3", "PyYAML>=6.0.1,<7", "rdflib>=7.6,<8"]
