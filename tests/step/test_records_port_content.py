@@ -2843,8 +2843,6 @@ def test_a_detail_of_many_small_values_is_bounded_by_its_count_of_nodes():
 
 HOSTILE_TEXTS = {
     "nul": "Kim\x00",
-    "empty": "",
-    "blank": " ",
     "U+FFFE": "Kim\ufffe",
     "lone surrogate": "Kim\ud800",
     "a million control characters": "\x01" * 1_000_000,
@@ -3015,3 +3013,152 @@ def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_i
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
     assert time.perf_counter() - start < 2
     assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
+
+
+# ---- round 12: a blank actor, role or guidance version keeps the kind the step gave before round 11 --------
+# The ACE's rule: an input that was already refused keeps its kind (PC-23: an act that must carry its actor is
+# refused without one, and a blank actor is none); only a value that used to raise at the records port (it
+# reached the write) becomes DECLARATION_UNMET, the same on both ports. A value the records cannot hold for
+# another reason (a control character, U+FFFE, U+FFFF, a lone surrogate) stays DECLARATION_UNMET at the request.
+
+from step_kit import ONTOLOGY, OPERATIONS, fixed_clock, shelf_findings
+
+from byoo.process import Action, AdmissibilityEntry, Attribution, Effect
+from byoo.step import Step, Trial, WholeJudge
+
+BLANKS = {"empty": "", "space": " ", "tab": "\t", "nbsp": "\xa0", "em space": "\u2003"}
+UNHELD_NOT_BLANK = {
+    "nul": "Kim\x00",
+    "unit separator alone": "\x1f",
+    "U+FFFE": "Kim\ufffe",
+    "lone surrogate": "Kim\ud800",
+}
+NO_IDENTITY = "attestation `stamp` supplied with no acting identity"
+
+
+def _signed(**given):
+    fields = {"actor": "Kim", "role": "keeper", "guidance_version": None, **given}
+    return Request(
+        "signed",
+        fields["actor"],
+        fields["role"],
+        {"stamp": "signed by hand"},
+        {"books": {"b3": book("Three")}},
+        guidance_version=fields["guidance_version"],
+    )
+
+
+def _named_step(port):
+    named = Action(
+        "named",
+        Effect.RECORD,
+        attribution=Attribution.REQUIRED,
+        writes=("book",),
+        supports_trial=True,
+    )
+    ontology = _dataclasses.replace(
+        ONTOLOGY,
+        actions=(*ONTOLOGY.actions, named),
+        admissibility=(*ONTOLOGY.admissibility, AdmissibilityEntry("named")),
+    )
+    operations = {**OPERATIONS, "named": OPERATIONS["put"]}
+    return Step(
+        ontology, port, operations=operations, judge=WholeJudge(shelf_findings), clock=fixed_clock
+    )
+
+
+def _on_both(tmp_path, request, how="land", step_of=None):
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step = step_of(port) if step_of else make(port=port)[0]
+        out = _never_raises(getattr(step, how), request)
+        if isinstance(out, Refusal):
+            _all_bounded(out, (kind, how))
+            got.add((out.kind, out.where, out.found))
+        else:
+            got.add(type(out))
+        if isinstance(out, Refusal) or how == "trial":
+            assert port.trajectory() == (), kind
+    return got
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_actor_on_an_attested_landing_is_actor_missing_on_both_ports(tmp_path, label):
+    got = _on_both(tmp_path, _signed(actor=BLANKS[label]))
+    assert got == {(RefusalKind.ACTOR_MISSING, "action `signed`", NO_IDENTITY)}
+
+
+@pytest.mark.parametrize("how", ["land", "trial"])
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_actor_on_an_action_that_must_carry_one_is_actor_missing_on_both_ports(
+    tmp_path, label, how
+):
+    request = Request("named", BLANKS[label], "keeper", {}, {"books": {"b3": book("Three")}})
+    got = _on_both(tmp_path, request, how, step_of=_named_step)
+    assert got == {(RefusalKind.ACTOR_MISSING, "action `named`", "action `named` has no actor")}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_role_on_an_attested_landing_keeps_its_attachment_refusal_on_both_ports(
+    tmp_path, label
+):
+    got = _on_both(tmp_path, _signed(role=BLANKS[label]))
+    ((kind, where, found),) = got
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "action `signed`")
+    assert found.startswith("attachment `stamp` supplied by role "), found
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_a_blank_actor_or_role_that_would_reach_the_records_is_declaration_unmet_on_both_ports(
+    tmp_path, field, label
+):
+    base = put({"b3": book("Three")})
+    request = _dataclasses.replace(base, **{field: BLANKS[label]})
+    ((kind, where, found),) = _on_both(tmp_path, request)
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+    assert found.startswith(f"the {field}: a text the records cannot hold"), found
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_a_blank_text_in_a_trial_is_no_refusal_as_before_on_both_ports(tmp_path, field, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: BLANKS[label]})
+    assert _on_both(tmp_path, request, "trial") == {Trial}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_guidance_version_lands_where_nothing_attests_on_both_ports(tmp_path, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), guidance_version=BLANKS[label])
+    assert _on_both(tmp_path, request) == {Landing}
+
+
+@pytest.mark.parametrize("label", list(BLANKS))
+def test_a_blank_guidance_version_on_an_attestation_is_declaration_unmet_on_both_ports(
+    tmp_path, label
+):
+    ((kind, where, found),) = _on_both(tmp_path, _signed(guidance_version=BLANKS[label]))
+    assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+    assert found.startswith("the guidance version: a text the records cannot hold"), found
+
+
+@pytest.mark.parametrize("label", list(UNHELD_NOT_BLANK))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_a_text_the_records_cannot_hold_and_not_blank_stays_declaration_unmet_at_the_request(
+    tmp_path, field, label
+):
+    shown = field.replace("_", " ")
+    for how in ("land", "trial"):
+        at = tmp_path / how
+        at.mkdir()
+        ((kind, where, found),) = _on_both(at, _signed(**{field: UNHELD_NOT_BLANK[label]}), how)
+        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request"), how
+        assert found.startswith(f"the {shown}: a text the records cannot hold"), (how, found)
+    request = Request(
+        "named", UNHELD_NOT_BLANK[label], "keeper", {}, {"books": {"b3": book("Three")}}
+    )
+    if field == "actor":
+        at = tmp_path / "named"
+        at.mkdir()
+        ((kind, _, _),) = _on_both(at, request, step_of=_named_step)
+        assert kind is RefusalKind.DECLARATION_UNMET
