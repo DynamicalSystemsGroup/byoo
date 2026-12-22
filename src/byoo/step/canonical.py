@@ -30,7 +30,7 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-from byoo.process.refusal import shown_name  # noqa: F401 (re-exported: one rule for names)
+from byoo.process.refusal import shown_name
 
 CONTENT_DEPTH = 200
 """How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or dict counts one)."""
@@ -228,4 +228,14 @@ def _holds_nan(value: Any) -> bool:
     return False
 
 
-__all__ = ["CONTENT_DEPTH", "INT_BITS", "PARAM_INT_BITS", "Uncopyable", "canonical"]
+__all__ = [
+    "CONTENT_DEPTH",
+    "INT_BITS",
+    "KEYS_COLLIDE",
+    "PARAM_INT_BITS",
+    "Uncopyable",
+    "canonical",
+    "kind_name",
+    "scalar_subclass_refusal",
+    "shown_name",
+]

@@ -24,11 +24,13 @@ DETAIL_ENTRIES = 1000
 """The most entries a container in a refusal keeps (a dict's pairs, a list's, tuple's or set's elements); the
 rest are counted in a last entry, ``and <N> more``."""
 DETAIL_NODES = 10_000
-DETAIL_CHARACTERS = 40_000
-"""What one refusal's detail may hold in all: nodes (strings, other values, containers) and characters (strings,
-counted as JSON writes them). With the four texts at most `REFUSAL_TEXT_BOUND` each, a refusal written as JSON
-stays under 64 KiB whatever it was built from. The longest real detail measured is one string of 234 characters
-and real details hold tens of entries (docs/records-store.md), so real refusals pass unchanged."""
+REFUSAL_BYTES = 52_000
+"""What one refusal may hold in all, in UTF-8 bytes as JSON writes it without ASCII escapes (a `"` or `\\` and
+the control characters escaped: `\\n` two bytes, `\\u0000` six; a lone surrogate counted as its six-byte
+escape): one budget shared, in order, by its found, where, required, cause and detail, with `DETAIL_NODES` nodes.
+What is left out is named (``and <N> more``) in at most a few thousand bytes more, so a refusal written as JSON in
+UTF-8 is under 64 KiB whatever it was built from. The longest real refusal text measured is 260 characters and
+the longest real detail one string of 234 (docs/records-store.md), so real refusals pass unchanged."""
 _DETAIL_INT_BITS = 13_288
 
 
@@ -49,20 +51,43 @@ def shown_name(name: str) -> str:
 
 
 class _Budget:
-    """What one refusal may still hold: nodes (strings, other values, containers) and characters."""
+    """What one refusal may still hold: nodes (strings, other values, containers) and UTF-8 bytes of JSON."""
 
-    __slots__ = ("characters", "nodes")
+    __slots__ = ("bytes", "nodes")
 
     def __init__(self) -> None:
         self.nodes = DETAIL_NODES
-        self.characters = DETAIL_CHARACTERS
+        self.bytes = REFUSAL_BYTES
 
     def spent(self) -> bool:
-        return self.nodes <= 0 or self.characters <= 0
+        return self.nodes <= 0 or self.bytes <= 0
 
-    def take(self, characters: int) -> None:
+    def take(self, size: int) -> None:
         self.nodes -= 1
-        self.characters -= characters
+        self.bytes -= size
+
+
+_ESCAPED_SHORT = frozenset('"\\\b\f\n\r\t')
+
+
+def _cost(ch: str) -> int:
+    """The UTF-8 bytes JSON writes for one character (without ASCII escapes)."""
+    o = ord(ch)
+    if ch in _ESCAPED_SHORT:
+        return 2
+    if o < 0x20:
+        return 6
+    if o < 0x80:
+        return 1
+    if o < 0x800:
+        return 2
+    if 0xD800 <= o <= 0xDFFF:
+        return 6
+    return 3 if o < 0x10000 else 4
+
+
+def _json_bytes(text: str) -> int:
+    return 2 + sum(_cost(ch) for ch in str.__iter__(text))
 
 
 def _more(rest: int) -> str:
@@ -77,14 +102,18 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
     t = type(value)
     if issubclass(t, str):
         text = bounded_text(value)
-        n = str.__len__(text)
-        if n + 2 > budget.characters:
-            keep = max(budget.characters - 60, 0)
-            whole = str.__len__(value)
-            head = str.__getitem__(value, slice(0, keep))
-            text = f"{head}... (first {keep} shown, {whole} characters)"
-            n = str.__len__(text)
-        budget.take(n + 2)
+        size = _json_bytes(text)
+        if size > budget.bytes:
+            room, keep = max(budget.bytes - 80, 0) - 2, 0
+            for ch in str.__iter__(text):
+                room -= _cost(ch)
+                if room < 0:
+                    break
+                keep += 1
+            head = str.__getitem__(text, slice(0, keep))
+            text = f"{head}... (first {keep} shown, {str.__len__(value)} characters)"
+            size = _json_bytes(text)
+        budget.take(size)
         return text
     if depth > _DETAIL_DEPTH or id(value) in path:
         text = "a value nested too deeply, or holding itself, not shown"
@@ -103,7 +132,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         for k, v in dict.items(value):
             if len(pairs) >= DETAIL_ENTRIES or budget.spent():
                 break
-            budget.characters -= 2  # the pair's colon and comma
+            budget.bytes -= 2  # the pair's colon and comma
             nk = _bounded(k, depth + 1, inner, budget)
             nv = _bounded(v, depth + 1, inner, budget)
             changed = changed or nk is not k or nv is not v
@@ -125,7 +154,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         for x in base.__iter__(value):
             if len(new) >= DETAIL_ENTRIES or budget.spent():
                 break
-            budget.characters -= 1  # the element's comma
+            budget.bytes -= 1  # the element's comma
             items.append(x)
             new.append(_bounded(x, depth + 1, inner, budget))
         rest = total - len(new)
@@ -140,7 +169,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         budget.take(2)
         changed_fields = {}
         for f in dataclasses.fields(value):
-            budget.characters -= len(f.name) + 3  # the field's name, as a mapping would write it
+            budget.bytes -= len(f.name) + 3  # the field's name, as a mapping would write it
             old = getattr(value, f.name, None)
             moved = _bounded(old, depth + 1, inner, budget)
             if moved is not old:
@@ -190,9 +219,11 @@ class Refusal:
 
     def __post_init__(self) -> None:
         """The one choke point: every string in the refusal is bounded here (`REFUSAL_TEXT_BOUND`), and its
-        detail as a whole (`DETAIL_ENTRIES`, `DETAIL_NODES`, `DETAIL_CHARACTERS`)."""
+        whole within one budget shared by the texts and the detail (`DETAIL_ENTRIES`, `DETAIL_NODES`,
+        `REFUSAL_BYTES`), so a refusal written as JSON in UTF-8 is under 64 KiB."""
+        budget = _Budget()
         for name in ("found", "where", "required", "cause", "detail"):
             value = getattr(self, name)
-            bounded = _bounded(value, 0, frozenset(), _Budget())
+            bounded = _bounded(value, 0, frozenset(), budget)
             if bounded is not value:
                 object.__setattr__(self, name, bounded)

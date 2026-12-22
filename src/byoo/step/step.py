@@ -65,8 +65,10 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.records import takes_text
+from byoo.records.kinds import Refused
 from byoo.step.canonical import (
-    CONTENT_DEPTH,  # noqa: F401 (re-exported)
+    CONTENT_DEPTH,
     KEYS_COLLIDE,
     Uncopyable,
     canonical,
@@ -344,6 +346,20 @@ class Step:
         )
         try:
             self.port.replace(run.copy, landed, entry)
+        except (
+            Refused
+        ) as err:  # every store refusal is a refusal, with a kind of PC-25 or without one
+            refusal = err.refusal
+            if refusal is not None:
+                return refusal
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                err.found,
+                err.where,
+                err.required,
+                err.cause,
+                err.detail,
+            )
         except Exception as err:
             refusal = getattr(err, "refusal", None)
             if isinstance(refusal, Refusal):
@@ -598,6 +614,10 @@ _TEXT_FIELDS = (
     ("role", "the role", True),
     ("guidance_version", "the guidance version", True),
 )
+_UNHELD_TEXT = (
+    "a text the records cannot hold (blank, or holding a control character, U+FFFE, U+FFFF or a lone "
+    "surrogate)"
+)
 _PLAIN_TEXT = "a plain text for the action, and a plain text or none for the actor, the role and the guidance version"
 
 
@@ -609,17 +629,21 @@ def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
     for name, field_name, may_be_none in _TEXT_FIELDS:
         value = getattr(request, name)
         t = type(value)
-        if t is str or (value is None and may_be_none):
+        if value is None and may_be_none:
             continue
-        if issubclass(t, str):
+        found = None
+        if t is not str and issubclass(t, str):
             refused = scalar_subclass_refusal(t, str)
             if refused is None:
-                out[name] = str.__str__(value)
-                continue
-            found = f"{field_name}: {refused}"
-        else:
+                value = out[name] = str.__str__(value)
+            else:
+                found = f"{field_name}: {refused}"
+        elif t is not str:
             found = f"{field_name}: {Uncopyable(f'a value of kind {kind_name(t)}').found}"
-        return Refusal(RefusalKind.DECLARATION_UNMET, found, "the request", _PLAIN_TEXT)
+        if found is None and may_be_none and not takes_text(value):
+            found = f"{field_name}: {_UNHELD_TEXT}"
+        if found is not None:
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, "the request", _PLAIN_TEXT)
     return out
 
 
@@ -670,3 +694,20 @@ def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
 def _named_where(params: Mapping[str, Any]) -> str:
     names = _named(params)
     return f" on records {', '.join(f'`{n}`' for n in names)}" if names else ""
+
+
+__all__ = [
+    "CONTENT_DEPTH",
+    "NOT_A_PERSON",
+    "NOT_THIS_TRIAL",
+    "NO_TRIAL",
+    "STATE_CHANGED",
+    "GuardSubject",
+    "Landing",
+    "Operation",
+    "Request",
+    "Step",
+    "StepRefusalKind",
+    "Trial",
+    "json_copy",
+]
