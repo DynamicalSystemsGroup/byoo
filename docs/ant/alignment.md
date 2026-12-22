@@ -35,8 +35,10 @@ The rows cover every class, property and named individual of `ontology/material-
 | AD-4 | a reference on a subject that is no record (untyped, of a type not carried, or of two carried types), or that the record's type does not declare | ant-rdf |
 | AD-5 | a dangling value of a waiver property (`waivesForTarget`, `waivedBy`) | ant-rdf |
 | AD-6 | a reference to a subject that is no record (it has triples, but no carried type or two) | the entry |
+| AD-7 | a reference reaching a record of a type the field's target does not list (an `ANT-REF-*` rule; ant-rdf's shapes carry no class constraint and its cross-reference check asks only existence) | the entry |
+| AD-8 | a reference reaching no record: the `ANT-XREF-*` and the `ANT-REF-*` rule of its field each report it, where ant-rdf reports it once (one ant-rdf dangling finding is XREF + REF; a wrong type is REF only) | the entry (the second finding) |
 
-AD-2, AD-3 and AD-6 come from one rule of the base: a reference must reach a record (DC-4). ant-rdf asks only that the value, if it is an IRI in its own namespace, be the subject of some triple. AD-4 is the converse: the entry reads a record's fields from its one declared type.
+AD-2, AD-3 and AD-6 come from one rule of the base: a reference must reach a record (DC-4). ant-rdf asks only that the value, if it is an IRI in its own namespace, be the subject of some triple. AD-4 is the converse: the entry reads a record's fields from its one declared type. AD-7 and AD-8 come from DC-4's other half, a reference reaching a record of the wrong type, judged by the base's checker of reference resolves (the `ANT-REF-*` rules, WP6b-1): with a value that reaches no record, both that rule and the existence rule fire.
 
 ## Needs
 

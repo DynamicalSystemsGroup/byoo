@@ -149,8 +149,24 @@ def _value_set(g: Graph, vs) -> tuple[str, ...]:
     return tuple(str(v) for v in Collection(g, vs))
 
 
+SHOWN = 200  # a name in a refusal is shown whole up to this many characters, else by its head and length
+REFUSAL_MAX = 999  # no refusal of the loader is longer
+
+
 def _q(v: object) -> str:
-    return f"`{v}`"
+    """A value as a refusal shows it: whole when short, else its head and its length (the one choke point)."""
+    text = str(v)
+    if len(text) > SHOWN:
+        text = f"{text[:SHOWN]}... ({len(text)} characters)"
+    return f"`{text}`"
+
+
+def _refusal(where: str, body: str) -> ValueError:
+    """A refusal of the loader: the place (the field and the key), then what was found and what is required."""
+    message = f"{where}: {body}"
+    return ValueError(
+        message if len(message) <= REFUSAL_MAX else message[: REFUSAL_MAX - 3] + "..."
+    )
 
 
 def _list(g: Graph, head, where: str) -> list:
@@ -159,21 +175,22 @@ def _list(g: Graph, head, where: str) -> list:
     members, seen, node = [], set(), head
     while node != RDF.nil:
         if node in seen:
-            raise ValueError(
-                f"{where}: the list returns to the node {_q(node)} (a cycle); "
-                "required: a list that ends in rdf:nil"
+            raise _refusal(
+                where,
+                f"the list returns to the node {_q(node)} (a cycle); "
+                "required: a list that ends in rdf:nil",
             )
         seen.add(node)
         firsts, rests = list(g.objects(node, RDF.first)), list(g.objects(node, RDF.rest))
         if len(firsts) != 1:
             got = "no rdf:first" if not firsts else f"{len(firsts)} rdf:first values"
-            raise ValueError(
-                f"{where}: the list node {_q(node)} has {got}; required: one member per list node"
+            raise _refusal(
+                where, f"the list node {_q(node)} has {got}; required: one member per list node"
             )
         if len(rests) != 1:
             got = "no rdf:rest" if not rests else f"{len(rests)} rdf:rest values"
-            raise ValueError(
-                f"{where}: the list node {_q(node)} has {got}; required: one rest per list node"
+            raise _refusal(
+                where, f"the list node {_q(node)} has {got}; required: one rest per list node"
             )
         members.append(firsts[0])
         node = rests[0]
@@ -187,9 +204,9 @@ def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, 
         return None
     where = f"field {_q(key)}, key `targetType`"
     if len(stated) > 1:
-        raise ValueError(
-            f"{where}: {len(stated)} values, which have no order; "
-            "required: one name, or one list of names"
+        raise _refusal(
+            where,
+            f"{len(stated)} values, which have no order; required: one name, or one list of names",
         )
     (o,) = stated
     is_list = (
@@ -204,15 +221,15 @@ def _target(g: Graph, ns: Namespace, node, key: str | None) -> str | tuple[str, 
     seen: set[str] = set()
     for m in _list(g, o, where):
         if not isinstance(m, Literal) or m.datatype not in (None, XSD.string) or m.language:
-            raise ValueError(f"{where}: the member {_q(m)} is not a type name; required: strings")
+            raise _refusal(where, f"the member {_q(m)} is not a type name; required: strings")
         if str(m) in seen:
-            raise ValueError(
-                f"{where}: the type {_q(m)} is named more than once; required: each type once"
+            raise _refusal(
+                where, f"the type {_q(m)} is named more than once; required: each type once"
             )
         seen.add(str(m))
         names.append(str(m))
     if not names:
-        raise ValueError(f"{where}: the list names no type; required: at least one type")
+        raise _refusal(where, "the list names no type; required: at least one type")
     return tuple(names)
 
 
