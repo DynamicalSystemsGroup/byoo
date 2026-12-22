@@ -38,9 +38,11 @@ def _page(size: int) -> bytes:
 
 
 def _aliased(values: int) -> bytes:
-    """A page whose record holds `values` values once its one alias is expanded (two fields, the type and a
-    list of the anchored list given twice)."""
-    each = (values - 4) // 2
+    """A page whose record holds `values` values once its one alias is expanded: the record, its type, the
+    anchored list of `each` texts, and a list holding that list twice (6 + 3 * each; `values` - 6 a multiple
+    of 3)."""
+    each = (values - 6) // 3
+    assert 6 + 3 * each == values
     items = ", ".join("x" for _ in range(each))
     return f"---\ntype: c\na: &a [{items}]\nb: [*a, *a]\n---\n".encode()
 
@@ -106,12 +108,12 @@ def test_a_lowered_file_bound_holds_for_turtle_too():
     _names_limit(str(refused.value), "file_bytes", len(text) - 1)
 
 
-@pytest.mark.parametrize("bound", [40, 500])
+@pytest.mark.parametrize("bound", [42, 501])
 def test_a_lowered_value_bound_reads_a_page_just_under_and_refuses_one_just_over(bound):
     limits = forms.Limits(expanded_values=bound)
     assert PAGES.read({"a.md": _aliased(bound)}, limits=limits)["a.md"]["type"] == "c"
     with pytest.raises(ValueError) as refused:
-        PAGES.read({"a.md": _aliased(bound + 2)}, limits=limits)
+        PAGES.read({"a.md": _aliased(bound + 3)}, limits=limits)
     _names_limit(str(refused.value), "expanded_values", bound)
     assert "`a.md`" in str(refused.value)
 
@@ -119,12 +121,12 @@ def test_a_lowered_value_bound_reads_a_page_just_under_and_refuses_one_just_over
 def test_a_raised_value_bound_reads_a_small_alias_bomb_without_hanging():
     began = time.monotonic()
     with pytest.raises(ValueError) as refused:
-        PAGES.read({"a.md": _bomb(6)})  # about 590000 values: past the default
+        PAGES.read({"a.md": _bomb(6)})  # about 1.3 million values: past the default
     _names_limit(str(refused.value), "expanded_values", 100_000)
-    got = PAGES.read({"a.md": _bomb(6)}, limits=forms.Limits(expanded_values=1_000_000))
+    got = PAGES.read({"a.md": _bomb(6)}, limits=forms.Limits(expanded_values=2_000_000))
     assert got["a.md"]["type"] == "c"
     with pytest.raises(ValueError):  # a larger bomb still stops at the raised bound
-        PAGES.read({"a.md": _bomb(9)}, limits=forms.Limits(expanded_values=1_000_000))
+        PAGES.read({"a.md": _bomb(9)}, limits=forms.Limits(expanded_values=2_000_000))
     assert time.monotonic() - began < 30
 
 
@@ -308,4 +310,8 @@ def test_the_design_note_names_each_setting_its_variable_and_its_default():
         assert f"`{setting}`" in sentence and f"`{variable}`" in sentence
     assert "16 MiB" in sentence and f"{16 * MiB}" in sentence
     assert "100000" in re.sub(r"[ ,]", "", sentence)
-    assert f"{forms.READ_DEPTH} levels" in sentence and "fixed" in sentence
+    assert f"{forms.READ_DEPTH} levels" in sentence and "is fixed, not a setting" in sentence
+    assert forms.LIMIT_MAX == {"file_bytes": 2**40, "expanded_values": 10**9}
+    assert "(2^40 bytes; 10^9 values)" in sentence
+    assert "`GitStore(root, file_bytes=..., expanded_values=...)` (or `set_limits`)" in sentence
+    assert "names the file, the limit, its value and the setting that raises it" in sentence

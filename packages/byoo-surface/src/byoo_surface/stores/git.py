@@ -389,7 +389,9 @@ class Tree:
             files = self.state_files()
             form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
             stage = files.get(STAGE, b"").decode()
-            self._copy = TrialCopy(stage, self._store.form_for(self.settings()).read(form))
+            self._copy = TrialCopy(
+                stage, self._store.read_form(self._store.form_for(self.settings()), form)
+            )
         return TrialCopy(self._copy.stage, _copy.deepcopy(self._copy.records))
 
     def settings(self) -> Mapping[str, Any] | None:
@@ -498,7 +500,11 @@ class GitStore:
         form: Form | None = None,
         checkout: Path | str | None = None,
         service: str = SERVICE,
+        file_bytes: int | None = None,
+        expanded_values: int | None = None,
     ):
+        self.limits = forms.Limits()
+        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values)
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
         self.forms: dict[str, Form] = {}
@@ -509,6 +515,35 @@ class GitStore:
         self._parsed: dict[str, Record | None] = {}
         self._held_blobs: dict[str, bytes] = {}
         self._repos: dict[str, Repository] = {}
+
+    # ---- the read limits
+
+    def set_limits(
+        self, *, file_bytes: int | None = None, expanded_values: int | None = None
+    ) -> None:
+        """Set the read limits the store's codecs run with: `file_bytes`, the largest state file, and
+        `expanded_values`, the most values one page's record holds once its YAML aliases are expanded (None
+        keeps a limit as it is). A value that is not a whole number in range is refused naming the setting,
+        and nothing is set."""
+        given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
+        for setting, value in given.items():
+            problem = None if value is None else forms.limit_problem(setting, value)
+            if problem is not None:
+                raise stop(
+                    BAD_ARGUMENTS,
+                    problem,
+                    f"store setting `{setting}`",
+                    f"a whole number from 1 to {forms.LIMIT_MAX[setting]}",
+                )
+        self.limits = dataclasses.replace(
+            self.limits, **{k: v for k, v in given.items() if v is not None}
+        )
+
+    def read_form(self, form: Form, files: Mapping[str, bytes]) -> dict[str, Any]:
+        """The records `files` hold in `form`, read under the store's limits where the form takes them."""
+        if getattr(form, "keeps", False):
+            return form.read(files, limits=self.limits)
+        return form.read(files)
 
     # ---- the forms
 
@@ -815,7 +850,7 @@ class GitStore:
                 }
             try:
                 if getattr(form, "keeps", False):
-                    written = form.write(copy.records, before)
+                    written = form.write(copy.records, before, limits=self.limits)
                 else:
                     written = form.write(copy.records)
             except ValueError as err:  # a state the form cannot hold: refused, nothing written

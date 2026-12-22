@@ -234,7 +234,7 @@ def _outside_state(
     stage, form = _outside_files(store, instance, found)
     settings = _settings(store, instance, found)
     try:
-        records = store.form_for(settings).read(form)
+        records = store.read_form(store.form_for(settings), form)
     except ValueError as err:  # a file the form cannot read: refused, naming it
         raise stop(
             NOT_IN_STATE_SPACE,

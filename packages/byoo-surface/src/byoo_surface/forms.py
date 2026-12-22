@@ -23,9 +23,11 @@ holds, written or kept, must be one a file system holds as itself beside the oth
 is a folder of another, no two are one on a file system that ignores case or Unicode normalisation, no part of
 a path is longer than 255 bytes and no path longer than `PATH_BYTES`; else the write is refused naming both.
 
-Reading is bounded: a file larger than `FILE_BYTES`, one a reader cannot read, or a record nesting deeper than
-`READ_DEPTH` (or, on a page, expanding past `NODES` values through YAML aliases) is refused with one line naming
-the file, never a raise of another kind.
+Reading is bounded: a file larger than its limit, one a reader cannot read, or a record nesting deeper than
+`READ_DEPTH` (or, on a page, expanding past its limit of values through YAML aliases) is refused with one line
+naming the file, and for a limit the limit, its value and the store setting that raises it (`Limits`: each
+limit is a setting a store gives `read` and `write`, `FILE_BYTES` and `NODES` by default; the nesting bound is
+fixed), never a raise of another kind.
 
 - `markdown-front-matter` (`MarkdownFrontMatter`, `text/markdown`): one Markdown file per record at the record's
   own name (a relative path ending `.md`). The record's fields are the front matter, one `key: value` line
@@ -79,6 +81,7 @@ character outside the printable set escaped, so a refusal is one line.
 from __future__ import annotations
 
 import base64
+import contextvars
 import hashlib
 import json
 import math
@@ -108,9 +111,14 @@ DEPTH = 200
 READ_DEPTH = 250
 """How deeply a record read from a file may nest."""
 NODES = 100_000
-"""The most values one page's record may hold once its YAML aliases are expanded."""
+"""The most values one page's record may hold once its YAML aliases are expanded, by default (the store
+setting `expanded_values`)."""
 FILE_BYTES = 16 * 1024 * 1024
-"""The largest file a codec reads."""
+"""The largest file a codec reads, by default (the store setting `file_bytes`)."""
+LIMIT_SETTINGS = ("file_bytes", "expanded_values")
+"""The store settings that raise or lower the read limits."""
+LIMIT_MAX = {"file_bytes": 1 << 40, "expanded_values": 10**9}
+"""The largest value each limit's setting takes."""
 PART_BYTES = 255
 """The longest part of a path a file system holds."""
 PATH_BYTES = 800
@@ -198,6 +206,38 @@ class _TooLarge(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class Limits:
+    """The read limits a store gives its codecs: the largest file (`file_bytes`) and the most values one page's
+    record may hold once its YAML aliases are expanded (`expanded_values`), each named by its store setting."""
+
+    file_bytes: int = FILE_BYTES
+    expanded_values: int = NODES
+
+
+def limit_problem(setting: str, value: Any) -> str | None:
+    """Why `value` cannot be the read limit `setting`, or None: a whole number from 1 to its `LIMIT_MAX`."""
+    top = LIMIT_MAX[setting]
+    if type(value) is not int or not 1 <= value <= top:
+        shown_value = shown(value) if isinstance(value, str) else bounded(repr(value))
+        return f"the store setting `{setting}` is {shown_value}, not a whole number from 1 to {top}"
+    return None
+
+
+_DEFAULTS = Limits()
+_LIMITS: contextvars.ContextVar[Limits] = contextvars.ContextVar("limits")
+"""The limits the read or write under way runs with."""
+
+
+def _under(limits: Limits | None) -> contextvars.Token[Limits] | None:
+    return None if limits is None else _LIMITS.set(limits)
+
+
+def _done(token: contextvars.Token[Limits] | None) -> None:
+    if token is not None:
+        _LIMITS.reset(token)
+
+
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
@@ -215,7 +255,11 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if left[0] is not None:
         left[0] -= 1
         if left[0] < 0:
-            raise _TooLarge(f"more than {NODES} values once its YAML aliases are expanded")
+            limit = _LIMITS.get(_DEFAULTS).expanded_values
+            raise _TooLarge(
+                f"more than {limit} values once its YAML aliases are expanded, past the limit of "
+                f"{limit} (the store setting `expanded_values` raises it)"
+            )
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -431,9 +475,11 @@ def paths_problem(owners: Mapping[str, str]) -> str | None:
 
 
 def _read_bounded(path: str, blob: bytes) -> None:
-    if len(blob) > FILE_BYTES:
+    limit = _LIMITS.get(_DEFAULTS).file_bytes
+    if len(blob) > limit:
         raise ValueError(
-            f"file {shown(path)}: more than {FILE_BYTES} bytes, more than the form reads"
+            f"file {shown(path)}: {len(blob)} bytes, past the limit of {limit} bytes a file may hold "
+            "(the store setting `file_bytes` raises it)"
         )
 
 
@@ -790,6 +836,30 @@ class MarkdownFrontMatter:
         )
 
     def write(
+        self,
+        records: Mapping[str, Mapping[str, Any]],
+        before: Mapping[str, bytes] | None = None,
+        limits: Limits | None = None,
+    ) -> dict[str, bytes]:
+        """The files of `records`, keeping what `before` holds that the codec does not write, read back
+        under `limits` (the store's; the defaults when none)."""
+        token = _under(limits)
+        try:
+            return self._write(records, before)
+        finally:
+            _done(token)
+
+    def read(
+        self, files: Mapping[str, bytes], limits: Limits | None = None
+    ) -> dict[str, dict[str, Any]]:
+        """The records `files` hold, read under `limits` (the store's; the defaults when none)."""
+        token = _under(limits)
+        try:
+            return self._read(files)
+        finally:
+            _done(token)
+
+    def _write(
         self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
     ) -> dict[str, bytes]:
         before = dict(before or {})
@@ -816,7 +886,7 @@ class MarkdownFrontMatter:
         except ValueError:
             return None
 
-    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
+    def _read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
         if not files:
             return {}
         for path, blob in files.items():
@@ -828,7 +898,7 @@ class MarkdownFrontMatter:
         out = {}
         for name, rec in got.items():
             try:
-                out[_key(name)] = _plain(rec, [NODES], 0)
+                out[_key(name)] = _plain(rec, [_LIMITS.get(_DEFAULTS).expanded_values], 0)
             except _TooLarge as big:
                 raise ValueError(f"file {shown(name)}: {big}") from None
         return out
@@ -1149,6 +1219,30 @@ class RdfTurtle:
         return owners
 
     def write(
+        self,
+        records: Mapping[str, Mapping[str, Any]],
+        before: Mapping[str, bytes] | None = None,
+        limits: Limits | None = None,
+    ) -> dict[str, bytes]:
+        """The files of `records`, keeping what `before` holds that the codec does not write, read back
+        under `limits` (the store's; the defaults when none)."""
+        token = _under(limits)
+        try:
+            return self._write(records, before)
+        finally:
+            _done(token)
+
+    def read(
+        self, files: Mapping[str, bytes], limits: Limits | None = None
+    ) -> dict[str, dict[str, Any]]:
+        """The records `files` hold, read under `limits` (the store's; the defaults when none)."""
+        token = _under(limits)
+        try:
+            return self._read(files)
+        finally:
+            _done(token)
+
+    def _write(
         self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
     ) -> dict[str, bytes]:
         for name, rec in records.items():
@@ -1202,7 +1296,7 @@ class RdfTurtle:
                     "also states"
                 ) from None
 
-    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
+    def _read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
         parsed, copies = self._parsed(files)
         got = self._seen(parsed)
         for name, held in copies.items():
@@ -1283,15 +1377,19 @@ __all__ = [
     "FILE_BYTES",
     "KEPT",
     "KEY",
+    "LIMIT_MAX",
+    "LIMIT_SETTINGS",
     "MARKDOWN",
     "RDF_JSON",
     "TURTLE",
     "Codec",
+    "Limits",
     "MarkdownFrontMatter",
     "RdfTurtle",
     "bounded",
     "is_iri",
     "is_spec",
+    "limit_problem",
     "paths_problem",
     "plain",
     "resolve",

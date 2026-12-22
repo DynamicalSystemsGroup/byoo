@@ -173,6 +173,7 @@ def test_R4_the_named_codecs_import_no_pairing_and_no_entry():
     assert _imports(path) <= {
         "__future__",
         "base64",
+        "contextvars",
         "hashlib",
         "json",
         "math",

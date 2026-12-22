@@ -25,12 +25,60 @@ A store also reads the state (stage and X_D) as it was at any version of its his
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
 from byoo.step.state import state_version
+from byoo_surface import forms
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, stop
+
+LIMIT_VARIABLES = {
+    "file_bytes": "BYOO_SURFACE_FILE_BYTES",
+    "expanded_values": "BYOO_SURFACE_EXPANDED_VALUES",
+}
+"""The environment variables that give a store its read limits, by setting (the command line and the MCP entry
+point read them)."""
+
+
+def limits_from(environ: Mapping[str, str]) -> dict[str, int]:
+    """The read-limit settings the environment gives, by setting (none set: none). A variable that is not a
+    whole number in decimal digits from 1 to its setting's largest is refused naming the variable."""
+    out = {}
+    for setting, variable in LIMIT_VARIABLES.items():
+        text = environ.get(variable)
+        if text is None:
+            continue
+        value = int(text) if re.fullmatch(r"[0-9]{1,20}", text) else None
+        if value is None or forms.limit_problem(setting, value) is not None:
+            top = forms.LIMIT_MAX[setting]
+            raise stop(
+                BAD_ARGUMENTS,
+                f"`{variable}` is {forms.shown(text)}, not a whole number from 1 to {top}",
+                f"environment variable `{variable}`",
+                f"a whole number from 1 to {top}, in decimal digits",
+            )
+        out[setting] = value
+    return out
+
+
+def apply_limits(store: Any, limits: Mapping[str, int], where: str) -> None:
+    """Give `store` the read limits `limits` (from `limits_from`); none given asks nothing of it. A store that
+    takes no limits is refused naming the variables set."""
+    if not limits:
+        return
+    setter = getattr(store, "set_limits", None)
+    if setter is None:
+        named = ", ".join(f"`{LIMIT_VARIABLES[k]}`" for k in sorted(limits))
+        raise stop(
+            BAD_ARGUMENTS,
+            f"{named} set, and the store takes no read limits",
+            where,
+            "a store that takes read limits (the git store), or the variables unset",
+        )
+    setter(**limits)
 
 
 class VersionMoved(Exception):
