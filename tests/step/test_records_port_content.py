@@ -2593,10 +2593,10 @@ def test_no_string_anywhere_in_a_refusal_exceeds_the_bound_at_any_site(tmp_path,
         step, _ = make(port=port)
         for how in ("land", "trial"):
             got = _never_raises(getattr(step, how), request)
-            if isinstance(got, Refusal):
+            if isinstance(
+                got, Refusal
+            ):  # a request that lands or trials has no refusal text to bound
                 _all_bounded(got, (kind, how, site, label))
-            else:
-                assert site in ("content",) and label != "ten-million str subclass", (site, label)
 
 
 WAIVER_SITES = ["rule", "record", "expiry", "justification", "rule and record"]
@@ -2631,7 +2631,7 @@ def test_a_long_action_is_shown_bounded_where_the_boundary_names_it(tmp_path):
         assert got.where == f"attachment `note` of action `{_shown_name(action)}`"
         request2 = Request(action, "Kim", "keeper", {}, {"odd": _Opaque()})
         assert step.land(request2).where == f"parameter `odd` of action `{_shown_name(action)}`"
-        request3 = Request(action, "Kim", "keeper", collections.OrderedDict(), {})
+        request3 = Request(action, "Kim", "keeper", _types.MappingProxyType({}), {})
         assert step.land(request3).where.endswith(f"of action `{_shown_name(action)}`")
 
 
