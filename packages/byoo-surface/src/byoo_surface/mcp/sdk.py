@@ -171,12 +171,16 @@ def run_http(asgi: Starlette, host: str, port: int) -> None:
     uvicorn.run(asgi, host=host, port=port, log_level="warning")
 
 
-@contextmanager
-def background_http(asgi: Starlette, host: str = "127.0.0.1") -> Iterator[str]:
-    """Serve the hosted form on a free local port in a thread; yields its base URL, stops it on exit."""
+def free_port(host: str = "127.0.0.1") -> int:
+    """A local port free at the time of asking."""
     with socket.socket() as s:
         s.bind((host, 0))
-        port = s.getsockname()[1]
+        return s.getsockname()[1]
+
+
+@contextmanager
+def background_http(asgi: Starlette, port: int, host: str = "127.0.0.1") -> Iterator[str]:
+    """Serve the hosted form on a local port in a thread; yields its base URL, stops it on exit."""
     running = uvicorn.Server(uvicorn.Config(asgi, host=host, port=port, log_level="warning"))
     thread = threading.Thread(target=running.run, daemon=True)
     thread.start()
