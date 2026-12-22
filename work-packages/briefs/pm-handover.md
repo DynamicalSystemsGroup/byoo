@@ -15,7 +15,7 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 - Small units (chief engineer's mandate, recorded at b09e166e): one concern, about 600 changed source lines or fewer, a review judges the unit's own diff, fix forward (a new-class finding becomes a new small unit), dependent slices merge in order.
 - Probes become tests: a reviewer's reproducing probes are committed by the writer. A test with a `--full`-only part must be run whole under `BYOO_FULL=1` by its writer and its reviewer.
 - Resource cap: 10 CPUs, load cap 25 (1-minute); check `uptime` before heavy steps; pytest `-n 2` at most (xdist may be missing: serial); at most two agent suite runs while a gate runs; mutants one at a time under the lock (`until mkdir $S/mutant.lock 2>/dev/null; do sleep 10; done` ... `rmdir $S/mutant.lock`, always released). The gate has priority and is never restarted.
-- Kill rule: list PIDs, check each command line holds your own scratch path, kill only those by PID. Never `pkill`, never by name or process group. Confidentiality: nothing from `dsg-ant-private` is read, copied or cited by anyone ("none opened"). Nothing live (no account, deploy, spend, upload, tag, release). Docker is off and stays off.
+- Kill rule: list PIDs, check each command line holds your own scratch path, kill only those by PID. Never `pkill`, never by name or process group. Confidentiality: nothing from `dsg-ant-private` is read, copied or cited by anyone ("none opened"). Nothing live (no account, deploy, spend, upload, tag, release). Docker now runs (Colima), but no image is built and nothing is pulled until the chief engineer says so; he decides when U11b is ready to gate. Briefs still say no containers: that is stricter and stays for agents.
 - No AI attribution anywhere. No work-package, unit or decision ids in source (element ids like PC-, RR-, DC- are allowed).
 
 ## Where things are
@@ -38,6 +38,6 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 | WP6f-U12 (worked instances) | head `4297c0fa` (A7 merged in); fresh review running | rounds 5 and 6 own-diff findings block; anything else is a small follow-up unit; no round 7 for it |
 | WP6f-U12b (`/healthz` on a held lock) | todo, after U12 and U13 | 503 not-ready on `surface:busy` naming the lock file; live test and mutant |
 | WP6f-U14 (surface bounded-text property test) | todo, after U12, U13 and A6c | registers surface producers in A6c's registry |
-| Container smoke test | skipped because Docker is off | the ACE raised it with the chief engineer; the PM never starts Docker |
+| Container smoke test | skipped so far; Docker runs now (Colima) but no image is built and nothing is pulled until the chief engineer says | his call when U11b is ready to gate; the PM builds and pulls nothing |
 
 Untouched: A9, A10, WP6b-2, WP6e, WP7, W-B2, W-C1 to W-C3, W-D, W-E (see `board.md`).
