@@ -50,3 +50,29 @@ outcomes as above.
 | # | Need | Contract element | How the entry meets it | Outcome |
 |---|---|---|---|---|
 | N-15 | The base's region route judges only the rules a shape states. `byoo.domain.region.judge_region` runs each group of rules of one reach through `conform`, and reads a rule that no shape states as a global rule its pairing runs whole. ANT's five cross-reference rules (`ANT-XREF-*`) are stated by no shape: the base's own checker of their kind runs them (`byoo.domain.run`), and they are declared a neighbourhood of one hop (DC-15). Handed ANT's registry alone, `judge_region` makes none of their findings inside the region and carries those outside it, so its result lacks every cross-reference finding on the region. Its docstring says such a rule's findings are "neither run nor carried", which holds only for a rule declared global. | DC-15, DC-11 | The test runs the five rules over their region in the way `conform` runs a shape (the base's `run` over the records within the rule's reach of the region, keeping the findings on the region), and `judge_region` carries their findings outside it. With that, the region equals the whole on both worked cases, on a seed for each rule and on a neighbour seed for each, and the localities stand as declared. No step judges by region today (the step's judge is whole), so nothing the tool does is affected. | (i) for the entry; the region route running a registry's rules that have a base checker and no shape, over their region, is (ii) |
+
+## Recommendations for the ACE's acceptance
+
+Proposed by WP6-U6 (`work-packages/WP6-review.md`, "The needs table", which gives each reason and the check that
+the need is still true on `dev` at `2c9e1cd2`). The ACE decides each at acceptance; these are proposals. The two
+needs of the process entry are listed in `process.md` ("NEEDS") and named here P-1 and P-2.
+
+| # | Recommendation |
+|---|---|
+| N-1 | amendment candidate AC: correct DC-10 to name the conform route, or add the three checkers (owner per OD7: WP6b or WP7) |
+| N-2 | route to WP6b (carried by WP6f as SN-12) |
+| N-3 | route to WP7 (D-13) |
+| N-4 | no action: faithful to ant-rdf's direct-type validation; no finding changes |
+| N-5 | route to WP7 (D-13) |
+| N-6 | route to WP6b, with the entry versions (and SN-7) |
+| N-7 | route to WP7 (D-13) |
+| N-8 | route to WP7 (D-13) |
+| N-9 | no action: one shape is one rule, the rest stated in its note |
+| P-1 (a ledger-only effect) | route to WP6b, with WP5f's routed assembly reason for a writing action with no types |
+| P-2 (the desk reading the `waive` declaration) | amendment candidate AC, one amendment with N-14, SN-6 and SN-14 |
+| N-10 | no action: the base infers nothing from a name (DC-13), by design |
+| N-11 | closed on the entry side (`63a027f9`); the base side (`conform` validating over a copy of the shapes) is an amendment candidate AC |
+| N-12 | route to WP6b, with P-1 (assembly reasons about written types) |
+| N-13 | no action: met by the reader; the base-side need is N-2 |
+| N-14 | amendment candidate AC, with P-2 |
+| N-15 | route to WP6b, with WP5f's locality levers |
