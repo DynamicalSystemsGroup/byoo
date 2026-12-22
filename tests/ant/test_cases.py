@@ -37,6 +37,7 @@ import pytest
 from ant_entry import cases, operations, pairing, process
 from ant_entry import domain as entry
 from ant_entry.operations import batch, candidate, iri
+from rdflib import Graph
 from rdflib.compare import isomorphic
 from rdflib.namespace import SH
 
@@ -459,6 +460,7 @@ def test_the_other_writing_actions_land_through_their_operations():
         got = step.land(r)
         assert isinstance(got, Landing), got  # the step refuses a type the action does not declare
     assert port.records[name]["fields"]["description"] == ["an edited description"]
+    assert "https://w3id.org/ant/cases/hotel-keys/inscription/upload-1" not in port.records
     refused = step.land(Request("remove_record", SCRIBE_1, process.SCRIBE, params={"name": name}))
     assert isinstance(refused, Refusal) and refused.kind is RefusalKind.NOT_PERMITTED
     perspective = next(n for n, r in records.items() if r["type"] == "Perspective")
@@ -497,9 +499,33 @@ def test_an_ingest_merges_a_candidate_into_the_record_it_names():
         operations.merge(held, candidate("Network", {}))
 
 
-def test_judging_a_case_leaves_the_entrys_shapes_as_they_are():
+def test_judging_a_case_leaves_the_entrys_shapes_as_they_are(monkeypatch):
     """pySHACL adds axioms to the shapes graph it is handed; the pairing's judge hands it a copy, so that the
-    entry's own shapes (read by other checks) stay as they were read."""
-    held = set(entry.SHAPES)
+    entry's own shapes (read by other checks) stay as they were read. The entry's graph is replaced here by
+    one freshly read, since an earlier caller may already have handed the entry's own graph to the engine."""
+    fresh = Graph()
+    for f in entry.SHAPE_FILES:
+        fresh.parse(f)
+    monkeypatch.setattr(entry, "SHAPES", fresh)
+    held = len(fresh)
     cases.judge()(cases.case_port("koi").copy(), cases.case_port("hotel-keys").copy())
-    assert set(entry.SHAPES) == held
+    assert len(fresh) == held
+
+
+def test_creating_a_record_that_exists_is_an_error():
+    port = cases.case_port("hotel-keys")
+    name = next(iter(port.records))
+    with pytest.raises(ValueError):
+        operations.create_record(port.copy(), {"name": name, "record": candidate("Actant", {})})
+
+
+def test_a_waiver_landed_through_the_step_writes_no_record_and_its_justification_lands():
+    port = cases.case_port("koi")
+    step = pairing.step(port, clock=lambda: T0)
+    state, _ = hashes(port)
+    got = step.land(Request("waive", EVE, process.ETHNOGRAPHER, {process.JUSTIFICATION: JUSTIFIED}))
+    assert isinstance(got, Landing), got
+    assert got.touched == frozenset() and hashes(port)[0] == state
+    assert [(p.name, p.content) for p in port.process_records()] == [
+        (process.JUSTIFICATION, JUSTIFIED)
+    ]
