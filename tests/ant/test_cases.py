@@ -529,3 +529,29 @@ def test_a_waiver_landed_through_the_step_writes_no_record_and_its_justification
     assert [(p.name, p.content) for p in port.process_records()] == [
         (process.JUSTIFICATION, JUSTIFIED)
     ]
+
+
+@pytest.mark.parametrize("kind", ("memory", "records-store"))
+def test_an_edit_with_an_empty_list_removes_the_field(kind, tmp_path):
+    """`edit_record` given no values for a field removes the field: it is gone, not held as an empty list.
+    The field is a characterization's invariance criterion, whose absence is a soft finding only."""
+    port = (
+        cases.case_port("hotel-keys") if kind == "memory" else _records_port(tmp_path, "hotel-keys")
+    )
+    name = next(
+        n
+        for n, r in port.records.items()
+        if r["type"] == "Characterization" and "invarianceCriterion" in r["fields"]
+    )
+    step = pairing.step(port, clock=lambda: T0)
+    got = step.land(
+        Request(
+            "edit_record",
+            SCRIBE_1,
+            process.SCRIBE,
+            params={"name": name, "fields": {"invarianceCriterion": []}},
+        )
+    )
+    assert isinstance(got, Landing), got
+    assert "invarianceCriterion" not in port.records[name]["fields"]
+    assert got.touched == frozenset({name})
