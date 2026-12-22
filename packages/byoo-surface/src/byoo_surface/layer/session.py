@@ -1,6 +1,8 @@
 """The surface and a caller's session: one bound identity on one instance.
 
 `Surface` holds what a service is made of: the registry lookup, the store, the operator's binding and a clock.
+A store that keeps X_D in each pairing's own form (`use_forms`) is handed the registry's forms, so it writes
+an instance's X_D with the form part of the installed pairing the instance runs under.
 `Surface.session(claim, instance)` binds the claim (`surface:unbound` otherwise) and returns a `Session`.
 Each surface operation that may change state builds, from the session: a fresh view of the store; the base's
 step over that view, from the instance's installed pairing (`ConcreteTool.step` with its operations, guards,
@@ -45,6 +47,9 @@ class Surface:
         self.store = store
         self.bindings = bindings
         self.clock = clock or _now
+        use_forms = getattr(store, "use_forms", None)
+        if callable(use_forms):
+            use_forms(registry.form_of)
 
     def now(self) -> str:
         """The time recorded, as the step records it."""

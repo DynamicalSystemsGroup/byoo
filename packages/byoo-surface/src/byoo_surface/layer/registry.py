@@ -6,7 +6,8 @@ arguments of its step. `Installed` is that one plain form: the pairing, its oper
 and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
 versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
 when-and-why attributes as the entry states them, and the waiver part that reads the waivers in force from
-the landed process records. Every part is data or a function the pairing supplies; the surface interprets
+the landed process records, the marks part (which records are flags, working material, the deliverable or
+interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
 
 The registry maps a name to an installed pairing. It is filled from the operator's configuration, a list of
@@ -31,6 +32,7 @@ from byoo.tiers import Finding as WaivableFinding
 from byoo.tiers import WaiverLedger
 from byoo_surface.layer import catalogue
 from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError, stop
+from byoo_surface.layer.store import Form
 
 
 class Waivers(Protocol):
@@ -40,6 +42,26 @@ class Waivers(Protocol):
     def ledger(self, records: tuple[ProcessRecord, ...]) -> WaiverLedger: ...
 
     def finding(self, finding: Finding) -> WaivableFinding: ...
+
+
+class Marks(Protocol):
+    """The part of an installed pairing that marks records. Each function reads one record of the state
+    (its name and its data) and the surface acts on the answer only; the records stay in X_D.
+
+    `flag`: for a flag, its category, the record it is about, its before and its after; else None.
+    `working`: for working material, the reason it is not yet part of the deliverable; else None.
+    `deliverable`: whether the record is part of what the product presents.
+    `grounds`: for an interpretation, the names of the records it rests on; else None.
+    A pairing that states its interpretations' claims also supplies `claim(name, record, copy)`: True when
+    the claim holds on the state `copy`, False when it does not, None when the record states no claim."""
+
+    def flag(self, name: str, record: Mapping[str, Any]) -> tuple[str, str, Any, Any] | None: ...
+
+    def working(self, name: str, record: Mapping[str, Any]) -> str | None: ...
+
+    def deliverable(self, name: str, record: Mapping[str, Any]) -> bool: ...
+
+    def grounds(self, name: str, record: Mapping[str, Any]) -> tuple[str, ...] | None: ...
 
 
 @dataclass(frozen=True)
@@ -57,6 +79,8 @@ class Installed:
     seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
     attributes: Any = None
     waivers: Waivers | None = None
+    marks: Marks | None = None
+    form: Form | None = None
 
 
 @dataclass(frozen=True)
@@ -121,6 +145,11 @@ class Registry:
                 )
             found.append(getattr(importlib.import_module(module), attribute))
         return cls(found)
+
+    def form_of(self, name: str) -> Form | None:
+        """The form part of the installed pairing called `name`, or None (none installed, or no form)."""
+        entry = self._entries.get(name)
+        return None if entry is None else entry.installed.form
 
     def entries(self) -> tuple[Entry, ...]:
         return tuple(self._entries.values())

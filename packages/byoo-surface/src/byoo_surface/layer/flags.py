@@ -1,6 +1,6 @@
 """Flags held as instance data, and sign-off by batch (F-6, R-12); the marks part the work on sets reads.
 
-**The marks part.** No declaration of the base marks a record as a flag, as working material, as part of the
+**The marks part** (`registry.Marks`, the installed pairing's `marks`). No declaration of the base marks a record as a flag, as working material, as part of the
 deliverable, or as an interpretation resting on other records. The installed pairing says so in its `marks`
 part (`Marks`): functions over one record, which the surface calls and never interprets. An installed pairing
 with no marks part marks nothing: it has no flags, no working material and no interpretations, and the whole
@@ -22,38 +22,18 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any
 
 from byoo.step import TrialCopy
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import Refused, answers
-from byoo_surface.layer.registry import Entry
+from byoo_surface.layer.registry import Entry, Marks
 from byoo_surface.layer.session import Session
-
-
-class Marks(Protocol):
-    """The installed pairing's marks part. Each function reads one record of the state (its name and its
-    data) and the surface acts on the answer only.
-
-    `flag`: for a flag, its category, the record it is about, its before and its after; else None.
-    `working`: for working material, the reason it is not yet part of the deliverable; else None.
-    `deliverable`: whether the record is part of what the product presents.
-    `grounds`: for an interpretation, the names of the records it rests on; else None.
-    A pairing that states its interpretations' claims also supplies `claim(name, record, copy)`: True when
-    the claim holds on the state `copy`, False when it does not, None when the record states no claim."""
-
-    def flag(self, name: str, record: Mapping[str, Any]) -> tuple[str, str, Any, Any] | None: ...
-
-    def working(self, name: str, record: Mapping[str, Any]) -> str | None: ...
-
-    def deliverable(self, name: str, record: Mapping[str, Any]) -> bool: ...
-
-    def grounds(self, name: str, record: Mapping[str, Any]) -> tuple[str, ...] | None: ...
 
 
 def marks_of(entry: Entry) -> Marks | None:
     """The marks part of the installed pairing of `entry`, or None when it has none."""
-    return getattr(entry.installed, "marks", None)
+    return entry.installed.marks
 
 
 @dataclass(frozen=True)

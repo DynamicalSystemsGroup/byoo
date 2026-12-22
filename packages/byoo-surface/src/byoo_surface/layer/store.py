@@ -102,6 +102,15 @@ class Store(Protocol):
     def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]: ...
 
 
+class Form(Protocol):
+    """X_D as files and back (an installed pairing's `form` part): deterministic, and `read(write(r)) == r`
+    for the records it writes. Paths are relative and use `/`."""
+
+    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]: ...
+
+    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]: ...
+
+
 def digest(copy: TrialCopy) -> str:
     """The base's own value for a state: equal for equal stage and X_D."""
     return state_version(copy.stage, copy.records)

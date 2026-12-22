@@ -5,8 +5,10 @@ shared between writers). The version ref is `refs/heads/state`; the **version** 
 at, which changes with every act, never repeats (every commit names its parent) and is the same for every
 writer. An instance never written is at the zero id. Each commit's tree holds:
 
-    form/      X_D in the pairing's own form (a `Form` codec; the generic codec writes one canonical JSON
-               file per record when none is given)
+    form/      X_D in the pairing's own form: the `form` part of the installed pairing named by the
+               commit's own settings (the surface hands the store its registry's forms, `use_forms`);
+               the store's fallback codec (the generic one, one canonical JSON file per record, unless
+               another is given) for a pairing that declares none
     stage      the stage, as text (empty for a stageless process)
     records/   X_P and the trajectory: the base's records store, one Turtle file per record named by its id,
                written by the base's own mapping (`RecordsTrialPort`), so a checkout of it is a valid
@@ -58,16 +60,17 @@ import tempfile
 import threading
 import time
 from collections import OrderedDict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
-from byoo_surface.layer.store import Act, Intent, VersionMoved
+from byoo_surface.layer.session import ENTRY
+from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
 
 ZERO = "0" * 40
 """The version of an instance never written: the id git gives a ref that does not exist."""
@@ -111,14 +114,6 @@ class GitMissing(GitFailure):
 
 
 # ---- the codec of X_D -------------------------------------------------------------------------------
-
-
-class Form(Protocol):
-    """X_D as files and back: deterministic, and `read(write(r)) == r` for the records it writes."""
-
-    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]: ...
-
-    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]: ...
 
 
 def canonical(value: Any) -> str:
@@ -388,7 +383,7 @@ class Tree:
             files = self.state_files()
             form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
             stage = files.get(STAGE, b"").decode()
-            self._copy = TrialCopy(stage, self._store.form.read(form))
+            self._copy = TrialCopy(stage, self._store.form_for(self.settings()).read(form))
         return TrialCopy(self._copy.stage, _copy.deepcopy(self._copy.records))
 
     def settings(self) -> Mapping[str, Any] | None:
@@ -500,6 +495,7 @@ class GitStore:
     ):
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
+        self.forms: Callable[[str], Form | None] | None = None
         self.checkout = None if checkout is None else Path(checkout)
         self.service = service
         self._lock = threading.Lock()
@@ -507,6 +503,21 @@ class GitStore:
         self._parsed: dict[str, Record | None] = {}
         self._held_blobs: dict[str, bytes] = {}
         self._repos: dict[str, Repository] = {}
+
+    # ---- the forms
+
+    def use_forms(self, forms: Callable[[str], Form | None]) -> None:
+        """Take each instance's form from `forms`, by the name of its installed pairing (the first given)."""
+        if self.forms is None:
+            self.forms = forms
+
+    def form_for(self, settings: Mapping[str, Any] | None) -> Form:
+        """The form of the installed pairing `settings` names, or the store's fallback codec."""
+        if settings is not None and self.forms is not None:
+            found = self.forms(settings.get(ENTRY))
+            if found is not None:
+                return found
+        return self.form
 
     # ---- places
 
@@ -773,7 +784,8 @@ class GitStore:
                 if path in blobs:
                     raise GitFailure(f"a landing would change the held record {f.name}")
                 new[path] = f.read_bytes()
-            for name, content in self.form.write(copy.records).items():
+            settings = view.intent.settings if view.intent.settings is not None else base.settings()
+            for name, content in self.form_for(settings).write(copy.records).items():
                 new[f"{FORM}/{name}"] = content
             new[STAGE] = copy.stage.encode()
             if view.intent.settings is not None:

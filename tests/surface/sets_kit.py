@@ -22,7 +22,7 @@ The extension, over the crates' roles (`keeper`, a person; `robot`, a machine) a
 - `SetMarks`, the installed pairing's marks part, which says which records are flags, working material, part
   of the deliverable, and interpretations with their grounds; `ClaimMarks` also states each reading's claim.
 
-`Marked` is the installed-pairing form with its marks part (need SN-18). `SetStore` is the core's in-memory
+The installed pairing carries its marks part (`Installed.marks`, need SN-18). `SetStore` is the core's in-memory
 store, which offers the two capabilities this work asks of a store (need SN-17: the state at each version of
 the history and one conditional write of a whole set), with a count of whole writes beside it; `Lacking` is a
 store that offers neither.
@@ -32,7 +32,6 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
 from typing import Any
 
 from byoo_surface.layer import operations as ops
@@ -320,16 +319,9 @@ class ClaimMarks(SetMarks):
         return bool(weights) and max(weights, key=lambda n: weights[n]) == said["heaviest"]
 
 
-@dataclass(frozen=True)
-class Marked(Installed):
-    """An installed pairing with its marks part beside it (design 2.3, `marks`)."""
-
-    marks: Any = None
-
-
-def installed(marks: Any = None, **changes) -> Marked:
+def installed(marks: Any = None, **changes) -> Installed:
     """The extended crates; `marks` None gives `SetMarks`, False gives no marks part at all."""
-    base = Marked(
+    base = Installed(
         name=NAME,
         pairing=PAIRING,
         operations=OPERATIONS,

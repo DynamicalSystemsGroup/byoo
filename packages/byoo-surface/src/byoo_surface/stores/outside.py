@@ -218,7 +218,8 @@ def _outside_state(store: GitStore, instance: str, found: Change) -> TrialCopy:
         return store.tree(instance, found.version).copy()
     files = store.checkout_files(instance) or {}
     form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
-    return TrialCopy(files.get(STAGE, b"").decode(), store.form.read(form))
+    settings = _settings(store, instance, found)
+    return TrialCopy(files.get(STAGE, b"").decode(), store.form_for(settings).read(form))
 
 
 def _settings(store: GitStore, instance: str, found: Change) -> Mapping[str, Any] | None:
