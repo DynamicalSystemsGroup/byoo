@@ -26,16 +26,22 @@ LINE = 4000
 """The most characters a refusal's text holds."""
 
 
-def opened(root: Path, kind: str = "ant", instance: str = "probe", checkout: Path | None = None):
+def opened(
+    root: Path, kind: str = "ant", instance: str = "probe", checkout: Path | None = None, **settings
+):
     bundle = ANT_BUNDLE if kind == "ant" else SCAT_BUNDLE
-    store = GitStore(root) if checkout is None else GitStore(root, checkout=checkout)
+    if checkout is not None:
+        settings["checkout"] = checkout
+    store = GitStore(root, **settings)
     return surface(
         installed_of(bundle), bindings=bindings_for(kind, instance, ana=GRANTS), store=store
     )
 
 
-def started(root: Path, kind: str = "ant", instance: str = "probe", checkout: Path | None = None):
-    s = opened(root, kind, instance, checkout)
+def started(
+    root: Path, kind: str = "ant", instance: str = "probe", checkout: Path | None = None, **settings
+):
+    s = opened(root, kind, instance, checkout, **settings)
     begun = ops.start(s.session(ANA, instance), kind, "the first state", SEED[kind])
     assert isinstance(begun, ops.Admitted), begun
     return s
