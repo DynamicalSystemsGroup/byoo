@@ -1,4 +1,4 @@
-"""The surface's named codecs for X_D: the forms an entry names by key (design 7.2; SN-3).
+"""The surface's named codecs for X_D: the forms an entry names by key (design 7.2).
 
 An entry names its form in its bundle's `form` part as a plain mapping: the codec's `key`, and the settings and
 functions that codec takes from the entry. The registry resolves the key here when it installs the pairing
