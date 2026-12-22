@@ -97,13 +97,17 @@ def test_the_pairing_version_is_the_two_labels_and_nothing_of_the_registry():
 def test_scat_states_its_process_name_and_version():
     from scat_tools.pairing import PAIRING
 
-    from byoo.assembly import ConcreteTool
-
-    v = ConcreteTool(
-        PAIRING
-    ).pairing_version  # the report, apart from whether SCAT's pairing assembles
+    v = assemble(PAIRING).pairing_version
     assert v.process.name and v.process.name.strip()
     assert v.process.version and v.process.version.strip()
+
+
+def test_scat_states_its_domain_label_from_its_ontology_header():
+    """SCAT's domain label is the one `scat.ttl` states in its header (DC-14)."""
+    from scat_tools.pairing import PAIRING
+
+    v = assemble(PAIRING).pairing_version
+    assert (v.domain.name, v.domain.version) == ("SCAT ontology", "0.3.0")
 
 
 def test_ant_states_both_labels_and_its_domain_label_moved_into_the_declaration():

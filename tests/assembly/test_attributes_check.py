@@ -25,6 +25,7 @@ from byoo.process import (
     REQUIRED_KEYS,
     Attachment,
     Attribute,
+    Attribution,
     Citation,
     CitationKind,
     Effect,
@@ -231,6 +232,31 @@ def test_an_attachment_citation_needs_the_action_to_declare_it():
     only("RR-81", proc(*answered(w=Attribute(WHO, "x", (cite("attachment", "a3", "n1"),)))))
 
 
+def test_an_actor_attachment_citation_needs_an_action_that_carries_its_actor():
+    """The actor is an attachment only of an action whose attribution is not `none` (PC-32): citing it on
+    a3, whose attribution is `none`, names nothing; citing it on a1 made to require its actor is accepted."""
+    only("RR-81", proc(*answered(w=Attribute(WHO, "x", (cite("attachment", "a3", "actor"),)))))
+    o = proc(*answered(w=Attribute(WHO, "x", (cite("attachment", "a1", "actor"),))))
+    o = replace(
+        o,
+        actions=tuple(
+            replace(a, attribution=Attribution.REQUIRED) if a.name == "a1" else a for a in o.actions
+        ),
+    )
+    assert reasons(o) == ()
+
+
+def test_a_key_stated_twice_has_every_statement_checked():
+    """The contract is silent on a key stated more than once. This records what the check does now:
+    neither the first nor the last statement wins; every statement of the key is checked, so a bad one is
+    refused wherever it stands, and two well-formed statements are both accepted."""
+    good = Attribute(WHO, "R1 does it.", (cite("role", "R1"),))
+    bare = Attribute(WHO, "R1 does it.")
+    assert reasons(proc(*answered(), good)) == ()
+    only("RR-80", proc(*answered(w=good), bare))
+    only("RR-80", proc(bare, *answered(w=good)))
+
+
 def test_the_base_never_reads_the_words_of_an_answer():
     """An answer's words may be anything; only the citations are checked."""
     for words in ("", "false", "R9 acts and t9 blocks"):
@@ -252,6 +278,29 @@ def test_scats_process_entry_states_every_key_and_is_accepted():
     assert set(REQUIRED_KEYS) <= keys
     assert check_attributes(PAIRING.process, PAIRING.tiers) == ()
     assert _entry_reasons(PAIRING) == set()
+
+
+def test_scats_who_acts_cites_exactly_the_permissions_and_status_changes_that_decide():
+    """SCAT's `who-acts` answer cites every role, every status change (with its decider) and exactly the
+    permission rules that deny a role an action; and the assistant is denied exactly the status changes
+    into and out of the top status, the one fact those rules bear on."""
+    from scat_tools.pairing import PAIRING
+    from scat_tools.process.instance import ASSISTANT, SET_STATUS, TOP
+
+    o = PAIRING.process
+    who = {a.key: a for a in o.attributes}[WHO]
+    by_kind: dict[str, set] = {}
+    for c in who.cites:
+        by_kind.setdefault(c.kind, set()).add(tuple(c.names))
+    denied = [p for p in o.permissions if not p.allow]
+    assert by_kind["permission rule"] == {(p.role, p.action) for p in denied}
+    assert by_kind["status change"] == {(c.id,) for c in o.status_changes}
+    assert by_kind["role"] == {(r.name,) for r in o.roles}
+    assistant = [p for p in denied if p.role == ASSISTANT]
+    assert {(p.action, p.status, p.from_status) for p in assistant} == {
+        (SET_STATUS, TOP, None),
+        (SET_STATUS, None, TOP),
+    }
 
 
 def test_ants_process_entry_states_every_key_and_is_accepted():
