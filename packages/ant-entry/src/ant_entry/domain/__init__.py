@@ -190,7 +190,12 @@ def findings(
     shapes = SHAPES if shapes is None else shapes
     registry = REGISTRY if registry is None else registry
     tiers = SEVERITY_TIERS if severity_tiers is None else severity_tiers
-    shaped = conform(graph, shapes, registry=registry, tiers=tiers)
+    # the engine adds axioms to the shapes graph it is handed: it is handed a copy, so that neither the
+    # entry's SHAPES nor a caller's graph changes
+    copy = Graph()
+    for t in shapes:
+        copy.add(t)
+    shaped = conform(graph, copy, registry=registry, tiers=tiers)
     run_rules = Registry(
         {rid: r for rid, r in registry.rules.items() if rid in RUN_RULES}, registry.exceptions
     )
