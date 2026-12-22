@@ -19,7 +19,6 @@ reach, so R-17 has no case there.)
 
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 import subprocess
@@ -90,7 +89,7 @@ def _git(env, *args, cwd=None):
 
 
 def _file_of(name: str) -> str:
-    return "form/" + hashlib.sha256(name.encode()).hexdigest()[:32] + ".json"
+    return "form/" + gitstore.JsonForm.path(name)
 
 
 def _outsider(s, tmp: Path, edit) -> str:
@@ -234,7 +233,7 @@ def test_R17_record_files_touched_outside_are_reported_and_never_taken_into_X_P(
 class Snapshot(Intent):
     """An intent naming a snapshot tag, as the snapshot act sets it."""
 
-    snapshot: str | None = None
+    tag: str | None = None
 
 
 def _snapshot(s, name: str) -> admission.Admitted:
@@ -248,7 +247,7 @@ def _snapshot(s, name: str) -> admission.Admitted:
         "a point to come back to",
         session,
         entry,
-        intent=Snapshot(snapshot=name),
+        intent=Snapshot(tag=name),
     )
     assert isinstance(got, admission.Admitted), got
     return got

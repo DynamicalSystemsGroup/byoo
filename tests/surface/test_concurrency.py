@@ -313,7 +313,7 @@ def test_R10_a_landing_is_built_off_any_directory_another_writer_uses(tmp_path, 
 class Snapshot(Intent):
     """An intent naming a snapshot tag, as the snapshot act sets it."""
 
-    snapshot: str | None = None
+    tag: str | None = None
 
 
 def test_R10_landings_signatures_and_waivers_survive_a_return_to_a_snapshot_on_the_git_store(
@@ -332,7 +332,7 @@ def test_R10_landings_signatures_and_waivers_survive_a_return_to_a_snapshot_on_t
         "a point",
         session,
         entry,
-        intent=Snapshot(snapshot="s1"),
+        intent=Snapshot(tag="s1"),
     )
     assert isinstance(snap, admission.Admitted), snap
     ((name, version),) = a.store.snapshots(INSTANCE)

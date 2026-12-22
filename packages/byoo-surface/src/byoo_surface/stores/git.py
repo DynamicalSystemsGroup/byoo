@@ -22,7 +22,7 @@ stage are written by the codec; the blobs are written with `git hash-object`, th
 `git mktree` (the pinned tree's unchanged subtrees reused), the commit with `git commit-tree`. Nothing in
 `records/` is ever removed or changed. Then one ref transaction (`git update-ref --stdin`) moves the version
 ref from the pinned commit to the new one, the surface's own last-written ref with it, and creates a
-snapshot's tag when the view's intent names one. Git locks every ref of the transaction and aborts it whole
+snapshot's tag when the view's intent names one (an intent's `tag` attribute). Git locks every ref of the transaction and aborts it whole
 if one has moved or is locked by another writer ("File exists"): then `replace` raises `VersionMoved` and
 nothing has changed but unreachable objects. Of two writers from one version, exactly one lands.
 
@@ -114,13 +114,18 @@ def canonical(value: Any) -> str:
 
 
 class JsonForm:
-    """The generic codec: one canonical JSON file per record, named by a hash of the record's name."""
+    """The generic codec: one canonical JSON file per record, named by a hash of the record's name, in a
+    folder named by the hash's first two digits (so a landing rebuilds one small folder, not one holding
+    every record)."""
+
+    @staticmethod
+    def path(name: str) -> str:
+        digest = hashlib.sha256(name.encode()).hexdigest()[:32]
+        return f"{digest[:2]}/{digest}.json"
 
     def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]:
         return {
-            hashlib.sha256(name.encode()).hexdigest()[:32] + ".json": canonical(
-                {"name": name, "record": rec}
-            ).encode()
+            self.path(name): canonical({"name": name, "record": rec}).encode()
             for name, rec in records.items()
         }
 
@@ -311,7 +316,9 @@ class Repository:
         body = b"".join(
             f"{mode} {kind} {oid}\t{name}".encode() + b"\0" for mode, kind, oid, name in entries
         )
-        return self.run("mktree", "-z", input=body).stdout.strip()
+        # Every entry names an object this store has just written or read from the pinned tree, so git's
+        # per-entry existence check (one object lookup each) is skipped.
+        return self.run("mktree", "-z", "--missing", input=body).stdout.strip()
 
 
 # ---- what a commit holds -----------------------------------------------------------------------------
@@ -342,7 +349,7 @@ class Tree:
     def state_files(self) -> dict[str, bytes]:
         """The files of the state (`form/...` and `stage`), as bytes."""
         wanted = {**self.blobs(FORM), **self.blobs(STAGE)}
-        found = self._repo.blobs(wanted.values())
+        found = self._store._contents(self._repo, wanted.values())
         return {p: found[oid] for p, oid in wanted.items()}
 
     def copy(self) -> TrialCopy:
@@ -456,6 +463,7 @@ class GitStore:
         self._lock = threading.Lock()
         self._trees: OrderedDict[tuple[str, str], Tree] = OrderedDict()
         self._parsed: dict[str, Record | None] = {}
+        self._held_blobs: dict[str, bytes] = {}
         self._repos: dict[str, Repository] = {}
 
     # ---- places
@@ -490,6 +498,16 @@ class GitStore:
             while len(self._trees) > 64:
                 self._trees.popitem(last=False)
         return made
+
+    def _contents(self, repo: Repository, oids: Iterable[str]) -> dict[str, bytes]:
+        """Blob contents by id, read from the repository once and kept (a blob never changes)."""
+        wanted = list(oids)
+        with self._lock:
+            missing = [oid for oid in wanted if oid not in self._held_blobs]
+        found = repo.blobs(missing)
+        with self._lock:
+            self._held_blobs.update(found)
+            return {oid: self._held_blobs[oid] for oid in wanted}
 
     def _parse(
         self, repo: Repository, files: Mapping[str, str]
@@ -642,6 +660,9 @@ class GitStore:
             if written != [ids[p] for p in fresh]:
                 raise GitFailure("git wrote blobs with other ids than computed")
         blobs.update(ids)
+        with self._lock:
+            for p, content in new.items():
+                self._held_blobs[ids[p]] = content
         tree = self._make_tree(repo, base, blobs)
         new_commit = self._commit_tree(repo, tree, pinned.version, entry, view.intent)
         self._move(repo, pinned, new_commit, entry, view.intent, accept)
@@ -682,7 +703,7 @@ class GitStore:
     ) -> str:
         lines = [entry.action, "", f"actor: {entry.actor or '-'}", f"role: {entry.role or '-'}"]
         lines.append(f"at: {entry.at}")
-        name = getattr(intent, "snapshot", None)
+        name = getattr(intent, "tag", None)
         if name:
             lines.append(f"snapshot: {name}")
         args = ["commit-tree", tree, "-m", "\n".join(lines)]
@@ -713,7 +734,7 @@ class GitStore:
             f"update {STATE_REF} {new} {pinned.version}",
             f"update {WRITTEN_REF} {new} {pinned.written if accept is not None else pinned.version}",
         ]
-        name = getattr(intent, "snapshot", None)
+        name = getattr(intent, "tag", None)
         if name:
             for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
                 if repo.run("check-ref-format", ref, check=False).returncode != 0:
