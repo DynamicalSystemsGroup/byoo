@@ -171,3 +171,37 @@ def test_R19_an_rdf_term_is_handed_on_as_its_plain_json_ld_value_object():
         "plain": ["x", "y", 3, 1.5, True, None],
     }
     assert exactly_plain(got)
+
+
+def test_R19_the_turtle_codec_hands_on_plain_values_whatever_the_entry_s_reader_returns():
+    """An entry's reader that returns rdflib terms as they are: the codec turns each into its value object."""
+    from byoo_surface import forms
+
+    here = URIRef(f"{CASE}/thing")
+    said = URIRef(f"{CASE}/said")
+
+    def graph(records):
+        g = Graph()
+        for name, rec in records.items():
+            for value in rec["said"]:
+                g.add((URIRef(name), said, Literal(value["@value"], lang=value.get("@language"),
+                       datatype=URIRef(value["@type"]) if "@type" in value else None)))  # fmt: skip
+        return g
+
+    def read(parsed):
+        out: dict = {}
+        for g in parsed.values():
+            for s, _p, o in sorted(g):
+                out.setdefault(s, {"said": []})["said"].append(o)
+        return out
+
+    form = forms.resolve(
+        {"key": "rdf-turtle", "graph": graph, "places": lambda n, r: ["all.ttl"], "read": read}
+    )
+    records = {str(here): {"said": [LANGUAGE, TYPED]}}
+    got = form.read(form.write(records))
+    assert list(got) == [str(here)]
+    assert sorted(got[str(here)]["said"], key=json.dumps) == sorted(
+        [LANGUAGE, TYPED], key=json.dumps
+    )
+    assert exactly_plain(got)
