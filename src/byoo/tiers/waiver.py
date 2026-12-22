@@ -20,13 +20,49 @@ from byoo.tiers.tierset import Tier, TierSet
 ACTION = "waive"
 
 
+SHOWN_CHARACTERS = 40
+_COUNTED = {list: "list", tuple: "tuple", set: "set", frozenset: "frozenset"}
+
+
+def _shown(value: Any) -> str:
+    """`value` named by its kind in a bounded form, never its repr: `the str "..."` (or, past 40 characters,
+    `a str of N characters (first 40 shown: "...")`), `the int N` (or `an int of N bits` past 64 bits),
+    `the float x`, `the bool b`, `bytes of N bytes`, `a list of N items`, `a dict of N entries`, else
+    `a value of kind <kind>`. No method of the value runs, so its kind is read by `type` alone."""
+    t = type(value)
+    if value is None:
+        return "nothing"
+    if t is bool:
+        return f"the bool {bool.__repr__(value)}"
+    if t is str:
+        head = json.dumps(value[:SHOWN_CHARACTERS], ensure_ascii=True)
+        if len(value) <= SHOWN_CHARACTERS:
+            return f"the str {head}"
+        return f"a str of {len(value)} characters (first {SHOWN_CHARACTERS} shown: {head})"
+    if t is int:
+        if value.bit_length() > 64:
+            return f"an int of {value.bit_length()} bits"
+        return f"the int {int.__repr__(value)}"
+    if t is float:
+        return f"the float {float.__repr__(value)}"
+    if t is bytes:
+        return f"bytes of {len(value)} bytes"
+    if t is dict:
+        return f"a dict of {dict.__len__(value)} entries"
+    if t in _COUNTED:
+        return f"a {_COUNTED[t]} of {t.__len__(value)} items"
+    name = type.__dict__["__name__"].__get__(t, type)
+    name = str.__str__(name) if issubclass(type(name), str) else "an unnamed kind"
+    return f"a value of kind {name[:80]}"
+
+
 def _moment(field: str, value: str) -> datetime:
     try:
         t = datetime.fromisoformat(value)
     except (TypeError, ValueError):
-        raise ValueError(f"{field} {value!r} is not an ISO 8601 time") from None
+        raise ValueError(f"{field} {_shown(value)} is not an ISO 8601 time") from None
     if t.tzinfo is None:
-        raise ValueError(f"{field} {value!r} carries no UTC offset")
+        raise ValueError(f"{field} {_shown(value)} carries no UTC offset")
     return t
 
 

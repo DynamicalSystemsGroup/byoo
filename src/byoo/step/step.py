@@ -8,6 +8,10 @@ appends nothing. A trial of an action that would be refused returns that refusal
 `Step.land(request, trial=None)` makes the trial copy the state, whole or not at all (PC-31). Passing a trial
 marks the landing as the second act on it (PC-30). The order of its checks, the first refusal winning:
 
+- the boundary (and a trial's too): every attachment's content and every parameter is replaced by its canonical
+  plain copy (`byoo.step.canonical`: builtins only, read through the base types, nested at most
+  `CONTENT_DEPTH` deep, integers bounded by bits), else `DECLARATION_UNMET` naming it; nothing after it reads
+  the request as given, so every port is handed the same values (a subclass lands as its base kind);
 0. resolve and admit, as for a trial (admissibility, actor, permission, the move's decider, the guard);
 1. for an action whose default is a trial, that this is a person's act on a trial of this same request,
    else `PLAN_WITHOUT_PERSON` (landing one with no trial is refused even when a person does it);
@@ -20,7 +24,8 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
 
 then it applies everything at once through the port: the state, the attachments that land (X_P) and one
-trajectory record, which keeps the landing's parameters (MX-9, SN-15).
+trajectory record, which keeps the landing's parameters (MX-9, SN-15). A refusal the port raises (an exception
+carrying a PC-25 `refusal`) is returned; any other failure of the port is raised.
 
 A step given a waiver route (`waivers`, PC-29, MX-6) judges a landing of a waiver rule's action as a waiver,
 after the declaration (2) and before the state check (3): its parameters must name a finding, the tier of that
@@ -39,7 +44,7 @@ from __future__ import annotations
 import copy as _copy
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
@@ -59,6 +64,14 @@ from byoo.process import (
     check_trial_supported,
     check_writes,
     pending_attachments,
+)
+from byoo.step.canonical import (
+    CONTENT_DEPTH,  # noqa: F401 (re-exported)
+    KEYS_COLLIDE,
+    Uncopyable,
+    canonical,
+    scalar_subclass_refusal,
+    shown_name,
 )
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
@@ -226,6 +239,10 @@ class Step:
 
     def trial(self, request: Request) -> Trial | Refusal:
         """Run `request` without applying it; nothing is changed or appended."""
+        copied = _canonical_request(request)
+        if isinstance(copied, Refusal):
+            return copied
+        request = copied
         version = self.port.version()
         before = self.port.copy()
         admitted = self._admit(request, before)
@@ -257,6 +274,16 @@ class Step:
 
     def land(self, request: Request, trial: Trial | None = None) -> Landing | Refusal:
         """Apply `request` whole, or refuse it; `trial` is the trial this landing is the second act on."""
+        copied = _canonical_request(request)
+        if isinstance(copied, Refusal):
+            return copied
+        request = copied
+        if trial is not None:
+            where = f"the trial's parameters of action `{request.action}`"
+            trial_params = _canonical_params(trial.params, where, request.action)
+            if isinstance(trial_params, Refusal):
+                return trial_params
+            trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self.port.copy()
         admitted = self._admit(request, before)
@@ -314,7 +341,13 @@ class Step:
             findings=judgement.after,
             params=params_text(request.params),
         )
-        self.port.replace(run.copy, landed, entry)
+        try:
+            self.port.replace(run.copy, landed, entry)
+        except Exception as err:
+            refusal = getattr(err, "refusal", None)
+            if isinstance(refusal, Refusal):
+                return refusal
+            raise
         return Landing(request.action, run.touched, entry, landed)
 
     # ---- the checks
@@ -517,6 +550,83 @@ def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
         if status not in out:
             out.append(status)
     return out or [None]
+
+
+_CONTENT = (
+    "a content that is a text, a number, a truth value, none, bytes, or a list, tuple, set, frozenset or "
+    "mapping of these (with no cycle)"
+)
+_PARAMETER = (
+    "a parameter that is a text, a number, a truth value, none, or a list, tuple or mapping with text keys "
+    "of these (with no cycle): what canonical JSON holds"
+)
+
+
+def _canonical_request(request: Request) -> Request | Refusal:
+    """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
+    plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
+    the step does after it reads the copy only, so every port is handed the same builtin values."""
+    action = request.action
+    pairs = _named_pairs(request.attachments)
+    if isinstance(pairs, str):
+        where = f"the attachments of action `{action}`"
+        return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
+    attachments: dict[str, Any] = {}
+    for name, value in pairs:
+        try:
+            attachments[name] = None if value is None else canonical(value, params=False)
+        except Uncopyable as err:
+            where = f"attachment `{shown_name(name)}` of action `{action}`"
+            found = err.found_at(f"attachment `{shown_name(name)}`")
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
+    params = _canonical_params(request.params, f"the parameters of action `{action}`", action)
+    if isinstance(params, Refusal):
+        return params
+    return replace(request, attachments=attachments, params=params)
+
+
+def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
+    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`."""
+    pairs = _named_pairs(given)
+    if isinstance(pairs, str):
+        return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
+    params: dict[str, Any] = {}
+    for key, value in pairs:
+        try:
+            params[key] = canonical(value, params=True)
+        except Uncopyable as err:
+            named = f"parameter `{shown_name(key)}` of action `{action}`"
+            found = err.found_at(f"parameter `{shown_name(key)}`")
+            return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
+    return params
+
+
+_NOT_NAMED = "a name that is not a text, or a mapping that cannot be read"
+_NOT_A_DICT = "a mapping that is not a dict: pass a dict"
+_NAMED = "a dict of texts to values"
+
+
+def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
+    """The (name, value) pairs of a request's dict, each name a plain text, read through `dict`'s own items (a
+    mapping that is not a dict is never read); else what was found."""
+    try:
+        if not issubclass(type(given), dict):
+            return _NOT_A_DICT
+        out: list[tuple[str, Any]] = []
+        for key, value in list(dict.items(given)):
+            kt = type(key)
+            if not issubclass(kt, str):
+                return _NOT_NAMED
+            if kt is not str:
+                refused = scalar_subclass_refusal(kt, str)
+                if refused is not None:
+                    return f"a name: {refused}"
+            out.append((key if kt is str else str.__str__(key), value))
+    except Exception:  # noqa: BLE001
+        return _NOT_NAMED
+    if len({key for key, _ in out}) != len(out):
+        return KEYS_COLLIDE
+    return out
 
 
 def _named_where(params: Mapping[str, Any]) -> str:

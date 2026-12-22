@@ -452,3 +452,74 @@ this requirement.
 **Why.** The port held an attachment's content in a text field, so a mapping, an empty string or a control character
 was refused, while the step's other port and the contracts accept any content. A justification or log that carries
 a structured manifest (a sealed trace among them, the scope's default 8) needs a mapping.
+
+**How the port writes it (unit A7; the port's choice, not a contract).** An ordinary text, one the store's text
+field takes (`byoo.records.takes_text`, the store's own text rule), is written as it is, byte for byte as before.
+Any other content is written as tagged JSON (a tuple, a set, a frozenset, bytes and a mapping tagged, a set's
+elements and a mapping's pairs sorted by their written form, in ASCII), and the record names that field in an
+optional field `typed` that `SignOff`, `Attached` and `Landed` gain in `STEP_KINDS`; only a field so named is read
+as tagged JSON, so a text that looks like it reads back as text and a store written before reads back unchanged.
+**One canonical copy at the boundary (round 5, the ACE's ruling).** The step first rebuilds every attachment's
+content and every parameter as a canonical plain copy (`byoo.step.canonical`): builtin values only, read by exact
+type and, for a subclass of a plain container kind (a `list`, `tuple`, `dict`, `set` or `frozenset` subclass: a
+named tuple, an `OrderedDict`) or an `IntEnum` or `StrEnum` member, through the base type's own operations, so no
+method the subclass defines is called (a subclass of a plain scalar kind is refused: round 7, below); iterative,
+nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A content's integer has at most `INT_BITS` (14284) bits; a
+parameter's at most `PARAM_INT_BITS` (2126), at most 640 decimal digits, because parameters are kept as canonical
+JSON (SN-15) and 640 is the smallest setting of the interpreter's digit limit. Both ports, and everything after the
+boundary, read only the copy: a container subclass or an enum member lands, and reads back from either port, as its
+base kind. What cannot be
+copied (another kind, among them a plain `Enum` or `Flag` member, a generator, a mapping that is not a `dict`;
+a cycle; a value too deep; an integer too long; keys or set elements that become equal once copied; any error
+while copying) is refused with PC-25's `DECLARATION_UNMET` naming the attachment or parameter, one wording per
+cause and the same on both ports, and nothing is written. The records port copies what it is handed the same way.
+An integer of more than 64 bits is written as `{"int": "<hex>"}` and read with `int(text, 16)`, so it is written
+and read whatever the interpreter's digit limit; no integer was ever stored in decimal above 64 bits by an earlier
+version of this unit (it is unreleased: none exist). `tests/step/test_records_port_content.py` holds it.
+
+**The bounds and the exact refusal wording (for SN-19).** Each is PC-25's `DECLARATION_UNMET`, the same on both
+ports, with `where` naming the attachment (``attachment `<name>` of action `<action>` ``), the parameter
+(``parameter `<key>` of action `<action>` ``), or the request's dict (``the attachments of action `<action>` ``,
+``the parameters of action `<action>` ``, ``the trial's parameters of action `<action>` ``); `found` is:
+
+| Cause | `found` |
+|---|---|
+| a content's integer over 14284 bits (written in hexadecimal, `{"int": "<hex>"}`, above 64 bits) | `a number too long to write as text` |
+| a parameter's integer over 2126 bits (640 decimal digits: parameters are canonical JSON, SN-15, decimal) | `a number too long to write as text` |
+| containers nested more than 200 deep | `a value nested too deeply (more than 200 levels)` |
+| a container that holds itself | `a value that holds itself` |
+| a mapping that is not a `dict`, inside a content or a parameter | `a mapping that is not a dict (kind <kind>): pass a dict` |
+| the request's attachments, parameters or a trial's parameters not a `dict` (never read) | `a mapping that is not a dict: pass a dict` |
+| a NaN in a dict key or a set element | `a NaN in a mapping key or a set element (it does not read back as itself)` |
+| keys (or request names) equal once copied | `a mapping whose keys are equal once copied` |
+| set elements equal once copied | `a set whose elements are equal once copied` |
+| a parameter's dict key not a text | `a mapping with a key that is not a text` |
+| a request name not a text | `a name that is not a text, or a mapping that cannot be read` |
+| another kind (an object, a plain `Enum` or `Flag` member, a generator; bytes or a set in a parameter) | `a value of kind <kind>` |
+| any error while copying | `a value that raised an error when read` |
+
+No refusal text is unbounded: a request's name is shown whole up to 80 characters, else as its first 80 and its
+length (``<first 80>... (<N> characters)``), a kind's name at most 80 characters, and a waiver's expiry or
+parameters by kind in a bounded form, never their repr (`the str "<up to 40 characters>"`,
+`a str of <N> characters (first 40 shown: "...")`, `the int <n>` or `an int of <N> bits` past 64 bits,
+`the float <x>`, `the bool <b>`, `bytes of <N> bytes`, `a list of <N> items`, `a dict of <N> entries`); every
+`found`, `where` and `required` stays within 500 characters for any cause, hostile values and long names included.
+
+Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
+NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
+or a list element lands. NaN and the infinities are written as JSON's `NaN`, `Infinity` and `-Infinity`, which
+Python reads and writes but which are not standard JSON. A `dict` subclass lands as a `dict`; a `MappingProxyType`
+or any other mapping that is not a `dict` is refused.
+
+**Subclasses of the scalar kinds are refused (round 7, the ACE's ruling).** A subclass of `str`, `int`, `float` or
+`bytes` can carry what its base kind cannot hold (an rdflib `Literal` carries a language and a datatype; converting
+it kept only its lexical text, a silent loss), so it is refused at every level (a request's name, a value, a nested
+element, a dict key, a set element, a parameter, a trial's parameter), with PC-25's `DECLARATION_UNMET` and `found`
+naming the field first:
+``<field>: a <base> subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly``,
+where `<field>` is ``attachment `<name>` ``, ``parameter `<key>` ``, `a name` (a request's attachment or parameter
+name), or, at the records port, ``<record kind> field `<field>` ``; `<kind>` is the kind's own name read through
+`type` (no method of the value runs, no repr), at most 80 characters shown. A caller encodes such a value explicitly
+(`str(term)` for an IRI, or a JSON-LD value object such as `{"@value": "lit", "@language": "en"}`). `IntEnum` and
+`StrEnum` members and `bool` still land as their base values; exact builtins land unchanged. The rule is
+`byoo.step.canonical.scalar_subclass_refusal`, and no path converts such a subclass.
