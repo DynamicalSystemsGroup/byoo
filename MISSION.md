@@ -38,7 +38,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 - **G5. The architecture, documented.** The base, the two contracts, the registries and the matrix are described at the level of logic, well enough to add a fourth registry entry (e.g. the corpus) from the documentation.
 - **G6. The registries and the matrix** (amendment 1). Both registries with their entries; each process ontology carries attributes saying when and why it would be used; every process is tried with every domain (nine pairings), and each pairing assembles with no coupling or is refused by assembly with a named reason; coupling rules are codified only where a pairing needs them, live on the pairing, and at least one is codified on a pairing other than SCAT's own.
 - **G7. Tested by its users** (amendment 2). Acceptance criteria stated before the candidate solution exists; personas and scenarios that test them across every registry entry; and user-testing loops on the candidate solution until the criteria are met per the tests, every finding dispositioned.
-- **G8. Usable in operation** (amendment 3). A person or an agent sets a process, operates it, and produces and maintains a data product through a generic operating surface (an MCP server and a command line) that holds no process content.
+- **G8. Usable in operation** (amendment 3). A person or an agent sets a process, operates it, and produces and maintains a data product through a generic operating surface (an MCP server, local or hosted remotely for collective work, and a command line) that holds no process content.
 
 ## Non-goals
 
@@ -49,7 +49,7 @@ SCAT is the most mature of these tools, so the base is derived from it. **Two re
 - **ant-rdf's tooling** (CLI, compilers, briefs, wiki): neither replaced nor matched.
 - **e-bike, AICC or `dsg-governed-*` processes.** They may become process-ontology instances later, but not in this package.
 - **Changes to SCAT's user-facing behaviour**, guide content or field practices (consent, attribution, facilitation).
-- **Performance work and releases.** A graphical interface, hosting and publishing packages are out. The operating surface of G8 is in (amendment 3).
+- **Performance work and publishing packages.** A graphical interface is out. The operating surface of G8 is in, both local and hosted (amendment 3). Putting a live service on a provider is the chief engineer's act.
 
 ## Deliverables
 

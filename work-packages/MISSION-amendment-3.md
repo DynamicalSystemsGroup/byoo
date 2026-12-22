@@ -20,7 +20,7 @@ Neither adapter holds process content: its tools and commands are derived from t
 
 | Where | Now | Amended |
 |---|---|---|
-| Non-goals | "New interfaces, performance work and releases" | "Performance work and releases. A graphical interface, hosting, and publishing packages are out. The operating surface of G8 is in (amendment 3)" |
+| Non-goals | "New interfaces, performance work and releases" | "Performance work and publishing packages. A graphical interface is out. The operating surface of G8 is in, local and hosted (amendment 3)" |
 | new G8 | none | **Usable in operation.** A person or an agent sets a process, operates it, and produces and maintains a data product through a generic operating surface (MCP and command line) that holds no process content |
 | new D-11 | none | **The operating surface**: the operations layer, the MCP adapter, the command line, and data-product export, with a worked instance run end to end on a registry pairing |
 | new R-15 | none | Every operation of the surface goes through the base's step, and none holds pairing vocabulary or policy (R-1, R-2 extended to the surface). One instance per process kind (heavy, light, agentic) is set up, operated and exported through the surface. Checked by tests and the vocabulary scan over the surface's code |
@@ -30,8 +30,20 @@ Neither adapter holds process content: its tools and commands are derived from t
 
 A new package, **WP6f (the operating surface)**, after WP6, since it needs SCAT and ANT as two real pairings to stay generic. It runs alongside WP6b and lands before WP6e, so user testing exercises real use through the surface. The chief engineer's literature review on the glossary complex is its motivating case. M3 becomes WP5f (accepted), WP6, WP6b, WP6c, WP6d, WP6f, WP6e and WP7. Scope rises from 18 to 19.
 
+## Revision: hosted and collective (Mon 21 Dec 2026, 19:19)
+
+The chief engineer: "we don't need force byoo to be local like scat, its safe to assume we'll move to cloud hosted mcp servers as a lower friction option, especially for data products like glossaries or ant models that will be built and maintained collectively". So:
+
+- **Hosting is in scope by design.** The MCP adapter serves over a remote transport (streamable HTTP) as well as locally, and runs as a hosted service. Several people and agents work on one instance, so the surface carries:
+  - **identity binding**: each call's acting identity and role, bound at the surface (MX-2 leaves recognition outside the base, and the surface is where it is done);
+  - **concurrent writers**: the base's stale-trial refusal, `STATE_CHANGED`, is what keeps two writers apart;
+  - **a shared store**, not a local folder.
+- **The physical choices are trade studies** under R-12: the hosting platform, the shared store, and the identity provider. Stable tools come first.
+- **Making a live service and its accounts is the chief engineer's act.** WP6f delivers a deployable service, tested locally and in a disposable test environment. Putting it on a provider, creating accounts there, or exposing it publicly waits for his word.
+- **Collective data products** (glossaries, ANT models) are the motivating case alongside his literature review.
+
 ## Agent's defaults (the ACE's, under the mandate)
 
 1. A dependency the surface leans on, such as the MCP library already locked for SCAT, is chosen by R-12's recorded trade study, with stable tools first.
 2. Export forms: Turtle (the canonical model) and Markdown (readable), with others as candidates.
-3. The surface runs locally, installed with `uv`, with no hosting and no release.
+3. The surface runs locally for development and as a hosted remote MCP server in operation. It is not published as a package.
