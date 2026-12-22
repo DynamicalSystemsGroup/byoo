@@ -2805,3 +2805,21 @@ def test_real_details_pass_through_the_whole_refusal_bound_unchanged():
     names = tuple(sorted(set(_strings(_ant_pairing.ONTOLOGY)) | set(_strings(_ant_pairing.DOMAIN))))
     got = Refusal(RefusalKind.NOT_ADMISSIBLE, "f", "w", "r", detail={"names": names})
     assert got.detail["names"] is names
+
+
+def _nodes(x) -> int:
+    """Strings, other values and containers in `x`, a dataclass counted as a container of its fields."""
+    t = type(x)
+    if issubclass(t, dict):
+        return 1 + sum(_nodes(k) + _nodes(v) for k, v in x.items())
+    if issubclass(t, (list, tuple, set, frozenset)):
+        return 1 + sum(_nodes(v) for v in x)
+    if _dataclasses.is_dataclass(x) and not isinstance(x, type):
+        return 1 + sum(_nodes(getattr(x, f.name)) for f in _dataclasses.fields(x))
+    return 1
+
+
+def test_a_detail_of_many_small_values_is_bounded_by_its_count_of_nodes():
+    detail = [[[] for _ in range(1000)] for _ in range(1000)]
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=detail)
+    assert _nodes(got.detail) <= 10_000 + 100
