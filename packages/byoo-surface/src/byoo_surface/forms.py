@@ -22,7 +22,8 @@ lies) is a function the entry supplies, never something this module imports.
 Every value a codec reads back is handed on as plain data (`plain`): an RDF term an entry's reader returns is
 turned into its JSON-LD value object (`{"@id": iri}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": iri}`, or the bare text of a plain literal), and any subclass of a text or a number
-into the plain value, since the base refuses scalar subclasses at its boundary.
+into the plain value, since the base refuses scalar subclasses at its boundary; a mapping's key that is a
+text of any kind (a record's IRI, say) becomes its plain text.
 
 Each codec is deterministic, and `read(write(r)) == r` for the records it is given to write; a record it
 cannot hold is refused with `ValueError` before anything is written.
@@ -64,7 +65,7 @@ def plain(value: Any) -> Any:
             return {"@value": text, "@type": str.__str__(value.datatype)}
         return text
     if isinstance(value, Mapping):
-        return {plain(k): plain(v) for k, v in value.items()}
+        return {_key(k): plain(v) for k, v in value.items()}
     if isinstance(value, list | tuple):
         return [plain(v) for v in value]
     if isinstance(value, bool) or value is None:
@@ -76,6 +77,11 @@ def plain(value: Any) -> Any:
     if isinstance(value, float):
         return float(value)
     return value
+
+
+def _key(key: Any) -> Any:
+    """A mapping's key as plain data: a text of any kind (an IRI, a literal) as its plain text."""
+    return str.__str__(key) if isinstance(key, str) else plain(key)
 
 
 def _path_ok(name: str, suffix: str) -> bool:
