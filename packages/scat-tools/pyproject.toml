@@ -5,7 +5,7 @@ description = "Tools for checking and working on a SCAT knowledge-graph vault"
 requires-python = ">=3.12"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = ["byoo>=0.1.0,<0.2", "pydantic", "PyYAML", "rdflib"]
+dependencies = ["byoo", "pydantic", "PyYAML", "rdflib"]
 
 [tool.uv.sources]
 byoo = { workspace = true }
