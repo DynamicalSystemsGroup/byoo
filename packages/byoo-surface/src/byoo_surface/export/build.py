@@ -1,4 +1,4 @@
-"""Build a product and keep it current: the exporter, and the store wrapper it subscribes through.
+"""Build a product and keep it current: the exporter, an observer of the layer's after-write hook.
 
 **Whole.** `Exporter.build(instance)` reads the instance once (`reading.take`) and hands the reading to
 `put`, which renders every output in memory, writes them and the manifest into a fresh folder under the
