@@ -33,6 +33,11 @@ OWN_NUMBERING = {"scat-tools"}
 """Distributions that keep their own version line: scat-tools is numbered by its own project (its deploy
 tests derive image tags from it), so OD4's one number covers byoo, byoo-surface and the entries."""
 
+UNCONSTRAINED = {"scat-tools"}
+"""Distributions whose requirement on another member carries no constraint: scat-tools' own test (R4,
+`packages/scat-tools/tests/views/test_dependencies.py`) holds its core dependencies to the four bare names,
+so its `byoo` stays unconstrained until that test may change."""
+
 BACKENDS = {"byoo": "uv_build"}
 """The build backend of each distribution, as the repository has it (hatchling otherwise): never changed."""
 
@@ -59,7 +64,8 @@ def test_R12_inter_member_requirements_are_workspace_sources_admitting_the_membe
         if name not in NAMES:
             continue
         assert name in dist.workspace_sources, f"{dist.name}: {name} is not a workspace source"
-        assert req.specifier != SpecifierSet(), f"{dist.name}: {name} has no constraint"
+        if dist.name not in UNCONSTRAINED:
+            assert req.specifier != SpecifierSet(), f"{dist.name}: {name} has no constraint"
         assert req.specifier.contains(NAMES[name].version, prereleases=True), f"{dist.name}: {req}"
 
 
