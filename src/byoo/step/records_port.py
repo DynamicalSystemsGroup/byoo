@@ -54,6 +54,7 @@ from byoo.records import (
 from byoo.records.batch import append_together
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
+from byoo.step.step import CONTENT_DEPTH
 
 TEXT = Field(FieldType.TEXT)
 SIGNED = "SignOff"
@@ -224,7 +225,14 @@ def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
         return {}
     if takes_text(value):
         return {name: value}
-    return {name: _dumps(_tag(value, f"{kind} field `{name}`", ())), TYPED: name}
+    where = f"{kind} field `{name}`"
+    try:
+        tagged = _tag(value, where, ())
+    except Refused:
+        raise
+    except Exception as err:  # noqa: BLE001 (a value that raises when read is refused, not raised)
+        raise _refused(f"a content that raised {type(err).__name__} when read", where) from None
+    return {name: _dumps(tagged), TYPED: name}
 
 
 def _dumps(value: Any) -> str:
@@ -238,25 +246,30 @@ _TAKEN = (
 
 
 def _tag(value: Any, where: str, within: tuple[int, ...]) -> Any:
-    """`value` as tagged JSON; `within` holds the ids of the containers it lies in (a cycle is refused)."""
-    if value is None or isinstance(value, bool | int | float | str):
+    """`value` as tagged JSON; `within` holds the ids of the containers it lies in (a cycle is refused, and so is
+    a nesting deeper than `CONTENT_DEPTH`, as the step refuses it). Kinds are read with `type`, never
+    `value.__class__`; a subclass is written, and read back, as its base kind."""
+    kind = type(value)
+    if value is None or issubclass(kind, bool | int | float | str):
         return value
-    if isinstance(value, bytes):
+    if issubclass(kind, bytes):
         return {"bytes": base64.b64encode(value).decode("ascii")}
     if id(value) in within:
         raise _refused("a content that holds itself", where)
+    if len(within) >= CONTENT_DEPTH:
+        raise _refused(f"a content nested too deeply (more than {CONTENT_DEPTH} levels)", where)
     inner = (*within, id(value))
-    if isinstance(value, list):
+    if issubclass(kind, list):
         return [_tag(v, where, inner) for v in value]
-    if isinstance(value, tuple):
+    if issubclass(kind, tuple):
         return {"tuple": [_tag(v, where, inner) for v in value]}
-    if isinstance(value, set | frozenset):
-        tag = "frozenset" if isinstance(value, frozenset) else "set"
-        return {tag: sorted((_tag(v, where, inner) for v in value), key=_dumps)}
-    if isinstance(value, Mapping):
+    if issubclass(kind, set | frozenset):
+        tag = "frozenset" if issubclass(kind, frozenset) else "set"
+        return {tag: sorted([_tag(v, where, inner) for v in value], key=_dumps)}
+    if issubclass(kind, Mapping):
         pairs = [[_tag(k, where, inner), _tag(v, where, inner)] for k, v in value.items()]
         return {"map": sorted(pairs, key=lambda pair: _dumps(pair[0]))}
-    raise _refused(f"a content of kind {type(value).__name__}", where)
+    raise _refused(f"a content of kind {kind.__name__}", where)
 
 
 def _refused(found: str, where: str) -> Refused:
@@ -269,13 +282,13 @@ def _untag(value: Any) -> Any:
         return [_untag(v) for v in value]
     if isinstance(value, dict):
         if value.keys() == {"tuple"} and isinstance(value["tuple"], list):
-            return tuple(_untag(v) for v in value["tuple"])
+            return tuple([_untag(v) for v in value["tuple"]])
         if value.keys() == {"map"} and isinstance(value["map"], list):
             return {_untag(k): _untag(v) for k, v in value["map"]}
         if value.keys() == {"set"} and isinstance(value["set"], list):
-            return {_untag(v) for v in value["set"]}
+            return {_untag(v) for v in value["set"]}  # a set comprehension: no frame of its own
         if value.keys() == {"frozenset"} and isinstance(value["frozenset"], list):
-            return frozenset(_untag(v) for v in value["frozenset"])
+            return frozenset([_untag(v) for v in value["frozenset"]])
         if value.keys() == {"bytes"} and isinstance(value["bytes"], str):
             return base64.b64decode(value["bytes"], validate=True)
         raise ValueError(f"an object that is not a tagged value: {sorted(value)}")

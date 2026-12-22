@@ -15,8 +15,9 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
    for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
    signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
    trial copy is computed on the state as it now is, for this), then that every attachment that lands and
-   every parameter is a value a record holds as it is (else `DECLARATION_UNMET` naming it, the same on every
-   port);
+   every parameter is a value a record holds as it is, nested at most `CONTENT_DEPTH` deep (else
+   `DECLARATION_UNMET` naming it, the same on every port: the in-memory port refuses what the records port
+   cannot hold);
 3. that the state is unchanged since the trial, when one is given (a changed state is refused with the
    step's own kind, `StepRefusalKind.STATE_CHANGED`, never overwritten);
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
@@ -547,40 +548,65 @@ def _unheld(request: Request, act) -> Refusal | None:
     for a in act.attachments:
         content = request.attachments.get(a.name)
         if a.lands and content is not None:
-            found = _held(content, (), content_kinds=True)
+            found = _held(content, content_kinds=True)
             if found is not None:
                 where = f"attachment `{a.name}` of action `{request.action}`"
                 return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=a.name)
     for key, value in request.params.items():
-        found = _held(value, (), content_kinds=False)
+        found = _held(value, content_kinds=False)
         if found is not None:
             where = f"parameter `{key}` of action `{request.action}`"
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _PARAMETER, detail=key)
     return None
 
 
-def _held(value: Any, within: tuple[int, ...], *, content_kinds: bool) -> str | None:
+CONTENT_DEPTH = 200
+"""How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or mapping counts one
+level). Deeper ones are refused on every port: the records port cannot write or read them back without running
+out of stack, so the in-memory port refuses them too, and both give the same answer."""
+
+
+def _held(value: Any, *, content_kinds: bool) -> str | None:
     """None when a record holds `value` as it is, else what was found. A content may also be bytes, a set or
-    a frozenset, and a mapping's keys may be of any of these kinds; a parameter is kept as canonical JSON."""
-    if value is None or isinstance(value, bool | int | float | str):
-        return None
-    if content_kinds and isinstance(value, bytes):
-        return None
-    if id(value) in within:
-        return "a value that holds itself"
-    inner = (*within, id(value))
-    if isinstance(value, list | tuple) or (content_kinds and isinstance(value, set | frozenset)):
-        items: list[Any] = list(value)
-    elif isinstance(value, Mapping):
-        if not content_kinds and not all(isinstance(k, str) for k in value):
-            return "a mapping with a key that is not a text"
-        items = [*value.keys(), *value.values()]
-    else:
-        return f"a value of kind {type(value).__name__}"
-    for item in items:
-        found = _held(item, inner, content_kinds=content_kinds)
-        if found is not None:
-            return found
+    a frozenset, and a mapping's keys may be of any of these kinds; a parameter is kept as canonical JSON. The
+    walk is iterative (no depth makes it raise), and a value that raises when read is refused, not raised."""
+    try:
+        return _walk(value, content_kinds)
+    except Exception as err:  # noqa: BLE001 (any failure to read a value is a refusal of it)
+        return f"a value that raised {type(err).__name__} when read"
+
+
+def _walk(root: Any, content_kinds: bool) -> str | None:
+    scalars: tuple[type, ...] = (
+        (bool, int, float, str, bytes) if content_kinds else (bool, int, float, str)
+    )
+    sequences: tuple[type, ...] = (list, tuple, set, frozenset) if content_kinds else (list, tuple)
+    path: set[int] = set()  # the containers the value now read lies in
+    stack: list[tuple[Any, int, bool]] = [(root, 1, False)]
+    while stack:
+        value, depth, leaving = stack.pop()
+        if leaving:
+            path.discard(id(value))
+            continue
+        kind = type(value)  # never `value.__class__`, which a value may make raise
+        if value is None or issubclass(kind, scalars):
+            continue
+        if id(value) in path:
+            return "a value that holds itself"
+        if issubclass(kind, sequences):
+            items = list(value)
+        elif issubclass(kind, Mapping):
+            pairs = list(value.items())
+            if not content_kinds and not all(issubclass(type(k), str) for k, _ in pairs):
+                return "a mapping with a key that is not a text"
+            items = [x for pair in pairs for x in pair]
+        else:
+            return f"a value of kind {kind.__name__}"
+        if depth > CONTENT_DEPTH:
+            return f"a value nested too deeply (more than {CONTENT_DEPTH} levels)"
+        path.add(id(value))
+        stack.append((value, depth, True))
+        stack.extend((item, depth + 1, False) for item in reversed(items))
     return None
 
 
