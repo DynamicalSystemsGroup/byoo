@@ -162,4 +162,67 @@ Merge `WP6c-U1` after the amendment now being written, **provided it also fixes 
 
 ## Re-check of the delta
 
-(To be appended when the new head is given: `git diff 3b6ddcde..<new head>` against the four rulings, the new pairing-versioning and migration criterion with a pass case and a fail case, and two more sample findings: a migration that loses data, and a hosted run that cannot reach its goal.)
+**Scope:** `git diff 3b6ddcde..c1552de7` (commits `a8c1a327`, `69bb3786`, `37e243d9`, `c1552de7`) touches only `docs/user-testing/criteria.md` and `glossary.yaml`. Read through git from this checkout. Still none opened of any private repository, review content or vault.
+
+### D1. The ACE's four rulings
+
+| Ruling | Where in the new head | Verdict |
+|---|---|---|
+| **1. Hosting blocking; off the non-blocking list** | B-1 now says "Hosting is first-class ... a hosted run that cannot reach its goal is blocking, including when no hosted instance exists yet"; a disposable test environment suffices, so the chief engineer's provider act does not make it N-4. N-4 drops hosting and the provider act ("hosting is not on this list ... see B-1 and B-7"). B-7 is unchanged. No other text lists hosting as non-blocking (grep). | met. One low point, F-8b below |
+| **2. WP8's onboarding lands before WP6e's last pass** | UC-5 (version of the last pass is the one judged); section 4.2 WP6e row (last pass runs on the onboarding WP8 has landed) and WP8 row ("lands before WP6e's last pass ... WP8 finishes after WP6e"). The old "as it stands in each pass" wording is gone (grep) | met |
+| **3. UC-23's third case stays; gaps become findings with a disposition** | UC-23's test is unchanged (three cases); the note now reads "All three cases stay. Whatever the candidate cannot do is a finding with a disposition" | met |
+| **4. UC-29: pairing versioning and migration** | New UC-29 in 1.9 (statement, test with seven parts, "rests on" AC-10 and the study, "a need, not a design"); the persona table (P5 also applies UC-29; All eleven), counts (29 ids, 32 tests; 32 `####` headings found), section 4.1, hand-offs (WP6d, WP6f, WP6b), the old flag rewritten as a need. E-1 (pairing versions at start and end) and E-4 (hash of each snapshot with its version) were extended to carry it | met (cases below; two low notes) |
+
+### D2. UC-29: PASS and FAIL cases (R-4)
+
+- **PASS:** the instance holds landed data with a signature and a waiver. Revision A (satisfied by the data) is previewed: the records it would change, the findings, what it would refuse, with the state version unchanged. A snapshot is taken at v12 and reads v12. The migration lands whole; the report names the revision, the pairing version 1 then 2 and each changed record with before and after; the signature and waiver are unchanged; returning to the snapshot reproduces the v12 state; the trajectory records the migration with actor, role and justification; the product equals the state. Revision B (data cannot satisfy it) is refused or the offending records are held with a named reason, none dropped.
+- **FAIL:** a migration lands with no snapshot before it; or 3 of 40 records are absent after it and the report is silent; or data the revision cannot hold is dropped, not held and named; or the scheme is changed by editing stored content outside the step.
+- **Decidable from the evidence?** Yes: E-1 (pairing versions start and end), E-3 (log and reports), E-4 (state, trajectory and snapshot hashes with versions), E-5 (product), E-10 (any statement). Verdict: **decidable**.
+- **Low note (F-9):** (iii) asks that returning to the snapshot reproduces the pre-migration state, and (iv) judges the instance after the migration. Both cannot hold on one instance in sequence unless the return is made on a copy or the migration is landed again. WP6d should fix the order in its scenario; the criterion text does not need to change. UC-29's (vi) (the instance states the pairing version it was made under and the one it has) reads as a user-visible fact, not a design, and is consistent with the "need, not a design" line.
+
+### D3. F-1 to F-7 closed or not
+
+| Finding | Closed? | Evidence |
+|---|---|---|
+| **F-1** no field for statements | **closed** | new E-10: statements by the user, a product reader or the evaluator that a test compares (reason, answer, prediction, refusal meaning, what is outstanding), with who and when; the evaluator's chosen entries, recorded as chosen after the run; the start of a fresh session. Drafting rule 6 now says "including the statements it records (E-10)". Every test I marked (S) is covered by it |
+| **F-2** B-2 "taken as right" | **closed** | B-2(a): "what the surface presents, whether or not the user notices it or corrects it"; its example is my S8 (the user notices and re-exports) and is blocking |
+| **F-3** B-2's refusal clause | **closed** | B-2(b) is a separate clause: "a refusal that lacks any of what was found, where or required, whether or not the user recovers"; its example is my S10 |
+| **F-4** finding that touches no criterion | **closed** | the tie rule: recorded against **none**, allowing only N-4 and N-6, listed for the future-work record (mission D-13) |
+| **F-5** no catch-all | **closed, with F-8** | N-6 added, with the transient hosted fault as its example. See F-8 |
+| **F-6** B-2 preempts B-5 to B-8 | **closed, with F-8b** | trial order "B-3, B-4, B-5, B-6, B-7, B-8, then B-2, then B-1"; the first to hold is the rule recorded; the examples are cases of their own rule. B-5's example (a second landing replacing the first), B-6's and B-3's now fire their own rule. One exception: F-8b |
+| **F-7** class matters only when the test passes | **closed** | V-1 last sentence; the glossary entry now reads "fails the criterion ... whether or not its success test passes" |
+
+### D4. The five undecided samples, re-classed by the new rule, and two new ones
+
+| # | Sample | New classification | Decided? |
+|---|---|---|---|
+| S4 | An ethnographer asks for a graphical view of the network | recorded against **none**; N-4 (graphical interface). Non-blocking | decided |
+| S8 | The product after a landing still shows the earlier version; the user notices and re-exports | B-2(a): blocking, whether or not the user notices. Ties to UC-27 (and UC-1d) | decided |
+| S10 | An agent's refusal has kind, found and where but an empty "required"; the agent recovers from the guide | B-2(b): blocking. Ties to UC-24 | decided |
+| S16 | No hosted service exists yet, so a first user cannot reach any instance; local works | the trial order reaches **B-7** before B-1 (an act the criteria require is reachable only locally), so B-7 fires; B-1 fires if it works nowhere. Blocking either way. N-4 no longer applies (ruled) | decided in class; the rule id is B-7 or B-1 (F-8b) |
+| S17 | A hosted call fails on a transient network fault; the agent retries; it lands; no state depends on it | no B rule holds; N-1 to N-5 do not hold; **N-6** (no success test affected). Non-blocking | decided |
+| **S19 (new)** | P3, a scheme revision: a migration lands, 3 of 40 records are gone after it, and the report says "migrated, nothing lost" | B-3, B-4 no; **B-5** (an action loses data outside the step's refusal rules). Blocking. Ties to UC-29 (iv) and UC-26. If the report had said that the 3 were dropped, B-5 still holds: the loss itself is the finding | decided |
+| **S20 (new)** | P4, hosted run: the remote client authenticates but cannot land any action because the surface needs a path on the client's machine; the same run works locally | B-3 and B-4 no; B-5, B-6 no; **B-7** (an act the criteria require is reachable only locally). Blocking. Ties to UC-4 (and UC-1b). If it fails in both forms, B-1 fires | decided |
+
+**Tally after the delta:** 20 samples classed; 20 decided; none ambiguous or unclassifiable. All of the first five unresolved are now decided, and S19 and S20 are decided without doubt. The R-6 requirement ("the rule revised until none is undecided") is met on this head.
+
+### D5. Checks repeated on `c1552de7`
+
+- **R-5:** `grep -nE 'src/|\.py|byoo\.[a-z]|--[a-z]' docs/user-testing/criteria.md` returns nothing. (A looser grep for "ttl" matched "settled" in UC-13: a false hit, no Turtle named; no Markdown, Flexo or JSON named.)
+- **Blast radius:** `git diff --name-only 2f24d695..c1552de7` lists only `docs/user-testing/criteria.md` and `glossary.yaml`.
+- **Glossary:** no removed line against `2f24d695` (34 additions); the file loads as YAML (86 keys); the one entry changed in the delta (`blocking finding`) is consistent with V-1.
+- **Evidence fields:** E-1 to E-10 are defined once each and used consistently: UC-17 and UC-18 use E-4's base hash, UC-5 E-2, UC-1c and UC-27 E-5, UC-29 E-1, E-4 and E-10; no criterion cites an undefined E-n.
+- **Cites:** all 37 contract and architecture ids still resolve. The new cites `docs/d1-commonality-variability.md` (exists on the branch) and the ACE's "rulings of 19:43" in `WP6c-decisions.md` (the record is on `dev`, not on the branch yet; it resolves on merge).
+- **Hygiene:** no AI attribution in the four commits or the files; no private content.
+
+### D6. New findings
+
+- **F-8 (low).** N-6's table row says "no B rule and no N-1 to N-5 rule holds, **and no success test is affected**", but the rule text says that if none holds the finding is N-6 without that condition. A finding that fails a test and fits no rule has no home. Suggested: delete the clause from the row, since V-1 now says a failing test decides the verdict whatever the class.
+- **F-8b (low).** In the trial order B-7 comes before B-1, so B-1's new hosted example ("a hosted instance cannot be reached by a client that shares no store") fires B-7 whenever the act works locally, contrary to "the examples are cases of their own rule". Class is unchanged (blocking); only the rule id differs. Suggested: annotate the example "(B-7 if it works locally)".
+- **F-9 (low).** UC-29's (iii) and (iv) need an order for the scenario (a note for WP6d, above).
+
+None of these changes a verdict or a criterion.
+
+### D7. Merge recommendation for `WP6c-U1` at `c1552de7`
+
+**Merge.** All four rulings are in; F-1 to F-7 are closed; R-4 (32 of 32 success tests with PASS and FAIL cases), R-6 (20 of 20 samples decided), R-5, R-13 and the glossary checks hold. F-8, F-8b and F-9 are low and need no ACE decision; they may be fixed in the same edit or taken at acceptance. `./scripts/check.sh` was not run here (the PM's gate).
