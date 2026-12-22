@@ -210,14 +210,16 @@ def undeclared(dist: Dist, providers: dict[str, set[str]]) -> dict[str, list[str
 
 
 def build(out: Path, root: Path = ROOT) -> list[Path]:
-    """Build every distribution of the release set (wheel and sdist) into `out`, offline from uv's cache."""
-    subprocess.run(
-        ["uv", "build", "--offline", "--all-packages", "--out-dir", str(out), "-q"],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
+    """Build every distribution of the release set into `out`, offline from uv's cache: the sdist, and the
+    wheel from the source tree (not from the sdist, so what the sdist leaves out is seen in the sdist)."""
+    for kind in ("--sdist", "--wheel"):
+        subprocess.run(
+            ["uv", "build", "--offline", "--all-packages", kind, "--out-dir", str(out), "-q"],
+            cwd=root,
+            check=True,
+            capture_output=True,
+            text=True,
+        )
     return sorted(out.iterdir())
 
 
