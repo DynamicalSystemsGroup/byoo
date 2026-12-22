@@ -420,3 +420,35 @@ append fails, the files that call wrote are taken away before the failure is rai
 are as append-only as every other: no call edits or removes one, a file rewritten with other bytes is refused
 when the store is read, and a file taken away is found by `check_since`
 (`tests/step/test_records_port_append_only.py`).
+
+## Attachment content is typed content (WP6b-1, SN-19)
+
+*Added 2026-12-22 by WP6b-1 (unit A4), under OD2 (a) of `work-packages/WP6b-1-decisions.md` (02:29); the need is
+SN-19, numbered in `work-packages/WP6f-decisions.md` (01:14). The requirement is R-9 of the WP6b scope; unit A7
+builds it, test first, in `src/byoo/step/records_port.py`, and `tests/step/test_records_port_content.py` (planned)
+holds it.*
+
+**The requirement.** The step's records port (`byoo.step.RecordsTrialPort`) keeps the content of an attachment
+that lands in X_P as the value the landing was given, and gives the same value back when the records are read:
+equal, of the same kind, with nothing added, dropped or rewritten. The base reads no attachment's content (PC-32),
+so it may not narrow what a content can be. In particular each of these lands and reads back equal:
+
+- a mapping (keys and values of their own kinds, nested, as given), and a sequence;
+- an empty string, which is a content and not an absent one (an attachment that was not supplied has no record at
+  all);
+- text that holds a control character (a line feed, a tab, a carriage return, or any other).
+
+The same holds for the content of an attestation (a `SignOff`'s `note`, written by the step) and for the
+parameters of a landing, which the step keeps with what it lands (PC-29 as amended; the trajectory, MX-9). The
+in-memory port and the records port give the same value back for the same landing.
+
+**What stays as it is.** The store's own rules are unchanged: one file per record, the id a function of the whole
+content, append-only, every append verifying the store first, records read in `(at, id)` order; a record whose
+content differs is another record. The kinds and fields of the five kinds of WP5d, and their bytes, are unchanged,
+and so are WP5d's tests. How the port writes a typed content into a record is the port's choice, and it is not a
+contract: the surface's marked canonical JSON (WP6f) is a workaround for the port as it was and does not define
+this requirement.
+
+**Why.** The port held an attachment's content in a text field, so a mapping, an empty string or a control character
+was refused, while the step's other port and the contracts accept any content. A justification or log that carries
+a structured manifest (a sealed trace among them, the scope's default 8) needs a mapping.
