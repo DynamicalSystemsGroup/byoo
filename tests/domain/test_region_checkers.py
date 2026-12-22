@@ -442,3 +442,14 @@ def test_on_ants_neighbour_seed_the_cross_reference_rule_is_found_by_the_region_
         records_of=ant.records,
     )
     assert difference(got, f_after) == {}
+
+
+def test_a_caller_that_omits_the_domain_and_reader_gets_the_shape_rules_alone_and_no_error():
+    """A caller that omits `domain` and `records_of` (as the step's region judge does today) is not refused:
+    the shape-stated rules are run over the region, the rules with a base checker are not, and only their
+    findings from the state before, outside the region, are carried. Recorded so it cannot change silently."""
+    i = next(i for i, s in enumerate(SEEDS) if s[0] == "R-SHAPE")
+    before, after = seed_states(i)
+    region = checked_region(REGISTRY, before, after)
+    got = judge_region(REGISTRY, SHAPES, after, region, whole(before))
+    assert sorted(got) == sorted(conform(after, SHAPES, registry=REGISTRY))
