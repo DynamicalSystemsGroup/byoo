@@ -1,0 +1,154 @@
+"""The installed pairing and the registry lookup (F-1, R-7).
+
+A hosted service runs only the pairings its operator installed. The base's `Pairing` holds the declarations;
+to operate one, the surface also needs what the pairing supplies as code beside them, which the base takes as
+arguments of its step. `Installed` is that one plain form: the pairing, its operations and judge (and guards,
+and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
+versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
+when-and-why attributes as the entry states them, and the waiver part that reads the waivers in force from
+the landed process records. Every part is data or a function the pairing supplies; the surface interprets
+none of them.
+
+The registry maps a name to an installed pairing. It is filled from the operator's configuration, a list of
+`module:attribute` references read at service start, so the surface names no entry, and is replaced by a
+fuller registry through the same lookup. Each installed pairing is run through the base's assembly once
+(`byoo.assembly.check`): an accepted one is offered, and a refused one is listed with every reason, unchanged,
+and offered for nothing else. A pairing the surface cannot offer (`catalogue.problems`), or one whose declared
+readers have no function, is listed the same way with the surface's own reasons.
+"""
+
+from __future__ import annotations
+
+import importlib
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from byoo.assembly import ConcreteTool, Outcome, Pairing, check
+from byoo.process import GuardRegistry
+from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy
+from byoo.tiers import Finding as WaivableFinding
+from byoo.tiers import WaiverLedger
+from byoo_surface.layer import catalogue
+from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError, stop
+
+
+class Waivers(Protocol):
+    """The part of an installed pairing that says which landed process records are waivers, and how the
+    step's findings are named for the base's waiver filter."""
+
+    def ledger(self, records: tuple[ProcessRecord, ...]) -> WaiverLedger: ...
+
+    def finding(self, finding: Finding) -> WaivableFinding: ...
+
+
+@dataclass(frozen=True)
+class Installed:
+    """A pairing as an operator installs it: the declarations and what the pairing supplies beside them."""
+
+    name: str
+    pairing: Pairing
+    operations: Mapping[str, Operation]
+    judge: Judge
+    versions: Mapping[str, str]
+    guards: GuardRegistry | None = None
+    enforce_deciders: bool = False
+    readers: Mapping[str, Callable[[TrialCopy], Any]] = field(default_factory=dict)
+    seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
+    attributes: Any = None
+    waivers: Waivers | None = None
+
+
+@dataclass(frozen=True)
+class Entry:
+    """One installed pairing and what the registry found: the assembly outcome and the surface's own
+    reasons; `tool` is the concrete tool when both accept it."""
+
+    installed: Installed
+    outcome: Outcome
+    problems: tuple[SurfaceError, ...]
+    tool: ConcreteTool | None
+
+    @property
+    def name(self) -> str:
+        return self.installed.name
+
+    @property
+    def accepted(self) -> bool:
+        return self.tool is not None
+
+
+def _problems(installed: Installed) -> tuple[SurfaceError, ...]:
+    missing = tuple(
+        SurfaceError(
+            NOT_INSTALLED,
+            f"declared reader `{r}` has no function",
+            f"installed pairing `{installed.name}`",
+            "a function for every reader the pairing declares (PC-11)",
+        )
+        for r in installed.pairing.readers
+        if r not in installed.readers
+    )
+    return (*catalogue.problems(installed.pairing), *missing)
+
+
+def _entry(installed: Installed) -> Entry:
+    outcome = check(installed.pairing)
+    found = _problems(installed)
+    tool = ConcreteTool(installed.pairing) if outcome.accepted and not found else None
+    return Entry(installed, outcome, found, tool)
+
+
+class Registry:
+    """The registry lookup: installed pairings by name, each checked once by assembly."""
+
+    def __init__(self, installed: Iterable[Installed]):
+        self._entries: dict[str, Entry] = {}
+        for inst in installed:
+            if inst.name in self._entries:
+                raise ValueError(f"two installed pairings named {inst.name!r}")
+            self._entries[inst.name] = _entry(inst)
+
+    @classmethod
+    def load(cls, references: Iterable[str]) -> Registry:
+        """A registry of the installed pairings the operator's `module:attribute` references name."""
+        found = []
+        for ref in references:
+            module, _, attribute = ref.partition(":")
+            if not module or not attribute:
+                raise ValueError(
+                    f"an installed-pairing reference is `module:attribute`, not {ref!r}"
+                )
+            found.append(getattr(importlib.import_module(module), attribute))
+        return cls(found)
+
+    def entries(self) -> tuple[Entry, ...]:
+        return tuple(self._entries.values())
+
+    def lookup(self, name: str) -> Entry:
+        """The entry called `name`, accepted or not; `surface:not-installed` when there is none."""
+        entry = self._entries.get(name)
+        if entry is None:
+            raise stop(
+                NOT_INSTALLED,
+                f"no installed pairing is called `{name}`",
+                "the registry",
+                f"one of: {', '.join(self._entries) or 'none installed'}",
+            )
+        return entry
+
+    def accepted(self, name: str) -> Entry:
+        """The entry called `name` when it is offered; else `surface:not-installed` with every reason."""
+        entry = self.lookup(name)
+        if not entry.accepted:
+            raise stop(
+                NOT_INSTALLED,
+                f"installed pairing `{name}` is refused",
+                "the registry",
+                "a pairing that assembly and the surface accept",
+                detail={
+                    "assembly": entry.outcome,
+                    "surface": entry.problems,
+                },
+            )
+        return entry

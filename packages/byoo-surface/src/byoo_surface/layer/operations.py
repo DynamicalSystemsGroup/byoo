@@ -1,0 +1,562 @@
+"""The generic surface operations of set, read, trial and land (F-1 to F-4, F-13), and the one dispatcher.
+
+Every operation returns its result, the base's refusal (in `Refused`, unchanged) or a `SurfaceError`; none
+raises a surface error. The operations over an instance take a `Session`, whose bound identity gives the
+actor and role of every request.
+
+- **Set.** `entries` lists the installed pairings with assembly's outcome, every reason unchanged.
+  `attributes` returns an entry's when-and-why attributes as the entry states them. `start` admits an
+  instance's first state from a seed of the installed pairing (or the empty state) through `admit` (MX-8),
+  with the instance's settings written in the same act.
+- **Read.** `state` (stage, records, version, digest), `findings` (the judge's findings of the state, by
+  declared tier, each marked waived through the base's `apply_waivers` when the installed pairing has a waiver
+  part), `outstanding` (findings not waived, trials not landed), `trajectory`, `pairing_version`, `whoami`,
+  and `read`, which runs a declared reader over the state at one version.
+- **Trial and land.** `act` runs a declared action through the base's step: `trial` returns the base's
+  `Trial` and keeps it under a handle; `land` rebuilds a named trial and calls `Step.land`. When the store's
+  version moved between the step's read and its write (`VersionMoved`), the landing is run again on a fresh
+  view, at most three times, so that the step itself compares the trial's version with the new one and
+  returns its own `STATE_CHANGED` refusal; the acts landed since the trial are carried beside it. Waiving is
+  the pairing's declared waiver action, landed like any other: the surface never appends to X_P itself.
+- `call(surface, claim, instance, name, arguments)` binds the claim and runs the catalogue's operation called
+  `name`: the one entry the adapters use. An exception the pairing's code raises becomes `surface:raised`.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from byoo.assembly import Rejection
+from byoo.process import Refusal
+from byoo.step import (
+    Finding,
+    Landing,
+    ProcessRecord,
+    StepRefusalKind,
+    TrajectoryEntry,
+    Trial,
+    TrialCopy,
+)
+from byoo.tiers import apply_waivers
+from byoo_surface.layer import catalogue, trials
+from byoo_surface.layer.admission import Admitted, admit
+from byoo_surface.layer.identity import Claim
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    BUSY,
+    INSTANCE_EXISTS,
+    NO_OPERATION,
+    RAISED,
+    Refused,
+    Stop,
+    SurfaceError,
+    answers,
+    stop,
+)
+from byoo_surface.layer.registry import Entry
+from byoo_surface.layer.session import CURRENT, ENTRY, MADE_UNDER, Session, Surface
+from byoo_surface.layer.store import Act, Intent, VersionMoved, digest
+
+TRIAL = "trial"
+LAND = "land"
+RETRIES = 3
+
+
+# ---- results
+
+
+@dataclass(frozen=True)
+class Listed:
+    """One installed pairing as listed: its name, versions, whether it is offered, and every reason."""
+
+    name: str
+    versions: Mapping[str, str]
+    accepted: bool
+    reasons: tuple[Rejection, ...]
+    note: str
+    problems: tuple[SurfaceError, ...]
+
+
+@dataclass(frozen=True)
+class Stated:
+    """An entry's when-and-why attributes, as the entry states them."""
+
+    entry: str
+    attributes: Any
+
+
+@dataclass(frozen=True)
+class Described:
+    """Every operation offered for an entry, and its attributes."""
+
+    entry: str
+    operations: tuple[catalogue.Spec, ...]
+    attributes: Any
+
+
+@dataclass(frozen=True)
+class StateRead:
+    stage: str
+    records: Mapping[str, Any]
+    version: str
+    digest: str
+
+
+@dataclass(frozen=True)
+class Reported:
+    """A finding of the state, and whether a waiver in force excuses it (and which)."""
+
+    finding: Finding
+    waived: bool
+    waiver: str | None = None
+
+
+@dataclass(frozen=True)
+class FindingsRead:
+    """The findings of the state at one version, in the order of the declared tiers."""
+
+    version: str
+    at: str
+    findings: tuple[Reported, ...]
+
+
+@dataclass(frozen=True)
+class Pending:
+    """A trial not landed: its handle, action, who made it, when, and whether the state moved since."""
+
+    handle: str
+    action: str
+    actor: str | None
+    role: str | None
+    at: str
+    stale: bool
+
+
+@dataclass(frozen=True)
+class Outstanding:
+    version: str
+    findings: tuple[Reported, ...]
+    trials: tuple[Pending, ...]
+
+
+@dataclass(frozen=True)
+class TrajectoryRead:
+    version: str
+    entries: tuple[TrajectoryEntry, ...]
+    process_records: tuple[ProcessRecord, ...]
+
+
+@dataclass(frozen=True)
+class PairingVersion:
+    entry: str
+    made_under: Mapping[str, str]
+    current: Mapping[str, str]
+
+
+@dataclass(frozen=True)
+class Whoami:
+    actor: str
+    role: str
+    test: bool
+    issuer: str
+    subject: str
+
+
+@dataclass(frozen=True)
+class Tried:
+    """A trial (PC-30's artefact, the base's own) and the handle it is kept under; nothing was applied."""
+
+    handle: str
+    trial: Trial
+
+
+@dataclass(frozen=True)
+class Landed:
+    """A landing (the base's own) and the version it made."""
+
+    landing: Landing
+    version: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    """A declared reader's answer over the state at one version."""
+
+    reader: str
+    version: str
+    answer: Any
+
+
+# ---- set
+
+
+@answers
+def entries(surface: Surface) -> tuple[Listed, ...]:
+    """The installed pairings, each accepted or refused with every reason, unchanged."""
+    return tuple(
+        Listed(
+            e.name,
+            dict(e.installed.versions),
+            e.accepted,
+            e.outcome.reasons,
+            e.outcome.note,
+            e.problems,
+        )
+        for e in surface.registry.entries()
+    )
+
+
+@answers
+def attributes(surface: Surface, entry: str) -> Stated:
+    """The entry's when-and-why attributes, as it states them, with no wording added."""
+    return Stated(entry, surface.registry.lookup(entry).installed.attributes)
+
+
+@answers
+def describe(surface: Surface, entry: str) -> Described:
+    """Every operation offered for the entry, from its declarations, and its attributes."""
+    found = surface.registry.accepted(entry)
+    return Described(
+        entry, catalogue.catalogue(found.installed.pairing), found.installed.attributes
+    )
+
+
+@answers
+def start(
+    session: Session, entry: str, justification: str, seed: str | None = None
+) -> Admitted | Refused:
+    """Start the session's instance from the installed pairing `entry`, admitting its first state (MX-8).
+
+    "Never written" is part of the conditional write: the version of the unstarted instance is read before
+    its settings are checked, and the admission lands only at that version, so of two starts that race, the
+    second meets a moved version, finds the instance started, and writes nothing."""
+    found = session.surface.registry.accepted(entry)
+    unstarted = session.view().version()
+    exists = stop(
+        INSTANCE_EXISTS,
+        f"instance `{session.instance}` is already started",
+        f"`{entry}` on instance `{session.instance}`",
+        "a start of an instance that holds no state yet",
+    )
+    if session.surface.store.settings(session.instance) is not None:
+        raise exists
+    inst = found.installed
+    if seed is None:
+        candidate = TrialCopy(stage="", records={})
+    elif seed in inst.seeds:
+        candidate = inst.seeds[seed]()
+    else:
+        raise stop(
+            BAD_ARGUMENTS,
+            f"installed pairing `{entry}` supplies no seed `{seed}`",
+            f"`{entry}`",
+            f"one of: {', '.join(inst.seeds) or 'no seed'}, or none",
+        )
+    versions = dict(inst.versions)
+    settings = {ENTRY: entry, MADE_UNDER: versions, CURRENT: versions}
+    facts = {ENTRY: entry, MADE_UNDER: versions, "seed": seed, "digest": digest(candidate)}
+    try:
+        return admit(
+            "start",
+            candidate,
+            facts,
+            justification,
+            session,
+            found,
+            expected_version=unstarted,
+            intent=Intent(settings),
+        )
+    except Stop as stopped:
+        if session.surface.store.settings(session.instance) is not None:
+            raise exists from None
+        raise stopped from None
+
+
+# ---- read
+
+
+@answers
+def state(session: Session) -> StateRead:
+    session.entry()
+    view = session.view()
+    copy = view.copy()
+    return StateRead(copy.stage, copy.records, view.version(), digest(copy))
+
+
+def _reported(session: Session, entry: Entry, view, at: str) -> tuple[Reported, ...]:
+    copy = view.copy()
+    inst = entry.installed
+    found = inst.judge(copy, copy).after
+    if inst.waivers is None:
+        reported = tuple(Reported(f, False) for f in found)
+    else:
+        assert entry.tool is not None
+        ledger = inst.waivers.ledger(view.process_records())
+        filtered = apply_waivers(
+            [inst.waivers.finding(f) for f in found], ledger, entry.tool.tier_set(), at=at
+        )
+        reported = tuple(
+            Reported(f, r.waived, r.waiver_id) for f, r in zip(found, filtered, strict=True)
+        )
+    order = {t.name: i for i, t in enumerate(inst.pairing.tiers.tiers)}
+    return tuple(sorted(reported, key=lambda r: order.get(r.finding.tier, len(order))))
+
+
+@answers
+def findings(session: Session) -> FindingsRead:
+    entry = session.entry()
+    view = session.view()
+    at = session.surface.now()
+    return FindingsRead(view.version(), at, _reported(session, entry, view, at))
+
+
+@answers
+def outstanding(session: Session) -> Outstanding:
+    entry = session.entry()
+    view = session.view()
+    version = view.version()
+    open_findings = tuple(
+        r for r in _reported(session, entry, view, session.surface.now()) if not r.waived
+    )
+    pending = tuple(
+        Pending(k.handle, k.trial.action, k.actor, k.role, k.at, k.trial.version != version)
+        for k in trials.all_kept(session.surface.store, session.instance)
+        if k.landed is None
+    )
+    return Outstanding(version, open_findings, pending)
+
+
+@answers
+def trajectory(session: Session) -> TrajectoryRead:
+    session.entry()
+    view = session.view()
+    return TrajectoryRead(view.version(), view.trajectory(), view.process_records())
+
+
+@answers
+def pairing_version(session: Session) -> PairingVersion:
+    got = session.settings()
+    return PairingVersion(got[ENTRY], dict(got[MADE_UNDER]), dict(got[CURRENT]))
+
+
+@answers
+def whoami(session: Session) -> Whoami:
+    b = session.bound
+    return Whoami(b.actor, b.role, b.test, b.claim.issuer, b.claim.subject)
+
+
+@answers
+def read(session: Session, reader: str) -> Answer:
+    """Run the declared reader `reader` over the state at one version; it writes nothing."""
+    entry = session.entry()
+    if reader not in entry.installed.readers:
+        raise stop(
+            NO_OPERATION,
+            f"no reader called `{reader}` is declared",
+            f"instance `{session.instance}`",
+            "a reader the pairing declares",
+        )
+    view = session.view()
+    function = entry.installed.readers[reader]
+    return Answer(reader, view.version(), function(view.copy()))
+
+
+# ---- trial and land
+
+
+def _since(session: Session, version: str) -> tuple[Act, ...]:
+    """The acts landed after the act that made `version` (all of them when none made it)."""
+    acts = session.surface.store.history(session.instance)
+    made = [i for i, a in enumerate(acts) if a.version == version]
+    return acts[made[-1] + 1 :] if made else acts
+
+
+def _land(session: Session, entry: Entry, request, trial: Trial | None):
+    for _ in range(RETRIES):
+        view = session.view()
+        try:
+            got = session.step(view, entry).land(request, trial)
+        except VersionMoved:
+            continue
+        return got, view
+    raise stop(
+        BUSY,
+        f"the instance moved under the landing {RETRIES} times",
+        f"action `{request.action}` on instance `{session.instance}`",
+        "the landing again, when the instance is quieter",
+    )
+
+
+@answers
+def act(
+    session: Session,
+    action: str,
+    mode: str,
+    trial: str | None = None,
+    attachments: Mapping[str, Any] | None = None,
+    params: Mapping[str, Any] | None = None,
+) -> Tried | Landed | Refused:
+    """Trial or land the declared action `action` through the base's step."""
+    entry = session.entry()
+    store = session.surface.store
+    if mode == TRIAL:
+        request = session.request(action, attachments or {}, params or {})
+        got = session.step(session.view(), entry).trial(request)
+        if isinstance(got, Refusal):
+            return Refused(got)
+        kept = trials.keep(
+            store, session.instance, request.actor, request.role, session.surface.now(), got
+        )
+        return Tried(kept.handle, kept.trial)
+    if mode != LAND:
+        raise stop(
+            BAD_ARGUMENTS,
+            f"mode `{mode}`",
+            f"action `{action}`",
+            f"mode `{TRIAL}` or `{LAND}`",
+        )
+    earlier = None if trial is None else trials.kept(store, session.instance, trial)
+    given = params if params is not None else (earlier.trial.params if earlier else {})
+    request = session.request(action, attachments or {}, given)
+    got, view = _land(session, entry, request, None if earlier is None else earlier.trial)
+    if isinstance(got, Refusal):
+        moved = got.kind == StepRefusalKind.STATE_CHANGED and earlier is not None
+        return Refused(got, _since(session, earlier.trial.version) if moved else ())
+    assert view.written is not None
+    if earlier is not None:
+        trials.mark_landed(store, session.instance, earlier.handle, view.written)
+    return Landed(got, view.written)
+
+
+# ---- the dispatcher
+
+
+def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
+    allowed = {p.name for p in spec.parameters}
+    extra = sorted(set(arguments) - allowed)
+    missing = [
+        p.name
+        for p in spec.parameters
+        if p.required and p.kind != catalogue.ATTACHMENT and p.name not in arguments
+    ]
+    if extra or missing:
+        raise stop(
+            BAD_ARGUMENTS,
+            "; ".join(
+                part
+                for part in (
+                    f"arguments not declared: {', '.join(extra)}" if extra else "",
+                    f"required arguments missing: {', '.join(missing)}" if missing else "",
+                )
+                if part
+            ),
+            f"operation `{spec.name}`",
+            f"the parameters of `{spec.name}`: "
+            + ", ".join(f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters),
+        )
+
+
+GENERIC: dict[str, Callable[..., Any]] = {
+    "entries": lambda s, a: entries(s.surface),
+    "attributes": lambda s, a: attributes(s.surface, a["entry"]),
+    "describe": lambda s, a: describe(s.surface, a["entry"]),
+    "start": lambda s, a: start(s, a["entry"], a["justification"], a.get("seed")),
+    "state": lambda s, a: state(s),
+    "findings": lambda s, a: findings(s),
+    "outstanding": lambda s, a: outstanding(s),
+    "trajectory": lambda s, a: trajectory(s),
+    "pairing-version": lambda s, a: pairing_version(s),
+    "whoami": lambda s, a: whoami(s),
+}
+"""Each generic operation of the catalogue, and the layer call it is."""
+
+
+def _spec(session: Session, name: str) -> catalogue.Spec:
+    by_name = {s.name: s for s in catalogue.GENERIC_SPECS}
+    if name not in by_name:
+        offered = catalogue.catalogue(session.entry().installed.pairing)
+        by_name = {s.name: s for s in offered}
+    if name not in by_name:
+        raise stop(
+            NO_OPERATION,
+            f"no operation called `{name}` is offered",
+            f"instance `{session.instance}`",
+            "an operation of the catalogue",
+        )
+    return by_name[name]
+
+
+def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -> Any:
+    kind, declared = spec.source
+    if kind == "generic":
+        return GENERIC[declared](session, arguments)
+    if kind == "reader":
+        return read(session, declared)
+    named = {p.name for p in spec.parameters if p.kind == catalogue.ATTACHMENT}
+    return act(
+        session,
+        declared,
+        arguments["mode"],
+        trial=arguments.get("trial"),
+        attachments={k: v for k, v in arguments.items() if k in named},
+        params=arguments.get("params"),
+    )
+
+
+def call(
+    surface: Surface,
+    claim: Claim | None,
+    instance: str,
+    name: str,
+    arguments: Mapping[str, Any] | None = None,
+) -> Any:
+    """Bind `claim` on `instance` and run the operation called `name` with `arguments`."""
+    given = dict(arguments or {})
+    try:
+        session = surface.session(claim, instance)
+        spec = _spec(session, name)
+        _need(given, spec)
+        return _run(session, spec, given)
+    except Stop as stopped:
+        return stopped.error
+    except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
+        return SurfaceError(
+            RAISED,
+            f"{type(exc).__name__}: {exc}",
+            f"operation `{name}` on instance `{instance}`",
+            "a request the pairing's functions can run",
+            detail=type(exc).__name__,
+        )
+
+
+__all__ = [
+    "Answer",
+    "Described",
+    "FindingsRead",
+    "Landed",
+    "Listed",
+    "Outstanding",
+    "PairingVersion",
+    "Pending",
+    "Reported",
+    "StateRead",
+    "Stated",
+    "TrajectoryRead",
+    "Tried",
+    "Whoami",
+    "act",
+    "attributes",
+    "call",
+    "describe",
+    "entries",
+    "findings",
+    "outstanding",
+    "pairing_version",
+    "read",
+    "start",
+    "state",
+    "trajectory",
+    "whoami",
+]
