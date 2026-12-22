@@ -254,7 +254,11 @@ def _snake(text: str) -> str:
 
 
 def _word(term: str) -> re.Pattern[str]:
-    body = re.escape(term).replace(r"\-", "[-_]").replace("_", "[-_]").replace(r"\ ", "[-_ ]")
+    """A whole-word pattern for a term, over text already lower-cased and split at capitals (`_snake`).
+
+    A hyphen or an underscore in the term matches either; a space matches either or a space. The term is built
+    one character at a time, so that no separator is rewritten after another has been."""
+    body = "".join("[-_]" if c in "-_" else "[-_ ]" if c == " " else re.escape(c) for c in term)
     return re.compile(rf"(?<![a-z0-9]){body}(?![a-z0-9])")
 
 
