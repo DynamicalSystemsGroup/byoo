@@ -849,7 +849,6 @@ class _BadMapping(dict):
 HOSTILE = {
     "a class that raises": _Hostile(),
     "nested": [1, {"k": _Hostile()}],
-    "a mapping that raises": _BadMapping(a=1),
 }
 
 
@@ -1042,7 +1041,8 @@ def test_a_subclass_reads_back_from_the_records_port_as_its_base_kind(tmp_path, 
     value, base = SUBCLASSED[label]
     step, memory = make()
     step.land(put({"b3": book("Three")}, attachments={"note": value}))
-    assert memory.process_records()[0].content is value
+    kept = memory.process_records()[0].content
+    assert type(kept) is base and kept == value
     land_both(tmp_path / "r", value)
     got = contents_of(fresh(tmp_path / "r"))["note"]
     assert type(got) is base and got == value
@@ -1070,7 +1070,7 @@ def test_a_cycle_two_levels_down_is_found_as_a_cycle(tmp_path):
     entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
     with pytest.raises(Refused) as caught:
         port.replace(port.copy(), [record], entry)
-    assert caught.value.found == "a content that holds itself"
+    assert caught.value.found == "a value that holds itself"
 
 
 def test_depth_is_found_as_depth(tmp_path):
@@ -1285,3 +1285,482 @@ def test_any_value_never_makes_the_step_raise_and_both_ports_agree(tmp_path, see
             )
         elif route == "attachment" and _self_equal(value):
             assert contents_of(fresh(tmp_path / route / "r"))["note"] == value
+
+
+# ---- round 5: one canonical plain copy at the step's boundary (the ACE's structural ruling) ------------
+
+import ast
+import contextlib
+import os
+import time
+
+import rdflib
+
+import byoo.step.canonical as canonical_module
+
+DEFAULT_LIMIT = sys.get_int_max_str_digits()
+LIMITS = [0, 640, DEFAULT_LIMIT, 100_000]
+
+
+@contextlib.contextmanager
+def digit_limit(limit: int):
+    before = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(limit)
+    try:
+        yield
+    finally:
+        sys.set_int_max_str_digits(before)
+
+
+def test_the_documented_bounds():
+    canonical_module = _canonical_module()
+    assert canonical_module.CONTENT_DEPTH == 200
+    assert canonical_module.INT_BITS == 14284
+    assert canonical_module.PARAM_INT_BITS == 2126
+    assert step_module.CONTENT_DEPTH == 200
+
+
+def _refusal_text_on_both(tmp_path, request) -> str:
+    found = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        before = json.loads(json.dumps(port.records)), port.trajectory(), port.process_records()
+        refusal = step.land(request)
+        assert isinstance(refusal, Refusal), kind
+        assert refusal.kind is RefusalKind.DECLARATION_UNMET
+        assert (port.records, port.trajectory(), port.process_records()) == before
+        found.add(refusal.found)
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+    (one,) = found
+    return one
+
+
+class _Lt(str):
+    def __lt__(self, other):
+        raise RuntimeError("no lt")
+
+    def __gt__(self, other):
+        raise RuntimeError("no gt")
+
+    def __le__(self, other):
+        raise RuntimeError("no le")
+
+    def __ge__(self, other):
+        raise RuntimeError("no ge")
+
+
+class _Twin(str):
+    """Two of these with one text are two keys: equal hashes, never equal to each other."""
+
+    def __eq__(self, other):
+        return self is other
+
+    def __hash__(self):
+        return 1
+
+
+CAUSES = [
+    ("holds itself", {"attachments": {"note": _cycle()}}, "a value that holds itself"),
+    (
+        "too deep",
+        {"attachments": {"note": None}, "deep": True},
+        "a value nested too deeply (more than 200 levels)",
+    ),
+    ("too long", {"attachments": {"note": 1 << 14284}}, "a number too long to write as text"),
+    (
+        "too long negative",
+        {"attachments": {"note": -(1 << 14284)}},
+        "a number too long to write as text",
+    ),
+    ("parameter too long", {"odd": 1 << 2126}, "a number too long to write as text"),
+    ("kind", {"attachments": {"note": _Opaque()}}, "a value of kind _Opaque"),
+    ("enum", {"attachments": {"note": _Plain.A}}, "a value of kind _Plain"),
+    ("generator", {"attachments": {"note": (i for i in range(2))}}, "a value of kind generator"),
+    ("parameter key", {"odd": {1: "one"}}, "a mapping with a key that is not a text"),
+    ("parameter set", {"odd": {1}}, "a value of kind set"),
+    ("parameter bytes", {"odd": b"x"}, "a value of kind bytes"),
+    (
+        "keys merge",
+        {"attachments": {"note": {_Twin("a"): 1, _Twin("a"): 2}}},
+        "a mapping whose keys are equal once copied",
+    ),
+    (
+        "elements merge",
+        {"attachments": {"note": {_Twin("a"), _Twin("a")}}},
+        "a set whose elements are equal once copied",
+    ),
+]
+
+
+@pytest.mark.parametrize(("label", "given", "text"), CAUSES, ids=[c[0] for c in CAUSES])
+def test_each_cause_has_its_one_wording_on_both_ports(tmp_path, label, given, text):
+    given = dict(given)
+    attachments = given.pop("attachments", {})
+    if given.pop("deep", False):
+        attachments = {"note": _deep("list", 201)}
+    request = put({"b3": book("Three")}, attachments=attachments, **given)
+    assert _refusal_text_on_both(tmp_path, request) == text
+
+
+def test_an_error_inside_the_copy_is_the_raised_wording_never_an_exception(tmp_path, monkeypatch):
+    def broken(*args):
+        raise RuntimeError("inside the copy")
+
+    monkeypatch.setattr(_canonical_module(), "_built", broken)
+    request = put({"b3": book("Three")}, attachments={"note": [1]})
+    assert _refusal_text_on_both(tmp_path, request) == "a value that raised an error when read"
+
+
+# hostile subclasses of plain kinds: read through the base type, they land as the base kind
+
+
+def _raiser(name):
+    def method(self, *args, **kwargs):
+        raise RuntimeError(name)
+
+    return method
+
+
+_DUNDERS = [
+    "__eq__",
+    "__ne__",
+    "__hash__",
+    "__repr__",
+    "__str__",
+    "__lt__",
+    "__gt__",
+    "__le__",
+    "__ge__",
+    "__iter__",
+    "__len__",
+    "__getitem__",
+    "__contains__",
+    "__bool__",
+    "__reduce__",
+    "__reduce_ex__",
+    "__format__",
+    "__index__",
+    "__int__",
+    "__float__",
+    "__bytes__",
+    "__deepcopy__",
+    "__copy__",
+]
+
+
+def _hostile_class(base, extra=()):
+    body = {name: _raiser(name) for name in (*_DUNDERS, *extra)}
+    body["__class__"] = property(_raiser("__class__"))
+    if base in (dict,):
+        body.update({n: _raiser(n) for n in ("items", "keys", "values", "get")})
+    if base is str:
+        body.update({n: _raiser(n) for n in ("strip", "encode", "replace", "startswith")})
+    return type(f"Hostile{base.__name__.title()}", (base,), body)
+
+
+HostileStr = _hostile_class(str)
+HostileInt = _hostile_class(int)
+HostileFloat = _hostile_class(float)
+HostileBytes = _hostile_class(bytes)
+HostileList = _hostile_class(list)
+HostileTuple = _hostile_class(tuple)
+HostileDict = _hostile_class(dict)
+HostileFrozenset = _hostile_class(frozenset)
+
+
+def _hostile_set():
+    return type(
+        "HostileSet",
+        (set,),
+        {n: _raiser(n) for n in ("__iter__", "__len__", "__contains__", "__repr__")},
+    )({1, 2})
+
+
+def _hostile_values():
+    """Built fresh each time (a hostile __hash__ is set after construction would be too late)."""
+    return {
+        "str": (HostileStr("a text"), "a text"),
+        "int": (HostileInt(7), 7),
+        "float": (HostileFloat(1.5), 1.5),
+        "bytes": (HostileBytes(b"ab"), b"ab"),
+        "list": (HostileList([1, HostileStr("x")]), [1, "x"]),
+        "tuple": (HostileTuple((1, 2)), (1, 2)),
+        "dict": (HostileDict({"k": HostileList([1])}), {"k": [1]}),
+        "frozenset": (HostileFrozenset({1, 2}), frozenset({1, 2})),
+        "set": (_hostile_set(), {1, 2}),
+        "URIRef": (rdflib.URIRef("urn:x:y"), "urn:x:y"),
+        "Literal": (rdflib.Literal("a literal"), "a literal"),
+        "nested": ({"a": (HostileInt(1), [HostileBytes(b"z")])}, {"a": (1, [b"z"])}),
+    }
+
+
+@pytest.mark.parametrize("label", list(_hostile_values()))
+def test_a_hostile_subclass_lands_as_its_base_kind_on_both_ports(tmp_path, label):
+    value, expected = _hostile_values()[label]
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={"note": value, "stamp": value}))
+        assert isinstance(got, Landing), kind
+        for record in port.process_records():
+            assert same(record.content, expected), (kind, label)
+    for content in contents_of(fresh(tmp_path / "r")).values():
+        assert same(content, expected)
+
+
+def test_the_reviewers_str_subclass_lands_as_text_on_both_ports(tmp_path):
+    class Loud(str):
+        __str__ = _raiser("__str__")
+        __repr__ = _raiser("__repr__")
+        __eq__ = _raiser("__eq__")
+        __hash__ = str.__hash__
+        __class__ = property(_raiser("__class__"))
+
+    value = Loud("loud text")
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={"note": value}))
+        assert isinstance(got, Landing), kind
+        assert same(port.process_records()[0].content, "loud text")
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], "loud text")
+
+
+def test_the_reviewers_parameter_with_keys_that_refuse_comparison_lands_on_both_ports(tmp_path):
+    params = {_Lt("a"): 1, _Lt("b"): 2}
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, odd=params))
+        assert isinstance(got, Landing), kind
+        assert port.trajectory()[-1].parameters["odd"] == {"a": 1, "b": 2}
+
+
+def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
+    land_both(tmp_path / "r", _BadMapping(a=1))
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], {"a": 1})
+
+
+# integers: bounded by bits, written and read independent of the interpreter's digit limit
+
+
+@pytest.mark.parametrize("bits", [64, 65, 2126, 14284])
+@pytest.mark.parametrize(
+    ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
+)
+def test_an_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, bits, write, read):
+    content = {"pos": (1 << bits) - 1, "neg": -((1 << bits) - 1), "in": [1 << (bits - 1)]}
+    with digit_limit(write):
+        land_both(tmp_path / "r", content)
+    with digit_limit(read):
+        got = contents_of(fresh(tmp_path / "r"))
+        assert got["note"] == content and got["stamp"] == content
+
+
+@pytest.mark.parametrize(
+    ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
+)
+def test_a_parameter_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, write, read):
+    big = (1 << 2126) - 1
+    with digit_limit(write):
+        step, _ = stepped(tmp_path / "r")
+        assert isinstance(step.land(put({"b3": book("Three")}, odd=[big, -big])), Landing)
+    with digit_limit(read):
+        (entry,) = fresh(tmp_path / "r").trajectory()
+        assert entry.parameters["odd"] == [big, -big]
+
+
+def test_a_large_integer_is_written_in_hex(tmp_path):
+    land_both(tmp_path / "r", [1 << 100, -(1 << 65), (1 << 64) - 1])
+    assert _written_content(tmp_path / "r") == (
+        '[{"int":"10000000000000000000000000"},{"int":"-20000000000000000"},18446744073709551615]'
+    )
+
+
+@pytest.mark.parametrize(
+    "text", ['{"int":"0x10"}', '{"int":"1_0"}', '{"int":"zz"}', '{"int":""}', '{"int":5}']
+)
+def test_a_typed_integer_that_is_not_plain_hex_is_a_store_error_on_read(tmp_path, text):
+    store_at(tmp_path / "r").append(
+        "Attached",
+        at=AT,
+        action="put",
+        name="note",
+        content=text,
+        seq="00000001.001",
+        typed="content",
+    )
+    with pytest.raises(StoreError):
+        fresh(tmp_path / "r").process_records()
+
+
+# the property: no value makes the step raise, under any digit limit, and both ports agree
+
+
+def _hostile_leaf(rng: random.Random) -> Any:
+    choices = [
+        lambda: rng.choice(list(_hostile_values().values()))[0],
+        lambda: HUGE * rng.choice([1, -1]),
+        lambda: (1 << rng.choice([63, 64, 65, 2126, 2127, 14284, 14285])) * rng.choice([1, -1]),
+        lambda: rng.choice([math.nan, math.inf, -math.inf, 1e308, -0.0]),
+        lambda: chr(rng.choice([0xD800, 0xDFFF, 0, 0x2028])) + "x",
+        lambda: _BadStr(rng.choice([" ", "a", "b\x00"])),
+        lambda: _Lt(rng.choice("abc")),
+        lambda: rdflib.URIRef(f"urn:x:{rng.randrange(9)}"),
+        lambda: _Opaque(),
+        lambda: _Hostile(),
+        lambda: (i for i in range(1)),
+        lambda: _Plain.A,
+        lambda: _Int.ONE,
+        lambda: _cycle(),
+        lambda: _deeper_cycle(),
+        lambda: _deep(rng.choice(DEEP_KINDS), rng.choice([199, 200, 201, 5000])),
+        lambda: _BadMapping(k=1),
+        lambda: rng.randint(-5, 5),
+    ]
+    return rng.choice(choices)()
+
+
+def _hostile_value(rng: random.Random, depth: int = 0) -> Any:
+    if depth >= 3 or rng.random() < 0.45:
+        return _hostile_leaf(rng)
+    items = [_hostile_value(rng, depth + 1) for _ in range(rng.randint(0, 3))]
+    shape = rng.choice(["list", "tuple", "dict", "hdict", "hlist", "set"])
+    with contextlib.suppress(Exception):
+        if shape == "list":
+            return items
+        if shape == "tuple":
+            return tuple(items)
+        if shape == "hlist":
+            return HostileList(items)
+        if shape == "dict":
+            return {f"k{i}": v for i, v in enumerate(items)}
+        if shape == "hdict":
+            return HostileDict({HostileStr(f"k{i}"): v for i, v in enumerate(items)})
+        return set(items)
+    return items
+
+
+def _plain(value: Any) -> bool:
+    """A value the copy gives back as it is: builtins only, self-equal (no NaN)."""
+    t = type(value)
+    if value is None or t in (bool, int, str, bytes):
+        return True
+    if t is float:
+        return value == value  # noqa: PLR0124
+    if t in (list, tuple, set, frozenset):
+        return all(_plain(v) for v in value)
+    if t is dict:
+        return all(_plain(k) and _plain(v) for k, v in value.items())
+    return False
+
+
+SEEDS = range(200)
+FIXED = [  # the deterministic cases the integer mutants must fail on, whatever the seed count
+    1 << 14284,
+    -(1 << 14284),
+    {"k": [1 << 14285]},
+    (1 << 14284) - 1,
+    1 << 2127,
+]
+
+
+def _sweep_one(tmp_path, value, limit):
+    with digit_limit(limit):
+        for route in ("attachment", "parameter"):
+            outcomes = {}
+            for kind, port in _ports(tmp_path / route).items():
+                step, _ = make(port=port)
+                if route == "attachment":
+                    request = put({"b3": book("Three")}, attachments={"note": value})
+                else:
+                    request = put({"b3": book("Three")}, odd=value)
+                before = json.loads(json.dumps(port.records)), port.trajectory()
+                got = step.land(request)  # never raises
+                assert isinstance(got, Landing | Refusal)
+                if isinstance(got, Refusal):
+                    assert (port.records, port.trajectory()) == before
+                outcomes[kind] = got
+            memory, stored = outcomes["memory"], outcomes["records"]
+            assert type(memory) is type(stored), route
+            if isinstance(memory, Refusal):
+                assert memory == stored
+            elif route == "attachment":
+                kept = stored.process_records[-1].content
+                again = contents_of(fresh(tmp_path / route / "r"))["note"]
+                if _plain(kept):
+                    assert again == kept
+                assert _only_builtins(again)
+
+
+def _only_builtins(value: Any) -> bool:
+    t = type(value)
+    if value is None or t in (bool, int, float, str, bytes):
+        return True
+    if t in (list, tuple, set, frozenset):
+        return all(_only_builtins(v) for v in value)
+    if t is dict:
+        return all(_only_builtins(k) and _only_builtins(v) for k, v in value.items())
+    return False
+
+
+@pytest.mark.parametrize("limit", LIMITS)
+@pytest.mark.parametrize("index", range(len(FIXED)))
+def test_the_fixed_integer_cases_under_every_digit_limit(tmp_path, limit, index):
+    _sweep_one(tmp_path, FIXED[index], limit)
+
+
+def test_hostile_values_never_make_the_step_raise_and_both_ports_agree(tmp_path):
+    started = time.monotonic()
+    full = os.environ.get("BYOO_FULL") == "1"
+    for seed in SEEDS:
+        rng = random.Random(seed)
+        value = _hostile_value(rng)
+        limit = LIMITS[seed % len(LIMITS)]
+        _sweep_one(tmp_path / str(seed), value, limit)
+        if not full and time.monotonic() - started > 20:
+            pytest.skip(
+                f"over 20 s at seed {seed}: run the rest with scripts/check.sh --full (BYOO_FULL=1)"
+            )
+
+
+# the boundary: after the copy, the step reads only the copy
+
+
+def _function(tree: ast.Module, cls: str, name: str) -> ast.FunctionDef:
+    (klass,) = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == cls]
+    (fn,) = [n for n in klass.body if isinstance(n, ast.FunctionDef) and n.name == name]
+    return fn
+
+
+@pytest.mark.parametrize("name", ["land", "trial"])
+def test_the_step_reads_only_the_canonical_copy_after_its_boundary(name):
+    tree = ast.parse((ROOT / "src" / "byoo" / "step" / "step.py").read_text(encoding="utf-8"))
+    fn = _function(tree, "Step", name)
+    body = [
+        n for n in fn.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))
+    ]
+    first, second, third = body[:3]
+    # copied = _canonical_request(request)
+    assert isinstance(first, ast.Assign) and [t.id for t in first.targets] == ["copied"]
+    assert isinstance(first.value, ast.Call) and first.value.func.id == "_canonical_request"
+    assert [a.id for a in first.value.args] == ["request"]
+    # if isinstance(copied, Refusal): return copied
+    assert isinstance(second, ast.If) and isinstance(second.body[0], ast.Return)
+    # request = copied
+    assert isinstance(third, ast.Assign) and [t.id for t in third.targets] == ["request"]
+    assert isinstance(third.value, ast.Name) and third.value.id == "copied"
+    # nothing before the boundary keeps the original, and nothing rebinds `request` after it
+    for node in body[3:]:
+        for sub in ast.walk(node):
+            if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Store):
+                assert sub.id != "request"
+
+
+def test_every_port_write_in_the_landing_path_reads_from_request_after_the_boundary():
+    """`_landed`, `_declaration`, `_second_act`, `_admit` and `_run` take `request` as their argument, the
+    rebound copy; none of them is handed the original another way."""
+    tree = ast.parse((ROOT / "src" / "byoo" / "step" / "step.py").read_text(encoding="utf-8"))
+    fn = _function(tree, "Step", "land")
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute):
+            for arg in sub.args:
+                if isinstance(arg, ast.Attribute) and isinstance(arg.value, ast.Name):
+                    assert arg.value.id != "trial" or arg.attr != "params"
