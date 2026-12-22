@@ -294,16 +294,13 @@ def takes_text(raw: object) -> bool:
     """Whether a text field takes `raw` as it is: a string that is not blank and holds no control character
     the store refuses (C0 controls but tab, line feed and carriage return; DEL; a lone surrogate; U+FFFE and
     U+FFFF). A field that limits its values to `choices` also asks that."""
-    # `type`, not `isinstance`: a value whose `__class__` raises is not a text; asking never raises (a text
-    # whose own methods raise is not taken as it is)
-    try:
-        return (
-            issubclass(type(raw), str)
-            and bool(str.strip(raw))
-            and not _FORBIDDEN_CHARACTERS.search(raw)
-        )
-    except Exception:  # noqa: BLE001
-        return False
+    # never raises: `type`, not `isinstance` (a value whose `__class__` raises is not a text), and `str`'s own
+    # `strip`, not the value's (an override is never called)
+    return (
+        issubclass(type(raw), str)
+        and bool(str.strip(raw))
+        and not _FORBIDDEN_CHARACTERS.search(raw)
+    )
 
 
 def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record:
@@ -348,7 +345,7 @@ def _value(kind: str, name: str, spec: Field, raw: Any) -> Value:
             if not takes_text(raw):
                 if not isinstance(raw, str):
                     raise Refused(f"{type(raw).__name__} {raw!r}", where, "a text")
-                if not raw.strip():
+                if not str.strip(raw):
                     raise Refused("an empty text", where, "a non-empty text")
                 raise Refused(
                     f"{raw!r} with a control character", where, "text without control characters"
