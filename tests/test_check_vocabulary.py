@@ -326,16 +326,19 @@ ANT_CORE = (
     ROOT / "packages" / "ant-entry" / "src" / "ant_entry" / "cases" / "ontology"
     / "material-semiotics-core.ttl"
 )  # fmt: skip
-KINDS = ("record type", "field", "edge type", "value", "role", "action", "attachment", "tier")
+KINDS = (
+    "record type", "field", "edge type", "value", "role", "action", "attachment", "tier", "extra"
+)  # fmt: skip
 """What the entry declares: the names the script reads, by kind."""
 
 
 def entry_names() -> dict[str, list[str]]:
     """The entry's names, read here from the entry itself, not from the script (an independent reading)."""
-    from ant_entry import domain, process
+    from ant_entry import domain, process, vocabulary
 
     dom = domain.DOMAIN
     return {
+        "extra": list(vocabulary.EXTRAS),
         "record type": list(dom.record_types),
         "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
         "edge type": list(dom.edge_types),
@@ -353,6 +356,13 @@ def words(name: str) -> str:
 
     spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
     return re.sub(r"[-_ ]+", " ", spaced).lower().strip()
+
+
+def entry_ordinary() -> frozenset[str]:
+    """The entry's words that are ordinary English, read from the entry (scanned in code only)."""
+    from ant_entry import vocabulary
+
+    return frozenset(vocabulary.ORDINARY)
 
 
 def collisions(mod) -> set[str]:
@@ -476,7 +486,7 @@ def test_an_ordinary_word_of_the_entry_is_a_hit_in_code_and_not_in_prose(copy, t
     word = next(
         w
         for w in sorted(ant)
-        if w in ordinary and " " not in w and w.removesuffix("s") in mod.ORDINARY
+        if w in ordinary and " " not in w and w.removesuffix("s") in entry_ordinary()
     )
     assert word in ant
     assert scan_text(mod, tmp_path, f"# a {word} in prose", terms, ordinary) == []
@@ -601,9 +611,111 @@ def test_the_plural_of_an_ordinary_entry_word_is_an_ordinary_word_too(tmp_path):
     """`practices` is as ordinary as `practice`: a hit in a string value, none in prose."""
     mod = load_script()
     terms, ordinary = mod.build_terms()
-    plurals = [w for w in mod.ant_terms() if w.endswith("s") and w[:-1] in mod.ORDINARY]
+    plurals = [w for w in mod.ant_terms() if w.endswith("s") and w[:-1] in entry_ordinary()]
     assert {"practices", "perspectives", "translations"} <= set(plurals)
     for word in plurals:
         assert word in ordinary, word
         assert scan_text(mod, tmp_path, f"# the {word} say", terms, ordinary) == [], word
         assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+# ---- coverage does not shrink: the retired file's words, frozen here as the oracle ----
+
+RETIRED = (
+    "ant-rdf", "ant_rdf", "ethnographer", "ethnographers", "facilitator", "scribe", "actant", "actants",
+    "inscription", "inscriptions", "characterization", "characterisation", "characterizations",
+    "perspective", "practice", "translation", "invariance", "ingest", "proposed", "reviewed", "confirmed",
+    "committed", "surfaced", "lapsed", "forming",
+)  # fmt: skip
+"""The words of the retired `scripts/ant_terms.txt` (as it stood at the start of WP6), kept as a literal."""
+
+
+def missing_retired(mod, tmp_path: Path) -> list[str]:
+    """The retired words the script would not catch: not a term, or not a hit when planted (code for an
+    ordinary English word, prose for the others), in any case."""
+    terms, ordinary = mod.build_terms()
+    out = []
+    for word in RETIRED:
+        for spelled in (word, word.upper(), word.title()):
+            text = f'KIND = "{spelled}"' if word in ordinary else f"# the {spelled}"
+            if word not in terms or not scan_text(mod, tmp_path, text, terms, ordinary):
+                out.append(word)
+                break
+    return out
+
+
+def test_the_entry_terms_plus_its_extras_hold_every_word_of_the_retired_file(tmp_path):
+    assert len(RETIRED) == 25 and len(set(RETIRED)) == 25
+    assert missing_retired(load_script(), tmp_path) == []
+
+
+@pytest.mark.parametrize(
+    "dropped", ["facilitator", "invariance", "lapsed", "characterisation", "ant-rdf"]
+)
+def test_dropping_one_extra_word_turns_the_retired_words_pin_red(tmp_path, monkeypatch, dropped):
+    from ant_entry import vocabulary
+
+    assert dropped in vocabulary.EXTRAS
+    monkeypatch.setattr(
+        vocabulary, "EXTRAS", {w: r for w, r in vocabulary.EXTRAS.items() if w != dropped}
+    )
+    assert missing_retired(load_script(), tmp_path) == [dropped]
+
+
+def test_the_extras_are_declared_by_the_entry_with_a_reason_and_are_not_derivable_from_names():
+    from ant_entry import vocabulary
+
+    mod = load_script()
+    assert vocabulary.EXTRAS and all(r.strip() for r in vocabulary.EXTRAS.values())
+    names = {words(n) for kind, ns in entry_names().items() if kind != "extra" for n in ns}
+    plural = {n + "s" for k in ("record type", "role") for n in map(words, entry_names()[k])}
+    for word in vocabulary.EXTRAS:
+        assert word == word.lower() and word.strip() == word
+        assert words(word) not in names | plural, f"{word!r} is a name of the entry already"
+        assert word in mod.ant_terms()
+    assert set(vocabulary.ORDINARY) <= set(mod.ant_terms())
+    assert not {"ant-rdf", "ant_rdf"} - set(vocabulary.EXTRAS)
+
+
+def test_the_entry_source_names_no_work_package_or_decision():
+    import re
+
+    from ant_entry import vocabulary
+
+    text = Path(vocabulary.__file__).read_text()
+    assert not re.search(r"\b(WP\d|OD\d|U\d|default \d|D-\d)", text)
+
+
+def test_the_script_holds_no_list_of_ant_words():
+    """The script only reads: no retired word stands as a literal in it, and no ANT constant is left."""
+    import ast
+
+    mod = load_script()
+    assert not hasattr(mod, "ANT_PAIRING_NAMES")
+    tree = ast.parse(SCRIPT.read_text())
+    docstrings = {
+        id(n.body[0].value)
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Module | ast.FunctionDef | ast.ClassDef)
+        and n.body
+        and isinstance(n.body[0], ast.Expr)
+    }
+    literals = {
+        n.value.lower()
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings
+    }
+    assert not literals & set(RETIRED), literals & set(RETIRED)
+    assert not set(RETIRED) & set(mod.ORDINARY)
+
+
+@pytest.mark.parametrize("kind", ["extra"])
+def test_a_planted_extra_from_the_entry_in_a_scratch_base_is_caught_and_named(copy, kind):
+    mod = load_script()
+    _terms, ordinary = mod.build_terms()
+    name = next(w for w in entry_names()[kind] if w not in ordinary and w not in collisions(mod))
+    plant(copy, f"# the {name} confirms", "process/admissibility.py")
+    got = run(base=copy)
+    assert got.returncode != 0, got.stdout
+    hit = [x for x in got.stdout.splitlines() if "admissibility.py" in x]
+    assert len(hit) == 1 and "ANT extra" in hit[0], got.stdout
