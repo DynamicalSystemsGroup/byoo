@@ -1,0 +1,197 @@
+"""R-12: the release set builds, installs from its built artefacts alone into a fresh virtual environment
+outside the workspace, imports, runs `byoo-surface describe` on an installed pairing, passes its smoke checks,
+and carries every bundled licence file in the installed artefacts (WP8 W-A; H-15). OD4: PEP 440 versions,
+one number across byoo's own distributions.
+
+The fast part reads metadata only. The build-and-install part is slow and runs with `scripts/check.sh --full`
+(BYOO_FULL=1). It is offline: the distributions are built with `uv build --offline`, and the third-party
+packages come from uv's cache at the versions `uv.lock` resolves (`uv export` gives them as constraints),
+installed with `uv pip install --offline`. It needs uv and a Python 3.12 that uv can find; a cache that lacks
+a locked wheel makes it fail, naming the package, rather than reach the network.
+"""
+
+from __future__ import annotations
+
+import importlib
+import json
+import os
+import subprocess
+from pathlib import Path
+
+import pytest
+from packaging.specifiers import SpecifierSet
+from packaging.utils import canonicalize_name
+from packaging.version import Version
+from release_kit import ROOT, Dist, artefact_stem, build, release_set
+
+DISTS = release_set()
+IDS = [d.name for d in DISTS]
+NAMES = {d.name: d for d in DISTS}
+
+VERSION = "0.1.0"
+OWN_NUMBERING = {"scat-tools"}
+"""Distributions that keep their own version line: scat-tools is numbered by its own project (its deploy
+tests derive image tags from it), so OD4's one number covers byoo, byoo-surface and the entries."""
+
+BACKENDS = {"byoo": "uv_build"}
+"""The build backend of each distribution, as the repository has it (hatchling otherwise): never changed."""
+
+
+# ---- fast: metadata ---------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_versions_follow_pep440_and_byoo_shares_one_number(dist: Dist):
+    assert str(Version(dist.version)) == dist.version
+    if dist.name not in OWN_NUMBERING:
+        assert dist.version == VERSION
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_requires_python_matches_the_root(dist: Dist):
+    assert dist.project["requires-python"] == NAMES["byoo"].project["requires-python"] == ">=3.12"
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_inter_member_requirements_are_workspace_sources_admitting_the_member(dist: Dist):
+    for req in dist.requirements:
+        name = canonicalize_name(req.name)
+        if name not in NAMES:
+            continue
+        assert name in dist.workspace_sources, f"{dist.name}: {name} is not a workspace source"
+        assert req.specifier != SpecifierSet(), f"{dist.name}: {name} has no constraint"
+        assert req.specifier.contains(NAMES[name].version, prereleases=True), f"{dist.name}: {req}"
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_build_backend_is_unchanged(dist: Dist):
+    backend = dist.pyproject["build-system"]["build-backend"]
+    assert (
+        backend
+        == {"uv_build": "uv_build", "hatchling": "hatchling.build"}[
+            BACKENDS.get(dist.name, "hatchling")
+        ]
+    )
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R12_entry_point_scripts_name_importable_functions(dist: Dist):
+    for script, target in dist.project.get("scripts", {}).items():
+        module, _, function = target.partition(":")
+        assert callable(getattr(importlib.import_module(module), function, None)), (
+            f"{script} = {target}"
+        )
+
+
+def test_R12_byoo_surface_offers_its_command():
+    assert NAMES["byoo-surface"].project["scripts"]["byoo-surface"] == "byoo_surface.cli.main:main"
+
+
+# ---- slow: build, install outside the workspace, run ----------------------------------------------
+
+BUNDLE = '''\
+"""ANT's entry as an operator installs it: the bundle the release test names (`release_bundle:ANT`)."""
+from types import SimpleNamespace
+
+from ant_entry import attributes, cases, domain, pairing
+
+ANT = SimpleNamespace(
+    name="ant",
+    pairing=pairing.PAIRING,
+    operations=pairing.OPERATIONS,
+    judge=cases.judge(),
+    versions={"process": "ant light process", "domain": f"{domain.NAME} {domain.VERSION}"},
+    attributes=attributes.ATTRIBUTES,
+)
+'''
+
+SMOKE = """\
+import importlib.resources as r
+import byoo, byoo_surface, ant_entry, scat_tools
+from ant_entry import cases
+assert cases.read_case("hotel-keys"), "hotel-keys case is empty"
+assert r.files("scat_tools").joinpath("scat.ttl").is_file(), "scat.ttl is not installed"
+print("smoke ok")
+"""
+
+
+def _clean_env() -> dict[str, str]:
+    drop = {"VIRTUAL_ENV", "PYTHONPATH", "UV_PROJECT_ENVIRONMENT", "UV_PROJECT", "CONDA_PREFIX"}
+    return {k: v for k, v in os.environ.items() if k not in drop and not k.startswith("BYOO_")}
+
+
+def _run(
+    args: list[str], cwd: Path, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
+    got = subprocess.run(
+        args, cwd=cwd, env=env or _clean_env(), capture_output=True, text=True, check=False
+    )
+    assert got.returncode == 0, f"{args}\n{got.stdout}\n{got.stderr}"
+    return got
+
+
+@pytest.mark.skipif(
+    os.environ.get("BYOO_FULL") != "1",
+    reason="builds and installs the release set (over ~20 s): run with scripts/check.sh --full (BYOO_FULL=1)",
+)
+def test_R12_the_release_set_builds_installs_cleanly_and_runs(tmp_path_factory):
+    work = tmp_path_factory.mktemp("clean")
+    assert ROOT not in work.parents
+    dist_dir = work / "dist"
+    dist_dir.mkdir()
+    build(dist_dir)
+    wheels = []
+    for dist in DISTS:
+        found = list(dist_dir.glob(f"{artefact_stem(dist.name, dist.version)}-*.whl"))
+        assert len(found) == 1, dist.name
+        wheels.append(found[0])
+
+    constraints = work / "constraints.txt"
+    _run(
+        ["uv", "export", "--frozen", "--offline", "--all-packages", "--no-dev", "--all-extras",
+         "--no-emit-workspace", "--no-hashes", "--no-header", "--no-annotate",
+         "--format", "requirements-txt", "--output-file", str(constraints)],
+        cwd=ROOT,
+    )  # fmt: skip
+
+    venv = work / "venv"
+    _run(["uv", "venv", "--offline", "--python", "3.12", str(venv)], cwd=work)
+    python = venv / "bin" / "python"
+    _run(
+        ["uv", "pip", "install", "--offline", "--python", str(python), "--constraint",
+         str(constraints), *map(str, wheels)],
+        cwd=work,
+    )  # fmt: skip
+
+    site = Path(_run([str(python), "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
+                     cwd=work).stdout.strip())  # fmt: skip
+    assert ROOT not in site.parents
+    for dist in DISTS:  # nothing from the workspace: each is a plain install, not an editable link
+        info = site / f"{artefact_stem(dist.name, dist.version)}.dist-info"
+        assert info.is_dir(), dist.name
+        assert (
+            not (info / "direct_url.json").exists()
+            or '"editable": true' not in (info / "direct_url.json").read_text()
+        )
+
+    env = _clean_env() | {"PYTHONPATH": str(work / "bundle")}
+    (work / "bundle").mkdir()
+    (work / "bundle" / "release_bundle.py").write_text(BUNDLE, encoding="utf-8")
+    assert "smoke ok" in _run([str(python), "-c", SMOKE], cwd=work, env=env).stdout
+
+    described = _run(
+        [str(venv / "bin" / "byoo-surface"), "--installed", "release_bundle:ANT",
+         "describe", "--entry", "ant", "--json"],
+        cwd=work, env=env,
+    )  # fmt: skip
+    value = json.loads(described.stdout)["value"]
+    assert value["operations"], "describe listed no operation"
+
+    _run([str(venv / "bin" / "scat"), "--help"], cwd=work, env=env)
+
+    for dist in DISTS:
+        info = site / f"{artefact_stem(dist.name, dist.version)}.dist-info"
+        for f in dist.project.get("license-files", []):
+            installed = info / "licenses" / f
+            assert installed.is_file(), f"{dist.name}: {f} is not installed"
+            assert installed.read_bytes() == (dist.directory / f).read_bytes()
