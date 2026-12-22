@@ -102,6 +102,9 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | PC-30 | process | both | G-12, O-068, O-077, O-058 |  |
 | PC-31 | process | SCAT | O-068, O-077, O-058, G-13 |  |
 | PC-32 | process | both | O-049, P-37, O-039, G-11 |  |
+| PC-33 | process | both | O-049, P-36, G-11 | added by WP6b-1 (mission R-13); no direct D-1 seam, the seams are those of the declarations attributes most often cite; tests planned in `tests/assembly/test_attributes.py` |
+| PC-34 | process | both | T-003, G-7 | added by WP6b-1 (SN-7); tests planned in `tests/assembly/test_versions.py` |
+| PC-35 | process | ANT | X-39, T-024, O-044 | added by WP6b-1 (OD-A0-1 (a), R-N8); tests planned in `tests/assembly/test_written_types.py` |
 | DC-1 | domain | both | C-019, C-074, T-004, T-018, T-038, T-039 |  |
 | DC-2 | domain | both | C-019, C-071, T-022, T-023, T-040, T-041, T-050, K-054, K-072, X-4, X-10 |  |
 | DC-3 | domain | both | T-027, T-028, T-051, K-079, G-9 |  |
@@ -115,7 +118,7 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | DC-11 | domain | both | G-5, K-056, K-090, K-064, C-045 |  |
 | DC-12 | domain | SCAT | O-013, O-014, O-015, C-053, O-007, O-009, T-169, K-049, K-109 |  |
 | DC-13 | domain | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
-| DC-14 | domain | ANT | G-7, T-003 | since WP6, ANT's domain entry declares a name and a version beside its declaration (docs/ant/needs.md, N-6; tests/ant/test_domain_entry.py) |
+| DC-14 | domain | both | G-7, T-003 | since WP6b-1, the name and version are fields of the domain declaration (N-6's domain half, SN-7); tests planned in `tests/assembly/test_versions.py` |
 | DC-15 | domain | both | K-006, K-021 |  |
 | DC-16 | domain | both | K-021, G-13 |  |
 | CC-1 | coupling | both | X-38, X-37, X-39, T-033 |  |
@@ -143,13 +146,14 @@ Every `PC-`, `DC-`, `CC-` and `AX-` element appears once. An element tied only t
 | AX-12 | assembly | both | K-054, K-064, K-021, K-006, G-5, K-056, K-072, K-079, G-1, G-8, G-10, G-4, X-13, K-090, C-045, G-13 |  |
 | AX-13 | assembly | both | G-5, K-056, K-090, K-064, C-045 |  |
 | AX-14 | assembly | both | X-37, X-38, X-39, T-024, T-033, T-034, T-036, P-30, P-31, P-32, G-9 |  |
-| AX-15 | assembly | both | X-39, O-090, X-38, T-024, T-033, X-37, G-9 |  |
+| AX-15 | assembly | both | X-39, O-090, X-38, T-024, T-033, X-37, G-9, O-044, O-038, X-33, X-34, P-34, P-35, O-081 |  |
 | AX-16 | assembly | both | O-044, O-038, X-33, X-34, P-34, P-35, O-081 |  |
-| AX-17 | assembly | SCAT | O-003, O-004, X-30, X-31, K-002, K-005, X-15, X-16, O-005, X-35, P-29, T-066, P-2, P-3, O-090, K-021, K-054, K-015 |  |
-| AX-18 | assembly | both | K-021, K-006, G-10, G-4, X-13 |  |
+| AX-17 | assembly | SCAT | O-003, O-004, X-30, X-31, K-002, K-005, X-15, X-16, O-005, X-35, P-29, T-066, P-2, P-3, O-090, K-021, K-054, K-015, X-39, T-024, O-044 |  |
+| AX-18 | assembly | both | K-021, K-006, G-10, G-4, X-13, X-39, T-024, O-044 |  |
 | AX-19 | assembly | both | X-1, X-4, X-2, X-13, X-14, X-42, C-044, G-4, G-10, K-021, K-006, X-10, X-11, X-12, T-050, X-30, X-3, X-5, X-6, X-22, X-41, K-054, K-072, K-090, X-17, X-18, X-19, X-20, X-21, P-8, P-19 |  |
 | AX-20 | assembly | both | O-044, O-038, X-28, P-27, O-090, P-1, T-053, T-067, X-33, X-34, P-34, P-35, O-081, O-068, O-077, O-058, P-2, P-3, X-30, X-31, T-068, T-086, O-049, O-036 |  |
 | AX-21 | assembly | both | O-049, P-37, O-039, G-11, O-044, O-038, X-33, X-34, P-34, P-35, O-081, P-1, O-009, P-36, O-041, G-7 |  |
+| AX-22 | assembly | both | O-049, P-36, G-11, G-10, K-021, X-13, G-4 | added by WP6b-1 (mission R-13) |
 
 ## Proposed glossary additions
 
@@ -172,6 +176,26 @@ Terms the documents use and the repository glossary lacks. The glossary is uncha
 | process record | A record that is part of the process factor: a signature, a waiver, or one that another declaration introduces. Appended and not edited. Widens the state-space entry, which names the stage, statuses and signatures. | process-contract.md (PC-1, PC-26, PC-29) |
 | telling | A record in which an item is asserted, with who asserted it. The sense proposed by D-1 section 10; used by the deferred AC-5. | D-1 section 10 |
 | cross term | Any place where the process factor changes what is valid in the domain factor, or the reverse; a coupling constraint is a declared cross term. The sense proposed by D-1 section 10. | coupling-constraints.md |
+| when-and-why attributes | What a process ontology states so that a tool's maker can choose it: an answer with citations of declarations, or a declared silence, for each of four required keys (who acts, what a decision must carry, how deep review goes, what is signed and by whom). Proposed by the WP6b scope. | process-contract.md (PC-33); assembly-checks.md (AX-22) |
+| name map | A partial map, declared by a pairing and in neither ontology, from the names a process ontology uses for things of the domain side (record types, checks, tiers) to the paired domain's names; with none, every name is read as written. | process-contract.md (PC-35); assembly-checks.md (RR-82, RR-83) |
+| pairing version | The names and versions an assembled tool's two ontologies state (PC-34, DC-14), which the tool reports; labels, never compared by the base. | process-contract.md (PC-34); domain-contract.md (DC-14); logical.md (ASM-7) |
+
+## Amendments of WP6b-1 (deliverable D-3)
+
+The amendment set the ACE approved under OD2 (a) (`work-packages/WP6b-1-decisions.md`, Tue 22 Dec 2026 02:29) with its addition (02:57: R-N23 and the name map, OD-A0-1 (a)), and N-1's wording, decided in kind at `work-packages/WP6-decisions.md` 00:34. Each was written on 2026-12-22 by WP6b-1's unit A4; each element carries its own dated note. "Checked by" names the tests the code units write (planned, not yet on `dev`). OD2's conditional registry element in `docs/architecture/logical.md` lapsed with TS-B1's decision (C: no registry code in the base), so none is written. N-2, N-6's domain half and N-15 are routed with no contract change (the scope's table "How this scope sorts the base work"), and only DC-14's place of the name and version is restated here.
+
+| Amendment | Elements | What changed | Source | Checked by |
+|---|---|---|---|---|
+| 1. The attribute element and its refusal | PC-33 (new); AX-22, RR-80, RR-81, BI-83, BI-84 (new); PC-28, PC-29 coverage | Four required keys, each answered with citations or declared silent; citations of a closed set of kinds; tiers and waiver rules cited against what the process entry carries | mission R-13; amendment 1; R-N23 | `tests/assembly/test_attributes.py` (A5) |
+| 2. Names and versions | PC-34 (new); DC-14 (amended); ASM-7 of `docs/architecture/logical.md` (new) | The process ontology states an optional name and version; the domain's sit in its declaration; an assembled tool reports both as its pairing version | SN-7; N-6 (domain half) | `tests/assembly/test_versions.py` (A5) |
+| 3. The effect of only appending process records | PC-13 (amended) | A fifth effect value: an action that changes no record, status or stage and lands only process records; it lists no written type and needs no domain operation | P-1 | `tests/assembly/test_written_types.py` (A5) |
+| 4. WP5f's R2 | RR-84, BI-87 (new); AX-5 (amended) | Assembly refuses an action that changes a record or a status and lists no written type | WP5f's R2 (`WP5f-decisions.md` 12:55) | `tests/assembly/test_written_types.py` (A5) |
+| 5. N-12 | RR-82, BI-85 (new); AX-15 (amended) | The pair check refuses a written type that, read through the name map, the domain does not declare | N-12 | `tests/assembly/test_written_types.py` (A5) |
+| 6. The name map | PC-35 (new); RR-83, BI-86 (new); RR-48, RR-51, RR-54, RR-55, AX-15, AX-17, AX-18 (amended) | A partial map on the pairing, in three parts; identity by default; an unmapped unresolved name is refused as `unresolved name X (no mapping)`; a map entry with no target is refused | OD-A0-1 (a); R-N8 | `tests/assembly/test_written_types.py` (A5) |
+| 7. Where the tiers are carried | PC-28, DC-9 (amended) | The process entry carries its tiers and waiver rules and the pairing assembles them; attribute citations of them resolve there | R-N23 | `tests/assembly/test_attributes.py` (A5) |
+| 8. The waiver route | PC-29 (amended); RR-85, BI-88 (new); AX-7 and the per-action Waivability row (amended); MX-6, MX-9 of `docs/architecture/logical.md` (amended) | A waiver rule names its action, its justification and expiry attachments and two parameter names; the step checks the tier and issues not waivable; findings map to the waiver's; a landing's parameters are kept; desk and step agree | P-2, N-14, SN-6, SN-14, SN-15, SN-16 | `tests/tiers/test_waiver_step.py` (A6) |
+| 9. Attachment content as typed content | `docs/records-store.md`, "Attachment content is typed content" (new section) | The records port keeps an attachment's content as the value given (a mapping, an empty string, text with a control character) and reads it back equal | SN-19 (`WP6f-decisions.md` 01:14) | `tests/step/test_records_port_content.py` (A7) |
+| 10. N-1's wording | DC-10 (amended) | Four kinds have a checker of the base; the other three are met through the conformance route; no kind added or removed | N-1 | `docs/contracts/check.py`; the ACE's read of the text |
 
 ## Flagged for the ACE
 
