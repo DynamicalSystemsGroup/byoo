@@ -1296,7 +1296,10 @@ import time
 
 import rdflib
 
-import byoo.step.canonical as canonical_module
+
+def _canonical_module():
+    return importlib.import_module("byoo.step.canonical")
+
 
 DEFAULT_LIMIT = sys.get_int_max_str_digits()
 LIMITS = [0, 640, DEFAULT_LIMIT, 100_000]
