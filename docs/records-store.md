@@ -463,6 +463,8 @@ Another object, a content that holds itself, one that raises when read, and one 
 `byoo.step.step.CONTENT_DEPTH` (200) containers deep are refused by the step with PC-25's `DECLARATION_UNMET` naming
 the attachment or parameter, the same on both ports (the in-memory port refuses what the records port cannot hold),
 and nothing is written. "Of the same kind" is the base kind: an instance of a subclass (a `bytes`, `set`, `int`,
-`str` or `dict` subclass, a named tuple, an enum member, an `OrderedDict`) reads back from the records port equal and
-of its base kind (`bytes`, `set`, `int`, `str`, `dict`, `tuple`), while the in-memory port gives back the instance
-itself. `tests/step/test_records_port_content.py` holds it.
+`str` or `dict` subclass, a named tuple, an `IntEnum` or `StrEnum` member, an `OrderedDict`) reads back from the
+records port equal and of its base kind (`bytes`, `set`, `int`, `str`, `dict`, `tuple`), while the in-memory port
+gives back the instance itself; a plain `Enum` or `Flag` member is no such value and is refused on both. An integer
+too long to write as text (over the interpreter's digit limit) is refused on both ports, as content and as a
+parameter. `tests/step/test_records_port_content.py` holds it.

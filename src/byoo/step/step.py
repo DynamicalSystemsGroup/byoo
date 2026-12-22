@@ -590,6 +590,11 @@ def _walk(root: Any, content_kinds: bool) -> str | None:
             continue
         kind = type(value)  # never `value.__class__`, which a value may make raise
         if value is None or issubclass(kind, scalars):
+            if issubclass(kind, int) and not issubclass(kind, bool):
+                try:
+                    int.__repr__(value)  # how JSON writes it
+                except ValueError:
+                    return "a number too long to write as text"
             continue
         if id(value) in path:
             return "a value that holds itself"

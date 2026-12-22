@@ -1141,7 +1141,10 @@ class _BadStr(str):
 
 
 def test_takes_text_does_not_raise_on_a_text_whose_strip_raises():
-    assert records_module.takes_text(_BadStr("a")) is False
+    """It reads the text with `str`'s own methods, so an override is never called."""
+    assert records_module.takes_text(_BadStr("a")) is True
+    assert records_module.takes_text(_BadStr(" ")) is False
+    assert records_module.takes_text(_BadStr("a\x00")) is False
 
 
 def test_a_text_whose_strip_raises_lands_on_both_ports_and_reads_back_as_text(tmp_path):

@@ -223,16 +223,16 @@ def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
     and `typed` naming the field; none for None (an absent content)."""
     if value is None:
         return {}
-    if takes_text(value):
-        return {name: value}
     where = f"{kind} field `{name}`"
-    try:
-        tagged = _tag(value, where, ())
+    try:  # every read of the value is in here: a value that raises when read is refused, not raised
+        if takes_text(value):
+            return {name: value}
+        text = _dumps(_tag(value, where, ()))
     except Refused:
         raise
-    except Exception as err:  # noqa: BLE001 (a value that raises when read is refused, not raised)
-        raise _refused(f"a content that raised {type(err).__name__} when read", where) from None
-    return {name: _dumps(tagged), TYPED: name}
+    except Exception as err:  # noqa: BLE001
+        raise _refused(f"a content that raised {type(err).__name__} when written", where) from None
+    return {name: text, TYPED: name}
 
 
 def _dumps(value: Any) -> str:
