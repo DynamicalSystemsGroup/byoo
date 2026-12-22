@@ -435,6 +435,57 @@ def test_R11_hosted_a_token_in_the_query_string_or_an_expired_token_is_the_trans
         assert _post(h.url, "t-ana") == 200
 
 
+def _status(url, headers=None, cookies=None):
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    base = {"Accept": "application/json, text/event-stream"}
+    with httpx.Client(cookies=cookies, timeout=10) as c:
+        return c.post(url, json=body, headers={**base, **(headers or {})}).status_code
+
+
+def test_R11_hosted_a_token_anywhere_but_the_bearer_header_is_the_transport_s_401():
+    import base64
+
+    s, instance = started("crates")
+    basic = base64.b64encode(b"x:t-ana").decode()
+    with Hosted(s, instance) as h:
+        assert _status(h.url, cookies={"access_token": "t-ana"}) == 401
+        assert _status(h.url, {"X-Access-Token": "t-ana"}) == 401
+        assert _status(h.url, {"Authorization": f"Basic {basic}"}) == 401
+        assert _status(h.url, {"Authorization": "Bearer t-ana"}) == 200
+
+
+def test_R11_hosted_concurrent_callers_each_see_only_themselves():
+    s, instance = started("crates")
+    seen: list[tuple[str, str]] = []
+    with Hosted(s, instance) as h:
+
+        async def who(token):
+            async with sdk.http_client(h.url, token) as client:
+                for _ in range(5):
+                    got = await client.call_tool("surface.whoami", {})
+                    seen.append((token, got.structured["value"]["actor"]))
+
+        async def both():
+            async with anyio.create_task_group() as tg:
+                for token in ("t-ana", "t-bot", "t-ana", "t-bot"):
+                    tg.start_soon(who, token)
+
+        anyio.run(both)
+    assert len(seen) == 20
+    assert all(actor == {"t-ana": "Ana", "t-bot": "Bot"}[token] for token, actor in seen), seen
+
+
+def test_R11_a_local_service_cannot_be_served_as_hosted():
+    s = stdio_surface()
+    with pytest.raises(ValueError):
+        hosted_app(
+            local(s, "local-1", None, "ana"),
+            hook_for("http://127.0.0.1/mcp"),
+            "http://127.0.0.1/mcp",
+            ISSUER,
+        )
+
+
 def test_R11_hosted_a_marked_token_of_a_test_identity_is_recorded_as_synthetic():
     s, instance = started("crates", test=True)
     with Hosted(s, instance) as h:
@@ -502,7 +553,9 @@ def test_R18_the_hosted_form_runs_on_the_memory_store_in_a_disposable_local_serv
 
 def test_R18_the_hosted_form_runs_on_the_git_store():
     """The same hosted calls over the git store: written when the git store is on dev."""
-    pytest.skip("needs the git store, which is not yet on dev")
+    pytest.skip(
+        "the hosted git-store case is written with the deployment and worked-instance tests"
+    )
 
 
 # ---- local: stdio, the actor from the environment ---------------------------------------------------
