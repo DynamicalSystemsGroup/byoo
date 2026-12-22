@@ -10,11 +10,12 @@ import hashlib
 import json
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.tiers.ledger import WaiverLedger
-from byoo.tiers.tierset import TierSet
+from byoo.tiers.tierset import Tier, TierSet
 
 ACTION = "waive"
 
@@ -78,6 +79,39 @@ class Finding:
     tier: str
 
 
+def waiver_finding(finding: Any) -> Finding:
+    """The finding a waiver names, for a finding the step's judge reports (SN-14): the rule id is the
+    constraint, the record is the record or scope, and the finding's tier is kept as reported."""
+    return Finding(finding.id, finding.record, finding.tier)
+
+
+@dataclass(frozen=True)
+class WaiverRule:
+    """A waiver rule as a pairing declares it (PC-29): the waivable `tier` it is for; the declared `action`
+    that lands a waiver under it; the attachment of that action that is the waiver's `justification` (required,
+    landing in X_P) and, optionally, the one that is its `expiry`; and the names of the two parameters of a
+    landing that name the finding excused, `constraint` (the rule id) and `record` (the record or scope).
+
+    A part a declaration leaves unsaid is None, so that assembly can refuse it with its reason (RR-85)."""
+
+    tier: str
+    action: str | None = None
+    justification: str | None = None
+    expiry: str | None = None
+    constraint: str | None = None
+    record: str | None = None
+
+
+def not_waivable(finding: Finding, tier: Tier) -> Refusal:
+    """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
+    return Refusal(
+        RefusalKind.NOT_WAIVABLE,
+        found=f"tier `{tier.name}` of the finding is not waivable",
+        where=f"constraint `{finding.constraint}` on `{finding.subject}`",
+        required="a finding at a waivable tier",
+    )
+
+
 @dataclass(frozen=True)
 class Reported:
     """A finding as reported: unchanged, with whether a waiver in force excuses it and which."""
@@ -90,7 +124,9 @@ class Reported:
 class WaiverDesk:
     """The only way waivers get in: permission (PC-22), then waivability (PC-29), then append.
 
-    Offers no edit and no remove. The ledger is not touched when a refusal is returned.
+    Offers no edit and no remove. The ledger is not touched when a refusal is returned. It knows one action
+    and no waiver rules: a role permitted that action may waive at any waivable tier, whichever rule's action
+    names it (`byoo.tiers.route` states the limit; the step's route matches the rule to the tier).
     """
 
     def __init__(
@@ -115,13 +151,7 @@ class WaiverDesk:
             return verdict
         tier = self._tiers.tier(finding.tier)
         if not tier.waivable:
-            where = f"constraint `{finding.constraint}` on `{finding.subject}`"
-            return Refusal(
-                RefusalKind.NOT_WAIVABLE,
-                found=f"tier `{tier.name}` of the finding is not waivable",
-                where=where,
-                required="a finding at a waivable tier",
-            )
+            return not_waivable(finding, tier)
         w = Waiver(finding.constraint, finding.subject, justification, by, at, expires)
         self._ledger.append(w)
         return w

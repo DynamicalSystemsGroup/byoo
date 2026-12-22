@@ -20,7 +20,12 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
 
 then it applies everything at once through the port: the state, the attachments that land (X_P) and one
-trajectory record.
+trajectory record, which keeps the landing's parameters (MX-9, SN-15).
+
+A step given a waiver route (`waivers`, PC-29, MX-6) judges a landing of a waiver rule's action as a waiver,
+after the declaration (2) and before the state check (3): its parameters must name a finding, the tier of that
+finding in the state the landing is made on (else the rule's own) must be waivable, else `NOT_WAIVABLE`, and
+its justification and expiry must be well formed (`byoo.tiers.WaiverRoute.check`).
 
 A stageless process (no stages declared) is asked about no stage, and its admissibility entries are
 unconditional. A request names the records it acts on in `params["record"]` (one) and `params["records"]`
@@ -56,7 +61,8 @@ from byoo.process import (
     pending_attachments,
 )
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
-from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
+from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
+from byoo.tiers import WaiverRoute
 
 Operation = Callable[[TrialCopy, Mapping[str, Any]], Any]
 
@@ -179,7 +185,8 @@ class Step:
     `operations` maps an action name to the domain side's operation, `op(trial_copy, params)`, which changes
     the copy in place (an action that only reads needs none). `guards` holds the guard functions a status
     change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
-    `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded.
+    `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
+    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29).
     """
 
     def __init__(
@@ -192,6 +199,7 @@ class Step:
         *,
         judge: Judge | None = None,
         clock: Callable[[], datetime] | None = None,
+        waivers: WaiverRoute | None = None,
     ):
         self.ontology = ontology
         self.port = port
@@ -200,6 +208,7 @@ class Step:
         self.enforce_deciders = enforce_deciders
         self.judge = judge
         self.clock = clock or _utc_now
+        self.waivers = waivers
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -261,6 +270,21 @@ class Step:
         refusal = self._declaration(request, run)
         if refusal is not None:
             return refusal
+        judgement: Judgement | None = None
+        at: str | None = None
+        if self.waivers is not None and self.waivers.rules_for(request.action):
+            at = self._now()
+            judgement = self._judge(before, run.copy)
+            refusal = self.waivers.check(
+                request.action,
+                request.params,
+                request.attachments,
+                request.actor,
+                judgement.before,
+                at,
+            )
+            if refusal is not None:
+                return refusal
         if trial is not None and trial.version != version:
             return Refusal(
                 StepRefusalKind.STATE_CHANGED,  # type: ignore[arg-type]  (the step's own kind)
@@ -272,11 +296,13 @@ class Step:
                 required="a state unchanged since the trial, or a new trial",
                 cause=STATE_CHANGED,
             )
-        judgement = self._judge(before, run.copy)
+        if judgement is None:
+            judgement = self._judge(before, run.copy)
         refusal = refuse_outside(request.action, judgement)
         if refusal is not None:
             return refusal
-        at = self.clock().astimezone(UTC).replace(microsecond=0).isoformat()
+        if at is None:
+            at = self._now()
         landed = self._landed(request, act, at)
         entry = TrajectoryEntry(
             action=request.action,
@@ -286,6 +312,7 @@ class Step:
             at=at,
             attachments=tuple(r.name for r in landed),
             findings=judgement.after,
+            params=params_text(request.params),
         )
         self.port.replace(run.copy, landed, entry)
         return Landing(request.action, run.touched, entry, landed)
@@ -347,6 +374,9 @@ class Step:
                 return refusal
             return _Admitted(self._decider())
         return _Admitted(None)
+
+    def _now(self) -> str:
+        return self.clock().astimezone(UTC).replace(microsecond=0).isoformat()
 
     def _decider(self) -> str:
         return "enforced" if self.enforce_deciders else "claimed"
