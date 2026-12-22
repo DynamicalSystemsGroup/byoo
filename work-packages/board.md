@@ -145,4 +145,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
 | WP6-U6b | developer | WP6-U6b | merged | | merged b235e3b7: the ant-rdf clone path read from BYOO_ANT_RDF_CLONE (tests skip when unset); fast check rc 0 |
+| WP6f-U8 | developer | WP6f-U8 | active | uv.lock/pyproject edit to the ACE before merge | MCP adapter (R-5, R-6 MCP half); from dev ebf254db; hosted git-store test waits for U5 |
+| WP6f-U9 | developer | WP6f-U9 | active | | command line (R-5, R-6 CLI half); remote mode against U8 later |
+| WP6f-U10 | developer | WP6f-U10 | active | | export W1 + X0 (R-16) |
 | WP6f-U4b | developer | | todo | U5, U6, U7 landed | integration: wire SPECS/CALLS, state_at and replace_whole (SN-17), marks part (SN-18), form part, tests for the offered set |
