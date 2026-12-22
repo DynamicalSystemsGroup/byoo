@@ -560,3 +560,146 @@ def test_R16_the_ant_product_agrees_by_counts_and_digests(tmp_path):
     assert len(got["records"]) == len(st.records) > 0
     assert _canon(got["records"]) == _canon(st.records)
     assert len(got["landings"]) == len(tr.entries)
+
+
+# ---- R-16: hostile ids and values round-trip exactly ---------------------------------------------------
+
+HOSTILE_PARTS = (
+    '"',
+    "\\",
+    "\n",
+    "\r\n",
+    "\t",
+    '"""',
+    "'''",
+    '; a:b "x"',
+    "<http://evil>",
+    "> . <urn:x> <urn:y> <urn:z> .",
+    "\x00",
+    "\x01\x1f\x7f",
+    "é ü 漢字 \U0001f600",
+    "\u2028\u2029",
+    " ",
+    "#",
+    "/",
+    "%",
+    "%20%",
+    "@prefix x: <urn:x> .",
+    "_:b0",
+    "^^xsd:integer",
+    "{}[]|^`",
+)
+
+
+def hostile(n: int = 200) -> list[str]:
+    """`n` distinct hostile strings: each part alone, then pairs and runs of them, and long ones."""
+    out: list[str] = []
+    k = 0
+    while len(out) < n:
+        a = HOSTILE_PARTS[k % len(HOSTILE_PARTS)]
+        b = HOSTILE_PARTS[(k * 7 + 3) % len(HOSTILE_PARTS)]
+        got = [a, a + b + str(k), f"{b}{k}{a}" * (1 + k % 5), (a + b) * 400 + str(k)][k // 50 % 4]
+        if got not in out:
+            out.append(got)
+        k += 1
+    return out
+
+
+def hostile_reading(reading: Reading) -> Reading:
+    values = hostile()
+    records = {}
+    for i, rid in enumerate(values):
+        v = values[(i * 13 + 5) % len(values)]
+        records[rid] = {
+            values[(i + 1) % len(values)]: v,
+            "plain": v,
+            "listed": [v, rid, i],
+            "whole": i,
+            "truth": i % 2 == 0,
+            "number": i + 0.25,
+            "nothing": None,
+        }
+    return Reading(
+        **{
+            **reading.__dict__,
+            "instance": values[17],
+            "stage": values[3],
+            "records": records,
+            "held": len(records),
+            "entries": (),
+            "process": (),
+            "findings": (),
+        }
+    )
+
+
+def expected_triples(r: Reading) -> set:
+    from urllib.parse import quote
+
+    lit = rdflib.Literal
+    x = rdflib.Namespace("http://www.w3.org/2001/XMLSchema#")
+
+    def name(*parts):
+        tail = "".join(f":{quote(str(p), safe='')}" for p in parts)
+        return rdflib.URIRef(f"{TERM}x:{quote(r.instance, safe='')}{tail}")
+
+    def val(v):
+        if isinstance(v, str):
+            return lit(v)
+        if isinstance(v, bool):
+            return lit("true" if v else "false", datatype=x.boolean)
+        if isinstance(v, int):
+            return lit(str(v), datatype=x.integer)
+        if isinstance(v, float):
+            return lit(repr(v), datatype=x.double)
+        canon = json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return lit(canon, datatype=rdflib.URIRef(RDF_JSON))
+
+    out = set()
+    p = name()
+    out |= {
+        (p, rdflib.RDF.type, t("Product")),
+        (p, t("instance"), val(r.instance)),
+        (p, t("stateVersion"), val(r.version)),
+        (p, t("digest"), val(r.digest)),
+        (p, t("entry"), val(r.entry)),
+        (p, t("stage"), val(r.stage)),
+        (p, t("recordsInState"), val(r.held)),
+        (p, t("recordsInProduct"), val(len(r.records))),
+        (p, t("madeUnder"), val(dict(r.made_under))),
+        (p, t("current"), val(dict(r.current))),
+    }
+    for rid, fields in r.records.items():
+        s = name("record", rid)
+        out |= {(s, rdflib.RDF.type, t("Record")), (s, t("id"), val(rid))}
+        for f, v in fields.items():
+            fn = name("record", rid, "field", f)
+            out |= {
+                (s, t("field"), fn),
+                (fn, rdflib.RDF.type, t("Field")),
+                (fn, t("name"), val(f)),
+                (fn, t("value"), val(v)),
+            }
+    return out
+
+
+def _lexical(triples) -> set:
+    """Triples with each literal as (lexical form, datatype), so typed values compare by their text."""
+    return {
+        tuple((str(n), str(n.datatype)) if isinstance(n, rdflib.Literal) else n for n in tr)
+        for tr in triples
+    }
+
+
+def test_R16_two_hundred_hostile_ids_and_values_round_trip_exactly(tmp_path):
+    s, instance, _ = exported("crates", tmp_path)
+    r = hostile_reading(take(s.session(ANA, instance)))
+    assert len(r.records) == 200
+    data = turtle.render(r)
+    g = rdflib.Graph()
+    g.parse(data=data.decode("utf-8"), format="turtle")
+    assert not any(isinstance(n, rdflib.BNode) for n in g.all_nodes())
+    got, want = _lexical(g), _lexical(expected_triples(r))
+    assert got - want == set()
+    assert want - got == set()
+    assert turtle.render(r) == data
