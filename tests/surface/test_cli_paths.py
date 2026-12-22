@@ -269,7 +269,7 @@ def test_R5_a_missing_required_attachment_is_the_base_s_declaration_unmet_not_a_
         )
         assert tried_status == OK and tried["value"]["trial"]["pending_attachments"]
         status, printed = run_json(
-            s, instance, "act", action, "--mode", "land", "--trial", tried["value"]["handle"],
+            s, instance, "act", action, "--mode", "land", f"--trial={tried['value']['handle']}",
             actor="ana",
         )  # fmt: skip
         assert status == REFUSED
@@ -746,6 +746,7 @@ def test_R5_a_remote_client_that_raises_is_a_surface_error(where):
     )
     printed = json.loads(out.getvalue())
     assert status == ERROR and printed["kind"] == RAISED and "hung up" in printed["found"]
+    assert "client of the service" in printed["where"]
 
 
 def test_R5_a_raise_inside_the_layer_s_call_is_the_surface_s_own_error(monkeypatch):
@@ -764,6 +765,7 @@ def test_R5_a_raise_inside_the_layer_s_call_is_the_surface_s_own_error(monkeypat
     )
     printed = json.loads(out.getvalue())
     assert status == ERROR and printed["kind"] == RAISED and "deep inside" in printed["found"]
+    assert "operations layer" in printed["where"]
 
 
 @pytest.mark.parametrize("value", ["5", "[1]", '"text"'])
@@ -914,3 +916,40 @@ def test_R5_remote_mode_refuses_the_settings_of_local_mode(setting):
     printed = json.loads(out.getvalue())
     assert status == ERROR and printed["kind"] == BAD_ARGUMENTS
     assert setting[0] in printed["found"] and fake.sent == []
+
+
+def test_R5_connecting_to_a_service_that_raises_is_a_surface_error():
+    def connect(url):
+        raise ConnectionError("no route to the service")
+
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--service", "https://service.example.test/mcp", "whoami"],
+        environ={},
+        connect=connect,
+        out=out,
+    )
+    printed = json.loads(out.getvalue())
+    assert status == ERROR and printed["kind"] == RAISED and "no route" in printed["found"]
+
+
+def test_R5_remote_mode_sends_no_actor_even_one_set_in_the_environment():
+    s, instance = local_started("crates")
+    fake = FakeRemote(s, Claim(LOCAL, "bo"), instance)
+    out = io.StringIO()
+    status = cli_main.main(
+        ["--service", "https://service.example.test/mcp", "whoami", "--json"],
+        environ={"BYOO_ACTOR": "ana"},
+        connect=lambda url: fake,
+        out=out,
+    )
+    assert status == OK and fake.sent == [("surface.whoami", {})]
+    assert json.loads(out.getvalue())["value"]["actor"] == "Bo"  # the service's identity
+
+
+def test_R5_a_value_that_starts_with_a_dash_is_given_as_name_equals_value():
+    s, instance = local_started("crates")
+    status, printed = run_json(
+        s, instance, "act", "pack", "--mode", "land", "--trial=-quux", actor="ana"
+    )
+    assert status == ERROR and printed["kind"] == "surface:unknown-trial", printed

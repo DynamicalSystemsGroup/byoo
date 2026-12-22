@@ -26,7 +26,8 @@ outside a group is a usage error. Help is printed to the same output as results.
 The options describe and never gate. None is required by the parser and none carries a set of allowed values:
 a missing argument, a stage or status the pairing did not declare, or a declared attachment left out reaches
 the layer and the base, and comes back as their own refusal or error. Text, handle and attachment parameters
-take text; every other kind takes JSON, of any shape.
+take text; every other kind takes JSON, of any shape. A value that starts with `-` (a trial handle may) is
+given as `--NAME=VALUE`.
 
 `describe --entry <pairing>` with no instance named reads the installed pairing alone, with no identity, so a
 reference can be generated from it; with an instance named it goes through the binding like every command.
