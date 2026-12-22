@@ -11,6 +11,8 @@ elsewhere, found as the entry, at the name map's part and the source name.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from test_written_types import _domain_tier, ids, only3, run3
 
@@ -25,6 +27,10 @@ PARTS = {
 
 def names(part: str, mapping: dict[str, str]) -> NameMap:
     return NameMap(**{part: mapping})
+
+
+CONTRACT = Path(__file__).resolve().parents[2] / "docs/contracts/assembly-checks.md"
+REQUIRED = "an idempotent name map: no target of an entry is the source of an entry that sends it elsewhere"
 
 
 def rr89(got):
@@ -141,3 +147,13 @@ def test_the_entries_of_the_two_real_pairings_are_idempotent():
         assert "RR-89" not in {r.id for r in check(p).reasons}
         for part in (p.pair.names.record_types, p.pair.names.checks, p.pair.names.tiers):
             assert all(part.get(t, t) == t for t in part.values())  # applying the map twice = once
+
+
+def test_the_required_text_is_the_words_of_the_contract_row():
+    """RR-89's required column (the last cell of its row) and the reason's `required` are the same words."""
+    (row,) = [x for x in CONTRACT.read_text().splitlines() if x.startswith("| RR-89 |")]
+    assert row.rstrip().rstrip("|").split(" | ")[-1].strip() == REQUIRED
+    for part in PARTS:
+        a, b, _c = PARTS[part][1]
+        (r,) = rr89(run3(names=names(part, {"x": a, a: b})))
+        assert r.required == REQUIRED
