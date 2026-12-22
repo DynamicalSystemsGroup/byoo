@@ -5,17 +5,20 @@ Both are acts no process declares, so both are admissions: each goes through the
 time and justification. Who may make them is the operator's grant (by default a snapshot by any bound
 identity, a return by an identity bound in a person role).
 
-- **Snapshot.** The current state is admitted unchanged. The admission's facts keep what the snapshot holds:
-  its name, the version it was taken at, the digest, the stage and X_D, the pairing version (the entry and its
-  versions) and the findings the state had when it was taken. Those facts are a process record, so X_P's
+- **Snapshot.** The current state is admitted unchanged, as it is: a state that was really reached may hold
+  hard findings that stand (the step refuses only those a landing introduces), and a snapshot is never refused
+  for them; the routine is told to tolerate every finding the state has. The admission's facts keep what the
+  snapshot holds: its name, the version it was taken at, the digest, the stage and X_D, the pairing version
+  (the entry and its versions) and the findings the state had when it was taken, hard ones included. Those facts are a process record, so X_P's
   append-only rule keeps a snapshot from being moved or edited, and every store holds it the same way. A store
   that can also mark the version (a tag) reads the snapshot's name from the view's intent (`Tagged`).
 - **Read.** `snapshots` lists them in the order taken; `snapshot_read` reads one by name.
 - **Return.** The candidate is the snapshot's state: its X_D and stage, and its pairing version, which must
   still be installed at the same versions. Every X_P record and trajectory entry is kept, and the return adds
   its own entry and records (a return compares on state, never on trajectory). It is admitted when the state
-  has no hard finding beyond those the snapshot recorded when it was taken; the admission routine then judges
-  it as any model entering.
+  has no hard finding beyond those the snapshot recorded when it was taken, findings being named as the base
+  names them (DC-16: kind, rule id and record): the routine tolerates the recorded ones, and any other hard
+  finding is refused by the base's own `not-in-state-space` refusal, its findings passed through unchanged.
 
 A snapshot or a return whose state was read at one version lands only at that version: the routine is given
 it as the version looked at. When the caller named no version, a move under the act re-reads and runs it
@@ -37,7 +40,6 @@ from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     BUSY,
-    NOT_IN_STATE_SPACE,
     NOT_INSTALLED,
     VERSION_MOVED,
     Refused,
@@ -204,6 +206,7 @@ def take(
                 entry,
                 expected_version=version,
                 intent=Tagged(tag=name),
+                tolerate=found,
             )
         except Stop as stopped:
             if at_version is None and _moved(stopped):
@@ -230,15 +233,6 @@ def snapshot_read(session: Session, name: str) -> Kept:
     """The snapshot called `name`: the version it holds, its digest, state, pairing version and findings."""
     session.settings()
     return _named(session, session.view(), name)
-
-
-def _beyond(
-    entry: Entry, candidate: TrialCopy, recorded: tuple[Finding, ...]
-) -> tuple[Finding, ...]:
-    """The hard findings of `candidate` (judged as a model entering) that the snapshot did not record."""
-    held = {f.key for f in recorded if f.hard}
-    after = entry.installed.judge(TrialCopy(stage="", records={}), candidate).after
-    return tuple(f for f in after if f.hard and f.key not in held)
 
 
 def _pairing_of(session: Session, k: Kept) -> Entry:
@@ -271,15 +265,6 @@ def return_to(
         k = _named(session, view, name)
         entry = _pairing_of(session, k)
         candidate = k.copy()
-        new = _beyond(entry, candidate, k.findings)
-        if new:
-            raise stop(
-                NOT_IN_STATE_SPACE,
-                "; ".join(f"record `{f.record}`: {f.message or 'a hard finding'}" for f in new),
-                where,
-                "no hard finding beyond those the snapshot recorded when it was taken",
-                detail=new,
-            )
         settings = session.settings()
         current = view.copy()
         facts = {
@@ -301,6 +286,7 @@ def return_to(
                 entry,
                 expected_version=looked_at if looked_at is not None else version,
                 intent=Intent(after),
+                tolerate=k.findings,
             )
         except Stop as stopped:
             if looked_at is None and _moved(stopped):
