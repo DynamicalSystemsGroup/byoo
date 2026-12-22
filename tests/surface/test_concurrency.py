@@ -339,7 +339,7 @@ def test_R10_landings_signatures_and_waivers_survive_a_return_to_a_snapshot_on_t
     assert (name, version) == ("s1", snap.version)
     words = _earlier(a)
     before = ops.trajectory(session)
-    state, settings = a.store.state_at(INSTANCE, version)
+    state, settings = a.store.state_at(INSTANCE, version), a.store.settings_at(INSTANCE, version)
     back = admission.admit(
         "return",
         state,
@@ -375,6 +375,7 @@ def test_R10_one_store_object_serves_two_clients_of_one_service(tmp_path):
 # ---- two operating-system processes racing the version ref ------------------------------------------
 
 ROUNDS = 30 if os.environ.get("BYOO_FULL") == "1" else 12
+WHOLE_ROUNDS = 10 if os.environ.get("BYOO_FULL") == "1" else 4
 
 CHILD = r"""
 import json, sys
@@ -431,6 +432,21 @@ def writer(root: str, who: str) -> None:
             else:
                 answer = {"outcome": "other", "value": repr(got)}
             answer["moved"] = moved[0]
+        elif words[0] == "pin":
+            pinned = store.open(INSTANCE)
+            answer = {"version": pinned.version()}
+            whole = words[1]
+        elif words[0] == "whole":
+            copy = pinned.copy()
+            entries = []
+            for part in ("a", "b"):
+                copy.records[f"{whole}-{part}"] = crate()
+                entries.append(_entry("pack", session.bound.actor))
+            try:
+                pinned.replace_whole(copy, (), entries)
+                answer = {"outcome": "landed", "version": pinned.written}
+            except VersionMoved:
+                answer = {"outcome": "moved"}
         else:
             break
         print(json.dumps(answer), flush=True)
@@ -469,6 +485,8 @@ def test_R10_two_processes_race_the_version_ref_and_exactly_one_lands_each_round
     started_at = time.monotonic()
     expected: list[tuple[str, str]] = []
     collisions = 0
+    wholes = 0
+    commits_before = _commits(a.store)
     try:
         for n in range(ROUNDS):
             for who, p in procs.items():
@@ -491,6 +509,18 @@ def test_R10_two_processes_race_the_version_ref_and_exactly_one_lands_each_round
             _ask(procs[loser], "land")
             assert _answer(procs[loser])["outcome"] == "landed"
             expected.append((loser, f"{loser}-{n}"))
+        # whole-set writes: two writers pinned at one version, each writing a set of two landings
+        for n in range(WHOLE_ROUNDS):
+            for who, p in procs.items():
+                _ask(p, f"pin {who}-set{n}")
+            assert len({_answer(p)["version"] for p in procs.values()}) == 1
+            for p in procs.values():
+                _ask(p, "whole")
+            outcomes = {who: _answer(p)["outcome"] for who, p in procs.items()}
+            assert sorted(outcomes.values()) == ["landed", "moved"], outcomes
+            (winner,) = [w for w, o in outcomes.items() if o == "landed"]
+            expected += [(winner, f"{winner}-set{n}-a"), (winner, f"{winner}-set{n}-b")]
+            wholes += 1
     finally:
         for p in procs.values():
             if p.stdin:
@@ -508,6 +538,137 @@ def test_R10_two_processes_race_the_version_ref_and_exactly_one_lands_each_round
     assert len(
         {(p.action, p.name, p.at, p.actor, str(p.content)) for p in t.process_records}
     ) == len(t.process_records)
+    assert _commits(a.store) == commits_before + 2 * ROUNDS + wholes  # a whole set is one commit
     print(
         f"\n{ROUNDS} rounds in {elapsed:.1f}s; the conditional write refused the loser {collisions} times"
     )
+
+
+# ---- one conditional write of a whole set, and the state at an earlier version (SN-17) ----------------
+
+AT = "2026-12-21T12:00:00+00:00"
+
+
+def _entry(action, actor, attachments=()):
+    from byoo.step import TrajectoryEntry
+
+    return TrajectoryEntry(action, actor, "keeper", None, AT, tuple(attachments))
+
+
+def _commits(store: GitStore) -> int:
+    repo = store.repository(INSTANCE)
+    return int(repo.run("rev-list", "--count", gitstore.STATE_REF).stdout)
+
+
+def _set(view, who="Bo"):
+    from byoo.step import ProcessRecord
+
+    copy = view.copy()
+    copy.records["c5"] = crate()
+    copy.records["c6"] = crate()
+    words = {"rule": "crate-colour", "record": "c2", "words": "in a set"}
+    records = (ProcessRecord("words", words, "excuse", who, "keeper", AT),)
+    entries = (_entry("pack", who), _entry("excuse", who, ("words",)), _entry("pack", who))
+    return copy, records, entries
+
+
+def test_SN17_a_whole_set_write_is_one_commit_and_one_move_of_the_version_ref(tmp_path):
+    a, _ = _pair("git", tmp_path)
+    before_t = ops.trajectory(a.session(ANA, INSTANCE))
+    commits, moves = _commits(a.store), len(_reflog(a.store))
+    view = a.store.open(INSTANCE)
+    copy, records, entries = _set(view)
+    view.replace_whole(copy, records, entries)
+    assert _commits(a.store) == commits + 1 and len(_reflog(a.store)) == moves + 1
+    t = ops.trajectory(a.session(ANA, INSTANCE))
+    assert t.entries == (*before_t.entries, *entries)
+    assert t.process_records == (*before_t.process_records, *records)
+    acts = a.store.history(INSTANCE)
+    assert [x.action for x in acts[-3:]] == ["pack", "excuse", "pack"]
+    assert (
+        {x.version for x in acts[-3:]}
+        == {view.written}
+        == {ops.state(a.session(ANA, INSTANCE)).version}
+    )
+    assert {"c5", "c6"} <= set(ops.state(a.session(ANA, INSTANCE)).records)
+
+
+def test_SN17_a_whole_set_write_after_the_ref_moved_is_refused_whole_and_writes_nothing(tmp_path):
+    a, b = _pair("git", tmp_path)
+    view = a.store.open(INSTANCE)
+    copy, records, entries = _set(view)
+    landed = ops.act(
+        b.session(BO, INSTANCE), "pack", "land", None, {}, {"name": "c9", "crate": crate()}
+    )
+    assert isinstance(landed, ops.Landed)
+    before, commits = _hash(a), _commits(a.store)
+    with pytest.raises(VersionMoved):
+        view.replace_whole(copy, records, entries)
+    assert _hash(a) == before and _commits(a.store) == commits and view.written is None
+
+
+def test_SN17_a_whole_set_whose_records_do_not_follow_its_landings_writes_nothing(tmp_path):
+    a, _ = _pair("git", tmp_path)
+    view = a.store.open(INSTANCE)
+    copy, records, entries = _set(view)
+    before = _hash(a)
+    with pytest.raises(gitstore.GitFailure):
+        view.replace_whole(copy, records, entries[:1])
+    assert _hash(a) == before
+
+
+def test_SN17_the_state_at_each_earlier_version_is_that_state_exactly(tmp_path):
+    a, b = _pair("git", tmp_path)
+    ana = a.session(ANA, INSTANCE)
+    seen = {}
+
+    def note():
+        st = ops.state(ana)
+        seen[st.version] = (st.stage, st.records)
+
+    note()
+    words = _earlier(a)
+    note()
+    for name in ("c5", "c6"):
+        ops.act(b.session(BO, INSTANCE), "pack", "land", None, {}, {"name": name, "crate": crate()})
+        note()
+    ops.act(ana, "unpack", "land", None, {}, {"record": "c5"})
+    note()
+    view = a.store.open(INSTANCE)
+    view.replace_whole(*_set(view))
+    note()
+    first = a.store.history(INSTANCE)[0].version
+    back = admission.admit(
+        "return",
+        a.store.state_at(INSTANCE, first),
+        {"to": first},
+        "back to the start",
+        ana,
+        ana.entry(),
+        intent=Intent(settings=a.store.settings_at(INSTANCE, first)),
+    )
+    assert isinstance(back, admission.Admitted), back
+    note()
+    acts = a.store.history(INSTANCE)
+    assert {x.version for x in acts} >= set(seen)
+    for version, (stage, records) in seen.items():
+        got = a.store.state_at(INSTANCE, version)
+        assert (got.stage, got.records) == (stage, records), version
+    assert (
+        a.store.state_at(INSTANCE, back.version).records
+        == a.store.state_at(INSTANCE, first).records
+    )
+    xp, entries = a.store.records_at(INSTANCE, acts[2].version)
+    assert [p.content for p in xp if p.action == "excuse"] == [words]
+    assert len(entries) == 3
+
+
+def test_SN17_the_state_at_a_version_that_is_not_in_the_history_is_none(tmp_path):
+    a, _ = _pair("git", tmp_path)
+    head = ops.state(a.session(ANA, INSTANCE)).version
+    for version in (f"{head}+1", gitstore.ZERO, "f" * 40, "not a version", head[:12]):
+        assert a.store.state_at(INSTANCE, version) is None, version
+    other = _client(GitStore(tmp_path / "other"))
+    ops.start(other.session(ANA, INSTANCE), "crates", "elsewhere", "shut")
+    foreign = ops.state(other.session(ANA, INSTANCE)).version
+    assert a.store.state_at(INSTANCE, foreign) is None

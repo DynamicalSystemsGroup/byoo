@@ -438,7 +438,18 @@ class GitView:
     def replace(
         self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
     ) -> None:
-        self.written = self._store._commit(self, copy, records, entry)
+        self.written = self._store._commit(self, copy, [(tuple(records), entry)])
+
+    def replace_whole(
+        self,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entries: Sequence[TrajectoryEntry],
+    ) -> None:
+        """One conditional write of a whole set of landings: `records` are the set's process records in
+        landing order (each landing's are the attachments its entry names), `entries` its trajectory
+        entries; one commit and one move of the version ref, or `VersionMoved` and nothing written."""
+        self.written = self._store._commit(self, copy, _grouped(records, entries))
 
 
 def _now() -> str:
@@ -572,7 +583,7 @@ class GitStore:
             if not item:
                 continue
             commit, author, date, message = item.split("\x1f", 3)
-            acts.append(_act(commit, author, date, message))
+            acts.extend(_acts(commit, author, date, message))
         return tuple(acts)
 
     def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
@@ -603,10 +614,37 @@ class GitStore:
         refs = self.repository(instance).refs(SNAPSHOT_REF.rstrip("/"))
         return tuple(sorted((r[len(SNAPSHOT_REF) :], v) for r, v in refs.items()))
 
-    def state_at(self, instance: str, version: str) -> tuple[TrialCopy, Mapping[str, Any] | None]:
-        """The state and the settings at `version` (a commit of the instance)."""
+    def known(self, instance: str, version: str) -> bool:
+        """Whether `version` is a commit of the instance's history (reachable from its version ref)."""
+        if not re.fullmatch(r"[0-9a-f]{40}", version) or version == ZERO:
+            return False
+        head = self.head(instance)
+        if head == ZERO:
+            return False
+        repo = self.repository(instance)
+        done = repo.run("merge-base", "--is-ancestor", version, head, check=False)
+        return done.returncode == 0
+
+    def state_at(self, instance: str, version: str) -> TrialCopy | None:
+        """The state (stage and X_D) as it was at `version`: the tree of that commit. None for a version
+        that is not a commit of the instance's history (a batch-local `<version>+<n>`, the version of the
+        instance before its first act, or any other value)."""
+        if not self.known(instance, version):
+            return None
+        return self.tree(instance, version).copy()
+
+    def settings_at(self, instance: str, version: str) -> Mapping[str, Any] | None:
+        """The settings (installed pairing and pairing version) at `version`, or None."""
+        return self.tree(instance, version).settings() if self.known(instance, version) else None
+
+    def records_at(
+        self, instance: str, version: str
+    ) -> tuple[tuple[ProcessRecord, ...], tuple[TrajectoryEntry, ...]] | None:
+        """X_P and the trajectory as they were at `version`, or None."""
+        if not self.known(instance, version):
+            return None
         tree = self.tree(instance, version)
-        return tree.copy(), tree.settings()
+        return tree.process_records(), tree.trajectory()
 
     # ---- the one write entry
 
@@ -614,10 +652,12 @@ class GitStore:
         self,
         view: GitView,
         copy: TrialCopy,
-        records: Sequence[ProcessRecord],
-        entry: TrajectoryEntry,
+        landings: Sequence[tuple[tuple[ProcessRecord, ...], TrajectoryEntry]],
     ) -> str:
         from byoo_surface.stores import outside
+
+        if not landings:
+            raise GitFailure("a write with no landing")
 
         instance = view._instance
         repo = self.repository(instance)
@@ -639,9 +679,10 @@ class GitStore:
         with tempfile.TemporaryDirectory(dir=root) as scratch:
             made = Path(scratch) / RECORDS
             port = RecordsTrialPort(_Over(made, base.records()), copy.stage, {})
-            port.replace(
-                copy, [dataclasses.replace(p, content=put(p.content)) for p in records], entry
-            )
+            for records, entry in landings:
+                port.replace(
+                    copy, [dataclasses.replace(p, content=put(p.content)) for p in records], entry
+                )
             for f in sorted(made.glob("*" + SUFFIX)) if made.is_dir() else ():
                 path = f"{RECORDS}/{f.name}"
                 if path in blobs:
@@ -664,8 +705,9 @@ class GitStore:
             for p, content in new.items():
                 self._held_blobs[ids[p]] = content
         tree = self._make_tree(repo, base, blobs)
-        new_commit = self._commit_tree(repo, tree, pinned.version, entry, view.intent)
-        self._move(repo, pinned, new_commit, entry, view.intent, accept)
+        entries = [entry for _, entry in landings]
+        new_commit = self._commit_tree(repo, tree, pinned.version, entries, view.intent)
+        self._move(repo, pinned, new_commit, entries[-1], view.intent, accept)
         self._refresh_checkout(instance, new_commit)
         return new_commit
 
@@ -699,10 +741,18 @@ class GitStore:
         return build("")
 
     def _commit_tree(
-        self, repo: Repository, tree: str, parent: str, entry: TrajectoryEntry, intent: Intent
+        self,
+        repo: Repository,
+        tree: str,
+        parent: str,
+        entries: Sequence[TrajectoryEntry],
+        intent: Intent,
     ) -> str:
+        entry = entries[-1]
         lines = [entry.action, "", f"actor: {entry.actor or '-'}", f"role: {entry.role or '-'}"]
         lines.append(f"at: {entry.at}")
+        if len(entries) > 1:
+            lines.append("set: " + canonical([[e.action, e.actor, e.role, e.at] for e in entries]))
         name = getattr(intent, "tag", None)
         if name:
             lines.append(f"snapshot: {name}")
@@ -783,14 +833,34 @@ class GitStore:
         }
 
 
-def _act(commit: str, author: str, date: str, message: str) -> Act:
+def _grouped(
+    records: Sequence[ProcessRecord], entries: Sequence[TrajectoryEntry]
+) -> list[tuple[tuple[ProcessRecord, ...], TrajectoryEntry]]:
+    """The set's records split by landing: each entry takes, in order, the records its attachments name."""
+    out, at = [], 0
+    for entry in entries:
+        mine = tuple(records[at : at + len(entry.attachments)])
+        if [(r.action, r.name) for r in mine] != [(entry.action, n) for n in entry.attachments]:
+            raise GitFailure(f"the set's records do not follow its landings at `{entry.action}`")
+        out.append((mine, entry))
+        at += len(mine)
+    if at != len(records):
+        raise GitFailure("the set holds records no landing of it names")
+    return out
+
+
+def _acts(commit: str, author: str, date: str, message: str) -> list[Act]:
+    """The acts one commit made: one for a landing or an admission, one per landing for a whole set (each
+    at the commit's version), one marked as made outside for a commit the surface did not make."""
     lines = message.splitlines()
     fields = dict(line.split(": ", 1) for line in lines[2:] if ": " in line)
     if not lines or "at" not in fields or "role" not in fields or "actor" not in fields:
-        return Act(commit, OUTSIDE, author, None, date)
+        return [Act(commit, OUTSIDE, author, None, date)]
+    if "set" in fields:
+        return [Act(commit, a, by, role, at) for a, by, role, at in json.loads(fields["set"])]
     actor = None if fields["actor"] == "-" else fields["actor"]
     role = None if fields["role"] == "-" else fields["role"]
-    return Act(commit, lines[0], actor, role, fields["at"])
+    return [Act(commit, lines[0], actor, role, fields["at"])]
 
 
 __all__ = [
