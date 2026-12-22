@@ -1,4 +1,4 @@
-"""R-5 (the synthetic pairing and the rename), R-1, R-2 and R-22: the surface is derived, not written.
+"""R-5 (the synthetic pairing and the rename) and R-22: the surface is derived, not written.
 
 A third pairing (`synthetic_kit`, `hives`), whose names share nothing with SCAT's or ANT's, is accepted by the
 base on this tree (the four attributes, the written types, the waiver rule's parts), installed with no surface
@@ -13,8 +13,9 @@ is replaced by a fresh one. The offered set, and every outcome of the request se
 original's with the names replaced, and nothing else; the surface's package is byte for byte the same before
 and after.
 
-R-1, R-2 and R-22 are the regression and blast-radius checks read as tests: no surface module imports either
-worked entry, and the base, the worked entries and the baselines are untouched by the surface's tests.
+R-22 read as tests: no surface module imports either worked entry, and the test entries (`synthetic_kit`,
+`forms_kit`) import nothing from the surface. R-1 and R-2 are the `git diff` checks of the base, the worked
+entries and the baselines, run at each merge.
 """
 
 from __future__ import annotations
@@ -151,7 +152,9 @@ def mcp_call(s, instance, subject, name, args) -> dict[str, Any]:
         async with sdk.memory_client(service.server()) as client:
             return await client.call_tool(name, args)
 
-    return anyio.run(go).structured
+    got = anyio.run(go)
+    assert got.is_error == (got.structured["outcome"] != "result"), got  # an error result, or not
+    return got.structured
 
 
 def cli_call(s, instance, subject, name, args) -> dict[str, Any]:
@@ -357,7 +360,7 @@ def test_R5_a_renamed_pairing_behaves_the_same_modulo_the_names_on_every_path():
     assert package_digest() == before
 
 
-# ---- R-1, R-2, R-22 -------------------------------------------------------------------------------------
+# ---- R-22 -------------------------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("module", ["synthetic_kit.py", "forms_kit.py"])
