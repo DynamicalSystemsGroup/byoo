@@ -87,13 +87,8 @@ def only(rr: str, o: ProcessOntology, tiers=TIERS) -> tuple[Rejection, ...]:
 # ---- the accepted instance, and the schema
 
 
-def test_the_four_required_keys_are_amendment_1s_questions():
-    assert REQUIRED_KEYS == (
-        "who acts, agents or people",
-        "what a decision must carry to be admitted",
-        "how deep review goes",
-        "what is signed and by whom",
-    )
+def test_the_four_required_keys_are_one_per_question_of_amendment_1_in_its_order():
+    assert REQUIRED_KEYS == ("who-acts", "what-is-carried", "how-deep", "what-is-signed")
 
 
 def test_the_closed_set_of_citation_kinds_has_the_ten_of_pc_33():

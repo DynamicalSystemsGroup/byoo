@@ -13,8 +13,9 @@ the waiver desk and the step). Assembly judges form and not policy: a pairing wi
 tier set is accepted equally if it is well formed and compatible, and one that declares no coupling is accepted
 and then runs as two independent factors (CC-1).
 
-Elements held: the composition of check 1 (the tier half, AX-7, beside WP5a's AX-1 to AX-6), check 2 (AX-8 to
-AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28 and RR-29 to RR-70.
+Elements held: the composition of check 1 (the tier half, AX-7, and the attribute half, AX-22, beside WP5a's
+AX-1 to AX-6), check 2 (AX-8 to AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28,
+RR-29 to RR-70 and RR-80 to RR-84; and ASM-7, the pairing version the concrete tool reports (PC-34, DC-14).
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 
+from byoo.assembly.attributes import check_attributes
 from byoo.assembly.domain import (
     DomainDeclaration,
     RecordedException,
@@ -48,9 +50,11 @@ from byoo.tiers import InMemoryLedger, Tier, TierSet, WaiverDesk, WaiverLedger
 __all__ = [
     "AssemblyError",
     "ConcreteTool",
+    "Label",
     "Outcome",
     "PairDeclaration",
     "Pairing",
+    "PairingVersion",
     "Rejection",
     "assemble",
     "check",
@@ -73,9 +77,26 @@ class Pairing:
 
 
 @dataclass(frozen=True)
+class Label:
+    """A name and a version an ontology states (PC-34, DC-14), each None where it states none."""
+
+    name: str | None = None
+    version: str | None = None
+
+
+@dataclass(frozen=True)
+class PairingVersion:
+    """ASM-7: what an assembled tool reports as its pairing version, the labels its two ontologies state.
+    Labels are found by equality; the base compares no versions."""
+
+    process: Label
+    domain: Label
+
+
+@dataclass(frozen=True)
 class Outcome:
-    """What a run of assembly found. `check1` holds the reasons of the process ontology, its tiers and its
-    names; `check2` those of the domain ontology; `check3` those of the pair, or None when check 3 did not run."""
+    """What a run of assembly found. `check1` holds the reasons of the process ontology, its tiers, its
+    names and its attributes; `check2` those of the domain ontology; `check3` those of the pair, or None when check 3 did not run."""
 
     check1: tuple[Rejection, ...]
     check2: tuple[Rejection, ...]
@@ -120,6 +141,7 @@ def check(pairing: Pairing) -> Outcome:
         *check_process(p.process, p.readers),
         *check_names(p.process),
         *check_tiers(p.tiers),
+        *check_attributes(p.process, p.tiers),
     )
     check2 = check_domain(p.domain)
     check3 = None if check1 or check2 else check_pair(p.process, p.domain, p.tiers, p.pair)
@@ -131,6 +153,12 @@ class ConcreteTool:
     """The base equipped with one accepted pairing. It reads the declarations and holds no rule of its own."""
 
     pairing: Pairing
+
+    @property
+    def pairing_version(self) -> PairingVersion:
+        """ASM-7: the name and version each of the two ontologies states, as its own label."""
+        p, d = self.pairing.process, self.pairing.domain
+        return PairingVersion(Label(p.name, p.version), Label(d.name, d.version))
 
     def admissibility(self) -> Admissibility:
         return Admissibility(self.pairing.process)

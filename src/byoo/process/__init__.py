@@ -14,10 +14,14 @@ from byoo.process.detect import Advice, DetectRegistry, Reader
 from byoo.process.guard import Guard, GuardRegistry, GuardVerdict
 from byoo.process.ontology import (
     ACTOR_ATTACHMENT,
+    REQUIRED_KEYS,
     Action,
     AdmissibilityEntry,
     Attachment,
+    Attribute,
     Attribution,
+    Citation,
+    CitationKind,
     Direction,
     Effect,
     Enforcement,
@@ -40,6 +44,7 @@ from byoo.process.status import StatusAllowed, StatusGate
 __all__ = [
     "ACTOR_ATTACHMENT",
     "ANY",
+    "REQUIRED_KEYS",
     "Action",
     "Admissibility",
     "AdmissibilityCause",
@@ -48,7 +53,10 @@ __all__ = [
     "Advice",
     "AssemblyError",
     "Attachment",
+    "Attribute",
     "Attribution",
+    "Citation",
+    "CitationKind",
     "DetectRegistry",
     "Direction",
     "Effect",

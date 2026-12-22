@@ -20,14 +20,7 @@ from test_check3 import TIERS, domain, pair, process
 
 from byoo.assembly import Label, Pairing, PairingVersion, assemble, check
 from byoo.assembly.domain import DomainDeclaration
-from byoo.process import Attribute, Citation, Effect, ProcessOntology
-
-KEYS = (
-    "who acts, agents or people",
-    "what a decision must carry to be admitted",
-    "how deep review goes",
-    "what is signed and by whom",
-)
+from byoo.process import REQUIRED_KEYS, Attribute, Citation, Effect, ProcessOntology
 
 
 def accepted_process(**over) -> ProcessOntology:
@@ -37,7 +30,9 @@ def accepted_process(**over) -> ProcessOntology:
         replace(a, writes=("T1",)) if a.effect in (Effect.RECORD, Effect.STATUS) else a
         for a in o.actions
     )
-    attributes = tuple(Attribute(k, "R1 does it.", (Citation("role", ("R1",)),)) for k in KEYS)
+    attributes = tuple(
+        Attribute(k, "R1 does it.", (Citation("role", ("R1",)),)) for k in REQUIRED_KEYS
+    )
     return replace(o, actions=actions, attributes=attributes, **over)
 
 

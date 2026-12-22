@@ -170,9 +170,9 @@ def test_rr82_each_unresolved_type_of_an_action_is_its_own_reason():
 
 
 def test_rr82_a_name_with_an_entry_is_read_only_as_its_target():
-    """T1 is a domain type, but mapped to T9 it is read as T9 and does not fall back to itself."""
-    o = with_action(base_process(), "a1", writes=("T1",))
-    got = run3(proc=o, names=NameMap(record_types={"T1": "T9"}))
+    """T2 is a domain type, but mapped to T9 it is read as T9 and does not fall back to itself."""
+    o = with_action(base_process(), "a1", writes=("T2",))
+    got = run3(proc=o, names=NameMap(record_types={"T2": "T9"}))
     assert ids(got) == {"RR-82", "RR-83"}
     (r82,) = [r for r in got if r.id == "RR-82"]
     assert "T9" in r82.found and "no mapping" not in r82.found
@@ -344,10 +344,27 @@ def test_rr54_a_process_tier_with_an_entry_is_read_only_as_its_target():
 
 
 def test_rr55_a_hard_constraint_whose_tier_reaches_a_waivable_process_tier():
-    dom = _domain_tier("u2", sense="hard")
-    got = only3("RR-55", dom=dom, names=NameMap(tiers={"t2": "u2"}))
-    assert "u2" in got[0].found
-    assert run3(dom=dom, names=NameMap(tiers={"t1": "u2"})) == ()
+    """The domain names t2 `u2`; c3 is made hard at `u2`, which reaches the waivable process tier t2."""
+    d = domain()
+    d = replace(
+        d,
+        constraints=tuple(
+            replace(c, tier="u2")
+            if c.id == "c1"
+            else replace(c, tier="u2", sense="hard")
+            if c.id == "c3"
+            else c
+            for c in d.constraints
+        ),
+        completeness=tuple(replace(k, tier="u2") for k in d.completeness),
+    )
+    pr = replace(pair(), couplings=())
+    got = only3("RR-55", dom=d, pr=pr, names=NameMap(tiers={"t2": "u2"}))
+    assert "u2" in got[0].found and "t2" in got[0].found
+    fixed = replace(
+        d, constraints=tuple(replace(c, tier="t1") if c.id == "c3" else c for c in d.constraints)
+    )
+    assert run3(dom=fixed, pr=pr, names=NameMap(tiers={"t2": "u2"})) == ()
 
 
 def test_rr55_the_process_tier_found_through_the_map_decides():
