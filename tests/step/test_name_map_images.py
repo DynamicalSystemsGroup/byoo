@@ -3,8 +3,8 @@ record's type with the mapped image of the action's listed types, and a name wit
 
 So a state that holds the process side's names (ANT's) and a state that holds the domain's names are both judged
 alike, with no change to the entry. The map is the pairing's record-type part (PC-35); with no map every name is
-its own image and the step is what it was. The same images are compared where the stage engine asks which
-records are of a status-bearing type (`records_of`). The trial and the landing both refuse an unlisted type.
+its own image and the step is what it was. The trial and the landing both refuse an unlisted type. (The stage
+engine never asks the step's port which records are of a type, so no status-bearing comparison is made.)
 """
 
 from __future__ import annotations
@@ -134,16 +134,6 @@ def test_a_written_type_that_is_not_text_is_refused_not_raised():
     for odd in ([1], {"a": 1}, 7, None, ("Book",)):
         got = check_writes(listing("Book"), "put", [odd], MAP)  # type: ignore[list-item]
         assert got is not None and got.cause == "write-undeclared"
-
-
-def test_the_stage_engines_records_of_compares_the_images():
-    from byoo.step.step import TrialCopy, _CopyPort
-
-    copy = TrialCopy("", {"a": {"type": "book"}, "b": {"type": "Book"}, "c": {"type": "shelf"}})
-    port = _CopyPort(copy, None, MAP)
-    assert port.records_of("Book") == ("a", "b") and port.records_of("book") == ("a", "b")
-    assert port.records_of("shelf") == ("c",) and port.records_of("Shelf") == ("c",)
-    assert _CopyPort(copy, None).records_of("Book") == ("b",)  # no map: the identity
 
 
 def tool(names):

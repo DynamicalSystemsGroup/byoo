@@ -176,11 +176,8 @@ def _utc_now() -> datetime:
 class _CopyPort:
     """The stage engine's view of a trial copy: it reads the stage and never writes it."""
 
-    def __init__(
-        self, copy: TrialCopy, role: str | None, record_names: Mapping[str, str] | None = None
-    ):
+    def __init__(self, copy: TrialCopy, role: str | None):
         self._copy, self._role = copy, role
-        self._names = record_names or {}
 
     def read_stage(self) -> str:
         return self._copy.stage
@@ -192,12 +189,7 @@ class _CopyPort:
         return self._copy.status_of(record)
 
     def records_of(self, record_type: str) -> tuple[str, ...]:
-        """The records of `record_type`, compared by the mapped images of the two types (PC-35)."""
-        want = self._image(record_type)
-        return tuple(n for n, r in self._copy.records.items() if self._image(r.get("type")) == want)
-
-    def _image(self, name: Any) -> Any:
-        return self._names.get(name, name) if isinstance(name, str) else name
+        return tuple(n for n, r in self._copy.records.items() if r.get("type") == record_type)
 
     def acting_role(self) -> str:
         return self._role or ""
@@ -212,8 +204,8 @@ class Step:
     `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
     pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29);
     `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
-    of a written record's type with the mapped images of the types the action lists (PC-13), and of a
-    status-bearing type with a record's type, a name with no entry being its own image.
+    of a written record's type with the mapped images of the types the action lists (PC-13), a name with no
+    entry being its own image.
     """
 
     def __init__(
@@ -428,7 +420,7 @@ class Step:
                 raise ValueError(f"a stage move `{name}` needs the param `to`")
             engine = StageEngine(
                 self.ontology,
-                _CopyPort(state, request.role, self.record_names),
+                _CopyPort(state, request.role),
                 enforce_deciders=self.enforce_deciders,
             )
             move = engine.resolve_move(params["to"])
