@@ -37,7 +37,7 @@ A criterion carries a **primary persona** (whose bar it is) or **All** (every pe
 3. **No criterion names a module, function or file of the code**, built or unbuilt.
 4. **No time or speed threshold.** Times are recorded as measures only (section 3, OD3).
 5. **Public or synthetic data only.** The private DSG case, any private review content and the private vaults are never used. The literature review of the worked use is followed in its form only (mission-decisions, 19:14).
-6. **A success test is pass or fail, decided from the evidence form (section 3) alone**, without asking the user and without reading the candidate's code.
+6. **A success test is pass or fail, decided from the evidence form (section 3) alone**, including the statements it records (E-10), without asking the user and without reading the candidate's code.
 
 ---
 
@@ -279,14 +279,14 @@ These rest on `notes/inputs/scat-in-practice.md`. Its section 5 implications for
 
 A **finding** (user testing) is a place where a user got stuck, misread, or met a failure or surprise, recorded against a criterion. It is not a domain *finding* (a failing constraint of the domain, `glossary.yaml`).
 
-**How a finding is tied to a criterion.** Each finding is recorded with: the run it came from; the evidence entries it rests on (E-3 numbers); the **one** criterion it is recorded against, being the criterion whose pass condition it makes fail; if none fails, the criterion whose statement it concerns; if two remain, the lower id, with the others cross-referenced; its class; the class rule that fired (B-n or N-n); and, later, its disposition (a fix inside an approved scope, a candidate for a later package, or an amendment: amendment 2). A disposition never changes a finding's class.
+**How a finding is tied to a criterion.** Each finding is recorded with: the run it came from; the evidence entries it rests on (E-3 numbers); the **one** criterion it is recorded against, being the criterion whose pass condition it makes fail; if none fails, the criterion whose statement it concerns; if two remain, the lower id, with the others cross-referenced; if the finding touches no criterion at all (a request, for example), it is recorded against **none**, which allows only N-4 and N-6, and it is listed as an input to the recommended future-work record (mission D-13); its class; the class rule that fired (B-n or N-n); and, later, its disposition (a fix inside an approved scope, a candidate for a later package, or an amendment: amendment 2). A disposition never changes a finding's class.
 
-**The rule.** Apply B-1 to B-8 in order; the first that holds makes the finding **blocking**. If none holds, apply N-1 to N-5; the first that holds makes it **non-blocking**. If the evidence does not let the triager decide, the finding is classed blocking provisionally, with the missing evidence named, and goes to the ACE at the next triage.
+**The rule.** Try the specific blocking rules before the general ones, in this order: B-3, B-4, B-5, B-6, B-7, B-8, then B-2, then B-1. The first that holds makes the finding **blocking** and is the rule recorded as having fired (the examples in the table are the cases of their own rule, which holds first for them). If none holds, try N-1 to N-5 in order; the first that holds makes it **non-blocking**. If none of the B or N rules holds, the finding is **N-6**, non-blocking. If the evidence does not let the triager decide between a B rule and an N rule, the finding is classed blocking provisionally, with the missing evidence named, and goes to the ACE at the next triage.
 
 | Class | Rule | Example |
 |---|---|---|
-| **B-1** | The user cannot reach the scenario's goal through the named surface. Hosting is first-class, so a hosted run that cannot reach its goal is blocking | An agent over MCP cannot land any action on the light process because no way to supply the confirmation exists; or a hosted instance cannot be reached by a client that shares no store with it |
-| **B-2** | A wrong or silently incomplete result, a stale data product, or a refusal that lacks what was found, where or required, is taken as right | The product shows an entry a landing had removed; or a refusal says "not allowed" and nothing more |
+| **B-1** | The user cannot reach the scenario's goal through the named surface. Hosting is first-class (the ACE's ruling of 19:43): a hosted run that cannot reach its goal is blocking, including when no hosted instance exists yet for the run to reach. That a live service on a provider is the chief engineer's act does not make this N-4, since a disposable test environment suffices for a hosted run (UC-4) | An agent over MCP cannot land any action on the light process because no way to supply the confirmation exists; or a hosted instance cannot be reached by a client that shares no store with it |
+| **B-2** | (a) A wrong or silently incomplete result, or a stale data product, that the surface presents as right or current: the test is what the surface presents, whether or not the user notices it or corrects it, so a product the user must refresh to make it current is blocking; (b) a refusal that lacks any of what was found, where or required, whether or not the user recovers from it by the documents | (a) The product shows an entry a landing had removed, and the user notices and re-exports; (b) a refusal says "not allowed" and nothing more, and the agent works out the fix from the guide |
 | **B-3** | The user needs internals beyond what their persona reads | The ethnographer's agent has to read the code to learn how to supply a confirmation |
 | **B-4** | A "bring your own" pair that is within the contracts' forms needs a change to the base | A maker's process ontology, using only declared forms, is accepted only after an edit to the base |
 | **B-5** | An action loses or alters data outside the step's refusal rules | Two concurrent landings and the second silently replaces the first; or an import overwrites a reviewed record |
@@ -298,6 +298,7 @@ A **finding** (user testing) is a place where a user got stuck, misread, or met 
 | **N-3** | Wording, naming, layout or presentation | A heading in the review artefact is unclear but its content is complete |
 | **N-4** | A request for what the amendments leave out: a graphical interface, a published package or performance work (hosting is not on this list: it is first-class, see B-1 and B-7); or a need beyond the contracts' forms for a bring-your-own pair (a finding with a disposition, by itself not a blocker) | The ethnographer asks for a graphical view of the network; a maker wants a constraint kind the contracts do not list |
 | **N-5** | A convenience that is missing, where the goal is reached through another admitted route without internals | A command that exists on one route and not the other, with the same result available on both |
+| **N-6** | Anything else: no B rule and no N-1 to N-5 rule holds, and no success test is affected | A hosted call fails on a transient network fault, the agent retries, it lands and no state depends on the first attempt |
 
 A trend in the measures (section 3) is never a finding by itself. A gate that the process ontology declares, and that a user meets and finds inconvenient, is not B-8: it is N-1, N-2 or N-3 according to the rule, or N-4 if the user asks for a different process.
 
@@ -320,7 +321,7 @@ Each success test is pass or fail. Every run also records the measures below. Th
 
 ### 3.2 The verdict rules
 
-- **V-1 A run passes a criterion** when its success test passes and no blocking finding stands against it in that run. A blocking finding stands from its recording to the end of its pass, whatever its disposition.
+- **V-1 A run passes a criterion** when its success test passes and no blocking finding stands against it in that run. A blocking finding stands from its recording to the end of its pass, whatever its disposition. The class of a finding matters only when the test passes: a failing success test fails the criterion in that run whatever the class of the findings beside it, and a non-blocking finding beside a failing test is recorded and classed but does not change the verdict.
 - **V-2 A criterion is met in a pass** when every run in that pass that tests it passes it, and at least one such run exists. A criterion with a coverage condition (UC-4, UC-5) needs its coverage as well.
 - **V-3 A pass meets the criteria** when every criterion is met and every finding of the pass has a disposition (mission R-14).
 - **V-4 The stopping rule.** Refinement stops at the first pass that meets the criteria. Only **synthetic** passes count (OD2 (a)). A pass is one run of every scenario by fresh synthetic users. If three passes do not converge, the ACE brings the criteria and the findings to the chief engineer (amendment 2).
@@ -342,6 +343,7 @@ Every run leaves at least the following. A reviewer, or a later real user, must 
 | E-7 | **Verdict per success test**: pass or fail, with the evidence entries it rests on |
 | E-8 | **The measures** M-1 to M-6 |
 | E-9 | **A statement that no private content was used**: the data are public or synthetic |
+| E-10 | **Recorded statements**: each statement made by the user, a product reader or the evaluator that a success test compares (a stated reason for a choice, an answer about an entry, a prediction made before operating, what a refusal means, what is outstanding), with who made it and when; the entries the evaluator chose, recorded as chosen after the run; and the start of a fresh session, with what the fresh user was given (nothing carried over) |
 
 ---
 
