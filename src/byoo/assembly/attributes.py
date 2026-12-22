@@ -1,0 +1,132 @@
+"""The attribute half of check 1 of assembly: does a process ontology state its when-and-why attributes?
+(AX-22, RR-80 and RR-81; PC-33, with PC-28 and PC-29 for where a tier or waiver rule is found)
+
+For each of the four required keys (`REQUIRED_KEYS`) the process ontology states an answer with at least one
+citation, or a declared silence with its reason (RR-80). Every citation of every key, a further key included,
+has a kind of the closed set (`CitationKind`) and names a declaration (RR-81): a tier or a waiver rule among
+those the process entry carries beside its ontology (the `TierDeclaration` the pairing assembles with it),
+every other kind among the process ontology's own declarations. The check reads no answer's words, judges no
+answer true or false, and nothing here admits or refuses an action. Every reason found is reported.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from byoo.assembly.reason import Rejection
+from byoo.assembly.tiers import TierDeclaration
+from byoo.process import ACTOR_ATTACHMENT, REQUIRED_KEYS, Attribution, CitationKind, ProcessOntology
+from byoo.process.assembly import WHERE  # the attribute half is part of check 1
+
+
+def _q(v: object) -> str:
+    return f"`{v}`"
+
+
+def _ruled_tiers(tiers: TierDeclaration) -> set[str]:
+    """The tier each waiver rule is declared for: a waiver rule is named by its tier (PC-29), whether the
+    declaration holds the bare tier name or a rule that carries it."""
+    return {r if isinstance(r, str) else getattr(r, "tier", None) for r in tiers.waiver_rules}
+
+
+def _resolvers(o: ProcessOntology, tiers: TierDeclaration) -> dict[str, Callable[..., bool]]:
+    actions = {a.name: a for a in o.actions}
+
+    def attachment(action: str, name: str) -> bool:
+        a = actions.get(action)
+        if a is None:
+            return False
+        if name == ACTOR_ATTACHMENT:
+            return a.attribution != Attribution.NONE
+        return name in {n.name for n in a.attachments}
+
+    stages = set(o.stages) | ({o.unrecorded} if o.unrecorded else set())
+    return {
+        CitationKind.ROLE: lambda n: n in {r.name for r in o.roles},
+        CitationKind.ACTION: lambda n: n in actions,
+        CitationKind.ATTACHMENT: attachment,
+        CitationKind.STAGE: lambda n: n in stages,
+        CitationKind.TRANSITION: lambda n: n in {t.id for t in o.transitions},
+        CitationKind.STATUS_CHANGE: lambda n: n in {c.id for c in o.status_changes},
+        CitationKind.PERMISSION_RULE: lambda r, a: any(
+            p.role == r and p.action == a for p in o.permissions
+        ),
+        CitationKind.ADMISSIBILITY_ENTRY: lambda n: any(e.action == n for e in o.admissibility),
+        CitationKind.TIER: lambda n: n in {t.name for t in tiers.tiers},
+        CitationKind.WAIVER_RULE: lambda n: n in _ruled_tiers(tiers),
+    }
+
+
+_ARITY = {
+    CitationKind.ATTACHMENT: 2,
+    CitationKind.PERMISSION_RULE: 2,
+}
+
+
+def check_attributes(
+    ontology: ProcessOntology, tiers: TierDeclaration | None = None
+) -> tuple[Rejection, ...]:
+    """Every reason the attributes of `ontology` are refused, given the tiers its entry carries."""
+    tiers = tiers if tiers is not None else TierDeclaration()
+    out: list[Rejection] = []
+
+    def reject(rr: str, found: str, where: str, required: str) -> None:
+        out.append(Rejection(rr, found, WHERE + where, required))
+
+    by_key: dict[str, list] = {}
+    for a in ontology.attributes:
+        by_key.setdefault(a.key, []).append(a)
+
+    # RR-80: each required key answered with a citation, or declared silent with its reason
+    for key in REQUIRED_KEYS:
+        stated = by_key.get(key, [])
+        where = f"attributes, key {key}"
+        required = "the key answered with at least one citation, or declared silent with its reason"
+        if not stated:
+            reject("RR-80", f"no statement for the key {_q(key)}", where, required)
+            continue
+        for a in stated:
+            if a.silent and not str(a.reason).strip():
+                reject(
+                    "RR-80", f"the key {_q(key)} declared silent with no reason", where, required
+                )
+            elif not a.silent and not a.cites:
+                reject(
+                    "RR-80",
+                    f"the key {_q(key)} answered with no citation",
+                    where,
+                    required,
+                )
+
+    # RR-81: every citation of a kind of the set, naming a declaration
+    resolve = _resolvers(ontology, tiers)
+    for a in ontology.attributes:
+        for c in a.cites:
+            where = f"attributes, key {a.key}, citation {c.kind} {' '.join(map(str, c.names))}"
+            required = "a citation of a kind of the set that names a declaration"
+            try:
+                kind = CitationKind(c.kind)
+            except ValueError:
+                reject(
+                    "RR-81",
+                    f"a citation of the kind {_q(c.kind)}, outside the set "
+                    f"({', '.join(k.value for k in CitationKind)})",
+                    where,
+                    required,
+                )
+                continue
+            names = tuple(c.names)
+            if len(names) != _ARITY.get(kind, 1) or not resolve[kind](*names):
+                place = (
+                    "the tiers the process entry carries"
+                    if kind in (CitationKind.TIER, CitationKind.WAIVER_RULE)
+                    else "the process ontology"
+                )
+                reject(
+                    "RR-81",
+                    f"a citation of the {kind.value} {_q(' '.join(map(str, names)))}, "
+                    f"which names no declaration of {place}",
+                    where,
+                    required,
+                )
+    return tuple(out)

@@ -40,7 +40,7 @@ def _resolves(cite: tuple[str, ...]) -> bool:
         return name in {t.name for t in process.TIERS.tiers}
     if kind == "waiver rule":
         (name,) = names
-        return name in process.TIERS.waiver_rules
+        return name in {r.tier for r in process.TIERS.waiver_rules}  # a WaiverRule since WP6b-A6b
     if kind == "permission":
         role, action = names
         return any(p.role == role and p.action == action for p in o.permissions)

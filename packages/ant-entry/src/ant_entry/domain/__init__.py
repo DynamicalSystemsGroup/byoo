@@ -11,7 +11,7 @@ The parts, each read by the base as it is:
 What the loader keeps none of is stated here: how a record is identified (its IRI), the scope dimensions and
 which types use them (DC-7), the actant as shareable with its identity fields (DC-8), the two references whose
 cardinality is at least one, and the name and version of the domain (DC-14), read from the ontology header of
-`ant.ttl`. `declaration()` is the domain side of the pairing bundle (`byoo.assembly.Pairing.domain`).
+`ant.ttl` and, since WP6b-1, stated in the declaration itself (N-6's domain half). `declaration()` is the domain side of the pairing bundle (`byoo.assembly.Pairing.domain`).
 
 `records(graph)` reads a graph of ant-rdf's data into the base's records: a subject with exactly one carried
 type is one record, holding the values of the fields its type declares. `findings(graph)` is what the entry
@@ -100,7 +100,7 @@ _FIELD_OF = {p: k for k, p in FIELD_PREDICATES.items()}
 _ONTOLOGY = next(iter(TBOX.subjects(RDF.type, OWL.Ontology)))
 NAME = str(TBOX.value(_ONTOLOGY, RDFS.label))
 VERSION = str(TBOX.value(_ONTOLOGY, OWL.versionInfo))
-"""The domain's name and version (DC-14), for a process record to cite."""
+"""The domain's name and version (DC-14), stated in the declaration and for a process record to cite."""
 
 
 def _shapes() -> Graph:
@@ -151,6 +151,8 @@ def declaration() -> DomainDeclaration:
         dimensions=dict(DIMENSIONS),
         constraints=tuple(constraints),
         completeness=tuple(completeness),
+        name=NAME,
+        version=VERSION,
     )
 
 

@@ -8,9 +8,10 @@ finding in the state before is introduced. If any is, the step refuses with the 
 refuse; a soft finding never refuses.
 
 Two judges are given. `WholeJudge` runs a function of the pairing over each whole state. `RegionJudge` runs
-the domain's shapes over the checked region (R-12, U4's `checked_region` and `judge_region`): record and
+the domain's rules over the checked region (R-12, U4's `checked_region` and `judge_region`): record and
 neighbourhood rules on the touched set widened by their reach, global rules whole, the findings outside the
-region carried from the state before; and it grades every finding by the pairing's couplings, in force on
+region carried from the state before; the rules a shape states through the engine, and, given the domain and
+its reader of records, the rules no shape states by the base's checkers (DC-15, N-15); and it grades every finding by the pairing's couplings, in force on
 the trial copy (CC-7(c)), reading a status from the trial copy only where a coupling is declared (CC-1).
 Couplings have no locality: they are judged over all the findings of the trial copy.
 """
@@ -26,12 +27,15 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from byoo.coupling import Evaluator
 from byoo.coupling import Finding as CouplingFinding
-from byoo.domain import CheckedRegion, Registry, checked_region, conform, judge_region
+from byoo.domain import CONFORM, CheckedRegion, Registry, checked_region, conform, judge_region
+from byoo.domain.registry import CHECKERS, run
 from byoo.process import Refusal
 
 if TYPE_CHECKING:
     from rdflib import Graph, URIRef
 
+    from byoo.domain.loader import Domain
+    from byoo.domain.registry import Record
     from byoo.step.state import TrialCopy
 
 CONSTRAINT = "constraint"
@@ -145,8 +149,12 @@ class RegionJudge:
     `graph_of(copy)` is the pairing's map of a state to the graph its shapes read; `name_of(record)` maps a
     finding's record (as the engine names it) to the record's name in the state (identity by default).
     `evaluator` holds the pairing's couplings (`ConcreteTool.evaluator()`), and `status_of(copy, name)`
-    reads a record's status from a state; both are needed only where couplings are declared. A rule with no
-    shape is not run here (as `judge_region` says): a pairing runs such a rule in a judge of its own.
+    reads a record's status from a state; both are needed only where couplings are declared. `domain` and
+    `records_of` (the domain and the pairing's reader of records from a graph, given together or not at all)
+    let it run the rules no shape states whose kind has a checker of the base, over the region of the trial
+    copy and over the whole state before, as the whole check does (DC-15: the checked region covers every
+    rule). Without them only the rules a shape states are run, and the result is not the whole check's where
+    the domain has such rules; a rule with neither a shape nor a checker of the base is never run here.
 
     The state before is judged whole once per state and kept; `whole_runs` counts those runs and
     `last_region` holds the last checked region, for inspection.
@@ -162,7 +170,13 @@ class RegionJudge:
         tiers: Mapping[URIRef, str] | None = None,
         evaluator: Evaluator | None = None,
         status_of: Callable[[TrialCopy, str], Any] | None = None,
+        domain: Domain | None = None,
+        records_of: Callable[[Graph], Iterable[Record]] | None = None,
     ):
+        if (domain is None) != (records_of is None):
+            raise ValueError("a domain and a reader of records are given together, or neither")
+        self.domain = domain
+        self.records_of = records_of
         self.registry = registry
         self.shapes = shapes
         self.graph_of = graph_of
@@ -182,16 +196,36 @@ class RegionJudge:
             before_graph = self.graph_of(before)
             raw_before = conform(
                 before_graph, self.shapes, registry=self.registry, tiers=self.tiers
-            )
+            ) + self._checked(before_graph)
             self.whole_runs += 1
             self._held = (digest, before_graph, raw_before)
         after_graph = self.graph_of(after)
         region = checked_region(self.registry, before_graph, after_graph)
         self.last_region = region
         raw_after = judge_region(
-            self.registry, self.shapes, after_graph, region, raw_before, tiers=self.tiers
+            self.registry,
+            self.shapes,
+            after_graph,
+            region,
+            raw_before,
+            tiers=self.tiers,
+            domain=self.domain,
+            records_of=self.records_of,
         )
         return Judgement(self._grade(raw_before, before), self._grade(raw_after, after))
+
+    def _checked(self, graph: Graph) -> tuple:
+        """The findings, on the whole of `graph`, of the rules no shape states that a checker of the base runs
+        (none without the domain and its reader)."""
+        if self.domain is None or self.records_of is None:
+            return ()
+        stated = {str(r) for r in self.shapes.objects(None, CONFORM.rule)}
+        rules = {
+            i: r for i, r in self.registry.rules.items() if i not in stated and r.kind in CHECKERS
+        }
+        if not rules:
+            return ()
+        return run(Registry(rules, self.registry.exceptions), self.domain, self.records_of(graph))
 
     def _grade(self, raw: Iterable[Any], copy: TrialCopy) -> tuple[Finding, ...]:
         out = []

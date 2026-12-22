@@ -37,6 +37,7 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
+from entries_kit import waiver_params, words_of
 from surface_kit import ANA, ROOT, SEED, T0, crate
 from test_after_write import PATHS, _version
 from test_operate import LANDINGS
@@ -229,8 +230,8 @@ def _why_landings(kind, s, instance):
     soft = [r.finding for r in ops.findings(session).findings if r.finding.sense == "soft"]
     if kind in ("crates", "ant") and soft:
         action, name = ("waive", "justification") if kind == "ant" else ("excuse", "words")
-        words = {"rule": soft[0].id, "record": soft[0].record, "words": "seen, and fine for now"}
-        land(s, instance, ANA, action, {name: words}, {"record": soft[0].record})
+        words = words_of(soft[0].id, soft[0].record, "seen, and fine for now")
+        land(s, instance, ANA, action, {name: words}, waiver_params(soft[0].id, soft[0].record))
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -768,7 +769,7 @@ def test_R16_the_turtle_binds_its_own_prefixes_and_no_other(tmp_path):
     assert not re.search(r"\bns\d+:", text)
 
 
-PINNED_TURTLE = "5050e8c9e47f3f9dd927c3e413493f84fa85a4d12ef5e2c85b8e955a0b90161a"
+PINNED_TURTLE = "31474c01be86ff72bf35586fadb230e4158319ff80106936c6dd3c369d53ea00"
 """The sha256 of the synthetic pairing's Turtle product after one landing, under the locked rdflib. A change
 of rdflib that changes these bytes is TS-F5's revisit trigger for W1: this test names it when it happens."""
 

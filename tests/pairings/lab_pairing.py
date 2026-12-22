@@ -25,6 +25,10 @@ from byoo.coupling import Coupling, Rung
 from byoo.domain import KINDS, Record, load_domain, load_registry, run
 from byoo.process import (
     Action,
+    Attachment,
+    Attribute,
+    Attribution,
+    Citation,
     Direction,
     Effect,
     PermissionRule,
@@ -32,6 +36,7 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
+from byoo.tiers import WaiverRule
 
 ROOT = Path(__file__).resolve().parents[2]
 SHELF_TTL = ROOT / "tests/domain/data/shelf.ttl"
@@ -144,10 +149,50 @@ def process():
             ),
         ),
         status_schemes=(StatusScheme(("book",), STATUSES, STATUSES[0]),),
-        actions=(*onto.actions, Action("waive", Effect.RECORD)),
+        # WP6b-1: the waiver appends to X_P only, so it takes the effect of only appending process records
+        # (P-1) and lists no written type (RR-84 asks types of record and status effects only); WP6b-A6b:
+        # it carries the waiver's justification, required and landing in X_P, as its rule names it (RR-85)
+        actions=(
+            *onto.actions,
+            Action(
+                "waive",
+                Effect.PROCESS_RECORD,
+                attachments=(Attachment("justification", Attribution.REQUIRED, lands=True),),
+            ),
+        ),
         # who may append a waiver is a permission rule (PC-22): the editor alone, enforced by the base
         permissions=(*onto.permissions, PermissionRule("editor", "waive", allow=True)),
+        attributes=ATTRIBUTES,
     )
+
+
+ATTRIBUTES = (
+    Attribute(
+        "who-acts",
+        "Both: three person roles and one machine role, the machine free to take the top status.",
+        (Citation("role", ("author",)), Citation("role", ("editor",)), Citation("role", ("bot",))),
+    ),
+    Attribute(
+        "what-is-carried",
+        "Sealing a book passes the guard named by the status change; a stub waits for the review stage.",
+        (Citation("status change", ("seal",)), Citation("admissibility entry", ("stub",))),
+    ),
+    Attribute(
+        "how-deep",
+        "Findings are graded gate, flag and advisory; the editor may waive a flag.",
+        (
+            Citation("tier", ("gate",)),
+            Citation("tier", ("flag",)),
+            Citation("permission rule", ("editor", "waive")),
+        ),
+    ),
+    Attribute(
+        "what-is-signed",
+        silent=True,
+        reason="no action of the test pairing declares an attestation",
+    ),
+)
+"""The when-and-why attributes of the test pairing (PC-33), each citing its own declarations."""
 
 
 def tiers(waivable_rule: bool = True) -> TierDeclaration:
@@ -157,7 +202,12 @@ def tiers(waivable_rule: bool = True) -> TierDeclaration:
             TierDecl("flag", blocks=False, waivable=True, advisory=False),
             TierDecl("advisory", blocks=False, waivable=False, advisory=True),
         ),
-        waiver_rules=("flag",) if waivable_rule else (),
+        # WP6b-A6b: the rule names its waive action, justification and parameters (PC-29, RR-85)
+        waiver_rules=(
+            (WaiverRule("flag", "waive", "justification", None, "rule", "record"),)
+            if waivable_rule
+            else ()
+        ),
     )
 
 

@@ -61,7 +61,8 @@ class ProcessRecord:
 class TrajectoryEntry:
     """One landed action (MX-9): the action, the acting identity and role, whether the decider was
     `enforced` or only `claimed` (None for an action that has no decider), the time, the names of the
-    attachments that landed and the findings of the state it made."""
+    attachments that landed, the findings of the state it made and its parameters (`params`, as canonical
+    JSON text, empty when it had none; `parameters` reads them back), kept with what it lands (SN-15)."""
 
     action: str
     actor: str | None
@@ -70,6 +71,16 @@ class TrajectoryEntry:
     at: str
     attachments: tuple[str, ...] = ()
     findings: tuple[Finding, ...] = ()
+    params: str = ""
+
+    @property
+    def parameters(self) -> dict[str, Any]:
+        return json.loads(self.params) if self.params else {}
+
+
+def params_text(params: Mapping[str, Any]) -> str:
+    """A landing's parameters as the trajectory keeps them: canonical JSON text, empty for none."""
+    return json.dumps(dict(params), sort_keys=True, default=str) if params else ""
 
 
 @runtime_checkable

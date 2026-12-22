@@ -34,6 +34,7 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, Refused, SurfaceError, da
 from byoo_surface.layer.store import Intent, VersionMoved, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
+from entries_kit import waiver_params, words_of
 from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StepRefusalKind, TrialCopy
@@ -82,8 +83,9 @@ def _earlier(a):
     assert isinstance(tried, ops.Tried), tried
     signed = ops.act(session, "load_all", "land", tried.handle, {"stamp": "Ana stamps c3"}, None)
     assert isinstance(signed, ops.Landed), signed
-    words = {"rule": "crate-colour", "record": "c2", "words": "the paint is coming"}
-    waived = ops.act(session, "excuse", "land", None, {"words": words}, {"record": "c2"})
+    words = words_of("crate-colour", "c2", "the paint is coming")
+    params = waiver_params("crate-colour", "c2")
+    waived = ops.act(session, "excuse", "land", None, {"words": words}, params)
     assert isinstance(waived, ops.Landed), waived
     return words
 
