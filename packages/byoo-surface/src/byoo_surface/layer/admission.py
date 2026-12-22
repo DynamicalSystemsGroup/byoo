@@ -10,7 +10,10 @@ One routine, `admit`, makes every admission:
    refused by the base's own `refuse_outside` (DC-16, `not-in-state-space`, the base's object, unchanged). A
    hard finding the empty state already has is carried by the base as present and does not refuse there, so
    the routine refuses it with the surface's own `surface:not-in-state-space`, listing those findings: MX-8
-   admits only a model wholly in X.
+   admits only a model wholly in X. An act may name hard findings it tolerates (`tolerate`: a return
+   tolerates those its snapshot recorded, a snapshot those its state has); they are then the state before
+   that `refuse_outside` judges against, so any other hard finding is refused by the base's own object.
+   Findings are named as the base names them (DC-16: kind, rule id and record).
 3. **Pin.** A view of the store is opened. When the caller looked at a version (`expected_version`) and the
    view's version differs, the admission ends with `surface:version-moved`; that is the surface's error, never
    a base kind, since the base issues `STATE_CHANGED` only from a landing.
@@ -28,12 +31,12 @@ operator's grant, held with the binding (MX-2).
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import Finding, ProcessRecord, TrajectoryEntry, TrialCopy
-from byoo.step.judge import present, refuse_outside
+from byoo.step.judge import Judgement, present, refuse_outside
 from byoo_surface.layer.refusals import (
     BUSY,
     NOT_GRANTED,
@@ -82,6 +85,8 @@ def admit(
     entry: Entry,
     expected_version: str | None = None,
     intent: Intent | None = None,
+    *,
+    tolerate: Collection[Finding] = (),
 ) -> Admitted | Refused:
     """Admit `candidate` as the instance's state by `act`, or refuse it (see the module note)."""
     action = MARK + act
@@ -95,10 +100,12 @@ def admit(
             f"the operator's grant of `{act}` to this identity on this instance",
         )
     judgement = entry.installed.judge(TrialCopy(stage="", records={}), candidate)
-    refusal = refuse_outside(action, judgement)
+    tolerated = tuple(f for f in tolerate if f.hard)
+    judged = Judgement(tolerated, judgement.after) if tolerated else judgement
+    refusal = refuse_outside(action, judged)
     if refusal is not None:
         return Refused(refusal)
-    standing = present(judgement)
+    standing = tuple(f for f in present(judgement) if f.key not in {t.key for t in tolerated})
     if standing:
         raise stop(
             NOT_IN_STATE_SPACE,
