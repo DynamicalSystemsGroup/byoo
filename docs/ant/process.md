@@ -40,7 +40,7 @@ The record types are the local names of the classes of ant-rdf's core vocabulary
 | `create_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Perspective`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
 | `edit_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
 | `remove_record` | record | required | `Network`, `Actant`, `Translation`, `Problematization`, `Interessement`, `Enrolment`, `Mobilization`, `Perspective`, `Characterization`, `Inscription`, `ImmutableMobile`, `FluidObject`, `ProgramOfAction`, `Practice` | none | no | no |
-| `waive` | record | required | none | `justification`, `expiry` | no | no |
+| `waive` | process-record | required | none | `justification`, `expiry` | no | no |
 
 Where each comes from in ant-rdf: `ingest` is `ant ingest notes` (`--dry-run`, then `--commit` "only after
 the ethnographer confirms the review document"); `upload` is `ant ingest upload`; `create_record` and

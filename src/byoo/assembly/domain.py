@@ -115,6 +115,9 @@ class DomainDeclaration:
     # kind -> reason: the kinds a declaration records as exceptions to DC-10 (open point 1 of the domain
     # contract; the registry of `byoo.domain` records them the same way), each with the reason it is one
     exceptions: Mapping[str, str] = field(default_factory=dict)
+    # DC-14: the domain ontology's optional name and version, labels the base never compares
+    name: str | None = None
+    version: str | None = None
     # DC-13: none of these may be declared by a domain ontology.
     stages: tuple[str, ...] = ()
     signatures: tuple[str, ...] = ()

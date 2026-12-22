@@ -1,11 +1,21 @@
-"""Check 3 of assembly: is a process ontology compatible with a domain ontology? (AX-15 to AX-20, with the amendments RR-71 and RR-73)
+"""Check 3 of assembly: is a process ontology compatible with a domain ontology? (AX-15 to AX-20, with the amendments RR-71, RR-73, RR-82 and RR-83)
 
 The check runs only on a process ontology and a domain ontology that checks 1 and 2 have accepted (the
 composing entry decides that); it judges the pair. It reads the two ontologies, the tiers (`TierDeclaration`)
 and a `PairDeclaration` for what a pairing declares beside them: the fields listed as process state (PC-2),
 the operations the domain side supplies (PC-13), the guards and readers and what they ask of the domain
-(PC-11, PC-17 to PC-19), the coupling constraints (CC-2) and the derived values with the actions that write
-them (CC-6). It judges form and not policy, and every reason found is reported, not the first.
+(PC-11, PC-17 to PC-19), the coupling constraints (CC-2), the derived values with the actions that write
+them (CC-6) and the name map (PC-35). It judges form and not policy, and every reason found is reported, not
+the first.
+
+The name map (PC-35). The names the process side uses for things of the domain side (the record types an
+action may write and the status-bearing types; the checks a guard or reader names; the process side's tiers)
+are read through the pairing's `NameMap`, one partial mapping per kind: a name with an entry is read only as
+its target, a name with none as itself, and no map is the identity. RR-48, RR-51, RR-54, RR-55 and RR-82
+read through it; a name that does not resolve and has no entry is refused with the found part
+`unresolved name X (no mapping)`. RR-83 refuses an entry whose target is no name of its kind on the domain
+side, and two process tiers that reach one domain tier. The X_P fields (PC-2) and the couplings (CC-2) are
+written in the names of the side they are checked against and are not read through the map.
 
 The reasons RR-56 to RR-68 are those of `byoo.coupling.validate` (R-5 of WP5c): this check builds the facts a
 declaration is read against and calls it, and adds no rule of its own for them. RR-71 is its own: the
@@ -63,6 +73,17 @@ class GuardDecl:
 
 
 @dataclass(frozen=True)
+class NameMap:
+    """PC-35: the pairing's name map, in three partial parts, each from a process name to a domain name:
+    `record_types` (written and status-bearing types), `checks` (the checks guards and readers name) and
+    `tiers` (the process side's tier names to the tier names the domain's rules carry). Empty is the identity."""
+
+    record_types: Mapping[str, str] = field(default_factory=dict)
+    checks: Mapping[str, str] = field(default_factory=dict)
+    tiers: Mapping[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class PairDeclaration:
     """What check 3 reads beside the two ontologies and the tiers."""
 
@@ -72,10 +93,15 @@ class PairDeclaration:
     couplings: tuple[Coupling, ...] = ()
     derived: frozenset[str] = frozenset()
     written_by: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
+    names: NameMap = field(default_factory=NameMap)
 
 
 def _q(v: object) -> str:
     return f"`{v}`"
+
+
+def _unresolved(name: str) -> str:
+    return f"unresolved name {name} (no mapping)"
 
 
 def _reason_of(r) -> Rejection:
@@ -124,16 +150,62 @@ def check_pair(
     supplied = {g.name for g in pair.guards}
     checks = {c.id for c in domain.constraints} | {k.id for k in domain.completeness}
     tier_by_name = {t.name: t for t in tiers.tiers}
+    names = pair.names
+    rule_tiers = {c.tier for c in domain.constraints} | {k.tier for k in domain.completeness}
+    rule_tiers = {t for t in rule_tiers if t is not None and str(t).strip()}
 
-    # AX-15: process names exist in the domain (RR-48, RR-49)
+    def found_type(t: str, what: str) -> str:
+        """The found part for a process type name that does not resolve through the map."""
+        if t in names.record_types:
+            target = names.record_types[t]
+            return f"{what} {_q(t)}, read through the name map as {_q(target)}, which the domain ontology does not declare"
+        return _unresolved(t)
+
+    # AX-15: the name map's entries have targets (RR-83)
+    parts = (
+        ("record type", names.record_types, set(domain_types), "a record type the domain declares"),
+        ("check", names.checks, checks, "a check the domain offers"),
+        ("tier", names.tiers, rule_tiers, "a tier one of the domain's rules carries"),
+    )
+    for part, mapping, targets, kind in parts:
+        for source, target in mapping.items():
+            if target not in targets:
+                reject(
+                    "RR-83",
+                    f"the entry {_q(source)} -> {_q(target)}, whose target is not {kind}",
+                    f"name map, {part} part, {source}",
+                    "every target a name of its kind on the domain side; one process tier per domain tier",
+                )
+    reached: dict[str, list[str]] = {}
+    for t in tiers.tiers:
+        reached.setdefault(names.tiers.get(t.name, t.name), []).append(t.name)
+    for target, sources in reached.items():
+        if len(sources) > 1 and any(s in names.tiers for s in sources):
+            reject(
+                "RR-83",
+                f"the process tiers {', '.join(_q(s) for s in sources)} all read as the domain tier {_q(target)}",
+                f"name map, tier part, {target}",
+                "every target a name of its kind on the domain side; one process tier per domain tier",
+            )
+
+    # AX-15: process names exist in the domain (RR-48, RR-49, RR-82)
     for s in process.status_schemes:
         for t in s.record_types:
-            if t not in domain_types:
+            if names.record_types.get(t, t) not in domain_types:
                 reject(
                     "RR-48",
-                    f"status-bearing type {_q(t)}, which the domain ontology does not declare",
+                    found_type(t, "status-bearing type"),
                     f"process declaration of type {t}",
-                    "every status-bearing type a declared domain type",
+                    "every status-bearing type a declared domain type, as written or through the name map",
+                )
+    for a in process.actions:
+        for t in a.writes:
+            if names.record_types.get(t, t) not in domain_types:
+                reject(
+                    "RR-82",
+                    found_type(t, "written type"),
+                    f"action {a.name}, written type {t}",
+                    "every written type a declared domain type, as written or through the name map",
                 )
     for t, f in pair.state_fields:
         if f not in domain_types.get(t, set()):
@@ -188,12 +260,18 @@ def check_pair(
                     where,
                     "a domain check the domain ontology offers",
                 )
-            elif ask.check is not None and ask.check not in checks:
+            elif ask.check is not None and names.checks.get(ask.check, ask.check) not in checks:
+                found = (
+                    f"{g.kind} {_q(g.name)} naming the check {_q(ask.check)}, read through the name map "
+                    f"as {_q(names.checks[ask.check])}"
+                    if ask.check in names.checks
+                    else _unresolved(ask.check)
+                )
                 reject(
                     "RR-51",
-                    f"{g.kind} {_q(g.name)} naming the check {_q(ask.check)}",
+                    found,
                     where,
-                    "a domain check the domain ontology offers",
+                    "a domain check the domain ontology offers, as named or through the name map",
                 )
             if ask.status is not None:
                 allowed = (
@@ -222,24 +300,26 @@ def check_pair(
                     "a guard the pairing supplies",
                 )
 
-    # AX-18: tiers agree across the two sides (RR-54, RR-55)
+    # AX-18: tiers agree across the two sides (RR-54, RR-55), the domain tier read back through the map
     judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
     judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
     for id_, tier, sense, what in judged:
         if tier is None or not str(tier).strip():
             continue  # no tier is RR-42 of check 2
-        declared = tier_by_name.get(tier)
+        sources = reached.get(tier, [])
+        declared = tier_by_name.get(sources[0]) if sources else None
         if declared is None:
             reject(
                 "RR-54",
-                f"{what} {_q(id_)} with tier {_q(tier)}, which the process ontology does not declare",
+                _unresolved(tier),
                 f"{what} {id_}",
-                f"a tier of the process ontology ({', '.join(tier_by_name)})",
+                f"a tier of the process side, as named or through the name map ({', '.join(tier_by_name)})",
             )
         elif sense == "hard" and not (declared.blocks and not declared.waivable):
+            through = f" (the process tier {_q(declared.name)})" if declared.name != tier else ""
             reject(
                 "RR-55",
-                f"hard constraint {_q(id_)} with tier {_q(tier)}, declared "
+                f"hard constraint {_q(id_)} with tier {_q(tier)}{through}, declared "
                 + ("waivable" if declared.waivable else "not blocking"),
                 f"constraint {id_}",
                 "a tier declared blocking and not waivable",

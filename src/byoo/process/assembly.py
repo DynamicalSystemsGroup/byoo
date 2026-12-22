@@ -1,7 +1,8 @@
 """The process half of assembly (mission R-3): is a process ontology, taken alone, well formed?
 
 Holds check 1 of `docs/contracts/assembly-checks.md` (AX-1 to AX-6, AX-21) for the reasons RR-1 to RR-10,
-RR-12 to RR-23, RR-24, RR-25, RR-76 and RR-77, over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20,
+RR-12 to RR-23, RR-24, RR-25, RR-76, RR-77 and RR-84 (R2: an action that changes a record or a status
+lists the record types it may write), over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20,
 PC-22, PC-23, PC-30 and PC-32. RR-11 is withdrawn (C-9); RR-26 to RR-28 (tiers, waivers) and the checks that
 need a domain ontology are the pair and tier checks. The check judges form and not policy: any set of
 stages, statuses, roles and rules is accepted if it is well formed.
@@ -273,6 +274,14 @@ def check_process(
             reject("RR-21", f"action {x.action!r}", where, "a declared action and a member status")
         if set_values and x.status not in set_values:
             reject("RR-21", f"status {x.status!r}", where, "a declared action and a member status")
+    for a in o.actions:
+        if a.effect in (Effect.RECORD, Effect.STATUS) and not a.writes:
+            reject(
+                "RR-84",
+                f"action {a.name!r}, declared to change a {Effect(a.effect).value}, listing no record type it may write",
+                f"action {a.name}",
+                "at least one record type listed for every action that changes a record or a status",
+            )
     for name in sorted(o.always_admissible - actions):
         reject(
             "RR-22",
