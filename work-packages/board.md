@@ -118,8 +118,8 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
 | WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
-| WP6-U0 | data engineer | WP6-U0 | review | merged-tree --full gate (gate-w0b) at a9994b0c; narrow re-review PASS | snapshot incl. koi (15 files), inverted guard, manifest and notices; merge on gate OK |
-| WP6-U1 | ontology engineer | WP6-U1 | active | U0 merge (koi, DC-14 rows after U2) | head 98287240: R-3, R-4, R-5 green on hotel-keys; NEXT: merge dev, run koi, DC-14 rows, remove HANDOFF.md, then review |
+| WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
+| WP6-U1 | ontology engineer | WP6-U1 | active | U2 merge (DC-14 rows) | head 98287240: R-3, R-4, R-5 green on hotel-keys; now merging dev (koi) and running koi; then DC-14 rows, HANDOFF removal, review |
 | WP6-U2 | Python developer | WP6-U2 | review | --full gate (gate-w2: dev + U0 + U2) running; review PASS (27 mutants killed) | head bd9dc996: R-6, R-7, R-8 green; merge after U0 on gate OK |
 | WP6-U3 | test engineer | WP6-U3 | todo | U1, U2, koi answer | pairing, readers, two worked cases |
 | WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
