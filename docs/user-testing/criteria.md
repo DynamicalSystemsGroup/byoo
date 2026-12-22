@@ -6,7 +6,7 @@
 | **What this is** | The acceptance criteria of user testing (mission G7, D-10, R-14; amendment 2): what "usable" means for each kind of user, how a finding is classed, how a run and a pass are judged, and what a run must leave as evidence. It is WP6c's part of D-10. |
 | **Supervisor (accountable)** | mzargham. The ACE holds the gate under the chief engineer's mandate. |
 | **Status** | Written by U1, awaiting review (U2) and the ACE's acceptance. Frozen at acceptance: a change needs an amendment to WP6c's accepted record, approved by the ACE, never made during a refinement loop. |
-| **Inputs** | `MISSION.md` (G6 to G9, R-3, R-5, R-6, R-14 to R-16); mission amendments 1 to 4; the contracts (`docs/contracts/`: PC-n, DC-n, CC-n, the AX and RR reasons); `docs/architecture/logical.md` (MX-n, ASM-n, IF-n); the chief engineer's end-use directions in `work-packages/MISSION-decisions.md` (19:14, 19:16, 19:19, 19:21, 19:27, 19:29); the abstract study `notes/inputs/scat-in-practice.md` (cited as "practice study", by its section numbers) |
+| **Inputs** | `MISSION.md` (G6 to G9, R-3, R-5, R-6, R-14 to R-16); mission amendments 1 to 4; the contracts (`docs/contracts/`: PC-n, DC-n, CC-n, the AX and RR reasons); `docs/architecture/logical.md` (MX-n, ASM-n, IF-n); the chief engineer's end-use directions in `work-packages/MISSION-decisions.md` (19:14, 19:16, 19:19, 19:21, 19:27, 19:29) and the ACE's rulings of 19:43 in `work-packages/WP6c-decisions.md`; the abstract study `notes/inputs/scat-in-practice.md` (cited as "practice study", by its section numbers) |
 
 ## 0. How to read this document
 
@@ -47,14 +47,14 @@ A criterion carries a **primary persona** (whose bar it is) or **All** (every pe
 
 | Persona | Primary criteria | Also applies |
 |---|---|---|
-| **P1** SCAT coder | UC-6, UC-7, UC-8, UC-21, UC-22 | UC-1, UC-5, UC-20, UC-24 to UC-28 |
-| **P2** Ethnographer | UC-9, UC-10, UC-11, UC-23 | UC-1 to UC-3, UC-5, UC-8, UC-24 to UC-28 |
-| **P3** Literature reviewer | UC-12, UC-13, UC-20 (and UC-1 as its worked use) | UC-1 to UC-5, UC-8, UC-21 to UC-23, UC-24 to UC-28 |
-| **P4** Operator | UC-14, UC-15, UC-16 | UC-1 to UC-3, UC-5, UC-8, UC-20, UC-24 to UC-28 |
-| **P5** Tool maker | UC-17, UC-18, UC-19 | UC-1, UC-4, UC-5, UC-8, UC-24 to UC-27 |
-| **All** | UC-1, UC-2, UC-3, UC-4, UC-5, UC-24, UC-25, UC-26, UC-27, UC-28 | |
+| **P1** SCAT coder | UC-6, UC-7, UC-8, UC-21, UC-22 | UC-1, UC-5, UC-20, UC-24 to UC-29 |
+| **P2** Ethnographer | UC-9, UC-10, UC-11, UC-23 | UC-1 to UC-3, UC-5, UC-8, UC-24 to UC-29 |
+| **P3** Literature reviewer | UC-12, UC-13, UC-20 (and UC-1 as its worked use) | UC-1 to UC-5, UC-8, UC-21 to UC-23, UC-24 to UC-29 |
+| **P4** Operator | UC-14, UC-15, UC-16 | UC-1 to UC-3, UC-5, UC-8, UC-20, UC-24 to UC-29 |
+| **P5** Tool maker | UC-17, UC-18, UC-19 | UC-1, UC-4, UC-5, UC-8, UC-24 to UC-27, UC-29 |
+| **All** | UC-1, UC-2, UC-3, UC-4, UC-5, UC-24, UC-25, UC-26, UC-27, UC-28, UC-29 | |
 
-Primary criteria per persona: P1 five, P2 four, P3 three, P4 three, P5 three, All ten. That is twenty-eight criterion ids; UC-1 has four acts, so thirty-one success tests.
+Primary criteria per persona: P1 five, P2 four, P3 three, P4 three, P5 three, All eleven. That is twenty-nine criterion ids; UC-1 has four acts, so thirty-two success tests.
 
 ### 1.2 The top criterion: real use
 
@@ -207,7 +207,7 @@ Primary criteria per persona: P1 five, P2 four, P3 three, P4 three, P5 three, Al
 
 ### 1.9 Criteria from the study of SCAT in practice
 
-These rest on `notes/inputs/scat-in-practice.md`. Its section 5 implications for the surface are WP6f's and are not designed here; the criteria say only what a user must be able to do and how it is judged. Where the candidate cannot meet one, WP6e dispositions the finding (a candidate or an amendment), and the criterion does not change during a loop. UC-8, above, is also from this study.
+These rest on `notes/inputs/scat-in-practice.md`. Its section 5 implications for the surface are WP6f's and are not designed here; the criteria say only what a user must be able to do and how it is judged. Where the candidate cannot meet one, WP6e dispositions the finding (a candidate or an amendment), and the criterion does not change during a loop. UC-8, above, and UC-29, below, are also from this study.
 
 #### UC-20 Bulk import: check before writing, and reviewed work is never overwritten
 - **Persona and surface:** P3 primary (also P1, P4). Operating surface.
@@ -233,6 +233,13 @@ These rest on `notes/inputs/scat-in-practice.md`. Its section 5 implications for
 - **Success test:** A run tests UC-23 only if it seeds at least three interpretations, then changes the records they rest on so that one is orphaned (its ground removed), one has changed figures, and one keeps its figures while its claim is no longer supported. Pass when the surface, asked, lists each of the three as drifted or orphaned, and the product does not present any of them as current. Fail when any is presented as current or missed.
 - **Rests on:** practice study sections 3 ("Interpretive prose drifted"), 5 item 6; amendment 3 (function 3).
 - **Note for the triager:** the means are WP6f's. All three cases stay. Whatever the candidate cannot do is a finding with a disposition (a fix, a candidate or an amendment), not a reason to drop a case (the ACE's ruling of 19:43).
+
+#### UC-29 Maintaining includes changing the scheme and migrating the data without loss
+- **Persona and surface:** All (P1, P2 and P3 in practice, whose data outlive their scheme). Operating surface. It follows UC-23 here because it rests on the same study; it is a part of what UC-1d calls maintaining.
+- **Statement:** Maintaining a data product includes revising the pairing's scheme and migrating the existing data to the revised scheme without loss, with a snapshot taken first and a report of what changed.
+- **Success test:** A run tests UC-29 only if its instance holds landed data that includes at least one signature and one waiver, and its scenario revises the scheme in two ways: one the existing data satisfies, and one it cannot satisfy as it stands (WP6d decides the revisions). Pass when: (i) before anything changes, the user is shown what the revision would do to the existing data (the records it would change, the findings the data would have under the revised scheme, what it would refuse), with the state version unchanged by that look; (ii) a snapshot of the instance exists before the migration lands, and reading it gives the pre-migration state version; (iii) the user can return to the snapshot, and the state read back then equals the pre-migration state; (iv) the migration lands whole or is refused, and every record, signature and waiver that existed before is, after it, either unchanged, or changed as the report says, or held with a named reason: none is unaccounted for; (v) the report of what changed is readable by a person and names the revision, the pairing version before and after, and each record changed with its before and after; (vi) the trajectory records the migration as a landing with actor, role and justification, and the instance states the pairing version it was made under and the one it now has; (vii) the data product afterwards agrees with the state (UC-27). Fail when a revision is applied with no snapshot before it, when any earlier item is lost or altered and not reported, when data the revised scheme cannot hold is dropped instead of held and named, when the scheme changes by a path outside the step (UC-28), or when the product is stale after it.
+- **Rests on:** practice study sections 3 ("The scheme changed under the data", three times), 4 (scheme tests and migrations; snapshot and revert), 5 item 2; AC-10 (`docs/d1-commonality-variability.md`; deferred in `docs/contracts/domain-contract.md`, now a user-side bar by the ACE's ruling of 19:43); PC-26, PC-29, PC-31; MX-8.
+- **A need, not a design:** the means (how a pairing is versioned, how the store records the version, what migrating is, how a snapshot is held) are WP6b's and WP6f's. Where the candidate cannot meet this criterion, that is a finding with a disposition, and the criterion does not change during a loop.
 
 ### 1.10 Cross-cutting criteria (every persona, every pairing)
 
@@ -326,10 +333,10 @@ Every run leaves at least the following. A reviewer, or a later real user, must 
 
 | Id | Field |
 |---|---|
-| E-1 | **Identity of the run**: persona and scenario (each with its version); the pairing (process entry, domain entry, versions); the surface used and the **form** of the instance (hosted or local, recorded, never assumed); the pass number; the person or the agent, with whether it was synthetic or real |
+| E-1 | **Identity of the run**: persona and scenario (each with its version); the pairing (process entry, domain entry, versions, at the start and at the end of the run); the surface used and the **form** of the instance (hosted or local, recorded, never assumed); the pass number; the person or the agent, with whether it was synthetic or real |
 | E-2 | **What the user read**: each document, with its version (the onboarding included, where used). Nothing else is read |
 | E-3 | **The operation log**: in order, each operation with the acting identity and role, the path used, the request, the result or refusal (kind, found, where, required), the time, the status and stage of the records it touched as read back, and for a landing the state version it produced. For a run with several actors, a log per actor and the order in which the instance accepted them |
-| E-4 | **Hashes** of state and trajectory at the start and at the end; for runs in which the maker writes ontologies, of the base's code at the start and at the end |
+| E-4 | **Hashes** of state and trajectory at the start and at the end, and of each snapshot taken (with its state version); for runs in which the maker writes ontologies, of the base's code at the start and at the end |
 | E-5 | **The exported product** where the scenario produces one, with the state version it states |
 | E-6 | **Findings**: each with its criterion, its class and the rule that fired, and the E-3 entries it rests on; its disposition is added at triage |
 | E-7 | **Verdict per success test**: pass or fail, with the evidence entries it rests on |
@@ -358,20 +365,20 @@ The approved table's reading is kept; no criterion was moved. The ACE's decision
 | UC-14, UC-15, UC-16 | operating surface (MCP for agents; command line for the operator) |
 | UC-17, UC-19 | base API and documents |
 | UC-18 | base API and documents to write; operating surface to set and run |
-| UC-20 to UC-23 | operating surface |
+| UC-20 to UC-23, UC-29 | operating surface |
 | UC-24 to UC-28 | both, on whichever surface the run used (UC-28 on every path) |
 
 ### 4.2 Hand-offs
 
 | To | Receives | Decides (and WP6c does not) |
 |---|---|---|
-| **WP6d** (the tests) | The criteria with ids, persona tags and surfaces; the coverage duty (each criterion tested by at least one scenario, mission R-14; every process and every domain at least once; the coverage conditions of UC-4 and UC-5; the "tests only if" conditions of UC-8, UC-20 to UC-23); the finding rule; the evidence form; the need for a scenario in DEER terms (UC-2) and for one in which a user leaves everything at draft (UC-8); the abstract patterns of the practice study (not the private vaults) as a source of scenarios, through the ACE | Which tasks and their steps, which pairing each runs on, the data, the full persona statements, the protocol real users follow, which runs are hosted beyond what UC-3 to UC-5 require |
-| **WP6e** (refinement) | The verdict rules (V-1 to V-6) as the loop's stopping test; the blocking rule triage starts from; the measures, to be read for trend; the first-user scenario of mission R-16 | Dispositions, fixes, the pass count; the call to the chief engineer after three passes that do not converge |
-| **WP6f** (the operating surface) | The criteria marked "operating surface" as the user-side bar its design is tested against, without any design request; the practice study's section 5 needs that bear on it (bulk import with trial and land, snapshot and restore, one deletable built output, default exports, staleness tracking, review as data, gating on every path, a privacy gate on generated text, a run report, one vocabulary), of which UC-20 to UC-23 and UC-28 state only the user-side bar, and UC-8 states that the surface adds no gate of its own | Everything of the design: operations layer, tools, commands, names, export forms and layout, the MCP dependency, the hosting platform, the shared store, the identity provider |
-| **WP8** (onboarding, documentation, release readiness; amendment 4) | UC-5 (a first user reaches a working data product by the onboarding alone), UC-25 (documentation suffices), UC-17 and UC-19 (the author's guide must carry a tool maker from contracts to a tool or a named refusal), UC-3 and UC-4 (what the operator's guide must let a person do) | The onboarding itself, the user guide, the generated reference, the author's guide, the operator's guide, release readiness and the future-work record; none is written or designed here. The onboarding is tested in WP6e's loop as it stands in each pass |
-| **WP6b** (registries, the glossary domain, the agentic process) | UC-8 (a process ontology's stages and statuses are affordances; any gate is declared by the entry); the flag below | Whether and how any entry's declarations change |
+| **WP6d** (the tests) | The criteria with ids, persona tags and surfaces; the coverage duty (each criterion tested by at least one scenario, mission R-14; every process and every domain at least once; the coverage conditions of UC-4 and UC-5; the "tests only if" conditions of UC-8, UC-20 to UC-23 and UC-29); the finding rule; the evidence form; the need for a scenario in DEER terms (UC-2) and for one in which a user leaves everything at draft (UC-8); the abstract patterns of the practice study (not the private vaults) as a source of scenarios, through the ACE | Which tasks and their steps, which pairing each runs on, the data, the full persona statements, the protocol real users follow, which runs are hosted beyond what UC-3 to UC-5 require |
+| **WP6e** (refinement) | The verdict rules (V-1 to V-6) as the loop's stopping test; the blocking rule triage starts from; the measures, to be read for trend; the first-user scenario of mission R-16, which the last pass runs on the onboarding WP8 has landed | Dispositions, fixes, the pass count; the call to the chief engineer after three passes that do not converge |
+| **WP6f** (the operating surface) | The criteria marked "operating surface" as the user-side bar its design is tested against, without any design request; the practice study's section 5 needs that bear on it (bulk import with trial and land, snapshot and restore, one deletable built output, default exports, staleness tracking, review as data, gating on every path, a privacy gate on generated text, a run report, one vocabulary), of which UC-20 to UC-23, UC-28 and UC-29 state only the user-side bar, and UC-8 states that the surface adds no gate of its own | Everything of the design: operations layer, tools, commands, names, export forms and layout, the MCP dependency, the hosting platform, the shared store, the identity provider |
+| **WP8** (onboarding, documentation, release readiness; amendment 4) | UC-5 (a first user reaches a working data product by the onboarding alone), UC-25 (documentation suffices), UC-17 and UC-19 (the author's guide must carry a tool maker from contracts to a tool or a named refusal), UC-3 and UC-4 (what the operator's guide must let a person do) | The onboarding itself, the user guide, the generated reference, the author's guide, the operator's guide, release readiness and the future-work record; none is written or designed here. The onboarding lands before WP6e's last pass, which tests it; WP8 finishes after WP6e, documenting the surface as user testing left it (amendment 4, as amended 19:43) |
+| **WP6b** (registries, the glossary domain, the agentic process) | UC-8 (a process ontology's stages and statuses are affordances; any gate is declared by the entry); UC-29 and the need below | Whether and how any entry's declarations change |
 
-**Flag for WP6b and WP6f: pairing versioning and migration.** The practice study found that the scheme changed three times under the data (section 3) and implies a store that records its pairing's version and a migrate operation (section 5 item 2), which is AC-10 (ontology change as a governed action, deferred in `docs/contracts/domain-contract.md`). No criterion is written for it here, since a criterion would decide design on a deferred item. It is a real need: WP6b (the registry entries carry versions) and WP6f (the store records its pairing's version; what migrating reports) are to consider it, and the ACE is to say whether an amendment later makes it a criterion.
+**Need for WP6b and WP6f: pairing versioning and migration.** The practice study found that the scheme changed three times under the data (section 3) and implies a store that records its pairing's version, and a migrate operation that takes a snapshot first and reports what changed (section 5 item 2). That is AC-10 (ontology change as a governed action, deferred in `docs/contracts/domain-contract.md`). By the ACE's ruling of 19:43 it is a criterion, UC-29, which states only the user-side bar. How a pairing is versioned, where the store records it, what migrating is and how a snapshot is held are WP6b's (the registry entries carry versions) and WP6f's to decide. Neither is designed here.
 
 ---
 
