@@ -35,7 +35,18 @@ AfterWrite = Callable[["Session", str], NotCurrent | None]
 """An after-write observer: called as `observer(session, version)` after every successful write, once per
 version written, with the session the write was made in and the version it made. It answers None when the
 product it keeps is current, or a `NotCurrent`; if it raises, the write is reported as not current with what
-it raised. It never undoes the write."""
+it raised. It never undoes the write.
+
+An observer that writes is not refused, with two limits. A write it makes through the session it is handed
+is reported at that session's next operation, not in the result being settled. A write through a new
+session is settled there and calls the observers again; that recursion stops at `OBSERVER_DEPTH` nested
+calls, where the version is reported not current as `OBSERVER_RECURSION` and no observer is called."""
+
+OBSERVER_DEPTH = 4
+"""How many after-write calls may nest (observers writing through new sessions) before the hook stops."""
+
+OBSERVER_RECURSION = "observer-recursion"
+"""The observer named in the `NotCurrent` reported when the hook stops at `OBSERVER_DEPTH`."""
 
 ENTRY = "entry"
 MADE_UNDER = "made under"
@@ -62,6 +73,7 @@ class Surface:
         self.bindings = bindings
         self.clock = clock or _now
         self.observers: list[AfterWrite] = []
+        self._calling = threading.local()
         use_forms = getattr(store, "use_forms", None)
         if callable(use_forms):
             use_forms(registry.form_of)
@@ -72,17 +84,31 @@ class Surface:
         return observer
 
     def after_write(self, session: Session, version: str) -> tuple[NotCurrent, ...]:
-        """Call every observer for `version`; what they report, in order of registration."""
-        out = []
-        for observer in self.observers:
-            name = getattr(observer, "__qualname__", None) or type(observer).__name__
-            try:
-                got = observer(session, version)
-            except Exception as exc:  # noqa: BLE001 (an observer's failure is reported, never raised)
-                got = NotCurrent(version, name, f"{type(exc).__name__}: {exc}", type(exc).__name__)
-            if got is not None:
-                out.append(got)
-        return tuple(out)
+        """Call every observer for `version`; what they report, in order of registration. Nested deeper than
+        `OBSERVER_DEPTH` (observers writing through new sessions), no observer is called and the version is
+        reported not current as `OBSERVER_RECURSION`."""
+        depth = getattr(self._calling, "depth", 0)
+        if depth >= OBSERVER_DEPTH:
+            why = (
+                f"observer recursion: after-write calls nested {depth} deep; no observer was called"
+            )
+            return (NotCurrent(version, OBSERVER_RECURSION, why, {"depth": depth}),)
+        self._calling.depth = depth + 1
+        try:
+            out = []
+            for observer in self.observers:
+                name = getattr(observer, "__qualname__", None) or type(observer).__name__
+                try:
+                    got = observer(session, version)
+                except Exception as exc:  # noqa: BLE001 (an observer's failure is reported, never raised)
+                    got = NotCurrent(
+                        version, name, f"{type(exc).__name__}: {exc}", type(exc).__name__
+                    )
+                if got is not None:
+                    out.append(got)
+            return tuple(out)
+        finally:
+            self._calling.depth = depth
 
     def now(self) -> str:
         """The time recorded, as the step records it."""
