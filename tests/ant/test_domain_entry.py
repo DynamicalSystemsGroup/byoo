@@ -460,3 +460,13 @@ def test_every_type_is_identified_by_its_iri(decl):
     assert "IRI" in entry.IDENTITY
     for t in decl.types:
         assert t.identity == entry.IDENTITY, t.key
+
+
+@pytest.mark.parametrize("path", [entry.TTL, *entry.SHAPE_FILES], ids=lambda p: p.name)
+def test_no_subject_is_followed_by_a_semicolon(path):
+    """Turtle 1.1 needs a predicate after a subject: `ant:X ;` on a line of its own is not Turtle, although
+    rdflib reads it."""
+    import re
+
+    bad = re.findall(r"(?m)^[^\s#@][^\s]*[ \t]*;[ \t]*$", path.read_text(encoding="utf-8"))
+    assert bad == []
