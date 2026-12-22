@@ -1097,3 +1097,188 @@ def test_a_value_whose_class_raises_is_found_by_its_type(tmp_path):
 def test_a_set_of_texts_with_a_quote_is_sorted_by_its_written_form(tmp_path):
     land_both(tmp_path / "r", {"it's", "b"})
     assert _written_content(tmp_path / "r") == '{"set":["b","it\'s"]}'
+
+
+# ---- the review's fourth round: numbers too long to write, hostile texts, a property sweep -------------
+
+import random
+
+HUGE = 10**5000  # over the interpreter's digit limit for writing an int as text
+
+
+def test_the_documented_depth_is_200():
+    assert step_module.CONTENT_DEPTH == 200
+
+
+@pytest.mark.parametrize(
+    "value",
+    [HUGE, -HUGE, [1, {"k": HUGE}], {HUGE: 1}, {HUGE}],
+    ids=["huge", "minus huge", "nested", "a key", "in a set"],
+)
+def test_a_number_too_long_to_write_is_the_same_refusal_as_content_and_as_a_parameter(
+    tmp_path, value
+):
+    request = put({"b3": book("Three")}, attachments={"note": value})
+    _refused_on_both(tmp_path / "a", request, "attachment `note` of action `put`")
+    if not isinstance(value, set) and not (isinstance(value, dict) and HUGE in value):
+        request = put({"b3": book("Three")}, odd=value)
+        _refused_on_both(tmp_path / "p", request, "parameter `odd` of action `put`")
+
+
+def test_the_records_port_refuses_a_number_too_long_to_write_given_directly(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", {"n": HUGE}, "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert caught.value.refusal.kind is RefusalKind.DECLARATION_UNMET
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+class _BadStr(str):
+    def strip(self, *args):
+        raise RuntimeError("no strip")
+
+
+def test_takes_text_does_not_raise_on_a_text_whose_strip_raises():
+    assert records_module.takes_text(_BadStr("a")) is False
+
+
+def test_a_text_whose_strip_raises_lands_on_both_ports_and_reads_back_as_text(tmp_path):
+    value = _BadStr("a text")
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={"note": value}))
+        assert isinstance(got, Landing), (kind, got)
+    again = contents_of(fresh(tmp_path / "r"))["note"]
+    assert type(again) is str and again == "a text"
+
+
+def test_a_depth_of_ten_thousand_is_found_as_depth_through_the_step(tmp_path):
+    for kind in DEEP_KINDS:
+        request = put({"b3": book("Three")}, attachments={"note": _deep(kind, 10_000)})
+        assert "nested too deeply" in _found_on_both(tmp_path / kind, request)
+
+
+def test_the_records_port_counts_frozenset_depth(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", _deep("frozenset", _depth() + 1), "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert "nested too deeply" in caught.value.found
+
+
+class _Plain(enum.Enum):
+    A = 1
+
+
+class _Flags(enum.Flag):
+    X = 1
+
+
+@pytest.mark.parametrize("member", [_Plain.A, _Flags.X])
+def test_an_enum_member_not_based_on_int_or_str_is_refused_on_both_ports(tmp_path, member):
+    request = put({"b3": book("Three")}, attachments={"note": member})
+    _refused_on_both(tmp_path, request, "attachment `note` of action `put`")
+
+
+@pytest.mark.parametrize("member", [_Int.ONE, _Str.A])
+def test_an_int_or_str_based_enum_member_reads_back_as_its_base_kind(tmp_path, member):
+    land_both(tmp_path / "r", member)
+    got = contents_of(fresh(tmp_path / "r"))["note"]
+    assert type(got) in (int, str) and type(got) is not type(member) and got == member
+
+
+def _random_value(rng: random.Random, depth: int = 0) -> Any:
+    leaves = [
+        lambda: rng.randint(-(10**20), 10**20),
+        lambda: HUGE * rng.choice([1, -1]),
+        lambda: rng.choice([0.0, -0.0, 1e308, -1e308, 5e-324, math.inf, -math.inf, math.nan]),
+        lambda: rng.random(),
+        lambda: rng.choice([True, False, None]),
+        lambda: "".join(
+            chr(
+                rng.choice(
+                    [
+                        0,
+                        9,
+                        10,
+                        13,
+                        31,
+                        65,
+                        127,
+                        0x85,
+                        0x2028,
+                        0xD800,
+                        0xDFFF,
+                        0xFFFE,
+                        0xFFFF,
+                        0x1F600,
+                        0xE9,
+                    ]
+                )
+            )
+            for _ in range(rng.randint(0, 6))
+        ),
+        lambda: bytes(rng.randrange(256) for _ in range(rng.randint(0, 8))),
+        lambda: _BadStr("bad"),
+        lambda: _Opaque(),
+        lambda: _Hostile(),
+        lambda: _deep(rng.choice(DEEP_KINDS), rng.choice([_depth() - 2, _depth() + 1, 3000])),
+        lambda: _cycle(),
+        lambda: _deeper_cycle(),
+        lambda: _Plain.A,
+        lambda: bytearray(b"z"),
+    ]
+    if depth >= 3 or rng.random() < 0.4:
+        return rng.choice(leaves)()
+    shape = rng.choice(["list", "tuple", "set", "frozenset", "dict", "strdict"])
+    items = [_random_value(rng, depth + 1) for _ in range(rng.randint(0, 4))]
+    try:
+        if shape == "list":
+            return items
+        if shape == "tuple":
+            return tuple(items)
+        if shape == "set":
+            return set(items)
+        if shape == "frozenset":
+            return frozenset(items)
+        if shape == "dict":
+            return {k: v for k, v in zip(items, reversed(items), strict=True)}
+        return {f"k{i}": v for i, v in enumerate(items)}
+    except TypeError:  # an unhashable item
+        return items
+
+
+def _self_equal(value: Any) -> bool:
+    try:
+        return bool(value == value)  # noqa: PLR0124 (NaN is not equal to itself)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+@pytest.mark.parametrize("seed", range(120))
+def test_any_value_never_makes_the_step_raise_and_both_ports_agree(tmp_path, seed):
+    rng = random.Random(seed)
+    value = _random_value(rng)
+    for route in ("attachment", "parameter"):
+        outcomes = {}
+        for kind, port in _ports(tmp_path / route).items():
+            step, _ = make(port=port)
+            if route == "attachment":
+                request = put({"b3": book("Three")}, attachments={"note": value})
+            else:
+                request = put({"b3": book("Three")}, odd=value)
+            got = step.land(request)  # must not raise
+            assert isinstance(got, Landing | Refusal), (kind, got)
+            outcomes[kind] = got
+        memory, stored = outcomes["memory"], outcomes["records"]
+        assert type(memory) is type(stored), (route, memory, stored)
+        if isinstance(memory, Refusal):
+            assert memory == stored
+            assert not (tmp_path / route / "r").exists() or not list(
+                (tmp_path / route / "r").iterdir()
+            )
+        elif route == "attachment" and _self_equal(value):
+            assert contents_of(fresh(tmp_path / route / "r"))["note"] == value
