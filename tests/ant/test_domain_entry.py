@@ -438,3 +438,19 @@ def test_cases_are_found_from_the_snapshot():
     assert "hotel-keys" in entry.CASES
     for name in entry.CASES:
         assert len(entry.case_graph(name)) > 0
+
+
+def test_the_name_and_version_are_pinned_and_held_beside_the_declaration():
+    import dataclasses
+
+    from byoo.assembly.domain import DomainDeclaration
+
+    g = Graph().parse(entry.TTL)
+    (onto,) = set(g.subjects(RDF.type, OWL.Ontology))
+    assert g.value(onto, RDFS.label) is not None
+    assert g.value(onto, OWL.versionInfo) is not None
+    assert entry.NAME == "ANT domain entry (ant-rdf core vocabulary, conformed)"
+    assert entry.VERSION == "0.1.0-draft+d71b34e.1"
+    # the declaration has no field for them (DC-14 is met beside it: docs/ant/needs.md, N-6)
+    names = {f.name for f in dataclasses.fields(DomainDeclaration)}
+    assert not names & {"name", "version"}
