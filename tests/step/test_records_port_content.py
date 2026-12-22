@@ -338,6 +338,13 @@ def test_a_mapping_writes_the_same_bytes_whatever_the_order_of_its_keys(tmp_path
     assert contents_of(fresh(tmp_path / "two"))["note"] == second
 
 
+def test_a_mapping_whose_values_repeat_writes_the_same_bytes_whatever_the_order(tmp_path):
+    """The pairs are sorted by key, so keys with one value do not keep the order they were given in."""
+    land_both(tmp_path / "one", {"b": 1, "a": 1, "c": [1]})
+    land_both(tmp_path / "two", {"c": [1], "a": 1, "b": 1})
+    assert files_of(tmp_path / "one") == files_of(tmp_path / "two")
+
+
 def test_an_ordinary_text_attachment_writes_the_bytes_it_always_did(tmp_path):
     """The golden records were written by the port before typed content: the same landing writes them
     byte for byte."""
