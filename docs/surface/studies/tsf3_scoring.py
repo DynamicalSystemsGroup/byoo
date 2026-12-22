@@ -11,7 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trade-studies"))
 
-import tradelib  # noqa: E402
+import tradelib
 
 STUDY = tradelib.make_study(
     criteria=[
@@ -55,15 +55,24 @@ STUDY = tradelib.make_study(
                 "MCP clients expect the discovery flow (RFC 9728); used directly, a token must be obtained outside the client and configured as a header",
             ),
             (5, "the same bearer token on the command line, the MCP adapter and the library call"),
-            (5, "Keycloak 26.8.4 on 2026-12-21, Apache-2.0, 38,491 stars; hosted providers in wide use"),
-            (4, "standard OIDC: another provider is a new issuer and key set, with subjects remapped in the binding"),
+            (
+                5,
+                "Keycloak 26.8.4 on 2026-12-21, Apache-2.0, 38,491 stars; hosted providers in wide use",
+            ),
+            (
+                4,
+                "standard OIDC: another provider is a new issuer and key set, with subjects remapped in the binding",
+            ),
             (
                 3,
                 "a hosted provider is free at a small team's size (Auth0 Free: 25,000 users, 1,000 machine tokens) but is an account and a dependency; a self-hosted one is a service and a database to run",
             ),
         ],
         "Q": [
-            (5, "as for P: subject from the verified token, role from the operator's binding at the surface"),
+            (
+                5,
+                "as for P: subject from the verified token, role from the operator's binding at the surface",
+            ),
             (
                 5,
                 "the specification requires audience-bound tokens (RFC 8707) and the server to refuse a token not issued for it, and the issuer is checked (RFC 9207)",
@@ -76,7 +85,10 @@ STUDY = tradelib.make_study(
                 4,
                 "a provider started in the disposable environment issues marked test identities with no account, but must speak the MCP profile, which Keycloak marks experimental for 2026-07-28",
             ),
-            (5, "it is the transport's own authorisation: discovery, registration and token use as specified"),
+            (
+                5,
+                "it is the transport's own authorisation: discovery, registration and token use as specified",
+            ),
             (
                 4,
                 "the MCP client runs the flow; the command line needs the same flow or a device grant, and the library call takes the token",
@@ -85,8 +97,14 @@ STUDY = tradelib.make_study(
                 4,
                 "a 2026 specification that changed twice in a year; providers' MCP support partly experimental; the SDK's default verifier has open issues on audience checks",
             ),
-            (4, "any conforming authorisation server; changing it is a metadata and binding change"),
-            (3, "as for P, and the provider must support the MCP profile, which narrows the choice"),
+            (
+                4,
+                "any conforming authorisation server; changing it is a metadata and binding change",
+            ),
+            (
+                3,
+                "as for P, and the provider must support the MCP profile, which narrows the choice",
+            ),
         ],
         "R": [
             (
@@ -108,20 +126,32 @@ STUDY = tradelib.make_study(
             (2, "not the MCP discovery flow; general MCP clients cannot sign in through it"),
             (3, "the command line must obtain the platform's token with the platform's tool"),
             (5, "large providers' services in operation"),
-            (1, "ties the surface's code to one platform, against the ACE's provider-neutral ruling"),
+            (
+                1,
+                "ties the surface's code to one platform, against the ACE's provider-neutral ruling",
+            ),
             (
                 4,
                 "little to run where the service is already on that platform (Cloudflare Access free to 50 users)",
             ),
         ],
         "S": [
-            (5, "the surface verifies the operator's signature and binds the subject to a role at the surface"),
+            (
+                5,
+                "the surface verifies the operator's signature and binds the subject to a role at the surface",
+            ),
             (
                 3,
                 "as strong as the operator's key custody and the handing out of tokens; no sign-in proves the holder, and revocation is ours to build",
             ),
-            (4, "the operator issues one token per person and per agent, the agent's in a machine role"),
-            (5, "a test issuer in the disposable environment mints tokens marked synthetic; no account"),
+            (
+                4,
+                "the operator issues one token per person and per agent, the agent's in a machine role",
+            ),
+            (
+                5,
+                "a test issuer in the disposable environment mints tokens marked synthetic; no account",
+            ),
             (
                 2,
                 "a static bearer header that only some clients let one set; not the specification's discovery flow",
@@ -131,8 +161,14 @@ STUDY = tradelib.make_study(
                 3,
                 "the JWT library is stable (PyJWT 2.15.1, MIT, seven releases in 2026); the issuer, rotation and revocation are ours",
             ),
-            (4, "the verification is standard JWT, so moving to P or Q later is a change of issuer"),
-            (4, "no service to run; the operator mints and rotates tokens by hand, which grows with the collective"),
+            (
+                4,
+                "the verification is standard JWT, so moving to P or Q later is a change of issuer",
+            ),
+            (
+                4,
+                "no service to run; the operator mints and rotates tokens by hand, which grows with the collective",
+            ),
         ],
         "T": [
             (

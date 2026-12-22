@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trade-studies"))
 
-import tradelib  # noqa: E402
+import tradelib
 
 STUDY = tradelib.make_study(
     criteria=[
@@ -51,7 +51,10 @@ STUDY = tradelib.make_study(
                 "the image is portable; the service definition and any managed store are the provider's",
             ),
             (5, "large providers, generally available, with a stated free tier and pricing"),
-            (4, "region chosen per service; access by the provider's IAM plus the surface's binding"),
+            (
+                4,
+                "region chosen per service; access by the provider's IAM plus the surface's binding",
+            ),
         ],
         "B": [
             (
@@ -67,7 +70,10 @@ STUDY = tradelib.make_study(
                 2,
                 "the code needs the platform's handler shape, and the local counterpart is the provider's emulator, not the hosted artefact",
             ),
-            (4, "near zero cost at a small team's load and no server; limits and cold loads to debug"),
+            (
+                4,
+                "near zero cost at a small team's load and no server; limits and cold loads to debug",
+            ),
             (2, "the handler shape and the event model are the provider's"),
             (5, "large providers with stated quotas and pricing"),
             (4, "region chosen per function; access by the provider's IAM plus the binding"),
@@ -89,7 +95,10 @@ STUDY = tradelib.make_study(
             ),
             (5, "commodity Linux: the image, compose file and store move to any host"),
             (4, "long-established commodity providers; no user-base figure was fetched"),
-            (4, "location chosen per server (Hetzner lists DE, FI, US, SG); access control is the operator's"),
+            (
+                4,
+                "location chosen per server (Hetzner lists DE, FI, US, SG); access control is the operator's",
+            ),
         ],
         "D": [
             (
@@ -106,12 +115,18 @@ STUDY = tradelib.make_study(
                 4,
                 "push to deploy with TLS managed; from USD 2.19 to 7 a month per service plus disk, and workspace fees on some",
             ),
-            (4, "the image is portable; a small platform config file and any managed database are not"),
+            (
+                4,
+                "the image is portable; a small platform config file and any managed database are not",
+            ),
             (
                 3,
                 "smaller companies; Heroku moved to sustaining engineering in 2026; no user-base figures fetched",
             ),
-            (3, "regions per provider; access control in the app; the provider's staff and terms apply"),
+            (
+                3,
+                "regions per provider; access control in the app; the provider's staff and terms apply",
+            ),
         ],
         "E": [
             (5, "one long-running process as for C"),
