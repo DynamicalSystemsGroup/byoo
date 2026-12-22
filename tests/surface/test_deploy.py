@@ -1361,7 +1361,8 @@ def test_D7_the_docs_list_exactly_the_refusals_the_code_makes():
         assert _listed_refusals(path.read_text()) == set(REFUSALS), path
 
 
-def test_D7_the_docs_state_the_host_check_s_answers_as_the_app_gives_them():
+def _host_check_answers() -> tuple[int, int, int]:
+    """The hosted app's answers to another Host, another Origin, and the readiness route under any Host."""
     s, instance = started("crates")
     port = sdk.free_port()
     resource = f"http://127.0.0.1:{port}/mcp"
@@ -1372,7 +1373,13 @@ def test_D7_the_docs_state_the_host_check_s_answers_as_the_app_gives_them():
             f"{base}/mcp", headers={"Origin": "https://elsewhere.net"}, timeout=10
         ).status_code
         ready = httpx.get(f"{base}{sdk.READY_PATH}", headers={"Host": "x.net"}, timeout=10)
-    assert (host, origin, ready.status_code) == (421, 403, 200)
+    return host, origin, ready.status_code
+
+
+def test_D7_the_docs_state_the_host_check_s_answers_as_the_app_gives_them():
+    # The app is served by a helper: a test that serves the hosted form reads no file (R-18's check).
+    host, origin, ready = _host_check_answers()
+    assert (host, origin, ready) == (421, 403, 200)
     readme = _flat(README.read_text())
     assert f"another Host gets {host}, another Origin {origin}" in readme
     assert f"`{sdk.READY_PATH}` is answered whatever the Host header" in readme
