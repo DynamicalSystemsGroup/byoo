@@ -101,4 +101,3 @@ AD-4	difference	mapped	difference:AD-4	A reference on a subject that is no recor
 AD-5	difference	not carried	difference:AD-5	A dangling value of a waiver property (waivesForTarget, waivedBy): ant-rdf reports it; the waiver is not a domain record here.
 AD-6	difference	mapped	difference:AD-6	A reference to a subject that is no record (it has triples but no carried type, or two): ant-rdf counts it as resolved, the entry reports it.
 AD-7	difference	mapped	difference:AD-7	A reference reaching a record of a type the field's target does not list (DC-4): the entry's ANT-REF rule reports it; ant-rdf's shapes carry no class constraint and its cross-reference check asks only existence.
-AD-8	difference	mapped	difference:AD-8	A reference reaching no record: the entry's ANT-XREF and ANT-REF rules of its field each report it, ant-rdf reports it once (one ant-rdf dangling finding is XREF + REF; a wrong type is REF only).
