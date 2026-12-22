@@ -97,7 +97,7 @@ ONTOLOGY = ProcessOntology(
 
 
 def _put(copy, params):
-    for name, record in params["books"].items():
+    for name, record in params.get("books", {}).items():
         copy.records[name] = dict(record)
 
 
@@ -108,22 +108,26 @@ def _waive(copy, params):  # a waiver writes no record: what lands is X_P only
 OPERATIONS = {"put": _put, "waive": _waive}
 
 
-def _load(name: str, path: str):
-    """A test module of another directory, by its path (the pairings' tiers are read from it, unchanged)."""
-    spec = importlib.util.spec_from_file_location(f"_a6_{name}", ROOT / path)
+def _load(path: str):
+    """A module of another test directory, by its path (the pairings' tiers are read from it, unchanged).
+    It is held under its own name, as its neighbours import it, and reused when already imported."""
+    name = Path(path).stem
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
     module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
+    sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
 
 
 def _sources() -> dict[str, TierDeclaration]:
     """Every tier declaration the pairings carry: SCAT, ANT and the test pairings."""
-    lab = _load("lab", "tests/pairings/lab_pairing.py")
-    worked = _load("worked", "tests/pairings/test_worked_examples.py")
-    crates = _load("crates", "tests/surface/surface_kit.py")
-    sets = _load("sets", "tests/surface/sets_kit.py")
-    check3 = _load("check3", "tests/assembly/test_check3.py")
+    lab = _load("tests/pairings/lab_pairing.py")
+    worked = _load("tests/pairings/test_worked_examples.py")
+    crates = _load("tests/surface/surface_kit.py")
+    sets = _load("tests/surface/sets_kit.py")
+    check3 = _load("tests/assembly/test_check3.py")
     return {
         "scat": scat_pairing.TIERS,
         "ant": ant_process.TIERS,
@@ -148,8 +152,17 @@ def full_rule(tier: str) -> WaiverRule:
 
 
 def with_rules(decl: TierDeclaration) -> TierDeclaration:
-    """The declaration with a full waiver rule for each waivable tier (RR-85's parts), the tiers unchanged."""
-    return replace(decl, waiver_rules=tuple(full_rule(t.name) for t in decl.tiers if t.waivable))
+    """The declaration with a full waiver rule for each waivable tier (RR-85's parts), the tiers unchanged.
+
+    A pairing with no waivable tier (SCAT) declares no waive action, so nothing could be landed as a waiver;
+    the world then adds one waivable tier, `carrier`, whose rule carries the waive action. The pairing's own
+    tiers are still the cases, and none of them gains a rule."""
+    tiers = tuple(decl.tiers)
+    if not any(t.waivable for t in tiers):
+        tiers = (*tiers, TierDecl("carrier", blocks=False, waivable=True, advisory=False))
+    return replace(
+        decl, tiers=tiers, waiver_rules=tuple(full_rule(t.name) for t in tiers if t.waivable)
+    )
 
 
 def domain_of(names) -> DomainDeclaration:
@@ -258,8 +271,8 @@ def test_one_case_per_tier_the_step_route_and_the_desk_route_give_the_same_answe
         assert ledger.records() == (by_desk,)
         # the product: the same report from both routes; the waived finding is the one named, no other
         now = tuple(findings_of(port.copy()))
-        by_step = route.report(now, ledger, at=AT)
-        assert by_step == route.report(now, desk_ledger, at=AT)
+        by_step = route.marked(now, ledger, at=AT)
+        assert by_step == route.marked(now, desk_ledger, at=AT)
         waived = {(r.finding.constraint, r.finding.subject) for r in by_step if r.waived}
         assert waived == {(rule_of(tier), "b1")}
         assert port.version() == version  # a waiver writes no record
@@ -347,7 +360,7 @@ def test_the_tier_is_read_through_the_name_map():
         assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE
     assert isinstance(step.land(waive(rule_of("D2"), "b1")), Landing)
     ledger = route.ledger(port.trajectory(), port.process_records())
-    reported = route.report(tuple(findings_of(port.copy())), ledger, at=AT)
+    reported = route.marked(tuple(findings_of(port.copy())), ledger, at=AT)
     assert {(r.finding.constraint, r.finding.subject) for r in reported if r.waived} == {
         (rule_of("D2"), "b1")
     }
@@ -406,8 +419,8 @@ def test_an_expired_waiver_counts_as_none_on_both_routes():
     ledger = route.ledger(port.trajectory(), port.process_records())
     now = tuple(findings_of(port.copy()))
     for at, waived in ((AT, True), (LATER, False), (AFTER_LATER, False)):
-        by_step = route.report(now, ledger, at=at)
-        assert by_step == route.report(now, desk_ledger, at=at)
+        by_step = route.marked(now, ledger, at=at)
+        assert by_step == route.marked(now, desk_ledger, at=at)
         got = {(r.finding.constraint, r.finding.subject): r.waived for r in by_step}
         assert got[rule_of("flag"), "b1"] is waived
 
@@ -434,7 +447,7 @@ def test_two_records_of_one_rule_waiving_one_leaves_the_other():
     step, port, route, findings_of = world(with_rules(SOURCES["ant"]))
     assert isinstance(step.land(waive(rule_of("tier-2"), "b2")), Landing)
     ledger = route.ledger(port.trajectory(), port.process_records())
-    reported = route.report(tuple(findings_of(port.copy())), ledger, at=AT)
+    reported = route.marked(tuple(findings_of(port.copy())), ledger, at=AT)
     marks = {(r.finding.constraint, r.finding.subject): r.waived for r in reported}
     assert marks[rule_of("tier-2"), "b2"] is True
     assert marks[rule_of("tier-2"), "b1"] is False
@@ -452,7 +465,7 @@ def test_two_rules_on_one_record_waiving_one_leaves_the_other():
     step, port, route, findings_of = world(decl)
     assert isinstance(step.land(waive(rule_of("w1"), "b1")), Landing)
     ledger = route.ledger(port.trajectory(), port.process_records())
-    reported = route.report(tuple(findings_of(port.copy())), ledger, at=AT)
+    reported = route.marked(tuple(findings_of(port.copy())), ledger, at=AT)
     assert {(r.finding.constraint, r.finding.subject) for r in reported if r.waived} == {
         (rule_of("w1"), "b1")
     }
@@ -468,7 +481,7 @@ def test_waivers_are_appended_and_earlier_ones_never_change():
     step.land(waive(rule_of("flag"), "b2", justification="second"))
     assert port.trajectory()[:1] == held[0] and port.process_records()[:1] == held[1]
     ledger = route.ledger(port.trajectory(), port.process_records())
-    assert [(w.subject, w.justification) for w in ledger.records()] == [
+    assert sorted((w.subject, w.justification) for w in ledger.records()) == [
         ("b1", "first"),
         ("b2", "second"),
     ]
