@@ -761,6 +761,18 @@ def test_a_rule_declared_global_is_judged_whole_and_still_equals():
     assert not check_change(wide, before, after, f_before, f_after)["differs"]
 
 
+def test_n15_the_base_region_route_alone_lacks_the_cross_reference_findings_on_the_region():
+    """Need N-15 (`docs/ant/needs.md`): `judge_region` runs only shaped rules, so without the run over the region
+    the neighbour seed's cross-reference finding is missing; with it, the region equals the whole."""
+    i = next(i for i, s in enumerate(SEEDS) if s[1] == "spoken-for-removed")
+    before, after = seed_states(i)
+    f_before, f_after = whole(before), whole(after)
+    region = checked_region(REGISTRY, before, after)
+    alone = judge_region(REGISTRY, SHAPES, after, region, f_before, tiers=TIERS)
+    assert difference(alone, f_after) == {"ANT-XREF-ACTANT": 1}
+    assert not difference([*alone, *run_over_region(REGISTRY, after, region)], f_after)
+
+
 # ---- R-12.3: the record of the counts and times
 
 
