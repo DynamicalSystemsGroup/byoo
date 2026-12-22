@@ -233,7 +233,7 @@ def _under(limits: Limits | None) -> contextvars.Token[Limits] | None:
     return None if limits is None else _LIMITS.set(limits)
 
 
-def _done(token: contextvars.Token[Limits] | None) -> None:
+def _restore(token: contextvars.Token[Limits] | None) -> None:
     if token is not None:
         _LIMITS.reset(token)
 
@@ -847,7 +847,7 @@ class MarkdownFrontMatter:
         try:
             return self._write(records, before)
         finally:
-            _done(token)
+            _restore(token)
 
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
@@ -857,7 +857,7 @@ class MarkdownFrontMatter:
         try:
             return self._read(files)
         finally:
-            _done(token)
+            _restore(token)
 
     def _write(
         self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
@@ -1230,7 +1230,7 @@ class RdfTurtle:
         try:
             return self._write(records, before)
         finally:
-            _done(token)
+            _restore(token)
 
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
@@ -1240,7 +1240,7 @@ class RdfTurtle:
         try:
             return self._read(files)
         finally:
-            _done(token)
+            _restore(token)
 
     def _write(
         self, records: Mapping[str, Mapping[str, Any]], before: Mapping[str, bytes] | None = None
