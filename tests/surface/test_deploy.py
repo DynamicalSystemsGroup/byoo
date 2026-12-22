@@ -672,6 +672,7 @@ def test_D7_the_docs_say_the_hosted_example_refuses_to_start_until_its_placehold
     assert check is not None, "a step checks the configuration before the first deploy"
     line = numbered[check]
     assert "names the variable and the host" in line and ".invalid" in line, line
+    assert "before the first deploy" in line and "after the first deploy" not in line, line
     assert config.RESOURCE_VARIABLE in line and config.ISSUER_VARIABLE in line, line
     first = next(i for i, line in enumerate(numbered) if "**His act.** First deploy" in line)
     assert check < first, (check, first)
