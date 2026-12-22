@@ -15,11 +15,23 @@ tests derive every expectation from `describe` itself, never from a copied list:
 - (e) a hostile description, parameter name or attribute (markdown, HTML, pipes, backticks, newlines, Unicode
   control characters) renders escaped, keeps every table row to its cells, and reads back as the same text;
 - (f) an operation added to the catalogue appears in the next generation;
-- (g) every relative link resolves, and the index links each installed pairing's page.
+- (g) every relative link resolves, and the index links each installed pairing's page;
+- (h) a parameter is marked required exactly where the adapters mark it (the MCP input schema's `required`, the
+  command line's "(required)"): the parameters the layer itself needs; a declared attachment is marked with
+  its declared requirement as the base's to check, never as required by the layer;
+- (i) `--check` fails on a stray or a missing page; `--installed` renders the pairings it names, and a
+  reference that does not import, names nothing, or names no bundle is one clean error line (status 2);
+- (j) attribute values are inert in lists (no leading list, heading, quote or rule marker takes effect), the
+  items of a citation stay distinct, and leading and trailing spaces are kept.
+
+The attribute source: by default the generator takes ANT's attributes from `ant_entry.attributes` and states
+none for SCAT (`generate.DEFAULTS`, the one place). When the entries' declarations carry their attributes,
+that place changes and these tests follow `describe`, which they already read.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import os
 import re
@@ -29,9 +41,11 @@ import unicodedata
 from pathlib import Path
 
 import pytest
+from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import catalogue, session
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import encode
+from byoo_surface.mcp import tools as mcp_tools
 
 ROOT = Path(__file__).resolve().parents[2]
 REF = ROOT / "docs" / "reference"
@@ -68,6 +82,11 @@ def unescape(cell: str) -> str:
     """Markdown text as written by the reference, back to the text it shows, then to the original: a
     backslash before ASCII punctuation is dropped (CommonMark's escape); then `\\\\` is one backslash and
     `\\u{hex}` the character it names."""
+    return decode(shown_text(cell))
+
+
+def shown_text(cell: str) -> str:
+    """The text markdown shows: a backslash before ASCII punctuation dropped (CommonMark's escape)."""
     shown, i = [], 0
     while i < len(cell):
         c = cell[i]
@@ -77,7 +96,11 @@ def unescape(cell: str) -> str:
             continue
         shown.append(c)
         i += 1
-    text = "".join(shown)
+    return "".join(shown)
+
+
+def decode(text: str) -> str:
+    """Shown text back to the original: `\\\\` is one backslash and `\\u{hex}` the character it names."""
     out, i = [], 0
     while i < len(text):
         if text.startswith("\\\\", i):
@@ -197,6 +220,18 @@ def expected(value: dict) -> dict[str, dict[str, bool]]:
     }
 
 
+ATTACHMENT_REQUIRED = "declared required; checked by the base when the act lands, not before"
+ATTACHMENT_OPTIONAL = "declared optional"
+
+
+def marking(required: bool, kind: str) -> str:
+    """The Required cell for a parameter `describe` returns: an attachment's requirement is the pairing's
+    declaration, which the base checks; any other parameter is required by the layer or optional."""
+    if kind == catalogue.ATTACHMENT:
+        return ATTACHMENT_REQUIRED if required else ATTACHMENT_OPTIONAL
+    return "required" if required else "optional"
+
+
 def rendered(files: dict[str, str], name: str) -> dict[str, dict]:
     page = files[pages(files)[name]]
     both = {**operations_of(files["generic.md"])}
@@ -226,8 +261,14 @@ def test_R6_every_operation_and_parameter_describe_returns_is_rendered_and_nothi
         for op, params in want.items():
             have = got[op]["parameters"]
             assert set(have) == set(params), (name, op, set(params) ^ set(have))
+            kinds = {
+                p["name"]: p["kind"]
+                for o in value["operations"]
+                if o["name"] == op
+                for p in o["parameters"]
+            }
             for p, required in params.items():
-                assert have[p]["required"] == ("required" if required else "optional"), (op, p)
+                assert have[p]["required"] == marking(required, kinds[p]), (op, p)
 
 
 def test_R6_the_pairings_own_operations_are_on_its_page_and_the_generic_ones_once(gen, surface):
@@ -458,3 +499,197 @@ def test_R6_every_relative_link_in_the_committed_reference_resolves():
     files = {p.relative_to(REF).as_posix(): p.read_text() for p in REF.rglob("*.md") if p.is_file()}
     assert INDEX in files
     _assert_links_resolve(REF, files)
+
+
+# ---- (h) required as the adapters mark it
+
+
+def _cli_required(parser) -> dict[tuple[str, ...], set[str]]:
+    """Per command, the options whose help the command line marks "(required)"."""
+    out = {}
+
+    def walk(p, path):
+        subs = [a for a in p._actions if isinstance(a, argparse._SubParsersAction)]
+        if not subs:
+            out[path] = {
+                a.option_strings[0][2:]
+                for a in p._actions
+                if a.option_strings and (a.help or "").endswith("(required)")
+            }
+            return
+        for name, child in subs[0].choices.items():
+            walk(child, (*path, name))
+
+    walk(parser, ())
+    return out
+
+
+def test_R6_required_is_marked_exactly_where_the_adapters_mark_it(gen, surface):
+    files = gen.render(surface)
+    for entry in surface.registry.entries():
+        specs = ops.describe(surface, entry.name).operations
+        mcp = {t["name"]: set(t["inputSchema"].get("required", ())) for t in mcp_tools.tools(specs)}
+        cli = _cli_required(cli_main.build_parser(cli_main.offer(surface, None, None, entry.name)))
+        got = rendered(files, entry.name)
+        for spec in specs:
+            words = cli_main._words(spec.name)
+            marked = {
+                n
+                for n, row in got[spec.name]["parameters"].items()
+                if row["required"] == "required"
+            }
+            assert marked == mcp[spec.name] == cli[words], (entry.name, spec.name)
+            for p in spec.parameters:
+                row = got[spec.name]["parameters"][p.name]["required"]
+                if p.kind == catalogue.ATTACHMENT:
+                    assert row == (ATTACHMENT_REQUIRED if p.required else ATTACHMENT_OPTIONAL)
+
+
+def test_R6_the_real_entries_declare_required_attachments_which_are_not_marked_required(
+    gen, surface
+):
+    files = gen.render(surface)
+    found = [
+        (name, op, p)
+        for name in ("ant", "scat")
+        for op, rows in rendered(files, name).items()
+        for p, row in rows["parameters"].items()
+        if row["required"] == ATTACHMENT_REQUIRED
+    ]
+    assert found  # e.g. ANT's `ingest` confirmation
+
+
+def test_R6_the_index_says_what_required_means(gen, surface):
+    index = gen.render(surface)[INDEX]
+    assert "nothing is refused before the base" not in index
+    assert "surface:bad-arguments" in index
+    assert ATTACHMENT_REQUIRED in index
+
+
+# ---- (i) --check and --installed
+
+
+def test_R6_the_check_mode_fails_on_a_stray_page(gen, surface, tmp_path, capsys):
+    gen.write(gen.render(surface), tmp_path)
+    (tmp_path / "stray.md").write_text("# stray\n")
+    assert gen.main(["--check", "--out", str(tmp_path)]) == 1
+    assert "stray.md" in capsys.readouterr().out
+
+
+def test_R6_the_check_mode_fails_on_a_missing_page(gen, surface, tmp_path, capsys):
+    files = gen.render(surface)
+    gen.write(files, tmp_path)
+    (tmp_path / pages(files)["scat"]).unlink()
+    assert gen.main(["--check", "--out", str(tmp_path)]) == 1
+    assert pages(files)["scat"] in capsys.readouterr().out
+
+
+MODULE = """
+from ant_entry.pairing import PAIRING
+
+
+class Bundle:
+    name = "tmpant"
+    pairing = PAIRING
+    operations = {}
+    versions = {}
+    readers = {}
+    attributes = {"only key": {"answer": "from the temporary module"}}
+
+    @staticmethod
+    def judge(copy):
+        return ()
+
+
+X = Bundle()
+NOT_A_BUNDLE = 42
+"""
+
+
+@pytest.fixture
+def tmpmod(tmp_path, monkeypatch):
+    home = tmp_path / "mods"
+    home.mkdir()
+    (home / "wb1_tmpmod.py").write_text(MODULE)
+    monkeypatch.syspath_prepend(str(home))
+    yield "wb1_tmpmod"
+    sys.modules.pop("wb1_tmpmod", None)
+
+
+def test_R6_installed_renders_the_pairings_it_names(gen, tmpmod, tmp_path):
+    out = tmp_path / "out"
+    assert gen.main(["--installed", f"{tmpmod}:X", "--out", str(out)]) == 0
+    files = {p.name: p.read_text() for p in out.glob("*.md")}
+    assert set(pages(files)) == {"tmpant"}
+    page = files[pages(files)["tmpant"]]
+    assert attribute_keys(page) == ["only key"]
+    want = encode(ops.describe(gen.surface_of([sys.modules[tmpmod].X]), "tmpant"))["value"]
+    assert set(rendered(files, "tmpant")) == {op["name"] for op in want["operations"]}
+
+
+@pytest.mark.parametrize(
+    "reference",
+    ["wb1_no_such_module_anywhere:X", "{mod}:MISSING", "{mod}:NOT_A_BUNDLE", "{mod}"],
+)
+def test_R6_a_bad_installed_reference_is_one_clean_error(gen, tmpmod, tmp_path, capsys, reference):
+    ref = reference.format(mod=tmpmod)
+    assert gen.main(["--installed", ref, "--out", str(tmp_path / "out")]) == 2
+    err = capsys.readouterr().err
+    assert len(err.strip().splitlines()) == 1, err
+    assert "Traceback" not in err and ref.split(":")[0] in err
+    assert not (tmp_path / "out").exists()
+
+
+def test_R6_describes_order_of_operations_is_kept(gen, surface):
+    files = gen.render(surface)
+    for name, value in described(surface).items():
+        own = [op["name"] for op in value["operations"] if op["source"][0] != "generic"]
+        common = [op["name"] for op in value["operations"] if op["source"][0] == "generic"]
+        assert list(operations_of(files[pages(files)[name]])) == own
+        assert list(operations_of(files["generic.md"])) == common
+
+
+# ---- (j) attribute values in lists
+
+
+MARKERS = ["- x", "1. y", "2) w", "+ z", "* s", "---", "# h", "> q", "= e", " sp ", "\tlead"]
+
+
+def _attribute_lines(page: str, key: str) -> list[str]:
+    lines, inside = [], False
+    for line in page.split("\n"):
+        if line.startswith("### "):
+            inside = unescape(line[4:]) == key
+        elif line.startswith("## "):
+            inside = False
+        elif inside and line.strip():
+            lines.append(line)
+    return lines
+
+
+def test_R6_attribute_values_are_inert_distinct_and_keep_their_spaces(gen):
+    from ant_entry.pairing import PAIRING
+
+    stated = {
+        "k": {
+            "answer": "- x",
+            "cites": [["a, b", "c"], ["a", "b", "c"], ['say "hi", then', " pad "]],
+            "list": MARKERS,
+        }
+    }
+    files = gen.render(gen.surface_of([gen.describe_only("ant", PAIRING, stated)]))
+    lines = _attribute_lines(files[pages(files)["ant"]], "k")
+    answer = next(line for line in lines if line.startswith("- answer: "))
+    assert unescape(answer[len("- answer: ") :]) == "- x"
+    items = [line[len("  - ") :] for line in lines if line.startswith("  - ")]
+    cites = [decode_quoted(item) for item in items if item.startswith('"')]
+    assert cites == [["a, b", "c"], ["a", "b", "c"], ['say "hi", then', " pad "]]
+    plain = [item for item in items if not item.startswith('"')]
+    assert [unescape(item) for item in plain] == MARKERS
+    for item in plain:
+        assert not re.match(r"[-+*>#=]|\d+[.)]|\s", item), item
+
+
+def decode_quoted(item: str) -> list[str]:
+    """A citation rendered as quoted items, back to its items."""
+    return [decode(m) for m in re.findall(r'"([^"]*)"', shown_text(item))]
