@@ -1,0 +1,156 @@
+"""The bundle-to-installed adapter: an entry's exported bundle turned into the surface's installed pairing.
+
+An entry depends on the base only. It exports a **bundle** of the base's own types, and the registry's
+descriptor names that bundle; the surface turns it into `registry.Installed` here, so no entry imports the
+surface and the registry imports no surface type. `Bundle` is the bundle's shape, read structurally (any
+object with these attributes is one; the entry imports nothing from here):
+
+| part | type | required |
+|---|---|---|
+| `name` | non-empty text | yes |
+| `pairing` | `byoo.assembly.Pairing` | yes |
+| `operations` | mapping of action name to the base's `Operation` (a function) | yes |
+| `judge` | the base's `Judge` (a function) | yes |
+| `versions` | mapping of text to text: the entries' names and versions | yes |
+| `guards` | `byoo.process.GuardRegistry` or None | no |
+| `enforce_deciders` | bool | no (False) |
+| `readers` | mapping of declared reader name to a function of a `TrialCopy` | no |
+| `seeds` | mapping of seed name to a function giving a `TrialCopy` | no |
+| `attributes` | the when-and-why attributes, as the entry states them | no |
+| `waivers` | an object with `ledger` and `finding` (`registry.Waivers`'s shape) or None | no |
+| `marks` | an object with `flag`, `working`, `deliverable`, `grounds` (`registry.Marks`) or None | no |
+| `form` | an object with `read` and `write` (`store.Form`) or None | no |
+| `migrations` | a function from a `TrialCopy` to the revised state (`migrate.Carried`), or None | no |
+
+`installed_of(bundle)` checks every part and returns the installed pairing (`migrate.Revised` when the
+bundle carries a migration part), or the surface's error `surface:not-installed` naming the part that is
+missing or of the wrong type. It never raises for a malformed bundle.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from typing import Any, Protocol
+
+from byoo.assembly import Pairing
+from byoo.process import GuardRegistry
+from byoo.step import Judge, Operation
+from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError
+from byoo_surface.layer.registry import Installed
+
+
+class Bundle(Protocol):
+    """What an entry exports for an operator to install (see the module note)."""
+
+    name: str
+    pairing: Pairing
+    operations: Mapping[str, Operation]
+    judge: Judge
+    versions: Mapping[str, str]
+
+
+REQUIRED = ("name", "pairing", "operations", "judge", "versions")
+"""The parts a bundle must have."""
+
+DEFAULTS: dict[str, Any] = {
+    "guards": None,
+    "enforce_deciders": False,
+    "readers": {},
+    "seeds": {},
+    "attributes": None,
+    "waivers": None,
+    "marks": None,
+    "form": None,
+    "migrations": None,
+}
+"""The optional parts, and what a bundle without one has."""
+
+
+def _functions(value: Any) -> bool:
+    return isinstance(value, Mapping) and all(
+        isinstance(k, str) and callable(v) for k, v in value.items()
+    )
+
+
+def _with(*names: str) -> Callable[[Any], bool]:
+    return lambda value: value is None or all(callable(getattr(value, n, None)) for n in names)
+
+
+CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
+    "name": (lambda v: isinstance(v, str) and bool(v), "a non-empty text"),
+    "pairing": (lambda v: isinstance(v, Pairing), "the base's `Pairing`"),
+    "operations": (_functions, "a mapping of action names to functions"),
+    "judge": (callable, "the base's judge, a function"),
+    "versions": (
+        lambda v: (
+            isinstance(v, Mapping)
+            and all(isinstance(k, str) and isinstance(x, str) for k, x in v.items())
+        ),
+        "a mapping of texts to texts",
+    ),
+    "guards": (lambda v: v is None or isinstance(v, GuardRegistry), "a `GuardRegistry`, or none"),
+    "enforce_deciders": (lambda v: isinstance(v, bool), "true or false"),
+    "readers": (_functions, "a mapping of reader names to functions"),
+    "seeds": (_functions, "a mapping of seed names to functions"),
+    "attributes": (lambda v: True, "anything"),
+    "waivers": (_with("ledger", "finding"), "an object with `ledger` and `finding`, or none"),
+    "marks": (
+        _with("flag", "working", "deliverable", "grounds"),
+        "an object with `flag`, `working`, `deliverable` and `grounds`, or none",
+    ),
+    "form": (_with("read", "write"), "an object with `read` and `write`, or none"),
+    "migrations": (lambda v: v is None or callable(v), "a function of a state, or none"),
+}
+"""Each part's check, and what it requires."""
+
+PARTS = (*REQUIRED, *DEFAULTS)
+"""Every part of a bundle, in the installed pairing's order."""
+
+_MISSING = object()
+
+
+def installed_of(bundle: Any) -> Installed | SurfaceError:
+    """The installed pairing `bundle` gives, or `surface:not-installed` naming the part that keeps it."""
+    label = getattr(bundle, "name", None)
+    where = f"the bundle `{label}`" if isinstance(label, str) and label else "a bundle"
+    parts: dict[str, Any] = {}
+    for part in PARTS:
+        value = getattr(bundle, part, _MISSING)
+        if value is _MISSING:
+            if part in REQUIRED:
+                return SurfaceError(
+                    NOT_INSTALLED,
+                    f"no `{part}` part",
+                    where,
+                    f"a bundle with every required part: {', '.join(REQUIRED)}",
+                )
+            value = DEFAULTS[part]
+        check, required = CHECKS[part]
+        if not check(value):
+            return SurfaceError(
+                NOT_INSTALLED,
+                f"the `{part}` part is {type(value).__name__} {value!r}"[:300],
+                where,
+                f"`{part}`: {required}",
+            )
+        parts[part] = value
+    migrations = parts.pop("migrations")
+    if migrations is None:
+        return Installed(**parts)
+    from byoo_surface.layer.migrate import Revised  # the revision form, which imports the session
+
+    return Revised(**parts, migrations=migrations)
+
+
+def as_installed(given: Any) -> Installed:
+    """`given` when it is an installed pairing, else the installed pairing its bundle gives; a malformed
+    bundle stops with the surface's error."""
+    if isinstance(given, Installed):
+        return given
+    got = installed_of(given)
+    if isinstance(got, SurfaceError):
+        raise Stop(got)
+    return got
+
+
+__all__ = ["CHECKS", "DEFAULTS", "PARTS", "REQUIRED", "Bundle", "as_installed", "installed_of"]

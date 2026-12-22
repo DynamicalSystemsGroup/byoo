@@ -118,12 +118,14 @@ version = "0.0.0"
 source = { editable = "packages/byoo-surface" }
 dependencies = [
     { name = "byoo" },
+    { name = "mcp" },
     { name = "rdflib" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "byoo", editable = "." },
+    { name = "mcp", specifier = ">=1.2,<2" },
     { name = "rdflib", specifier = ">=7.6,<8" },
 ]
 

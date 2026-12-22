@@ -117,7 +117,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
 | WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
 | WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
-| WP6 | ACE (PM: PM4) | dev | active | U0 to U6 | WP6 scope approved 21 Dec 15:12 (WP6-decisions.md); koi data waits on the chief engineer |
+| WP6 | ACE (PM: PM4) | dev | accepted | | accepted by the ACE at ebf254db (3985d095); his --full with the clone set: rc 0, root 2888 passed, 0 skipped, SCAT at the baseline |
 | WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
 | WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
@@ -135,9 +135,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6f-U2 | trade analyst | WP6f-U2 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP6f-U3 | systems architect | WP6f-U3 | merged | | merged 77691eea (fast check rc 0); design note and needs SN-1..SN-14; OP-1..OP-13 and defaults U3-1..U3-29 ruled by the ACE |
 | WP6f-U4 | developer | WP6f-U4 | merged | | merged aee03009 on --full gate OK (base d123fa71), review PASS + fix round re-check PASS, ACE approved the uv.lock member |
-| WP6f-U5 | developer | WP6f-U5 | review | all three WP6f units PASS, then one combined --full | head 1878de0b; git store, concurrency, outside changes; reviewer running |
-| WP6f-U6 | developer | WP6f-U6 | review PASS | combined --full with U5 and U7 | head f273ec0a; re-check PASS |
-| WP6f-U7 | developer | WP6f-U7 | fix round | combined --full with U5 and U6 | head ed226464; review PASS; one killing test for a survivor in progress |
+| WP6f-U5 | developer | WP6f-U5 | merged | | gate #1 with U6 and U7 (--full rc 0; U5 final 946d22c1 stands on the ACE pre-ruling plus fast check and BYOO_FULL=1 tests/surface); git store, concurrency, outside changes |
+| WP6f-U6 | developer | WP6f-U6 | merged | | gate #1; snapshot, return, migrate |
+| WP6f-U7 | developer | WP6f-U7 | merged | | gate #1; sets, flags, promote, staleness |
 | WP6-U5b | developer | WP6-U5b | merged | | merged 2c3cd559 on reviewer PASS (9/10 mutants; the dropped-escape survivor has a killing test, mutant run left to WP6-U6) and a fast check |
 | WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
@@ -145,4 +145,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
 | WP6-U6b | developer | WP6-U6b | merged | | merged b235e3b7: the ant-rdf clone path read from BYOO_ANT_RDF_CLONE (tests skip when unset); fast check rc 0 |
-| WP6f-U4b | developer | | todo | U5, U6, U7 landed | integration: wire SPECS/CALLS, state_at and replace_whole (SN-17), marks part (SN-18), form part, tests for the offered set |
+| WP6f-U8 | developer | WP6f-U8 | fix round | uv.lock/pyproject diff approved by the ACE; combined gate with U9, U10 | MCP adapter; review PASS with findings; eight killing tests red-first in progress (ACE: three security ones no exception; code-before-tests breach goes in the merge note) |
+| WP6f-U9 | developer | WP6f-U9 | review (re-check) | combined gate with U8, U10 | head 07d3ca2a after the fix round; fresh re-check reviewer running |
+| WP6f-U10 | developer | WP6f-U10 | fix round | rdflib switch (pyproject/uv.lock diff to the ACE; second to merge); reviewer findings F1 (two exporters on one root), F2 (write forwarding), survivors | export W1 + X0 (R-16) |
+| WP6f-U4b | developer | | todo | U5, U6, U7 landed (done) | integration: wire SPECS/CALLS, state_at and replace_whole (SN-17), marks part (SN-18), form part, SN-20 hook, SN-19 into docs/surface/needs.md, one snapshot-name refusal, catalogue.problems refusing attachment names that collide with the layer or CLI arguments (mode, trial, params, help, json, arguments-json), tests for the offered set |
+| WP6b-1 | ACE (PM: pm agent) | | active | scope approved (ACE, 22 Dec 02:29); A0-A3 running, then A4..A10 | base, contracts and studies; A0 readings done (WP6b-A0 32d5a038, awaiting merge), A1 TS-B1, A2 TS-B2, A3 N-11 fix running |
+| WP6b-2 | ACE (PM: pm agent) | | todo | WP6b-1 accepted | entries, registries, matrix (B0-B5) |

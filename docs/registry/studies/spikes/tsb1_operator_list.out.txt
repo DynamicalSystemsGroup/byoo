@@ -1,0 +1,11 @@
+Q1 Registry.load raised from inside the entry's module: entry code ran
+ok   Q1 finding an entry by reference runs the entry's module
+Q2 Registry([ant, ant revised]): two installed pairings named 'ant'
+ok   Q2 two versions under one name are refused
+Q2 under two names: ['ant', 'ant@revised'] ; lookup takes a name only
+ok   Q2 side by side only by encoding the version into the name
+Q3 ANT domain owl:Ontology label and versionInfo: [('ANT domain entry (ant-rdf core vocabulary, conformed)', '0.1.0-draft+d71b34e.1')]
+Q3 SCAT domain owl:Ontology label and versionInfo: [('SCAT ontology', '0.3.0')]
+ok   Q3 SCAT's entry code not imported
+Q3 ANT's process name and version: in code only (surface_kit writes 'ant light process' )
+RESULT: pass

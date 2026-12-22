@@ -1,0 +1,17 @@
+Q1 rdflib DCAT.version: returns http://www.w3.org/ns/dcat#version; warns: Code: version is not defined in namespace DCAT
+Q1 rdflib DCAT.hasVersion: returns http://www.w3.org/ns/dcat#hasVersion; warns: Code: hasVersion is not defined in namespace DCAT
+Q1 rdflib DCAT.previousVersion: returns http://www.w3.org/ns/dcat#previousVersion; warns: Code: previousVersion is not defined in namespace DCAT
+ok   Q1 DCAT 3 terms usable as plain IRIs
+Q2 light 1.0 -> [('urn:spike:entry/light-1.0', 'tsb1_sentinel_entry:LIGHT_1_0')] ; light 1.1 -> [('urn:spike:entry/light-1.1', 'tsb1_sentinel_entry:LIGHT_1_1')]
+ok   Q2 both versions of one entry found side by side
+Q2 light 1.1 dcat:previousVersion -> urn:spike:entry/light-1.0
+ok   Q2 the revision names its predecessor
+ok   Q2 an unknown version finds nothing
+Q3 light 1.1 'who acts': as 1.0, and a reviewer ; cites ['role:ethnographer', 'role:reviewer', 'role:scribe']
+ok   Q3 attributes and citations read as data
+ok   Q3 no entry code imported
+ok   Q4 a fourth entry found after merging one more file
+Q5 6 entries parsed and searched in 0.4 ms (3 with version 1)
+Q5 600 entries parsed and searched in 23.9 ms (300 with version 1)
+ok   Q5 still no entry code imported
+RESULT: pass
