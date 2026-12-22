@@ -187,7 +187,7 @@ def check_pair(
                     f"{_q(target)} is both a target and a source, so reading it through the map twice "
                     "differs from reading it once",
                     f"name map, {part} part, {source}",
-                    "an idempotent name map: no target of an entry the source of an entry that sends it elsewhere",
+                    "an idempotent name map: no target of an entry is the source of an entry that sends it elsewhere",
                 )
     reached: dict[str, list[str]] = {}
     for t in tiers.tiers:
