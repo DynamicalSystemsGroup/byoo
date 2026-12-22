@@ -227,15 +227,21 @@ def describe(surface: Surface, entry: str) -> Described:
 def start(
     session: Session, entry: str, justification: str, seed: str | None = None
 ) -> Admitted | Refused:
-    """Start the session's instance from the installed pairing `entry`, admitting its first state (MX-8)."""
+    """Start the session's instance from the installed pairing `entry`, admitting its first state (MX-8).
+
+    "Never written" is part of the conditional write: the version of the unstarted instance is read before
+    its settings are checked, and the admission lands only at that version, so of two starts that race, the
+    second meets a moved version, finds the instance started, and writes nothing."""
     found = session.surface.registry.accepted(entry)
+    unstarted = session.view().version()
+    exists = stop(
+        INSTANCE_EXISTS,
+        f"instance `{session.instance}` is already started",
+        f"`{entry}` on instance `{session.instance}`",
+        "a start of an instance that holds no state yet",
+    )
     if session.surface.store.settings(session.instance) is not None:
-        raise stop(
-            INSTANCE_EXISTS,
-            f"instance `{session.instance}` is already started",
-            f"`{entry}` on instance `{session.instance}`",
-            "a start of an instance that holds no state yet",
-        )
+        raise exists
     inst = found.installed
     if seed is None:
         candidate = TrialCopy(stage="", records={})
@@ -251,7 +257,21 @@ def start(
     versions = dict(inst.versions)
     settings = {ENTRY: entry, MADE_UNDER: versions, CURRENT: versions}
     facts = {ENTRY: entry, MADE_UNDER: versions, "seed": seed, "digest": digest(candidate)}
-    return admit("start", candidate, facts, justification, session, found, intent=Intent(settings))
+    try:
+        return admit(
+            "start",
+            candidate,
+            facts,
+            justification,
+            session,
+            found,
+            expected_version=unstarted,
+            intent=Intent(settings),
+        )
+    except Stop as stopped:
+        if session.surface.store.settings(session.instance) is not None:
+            raise exists from None
+        raise stopped from None
 
 
 # ---- read
@@ -331,6 +351,13 @@ def whoami(session: Session) -> Whoami:
 def read(session: Session, reader: str) -> Answer:
     """Run the declared reader `reader` over the state at one version; it writes nothing."""
     entry = session.entry()
+    if reader not in entry.installed.readers:
+        raise stop(
+            NO_OPERATION,
+            f"no reader called `{reader}` is declared",
+            f"instance `{session.instance}`",
+            "a reader the pairing declares",
+        )
     view = session.view()
     function = entry.installed.readers[reader]
     return Answer(reader, view.version(), function(view.copy()))
