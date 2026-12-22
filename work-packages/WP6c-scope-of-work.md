@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT**, for the ACE's approval. Not approved, not in execution. |
+| **Status** | **APPROVED** by the ACE under the mandate, Mon 21 Dec 2026, 19:23, with OD1 to OD3 all (a), the defaults, and the three additions (a CA/CP cycle on a collectively maintained data product, collective use, hosted first-class and local optional) (`WP6c-decisions.md`) |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6c-scope-of-work.md`, drafted on the branch `WP6c-scope` from `dev` at `6abba2cd` |
 | **Approval record** | Verbal, quoted verbatim with the time in `work-packages/WP6c-decisions.md` (to be opened by the ACE). Under the chief engineer's mandate (`driver-log.md`, `ORG.md`) the ACE holds this gate, as for WP6. A change to `MISSION.md` or to an amendment is not the ACE's to make: it goes to the chief engineer under mission R-10. |
