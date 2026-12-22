@@ -955,6 +955,50 @@ def test_D7_the_docs_name_only_the_entry_point_s_variables_and_none_of_its_optio
         assert named <= OPTION_VARIABLES | {TOKEN_VARIABLE}, (path, named - OPTION_VARIABLES)
         for o in config.OPTIONS:
             assert not re.search(rf"(?<![\w-]){re.escape(o.flag)}(?![\w-])", text), (path, o.flag)
+        assert not WILDCARD_ALLOWED.search(text), path
+
+
+WILDCARD_ALLOWED = re.compile(
+    r"BYOO_SURFACE_ALLOWED_(?:HOSTS|ORIGINS)[\"'`]?\s*[=:]\s*[\"'`]?[^\s\"'`]*\*"
+)
+"""An allowed hosts or origins value with a wildcard, as a doc or definition would write it."""
+
+
+def test_D7_the_wildcard_check_finds_a_wildcard_allowed_value():
+    for written in (
+        "BYOO_SURFACE_ALLOWED_HOSTS=*",
+        "`BYOO_SURFACE_ALLOWED_HOSTS=surface.example.invalid:*`",
+        'BYOO_SURFACE_ALLOWED_ORIGINS: "https://*.example.invalid"',
+    ):
+        assert WILDCARD_ALLOWED.search(written), written
+    assert not WILDCARD_ALLOWED.search("BYOO_SURFACE_ALLOWED_HOSTS=surface.example.invalid:8443")
+
+
+def allowed_examples(text: str, variable: str) -> list[str]:
+    """The values a doc's examples give `variable` (`VARIABLE=value`), each split at its commas."""
+    found = re.findall(rf"\b{variable}=([^\s`]+)", text)
+    return [v for value in found for v in value.split(",") if v]
+
+
+def test_D7_the_docs_tell_allowed_hosts_from_allowed_origins():
+    # Hosts are what the proxy forwards in the Host header (a name and port, no scheme); origins are what
+    # clients send in the Origin header (a scheme, a name and a port). Never "set both to the same".
+    for path in (README, READINESS):
+        text = path.read_text()
+        assert "set both to exactly what" not in text and "sets both to exactly what" not in text, (
+            path
+        )
+    text = README.read_text()
+    hosts = allowed_examples(text, config.ALLOWED_HOSTS_VARIABLE)
+    origins = allowed_examples(text, config.ALLOWED_ORIGINS_VARIABLE)
+    assert hosts and origins, "the README gives an example of each"
+    for host in hosts:
+        assert "://" not in host and "/" not in host, host
+    for origin in origins:
+        parts = urlparse(origin)
+        assert parts.scheme == "https" and parts.hostname and parts.path in ("", "/"), origin
+    for host in hosts:
+        assert any(urlparse(o).netloc == host for o in origins), (host, origins)
 
 
 def test_D7_the_readiness_record_states_the_issuer_s_requirements_as_the_code_has_them():
