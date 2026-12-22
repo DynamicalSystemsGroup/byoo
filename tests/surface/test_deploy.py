@@ -3,11 +3,14 @@ runtime.
 
 The definitions are read as data and held against the code they start:
 
-- the variables the container and compose definitions set are among those the surface's code reads (the set
-  is derived from the code, not copied), and the service's command uses only the options of the MCP entry
-  point (`byoo_surface.mcp.__main__.parser`), parsed by that parser;
-- the health check targets an endpoint the service serves: the hosted app is started in-process on a local
-  port and the health check's path is fetched from it;
+- the service is configured by environment alone (design 12.1): the variables the container, compose and the
+  hosted example (`deploy/hosted.env`) set are among those the surface's code reads (derived from the code,
+  not copied) and are settings of the entry point (`byoo_surface.mcp.settings.OPTIONS`); each definition sets
+  every setting the code calls required, and dropping any one stops the service; test identities are
+  allowed in the disposable environment only, and the hosted example holds placeholders only;
+- the health check fetches the readiness route, which answers the container's own Host: the hosted app is
+  started in-process on a local port, for the proxy's resource name, and the path is fetched from it;
+- the proxies pass the Host header on as it came, so the resource URL's own host is the one answered;
 - the container runs as a non-root user, its base images are pinned by tag, and the store's persistent volume
   is the path the operator's surface keeps the store under;
 - the proxy terminates TLS for placeholder hosts only (`.invalid`, `.test`), with no wildcard and no response
@@ -15,9 +18,12 @@ The definitions are read as data and held against the code they start:
 - compose publishes ports on the local host only; no deploy file holds a secret; the disposable scripts stay
   on the local machine (no `sudo`, no piped installer, no image push, no cloud CLI, no pull, no build); every
   file is named in `deploy/README.md`;
-- the disposable environment's operator references (`deploy/disposable/operator/byoo_disposable.py`) serve the
-  synthetic pairing over the git store, in-process, with every identity a marked test identity;
-- the readiness record names only tests that exist, and marks each of the chief engineer's steps as his act.
+- the disposable service, started from its own environment (its installed pairing and token hook in
+  `deploy/disposable/operator/byoo_disposable.py`, its binding file beside it), serves the synthetic
+  pairing over the git store, in-process, with every identity a marked test identity;
+- the readiness record names only tests that exist, marks each of the chief engineer's steps as his act,
+  names the entry point's variables and none of its options, and states the issuer's requirements with the
+  code's own figures.
 
 One smoke test brings the compose environment up on 127.0.0.1 and down again. It needs a running container
 runtime and a locally built image, and runs only with `--full`.
@@ -26,7 +32,7 @@ runtime and a locally built image, and runs only with `--full`.
 from __future__ import annotations
 
 import ast
-import importlib.util
+import importlib
 import json
 import math
 import os
@@ -35,6 +41,7 @@ import shutil
 import socket
 import ssl
 import subprocess
+import sys
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -44,10 +51,12 @@ import httpx
 import pytest
 import yaml  # in the workspace lock (scat-tools depends on it); used here to read compose.yaml
 from byoo_surface.layer.identity import SYNTHETIC
-from byoo_surface.mcp import __main__ as entry
-from byoo_surface.mcp import sdk
+from byoo_surface.mcp import operator, sdk
+from byoo_surface.mcp import settings as config
+from byoo_surface.mcp.identity import TOKEN_VARIABLE
+from byoo_surface.mcp.oidc import KEY_GRACE, KEY_SET_TTL, LEEWAY
 from byoo_surface.mcp.server import Service, hosted_app
-from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, started
+from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, bindings_for, started
 from test_mcp_paths import hook_for
 
 DEPLOY = ROOT / "deploy"
@@ -56,6 +65,8 @@ COMPOSE = DEPLOY / "compose.yaml"
 PROXY = DEPLOY / "proxy" / "Caddyfile"
 DISPOSABLE_PROXY = DEPLOY / "disposable" / "Caddyfile"
 OPERATOR = DEPLOY / "disposable" / "operator" / "byoo_disposable.py"
+BINDING_FILE = DEPLOY / "disposable" / "operator" / "bindings.json"
+HOSTED_ENV = DEPLOY / "hosted.env"
 SCRIPTS = tuple(DEPLOY / "disposable" / f"{n}.sh" for n in ("up", "down", "reset"))
 README = DEPLOY / "README.md"
 RUNTIME = DEPLOY / "disposable" / "run"
@@ -90,13 +101,56 @@ def compose() -> dict:
     return yaml.safe_load(COMPOSE.read_text())
 
 
-def command() -> list[str]:
-    return [str(a) for a in compose()["services"][SERVICE]["command"]]
+def image_env() -> dict[str, str]:
+    """The variables the Containerfile's ENV instructions set, with their values."""
+    out: dict[str, str] = {}
+    for keyword, rest in instructions():
+        if keyword == "ENV":
+            for name, value in re.findall(r'([A-Za-z_][A-Za-z0-9_]*)=("[^"]*"|\S*)', rest):
+                out[name] = value.strip('"')
+    return out
 
 
-def given(option: str) -> str:
-    args = command()
-    return args[args.index(option) + 1]
+def compose_env() -> dict[str, str]:
+    """The variables compose sets on the service, with their values."""
+    env = compose()["services"][SERVICE].get("environment") or {}
+    if isinstance(env, list):
+        env = dict(e.split("=", 1) for e in env)
+    return {str(k): str(v) for k, v in env.items()}
+
+
+def env_file(path: Path) -> dict[str, str]:
+    """A `NAME=value` file's settings, comments and blank lines left out."""
+    assert path.is_file(), f"{path}: missing"
+    out: dict[str, str] = {}
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if line and not line.startswith("#"):
+            name, _, value = line.partition("=")
+            out[name.strip()] = value.strip()
+    return out
+
+
+def disposable_env() -> dict[str, str]:
+    """The disposable service's environment: the image's defaults, then compose's."""
+    return {**image_env(), **compose_env()}
+
+
+def hosted_env() -> dict[str, str]:
+    """The hosted service's environment as the example gives it: the image's defaults, then hosted.env."""
+    return {**image_env(), **env_file(HOSTED_ENV)}
+
+
+def setting(variable: str) -> str:
+    """The disposable environment's value of `variable`."""
+    env = disposable_env()
+    assert variable in env, f"the disposable environment does not set {variable}"
+    return env[variable]
+
+
+OPTION_VARIABLES = {o.variable for o in config.OPTIONS}
+REQUIRED = {o.variable for o in config.OPTIONS if "required" in o.meaning}
+"""The settings the code calls required (its own table's meanings), derived, not copied."""
 
 
 def code_variables() -> set[str]:
@@ -150,6 +204,7 @@ def deploy_variables() -> set[str]:
                 names.update(re.findall(r"(?:^|\s)([A-Za-z_][A-Za-z0-9_]*)=", rest))
     text = COMPOSE.read_text()
     names.update(re.findall(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)", text))
+    names.update(env_file(HOSTED_ENV))
     for svc in compose()["services"].values():
         env = svc.get("environment") or {}
         if isinstance(env, list):
@@ -208,18 +263,13 @@ def deploy_files() -> list[Path]:
     return out
 
 
-def load_operator():
-    spec = importlib.util.spec_from_file_location("byoo_disposable", OPERATOR)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 # ---- the service: variables, options, health check ------------------------------------------------------
 
 
 def test_D7_the_definitions_exist():
     for path in (CONTAINERFILE, COMPOSE, PROXY, DISPOSABLE_PROXY, OPERATOR, README, *SCRIPTS):
+        assert path.is_file(), path
+    for path in (HOSTED_ENV, BINDING_FILE):
         assert path.is_file(), path
 
 
@@ -232,32 +282,72 @@ def test_D7_the_container_and_compose_set_only_variables_the_surface_reads():
     assert deploy_variables() <= reads, deploy_variables() - reads
 
 
-def test_D7_the_service_command_uses_only_the_entry_point_s_options():
-    p = entry.parser()
-    options = {s for a in p._actions for s in a.option_strings}
-    args = command()
-    flags = [a for a in args if a.startswith("--")]
-    assert flags and set(flags) <= options, set(flags) - options
-    parsed = p.parse_args(args)
-    assert parsed.http and parsed.resource and parsed.issuer and parsed.token_hook
+def test_D7_the_service_is_configured_by_its_environment_alone():
+    # The hosted form is configured by environment (design 12.1): no command line replaces it, and the
+    # image's own command is not one (a `--help` there would print and stop instead of serving).
+    assert "command" not in compose()["services"][SERVICE]
+    assert not [r for k, r in instructions() if k == "CMD"]
+    s = config.settings([], disposable_env())
+    assert s.http and s.resource and s.issuer and s.token_hook
     assert (
-        parsed.host == "0.0.0.0"
+        s.host == "0.0.0.0"
     )  # inside the container; compose publishes only the proxy, on 127.0.0.1
     exposed = {int(r.split("/")[0]) for k, r in instructions() if k == "EXPOSE"}
-    assert exposed == {parsed.port} and health_url()[0] == parsed.port
+    assert exposed == {s.port} and health_url()[0] == s.port
+    assert config.settings([], hosted_env()).port == s.port
+
+
+def test_D7_every_variable_the_definitions_set_is_an_entry_point_setting():
+    for name, env in (
+        ("image", image_env()),
+        ("compose", compose_env()),
+        ("hosted", env_file(HOSTED_ENV)),
+    ):
+        assert env, name
+        assert set(env) <= OPTION_VARIABLES, (name, set(env) - OPTION_VARIABLES)
+
+
+def test_D7_each_definition_sets_every_setting_the_hosted_form_requires():
+    assert REQUIRED >= {
+        config.STORE_VARIABLE,
+        config.BINDINGS_VARIABLE,
+        config.INSTANCE_VARIABLE,
+        config.RESOURCE_VARIABLE,
+        config.ISSUER_VARIABLE,
+    }  # the derivation finds the code's
+    for name, env in (("disposable", disposable_env()), ("hosted", hosted_env())):
+        s = config.settings([], env)
+        assert s.http, name
+        # The installed pairings, the store and the binding file are read (an operator's surface
+        # reference would leave all three unread).
+        assert config.INSTALLED_VARIABLE in env and config.SURFACE_VARIABLE not in env, name
+        for variable in sorted(REQUIRED | {config.INSTALLED_VARIABLE}):
+            assert env.get(variable), (name, variable)
+            without = {k: v for k, v in env.items() if k != variable}
+            with pytest.raises(config.SettingsError):
+                config.settings([], without)
 
 
 def test_D7_the_health_check_targets_an_endpoint_the_service_serves():
+    # Served as the container serves it: the resource is the proxy's name, so the health check's own
+    # Host (127.0.0.1:port) is not an allowed host; only the readiness route answers it.
     _, path = health_url()
     s, instance = started("crates")
     port = sdk.free_port()
-    resource = f"http://127.0.0.1:{port}{urlparse(given('--resource')).path}"
+    resource = setting(config.RESOURCE_VARIABLE)
     app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
     with sdk.background_http(app, port) as base:
         got = httpx.get(f"{base}{path}", timeout=10)
-        missing = httpx.get(f"{base}{path}-not-served", timeout=10)
-    assert got.status_code == 200 and got.json()["resource"] == resource
-    assert missing.status_code == 404
+        metadata = httpx.get(f"{base}/.well-known/oauth-protected-resource/mcp", timeout=10)
+    assert got.status_code == 200 and got.content == b"", got
+    assert metadata.status_code == 421  # why the health check cannot use the metadata route
+
+
+def test_D7_the_health_check_fetches_the_readiness_route():
+    assert health_url()[1] == sdk.READY_PATH
+    for name, svc in compose()["services"].items():
+        if name == SERVICE and "healthcheck" in svc:
+            assert sdk.READY_PATH in " ".join(map(str, svc["healthcheck"]["test"])), svc
 
 
 def test_D7_the_container_runs_as_a_non_root_user():
@@ -299,7 +389,9 @@ def test_D7_the_store_volume_is_the_persistent_path_the_operator_keeps_the_store
     mounts = compose()["services"][SERVICE]["volumes"]
     named = [m for m in mounts if not str(m).startswith((".", "/"))]
     assert any(str(m).split(":")[1] == path for m in named), (path, mounts)
-    assert Path(path) in load_operator().STORE.parents or str(load_operator().STORE) == path
+    for env in (disposable_env(), hosted_env()):
+        store = Path(env[config.STORE_VARIABLE])
+        assert Path(path) in store.parents, (path, store)
 
 
 # ---- R-21: the local host only, no secret, the scripts stay local --------------------------------------
@@ -316,7 +408,7 @@ def test_R21_compose_publishes_ports_on_the_local_host_only():
 
 
 def test_R21_the_proxy_terminates_tls_for_placeholder_hosts_only():
-    upstream = f"{SERVICE}:{entry.parser().parse_args(command()).port}"
+    upstream = f"{SERVICE}:{config.settings([], disposable_env()).port}"
     for path in (PROXY, DISPOSABLE_PROXY):
         hosts = site_hosts(path)
         assert hosts, path
@@ -424,38 +516,138 @@ def test_D7_every_deploy_file_is_named_in_the_readme():
 
 
 def test_D7_the_disposable_resource_agrees_across_compose_the_proxy_and_the_up_script():
-    resource = urlparse(given("--resource"))
+    resource = urlparse(setting(config.RESOURCE_VARIABLE))
     up = (DEPLOY / "disposable" / "up.sh").read_text()
-    assert f'resource="{given("--resource")}"' in up
+    assert f'resource="{setting(config.RESOURCE_VARIABLE)}"' in up
     assert resource.hostname in site_hosts(DISPOSABLE_PROXY)
     ports = compose()["services"][PROXY_SERVICE]["ports"]
     assert any(str(p).startswith(f"127.0.0.1:{resource.port}:") for p in ports), ports
-    assert given("--issuer") == ISSUER  # the tests' issuer, whose identities the operator binds
+    # the tests' issuer, whose identities the binding file binds
+    assert setting(config.ISSUER_VARIABLE) == ISSUER
 
 
-def test_D7_the_disposable_operator_serves_the_pairing_with_marked_test_identities(tmp_path):
-    op = load_operator()
-    assert given("--surface") == "byoo_disposable:surface"
-    assert given("--token-hook") == "byoo_disposable:hook"
+def host_path(container_path: str) -> Path:
+    """The file on the developer's machine that compose mounts at `container_path` in the service."""
+    for mount in compose()["services"][SERVICE]["volumes"]:
+        source, target = str(mount).split(":")[:2]
+        if source.startswith(".") and (container_path + "/").startswith(target.rstrip("/") + "/"):
+            return (COMPOSE.parent / source / container_path[len(target) :].lstrip("/")).resolve()
+    raise AssertionError(f"{container_path}: not under a bind mount of the service")
+
+
+def disposable_settings(monkeypatch, store: Path, resource: str, **changed: str):
+    """The disposable service's settings with its store and resource moved onto this machine."""
+    env = disposable_env()
+    env[config.BINDINGS_VARIABLE] = str(host_path(setting(config.BINDINGS_VARIABLE)))
+    env[config.STORE_VARIABLE] = str(store)
+    env[config.RESOURCE_VARIABLE] = resource
+    env.update(changed)
+    monkeypatch.syspath_prepend(str(OPERATOR.parent))
+    return config.settings([], env)
+
+
+def test_D7_the_disposable_operator_files_are_where_compose_mounts_them():
+    assert host_path(setting(config.BINDINGS_VARIABLE)) == BINDING_FILE.resolve()
+    workdir = compose()["services"][SERVICE]["working_dir"]
+    for variable in (config.INSTALLED_VARIABLE, config.TOKEN_HOOK_VARIABLE):
+        module = setting(variable).partition(":")[0]
+        assert host_path(f"{workdir}/{module}.py") == OPERATOR.resolve(), variable
+
+
+def test_D7_the_disposable_binding_file_binds_the_kit_s_identities_as_test_identities():
+    instance = setting(config.INSTANCE_VARIABLE)
+    bound = operator.read_bindings(str(BINDING_FILE), setting(config.ISSUER_VARIABLE))
+    rows = json.loads(BINDING_FILE.read_text())["bindings"]
+    assert len(rows) == 3 and all(r.get("test") is True for r in rows)
+    for expected, claim in zip(bindings_for("crates", instance), (ANA, BO, BOT), strict=True):
+        got = bound.bind(claim, instance)
+        assert (got.actor, got.role, got.test) == (expected.actor, expected.role, True), claim
+
+
+def test_D7_test_identities_are_allowed_in_the_disposable_environment_only():
+    on = setting(config.TEST_IDENTITIES_VARIABLE)
+    assert on.strip().lower() in config.ON
+    assert config.settings([], disposable_env()).test_identities
+    host = urlparse(setting(config.RESOURCE_VARIABLE)).hostname
+    assert config.reserved_for_tests(host), host  # the code refuses test identities elsewhere
+    for name, env in (("image", image_env()), ("hosted", env_file(HOSTED_ENV))):
+        assert config.TEST_IDENTITIES_VARIABLE not in env, name
+        assert config.TOKEN_HOOK_VARIABLE not in env, name  # hosted: the built-in verifier
+    assert not config.settings([], hosted_env()).test_identities
+
+
+def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked_test_identities(
+    tmp_path, monkeypatch
+):
     port = sdk.free_port()
     resource = f"http://127.0.0.1:{port}/mcp"
+    s = disposable_settings(monkeypatch, tmp_path / "store", resource)
     values = tmp_path / "bearers.json"
     values.write_text(json.dumps({"audience": resource, "bearers": {"b-1": "ana", "b-2": "bot"}}))
-    hook = op.hook_from(values)
+    monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
+    monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
+    hook = operator.token_hook(s)
     assert hook("b-unknown") is None
     assert hook("b-1").claim.marked and hook("b-1").audience == resource
-    s = op.surface(tmp_path / "store")
-    for claim in (ANA, BO, BOT):
-        assert s.bindings.bind(claim, given("--instance")).test, claim
-    service = Service(s, given("--instance"), given("--entry"))
-    app = hosted_app(service, hook, resource, given("--issuer"))
+    service = Service(operator.surface(s), s.instance, s.entry)
+    app = hosted_app(service, hook, resource, s.issuer)
     with sdk.background_http(app, port):
-        start = {"entry": given("--entry"), "justification": "first", "seed": "two"}
+        start = {"entry": s.entry, "justification": "first", "seed": "two"}
         got = sdk.client(resource, "b-1").call("surface.start", start)
         whoami = sdk.client(resource, "b-2").call("surface.whoami", {})
     assert got["outcome"] == "result", got
     assert got["value"]["entry"]["actor"].startswith(SYNTHETIC), got["value"]["entry"]
     assert whoami["value"]["role"] == "robot"
+    # Without the setting, every marked token of the disposable hook is refused (the transport's 401).
+    off = disposable_settings(
+        monkeypatch, tmp_path / "store", resource, **{config.TEST_IDENTITIES_VARIABLE: "0"}
+    )
+    assert operator.token_hook(off)("b-1") is None
+
+
+def test_D7_the_proxies_pass_the_host_header_on_as_it_came():
+    # The service answers only its allowed hosts (unset: the resource URL's own host and port), so the
+    # proxy must forward the Host the client sent, which Caddy's reverse_proxy does unless told otherwise.
+    for path in (PROXY, DISPOSABLE_PROXY):
+        for _, body in sites(path):
+            for line in body.splitlines():
+                words = line.split()
+                if words and words[0] == "header_up":
+                    assert words[1].lstrip("+-").lower() != "host", (path, line)
+            assert "upstream_host" not in body, path
+    disposable = urlparse(setting(config.RESOURCE_VARIABLE))
+    ports = compose()["services"][PROXY_SERVICE]["ports"]
+    assert any(str(p).startswith(f"127.0.0.1:{disposable.port}:") for p in ports), ports
+    assert config.ALLOWED_HOSTS_VARIABLE not in disposable_env()
+    assert sdk.own_hosts(disposable.geturl()) == [f"{disposable.hostname}:{disposable.port}"]
+    assert disposable.hostname in site_hosts(DISPOSABLE_PROXY)
+    hosted = hosted_env()
+    name = urlparse(hosted[config.RESOURCE_VARIABLE])
+    assert name.port is None and name.hostname in site_hosts(PROXY), (name, site_hosts(PROXY))
+    allowed = config.settings([], hosted).allowed_hosts
+    assert allowed is None or name.hostname in allowed
+
+
+def test_D7_the_hosted_definitions_hold_placeholders_only():
+    hosted = env_file(HOSTED_ENV)
+    urls = [v for v in hosted.values() if "://" in v]
+    assert urls
+    for value in urls:
+        assert (urlparse(value).hostname or "").endswith(".invalid"), value
+    for path in (HOSTED_ENV, PROXY, CONTAINERFILE):
+        text = path.read_text()
+        for host in re.findall(r"(?:https?://|@)([A-Za-z0-9.-]+\.[A-Za-z]{2,})", text):
+            assert host.endswith(".invalid") or host in ("ghcr.io",), (path, host)
+        assert not secrets_in(text), path
+    for name in site_hosts(PROXY):
+        assert name.endswith(".invalid"), name
+    image = image_env()
+    assert set(image) <= {
+        config.HTTP_VARIABLE,
+        config.HOST_VARIABLE,
+        config.PORT_VARIABLE,
+        config.STORE_VARIABLE,
+    }, image  # the image names no host, issuer, pairing or binding: those are the operator's
 
 
 # ---- the readiness record --------------------------------------------------------------------------------
@@ -496,24 +688,27 @@ def _runtime_ready() -> str | None:
     return None
 
 
-def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, str]:
-    """GET `path` from the proxy on 127.0.0.1:`port` as `host`, the certificate checked against `root`."""
+def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, str, str]:
+    """GET `path` from the proxy on 127.0.0.1:`port` as `host`, the certificate checked against `root`.
+    The Host header carries the port, as a client of the resource URL sends it (the service answers only
+    the resource URL's own host and port)."""
     context = ssl.create_default_context(cafile=str(root))
     with (
         socket.create_connection(("127.0.0.1", port), timeout=10) as raw,
         context.wrap_socket(raw, server_hostname=host) as tls,
     ):
-        tls.sendall(f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
+        request = f"GET {path} HTTP/1.1\r\nHost: {host}:{port}\r\nConnection: close\r\n\r\n"
+        tls.sendall(request.encode())
         reply = b""
         while chunk := tls.recv(65536):
             reply += chunk
     head, _, body = reply.decode().partition("\r\n\r\n")
-    return int(head.split()[1]), body
+    return int(head.split()[1]), head, body
 
 
 @pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
 def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(tmp_path):
-    resource = urlparse(given("--resource"))
+    resource = urlparse(setting(config.RESOURCE_VARIABLE))
     _, path = health_url()
     up, reset = SCRIPTS[0], SCRIPTS[2]
     root = tmp_path / "root.crt"
@@ -527,8 +722,13 @@ def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(
             capture_output=True,
             timeout=60,
         )
-        status, body = _fetch_verified(resource.port, resource.hostname, path, root)
-        assert status == 200 and given("--resource") in body
+        status, _, body = _fetch_verified(resource.port, resource.hostname, path, root)
+        assert status == 200 and body == "", (status, body)
+        status, head, _ = _fetch_verified(resource.port, resource.hostname, resource.path, root)
+        assert status == 401 and "www-authenticate:" in head.lower(), head
+        metadata = "/.well-known/oauth-protected-resource" + resource.path
+        status, _, body = _fetch_verified(resource.port, resource.hostname, metadata, root)
+        assert status == 200 and setting(config.RESOURCE_VARIABLE) in body, (status, body)
     finally:
         subprocess.run(["bash", str(reset)], check=False, capture_output=True, timeout=300)
 
@@ -629,6 +829,21 @@ def test_D7_the_build_context_leaves_out_tests_and_git_and_keeps_what_the_image_
             assert ignored(name, rules), name
 
 
+def test_D7_the_build_context_lets_in_only_the_data_files_a_wheel_takes_in():
+    rules = ignore_rules()
+    wanted = set()
+    for project in (ROOT / "packages").glob("*/pyproject.toml"):
+        hatch = tomllib.loads(project.read_text()).get("tool", {}).get("hatch", {})
+        extra = hatch.get("build", {}).get("targets", {}).get("wheel", {}).get("force-include", {})
+        wanted |= {f"packages/{project.parent.name}/{f}" for f in extra}
+    for name in tracked():
+        parts = name.split("/")
+        if parts[0] != "packages" or len(parts) < 3 or parts[2] in ("src", "pyproject.toml"):
+            continue
+        if not ignored(name, rules):
+            assert name in wanted, f"{name}: in the build context, not taken in by any wheel"
+
+
 def test_D7_the_build_context_rule_reader_reads_docker_s_rules():
     rules = ["*", "!src", "**/__pycache__", "**/tests"]
     assert ignored("README.md", rules) and not ignored("src/a.py", rules)
@@ -692,10 +907,91 @@ def test_D7_the_readiness_steps_open_the_ports_before_the_certificate_is_obtaine
     assert opened < first, (opened, first)
 
 
-def test_D7_the_readiness_record_marks_the_needs_another_unit_addresses_as_pending():
+def need_row(text: str, need: str) -> list[str]:
+    """The cells of the "Not yet" table's row for `need`."""
+    (row,) = [line for line in text.splitlines() if line.startswith(f"| {need} |")]
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+def test_D7_the_readiness_record_marks_the_needs_u13_met_with_their_evidence():
     text = READINESS.read_text()
     for need in ("N-1", "N-3", "N-4", "N-5", "N-9"):
-        (row,) = [line for line in text.splitlines() if line.startswith(f"| {need} |")]
-        assert "addressed by U13 (pending)" in row, need
+        row = " | ".join(need_row(text, need))
+        assert "*Met by U13.*" in row and "pending" not in row and "Not met" not in row, need
+        assert re.search(r"`test_\w+`", row), f"{need}: no test named as evidence"
+    assert "pending" not in text.split("## Not yet", 1)[1].split("\n## ", 1)[0]
     for note in ("**No SBOM", "**SIGTERM.**", "**Log level.**", "**File descriptors.**", "(NFS)"):
         assert note in text, note
+
+
+def test_D7_the_readiness_record_s_one_writer_rule_is_what_it_blocks():
+    cells = need_row(READINESS.read_text(), "N-8")
+    assert len(cells) == 4, cells
+    assert "volume" not in cells[2], cells[2]  # where it shows: code only
+    assert "share one volume" in cells[3] and "(NFS)" in cells[3], cells[3]
+
+
+def steps_of(text: str) -> list[str]:
+    steps = text.split("## The chief engineer's steps", 1)[1].split("\n## ", 1)[0]
+    return [line for line in steps.splitlines() if re.match(r"^\d+\. ", line)]
+
+
+def test_D7_the_readiness_configuration_step_names_the_environment_variables():
+    (configure,) = [
+        line for line in steps_of(READINESS.read_text()) if "Set the configuration" in line
+    ]
+    for variable in sorted(REQUIRED | {config.INSTALLED_VARIABLE, config.HTTP_VARIABLE}):
+        assert f"`{variable}" in configure, variable
+    assert config.TEST_IDENTITIES_VARIABLE not in configure
+    assert config.TOKEN_HOOK_VARIABLE not in configure  # the built-in verifier
+    assert "deploy/hosted.env" in configure
+
+
+def test_D7_the_docs_name_only_the_entry_point_s_variables_and_none_of_its_options():
+    for path in (READINESS, README, CONTAINERFILE, COMPOSE, HOSTED_ENV):
+        text = path.read_text()
+        named = set(re.findall(r"\bBYOO_SURFACE_[A-Z_]+\b", text))
+        assert named <= OPTION_VARIABLES | {TOKEN_VARIABLE}, (path, named - OPTION_VARIABLES)
+        for o in config.OPTIONS:
+            assert not re.search(rf"(?<![\w-]){re.escape(o.flag)}(?![\w-])", text), (path, o.flag)
+
+
+def test_D7_the_readiness_record_states_the_issuer_s_requirements_as_the_code_has_them():
+    text = READINESS.read_text()
+    assert "## Registering the issuer" in text
+    section = text.split("## Registering the issuer", 1)[1].split("\n## ", 1)[0]
+    for variable in (
+        config.ISSUER_VARIABLE,
+        config.RESOURCE_VARIABLE,
+        config.JWKS_VARIABLE,
+        config.KEY_GRACE_VARIABLE,
+    ):
+        assert f"`{variable}`" in section, variable
+    for figure in (
+        f"{LEEWAY} s",
+        f"{KEY_GRACE} s",
+        f"{KEY_SET_TTL} s",
+        f"{config.KEY_GRACE_CAP} s",
+        f"{config.KEY_GRACE_WARNING} s",
+    ):
+        assert figure in section, figure
+    assert "audience" in section and "clock" in section and "rotat" in section
+    design = (ROOT / "docs" / "surface" / "design.md").read_text()
+    reference = design.split("### 12.4 Environment reference", 1)[1].split("\n## ", 1)[0]
+    quoted = [line[2:].strip() for line in section.splitlines() if line.startswith("> ")]
+    assert quoted, "the trade-off is quoted from design 12.4, not written anew"
+    for line in quoted:
+        assert line.strip('*"') in reference, line
+
+
+def test_D7_the_readiness_steps_verify_from_outside_before_the_service_is_announced():
+    numbered = steps_of(READINESS.read_text())
+    first = next(i for i, line in enumerate(numbered) if "**His act.** First deploy" in line)
+    verify = next(
+        i for i, line in enumerate(numbered) if "**His act.** Verify from outside" in line
+    )
+    line = numbered[verify]
+    assert sdk.READY_PATH in line and "401" in line and "WWW-Authenticate" in line, line
+    announce = next(i for i, line in enumerate(numbered) if "public exposure" in line)
+    assert first < verify <= announce, (first, verify, announce)
+    assert "Commission" not in "\n".join(numbered)  # the hook and operator module are in the code
