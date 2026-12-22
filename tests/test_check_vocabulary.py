@@ -595,3 +595,15 @@ def test_an_extra_term_file_adds_words_and_a_missing_one_is_an_error(copy, tmp_p
         cwd=ROOT,
     )
     assert got.returncode != 0 and "frobnicator" in got.stdout and "ANT" in got.stdout
+
+
+def test_the_plural_of_an_ordinary_entry_word_is_an_ordinary_word_too(tmp_path):
+    """`practices` is as ordinary as `practice`: a hit in a string value, none in prose."""
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    plurals = [w for w in mod.ant_terms() if w.endswith("s") and w[:-1] in mod.ORDINARY]
+    assert {"practices", "perspectives", "translations"} <= set(plurals)
+    for word in plurals:
+        assert word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} say", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
