@@ -1,0 +1,92 @@
+"""The MCP adapter over the operations layer (R-5, R-6, F-12 to F-14; design 5.4).
+
+A `Service` is one instance of a surface offered over MCP. Its two answers are the only handlers the SDK's
+low-level server holds (`sdk.server`):
+
+- `offered()` answers `tools/list`: the layer's catalogue for the instance's installed pairing, rendered as
+  tools (`tools.tool`), computed from the declarations at each call. Nothing is listed by hand: an action
+  renamed, added or removed in the pairing changes the tools with no change here, and an operation the
+  catalogue gains is offered as soon as the catalogue offers it.
+- `answer(name, arguments, bearer)` answers `tools/call`: the call goes to the layer's one dispatcher
+  (`operations.call`) with the session's identity, and whatever the layer returns is rendered whole
+  (`tools.result`). The identity comes from the session (the verified token, or the local actor), never from
+  the arguments; binding it to a role, refusing an unbound or borrowed identity, and every refusal of the base
+  are the layer's and the base's, passed through unchanged.
+
+The instance's installed pairing is fixed while the service runs (OD2 (a)): the one the instance was started
+from, or, before it is started, the one the operator names.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from byoo_surface.layer import catalogue, operations
+from byoo_surface.layer.identity import Claim
+from byoo_surface.layer.refusals import Stop
+from byoo_surface.layer.registry import Entry
+from byoo_surface.layer.session import ENTRY, Surface
+from byoo_surface.mcp import sdk, tools
+from byoo_surface.mcp.identity import Bearer, TokenHook, claim_of, local_claim
+
+Identity = Callable[[Bearer | None], Claim | None]
+"""How a service finds the identity of a call from what the transport verified."""
+
+
+class Service:
+    """One instance of `surface` offered over MCP."""
+
+    def __init__(
+        self,
+        surface: Surface,
+        instance: str,
+        entry: str | None = None,
+        *,
+        identity: Identity = claim_of,
+    ):
+        settings = surface.store.settings(instance)
+        if settings is not None:
+            started = settings[ENTRY]
+            if entry is not None and entry != started:
+                raise ValueError(f"instance {instance!r} runs under {started!r}, not {entry!r}")
+            entry = started
+        if entry is None:
+            raise ValueError(f"instance {instance!r} is not started: name its installed pairing")
+        self.surface = surface
+        self.instance = instance
+        self.entry = entry
+        self.identity = identity
+        self._found()
+
+    def _found(self) -> Entry:
+        try:
+            return self.surface.registry.accepted(self.entry)
+        except Stop as stopped:
+            raise ValueError(f"{stopped.error.kind}: {stopped.error.found}") from None
+
+    def offered(self) -> list[dict[str, Any]]:
+        """The tools: the catalogue of the instance's installed pairing, rendered."""
+        return tools.tools(catalogue.catalogue(self._found().installed.pairing))
+
+    def answer(self, name: str, arguments: dict[str, Any], bearer: Bearer | None) -> tools.Rendered:
+        """One call, as the layer's dispatcher runs it under the session's identity."""
+        claim = self.identity(bearer)
+        return tools.result(operations.call(self.surface, claim, self.instance, name, arguments))
+
+    def server(self):
+        """The SDK's low-level server over this service."""
+        return sdk.server(self.offered, self.answer)
+
+
+def local(surface: Surface, instance: str, entry: str | None, actor: str | None) -> Service:
+    """The local form: every call is the local actor's (none when no actor is named)."""
+    claim = local_claim(actor)
+    return Service(surface, instance, entry, identity=lambda _bearer: claim)
+
+
+def hosted_app(service: Service, hook: TokenHook, resource: str, issuer: str):
+    """The hosted form of `service`: streamable HTTP, each call's identity from its verified token."""
+    if service.identity is not claim_of:
+        raise ValueError("a hosted service takes each call's identity from its verified token")
+    return sdk.http_app(service.server(), hook, resource, issuer)
