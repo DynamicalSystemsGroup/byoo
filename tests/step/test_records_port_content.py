@@ -1027,7 +1027,6 @@ class _Str(enum.StrEnum):
 _Pair = collections.namedtuple("_Pair", "x y")
 
 SUBCLASSED = {
-    "bytes": (_Bytes(b"ab"), bytes),
     "set": (_Set({1, 2}), set),
     "namedtuple": (_Pair(1, "y"), tuple),
     "IntEnum": (_Int.ONE, int),
@@ -1147,14 +1146,11 @@ def test_takes_text_does_not_raise_on_a_text_whose_strip_raises():
     assert records_module.takes_text(_BadStr("a\x00")) is False
 
 
-def test_a_text_whose_strip_raises_lands_on_both_ports_and_reads_back_as_text(tmp_path):
-    value = _BadStr("a text")
-    for kind, port in _ports(tmp_path).items():
-        step, _ = make(port=port)
-        got = step.land(put({"b3": book("Three")}, attachments={"note": value}))
-        assert isinstance(got, Landing), (kind, got)
-    again = contents_of(fresh(tmp_path / "r"))["note"]
-    assert type(again) is str and again == "a text"
+def test_a_text_whose_strip_raises_is_refused_as_a_str_subclass(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _BadStr("a text")})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", "str", "_BadStr"
+    )
 
 
 def test_a_depth_of_ten_thousand_is_found_as_depth_through_the_step(tmp_path):
@@ -1362,6 +1358,23 @@ class _Twin(str):
         return 1
 
 
+class _TwinT(tuple):
+    """Two of these with one content are two keys: equal hashes, never equal to each other."""
+
+    def __eq__(self, other):
+        return self is other
+
+    def __hash__(self):
+        return 1
+
+
+def subclass_wording(field: str, base: str, kind: str) -> str:
+    return (
+        f"{field}: a {base} subclass (kind {kind}): pass the plain value and encode a term's "
+        "language and datatype explicitly"
+    )
+
+
 CAUSES = [
     ("holds itself", {"attachments": {"note": _cycle()}}, "a value that holds itself"),
     (
@@ -1384,12 +1397,12 @@ CAUSES = [
     ("parameter bytes", {"odd": b"x"}, "a value of kind bytes"),
     (
         "keys merge",
-        {"attachments": {"note": {_Twin("a"): 1, _Twin("a"): 2}}},
+        {"attachments": {"note": {_TwinT((1,)): 1, _TwinT((1,)): 2}}},
         "a mapping whose keys are equal once copied",
     ),
     (
         "elements merge",
-        {"attachments": {"note": {_Twin("a"), _Twin("a")}}},
+        {"attachments": {"note": {_TwinT((1,)), _TwinT((1,))}}},
         "a set whose elements are equal once copied",
     ),
 ]
@@ -1486,19 +1499,33 @@ def _hostile_values():
         "int": (HostileInt(7), 7),
         "float": (HostileFloat(1.5), 1.5),
         "bytes": (HostileBytes(b"ab"), b"ab"),
-        "list": (HostileList([1, HostileStr("x")]), [1, "x"]),
+        "list": (HostileList([1, "x"]), [1, "x"]),
+        "str in a list": (HostileList([1, HostileStr("x")]), None),
         "tuple": (HostileTuple((1, 2)), (1, 2)),
         "dict": (HostileDict({"k": HostileList([1])}), {"k": [1]}),
         "frozenset": (HostileFrozenset({1, 2}), frozenset({1, 2})),
         "set": (_hostile_set(), {1, 2}),
         "URIRef": (rdflib.URIRef("urn:x:y"), "urn:x:y"),
         "Literal": (rdflib.Literal("a literal"), "a literal"),
-        "nested": ({"a": (HostileInt(1), [HostileBytes(b"z")])}, {"a": (1, [b"z"])}),
+        "nested": ({"a": (HostileInt(1), [HostileBytes(b"z")])}, None),
     }
 
 
-@pytest.mark.parametrize("label", list(_hostile_values()))
-def test_a_hostile_subclass_lands_as_its_base_kind_on_both_ports(tmp_path, label):
+HOSTILE_CONTAINERS = ["list", "tuple", "dict", "frozenset", "set"]
+HOSTILE_SCALARS = {
+    "str": ("str", "HostileStr"),
+    "int": ("int", "HostileInt"),
+    "float": ("float", "HostileFloat"),
+    "bytes": ("bytes", "HostileBytes"),
+    "URIRef": ("str", "URIRef"),
+    "Literal": ("str", "Literal"),
+    "nested": ("int", "HostileInt"),
+    "str in a list": ("str", "HostileStr"),
+}
+
+
+@pytest.mark.parametrize("label", HOSTILE_CONTAINERS)
+def test_a_hostile_container_subclass_lands_as_its_base_kind_on_both_ports(tmp_path, label):
     value, expected = _hostile_values()[label]
     for kind, port in _ports(tmp_path).items():
         step, _ = make(port=port)
@@ -1510,7 +1537,17 @@ def test_a_hostile_subclass_lands_as_its_base_kind_on_both_ports(tmp_path, label
         assert same(content, expected)
 
 
-def test_the_reviewers_str_subclass_lands_as_text_on_both_ports(tmp_path):
+@pytest.mark.parametrize("label", list(HOSTILE_SCALARS))
+def test_a_hostile_scalar_subclass_is_refused_naming_the_field_on_both_ports(tmp_path, label):
+    value = _hostile_values()[label][0]
+    base, kind = HOSTILE_SCALARS[label]
+    request = put({"b3": book("Three")}, attachments={"note": value})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", base, kind
+    )
+
+
+def test_the_reviewers_str_subclass_is_refused_on_both_ports(tmp_path):
     class Loud(str):
         __str__ = _raiser("__str__")
         __repr__ = _raiser("__repr__")
@@ -1518,22 +1555,17 @@ def test_the_reviewers_str_subclass_lands_as_text_on_both_ports(tmp_path):
         __hash__ = str.__hash__
         __class__ = property(_raiser("__class__"))
 
-    value = Loud("loud text")
-    for kind, port in _ports(tmp_path).items():
-        step, _ = make(port=port)
-        got = step.land(put({"b3": book("Three")}, attachments={"note": value}))
-        assert isinstance(got, Landing), kind
-        assert same(port.process_records()[0].content, "loud text")
-    assert same(contents_of(fresh(tmp_path / "r"))["note"], "loud text")
+    request = put({"b3": book("Three")}, attachments={"note": Loud("loud text")})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", "str", "Loud"
+    )
 
 
-def test_the_reviewers_parameter_with_keys_that_refuse_comparison_lands_on_both_ports(tmp_path):
-    params = {_Lt("a"): 1, _Lt("b"): 2}
-    for kind, port in _ports(tmp_path).items():
-        step, _ = make(port=port)
-        got = step.land(put({"b3": book("Three")}, odd=params))
-        assert isinstance(got, Landing), kind
-        assert port.trajectory()[-1].parameters["odd"] == {"a": 1, "b": 2}
+def test_the_reviewers_parameter_with_keys_that_refuse_comparison_is_refused(tmp_path):
+    request = put({"b3": book("Three")}, odd={_Lt("a"): 1, _Lt("b"): 2})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "parameter `odd`", "str", "_Lt"
+    )
 
 
 def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
@@ -1796,22 +1828,21 @@ def test_the_copy_is_iterative_it_needs_no_stack_for_depth(tmp_path):
     assert port.process_records()[0].content == content
 
 
-def test_names_of_parameters_and_attachments_are_copied_as_plain_texts(tmp_path):
-    for kind, port in _ports(tmp_path).items():
-        step, _ = make(port=port)
-        request = Request(
-            "put",
-            "Kim",
-            "keeper",
-            {_Lt("note"): "n"},
-            {_Lt("books"): {"b3": book("Three")}, _Lt("odd"): 1},
-        )
-        got = step.land(request)
-        assert isinstance(got, Landing), kind
-        params = port.trajectory()[-1].parameters
-        assert params == {"books": {"b3": book("Three")}, "odd": 1}
-        assert all(type(k) is str for k in params)
-        assert port.process_records()[-1].content == "n"
+def test_a_name_that_is_a_str_subclass_is_refused(tmp_path):
+    request = Request(
+        "put", "Kim", "keeper", {_Lt("note"): "n"}, {_Lt("books"): {"b3": book("Three")}}
+    )
+    assert _refusal_on_both(tmp_path, request) == (
+        RefusalKind.DECLARATION_UNMET,
+        subclass_wording("a name", "str", "_Lt"),
+        "the attachments of action `put`",
+    )
+    request = Request("put", "Kim", "keeper", {}, {_Lt("books"): {"b3": book("Three")}})
+    assert _refusal_on_both(tmp_path / "p", request) == (
+        RefusalKind.DECLARATION_UNMET,
+        subclass_wording("a name", "str", "_Lt"),
+        "the parameters of action `put`",
+    )
 
 
 def test_a_name_that_is_not_a_text_is_refused_on_both_ports(tmp_path):
@@ -1860,24 +1891,24 @@ def _refusal_on_both(tmp_path, request, trial_of=None):
     return one
 
 
-def test_attachment_names_equal_once_copied_are_refused(tmp_path):
+def test_attachment_names_that_would_collide_are_refused_as_subclasses(tmp_path):
     request = Request(
         "put", "Kim", "keeper", {_Twin("note"): "first", "note": "second"}, {"books": {}}
     )
     assert _refusal_on_both(tmp_path, request) == (
         RefusalKind.DECLARATION_UNMET,
-        "a mapping whose keys are equal once copied",
+        subclass_wording("a name", "str", "_Twin"),
         "the attachments of action `put`",
     )
 
 
-def test_parameter_names_equal_once_copied_are_refused(tmp_path):
+def test_parameter_names_that_would_collide_are_refused_as_subclasses(tmp_path):
     request = Request(
         "put", "Kim", "keeper", {}, {"books": {}, _Twin("books"): {"b3": book("Three")}}
     )
     assert _refusal_on_both(tmp_path, request) == (
         RefusalKind.DECLARATION_UNMET,
-        "a mapping whose keys are equal once copied",
+        subclass_wording("a name", "str", "_Twin"),
         "the parameters of action `put`",
     )
 
@@ -2066,12 +2097,22 @@ def test_the_binding_check_catches_each_planted_form(label):
     assert _binds(fn, "request"), label
 
 
-def test_an_rdflib_literal_lands_as_its_lexical_text_only(tmp_path):
-    """Read through `str`, a Literal keeps neither its language nor its datatype: a caller that needs them
-    encodes them itself (the base stays free of rdflib)."""
-    content = [rdflib.Literal("lit", lang="en"), rdflib.Literal(5), rdflib.URIRef("urn:x")]
-    land_both(tmp_path / "r", content)
-    assert same(contents_of(fresh(tmp_path / "r"))["note"], ["lit", "5", "urn:x"])
+@pytest.mark.parametrize(
+    ("term", "kind"),
+    [
+        (rdflib.Literal("lit", lang="en"), "Literal"),
+        (rdflib.Literal(5), "Literal"),
+        (rdflib.URIRef("urn:x"), "URIRef"),
+        (rdflib.BNode("b0"), "BNode"),
+        (rdflib.RDF.type, "URIRef"),
+    ],
+)
+def test_an_rdflib_term_is_refused_naming_the_field(tmp_path, term, kind):
+    """A term's language and datatype would be lost: the caller encodes the term explicitly."""
+    request = put({"b3": book("Three")}, attachments={"note": [term]})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", "str", kind
+    )
 
 
 def test_nan_and_infinity_are_written_as_json_does(tmp_path):
@@ -2121,14 +2162,13 @@ STILL_LAND = {
 @pytest.mark.parametrize("label", list(SCALAR_SUBCLASSES))
 def test_a_scalar_subclass_follows_the_one_policy(tmp_path, monkeypatch, policy, label):
     module = _canonical_module()
-    assert getattr(module, "SCALAR_SUBCLASS_POLICY", None) == "convert"  # the default stays
+    assert module.SCALAR_SUBCLASS_POLICY == "refuse"  # the default, as ruled
     monkeypatch.setattr(module, "SCALAR_SUBCLASS_POLICY", policy, raising=False)
     value, plain, kind, base = SCALAR_SUBCLASSES[label]
     request = put({"b3": book("Three")}, attachments={"note": [value]})
     if policy == "refuse":
-        assert _refusal_text_on_both(tmp_path, request) == (
-            f"a value of kind {kind}, a subclass of {base}: pass the plain value (e.g. {base}(...)) "
-            "and encode language/datatype explicitly"
+        assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+            "attachment `note`", base, kind
         )
         return
     for port in _ports(tmp_path).values():
@@ -2150,3 +2190,71 @@ def test_enum_members_bool_and_exact_builtins_land_under_either_policy(
         got = step.land(put({"b3": book("Three")}, attachments={"note": [value]}))
         assert isinstance(got, Landing), (policy, label)
     assert same(contents_of(fresh(tmp_path / "r"))["note"], [plain])
+
+
+# ---- round 7: scalar subclasses refused at every level, the field named --------------------------------
+
+
+def test_a_bytes_subclass_is_refused(tmp_path):
+    request = put({"b3": book("Three")}, attachments={"note": _Bytes(b"ab")})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", "bytes", "_Bytes"
+    )
+
+
+LEVELS = {
+    "content": lambda v: ({"note": v}, {}),
+    "nested content": lambda v: ({"note": [{"k": (1, [v])}]}, {}),
+    "a dict key": lambda v: ({"note": {v: 1}}, {}),
+    "a set element": lambda v: ({"note": {v}}, {}),
+    "a frozenset element": lambda v: ({"note": frozenset({v})}, {}),
+    "a parameter": lambda v: ({}, {"odd": v}),
+    "a nested parameter": lambda v: ({}, {"odd": {"k": [v]}}),
+}
+
+
+@pytest.mark.parametrize("level", list(LEVELS))
+def test_a_scalar_subclass_is_refused_at_every_level(tmp_path, level):
+    attachments, params = LEVELS[level](_S("t"))
+    request = put({"b3": book("Three")}, attachments=attachments, **params)
+    field = "attachment `note`" if attachments else "parameter `odd`"
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(field, "str", "_S")
+
+
+def test_a_scalar_subclass_in_a_trials_parameters_is_refused(tmp_path):
+    request = put({"b3": book("Three")})
+    trial_of = _trial_with({"books": {"b3": book("Three")}, "odd": _I(1)})
+    assert _refusal_on_both(tmp_path, request, trial_of) == (
+        RefusalKind.DECLARATION_UNMET,
+        subclass_wording("parameter `odd`", "int", "_I"),
+        "parameter `odd` of action `put`",
+    )
+
+
+def test_the_records_port_refuses_a_scalar_subclass_given_directly(tmp_path):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    record = ProcessRecord("note", [_F(1.5)], "put", "Kim", "keeper", AT)
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [record], entry)
+    assert caught.value.found == subclass_wording("Attached field `content`", "float", "_F")
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+def test_a_long_kind_name_is_bounded_in_the_refusal(tmp_path):
+    long_kind = type("K" * 5000, (str,), {})
+    request = put({"b3": book("Three")}, attachments={"note": long_kind("x")})
+    found = _refusal_text_on_both(tmp_path, request)
+    assert len(found) < 300 and found.startswith("attachment `note`: a str subclass (kind KKK")
+
+
+@pytest.mark.parametrize("value", [_Int.ONE, _Str.A, True, False, "s", 1, 1.5, b"b"])
+def test_enum_members_bool_and_exact_builtins_still_land_at_every_level(tmp_path, value):
+    for level, build in LEVELS.items():
+        if level in ("a parameter", "a nested parameter") and type(value) is bytes:
+            continue
+        attachments, params = build(value)
+        for kind, port in _ports(tmp_path / level).items():
+            step, _ = make(port=port)
+            got = step.land(put({"b3": book("Three")}, attachments=attachments, **params))
+            assert isinstance(got, Landing), (level, kind)
