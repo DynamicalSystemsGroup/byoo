@@ -1,0 +1,45 @@
+# The surface's service image: the MCP adapter's hosted form (streamable HTTP) on one port, the git store on
+# one persistent volume. Built from the repository root:
+#   docker build -f deploy/Containerfile -t byoo-surface:disposable .
+# (building fetches the base images, the git package and the locked Python packages over the network: the
+# person who builds runs it; see deploy/README.md). Pin the base images by digest when you build for a
+# hosted service (docs/surface/readiness.md).
+
+FROM ghcr.io/astral-sh/uv:0.9.18 AS uv
+
+FROM python:3.12.8-slim-bookworm
+
+# git: the store runs the git program.
+RUN apt-get update \
+ && apt-get install --yes --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=uv /uv /usr/local/bin/uv
+
+# The workspace, installed from the lock as it is: no development tools, no editable installs.
+WORKDIR /opt/byoo-surface/app
+COPY pyproject.toml uv.lock LICENSE NOTICE ./
+COPY src ./src
+COPY packages ./packages
+RUN uv sync --frozen --no-dev --all-packages --no-editable --compile-bytecode
+
+# A user of its own, not root; the volume belongs to it.
+RUN groupadd --system --gid 10001 surface \
+ && useradd --system --uid 10001 --gid surface --home-dir /var/lib/byoo-surface --no-create-home surface \
+ && mkdir -p /var/lib/byoo-surface \
+ && chown surface:surface /var/lib/byoo-surface
+
+# The persistent volume: the git store's repositories (one bare repository per instance).
+VOLUME ["/var/lib/byoo-surface"]
+USER 10001:10001
+
+# The service's port inside the container; only the proxy publishes anything.
+EXPOSE 8000
+
+# Liveness: the protected resource metadata (RFC 9728) the service publishes for its resource `/mcp`.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/.well-known/oauth-protected-resource/mcp', timeout=4).status == 200 else 1)"]
+
+# Configured by the entry point's options (python -m byoo_surface.mcp --help); compose.yaml gives them.
+ENTRYPOINT ["/opt/byoo-surface/app/.venv/bin/python", "-m", "byoo_surface.mcp"]
+CMD ["--help"]
