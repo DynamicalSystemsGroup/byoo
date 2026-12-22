@@ -55,9 +55,10 @@ GOOD = ProcessOntology(
         StatusChange("c2", "s1", "s2", "R1", guard="g1"),
         StatusChange("c3", ANY, ANY, ANY),
     ),
+    # the written types check 1 requires since WP6b-1 (RR-84)
     actions=(
-        Action("a1", Effect.RECORD),
-        Action("a2", Effect.STATUS, Attribution.REQUIRED),
+        Action("a1", Effect.RECORD, writes=("T1",)),
+        Action("a2", Effect.STATUS, Attribution.REQUIRED, writes=("T1",)),
         Action("a3", Effect.READ),
     ),
     admissibility=(

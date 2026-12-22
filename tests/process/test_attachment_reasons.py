@@ -40,7 +40,7 @@ def test_rr8_signature_required_and_machine_decider():
 
 def test_rr8_a_signed_status_change_with_a_machine_decider():
     """The same for a status change: its action's effect is a status."""
-    acts = Action("a5", Effect.STATUS, attachments=(SIGN,))
+    acts = Action("a5", Effect.STATUS, writes=("T1",), attachments=(SIGN,))
     changes = replace_at(GOOD.status_changes, 1, decider="M1")
     got = rejected_only("RR-8", with_action(acts, status_changes=changes))
     assert [r.where.rsplit(", ", 1)[1] for r in got] == ["status change c2"]
@@ -63,7 +63,9 @@ def test_rr8_a_person_among_the_deciders_is_enough():
 
 def test_rr8_only_a_move_of_the_action_s_effect_is_read():
     """An attestation on an action that makes no move (a record write) does not constrain the deciders."""
-    assert codes(with_action(Action("a4", Effect.RECORD, attachments=(SIGN,)))) == []
+    assert (
+        codes(with_action(Action("a4", Effect.RECORD, writes=("T1",), attachments=(SIGN,)))) == []
+    )
 
 
 def test_rr8_an_optional_attestation_is_still_an_attestation():

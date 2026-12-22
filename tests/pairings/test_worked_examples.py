@@ -23,6 +23,10 @@ from byoo.assembly.tiers import TierDecl, TierDeclaration
 from byoo.coupling import Coupling, Finding, evaluate_as_if
 from byoo.process import (
     Action,
+    Attachment,
+    Attribute,
+    Attribution,
+    Citation,
     Effect,
     Enforcement,
     GuardRegistry,
@@ -36,7 +40,7 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.tiers import Finding as WaiverFinding
-from byoo.tiers import InMemoryLedger, apply_waivers
+from byoo.tiers import InMemoryLedger, WaiverRule, apply_waivers
 
 SCAT_TOOL = assemble(scat.PAIRING)
 T0 = "2026-01-01T00:00:00+00:00"
@@ -89,11 +93,24 @@ def test_worked_example_coupling_its_declarations_are_accepted_by_assembly_check
 T1, T2, T3 = "tier-1", "tier-2", "tier-3"
 
 
+def _rule(tier: str) -> WaiverRule:
+    """A waiver rule on `waive` (PC-29, RR-85): its justification and the parameters naming the finding."""
+    return WaiverRule(tier, "waive", "justification", None, "rule", "record")
+
+
 def ant(*, base_enforced: bool = False, hard_tier: str = T1, couplings=()) -> Pairing:
     outside = Enforcement.BASE if base_enforced else Enforcement.OUTSIDE
     process = ProcessOntology(
         roles=(Role("ethnographer", RoleKind.PERSON), Role("mechanism", RoleKind.MACHINE)),
-        actions=(Action("waive", Effect.RECORD),),
+        # WP6b-1: the waiver appends to X_P only (P-1), so it lists no written type (RR-84); WP6b-A6b: it
+        # carries the justification its waiver rule names, required and landing in X_P (RR-85)
+        actions=(
+            Action(
+                "waive",
+                Effect.PROCESS_RECORD,
+                attachments=(Attachment("justification", Attribution.REQUIRED, lands=True),),
+            ),
+        ),
         permissions=(
             PermissionRule("ethnographer", "waive", allow=True, enforcement=outside),
             PermissionRule(
@@ -102,6 +119,29 @@ def ant(*, base_enforced: bool = False, hard_tier: str = T1, couplings=()) -> Pa
                 allow=False,
                 reason="a machine does not decide what to excuse",
                 enforcement=outside,
+            ),
+        ),
+        # WP6b-1: the when-and-why attributes check 1 requires (RR-80), citing this example's declarations
+        attributes=(
+            Attribute(
+                "who-acts",
+                "A person waives; the machine role does not.",
+                (Citation("role", ("ethnographer",)), Citation("role", ("mechanism",))),
+            ),
+            Attribute(
+                "what-is-carried",
+                "A waiver is the ethnographer's, by the permission rule.",
+                (Citation("permission rule", ("ethnographer", "waive")),),
+            ),
+            Attribute(
+                "how-deep",
+                "Findings are graded in three tiers; the second may be waived.",
+                (Citation("tier", (T1,)), Citation("tier", (T2,))),
+            ),
+            Attribute(
+                "what-is-signed",
+                silent=True,
+                reason="the example declares no attestation",
             ),
         ),
     )
@@ -147,7 +187,7 @@ def ant(*, base_enforced: bool = False, hard_tier: str = T1, couplings=()) -> Pa
             TierDecl(T2, blocks=False, waivable=True, advisory=False),
             TierDecl(T3, blocks=False, waivable=False, advisory=True),
         ),
-        waiver_rules=(T2,),
+        waiver_rules=(_rule(T2),),
     )
     return Pairing(
         process,
@@ -170,7 +210,7 @@ def test_worked_example_assembly_accepts_the_declarations():
 
 def test_worked_example_assembly_a_waiver_rule_for_the_blocking_tier_is_rejected_rr_27():
     p = ant()
-    only(replace(p, tiers=replace(p.tiers, waiver_rules=(T2, T1))), "RR-27")
+    only(replace(p, tiers=replace(p.tiers, waiver_rules=(_rule(T2), _rule(T1)))), "RR-27")
 
 
 def test_worked_example_assembly_dropping_the_waivable_tiers_rule_is_rejected_rr_26():

@@ -3,8 +3,9 @@
 Holds the declarations of PC-3 to PC-8 (status-bearing types, the ordered status set, the initial
 status, status changes, the stage set and transitions), PC-12 (deciders), PC-13 to PC-16 (actions,
 the admissibility table, exemptions, the always-admissible set), PC-20 (roles), PC-22 (permissions
-with an enforcement mode), PC-23 (attribution) and PC-32 (attachments, and with them PC-26's signature, which
-is the attachment of kind attestation). The structures are frozen, typed, in-memory
+with an enforcement mode), PC-23 (attribution), PC-32 (attachments, and with them PC-26's signature, which
+is the attachment of kind attestation), PC-33 (the when-and-why attributes, each answered with citations or
+declared silent) and PC-34 (the ontology's optional name and version). The structures are frozen, typed, in-memory
 values; the base reads no file format. They hold no value of any pairing, and nothing here acts on
 them: the engine and the assembly checks read them.
 """
@@ -38,12 +39,14 @@ class Direction(StrEnum):
 
 
 class Effect(StrEnum):
-    """PC-13: what a declared action changes."""
+    """PC-13: what a declared action changes. `PROCESS_RECORD` changes no record, status or stage: it only
+    appends process records to X_P (its attachments that land, and its trajectory entry)."""
 
     READ = "read"
     RECORD = "record"
     STATUS = "status"
     STAGE = "stage"
+    PROCESS_RECORD = "process-record"
 
 
 class Enforcement(StrEnum):
@@ -158,7 +161,9 @@ class Action:
 
     Its `effect`; whether it must carry its actor (`attribution`, PC-23, read as the requirement of the
     actor attachment); the record types it `writes`, an upper bound on what a trial of it may create, alter
-    or remove (an action that only reads lists none); its `attachments` (PC-32, the actor excepted); whether
+    or remove (an action that only reads, or only appends process records, lists none; one that changes a record
+    or a status lists at least one, RR-84, named as the process side names them and resolved through the
+    pairing's name map, PC-35); its `attachments` (PC-32, the actor excepted); whether
     it supports plan mode (`supports_trial`) and whether plan mode is its default (`trial_default`, PC-30).
     """
 
@@ -218,12 +223,59 @@ class PermissionRule:
     remedy: str = ""
 
 
+REQUIRED_KEYS = ("who-acts", "what-is-carried", "how-deep", "what-is-signed")
+"""PC-33: the four keys every process ontology answers or declares silent, one per question of mission
+amendment 1 and in its order, as `docs/contracts/process-contract.md` (PC-33) states them: who acts; what an
+action must carry to be admitted; how deep the checking goes; what is signed and by whom. The keys are short
+codes, so that the base holds none of the questions' own words as values."""
+
+
+class CitationKind(StrEnum):
+    """PC-33: the closed set of kinds of declaration an attribute may cite. A citation of a tier or a waiver
+    rule resolves against the tiers the process entry carries (PC-28, PC-29); every other kind against the
+    process ontology's own declarations."""
+
+    ROLE = "role"
+    ACTION = "action"
+    ATTACHMENT = "attachment"
+    STAGE = "stage"
+    TRANSITION = "transition"
+    STATUS_CHANGE = "status change"
+    PERMISSION_RULE = "permission rule"
+    ADMISSIBILITY_ENTRY = "admissibility entry"
+    TIER = "tier"
+    WAIVER_RULE = "waiver rule"
+
+
+@dataclass(frozen=True)
+class Citation:
+    """PC-33: a citation's kind and the names that pick its declaration out: a role, an action, a stage, a
+    tier or an admissibility entry by one name; an attachment by its action and its name; a transition or a
+    status change by its id; a permission rule by its role and its action; a waiver rule by its tier."""
+
+    kind: str
+    names: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Attribute:
+    """PC-33: one when-and-why attribute. Either an `answer` in words with one or more `cites`, or a declared
+    silence (`silent`) with its `reason`. The base checks the form and the citations, never the words."""
+
+    key: str
+    answer: str = ""
+    cites: tuple[Citation, ...] = ()
+    silent: bool = False
+    reason: str = ""
+
+
 @dataclass(frozen=True)
 class ProcessOntology:
     """A process ontology: the declarations of a pairing's process, all optional.
 
     `unrecorded` names the pseudo-stage "no stage recorded" (PC-7); `stages` is empty for a pairing
-    with no lifecycle (C-5).
+    with no lifecycle (C-5). `attributes` are its when-and-why attributes (PC-33); `name` and `version` are
+    labels it may state (PC-34), never compared by the base.
     """
 
     roles: tuple[Role, ...] = ()
@@ -237,6 +289,9 @@ class ProcessOntology:
     exemptions: tuple[Exemption, ...] = ()
     always_admissible: frozenset[str] = frozenset()
     permissions: tuple[PermissionRule, ...] = ()
+    attributes: tuple[Attribute, ...] = ()
+    name: str | None = None
+    version: str | None = None
 
     def action(self, name: str) -> Action:
         for a in self.actions:

@@ -26,6 +26,7 @@ findings that no waiver in force excuses.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 from collections.abc import Iterable, Mapping
@@ -38,7 +39,7 @@ from rdflib.namespace import RDF
 
 from byoo.step import COMPLETENESS_RULE, CONSTRAINT, Finding, InMemoryTrialPort, WholeJudge
 from byoo.tiers import Finding as WaivableFinding
-from byoo.tiers import Tier, TierSet, WaiverLedger, apply_waivers
+from byoo.tiers import Tier, TierSet, WaiverLedger
 
 from . import domain, process
 from .operations import union
@@ -204,8 +205,17 @@ def waivable(f: Finding) -> WaivableFinding:
     return WaivableFinding(f.id, f.record, f.tier)
 
 
+@functools.cache
+def _route():
+    """The pairing's waiver route, built once (the pairing reads this module: imported when first asked)."""
+    from .pairing import tool
+
+    return tool().waiver_route()
+
+
 def report(findings: Iterable[Finding], ledger: WaiverLedger, *, at: str) -> tuple[Finding, ...]:
-    """The findings a person is shown at `at`: those that no waiver in force excuses."""
+    """The findings a person is shown at `at`: those that no waiver in force excuses, marked through the
+    pairing's waiver route (`route.marked`, PC-29)."""
     found = tuple(findings)
-    reported = apply_waivers([waivable(f) for f in found], ledger, TIER_SET, at=at)
+    reported = _route().marked(found, ledger, at=at)
     return tuple(f for f, r in zip(found, reported, strict=True) if not r.waived)

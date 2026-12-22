@@ -638,6 +638,11 @@ def test_R11_the_binding_file_gives_the_actor_recorded_and_the_role(tmp_path):
 # ---- the fix round: collisions, raised errors, describe alone, and the points the mutants found ----
 
 
+EXCUSED = json.dumps({"rule": "crate-colour", "record": "c2"})
+"""The parameters of an `excuse` naming the soft finding of the seed `two` (PC-29: since WP6b-A6b a waiver's
+parameters name its finding, and the step checks them)."""
+
+
 def collided(name: str):
     """The crates with the attachment of `excuse` renamed to `name`."""
     import dataclasses
@@ -651,8 +656,29 @@ def collided(name: str):
         dataclasses.replace(a, attachments=(renamed,)) if a.name == "excuse" else a
         for a in process.actions
     )
+    # since WP6b-A6b the attachment is also named by the attributes' citation (RR-81) and by the waiver
+    # rule's justification (RR-85): renamed there too, so the pairing stays one assembly accepts
+    attributes = tuple(
+        dataclasses.replace(
+            at,
+            cites=tuple(
+                dataclasses.replace(c, names=("excuse", name))
+                if c.kind == "attachment" and tuple(c.names) == ("excuse", WORDS.name)
+                else c
+                for c in at.cites
+            ),
+        )
+        for at in process.attributes
+    )
+    tiers = installed.pairing.tiers
+    rules = tuple(
+        dataclasses.replace(r, justification=name) if r.action == "excuse" else r
+        for r in tiers.waiver_rules
+    )
     pairing = dataclasses.replace(
-        installed.pairing, process=dataclasses.replace(process, actions=actions)
+        installed.pairing,
+        process=dataclasses.replace(process, actions=actions, attributes=attributes),
+        tiers=dataclasses.replace(tiers, waiver_rules=rules),
     )
     return dataclasses.replace(installed, pairing=pairing)
 
@@ -696,11 +722,11 @@ def test_R5_a_declared_name_close_to_the_command_line_s_own_options_has_an_optio
     # the per-name option and the namespaced form reach the layer and the base alike
     for argv in (["--h", "the words"], ["--argument", f"{name}=the words"]):
         status, printed = run_json(
-            s, instance, "act", "excuse", "--mode", "land", *argv, actor="ana"
+            s, instance, "act", "excuse", "--mode", "land", *argv, "--params", EXCUSED, actor="ana"
         )  # fmt: skip
         twin = surface(collided(name), bindings=local_bindings("crates", instance))
         ops.start(twin.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
-        arguments = {name: "the words", "mode": "land"}
+        arguments = {name: "the words", "mode": "land", "params": json.loads(EXCUSED)}
         library = ops.call(twin, Claim(LOCAL, "ana"), instance, "act.excuse", arguments)
         assert printed == json.loads(json.dumps(encode(library), default=str)), argv
         assert status == OK, printed
@@ -980,8 +1006,9 @@ def test_R5_a_per_name_option_for_a_non_ascii_declared_name_reaches_the_base():
     s = surface(collided("naïve"), bindings=local_bindings("crates", instance))
     ops.start(s.session(Claim(LOCAL, "ana"), instance), "crates", "first", "two")
     status, printed = run_json(
-        s, instance, "act", "excuse", "--mode", "land", "--naïve", "the words", actor="ana"
-    )
+        s, instance, "act", "excuse", "--mode", "land", "--naïve", "the words", "--params", EXCUSED,
+        actor="ana",
+    )  # fmt: skip
     assert status == OK, printed
     (rec,) = printed["value"]["landing"]["process_records"]
     assert (rec["name"], rec["content"]) == ("naïve", "the words")

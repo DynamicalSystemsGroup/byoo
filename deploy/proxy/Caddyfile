@@ -1,0 +1,17 @@
+# The hosted proxy, a provider-neutral example (Caddy 2): it terminates TLS and passes requests to the
+# surface's service. The names are placeholders under `.invalid`: the operator puts his own DNS name and
+# contact address here (docs/surface/readiness.md). Caddy obtains and renews the certificate itself (ACME)
+# once the name resolves to the host and ports 80 and 443 reach it.
+
+{
+	email operator@example.invalid
+}
+
+surface.example.invalid {
+	# The service reads the bearer header and nothing the proxy adds; Caddy passes the header on as it came.
+	reverse_proxy surface:8000 {
+		# Pass each answer on as it is written: no buffering, which would hold back a streamed answer.
+		flush_interval -1
+		# Caddy's HTTP transport sets no read or write timeout by default, so a long-lived stream is not cut.
+	}
+}
