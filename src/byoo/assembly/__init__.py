@@ -236,6 +236,7 @@ class ConcreteTool:
             self.permissions(),
             action,
             route=route,
+            admissibility=self.admissibility() if route is not None else None,
         )
 
 

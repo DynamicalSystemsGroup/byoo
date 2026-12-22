@@ -12,7 +12,8 @@ A waiver rule (`WaiverRule`) names its tier, its waive action, that action's jus
 optional expiry attachments, and the two parameter names of a landing that name the finding (PC-29). RR-85
 refuses a rule whose action or attachments do not resolve against the process ontology, whose justification
 is not required or does not land, or that omits a parameter name; a rule given as its tier's name alone
-(a desk-only rule) omits them all. RR-85 is judged when the process ontology is handed to `check_tiers`.
+(a desk-only rule) omits them all. A second rule at a tier already ruled is refused too (PC-29 declares one
+per waivable tier), from the declaration alone. RR-85 is judged when the process ontology is handed to `check_tiers`.
 `waiver_route` builds the step's route (`byoo.tiers.WaiverRoute`) from the declarations.
 """
 
@@ -130,6 +131,19 @@ def check_tiers(
                 f"tier {t.name}",
                 "an ordered set, each tier saying whether it blocks, is waivable and is advisory",
             )
+
+    # RR-85: one waiver rule for each waivable tier (PC-29): a second rule at a tier is refused (the ACE's
+    # ruling, WP6b-A6b); judged from the declaration alone
+    held: set[str] = set()
+    for name in map(rule_tier, decl.waiver_rules):
+        if name in held:
+            reject(
+                "RR-85",
+                f"a second waiver rule for tier {_q(name)}",
+                f"waiver rule for tier {name}",
+                "one waiver rule for each waivable tier",
+            )
+        held.add(name)
 
     # RR-85: a waiver rule names a declared action, attachments of it and both parameter names
     if process is not None:

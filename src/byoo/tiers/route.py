@@ -13,8 +13,9 @@ in force excuse (`apply_waivers`). Nothing here reads a clock or names a pairing
 Which rule a landing is under. The rule is one of the landed action's rules whose own parameters name the
 finding, and whose tier equals the tier read for it (every tier read, where the judge reports several); a
 finding at a waivable tier that no such rule is for is refused as not waivable, naming that tier's waive
-action. Two rules at the same tier on one action are resolved by the first declared; RR-85 does not refuse
-that declaration (PC-29 says one rule per waivable tier, and RR-85 does not list a second one as a reason).
+action. Two rules at the same tier are refused at assembly (RR-85: one rule per waivable tier, PC-29), so
+no assembled tool holds them; a route built directly from such a declaration would take the first declared
+(`match`), a case no assembled pairing reaches.
 
 Limits, stated:
 
@@ -119,7 +120,9 @@ class WaiverRoute:
         refusal of a tier no rule of `action` is for (PC-29): such a tier is not waivable through `action`. The
         step and the waiver desk both ask it, so the two routes match a rule to a tier alike. `rules` narrows
         the rules of `action` to those whose parameters name the finding (the step's case); by default every
-        rule of `action` is a candidate (the desk's)."""
+        rule of `action` is a candidate (the desk's). An assembled pairing has one rule per tier (a second
+        is refused by RR-85), so the rule found is that one; the first is taken only on a route built from a
+        declaration assembly refuses."""
         mine = self.rules_for(action) if rules is None else tuple(rules)
         chosen: list[WaiverRule] = []
         for name in dict.fromkeys(tiers):
