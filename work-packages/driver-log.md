@@ -18,6 +18,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
+- Mission amendment 2 (personas, scenarios, user-testing loops), drafted at f8d2376e: his approval.
 - The M3 milestone PR, when M3 closes (after WP7).
 
 ## Waiting inside the run
