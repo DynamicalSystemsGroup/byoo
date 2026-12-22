@@ -945,3 +945,20 @@ def test_beside_a_skipped_licence_other_files_are_still_scanned(copy):
     for name in ("process/stage.py:", "LICENSE-EXTRA:", "NOTICE:"):
         assert any(name in line and "stakeholder" in line for line in out.splitlines()), name
     assert "/LICENSE:" not in out
+
+
+def test_a_licence_copy_with_text_appended_is_scanned_and_its_hits_fire(copy):
+    (copy / "LICENSE").write_bytes(LICENCE.read_bytes() + b"\nthe stakeholder signs\n")
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0
+    assert any("/LICENSE:" in line and "stakeholder" in line for line in out.splitlines())
+
+
+def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(copy):
+    crlf = LICENCE.read_bytes().replace(b"\n", b"\r\n")
+    assert crlf != LICENCE.read_bytes()
+    (copy / "LICENSE").write_bytes(crlf)
+    got = run(base=copy)
+    out = got.stdout + got.stderr
+    assert got.returncode != 0 and "/LICENSE:" in out and "contributor" in out
