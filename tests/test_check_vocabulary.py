@@ -750,3 +750,49 @@ def test_the_ant_words_that_were_ordinary_are_still_scanned_in_code_only(tmp_pat
         assert word in terms and word in ordinary, word
         assert scan_text(mod, tmp_path, f"# the {word} here", terms, ordinary) == [], word
         assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+# ---- an entry that cannot be read is an error, never an empty term set or a pass ----
+
+UNREADABLE = (
+    "import runpy, sys\n"
+    "sys.modules['ant_entry'] = None  # an import of ant_entry now raises ImportError\n"
+    f"sys.argv = [{str(SCRIPT)!r}, *sys.argv[1:]]\n"
+    f"runpy.run_path({str(SCRIPT)!r}, run_name='__main__')\n"
+)
+
+
+def run_without_the_entry(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, "-c", UNREADABLE, *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+
+
+def test_an_entry_that_cannot_be_imported_is_an_error_with_a_message_not_a_pass():
+    got = run_without_the_entry("--words")
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert "cannot read ANT's entry" in got.stderr and "uv run --all-packages" in got.stderr
+    assert "no SCAT, ANT or agentic word" not in got.stdout
+
+
+def test_the_loader_raises_when_the_entry_cannot_be_imported_and_never_returns_no_terms(
+    monkeypatch,
+):
+    mod = load_script()
+    monkeypatch.setitem(sys.modules, "ant_entry", None)
+    for name in [m for m in sys.modules if m.startswith("ant_entry.")]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(SystemExit) as err:
+        mod.ant_terms()
+    assert "cannot read ANT's entry" in str(err.value)
+    with pytest.raises(SystemExit):
+        mod.build_terms()
+
+
+def test_the_import_rule_alone_does_not_need_the_entry():
+    got = run_without_the_entry("--imports")
+    assert got.returncode == 0, got.stdout + got.stderr
