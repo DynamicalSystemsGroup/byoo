@@ -30,7 +30,6 @@ import math
 from collections.abc import Mapping
 from typing import Any
 
-
 CONTENT_DEPTH = 200
 """How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or dict counts one)."""
 INT_BITS = 14284
