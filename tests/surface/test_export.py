@@ -1281,3 +1281,52 @@ def test_R16_an_observer_call_during_a_build_answers_reentered_under_its_own_nam
     (told,) = inner
     assert told.observer == build.OBSERVER and "Reentered" in told.reason
     assert isinstance(told.detail, build.Reentered)
+
+
+def test_R16_the_observer_builds_with_the_session_it_is_handed(tmp_path):
+    from byoo_surface.layer.identity import Claim
+
+    s, instance, _ = exported("crates", tmp_path / "a")
+    unbound = Exporter(s, Claim(kit.ISSUER, "nobody-bound"), tmp_path / "b")
+    unbound.attach(s)
+    landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert landed.not_current == ()
+    assert isinstance(unbound.outcome(instance), Built)
+    assert _complete(folder(unbound, instance))["version"] == landed.version
+
+
+def test_R16_a_busy_exporter_lock_ends_the_wait_busy(tmp_path):
+    import threading
+
+    s, instance, ex = exported("crates", tmp_path)
+    ex.wait = 0.05
+    taken, release = threading.Event(), threading.Event()
+
+    def hold():
+        with ex._lock:
+            taken.set()
+            release.wait(10)
+
+    holder = threading.Thread(target=hold)
+    holder.start()
+    taken.wait(5)
+    results = []
+    worker = threading.Thread(
+        target=lambda: results.append(
+            land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+        )
+    )
+    worker.start()
+    worker.join(5)
+    release.set()
+    holder.join(5)
+    assert results, "the landing waited for ever on the exporter's lock"
+    (told,) = results[0].not_current
+    assert isinstance(told.detail, build.Busy) and told.version == results[0].version
+
+
+def test_R16_a_never_written_version_is_kept_as_the_outcome(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    ex.observer(s.session(ANA, instance), "a-version-never-written")
+    out = ex.outcome(instance)
+    assert isinstance(out, NotCurrent) and out.version == "a-version-never-written"
