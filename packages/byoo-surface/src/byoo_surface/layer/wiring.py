@@ -7,7 +7,7 @@ sets (`bulk`, `flags`, `promote`, `staleness`), and the core's (`catalogue.GENER
 gains on a running service is offered at once. `joined` refuses a list in which an operation has no call, a call has no operation, or two
 operations share a name, so no operation is offered that the dispatcher cannot run and none is dropped.
 
-Each generic operation that may change state is one of two kinds. An **admission** (OD1) is an act no
+Each generic operation that may change state is one of two kinds. An **admission** is an act no
 process declares, admitted through MX-8's routine; `ADMISSIONS` names the act it is, which the operator's
 grant covers (OP-2, `identity`). A **landing through the step** runs the pairing's declared actions through
 the base's step, which decides who may act (`THROUGH_STEP`). Every other generic operation only reads.
@@ -58,7 +58,7 @@ PARTS = parts()
 """Each module's operations and calls as loaded."""
 
 ADMISSIONS = {"start": "start", "snapshot": "snapshot", "return": "return", "migrate": "migrate"}
-"""The generic operations that are admissions (OD1), and the act each is admitted as."""
+"""The generic operations that are admissions, and the act each is admitted as."""
 
 THROUGH_STEP = frozenset({"bulk-land", "signoff", "promote"})
 """The generic operations that land the pairing's declared actions through the base's step."""

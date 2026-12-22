@@ -76,7 +76,7 @@ class Surface:
         self._calling = threading.local()
         use_forms = getattr(store, "use_forms", None)
         if callable(use_forms):
-            use_forms(registry.form_of)
+            use_forms(registry.form_of, [e.name for e in registry.entries()])
 
     def observe(self, observer: AfterWrite) -> AfterWrite:
         """Register `observer` to be called after every successful write (see `AfterWrite`)."""

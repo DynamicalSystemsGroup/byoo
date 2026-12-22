@@ -14,10 +14,12 @@ from __future__ import annotations
 import dataclasses
 import json
 
+import pytest
 from byoo_surface.layer import flags, promote
 from byoo_surface.layer import operations as ops
+from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.registry import Installed
-from byoo_surface.stores.git import FORM, GitStore, JsonForm
+from byoo_surface.stores.git import FORM, FORM_CLASH, GitStore, JsonForm
 from forms_kit import PageForm, TurtleForm
 from sets_kit import SetMarks
 from sets_kit import installed as sets_installed
@@ -158,3 +160,40 @@ def test_form_two_surfaces_over_one_store_never_drop_a_form(tmp_path):
         assert type(got).__name__ == "Admitted", got
         records = ops.state(with_form.session(ANA, "s-1")).records
         assert _form_files(store, "s-1") == PageForm().write(records), first
+
+
+def test_form_two_surfaces_naming_different_forms_for_one_pairing_are_refused(tmp_path):
+    store = GitStore(tmp_path / "repos")
+    binds = bindings_for("scat", "s-1")
+    one = surface(
+        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+    )
+    got = ops.start(one.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
+    assert type(got).__name__ == "Admitted", got
+    turtle = dataclasses.replace(kind_installed("scat"), form=TurtleForm())
+    with pytest.raises(Stop) as refused:
+        surface(turtle, bindings=binds, store=store)
+    error = refused.value.error
+    assert error.kind == FORM_CLASH
+    assert "`scat`" in error.found and "PageForm" in error.found and "TurtleForm" in error.found
+    # the first surface still reads its pages as pages, the second's form never attached
+    assert store.form_for({"entry": "scat"}).__class__ is PageForm
+    records = ops.state(one.session(ANA, "s-1")).records
+    assert _form_files(store, "s-1") == PageForm().write(records)
+
+
+def test_form_two_surfaces_naming_the_same_form_share_it_and_add_nothing(tmp_path):
+    store = GitStore(tmp_path / "repos")
+    binds = bindings_for("scat", "s-1")
+    one = surface(
+        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+    )
+    held = dict(store.forms)
+    two = surface(
+        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+    )
+    assert dict(store.forms) == held  # the same forms again add nothing
+    got = ops.start(two.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
+    assert type(got).__name__ == "Admitted", got
+    records = ops.state(one.session(ANA, "s-1")).records
+    assert _form_files(store, "s-1") == PageForm().write(records)
