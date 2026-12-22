@@ -1,16 +1,24 @@
 """One read of an instance at one state version, through the layer, for a product.
 
 `take(session, deliverable)` reads the state, the trajectory with X_P, the findings and the pairing version
-through the layer's own read operations, and keeps the read only when all of them were made at the same
-version; if the instance moved between them it reads again (at most `RETRIES` times). The records of the
-product are the `Deliverable`'s answer over the records at that version; the findings kept are those about a
-record in the product, or about no record of the state.
+through the layer's own read operations, then asks the deliverable which records are in the product. It
+keeps the read only when all of them, the deliverable included, were made at the same version; if the
+instance moved between them it reads again, at most `RETRIES` times, then raises `ExportFault`.
+
+**The deliverable** is a callable from the session to the records the product presents at one version: an
+object with a `version` and `records`, each record with its `name`, its `record`, whether it is `current`,
+and `why` not (the shape of the layer's promotion module, which reads its own view, so its version is checked
+here). The product presents exactly the records the deliverable gives, each stated current or not with its
+reason: nothing it gives is withheld, and nothing it marks not current is shown as current. A deliverable
+that answers a surface error leaves the product not current. Without one (`whole_state`), every record of
+X_D is presented, all of them current. The findings kept are those about a record in the product, or about
+no record of the state.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import ProcessRecord, TrajectoryEntry
@@ -20,17 +28,37 @@ from byoo_surface.layer.session import Session
 
 RETRIES = 3
 
-Deliverable = Callable[[Session, Mapping[str, Mapping[str, Any]]], Mapping[str, Mapping[str, Any]]]
-"""Which records of the state at one version are in the product: given the session and the records at that
-version, the records to export. The installed pairing's marks answer it (flags and working material left
-out); until they do, `whole_state` keeps every record."""
+
+@dataclass(frozen=True)
+class Presented:
+    """One record as the product presents it: current or not, and why not."""
+
+    name: str
+    record: Any
+    current: bool
+    why: str | None = None
 
 
-def whole_state(
-    session: Session, records: Mapping[str, Mapping[str, Any]]
-) -> Mapping[str, Mapping[str, Any]]:
-    """The default deliverable: every record of X_D."""
-    return records
+@dataclass(frozen=True)
+class Delivered:
+    """The records the product presents, read at `version`."""
+
+    version: str
+    records: tuple[Presented, ...]
+
+
+Deliverable = Callable[[Session], Any]
+"""From a session, the records the product presents at one version: an object with `version` and `records`
+(each with `name`, `record`, `current`, `why`), or a surface error."""
+
+
+def whole_state(session: Session) -> Delivered:
+    """The default deliverable: every record of X_D, all of them current."""
+    view = session.view()
+    copy = view.copy()
+    return Delivered(
+        view.version(), tuple(Presented(n, r, True) for n, r in sorted(copy.records.items()))
+    )
 
 
 class ExportFault(Exception):
@@ -53,6 +81,7 @@ class Reading:
     entries: tuple[TrajectoryEntry, ...]
     process: tuple[ProcessRecord, ...]
     findings: tuple[ops.Reported, ...]
+    not_current: Mapping[str, str] = field(default_factory=dict)
 
 
 def _got(value: Any) -> Any:
@@ -62,15 +91,22 @@ def _got(value: Any) -> Any:
 
 
 def take(session: Session, deliverable: Deliverable = whole_state) -> Reading:
-    """The instance read at one version, with the deliverable's records."""
+    """The instance read at one version, with the records the deliverable presents."""
+    seen: list[str] = []
     for _ in range(RETRIES):
         state = _got(ops.state(session))
         trajectory = _got(ops.trajectory(session))
         findings = _got(ops.findings(session))
         paired = _got(ops.pairing_version(session))
         if not (state.version == trajectory.version == findings.version):
+            seen.append(f"state {state.version}, trajectory {trajectory.version}")
             continue
-        records = {k: dict(v) for k, v in deliverable(session, state.records).items()}
+        given = _got(deliverable(session))
+        if given.version != state.version:
+            seen.append(f"state {state.version}, deliverable {given.version}")
+            continue
+        records = {p.name: dict(p.record) for p in given.records}
+        not_current = {p.name: p.why or "" for p in given.records if not p.current}
         outside = set(state.records) - set(records)
         kept = tuple(r for r in findings.findings if r.finding.record not in outside)
         return Reading(
@@ -86,8 +122,9 @@ def take(session: Session, deliverable: Deliverable = whole_state) -> Reading:
             entries=tuple(trajectory.entries),
             process=tuple(trajectory.process_records),
             findings=kept,
+            not_current=not_current,
         )
-    raise ExportFault(f"the instance moved under the read {RETRIES} times")
+    raise ExportFault(f"the reads disagreed on the version {RETRIES} times: " + "; ".join(seen))
 
 
 def tied(reading: Reading) -> tuple[tuple[TrajectoryEntry, tuple[ProcessRecord, ...]], ...]:

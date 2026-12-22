@@ -12,8 +12,9 @@ The terms (`urn:byoo:surface:`):
 
 - the product (`Product`): `instance`, `stateVersion`, `digest`, `entry`, `madeUnder` and `current` (the
   pairing version, as JSON), `stage`, `recordsInState`, `recordsInProduct`;
-- each record of the product (`Record`): `id`, and one `field` per field, each with its `name` and `value`
-  as the record holds it (a status is a field like any other, stated as it is);
+- each record of the product (`Record`): `id`, `isCurrent` and, when it is not current, `whyNotCurrent` (as
+  the deliverable presents it), and one `field` per field, each with its `name` and `value` as the record
+  holds it (a status is a field like any other, stated as it is);
 - each landing of the trajectory (`Landing`): `position`, `action`, `actor`, `role`, `decider`, `at`,
   `attachmentNames` (JSON), `findingCount`, and `attached`: each process record that landed with it, with
   its `position`, `name`, `content`, `action`, `actor`, `role`, `at`, `attests`, `over` and
@@ -128,7 +129,15 @@ def triples(reading: Reading) -> list[Triple]:
     for rid in sorted(reading.records):
         fields = reading.records[rid]
         subject = node(reading, "record", rid)
-        out += _about(subject, "Record", [("id", rid)])
+        out += _about(
+            subject,
+            "Record",
+            [
+                ("id", rid),
+                ("isCurrent", rid not in reading.not_current),
+                ("whyNotCurrent", reading.not_current.get(rid)),
+            ],
+        )
         for f in sorted(fields):
             field = node(reading, "record", rid, "field", f)
             out.append((subject, BY.field, field))

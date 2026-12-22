@@ -2,13 +2,15 @@
 
 A generic writer: every name it shows (record ids, field names, tiers, actions, roles, attachment names)
 is read from the reading, so from the records, the trajectory and the declarations behind them, and none
-is written here. Values are shown as JSON, exactly as the records hold them: a status is a field like any
+is written here. Every name and value is shown as JSON, with Markdown's structural characters escaped, so a
+backtick, an angle bracket or a line break in a name cannot change the document's structure. Values are shown exactly as the records hold them: a status is a field like any
 other and is shown as it is, never as more final than it is, and a record holding no status is shown with
 none. The sections:
 
 - the head: the instance, the state version, the digest, the pairing and its versions, the stage, and how
   many of the state's records are in the product;
-- the records, by id, each with its fields by name;
+- the records, by id, each with its fields by name, and a record the deliverable presents as not current
+  marked so, with its reason;
 - the findings, by tier in the declared order, a waived one marked with its waiver;
 - the landings in trajectory order (admissions among them, under their own action names), each with its
   action, actor, role, time, decider, the names of what landed with it, and each process record that
@@ -27,12 +29,19 @@ from byoo_surface.layer.refusals import data
 
 FORM = "text/markdown"
 NAME = "product.md"
+_STRUCTURAL = "`<>\x85\u2028\u2029"
+"""Characters escaped beyond JSON's own: a backtick and angle brackets, and the line breaks JSON leaves raw."""
 _PLAIN = re.compile(r"[A-Za-z0-9_.:/@ -]+")
 
 
 def shown(value: Any) -> str:
-    """`value` as one line of JSON, keys sorted, non-ASCII kept."""
-    return json.dumps(data(value), sort_keys=True, ensure_ascii=False)
+    """`value` as one line of JSON, keys sorted, non-ASCII kept, and the characters Markdown or HTML would
+    read as structure (`_STRUCTURAL`) written as JSON escapes, so the line still decodes to the
+    value and no name can open a code span, a tag or a new line."""
+    text = json.dumps(data(value), sort_keys=True, ensure_ascii=False)
+    for ch in _STRUCTURAL:
+        text = text.replace(ch, f"\\u{ord(ch):04x}")
+    return text
 
 
 def _name(name: str) -> str:
@@ -66,6 +75,8 @@ def render(reading: Reading) -> bytes:
     ]
     for rid in sorted(reading.records):
         out += ["", f"#### {shown(rid)}", ""]
+        if rid in reading.not_current:
+            out += [f"> not current: {shown(reading.not_current[rid])}", ""]
         fields = reading.records[rid]
         out += [f"- {_name(f)}: {shown(fields[f])}" for f in sorted(fields)]
     out += ["", "## Findings"]
@@ -75,7 +86,7 @@ def render(reading: Reading) -> bytes:
         if f.tier != tier:
             tier = f.tier
             out += ["", f"### Tier {shown(tier)}", ""]
-        line = f"- {shown(f.id)} on {shown(f.record)} ({f.sense}): {shown(f.message)}"
+        line = f"- {shown(f.id)} on {shown(f.record)} ({shown(f.sense)}): {shown(f.message)}"
         if got.waived:
             line += f"; waived by {shown(got.waiver)}"
         out.append(line)
@@ -83,7 +94,7 @@ def render(reading: Reading) -> bytes:
     for n, (entry, records) in enumerate(tied(reading), start=1):
         out += [
             "",
-            f"### {n}. `{entry.action}`",
+            f"### {n}. {shown(entry.action)}",
             "",
             f"- actor: {shown(entry.actor)}",
             f"- role: {shown(entry.role)}",

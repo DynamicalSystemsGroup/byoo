@@ -1,7 +1,7 @@
 """The build manifest: what a product is, and a sha256 of each output.
 
 Fields: `instance`; `version` (the state version the product states) and `digest` (the base's value for the
-state); `pairing` (`entry`, `made under`, `current`); `builder` (this package and its version, and the
+state); `landings`, the length of the trajectory it states, which orders products of one instance; `pairing` (`entry`, `made under`, `current`); `builder` (this package and its version, and the
 version of the product's layout); `outputs`, one per output in name order, each with its `name`, its `form`
 (a media type) and its `sha256`. No time is written: the same state gives the same manifest.
 """
@@ -33,6 +33,7 @@ def render(reading: Reading, outputs: dict[str, tuple[str, bytes]]) -> bytes:
         "instance": reading.instance,
         "version": reading.version,
         "digest": reading.digest,
+        "landings": len(reading.entries),
         "pairing": {
             "entry": reading.entry,
             "made under": dict(reading.made_under),
