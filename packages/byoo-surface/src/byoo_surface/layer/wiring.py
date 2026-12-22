@@ -99,4 +99,14 @@ CALLS: Mapping[str, Callable[..., Any]] = ChainMap(*(part for _, part in PARTS))
 the call run is always the module's own. `SPECS` is the list as loaded, checked whole by `joined`;
 `specs()` is the list now, which the catalogue offers and the dispatcher reads."""
 
-__all__ = ["ADMISSIONS", "CALLS", "PARTS", "SPECS", "THROUGH_STEP", "joined", "parts", "problems", "specs"]
+__all__ = [
+    "ADMISSIONS",
+    "CALLS",
+    "PARTS",
+    "SPECS",
+    "THROUGH_STEP",
+    "joined",
+    "parts",
+    "problems",
+    "specs",
+]
