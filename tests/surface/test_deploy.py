@@ -332,8 +332,8 @@ def test_R21_the_proxy_terminates_tls_for_placeholder_hosts_only():
     assert "tls internal" not in PROXY.read_text()  # the hosted proxy obtains a real certificate
 
 
+LONG = re.compile(r"[A-Za-z0-9+/_-]{32,}={0,2}")
 SECRET_PATTERNS = (
-    re.compile(r"[A-Za-z0-9+/_-]{32,}={0,2}"),
     re.compile(r"\b[0-9a-fA-F]{32,}\b"),
     re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key|bearer)\s*[=:]\s*\S"),
     re.compile(r"BEGIN [A-Z ]*PRIVATE KEY"),
@@ -341,11 +341,21 @@ SECRET_PATTERNS = (
 
 
 def secrets_in(text: str) -> list[str]:
-    return [m.group(0) for p in SECRET_PATTERNS for m in p.finditer(text)]
+    """Long base64-like runs mixing digits, small and capital letters (a path or a word mixes none of
+    them), long hex runs, `password=`-style literals and private keys."""
+    found = [
+        m.group(0)
+        for m in LONG.finditer(text)
+        if all(re.search(c, m.group(0)) for c in (r"\d", r"[a-z]", r"[A-Z]"))
+    ]
+    return found + [m.group(0) for p in SECRET_PATTERNS for m in p.finditer(text)]
 
 
 def test_R21_no_deploy_file_holds_a_secret():
-    assert secrets_in("token=abc") and secrets_in("x" * 40)  # the scan finds what it looks for
+    assert secrets_in("token=abc") and secrets_in("aB3" * 12) and secrets_in("f0" * 20)
+    assert not secrets_in(
+        "/.well-known/oauth-protected-resource/mcp"
+    )  # the scan finds what it looks for
     for path in deploy_files():
         assert not secrets_in(path.read_text()), (path, secrets_in(path.read_text()))
 
