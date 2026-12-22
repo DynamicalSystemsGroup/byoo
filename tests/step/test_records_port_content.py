@@ -2120,7 +2120,7 @@ def test_nan_and_infinity_are_written_as_json_does(tmp_path):
     assert _written_content(tmp_path / "r") == "[NaN,Infinity,-Infinity]"
 
 
-# ---- the scalar-subclass policy: one switch, both settings proven (the ACE's heads-up) ----------------
+# ---- scalar subclasses: refused, the one behaviour (the ACE's final ruling) ---------------------------
 
 
 class _S(str):
@@ -2158,37 +2158,31 @@ STILL_LAND = {
 }
 
 
-@pytest.mark.parametrize("policy", ["convert", "refuse"])
 @pytest.mark.parametrize("label", list(SCALAR_SUBCLASSES))
-def test_a_scalar_subclass_follows_the_one_policy(tmp_path, monkeypatch, policy, label):
+def test_a_scalar_subclass_is_refused_on_both_ports(tmp_path, label):
+    _, _, kind, base = SCALAR_SUBCLASSES[label]
+    request = put({"b3": book("Three")}, attachments={"note": [SCALAR_SUBCLASSES[label][0]]})
+    assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
+        "attachment `note`", base, kind
+    )
+
+
+def test_the_scalar_subclass_rule_has_no_switch():
+    """One behaviour: no policy to flip and no converting path for a scalar subclass."""
     module = _canonical_module()
-    assert module.SCALAR_SUBCLASS_POLICY == "refuse"  # the default, as ruled
-    monkeypatch.setattr(module, "SCALAR_SUBCLASS_POLICY", policy, raising=False)
-    value, plain, kind, base = SCALAR_SUBCLASSES[label]
-    request = put({"b3": book("Three")}, attachments={"note": [value]})
-    if policy == "refuse":
-        assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-            "attachment `note`", base, kind
-        )
-        return
-    for port in _ports(tmp_path).values():
-        step, _ = make(port=port)
-        assert isinstance(step.land(request), Landing)
-        assert same(port.process_records()[-1].content, [plain])
-    assert same(contents_of(fresh(tmp_path / "r"))["note"], [plain])
+    assert not hasattr(module, "SCALAR_SUBCLASS_POLICY")
+    for value, _, _, _ in SCALAR_SUBCLASSES.values():
+        with pytest.raises(module.Uncopyable):
+            module.canonical(value)
 
 
-@pytest.mark.parametrize("policy", ["convert", "refuse"])
 @pytest.mark.parametrize("label", list(STILL_LAND))
-def test_enum_members_bool_and_exact_builtins_land_under_either_policy(
-    tmp_path, monkeypatch, policy, label
-):
-    monkeypatch.setattr(_canonical_module(), "SCALAR_SUBCLASS_POLICY", policy, raising=False)
+def test_enum_members_bool_and_exact_builtins_land_and_read_back(tmp_path, label):
     value, plain = STILL_LAND[label]
     for port in _ports(tmp_path).values():
         step, _ = make(port=port)
         got = step.land(put({"b3": book("Three")}, attachments={"note": [value]}))
-        assert isinstance(got, Landing), (policy, label)
+        assert isinstance(got, Landing), label
     assert same(contents_of(fresh(tmp_path / "r"))["note"], [plain])
 
 
