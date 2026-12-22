@@ -3,7 +3,7 @@ name = "byoo-surface"
 version = "0.0.0"
 description = "The operating surface over byoo's base: one operations layer, derived from a pairing's declarations"
 requires-python = ">=3.12"
-dependencies = ["byoo", "mcp>=1.2,<2"]
+dependencies = ["byoo", "mcp>=1.2,<2", "rdflib>=7.6,<8"]
 
 [project.scripts]
 byoo-surface = "byoo_surface.cli.main:main"
