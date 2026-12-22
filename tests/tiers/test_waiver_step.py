@@ -26,7 +26,7 @@ import pytest
 from ant_entry import process as ant_process
 from scat_tools import pairing as scat_pairing
 
-from byoo.assembly.domain import Constraint, DomainDeclaration
+from byoo.assembly.domain import Completeness, Constraint, DomainDeclaration
 from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers, waiver_route
 from byoo.process import (
     Action,
@@ -175,10 +175,23 @@ def domain_of(names) -> DomainDeclaration:
     )
 
 
-def world(decl, *, tier_map=None, grade=None, port=None, seed=None):
-    """A step over a synthetic world with `decl`'s tiers; `grade` re-tiers named findings as a coupling would."""
+def world(
+    decl,
+    *,
+    tier_map=None,
+    grade=None,
+    port=None,
+    seed=None,
+    ontology=ONTOLOGY,
+    operations=OPERATIONS,
+    completeness=(),
+    hot_tier=None,
+):
+    """A step over a synthetic world with `decl`'s tiers; `grade` re-tiers named findings as a coupling would,
+    and `hot_tier` re-tiers every finding on a record marked `hot`. `completeness` adds completeness rules
+    to the domain (they have no finding here: only their own tier is read)."""
     names = [(tier_map or {}).get(t.name, t.name) for t in decl.tiers]
-    domain = domain_of(names)
+    domain = replace(domain_of(names), completeness=tuple(completeness))
     route = waiver_route(decl, domain, tier_map=tier_map)
     grade = grade or {}
 
@@ -190,15 +203,17 @@ def world(decl, *, tier_map=None, grade=None, port=None, seed=None):
                 field = c.fields[0][1]
                 if field not in rec:
                     tier = grade.get((c.id, name), c.tier)
+                    if hot_tier is not None and rec.get("hot"):
+                        tier = hot_tier
                     yield Finding("constraint", c.id, name, tier, "soft", f"no {field}")
 
     if port is None:
         records = {"b1": {"type": "book"}, "b2": {"type": "book"}} if seed is None else seed
         port = InMemoryTrialPort(stage="", records=json.loads(json.dumps(records)))
     step = Step(
-        ONTOLOGY,
+        ontology,
         port,
-        OPERATIONS,
+        operations,
         judge=WholeJudge(findings_of),
         clock=lambda: T0,
         waivers=route,
@@ -631,3 +646,189 @@ def test_the_route_is_built_from_the_declarations_alone():
     assert route.rules == (full_rule("tier-2"),)
     assert [t.name for t in route.domain_tiers.tiers] == ["tier-1", "tier-2", "tier-3"]
     assert route.rule_tiers == {rule_of(t.name): t.name for t in decl.tiers}
+
+
+# ---- the review's fix round: the rule matched to the tier read, and the survivors killed -----------------
+
+
+def test_a_role_permitted_one_waive_action_cannot_waive_another_tier_s_finding_through_it():
+    """PC-22 and PC-29: a waive action lands waivers of its own rule's tier only. A role denied
+    `waive-high` lands `waive-low` naming a high-tier finding: refused as not waivable, nothing appended."""
+    onto = ProcessOntology(
+        roles=(Role("senior", RoleKind.PERSON), Role("junior", RoleKind.PERSON)),
+        actions=tuple(
+            Action(
+                name,
+                Effect.RECORD,
+                Attribution.REQUIRED,
+                attachments=(Attachment(why, Attribution.REQUIRED, lands=True, person_only=True),),
+            )
+            for name, why in (("waive-low", "why-low"), ("waive-high", "why-high"))
+        ),
+        admissibility=(AdmissibilityEntry("waive-low"), AdmissibilityEntry("waive-high")),
+        permissions=(
+            PermissionRule(
+                "junior", "waive-high", allow=False, reason="seniors waive high findings"
+            ),
+        ),
+    )
+    decl = TierDeclaration(
+        (
+            TierDecl("gate", blocks=True, waivable=False, advisory=False),
+            TierDecl("high", blocks=False, waivable=True, advisory=False),
+            TierDecl("low", blocks=False, waivable=True, advisory=False),
+        ),
+        waiver_rules=(
+            WaiverRule("high", "waive-high", "why-high", None, RULE_P, RECORD_P),
+            WaiverRule("low", "waive-low", "why-low", None, RULE_P, RECORD_P),
+        ),
+    )
+    assert check_tiers(decl, onto) == ()
+    ops = {"waive-low": _waive, "waive-high": _waive}
+    step, port, route, _ = world(decl, ontology=onto, operations=ops)
+    params = {RULE_P: rule_of("high"), RECORD_P: "b1"}
+    got = step.land(Request("waive-low", "Jo", "junior", {"why-low": "mine"}, params))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    complete(got)
+    assert "waive-high" in got.required
+    nothing_landed(port)
+    denied = step.land(Request("waive-high", "Jo", "junior", {"why-high": "mine"}, params))
+    assert denied.kind is RefusalKind.NOT_PERMITTED
+    nothing_landed(port)
+    low = {RULE_P: rule_of("low"), RECORD_P: "b1"}
+    assert isinstance(
+        step.land(Request("waive-low", "Jo", "junior", {"why-low": "ok"}, low)), Landing
+    )
+    high = step.land(Request("waive-high", "Al", "senior", {"why-high": "ok"}, params))
+    assert isinstance(high, Landing)
+    ledger = route.ledger(port.trajectory(), port.process_records())
+    assert sorted((w.constraint, w.by) for w in ledger.records()) == [
+        (rule_of("high"), "Al"),
+        (rule_of("low"), "Jo"),
+    ]
+
+
+def test_two_rules_on_one_action_each_keep_their_own_justification():
+    """A waiver under rule B reads back B's justification, not A's."""
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(
+                a,
+                attachments=(
+                    Attachment("why-a", Attribution.REQUIRED, lands=True, person_only=True),
+                    Attachment("why-b", Attribution.REQUIRED, lands=True, person_only=True),
+                ),
+            )
+            if a.name == "waive"
+            else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    decl = TierDeclaration(
+        (
+            TierDecl("wa", blocks=False, waivable=True, advisory=False),
+            TierDecl("wb", blocks=False, waivable=True, advisory=False),
+        ),
+        waiver_rules=(
+            WaiverRule("wa", "waive", "why-a", None, RULE_P, RECORD_P),
+            WaiverRule("wb", "waive", "why-b", None, RULE_P, RECORD_P),
+        ),
+    )
+    assert check_tiers(decl, onto) == ()
+    step, port, route, _ = world(decl, ontology=onto)
+    for tier, record in (("wb", "b1"), ("wa", "b2")):
+        got = step.land(
+            Request(
+                "waive",
+                "Kim",
+                PERSON,
+                {"why-a": "A", "why-b": "B"},
+                {RULE_P: rule_of(tier), RECORD_P: record},
+            )
+        )
+        assert isinstance(got, Landing), got
+    ledger = route.ledger(port.trajectory(), port.process_records())
+    assert sorted((w.constraint, w.justification) for w in ledger.records()) == [
+        (rule_of("wa"), "A"),
+        (rule_of("wb"), "B"),
+    ]
+
+
+def test_a_waiver_with_no_actor_is_refused_where_the_action_does_not_require_one():
+    """PC-29: a waiver names the person who gave it, even where the action's attribution is optional."""
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(a, attribution=Attribution.OPTIONAL) if a.name == "waive" else a
+            for a in ONTOLOGY.actions
+        ),
+    )
+    step, port, _, _ = world(with_rules(SOURCES["lab"]), ontology=onto)
+    got = step.land(waive(rule_of("flag"), "b1", actor=None))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.ACTOR_MISSING, got
+    complete(got)
+    nothing_landed(port)
+
+
+def test_a_completeness_rule_s_own_tier_is_read_where_no_finding_stands():
+    """DC-9: completeness rules carry a tier too; one at a tier that is not waivable is refused."""
+    rules = (
+        Completeness("k-gate", "completeness-coverage", ("book",), tier="gate"),
+        Completeness("k-flag", "completeness-coverage", ("book",), tier="flag"),
+    )
+    step, port, _, _ = world(with_rules(SOURCES["lab"]), completeness=rules)
+    got = step.land(waive("k-gate", "b1"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    nothing_landed(port)
+    assert isinstance(step.land(waive("k-flag", "b1")), Landing)
+
+
+@pytest.mark.parametrize(
+    ("rule", "record"),
+    [("  ", "b1"), (rule_of("flag"), " "), (7, "b1")],
+    ids=["blank rule", "blank record", "not text"],
+)
+def test_blank_or_non_text_parameters_name_no_finding(rule, record):
+    step, port, _, _ = world(with_rules(SOURCES["lab"]))
+    got = step.land(waive(rule, record))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET
+    assert got.cause == "waiver-names-no-finding"
+    nothing_landed(port)
+
+
+def _cool(copy, params):
+    copy.records[params[RECORD_P]].pop("hot", None)
+
+
+def test_the_tier_is_read_on_the_state_the_landing_is_made_on_not_the_state_it_makes():
+    """A waive operation that changes the finding's tier does not change the tier the step reads."""
+    onto = replace(
+        ONTOLOGY,
+        actions=tuple(
+            replace(a, writes=("book",)) if a.name == "waive" else a for a in ONTOLOGY.actions
+        ),
+    )
+    seed = {"b1": {"type": "book", "hot": True}}
+    step, port, _, _ = world(
+        with_rules(SOURCES["lab"]),
+        ontology=onto,
+        operations={"put": _put, "waive": _cool},
+        seed=seed,
+        hot_tier="gate",
+    )
+    got = step.land(waive(rule_of("flag"), "b1"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_WAIVABLE, got
+    nothing_landed(port)
+    assert port.records["b1"].get("hot") is True
+
+
+@pytest.mark.parametrize(
+    "expiry", [5, 2027.0, ["2027-01-01T00:00:00+00:00"]], ids=["int", "float", "list"]
+)
+def test_a_non_text_expiry_is_refused_as_malformed(expiry):
+    step, port, _, _ = world(with_rules(SOURCES["lab"]))
+    got = step.land(waive(rule_of("flag"), "b1", expiry=expiry))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, got
+    assert got.cause == "waiver-expiry-malformed"
+    nothing_landed(port)
