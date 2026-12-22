@@ -10,6 +10,11 @@ reach, or the whole state. So a state that differs from the one before in a few 
 - a record or neighbourhood rule is run over the region only, a global rule over the whole state;
 - the findings of records outside the region are carried from the state before.
 
+A rule is run in one of two ways, as in the whole check: a rule a shape states through `conform`, and a rule no
+shape states whose kind has a checker of the base (`registry.CHECKERS`: DC-10's four and DC-11's three families)
+through the base's runner (`run`), over the records the pairing reads from the graph (N-15). Both are shown the
+same sub-graph: the records within the rule's reach of its region and what they state.
+
 `judge_region` returns what `conform` returns for the whole state, when every rule's declared locality is true.
 That is not assumed: it is what the equivalence test of the domain (`tests/domain/test_locality.py`) shows, rule
 by rule, and a rule that fails it is declared global. Nothing here reads a file or names the constraint engine:
@@ -18,15 +23,16 @@ the engine is called through `byoo.domain.conform`.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 
 from rdflib import BNode, Graph, URIRef
 from rdflib.term import IdentifiedNode
 
 from byoo.domain.conform import CONFORM, conform
-from byoo.domain.neighbourhood import step
-from byoo.domain.registry import Finding, Registry, Rule
+from byoo.domain.loader import Domain
+from byoo.domain.neighbourhood import step, widen
+from byoo.domain.registry import CHECKERS, Finding, Record, Registry, Rule, run
 
 
 @dataclass(frozen=True)
@@ -100,6 +106,37 @@ def restrict_shapes(shapes: Graph, rules: Collection[str]) -> Graph:
     return out
 
 
+def _shown(data: Graph, focus: Collection[URIRef], reach: int) -> Graph:
+    """What a rule of `reach` can read from the focus: the records within `reach` hops of it and the triples
+    that name them, as `conform` shows its engine."""
+    shown = Graph()
+    for node in widen((data,), focus, reach):
+        for triple in data.triples((node, None, None)):
+            shown.add(triple)
+        for triple in data.triples((None, None, node)):
+            shown.add(triple)
+    return shown
+
+
+def _run_over_region(
+    registry: Registry,
+    domain: Domain,
+    records_of: Callable[[Graph], Iterable[Record]],
+    after: Graph,
+    focus: Collection[URIRef] | None,
+    reach: int,
+) -> list[Finding]:
+    """The findings of rules run by the base's runner: over every record (focus None), or over the records
+    within `reach` of the focus, keeping the findings about the focus."""
+    if focus is None:
+        return list(run(registry, domain, records_of(after)))
+    if not focus:
+        return []
+    wanted = {str(n) for n in focus}
+    found = run(registry, domain, records_of(_shown(after, focus, reach)))
+    return [f for f in found if f.record in wanted]
+
+
 def judge_region(
     registry: Registry,
     shapes: Graph,
@@ -108,14 +145,22 @@ def judge_region(
     before_findings: Iterable[Finding],
     *,
     tiers: Mapping[URIRef, str] | None = None,
+    domain: Domain | None = None,
+    records_of: Callable[[Graph], Iterable[Record]] | None = None,
 ) -> tuple[Finding, ...]:
     """The findings of the state `after`, judged over the checked region.
 
     A record or neighbourhood rule is run over the records of its region; a global rule is run whole; the
-    findings of `before_findings` that are about a record outside the region of their rule are carried. A rule
-    that has no shape is not run here (it is a global rule that its pairing runs by its own function), and its
-    findings are neither run nor carried. Findings come in `conform`'s order.
+    findings of `before_findings` that are about a record outside the region of their rule are carried. A rule a
+    shape states is run through `conform`. A rule no shape states whose kind has a checker of the base is run
+    by the base's runner over the records `records_of` reads from the graph, against `domain`, when both are
+    given (N-15); with neither, such a rule is not run here, and the route judges by the shapes alone. A rule
+    with neither a shape nor a checker of the base is not run here (its pairing runs it by its own function).
+    Findings come in `conform`'s order.
     """
+    if (domain is None) != (records_of is None):
+        raise ValueError("a domain and a reader of records are given together, or neither")
+    stated = {str(r) for r in shapes.objects(None, CONFORM.rule)}
     by_reach: dict[int | None, list[str]] = {}
     for rule in registry.rules.values():
         by_reach.setdefault(reach_of(rule), []).append(rule.id)
@@ -132,6 +177,10 @@ def judge_region(
             focus=focus,
             reach=reach or 0,
         )
+        checked = [i for i in ids if i not in stated and registry.rules[i].kind in CHECKERS]
+        if checked and domain is not None and records_of is not None:
+            rules = Registry({i: registry.rules[i] for i in checked}, registry.exceptions)
+            found += _run_over_region(rules, domain, records_of, after, focus, reach or 0)
     inside = {r: frozenset(str(n) for n in nodes) for r, nodes in region.around.items()}
     for f in before_findings:
         reach = reach_of(registry.rules[f.rule])
