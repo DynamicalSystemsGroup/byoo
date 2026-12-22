@@ -33,7 +33,7 @@ from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy
 from byoo.tiers import Finding as WaivableFinding
 from byoo.tiers import WaiverLedger
 from byoo_surface.layer import catalogue
-from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError, stop
+from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
 
 
@@ -88,16 +88,18 @@ class Installed:
 @dataclass(frozen=True)
 class Entry:
     """One installed pairing and what the registry found: the assembly outcome and the surface's own
-    reasons; `tool` is the concrete tool when both accept it."""
+    reasons; `tool` is the concrete tool when both accept it. A bundle the adapter could not read has no
+    `installed` part: it is refused under `label` with the adapter's error as its problem."""
 
-    installed: Installed
+    installed: Installed | None
     outcome: Outcome
     problems: tuple[SurfaceError, ...]
     tool: ConcreteTool | None
+    label: str = ""
 
     @property
     def name(self) -> str:
-        return self.installed.name
+        return self.installed.name if self.installed is not None else self.label
 
     @property
     def accepted(self) -> bool:
@@ -125,6 +127,14 @@ def _entry(installed: Installed) -> Entry:
     return Entry(installed, outcome, found, tool)
 
 
+def _unread(given: Any, place: int, refused: Stop) -> Entry:
+    """A bundle the adapter refused, as a refused entry under its own name (or its place when it has none);
+    assembly never ran on it."""
+    name = getattr(given, "name", None)
+    label = name if isinstance(name, str) and name else f"unnamed bundle {place}"
+    return Entry(None, Outcome((), (), None), (refused.error,), None, label)
+
+
 class Registry:
     """The registry lookup: installed pairings by name, each checked once by assembly."""
 
@@ -132,11 +142,14 @@ class Registry:
         from byoo_surface.layer.bundle import as_installed  # the adapter reads this module's form
 
         self._entries: dict[str, Entry] = {}
-        for given in installed:
-            inst = as_installed(given)
-            if inst.name in self._entries:
-                raise ValueError(f"two installed pairings named {inst.name!r}")
-            self._entries[inst.name] = _entry(inst)
+        for place, given in enumerate(installed, start=1):
+            try:
+                entry = _entry(as_installed(given))
+            except Stop as refused:  # listed as refused, the other entries still served
+                entry = _unread(given, place, refused)
+            if entry.name in self._entries:
+                raise ValueError(f"two installed pairings named {entry.name!r}")
+            self._entries[entry.name] = entry
 
     @classmethod
     def load(cls, references: Iterable[str]) -> Registry:
@@ -154,7 +167,7 @@ class Registry:
     def form_of(self, name: str) -> Form | None:
         """The form part of the installed pairing called `name`, or None (none installed, or no form)."""
         entry = self._entries.get(name)
-        return None if entry is None else entry.installed.form
+        return None if entry is None or entry.installed is None else entry.installed.form
 
     def entries(self) -> tuple[Entry, ...]:
         return tuple(self._entries.values())

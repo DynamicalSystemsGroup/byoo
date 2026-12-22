@@ -200,7 +200,7 @@ def entries(surface: Surface) -> tuple[Listed, ...]:
     return tuple(
         Listed(
             e.name,
-            dict(e.installed.versions),
+            dict(e.installed.versions) if e.installed is not None else {},
             e.accepted,
             e.outcome.reasons,
             e.outcome.note,
@@ -213,7 +213,12 @@ def entries(surface: Surface) -> tuple[Listed, ...]:
 @answers
 def attributes(surface: Surface, entry: str) -> Stated:
     """The entry's when-and-why attributes, as it states them, with no wording added."""
-    return Stated(entry, surface.registry.lookup(entry).installed.attributes)
+    found = surface.registry.lookup(entry)
+    if (
+        found.installed is None
+    ):  # a bundle the adapter refused: every reason, as `accepted` gives them
+        found = surface.registry.accepted(entry)
+    return Stated(entry, found.installed.attributes)
 
 
 @answers
