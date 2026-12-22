@@ -23,6 +23,8 @@ from typing import Any
 import pytest
 from step_kit import SEED, T0, book, make, put
 
+from byoo import records as records_module
+from byoo.process import RefusalKind
 from byoo.records import Declaration, RecordStore, StoreError
 from byoo.records.kinds import Refused
 from byoo.step import (
@@ -61,6 +63,19 @@ CONTENTS: dict[str, Any] = {
     "long text": "x" * 100_000,
     "long text with a control character": "y" * 50_000 + "\x00" + "z" * 50_000,
     "long mapping": {f"k{i:06d}": i for i in range(5_000)},
+    "set": {1, 2, 3},
+    "empty set": set(),
+    "frozenset": frozenset({"a", "b"}),
+    "empty frozenset": frozenset(),
+    "mixed set": {1, "a", (2, "three"), None, b"x", frozenset({1, "f"}), 2.5},
+    "bytes": b"\x00\xffab\n",
+    "empty bytes": b"",
+    "sets and bytes nested": {
+        "s": {1, 2},
+        "f": [frozenset({"a"}), (set(),)],
+        b"key": {b"v", b""},
+        frozenset({1, 2}): "a frozenset key",
+    },
 }
 for code in CONTROLS:
     CONTENTS[f"text with U+{code:04X}"] = f"before{chr(code)}after"
@@ -318,7 +333,16 @@ def test_a_waiver_justification_lands_on_the_records_port_and_reads_back(tmp_pat
 
 
 @pytest.mark.parametrize(
-    "label", ["mapping", "nested", "keys of their own kinds", "empty string", "text with U+0000"]
+    "label",
+    [
+        "mapping",
+        "nested",
+        "keys of their own kinds",
+        "empty string",
+        "text with U+0000",
+        "mixed set",
+        "sets and bytes nested",
+    ],
 )
 def test_the_same_content_writes_the_same_bytes_twice(tmp_path, label):
     land_both(tmp_path / "one", CONTENTS[label])
@@ -520,3 +544,126 @@ def test_a_mapping_that_looks_like_a_tagged_tuple_reads_back_as_a_mapping(tmp_pa
     land_both(tmp_path / "r", content)
     for got in contents_of(fresh(tmp_path / "r")).values():
         assert same(got, content)
+
+
+# ---- sets and bytes keep their kind; un-encodable content is refused in PC-25's form (the ACE's F1 (b)) --
+
+
+def _built(items) -> set:
+    out = set()
+    for item in items:
+        out.add(item)
+    return out
+
+
+def takes_text(raw) -> bool:
+    return records_module.takes_text(raw)
+
+
+def test_a_set_writes_the_same_bytes_whatever_order_it_was_built_in(tmp_path):
+    """1, 9 and 17 share a hash slot, so the two sets iterate in different orders in memory."""
+    first, second = _built([1, 9, 17]), _built([17, 9, 1])
+    assert list(first) != list(second)
+    land_both(tmp_path / "one", {"s": first, "f": frozenset(first)})
+    land_both(tmp_path / "two", {"s": second, "f": frozenset(second)})
+    assert files_of(tmp_path / "one") == files_of(tmp_path / "two")
+    assert same(contents_of(fresh(tmp_path / "two"))["note"], {"s": second, "f": frozenset(second)})
+
+
+class _Opaque:
+    pass
+
+
+def _cycle() -> list:
+    out: list = [1]
+    out.append(out)
+    return out
+
+
+UNENCODABLE = {
+    "an object": _Opaque(),
+    "a self-referencing list": _cycle(),
+    "a mapping with an object key": {_Opaque(): 1},
+    "a set holding an object": {1, _Opaque()},
+    "a bytearray": bytearray(b"x"),
+    "an object nested": {"k": [1, (2, _Opaque())]},
+}
+
+
+@pytest.mark.parametrize("label", list(UNENCODABLE))
+@pytest.mark.parametrize("attests", [False, True])
+def test_a_content_no_record_can_hold_is_a_declaration_unmet_refusal_naming_the_field(
+    tmp_path, label, attests
+):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="", records={"b1": {"type": "book"}})
+    copy = port.copy()
+    copy.records["b2"] = {"type": "book"}
+    record = ProcessRecord(
+        "note", UNENCODABLE[label], "put", "Kim", "keeper", AT, attests=attests, over="put {}"
+    )
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
+    with pytest.raises(Refused) as caught:
+        port.replace(copy, [record], entry)
+    refusal = caught.value.refusal
+    assert refusal is not None and refusal.kind is RefusalKind.DECLARATION_UNMET
+    assert ("note" if attests else "content") in refusal.where
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+    assert port.records == {"b1": {"type": "book"}}
+
+
+@pytest.mark.parametrize("label", ["an object", "a self-referencing list"])
+def test_parameters_no_record_can_hold_are_a_declaration_unmet_refusal(tmp_path, label):
+    port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
+    entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, (), (), UNENCODABLE[label])
+    with pytest.raises(Refused) as caught:
+        port.replace(port.copy(), [], entry)
+    refusal = caught.value.refusal
+    assert refusal is not None and refusal.kind is RefusalKind.DECLARATION_UNMET
+    assert "params" in refusal.where
+    assert not (tmp_path / "r").exists() or list((tmp_path / "r").iterdir()) == []
+
+
+# ---- the store's text rule is one public predicate, and the port and the store agree on it ------------
+
+CHARACTERS = [*range(0x100), 0x2028, 0x2029, 0xFFFE, 0xFFFF, 0xD800, 0xDBFF, 0xDC00, 0xDFFF]
+
+
+@pytest.mark.parametrize("code", CHARACTERS)
+def test_the_store_refuses_a_text_exactly_when_the_predicate_says_no(tmp_path, code):
+    for i, text in enumerate((chr(code), f"a{chr(code)}b")):
+        store = store_at(tmp_path / str(i))
+        if takes_text(text):
+            store.append("SignOff", at=AT, over="o", note=text)
+        else:
+            with pytest.raises(Refused):
+                store.append("SignOff", at=AT, over="o", note=text)
+
+
+@pytest.mark.parametrize("code", CHARACTERS)
+def test_the_port_writes_a_text_as_it_is_exactly_when_the_predicate_says_yes(tmp_path, code):
+    text = f"a{chr(code)}b"
+    land_both(tmp_path / "r", text)
+    (attached,) = [r for r in store_at(tmp_path / "r").records() if r.kind == "Attached"]
+    assert (attached["content"] == text) is takes_text(text)
+    assert ("typed" not in attached.fields) is takes_text(text)
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], text)
+
+
+@pytest.mark.parametrize(
+    ("raw", "taken"),
+    [
+        ("a", True),
+        (" a ", True),
+        ("a\tb\nc\r", True),
+        ("", False),
+        (" \n\t", False),
+        (1, False),
+        (None, False),
+        (b"a", False),
+        ("a\x00", False),
+        ("\x7f", False),
+        ("\ud800", False),
+    ],
+)
+def test_takes_text_is_the_text_fields_rule(raw, taken):
+    assert takes_text(raw) is taken
