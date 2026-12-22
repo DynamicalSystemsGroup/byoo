@@ -154,9 +154,16 @@ def judge_region(
     findings of `before_findings` that are about a record outside the region of their rule are carried. A rule a
     shape states is run through `conform`. A rule no shape states whose kind has a checker of the base is run
     by the base's runner over the records `records_of` reads from the graph, against `domain`, when both are
-    given (N-15); with neither, such a rule is not run here, and the route judges by the shapes alone. A rule
-    with neither a shape nor a checker of the base is not run here (its pairing runs it by its own function).
-    Findings come in `conform`'s order.
+    given (N-15). A rule with neither a shape nor a checker of the base is not run here (its pairing runs it by
+    its own function). Findings come in `conform`'s order.
+
+    A caller that omits `domain` and `records_of` is not refused, and runs the shape-stated rules only: every
+    rule with a base checker and no shape (field presence, value in a value set, reference resolves, identity
+    unique within a scope, and the three completeness families) is skipped over the region, and only its
+    findings from the state before, on records outside the region, are carried. Its new findings inside the
+    region are then missing, so the result is not the whole check's. The contract's checked region covers every
+    rule (DC-15, and DC-10 for how each kind is met): to judge as the contract says, pass both. Giving one
+    without the other is refused (ValueError).
     """
     if (domain is None) != (records_of is None):
         raise ValueError("a domain and a reader of records are given together, or neither")
