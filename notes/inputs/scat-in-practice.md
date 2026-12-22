@@ -20,7 +20,7 @@ An abstract study, made at the chief engineer's direction of 21 Dec 2026 (`work-
   4. trial vaults to calibrate the scheme, then an overnight second full coding;
   5. a report build, review sweeps and a scripted promotion.
 - **Stages (strong).** In the large vault the stage never moved during the work; it was set once, at the end. In the small vault it moved four times, once backward to recode.
-- **Statuses (strong).** Every page in both vaults ended at the first status, and none reached the top one. Status carried no information.
+- **Statuses (strong).** Every page in both vaults ended at the first status, and none reached the top one. The chief engineer reads this as a **success**: under practical pressure, and with the human reluctance to call something done, the tool let people leave work in draft, which is what they wanted. It did not force progression.
 - **Review and signing (strong).** There was no per-page sign-off. Review was a sweep producing flag lists (about 270 flags in eight categories, each with before and after). A check of report readings after a rebuild found 21 of 68 stale or wrong. The sign-off was one commit by the maintainer.
 
 ## 2. Data products
@@ -70,7 +70,7 @@ An abstract study, made at the chief engineer's direction of 21 Dec 2026 (`work-
 4. **One deletable built output** with a fingerprint manifest, byte-repeatable builds, and an atomic swap.
 5. **Default exports:** RDF, CSV and JSON beside each figure, index tables, a notebook and a static site.
 6. **Staleness tracking.** Tie hand-written interpretations to the fingerprints of what they read, list drifted and orphaned ones, and check claims as typed triples, not only numbers.
-7. **Review as data.** Flag lists with category and before and after, kept out of the product. Sign-off by batch. Per-item status only where someone will actually set it.
+7. **Review as data.** Flag lists with category and before and after, kept out of the product. Sign-off by batch. Statuses stay affordances: available, never forced, unless a process ontology explicitly declares a gate.
 8. **Process gating on every path** (command line, script, library, MCP), or advisory only. Backward moves are cheap, and a read-only reader works at any stage.
 9. **A privacy gate on generated text:** an attribution mode and a denylist before commit.
 10. **A run report for agent sessions:** decided by rule against held for the person, with coverage and housekeeping counts.
