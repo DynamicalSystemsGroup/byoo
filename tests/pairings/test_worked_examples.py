@@ -23,6 +23,8 @@ from byoo.assembly.tiers import TierDecl, TierDeclaration
 from byoo.coupling import Coupling, Finding, evaluate_as_if
 from byoo.process import (
     Action,
+    Attribute,
+    Citation,
     Effect,
     Enforcement,
     GuardRegistry,
@@ -93,7 +95,8 @@ def ant(*, base_enforced: bool = False, hard_tier: str = T1, couplings=()) -> Pa
     outside = Enforcement.BASE if base_enforced else Enforcement.OUTSIDE
     process = ProcessOntology(
         roles=(Role("ethnographer", RoleKind.PERSON), Role("mechanism", RoleKind.MACHINE)),
-        actions=(Action("waive", Effect.RECORD),),
+        # WP6b-1: the waiver appends to X_P only (P-1), so it lists no written type (RR-84)
+        actions=(Action("waive", Effect.PROCESS_RECORD),),
         permissions=(
             PermissionRule("ethnographer", "waive", allow=True, enforcement=outside),
             PermissionRule(
@@ -102,6 +105,29 @@ def ant(*, base_enforced: bool = False, hard_tier: str = T1, couplings=()) -> Pa
                 allow=False,
                 reason="a machine does not decide what to excuse",
                 enforcement=outside,
+            ),
+        ),
+        # WP6b-1: the when-and-why attributes check 1 requires (RR-80), citing this example's declarations
+        attributes=(
+            Attribute(
+                "who-acts",
+                "A person waives; the machine role does not.",
+                (Citation("role", ("ethnographer",)), Citation("role", ("mechanism",))),
+            ),
+            Attribute(
+                "what-is-carried",
+                "A waiver is the ethnographer's, by the permission rule.",
+                (Citation("permission rule", ("ethnographer", "waive")),),
+            ),
+            Attribute(
+                "how-deep",
+                "Findings are graded in three tiers; the second may be waived.",
+                (Citation("tier", (T1,)), Citation("tier", (T2,))),
+            ),
+            Attribute(
+                "what-is-signed",
+                silent=True,
+                reason="the example declares no attestation",
             ),
         ),
     )

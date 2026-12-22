@@ -30,7 +30,10 @@ from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
 from byoo.coupling import Coupling, Rung
 from byoo.domain import load_domain
 from byoo.process import (
+    REQUIRED_KEYS,
     Action,
+    Attribute,
+    Citation,
     Direction,
     Effect,
     Exemption,
@@ -69,13 +72,17 @@ def process() -> ProcessOntology:
             StatusScheme(("T3",), ("p0", "p1"), "p0"),
         ),
         status_changes=(StatusChange("c1", "s0", "s1", "R1", guard="g1"),),
+        # the written types (RR-84) and the attributes (RR-80) check 1 requires since WP6b-1
         actions=(
-            Action("a1", Effect.RECORD),
-            Action("a2", Effect.STATUS),
+            Action("a1", Effect.RECORD, writes=("T1",)),
+            Action("a2", Effect.STATUS, writes=("T1",)),
             Action("a3", Effect.READ),
             Action("a6", Effect.STAGE),
         ),
         exemptions=(Exemption("a1", "s2"),),
+        attributes=tuple(
+            Attribute(k, "R1 does it.", (Citation("role", ("R1",)),)) for k in REQUIRED_KEYS
+        ),
     )
 
 
