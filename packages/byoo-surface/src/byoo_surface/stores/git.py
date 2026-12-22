@@ -495,7 +495,7 @@ class GitStore:
     ):
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
-        self.forms: Callable[[str], Form | None] | None = None
+        self.forms: list[Callable[[str], Form | None]] = []
         self.checkout = None if checkout is None else Path(checkout)
         self.service = service
         self._lock = threading.Lock()
@@ -507,16 +507,20 @@ class GitStore:
     # ---- the forms
 
     def use_forms(self, forms: Callable[[str], Form | None]) -> None:
-        """Take each instance's form from `forms`, by the name of its installed pairing (the first given)."""
-        if self.forms is None:
-            self.forms = forms
+        """Take each instance's form from `forms`, by the name of its installed pairing. Every surface over
+        this store adds its registry's forms: a later one adds the pairings it names and replaces the form
+        of a pairing an earlier one named; none is dropped."""
+        with self._lock:
+            self.forms = [*self.forms, forms]
 
     def form_for(self, settings: Mapping[str, Any] | None) -> Form:
-        """The form of the installed pairing `settings` names, or the store's fallback codec."""
-        if settings is not None and self.forms is not None:
-            found = self.forms(settings.get(ENTRY))
-            if found is not None:
-                return found
+        """The form of the installed pairing `settings` names (the latest surface's that names one), or the
+        store's fallback codec."""
+        if settings is not None:
+            for forms in reversed(self.forms):
+                found = forms(settings.get(ENTRY))
+                if found is not None:
+                    return found
         return self.form
 
     # ---- places
