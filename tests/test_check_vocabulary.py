@@ -85,9 +85,9 @@ def test_the_terms_are_read_from_scats_process_instance_so_they_cannot_drift():
         assert word in terms, word
 
 
-def test_the_ant_terms_come_from_the_listed_file():
+def test_the_ant_terms_come_from_the_entry():
     mod = load_script()
-    terms = mod.ant_terms(ROOT / "scripts" / "ant_terms.txt")
+    terms = mod.ant_terms()
     assert "ethnographer" in terms and "actant" in terms
     assert not any(t.startswith("#") for t in terms)
 
