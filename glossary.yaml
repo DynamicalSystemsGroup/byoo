@@ -219,3 +219,37 @@ state changed since the trial: >-
   The base's own refusal of a landing on a state that differs from the one its trial was made on (PC-31, code
   `STATE_CHANGED`), issued on behalf of the base's apply and outside the process side's ten kinds and the domain
   side's one; the state is left as it was.
+
+# WP6c: terms of user testing (docs/user-testing/criteria.md; mission amendments 2 and 3). Each is the sense the criteria give it.
+persona: >-
+  A kind of person who would use byoo, stated with their goal, what they know, what they bring and what would make
+  them give up (amendment 2).
+scenario: >-
+  A task for a persona with a stated start, a goal and a success test, run on one registry pairing (amendment 2).
+synthetic user: >-
+  An agent briefed only with a persona and a scenario, reading only what a user of that kind would read: the
+  documents, the registry entries and the public surface (amendment 2, defaults 1 and 2).
+candidate solution: >-
+  The state after WP6b, with the operating surface of WP6f, which lands before the refinement loops (amendments 2 and 3):
+  what user testing is run on.
+data product: >-
+  What an instance exports in a stated form, kept current as actions land, with the provenance the trajectory
+  records (amendment 3).
+acceptance criterion: >-
+  A statement of what "usable" means for a persona, with a success test that a scenario run can pass or fail from its
+  evidence alone (`UC-n` in docs/user-testing/criteria.md).
+finding (user testing): >-
+  A place where a user got stuck, misread, or met a failure or surprise, recorded against one acceptance criterion
+  with a class and, later, a disposition. It is not a domain finding, which is a failing constraint of the domain.
+blocking finding: >-
+  A finding that, while it stands in a run, makes the criterion it is recorded against fail in that run; it stands
+  from its recording to the end of its pass, whatever its disposition.
+disposition: >-
+  A finding's triage outcome: a fix inside an approved scope, a candidate for a later package, or an amendment
+  (amendment 2). It never changes the finding's class.
+pass: >-
+  One run of every scenario by fresh synthetic users, with its findings and their dispositions. A pass meets the
+  criteria when every criterion is met in it and every finding has a disposition (mission R-14).
+measure: >-
+  A quantity every run records (operations taken, documents consulted, refusals met, time, times stopped, findings),
+  with no threshold; read for trend across passes and never part of a verdict.
