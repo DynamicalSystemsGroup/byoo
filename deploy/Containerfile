@@ -47,9 +47,11 @@ ENV BYOO_SURFACE_HTTP=1 \
 
 # Liveness and readiness: the readiness route (empty body; 200 when the store answers for the instance, 503
 # when not). It reads no token and is the one route answered whatever the Host header, so the health check's
-# own Host (127.0.0.1:8000) is not an allowed host to configure.
+# own Host is not an allowed host to configure. It follows the port and bind address the environment sets
+# (BYOO_SURFACE_PORT, BYOO_SURFACE_HOST; a wildcard bind is reached on the loopback address), so a container
+# started on another port is still checked where it serves.
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status == 200 else 1)"]
+  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import os, sys, urllib.request; h = os.environ.get('BYOO_SURFACE_HOST') or '127.0.0.1'; h = {'0.0.0.0': '127.0.0.1', '::': '::1'}.get(h, h); h = '[' + h + ']' if ':' in h else h; p = os.environ.get('BYOO_SURFACE_PORT') or '8000'; sys.exit(0 if urllib.request.urlopen('http://' + h + ':' + p + '/healthz', timeout=4).status == 200 else 1)"]
 
 # Configured by environment alone (python -m byoo_surface.mcp --help lists every variable); no command.
 ENTRYPOINT ["/opt/byoo-surface/app/.venv/bin/python", "-m", "byoo_surface.mcp"]
