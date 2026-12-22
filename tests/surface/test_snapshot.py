@@ -24,11 +24,12 @@ from byoo_surface.layer.admission import Admitted
 from byoo_surface.layer.catalogue import GENERIC
 from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.migrate import Revised
+from byoo_surface.layer.migrate import migrate as migrate_op
 from byoo_surface.layer.refusals import (
     NOT_GRANTED,
-    NOT_IN_STATE_SPACE,
     NOT_INSTALLED,
     VERSION_MOVED,
+    Refused,
     SurfaceError,
 )
 from byoo_surface.layer.store import digest
@@ -46,7 +47,7 @@ from surface_kit import (
     surface,
 )
 
-from byoo.step import Finding, TrialCopy, WholeJudge
+from byoo.step import Finding, StateSpaceRefusal, TrialCopy, WholeJudge
 
 KINDS = ("crates", "scat", "ant")
 AT = T0.isoformat()
@@ -333,10 +334,9 @@ def test_R13_a_return_is_refused_on_a_hard_finding_the_snapshot_did_not_record()
     got = snap.return_to(s2.session(ANA, instance), "base", "back")
     assert not isinstance(got, Admitted), got
     assert _whole(s2, instance) == before
-    # refused for the finding the snapshot did not record, and saying so
-    assert isinstance(got, SurfaceError) and got.kind == NOT_IN_STATE_SPACE, got
-    assert "the snapshot recorded" in got.required
-    assert {f.id for f in got.detail} == {"crate-light"}
+    # refused by the base's own refusal, the new finding passed through unchanged
+    assert isinstance(got, Refused) and isinstance(got.refusal, StateSpaceRefusal), got
+    assert {f.id for f in got.refusal.findings} == {"crate-light"}
 
 
 def test_R13_a_return_with_a_moved_look_is_the_surface_s_error():
@@ -435,3 +435,112 @@ def test_R13_the_operations_are_generic_and_the_same_for_every_pairing(kind):
     installed = kind_installed(kind)
     assert installed.pairing is not None  # the specs read no declaration
     assert dataclasses.is_dataclass(specs[0])
+
+
+# ---- OP-3: a snapshot records its state as it is, hard findings included --------------------------
+#
+# No fixture reaches a state with a standing hard finding (a start admits only a state wholly in X, and the
+# step refuses a landing that introduces one), so these tests install the crates pairing with a judge whose
+# weight rule is set after the start, as a rule that reads the date would be: the finding then stands, and
+# landings that leave it standing are admitted by the base (it is present, not introduced). Findings are
+# named as the base names them (DC-16: kind, rule id and record).
+
+
+def _banded(rule: dict):
+    def findings(copy: TrialCopy):
+        yield from crate_findings(copy)
+        if rule["on"]:
+            for name, rec in sorted(copy.records.items()):
+                if rule["band"](rec.get("weight", 0)):
+                    yield Finding("constraint", "crate-band", name, "stop", "hard", "out of band")
+
+    return WholeJudge(findings)
+
+
+def _standing(rule: dict, seed: dict | None = None):
+    """A crates instance whose state has one standing hard finding, on `c1`."""
+    instance = "crates-1"
+    seeds = {"mixed": lambda: TrialCopy("yard", seed or {"c1": crate(3), "c2": crate(9)})}
+    s = surface(
+        crates_installed(judge=_banded(rule), seeds=seeds),
+        _revision_of_crates(judge=_banded(rule), seeds=seeds),
+        bindings=bindings_for("crates", instance),
+    )
+    assert isinstance(ops.start(s.session(ANA, instance), "crates", "first", "mixed"), Admitted)
+    rule["on"] = True
+    return s, instance
+
+
+def test_R13_a_snapshot_of_a_state_with_a_standing_hard_finding_is_kept_and_returned_to():
+    rule = {"on": False, "band": lambda w: w < 5}
+    s, instance = _standing(rule)
+    got = snap.snapshot(s.session(BOT, instance), "as-is", "the state as it is")
+    assert isinstance(got, Admitted), got
+    kept = snap.snapshot_read(s.session(ANA, instance), "as-is")
+    assert [f.key for f in kept.findings if f.hard] == [("constraint", "crate-band", "c1")]
+    # a landing that leaves the finding standing is admitted by the base
+    landed = _act(s, instance, ANA, "pack", params={"name": "c3", "crate": crate(9)})
+    assert isinstance(landed, ops.Landed), landed
+    before = _whole(s, instance)
+    back = snap.return_to(s.session(ANA, instance), "as-is", "back to it")
+    assert isinstance(back, Admitted), back
+    after = _whole(s, instance)
+    assert (after["records"], after["digest"]) == (kept.records, kept.digest)
+    assert after["trajectory"][:-1] == before["trajectory"]
+    assert after["process"][: len(before["process"])] == before["process"]
+    assert len(after["process"]) == len(before["process"]) + 2
+
+
+def test_R13_a_return_is_refused_on_a_new_hard_finding_beside_the_recorded_one():
+    rule = {"on": False, "band": lambda w: w < 5}
+    s, instance = _standing(rule)
+    snap.snapshot(s.session(ANA, instance), "as-is", "the state as it is")
+    rule["band"] = lambda w: w < 10  # c2 (9) is now out of band too
+    before = _whole(s, instance)
+    got = snap.return_to(s.session(ANA, instance), "as-is", "back")
+    assert isinstance(got, Refused) and isinstance(got.refusal, StateSpaceRefusal), got
+    assert [f.key for f in got.refusal.findings] == [("constraint", "crate-band", "c2")]
+    assert _whole(s, instance) == before
+
+
+def test_R13_a_return_is_refused_when_the_recorded_finding_is_gone_and_another_stands():
+    rule = {"on": False, "band": lambda w: w < 5}
+    s, instance = _standing(rule)
+    snap.snapshot(s.session(ANA, instance), "as-is", "the state as it is")
+    rule["band"] = lambda w: w > 5  # c1 now in band, c2 out: as many hard findings, another one
+    before = _whole(s, instance)
+    got = snap.return_to(s.session(ANA, instance), "as-is", "back")
+    assert isinstance(got, Refused) and isinstance(got.refusal, StateSpaceRefusal), got
+    assert [f.key for f in got.refusal.findings] == [("constraint", "crate-band", "c2")]
+    assert _whole(s, instance) == before
+
+
+def test_R13_a_snapshot_with_no_finding_returns_as_before():
+    rule = {"on": False, "band": lambda w: False}
+    s, instance = _standing(rule, seed={"c1": crate(9)})
+    snap.snapshot(s.session(ANA, instance), "clean", "no finding")
+    assert snap.snapshot_read(s.session(ANA, instance), "clean").findings == ()
+    _act(s, instance, ANA, "pack", params={"name": "c3", "crate": crate(9)})
+    assert isinstance(snap.return_to(s.session(ANA, instance), "clean", "back"), Admitted)
+    assert set(ops.state(s.session(ANA, instance)).records) == {"c1"}
+
+
+def test_R13_start_and_migrate_still_admit_only_a_state_wholly_in_x():
+    rule = {"on": False, "band": lambda w: w < 5}
+    s, instance = _standing(rule)
+    snap.snapshot(s.session(ANA, instance), "as-is", "the state as it is")
+    # a migration from a state with a standing hard finding is refused, with the finding listed
+    before = _whole(s, instance)
+    got = migrate_op(s.session(ANA, instance), "crates-2", "onward")
+    assert isinstance(got, Refused) and isinstance(got.refusal, StateSpaceRefusal), got
+    assert [f.key for f in got.refusal.findings] == [("constraint", "crate-band", "c1")]
+    assert _whole(s, instance) == before
+    # a start from a seed with a hard finding is refused, with the finding listed
+    other = "crates-2"
+    s2 = surface(crates_installed(), bindings=bindings_for("crates", other))
+    got = ops.start(s2.session(ANA, other), "crates", "first", "weightless")
+    assert not isinstance(got, Admitted), got
+    assert isinstance(got, Refused) and [f.key for f in got.refusal.findings] == [
+        ("constraint", "crate-weight", "c9")
+    ]
+    assert s2.store.settings(other) is None
