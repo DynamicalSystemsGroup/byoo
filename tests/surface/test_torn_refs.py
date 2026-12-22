@@ -236,7 +236,12 @@ def test_a_lock_wait_of_0_refuses_at_the_first_read_under_a_lock(tmp_path):
     s, _, lock = _half_applied(tmp_path, lock_wait=0)
     s.store.clock = _Clock()
     calls = []
-    s.store.on_unsettled = lambda refs: calls.append(1)
+
+    def unsettled(refs):
+        calls.append(1)
+        raise AssertionError("a lock wait of 0 read the refs again under a lock")
+
+    s.store.on_unsettled = unsettled
     got = _state(s)
     assert isinstance(got, SurfaceError) and got.kind == BUSY, got
     assert forms.shown(str(lock)) in got.found and calls == []
