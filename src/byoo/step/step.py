@@ -344,7 +344,7 @@ class Step:
             findings=judgement.after,
             params=params_text(request.params),
         )
-        refusal = _unwritable_blank(entry, landed)
+        refusal = _unwritable(entry, landed)
         if refusal is not None:
             return refusal
         try:
@@ -624,9 +624,8 @@ _PLAIN_TEXT = "a plain text for the action, and a plain text or none for the act
 
 
 def _blank(value: str) -> bool:
-    """Whether `value` is blank (empty or whitespace only) and holds nothing else the records refuse: such a text
-    keeps the kind it had before the boundary (PC-23 reads it as no actor), and is refused only where it would be
-    written (`_unwritable_blank`)."""
+    """Whether `value` is blank (empty or whitespace only) and holds nothing else the records refuse: PC-23 reads
+    such an actor as none."""
     return not str.strip(value) and takes_text("x" + value)
 
 
@@ -635,13 +634,15 @@ def _named_actor(actor: str | None) -> str | None:
     return None if actor is None or _blank(actor) else actor
 
 
-def _unwritable_blank(entry: TrajectoryEntry, landed: tuple[ProcessRecord, ...]) -> Refusal | None:
-    """`DECLARATION_UNMET` for a blank actor, role or guidance version that this landing would write (the entry's
-    actor and role, an attestation's guidance version), else None: the same on every port."""
+def _unwritable(entry: TrajectoryEntry, landed: tuple[ProcessRecord, ...]) -> Refusal | None:
+    """`DECLARATION_UNMET` for an actor, role or guidance version the records cannot hold (`takes_text`) that this
+    landing would write (the entry's actor and role, an attestation's guidance version), else None: the same on
+    every port. This is the only place such a text is refused: exactly where the store would raise, after every
+    check that refused the request before (a trial never refuses it, and a version nothing writes lands)."""
     written = [("the actor", entry.actor), ("the role", entry.role)]
     written += [("the guidance version", r.guidance_version) for r in landed]
     for field_name, value in written:
-        if value is not None and _blank(value):
+        if value is not None and not takes_text(value):
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
                 f"{field_name}: {_UNHELD_TEXT}",
@@ -654,8 +655,8 @@ def _unwritable_blank(entry: TrajectoryEntry, landed: tuple[ProcessRecord, ...])
 def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
     """The request's own texts (action, actor, role, guidance version) as plain `str` (a `StrEnum` member read
     through `str`), or `DECLARATION_UNMET` naming the field: a `str` subclass is refused as content is, and a
-    value that is not a text (or none, where none is allowed) is refused naming its kind, as is an actor, role or
-    guidance version the records cannot hold; a blank one passes here (`_blank`). No method runs."""
+    value that is not a text (or none, where none is allowed) is refused naming its kind. A text the records cannot
+    hold passes here: it is refused only where a landing writes it (`_unwritable`). No method runs."""
     out: dict[str, Any] = {}
     for name, field_name, may_be_none in _TEXT_FIELDS:
         value = getattr(request, name)
@@ -671,8 +672,6 @@ def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
                 found = f"{field_name}: {refused}"
         elif t is not str:
             found = f"{field_name}: {Uncopyable(f'a value of kind {kind_name(t)}').found}"
-        if found is None and may_be_none and not takes_text(value) and not _blank(value):
-            found = f"{field_name}: {_UNHELD_TEXT}"
         if found is not None:
             return Refusal(RefusalKind.DECLARATION_UNMET, found, "the request", _PLAIN_TEXT)
     return out
