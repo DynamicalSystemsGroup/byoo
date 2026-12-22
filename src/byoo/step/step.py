@@ -183,7 +183,7 @@ class Step:
     """The base's step over one process ontology and one trial port.
 
     `operations` maps an action name to the domain side's operation, `op(trial_copy, params)`, which changes
-    the copy in place (an action that only reads needs none). `guards` holds the guard functions a status
+    the copy in place (an action that only reads, or only appends process records, needs none: PC-13). `guards` holds the guard functions a status
     change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
     `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
     pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29).
@@ -329,7 +329,7 @@ class Step:
                 return got
             raise LookupError(f"action {name!r} is always admissible and not declared")
         act = self.ontology.action(name)
-        if act.effect is not Effect.READ and name not in self.operations:
+        if act.effect not in (Effect.READ, Effect.PROCESS_RECORD) and name not in self.operations:
             raise LookupError(f"no operation is given for action {name!r}")
         params = request.params
         record = params.get("record")

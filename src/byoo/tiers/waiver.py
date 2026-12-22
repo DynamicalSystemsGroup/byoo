@@ -124,18 +124,26 @@ class Reported:
 class WaiverDesk:
     """The only way waivers get in: permission (PC-22), then waivability (PC-29), then append.
 
-    Offers no edit and no remove. The ledger is not touched when a refusal is returned. It knows one action
-    and no waiver rules: a role permitted that action may waive at any waivable tier, whichever rule's action
-    names it (`byoo.tiers.route` states the limit; the step's route matches the rule to the tier).
+    Offers no edit and no remove. The ledger is not touched when a refusal is returned. Given the pairing's
+    waiver route (`route`, a `byoo.tiers.WaiverRoute`), it matches the rule to the tier as the step does
+    (PC-29): its action appends a waiver only at a tier whose rule names that action, and any other tier is
+    refused as not waivable with the step's own refusal. Given none, it knows its one action and no rules.
     """
 
     def __init__(
-        self, ledger: WaiverLedger, tiers: TierSet, permissions: Permissions, action: str = ACTION
+        self,
+        ledger: WaiverLedger,
+        tiers: TierSet,
+        permissions: Permissions,
+        action: str = ACTION,
+        *,
+        route: Any = None,
     ):
         self._ledger = ledger
         self._tiers = tiers
         self._permissions = permissions
         self._action = action
+        self._route = route
 
     def waive(
         self,
@@ -152,6 +160,12 @@ class WaiverDesk:
         tier = self._tiers.tier(finding.tier)
         if not tier.waivable:
             return not_waivable(finding, tier)
+        if self._route is not None:
+            matched = self._route.match(
+                self._action, [finding.tier], finding.constraint, finding.subject
+            )
+            if isinstance(matched, Refusal):
+                return matched
         w = Waiver(finding.constraint, finding.subject, justification, by, at, expires)
         self._ledger.append(w)
         return w

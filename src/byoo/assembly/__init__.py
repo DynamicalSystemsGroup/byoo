@@ -15,7 +15,7 @@ and then runs as two independent factors (CC-1).
 
 Elements held: the composition of check 1 (the tier half, AX-7, and the attribute half, AX-22, beside WP5a's
 AX-1 to AX-6), check 2 (AX-8 to AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28,
-RR-29 to RR-70 and RR-80 to RR-84; and ASM-7, the pairing version the concrete tool reports (PC-34, DC-14).
+RR-29 to RR-70 and RR-80 to RR-85 (RR-85 judged against the process ontology); and ASM-7, the pairing version the concrete tool reports (PC-34, DC-14).
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ from byoo.assembly.domain import (
 from byoo.assembly.names import check_names
 from byoo.assembly.pair import PairDeclaration, check_pair, facts_of
 from byoo.assembly.reason import AssemblyError, Rejection
-from byoo.assembly.tiers import TierDeclaration, check_tiers
+from byoo.assembly.tiers import TierDeclaration, check_tiers, waiver_route
 from byoo.coupling import Evaluator
 from byoo.process import (
     Admissibility,
@@ -45,7 +45,16 @@ from byoo.process import (
     check_process,
 )
 from byoo.step import Judge, Operation, Step, TrialPort
-from byoo.tiers import InMemoryLedger, Tier, TierSet, WaiverDesk, WaiverLedger
+from byoo.tiers import (
+    InMemoryLedger,
+    Tier,
+    TierSet,
+    WaiverDesk,
+    WaiverLedger,
+    WaiverRoute,
+    WaiverRule,
+)
+from byoo.tiers.waiver import ACTION as WAIVE_ACTION
 
 __all__ = [
     "AssemblyError",
@@ -140,7 +149,7 @@ def check(pairing: Pairing) -> Outcome:
     check1 = (
         *check_process(p.process, p.readers),
         *check_names(p.process),
-        *check_tiers(p.tiers),
+        *check_tiers(p.tiers, p.process),
         *check_attributes(p.process, p.tiers),
     )
     check2 = check_domain(p.domain)
@@ -199,12 +208,34 @@ class ConcreteTool:
             enforce_deciders,
             judge=judge,
             clock=clock,
+            waivers=self.waiver_route(),
         )
 
-    def waiver_desk(self, ledger: WaiverLedger | None = None) -> WaiverDesk:
-        """The only way a waiver gets in: who may append is the pairing's permission rule (PC-22)."""
+    def waiver_route(self) -> WaiverRoute | None:
+        """The step's waiver route (PC-29, MX-6): the pairing's waiver rules, its tiers and its domain rules'
+        tiers, read through the tier part of the name map (PC-35); None where it declares no waiver rule."""
+        p = self.pairing
+        if not any(isinstance(r, WaiverRule) for r in p.tiers.waiver_rules):
+            return None
+        return waiver_route(p.tiers, p.domain, p.pair.names.tiers)
+
+    def waiver_desk(
+        self, ledger: WaiverLedger | None = None, *, action: str | None = None
+    ) -> WaiverDesk:
+        """The waiver desk, an append outside the step: who may append is the pairing's permission rule
+        (PC-22), and the desk goes through the waiver rules as the step does (PC-29): `action` may append a
+        waiver only at a tier whose rule names it. `action` defaults to the one waive action the rules name,
+        and to `waive` where they name none or several."""
+        route = self.waiver_route()
+        if action is None:
+            named = {r.action for r in route.rules} if route is not None else set()
+            action = named.pop() if len(named) == 1 else WAIVE_ACTION
         return WaiverDesk(
-            ledger if ledger is not None else InMemoryLedger(), self.tier_set(), self.permissions()
+            ledger if ledger is not None else InMemoryLedger(),
+            route.domain_tiers if route is not None else self.tier_set(),
+            self.permissions(),
+            action,
+            route=route,
         )
 
 
