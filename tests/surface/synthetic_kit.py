@@ -52,9 +52,8 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
-from byoo.step import Finding, ProcessRecord, TrialCopy, WholeJudge
-from byoo.tiers import Finding as WaivableFinding
-from byoo.tiers import InMemoryLedger, Waiver, WaiverRule
+from byoo.step import Finding, TrialCopy, WholeJudge
+from byoo.tiers import WaiverRule
 
 KIND = "hives"
 
@@ -341,24 +340,6 @@ def judge(n: Mapping[str, str] = NAMES) -> WholeJudge:
     return WholeJudge(findings)
 
 
-class PleaWaivers:
-    """The waiver part: a landed plea of the pardon action names the rule and the record it excuses."""
-
-    def __init__(self, n: Mapping[str, str] = NAMES):
-        self.n = n
-
-    def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
-        n = self.n
-        return InMemoryLedger(
-            Waiver(r.content[n["rule"]], r.content[n["record"]], r.content["words"], r.actor, r.at)
-            for r in records
-            if r.action == n["pardon"] and r.name == n["plea"]
-        )
-
-    def finding(self, finding: Finding) -> WaivableFinding:
-        return WaivableFinding(finding.id, finding.record, finding.tier)
-
-
 def bundle(n: Mapping[str, str] = NAMES, name: str = KIND) -> EntryBundle:
     """The pairing as an entry would export it, every declared name read from `n`."""
 
@@ -384,7 +365,6 @@ def bundle(n: Mapping[str, str] = NAMES, name: str = KIND) -> EntryBundle:
             )
         },
         attributes={"who acts": {"answer": "apiarists and drones"}},
-        waivers=PleaWaivers(n),
     )
 
 

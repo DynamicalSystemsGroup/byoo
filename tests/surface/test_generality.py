@@ -104,7 +104,7 @@ def derived(pairing) -> list[str]:
 
 def requests(n) -> list[tuple[str, str, str, dict, dict | None, str | None]]:
     """(subject, action, mode, attachments, params, trial), every declared name read from `n`."""
-    plea = {n["rule"]: n["hive-hue"], n["record"]: "h2", "words": "the hue is coming"}
+    plea = "the hue is coming"
     return [
         ("ana", n["found_hive"], "land", {}, {"name": "h3", n["hive"]: sk.hive(n)}, None),
         ("bot", n["smoke"], "land", {}, {"record": "h1"}, None),

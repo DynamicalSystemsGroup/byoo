@@ -33,7 +33,7 @@ from byoo_surface.layer.refusals import (
     SurfaceError,
 )
 from byoo_surface.layer.store import digest
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from surface_kit import (
     ANA,
     BO,
@@ -73,7 +73,7 @@ def _evidence(s, instance, kind: str) -> None:
         got = _act(s, instance, ANA, "pack", params={"name": "c3", "crate": crate()})
         assert isinstance(got, ops.Landed), got
         soft = _soft(s, instance)
-        words = words_of(soft.id, soft.record, "seen")
+        words = "seen"
         got = _act(
             s, instance, ANA, "excuse", {"words": words}, waiver_params(soft.id, soft.record)
         )
@@ -113,7 +113,7 @@ def _evidence(s, instance, kind: str) -> None:
         )
         assert isinstance(got, ops.Landed), got
         soft = _soft(s, instance)
-        words = words_of(soft.id, soft.record, "seen")
+        words = "seen"
         got = _act(
             s, instance, ANA, "waive", {"justification": words}, waiver_params(soft.id, soft.record)
         )

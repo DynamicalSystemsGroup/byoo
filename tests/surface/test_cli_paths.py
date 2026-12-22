@@ -501,12 +501,46 @@ def test_R5_without_the_mcp_client_remote_mode_is_a_surface_error_and_local_mode
     assert callable(remote.connect)
 
 
-@pytest.mark.skip(
-    reason="the hosted remote path needs WP6f-U8's byoo_surface.mcp.sdk client and a running service; "
-    "wired once U8 is on dev"
-)
-def test_R5_remote_mode_against_a_hosted_service_through_the_mcp_client():
-    raise AssertionError("not reached")
+def test_R5_remote_mode_against_a_hosted_service_through_the_mcp_client(tmp_path, monkeypatch):
+    """The command line's default remote connection (`remote.connect`, the MCP client) against a hosted
+    service over real HTTP, signed in by `BYOO_SURFACE_TOKEN`: each outcome equals the local command line's on
+    a twin surface under the same identity, and the remote path never opens a store."""
+    from byoo_surface.mcp.identity import TOKEN_VARIABLE
+    from byoo_surface.stores.git import GitStore
+    from test_hosted_git import hosted
+
+    local, instance = local_started("crates")
+    params = {"name": "c3", "crate": crate()}
+
+    def never(root):
+        raise AssertionError(f"the remote path opened a store at {root}")
+
+    def remote_json(url, *argv):
+        out = io.StringIO()
+        status = cli_main.main(
+            ["--service", url, *argv, "--json"], environ={}, open_store=never, out=out
+        )
+        return status, json.loads(out.getvalue())
+
+    with hosted("crates", GitStore(tmp_path / "service"), instance) as url:
+        monkeypatch.setenv(TOKEN_VARIABLE, "t-ana")
+        began = remote_json(url, "start", "--entry", "crates", "--justification", "the first state",
+                            "--seed", SEED["crates"])  # fmt: skip
+        monkeypatch.setenv(TOKEN_VARIABLE, "t-bo")
+        packed = remote_json(url, *act_argv("pack", {}, params))
+        monkeypatch.setenv(TOKEN_VARIABLE, "t-bot")
+        refused = remote_json(url, "act", "unpack", "--mode", "land", "--params",
+                              json.dumps({"record": "c1"}))  # fmt: skip
+        state = remote_json(url, "state")
+    assert began[0] == OK, began
+    by_local = run_json(local, instance, *act_argv("pack", {}, params), actor="bo")
+    assert packed[0] == by_local[0] == OK
+    for doc in (packed[1], by_local[1]):
+        doc["value"].pop("version")  # two stores give the same state other version ids
+    assert packed[1] == by_local[1]
+    assert refused[0] == REFUSED and refused[1]["kind"] == "not-permitted"
+    _, by_local_state = run_json(local, instance, "state", actor="ana")
+    assert state[1]["value"]["records"] == by_local_state["value"]["records"]
 
 
 # ---- the --store interface ----------------------------------------------------------------------------

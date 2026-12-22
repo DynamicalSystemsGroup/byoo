@@ -83,8 +83,8 @@ SCENARIOS: dict[str, list[tuple[str, str, dict[str, Any]]]] = {
 }  # fmt: skip
 BUNDLES = {"scat": SCAT_BUNDLE, "ant": ANT_BUNDLE}
 FORMS = {
-    "scat": "SCAT's pages (`forms_kit.PageForm`)",
-    "ant": "ANT's Turtle (`forms_kit.TurtleForm`)",
+    "scat": "SCAT's pages (the form `markdown-front-matter`, `scat_tools.pairing.FORM`)",
+    "ant": "ANT's Turtle (the form `rdf-turtle`, `ant_entry.cases.FORM`)",
 }
 TOKENS = {"ana": "t-ana", "bo": "t-bo", "bot": "t-bot"}
 

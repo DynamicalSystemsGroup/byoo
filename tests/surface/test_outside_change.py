@@ -33,7 +33,7 @@ from byoo_surface.layer.store import Intent, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores import outside
 from byoo_surface.stores.git import GitStore
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StateSpaceRefusal, TrialCopy
@@ -62,7 +62,7 @@ def _started(form: str, root: Path):
     assert isinstance(
         ops.act(bo, "load_all", "land", tried.handle, {"stamp": "Bo stamps"}, None), ops.Landed
     )
-    words = words_of("crate-colour", "c2", "paint ordered")
+    words = "paint ordered"
     params = waiver_params("crate-colour", "c2")
     assert isinstance(ops.act(bo, "excuse", "land", None, {"words": words}, params), ops.Landed)
     return s

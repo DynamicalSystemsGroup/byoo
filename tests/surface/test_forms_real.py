@@ -21,8 +21,18 @@ from byoo_surface.layer.bundle import installed_of
 from byoo_surface.layer.identity import LOCAL, Binding, Claim
 from byoo_surface.layer.refusals import Stop
 from byoo_surface.stores.git import FORM, FORM_CLASH, GitStore, JsonForm
-from forms_kit import ANT_BUNDLE, SCAT_BUNDLE, PageForm, TurtleForm
+from forms_kit import ANT_BUNDLE, ANT_FORM, SCAT_BUNDLE, SCAT_FORM
 from surface_kit import ANA, BOT, SEED, bindings_for, surface
+
+
+def codec(spec):
+    """The surface's codec a form part names, resolved as the registry resolves it."""
+    try:
+        from byoo_surface import forms
+    except ImportError as exc:  # pragma: no cover (before the surface has its named codecs)
+        raise AssertionError(f"the surface has no named codecs: {exc}") from None
+    return forms.resolve(spec)
+
 
 FOB = "https://w3id.org/ant/cases/hotel-keys/actant/fob"
 DESK = "https://w3id.org/ant/cases/hotel-keys/actant/desk"
@@ -149,9 +159,9 @@ def test_R19_ant_s_worked_case_round_trips_through_its_form_with_its_scopes():
     from ant_entry import cases
 
     case = cases.read_case("hotel-keys")
-    files = TurtleForm().write(case)
-    assert TurtleForm().read(files) == case
-    assert files == TurtleForm().write(TurtleForm().read(files))  # deterministic
+    files = codec(ANT_FORM).write(case)
+    assert codec(ANT_FORM).read(files) == case
+    assert files == codec(ANT_FORM).write(codec(ANT_FORM).read(files))  # deterministic
     scopes = {json.dumps(r["scope"], sort_keys=True) for r in case.values()}
     assert len(scopes) == 3  # in a perspective, in the case only, shared
 
@@ -160,11 +170,11 @@ def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page():
     from entries_kit import scat_seed
 
     records = scat_seed().records
-    assert PageForm().read(PageForm().write(records)) == records
+    assert codec(SCAT_FORM).read(codec(SCAT_FORM).write(records)) == records
     without = {
         "concerns/c1.md": {"type": "concern", "status": "stub"}
     }  # no links key: none written
-    assert PageForm().read(PageForm().write(without)) == without
+    assert codec(SCAT_FORM).read(codec(SCAT_FORM).write(without)) == without
     for bad in (
         {"concerns/c1.txt": {"type": "concern"}},
         {"templates/c1.md": {"type": "concern"}},
@@ -172,9 +182,9 @@ def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page():
         {"concerns/c1.md": {"type": "concern", "links": ["a|b"]}},
     ):
         with pytest.raises(ValueError):
-            PageForm().write(bad)
+            codec(SCAT_FORM).write(bad)
     with pytest.raises(ValueError):
-        TurtleForm().write({FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}})
+        codec(ANT_FORM).write({FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}})
 
 
 # ---- the fallback, and two pairings over one store ---------------------------------------------------
@@ -206,7 +216,7 @@ def test_R19_a_pairing_with_no_form_gets_json_and_a_formed_one_never_does(tmp_pa
         files = form_files(store, inst)
         records = ops.state(t.session(ANA, inst)).records
         assert files != JsonForm().write(records)
-        assert files == BUNDLES[kind].form.write(records)
+        assert files == codec(BUNDLES[kind].form).write(records)
         assert not any(p.endswith(".json") for p in files) and all(map(not_json, files.values()))
 
 
@@ -218,8 +228,12 @@ def test_R19_three_pairings_over_one_git_store_are_each_kept_in_their_own_form(t
         got = ops.start(s.session(ANA, inst), kind, "the first state", SEED[kind])
         assert type(got).__name__ == "Admitted", got
     h, hinst, who = synthetic_started(store)
-    assert form_files(store, "s-1") == PageForm().write(ops.state(s.session(ANA, "s-1")).records)
-    assert form_files(store, "a-1") == TurtleForm().write(ops.state(s.session(ANA, "a-1")).records)
+    assert form_files(store, "s-1") == codec(SCAT_FORM).write(
+        ops.state(s.session(ANA, "s-1")).records
+    )
+    assert form_files(store, "a-1") == codec(ANT_FORM).write(
+        ops.state(s.session(ANA, "a-1")).records
+    )
     assert form_files(store, hinst) == JsonForm().write(ops.state(h.session(who, hinst)).records)
     again = GitStore(
         tmp_path / "repos"
@@ -232,14 +246,18 @@ def test_R19_three_pairings_over_one_git_store_are_each_kept_in_their_own_form(t
 def test_R19_two_surfaces_naming_different_real_forms_for_one_pairing_are_refused(tmp_path):
     store = GitStore(tmp_path / "repos")
     s, instance = landed("scat", store)
-    wrong = dataclasses.replace(installed(SCAT_BUNDLE), form=TurtleForm())
+    wrong = dataclasses.replace(installed(SCAT_BUNDLE), form=ANT_FORM)
     with pytest.raises(Stop) as refused:
         surface(wrong, bindings=bindings_for("scat", instance), store=store)
     assert refused.value.error.kind == FORM_CLASH
-    assert "PageForm" in refused.value.error.found and "TurtleForm" in refused.value.error.found
+    assert (
+        "`markdown-front-matter`" in refused.value.error.found
+        and "`rdf-turtle`" in refused.value.error.found
+    )
     records = ops.state(s.session(ANA, instance)).records
-    assert form_files(store, instance) == PageForm().write(records)  # still pages
+    assert form_files(store, instance) == codec(SCAT_FORM).write(records)  # still pages
 
 
 def test_R19_the_real_forms_are_the_bundles_form_parts():
-    assert isinstance(SCAT_BUNDLE.form, PageForm) and isinstance(ANT_BUNDLE.form, TurtleForm)
+    assert SCAT_BUNDLE.form is SCAT_FORM and ANT_BUNDLE.form is ANT_FORM
+    assert codec(SCAT_FORM).key == "markdown-front-matter" and codec(ANT_FORM).key == "rdf-turtle"
