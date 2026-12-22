@@ -246,13 +246,17 @@ def _cite(kind: str, *names: str) -> Citation:
 ATTRIBUTES = (
     Attribute(
         "who-acts",
-        "Both. The person roles the lifecycle names (the organiser and the coder) decide the stage moves "
-        "and the status changes; the assistant, a machine role, runs the tools and decides nothing, and "
-        "never sets a page to done or moves one out of it.",
+        "Both. The person roles (the organiser and the coder) decide the stage moves; setting a page to "
+        "done and moving it out of done are the coder's; any other status change is open to every role, "
+        "the assistant, a machine role, included; the assistant never sets a page to done or moves one "
+        "out of it.",
         (
             _cite("role", "organiser"),
             _cite("role", "coder"),
             _cite("role", ASSISTANT),
+            _cite("status change", "reach-done"),
+            _cite("status change", "leave-done"),
+            _cite("status change", "revise"),
             _cite("permission rule", ASSISTANT, SET_STATUS),
         ),
     ),

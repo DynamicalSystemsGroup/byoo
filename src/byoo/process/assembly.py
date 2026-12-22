@@ -1,7 +1,7 @@
 """The process half of assembly (mission R-3): is a process ontology, taken alone, well formed?
 
 Holds check 1 of `docs/contracts/assembly-checks.md` (AX-1 to AX-6, AX-21) for the reasons RR-1 to RR-10,
-RR-12 to RR-23, RR-24, RR-25, RR-76, RR-77 and RR-84 (WP5f's R2: an action that changes a record or a status
+RR-12 to RR-23, RR-24, RR-25, RR-76, RR-77 and RR-84 (R2: an action that changes a record or a status
 lists the record types it may write), over the declarations of PC-3 to PC-8, PC-10 to PC-16, PC-20,
 PC-22, PC-23, PC-30 and PC-32. RR-11 is withdrawn (C-9); RR-26 to RR-28 (tiers, waivers) and the checks that
 need a domain ontology are the pair and tier checks. The check judges form and not policy: any set of
