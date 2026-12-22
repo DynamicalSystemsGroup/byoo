@@ -31,13 +31,14 @@ import pytest
 import rdflib
 import surface_kit as kit
 from byoo_surface.export import build, markdown, turtle
-from byoo_surface.export.build import Built, Exporter, NotCurrent, Watched
+from byoo_surface.export.build import Built, Exporter, NotCurrent
 from byoo_surface.export.reading import Reading, take
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from surface_kit import ANA, ROOT, SEED, T0, crate
+from test_after_write import PATHS, _version
 from test_operate import LANDINGS
 
 KINDS = ("crates", "scat", "ant")
@@ -58,20 +59,19 @@ class Ticking:
         return T0 + timedelta(minutes=self.n)
 
 
-def exported(kind: str, root: Path, *, deliverable=None, ticking: bool = False):
-    """A surface with pairing `kind`, its store watched by an exporter writing under `root`, and one
-    instance started from its seed by `ana`."""
+def exported(kind: str, root: Path, *, deliverable=None, ticking: bool = False, store=None):
+    """A surface with pairing `kind`, an exporter writing under `root` attached to it as an after-write
+    observer, and one instance started from its seed by `ana`."""
     instance = f"{kind}-1"
-    watched = Watched(MemoryStore())
     s = Surface(
         Registry([kit.kind_installed(kind)]),
-        watched,
+        MemoryStore() if store is None else store,
         kit.Bindings(kit.bindings_for(kind, instance)),
         clock=Ticking() if ticking else kit.clock,
     )
     kw = {} if deliverable is None else {"deliverable": deliverable}
     ex = Exporter(s, ANA, root, **kw)
-    watched.subscribe(ex.after_landing)
+    ex.attach(s)
     got = ops.start(s.session(ANA, instance), kind, "the first state", SEED[kind])
     assert isinstance(got, ops.Admitted), got
     return s, instance, ex
@@ -482,9 +482,13 @@ def test_R16_a_fault_in_the_exporter_never_fails_the_landing(tmp_path, monkeypat
         raise RuntimeError("the deliverable broke")
 
     monkeypatch.setattr(ex, "deliverable", broken)
-    land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert landed.version == read_now(s, instance)[0].version  # the landing stands
     out = ex.outcome(instance)
     assert isinstance(out, NotCurrent) and "the deliverable broke" in out.reason
+    (told,) = landed.not_current  # and the operation's result says the product is not current
+    assert told.version == landed.version and told.observer == build.OBSERVER
+    assert "the deliverable broke" in told.reason and told.detail == out
 
 
 # ---- R-16: the deliverable -----------------------------------------------------------------------------
@@ -1001,53 +1005,6 @@ def test_R16_two_processes_on_one_root_keep_current_whole_and_never_move_it_back
     assert len(list((home / "builds").iterdir())) <= 2
 
 
-# ---- R-16: the Watched store classifies every entry of the protocol ------------------------------------
-
-
-def _protocol_members(cls) -> set[str]:
-    out = set()
-    for klass in cls.__mro__:
-        if klass.__module__.startswith(("byoo_surface.layer.store", "byoo.step")):
-            out |= {n for n in vars(klass) if not n.startswith("_")}
-            out |= set(getattr(klass, "__annotations__", {}))
-    return out
-
-
-def test_R16_every_entry_of_the_store_protocol_is_classified_read_or_write():
-    from byoo_surface.layer.store import Store, View
-
-    assert _protocol_members(Store) <= build.STORE_READS | build.STORE_SIDE | {"open"}
-    assert _protocol_members(View) <= build.VIEW_READS | build.VIEW_WRITES | build.VIEW_ATTRIBUTES
-    assert "replace" in build.VIEW_WRITES
-
-
-def test_R16_every_write_through_the_watched_store_notifies_and_nothing_unclassified_passes(
-    tmp_path,
-):
-    watched = Watched(MemoryStore())
-    heard = []
-    watched.subscribe(lambda instance, version: heard.append((instance, version)))
-    s = Surface(
-        Registry([kit.kind_installed("crates")]),
-        watched,
-        kit.Bindings(kit.bindings_for("crates", "w-1")),
-        clock=kit.clock,
-    )
-    ops.start(s.session(ANA, "w-1"), "crates", "first", SEED["crates"])
-    landed = land(s, "w-1", ANA, "pack", {}, {"name": "c3", "crate": crate()})
-    assert heard[-1] == ("w-1", landed.version) and len(heard) == 2
-    view = watched.open("w-1")
-    for name in sorted(build.VIEW_WRITES):
-        if hasattr(view._inner, name):
-            assert callable(getattr(view, name))
-    view._inner.write_nobody_classified = lambda *a: None  # the inner view has it ...
-    watched.store.write_nobody_classified = lambda *a: None  # ... and so has the inner store
-    with pytest.raises(AttributeError):
-        view.write_nobody_classified  # noqa: B018  (... and the wrapper does not forward it)
-    with pytest.raises(AttributeError):
-        watched.write_nobody_classified  # noqa: B018
-
-
 # ---- R-16: hostile names in the Markdown --------------------------------------------------------------
 
 
@@ -1108,22 +1065,6 @@ def test_R16_a_build_waits_for_the_lock_another_builder_holds(tmp_path):
     assert isinstance(results[0], Built) and folder(ex, instance) != before
 
 
-def test_R16_a_whole_set_write_through_the_watched_store_notifies(tmp_path):
-    class Inner:
-        intent = None
-        written = None
-
-        def replace_whole(self, *args):
-            self.written = "v-whole"
-
-    watched = Watched(MemoryStore())
-    heard = []
-    watched.subscribe(lambda instance, version: heard.append((instance, version)))
-    view = build.WatchedView(watched, "w-2", Inner())
-    view.replace_whole("anything")
-    assert heard == [("w-2", "v-whole")]
-
-
 def test_R16_clean_up_runs_under_the_lock_so_a_second_builder_s_folder_survives(
     tmp_path, monkeypatch
 ):
@@ -1182,3 +1123,135 @@ def test_R16_a_stuck_builder_makes_the_wait_end_busy_and_the_landing_stands(tmp_
 def test_R16_the_wait_for_another_builder_is_generous_by_default(tmp_path):
     _, _, ex = exported("crates", tmp_path)
     assert ex.wait is not None and ex.wait >= 60
+
+
+# ---- R-16 through the layer's after-write hook, over both stores ---------------------------------------
+
+
+@pytest.mark.parametrize("kind, drive", PATHS)
+def test_R16_every_write_path_leaves_the_product_at_the_version_it_wrote(kind, drive, tmp_path):
+    s, instance, run = drive(kind, tmp_path)
+    ex = Exporter(s, ANA, tmp_path / "products")
+    ex.attach(s)
+    got = run()
+    assert getattr(got, "not_current", None) == (), got
+    after = _version(s, instance)
+    product = _complete(folder(ex, instance))
+    assert product["version"] == after
+    assert isinstance(ex.outcome(instance), Built)
+
+
+def test_R16_the_exporter_wraps_no_store(tmp_path):
+    from byoo_surface.stores.git import GitStore
+
+    store = GitStore(tmp_path / "repos")
+    s, _, ex = exported("crates", tmp_path / "p", store=store)
+    assert s.store is store
+    assert s.observers == [ex.observer]
+
+
+@pytest.mark.parametrize("kind", ("memory", "git"))
+def test_R16_the_real_deliverable_shows_stale_interpretations_not_current_with_reasons(
+    kind, tmp_path
+):
+    from byoo_surface.layer import promote
+    from byoo_surface.stores.git import GitStore
+    from sets_kit import ClaimMarks, started
+    from surface_kit import BOT
+    from test_staleness import _three_cases
+
+    store = None if kind == "memory" else GitStore(tmp_path / "repos")
+    s, instance = started(marks=ClaimMarks(), store=store)
+    ex = Exporter(s, ANA, tmp_path / "products", deliverable=promote.deliverable)
+    ex.attach(s)
+    _three_cases(s, instance)
+    assert isinstance(ex.outcome(instance), Built), ex.outcome(instance)
+    presented = {p.name: p for p in promote.deliverable(s.session(BOT, instance)).records}
+    got = parsed(ex, instance)
+    assert got["header"]["stateVersion"] == _version(s, instance)
+    for name in ("r1", "r2", "r3"):
+        assert got["currency"][name] == (False, presented[name].why)
+        assert presented[name].why
+    for name in ("c2", "c3", "c4"):
+        assert got["currency"][name] == (True, None)
+    assert set(got["records"]) == set(presented)  # withheld: only what the deliverable leaves out
+    sections = dict(_record_sections((folder(ex, instance) / "product.md").read_text()))
+    for name in ("r1", "r2", "r3"):
+        assert f"not current: {markdown.shown(presented[name].why)}" in sections[name]
+
+
+@pytest.mark.parametrize("act", ("admit_outside", "return_to_written"))
+def test_R16_an_outside_change_resolved_on_the_git_store_is_exported(act, tmp_path):
+    from byoo_surface.stores import outside
+    from test_after_write import _outside
+
+    s, instance = _outside("git", tmp_path)
+    ex = Exporter(s, ANA, tmp_path / "products")
+    ex.attach(s)
+    got = getattr(outside, act)(s.session(ANA, instance), "resolved")
+    assert isinstance(got, ops.Admitted), got  # not refused: the store is the git store itself
+    assert got.not_current == ()
+    assert _complete(folder(ex, instance))["version"] == got.version
+
+
+def test_R16_an_export_that_fails_is_reported_in_the_operation_s_result(tmp_path, monkeypatch):
+    s, instance, _ex = exported("crates", tmp_path)
+
+    def no_write(path, data):
+        raise OSError("disk full, injected")
+
+    monkeypatch.setattr(build, "_write", no_write)
+    landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    (told,) = landed.not_current
+    assert told.version == landed.version and told.observer == build.OBSERVER
+    assert "disk full, injected" in told.reason
+    assert isinstance(told.detail, NotCurrent)
+
+
+def test_R16_a_superseded_or_busy_build_is_reported_in_the_result(tmp_path):
+    import fcntl
+
+    s, instance, ex = exported("crates", tmp_path)
+    ex.wait = 0.1
+    with open(ex.home(instance) / ".lock", "a") as stuck:
+        fcntl.flock(stuck, fcntl.LOCK_EX)
+        landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+        fcntl.flock(stuck, fcntl.LOCK_UN)
+    (told,) = landed.not_current
+    assert isinstance(told.detail, build.Busy) and told.version == landed.version
+
+
+def test_R16_the_observer_reads_the_version_it_is_handed(tmp_path):
+    s, instance, ex = exported("crates", tmp_path)
+    landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+    assert ex.observer(s.session(ANA, instance), landed.version) is None
+    assert manifest(ex, instance)["version"] == landed.version
+    told = ex.observer(s.session(ANA, instance), "a-version-never-written")
+    assert told is not None and "a-version-never-written" in told.reason
+
+
+def test_R16_two_surfaces_over_one_git_store_and_one_root_keep_current_whole(tmp_path):
+    from byoo_surface.stores.git import GitStore
+
+    a, instance, ea = exported("crates", tmp_path / "p", store=GitStore(tmp_path / "repos"))
+    b = Surface(
+        Registry([kit.kind_installed("crates")]),
+        GitStore(tmp_path / "repos"),
+        kit.Bindings(kit.bindings_for("crates", instance)),
+        clock=kit.clock,
+    )
+    eb = Exporter(b, ANA, tmp_path / "p")
+    eb.attach(b)
+    seen = []
+    for n in range(4):
+        s = (a, b)[n % 2]
+        landed = land(s, instance, ANA, "pack", {}, {"name": f"g{n}", "crate": crate()})
+        assert landed.not_current == ()
+        got = _complete(folder(ea, instance))
+        assert got["version"] == landed.version
+        seen.append(got["landings"])
+    assert seen == sorted(seen)
+    old = take(a.session(ANA, instance))
+    land(b, instance, ANA, "pack", {}, {"name": "late", "crate": crate()})
+    assert isinstance(ea.put(old), build.Superseded)
+    assert _complete(folder(ea, instance))["version"] == _version(b, instance)
