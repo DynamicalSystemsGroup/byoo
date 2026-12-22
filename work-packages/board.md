@@ -124,7 +124,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U3 | developer | WP6-U1b | merged | | merged 7f1a3dff on gate OK (with the N-11 fix and the edit_record killing test) |
 | WP6-U4 | test engineer | WP6-U4 | merged | | merged d123fa71 on --full gate OK (base 990b7547) and a fast check on the merged tree; review PASS (R-12 met; N-15 carried) |
 | WP6-U5 | developer | WP6-U5 | merged | | merged f4448091; gate OK on an older base, accepted for this case by the ACE; U4 gate covers the combination |
-| WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
+| WP6-U6 | test engineer, fresh reviewer | WP6-U6 | active | all merged | records, WP6-review.md, glossary block, needs table with a recommendation each, the dropped-escape mutant run, final --full gate |
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
 | WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
@@ -138,7 +138,6 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6f-U5 | developer | WP6f-U5 | active | | git store, concurrent writers, outside changes (R-10, R-17); from WP6f-U4 head |
 | WP6f-U6 | developer | WP6f-U6 | active | | snapshot, return, versioned pairings, migrate (R-13, R-14) |
 | WP6f-U7 | developer | WP6f-U7 | active | | bulk, flags and sign-off, promote, staleness (R-12, R-15) |
-| WP6-U6 | test engineer + fresh reviewer | | todo | WP6-U4 pushed (done) | records, WP6-review.md, glossary block, needs table with recommendations, final --full gate |
 | WP6-U5b | developer | WP6-U5b | merged | | merged 2c3cd559 on reviewer PASS (9/10 mutants; the dropped-escape survivor has a killing test, mutant run left to WP6-U6) and a fast check |
 | WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
