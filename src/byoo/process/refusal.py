@@ -103,6 +103,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         for k, v in dict.items(value):
             if len(pairs) >= DETAIL_ENTRIES or budget.spent():
                 break
+            budget.characters -= 2  # the pair's colon and comma
             nk = _bounded(k, depth + 1, inner, budget)
             nv = _bounded(v, depth + 1, inner, budget)
             changed = changed or nk is not k or nv is not v
@@ -124,6 +125,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         for x in base.__iter__(value):
             if len(new) >= DETAIL_ENTRIES or budget.spent():
                 break
+            budget.characters -= 1  # the element's comma
             items.append(x)
             new.append(_bounded(x, depth + 1, inner, budget))
         rest = total - len(new)
@@ -138,6 +140,7 @@ def _bounded(value: Any, depth: int, path: frozenset[int], budget: _Budget) -> A
         budget.take(2)
         changed_fields = {}
         for f in dataclasses.fields(value):
+            budget.characters -= len(f.name) + 3  # the field's name, as a mapping would write it
             old = getattr(value, f.name, None)
             moved = _bounded(old, depth + 1, inner, budget)
             if moved is not old:
