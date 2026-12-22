@@ -20,7 +20,7 @@ WP6e's first pass, where mission R-15's agentic part is to be recorded as met (O
 
 ## SCAT (heavy)
 
-X_D is kept in SCAT's pages (`forms_kit.PageForm`).
+X_D is kept in SCAT's pages (the form `markdown-front-matter`, `scat_tools.pairing.FORM`).
 
 | # | who | operation | what it shows |
 |---|---|---|---|
@@ -46,7 +46,7 @@ Reached, in both forms:
 
 ## ANT (light)
 
-X_D is kept in ANT's Turtle (`forms_kit.TurtleForm`).
+X_D is kept in ANT's Turtle (the form `rdf-turtle`, `ant_entry.cases.FORM`).
 
 | # | who | operation | what it shows |
 |---|---|---|---|

@@ -158,3 +158,56 @@ def pairing() -> Pairing:
 
 
 PAIRING = pairing()
+
+
+LINKS = "links"
+"""The field under which a record of the state lists the pages it links to."""
+
+
+def read_pages(files):
+    """Records from page files (path to bytes), read by SCAT's own vault reader: each page's front matter as
+    the record's fields, and its page links, where the page lists them under the links heading, as `links`."""
+    import tempfile
+    from pathlib import Path
+
+    from scat_tools.vault import read_vault
+
+    with tempfile.TemporaryDirectory() as root:
+        for name, blob in files.items():
+            target = Path(root, name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(blob)
+        vault = read_vault(root)
+    if vault.non_pages:
+        raise ValueError(f"files that are not pages: {sorted(vault.non_pages)}")
+    out = {}
+    for page in vault.pages:
+        if page.frontmatter_error is not None:
+            raise ValueError(f"{page.path}: {page.frontmatter_error.reason}")
+        record = dict(page.fields)
+        if FORM["heading"] in page.body.split("\n"):
+            record[LINKS] = [link.target for link in page.links]
+        out[page.path] = record
+    return out
+
+
+def page_check(name, record):
+    """Refuse a record SCAT's reader would not read back as a page: one under the templates folder (which the
+    reader skips) or one with no type (which is not a page)."""
+    from scat_tools.vault import DEFAULT_TEMPLATES_FOLDER
+
+    if name.split("/")[0] == DEFAULT_TEMPLATES_FOLDER:
+        raise ValueError(f"{name!r} is in the templates folder, which the vault reader skips")
+    if not isinstance(record.get("type"), str):
+        raise ValueError(f"the record {name!r} has no type, so it is not a page")  # noqa: TRY004
+
+
+FORM = {
+    "key": "markdown-front-matter",
+    "listed": LINKS,
+    "heading": "## Links",
+    "read": read_pages,
+    "check": page_check,
+}
+"""SCAT's form, named by key for an operating surface to resolve: one page per record, its fields as the front
+matter, its links as page links in the body, read back by SCAT's own vault reader."""

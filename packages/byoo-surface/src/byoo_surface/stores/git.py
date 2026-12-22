@@ -521,8 +521,8 @@ class GitStore:
                 if held is not None and not _same_form(held, form):
                     raise stop(
                         FORM_CLASH,
-                        f"the installed pairing `{name}` is held in the form {type(held).__name__} "
-                        f"and is now given the form {type(form).__name__}",
+                        f"the installed pairing `{name}` is held in the form {_form_name(held)} "
+                        f"and is now given the form {_form_name(form)}",
                         f"the git store at {self.root}",
                         "one form for each installed pairing, the same in every surface over the store",
                     )
@@ -974,6 +974,12 @@ class GitStore:
             for p in sorted(where.rglob("*"))
             if p.is_file()
         }
+
+
+def _form_name(form: Form) -> str:
+    """A form as a refusal names it: its codec's key, else its class."""
+    key = getattr(form, "key", None)
+    return f"`{key}`" if isinstance(key, str) else type(form).__name__
 
 
 def _same_form(one: Form, other: Form) -> bool:

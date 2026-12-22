@@ -219,3 +219,53 @@ def report(findings: Iterable[Finding], ledger: WaiverLedger, *, at: str) -> tup
     found = tuple(findings)
     reported = _route().marked(found, ledger, at=at)
     return tuple(f for f, r in zip(found, reported, strict=True) if not r.waived)
+
+
+# ---- the entry's form: its records as Turtle files, placed as the worked cases are -------------------
+
+
+def _members(value: Any) -> list[str]:
+    out = list(value) if isinstance(value, list | tuple) else [value]
+    for m in out:
+        if not isinstance(m, str) or not m or "/" in m or m.startswith("."):
+            raise ValueError(f"{m!r} cannot name a folder of the snapshot")
+    return out
+
+
+def places(name: str, record: Mapping[str, Any]) -> list[str]:
+    """The files that hold a record, placed as the snapshot places them so that each file's place gives its
+    scope (`scope_of`): `cases/<case>/perspectives/<perspective>/`, `cases/<case>/`, or `shared/`; one file
+    per record type in each place."""
+    scope = record.get("scope", {})
+    in_cases = _members(scope["case"]) if "case" in scope else []
+    perspectives = _members(scope["perspective"]) if "perspective" in scope else []
+    if perspectives and len(in_cases) != 1:
+        raise ValueError(f"a perspective needs exactly one case: {scope!r}")
+    if not in_cases:
+        folders = ["shared"]
+    elif perspectives:
+        folders = [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
+    else:
+        folders = [f"cases/{c}" for c in in_cases]
+    return [f"{f}/{str(record['type']).lower()}.ttl" for f in folders]
+
+
+def written_graph(records: Mapping[str, Mapping[str, Any]]) -> Graph:
+    """The graph of some records as the entry writes it to a file (`graph_of`, with ANT's prefix bound)."""
+    g = graph_of(records)
+    g.bind("ant", domain.ANT)
+    return g
+
+
+def read_files(parsed: Mapping[str, Graph]) -> dict[str, dict[str, Any]]:
+    """The records of files laid out as `places` lays them out, each path relative to the snapshot's
+    instances folder and its graph already parsed: read as the worked cases are read (`read`)."""
+    return read(
+        Scoped(INSTANCES / path, scope_of(INSTANCES / path), g)
+        for path, g in sorted(parsed.items())
+    )
+
+
+FORM = {"key": "rdf-turtle", "graph": written_graph, "places": places, "read": read_files}
+"""The entry's form, named by key for an operating surface to resolve: RDF Turtle, with the entry's own
+graph, placement and reader as the codec's settings."""

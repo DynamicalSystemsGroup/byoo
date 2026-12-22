@@ -9,8 +9,9 @@ actor and role of every request.
   instance's first state from a seed of the installed pairing (or the empty state) through `admit` (MX-8),
   with the instance's settings written in the same act.
 - **Read.** `state` (stage, records, version, digest), `findings` (the judge's findings of the state, by
-  declared tier, each marked waived through the base's `apply_waivers` when the installed pairing has a waiver
-  part), `outstanding` (findings not waived, trials not landed), `trajectory`, `pairing_version`, `whoami`,
+  declared tier, each marked waived where a waiver landed names it: read through the tool's waiver route from
+  the trajectory and the process records, as the step reads it, or through the installed pairing's waiver
+  part where the pairing declares no route), `outstanding` (findings not waived, trials not landed), `trajectory`, `pairing_version`, `whoami`,
   and `read`, which runs a declared reader over the state at one version.
 - **Trial and land.** `act` runs a declared action through the base's step: `trial` returns the base's
   `Trial` and keeps it under a handle; `land` rebuilds a named trial and calls `Step.land`. When the store's
@@ -39,7 +40,7 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
-from byoo.tiers import apply_waivers
+from byoo.tiers import WaiverLedger, apply_waivers
 from byoo_surface.layer import catalogue, trials
 from byoo_surface.layer.admission import Admitted, admit
 from byoo_surface.layer.identity import Claim
@@ -291,11 +292,30 @@ def state(session: Session) -> StateRead:
     return StateRead(copy.stage, copy.records, view.version(), digest(copy))
 
 
+def waivers_landed(entry: Entry, view) -> WaiverLedger | None:
+    """The waivers landed on the instance, read as the step reads them: through the tool's waiver route, from
+    the trajectory (each waive landing's parameters name the finding) and the process records (its
+    justification), so a waiver excuses the finding its landing's parameters name and nothing its words say.
+    Where the pairing declares no waiver route, the installed pairing's waiver part reads the process records
+    (`registry.Waivers`); None when there is neither."""
+    route = entry.tool.waiver_route() if entry.tool is not None else None
+    if route is not None:
+        return route.ledger(view.trajectory(), view.process_records())
+    waivers = entry.installed.waivers
+    return None if waivers is None else waivers.ledger(view.process_records())
+
+
 def _reported(session: Session, entry: Entry, view, at: str) -> tuple[Reported, ...]:
     copy = view.copy()
     inst = entry.installed
     found = inst.judge(copy, copy).after
-    if inst.waivers is None:
+    route = entry.tool.waiver_route() if entry.tool is not None else None
+    if route is not None:
+        marked = route.marked(found, route.ledger(view.trajectory(), view.process_records()), at=at)
+        reported = tuple(
+            Reported(f, r.waived, r.waiver_id) for f, r in zip(found, marked, strict=True)
+        )
+    elif inst.waivers is None:
         reported = tuple(Reported(f, False) for f in found)
     else:
         assert entry.tool is not None

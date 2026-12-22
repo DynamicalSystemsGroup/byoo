@@ -14,12 +14,9 @@ from __future__ import annotations
 
 import dataclasses
 
-import scat_tools.pairing
-from ant_entry import cases
+from ant_entry.cases import FORM as ANT_FORM
 from entries_kit import ant_bundle, scat_bundle
-
-SCAT_FORM = getattr(scat_tools.pairing, "FORM", {})
-ANT_FORM = getattr(cases, "FORM", {})
+from scat_tools.pairing import FORM as SCAT_FORM
 
 SCAT_BUNDLE = dataclasses.replace(scat_bundle(), form=SCAT_FORM)
 """SCAT's test bundle with its own form part."""
