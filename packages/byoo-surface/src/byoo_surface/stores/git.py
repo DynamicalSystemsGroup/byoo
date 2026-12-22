@@ -56,6 +56,7 @@ import shutil
 import subprocess
 import tempfile
 import threading
+import time
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -65,6 +66,7 @@ from typing import Any, Protocol
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, stop
 from byoo_surface.layer.store import Act, Intent, VersionMoved
 
 ZERO = "0" * 40
@@ -94,8 +96,17 @@ _TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 _ENCODED = "=json:"
 
 
+SNAPSHOT_TAKEN = "surface:snapshot-name-taken"
+"""The store's own error for a snapshot name already taken, or clashing with a taken one as a folder of
+it or a name it is a folder of (`a` and `a/b`); raised from the write entry as the surface's error."""
+
+
 class GitFailure(RuntimeError):
     """The git program failed for a reason other than a moved or locked ref."""
+
+
+class GitMissing(GitFailure):
+    """The `git` program could not be run: it is not installed, or not on the path."""
 
 
 # ---- the codec of X_D -------------------------------------------------------------------------------
@@ -142,7 +153,9 @@ class JsonForm:
 
 def put(content: Any) -> str:
     """An attachment's content as a text the records store holds: as it is when it is a plain text, else
-    marked canonical JSON (the records store's text fields take only non-empty text)."""
+    marked canonical JSON (the records store's text fields take only non-empty text). A text that itself
+    begins with the mark is marked too, so it reads back unchanged. The codec is JSON: a tuple is written
+    as an array and reads back as a list, and a value JSON cannot hold is refused (nothing is written)."""
     if (
         isinstance(content, str)
         and content.strip()
@@ -193,9 +206,16 @@ def program() -> str:
     such as macOS's `/usr/bin/git`, which costs tens of milliseconds a call), else `git` from the path."""
     if not _PROGRAM:
         found = "git"
-        done = subprocess.run(
-            ["git", "--exec-path"], capture_output=True, text=True, env=_environment(), check=False
-        )
+        try:
+            done = subprocess.run(
+                ["git", "--exec-path"],
+                capture_output=True,
+                text=True,
+                env=_environment(),
+                check=False,
+            )
+        except FileNotFoundError:
+            raise GitMissing("the git program is not found on the path") from None
         candidate = Path(done.stdout.strip()) / "git"
         if done.returncode == 0 and candidate.is_file() and os.access(candidate, os.X_OK):
             found = str(candidate)
@@ -218,13 +238,16 @@ class Repository:
     def raw(
         self, *args: str, input: bytes | None = None, env: Mapping[str, str] | None = None
     ) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.run(
-            [program(), f"--git-dir={self.path}", *args],
-            input=input,
-            capture_output=True,
-            env={**self._env, **(env or {})},
-            check=False,
-        )
+        try:
+            return subprocess.run(
+                [program(), f"--git-dir={self.path}", *args],
+                input=input,
+                capture_output=True,
+                env={**self._env, **(env or {})},
+                check=False,
+            )
+        except FileNotFoundError:
+            raise GitMissing(f"the git program {program()!r} cannot be run") from None
 
     def run(
         self,
@@ -258,7 +281,11 @@ class Repository:
                 ["--git-dir", str(fresh), "config", "core.logAllRefUpdates", "always"],
                 ["--git-dir", str(fresh), "symbolic-ref", "HEAD", STATE_REF],
             ):
-                subprocess.run([program(), *args], env=env, check=True, capture_output=True)
+                try:
+                    subprocess.run([program(), *args], env=env, check=True, capture_output=True)
+                except FileNotFoundError:
+                    shutil.rmtree(fresh, ignore_errors=True)
+                    raise GitMissing(f"the git program {program()!r} cannot be run") from None
             try:
                 os.rename(fresh, path)
             except OSError:
@@ -493,6 +520,15 @@ class GitStore:
                 self._repos[instance] = repo
         return repo
 
+    def found(self, instance: str) -> Repository | None:
+        """The instance's repository when there is one; a read never makes one."""
+        with self._lock:
+            repo = self._repos.get(instance)
+        if repo is not None:
+            return repo
+        path = self.root / f"{self.slug(instance)}.git"
+        return self.repository(instance) if (path / "HEAD").exists() else None
+
     def checkout_dir(self, instance: str) -> Path | None:
         return None if self.checkout is None else self.checkout / self.slug(instance)
 
@@ -551,11 +587,29 @@ class GitStore:
     def _refs(self, repo: Repository) -> dict[str, str]:
         return repo.refs(STATE_REF, WRITTEN_REF, CHECKOUT_REF, SNAPSHOT_REF, TAKEN_REF)
 
+    def _stable_refs(self, repo: Repository) -> dict[str, str]:
+        """The refs, read until they are in line (the version ref at the last-written version, each
+        snapshot tag at its note) or two reads a moment apart agree. Git applies one ref transaction
+        ref by ref, so a single read during another writer's landing can see one ref moved and its
+        partner not yet: that instant is never taken for a change made outside."""
+        refs = self._refs(repo)
+        for i in range(8):
+            if _in_line(refs):
+                return refs
+            time.sleep(0.004 * (i + 1))
+            again = self._refs(repo)
+            if again == refs:
+                return refs
+            refs = again
+        return refs
+
     def _pin(self, instance: str, intent: Intent) -> Pinned:
         from byoo_surface.stores import outside
 
-        repo = self.repository(instance)
-        refs = self._refs(repo)
+        repo = self.found(instance)
+        if repo is None:
+            return Pinned(ZERO, ZERO, {})
+        refs = self._stable_refs(repo)
         pinned = Pinned(refs.get(STATE_REF, ZERO), refs.get(WRITTEN_REF, ZERO), refs)
         if not isinstance(intent, outside.Accept):
             found = outside.examine(self, instance, pinned)
@@ -564,15 +618,29 @@ class GitStore:
         return pinned
 
     def head(self, instance: str) -> str:
-        return self._refs(self.repository(instance)).get(STATE_REF, ZERO)
+        repo = self.found(instance)
+        return ZERO if repo is None else self._refs(repo).get(STATE_REF, ZERO)
 
     def settings(self, instance: str) -> Mapping[str, Any] | None:
-        version = self.head(instance)
-        return None if version == ZERO else self.tree(instance, version).settings()
+        """The settings at the version ref; None for an instance never started. An instance the surface
+        wrote whose version ref is gone was changed outside the surface, and is reported so."""
+        from byoo_surface.stores import outside
+
+        repo = self.found(instance)
+        if repo is None:
+            return None
+        refs = self._stable_refs(repo)
+        version, written = refs.get(STATE_REF, ZERO), refs.get(WRITTEN_REF, ZERO)
+        if version == ZERO:
+            if written == ZERO:
+                return None
+            found = outside.examine(self, instance, Pinned(version, written, refs))
+            raise outside.reported(instance, found)  # type: ignore[arg-type]
+        return self.tree(instance, version).settings()
 
     def history(self, instance: str) -> tuple[Act, ...]:
-        repo = self.repository(instance)
-        if self.head(instance) == ZERO:
+        repo = self.found(instance)
+        if repo is None or self.head(instance) == ZERO:
             return ()
         out = repo.run(
             "log", "--first-parent", "--reverse", "--format=%H%x1f%an%x1f%aI%x1f%B%x1e", STATE_REF
@@ -594,14 +662,16 @@ class GitStore:
         repo.run("update-ref", TRIALS_REF + handle, oid)
 
     def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None:
-        if not _HANDLE.fullmatch(handle):
+        repo = self.found(instance)
+        if not _HANDLE.fullmatch(handle) or repo is None:
             return None
-        repo = self.repository(instance)
         oid = repo.refs(TRIALS_REF + handle).get(TRIALS_REF + handle)
         return None if oid is None else json.loads(repo.blobs([oid])[oid])
 
     def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]:
-        repo = self.repository(instance)
+        repo = self.found(instance)
+        if repo is None:
+            return ()
         refs = repo.refs(TRIALS_REF.rstrip("/"))
         found = repo.blobs(refs.values())
         kept = [(ref[len(TRIALS_REF) :], json.loads(found[oid])) for ref, oid in refs.items()]
@@ -611,7 +681,10 @@ class GitStore:
 
     def snapshots(self, instance: str) -> tuple[tuple[str, str], ...]:
         """The snapshots of the instance: (name, version)."""
-        refs = self.repository(instance).refs(SNAPSHOT_REF.rstrip("/"))
+        repo = self.found(instance)
+        if repo is None:
+            return ()
+        refs = repo.refs(SNAPSHOT_REF.rstrip("/"))
         return tuple(sorted((r[len(SNAPSHOT_REF) :], v) for r, v in refs.items()))
 
     def known(self, instance: str, version: str) -> bool:
@@ -665,6 +738,9 @@ class GitStore:
         accept = view.intent if isinstance(view.intent, outside.Accept) else None
         if accept is not None and accept.written != pinned.written:
             raise VersionMoved(f"the surface's last write moved from {accept.written[:12]}")
+        tag = getattr(view.intent, "tag", None)
+        if tag:
+            self._check_tag(repo, instance, tag, pinned.refs)
         # Everything but the state is carried from the base: the pinned commit, or for an admission of a
         # change made outside the surface, the last commit the surface itself wrote.
         base = self.tree(instance, pinned.written if accept is not None else pinned.version)
@@ -706,7 +782,12 @@ class GitStore:
                 self._held_blobs[ids[p]] = content
         tree = self._make_tree(repo, base, blobs)
         entries = [entry for _, entry in landings]
-        new_commit = self._commit_tree(repo, tree, pinned.version, entries, view.intent)
+        # The parent is the version ref's commit, an outside one included, so the history keeps what was
+        # done outside; when the version ref is gone, the last commit the surface wrote.
+        parent = pinned.version
+        if parent == ZERO and accept is not None:
+            parent = accept.written
+        new_commit = self._commit_tree(repo, tree, parent, entries, view.intent)
         self._move(repo, pinned, new_commit, entries[-1], view.intent, accept)
         self._refresh_checkout(instance, new_commit)
         return new_commit
@@ -787,8 +868,6 @@ class GitStore:
         name = getattr(intent, "tag", None)
         if name:
             for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
-                if repo.run("check-ref-format", ref, check=False).returncode != 0:
-                    raise GitFailure(f"{name!r} cannot name a snapshot")
                 lines.append(f"create {ref} {new}")
         if accept is not None:
             lines += accept.ref_lines
@@ -797,13 +876,38 @@ class GitStore:
         )
         if done.returncode == 0:
             return
-        now = repo.refs(STATE_REF).get(STATE_REF, ZERO)
-        if now != pinned.version or "lock" in done.stderr:
+        # Tell the cases apart: the version ref (or the last-written ref) moved or is locked by another
+        # writer, which is a moved version; or a snapshot name is taken or clashes, which is not.
+        now = repo.refs(STATE_REF, WRITTEN_REF, SNAPSHOT_REF, TAKEN_REF)
+        written = pinned.written if accept is not None else pinned.version
+        moved = now.get(STATE_REF, ZERO) != pinned.version or now.get(WRITTEN_REF, ZERO) != written
+        if moved or any(f"cannot lock ref '{r}'" in done.stderr for r in (STATE_REF, WRITTEN_REF)):
             raise VersionMoved(
-                f"the version ref is at {now[:12]}, not {pinned.version[:12]}, or is locked: "
-                + done.stderr.strip()
+                f"the version ref is at {now.get(STATE_REF, ZERO)[:12]}, not {pinned.version[:12]}, "
+                "or another writer holds its lock: " + done.stderr.strip()
+            )
+        if name and _clash(name, now):
+            raise _taken(name)
+        if "File exists" in done.stderr:
+            raise VersionMoved(
+                "another writer holds a lock of the transaction: " + done.stderr.strip()
             )
         raise GitFailure(f"git update-ref failed: {done.stderr.strip()}")
+
+    def _check_tag(
+        self, repo: Repository, instance: str, name: str, refs: Mapping[str, str]
+    ) -> None:
+        """A snapshot name git can hold as a ref, and not taken: refused before anything is built."""
+        for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
+            if repo.run("check-ref-format", ref, check=False).returncode != 0:
+                raise stop(
+                    BAD_ARGUMENTS,
+                    f"{name!r} cannot name a snapshot",
+                    f"instance `{instance}`",
+                    "a snapshot name git can hold as a ref name",
+                )
+        if _clash(name, refs):
+            raise _taken(name)
 
     # ---- the local form's copy of the state files
 
@@ -831,6 +935,29 @@ class GitStore:
             for p in sorted(where.rglob("*"))
             if p.is_file()
         }
+
+
+def _in_line(refs: Mapping[str, str]) -> bool:
+    if refs.get(STATE_REF) != refs.get(WRITTEN_REF):
+        return False
+    tags = {r[len(SNAPSHOT_REF) :]: v for r, v in refs.items() if r.startswith(SNAPSHOT_REF)}
+    taken = {r[len(TAKEN_REF) :]: v for r, v in refs.items() if r.startswith(TAKEN_REF)}
+    return tags == taken
+
+
+def _clash(name: str, refs: Mapping[str, str]) -> bool:
+    """Whether `name` is a snapshot name already taken, a folder of one, or one it is a folder of."""
+    held = {r[len(p) :] for r in refs for p in (SNAPSHOT_REF, TAKEN_REF) if r.startswith(p)}
+    return any(h == name or h.startswith(name + "/") or name.startswith(h + "/") for h in held)
+
+
+def _taken(name: str) -> Exception:
+    return stop(
+        SNAPSHOT_TAKEN,
+        f"the snapshot name `{name}` is taken, or clashes with a taken one",
+        f"snapshot `{name}`",
+        "a snapshot name not taken, neither a folder of a taken name nor one a taken name is a folder of",
+    )
 
 
 def _grouped(
@@ -869,6 +996,7 @@ __all__ = [
     "CHECKOUT_REF",
     "OUTSIDE",
     "SNAPSHOT_REF",
+    "SNAPSHOT_TAKEN",
     "STATE_REF",
     "TAKEN_REF",
     "TRIALS_REF",
@@ -876,6 +1004,7 @@ __all__ = [
     "ZERO",
     "Form",
     "GitFailure",
+    "GitMissing",
     "GitStore",
     "GitView",
     "JsonForm",

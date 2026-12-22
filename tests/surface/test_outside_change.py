@@ -333,3 +333,77 @@ def test_R17_the_report_is_plain_data_for_every_adapter(tmp_path):
     got = ops.state(s.session(ANA, INSTANCE))
     assert json.loads(json.dumps(data(got)))["kind"] == outside.OUTSIDE_CHANGE
     assert TrialCopy  # the state type the codec reads back into
+
+
+# ---- the outside commit stays in the history; a second outside change during an admission -------------
+
+
+@pytest.mark.parametrize("act", ["admit", "return"])
+def test_R17_an_admission_or_a_return_keeps_the_outside_commit_in_the_history(act, tmp_path):
+    s = _started("shared", tmp_path)
+    ana = s.session(ANA, INSTANCE)
+    made = _outsider(s, tmp_path, _set_crate("c1", crate(weight=9)))
+    run = outside.admit_outside if act == "admit" else outside.return_to_written
+    got = run(ana, "seen")
+    assert isinstance(got, admission.Admitted), got
+    repo = s.store.repository(INSTANCE)
+    head = s.store.head(INSTANCE)
+    assert repo.run("merge-base", "--is-ancestor", made, head, check=False).returncode == 0
+    acts = s.store.history(INSTANCE)
+    assert [(x.version, x.action, x.actor) for x in acts if x.version == made] == [
+        (made, gitstore.OUTSIDE, "Mallory")
+    ]
+    assert acts[-1].action == ("@admit-outside" if act == "admit" else "@return")
+
+
+@pytest.mark.parametrize("act", ["admit", "return"])
+def test_R17_a_second_outside_change_during_an_admission_refuses_the_admission(act, tmp_path):
+    s = _started("shared", tmp_path)
+    ana = s.session(ANA, INSTANCE)
+    _outsider(s, tmp_path, _set_crate("c1", crate(weight=9)))
+    _, _, entries, process = _held(s)
+    original = s.store.open
+    second = []
+
+    def open_(name):
+        view = original(name)
+        real = view.replace
+
+        def replace(c, r, e):
+            if not second:
+                second.append(_outsider(s, tmp_path, _set_crate("c2", crate(weight=7))))
+            return real(c, r, e)
+
+        view.replace = replace
+        return view
+
+    s.store.open = open_
+    run = outside.admit_outside if act == "admit" else outside.return_to_written
+    got = run(ana, "seen")
+    s.store.open = original
+    assert isinstance(got, SurfaceError) and got.kind != outside.NOTHING_OUTSIDE, got
+    head, copy, after_entries, after_process = _held(s)
+    assert head == second[0]  # nothing written on top of the second change
+    assert after_entries == entries and after_process == process
+    assert copy.records["c2"]["weight"] == 7
+
+
+def test_R17_a_deleted_version_ref_is_reported_on_read_as_a_change_made_outside(tmp_path):
+    s = _started("shared", tmp_path)
+    ana = s.session(ANA, INSTANCE)
+    repo = s.store.repository(INSTANCE)
+    _git(_env(tmp_path), f"--git-dir={repo.path}", "update-ref", "-d", gitstore.STATE_REF)
+    for read in (ops.state, ops.trajectory, ops.pairing_version):
+        got = read(ana)
+        assert _is_outside(got), got
+        assert "removed" in got.found
+    assert _is_outside(ops.act(ana, "pack", "land", None, {}, {"name": "c5", "crate": crate()}))
+    written = s.store.history(INSTANCE)  # nothing: the version ref is gone
+    assert written == ()
+    back = outside.return_to_written(ana, "put it back")
+    assert isinstance(back, admission.Admitted), back
+    assert isinstance(ops.state(ana), ops.StateRead)
+    assert [x.action for x in s.store.history(INSTANCE)][:2] == [
+        "@start",
+        "load_all",
+    ]  # history kept

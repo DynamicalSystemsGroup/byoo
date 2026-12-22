@@ -31,8 +31,16 @@ from typing import Any
 
 from byoo.step import TrialCopy
 from byoo_surface.layer.admission import Admitted, admit
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, Refused, SurfaceError, answers, stop
-from byoo_surface.layer.session import Session
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    NOT_INSTALLED,
+    Refused,
+    SurfaceError,
+    answers,
+    stop,
+)
+from byoo_surface.layer.registry import Entry
+from byoo_surface.layer.session import ENTRY, Session
 from byoo_surface.layer.store import Intent, digest
 from byoo_surface.stores.git import (
     CHECKOUT_REF,
@@ -217,12 +225,29 @@ def _settings(store: GitStore, instance: str, found: Change) -> Mapping[str, Any
     return None if found.written == ZERO else store.tree(instance, found.written).settings()
 
 
+def _entry(session: Session, store: GitStore, found: Change) -> Entry:
+    """The installed pairing the instance runs under, as the surface last wrote it (the version ref's own
+    settings may be the outside change's, or gone)."""
+    settings = _settings(store, session.instance, found)
+    if settings is None:
+        return session.entry()
+    entry = session.surface.registry.lookup(settings[ENTRY])
+    if not entry.accepted:
+        raise stop(
+            NOT_INSTALLED,
+            f"instance `{session.instance}` runs under `{settings[ENTRY]}`, which is no longer offered",
+            f"instance `{session.instance}`",
+            "the installed pairing the instance was started from",
+        )
+    return entry
+
+
 @answers
 def admit_outside(session: Session, justification: str) -> Admitted | Refused | SurfaceError:
     """Admit the state as changed outside the surface, if it is in X (MX-8), with the actor, role and
     justification of the identity that admits it; X_P and the trajectory stay as the surface wrote them."""
-    entry = session.entry()
     store, found = _found(session)
+    entry = _entry(session, store, found)
     candidate = _outside_state(store, session.instance, found)
     facts = {"outside": found.plain(), "digest": digest(candidate)}
     intent = Accept(_settings(store, session.instance, found), found.written, found.ref_lines())
@@ -241,8 +266,8 @@ def admit_outside(session: Session, justification: str) -> Admitted | Refused | 
 @answers
 def return_to_written(session: Session, justification: str) -> Admitted | Refused | SurfaceError:
     """Return the state to the last version the surface wrote, past a change made outside it."""
-    entry = session.entry()
     store, found = _found(session)
+    entry = _entry(session, store, found)
     if found.written == ZERO:
         raise stop(
             NOTHING_OUTSIDE,

@@ -30,13 +30,13 @@ import pytest
 from byoo_surface.layer import admission
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
-from byoo_surface.layer.refusals import Refused, data
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, Refused, SurfaceError, data
 from byoo_surface.layer.store import Intent, VersionMoved, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
 from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
 
-from byoo.step import StepRefusalKind
+from byoo.step import StepRefusalKind, TrialCopy
 
 HERE = Path(__file__).resolve().parent
 INSTANCE = "crates-shared"
@@ -672,3 +672,271 @@ def test_SN17_the_state_at_a_version_that_is_not_in_the_history_is_none(tmp_path
     ops.start(other.session(ANA, INSTANCE), "crates", "elsewhere", "shut")
     foreign = ops.state(other.session(ANA, INSTANCE)).version
     assert a.store.state_at(INSTANCE, foreign) is None
+
+
+# ---- a reader during racing writers: no torn pair of refs --------------------------------------------
+
+HAMMER_ROUNDS = 40 if os.environ.get("BYOO_FULL") == "1" else 8
+
+PINNER = r"""
+import sys
+sys.path[:0] = [{here!r}]
+import test_concurrency as t
+t.pinner({root!r}, {stop!r})
+"""
+
+
+def pinner(root: str, stop: str) -> None:
+    """A reader process: pins a fresh view of the instance again and again until `stop` exists; prints
+    how many pins it made and every error it met."""
+    from byoo_surface.layer.refusals import Stop
+
+    store = GitStore(Path(root))
+    pins, errors = 0, []
+    while not os.path.exists(stop):
+        try:
+            store.open(INSTANCE).version()
+            pins += 1
+        except Stop as stopped:
+            errors.append(f"{stopped.error.kind}: {stopped.error.found}")
+    print(json.dumps({"pins": pins, "errors": errors[:5], "count": len(errors)}), flush=True)
+
+
+def test_R10_a_reader_pinning_while_three_writers_race_never_sees_a_torn_pair_of_refs(tmp_path):
+    """Each landing moves the version ref and the surface's last-written ref in one transaction, which
+    git applies ref by ref: a reader must never take the instant between as a change made outside."""
+    a = _client(GitStore(tmp_path))
+    ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    stop = tmp_path / "stop"
+    reader = subprocess.Popen(
+        [sys.executable, "-c", PINNER.format(here=str(HERE), root=str(tmp_path), stop=str(stop))],
+        stdout=subprocess.PIPE,
+        text=True,
+        cwd=str(HERE),
+    )
+    procs = [_spawn(tmp_path, who) for who in ("ana", "bo", "ana")]
+    winners = []
+    try:
+        for n in range(HAMMER_ROUNDS):
+            for i, p in enumerate(procs):
+                _ask(p, f"trial r{n}p{i}")
+            assert len({_answer(p)["version"] for p in procs}) == 1
+            for p in procs:
+                _ask(p, "land")
+            outcomes = [_answer(p)["outcome"] for p in procs]
+            assert outcomes.count("landed") == 1, outcomes
+            assert outcomes.count("state-changed") == 2, outcomes
+            winners.append(f"r{n}p{outcomes.index('landed')}")
+    finally:
+        for p in procs:
+            if p.stdin:
+                p.stdin.close()
+            p.wait(timeout=30)
+        stop.write_text("")
+        out = reader.communicate(timeout=30)[0]
+    seen = json.loads(out)
+    assert seen["pins"] > 0
+    assert seen["count"] == 0, seen["errors"]
+    assert all(name in ops.state(a.session(ANA, INSTANCE)).records for name in winners)
+
+
+# ---- snapshot names that are taken or clash ------------------------------------------------------------
+
+
+def _tag(s, name):
+    from byoo_surface.layer.refusals import Stop
+
+    session = s.session(ANA, INSTANCE)
+    copy = session.view().copy()
+    try:
+        return admission.admit(
+            "snapshot",
+            copy,
+            {"snapshot": name},
+            "a point",
+            session,
+            session.entry(),
+            intent=Snapshot(tag=name),
+        )
+    except Stop as stopped:
+        return stopped.error
+
+
+@pytest.mark.parametrize(
+    "first, second",
+    [("ok1", "ok1"), ("ok1", "ok1/b"), ("ok2/b", "ok2")],
+)
+def test_R10_a_snapshot_name_taken_or_clashing_is_refused_as_such_and_not_as_a_moved_version(
+    first, second, tmp_path
+):
+    a, _ = _pair("git", tmp_path)
+    assert isinstance(_tag(a, first), admission.Admitted)
+    attempts = []
+    original = a.store.open
+
+    def open_(name):
+        view = original(name)
+        real = view.replace
+
+        def replace(c, r, e):
+            attempts.append(1)
+            return real(c, r, e)
+
+        view.replace = replace
+        return view
+
+    a.store.open = open_
+    before, commits = _hash(a), _commits(a.store)
+    got = _tag(a, second)
+    a.store.open = original
+    assert isinstance(got, SurfaceError) and got.kind == gitstore.SNAPSHOT_TAKEN, got
+    assert len(attempts) == 1  # not retried as a moved version
+    assert _hash(a) == before and _commits(a.store) == commits
+    assert [n for n, _ in a.store.snapshots(INSTANCE)] == [first]
+
+
+def test_R10_a_snapshot_name_git_cannot_take_is_refused_and_writes_nothing(tmp_path):
+    a, _ = _pair("git", tmp_path)
+    before = _hash(a)
+    for name in ("a b", "x\ncreate refs/heads/evil HEAD", "../x", "a..b", "a.lock"):
+        got = _tag(a, name)
+        assert isinstance(got, SurfaceError) and got.kind == BAD_ARGUMENTS, (name, got)
+    assert _hash(a) == before and a.store.snapshots(INSTANCE) == ()
+
+
+# ---- the content of process records, and the user's git configuration -----------------------------------
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '=json:{"x":1}',
+        "=json:",
+        "=json:not json",
+        "=json",
+        "=",
+        " =json:1",
+        {"k": "=json:1"},
+        "",
+        " ",
+        "line one\nline two",
+        "a\x01b",
+        "a\r\nb",
+        None,
+        0,
+        1.5,
+        True,
+        [1, "x"],
+    ],
+)
+def test_R10_an_attachment_s_content_reads_back_unchanged(content, tmp_path):
+    from byoo.step import ProcessRecord
+
+    a, _ = _pair("git", tmp_path)
+    view = a.store.open(INSTANCE)
+    record = ProcessRecord("words", content, "excuse", "Bo", "keeper", AT)
+    view.replace(view.copy(), (record,), _entry("excuse", "Bo", ("words",)))
+    back = a.store.open(INSTANCE).process_records()[-1]
+    assert back.content == content and type(back.content) is type(content)
+
+
+def test_R10_a_tuple_in_an_attachment_s_content_reads_back_as_a_list(tmp_path):
+    """The codec is JSON: a tuple is written as a JSON array and read back as a list."""
+    from byoo.step import ProcessRecord
+
+    a, _ = _pair("git", tmp_path)
+    view = a.store.open(INSTANCE)
+    view.replace(
+        view.copy(),
+        (ProcessRecord("words", (1, 2), "excuse", "Bo", "keeper", AT),),
+        _entry("excuse", "Bo", ("words",)),
+    )
+    assert a.store.open(INSTANCE).process_records()[-1].content == [1, 2]
+
+
+def test_R10_the_user_s_own_git_configuration_is_never_read(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    (home / ".config" / "git").mkdir(parents=True)
+    hooks = home / "hooks"
+    hooks.mkdir()
+    for hook in ("reference-transaction", "pre-commit"):
+        (hooks / hook).write_text("#!/bin/sh\nexit 1\n")
+        (hooks / hook).chmod(0o755)
+    hostile = (
+        "[commit]\n\tgpgSign = true\n[gpg]\n\tprogram = false\n"
+        f"[core]\n\thooksPath = {hooks}\n[i18n]\n\tlogOutputEncoding = UTF-16\n"
+    )
+    (home / ".gitconfig").write_text(hostile)
+    (home / ".config" / "git" / "config").write_text(hostile)
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(home / ".config"))
+    a, b = _pair("git", tmp_path / "repos")
+    got = ops.act(
+        b.session(BO, INSTANCE), "pack", "land", None, {}, {"name": "c5", "crate": crate()}
+    )
+    assert isinstance(got, ops.Landed), got
+    assert "c5" in ops.state(a.session(ANA, INSTANCE)).records
+    assert [x.action for x in a.store.history(INSTANCE)] == ["@start", "pack"]
+
+
+# ---- reads create nothing; a missing git program -------------------------------------------------------
+
+
+def test_SN17_reads_of_an_instance_never_started_create_no_repository(tmp_path):
+    store = GitStore(tmp_path)
+    assert store.state_at("never", "a" * 40) is None
+    assert store.settings_at("never", "a" * 40) is None
+    assert store.records_at("never", "a" * 40) is None
+    assert store.snapshots("never") == ()
+    assert store.settings("never") is None
+    assert store.history("never") == ()
+    assert store.kept_trials("never") == ()
+    assert store.kept_trial("never", "abc") is None
+    assert store.open("never").version() == gitstore.ZERO
+    assert not any(p.name.endswith(".git") for p in tmp_path.iterdir())
+
+
+def test_R10_a_missing_git_program_is_a_named_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(gitstore, "_PROGRAM", [str(tmp_path / "no-such-git")])
+    with pytest.raises(gitstore.GitMissing):
+        GitStore(tmp_path / "repos").open("x").replace(TrialCopy("", {}), (), _entry("pack", "Bo"))
+
+
+@pytest.mark.parametrize("torn", ["written", "tag"])
+def test_R10_a_pin_that_meets_a_landing_half_applied_reads_again_and_reports_nothing(
+    torn, tmp_path
+):
+    """The instant inside another writer's ref transaction, made certain: the first read of the refs
+    sees one ref of a pair moved and its partner not yet; the pin reads again and finds them in line."""
+    a, _ = _pair("git", tmp_path)
+    assert isinstance(_tag(a, "s1"), admission.Admitted)
+    store = a.store
+    real = store._refs
+    first = [True]
+
+    def refs(repo):
+        got = dict(real(repo))
+        if first[0]:
+            first[0] = False
+            if torn == "written":
+                got[gitstore.WRITTEN_REF] = store.history(INSTANCE)[0].version
+            else:
+                got.pop(gitstore.TAKEN_REF + "s1")
+        return got
+
+    store._refs = refs
+    view = store.open(INSTANCE)
+    assert view.version() == ops.state(a.session(ANA, INSTANCE)).version
+    assert not first[0]
+
+
+def test_R10_a_git_program_gone_after_the_start_is_a_named_error_on_read_and_write(
+    tmp_path, monkeypatch
+):
+    _pair("git", tmp_path)
+    store = GitStore(tmp_path)
+    monkeypatch.setattr(gitstore, "_PROGRAM", [str(tmp_path / "no-such-git")])
+    with pytest.raises(gitstore.GitMissing):
+        store.open(INSTANCE).version()
+    with pytest.raises(gitstore.GitMissing):
+        store.history(INSTANCE)
