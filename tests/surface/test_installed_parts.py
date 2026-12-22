@@ -135,3 +135,26 @@ def test_form_one_store_keeps_each_instance_in_its_own_pairing_s_form(tmp_path):
     again = GitStore(tmp_path / "repos")  # a second store object over the same repositories
     t = surface(scat, crates, bindings=binds, store=again)
     assert ops.state(t.session(ANA, "s-1")).records == ops.state(s.session(ANA, "s-1")).records
+
+
+def _two_surfaces_over_one_store(tmp_path, first_has_the_form: bool):
+    store = GitStore(tmp_path / "repos")
+    scat = dataclasses.replace(kind_installed("scat"), form=PageForm())
+    crates = kind_installed("crates")
+    binds = bindings_for("scat", "s-1")
+    one = surface(scat, crates, bindings=binds, store=store) if first_has_the_form else None
+    two = surface(crates, bindings=binds, store=store)
+    if not first_has_the_form:
+        one = surface(crates, bindings=binds, store=store)
+        two = surface(scat, crates, bindings=binds, store=store)
+    return store, one, two
+
+
+def test_form_two_surfaces_over_one_store_never_drop_a_form(tmp_path):
+    for first in (True, False):
+        store, one, two = _two_surfaces_over_one_store(tmp_path / str(first), first)
+        with_form = one if first else two
+        got = ops.start(with_form.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
+        assert type(got).__name__ == "Admitted", got
+        records = ops.state(with_form.session(ANA, "s-1")).records
+        assert _form_files(store, "s-1") == PageForm().write(records), first
