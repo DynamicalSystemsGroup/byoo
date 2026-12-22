@@ -746,13 +746,18 @@ def test_a_refusal_the_port_raises_is_returned_by_the_step():
     assert got == raised.refusal
 
 
-@pytest.mark.parametrize(
-    "error", [RuntimeError("boom"), StoreError("altered"), Refused("x", "record", "y")]
-)
+@pytest.mark.parametrize("error", [RuntimeError("boom"), StoreError("altered")])
 def test_a_port_failure_that_is_no_refusal_is_raised(error):
     step, _ = make(port=_RefusingPort(error))
     with pytest.raises(type(error)):
         step.land(put({"b3": book("Three")}))
+
+
+def test_a_store_refusal_without_a_kind_is_returned_as_the_declaration_unmet():
+    """Round 11 (D1): every store refusal is a refusal, never raised; it used to be raised."""
+    step, _ = make(port=_RefusingPort(Refused("x", "record", "y")))
+    got = step.land(put({"b3": book("Three")}))
+    assert got == Refusal(RefusalKind.DECLARATION_UNMET, "x", "record", "y")
 
 
 # ---- the review's third round: depth, hostile values, set and bytes forms, the waiver's parameters ----
@@ -2802,7 +2807,7 @@ def test_a_long_container_keeps_its_first_entries_and_counts_the_rest():
 
 def test_the_strings_of_a_detail_are_bounded_together_not_only_each():
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["z" * 3999] * 500)
-    assert sum(len(s) for s in _strings(got.detail)) < 48_000
+    assert sum(len(s) for s in _strings(got.detail)) < 52_000  # round 11: one budget of 52000 bytes
     assert got.detail[0] == "z" * 3999
     assert got.detail[-1].startswith("and ") and got.detail[-1].endswith(" more")
 
