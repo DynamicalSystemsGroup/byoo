@@ -5,10 +5,11 @@ the instance pinned at version `P`. When a candidate is not refused, its trial's
 to the batch view's overlay, outside `replace()` (the overlay is not the store: nothing is written and no
 version moves), and the overlay moves to the version `<P>+1`, a value no act of the store can have. The next
 candidate is trialled on the overlay as it now stands, and so on, so each trial carries exactly the version it
-will meet at landing. Every trial of a set that would land is kept, in trial order, under its handle. If a
-candidate is refused, the trial phase stops there: the overlay is dropped, nothing is kept, and the result
-lists the candidates that would land, the refused one with the base's refusal, and the ones after it as not
-trialled, since they would be trialled on a state that will not exist.
+will meet at landing. Every candidate is trialled: a refused candidate is not applied to the overlay, so each
+later candidate is judged on the state with the earlier accepted candidates applied and no refused one, and
+every refusal is listed with the base's refusal, unchanged (what was found, where, what is required). A set
+with any refused candidate would not land: nothing is kept for it, and it has no handles. Every trial of a set
+that would land is kept, in trial order, under its handle.
 
 **Land.** The landings run in trial order on a fresh batch view pinned at `P` whose overlay starts empty. Each
 `Step.land` meets the version its trial carries; its `replace()` applies the copy, the process records and the
@@ -51,7 +52,6 @@ from byoo_surface.layer.store import Act, Intent, VersionMoved, View
 NO_WHOLE = "surface:no-whole-write"
 WOULD_LAND = "would land"
 REFUSED = "refused"
-NOT_TRIED = "not trialled"
 RETRIES = 3
 
 
@@ -66,8 +66,8 @@ class Candidate:
 
 @dataclass(frozen=True)
 class CandidateTrial:
-    """What the trial phase found for one candidate: `would land` with its trial and handle, `refused` with
-    the base's refusal, or `not trialled`."""
+    """What the trial phase found for one candidate: `would land` with its trial (and its handle when the
+    whole set would land), or `refused` with the base's refusal."""
 
     place: int
     candidate: Candidate
@@ -186,9 +186,6 @@ def trial(session: Session, candidates: Sequence[Candidate]) -> SetTrial:
     tried: list[tuple[int, Trial]] = []
     refused = False
     for i, cand in enumerate(candidates):
-        if refused:
-            found.append(CandidateTrial(i, cand, NOT_TRIED))
-            continue
         request = session.request(cand.action, cand.attachments, cand.params)
         got = session.step(batch, entry).trial(request)
         if isinstance(got, Refusal):
@@ -275,7 +272,6 @@ def land(
 
 
 __all__ = [
-    "NOT_TRIED",
     "NO_WHOLE",
     "REFUSED",
     "WOULD_LAND",
