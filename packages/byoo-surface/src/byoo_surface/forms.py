@@ -42,8 +42,8 @@ fixed), never a raise of another kind.
   outside those lines is kept; when the kept text names members too, the members written under the heading
   are those it does not. The entry supplies the reader (`read`, the files to records; a file it reads as no
   record is kept) and may supply `check` (a record's name and data; `ValueError` for one its reader would not
-  read as one of its files). The guard refuses: a name that is not a relative path to a `.md` file or has a
-  part beginning with a dot (a YAML-and-Markdown file there is not read back); what `check` refuses; a tuple,
+  read as one of its files). The guard refuses: a name that is not a relative path to a `.md` file or is in a
+  folder beginning with a dot (a YAML-and-Markdown file there is not read back); what `check` refuses; a tuple,
   a frozenset or a mapping key of either (YAML's safe kinds have no tuple and no frozen set: they would read
   back as a list and a set).
 - `rdf-turtle` (`RdfTurtle`, `text/turtle`): Turtle files. The entry supplies `graph` (records to an rdflib
@@ -418,14 +418,18 @@ def _guard(
     return files
 
 
-def _path_ok(name: Any, suffix: str) -> bool:
+def _path_ok(name: Any, suffix: str, dotted_file: bool = False) -> bool:
+    """A relative path to a `suffix` file with no folder beginning with a dot (nor the file, unless
+    `dotted_file`)."""
     if type(name) is not str or not _encodes(name):
         return False
     parts = name.split("/")
     return (
         name.endswith(suffix)
         and not name.startswith("/")
-        and all(p and not p.startswith(".") for p in parts)
+        and all(p and not p.startswith(".") for p in parts[:-1])
+        and parts[-1] != ""
+        and (dotted_file or not parts[-1].startswith("."))
         and "\\" not in name
         and not any(ord(c) < 0x20 for c in name)
     )
@@ -674,9 +678,9 @@ class MarkdownFrontMatter:
         return lines
 
     def _file(self, name: Any, rec: Any) -> bytes:
-        if not _path_ok(name, ".md"):
+        if not _path_ok(name, ".md", dotted_file=True):
             raise ValueError(
-                f"record {shown(name)}: its name is not a relative path to a `.md` file with no part "
+                f"record {shown(name)}: its name is not a relative path to a `.md` file in no folder "
                 "beginning with a dot"
             )
         if type(rec) is not dict:

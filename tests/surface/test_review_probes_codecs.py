@@ -560,10 +560,10 @@ def test_R19_the_guard_refuses_a_record_read_back_that_was_not_written():
     assert "ghost.md" in str(refused.value)
 
 
-def test_R19_a_page_name_with_a_hidden_part_is_refused_naming_it():
+def test_R19_a_page_name_with_a_hidden_folder_is_refused_naming_it():
     with pytest.raises(ValueError) as refused:
-        PAGES.write({".h.md": {"type": "concern"}})
-    assert ".h.md" in str(refused.value)
+        PAGES.write({".h/x.md": {"type": "concern"}})
+    assert ".h/x.md" in str(refused.value)
 
 
 def test_R19_a_set_is_written_in_the_same_order_in_every_process():
