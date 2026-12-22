@@ -39,6 +39,7 @@ from byoo.process import (
     Role,
     RoleKind,
 )
+from byoo.tiers import WaiverRule
 
 ETHNOGRAPHER = "ethnographer"
 """The person role: confirms an ingest batch, justifies a waiver, removes a record."""
@@ -234,21 +235,21 @@ WRITES = {a.name: a.writes for a in ACTIONS if a.effect is not Effect.READ}
 RECORD_TYPES = tuple(dict.fromkeys(t for a in ACTIONS for t in a.writes))
 """Every record type some action can write."""
 
+RULE_PARAM = "rule"
+"""The parameter of a `waive` landing that names the rule of the finding excused (PC-29)."""
+
+RECORD_PARAM = "record"
+"""The parameter of a `waive` landing that names the record of the finding excused (PC-29)."""
+
 TIERS = TierDeclaration(
     (
         TierDecl("tier-1", blocks=True, waivable=False, advisory=False),
         TierDecl("tier-2", blocks=False, waivable=True, advisory=False),
         TierDecl("tier-3", blocks=False, waivable=False, advisory=True),
     ),
-    waiver_rules=("tier-2",),
+    waiver_rules=(WaiverRule("tier-2", "waive", JUSTIFICATION, EXPIRY, RULE_PARAM, RECORD_PARAM),),
 )
-
-WAIVER_RULE = {
-    "tier": "tier-2",
-    "action": "waive",
-    "by": ETHNOGRAPHER,
-    "justification": JUSTIFICATION,
-    "expiry": EXPIRY,
-}
-"""The one waiver rule (PC-29): a tier-2 finding is waived by the ethnographer's justification, with an
-optional expiry, through the `waive` action. The scribe's deny rule on `waive` makes it a person's."""
+"""The tiers and the one waiver rule (PC-28, PC-29): a tier-2 finding is waived by a landing of `waive` whose
+parameters `rule` and `record` name it, carrying the ethnographer's justification and an optional expiry. The
+scribe's deny rule on `waive` makes it a person's. The step lands it (MX-6); the desk goes through the same
+rule."""
