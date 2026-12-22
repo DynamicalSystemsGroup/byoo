@@ -226,7 +226,12 @@ def _weighed(subject) -> GuardVerdict:
 
 
 class ExcuseWaivers:
-    """The crates' waiver part: a landed `words` attachment of `excuse` names the rule and the record."""
+    """The crates' waiver part: a landed `words` attachment of `excuse` names the rule and the record.
+
+    The rule and record come from the justification's content and are not checked against the landing's
+    params (which the step does not keep: need SN-15 in docs/surface/needs.md), so the text decides the
+    waiver's subject.
+    """
 
     action = "excuse"
 
@@ -349,7 +354,12 @@ def scat_installed() -> Installed:
 
 class JustificationWaivers:
     """ANT's waiver part, as these tests install it: a landed `justification` of `waive` whose content
-    names the rule and the record (`{"rule", "record", "words"}`)."""
+    names the rule and the record (`{"rule", "record", "words"}`).
+
+    The rule and record come from the justification's content and are not checked against the landing's
+    params (which the step does not keep: need SN-15 in docs/surface/needs.md), so the text decides the
+    waiver's subject.
+    """
 
     def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
         return InMemoryLedger(
