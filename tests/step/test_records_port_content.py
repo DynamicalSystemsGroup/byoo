@@ -2860,11 +2860,12 @@ def test_an_actor_or_role_the_records_cannot_hold_is_a_refusal_on_both_ports(
     got = set()
     for kind, port in _ports(tmp_path).items():
         step, _ = make(port=port)
-        for how in ("land", "trial"):
-            refusal = _never_raises(getattr(step, how), request)
-            assert isinstance(refusal, Refusal), (kind, how, refusal)
-            _all_bounded(refusal, (kind, how))
-            got.add((refusal.kind, refusal.where, refusal.found[: len(field) + 6]))
+        # round 13: a trial never refuses it (the store raised only at a landing that writes it)
+        assert isinstance(_never_raises(step.trial, request), Trial), kind
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        _all_bounded(refusal, kind)
+        got.add((refusal.kind, refusal.where, refusal.found[: len(field) + 6]))
         assert port.trajectory() == ()
     assert got == {(RefusalKind.DECLARATION_UNMET, "the request", f"the {field}: ")}
 
@@ -2960,10 +2961,8 @@ PROBE_UNHELD = {
 def test_probe5_a_guidance_version_the_records_cannot_hold_is_a_refusal_on_both_ports(
     tmp_path, label
 ):
-    base = put({"b3": book("Three")})
-    request = Request(
-        base.action, base.actor, base.role, {}, base.params, guidance_version=PROBE_UNHELD[label]
-    )
+    # round 13: refused where the landing writes the version (an attestation); `put` writes none, and lands
+    request = _signed(guidance_version=PROBE_UNHELD[label])
     got = set()
     for kind, port in _ports(tmp_path).items():
         step, _ = make(port=port)
@@ -3148,12 +3147,18 @@ def test_a_text_the_records_cannot_hold_and_not_blank_stays_declaration_unmet_at
     tmp_path, field, label
 ):
     shown = field.replace("_", " ")
-    for how in ("land", "trial"):
-        at = tmp_path / how
-        at.mkdir()
-        ((kind, where, found),) = _on_both(at, _signed(**{field: UNHELD_NOT_BLANK[label]}), how)
-        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request"), how
-        assert found.startswith(f"the {shown}: a text the records cannot hold"), (how, found)
+    request = _signed(**{field: UNHELD_NOT_BLANK[label]})
+    (tmp_path / "land").mkdir()
+    ((kind, where, found),) = _on_both(tmp_path / "land", request)
+    if field == "role":
+        # round 13: the check that refused it before (a role that is no person attests) keeps its kind
+        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "action `signed`")
+    else:
+        assert (kind, where) == (RefusalKind.DECLARATION_UNMET, "the request")
+        assert found.startswith(f"the {shown}: a text the records cannot hold"), found
+    # round 13: a trial never refuses it
+    (tmp_path / "trial").mkdir()
+    assert _on_both(tmp_path / "trial", request, "trial") == {Trial}
     request = Request(
         "named", UNHELD_NOT_BLANK[label], "keeper", {}, {"books": {"b3": book("Three")}}
     )
@@ -3162,3 +3167,231 @@ def test_a_text_the_records_cannot_hold_and_not_blank_stays_declaration_unmet_at
         at.mkdir()
         ((kind, _, _),) = _on_both(at, request, step_of=_named_step)
         assert kind is RefusalKind.DECLARATION_UNMET
+
+
+# ---- round 13: the boundary refusal exists exactly where the store would have raised (the ACE, literal) ------
+# At a landing, for a text the landing writes (the entry's actor and role; an attestation's guidance version),
+# and nowhere else: a trial never refuses such a text, a check that refused the input before (PLAN_WITHOUT_PERSON,
+# PC-23's ACTOR_MISSING, a role that is no person attesting) keeps its kind, and a guidance version nothing writes
+# lands. The reviewer's probes (rv-a7c p_table, p_matrix, p_actor, p_blank2) as tests.
+
+TABLE_VALUES = {
+    "None": None,
+    "empty": "",
+    "space": " ",
+    "nl": "\n",
+    "tab": "\t",
+    "nul": "a\x00",
+    "x1f": "a\x1f",
+    "x1b": "a\x1b",
+    "fffe": "a\ufffe",
+    "lone": "a\ud800",
+    "del": "a\x7f",
+    "ok": "Kim",
+    "a-nl-b": "a\nb",
+    "bidi": "\u202eKim",
+    "nel": "a\x85",
+    "blank+nul": " \x00",
+}
+ATTESTED = ("signed", "bulk")
+
+
+def _table_one(directory, port_kind, action, how, **given):
+    seed = json.loads(json.dumps(SEED))
+    if port_kind == "memory":
+        port = InMemoryTrialPort(stage="", records=seed)
+    else:
+        port = RecordsTrialPort(store_at(directory / "r"), stage="", records=seed)
+    step = _named_step(port)
+    attachments = {"stamp": "signed by hand"} if action in ATTESTED else {}
+    fields = {"actor": "Kim", "role": "keeper", "guidance_version": None, **given}
+    request = Request(
+        action,
+        fields["actor"],
+        fields["role"],
+        attachments,
+        {"books": {"b3": book("Three")}},
+        guidance_version=fields["guidance_version"],
+    )
+    got = _never_raises(getattr(step, how), request)
+    if isinstance(got, Refusal):
+        return got.kind.value, got.where
+    return type(got).__name__, None
+
+
+def _stand_in(value):
+    """A held value the step before round 11 treated alike: none for a blank text (PC-23 reads a blank actor as
+    none), a held name for any other text the records cannot hold (the step reads only whether a text is empty,
+    and a role by its name)."""
+    if value is None or takes_text(value):
+        return value
+    if not str.strip(value) and takes_text("x" + value):
+        return None
+    return "Zed"
+
+
+def _writes(action, field):
+    return field in ("actor", "role") or action in ATTESTED
+
+
+@pytest.mark.parametrize("action", ["put", "named", "signed", "bulk"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_rv_a7c_p_table_a_text_the_records_cannot_hold_is_refused_only_where_a_landing_writes_it(
+    tmp_path, action, field
+):
+    mismatches = []
+    for label, value in TABLE_VALUES.items():
+        stand_in = _stand_in(value)
+        for how in ("trial", "land"):
+            seen = set()
+            for port_kind in ("memory", "records"):
+                at = tmp_path / f"{label}-{how}-{port_kind}"
+                at.mkdir()
+                got = _table_one(at / "v", port_kind, action, how, **{field: value})
+                before = _table_one(at / "s", port_kind, action, how, **{field: stand_in})
+                expected = before
+                unheld = value is not None and not takes_text(value)
+                if how == "land" and before[0] == "Landing" and unheld and _writes(action, field):
+                    expected = (RefusalKind.DECLARATION_UNMET.value, "the request")
+                if got != expected:
+                    mismatches.append((label, how, port_kind, got, expected))
+                seen.add(got)
+            if len(seen) != 1:
+                mismatches.append((label, how, "ports differ", seen))
+    assert mismatches == []
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "x1f", "fffe", "lone", "del"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_round_13a_a_trial_of_a_text_the_records_cannot_hold_is_a_trial_on_both_ports(
+    tmp_path, field, label
+):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: TABLE_VALUES[label]})
+    assert _on_both(tmp_path, request, "trial") == {Trial}
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "fffe", "lone", "del"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_round_13b_a_trial_default_landing_without_a_trial_keeps_plan_without_person(
+    tmp_path, field, label
+):
+    request = Request(
+        "bulk",
+        "Kim",
+        "keeper",
+        {"stamp": "signed by hand"},
+        {"books": {"b3": book("Three")}},
+        guidance_version=None,
+    )
+    request = _dataclasses.replace(request, **{field: TABLE_VALUES[label]})
+    kinds = {k for k, _, _ in _on_both(tmp_path, request)}
+    assert kinds == {RefusalKind.PLAN_WITHOUT_PERSON}
+
+
+@pytest.mark.parametrize("label", ["nul", "x1b", "x1f", "fffe", "lone", "del", "blank+nul"])
+def test_round_13c_a_guidance_version_nothing_writes_lands_on_both_ports(tmp_path, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), guidance_version=TABLE_VALUES[label])
+    assert _on_both(tmp_path, request) == {Landing}
+
+
+@pytest.mark.parametrize("action", ["look", "put", "named", "bulk"])
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+@pytest.mark.parametrize("value", ["", " ", "\n"], ids=["empty", "space", "nl"])
+def test_rv_a7c_p_blank2_a_trial_then_its_landing_alike_on_both_ports(
+    tmp_path, action, field, value
+):
+    outcomes = []
+    for port in _ports(tmp_path).values():
+        step = _named_step(port)
+        attachments = {"stamp": "signed by hand"} if action == "bulk" else {}
+        params = {} if action == "look" else {"books": {"b3": book("Three")}}
+        request = _dataclasses.replace(
+            Request(action, "Kim", "keeper", attachments, params), **{field: value}
+        )
+        trial = _never_raises(step.trial, request)
+        landing = _never_raises(step.land, request, None if isinstance(trial, Refusal) else trial)
+        outcomes.append(
+            tuple(
+                (type(x).__name__, x.kind if isinstance(x, Refusal) else None)
+                for x in (trial, landing)
+            )
+        )
+    assert outcomes[0] == outcomes[1], outcomes
+
+
+MATRIX_VALUES = {
+    "nul": "a\x00b",
+    "esc": "a\x1bb",
+    "nel": "a\x85b",
+    "fffe": "a\ufffeb",
+    "ffff": "a\uffffb",
+    "lone": "a\ud800b",
+    "del": "a\x7fb",
+    "nl": "a\nb",
+    "bidi": "\u202ea",
+    "tab": "a\tb",
+    "ok": "Kim",
+    "blank": "",
+    "sp": " ",
+    "nlonly": "\n",
+}
+MATRIX_VALUES.update(
+    {
+        f"10^6 {k}": (v + "x") * (10**6 // 4)
+        for k, v in list(MATRIX_VALUES.items())
+        if k not in ("blank", "sp", "nlonly")
+    }
+)
+
+
+@pytest.mark.parametrize("label", list(MATRIX_VALUES))
+@pytest.mark.parametrize("field", ["actor", "role", "guidance_version"])
+def test_rv_a7c_p_matrix_a_landing_alike_on_both_ports_and_bounded(tmp_path, field, label):
+    request = _dataclasses.replace(put({"b3": book("Three")}), **{field: MATRIX_VALUES[label]})
+    got = []
+    for port_kind, port in _ports(tmp_path).items():
+        step = _named_step(port)
+        out = _never_raises(step.land, request)
+        if isinstance(out, Refusal):
+            _all_bounded(out, port_kind)
+            got.append((out.kind, out.where))
+        else:
+            got.append(type(out))
+    assert got[0] == got[1], got
+
+
+@pytest.mark.parametrize("action", ["put", "named"])
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("actor", None),
+        ("actor", ""),
+        ("actor", " "),
+        ("actor", "Kim"),
+        ("role", None),
+        ("role", ""),
+        ("role", " "),
+        ("role", "keeper"),
+        ("guidance_version", None),
+        ("guidance_version", ""),
+        ("guidance_version", " "),
+    ],
+)
+def test_rv_a7c_p_actor_a_landing_alike_on_both_ports(tmp_path, action, field, value):
+    request = _dataclasses.replace(
+        Request(action, "Kim", "keeper", {}, {"books": {"b3": book("Three")}}), **{field: value}
+    )
+    got = []
+    for port in _ports(tmp_path).values():
+        out = _never_raises(_named_step(port).land, request)
+        got.append((type(out).__name__, getattr(out, "kind", None)))
+    assert got[0] == got[1], got
+
+
+def test_a_lone_surrogate_costs_its_six_byte_escape_in_the_budget():
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["\ud800" * 3900] * 20)
+    fields = {
+        p: _plain(getattr(got, p))
+        for p in ("kind", "found", "where", "required", "cause", "detail")
+    }
+    assert len(json.dumps(fields, default=repr).encode()) < 65536
