@@ -1767,3 +1767,10 @@ def test_every_port_write_in_the_landing_path_reads_from_request_after_the_bound
             for arg in sub.args:
                 if isinstance(arg, ast.Attribute) and isinstance(arg.value, ast.Name):
                     assert arg.value.id != "trial" or arg.attr != "params"
+
+
+def test_a_mapping_that_is_not_a_dict_is_refused_on_both_ports(tmp_path):
+    import types
+
+    request = put({"b3": book("Three")}, attachments={"note": types.MappingProxyType({"a": 1})})
+    assert _refusal_text_on_both(tmp_path, request) == "a value of kind mappingproxy"

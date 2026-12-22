@@ -23,10 +23,12 @@ written as tagged JSON and the record names that field in `typed`: a list is an 
 `{"tuple": [...]}`, a set `{"set": [...]}` and a frozenset `{"frozenset": [...]}` with the elements sorted by
 their written form, bytes `{"bytes": "<base64>"}`, a mapping is `{"map": [[key, value], ...]}` with its pairs
 sorted by the written key (key order is not part of a mapping's equality, and the same mapping writes the same
-bytes), and every text, number, truth value and none is JSON's own, written in ASCII. A field is read as tagged JSON only when its record names it
-in `typed`, a field no record held before; so a text that looks like tagged JSON reads back as that text, and a
-record written before reads back as it did. A content of another kind (an object, a bytearray) or one that holds
-itself is refused with PC-25's `DECLARATION_UNMET` naming the field, and nothing is written.
+bytes), an integer of more than 64 bits `{"int": "<hex>"}` (whatever the interpreter's digit limit), and every
+other text, number, truth value and none is JSON's own, written in ASCII. A field is read as tagged JSON only when
+its record names it in `typed`, a field no record held before; so a text that looks like tagged JSON reads back as
+that text, and a record written before reads back as it did. Only the canonical plain copy of a content is read
+(`byoo.step.canonical`, the step's boundary); what cannot be copied is refused with PC-25's `DECLARATION_UNMET`
+naming the field, and nothing is written.
 """
 
 from __future__ import annotations
@@ -35,7 +37,8 @@ import base64
 import binascii
 import copy as _copy
 import json
-from collections.abc import Mapping, Sequence
+import re
+from collections.abc import Sequence
 from typing import Any
 
 from byoo.process import RefusalKind
@@ -52,9 +55,9 @@ from byoo.records import (
     takes_text,
 )
 from byoo.records.batch import append_together
+from byoo.step.canonical import Uncopyable, canonical
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
-from byoo.step.step import CONTENT_DEPTH
 
 TEXT = Field(FieldType.TEXT)
 SIGNED = "SignOff"
@@ -220,19 +223,18 @@ class RecordsTrialPort(InMemoryTrialPort):
 
 def _written(name: str, value: Any, kind: str) -> dict[str, Any]:
     """The fields that hold `value` in field `name`: itself when it is an ordinary text, else its tagged JSON
-    and `typed` naming the field; none for None (an absent content)."""
+    and `typed` naming the field; none for None (an absent content). The value is first copied to its
+    canonical plain form (`byoo.step.canonical`, as the step copies it), and only the copy is read."""
     if value is None:
         return {}
     where = f"{kind} field `{name}`"
-    try:  # every read of the value is in here: a value that raises when read is refused, not raised
-        if takes_text(value):
-            return {name: value}
-        text = _dumps(_tag(value, where, ()))
-    except Refused:
-        raise
-    except Exception as err:  # noqa: BLE001
-        raise _refused(f"a content that raised {type(err).__name__} when written", where) from None
-    return {name: text, TYPED: name}
+    try:
+        plain = canonical(value)
+    except Uncopyable as err:
+        raise _refused(err.found, where) from None
+    if takes_text(plain):
+        return {name: plain}
+    return {name: _dumps(_tag(plain)), TYPED: name}
 
 
 def _dumps(value: Any) -> str:
@@ -243,33 +245,30 @@ _TAKEN = (
     "a content that is a text, a number, a truth value, none, bytes, or a list, tuple, set, frozenset or "
     "mapping of these (with no cycle)"
 )
+_SMALL_BITS = 64
+"""An integer of more bits is written in hexadecimal, `{"int": "<hex>"}`: hexadecimal is written and read
+whatever the interpreter's digit limit for decimal text, and a decimal of at most 64 bits (20 digits) is too."""
+_HEX = re.compile(r"-?[1-9a-f][0-9a-f]*")
 
 
-def _tag(value: Any, where: str, within: tuple[int, ...]) -> Any:
-    """`value` as tagged JSON; `within` holds the ids of the containers it lies in (a cycle is refused, and so is
-    a nesting deeper than `CONTENT_DEPTH`, as the step refuses it). Kinds are read with `type`, never
-    `value.__class__`; a subclass is written, and read back, as its base kind."""
+def _tag(value: Any) -> Any:
+    """A canonical plain value (builtins only, a tree at most `CONTENT_DEPTH` deep) as tagged JSON."""
     kind = type(value)
-    if value is None or issubclass(kind, bool | int | float | str):
+    if kind is int and value.bit_length() > _SMALL_BITS:
+        return {"int": format(value, "x")}
+    if value is None or kind in (bool, int, float, str):
         return value
-    if issubclass(kind, bytes):
+    if kind is bytes:
         return {"bytes": base64.b64encode(value).decode("ascii")}
-    if id(value) in within:
-        raise _refused("a content that holds itself", where)
-    if len(within) >= CONTENT_DEPTH:
-        raise _refused(f"a content nested too deeply (more than {CONTENT_DEPTH} levels)", where)
-    inner = (*within, id(value))
-    if issubclass(kind, list):
-        return [_tag(v, where, inner) for v in value]
-    if issubclass(kind, tuple):
-        return {"tuple": [_tag(v, where, inner) for v in value]}
-    if issubclass(kind, set | frozenset):
-        tag = "frozenset" if issubclass(kind, frozenset) else "set"
-        return {tag: sorted([_tag(v, where, inner) for v in value], key=_dumps)}
-    if issubclass(kind, Mapping):
-        pairs = [[_tag(k, where, inner), _tag(v, where, inner)] for k, v in value.items()]
-        return {"map": sorted(pairs, key=lambda pair: _dumps(pair[0]))}
-    raise _refused(f"a content of kind {kind.__name__}", where)
+    if kind is list:
+        return [_tag(v) for v in value]
+    if kind is tuple:
+        return {"tuple": [_tag(v) for v in value]}
+    if kind in (set, frozenset):
+        tag = "frozenset" if kind is frozenset else "set"
+        return {tag: sorted([_tag(v) for v in value], key=_dumps)}
+    pairs = [[_tag(k), _tag(v)] for k, v in value.items()]  # a dict, the copy's one other kind
+    return {"map": sorted(pairs, key=lambda pair: _dumps(pair[0]))}
 
 
 def _refused(found: str, where: str) -> Refused:
@@ -291,6 +290,12 @@ def _untag(value: Any) -> Any:
             return frozenset([_untag(v) for v in value["frozenset"]])
         if value.keys() == {"bytes"} and isinstance(value["bytes"], str):
             return base64.b64decode(value["bytes"], validate=True)
+        if (
+            value.keys() == {"int"}
+            and isinstance(value["int"], str)
+            and _HEX.fullmatch(value["int"])
+        ):
+            return int(value["int"], 16)
         raise ValueError(f"an object that is not a tagged value: {sorted(value)}")
     return value
 

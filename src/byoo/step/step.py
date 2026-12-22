@@ -8,16 +8,17 @@ appends nothing. A trial of an action that would be refused returns that refusal
 `Step.land(request, trial=None)` makes the trial copy the state, whole or not at all (PC-31). Passing a trial
 marks the landing as the second act on it (PC-30). The order of its checks, the first refusal winning:
 
+- the boundary (and a trial's too): every attachment's content and every parameter is replaced by its canonical
+  plain copy (`byoo.step.canonical`: builtins only, read through the base types, nested at most
+  `CONTENT_DEPTH` deep, integers bounded by bits), else `DECLARATION_UNMET` naming it; nothing after it reads
+  the request as given, so every port is handed the same values (a subclass lands as its base kind);
 0. resolve and admit, as for a trial (admissibility, actor, permission, the move's decider, the guard);
 1. for an action whose default is a trial, that this is a person's act on a trial of this same request,
    else `PLAN_WITHOUT_PERSON` (landing one with no trial is refused even when a person does it);
 2. the declaration: the attachments (`check_attachments`: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON`
    for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
    signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
-   trial copy is computed on the state as it now is, for this), then that every attachment that lands and
-   every parameter is a value a record holds as it is, nested at most `CONTENT_DEPTH` deep (else
-   `DECLARATION_UNMET` naming it, the same on every port: the in-memory port refuses what the records port
-   cannot hold);
+   trial copy is computed on the state as it now is, for this);
 3. that the state is unchanged since the trial, when one is given (a changed state is refused with the
    step's own kind, `StepRefusalKind.STATE_CHANGED`, never overwritten);
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
@@ -43,7 +44,7 @@ from __future__ import annotations
 import copy as _copy
 import json
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
@@ -64,6 +65,7 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.step.canonical import CONTENT_DEPTH, Uncopyable, canonical  # noqa: F401 (CONTENT_DEPTH re-exported)
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
 from byoo.tiers import WaiverRoute
@@ -230,6 +232,10 @@ class Step:
 
     def trial(self, request: Request) -> Trial | Refusal:
         """Run `request` without applying it; nothing is changed or appended."""
+        copied = _canonical_request(request)
+        if isinstance(copied, Refusal):
+            return copied
+        request = copied
         version = self.port.version()
         before = self.port.copy()
         admitted = self._admit(request, before)
@@ -261,6 +267,10 @@ class Step:
 
     def land(self, request: Request, trial: Trial | None = None) -> Landing | Refusal:
         """Apply `request` whole, or refuse it; `trial` is the trial this landing is the second act on."""
+        copied = _canonical_request(request)
+        if isinstance(copied, Refusal):
+            return copied
+        request = copied
         version = self.port.version()
         before = self.port.copy()
         admitted = self._admit(request, before)
@@ -448,10 +458,7 @@ class Step:
                 cause="attestation",
                 detail=signs[0],
             )
-        refusal = check_writes(self.ontology, name, run.written)
-        if refusal is not None:
-            return refusal
-        return _unheld(request, act)
+        return check_writes(self.ontology, name, run.written)
 
     # ---- the trial copy
 
@@ -542,77 +549,61 @@ _PARAMETER = (
 )
 
 
-def _unheld(request: Request, act) -> Refusal | None:
-    """`DECLARATION_UNMET` (PC-32, SN-19) for an attachment that lands, or a parameter, that no record can
-    hold as it is: the step asks it the same of every port, so every port gives the same answer."""
-    for a in act.attachments:
-        content = request.attachments.get(a.name)
-        if a.lands and content is not None:
-            found = _held(content, content_kinds=True)
-            if found is not None:
-                where = f"attachment `{a.name}` of action `{request.action}`"
-                return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=a.name)
-    for key, value in request.params.items():
-        found = _held(value, content_kinds=False)
-        if found is not None:
-            where = f"parameter `{key}` of action `{request.action}`"
-            return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _PARAMETER, detail=key)
-    return None
+def _canonical_request(request: Request) -> Request | Refusal:
+    """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
+    plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
+    the step does after it reads the copy only, so every port is handed the same builtin values."""
+    action = request.action
+    attachments: dict[str, Any] = {}
+    for name, value in _named_pairs(request.attachments):
+        where = f"attachment `{name}` of action `{action}`"
+        if name is None:
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                _NOT_NAMED,
+                f"the attachments of action `{action}`",
+                _NAMED,
+            )
+        try:
+            attachments[name] = None if value is None else canonical(value, params=False)
+        except Uncopyable as err:
+            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, where, _CONTENT, detail=name)
+    params: dict[str, Any] = {}
+    for key, value in _named_pairs(request.params):
+        if key is None:
+            return Refusal(
+                RefusalKind.DECLARATION_UNMET,
+                _NOT_NAMED,
+                f"the parameters of action `{action}`",
+                _NAMED,
+            )
+        try:
+            params[key] = canonical(value, params=True)
+        except Uncopyable as err:
+            where = f"parameter `{key}` of action `{action}`"
+            return Refusal(RefusalKind.DECLARATION_UNMET, err.found, where, _PARAMETER, detail=key)
+    return replace(request, attachments=attachments, params=params)
 
 
-CONTENT_DEPTH = 200
-"""How deeply a content or a parameter may nest containers (a list, tuple, set, frozenset or mapping counts one
-level). Deeper ones are refused on every port: the records port cannot write or read them back without running
-out of stack, so the in-memory port refuses them too, and both give the same answer."""
+_NOT_NAMED = "a name that is not a text, or a mapping that cannot be read"
+_NAMED = "a mapping of texts to values"
 
 
-def _held(value: Any, *, content_kinds: bool) -> str | None:
-    """None when a record holds `value` as it is, else what was found. A content may also be bytes, a set or
-    a frozenset, and a mapping's keys may be of any of these kinds; a parameter is kept as canonical JSON. The
-    walk is iterative (no depth makes it raise), and a value that raises when read is refused, not raised."""
+def _named_pairs(given: Any) -> list[tuple[str | None, Any]]:
+    """The (name, value) pairs of a request's mapping, each name a plain text, read through `dict`'s own items
+    for a dict; a name that is not a text, or a mapping that raises when read, gives one `(None, None)`."""
     try:
-        return _walk(value, content_kinds)
-    except Exception as err:  # noqa: BLE001 (any failure to read a value is a refusal of it)
-        return f"a value that raised {type(err).__name__} when read"
-
-
-def _walk(root: Any, content_kinds: bool) -> str | None:
-    scalars: tuple[type, ...] = (
-        (bool, int, float, str, bytes) if content_kinds else (bool, int, float, str)
-    )
-    sequences: tuple[type, ...] = (list, tuple, set, frozenset) if content_kinds else (list, tuple)
-    path: set[int] = set()  # the containers the value now read lies in
-    stack: list[tuple[Any, int, bool]] = [(root, 1, False)]
-    while stack:
-        value, depth, leaving = stack.pop()
-        if leaving:
-            path.discard(id(value))
-            continue
-        kind = type(value)  # never `value.__class__`, which a value may make raise
-        if value is None or issubclass(kind, scalars):
-            if issubclass(kind, int) and not issubclass(kind, bool):
-                try:
-                    int.__repr__(value)  # how JSON writes it
-                except ValueError:
-                    return "a number too long to write as text"
-            continue
-        if id(value) in path:
-            return "a value that holds itself"
-        if issubclass(kind, sequences):
-            items = list(value)
-        elif issubclass(kind, Mapping):
-            pairs = list(value.items())
-            if not content_kinds and not all(issubclass(type(k), str) for k, _ in pairs):
-                return "a mapping with a key that is not a text"
-            items = [x for pair in pairs for x in pair]
-        else:
-            return f"a value of kind {kind.__name__}"
-        if depth > CONTENT_DEPTH:
-            return f"a value nested too deeply (more than {CONTENT_DEPTH} levels)"
-        path.add(id(value))
-        stack.append((value, depth, True))
-        stack.extend((item, depth + 1, False) for item in reversed(items))
-    return None
+        t = type(given)
+        pairs = list(dict.items(given)) if issubclass(t, dict) else list(given.items())
+        out: list[tuple[str | None, Any]] = []
+        for key, value in pairs:
+            kt = type(key)
+            if not issubclass(kt, str):
+                return [(None, None)]
+            out.append((key if kt is str else str.__str__(key), value))
+        return out
+    except Exception:  # noqa: BLE001
+        return [(None, None)]
 
 
 def _named_where(params: Mapping[str, Any]) -> str:

@@ -459,12 +459,19 @@ Any other content is written as tagged JSON (a tuple, a set, a frozenset, bytes 
 elements and a mapping's pairs sorted by their written form, in ASCII), and the record names that field in an
 optional field `typed` that `SignOff`, `Attached` and `Landed` gain in `STEP_KINDS`; only a field so named is read
 as tagged JSON, so a text that looks like it reads back as text and a store written before reads back unchanged.
-Another object, a content that holds itself, one that raises when read, and one nested more than
-`byoo.step.step.CONTENT_DEPTH` (200) containers deep are refused by the step with PC-25's `DECLARATION_UNMET` naming
-the attachment or parameter, the same on both ports (the in-memory port refuses what the records port cannot hold),
-and nothing is written. "Of the same kind" is the base kind: an instance of a subclass (a `bytes`, `set`, `int`,
-`str` or `dict` subclass, a named tuple, an `IntEnum` or `StrEnum` member, an `OrderedDict`) reads back from the
-records port equal and of its base kind (`bytes`, `set`, `int`, `str`, `dict`, `tuple`), while the in-memory port
-gives back the instance itself; a plain `Enum` or `Flag` member is no such value and is refused on both. An integer
-too long to write as text (over the interpreter's digit limit) is refused on both ports, as content and as a
-parameter. `tests/step/test_records_port_content.py` holds it.
+**One canonical copy at the boundary (round 5, the ACE's ruling).** The step first rebuilds every attachment's
+content and every parameter as a canonical plain copy (`byoo.step.canonical`): builtin values only, read by exact
+type and, for a subclass of a plain kind (a `str`, `int`, `float`, `bytes`, `list`, `tuple`, `dict`, `set` or
+`frozenset` subclass: an rdflib `URIRef` or `Literal`, an `IntEnum` or `StrEnum` member, a named tuple, an
+`OrderedDict`), through the base type's own operations, so no method the subclass defines is called; iterative,
+nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A content's integer has at most `INT_BITS` (14284) bits; a
+parameter's at most `PARAM_INT_BITS` (2126), at most 640 decimal digits, because parameters are kept as canonical
+JSON (SN-15) and 640 is the smallest setting of the interpreter's digit limit. Both ports, and everything after the
+boundary, read only the copy: a subclass lands, and reads back from either port, as its base kind. What cannot be
+copied (another kind, among them a plain `Enum` or `Flag` member, a generator, a mapping that is not a `dict`;
+a cycle; a value too deep; an integer too long; keys or set elements that become equal once copied; any error
+while copying) is refused with PC-25's `DECLARATION_UNMET` naming the attachment or parameter, one wording per
+cause and the same on both ports, and nothing is written. The records port copies what it is handed the same way.
+An integer of more than 64 bits is written as `{"int": "<hex>"}` and read with `int(text, 16)`, so it is written
+and read whatever the interpreter's digit limit; no integer was ever stored in decimal above 64 bits by an earlier
+version of this unit (it is unreleased: none exist). `tests/step/test_records_port_content.py` holds it.
