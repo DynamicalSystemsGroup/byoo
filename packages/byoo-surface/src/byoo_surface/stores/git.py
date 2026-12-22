@@ -503,6 +503,7 @@ class GitStore:
         file_bytes: int | None = None,
         expanded_values: int | None = None,
     ):
+        self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.limits = forms.Limits()
         self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values)
         self.root = Path(root)
@@ -656,23 +657,27 @@ class GitStore:
         return repo.refs(STATE_REF, WRITTEN_REF, CHECKOUT_REF, SNAPSHOT_REF, TAKEN_REF)
 
     def _stable_refs(self, repo: Repository) -> dict[str, str]:
-        """The refs, read until they are in line (the version ref at the last-written version, each
-        snapshot tag at its note) or two reads a moment apart agree. Git applies one ref transaction
-        ref by ref, so a single read during another writer's landing can see one ref moved and its
-        partner not yet: that instant is never taken for a change made outside. A git failure in a
-        read again is raised as itself, never read as an empty instance.
+        """The refs as one consistent pair: in line (the version ref at the last-written version, each
+        snapshot tag at its note), or out of line with no ref transaction under way. Git applies one ref
+        transaction ref by ref, holding a lock (`<ref>.lock`) on every ref it has not yet moved, so a read
+        during another writer's landing can see one ref of a pair moved and its partner not yet. A read
+        out of line is taken as the refs stand only when no lock is held on a ref read and a read again
+        gives the same refs: a transaction under way at the first read either still holds a lock or, done,
+        has moved a ref since. Otherwise the refs are read again, with no limit on the reads: the writer's
+        last move ends the tear. Only a consistent pair is ever compared with the surface's last write. A
+        git failure in a read again is raised as itself, never read as an empty instance.
 
-        Near-equivalent mutants: the last read returned after eight reads that never agree is reached
-        only by a writer landing every few milliseconds without pause; the sleep lengths change
-        timing only."""
+        `on_unsettled`, when set, is called with the refs each time they are read again (a test seam)."""
         refs = self._refs(repo)
-        for i in range(8):
-            if _in_line(refs):
-                return refs
-            time.sleep(0.004 * (i + 1))
+        while not _in_line(refs):
+            held = _ref_locks(Path(repo.path))
             again = self._refs(repo)
-            if again == refs:
+            if not held and again == refs:
                 return refs
+            if self.on_unsettled is not None:
+                self.on_unsettled(refs)
+            else:
+                time.sleep(0.001)  # yields to the writer; correctness does not rest on its length
             refs = again
         return refs
 
@@ -1048,6 +1053,18 @@ def _same_form(one: Form, other: Form) -> bool:
         return True
     return type(one) is type(other) and getattr(one, "__dict__", None) == getattr(
         other, "__dict__", 0
+    )
+
+
+def _ref_locks(git_dir: Path) -> bool:
+    """Whether a ref transaction holds a lock on a ref the store reads (or on the packed refs)."""
+    if (git_dir / "packed-refs.lock").exists():
+        return True
+    if any((git_dir / (ref + ".lock")).exists() for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)):
+        return True
+    return any(
+        next((git_dir / folder.rstrip("/")).rglob("*.lock"), None) is not None
+        for folder in (SNAPSHOT_REF, TAKEN_REF)
     )
 
 
