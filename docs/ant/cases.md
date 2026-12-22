@@ -80,3 +80,92 @@ entry and refused with its reason only, in its own check:
 | 3 | `ANT-ACTANT-LABEL` left at ant-rdf's severity name (`Warning`) | RR-54 |
 | 3 | `tier-1` declared waivable (with a waiver rule, so check 1 accepts) | RR-55, once per hard rule |
 | 3 | an operation of a writing action missing | RR-50 |
+
+## Locality
+
+R-12 of WP6 (DC-15): every rule of ANT's domain states how far it looks, and judging a change over its checked
+region gives the findings of judging the whole state. Tested by `tests/ant/test_locality_ant.py` with WP5f's
+harness (`byoo.domain.region`; the method is in `docs/mechanics/locality.md`). Counts, rule ids and times only.
+
+**The declarations** (`packages/ant-entry/src/ant_entry/domain/rules.ini`, the `locality` key of each rule; 11
+record, 7 neighbourhood 1, no global rule, so no reason is owed). A shape rule is a record rule exactly when its
+shape reads only the judged record's own statements; the test reads each shape and checks this.
+
+| Rule | Locality | What it reads |
+|---|---|---|
+| `ANT-NETWORK` | record | its own label and description |
+| `ANT-ACTANT-IDENTITY` | record | its own label and description (a drift is a second value on the same record) |
+| `ANT-PERSPECTIVE` | record | its own label and holder |
+| `ANT-TRANSLATION` | record | the count of its own `hasMoment` statements |
+| `ANT-CHARACTERIZATION` | record | the counts of its own target, role and network statements |
+| `ANT-CHAR-PRACTICE` | record | its own `perPractice` |
+| `ANT-CHAR-INVARIANCE` | record | its own `invarianceCriterion` |
+| `ANT-TRANSLATION-FRAME` | record | its own `authoredUnder` |
+| `ANT-ACTANT-LABEL` | record | its own label and description |
+| `ANT-TRANSLATION-COMPLETENESS` | record | the count of its own `hasMoment` statements (not the moments' types) |
+| `ANT-INSCRIPTION-SOURCE` | record | its own `source` |
+| `ANT-TRANSLATION-ANCHORED` | neighbourhood 1 | an incoming `readsSameProgramAs`, a statement another record makes |
+| `ANT-PROGRAM-CARRIED` | neighbourhood 1 | an incoming `hasProgram`, a statement an actant makes |
+| `ANT-XREF-ACTANT` | neighbourhood 1 | whether each value of its reference fields names a record |
+| `ANT-XREF-TRANSLATION` | neighbourhood 1 | the same, for a translation or a moment |
+| `ANT-XREF-CHARACTERIZATION` | neighbourhood 1 | the same, for a characterization |
+| `ANT-XREF-BLACKBOX` | neighbourhood 1 | the same, for a black box |
+| `ANT-XREF-PROGRAM` | neighbourhood 1 | the same, for a program or an anti-program |
+
+All 18 localities were found as U1 declared them: no locality was changed, none was missing, and none was
+over-declared (each neighbourhood rule lowered to record misses its neighbour seed).
+
+**The cross-reference rules on the region route** (need N-15, `docs/ant/needs.md`). The base's `judge_region`
+runs only the rules a shape states, and carries the findings of the state before. ANT's five cross-reference
+rules have no shape (the base's checker of their kind runs them), so the test runs them over their region in the
+way `conform` runs a shape: the base's `run` over the records within one hop of the region, keeping the
+findings on the region. `judge_region` carries their findings outside it.
+
+**The equivalence, as found.** Every comparison is of findings as sets with multiplicity (rule, tier, sense,
+record, message, place), in both directions of each change (written and removed).
+
+| What is judged | Changes | Comparisons | Equal |
+|---|---|---|---|
+| hotel-keys, each record as the record just written | 30 | 60 | 60 |
+| hotel-keys, each file (the shared practices among them) as the file just read | 8 | 16 | 16 |
+| koi, each record | 54 | 108 | 108 |
+| koi, each file | 16 | 32 | 32 |
+| seeded breaks on hotel-keys, one for each of the 18 rules, each first found by the whole run | 18 | 36 | 36 |
+| neighbour seeds, one for each of the 7 neighbourhood rules | 7 | 14 | 14 |
+
+Each neighbour seed edits a neighbour B only, and the rule's new finding is on a record A that the edit does not
+touch and that stands exactly one hop from it: B is a reading that stops pointing at the translation
+(`ANT-TRANSLATION-ANCHORED`), an actant that stops carrying the program (`ANT-PROGRAM-CARRIED`), and for each
+cross-reference rule a record that a value names is removed (an actant spoken for, a moment, a practice, the
+punctualized actant, the opposed program). For each of the 7, the same seed judged with the rule lowered to a
+record rule differs from the whole run, and the difference is that rule's alone.
+
+**The times**, with no target ratio. Each change was timed alone, after a warm-up, as the median of 5 runs, one
+process, on a 10-core machine at a load average of 27 to 38 shared with other work: the figures compare the two
+runs with each other and are not absolute. The region run is `judge_region` with the cross-reference rules run
+over their region, given the findings of the state before.
+
+| Case | Changes | Records | Touched (median, max) | Region at one hop (median, max) | Whole, total | Region, total | Whole, median | Region, median |
+|---|---|---|---|---|---|---|---|---|
+| hotel-keys | 30 records | 30 | 1, 1 | 2, 12 | 0.24 s | 0.23 s | 6.0 ms | 7.0 ms |
+| hotel-keys | 8 files | 30 | 3, 10 | 9, 14 | 0.06 s | 0.06 s | 6.1 ms | 7.7 ms |
+| koi | 54 records | 54 | 1, 1 | 3, 17 | 0.59 s | 0.51 s | 9.2 ms | 8.7 ms |
+| koi | 16 files | 54 | 1, 10 | 6, 25 | 0.25 s | 0.33 s | 10.2 ms | 11.9 ms |
+
+**No saving, and the network record is a hub** (risk 3). The region run costs about what the whole run costs,
+slightly less on single records of koi and slightly more on files. A whole run is under 15 ms on either case,
+and the region run pays one engine run per group of rules of one reach, plus the cross-reference run, on a
+sub-graph it builds: at this size the set-up is most of the cost. The network record is a hub, as SCAT's vault
+was: every actant and every characterization of both cases is one hop from a network (7 and 4 of hotel-keys' 30
+records are next to its one network; 27 of koi's 54 are next to one of its two). A change to a network's record
+has a one-hop region of 12 records in hotel-keys and of 16 or 17 in koi. The shared practices are a second hub:
+the change that reads their file has a one-hop region of 25 of koi's 54 records. No ratio is claimed. The levers named by WP5f (reach along the predicates
+a rule reads, and a cheaper sub-graph) stay with WP6b.
+
+**Reproduce.**
+
+```
+uv run --frozen --all-packages pytest tests/ant/test_locality_ant.py -q
+# the counts and times of a run (from parallel workers, so the times are noisier than the table above)
+BYOO_LOCALITY_REPORT=/path/report.json uv run --frozen --all-packages pytest tests/ant/test_locality_ant.py -q -k report
+```
