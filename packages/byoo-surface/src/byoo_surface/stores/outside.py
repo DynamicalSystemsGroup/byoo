@@ -261,6 +261,7 @@ def admit_outside(session: Session, justification: str) -> Admitted | Refused | 
         entry,
         expected_version=found.version,
         intent=intent,
+        parameters={"justification": justification},
     )
 
 
@@ -288,6 +289,7 @@ def return_to_written(session: Session, justification: str) -> Admitted | Refuse
         entry,
         expected_version=found.version,
         intent=intent,
+        parameters={"justification": justification},
     )
 
 

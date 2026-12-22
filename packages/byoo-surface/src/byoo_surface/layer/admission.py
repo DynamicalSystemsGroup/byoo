@@ -19,7 +19,9 @@ One routine, `admit`, makes every admission:
    a base kind, since the base issues `STATE_CHANGED` only from a landing.
 4. **Record and replace.** One trajectory entry (the action `@<act>`, the actor and role, no decider, the time,
    the two attachments and the judgement's findings) and two process records of the same action: the
-   caller's justification, and the admission's facts as canonical JSON. `view.replace` makes the candidate the
+   caller's justification, and the admission's facts as canonical JSON, with the parameters the operation
+   was given under `parameters` (PC-29: every landing keeps its parameters; the base's trajectory entry has
+   no place for them). `view.replace` makes the candidate the
    state and appends the records and the entry, whole or not at all, under the same conditional write as a
    landing. If the version moved under it, an act with an expected version ends as in step 3, and one with
    none re-pins and re-runs, at most three times, then `surface:busy`.
@@ -54,6 +56,8 @@ from byoo_surface.layer.store import Intent, VersionMoved
 MARK = "@"
 JUSTIFICATION = "justification"
 ADMISSION = "admission"
+PARAMETERS = "parameters"
+"""The key of the admission fact under which the operation's parameters are kept, as given."""
 RETRIES = 3
 
 
@@ -88,9 +92,11 @@ def admit(
     expected_version: str | None = None,
     intent: Intent | None = None,
     *,
+    parameters: Mapping[str, Any] | None = None,
     tolerate: Collection[Finding] = (),
 ) -> Admitted | Refused:
-    """Admit `candidate` as the instance's state by `act`, or refuse it (see the module note)."""
+    """Admit `candidate` as the instance's state by `act`, or refuse it (see the module note). `parameters`
+    are the operation's, as given, kept in the admission fact; every operation of the layer gives them."""
     action = MARK + act
     bound = session.bound
     where = f"`{action}` on instance `{session.instance}`"
@@ -131,7 +137,14 @@ def admit(
         at = session.surface.now()
         records = (
             ProcessRecord(JUSTIFICATION, justification, action, bound.actor, bound.role, at),
-            ProcessRecord(ADMISSION, canonical(facts), action, bound.actor, bound.role, at),
+            ProcessRecord(
+                ADMISSION,
+                canonical({**facts, PARAMETERS: dict(parameters or {})}),
+                action,
+                bound.actor,
+                bound.role,
+                at,
+            ),
         )
         trajectory_entry = TrajectoryEntry(
             action=action,

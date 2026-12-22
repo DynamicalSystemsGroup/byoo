@@ -272,6 +272,7 @@ def start(
             found,
             expected_version=unstarted,
             intent=Intent(settings),
+            parameters={"entry": entry, "justification": justification, "seed": seed},
         )
     except Stop as stopped:
         if session.surface.store.settings(session.instance) is not None:

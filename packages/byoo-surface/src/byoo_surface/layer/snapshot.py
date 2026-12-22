@@ -208,6 +208,7 @@ def take(
                 entry,
                 expected_version=version,
                 intent=Tagged(tag=name),
+                parameters={"name": name, "justification": justification},
                 tolerate=found,
             )
         except Stop as stopped:
@@ -288,6 +289,7 @@ def return_to(
                 entry,
                 expected_version=looked_at if looked_at is not None else version,
                 intent=Intent(after),
+                parameters={"name": name, "justification": justification, "looked_at": looked_at},
                 tolerate=k.findings,
             )
         except Stop as stopped:
