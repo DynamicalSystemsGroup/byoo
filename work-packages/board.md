@@ -122,7 +122,7 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
 | WP6-U3 | developer | WP6-U1b | merged | | merged 7f1a3dff on gate OK (with the N-11 fix and the edit_record killing test) |
-| WP6-U4 | test engineer | WP6-U4 | gate | merge on gate OK | head b388d9e3 (dev merged); review PASS; --full gate running on dev + U4 |
+| WP6-U4 | test engineer | WP6-U4 | merged | | merged d123fa71 on --full gate OK (base 990b7547) and a fast check on the merged tree; review PASS (R-12 met; N-15 carried) |
 | WP6-U5 | developer | WP6-U5 | merged | | merged f4448091; gate OK on an older base, accepted for this case by the ACE; U4 gate covers the combination |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
@@ -134,8 +134,12 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies TS-F1..F5 and the joint view in progress |
 | WP6f-U2 | trade analyst | WP6f-U2 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP6f-U3 | systems architect | WP6f-U3 | merged | | merged 77691eea (fast check rc 0); design note and needs SN-1..SN-14; OP-1..OP-13 and defaults U3-1..U3-29 ruled by the ACE |
-| WP6f-U4 | developer | WP6f-U4 | active | | layer core (packages/byoo-surface layer/**): R-3, R-4, R-7..R-9, R-11 |
-| WP6-U5b | developer | WP6-U5b | active | | hyphenated-term matcher fix, test first (ACE order) |
+| WP6f-U4 | developer | WP6f-U4 | gate | merge on gate OK | head a644659b; review PASS + fix round re-check PASS; --full gate running |
+| WP6f-U5 | developer | WP6f-U5 | active | | git store, concurrent writers, outside changes (R-10, R-17); from WP6f-U4 head |
+| WP6f-U6 | developer | WP6f-U6 | active | | snapshot, return, versioned pairings, migrate (R-13, R-14) |
+| WP6f-U7 | developer | WP6f-U7 | active | | bulk, flags and sign-off, promote, staleness (R-12, R-15) |
+| WP6-U6 | test engineer + fresh reviewer | | todo | WP6-U4 pushed (done) | records, WP6-review.md, glossary block, needs table with recommendations, final --full gate |
+| WP6-U5b | developer | WP6-U5b | merged | | merged 2c3cd559 on reviewer PASS (9/10 mutants; the dropped-escape survivor has a killing test, mutant run left to WP6-U6) and a fast check |
 | WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
