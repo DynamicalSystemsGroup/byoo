@@ -52,7 +52,7 @@ import pytest
 import yaml  # in the workspace lock (scat-tools depends on it); used here to read compose.yaml
 from byoo_surface.layer.identity import SYNTHETIC
 from byoo_surface.mcp import __main__ as entry
-from byoo_surface.mcp import operator, sdk
+from byoo_surface.mcp import oidc, operator, sdk
 from byoo_surface.mcp import settings as config
 from byoo_surface.mcp.identity import TOKEN_VARIABLE
 from byoo_surface.mcp.lines import one_line
@@ -1325,7 +1325,13 @@ REFUSALS = {
         "https://surface.byoo-operator.net:99999/mcp",
         "not a URL with a usable host and port",
     ),
+    "port 0": ("https://surface.byoo-operator.net:0/mcp", "port 0"),
     "a host with a percent sign": ("https://a%2Eb.byoo-operator.net/mcp", "percent sign"),
+    "a backslash": ("https://a\\b.byoo-operator.net/mcp", "backslash"),
+    "a host that parser does not read as a name or address": (
+        "https://a'b.byoo-operator.net/mcp",
+        "is not a host name, an address or an internationalised name",
+    ),
     "a host the service's URL parser refuses": (
         "https://a\u200cb.byoo-operator.net/mcp",
         "URL parser refuses",
@@ -1532,6 +1538,8 @@ def test_D7_the_docs_state_the_settings_and_forms_the_start_refuses():
     for bind in ("[::1]", "a b", "host:80", "-x.net"):
         with pytest.raises(config.SettingsError, match=config.HOST_VARIABLE):
             config.settings([], {**good, config.HOST_VARIABLE: bind})
+    for bind in ("a_b", "\u00e4.net", "surface"):  # a compose service name; a name in its IDNA form
+        assert config.settings([], {**good, config.HOST_VARIABLE: bind}).host == bind
     for value in ("https://a.net", "a.net/", "a.net,a.net", "user@a.net", "a.net,"):
         with pytest.raises(config.SettingsError, match=config.ALLOWED_HOSTS_VARIABLE):
             config.settings([], {**good, config.ALLOWED_HOSTS_VARIABLE: value})
@@ -1542,9 +1550,17 @@ def test_D7_the_docs_state_the_settings_and_forms_the_start_refuses():
         text = _flat(path.read_text())
         for said in (
             *SETTING_REFUSALS,
-            "a bind address (`BYOO_SURFACE_HOST`) that is neither an IP address nor a host name",
-            "a bind address that does not resolve",
-            "a port already taken",
+            (
+                "a bind address (`BYOO_SURFACE_HOST`) that is neither an IP address nor a host name in "
+                "labels of letters, digits, hyphens and underscores (an internationalised name in its "
+                "IDNA form)"
+            ),
+            (
+                "a bind address that does not resolve or is not an address of this machine (naming "
+                "`BYOO_SURFACE_HOST`)"
+            ),
+            "a port already taken or not the service's to take (naming `BYOO_SURFACE_PORT`)",
+            "`localhost`, a 127.0.0.0/8 address or `::1`, however it is spelt (`127.1` included)",
             "`name` or `name:port`",
             "`scheme://name[:port]`",
         ):
@@ -1600,3 +1616,35 @@ def test_D7_probe_a_taken_port_or_an_unresolvable_bind_stops_the_program_before_
     done = _start({**env, config.HOST_VARIABLE: "no-such-host.invalid", config.PORT_VARIABLE: "0"})
     assert done.returncode == 2 and config.HOST_VARIABLE in done.stderr, done.stderr
     assert done.stderr.count("\n") == 1
+
+
+def test_D7_the_loopback_spellings_the_docs_name_are_the_code_s():
+    for url in ("http://127.1:9", "http://LOCALHOST.:9", "http://[::1]:9", "http://127.0.0.9:9"):
+        assert oidc.loopback(oidc.url_host(url)), url
+    assert not oidc.loopback(oidc.url_host("http://128.0.0.1:9"))
+
+
+def _origin_answers(origins: list[str]) -> list[int]:
+    """The hosted app's answers to requests carrying each Origin in turn."""
+    s, instance = started("crates")
+    port = sdk.free_port()
+    resource = f"http://127.0.0.1:{port}/mcp"
+    app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
+    own = f"http://127.0.0.1:{port}"
+    with sdk.background_http(app, port) as base:
+        return [
+            httpx.get(f"{base}/mcp", headers={"Origin": o.format(own=own)}, timeout=10).status_code
+            for o in origins
+        ]
+
+
+def test_D7_the_docs_state_which_origins_are_refused_whatever_they_name():
+    held = ["{own}/x", "{own}?q=1", "{own}#f"]
+    answers = _origin_answers(held)
+    assert set(answers) == {403}, answers
+    for path in (README, READINESS):
+        text = _flat(path.read_text())
+        assert (
+            "an Origin holding a path, a query, a fragment, a user or an empty port is refused (403)"
+            in text
+        ), path
