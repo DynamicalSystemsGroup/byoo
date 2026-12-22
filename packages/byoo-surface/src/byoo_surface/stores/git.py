@@ -72,6 +72,9 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
 
+FORM_CLASH = "surface:form-clash"
+"""The store's refusal of a surface that names a pairing in a form other than the one the store holds."""
+
 ZERO = "0" * 40
 """The version of an instance never written: the id git gives a ref that does not exist."""
 
@@ -495,7 +498,7 @@ class GitStore:
     ):
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
-        self.forms: list[Callable[[str], Form | None]] = []
+        self.forms: dict[str, Form] = {}
         self.checkout = None if checkout is None else Path(checkout)
         self.service = service
         self._lock = threading.Lock()
@@ -506,21 +509,29 @@ class GitStore:
 
     # ---- the forms
 
-    def use_forms(self, forms: Callable[[str], Form | None]) -> None:
-        """Take each instance's form from `forms`, by the name of its installed pairing. Every surface over
-        this store adds its registry's forms: a later one adds the pairings it names and replaces the form
-        of a pairing an earlier one named; none is dropped."""
+    def use_forms(self, forms: Callable[[str], Form | None], names: Iterable[str]) -> None:
+        """Take each instance's form by the name of its installed pairing: `forms(name)` for each of
+        `names`, the store's fallback codec where it gives none. Every surface over this store adds its
+        registry's forms; a pairing another surface already named with a different form is refused
+        (`FORM_CLASH`), with nothing added, since the files the instance holds are in one form only."""
+        given = {name: forms(name) or self.form for name in names}
         with self._lock:
-            self.forms = [*self.forms, forms]
+            for name, form in given.items():
+                held = self.forms.get(name)
+                if held is not None and not _same_form(held, form):
+                    raise stop(
+                        FORM_CLASH,
+                        f"the installed pairing `{name}` is held in the form {type(held).__name__} "
+                        f"and is now given the form {type(form).__name__}",
+                        f"the git store at {self.root}",
+                        "one form for each installed pairing, the same in every surface over the store",
+                    )
+            self.forms.update((n, f) for n, f in given.items() if n not in self.forms)
 
     def form_for(self, settings: Mapping[str, Any] | None) -> Form:
-        """The form of the installed pairing `settings` names (the latest surface's that names one), or the
-        store's fallback codec."""
+        """The form of the installed pairing `settings` names, or the store's fallback codec."""
         if settings is not None:
-            for forms in reversed(self.forms):
-                found = forms(settings.get(ENTRY))
-                if found is not None:
-                    return found
+            return self.forms.get(settings.get(ENTRY), self.form)
         return self.form
 
     # ---- places
@@ -963,6 +974,15 @@ class GitStore:
             for p in sorted(where.rglob("*"))
             if p.is_file()
         }
+
+
+def _same_form(one: Form, other: Form) -> bool:
+    """Whether two forms are one: the same object, equal, or of one class with the same settings."""
+    if one is other or one == other:
+        return True
+    return type(one) is type(other) and getattr(one, "__dict__", None) == getattr(
+        other, "__dict__", 0
+    )
 
 
 def _in_line(refs: Mapping[str, str]) -> bool:
