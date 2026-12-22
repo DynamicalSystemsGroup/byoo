@@ -121,9 +121,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
 | WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
 | WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
-| WP6-U3 | developer | WP6-U3 | review passed | gate with U1b | head d95e78c3; reviewer PASS, 22/23 mutants (survivor: edit_record empty list, killing test to add); folded into WP6-U1b |
-| WP6-U4 | test engineer | WP6-U4 | todo | U1, U3 | locality on ANT rules |
-| WP6-U5 | developer | WP6-U5 | active | ACE ruling: coverage must not shrink | extras move into the entry; re-review of the delta then gate |
+| WP6-U3 | developer | WP6-U1b | gate | merge on gate OK | U3 + N-11 fix (78d8710c); review PASS, delta review PASS; --full gate running |
+| WP6-U4 | test engineer | WP6-U4 | active | | locality on ANT rules (R-12), started on U1b head; rebases when U1b lands |
+| WP6-U5 | developer | WP6-U5 | gate | merge on gate OK | head 21e56180; review PASS incl. delta re-check; --full gate running |
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
@@ -132,9 +132,10 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6d-U1 | technical writer | WP6d-U1 | done | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
 | WP6d-U2 | reviewer | WP6d-U2 | done | | merged f135433a; WP6d-review.md with the re-review |
 | WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies TS-F1..F5 and the joint view in progress |
-| WP6f-U2 | trade analyst | WP6f-U2 | active | | TS-F4 MCP framework and TS-F5 export forms (tsf4-*, tsf5-*); options and criteria, no choices; ACE decides at the gate |
-| WP6f-U1 | trade analyst | WP6f-U1 | active | | TS-F1 hosting, TS-F3 identity and the joint view (tsf1-*, tsf3-*, joint-*); options and criteria, no choices; ACE decides at the gate |
-| WP6f-U0 | trade analyst | WP6f-U0 | active | | TS-F2 shared store study (docs/surface/studies/tsf2-*); options and criteria, no choices; ACE decides at the gate |
+| WP6f-U2 | trade analyst | WP6f-U2 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U3 | systems architect | WP6f-U3 | active | | design note docs/surface/design.md and needs.md; then U4 (layer core) |
+| WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
 | WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
 | WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
 | WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
