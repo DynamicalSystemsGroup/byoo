@@ -141,6 +141,8 @@ def compare(graph: Graph, *, shapes=None, registry=None, tiers=None) -> Comparis
                 reached = isinstance(v, URIRef) and str(v) in records
                 if reached and records[str(v)].type not in targets:
                     why["AD-7"] += 1  # a record of a type the field's target does not list
+                elif not isinstance(v, URIRef) and not str(v).strip():
+                    why["AD-3"] += 1  # a blank literal: the existence rule reads it as absent
         elif rule in entry.RUN_RULES and place in entry.FIELD_PREDICATES:
             for v in graph.objects(URIRef(record), entry.FIELD_PREDICATES[place]):
                 if not isinstance(v, URIRef):

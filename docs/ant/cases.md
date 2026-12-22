@@ -122,7 +122,8 @@ All 18 localities were found as U1 declared them: no locality was changed, none 
 over-declared (each neighbourhood rule lowered to record misses its neighbour seed).
 The five `ANT-REF-*` rules (WP6b-1 A11) are declared neighbourhood 1 like the cross-reference rules whose fields they
 share, and are tested the same way: 23 localities in all. They declare `existence = elsewhere` (DC-9): a value that
-reaches no record is the cross-reference rule's finding alone.
+reaches no record is the cross-reference rule's finding alone, except a blank one (empty, or white space only),
+which the cross-reference rule reads as absent and the reference-type rule reports: one finding either way.
 
 **The cross-reference rules on the region route** (need N-15, `docs/ant/needs.md`). The base's `judge_region`
 runs only the rules a shape states, and carries the findings of the state before. ANT's five cross-reference
