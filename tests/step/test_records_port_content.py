@@ -1679,20 +1679,6 @@ def _hostile_value(rng: random.Random, depth: int = 0) -> Any:
     return items
 
 
-def _plain(value: Any) -> bool:
-    """A value the copy gives back as it is: builtins only, self-equal (no NaN)."""
-    t = type(value)
-    if value is None or t in (bool, int, str, bytes):
-        return True
-    if t is float:
-        return value == value  # noqa: PLR0124
-    if t in (list, tuple, set, frozenset):
-        return all(_plain(v) for v in value)
-    if t is dict:
-        return all(_plain(k) and _plain(v) for k, v in value.items())
-    return False
-
-
 SEEDS = range(200)
 FIXED = [  # the deterministic cases the integer mutants must fail on, whatever the seed count
     1 << 14284,
@@ -1726,9 +1712,33 @@ def _sweep_one(tmp_path, value, limit):
             elif route == "attachment":
                 kept = stored.process_records[-1].content
                 again = contents_of(fresh(tmp_path / route / "r"))["note"]
-                if _plain(kept):
-                    assert again == kept
+                assert _same(again, kept), (again, kept)
                 assert _only_builtins(again)
+
+
+def _same(a: Any, b: Any) -> bool:
+    """Structural equality, type-exact, that reads a NaN as equal to a NaN and keeps the sign of a zero (the
+    store gives both back as they were): through lists, tuples, dicts, sets and frozensets."""
+    t = type(a)
+    if t is not type(b):
+        return False
+    if t is float:
+        if math.isnan(a) or math.isnan(b):
+            return math.isnan(a) and math.isnan(b)
+        return a == b and math.copysign(1.0, a) == math.copysign(1.0, b)
+    if t in (list, tuple):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b, strict=True))
+    if t is dict:
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    if t in (set, frozenset):
+        rest = list(b)
+        for x in a:
+            match = next((i for i, y in enumerate(rest) if _same(x, y)), None)
+            if match is None:
+                return False
+            rest.pop(match)
+        return not rest
+    return a == b
 
 
 def _only_builtins(value: Any) -> bool:
@@ -2902,20 +2912,20 @@ def test_every_store_refusal_raised_at_landing_becomes_a_bounded_refusal(
     assert got == {(RefusalKind.DECLARATION_UNMET, "Landed field `by`", "x" * 10)}
 
 
-def _plain(x):
+def _plain_copy(x):
     t = type(x)
     if issubclass(t, dict):
-        return {k: _plain(v) for k, v in x.items()}
+        return {k: _plain_copy(v) for k, v in x.items()}
     if issubclass(t, (list, tuple, set, frozenset)):
-        return [_plain(v) for v in x]
+        return [_plain_copy(v) for v in x]
     if _dataclasses.is_dataclass(x) and not isinstance(x, type):
-        return {f.name: _plain(getattr(x, f.name)) for f in _dataclasses.fields(x)}
+        return {f.name: _plain_copy(getattr(x, f.name)) for f in _dataclasses.fields(x)}
     return x
 
 
 def _utf8_size(refusal) -> int:
     parts = ("kind", "found", "where", "required", "cause", "detail")
-    body = {p: _plain(getattr(refusal, p)) for p in parts}
+    body = {p: _plain_copy(getattr(refusal, p)) for p in parts}
     text = json.dumps(body, ensure_ascii=False, default=repr)
     return len(text.encode("utf-8", "surrogatepass"))
 
@@ -3405,7 +3415,7 @@ def test_rv_a7c_p_actor_a_landing_alike_on_both_ports(tmp_path, action, field, v
 def test_a_lone_surrogate_costs_its_six_byte_escape_in_the_budget():
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["\ud800" * 3900] * 20)
     fields = {
-        p: _plain(getattr(got, p))
+        p: _plain_copy(getattr(got, p))
         for p in ("kind", "found", "where", "required", "cause", "detail")
     }
     assert len(json.dumps(fields, default=repr).encode()) < 65536
