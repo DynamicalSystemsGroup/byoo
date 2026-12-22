@@ -89,6 +89,10 @@ OPERATION = "_operation"
 DESTS = "_dests"
 FURTHER_DEST = "_further"
 PAIRS = "argument"
+DASHED = (
+    "A name or value that starts with `-` is given with `=`: `--argument=-x=v`, "
+    "`--NAME=-value`; `--argument -x=v` is a usage error."
+)
 PAIRS_DEST = "_pairs"
 JSON_HERE = "_json_here"
 
@@ -257,7 +261,7 @@ def _command(holder: Any, word: str, spec: Mapping[str, Any]) -> None:
             without.append(parameter["name"])
             continue
         dests.append((dest, parameter["name"]))
-    epilog = f"returns: {spec['returns']}"
+    epilog = f"returns: {spec['returns']}. {DASHED}"
     if without:
         epilog += (
             ". Declared names with no option of their own (they collide with the command line's own "

@@ -1,4 +1,4 @@
-"""Local mode: the settings of one invocation, the operator's binding file, and the store opener (TS-F3 T).
+"""Local mode: the settings of one invocation, the operator's binding file, and the store opener.
 
 Each setting comes from its option, then from the environment: the instance, the actor (`BYOO_ACTOR`, as the
 records command reads it), the installed pairings (`module:attribute` references, comma-separated in the
