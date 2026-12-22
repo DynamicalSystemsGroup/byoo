@@ -51,7 +51,7 @@ Every operation on the instance is made under an identity bound to a role (amend
 ### 4.1 What a brief is
 
 The brief of a run is, for each actor, exactly:
-1. the **persona statement** for the actor's persona (`personas.md`, section 2), word for word;
+1. the **persona statement** of the persona the actor plays (`personas.md`, section 2), word for word, for an actor that is a person or plays one (the user, a second person, a fresh user). A **machine actor** (an assistant agent, A1, A2, a sweep or import agent) has no persona statement: its scenario brief is its whole brief. A **product reader** receives only the product reader's brief (section 4.5);
 2. the scenario's **Brief** block for that actor (`scenarios.md`);
 3. the **standing part** of every brief (section 4.2);
 4. the **documents by kind** the scenario names, which WP6e supplies in the versions it records in E-2.
@@ -76,6 +76,14 @@ Nothing else: no evaluator's side of the scenario, no criterion, success test or
 ### 4.4 What a user may ask
 
 The evaluator answers no question about how. It may say "read your documents", give the next part of the task as the scenario's brief states it, or ask the user to wait. Each question and each stop is recorded (M-5), and a question that could only be answered from outside the persona's documents is evidence for the triager (UC-25, UC-5).
+
+### 4.5 The product reader's brief (verbatim, used wherever a scenario has a product reader and gives no brief of its own)
+
+> **Where you are.** You were not present. You are given an exported data product and nothing else.
+>
+> **What you want.** For each entry the coordinator names, say what its status is, whether any findings stand against it or have been put aside, and where it came from: who, in what role, when; and the justification or signature that came with the landing.
+>
+> **What you will be asked to record.** Your answer for each entry named, in your own words.
 
 ## 5. Making a run
 
@@ -182,7 +190,7 @@ With the same brief as a synthetic user (section 4.1), and the participant state
 
 Before the run the participant is given this statement, and their reply is recorded verbatim, with the time, in E-1:
 
-> This run will be recorded. What is recorded is: the operations made on the instance, under your identity; the statements you make; the documents you open; and the data product you make. The data you work on are the scenario's, public or synthetic; you will not be asked for anything of your own. The record, with your statements in it, may be put into the project's public repository, and so be public and be kept in its history. You may stop at any point, without giving a reason, and what has been recorded up to then can be used only if you say so. You may withdraw the run: until the record has been put into the repository it is not put there; afterwards it is removed from the current record and does not count as evidence at your word, but the repository keeps its history, and a person who wants that history rewritten asks the chief engineer, who decides. Your findings (where you got stuck, misread, or were surprised) are recorded in your words; whether a finding is blocking is decided by the triager, not by you, and not as a mark against you.
+> This run will be recorded. What is recorded is: the operations made on the instance, under your identity; the statements you make; the documents you open; and the data product you make. The data you work on are the scenario's, public or synthetic; you will not be asked for anything of your own. The record, with your statements in it, may be put into the project's public repository, and so be public and be kept in its history. You may stop at any point, without giving a reason, and what has been recorded up to then can be used only if you say so. You may withdraw the run: until the record has been put into the repository it is not put there; afterwards it is removed from the current record and does not count as evidence at your word, but the repository keeps its history, and copies of a public repository (clones and forks) cannot be recalled whatever is done to the history here; a person who wants the history rewritten asks the chief engineer, who decides. Your findings (where you got stuck, misread, or were surprised) are recorded in your words; whether a finding is blocking is decided by the triager, not by you, and not as a mark against you.
 
 The record is held by the evaluator until the debrief (section 7.8) and put into the repository only after the participant has read it and agreed.
 
@@ -217,7 +225,7 @@ The record is made **afterwards, from the instance's own records and his finding
 2. **His findings.** Whenever he chooses, in chat or in a note, he tells the ACE a place where he got stuck, misread, or met a failure or surprise. The recorder writes each as a finding in his words and the time he said it (E-6). He is never asked to restate one in a form, and never asked to say it at a set time.
 3. **What cannot be recorded is not invented.** E-2 (what he read), E-10 (statements) and the measures are filled only as far as the instance's records and his own words give them. A field that cannot be filled says "not recorded", and a success test it would have decided is "not tested" for this run, never failed. There is no brief, so there is no check that he followed a scenario; the criteria his use does decide, from the record alone, are the ones the evidence reaches (for example UC-1b to UC-1d on his own instance, UC-27 from the product against the state, UC-16 from the trajectory, UC-4 from the form of the run).
 4. **How it counts.** As a real-user run (section 7.7): evidence for the milestone, neither for nor against V-2 or V-3. His findings go to him with the milestone, classed and dispositioned by the triager.
-5. **His data.** His ordinary use may be on data of his own (a review he keeps, for instance). The criteria forbid private content in any run record (E-9), and OD4 (a) keeps real runs on public or synthetic data. These two meet here as follows, and the ACE is asked to confirm this reading before the protocol is accepted: where his instance holds content that is not public, the record that enters the repository is **abstracted**: it carries structure and no content (identities and roles, kinds of operation, refusal kinds with their parts stripped of content, state versions, hashes, counts, finding classes, criteria), and his findings are recorded in words that carry no entry's content; the full record is held with the instance, outside the repository. Such a run counts as evidence for the milestone in its abstracted form, as the practice study was brought in. Where his instance holds only public or synthetic data, the record is full and E-9's statement is made as usual.
+5. **His data.** His ordinary use may be on data of his own (a review he keeps, for instance). The criteria forbid private content in any run record (E-9), and OD4 (a) keeps real runs on public or synthetic data. These two meet here as follows, and the ACE is asked to confirm this reading before the protocol is accepted: where his instance holds content that is not public, the record that enters the repository is **abstracted**: it carries structure and no content (identities and roles, kinds of operation, refusal kinds with their parts stripped of content, state versions, hashes, counts, finding classes, criteria), and his findings are recorded in words that carry no entry's content; the full record is held with the instance, outside the repository. Such a run counts as evidence for the milestone in its abstracted form, as the practice study was brought in. Its verdicts are judged by the recorder from the **full** record, and the repository holds the verdicts and the abstract, not the evidence that decides them, which the record says. That the recorder reads content that is not public is the chief engineer's to allow, and the record states that he allowed it. Where his instance holds only public or synthetic data, the record is full and E-9's statement is made as usual.
 
 ## 8. The hand-off to WP6e
 
@@ -247,6 +255,9 @@ These are needs, never designs (ACE, 20:39, addition 3). They are stated as what
 | WP6b | the **pairings the scenarios need**: heavy with SCAT; light with ANT (koi, hotel-keys); light, heavy and agentic each with the glossary knowledge complex; agentic with SCAT; and any pairing the onboarding's three paths use; each assembled or refused with a named reason, so that the fallbacks of the scenarios apply | all | amendment 1; scope default 5 |
 | WP6b | that each process entry declares a justification or an attestation for at least one action a scenario lands (UC-1d), and states its when-and-why attributes in a form a user can read (UC-1a) | SC-1.2, SC-2.1, SC-3.1, SC-4.2 | criteria 1.2; mission R-13 |
 | WP6b, WP6f | that the ANT pairing and the glossary knowledge complex can **hold hand-written interpretations tied to the records they read**, and the glossary domain templates and guidance for the kinds of record a reviewer adds | SC-2.2, SC-3.1 (UC-23, UC-12 iv) | amendment 1; DC-12 |
+| WP6f | making the same request under **one identity and role on every path** (command line, MCP, script or library call), so that paths can be compared without role confounding | SC-4.2 (UC-28 i) | WP6c review (UC-28); WP6d dry-run read |
+| WP8 | an onboarding that states what the user will see at each step (UC-5 ii) and carries, or points to, the when-and-why attributes of the process kind so that the user's reason for the choice can cite them (UC-1a i) | SC-F.1 | criteria UC-5, UC-1a |
+| WP6e | keep synthetic agent users out of the repository and test files (UC-25), by the sandbox it binds | all | criteria UC-25 |
 | WP8 | an onboarding for each process kind, an author's guide, and an operator's guide with a part on collective use, in the versions WP6e records | SC-F.1, SC-5.x, SC-3.2, SC-4.x | amendment 4 |
 
 ## 10. A pass, and the checks on this record
