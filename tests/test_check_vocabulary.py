@@ -724,3 +724,29 @@ def test_a_planted_extra_from_the_entry_in_a_scratch_base_is_caught_and_named(co
     assert got.returncode != 0, got.stdout
     hit = [x for x in got.stdout.splitlines() if "admissibility.py" in x]
     assert len(hit) == 1 and "ANT extra" in hit[0], got.stdout
+
+
+def test_each_ordinary_word_the_entry_declares_is_a_term_scanned_in_code_only(tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    assert entry_ordinary()
+    for word in sorted(entry_ordinary()):
+        assert word in terms and word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} here", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
+
+
+RETIRED_ORDINARY = (
+    "practice", "perspective", "translation", "ingest", "proposed", "reviewed", "confirmed",
+    "committed", "surfaced", "lapsed", "forming",
+)  # fmt: skip
+"""The words the script's own `ORDINARY` list held for ANT before the entry declared them: they stay free in prose."""
+
+
+def test_the_ant_words_that_were_ordinary_are_still_scanned_in_code_only(tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    for word in RETIRED_ORDINARY:
+        assert word in terms and word in ordinary, word
+        assert scan_text(mod, tmp_path, f"# the {word} here", terms, ordinary) == [], word
+        assert scan_text(mod, tmp_path, f'KIND = "{word}"', terms, ordinary), word
