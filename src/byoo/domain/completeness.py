@@ -28,6 +28,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from byoo.domain.shown import bounded_text, shown_name
+
 REFERENCE_RESOLUTION = "completeness-reference-resolution"
 CONNECTIVITY = "completeness-connectivity"
 COVERAGE = "completeness-coverage"
@@ -58,8 +60,13 @@ def check_reference_resolution(rule, domain, records):
         if r.type in rule.types:
             for f in _reference_fields(domain, r.type, rule.fields):
                 for v in _present(r.values, f):
-                    if v not in ids:
-                        yield r.id, f"`{v}` in `{f}` reaches no record", f
+                    try:
+                        missing = v not in ids
+                    except TypeError:  # a mapping or a nested list is no name: it reaches no record
+                        missing = True
+                    if missing:
+                        text = f"`{shown_name(v)}` in `{shown_name(f)}` reaches no record"
+                        yield r.id, bounded_text(text), f
 
 
 def _edges_at(rule, records) -> dict[str, list]:

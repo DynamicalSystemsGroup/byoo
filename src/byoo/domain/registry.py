@@ -25,6 +25,7 @@ from dataclasses import dataclass
 
 from byoo.domain import completeness
 from byoo.domain.loader import Domain
+from byoo.domain.shown import bounded_text, shown_name, shown_names
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
 KINDS = (
@@ -61,7 +62,8 @@ _RULE_KEYS = {
 }
 # The one value of the optional key `existence` of a `reference-resolves` rule (DC-9): existence is checked by a
 # completeness rule of reference resolution (DC-11) over the same types and fields, so the rule reports only a
-# value that reaches a record of a type its reference does not list (a fault is reported once).
+# value that reaches a record of a type its reference does not list, or a blank value, which the completeness
+# rule reads as absent (a fault is reported once).
 EXISTENCE_ELSEWHERE = "elsewhere"
 _EXISTENCE_KIND = "reference-resolves"
 _LOCALITY_FORMS = "record, neighbourhood <n> (n hops, 1 or more) or global: <reason>"
@@ -111,7 +113,8 @@ class Rule:
     locality_reason: str | None = NOT_DECLARED
     locality_declared: bool = False
     # DC-9: a `reference-resolves` rule declaring `existence = elsewhere` reports only a value that reaches a
-    # record of an unlisted type; with the key absent (the default) it reports a value that reaches no record too.
+    # record of an unlisted type, or a blank value; with the key absent (the default) it reports a value that
+    # reaches no record too.
     existence_elsewhere: bool = False
 
 
@@ -193,7 +196,9 @@ def load_registry(
         if _text(reason) is None:
             bad.append(
                 Refusal(
-                    f"exceptions, key `{name}`", "an exception with no reason", "a reason in words"
+                    f"exceptions, key `{shown_name(name)}`",
+                    "an exception with no reason",
+                    "a reason in words",
                 )
             )
             reason = ""
@@ -209,7 +214,8 @@ def load_registry(
     for rid, raw in raw_rules.items():
 
         def refuse(key: str, reason: str, required: str, rid=rid):
-            bad.append(Refusal(f"rule {rid}, key `{key}`", reason, required))
+            place = f"rule {shown_name(rid)}, key `{shown_name(key)}`"
+            bad.append(Refusal(place, bounded_text(reason), bounded_text(required)))
 
         def tier_ok(key: str, value, rid=rid) -> str | None:
             t = _text(value)
@@ -302,13 +308,13 @@ def load_registry(
             if kind is not None and kind != _EXISTENCE_KIND:
                 refuse(
                     "existence",
-                    f"a rule of kind `{kind}` takes no `existence`",
+                    f"a rule of kind `{shown_name(kind)}` takes no `existence`",
                     f"the key on a `{_EXISTENCE_KIND}` rule only",
                 )  # RR-87
             elif _text(value) != EXISTENCE_ELSEWHERE:
                 refuse(
                     "existence",
-                    f"existence `{value}` is not `{EXISTENCE_ELSEWHERE}`",
+                    f"existence `{shown_name(value)}` is not `{EXISTENCE_ELSEWHERE}`",
                     f"{EXISTENCE_ELSEWHERE}, or the key left out",
                 )  # RR-86
             elif kind is not None:
@@ -338,9 +344,9 @@ def _existence_left_to_no_rule(rules: Mapping[str, Rule]) -> list[Refusal]:
                 if not any(t in c.types and (not c.fields or f in c.fields) for c in resolving):
                     out.append(
                         Refusal(
-                            f"rule {r.id}, key `existence`",
+                            f"rule {shown_name(r.id)}, key `existence`",
                             "existence is left elsewhere, and no completeness rule of reference "
-                            f"resolution covers type `{t}`, field `{f}`",
+                            f"resolution covers type `{shown_name(t)}`, field `{shown_name(f)}`",
                             f"a `{completeness.REFERENCE_RESOLUTION}` rule over each of the rule's "
                             "types and fields, or the key left out",
                         )
@@ -372,8 +378,9 @@ def parse_declarations(text: str) -> dict:
     if twice:  # a rule id used twice: a refusal or a finding would not name one rule
         raise DeclarationError(
             Refusal(
-                "exceptions" if name == "exceptions" else f"rule {name}",
-                f"an id used more than once: the section `{name}` is written {count} times",
+                "exceptions" if name == "exceptions" else f"rule {shown_name(name)}",
+                f"an id used more than once: the section `{shown_name(name)}` is written {count} "
+                "times",
                 "rule ids unique, so that a refusal or a finding names one rule",
             )
             for name, count in twice.items()
@@ -449,19 +456,39 @@ def _value_in_set(rule, domain, records):
                         yield r.id, f"`{v}` is not in the value set of `{f}`", f
 
 
+def _reached(by_id: dict, v) -> str | None:
+    """The type of the record `v` names; None when it names none (a mapping or a nested list names none)."""
+    try:
+        return by_id.get(v)
+    except TypeError:
+        return None
+
+
+def _read_as_absent(v) -> bool:
+    """A blank text (empty, or white space only), which a completeness rule reads as absent (`_present`)."""
+    return isinstance(v, str) and not v.strip()
+
+
 def _reference_resolves(rule, domain, records):
     by_id = {r.id: r.type for r in records}
+    judged: dict[
+        tuple[str, str], tuple[frozenset, str]
+    ] = {}  # (type, field) -> targets, their words
     for r in records:
         if r.type in rule.types:
             for f in rule.fields:
-                decl = domain.record_type(r.type).field(f)
-                targets = decl.target_types if decl and decl.target_type else ()
-                reach = " or ".join(f"`{t}`" for t in targets)
+                if (r.type, f) not in judged:
+                    decl = domain.record_type(r.type).field(f)
+                    targets = decl.target_types if decl and decl.target_type else ()
+                    judged[r.type, f] = (frozenset(targets), shown_names(targets))
+                targets, reach = judged[r.type, f]
                 for v in _values(r.values.get(f)) if targets else ():
-                    if rule.existence_elsewhere and v not in by_id:
+                    reached = _reached(by_id, v)
+                    if reached is None and rule.existence_elsewhere and not _read_as_absent(v):
                         continue  # existence is another rule's (DC-9, `existence = elsewhere`)
-                    if by_id.get(v) not in targets:
-                        yield r.id, f"`{v}` does not reach a {reach} record", f
+                    if reached not in targets:
+                        text = f"`{shown_name(v)}` does not reach a {reach} record"
+                        yield r.id, bounded_text(text), f
 
 
 def _identity_unique(rule, domain, records):

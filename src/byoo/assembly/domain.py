@@ -27,6 +27,7 @@ from dataclasses import dataclass, field
 from byoo.assembly.reason import Rejection
 from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
 from byoo.domain.registry import KINDS
+from byoo.domain.shown import shown_name
 
 WHERE = "check 2, domain ontology, "
 VALUE_KINDS = (TEXT, VALUE_SET, REFERENCE)  # DC-2
@@ -145,7 +146,8 @@ def _blank(v: str | None) -> bool:
 
 
 def _q(v: object) -> str:
-    return f"`{v}`"
+    """A name as check 2 shows it, bounded by the one helper (`byoo.domain.shown`)."""
+    return f"`{shown_name(v)}`"
 
 
 def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
