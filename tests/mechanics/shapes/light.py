@@ -129,7 +129,7 @@ SCRIPT = (
         Expect(
             LANDED,
             lands=(CONFIRMATION,),
-            after={"records": {name: {"type": "candidate"} for name in CANDIDATES}},
+            after={"records": {name: {"type": "Actant"} for name in CANDIDATES}},
         ),
         from_trial=DRY_RUN,
     ),
