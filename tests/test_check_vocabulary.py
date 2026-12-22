@@ -6,6 +6,7 @@ a planted import of a pairing is a hit.
 """
 
 import importlib.util
+import re
 import shutil
 import subprocess
 import sys
@@ -796,3 +797,94 @@ def test_the_loader_raises_when_the_entry_cannot_be_imported_and_never_returns_n
 def test_the_import_rule_alone_does_not_need_the_entry():
     got = run_without_the_entry("--imports")
     assert got.returncode == 0, got.stdout + got.stderr
+
+
+# ---- every term compiles to a pattern that matches its own spellings, and only those ----
+
+
+def spellings(term: str) -> list[str]:
+    """The spellings a term accepts: a hyphen or an underscore in it is either, a space in it is either or a
+    space. Each is a whole-word match of the same words; nothing else is."""
+    seps = ("-", "_", " ") if " " in term else ("-", "_")
+    out = {term}
+    for sep in seps:
+        out.add(re.sub(r"[-_ ]", sep, term))
+    return sorted(out)
+
+
+def test_every_term_of_the_real_list_matches_each_of_its_spellings_and_only_those():
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    assert len(terms) >= 173
+    for term in terms:
+        if term in ordinary:
+            continue
+        pattern = mod._word(term)
+        for spelled in spellings(term):
+            for text in (spelled, spelled.upper(), spelled.title()):
+                norm = mod._snake(f"see {text} here")
+                assert pattern.search(norm), (term, text)
+            assert not pattern.search(f"x{spelled}"), (term, "joined to a letter before")
+            assert not pattern.search(f"{spelled}x"), (term, "joined to a letter after")
+            assert not pattern.search(f"{spelled}9"), (term, "joined to a digit after")
+        for other in re.findall(r"[-_ ]", term)[:1]:
+            wrong = term.replace(other, ".", 1)
+            assert not pattern.search(wrong), (term, "another separator", wrong)
+        if " " not in term and re.search(r"[-_]", term):
+            assert not pattern.search(re.sub(r"[-_]", " ", term)), (term, "a space is not a hyphen")
+
+
+def test_every_ordinary_term_of_the_real_list_matches_itself_as_a_whole_word():
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    for term in terms:
+        if term in ordinary:
+            pattern = mod._ordinary_word(term)
+            assert pattern.search(f'"{term}"'), term
+            assert not pattern.search(f"{term}s") and not pattern.search(f"x{term}"), term
+
+
+def hyphenated_without_a_twin(terms) -> list[str]:
+    """Hyphenated terms whose underscore and space forms are no term: only a correct pattern catches them."""
+    return sorted(
+        t
+        for t in terms
+        if "-" in t and t.replace("-", "_") not in terms and t.replace("-", " ") not in terms
+    )
+
+
+def test_there_are_hyphenated_terms_with_no_twin_to_catch_them_by_accident():
+    terms, _ = load_script().build_terms()
+    twinless = hyphenated_without_a_twin(terms)
+    assert {"work-execution", "work-acceptance", "done-check"} <= set(twinless), twinless
+
+
+def test_a_planted_hyphenated_term_with_no_twin_is_caught_in_code_and_in_prose(tmp_path):
+    mod = load_script()
+    terms, ordinary = mod.build_terms()
+    for term in hyphenated_without_a_twin(terms):
+        assert term not in ordinary
+        for form in (term, term.replace("-", "_")):
+            for text in (form, form.upper()):
+                for plant_text in (f"# the {text} here", f'NOTE = "{text}"', f"{text} = 1"):
+                    got = scan_text(mod, tmp_path, plant_text, terms, ordinary)
+                    assert any(h.term == term for h in got), (term, plant_text)
+
+
+def test_a_synthetic_hyphenated_term_from_the_extra_file_is_caught_in_a_scratch_base(
+    copy, tmp_path
+):
+    extra = tmp_path / "extra.txt"
+    extra.write_text("frob-nicate  # a test word with no underscore twin\n")
+    plant(copy, "# the frob-nicate turns")
+    plant(copy, 'LABEL = "FROB-NICATE"', "process/guard.py")
+    got = subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(copy), "--ant-terms", str(extra)],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    lines = [x for x in got.stdout.splitlines() if "frob-nicate" in x and "'" in x]
+    assert got.returncode != 0 and len(lines) == 2, got.stdout
+    assert any("stage.py" in x for x in lines) and any("guard.py" in x for x in lines)
