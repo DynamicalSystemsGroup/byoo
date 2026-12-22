@@ -158,11 +158,12 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6f-U11 | developer | WP6f-U11 | merged | | gate #4; deploy definitions, disposable environment, readiness record (17 steps, his acts) |
 | WP8-W-A | release engineer | WP8-WA | merged | | gate #4; per-member licences, imports, versions 0.1.0, sdist trim, byoo-ant rename; ACE approved the pyproject/lock diff |
 | WP8-W-B1 | technical writer | WP8-WB1 | merged | | gate #4; reference generator and docs/reference (R-6) |
-| WP6b-A7 | developer | WP6b-A7 | active | expiry round after rebase; ACE confirm before gate | typed attachment content; boundary copy, scalar subclasses refused; round 7 head 2c78ffe0, rebasing on dev 20fb02ce |
-| WP6b-A11 | developer | WP6b-A11 | active | | N-5: a reference's target is one or more type names |
-| WP6f-U12 | developer | WP6f-U12 | active | | round 2: codecs into byoo_surface (SN-3), waiver ledger (SN-22), JSON-LD terms, placeholder tests |
-| WP6f-U13 | developer | WP6f-U13 | review | rebase onto dev; ACE reads union lock diff | hosted identity and operator (OIDC/JWKS, hosts, readiness); re-reviewed, no bypass |
-| WP8-W-A2 | release engineer | WP8-WA2 | active | ACE reads the lock diff | bound scat-tools byoo/pydantic/PyYAML/rdflib to admit locked versions |
-| WP6f-U11b | developer | | todo | | deploy/ follow-up after U13: TEST_IDENTITIES, /healthz, allowed hosts, env in readiness |
+| WP6b-A7 | developer | WP6b-A7 | active | verify rounds 9 and 10, then fresh review | typed attachment content; round 9 structural clamp in Refusal, round 10 bounded entry counts; head 59c8b3d0 |
+| WP6b-A11 | developer | WP6b-A11 | active | verify round 4, then fresh review | N-5: a reference's target is one or more type names; round 4 adds `existence = elsewhere` (RR-86 to RR-88), ACE approved the contract text |
+| WP6f-U12 | developer | WP6f-U12 | review | fresh review queued | round 3 head 1c2bb9cc; A7 merged in; faithful codecs, term shapes, waiver fallback removed |
+| WP6f-U13 | developer | WP6f-U13 | active | fast check, then re-review | hosted identity and operator; round head 1bbb232a; byte clamp, SDK log clamp, host fixes |
+| WP8-W-A2 | release engineer | WP8-WA2 | merged | | gate #5a; scat-tools requirements bounded to admit locked versions |
+| WP8-W-A3 | release engineer | WP8-WA3 | merged | | gate #5a; every published requirement has a floor and an upper bound; dependency groups left unbounded (ACE) |
+| WP6f-U11b | developer | WP6f-U11b | active | rebase on U13 final head | deploy/ follow-up after U13: TEST_IDENTITIES, /healthz, allowed hosts, env in readiness; head 22578965 |
 | WP6b-A6c | developer | | todo | A7 merged | step name-map normalisation (both sides), PC-35 and RR-85 sentences |
 | WP6b-A8 | developer | | todo | A7 merged | scope values on records; status field from the declaration |
