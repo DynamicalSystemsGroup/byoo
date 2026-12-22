@@ -147,7 +147,22 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U6b | developer | WP6-U6b | merged | | merged b235e3b7: the ant-rdf clone path read from BYOO_ANT_RDF_CLONE (tests skip when unset); fast check rc 0 |
 | WP6f-U8 | developer | WP6f-U8 | merged | | gate #2 (with U9, A3); MCP adapter; uv.lock/pyproject approved; code-before-tests breach recorded, red-first killing tests added |
 | WP6f-U9 | developer | WP6f-U9 | merged | | gate #2; command line |
-| WP6f-U10 | developer | WP6f-U10 | parked | U4b merged (its hook replaces Watched), then rebase | export W1 + X0; head 90e02163; own base passes; HIGH integration defect with dev (Watched hides store extras) resolved by U4b hook |
-| WP6f-U4b | developer | WP6f-U4b | fix round | combined gate with U10 | review PASS; F2-F5, F1 and four killing tests; rebase on dev (U8, U9 merged); no Bundle type in the base (ACE) |
+| WP6f-U10 | developer | WP6f-U10 | merged | | merged ab3a57a1 on gate #3a (--full rc 0, SCAT 5757/26/5783); export after-write observer; the Watched wrapper dropped for U4b's hook |
+| WP6f-U4b | developer | WP6f-U4b | merged | | merged 23461b21 on gate #3a; wiring, after-write hook, bundle adapter, SN-17..SN-21; form-clash refusal |
 | WP6b-1 | ACE (PM: pm agent) | | active | A0-A4 merged (A0 readings, A1 TS-B1 C, A2 TS-B2 X2, A3 N-11, A4 contract text); A5, A6 built or running; A9 started; A7 after A6; A8 after A6, A7; A6b (switch on RR-85 and the step route, ANT adopts) proposed; A10 last | base, contracts and studies |
 | WP6b-2 | ACE (PM: pm agent) | | todo | WP6b-1 accepted | entries, registries, matrix (B0-B5) |
+| WP6b-A5 | developer | WP6b-A5 | merged | | gate #4 (merge 20fb02ce); declarations: names, versions, four attributes, RR-80..RR-84 |
+| WP6b-A6 | developer | WP6b-A6 | merged | | gate #4; waiver route with tier match (PC-22 step side) |
+| WP6b-A9 | developer | WP6b-A9 | merged | | gate #4; region route with a base checker (N-15) |
+| WP6b-A6b | developer | WP6b-A6b | merged | | gate #4; RR-85 on, route in the step, PC-13, ANT tier-2 as a waiver rule, desk bypass closed, RegionJudge wired, kits to RR-80/84/85; second rule at one tier refused |
+| WP6f-U11 | developer | WP6f-U11 | merged | | gate #4; deploy definitions, disposable environment, readiness record (17 steps, his acts) |
+| WP8-W-A | release engineer | WP8-WA | merged | | gate #4; per-member licences, imports, versions 0.1.0, sdist trim, byoo-ant rename; ACE approved the pyproject/lock diff |
+| WP8-W-B1 | technical writer | WP8-WB1 | merged | | gate #4; reference generator and docs/reference (R-6) |
+| WP6b-A7 | developer | WP6b-A7 | active | expiry round after rebase; ACE confirm before gate | typed attachment content; boundary copy, scalar subclasses refused; round 7 head 2c78ffe0, rebasing on dev 20fb02ce |
+| WP6b-A11 | developer | WP6b-A11 | active | | N-5: a reference's target is one or more type names |
+| WP6f-U12 | developer | WP6f-U12 | active | | round 2: codecs into byoo_surface (SN-3), waiver ledger (SN-22), JSON-LD terms, placeholder tests |
+| WP6f-U13 | developer | WP6f-U13 | review | rebase onto dev; ACE reads union lock diff | hosted identity and operator (OIDC/JWKS, hosts, readiness); re-reviewed, no bypass |
+| WP8-W-A2 | release engineer | WP8-WA2 | active | ACE reads the lock diff | bound scat-tools byoo/pydantic/PyYAML/rdflib to admit locked versions |
+| WP6f-U11b | developer | | todo | | deploy/ follow-up after U13: TEST_IDENTITIES, /healthz, allowed hosts, env in readiness |
+| WP6b-A6c | developer | | todo | A7 merged | step name-map normalisation (both sides), PC-35 and RR-85 sentences |
+| WP6b-A8 | developer | | todo | A7 merged | scope values on records; status field from the declaration |
