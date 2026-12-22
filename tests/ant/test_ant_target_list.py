@@ -131,3 +131,92 @@ def test_the_seeds_find_the_dangling_references_as_before():
     assert any(r == "c4" and p == "characterizes" for _, r, p in found)
     assert any(r == "tr" and p == "hasMoment" for _, r, p in found)
     assert not any(r in ("c1", "c2", "c3") for _, r, _ in found)
+
+
+# Round 2 (DC-4, wrong-type references): ANT's references judged by the base's checker of `reference-resolves`,
+# which compares types. The entry's own cross-reference rules stay existence only (ant-rdf's check), so these
+# tests state the same fields under `reference-resolves` and run them over the entry's data.
+
+
+def typed_registry():
+    from byoo.domain import Registry, load_registry
+
+    rules = {
+        rid: {
+            "kind": "reference-resolves",
+            "tier": r.tier,
+            "sense": r.sense,
+            "types": list(r.types),
+            "fields": list(r.fields),
+        }
+        for rid, r in entry.REGISTRY.rules.items()
+        if rid.startswith("ANT-XREF-")
+    }
+    reg = load_registry({"rules": rules}, entry.DOMAIN, entry.TIERS)
+    assert isinstance(reg, Registry) and len(reg.rules) == 5
+    return reg
+
+
+def typed(graph):
+    from byoo.domain import run
+
+    return [
+        (f.rule, f.record.rsplit("/", 1)[-1], f.place, f.message)
+        for f in run(typed_registry(), entry.DOMAIN, entry.records(graph))
+    ]
+
+
+@pytest.mark.parametrize("name", sorted(entry.CASES))
+def test_no_reference_of_a_worked_case_reaches_a_record_of_the_wrong_type(name):
+    assert typed(entry.case_graph(name)) == []
+
+
+@pytest.mark.parametrize("name", sorted(entry.CASES))
+def test_with_the_single_names_each_moment_would_be_of_the_wrong_type(name, monkeypatch):
+    """Why the lists are needed: with `hasMoment` reaching only a translation, the moments are of the wrong type."""
+    monkeypatch.setattr(entry, "DOMAIN", single_target_domain())
+    found = typed(entry.case_graph(name))
+    assert found, name
+    assert {(rule, place) for rule, _, place, _ in found} == {("ANT-XREF-TRANSLATION", "hasMoment")}
+
+
+def test_the_seeds_find_the_wrong_types_and_the_dangling_values():
+    s = "https://w3id.org/ant/cases/seed/"
+    moments = (
+        "`translation` or `problematization` or `interessement` or `enrolment` or `mobilization`"
+    )
+    found = {(r, p, m) for _, r, p, m in typed(graphs()["seeded"]) if p in SINGLE}
+    assert found == {
+        ("c3", "characterizes", f"`{s}net` does not reach a `actant` or `translation` record"),
+        ("c4", "characterizes", f"`{s}gone` does not reach a `actant` or `translation` record"),
+        ("tr", "hasMoment", f"`{s}act` does not reach a {moments} record"),
+        ("tr", "hasMoment", f"`{s}gone` does not reach a {moments} record"),
+    }
+
+
+def test_a_record_written_with_its_process_side_type_name_is_judged_by_its_mapped_image():
+    """The process side writes a record's type as ant-rdf's class local name (`Translation`); the pairing's name map
+    sends it to the domain key, and the case reader applies that map before the domain's checks (`graph_of`). A
+    characterization of a `Translation` record finds nothing; one of a `Network` record is of the wrong type."""
+    from ant_entry import cases
+    from ant_entry.pairing import PAIRING
+
+    names = PAIRING.pair.names.record_types
+    for t in ("Translation", "Network", "Characterization"):
+        assert cases.LOCAL[t] == names[t]
+    s = "https://w3id.org/ant/cases/seed/"
+    char = {"assignsRole": [{"@id": str(ANT.Mediator)}], "withinNetwork": [{"@id": s + "net"}]}
+    records = {
+        s + "net": {"type": "Network", "fields": {"label": ["n"]}},
+        s + "tr": {"type": "Translation", "fields": {"label": ["t"]}},
+        s + "ok": {
+            "type": "Characterization",
+            "fields": {**char, "characterizes": [{"@id": s + "tr"}]},
+        },
+        s + "bad": {
+            "type": "Characterization",
+            "fields": {**char, "characterizes": [{"@id": s + "net"}]},
+        },
+    }
+    found = {r for _, r, p, _ in typed(cases.graph_of(records)) if p == "characterizes"}
+    assert found == {"bad"}

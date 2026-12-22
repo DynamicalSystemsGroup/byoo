@@ -19,7 +19,8 @@ import dataclasses
 from pathlib import Path
 
 import pytest
-from rdflib import Graph, Namespace
+from rdflib import BNode, Graph, Literal, Namespace
+from rdflib.namespace import RDF
 
 from byoo.domain import FieldDecl, Record, load_domain, load_registry, run
 
@@ -211,3 +212,110 @@ def test_completeness_reference_resolution_is_unchanged_by_a_list():
     single = findings(COMPLETE, domain('"shelf"'))
     assert single == [("b4", "`nowhere` in `place` reaches no record")]
     assert findings(COMPLETE, domain(MULTI)) == single
+
+
+# Round 2 (the reviewer's findings): a malformed list is refused naming the field, never read in part; the
+# list is walked strictly (one rdf:first and one rdf:rest per node, ending in rdf:nil); time is linear.
+
+
+def built(build) -> str:
+    """Refusal text for the domain whose `place` target is built by `build(g, node)` (node: the field)."""
+    g = Graph().parse(data=HEAD + 'lib:f-place a lib:Field ; lib:key "place" .\n', format="turtle")
+    build(g, LIB["f-place"])
+    with pytest.raises(ValueError) as e:
+        load_domain(g, LIB)
+    return str(e.value)
+
+
+def chain(g, field, members, *, cut=None):
+    """A list of `members` as the target of `field`; `cut(g, nodes)` breaks it after it is built."""
+    nodes = [BNode() for _ in members]
+    for i, (n, m) in enumerate(zip(nodes, members, strict=True)):
+        g.add((n, RDF.first, Literal(m)))
+        g.add((n, RDF.rest, nodes[i + 1] if i + 1 < len(nodes) else RDF.nil))
+    g.add((field, LIB.targetType, nodes[0]))
+    if cut:
+        cut(g, nodes)
+
+
+def test_a_bare_blank_node_target_is_refused():
+    why = built(lambda g, f: g.add((f, LIB.targetType, BNode())))
+    assert "`place`" in why and "no rdf:first" in why
+
+
+def test_a_list_head_with_no_first_is_refused():
+    def cut(g, nodes):
+        g.remove((nodes[0], RDF.first, None))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart"], cut=cut))
+    assert "`place`" in why and "no rdf:first" in why
+
+
+def test_a_middle_member_missing_its_first_is_refused_not_dropped():
+    def cut(g, nodes):
+        g.remove((nodes[1], RDF.first, None))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart", "reader"], cut=cut))
+    assert "`place`" in why and "no rdf:first" in why
+
+
+def test_a_list_node_with_no_rest_is_refused_not_truncated():
+    def cut(g, nodes):
+        g.remove((nodes[0], RDF.rest, None))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart"], cut=cut))
+    assert "`place`" in why and "no rdf:rest" in why
+
+
+def test_two_firsts_on_one_node_are_refused():
+    def cut(g, nodes):
+        g.add((nodes[0], RDF.first, Literal("reader")))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart"], cut=cut))
+    assert "`place`" in why and "2 rdf:first" in why
+
+
+def test_two_rests_on_one_node_are_refused():
+    def cut(g, nodes):
+        g.add((nodes[0], RDF.rest, RDF.nil))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart"], cut=cut))
+    assert "`place`" in why and "2 rdf:rest" in why
+
+
+def test_a_cyclic_list_is_refused_naming_the_field():
+    def cut(g, nodes):
+        g.remove((nodes[-1], RDF.rest, None))
+        g.add((nodes[-1], RDF.rest, nodes[0]))
+
+    why = built(lambda g, f: chain(g, f, ["shelf", "cart"], cut=cut))
+    assert "`place`" in why and "cycle" in why
+
+
+def test_a_language_tagged_member_is_refused_naming_it():
+    why = refusal('( "shelf" "reader"@en )')
+    assert "`place`" in why and "reader" in why and "not a type name" in why
+
+
+def test_an_xsd_string_member_is_read_as_its_text():
+    f = domain('( "shelf" "reader"^^xsd:string )').record_type("book").field("place")
+    assert f.target_types == ("shelf", "reader")
+    assert all(type(t) is str for t in f.target_types)
+
+
+def test_a_long_list_loads_in_linear_time():
+    import time
+
+    g = Graph().parse(data=HEAD + 'lib:f-place a lib:Field ; lib:key "place" .\n', format="turtle")
+    names = [f"t{i}" for i in range(100_000)]
+    chain(g, LIB["f-place"], names)
+    start = time.perf_counter()
+    f = load_domain(g, LIB).record_type("book").field("place")
+    took = time.perf_counter() - start
+    assert f.target_types == tuple(names)
+    assert took < 10, f"{took:.1f} s for 100000 members"
+
+
+def test_a_duplicate_far_down_a_long_list_is_refused():
+    why = built(lambda g, f: chain(g, f, [*(f"t{i}" for i in range(50_000)), "t7"]))
+    assert "`place`" in why and "`t7`" in why and "more than once" in why
