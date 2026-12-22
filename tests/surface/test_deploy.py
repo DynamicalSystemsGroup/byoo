@@ -1648,3 +1648,37 @@ def test_D7_the_docs_state_which_origins_are_refused_whatever_they_name():
             "an Origin holding a path, a query, a fragment, a user or an empty port is refused (403)"
             in text
         ), path
+
+
+def _spelling_answers(resource: str, headers: list[dict[str, str]]) -> list[int]:
+    """The hosted app for `resource` (served on a local port) answering requests with each header set."""
+    s, instance = started("crates")
+    port = sdk.free_port()
+    app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
+    with sdk.background_http(app, port) as base:
+        return [httpx.get(f"{base}/mcp", headers=h, timeout=10).status_code for h in headers]
+
+
+def test_D7_the_docs_say_hosts_and_origins_are_compared_without_case_and_default_port():
+    for resource, name, default in (
+        ("https://surface.byoo-operator.net/mcp", "surface.byoo-operator.net", 443),
+        ("http://localhost/mcp", "localhost", 80),
+    ):
+        scheme = resource.split(":", 1)[0]
+        plain = {"Host": name, "Origin": f"{scheme}://{name}"}
+        spelt = {
+            "Host": f"{name.upper()}:{default}",
+            "Origin": f"{scheme.upper()}://{name.upper()}:{default}",
+        }
+        other = {"Host": f"other.{name}"}
+        answers = _spelling_answers(resource, [plain, spelt, other])
+        assert answers == [401, 401, 421], (
+            resource,
+            answers,
+        )  # no token: the same answer either way
+    for path in (README, READINESS):
+        text = _flat(path.read_text())
+        assert (
+            "hosts and origins are compared without case, and the scheme's default port is the same as "
+            "none" in text
+        ), path
