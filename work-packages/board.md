@@ -128,7 +128,9 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
 | WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
 | WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
-| WP6d | ACE (PM: pm agent) | WP6d-scope | active | scope draft (agent) for the ACE | personas, scenarios, protocol for real users (amendment 2; WP6c hand-off 4.2) |
+| WP6d | ACE (PM: pm agent) | dev | active | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
+| WP6d-U1 | technical writer | WP6d-U1 | active | | docs/user-testing/{personas,scenarios,protocol}.md and the glossary block |
+| WP6d-U2 | reviewer | | todo | WP6d-U1 | WP6d-review.md (cell check, leak read, dry-run read, brief check) |
 | WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
 | WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
 | WP8 | ACE (PM: pm agent) | | todo | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release) |
