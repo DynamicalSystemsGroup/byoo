@@ -323,8 +323,6 @@ form: >-
 instance: >-
   One pairing at one pairing version, with its store, its state and its trajectory, wherever it is held. Refines
   "model instance".
-pairing version: >-
-  The versions of the process and domain entries an instance runs under (DC-14, and the entries' versions).
 admission: >-
   A change of state that no process declares (a start, a snapshot, a return, a migration), admitted through the
   state-space membership check of MX-8 and recorded in the trajectory.
