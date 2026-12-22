@@ -212,10 +212,123 @@ def test_rr88_a_completeness_rule_over_another_field_does_not_cover():
     assert "field `place`" in got[0][1]
 
 
-def test_rr88_each_uncovered_field_is_refused_in_order():
+def test_rr88_of_two_fields_only_the_one_not_covered_is_refused():
     two = ref(fields=["place", "shelf"], existence="elsewhere")
     got = refusals(XREF=xref(fields=["shelf"]), REF=two)
     assert [r for _, r, _ in got] == [UNCOVERED]
+
+
+# RR-88 over two types and two fields: every pair is judged, none stands for another (round 5, the reviewer's
+# killing tests for coverage judged on the first type only, by any type, or on the first field only).
+
+TTL2 = TTL.replace(
+    'lib:Cart a owl:Class ; rdfs:label "Cart" ; lib:key "cart" ; lib:requiredField lib:f-title .',
+    'lib:Cart a owl:Class ; rdfs:label "Cart" ; lib:key "cart" ; lib:requiredField lib:f-title ;\n'
+    "    lib:optionalField lib:f-place, lib:f-shelf .",
+)
+DOMAIN2 = load_domain(Graph().parse(data=TTL2, format="turtle"), LIB)
+BOTH = {"types": ["book", "cart"], "fields": ["place", "shelf"]}
+
+
+def reasons2(**rules):
+    with pytest.raises(DeclarationError) as e:
+        load_registry({"rules": rules}, DOMAIN2, ("t",))
+    return [r.reason for r in e.value.refusals]
+
+
+def covers(t: str, f: str) -> str:
+    return f"covers type `{t}`, field `{f}`"
+
+
+def test_rr88_every_pair_of_type_and_field_not_covered_is_refused_in_order():
+    got = reasons2(REF=ref(**BOTH, existence="elsewhere"))
+    pairs = [("book", "place"), ("book", "shelf"), ("cart", "place"), ("cart", "shelf")]
+    assert len(got) == 4 and all(covers(t, f) in r for r, (t, f) in zip(got, pairs, strict=True))
+
+
+def test_rr88_a_second_type_not_covered_is_refused():
+    got = reasons2(X=xref(types=["book"], fields=[]), REF=ref(**BOTH, existence="elsewhere"))
+    assert len(got) == 2 and all("type `cart`" in r for r in got)
+
+
+def test_rr88_a_second_field_not_covered_is_refused():
+    x = xref(types=["book", "cart"], fields=["place"])
+    got = reasons2(X=x, REF=ref(**BOTH, existence="elsewhere"))
+    assert len(got) == 2 and all("field `shelf`" in r for r in got)
+
+
+def test_rr88_a_completeness_rule_over_another_type_does_not_cover():
+    one = ref(types=["book"], fields=["place", "shelf"], existence="elsewhere")
+    got = reasons2(X=xref(types=["cart"], fields=[]), REF=one)
+    assert len(got) == 2 and all("type `book`" in r for r in got)
+
+
+def test_rr88_two_completeness_rules_together_cover():
+    x1 = xref(types=["book"], fields=[])
+    x2 = xref(types=["cart"], fields=["place", "shelf"])
+    load_registry(
+        {"rules": {"X1": x1, "X2": x2, "REF": ref(**BOTH, existence="elsewhere")}},
+        DOMAIN2,
+        ("t",),
+    )
+
+
+# Round 5: the key never drops a finding the default gives. A blank value (empty, or white space only) is read
+# as absent by the completeness rule, so the rule that resolves reports it in both modes: exactly once.
+
+BLANKS = ["", "  ", "\t", "\u00a0", ("s1", ""), ("", "\t")]
+
+
+def on(record, reg):
+    return [f.rule for f in run(reg, DOMAIN, [*TARGETS, record])]
+
+
+@pytest.mark.parametrize("value", BLANKS, ids=["empty", "spaces", "tab", "nbsp", "in-list", "two"])
+def test_a_blank_value_is_reported_by_the_resolving_rule_in_both_modes(value):
+    record = Record("bx", "book", {"title": "x", "place": value})
+    blanks = sum(1 for v in (value if isinstance(value, tuple) else (value,)) if not v.strip())
+    assert on(record, registry(XREF=xref(), REF=ref())) == ["REF"] * blanks
+    assert on(record, registry(XREF=xref(), REF=ref(existence="elsewhere"))) == ["REF"] * blanks
+
+
+def test_a_blank_value_is_worded_as_a_value_that_reaches_no_record():
+    reg = registry(XREF=xref(), REF=ref(existence="elsewhere"))
+    got = [f.message for f in run(reg, DOMAIN, [*TARGETS, Record("bx", "book", {"place": " "})])]
+    assert got == ["` ` does not reach a `shelf` or `cart` record"]
+
+
+# Round 5: a value that is not a name (a mapping, a nested list) reaches no record: a finding, never a raise. With
+# the key it is the completeness rule's finding, so it is reported once in both modes.
+
+NOT_NAMES = [  # (the value of `place`, the one member of it that is not a name)
+    ({"a": 1}, {"a": 1}),
+    ([["s1"]], ["s1"]),
+    (("s1", {"a": 1}), {"a": 1}),
+    (("s1", ["c1"]), ["c1"]),
+]
+
+
+def judged_run(reg, record):
+    try:
+        return sorted((f.rule, f.message) for f in run(reg, DOMAIN, [*TARGETS, record]))
+    except TypeError as e:
+        raise AssertionError(f"the run raised: {e!r}") from e
+
+
+@pytest.mark.parametrize(
+    ("value", "odd"), NOT_NAMES, ids=["mapping", "list", "mapping-in-list", "list-in-list"]
+)
+def test_a_value_that_is_not_a_name_is_one_finding_in_both_modes(value, odd):
+    record = Record("bx", "book", {"title": "x", "place": value})
+    assert judged_run(registry(REF=ref()), record) == [
+        ("REF", f"`{odd}` does not reach a `shelf` or `cart` record")
+    ]
+    assert judged_run(registry(XREF=xref(), REF=ref(existence="elsewhere")), record) == [
+        ("XREF", f"`{odd}` in `place` reaches no record")
+    ]
+    assert judged_run(registry(XREF=xref()), record) == [
+        ("XREF", f"`{odd}` in `place` reaches no record")
+    ]
 
 
 # SCAT does not move: it declares no such key, and its reference rules report as before.
