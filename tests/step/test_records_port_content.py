@@ -2077,3 +2077,76 @@ def test_an_rdflib_literal_lands_as_its_lexical_text_only(tmp_path):
 def test_nan_and_infinity_are_written_as_json_does(tmp_path):
     land_both(tmp_path / "r", [math.nan, math.inf, -math.inf])
     assert _written_content(tmp_path / "r") == "[NaN,Infinity,-Infinity]"
+
+
+# ---- the scalar-subclass policy: one switch, both settings proven (the ACE's heads-up) ----------------
+
+
+class _S(str):
+    pass
+
+
+class _I(int):
+    pass
+
+
+class _F(float):
+    pass
+
+
+class _B(bytes):
+    pass
+
+
+SCALAR_SUBCLASSES = {
+    "str subclass": (_S("t"), "t", "_S", "str"),
+    "int subclass": (_I(3), 3, "_I", "int"),
+    "float subclass": (_F(2.5), 2.5, "_F", "float"),
+    "bytes subclass": (_B(b"b"), b"b", "_B", "bytes"),
+    "URIRef": (rdflib.URIRef("urn:x"), "urn:x", "URIRef", "str"),
+    "Literal": (rdflib.Literal("lit", lang="en"), "lit", "Literal", "str"),
+}
+STILL_LAND = {
+    "IntEnum member": (_Int.ONE, 1),
+    "StrEnum member": (_Str.A, "a text"),
+    "bool": (True, True),
+    "exact str": ("plain", "plain"),
+    "exact int": (4, 4),
+    "exact float": (0.5, 0.5),
+    "exact bytes": (b"x", b"x"),
+}
+
+
+@pytest.mark.parametrize("policy", ["convert", "refuse"])
+@pytest.mark.parametrize("label", list(SCALAR_SUBCLASSES))
+def test_a_scalar_subclass_follows_the_one_policy(tmp_path, monkeypatch, policy, label):
+    module = _canonical_module()
+    assert getattr(module, "SCALAR_SUBCLASS_POLICY", None) == "convert"  # the default stays
+    monkeypatch.setattr(module, "SCALAR_SUBCLASS_POLICY", policy, raising=False)
+    value, plain, kind, base = SCALAR_SUBCLASSES[label]
+    request = put({"b3": book("Three")}, attachments={"note": [value]})
+    if policy == "refuse":
+        assert _refusal_text_on_both(tmp_path, request) == (
+            f"a value of kind {kind}, a subclass of {base}: pass the plain value (e.g. {base}(...)) "
+            "and encode language/datatype explicitly"
+        )
+        return
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        assert isinstance(step.land(request), Landing)
+        assert same(port.process_records()[-1].content, [plain])
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], [plain])
+
+
+@pytest.mark.parametrize("policy", ["convert", "refuse"])
+@pytest.mark.parametrize("label", list(STILL_LAND))
+def test_enum_members_bool_and_exact_builtins_land_under_either_policy(
+    tmp_path, monkeypatch, policy, label
+):
+    monkeypatch.setattr(_canonical_module(), "SCALAR_SUBCLASS_POLICY", policy, raising=False)
+    value, plain = STILL_LAND[label]
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got = step.land(put({"b3": book("Three")}, attachments={"note": [value]}))
+        assert isinstance(got, Landing), (policy, label)
+    assert same(contents_of(fresh(tmp_path / "r"))["note"], [plain])
