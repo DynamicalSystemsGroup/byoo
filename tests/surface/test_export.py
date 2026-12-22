@@ -1054,7 +1054,10 @@ def test_R16_hostile_names_do_not_break_the_markdown(tmp_path):
 
     s, instance, _ = exported("crates", tmp_path)
     r = take(s.session(ANA, instance))
-    bad = "a`b\n### 9. `x`\n## Records\r\n<b>"
+    bad = (
+        "a`b\n### 9. `x`\n## Records\r\n<b>\u2028### 8. u\u2029### 7. v\x85### 6. w"
+        " [x](https://evil.example) ![i](u)"
+    )
     hostile_r = Reading(
         **{
             **r.__dict__,
@@ -1078,7 +1081,9 @@ def test_R16_hostile_names_do_not_break_the_markdown(tmp_path):
     ]
     assert "`" not in md.replace("`" + r.version + "`", "").replace("`" + r.digest + "`", "")
     assert "<b>" not in md
+    assert "](" not in md and "![" not in md  # no live link, no image
     assert json.loads(markdown.shown(bad)) == bad
+    assert json.loads(markdown.shown([bad, {bad: [bad]}])) == [bad, {bad: [bad]}]
 
 
 def test_R16_a_build_waits_for_the_lock_another_builder_holds(tmp_path):
@@ -1115,3 +1120,63 @@ def test_R16_a_whole_set_write_through_the_watched_store_notifies(tmp_path):
     view = build.WatchedView(watched, "w-2", Inner())
     view.replace_whole("anything")
     assert heard == [("w-2", "v-whole")]
+
+
+def test_R16_clean_up_runs_under_the_lock_so_a_second_builder_s_folder_survives(
+    tmp_path, monkeypatch
+):
+    import fcntl
+
+    s, instance, a = exported("crates", tmp_path)
+    b = Exporter(s, ANA, tmp_path)
+    for n in range(2):  # two folders kept, so the next build removes one
+        land(s, instance, ANA, "pack", {}, {"name": f"u{n}", "crate": crate()})
+    real = build.shutil.rmtree
+    held = []
+
+    def second_builder_tries(path, *args, **kwargs):
+        with open(a.home(instance) / ".lock", "a") as probe:
+            try:
+                fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                held.append(True)  # the first builder still holds the lock while it cleans up
+            else:
+                fcntl.flock(probe, fcntl.LOCK_UN)
+                held.append(False)
+                monkeypatch.setattr(build.shutil, "rmtree", real)
+                b.build(instance)  # the second builder builds in the gap
+        return real(path, *args, **kwargs)
+
+    monkeypatch.setattr(build.shutil, "rmtree", second_builder_tries)
+    land(s, instance, ANA, "pack", {}, {"name": "u9", "crate": crate()})
+    monkeypatch.setattr(build.shutil, "rmtree", real)
+    assert held and all(held)
+    got = _complete(folder(a, instance))
+    assert got["version"] == read_now(s, instance)[0].version
+
+
+def test_R16_a_stuck_builder_makes_the_wait_end_busy_and_the_landing_stands(tmp_path):
+    import fcntl
+    import time
+
+    s, instance, ex = exported("crates", tmp_path)
+    ex.wait = 0.2
+    before = folder(ex, instance)
+    with open(ex.home(instance) / ".lock", "a") as stuck:
+        fcntl.flock(stuck, fcntl.LOCK_EX)
+        t0 = time.monotonic()
+        landed = land(s, instance, ANA, "pack", {}, {"name": "c3", "crate": crate()})
+        took = time.monotonic() - t0
+        fcntl.flock(stuck, fcntl.LOCK_UN)
+    assert landed.version == read_now(s, instance)[0].version
+    out = ex.outcome(instance)
+    assert isinstance(out, build.Busy) and isinstance(out, NotCurrent)
+    assert out.version == landed.version and "0.2" in out.reason
+    assert took < 5
+    assert folder(ex, instance) == before
+    assert isinstance(ex.build(instance), Built)
+
+
+def test_R16_the_wait_for_another_builder_is_generous_by_default(tmp_path):
+    _, _, ex = exported("crates", tmp_path)
+    assert ex.wait is not None and ex.wait >= 60
