@@ -78,15 +78,15 @@ STUDY = tradelib.make_study(
         "B": [
             (
                 4,
-                "state version = the commit id of one ref; a landing moves it by git update-ref with the old value, which git verifies under its ref lock, so a second writer is refused; not yet measured here",
+                "state version = the commit id of one ref, moved by git update-ref with the old value under its ref lock; it holds only if each landing builds its tree off the shared working directory (hash-object, mktree, commit-tree), else the read-modify-write moves to the working tree; lock contention gives a safe spurious refusal to retry; not measured",
             ),
             (
                 4,
-                "one commit holds X_D, X_P and the stage, so the ref moves whole or not at all (PH-16 trivially); the trial copy is a tree in memory; the commit-on-land is ours to build",
+                "one commit holds X_D, X_P and the stage, so the ref moves whole or not at all (PH-16 trivially); the trial copy is a tree in memory; the commit-on-land layer is unbuilt: an off-tree tree writer over the records store, a few hundred lines with tests (U5)",
             ),
             (
                 5,
-                "a snapshot is a tag on a commit, a return is a new commit carrying the tagged tree (history stays append-only), the pairing version is a file in the tree: git's own means",
+                "a snapshot is a tag on a commit, a return is a new commit carrying the tagged tree (history stays append-only), the pairing version is a file in the tree: git's own means, wired by an unbuilt layer (tag, read and re-commit a tree; U6)",
             ),
             (
                 5,
@@ -204,7 +204,7 @@ STUDY = tradelib.make_study(
         "E": [
             (
                 4,
-                "ETags per branch: a commit sent with If-Match after another client changed the branch is refused with 412 (OpenMBEE docs); not run here",
+                "ETags per branch: the model commit route asserts the branch etag precondition and a mismatch is 412; a live branch mutex answers 409 to a concurrent commit (its source and CommitMutexTest); not run here",
             ),
             (
                 3,
