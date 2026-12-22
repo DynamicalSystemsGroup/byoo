@@ -602,6 +602,8 @@ def test_D7_the_build_context_leaves_out_tests_and_git_and_keeps_what_the_image_
         "deploy/compose.yaml",
         "work-packages/INDEX.md",
         "docs/surface/design.md",
+        "src/byoo/tests/test_x.py",
+        "packages/byoo-surface/src/byoo_surface/tests/test_x.py",
     ):
         assert ignored(left_out, rules), left_out
     needed = ["pyproject.toml", "uv.lock", "LICENSE", "NOTICE"]
@@ -685,11 +687,9 @@ def test_D7_the_readiness_steps_open_the_ports_before_the_certificate_is_obtaine
     text = READINESS.read_text()
     steps = text.split("## The chief engineer's steps", 1)[1].split("\n## ", 1)[0]
     numbered = [line for line in steps.splitlines() if re.match(r"^\d+\. ", line)]
-    opened = next(
-        i for i, line in enumerate(numbered) if "ports 80 and 443" in line and "open" in line
-    )
-    first = next(i for i, line in enumerate(numbered) if "First deploy" in line)
-    assert opened < first or "DNS-01" in numbered[first], (opened, first)
+    opened = next(i for i, line in enumerate(numbered) if "Open ports 80 and 443" in line)
+    first = next(i for i, line in enumerate(numbered) if "**His act.** First deploy" in line)
+    assert opened < first, (opened, first)
 
 
 def test_D7_the_readiness_record_marks_the_needs_another_unit_addresses_as_pending():
@@ -697,5 +697,5 @@ def test_D7_the_readiness_record_marks_the_needs_another_unit_addresses_as_pendi
     for need in ("N-1", "N-3", "N-4", "N-5", "N-9"):
         (row,) = [line for line in text.splitlines() if line.startswith(f"| {need} |")]
         assert "addressed by U13 (pending)" in row, need
-    for note in ("SBOM", "SIGTERM", "log level", "file descriptors", "NFS"):
+    for note in ("**No SBOM", "**SIGTERM.**", "**Log level.**", "**File descriptors.**", "(NFS)"):
         assert note in text, note
