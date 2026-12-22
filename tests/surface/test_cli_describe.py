@@ -63,7 +63,7 @@ def options(p: argparse.ArgumentParser) -> set[str]:
         s[2:]
         for a in p._actions
         for s in a.option_strings
-        if s.startswith("--") and s not in {"--help", "--json", "--arguments-json"}
+        if s.startswith("--") and s not in {"--help", "--json", "--arguments-json", "--argument"}
     } - {o[2:] for a in cli_main.global_options()._actions for o in a.option_strings}
 
 

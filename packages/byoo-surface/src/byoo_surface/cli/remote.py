@@ -1,4 +1,4 @@
-"""Remote mode: the command line as a client of a hosted service (F-14; design default U3-10).
+"""Remote mode: the command line as a client of a hosted service (F-14; design 5.4).
 
 A `Remote` answers two things, both as plain data: the operations the service offers (the catalogue, as
 `describe` gives it, one mapping per operation with its name, description, parameters and returns), and the

@@ -4,8 +4,9 @@ Each setting comes from its option, then from the environment: the instance, the
 records command reads it), the installed pairings (`module:attribute` references, comma-separated in the
 environment), the binding file and the store root.
 
-The actor is a claim of the issuer `local` whose subject is the name given; the binding file, which is the
-operator's configuration, binds that subject on an instance to the actor recorded and the role. The command
+The actor is a claim of the issuer `local` whose subject is the name given; the binding file binds that
+subject on an instance to the actor recorded and the role. In local mode the caller is the operator: whoever
+runs the command line writes or chooses the binding file (design 8.4). The command
 line never names a role and never binds a claim itself: the layer does, and refuses a call with no identity
 or one with no binding. Locally nothing stops one user typing another's name, so this form is a single
 user's (design 8.4).
@@ -28,7 +29,7 @@ from typing import Any
 
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings, Claim
 from byoo_surface.layer.memory import MemoryStore
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_INSTALLED, stop
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_INSTALLED, RAISED, Stop, stop
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from byoo_surface.layer.store import Store
@@ -120,7 +121,7 @@ def read_registry(references: tuple[str, ...]) -> Registry:
     """The registry of the installed pairings the `module:attribute` references name."""
     try:
         return Registry.load(references)
-    except (ImportError, AttributeError, ValueError) as exc:
+    except Exception as exc:  # noqa: BLE001 (an installed module may raise anything on import)
         raise stop(
             NOT_INSTALLED,
             f"{type(exc).__name__}: {exc}",
@@ -131,5 +132,21 @@ def read_registry(references: tuple[str, ...]) -> Registry:
 
 def build(config: Settings, open_store: StoreOpener) -> Surface:
     """The surface of a local invocation: its registry, its store and the operator's binding."""
-    store = MemoryStore() if config.store is None else open_store(config.store)
-    return Surface(read_registry(config.installed), store, read_bindings(config.bindings))
+    registry = read_registry(config.installed)
+    if config.store is None:
+        store: Store = MemoryStore()
+    else:
+        root = config.store
+        try:
+            store = open_store(root)
+        except Stop:
+            raise
+        except Exception as exc:  # noqa: BLE001 (reported whole as a surface error, never a traceback)
+            raise stop(
+                RAISED,
+                f"{type(exc).__name__}: {exc}",
+                f"the store opener, root `{root}`",
+                "a store root the store opener can open",
+                detail=type(exc).__name__,
+            ) from None
+    return Surface(registry, store, read_bindings(config.bindings))

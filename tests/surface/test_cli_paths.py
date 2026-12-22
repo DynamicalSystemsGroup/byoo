@@ -671,8 +671,10 @@ def test_R5_a_declared_name_colliding_with_the_command_line_s_own_options_breaks
     assert status == OK
     want = catalogue.catalogue(collided(name).pairing)
     assert printed["value"]["operations"] == json.loads(json.dumps(data(want), default=str))
-    status, text = run(s, instance, "act", "excuse", "--help")
+    status, text = run(s, instance, "act", "excuse", "--help", actor="ana")
     assert status == OK and name in text
+    if name in ("help", "json", "arguments-json", "argument", "mode", "trial", "params"):
+        assert "no option of their own" in " ".join(text.split()), text  # and how to give it
     # the attachment reaches the layer and the base through the namespaced form
     status, printed = run_json(
         s, instance, "act", "excuse", "--mode", "land", "--argument", f"{name}=the words",
@@ -810,6 +812,10 @@ def test_R5_two_actions_whose_names_differ_only_in_case_are_offered_as_the_layer
         names = {o["name"] for o in offer.operations}
         assert {"act.Pack", "act.pack"} <= names
         assert names == {sp.name for sp in layer.operations}
+        parser = cli_main.build_parser(offer)
+        acts = next(a for a in parser._actions if a.dest == "_command").choices["act"]
+        group = next(a for a in acts._actions if a.dest == "_act").choices
+        assert {"Pack", "pack"} <= set(group)
     else:
         assert offer.blocked == json.loads(json.dumps(encode(layer), default=str))
 
@@ -819,6 +825,9 @@ def test_R5_a_double_dash_after_the_settings_changes_nothing():
     plain = run(s, instance, "whoami", "--json", actor="ana")
     dashed = run(s, instance, "--", "whoami", "--json", actor="ana")
     assert plain == dashed and plain[0] == OK
+    plain = run(s, instance, "act", "nosuch", "--mode", "land", actor="ana")
+    dashed = run(s, instance, "--", "act", "nosuch", "--mode", "land", actor="ana")
+    assert plain == dashed and plain[0] == ERROR
 
 
 def test_R5_explicit_options_win_over_the_namespaced_forms():
