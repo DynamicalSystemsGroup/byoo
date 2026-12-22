@@ -322,16 +322,14 @@ def test_a_duplicate_far_down_a_long_list_is_refused():
 
 
 # Round 3: every refusal of the loader is bounded (a long name is shown by its head and its length), and type
-# names are compared as written (case-sensitive). Round 5 (the ACE's clamp rule, one helper for every bounded
-# text): a name shows 1000 characters, and a refusal holds at most 4000.
+# names are compared as written (case-sensitive).
 
 BIG = "x" * 10_000_000
-TEXT_BOUND = 4000
 PREFIX = "field `place`, key `targetType`: "
 
 
 def bounded(why: str, prefix: str = PREFIX) -> None:
-    assert len(why) <= TEXT_BOUND, len(why)
+    assert len(why) < 1000, len(why)
     assert why.startswith(prefix), why[:80]
     assert " characters)`" in why
 
@@ -380,7 +378,7 @@ def test_a_long_field_key_is_shown_in_bounded_words():
     with pytest.raises(ValueError) as e:
         load_domain(g, LIB)
     why = str(e.value)
-    assert len(why) <= TEXT_BOUND and why.startswith("field `x") and ", key `targetType`: " in why
+    assert len(why) < 1000 and why.startswith("field `x") and ", key `targetType`: " in why
     assert "10000000 characters" in why and "names no type" in why
 
 
@@ -398,7 +396,7 @@ def test_a_long_cycle_node_and_two_long_values_are_refused_in_bounded_words():
     bounded(why)
     assert "cycle" in why
     two = built(lambda g, f: [g.add((f, LIB.targetType, Literal(BIG + c))) for c in "ab"])
-    assert len(two) <= TEXT_BOUND and two.startswith(PREFIX) and "no order" in two
+    assert len(two) < 1000 and two.startswith(PREFIX) and "no order" in two
 
 
 def chain_terms(g, field, terms):
@@ -422,9 +420,3 @@ def test_type_names_are_case_sensitive():
         .field("place")
     )
     assert f.target_types == ("b", "B")
-
-
-def test_a_long_member_is_shown_by_its_first_1000_characters_and_its_length():
-    """Round 5: the loader shows a name as every bounded text does (`byoo.domain.shown`)."""
-    why = built(lambda g, f: chain_terms(g, f, [Literal(BIG, lang="en")]))
-    assert "`" + "x" * 1000 + "... (10000000 characters)`" in why

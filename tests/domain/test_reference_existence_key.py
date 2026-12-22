@@ -297,14 +297,27 @@ def test_a_blank_value_is_worded_as_a_value_that_reaches_no_record():
     assert got == ["` ` does not reach a `shelf` or `cart` record"]
 
 
-# Round 5: a value that is not a name (a mapping, a nested list) reaches no record: a finding, never a raise. With
-# the key it is the completeness rule's finding, so it is reported once in both modes.
+# Round 5: a value that is not a name (a mapping, a set, a nested list or tuple, as a hand-edited record can hold)
+# reaches no record: a finding in the words of a value that reaches no record, never a raise. With the key it is
+# the completeness rule's finding, so it is reported once in both modes.
 
 NOT_NAMES = [  # (the value of `place`, the one member of it that is not a name)
     ({"a": 1}, {"a": 1}),
+    ({"s1"}, {"s1"}),
     ([["s1"]], ["s1"]),
     (("s1", {"a": 1}), {"a": 1}),
     (("s1", ["c1"]), ["c1"]),
+    (("s1", ("c1",)), ("c1",)),
+    (("s1", ("c1", ["x"])), ("c1", ["x"])),
+]
+NOT_NAME_IDS = [
+    "mapping",
+    "set",
+    "list-in-list",
+    "mapping-in-list",
+    "list-in-tuple",
+    "tuple-in-tuple",
+    "unhashable-tuple",
 ]
 
 
@@ -315,9 +328,7 @@ def judged_run(reg, record):
         raise AssertionError(f"the run raised: {e!r}") from e
 
 
-@pytest.mark.parametrize(
-    ("value", "odd"), NOT_NAMES, ids=["mapping", "list", "mapping-in-list", "list-in-list"]
-)
+@pytest.mark.parametrize(("value", "odd"), NOT_NAMES, ids=NOT_NAME_IDS)
 def test_a_value_that_is_not_a_name_is_one_finding_in_both_modes(value, odd):
     record = Record("bx", "book", {"title": "x", "place": value})
     assert judged_run(registry(REF=ref()), record) == [

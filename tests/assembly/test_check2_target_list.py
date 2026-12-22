@@ -188,22 +188,3 @@ def test_a_long_target_list_is_judged_in_linear_time():
     took = time.perf_counter() - start
     assert out == ()
     assert took < 10, f"{took:.1f} s for 100000 members"
-
-
-# Round 5: check 2's names are bounded by the one helper (`byoo.domain.shown`): a name is shown whole up to 1000
-# characters, else by its first 1000 and its length.
-
-
-def test_a_long_undeclared_target_name_is_shown_by_its_head_and_length():
-    (r,) = judged(decl("T" * 1_000_000))
-    assert r.id == "RR-33" and len(r.found) < 1100, len(r.found)
-    assert r.found == "reference `r` naming type `" + "T" * 1000 + "... (1000000 characters)`"
-
-
-def test_a_long_member_of_a_list_is_shown_by_its_head_and_length():
-    (r,) = judged(decl(("T2", "T" * 1_000_000)))
-    assert len(r.found) < 1100 and "(1000000 characters)" in r.found
-
-
-def test_real_names_are_shown_whole():
-    assert unknown("T9") in check_domain(decl("T9"))
