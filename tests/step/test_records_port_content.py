@@ -2948,3 +2948,70 @@ def test_a_huge_integer_in_a_detail_is_named_by_its_bits_and_the_refusal_writes_
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=1 << 100_000)
     assert got.detail == "an int of 100001 bits"
     assert _utf8_size(got) < REFUSAL_BYTES
+
+
+# ---- the reviewer's round-11 probes (rv-a7b probe5, probe3d), committed as tests -------------------------
+
+PROBE_UNHELD = {
+    "escape": "Kim\x1b",
+    **HOSTILE_TEXTS,
+}
+
+
+@pytest.mark.parametrize("label", list(PROBE_UNHELD))
+def test_probe5_a_guidance_version_the_records_cannot_hold_is_a_refusal_on_both_ports(
+    tmp_path, label
+):
+    base = put({"b3": book("Three")})
+    request = Request(
+        base.action, base.actor, base.role, {}, base.params, guidance_version=PROBE_UNHELD[label]
+    )
+    got = set()
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        got.add((refusal.kind, refusal.where, refusal.found[:22]))
+    assert got == {(RefusalKind.DECLARATION_UNMET, "the request", "the guidance version: ")}
+
+
+@pytest.mark.parametrize("label", ["escape"])
+@pytest.mark.parametrize("field", ["actor", "role"])
+def test_probe5_an_escape_in_the_actor_or_role_is_a_refusal_on_both_ports(tmp_path, field, label):
+    base = put({"b3": book("Three")})
+    given = {"actor": base.actor, "role": base.role, field: PROBE_UNHELD[label]}
+    request = Request(base.action, given["actor"], given["role"], {}, base.params)
+    for kind, port in _ports(tmp_path).items():
+        step, _ = make(port=port)
+        refusal = _never_raises(step.land, request)
+        assert isinstance(refusal, Refusal), (kind, refusal)
+        assert refusal.found.startswith(f"the {field}: "), kind
+
+
+@pytest.mark.parametrize(
+    "actor",
+    ["Kim\n", "\u202eKim", "K" * 1_000_000],
+    ids=["newline", "bidi", "a million characters"],
+)
+def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, actor):
+    base = put({"b3": book("Three")})
+    request = Request(base.action, actor, base.role, {}, base.params)
+    got = []
+    for port in _ports(tmp_path).values():
+        step, _ = make(port=port)
+        got.append(type(_never_raises(step.land, request)))
+    assert got[0] is got[1], got
+
+
+@pytest.mark.parametrize(
+    "char",
+    ["a", "\x00", "\U0001f600", "\u4e16", '"'],
+    ids=["ascii", "NUL", "astral", "CJK", "quote"],
+)
+def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_in_utf8(char):
+    big = char * 1_000_000
+    detail = [big] * 20 + [char * 2000 for _ in range(1_000_000)]
+    start = time.perf_counter()
+    got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
+    assert time.perf_counter() - start < 2
+    assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
