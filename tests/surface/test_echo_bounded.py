@@ -1,0 +1,453 @@
+"""A refusal never echoes a caller's text unbounded or unescaped (hosted-surface hostile input).
+
+Every place the layer, the MCP adapter and the command line put a caller-supplied value into a refusal's
+text (an operation name, an argument key, an entry, an instance, a snapshot name, a mode, an action, a
+record, a candidate, a revision, an identity's issuer, subject and client, the text an exception carries)
+shows it as `forms.shown` does: one printable line, at most 4000 characters in all, a text longer than the
+head it shows by that head and its length. A table of the requests that reach those places runs each with
+seven hostile values (10^6 characters, a newline, an escape, a NUL, bidirectional controls, a lone
+surrogate, a word of 4000 characters) through the library, the MCP tool path and the command line:
+every string in the outcome (keys and values) is one bounded printable line, no exception is raised
+raw, and the repository is byte for byte as it was.
+
+A second test enumerates the producers of a refusal in the layer, the MCP adapter, the command line and the
+stores, and fails when one puts a value into its text that is not shown through the helper and is not on the
+register of values the pairing or the operator declares.
+"""
+
+from __future__ import annotations
+
+import ast
+import contextlib
+import dataclasses
+import io
+import json
+from pathlib import Path
+
+import pytest
+from byoo_surface import forms
+from byoo_surface.cli import main as cli_main
+from byoo_surface.layer import operations as ops
+from byoo_surface.layer.identity import LOCAL, Binding, Claim
+from byoo_surface.layer.refusals import RAISED, SurfaceError, encode
+from byoo_surface.mcp import sdk
+from byoo_surface.mcp.server import Service
+from byoo_surface.stores.git import GitStore
+from probes_kit import tree_hash
+from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, surface
+
+LIMIT = 4000
+INSTANCE = "echo-1"
+
+HOSTILE = {
+    "million": "x" * 10**6,
+    "newline": "a\nb",
+    "escape": "a\x1b[31mb\x1b]0;t\x07c",
+    "nul": "a\x00b",
+    "bidi": "a\u202eb\u2066c\u200fd",
+    "surrogate": "a\ud800b",
+    "word": "w" * 4000,
+}
+KINDS = list(HOSTILE)
+SRC = Path(__file__).resolve().parents[2] / "packages" / "byoo-surface" / "src" / "byoo_surface"
+
+
+# ---- the table: a request that reaches an echo, per hostile value h --------------------------------------
+# (label, operation, arguments(h), the command line's argv(h) or None, instance(h) or None)
+
+CASES = [
+    ("unknown operation", lambda h: h, lambda h: {}, lambda h: ["surface", h], None),
+    ("extra argument key", lambda h: "surface.state", lambda h: {h: 1},
+     lambda h: ["state", "--argument", f"{h}=1"], None),
+    ("extra key beside a required one", lambda h: "surface.describe",
+     lambda h: {"entry": "crates", h: 1}, lambda h: ["describe", "--entry", "crates", "--argument", f"{h}=1"], None),
+    ("describe an unknown entry", lambda h: "surface.describe", lambda h: {"entry": h},
+     lambda h: ["describe", "--entry", h], None),
+    ("attributes of an unknown entry", lambda h: "surface.attributes", lambda h: {"entry": h},
+     lambda h: ["attributes", "--entry", h], None),
+    ("start an unknown entry", lambda h: "surface.start",
+     lambda h: {"entry": h, "justification": "j"}, lambda h: ["start", "--entry", h, "--justification", "j"], None),
+    ("start an unknown seed", lambda h: "surface.start",
+     lambda h: {"entry": "crates", "justification": "j", "seed": h},
+     lambda h: ["start", "--entry", "crates", "--justification", "j", "--seed", h], None),
+    ("snapshot a bad name", lambda h: "surface.snapshot", lambda h: {"name": h, "justification": "j"},
+     lambda h: ["snapshot", "--name", h, "--justification", "j"], None),
+    ("read an unknown snapshot", lambda h: "surface.snapshot-read", lambda h: {"name": h},
+     lambda h: ["snapshot-read", "--name", h], None),
+    ("return to an unknown snapshot", lambda h: "surface.return",
+     lambda h: {"name": h, "justification": "j"}, lambda h: ["return", "--name", h, "--justification", "j"], None),
+    ("an unknown instance", lambda h: "surface.state", lambda h: {}, lambda h: ["state"], lambda h: h),
+    ("a mode that is none", lambda h: "act.pack", lambda h: {"mode": h},
+     lambda h: ["act", "pack", "--mode", h], None),
+    ("an argument key an action does not declare", lambda h: "act.pack",
+     lambda h: {"mode": "land", h: 1}, lambda h: ["act", "pack", "--mode", "land", "--argument", f"{h}=1"], None),
+    ("candidates that are no list", lambda h: "surface.bulk-trial", lambda h: {"candidates": h},
+     lambda h: ["bulk-trial", "--candidates", json.dumps(h)], None),
+    ("a candidate that is no object", lambda h: "surface.bulk-trial", lambda h: {"candidates": [h]},
+     lambda h: ["bulk-trial", "--candidates", json.dumps([h])], None),
+    ("a candidate of a bad shape", lambda h: "surface.bulk-trial", lambda h: {"candidates": [{h: h}]},
+     lambda h: ["bulk-trial", "--candidates", json.dumps([{h: h}])], None),
+    ("an unknown revision to look at", lambda h: "surface.migrate-look", lambda h: {"revision": h},
+     lambda h: ["migrate-look", "--revision", h], None),
+    ("an unknown revision to migrate to", lambda h: "surface.migrate",
+     lambda h: {"revision": h, "justification": "j"}, lambda h: ["migrate", "--revision", h, "--justification", "j"], None),
+    ("a set of handles no trial is kept under", lambda h: "surface.bulk-land", lambda h: {"handles": [h]},
+     lambda h: ["bulk-land", "--handles", json.dumps([h])], None),
+    ("a promotion kept under no handle", lambda h: "surface.promote", lambda h: {"handle": h},
+     lambda h: ["promote", "--handle", h], None),
+    ("an attachment key an action does not declare", lambda h: "act.load_all",
+     lambda h: {"mode": "land", h: 1}, lambda h: ["act", "load_all", "--mode", "land", "--argument", f"{h}=1"], None),
+]  # fmt: skip
+
+CLAIMS = [
+    ("an issuer with no binding", lambda h: Claim(h, "ana", "ana-client")),
+    ("a subject with no binding", lambda h: Claim(ISSUER, h, "ana-client")),
+    ("a client the binding does not allow", lambda h: Claim(ISSUER, "ana", h)),
+    ("an issuer, subject and client at once", lambda h: Claim(h, h, h)),
+]
+
+
+class Rig:
+    """One git-held instance of the synthetic pairing, started, with its surfaces."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.store = GitStore(root / "store")
+        hostile = [b for h in HOSTILE.values() for b in bindings_for("crates", h)]
+        self.surface = surface(
+            kind_installed("crates"),
+            bindings=[*bindings_for("crates", INSTANCE), *hostile],
+            store=self.store,
+        )
+        got = ops.start(
+            self.surface.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"]
+        )
+        assert type(got).__name__ == "Admitted", got
+        names = [INSTANCE, *HOSTILE.values()]
+        self.local = surface(
+            kind_installed("crates"),
+            bindings=[
+                Binding(n, LOCAL, s, actor=s.capitalize(), role=r)
+                for n in names
+                for s, r in zip(("ana", "bo", "bot"), ROLES["crates"], strict=True)
+            ],
+            store=self.store,
+        )
+
+    def hash(self) -> str:
+        return tree_hash(self.root / "store")
+
+    def library(self, name, arguments, instance=None, claim=ANA):
+        return encode(ops.call(self.surface, claim, instance or INSTANCE, name, arguments))
+
+    def mcp(self, name, arguments, claim=ANA):
+        service = Service(self.surface, INSTANCE, None, identity=lambda _b: claim)
+        return sdk.memory_remote(service.server()).call(name, arguments)
+
+    def cli(self, argv, instance=None):
+        out, err = io.StringIO(), io.StringIO()
+        head = ["--instance", instance or INSTANCE, "--actor", "ana"]
+        with contextlib.redirect_stderr(err):
+            status = cli_main.main(
+                [*head, *argv, "--json"],
+                environ={},
+                build=lambda config, open_store: self.local,
+                out=out,
+            )
+        return status, out.getvalue(), err.getvalue()
+
+
+@pytest.fixture(scope="module")
+def rig(tmp_path_factory):
+    return Rig(tmp_path_factory.mktemp("echo"))
+
+
+def strings(value):
+    """Every string in `value`, keys and values, however deep."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for k, v in value.items():
+            yield from strings(k)
+            yield from strings(v)
+    elif isinstance(value, list | tuple):
+        for v in value:
+            yield from strings(v)
+
+
+def one_bounded_line(encoded, what):
+    for text in strings(encoded):
+        assert len(text) <= LIMIT, (what, len(text), text[:80])
+        assert text.isprintable(), (what, ascii(text)[:200])
+
+
+def refused(encoded, what):
+    assert encoded["outcome"] in ("error", "refused"), (what, str(encoded)[:300])
+    one_bounded_line(encoded, what)
+
+
+# ---- the library and the MCP tool path ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("label, name, arguments, argv, instance", CASES, ids=[c[0] for c in CASES])
+def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_library(
+    rig, label, name, arguments, argv, instance, kind
+):
+    h = HOSTILE[kind]
+    before = rig.hash()
+    got = rig.library(name(h), arguments(h), instance=None if instance is None else instance(h))
+    refused(got, label)
+    assert got.get("kind") != RAISED, got
+    assert rig.hash() == before
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize(
+    "label, name, arguments, argv, instance",
+    [c for c in CASES if c[4] is None],
+    ids=[c[0] for c in CASES if c[4] is None],
+)
+def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_path(
+    rig, label, name, arguments, argv, instance, kind
+):
+    h = HOSTILE[kind]
+    before = rig.hash()
+    got = rig.mcp(name(h), arguments(h))
+    refused(got, label)
+    assert got.get("kind") != RAISED, got
+    assert rig.hash() == before
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("label, claim", CLAIMS, ids=[c[0] for c in CLAIMS])
+def test_a_refusal_echoes_an_identity_as_one_bounded_line_through_the_library_and_the_tool_path(
+    rig, label, claim, kind
+):
+    h = HOSTILE[kind]
+    before = rig.hash()
+    for got in (
+        rig.library("surface.state", {}, claim=claim(h)),
+        rig.mcp("surface.state", {}, claim=claim(h)),
+    ):
+        refused(got, label)
+        assert got["kind"] == "surface:unbound", got
+    assert rig.hash() == before
+
+
+# ---- the command line ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("label, name, arguments, argv, instance", CASES, ids=[c[0] for c in CASES])
+def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_command_line(
+    rig, label, name, arguments, argv, instance, kind
+):
+    h = HOSTILE[kind]
+    if "\x00" in h:
+        pytest.skip("a process argument cannot hold a NUL")
+    before = rig.hash()
+    status, out, err = rig.cli(argv(h), instance=None if instance is None else instance(h))
+    assert status in (2, 3, 4), (label, status, out[:200], err[:200])
+    for text in (out, err):
+        assert len(text) <= 2 * LIMIT + 400, (label, len(text))
+    if status == 2:
+        assert err.count("\n") <= 8, ascii(err)[:300]
+        assert all(c.isprintable() or c == "\n" for c in err), ascii(err)[:300]
+        assert not out
+    else:
+        got = json.loads(out)
+        refused(got, label)
+        assert got.get("kind") != RAISED, got
+    assert rig.hash() == before
+
+
+# ---- an exception a pairing's function raises, and the options of the command line ---------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
+    h = HOSTILE[kind]
+
+    def seed():
+        raise ValueError(h)
+
+    installed = kind_installed("crates")
+    installed = dataclasses.replace(installed, seeds={**installed.seeds, "boom": seed})
+    s = surface(installed, bindings=bindings_for("crates", "boom-1"), store=rig.store)
+    before = rig.hash()
+    got = encode(
+        ops.call(
+            s,
+            ANA,
+            "boom-1",
+            "surface.start",
+            {"entry": "crates", "justification": "j", "seed": "boom"},
+        )
+    )
+    assert got["kind"] == RAISED, got
+    one_bounded_line(got, "a raised exception")
+    assert rig.hash() == before
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize(
+    "option", ["--store", "--bindings", "--installed", "--instance", "--actor"]
+)
+def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
+    h = HOSTILE[kind]
+    if "\x00" in h:
+        pytest.skip("a process argument cannot hold a NUL")
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stderr(err):
+        status = cli_main.main(
+            [option, h, "surface", "state", "--json"],
+            environ={"BYOO_SURFACE_INSTALLED": "surface_kit:CRATES", "BYOO_SURFACE_INSTANCE": "i"},
+            out=out,
+        )
+    assert status in (2, 3, 4), (status, out.getvalue()[:200], err.getvalue()[:200])
+    if status != 2:
+        refused(json.loads(out.getvalue()), option)
+    else:
+        assert len(err.getvalue()) <= 2 * LIMIT + 400
+        assert all(c.isprintable() or c == "\n" for c in err.getvalue()), ascii(err.getvalue())[
+            :300
+        ]
+
+
+# ---- the store's own write entry -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line(tmp_path, kind):
+    from byoo_surface.layer import snapshot as snap
+    from byoo_surface.layer.refusals import Stop
+
+    from byoo.step import ProcessRecord, TrajectoryEntry
+
+    h = HOSTILE[kind]
+    store = GitStore(tmp_path / "repos")
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=store)
+    ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    before = tree_hash(tmp_path / "repos")
+    view = store.open(INSTANCE)
+    view.intent = snap.Tagged(tag=h)
+    view.version()
+    copy = view.copy()
+    at = "2026-12-21T12:00:00+00:00"
+    record = ProcessRecord("words", "w", "@snapshot", "Ana", "keeper", at)
+    with pytest.raises(Stop) as stopped:
+        view.replace(
+            copy, (record,), TrajectoryEntry("@snapshot", "Ana", "keeper", None, at, ("words",))
+        )
+    one_bounded_line(encode(stopped.value.error), "the store's snapshot name")
+    assert tree_hash(tmp_path / "repos") == before
+
+
+# ---- every producer of a refusal shows what it echoes through the helper --------------------------------
+
+PRODUCERS = ("stop", "Stop", "SurfaceError")
+"""The calls whose arguments are a refusal's found, where, required and detail."""
+SHOWN = ("shown", "bounded")
+
+REGISTER = {
+    # file::expression -> why it holds nothing a caller wrote (the pairing, the operator or the layer's own)
+    "layer/operations.py::spec.name": "the catalogue's operation name, derived from the pairing's declarations",
+    "layer/operations.py::', '.join((f\"{p.name}{'' if p.required else ' (optional)'}\" for p in spec.parameters))":
+        "the catalogue's parameter names",
+    "layer/operations.py::RETRIES": "a constant of the layer",
+    "layer/operations.py::TRIAL": "a constant of the layer",
+    "layer/operations.py::LAND": "a constant of the layer",
+}  # fmt: skip
+
+
+def _producers():
+    for path in sorted(SRC.rglob("*.py")):
+        rel = path.relative_to(SRC).as_posix()
+        if rel.startswith(("export/", "forms.py")):
+            continue
+        tree = ast.parse(path.read_text())
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                f = node.func
+                name = (
+                    f.id
+                    if isinstance(f, ast.Name)
+                    else f.attr
+                    if isinstance(f, ast.Attribute)
+                    else None
+                )
+                if name in PRODUCERS and rel != "layer/refusals.py":
+                    yield rel, node
+
+
+def _is_shown(node):
+    if not isinstance(node, ast.Call):
+        return False
+    f = node.func
+    name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
+    return name in SHOWN
+
+
+def _unshown(rel, expr):
+    """The expressions in `expr`'s text that are not shown through the helper and not on the register."""
+    if isinstance(expr, ast.Constant) or _is_shown(expr):
+        return
+    if isinstance(expr, ast.JoinedStr):
+        for part in expr.values:
+            if isinstance(part, ast.FormattedValue):
+                if part.conversion in (ord("r"), ord("a")):
+                    yield f"{ast.unparse(part.value)}!{chr(part.conversion)}"
+                else:
+                    yield from _unshown(rel, part.value)
+                if part.format_spec is not None:
+                    yield from _unshown(rel, part.format_spec)
+        return
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        yield from _unshown(rel, expr.left)
+        yield from _unshown(rel, expr.right)
+        return
+    text = ast.unparse(expr)
+    if f"{rel}::{text}" not in REGISTER:
+        yield text
+
+
+def test_every_producer_of_a_refusal_shows_what_it_echoes_through_the_helper():
+    seen, found = 0, []
+    for rel, call in _producers():
+        seen += 1
+        for arg in [*call.args, *(k.value for k in call.keywords)]:
+            found += [f"{rel}:{call.lineno}: {text}" for text in _unshown(rel, arg)]
+    assert seen >= 40, seen
+    assert not found, "\n".join(found)
+
+
+def test_the_register_holds_only_expressions_a_producer_has():
+    have = {
+        f"{rel}::{t}"
+        for rel, call in _producers()
+        for a in [*call.args, *(k.value for k in call.keywords)]
+        for t in _all(a)
+    }
+    stale = [k for k in REGISTER if k not in have]
+    assert not stale, stale
+
+
+def _all(expr):
+    """Every expression `_unshown` could name in `expr`, shown or not."""
+    if isinstance(expr, ast.JoinedStr):
+        for part in expr.values:
+            if isinstance(part, ast.FormattedValue):
+                yield from _all(part.value)
+    elif isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
+        yield from _all(expr.left)
+        yield from _all(expr.right)
+    elif not isinstance(expr, ast.Constant):
+        yield ast.unparse(expr)
+
+
+def test_the_helper_clamps_what_the_table_relies_on():
+    assert len(forms.shown("x" * 10**6)) < 4000
+    assert forms.shown("a\nb") == "`a\\nb`"
+    assert forms.shown("w" * 4000).endswith("(first 3900 shown, 4000 characters)`")
+    assert isinstance(SurfaceError("k", "f", "w", "r"), SurfaceError)
