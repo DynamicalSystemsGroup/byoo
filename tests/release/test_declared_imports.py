@@ -11,6 +11,7 @@ import shutil
 from pathlib import Path
 
 import pytest
+from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
 from packaging.utils import canonicalize_name
 from release_kit import (
@@ -69,6 +70,68 @@ def test_R10_every_constraint_admits_the_locked_version(dist: Dist):
         assert name in LOCKED, f"{dist.name} declares {name}, which uv.lock does not resolve"
         if not req.specifier.contains(LOCKED[name], prereleases=True):
             wrong.append(f"{req} excludes the locked {LOCKED[name]}")
+    assert not wrong, f"{dist.name}: " + "; ".join(wrong)
+
+
+def _unbounded_of(requirements: list[Requirement]) -> set[str]:
+    out = set()
+    for req in requirements:
+        ops = {s.operator for s in req.specifier}
+        if not (ops & {">=", ">", "~=", "=="}) or not (ops & {"<", "<=", "~=", "=="}):
+            out.add(canonicalize_name(req.name))
+    return out
+
+
+def _unbounded(dist: Dist) -> set[str]:
+    return _unbounded_of(dist.requirements)
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R10_every_constraint_is_bounded_below_and_above(dist: Dist):
+    """A bare name or a one-sided constraint admits the locked version vacuously: every requirement, in the
+    dependencies and in every extra, has a floor and an upper bound."""
+    assert _unbounded(dist) == set(), dist.name
+
+
+# ---- build requirements: what building from a published sdist installs ------------------------------
+
+BUILD_DISTS = DISTS
+"""Every distribution whose `[build-system] requires` is checked: the root and every member."""
+
+RESOLVED_BUILD = {"hatchling": "1.33.0", "uv-build": "0.9.18"}
+"""The build backend version the offline build (`uv build --offline`, as the release tests run it) uses:
+hatchling as uv resolves it from its cache for the members, and uv's own build backend (uv 0.9.18) for the
+root. uv.lock does not record build requirements, so these are read from the build's resolution."""
+
+
+def _build_requirements(dist: Dist) -> list[Requirement]:
+    return [Requirement(r) for r in dist.pyproject["build-system"]["requires"]]
+
+
+def test_R10_build_requirements_are_checked_for_every_distribution():
+    """The root and every `packages/*` member with a `pyproject.toml`, found independently of the reader."""
+    members = {p.parent for p in ROOT.glob("packages/*/pyproject.toml")}
+    assert {d.directory for d in BUILD_DISTS} == {ROOT, *members}
+
+
+@pytest.mark.parametrize("dist", BUILD_DISTS, ids=[d.name for d in BUILD_DISTS])
+def test_R10_every_build_requirement_is_bounded_below_and_above(dist: Dist):
+    """An unbounded build requirement in a published sdist lets a future backend major break building it:
+    each has a floor and an upper bound, and applies unconditionally (no environment marker)."""
+    reqs = _build_requirements(dist)
+    assert reqs, f"{dist.name} names no build requirement"
+    assert _unbounded_of(reqs) == set(), dist.name
+    assert [str(r) for r in reqs if r.marker is not None] == [], dist.name
+
+
+@pytest.mark.parametrize("dist", BUILD_DISTS, ids=[d.name for d in BUILD_DISTS])
+def test_R10_every_build_requirement_admits_the_resolved_version(dist: Dist):
+    wrong = []
+    for req in _build_requirements(dist):
+        name = canonicalize_name(req.name)
+        assert name in RESOLVED_BUILD, f"{dist.name}: no resolved version recorded for {name}"
+        if not req.specifier.contains(RESOLVED_BUILD[name], prereleases=True):
+            wrong.append(f"{req} excludes the resolved {RESOLVED_BUILD[name]}")
     assert not wrong, f"{dist.name}: " + "; ".join(wrong)
 
 
