@@ -281,9 +281,11 @@ def test_R16_each_landing_carries_actor_role_time_and_justification_or_signature
         assert f"- time: {json.dumps(entry.at)}" in block
         mine, rest = rest[: len(entry.attachments)], rest[len(entry.attachments) :]
         for r in mine:  # the justification or signature itself, as it landed
-            content = json.dumps(r.content, sort_keys=True, ensure_ascii=False)
-            assert f"{json.dumps(r.name)}" in block and f": {content}" in block
-            assert ("attesting over" in block) or not r.attests
+            head = f"- {json.dumps(r.name)}"
+            if r.attests:
+                head += f", attesting over {markdown.shown(r.over)}"
+            (line,) = [x for x in block.splitlines() if x.startswith(head + ": ")]
+            assert json.loads(line[len(head) + 2 :]) == json.loads(json.dumps(r.content))
 
 
 def test_R16_the_product_holds_no_time_but_the_trajectory_s(tmp_path):

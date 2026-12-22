@@ -29,19 +29,36 @@ from byoo_surface.layer.refusals import data
 
 FORM = "text/markdown"
 NAME = "product.md"
-_STRUCTURAL = "`<>\x85\u2028\u2029"
-"""Characters escaped beyond JSON's own: a backtick and angle brackets, and the line breaks JSON leaves raw."""
+_STRUCTURAL = frozenset("`<>[]()!\x85\u2028\u2029")
+"""Characters escaped inside JSON strings beyond JSON's own: a backtick, angle brackets, the brackets and
+the mark that make a hyperlink or an image, and the line breaks JSON leaves raw."""
 _PLAIN = re.compile(r"[A-Za-z0-9_.:/@ -]+")
+
+
+def _escaped(text: str) -> str:
+    """`text`, a JSON document, with each `_STRUCTURAL` character inside a string written as a JSON escape;
+    JSON's own brackets, outside strings, are left as they are."""
+    out = []
+    inside = escaping = False
+    for ch in text:
+        if inside and not escaping and ch in _STRUCTURAL:
+            out.append(f"\\u{ord(ch):04x}")
+            continue
+        out.append(ch)
+        if escaping:
+            escaping = False
+        elif inside and ch == "\\":
+            escaping = True
+        elif ch == '"':
+            inside = not inside
+    return "".join(out)
 
 
 def shown(value: Any) -> str:
     """`value` as one line of JSON, keys sorted, non-ASCII kept, and the characters Markdown or HTML would
-    read as structure (`_STRUCTURAL`) written as JSON escapes, so the line still decodes to the
-    value and no name can open a code span, a tag or a new line."""
-    text = json.dumps(data(value), sort_keys=True, ensure_ascii=False)
-    for ch in _STRUCTURAL:
-        text = text.replace(ch, f"\\u{ord(ch):04x}")
-    return text
+    read as structure written as JSON escapes (`_escaped`), so the line still decodes to the value and no
+    name can open a code span, a tag, a link, an image or a new line."""
+    return _escaped(json.dumps(data(value), sort_keys=True, ensure_ascii=False))
 
 
 def _name(name: str) -> str:

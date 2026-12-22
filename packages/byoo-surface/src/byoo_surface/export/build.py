@@ -15,6 +15,9 @@ manifest's `landings`): a reading shorter than the one `current` already holds d
 and its outcome is `Superseded`. The clean-up keeps exactly the current build and the one before it, and never
 removes the folder `current` names. A build asked for while the same exporter is already building in the same
 thread (a deliverable that writes, say) fails at once with `Reentered`, rather than waiting on itself.
+A build waits for another builder at most the exporter's `wait` (`WAIT` by default, generous), then ends
+`Busy`, a `NotCurrent`: since a build runs inside the write that asked for it, a stuck builder would
+otherwise hold up every landing on the instance; with no wait set (None) it waits for ever.
 
 **Kept current.** `Watched` wraps a store (the layer's store protocol, which the `Surface` is handed): every
 write through a view's write entries (`VIEW_WRITES`) that succeeds is followed, before it returns and so
@@ -40,6 +43,7 @@ import secrets
 import shutil
 import tempfile
 import threading
+import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -101,6 +105,21 @@ class Reentered(ExportFault):
     """A build asked for while the same exporter is building in the same thread."""
 
 
+@dataclass(frozen=True)
+class Busy(NotCurrent):
+    """A build that gave up waiting for another builder (a stuck one, say) after the exporter's `wait`: the
+    previous product stands, as for any build that did not finish."""
+
+
+class _Waited(ExportFault):
+    """The lock was not had within the wait."""
+
+
+WAIT = 600.0
+"""How long, in seconds, a build waits for another builder by default: generous, since the landing that
+asked for the build waits with it."""
+
+
 def _write(path: Path, data: bytes) -> None:
     """Write a new file whole and flush it to the disk."""
     with open(path, "xb") as f:
@@ -127,14 +146,23 @@ def _point(home: Path, target: Path) -> None:
 class _Held:
     """The advisory lock on an instance's folder, held for one build, swap and clean-up."""
 
-    def __init__(self, home: Path):
+    def __init__(self, home: Path, wait: float | None):
         self.path = home / LOCK
+        self.wait = wait
 
     def __enter__(self) -> Self:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._file = open(self.path, "a")
-        fcntl.flock(self._file, fcntl.LOCK_EX)
-        return self
+        deadline = None if self.wait is None else time.monotonic() + self.wait
+        while True:
+            try:
+                fcntl.flock(self._file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return self
+            except BlockingIOError:
+                if deadline is not None and time.monotonic() >= deadline:
+                    self._file.close()
+                    raise _Waited(f"another builder held the lock for over {self.wait} s") from None
+                time.sleep(0.02)
 
     def __exit__(self, *exc: object) -> None:
         fcntl.flock(self._file, fcntl.LOCK_UN)
@@ -152,12 +180,14 @@ class Exporter:
         *,
         deliverable: Deliverable = whole_state,
         further: Sequence[Further] = (),
+        wait: float | None = WAIT,
     ):
         self.surface = surface
         self.claim = claim
         self.root = Path(root)
         self.deliverable = deliverable
         self.further = tuple(further)
+        self.wait = wait
         self._outcomes: dict[str, Built | NotCurrent | Superseded] = {}
         self._lock = threading.Lock()
         self._building: int | None = None
@@ -195,7 +225,11 @@ class Exporter:
             raise Reentered(
                 f"a build of {instance!r} was asked for during a build in the same thread"
             )
-        with self._lock:
+        if not self._lock.acquire(timeout=-1 if self.wait is None else self.wait):
+            got = Busy(instance, version, f"this exporter stayed busy for over {self.wait} s")
+            self._outcomes[instance] = got
+            return got
+        try:
             self._building = me
             try:
                 try:
@@ -212,6 +246,8 @@ class Exporter:
                 self._building = None
             self._outcomes[instance] = got
             return got
+        finally:
+            self._lock.release()
 
     def put(self, reading: Reading) -> Built | NotCurrent | Superseded:
         """Make the product of `reading` current, unless `current` already holds a later one."""
@@ -226,7 +262,7 @@ class Exporter:
         try:
             outputs = self.outputs(reading)
             blob = manifest.render(reading, outputs)
-            with _Held(home):
+            with _Held(home, self.wait):
                 held = self._held(home)
                 if held is not None and held[0] > len(reading.entries):
                     return Superseded(reading.instance, reading.version, held[1])
@@ -242,6 +278,8 @@ class Exporter:
                 for old in builds.iterdir():
                     if old not in keep:
                         shutil.rmtree(old, ignore_errors=True)
+        except _Waited as waited:
+            return Busy(reading.instance, reading.version, str(waited))
         except Exception as exc:  # noqa: BLE001 (a fault leaves the previous product, never raises)
             if part is not None and self.current(reading.instance) != part:
                 shutil.rmtree(part, ignore_errors=True)

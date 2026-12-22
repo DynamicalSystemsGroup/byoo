@@ -1,5 +1,5 @@
 """The Turtle product: the records and the provenance of one reading, in byoo's own terms, serialised by
-rdflib (TS-F5 W1).
+rdflib's own Turtle writer (the stable tool the workspace already locks).
 
 The graph is built with rdflib's terms and written by its Turtle serialiser, which escapes every literal and
 writes subjects, predicates and objects in sorted order, so the bytes depend on the triples alone. The
