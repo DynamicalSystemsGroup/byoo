@@ -24,7 +24,13 @@ from byoo_surface.layer.admission import Admitted
 from byoo_surface.layer.catalogue import GENERIC
 from byoo_surface.layer.memory import MemoryView
 from byoo_surface.layer.migrate import Revised
-from byoo_surface.layer.refusals import NOT_GRANTED, NOT_INSTALLED, VERSION_MOVED, SurfaceError
+from byoo_surface.layer.refusals import (
+    NOT_GRANTED,
+    NOT_IN_STATE_SPACE,
+    NOT_INSTALLED,
+    VERSION_MOVED,
+    SurfaceError,
+)
 from byoo_surface.layer.store import digest
 from surface_kit import (
     ANA,
@@ -327,8 +333,10 @@ def test_R13_a_return_is_refused_on_a_hard_finding_the_snapshot_did_not_record()
     got = snap.return_to(s2.session(ANA, instance), "base", "back")
     assert not isinstance(got, Admitted), got
     assert _whole(s2, instance) == before
-    named = got.detail if isinstance(got, SurfaceError) else got.refusal.findings
-    assert {f.id for f in named} == {"crate-light"}
+    # refused for the finding the snapshot did not record, and saying so
+    assert isinstance(got, SurfaceError) and got.kind == NOT_IN_STATE_SPACE, got
+    assert "the snapshot recorded" in got.required
+    assert {f.id for f in got.detail} == {"crate-light"}
 
 
 def test_R13_a_return_with_a_moved_look_is_the_surface_s_error():
