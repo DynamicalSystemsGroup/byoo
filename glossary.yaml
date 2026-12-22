@@ -242,8 +242,8 @@ finding (user testing): >-
   A place where a user got stuck, misread, or met a failure or surprise, recorded against one acceptance criterion
   with a class and, later, a disposition. It is not a domain finding, which is a failing constraint of the domain.
 blocking finding: >-
-  A finding that, while it stands in a run, makes the criterion it is recorded against fail in that run; it stands
-  from its recording to the end of its pass, whatever its disposition.
+  A finding that, while it stands in a run, fails the criterion it is recorded against in that run, whether or not
+  its success test passes; it stands from its recording to the end of its pass, whatever its disposition.
 disposition: >-
   A finding's triage outcome: a fix inside an approved scope, a candidate for a later package, or an amendment
   (amendment 2). It never changes the finding's class.
