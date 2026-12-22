@@ -141,7 +141,7 @@ def hosted_env() -> dict[str, str]:
     return {**image_env(), **env_file(HOSTED_ENV)}
 
 
-FILLED = ".example.org"
+FILLED = ".byoo-operator.net"
 """What the tests put in place of the hosted example's `.invalid` placeholders: a name the code takes."""
 
 
@@ -676,6 +676,64 @@ def test_D7_the_docs_say_the_hosted_example_refuses_to_start_until_its_placehold
     assert config.RESOURCE_VARIABLE in line and config.ISSUER_VARIABLE in line, line
     first = next(i for i, line in enumerate(numbered) if "**His act.** First deploy" in line)
     assert check < first, (check, first)
+
+
+def loopback_warning() -> str:
+    """The reason the service's start gives for a loopback URL under a wider bind, read from the code."""
+    env = {**filled(hosted_env()), config.ISSUER_VARIABLE: "http://127.0.0.1:9000"}
+    s = config.settings([], env)
+    assert not config.on_local_machine(s.host), s.host  # the image binds a wider address
+    (warning,) = [w for w in operator.startup_lines(s, ["h"]) if w.startswith("WARNING:")]
+    assert config.ISSUER_VARIABLE in warning, warning
+    return warning.split(f"binds {s.host}: ", 1)[1]
+
+
+def test_D7_the_hosted_form_refuses_unusable_hosts_and_warns_of_a_loopback_one():
+    # Pinned through the settings parser on the hosted example with every placeholder replaced.
+    good = filled(hosted_env())
+    assert config.settings([], good).http
+    refused = [f"https://{d}/mcp" for d in config.EXAMPLE_DOMAINS]
+    refused += [f"https://sub.{config.EXAMPLE_DOMAINS[0]}/mcp"]
+    refused += [f"https://surface{suffix}/mcp" for suffix in config.RESERVED_SUFFIXES]
+    refused += [
+        "https:///mcp",
+        "https://surface.byoo-operator.net:99999/mcp",
+        "https://a\x07b.net/mcp",
+    ]
+    for variable in (config.RESOURCE_VARIABLE, config.ISSUER_VARIABLE, config.JWKS_VARIABLE):
+        for value in refused:
+            with pytest.raises(config.SettingsError) as stopped:
+                config.settings([], {**good, variable: value})
+            line = str(stopped.value)
+            assert variable in line and "\n" not in line, (variable, value, line)
+    assert loopback_warning()
+
+
+def test_D7_the_docs_state_the_startup_refusals_and_the_loopback_warning():
+    reason = loopback_warning()
+    for path in (README, READINESS):
+        text = " ".join(path.read_text().split())
+        for name in (*config.EXAMPLE_DOMAINS, *config.RESERVED_SUFFIXES):
+            assert f"`{name}`" in text or f"`*{name}`" in text, (path, name)
+        for said in (
+            "with test identities off",
+            "an empty host",
+            "a port out of range",
+            "a character that cannot be printed",
+            "one line naming the variable and the host",
+            config.JWKS_VARIABLE,
+            "one warning line",
+            reason,
+        ):
+            assert said in text, (path, said)
+    header = " ".join(
+        line.lstrip("# ") for line in HOSTED_ENV.read_text().splitlines() if line.startswith("#")
+    )
+    assert "refuses to start" in header and config.EXAMPLE_DOMAINS[0] in header, header
+    numbered = steps_of(READINESS.read_text())
+    (check,) = [line for line in numbered if "**His act.** Check the configuration" in line]
+    for said in (config.EXAMPLE_DOMAINS[0], "loopback", "one warning line"):
+        assert said in check, said
 
 
 def test_D7_the_hosted_definitions_hold_placeholders_only():
