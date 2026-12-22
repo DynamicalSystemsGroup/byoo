@@ -1,4 +1,4 @@
-# The disposable environment's proxy (Caddy 2): TLS from Caddy's own local authority, no ACME, no network.
+# The disposable environment's proxy (Caddy 2): TLS from Caddy's own local authority, no ACME, nothing fetched.
 # Reached only on the developer's machine, at 127.0.0.1:8443 under the name surface.test.
 
 {

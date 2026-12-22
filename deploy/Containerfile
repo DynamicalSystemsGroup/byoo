@@ -1,7 +1,7 @@
 # The surface's service image: the MCP adapter's hosted form (streamable HTTP) on one port, the git store on
 # one persistent volume. Built from the repository root:
 #   docker build -f deploy/Containerfile -t byoo-surface:disposable .
-# (building fetches the base images, the git package and the locked Python packages over the network: the
+# (building fetches the base images, the git package and the locked Python packages from the internet: the
 # person who builds runs it; see deploy/README.md). Pin the base images by digest when you build for a
 # hosted service (docs/surface/readiness.md).
 

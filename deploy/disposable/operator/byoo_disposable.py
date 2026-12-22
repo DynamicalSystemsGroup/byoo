@@ -11,7 +11,7 @@ name) as
 - `hook(presented)`: the test token hook. It accepts only the throwaway bearer values `up.sh` writes for one run
   (`VALUES`, in the runtime folder that git ignores), names the subject each was made for, stamps the
   audience `up.sh` wrote beside them, and marks every claim as a test identity, so every act lands under a
-  `synthetic:` actor. No provider, no account, no network.
+  `synthetic:` actor. No provider, no account, nothing fetched.
 
 Not for a hosted service: there the hook verifies the identity provider's signed tokens (issuer, audience,
 expiry, client), and the binding is the operator's (docs/surface/readiness.md).

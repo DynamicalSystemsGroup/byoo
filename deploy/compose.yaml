@@ -42,8 +42,6 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    networks:
-      - inside
 
   proxy:
     image: caddy:2.8.4-alpine
@@ -55,12 +53,7 @@ services:
     volumes:
       - ./disposable/Caddyfile:/etc/caddy/Caddyfile:ro
       - proxy-data:/data
-    networks:
-      - inside
 
 volumes:
   store: {}
   proxy-data: {}
-
-networks:
-  inside: {}
