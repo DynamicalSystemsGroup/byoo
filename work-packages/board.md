@@ -127,4 +127,5 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP6-U6 | test engineer, fresh reviewer | WP6-U6 | todo | all | review, glossary block, final gate |
 | WP6c | ACE (PM: pm agent) | WP6c-scope | active | scope draft (agent ae4c...) for the ACE | acceptance criteria (mission amendment 2); needs no candidate solution |
 | WP6d | ACE (PM: pm agent) | | todo | WP6c | personas, scenarios, protocol for real users (amendment 2) |
-| WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d | refinement on the candidate solution until the criteria are met (amendment 2) |
+| WP6f | ACE (PM: pm agent) | | todo | WP6 (U3: SCAT and ANT as two real pairings); scope draft starts when U3 begins | operating surface (amendment 3): operations layer, MCP server generated from any pairing, command line, data-product export (Turtle, Markdown) kept current; runs alongside WP6b; lands before WP6e |
+| WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
