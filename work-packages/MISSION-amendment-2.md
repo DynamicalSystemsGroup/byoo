@@ -4,7 +4,7 @@ Drafted by the ACE from the chief engineer's direction of Mon 21 Dec 2026, 19:12
 
 ## The change
 
-Once a candidate solution exists, the base is tested by its users, not only by its tests. **The candidate solution** is the state after WP6b: two registries, three entries each, and the nine pairings assembled or refused.
+Once a candidate solution exists, the base is tested by its users, not only by its tests. **The candidate solution** is the state after WP6b and WP6f: two registries, three entries each, the nine pairings assembled or refused, and the operating surface of amendment 3.
 
 - **Personas.** Each is a kind of person who would use byoo, stated with their goal, what they know, what they bring and what would make them give up. Five to start:
   1. a SCAT coder, coding narratives;
@@ -13,7 +13,7 @@ Once a candidate solution exists, the base is tested by its users, not only by i
   4. an operator running agents under the agentic process, who has to show why each decision was made;
   5. a tool maker who brings their own process or domain ontology, the "bring your own" claim itself.
 - **Scenarios.** For each persona, two or three tasks with a stated start, a goal and a success test. Each is run on a registry pairing, so the scenarios cover every process and every domain at least once.
-- **User-testing loops.** Agents play the personas (synthetic users) and work each scenario through the public surface the base offers: assembly, the step, and the readers. They record where they got stuck, what they misread, and what failed or surprised them. Each finding is triaged:
+- **User-testing loops.** Agents play the personas (synthetic users) and work each scenario through the operating surface of amendment 3 (MCP and command line), and through the base's public API where a persona writes its own pairing. They record where they got stuck, what they misread, and what failed or surprised them. Each finding is triaged:
   - a fix inside an approved scope;
   - a candidate for a later package;
   - or, if it changes the problem, an amendment.
