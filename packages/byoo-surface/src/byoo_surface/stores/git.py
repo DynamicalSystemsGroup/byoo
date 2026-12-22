@@ -1,0 +1,795 @@
+"""The git store (TS-F2 B): the layer's store protocol over one bare git repository per instance.
+
+**The repository.** One bare repository per instance under the store's root (bare, so no working tree is
+shared between writers). The version ref is `refs/heads/state`; the **version** is the commit id it points
+at, which changes with every act, never repeats (every commit names its parent) and is the same for every
+writer. An instance never written is at the zero id. Each commit's tree holds:
+
+    form/      X_D in the pairing's own form (a `Form` codec; the generic codec writes one canonical JSON
+               file per record when none is given)
+    stage      the stage, as text (empty for a stageless process)
+    records/   X_P and the trajectory: the base's records store, one Turtle file per record named by its id,
+               written by the base's own mapping (`RecordsTrialPort`), so a checkout of it is a valid
+               `RecordStore` directory
+    instance   the instance's settings (its installed pairing and pairing version), as canonical JSON
+
+Other paths a tree holds (written by later acts beside the state) are carried from commit to commit.
+
+**A landing commit, built off any working directory.** `replace(copy, records, entry)` builds the new commit
+from the pinned commit and nothing else: the records the landing appends are made by the base's mapping
+into a scratch directory private to the call, over the records parsed from the pinned tree; X_D and the
+stage are written by the codec; the blobs are written with `git hash-object`, the trees level by level with
+`git mktree` (the pinned tree's unchanged subtrees reused), the commit with `git commit-tree`. Nothing in
+`records/` is ever removed or changed. Then one ref transaction (`git update-ref --stdin`) moves the version
+ref from the pinned commit to the new one, the surface's own last-written ref with it, and creates a
+snapshot's tag when the view's intent names one. Git locks every ref of the transaction and aborts it whole
+if one has moved or is locked by another writer ("File exists"): then `replace` raises `VersionMoved` and
+nothing has changed but unreachable objects. Of two writers from one version, exactly one lands.
+
+**The view** is pinned at its first read (`version`, `copy`, `trajectory` or `process_records`) and reads
+everything at the pinned commit. At that first read it also asks `outside` whether the stored content was
+changed outside the surface; if so, the read is refused with that report (`surface:outside-change`), unless
+the view's intent accepts the change (an admission of it through MX-8, `outside.Accept`).
+
+**Side data, never state.** Kept trials are blobs under `refs/byoo/trials/<handle>`; the surface's last
+written version is `refs/byoo/written`; each snapshot taken is also noted under `refs/byoo/taken/<name>`.
+None is reachable from the version ref, so none moves the version.
+
+**Local form.** Given a `checkout` directory, the store keeps there a copy of each instance's state files
+(`form/` and `stage`) as of the version it last saw, for a person to read; an edit to those files is a
+change made outside the surface (`outside`).
+
+Git is run as the `git` program with no user configuration read (`GIT_CONFIG_GLOBAL` is the null device,
+the system file is skipped) and with the author and committer given explicitly: the author is the acting
+identity, the committer the service.
+"""
+
+from __future__ import annotations
+
+import copy as _copy
+import dataclasses
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import threading
+from collections import OrderedDict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Protocol
+
+from byoo.records import Declaration, Record, RecordStore, from_turtle
+from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
+from byoo_surface.layer.store import Act, Intent, VersionMoved
+
+ZERO = "0" * 40
+"""The version of an instance never written: the id git gives a ref that does not exist."""
+
+STATE_REF = "refs/heads/state"
+WRITTEN_REF = "refs/byoo/written"
+CHECKOUT_REF = "refs/byoo/checkout"
+TRIALS_REF = "refs/byoo/trials/"
+SNAPSHOT_REF = "refs/tags/snapshot/"
+TAKEN_REF = "refs/byoo/taken/"
+
+FORM = "form"
+STAGE = "stage"
+RECORDS = "records"
+SETTINGS = "instance"
+SUFFIX = ".ttl"
+
+OUTSIDE = "outside"
+"""The action of an act in the history that the surface did not make."""
+
+SERVICE = "byoo surface"
+MAIL = "surface.invalid"
+
+_HANDLE = re.compile(r"[A-Za-z0-9_-]{1,128}")
+_TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
+_ENCODED = "=json:"
+
+
+class GitFailure(RuntimeError):
+    """The git program failed for a reason other than a moved or locked ref."""
+
+
+# ---- the codec of X_D -------------------------------------------------------------------------------
+
+
+class Form(Protocol):
+    """X_D as files and back: deterministic, and `read(write(r)) == r` for the records it writes."""
+
+    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]: ...
+
+    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]: ...
+
+
+def canonical(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
+class JsonForm:
+    """The generic codec: one canonical JSON file per record, named by a hash of the record's name."""
+
+    def write(self, records: Mapping[str, Mapping[str, Any]]) -> dict[str, bytes]:
+        return {
+            hashlib.sha256(name.encode()).hexdigest()[:32] + ".json": canonical(
+                {"name": name, "record": rec}
+            ).encode()
+            for name, rec in records.items()
+        }
+
+    def read(self, files: Mapping[str, bytes]) -> dict[str, dict[str, Any]]:
+        out = {}
+        for blob in files.values():
+            got = json.loads(blob)
+            out[got["name"]] = got["record"]
+        return out
+
+
+# ---- process records as the records store holds them -------------------------------------------------
+
+
+def put(content: Any) -> str:
+    """An attachment's content as a text the records store holds: as it is when it is a plain text, else
+    marked canonical JSON (the records store's text fields take only non-empty text)."""
+    if (
+        isinstance(content, str)
+        and content.strip()
+        and not content.startswith(_ENCODED)
+        and not _TEXT_BAD.search(content)
+    ):
+        return content
+    return _ENCODED + canonical(content)
+
+
+def got(content: Any) -> Any:
+    if isinstance(content, str) and content.startswith(_ENCODED):
+        return json.loads(content[len(_ENCODED) :])
+    return content
+
+
+class _Over(RecordStore):
+    """A records store whose held records are given (parsed from a pinned tree); what is appended is
+    written to `directory`, a scratch directory private to one call."""
+
+    def __init__(self, directory: Path, held: tuple[Record, ...]):
+        super().__init__(directory, Declaration(kinds=STEP_KINDS))
+        self._given = held
+
+    def records(self) -> tuple[Record, ...]:
+        return tuple(sorted((*self._given, *super().records()), key=lambda r: (r["at"], r.id)))
+
+
+# ---- git ---------------------------------------------------------------------------------------------
+
+
+def _environment() -> dict[str, str]:
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(
+        GIT_CONFIG_NOSYSTEM="1",
+        GIT_CONFIG_GLOBAL=os.devnull,
+        GIT_TERMINAL_PROMPT="0",
+        LC_ALL="C",
+    )
+    return env
+
+
+_PROGRAM: list[str] = []
+
+
+def program() -> str:
+    """The `git` program: the binary in git's own exec path when there is one (it skips a launcher
+    such as macOS's `/usr/bin/git`, which costs tens of milliseconds a call), else `git` from the path."""
+    if not _PROGRAM:
+        found = "git"
+        done = subprocess.run(
+            ["git", "--exec-path"], capture_output=True, text=True, env=_environment(), check=False
+        )
+        candidate = Path(done.stdout.strip()) / "git"
+        if done.returncode == 0 and candidate.is_file() and os.access(candidate, os.X_OK):
+            found = str(candidate)
+        _PROGRAM.append(found)
+    return _PROGRAM[0]
+
+
+def blob_id(content: bytes) -> str:
+    """The id git gives a blob (sha1 object format)."""
+    return hashlib.sha1(b"blob %d\0" % len(content) + content, usedforsecurity=False).hexdigest()
+
+
+class Repository:
+    """One bare repository, driven by the `git` program."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self._env = _environment()
+
+    def raw(
+        self, *args: str, input: bytes | None = None, env: Mapping[str, str] | None = None
+    ) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.run(
+            [program(), f"--git-dir={self.path}", *args],
+            input=input,
+            capture_output=True,
+            env={**self._env, **(env or {})},
+            check=False,
+        )
+
+    def run(
+        self,
+        *args: str,
+        input: str | bytes | None = None,
+        env: Mapping[str, str] | None = None,
+        check: bool = True,
+    ) -> subprocess.CompletedProcess[str]:
+        data = input.encode() if isinstance(input, str) else input
+        done = self.raw(*args, input=data, env=env)
+        out = subprocess.CompletedProcess(
+            done.args,
+            done.returncode,
+            done.stdout.decode("utf-8", "replace"),
+            done.stderr.decode("utf-8", "replace"),
+        )
+        if check and done.returncode != 0:
+            raise GitFailure(f"git {args[0]} failed ({done.returncode}): {out.stderr.strip()}")
+        return out
+
+    @classmethod
+    def ensure(cls, path: Path) -> Repository:
+        """The repository at `path`, made (bare, sha1, no automatic collection) if there is none."""
+        if not (path / "HEAD").exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
+            fresh = Path(tempfile.mkdtemp(prefix=".new-", dir=path.parent))
+            env = _environment()
+            for args in (
+                ["init", "--bare", "-q", "--object-format=sha1", str(fresh)],
+                ["--git-dir", str(fresh), "config", "gc.auto", "0"],
+                ["--git-dir", str(fresh), "config", "core.logAllRefUpdates", "always"],
+                ["--git-dir", str(fresh), "symbolic-ref", "HEAD", STATE_REF],
+            ):
+                subprocess.run([program(), *args], env=env, check=True, capture_output=True)
+            try:
+                os.rename(fresh, path)
+            except OSError:
+                shutil.rmtree(fresh, ignore_errors=True)
+        return cls(path)
+
+    def refs(self, *patterns: str) -> dict[str, str]:
+        out = self.run("for-each-ref", "--format=%(refname) %(objectname)", *patterns).stdout
+        return dict(line.split(" ", 1) for line in out.splitlines() if line)
+
+    def listing(self, commit: str) -> dict[str, tuple[str, str, str]]:
+        """Every entry of the commit's tree, trees included: path -> (mode, type, id)."""
+        out = self.raw("ls-tree", "-r", "-t", "-z", "--full-tree", commit)
+        if out.returncode != 0:
+            raise GitFailure(f"git ls-tree failed: {out.stderr.decode(errors='replace').strip()}")
+        found = {}
+        for item in out.stdout.split(b"\0"):
+            if not item:
+                continue
+            meta, path = item.split(b"\t", 1)
+            mode, kind, oid = meta.decode().split()
+            found[path.decode()] = (mode, kind, oid)
+        return found
+
+    def blobs(self, oids: Iterable[str]) -> dict[str, bytes]:
+        unique = list(dict.fromkeys(oids))
+        if not unique:
+            return {}
+        out = self.raw("cat-file", "--batch", input=("\n".join(unique) + "\n").encode())
+        if out.returncode != 0:
+            raise GitFailure(f"git cat-file failed: {out.stderr.decode(errors='replace').strip()}")
+        data, pos, found = out.stdout, 0, {}
+        for oid in unique:
+            nl = data.index(b"\n", pos)
+            header = data[pos:nl].decode().split()
+            if len(header) < 3 or header[1] == "missing":
+                raise GitFailure(f"object {oid} is missing")
+            size = int(header[2])
+            found[oid] = data[nl + 1 : nl + 1 + size]
+            pos = nl + 1 + size + 1
+        return found
+
+    def write_blobs(self, contents: Sequence[bytes], scratch: Path) -> list[str]:
+        if not contents:
+            return []
+        paths = []
+        for i, content in enumerate(contents):
+            p = scratch / f"blob-{i}"
+            p.write_bytes(content)
+            paths.append(str(p))
+        out = self.run("hash-object", "-w", "--stdin-paths", input="\n".join(paths) + "\n")
+        return out.stdout.split()
+
+    def make_tree(self, entries: Sequence[tuple[str, str, str, str]]) -> str:
+        body = b"".join(
+            f"{mode} {kind} {oid}\t{name}".encode() + b"\0" for mode, kind, oid, name in entries
+        )
+        return self.run("mktree", "-z", input=body).stdout.strip()
+
+
+# ---- what a commit holds -----------------------------------------------------------------------------
+
+
+class Tree:
+    """What one commit of an instance holds, read lazily and kept (a commit never changes)."""
+
+    def __init__(self, store: GitStore, repo: Repository, commit: str):
+        self.commit = commit
+        self._store = store
+        self._repo = repo
+        self.listing = {} if commit == ZERO else repo.listing(commit)
+        self._copy: TrialCopy | None = None
+        self._records: tuple[Record, ...] | None = None
+        self._problems: tuple[tuple[str, str], ...] = ()
+        self._port: RecordsTrialPort | None = None
+        self._settings: tuple[Mapping[str, Any] | None] | None = None
+
+    def blobs(self, prefix: str) -> dict[str, str]:
+        """path -> blob id, for the blobs under `prefix` (a directory) or at it (a file)."""
+        return {
+            p: oid
+            for p, (_, kind, oid) in self.listing.items()
+            if kind == "blob" and (p == prefix or p.startswith(prefix + "/"))
+        }
+
+    def state_files(self) -> dict[str, bytes]:
+        """The files of the state (`form/...` and `stage`), as bytes."""
+        wanted = {**self.blobs(FORM), **self.blobs(STAGE)}
+        found = self._repo.blobs(wanted.values())
+        return {p: found[oid] for p, oid in wanted.items()}
+
+    def copy(self) -> TrialCopy:
+        if self._copy is None:
+            files = self.state_files()
+            form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
+            stage = files.get(STAGE, b"").decode()
+            self._copy = TrialCopy(stage, self._store.form.read(form))
+        return TrialCopy(self._copy.stage, _copy.deepcopy(self._copy.records))
+
+    def settings(self) -> Mapping[str, Any] | None:
+        if self._settings is None:
+            oid = self.blobs(SETTINGS).get(SETTINGS)
+            self._settings = (None,) if oid is None else (json.loads(self._repo.blobs([oid])[oid]),)
+        return _copy.deepcopy(self._settings[0])
+
+    def records(self) -> tuple[Record, ...]:
+        """The records of `records/`, each read from its file and checked against the file's name."""
+        if self._records is None:
+            found, problems = self._store._parse(self._repo, self.blobs(RECORDS))
+            self._records, self._problems = found, problems
+        return self._records
+
+    def problems(self) -> tuple[tuple[str, str], ...]:
+        """Record files that are unreadable or not named by their record's id: (kind, file)."""
+        self.records()
+        return self._problems
+
+    def port(self) -> RecordsTrialPort:
+        if self._port is None:
+            self._port = RecordsTrialPort(_Over(Path(os.devnull) / "none", self.records()))
+        return self._port
+
+    def trajectory(self) -> tuple[TrajectoryEntry, ...]:
+        return self.port().trajectory()
+
+    def process_records(self) -> tuple[ProcessRecord, ...]:
+        return tuple(
+            dataclasses.replace(p, content=got(p.content)) for p in self.port().process_records()
+        )
+
+
+# ---- the view and the store --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Pinned:
+    """What a view read at its first read: the version, the surface's last-written version, and the refs
+    of the instance's snapshots."""
+
+    version: str
+    written: str
+    refs: Mapping[str, str] = field(default_factory=dict)
+
+
+class GitView:
+    """A view of one instance of a `GitStore`, pinned at its first read."""
+
+    def __init__(self, store: GitStore, instance: str):
+        self._store = store
+        self._instance = instance
+        self._pinned: Pinned | None = None
+        self.intent: Intent = Intent()
+        self.written: str | None = None
+
+    def pinned(self) -> Pinned:
+        if self._pinned is None:
+            self._pinned = self._store._pin(self._instance, self.intent)
+        return self._pinned
+
+    def _tree(self) -> Tree:
+        return self._store.tree(self._instance, self.pinned().version)
+
+    def version(self) -> str:
+        return self.pinned().version
+
+    def copy(self) -> TrialCopy:
+        return self._tree().copy()
+
+    def trajectory(self) -> tuple[TrajectoryEntry, ...]:
+        return self._tree().trajectory()
+
+    def process_records(self) -> tuple[ProcessRecord, ...]:
+        return self._tree().process_records()
+
+    def replace(
+        self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
+    ) -> None:
+        self.written = self._store._commit(self, copy, records, entry)
+
+
+def _now() -> str:
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
+
+
+class GitStore:
+    """Instances held in bare git repositories under `root`; the layer's store protocol."""
+
+    def __init__(
+        self,
+        root: Path | str,
+        *,
+        form: Form | None = None,
+        checkout: Path | str | None = None,
+        service: str = SERVICE,
+    ):
+        self.root = Path(root)
+        self.form: Form = form if form is not None else JsonForm()
+        self.checkout = None if checkout is None else Path(checkout)
+        self.service = service
+        self._lock = threading.Lock()
+        self._trees: OrderedDict[tuple[str, str], Tree] = OrderedDict()
+        self._parsed: dict[str, Record | None] = {}
+        self._repos: dict[str, Repository] = {}
+
+    # ---- places
+
+    @staticmethod
+    def slug(instance: str) -> str:
+        safe = re.sub(r"[^A-Za-z0-9._-]", "-", instance)[:40].strip(".-") or "instance"
+        return f"{safe}-{hashlib.sha256(instance.encode()).hexdigest()[:12]}"
+
+    def repository(self, instance: str) -> Repository:
+        with self._lock:
+            repo = self._repos.get(instance)
+        if repo is None:
+            repo = Repository.ensure(self.root / f"{self.slug(instance)}.git")
+            with self._lock:
+                self._repos[instance] = repo
+        return repo
+
+    def checkout_dir(self, instance: str) -> Path | None:
+        return None if self.checkout is None else self.checkout / self.slug(instance)
+
+    def tree(self, instance: str, commit: str) -> Tree:
+        key = (instance, commit)
+        with self._lock:
+            held = self._trees.get(key)
+            if held is not None:
+                self._trees.move_to_end(key)
+                return held
+        made = Tree(self, self.repository(instance), commit)
+        with self._lock:
+            self._trees[key] = made
+            while len(self._trees) > 64:
+                self._trees.popitem(last=False)
+        return made
+
+    def _parse(
+        self, repo: Repository, files: Mapping[str, str]
+    ) -> tuple[tuple[Record, ...], tuple[tuple[str, str], ...]]:
+        missing = [oid for oid in files.values() if oid not in self._parsed]
+        texts = repo.blobs(missing)
+        problems = []
+        for oid, text in texts.items():
+            try:
+                record: Record | None = from_turtle(text.decode("utf-8"), STEP_KINDS)
+            except Exception:  # noqa: BLE001 (an unreadable record file is a finding, reported)
+                record = None
+            with self._lock:
+                self._parsed[oid] = record
+        found = []
+        for path, oid in sorted(files.items()):
+            record = self._parsed[oid]
+            stem = path.rsplit("/", 1)[-1].removesuffix(SUFFIX)
+            if record is None or record.id != stem or not path.endswith(SUFFIX):
+                problems.append(("altered", path))
+            else:
+                found.append(record)
+        return tuple(found), tuple(problems)
+
+    # ---- the protocol
+
+    def open(self, instance: str) -> GitView:
+        return GitView(self, instance)
+
+    def _refs(self, repo: Repository) -> dict[str, str]:
+        return repo.refs(STATE_REF, WRITTEN_REF, CHECKOUT_REF, SNAPSHOT_REF, TAKEN_REF)
+
+    def _pin(self, instance: str, intent: Intent) -> Pinned:
+        from byoo_surface.stores import outside
+
+        repo = self.repository(instance)
+        refs = self._refs(repo)
+        pinned = Pinned(refs.get(STATE_REF, ZERO), refs.get(WRITTEN_REF, ZERO), refs)
+        if not isinstance(intent, outside.Accept):
+            found = outside.examine(self, instance, pinned)
+            if found is not None:
+                raise outside.reported(instance, found)
+        return pinned
+
+    def head(self, instance: str) -> str:
+        return self._refs(self.repository(instance)).get(STATE_REF, ZERO)
+
+    def settings(self, instance: str) -> Mapping[str, Any] | None:
+        version = self.head(instance)
+        return None if version == ZERO else self.tree(instance, version).settings()
+
+    def history(self, instance: str) -> tuple[Act, ...]:
+        repo = self.repository(instance)
+        if self.head(instance) == ZERO:
+            return ()
+        out = repo.run(
+            "log", "--first-parent", "--reverse", "--format=%H%x1f%an%x1f%aI%x1f%B%x1e", STATE_REF
+        ).stdout
+        acts = []
+        for item in out.split("\x1e"):
+            item = item.strip("\n")
+            if not item:
+                continue
+            commit, author, date, message = item.split("\x1f", 3)
+            acts.append(_act(commit, author, date, message))
+        return tuple(acts)
+
+    def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
+        if not _HANDLE.fullmatch(handle):
+            raise ValueError(f"a trial handle must match {_HANDLE.pattern}")
+        repo = self.repository(instance)
+        oid = repo.run("hash-object", "-w", "--stdin", input=canonical(kept)).stdout.strip()
+        repo.run("update-ref", TRIALS_REF + handle, oid)
+
+    def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None:
+        if not _HANDLE.fullmatch(handle):
+            return None
+        repo = self.repository(instance)
+        oid = repo.refs(TRIALS_REF + handle).get(TRIALS_REF + handle)
+        return None if oid is None else json.loads(repo.blobs([oid])[oid])
+
+    def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]:
+        repo = self.repository(instance)
+        refs = repo.refs(TRIALS_REF.rstrip("/"))
+        found = repo.blobs(refs.values())
+        kept = [(ref[len(TRIALS_REF) :], json.loads(found[oid])) for ref, oid in refs.items()]
+        return tuple(sorted(kept, key=lambda k: (str(k[1].get("at")), k[0])))
+
+    # ---- snapshots and states by version
+
+    def snapshots(self, instance: str) -> tuple[tuple[str, str], ...]:
+        """The snapshots of the instance: (name, version)."""
+        refs = self.repository(instance).refs(SNAPSHOT_REF.rstrip("/"))
+        return tuple(sorted((r[len(SNAPSHOT_REF) :], v) for r, v in refs.items()))
+
+    def state_at(self, instance: str, version: str) -> tuple[TrialCopy, Mapping[str, Any] | None]:
+        """The state and the settings at `version` (a commit of the instance)."""
+        tree = self.tree(instance, version)
+        return tree.copy(), tree.settings()
+
+    # ---- the one write entry
+
+    def _commit(
+        self,
+        view: GitView,
+        copy: TrialCopy,
+        records: Sequence[ProcessRecord],
+        entry: TrajectoryEntry,
+    ) -> str:
+        from byoo_surface.stores import outside
+
+        instance = view._instance
+        repo = self.repository(instance)
+        pinned = view.pinned()
+        accept = view.intent if isinstance(view.intent, outside.Accept) else None
+        if accept is not None and accept.written != pinned.written:
+            raise VersionMoved(f"the surface's last write moved from {accept.written[:12]}")
+        # Everything but the state is carried from the base: the pinned commit, or for an admission of a
+        # change made outside the surface, the last commit the surface itself wrote.
+        base = self.tree(instance, pinned.written if accept is not None else pinned.version)
+        blobs: dict[str, str] = {
+            p: oid
+            for p, (_, kind, oid) in base.listing.items()
+            if kind == "blob" and p != STAGE and p != SETTINGS and not p.startswith(FORM + "/")
+        }
+        new: dict[str, bytes] = {}
+        root = self.root / ".scratch"
+        root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=root) as scratch:
+            made = Path(scratch) / RECORDS
+            port = RecordsTrialPort(_Over(made, base.records()), copy.stage, {})
+            port.replace(
+                copy, [dataclasses.replace(p, content=put(p.content)) for p in records], entry
+            )
+            for f in sorted(made.glob("*" + SUFFIX)) if made.is_dir() else ():
+                path = f"{RECORDS}/{f.name}"
+                if path in blobs:
+                    raise GitFailure(f"a landing would change the held record {f.name}")
+                new[path] = f.read_bytes()
+            for name, content in self.form.write(copy.records).items():
+                new[f"{FORM}/{name}"] = content
+            new[STAGE] = copy.stage.encode()
+            if view.intent.settings is not None:
+                new[SETTINGS] = canonical(dict(view.intent.settings)).encode()
+            elif SETTINGS in base.listing:
+                blobs[SETTINGS] = base.listing[SETTINGS][2]
+            ids = {p: blob_id(b) for p, b in new.items()}
+            fresh = sorted(p for p in new if ids[p] != base.listing.get(p, ("", "", ""))[2])
+            written = repo.write_blobs([new[p] for p in fresh], Path(scratch))
+            if written != [ids[p] for p in fresh]:
+                raise GitFailure("git wrote blobs with other ids than computed")
+        blobs.update(ids)
+        tree = self._make_tree(repo, base, blobs)
+        new_commit = self._commit_tree(repo, tree, pinned.version, entry, view.intent)
+        self._move(repo, pinned, new_commit, entry, view.intent, accept)
+        self._refresh_checkout(instance, new_commit)
+        return new_commit
+
+    def _make_tree(self, repo: Repository, base: Tree, blobs: Mapping[str, str]) -> str:
+        before = {p: oid for p, (_, kind, oid) in base.listing.items() if kind == "blob"}
+        changed_dirs = {""}
+        for p in set(before) ^ set(blobs) | {p for p in blobs if before.get(p) != blobs[p]}:
+            parts = p.split("/")[:-1]
+            for i in range(1, len(parts) + 1):
+                changed_dirs.add("/".join(parts[:i]))
+        children: dict[str, dict[str, tuple[str, str]]] = {}
+        for p, oid in blobs.items():
+            parts = p.split("/")
+            for i in range(len(parts) - 1):
+                parent, name = "/".join(parts[:i]), parts[i]
+                children.setdefault(parent, {})[name] = ("tree", "/".join(parts[: i + 1]))
+            children.setdefault("/".join(parts[:-1]), {})[parts[-1]] = ("blob", oid)
+
+        def build(d: str) -> str:
+            listed = base.listing.get(d)
+            if d not in changed_dirs and listed is not None and listed[1] == "tree":
+                return listed[2]
+            rows = []
+            for name, (kind, ref) in sorted(children.get(d, {}).items()):
+                if kind == "tree":
+                    rows.append(("040000", "tree", build(ref), name))
+                else:
+                    rows.append(("100644", "blob", ref, name))
+            return repo.make_tree(rows)
+
+        return build("")
+
+    def _commit_tree(
+        self, repo: Repository, tree: str, parent: str, entry: TrajectoryEntry, intent: Intent
+    ) -> str:
+        lines = [entry.action, "", f"actor: {entry.actor or '-'}", f"role: {entry.role or '-'}"]
+        lines.append(f"at: {entry.at}")
+        name = getattr(intent, "snapshot", None)
+        if name:
+            lines.append(f"snapshot: {name}")
+        args = ["commit-tree", tree, "-m", "\n".join(lines)]
+        if parent != ZERO:
+            args += ["-p", parent]
+        env = {
+            "GIT_AUTHOR_NAME": entry.actor or "-",
+            "GIT_AUTHOR_EMAIL": MAIL,
+            "GIT_AUTHOR_DATE": entry.at,
+            "GIT_COMMITTER_NAME": self.service,
+            "GIT_COMMITTER_EMAIL": MAIL,
+            "GIT_COMMITTER_DATE": _now(),
+        }
+        return repo.run(*args, env=env).stdout.strip()
+
+    def _move(
+        self,
+        repo: Repository,
+        pinned: Pinned,
+        new: str,
+        entry: TrajectoryEntry,
+        intent: Intent,
+        accept: Any,
+    ) -> None:
+        """One ref transaction: the version ref and the last-written ref from what was pinned to `new`,
+        and a snapshot's tag created; aborted whole if any ref moved or is locked."""
+        lines = [
+            f"update {STATE_REF} {new} {pinned.version}",
+            f"update {WRITTEN_REF} {new} {pinned.written if accept is not None else pinned.version}",
+        ]
+        name = getattr(intent, "snapshot", None)
+        if name:
+            for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
+                if repo.run("check-ref-format", ref, check=False).returncode != 0:
+                    raise GitFailure(f"{name!r} cannot name a snapshot")
+                lines.append(f"create {ref} {new}")
+        if accept is not None:
+            lines += accept.ref_lines
+        done = repo.run(
+            "update-ref", "-m", entry.action, "--stdin", input="\n".join(lines) + "\n", check=False
+        )
+        if done.returncode == 0:
+            return
+        now = repo.refs(STATE_REF).get(STATE_REF, ZERO)
+        if now != pinned.version or "lock" in done.stderr:
+            raise VersionMoved(
+                f"the version ref is at {now[:12]}, not {pinned.version[:12]}, or is locked: "
+                + done.stderr.strip()
+            )
+        raise GitFailure(f"git update-ref failed: {done.stderr.strip()}")
+
+    # ---- the local form's copy of the state files
+
+    def _refresh_checkout(self, instance: str, commit: str) -> None:
+        where = self.checkout_dir(instance)
+        if where is None:
+            return
+        files = self.tree(instance, commit).state_files()
+        if where.exists():
+            for p in sorted(where.rglob("*"), reverse=True):
+                if p.is_file() and p.relative_to(where).as_posix() not in files:
+                    p.unlink()
+        for rel, content in files.items():
+            target = where / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        self.repository(instance).run("update-ref", CHECKOUT_REF, commit)
+
+    def checkout_files(self, instance: str) -> dict[str, bytes] | None:
+        where = self.checkout_dir(instance)
+        if where is None or not where.exists():
+            return None
+        return {
+            p.relative_to(where).as_posix(): p.read_bytes()
+            for p in sorted(where.rglob("*"))
+            if p.is_file()
+        }
+
+
+def _act(commit: str, author: str, date: str, message: str) -> Act:
+    lines = message.splitlines()
+    fields = dict(line.split(": ", 1) for line in lines[2:] if ": " in line)
+    if not lines or "at" not in fields or "role" not in fields or "actor" not in fields:
+        return Act(commit, OUTSIDE, author, None, date)
+    actor = None if fields["actor"] == "-" else fields["actor"]
+    role = None if fields["role"] == "-" else fields["role"]
+    return Act(commit, lines[0], actor, role, fields["at"])
+
+
+__all__ = [
+    "CHECKOUT_REF",
+    "OUTSIDE",
+    "SNAPSHOT_REF",
+    "STATE_REF",
+    "TAKEN_REF",
+    "TRIALS_REF",
+    "WRITTEN_REF",
+    "ZERO",
+    "Form",
+    "GitFailure",
+    "GitStore",
+    "GitView",
+    "JsonForm",
+    "Pinned",
+    "Repository",
+    "Tree",
+    "blob_id",
+    "got",
+    "put",
+]

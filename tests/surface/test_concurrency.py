@@ -1,0 +1,513 @@
+"""R-10 (F-4, UC-3 (ii) to (iv)): concurrent writers over the shared store.
+
+Two writers trial from the same state version, each through its own client: a client is a separate surface
+(its own layer, its own sessions and its own store object over the same stored content). The first lands. The
+second is refused as the base's `STATE_CHANGED`, the state is unchanged (hashed before and after the refusal),
+and the refusal says what changed (the acts landed since its trial, beside it) and that a new trial is
+required. The second then trials again and lands. Both landings, and every earlier signature and waiver, are
+intact and in order.
+
+Run on the local store (the in-memory store, two surfaces over one store object) and on the shared store (the
+git store: a repository in a temporary directory, which is the disposable environment: no account, no
+charge). On the git store the race is also run between two real operating-system processes, each with its
+own surface and store object over one repository, many rounds over, so that the conditional move of the
+version ref (and not luck of timing) decides who lands; and single-process interleavings pin the view: a view
+reads the version it first read, and its write lands only if the instance is still there.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+from byoo_surface.layer import admission
+from byoo_surface.layer import operations as ops
+from byoo_surface.layer.memory import MemoryStore
+from byoo_surface.layer.refusals import Refused, data
+from byoo_surface.layer.store import Intent, VersionMoved, digest
+from byoo_surface.stores import git as gitstore
+from byoo_surface.stores.git import GitStore
+from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
+
+from byoo.step import StepRefusalKind
+
+HERE = Path(__file__).resolve().parent
+INSTANCE = "crates-shared"
+
+
+# ---- clients over one store -------------------------------------------------------------------------
+
+
+def _stores(kind: str, root: Path):
+    """Two store objects over the same stored content: one for each client."""
+    if kind == "memory":
+        one = MemoryStore()
+        return one, one
+    return GitStore(root), GitStore(root)
+
+
+def _client(store):
+    return surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=store)
+
+
+def _pair(kind: str, root: Path):
+    """Two clients (each its own surface) on one instance, started by Ana from the crates seed."""
+    one, two = _stores(kind, root)
+    a, b = _client(one), _client(two)
+    got = ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    assert isinstance(got, ops.Admitted), got
+    return a, b
+
+
+def _hash(s) -> str:
+    """The whole held state: stage, X_D, version, X_P and the trajectory."""
+    session = s.session(ANA, INSTANCE)
+    st = ops.state(session)
+    t = ops.trajectory(session)
+    blob = json.dumps(data([st, t.entries, t.process_records]), sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def _earlier(a):
+    """An earlier signature and an earlier waiver, landed by Ana."""
+    session = a.session(ANA, INSTANCE)
+    tried = ops.act(session, "load_all", "trial", None, {}, {"crates": {"c3": crate()}})
+    assert isinstance(tried, ops.Tried), tried
+    signed = ops.act(session, "load_all", "land", tried.handle, {"stamp": "Ana stamps c3"}, None)
+    assert isinstance(signed, ops.Landed), signed
+    words = {"rule": "crate-colour", "record": "c2", "words": "the paint is coming"}
+    waived = ops.act(session, "excuse", "land", None, {"words": words}, {"record": "c2"})
+    assert isinstance(waived, ops.Landed), waived
+    return words
+
+
+STORES = ("memory", "git")
+
+
+@pytest.mark.parametrize("kind", STORES)
+def test_R10_two_writers_from_one_version_the_second_is_refused_then_trials_again_and_lands(
+    kind, tmp_path
+):
+    a, b = _pair(kind, tmp_path)
+    words = _earlier(a)
+    ana, bo = a.session(ANA, INSTANCE), b.session(BO, INSTANCE)
+    t_ana = ops.act(ana, "pack", "trial", None, {}, {"name": "c5", "crate": crate()})
+    t_bo = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    assert t_ana.trial.version == t_bo.trial.version  # one state version
+
+    first = ops.act(ana, "pack", "land", t_ana.handle, {}, None)
+    assert isinstance(first, ops.Landed), first
+
+    before = _hash(b)
+    second = ops.act(bo, "pack", "land", t_bo.handle, {}, None)
+    assert _hash(b) == before == _hash(a)  # the refusal changed nothing, seen by either client
+    assert isinstance(second, Refused), second
+    assert second.refusal.kind is StepRefusalKind.STATE_CHANGED
+    assert "new trial" in second.refusal.required
+    assert [(x.action, x.actor) for x in second.since] == [("pack", "Ana")]  # what changed
+    assert "c6" not in ops.state(bo).records
+
+    again = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    landed = ops.act(bo, "pack", "land", again.handle, {}, None)
+    assert isinstance(landed, ops.Landed), landed
+
+    for s, who in ((a, ANA), (b, BO)):
+        t = ops.trajectory(s.session(who, INSTANCE))
+        assert [(e.action, e.actor) for e in t.entries] == [
+            ("@start", "Ana"),
+            ("load_all", "Ana"),
+            ("excuse", "Ana"),
+            ("pack", "Ana"),
+            ("pack", "Bo"),
+        ]
+        signed = [p for p in t.process_records if p.attests]
+        assert [(p.name, p.content, p.actor) for p in signed] == [("stamp", "Ana stamps c3", "Ana")]
+        assert [p.content for p in t.process_records if p.action == "excuse"] == [words]
+        reported = {
+            (r.finding.id, r.finding.record): r
+            for r in ops.findings(s.session(who, INSTANCE)).findings
+        }
+        assert reported[("crate-colour", "c2")].waived
+        assert {"c1", "c2", "c3", "c5", "c6"} <= set(ops.state(s.session(who, INSTANCE)).records)
+
+
+# ---- single-process interleavings: the pinned view ---------------------------------------------------
+
+
+def _between(s, act):
+    """Make the next view `s` opens run `act` between its reads and its write."""
+    original = s.store.open
+
+    def open_(name):
+        view = original(name)
+        s.store.open = original
+        real = view.replace
+
+        def replace(copy, records, entry):
+            act()
+            return real(copy, records, entry)
+
+        view.replace = replace
+        return view
+
+    s.store.open = open_
+
+
+@pytest.mark.parametrize("kind", STORES)
+def test_R10_a_writer_overtaken_between_read_and_write_is_refused_by_the_step_and_writes_nothing(
+    kind, tmp_path
+):
+    a, b = _pair(kind, tmp_path)
+    ana, bo = a.session(ANA, INSTANCE), b.session(BO, INSTANCE)
+    t_ana = ops.act(ana, "pack", "trial", None, {}, {"name": "c5", "crate": crate()})
+    t_bo = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    landed_by_bo = []
+    _between(a, lambda: landed_by_bo.append(ops.act(bo, "pack", "land", t_bo.handle, {}, None)))
+    got = ops.act(ana, "pack", "land", t_ana.handle, {}, None)
+    assert isinstance(landed_by_bo[0], ops.Landed)
+    assert isinstance(got, Refused) and got.refusal.kind is StepRefusalKind.STATE_CHANGED
+    assert [(x.action, x.actor) for x in got.since] == [("pack", "Bo")]
+    records = ops.state(ana).records
+    assert "c6" in records and "c5" not in records  # Bo's landing kept, Ana's not written
+    entries = ops.trajectory(ana).entries
+    assert [(e.action, e.actor) for e in entries] == [("@start", "Ana"), ("pack", "Bo")]
+
+
+@pytest.mark.parametrize("kind", STORES)
+def test_R10_a_view_reads_the_version_it_first_read_and_its_stale_write_raises_and_writes_nothing(
+    kind, tmp_path
+):
+    a, b = _pair(kind, tmp_path)
+    view = a.store.open(INSTANCE)
+    pinned = view.version()
+    held = view.copy()
+    entries = view.trajectory()
+    landed = ops.act(
+        b.session(BO, INSTANCE), "pack", "land", None, {}, {"name": "c6", "crate": crate()}
+    )
+    assert isinstance(landed, ops.Landed)
+    assert view.version() == pinned  # pinned, not the live version
+    assert view.copy() == held and "c6" not in view.copy().records
+    assert view.trajectory() == entries
+    after = _hash(b)
+    from byoo.step import TrajectoryEntry
+
+    entry = TrajectoryEntry("pack", "Ana", "keeper", None, "2026-12-21T12:00:00+00:00")
+    with pytest.raises(VersionMoved):
+        view.replace(held, (), entry)
+    assert _hash(b) == after
+    assert view.written is None
+
+
+def _reflog(store: GitStore) -> list[str]:
+    repo = store.repository(INSTANCE)
+    out = repo.run("reflog", "show", "--format=%H", gitstore.STATE_REF).stdout.split()
+    return out
+
+
+def test_R10_each_landing_moves_the_version_ref_once_and_a_refusal_moves_nothing(tmp_path):
+    a, b = _pair("git", tmp_path)
+    ana, bo = a.session(ANA, INSTANCE), b.session(BO, INSTANCE)
+    assert len(_reflog(a.store)) == 1  # the start
+    t_ana = ops.act(ana, "pack", "trial", None, {}, {"name": "c5", "crate": crate()})
+    t_bo = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    assert len(_reflog(a.store)) == 1  # a trial is not a step of the trajectory
+    ops.act(ana, "pack", "land", t_ana.handle, {}, None)
+    assert len(_reflog(a.store)) == 2
+    refused = ops.act(bo, "pack", "land", t_bo.handle, {}, None)
+    assert isinstance(refused, Refused)
+    assert len(_reflog(a.store)) == 2
+    assert _reflog(a.store)[0] == ops.state(ana).version
+
+
+def test_R10_a_held_ref_lock_is_a_safe_refusal_and_the_layer_s_re_run_lands(tmp_path):
+    """TS-F2's "File exists" case: another writer holds the version ref's lock. The write raises
+    `VersionMoved` and writes nothing; the layer's re-run, finding the same version, lands."""
+    a, _ = _pair("git", tmp_path)
+    ana = a.session(ANA, INSTANCE)
+    lock = a.store.repository(INSTANCE).path / (gitstore.STATE_REF + ".lock")
+    before = _hash(a)
+    view = a.store.open(INSTANCE)
+    copy = view.copy()
+    copy.records["c7"] = crate()
+    from byoo.step import TrajectoryEntry
+
+    lock.write_text("held by another writer\n")
+    try:
+        with pytest.raises(VersionMoved):
+            view.replace(
+                copy,
+                (),
+                TrajectoryEntry("pack", "Ana", "keeper", None, "2026-12-21T12:00:00+00:00"),
+            )
+    finally:
+        lock.unlink()
+    assert _hash(a) == before
+
+    def hold_once():
+        lock.write_text("held by another writer\n")
+
+    original = a.store.open
+    attempts = []
+
+    def open_(name):
+        view = original(name)
+        real = view.replace
+
+        def replace(c, r, e):
+            attempts.append(1)
+            if len(attempts) == 1:
+                hold_once()
+                try:
+                    return real(c, r, e)
+                finally:
+                    lock.unlink()
+            return real(c, r, e)
+
+        view.replace = replace
+        return view
+
+    a.store.open = open_
+    got = ops.act(ana, "pack", "land", None, {}, {"name": "c8", "crate": crate()})
+    a.store.open = original
+    assert isinstance(got, ops.Landed), got
+    assert len(attempts) == 2
+    assert "c8" in ops.state(ana).records
+
+
+def test_R10_a_landing_is_built_off_any_directory_another_writer_uses(tmp_path, monkeypatch):
+    """TS-F2's design constraint: Bo lands after Ana's records are made and before her tree is built. Had
+    the two writers shared a working directory, Bo's commit would carry Ana's unlanded records."""
+    a, b = _pair("git", tmp_path)
+    ana, bo = a.session(ANA, INSTANCE), b.session(BO, INSTANCE)
+    t_ana = ops.act(ana, "pack", "trial", None, {}, {"name": "c5", "crate": crate()})
+    t_bo = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    process = ops.trajectory(ana).process_records
+    real = gitstore.RecordsTrialPort
+    fired = []
+
+    class Seam(real):
+        def replace(self, copy, records, entry):
+            super().replace(copy, records, entry)
+            if not fired and entry.actor == "Ana":
+                fired.append(ops.act(bo, "pack", "land", t_bo.handle, {}, None))
+
+    monkeypatch.setattr(gitstore, "RecordsTrialPort", Seam)
+    got = ops.act(ana, "pack", "land", t_ana.handle, {}, None)
+    assert isinstance(fired[0], ops.Landed), fired
+    assert isinstance(got, Refused) and got.refusal.kind is StepRefusalKind.STATE_CHANGED
+    t = ops.trajectory(ana)
+    assert [(e.action, e.actor) for e in t.entries] == [("@start", "Ana"), ("pack", "Bo")]
+    assert t.process_records == process
+    assert set(ops.state(ana).records) == {"c1", "c2", "c6"}
+
+
+@dataclass
+class Snapshot(Intent):
+    """An intent naming a snapshot tag, as the snapshot act sets it."""
+
+    snapshot: str | None = None
+
+
+def test_R10_landings_signatures_and_waivers_survive_a_return_to_a_snapshot_on_the_git_store(
+    tmp_path,
+):
+    """A return restores the snapshot's state and keeps every X_P record and trajectory entry: the return's
+    commit is built on the version ref's commit, whose records it keeps, never on the tagged tree."""
+    a, _ = _pair("git", tmp_path)
+    session = a.session(ANA, INSTANCE)
+    entry = session.entry()
+    copy = session.view().copy()
+    snap = admission.admit(
+        "snapshot",
+        copy,
+        {"snapshot": "s1"},
+        "a point",
+        session,
+        entry,
+        intent=Snapshot(snapshot="s1"),
+    )
+    assert isinstance(snap, admission.Admitted), snap
+    ((name, version),) = a.store.snapshots(INSTANCE)
+    assert (name, version) == ("s1", snap.version)
+    words = _earlier(a)
+    before = ops.trajectory(session)
+    state, settings = a.store.state_at(INSTANCE, version)
+    back = admission.admit(
+        "return",
+        state,
+        {"to": "s1"},
+        "back to s1",
+        session,
+        entry,
+        intent=Intent(settings=settings),
+    )
+    assert isinstance(back, admission.Admitted), back
+    after = ops.trajectory(session)
+    assert after.entries[: len(before.entries)] == before.entries
+    assert after.process_records[: len(before.process_records)] == before.process_records
+    assert after.entries[-1].action == "@return"
+    assert [p.content for p in after.process_records if p.action == "excuse"] == [words]
+    assert [p.content for p in after.process_records if p.attests] == ["Ana stamps c3"]
+    assert ops.state(session).digest == digest(state)
+
+
+def test_R10_one_store_object_serves_two_clients_of_one_service(tmp_path):
+    """The two-client case through one service: both clients share the service's one store object."""
+    one = GitStore(tmp_path)
+    a, b = _client(one), _client(one)
+    ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    ana, bo = a.session(ANA, INSTANCE), b.session(BO, INSTANCE)
+    t_ana = ops.act(ana, "pack", "trial", None, {}, {"name": "c5", "crate": crate()})
+    t_bo = ops.act(bo, "pack", "trial", None, {}, {"name": "c6", "crate": crate()})
+    assert isinstance(ops.act(ana, "pack", "land", t_ana.handle, {}, None), ops.Landed)
+    got = ops.act(bo, "pack", "land", t_bo.handle, {}, None)
+    assert isinstance(got, Refused) and got.refusal.kind is StepRefusalKind.STATE_CHANGED
+
+
+# ---- two operating-system processes racing the version ref ------------------------------------------
+
+ROUNDS = 30 if os.environ.get("BYOO_FULL") == "1" else 12
+
+CHILD = r"""
+import json, sys
+sys.path[:0] = [{here!r}]
+import test_concurrency as t
+t.writer({root!r}, {who!r})
+"""
+
+
+def writer(root: str, who: str) -> None:
+    """A writer process: its own surface and store object over the repository at `root`.
+
+    Reads commands from standard input, one per line: `trial <name>` trials a pack of crate `<name>` and
+    answers its handle and version; `land` lands the last trial and answers the outcome and how many times
+    the conditional write was refused (`VersionMoved`) on the way."""
+    claim = {"ana": ANA, "bo": BO}[who]
+    store = GitStore(Path(root))
+    moved = [0]
+    real_open = store.open
+
+    def open_(name):
+        view = real_open(name)
+        real = view.replace
+
+        def replace(c, r, e):
+            try:
+                return real(c, r, e)
+            except VersionMoved:
+                moved[0] += 1
+                raise
+
+        view.replace = replace
+        return view
+
+    store.open = open_
+    s = _client(store)
+    session = s.session(claim, INSTANCE)
+    handle = None
+    for line in sys.stdin:
+        words = line.split()
+        if not words:
+            continue
+        if words[0] == "trial":
+            got = ops.act(session, "pack", "trial", None, {}, {"name": words[1], "crate": crate()})
+            handle = got.handle
+            answer = {"version": got.trial.version}
+        elif words[0] == "land":
+            moved[0] = 0
+            got = ops.act(session, "pack", "land", handle, {}, None)
+            if isinstance(got, ops.Landed):
+                answer = {"outcome": "landed", "version": got.version}
+            elif isinstance(got, Refused):
+                answer = {"outcome": got.refusal.kind.value, "since": [x.actor for x in got.since]}
+            else:
+                answer = {"outcome": "other", "value": repr(got)}
+            answer["moved"] = moved[0]
+        else:
+            break
+        print(json.dumps(answer), flush=True)
+
+
+def _spawn(root: Path, who: str) -> subprocess.Popen:
+    code = CHILD.format(here=str(HERE), root=str(root), who=who)
+    return subprocess.Popen(
+        [sys.executable, "-c", code],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        text=True,
+        cwd=str(HERE),
+    )
+
+
+def _ask(p: subprocess.Popen, line: str) -> None:
+    assert p.stdin is not None
+    p.stdin.write(line + "\n")
+    p.stdin.flush()
+
+
+def _answer(p: subprocess.Popen) -> dict:
+    assert p.stdout is not None
+    got = p.stdout.readline()
+    assert got, "a writer process ended early"
+    return json.loads(got)
+
+
+def test_R10_two_processes_race_the_version_ref_and_exactly_one_lands_each_round(tmp_path):
+    a = _client(GitStore(tmp_path))
+    ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    _earlier(a)
+    before = ops.trajectory(a.session(ANA, INSTANCE))
+    procs = {who: _spawn(tmp_path, who) for who in ("ana", "bo")}
+    started_at = time.monotonic()
+    expected: list[tuple[str, str]] = []
+    collisions = 0
+    try:
+        for n in range(ROUNDS):
+            for who, p in procs.items():
+                _ask(p, f"trial {who}-{n}")
+            versions = {who: _answer(p)["version"] for who, p in procs.items()}
+            assert len(set(versions.values())) == 1  # both trialled from one version
+            for p in procs.values():
+                _ask(p, "land")
+            outcomes = {who: _answer(p) for who, p in procs.items()}
+            won = [w for w, o in outcomes.items() if o["outcome"] == "landed"]
+            lost = [w for w, o in outcomes.items() if o["outcome"] == "state-changed"]
+            assert len(won) == 1 and len(lost) == 1, outcomes
+            (winner,), (loser,) = won, lost
+            assert outcomes[loser]["since"] == [winner.capitalize()]
+            collisions += outcomes[loser]["moved"] > 0
+            expected.append((winner, f"{winner}-{n}"))
+            # the second trials again and lands
+            _ask(procs[loser], f"trial {loser}-{n}")
+            _answer(procs[loser])
+            _ask(procs[loser], "land")
+            assert _answer(procs[loser])["outcome"] == "landed"
+            expected.append((loser, f"{loser}-{n}"))
+    finally:
+        for p in procs.values():
+            if p.stdin:
+                p.stdin.close()
+            p.wait(timeout=30)
+    elapsed = time.monotonic() - started_at
+    session = a.session(ANA, INSTANCE)
+    t = ops.trajectory(session)
+    assert t.entries[: len(before.entries)] == before.entries  # nothing earlier lost or moved
+    assert t.process_records[: len(before.process_records)] == before.process_records
+    landed = [(e.actor.lower(), e.action) for e in t.entries[len(before.entries) :]]
+    assert landed == [(who, "pack") for who, _ in expected]  # every landing, once, in order
+    records = ops.state(session).records
+    assert all(name in records for _, name in expected)
+    assert len(
+        {(p.action, p.name, p.at, p.actor, str(p.content)) for p in t.process_records}
+    ) == len(t.process_records)
+    print(
+        f"\n{ROUNDS} rounds in {elapsed:.1f}s; the conditional write refused the loser {collisions} times"
+    )
