@@ -72,6 +72,26 @@ def test_R10_every_constraint_admits_the_locked_version(dist: Dist):
     assert not wrong, f"{dist.name}: " + "; ".join(wrong)
 
 
+UNBOUNDED = {"scat-tools": {"matplotlib", "uvicorn"}}
+"""Requirements that today lack a floor or an upper bound, named exactly: scat-tools' `draw` and `mcp`
+extras (`matplotlib>=3.8`, bare `uvicorn`), SCAT's upstream constraints, left as they are until the ACE rules.
+Every other requirement is bounded below and above, so a bare name cannot pass the check above vacuously."""
+
+
+def _unbounded(dist: Dist) -> set[str]:
+    out = set()
+    for req in dist.requirements:
+        ops = {s.operator for s in req.specifier}
+        if not (ops & {">=", ">", "~=", "=="}) or not (ops & {"<", "<=", "~=", "=="}):
+            out.add(canonicalize_name(req.name))
+    return out
+
+
+@pytest.mark.parametrize("dist", DISTS, ids=IDS)
+def test_R10_every_constraint_is_bounded_below_and_above(dist: Dist):
+    assert _unbounded(dist) == UNBOUNDED.get(dist.name, set()), dist.name
+
+
 TESTED_FLOORS = {"byoo-surface": {"mcp": ">=1.30,<2"}}
 """Constraints the ACE set to what was tested (the surface's MCP code is exercised on mcp 1.30)."""
 
