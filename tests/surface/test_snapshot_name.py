@@ -60,7 +60,7 @@ def test_R13_the_layer_s_path_gives_the_one_error_complete(kind, tmp_path):
 @pytest.mark.parametrize("taken, asked", [("one", "one"), ("a", "a/b"), ("a/b", "a")])
 def test_R13_the_git_store_s_path_gives_the_one_error_complete(taken, asked, tmp_path):
     store = GitStore(tmp_path / "repos")
-    s, instance = _started(store)
+    _s, instance = _started(store)
 
     def write(name):
         view = store.open(instance)

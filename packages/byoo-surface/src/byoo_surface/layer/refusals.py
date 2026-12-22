@@ -36,6 +36,8 @@ NO_TRIAL = "surface:unknown-trial"
 NO_OPERATION = "surface:unknown-operation"
 BAD_ARGUMENTS = "surface:bad-arguments"
 RAISED = "surface:raised"
+SNAPSHOT_EXISTS = "surface:snapshot-exists"
+"""A snapshot name already taken: found by the layer in X_P, or by a store at its write entry."""
 
 REFUSED = "refused"
 ERROR = "error"

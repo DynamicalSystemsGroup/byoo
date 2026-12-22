@@ -66,7 +66,7 @@ from typing import Any, Protocol
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, stop
+from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
 from byoo_surface.layer.store import Act, Intent, VersionMoved
 
 ZERO = "0" * 40
@@ -96,9 +96,10 @@ _TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 _ENCODED = "=json:"
 
 
-SNAPSHOT_TAKEN = "surface:snapshot-name-taken"
-"""The store's own error for a snapshot name already taken, or clashing with a taken one as a folder of
-it or a name it is a folder of (`a` and `a/b`); raised from the write entry as the surface's error."""
+SNAPSHOT_TAKEN = SNAPSHOT_EXISTS
+"""The surface's one error for a snapshot name already taken (`surface:snapshot-exists`), which the store
+also raises from its write entry for a name clashing with a taken one as a folder of it or a name it is a
+folder of (`a` and `a/b`)."""
 
 
 class GitFailure(RuntimeError):
@@ -796,7 +797,7 @@ class GitStore:
         if parent == ZERO and accept is not None:
             parent = accept.written
         new_commit = self._commit_tree(repo, tree, parent, entries, view.intent)
-        self._move(repo, pinned, new_commit, entries[-1], view.intent, accept)
+        self._move(repo, pinned, new_commit, entries[-1], view.intent, accept, instance)
         self._refresh_checkout(instance, new_commit)
         return new_commit
 
@@ -866,6 +867,7 @@ class GitStore:
         entry: TrajectoryEntry,
         intent: Intent,
         accept: Any,
+        instance: str = "",
     ) -> None:
         """One ref transaction: the version ref and the last-written ref from what was pinned to `new`,
         and a snapshot's tag created; aborted whole if any ref moved or is locked."""
@@ -897,7 +899,7 @@ class GitStore:
         # Near-equivalent mutant: this clash check is masked by `_check_tag` before the build; it is
         # reached only when another writer takes the name between that check and this move.
         if name and _clash(name, now):
-            raise _taken(name)
+            raise _taken(name, instance)
         if "File exists" in done.stderr:
             raise VersionMoved(
                 "another writer holds a lock of the transaction: " + done.stderr.strip()
@@ -917,7 +919,7 @@ class GitStore:
                     "a snapshot name git can hold as a ref name",
                 )
         if _clash(name, refs):
-            raise _taken(name)
+            raise _taken(name, instance)
 
     # ---- the local form's copy of the state files
 
@@ -961,11 +963,11 @@ def _clash(name: str, refs: Mapping[str, str]) -> bool:
     return any(h == name or h.startswith(name + "/") or name.startswith(h + "/") for h in held)
 
 
-def _taken(name: str) -> Exception:
+def _taken(name: str, instance: str) -> Exception:
     return stop(
-        SNAPSHOT_TAKEN,
+        SNAPSHOT_EXISTS,
         f"the snapshot name `{name}` is taken, or clashes with a taken one",
-        f"snapshot `{name}`",
+        f"snapshot `{name}` on instance `{instance}`",
         "a snapshot name not taken, neither a folder of a taken name nor one a taken name is a folder of",
     )
 
