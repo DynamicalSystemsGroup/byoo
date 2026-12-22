@@ -132,8 +132,8 @@ def check_tiers(
                 "an ordered set, each tier saying whether it blocks, is waivable and is advisory",
             )
 
-    # RR-85: one waiver rule for each waivable tier (PC-29): a second rule at a tier is refused (the ACE's
-    # ruling, WP6b-A6b); judged from the declaration alone
+    # RR-85: one waiver rule for each waivable tier (PC-29): a second rule at a tier is refused (WP6b-A6b);
+    # judged from the declaration alone
     held: set[str] = set()
     for name in map(rule_tier, decl.waiver_rules):
         if name in held:
