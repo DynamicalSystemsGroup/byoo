@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "trade-studies"))
 
-import tradelib  # noqa: E402
+import tradelib
 
 STUDY = tradelib.make_study(
     criteria=[
@@ -100,7 +100,10 @@ STUDY = tradelib.make_study(
                 4,
                 "a commit the service did not make, a moved ref or a dirty tree is seen at the next read; altered records are refused as in A",
             ),
-            (5, "git and files inside the uv environment; the test service and its clients need nothing else"),
+            (
+                5,
+                "git and files inside the uv environment; the test service and its clients need nothing else",
+            ),
             (4, "as A: Turtle records and Turtle X_D read by rdflib; SCAT's pages are not RDF"),
             (
                 4,
@@ -160,7 +163,10 @@ STUDY = tradelib.make_study(
                 5,
                 "a version row updated in a serializable or row-locked transaction: the second writer gets a serialization failure (40001) or no row, from any number of service instances",
             ),
-            (5, "transactions over every table: X_D, X_P and the trajectory land together or not at all"),
+            (
+                5,
+                "transactions over every table: X_D, X_P and the trajectory land together or not at all",
+            ),
             (
                 2,
                 "no versions of its own; snapshot tables or history rows and the return are built beside it",
@@ -186,7 +192,10 @@ STUDY = tradelib.make_study(
                 5,
                 "PostgreSQL 19.0 on 2026-11-19, the PostgreSQL licence (OSI), a very large user base",
             ),
-            (3, "a reused database, with the schema, the port and the snapshots ours; leaves by a dump"),
+            (
+                3,
+                "a reused database, with the schema, the port and the snapshots ours; leaves by a dump",
+            ),
             (
                 4,
                 "managed SQL databases with provider backups are offered widely; still a second service, credentials and a standing charge",
@@ -226,7 +235,10 @@ STUDY = tradelib.make_study(
                 2,
                 "v0.2.2 on 2026-01-28, Apache-2.0, commits on 2026-12-13, 6 stars; its README says it is still under development",
             ),
-            (3, "reused as it is as a service; the port maps onto its API; leaving costs an export of commits"),
+            (
+                3,
+                "reused as it is as a service; the port maps onto its API; leaving costs an export of commits",
+            ),
             (
                 1,
                 "a multi-service stack with JWT configuration and no managed offering found; the heaviest to run",
@@ -247,7 +259,10 @@ STUDY = tradelib.make_study(
                 "commits carry an explicit author and keep history; append-only waivers are rows we must not update",
             ),
             (2, "pages and Turtle become text in rows, as in D"),
-            (4, "dolt diff between commits and the working-set status show any change made outside"),
+            (
+                4,
+                "dolt diff between commits and the working-set status show any change made outside",
+            ),
             (3, "a single Go binary or a container, no account; not in the uv environment"),
             (2, "rows, no RDF or SPARQL"),
             (
@@ -301,6 +316,4 @@ STUDY = tradelib.make_study(
 )
 
 if __name__ == "__main__":
-    sys.exit(
-        tradelib.run_cli(STUDY, "tsf2-shared-store.md", uncertain=("B", "C1", [2, 3, 4, 5]))
-    )
+    sys.exit(tradelib.run_cli(STUDY, "tsf2-shared-store.md", uncertain=("B", "C1", [2, 3, 4, 5])))
