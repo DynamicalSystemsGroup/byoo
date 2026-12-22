@@ -1,9 +1,12 @@
-"""The Turtle product: the records and the provenance of one reading, in byoo's own terms.
+"""The Turtle product: the records and the provenance of one reading, in byoo's own terms, serialised by
+rdflib (TS-F5 W1).
 
-A small writer of its own, so its bytes are fixed by this module alone: three prefixes in a fixed order, one
-block per subject, subjects and their statements in a fixed order (records by id, fields by name, landings
-and their attachments in trajectory order, findings in the layer's order), and no blank node: every node is
-named from the instance and the ids it carries, percent-encoded.
+The graph is built with rdflib's terms and written by its Turtle serialiser, which escapes every literal and
+writes subjects, predicates and objects in sorted order, so the bytes depend on the triples alone. The
+prefixes are bound by name on a graph that binds none of its own (`by`, `rdf`, `xsd`), so no generated prefix
+appears. There is no blank node: every node is named here, from the instance and the ids it carries, each
+percent-encoded so that any id forms a valid IRI (rdflib does not check the IRIs it is given). Triples are
+added in sorted order as well, so nothing depends on the order the records were written in.
 
 The terms (`urn:byoo:surface:`):
 
@@ -27,38 +30,23 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from typing import Any
 from urllib.parse import quote
+
+from rdflib import RDF, XSD, Graph, Literal, Namespace, URIRef
 
 from byoo.step import ProcessRecord
 from byoo_surface.export.reading import Reading, loose, tied
 from byoo_surface.layer.refusals import data
 
 TERMS = "urn:byoo:surface:"
-RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
-XSD = "http://www.w3.org/2001/XMLSchema#"
-PREFIXES = (("by", TERMS), ("rdf", RDF), ("xsd", XSD))
+BY = Namespace(TERMS)
+PREFIXES = (("by", BY), ("rdf", RDF), ("xsd", XSD))
 FORM = "text/turtle"
 NAME = "product.ttl"
 
-_ESCAPES = {"\\": "\\\\", '"': '\\"', "\n": "\\n", "\r": "\\r", "\t": "\\t"}
-
-
-def _q(text: str) -> str:
-    return quote(str(text), safe="")
-
-
-def _string(text: str) -> str:
-    out = []
-    for ch in text:
-        if ch in _ESCAPES:
-            out.append(_ESCAPES[ch])
-        elif ord(ch) < 0x20 or ord(ch) == 0x7F or 0xD800 <= ord(ch) <= 0xDFFF:
-            out.append(f"\\u{ord(ch):04X}")
-        else:
-            out.append(ch)
-    return '"' + "".join(out) + '"'
+Triple = tuple[URIRef, URIRef, URIRef | Literal]
 
 
 def canonical(value: Any) -> str:
@@ -66,14 +54,14 @@ def canonical(value: Any) -> str:
     return json.dumps(data(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
-def literal(value: Any) -> str:
-    """`value` as a Turtle literal."""
+def literal(value: Any) -> Literal:
+    """`value` as an rdflib literal."""
     if isinstance(value, str):
-        return _string(value)
+        return Literal(value)
     if isinstance(value, bool):
-        return f'"{"true" if value else "false"}"^^xsd:boolean'
+        return Literal("true" if value else "false", datatype=XSD.boolean)
     if isinstance(value, int):
-        return f'"{value}"^^xsd:integer'
+        return Literal(str(value), datatype=XSD.integer)
     if isinstance(value, float):
         if math.isnan(value):
             text = "NaN"
@@ -81,144 +69,124 @@ def literal(value: Any) -> str:
             text = "INF" if value > 0 else "-INF"
         else:
             text = repr(value)
-        return f'"{text}"^^xsd:double'
-    return _string(canonical(value)) + "^^rdf:JSON"
+        return Literal(text, datatype=XSD.double)
+    return Literal(canonical(value), datatype=RDF.JSON)
 
 
-def node(reading: Reading, *parts: Any) -> str:
+def node(reading: Reading, *parts: Any) -> URIRef:
     """The name of a node of the product: the instance and the parts, each percent-encoded."""
-    tail = "".join(f":{_q(p)}" for p in parts)
-    return f"<{TERMS}x:{_q(reading.instance)}{tail}>"
+    tail = "".join(f":{quote(str(p), safe='')}" for p in parts)
+    return URIRef(f"{TERMS}x:{quote(reading.instance, safe='')}{tail}")
 
 
-def _block(subject: str, kind: str, statements: Iterable[tuple[str, str]]) -> str:
-    lines = [f"{subject} a by:{kind}"]
-    lines.extend(f"    by:{p} {o}" for p, o in statements)
-    return " ;\n".join(lines) + " .\n"
+def _about(subject: URIRef, kind: str, pairs: Iterable[tuple[str, Any]]) -> list[Triple]:
+    """The subject's type, and a statement per pair whose value is not None (a node is kept as it is)."""
+    out: list[Triple] = [(subject, RDF.type, BY[kind])]
+    for p, v in pairs:
+        if v is None:
+            continue
+        out.append((subject, BY[p], v if isinstance(v, URIRef) else literal(v)))
+    return out
 
 
-def _known(pairs: Iterable[tuple[str, Any]]) -> list[tuple[str, str]]:
-    return [(p, literal(v)) for p, v in pairs if v is not None]
-
-
-def _attached(subject: str, kind: str, position: int, r: ProcessRecord) -> str:
-    return _block(
+def _attached(subject: URIRef, kind: str, position: int, r: ProcessRecord) -> list[Triple]:
+    return _about(
         subject,
         kind,
-        _known(
-            [
-                ("position", position),
-                ("name", r.name),
-                ("content", r.content),
-                ("action", r.action),
-                ("actor", r.actor),
-                ("role", r.role),
-                ("at", r.at),
-                ("attests", r.attests),
-                ("over", r.over or None),
-                ("guidanceVersion", r.guidance_version),
-            ]
-        ),
+        [
+            ("position", position),
+            ("name", r.name),
+            ("content", r.content),
+            ("action", r.action),
+            ("actor", r.actor),
+            ("role", r.role),
+            ("at", r.at),
+            ("attests", r.attests),
+            ("over", r.over or None),
+            ("guidanceVersion", r.guidance_version),
+        ],
     )
 
 
-def _records(reading: Reading, records: Mapping[str, Mapping[str, Any]]) -> list[str]:
-    blocks = []
-    for rid in sorted(records):
-        fields = records[rid]
+def triples(reading: Reading) -> list[Triple]:
+    """Every statement of the product of `reading`."""
+    out = _about(
+        node(reading),
+        "Product",
+        [
+            ("instance", reading.instance),
+            ("stateVersion", reading.version),
+            ("digest", reading.digest),
+            ("entry", reading.entry),
+            ("stage", reading.stage),
+            ("recordsInState", reading.held),
+            ("recordsInProduct", len(reading.records)),
+            ("madeUnder", dict(reading.made_under)),
+            ("current", dict(reading.current)),
+        ],
+    )
+    for rid in sorted(reading.records):
+        fields = reading.records[rid]
         subject = node(reading, "record", rid)
-        names = sorted(fields)
-        refs = [("field", node(reading, "record", rid, "field", f)) for f in names]
-        blocks.append(_block(subject, "Record", [("id", literal(rid)), *refs]))
-        for f in names:
-            blocks.append(
-                _block(
-                    node(reading, "record", rid, "field", f),
-                    "Field",
-                    [("name", literal(f)), ("value", literal(fields[f]))],
-                )
-            )
-    return blocks
+        out += _about(subject, "Record", [("id", rid)])
+        for f in sorted(fields):
+            field = node(reading, "record", rid, "field", f)
+            out.append((subject, BY.field, field))
+            out += _about(field, "Field", [("name", f)])
+            out.append((field, BY.value, literal(fields[f])))  # a value of none is stated, as JSON
+    for n, (entry, records) in enumerate(tied(reading), start=1):
+        subject = node(reading, "landing", f"{n:06d}")
+        out += _about(
+            subject,
+            "Landing",
+            [
+                ("position", n),
+                ("action", entry.action),
+                ("actor", entry.actor),
+                ("role", entry.role),
+                ("decider", entry.decider),
+                ("at", entry.at),
+                ("findingCount", len(entry.findings)),
+                ("attachmentNames", list(entry.attachments)),
+            ],
+        )
+        for k, r in enumerate(records, start=1):
+            each = node(reading, "landing", f"{n:06d}", "attached", f"{k:03d}")
+            out.append((subject, BY.attached, each))
+            out += _attached(each, "Attached", k, r)
+    for k, r in enumerate(loose(reading), start=1):
+        out += _attached(node(reading, "loose", f"{k:06d}"), "Loose", k, r)
+    for k, got in enumerate(reading.findings, start=1):
+        f = got.finding
+        out += _about(
+            node(reading, "finding", f"{k:06d}"),
+            "Finding",
+            [
+                ("position", k),
+                ("kind", f.kind),
+                ("findingId", f.id),
+                ("record", f.record),
+                ("tier", f.tier),
+                ("sense", f.sense),
+                ("message", f.message),
+                ("place", f.place),
+                ("waived", got.waived),
+                ("waiver", got.waiver),
+            ],
+        )
+    return out
+
+
+def graph(reading: Reading) -> Graph:
+    """The product of `reading` as an rdflib graph, with its prefixes bound and no other."""
+    g = Graph(bind_namespaces="none")
+    for prefix, namespace in PREFIXES:
+        g.bind(prefix, namespace, override=True, replace=True)
+    for t in sorted(triples(reading)):
+        g.add(t)
+    return g
 
 
 def render(reading: Reading) -> bytes:
-    """The Turtle product of `reading`, as UTF-8 bytes."""
-    head = "".join(f"@prefix {p}: <{iri}> .\n" for p, iri in PREFIXES)
-    blocks = [
-        _block(
-            node(reading),
-            "Product",
-            _known(
-                [
-                    ("instance", reading.instance),
-                    ("stateVersion", reading.version),
-                    ("digest", reading.digest),
-                    ("entry", reading.entry),
-                    ("stage", reading.stage),
-                    ("recordsInState", reading.held),
-                    ("recordsInProduct", len(reading.records)),
-                ]
-            )
-            + [
-                ("madeUnder", literal(dict(reading.made_under))),
-                ("current", literal(dict(reading.current))),
-            ],
-        )
-    ]
-    blocks.extend(_records(reading, reading.records))
-    for n, (entry, records) in enumerate(tied(reading), start=1):
-        subject = node(reading, "landing", f"{n:06d}")
-        attached = [
-            ("attached", node(reading, "landing", f"{n:06d}", "attached", f"{k:03d}"))
-            for k in range(1, len(records) + 1)
-        ]
-        blocks.append(
-            _block(
-                subject,
-                "Landing",
-                _known(
-                    [
-                        ("position", n),
-                        ("action", entry.action),
-                        ("actor", entry.actor),
-                        ("role", entry.role),
-                        ("decider", entry.decider),
-                        ("at", entry.at),
-                        ("findingCount", len(entry.findings)),
-                    ]
-                )
-                + [("attachmentNames", literal(list(entry.attachments)))]
-                + attached,
-            )
-        )
-        for k, r in enumerate(records, start=1):
-            blocks.append(
-                _attached(
-                    node(reading, "landing", f"{n:06d}", "attached", f"{k:03d}"), "Attached", k, r
-                )
-            )
-    for k, r in enumerate(loose(reading), start=1):
-        blocks.append(_attached(node(reading, "loose", f"{k:06d}"), "Loose", k, r))
-    for k, got in enumerate(reading.findings, start=1):
-        f = got.finding
-        blocks.append(
-            _block(
-                node(reading, "finding", f"{k:06d}"),
-                "Finding",
-                _known(
-                    [
-                        ("position", k),
-                        ("kind", f.kind),
-                        ("findingId", f.id),
-                        ("record", f.record),
-                        ("tier", f.tier),
-                        ("sense", f.sense),
-                        ("message", f.message),
-                        ("place", f.place),
-                        ("waived", got.waived),
-                        ("waiver", got.waiver),
-                    ]
-                ),
-            )
-        )
-    return (head + "\n" + "\n".join(blocks)).encode("utf-8")
+    """The Turtle product of `reading`, as UTF-8 bytes, written by rdflib."""
+    return graph(reading).serialize(format="turtle", encoding="utf-8")

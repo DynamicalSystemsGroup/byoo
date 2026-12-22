@@ -1,7 +1,7 @@
 """Export (F-11, R-16): the product of an instance at one state version, kept current, and whole.
 
 The product is three files, built from one read through the layer (`reading.take`): `product.ttl`, the
-records and the provenance in Turtle (`turtle`); `product.md`, the same facts for a person (`markdown`); and
+records and the provenance in Turtle, written by rdflib (`turtle`); `product.md`, the same facts for a person (`markdown`); and
 `manifest.json`, the state version, the digest, the pairing and its versions, the builder, and the form and
 sha256 of each output (`manifest`). Nothing in them is a time of the build: every time comes from the
 trajectory, and every collection is written in a sorted or trajectory order, so the same state gives the

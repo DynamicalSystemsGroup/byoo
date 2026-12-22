@@ -1,8 +1,8 @@
 """R-16 (F-11, UC-27): the Turtle and Markdown products and their build manifest, kept current.
 
 On the synthetic pairing, SCAT and ANT: the product states the state version; its records equal a fresh read
-of the records at that version through the layer (the Turtle is parsed here with rdflib, which the test may
-use and the package does not import); each landing carries its actor, role, time and the justification or
+of the records at that version through the layer (the Turtle, which rdflib writes, is parsed back here with
+rdflib); 200 hostile ids and values round-trip to exactly the expected triples; each landing carries its actor, role, time and the justification or
 signature that landed with it, equal to the trajectory and X_P read through the layer; statuses are stated as
 the records hold them, and a record holding none is given none. After each landing through the layer the
 product is at the new version with no step by the user between (the exporter subscribed to the store's
