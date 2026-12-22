@@ -286,3 +286,17 @@ ordinary-use run: >-
   A real-user run made from the chief engineer's own use of byoo, with no brief, no scenario and no session ritual: the
   run record is filled afterwards from the instance's own records and his findings, and a field that cannot be
   filled is "not recorded".
+
+# WP6: terms of the ANT pairing (packages/ant-entry/, docs/ant/; WP6 scope, "Terms"; mission amendment 1). Each is the sense those records give it.
+entry: >-
+  One instance in a registry: the data and declarations of one domain ontology or one process ontology, with
+  whatever plain functions the contracts let it supply (readers, operations, guards, checkers by rule id; PC-11,
+  MX-10). Amendment 1's word. SCAT's and ANT's entries take one form: data files the base's loaders read, and one
+  module that hands out a bundle of the base's own types.
+worked case: >-
+  A case of ant-rdf's `instances/cases/`, read into the tool through a pairing and run through the base's step
+  (trial, land), with what it shows recorded (docs/ant/cases.md).
+alignment: >-
+  For each term of a source ontology, one of: carried (the same IRI and sense in the conformed ontology), mapped
+  (carried in a changed form, with the change stated), or not carried (with the reason); docs/ant/alignment.md and
+  its table for ant-rdf.
