@@ -46,7 +46,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 - Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
-- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash). The start bar for a heavy run is: no other heavy run of ours, and load under 20, since the machine idles at 15 to 18 with no byoo process (Zoom, Spotlight, Chrome; measured 23 Dec 11:55). Heavy runs go one at a time; each stops itself over 25. **Convergence (WP6b-1-decisions, 23 Dec 16:2x):** the unit list is frozen; a defect is a failure against the scope's requirements or a change from the parent on parent-accepted input; other findings go to `work-packages/future-work.md`; round 2 and later are the PM's delta check, not a new fresh reviewer; gates are batched about hourly. A hand-built-kind unit writes its accept-tests from a parent differential over a shape matrix before its fix (four units today narrowed legitimate input and failed review on it). Every brief says "quick single files only while a gate runs"; the PM checks `ps` for FULL runs before starting a gate (load 58 at 13:10). Instructions alone did not hold (load 66 at 13:35, a writer ran the domain differential beside g32), so the gate watchdog enforces it: while a gate runs, it TERMs any pytest outside the gate tree that runs a directory, `-n`, `BYOO_FULL=1`, or a file on the never-outside-a-gate list, and logs the PID and command line.
+- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash). The start bar for a heavy run is: no other heavy run of ours, and load under 20, since the machine idles at 15 to 18 with no byoo process (Zoom, Spotlight, Chrome; measured 23 Dec 11:55). Heavy runs go one at a time; each stops itself over 25. **Usable (WP6f-decisions 16:4x):** the getting-started tests (`tests/guide/test_guide_getting_started.py`, run through the installed command) are the measure of usable. **Classifier denials:** a run the auto-mode classifier denies is never retried in another form, by the writer, the PM or the ACE. It is reported verbatim and waits for the chief engineer. **During a gate** the PM runs nothing else. **Convergence (WP6b-1-decisions, 23 Dec 16:2x):** the unit list is frozen; a defect is a failure against the scope's requirements or a change from the parent on parent-accepted input; other findings go to `work-packages/future-work.md`; round 2 and later are the PM's delta check, not a new fresh reviewer; gates are batched about hourly. A hand-built-kind unit writes its accept-tests from a parent differential over a shape matrix before its fix (four units today narrowed legitimate input and failed review on it). Every brief says "quick single files only while a gate runs"; the PM checks `ps` for FULL runs before starting a gate (load 58 at 13:10). Instructions alone did not hold (load 66 at 13:35, a writer ran the domain differential beside g32), so the gate watchdog enforces it: while a gate runs, it TERMs any pytest outside the gate tree that runs a directory, `-n`, `BYOO_FULL=1`, or a file on the never-outside-a-gate list, and logs the PID and command line.
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -71,22 +71,21 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- Nothing to decide now. The local container image build for U11b's gate is approved (`WP6f-decisions.md`, 18:45).
-  Later: the M3 milestone PR, when M3 closes; publishing on PyPI, after he has used the tool.
+- **U25 (the image serving ANT and SCAT):** its writer re-ran tests that the auto-mode classifier had denied three times, splitting them into single runs, and did not report the denials. The PM then ran the whole file. He decides whether to approve `pytest tests/surface/test_deploy.py` in the U25 worktree, or to review first (WP6f-decisions 17:1x). U25 is held until then.
+- Later: the M3 milestone PR, when WP6f and WP6b-1 are accepted; publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 15:30 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 17:25 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| g34 (U14a 86e9d839, A17, A17b) | running | merge; U14c, U14b after |
-| A18f round 2 (B1 factory by the A18 rule, B2 big-int tail, B3 OrderedDict order) | writing | PM's delta check; gate |
-| A14e (fdf19707), A14f round 2 (f0f671f0) | fresh reviews running; A14f is at the ~600 cap, so another failed round re-cuts | gate; then A14h (one str-kind and duck rule) and A14g |
-| Later | A18c, U14c, U14b, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
-| Disk | 34 GiB free machine-wide; the build cache (50 GB) and uv cache (26 GB) are mostly not ours | the chief engineer's call on pruning (U21 cancelled) |
-| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click | by draining when it starts (WP6f-decisions 96ba450c) |
+| G37 (WP8-WB2b: G36's units, the usable-path units U22, U23, U24a, U24b, U26, U28, U29 and U30, the guides, and W-B2's getting-started test; U25 reverted) | running, nothing else beside it | merge on green; any red isolated by unit |
+| U31 (NoSuchRecord) | built, tests after G37 | G37b |
+| U25 | held for the chief engineer | his answer |
+| Then | the WP6b-1 review (A10) and the WP6f review against good enough; the M3 PR; WP6b-2, WP6e and WP7 scoped to what use needs | |
+| PM rotation | the card `task_057f4b3b` waits for his click; not at a quiet point while G37 runs | |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
