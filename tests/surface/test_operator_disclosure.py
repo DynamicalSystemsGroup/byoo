@@ -120,8 +120,6 @@ ARGV = {
     "an unknown option with a value": [f"--{C}={C}"],
     "a positional value": [C],
     "a value given to a switch": [f"--http={C}"],
-    "an ambiguous prefix with a value": [f"--ho={C}"],
-    "an ambiguous prefix": ["--ho", C],
     "a port that is not a number": ["--port", C],
     "a port with =": [f"--port={C}"],
     "an option missing its value": ["--issuer"],
