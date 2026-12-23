@@ -20,7 +20,11 @@ from, or, before it is started, the one the operator names.
 from the store and writes nothing. It holds when the store answers (a surface error from the store, such as
 an outside change, is still an answer) and, for an instance that was started when the service started, the
 instance is still there; and, for a store kept under a root directory, the root is a directory the service
-can read and write. A store that raises, a missing volume or a vanished instance is not ready.
+can read and write. A store that raises, a missing volume or a vanished instance is not ready. So is a store
+that says it is busy (another process holds a ref lock of the instance's repository, still held when the
+store's wait on it ends) or that the service cannot read its own repository: neither is an answer for the
+instance, and the log says which, naming the lock file. The service holds no lock of its own while it serves:
+a lock its own landing holds is let go in a moment, so the store's wait ends before it is busy.
 """
 
 from __future__ import annotations
@@ -33,7 +37,7 @@ from typing import Any
 
 from byoo_surface.layer import catalogue, operations
 from byoo_surface.layer.identity import Claim
-from byoo_surface.layer.refusals import Stop
+from byoo_surface.layer.refusals import BUSY, RAISED, Stop
 from byoo_surface.layer.registry import Entry
 from byoo_surface.layer.session import ENTRY, Surface
 from byoo_surface.mcp import sdk, tools
@@ -44,6 +48,10 @@ Identity = Callable[[Bearer | None], Claim | None]
 
 
 logger = logging.getLogger("byoo_surface.mcp")
+
+NOT_READY = frozenset({BUSY, RAISED})
+"""The surface errors of a store that mean it does not answer for the instance: a lock another process
+holds past the wait, a repository the service cannot read. Every other error of the store is an answer."""
 
 
 class Service:
@@ -87,6 +95,22 @@ class Service:
         claim = self.identity(bearer)
         return tools.result(operations.call(self.surface, claim, self.instance, name, arguments))
 
+    @staticmethod
+    def _answered(stopped: Stop) -> bool:
+        """Whether a store's surface error is still an answer; one that is not is logged, naming the lock
+        file or folder the store names (the log only: the probe's own answer says nothing)."""
+        error = stopped.error
+        if error.kind not in NOT_READY:
+            return True
+        detail = error.detail if isinstance(error.detail, dict) else {}
+        named = detail.get("lock") or detail.get("folder")
+        logger.warning(
+            "the store does not answer the readiness probe (%s)%s: not ready",
+            error.kind,
+            "" if named is None else f": {named}",
+        )
+        return False
+
     def server(self):
         """The SDK's low-level server over this service."""
         return sdk.server(self.offered, self.answer)
@@ -101,8 +125,8 @@ class Service:
             return False
         try:
             settings = store.settings(self.instance)
-        except Stop:
-            return True
+        except Stop as stopped:
+            return self._answered(stopped)
         except Exception:
             logger.debug("the store did not answer the readiness probe", exc_info=True)
             return False
