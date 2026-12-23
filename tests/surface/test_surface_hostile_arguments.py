@@ -10,6 +10,7 @@ import surface_layer
 
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import SurfaceError
+from byoo_surface.mcp import tools
 from shown_hostile import TRIPWIRE, _ticking
 from surface_checks import problems
 from surface_kit import ANA
@@ -58,3 +59,24 @@ def test_a_key_that_is_no_text_is_shown_by_its_kind_without_a_method_of_it(held,
     got = ops.call(s, ANA, surface_layer.INSTANCE, "act.weigh", arguments)
     assert TRIPWIRE.count == 0, TRIPWIRE.names
     assert isinstance(got, SurfaceError) and problems([got]) == []
+
+
+def _deep(n: int) -> list:
+    out: list = []
+    for _ in range(n):
+        out = [out]
+    return out
+
+
+@pytest.mark.parametrize(
+    "detail",
+    [lambda: {str(i): [i] for i in range(10**6)}, lambda: _deep(100_000), lambda: ["x" * 10**6]],
+    ids=["a million entries", "a hundred thousand deep", "a megabyte text"],
+)
+def test_the_detail_of_a_surface_error_is_bounded_whatever_it_holds(detail):
+    error = SurfaceError("surface:x", "found", "where", "required", detail())
+    try:
+        found = problems([error]) + problems([tools.result(error)])
+    except RecursionError:
+        raise AssertionError("the error's detail cannot be serialised: RecursionError") from None
+    assert found == []
