@@ -127,3 +127,30 @@ class Proxy:
 
 def test_an_evaluator_that_answers_attributes_by_itself_evaluates():
     assert evaluate_as_if(Proxy(), [], None, "r1", "bloom") == ("evaluate", ("r1", "bloom"))
+
+
+# ---- a status source is judged where it is asked, as it was read: a source no finding reads is not asked
+
+
+def test_a_status_source_that_no_finding_reads_is_not_judged():
+    # c2 has no law: no status is read, so what stands for the source is never called
+    assert graded([Finding("c2", "r1")], 5) == [("c2", "r1", "block")]
+    assert graded([Finding("c2", "r1")], "not a function") == [("c2", "r1", "block")]
+
+
+def test_a_status_source_that_a_finding_reads_and_is_no_function_is_one_bounded_reason():
+    with pytest.raises(ValueError, match="no callable"):
+        graded([Finding("c1", "r1")], 5)
+
+
+def test_an_overlay_answers_its_own_record_without_asking_the_source_it_defers_to():
+    from byoo.coupling import overlay
+
+    assert overlay(5, "r1", "bud")("r1") == "bud"
+
+
+def test_an_overlay_asked_for_another_record_of_a_source_that_is_no_function_is_one_bounded_reason():
+    from byoo.coupling import overlay
+
+    with pytest.raises(ValueError, match="no callable"):
+        overlay(5, "r1", "bud")("r2")
