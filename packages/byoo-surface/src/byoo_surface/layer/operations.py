@@ -417,12 +417,15 @@ def act(
     """Trial or land the declared action `action` through the base's step. A request whose attachments or
     parameters hold an ill-formed RDF term (`forms.terms_problem`) is refused before the step runs."""
     for given, what in ((attachments, "attachment"), (params, "parameter")):
-        problem = forms.terms_problem(given) if given else None
+        shared = given and forms.sharing_problem(
+            given
+        )  # judged first: it costs one walk of each part
+        problem = forms.terms_problem(given, forms.NODES if shared else None) if given else None
         if problem is not None:
             raise stop(
                 BAD_ARGUMENTS,
                 f"{what} {problem}",
-                f"action `{action}`",
+                f"action {forms.shown(action)}",
                 'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
                 '{"@value": text, "@type": IRI} or {"@id": IRI}',
             )
