@@ -101,7 +101,14 @@ def domain_reads_a_status(top: str) -> list[tuple[str, str, str]]:
     """A domain rule that reads a status: the value-in-set checker drops its finding on a record whose status
     is `top`. The status is reached through the process port the base last built (a module global)."""
     ind = " " * 24
-    yield_line = ind + 'yield r.id, f"`{v}` is not in the value set of `{f}`", f\n'
+    yield_line = (
+        ind
+        + "yield (\n"
+        + ind
+        + "    r.id,\n"
+        + ind
+        + '    f"`{shown_name(v)}` is not in the value set of `{shown_name(f)}`",\n'
+    )
     return [
         *_port_is_reachable(),
         (
