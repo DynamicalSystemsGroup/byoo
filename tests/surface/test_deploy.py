@@ -42,6 +42,8 @@ import socket
 import ssl
 import subprocess
 import sys
+import threading
+import time
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -2376,3 +2378,114 @@ def test_D7_a_module_that_is_found_but_misses_its_own_import_is_not_blamed_on_th
     assert isinstance(got, ModuleNotFoundError), repr(got)
     got = _refused_with(lambda ref: operator.installed([ref]), "byoo_half_module:thing")
     assert isinstance(got, config.SettingsError) and "is empty" not in str(got), repr(got)
+
+
+# ---- up.sh returns only when the published address answers ------------------------------------------------
+
+UP_ADDRESS_VARIABLE = "BYOO_UP_ADDRESS"
+UP_WAIT_VARIABLE = "BYOO_UP_WAIT_SECONDS"
+UP_STAND_IN = """#!/bin/sh
+# a stand-in `docker`: every command succeeds (nothing is run)
+echo "$@" >> "$STAND_IN_LOG"
+exit 0
+"""
+
+
+def _up_in(tmp_path) -> tuple[Path, dict[str, str]]:
+    """A copy of up.sh beside a stand-in `docker` (up.sh writes its bearer values next to itself)."""
+    folder = tmp_path / "deploy" / "disposable"
+    folder.mkdir(parents=True)
+    script = folder / "up.sh"
+    script.write_text(SCRIPTS[0].read_text())
+    docker = tmp_path / "bin" / "docker"
+    docker.parent.mkdir()
+    docker.write_text(UP_STAND_IN)
+    docker.chmod(0o755)
+    env = {
+        "PATH": f"{docker.parent}:{os.environ['PATH']}",
+        "HOME": str(tmp_path),
+        "STAND_IN_LOG": str(tmp_path / "calls.log"),
+    }
+    return script, env
+
+
+def _free_local_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def _listen_after(seconds: float, port: int, stop: threading.Event) -> threading.Thread:
+    def serve():
+        time.sleep(seconds)
+        with socket.socket() as server:
+            server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            server.bind(("127.0.0.1", port))
+            server.listen()
+            server.settimeout(0.2)
+            while not stop.is_set():
+                try:
+                    server.accept()[0].close()
+                except OSError:
+                    pass
+
+    thread = threading.Thread(target=serve, daemon=True)
+    thread.start()
+    return thread
+
+
+def test_D7_up_returns_only_when_the_published_address_accepts_a_connection(tmp_path):
+    script, env = _up_in(tmp_path)
+    port = _free_local_port()
+    stop = threading.Event()
+    thread = _listen_after(2.0, port, stop)
+    started = time.monotonic()
+    try:
+        done = subprocess.run(
+            ["bash", str(script)],
+            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: "20"},
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    finally:
+        stop.set()
+        thread.join(timeout=5)
+    elapsed = time.monotonic() - started
+    assert done.returncode == 0, done.stderr
+    assert 1.5 <= elapsed <= 10, elapsed  # it waited for the listener, and not for the bound
+    last = done.stdout.strip().splitlines()[-1]
+    assert last.startswith("up: ") and f"127.0.0.1:{port}" in last, done.stdout
+
+
+def test_D7_up_names_the_address_and_exits_non_zero_when_it_never_answers(tmp_path):
+    script, env = _up_in(tmp_path)
+    port = _free_local_port()  # nothing listens
+    started = time.monotonic()
+    done = subprocess.run(
+        ["bash", str(script)],
+        env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: "2"},
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert done.returncode != 0, done.stdout
+    assert time.monotonic() - started <= 10
+    assert not any(line.startswith("up:") for line in done.stdout.splitlines()), done.stdout
+    assert done.stderr.count("\\n") == 1 and f"127.0.0.1:{port}" in done.stderr, done.stderr
+    assert "port forward" in done.stderr, done.stderr
+
+
+def test_D7_up_defaults_to_the_published_address_and_a_bound_of_30_seconds_and_the_readme_says_so():
+    up = SCRIPTS[0].read_text()
+    published = urlparse(setting(config.RESOURCE_VARIABLE)).port
+    assert f'"${{{UP_ADDRESS_VARIABLE}:-127.0.0.1:{published}}}"' in up
+    assert f'"${{{UP_WAIT_VARIABLE}:-30}}"' in up
+    for variable in (UP_ADDRESS_VARIABLE, UP_WAIT_VARIABLE):
+        assert variable in up.split("set -euo pipefail", 1)[0], variable  # in the script's header
+        assert f"`{variable}`" in README.read_text(), variable
+    text = _flat(README.read_text())
+    assert "`up.sh` returns only when the published address accepts a connection" in text
+    assert "no later than 30 seconds" in text
