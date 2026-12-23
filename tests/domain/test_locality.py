@@ -65,10 +65,14 @@ SHAPES = Graph().parse(SHAPES_FILE, format="turtle")
 
 def worker_cap() -> int:
     """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
     try:
-        n = int(os.environ.get("BYOO_TEST_WORKERS", ""))
-    except ValueError:
-        return 4
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
     return min(n, 64) if n > 0 else 4
 
 
