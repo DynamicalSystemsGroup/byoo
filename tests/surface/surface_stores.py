@@ -9,7 +9,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-from byoo_surface.export import manifest
+from byoo_surface.export import attach, manifest
 from byoo_surface.export.build import Exporter, Further
 from byoo_surface.export.reading import take
 from byoo_surface.layer import operations as ops
@@ -139,4 +139,10 @@ def _exports(value: Any, instance: Any) -> list[Any]:
         builder = [again]  # a deliverable that builds again, in the thread that is building
         out += refused(again.build, instance) + [again.observer(session, reading.version)]
         out += refused(take, session, refusing)
+        out += refused(again.export, session)  # the exporter that is building: the build is busy
+        folder = Path(tmp) / _filename(value)
+        folder.write_text("a file")
+        for path in (folder, folder / "under"):
+            out += refused(attach.check, path, None, True)
+        out += refused(attach.check, Path(tmp) / "inside", tmp, False)
     return out

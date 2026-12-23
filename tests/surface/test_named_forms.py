@@ -174,6 +174,7 @@ def test_R4_the_named_codecs_import_no_pairing_and_no_entry():
         "__future__",
         "base64",
         "contextvars",
+        "functools",
         "hashlib",
         "json",
         "math",
