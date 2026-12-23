@@ -3,6 +3,7 @@ name = "byoo"
 version = "0.1.0"
 description = "Abstract base for ontology-governed models."
 requires-python = ">=3.12"
+readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = [

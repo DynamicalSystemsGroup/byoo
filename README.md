@@ -1,17 +1,13 @@
 # byoo
 
-An abstract base for ontology-governed models. Give it a **process ontology** (how a model may change, when, and by whom) and a **domain ontology** (what a model may contain), and it becomes a concrete tool. Running that tool's process creates and maintains a model instance.
+An abstract base for ontology-governed models. Give it a **process ontology** (how a model may change, when and by whom) and a **domain ontology** (what a model may contain) and it becomes a concrete tool: running the process creates and maintains a model instance. The base holds the mechanism and no policy.
 
-It is derived from SCAT and tested against two pairings: SCAT and ANT (ant-rdf).
+It needs Python 3.12 or later; its dependencies (`rdflib`, `pyshacl`) install with it.
 
-**Status:** seed. Nothing is built yet. The mission-level scope of work (`MISSION.md`) was approved on 2026-12-20. See `AGENTS.md` for how work proceeds here.
+    pip install byoo
 
-| Where | What |
-|---|---|
-| `MISSION.md` | The mission: scope of work (draft) |
-| `ORG.md` | How the team runs: chief engineer, ACE, PM, activity-specific agents |
-| `work-packages/` | The build's record: index, decisions, scopes, reviews |
-| `notes/architecture-practice.md` | Functional, logical and physical architecture; reuse of stable tools |
-| `notes/inputs/` | The analyses the mission was drawn from |
-| `notes/directions/` | Future directions and candidate pairings |
-| `glossary.yaml` | The terms |
+To operate a pairing from the command line or over MCP, add [`byoo-surface`](https://pypi.org/project/byoo-surface/); the ANT pairing is in [`byoo-ant`](https://pypi.org/project/byoo-ant/) and the SCAT tools in [`scat-tools`](https://pypi.org/project/scat-tools/).
+
+Documentation and source: <https://github.com/DynamicalSystemsGroup/byoo>
+
+Licence: Apache-2.0.
