@@ -602,3 +602,124 @@ def test_the_brief_of_a_change_shows_every_field_as_one_bounded_line():
     for key in ("changes", "commits", "records", "tags", "edited"):
         assert len(brief[key]) == 11, (key, len(brief[key]))
         assert brief[key][-1].startswith("and "), brief[key][-1]
+
+
+# ---- a promotion of working material that a record's own name makes hostile -----------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_working_record_with_a_hostile_name_is_shown_quoted_and_bounded_in_a_promotion(kind):
+    from byoo_surface.layer import promote
+    from sets_kit import scrap, seed, started
+
+    h = HOSTILE[kind]
+
+    def hostile_seed():
+        got = seed()
+        records = dict(got.records)
+        records[h] = records.pop("s2")
+        records["s2"] = scrap(weight=1, status="fair")
+        return dataclasses.replace(got, records=records)
+
+    s, instance = started(seeds={"sets": hostile_seed})
+    direct = ops.act(s.session(ANA, instance), "lift", "trial", params={"records": ["s1", h]})
+    assert isinstance(direct, ops.Tried), direct
+    got = promote.land(s.session(ANA, instance), direct.handle, {"stamp": "Ana stamps"})
+    assert isinstance(got, SurfaceError) and got.kind == promote.WORKING, got
+    encoded = encode(got)
+    one_bounded_line(encoded, "a promotion of working material")
+    assert encoded["found"].startswith(forms.shown(h, forms.NAME_SHOWN) + ": a rough scrap"), (
+        encoded["found"][:80]
+    )
+    assert list(encoded["detail"]) == [forms.bounded(h)]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_memory_store_shows_an_instance_whose_version_moved_quoted_and_bounded(kind):
+    from byoo_surface.layer.memory import MemoryStore
+    from byoo_surface.layer.store import Intent, VersionMoved
+
+    h = HOSTILE[kind]
+    store = MemoryStore()
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", h), store=store)
+    got = ops.start(s.session(ANA, h), "crates", "the first state", SEED["crates"])
+    assert type(got).__name__ == "Admitted", got
+    for write in (
+        lambda: store._write(h, "0" * 12, None, (), None, Intent()),
+        lambda: store._write_whole(h, "0" * 12, None, (), (), Intent()),
+    ):  # a write pinned at a version that is gone
+        with pytest.raises(VersionMoved) as moved:
+            write()
+        text = str(moved.value)
+        one_bounded_line(text, "a version that moved")
+        assert text.startswith(f"instance {forms.shown(h, forms.NAME_SHOWN)} is at "), text[:80]
+
+
+# ---- the root of a store that takes no limits; the entry named to the MCP service ----------------------
+
+
+class _NoLimits:
+    """A store that takes no read limits."""
+
+
+@pytest.mark.parametrize("kind", ARGV_KINDS)
+def test_the_root_of_a_store_that_takes_no_limits_is_shown_quoted_and_bounded(kind):
+    h = HOSTILE[kind]
+    out, err = io.StringIO(), io.StringIO()
+    environ = {
+        "BYOO_SURFACE_INSTALLED": "surface_kit:CRATES",
+        "BYOO_SURFACE_INSTANCE": "i",
+        "BYOO_SURFACE_FILE_BYTES": "10",
+    }
+    with contextlib.redirect_stderr(err):
+        status = cli_main.main(
+            ["--store", h, "surface", "state", "--json"],
+            environ=environ,
+            open_store=lambda root: _NoLimits(),
+            out=out,
+        )
+    assert status in (2, 3, 4), (status, out.getvalue()[:200], err.getvalue()[:200])
+    got = json.loads(out.getvalue())
+    refused(got, "the root of a store")
+    assert forms.shown(h, forms.NAME_SHOWN) in got["where"], got["where"][:120]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_instance_and_the_entry_a_service_is_named_with_are_shown_quoted_and_bounded(
+    tmp_path, kind
+):
+    from byoo_surface.mcp.server import Service
+
+    h = HOSTILE[kind]
+    s = surface(
+        kind_installed("crates"),
+        bindings=bindings_for("crates", h),
+        store=GitStore(tmp_path / "repos"),
+    )
+    got = ops.start(s.session(ANA, h), "crates", "the first state", SEED["crates"])
+    assert type(got).__name__ == "Admitted", got
+    with pytest.raises(ValueError) as raised:
+        Service(s, h, "other")
+    one_bounded_line(str(raised.value), "a service named with another entry")
+    assert str(raised.value).startswith(
+        f"instance {forms.shown(h, forms.NAME_SHOWN)} runs under "
+    ), str(raised.value)[:100]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_name_an_instance_was_started_under_is_shown_quoted_and_bounded(tmp_path, kind):
+    from byoo_surface.mcp.server import Service
+
+    h = HOSTILE[kind]
+    installed = dataclasses.replace(kind_installed("crates"), name=h)
+    s = surface(
+        installed,
+        bindings=bindings_for("crates", INSTANCE),
+        store=GitStore(tmp_path / "repos"),
+    )
+    got = ops.start(s.session(ANA, INSTANCE), h, "the first state", SEED["crates"])
+    assert type(got).__name__ == "Admitted", got
+    with pytest.raises(ValueError) as raised:
+        Service(s, INSTANCE, "other")
+    one_bounded_line(str(raised.value), "an entry an instance runs under")
+    assert f"runs under {forms.shown(h, forms.NAME_SHOWN)}, not " in str(raised.value)
