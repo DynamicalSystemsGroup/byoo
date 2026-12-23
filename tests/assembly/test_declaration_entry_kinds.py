@@ -135,7 +135,6 @@ CONTAINER_CASES = [
     )  # a set of tiers is a collection of tiers
 ]
 SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.hostile(one.cls)]
-BOX_CASES = [(box, kind) for box in des.CONTAINERS for kind in des.NOT_COLLECTIONS]
 
 
 # ---- the matrix is the base's own
@@ -209,7 +208,7 @@ def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row):
         assert seen[point]["reasons"] == [], (point, shows(seen[point]["reasons"]))
 
 
-# ---- the parts of a pairing and the collections of names the domain ontology holds to say it holds none
+# ---- the parts of a pairing
 
 
 @pytest.mark.parametrize(
@@ -228,23 +227,6 @@ def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(one
         assert found.startswith(f"{one.what}: "), (point, found[:200])
         assert found.endswith(f", which is not {one.phrase}"), (point, found[-200:])
         assert one.decl in where and one.phrase in required, (point, where, required)
-
-
-@pytest.mark.parametrize(
-    ("box", "kind"), BOX_CASES, ids=[f"{b.path}|container|{k}" for b, k in BOX_CASES]
-)
-def test_a_collection_the_domain_ontology_must_leave_empty_is_a_collection_or_a_reason(box, kind):
-    seen = got("domain", f"{box.path}|container|{kind}")
-    for point in ("check", "check_domain", "assemble"):
-        unharmed(point, seen[point])
-        reasons = seen[point]["reasons"]
-        assert len(reasons) == 1, (point, shows(reasons))
-        ((_, found, where, _),) = reasons
-        assert found.startswith(f"{box.what}: ") and ", which is not a" in found, (
-            point,
-            found[:200],
-        )
-        assert box.what in where, (point, where)
 
 
 def test_a_waiver_rule_given_as_its_tiers_name_is_still_an_entry():

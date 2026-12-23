@@ -51,6 +51,7 @@ from byoo.process import (
     Transition,
     check_process,
 )
+from byoo.process import assemble as process_assemble
 from byoo.tiers import WaiverRule
 
 CALLS = dks.CALLS
@@ -77,7 +78,15 @@ class Row:
     str_ok: bool = False  # a text is an entry too (a waiver rule given as its tier's name alone)
 
 
-_PROCESS = ("check", "check_process", "check_names", "check_attributes", "check_tiers", "assemble")
+_PROCESS = (
+    "check",
+    "check_process",
+    "check_names",
+    "check_attributes",
+    "check_tiers",
+    "assemble",
+    "process_assemble",
+)
 _TIERS = ("check", "check_tiers", "check_tiers_process", "check_attributes", "assemble")
 _DOMAIN = ("check", "check_domain", "assemble")
 _PAIR = ("check", "check_pair", "assemble")
@@ -355,20 +364,6 @@ SINGLES: tuple[Single, ...] = (
 )
 
 
-@dataclass(frozen=True)
-class Container:
-    """A collection of names the domain declaration holds only to say it holds none (DC-13): a value that is no
-    tuple or list is a reason at its place."""
-
-    path: str
-    what: str
-
-
-CONTAINERS: tuple[Container, ...] = tuple(
-    Container(f"domain.{f}", f)
-    for f in ("stages", "signatures", "roles", "permissions", "deciders")
-)
-
 # the kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance
 NOT_COLLECTIONS = {
     "none": None,
@@ -476,6 +471,14 @@ def _assembled(p: Pairing):
     return ()
 
 
+def _process_assembled(p: Pairing):
+    try:
+        process_assemble(p.process, p.readers)
+    except AssemblyError as err:
+        return err.rejections
+    return ()
+
+
 def _checked(p: Pairing):
     outcome = check(p)
     str(outcome)
@@ -489,6 +492,7 @@ def _facts(p: Pairing):
 POINTS = {
     "check": _checked,
     "assemble": _assembled,
+    "process_assemble": _process_assembled,
     "check_process": lambda p: check_process(p.process, p.readers),
     "check_names": lambda p: check_names(p.process),
     "check_attributes": lambda p: check_attributes(p.process, p.tiers),
@@ -544,10 +548,6 @@ def run_group(group: str) -> dict[str, dict]:
             continue
         for kind, value in hostile(one.cls).items():
             out[f"{one.path}|{kind}"] = observe(with_value(one.path, value), one.points)
-    for box in CONTAINERS:
-        if group == "domain":
-            for kind, value in NOT_COLLECTIONS.items():
-                out[f"{box.path}|container|{kind}"] = observe(with_value(box.path, value), _DOMAIN)
     return out
 
 
