@@ -196,7 +196,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
 | WP6b-A6c-2f | developer | WP6b-A6c-2f | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | writer a314ae9df8d91ec66 started | |
-| WP6b-A6c-2g | developer | WP6b-A6c-2g | in gate g26 | g26 with A14, A6c-3, U12e (U12e alone in g26u now) | head 29acf251: B1 fixed, AssemblyError streamed (611 MB -> 14 KB), 4 pins + early-stop pin (mutant killed); src delta ~60 lines | writer started | |
+| WP6b-A6c-2g | developer | WP6b-A6c-2g | merged | - | dev 0ace2067 (gate g26 + partial re-gate of test_codec_front_floor, ACE 40950e62) | writer started | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
 | WP6b-A13 | developer | WP6b-A13 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
