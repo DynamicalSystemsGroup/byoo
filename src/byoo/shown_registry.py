@@ -14,10 +14,11 @@ calls the producer's real entry point with a hostile value, and which many produ
 its text must respect (a key of `BOUND_BYTES`: the most UTF-8 bytes of the text as JSON writes it without ASCII
 escapes; and, in every kind, no one string over `TEXT_BOUND` characters).
 
-**How a package registers.** Call `register(Producer(...))` (or `register_rows`) when a module of the package is
-imported, and name that module in the test side's list of modules to import before the registry is read; a
-duplicate (the same module and name twice) is refused. The base registers its own below. A package adds its hostile
-values with `register_hostile` of `tests/shown/shown_hostile.py` and its drivers with `driver` of
+**How a package registers.** The registrations are test-side data: a module of the package's tests calls
+`register(Producer(...))` (or `register_rows`) and is imported by `tests/test_bounded_everywhere.py` before the
+registry is read (the base's is `tests/shown/shown_producers.py`; the operating surface adds its own beside its
+tests); a duplicate (the same module and name twice) is refused. A package adds its hostile values with
+`register_hostile` of `tests/shown/shown_hostile.py` and its drivers with `driver` of
 `tests/shown/shown_drivers.py`.
 """
 
@@ -27,7 +28,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from byoo.bounded import REFUSAL_BYTES
-from byoo.shown import TEXT_BOUND
+from byoo.shown import TEXT_BOUND, shown_name
 
 REFUSAL = "refusal"
 FINDING = "finding"
@@ -38,9 +39,10 @@ KINDS = (REFUSAL, FINDING, REASON, EXCEPTION, REPLY)
 
 BOUND_BYTES = {
     REFUSAL: 64 * 1024,  # the whole refusal as JSON, its parts within REFUSAL_BYTES and the frame
-    FINDING: 8 * TEXT_BOUND,
-    REASON: 8 * TEXT_BOUND,
-    EXCEPTION: 8 * TEXT_BOUND,
+    FINDING: 24
+    * TEXT_BOUND,  # at most six texts of TEXT_BOUND characters, each of up to four bytes
+    REASON: 16 * TEXT_BOUND,  # its code and three parts
+    EXCEPTION: 4 * TEXT_BOUND,  # one message of TEXT_BOUND characters
     REPLY: 64 * 1024,
 }
 """The most UTF-8 bytes, as JSON writes them without ASCII escapes, of one text of each kind (a name of a bound)."""
@@ -88,7 +90,9 @@ class Registry:
         if type(producer) is not Producer:
             raise RegistryError("only a Producer is registered")
         if producer.key in self._by_key:
-            raise RegistryError(f"{producer.module}:{producer.name} is already registered")
+            raise RegistryError(
+                f"{shown_name(producer.module)}:{shown_name(producer.name)} is already registered"
+            )
         self._by_key[producer.key] = producer
         return producer
 
