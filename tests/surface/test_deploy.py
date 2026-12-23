@@ -2360,3 +2360,19 @@ def test_D7_the_service_stops_at_start_in_one_line_when_its_mounted_folder_is_em
 def test_D7_the_docs_list_the_empty_working_directory_refusal():
     for path in (README, READINESS):
         assert EMPTY_FOLDER_SAID in _flat(path.read_text()), path
+
+
+def test_D7_a_module_that_is_found_but_misses_its_own_import_is_not_blamed_on_the_folder(
+    tmp_path, monkeypatch
+):
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "byoo_half_module.py").write_text("import byoo_nothing_here_either\nthing = 1\n")
+    empty = tmp_path / "mounted"
+    empty.mkdir()
+    monkeypatch.syspath_prepend(str(elsewhere))
+    monkeypatch.chdir(empty)
+    got = _refused_with(operator.named, "byoo_half_module:thing")
+    assert isinstance(got, ModuleNotFoundError), repr(got)
+    got = _refused_with(lambda ref: operator.installed([ref]), "byoo_half_module:thing")
+    assert isinstance(got, config.SettingsError) and "is empty" not in str(got), repr(got)
