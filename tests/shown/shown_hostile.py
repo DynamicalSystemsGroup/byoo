@@ -256,6 +256,12 @@ NAMES: dict[str, Callable[[], str]] = {
     "4001 characters": lambda: "a" * 4001,
     "1001 characters": lambda: "n" * 1001,
     "empty": lambda: "",
+    "a short name with a control character": lambda: "ab\x01cd",
+    "a short name with a newline and a tab": lambda: "line\nbreak\ttab",
+    "250 characters with NULs": lambda: "nul\x00" * 50,
+    "a short name with bidi marks": lambda: "rtl\u202e\u2066name\u2069",
+    "a short name with a lone surrogate": lambda: "s\ud800x",
+    "1000 control characters": lambda: "\x01" * 1000,
     "a str subclass": lambda: HostileStr("sub"),
     "a long str subclass": lambda: HostileStr("s" * 50_000),
 }
