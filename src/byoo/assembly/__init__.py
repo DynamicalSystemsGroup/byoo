@@ -45,6 +45,7 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
+from byoo.process.stage import read_declaration
 from byoo.shown import bounded_text, joined, shown_name
 from byoo.step import Judge, Operation, ScopeDeclaration, Step, TrialPort
 from byoo.tiers import (
@@ -173,6 +174,19 @@ class ConcreteTool:
     """The base equipped with one accepted pairing. It reads the declarations and holds no rule of its own."""
 
     pairing: Pairing
+
+    def __post_init__(self) -> None:
+        """A pairing is what the tool reads: a value that is no pairing, or a pairing one of whose four parts is no
+        declaration of its kind, is a `ValueError` here, of one bounded line (what each part holds is judged by `check`,
+        which `assemble` runs; a tool built by hand reads it as the engines read what they are handed)."""
+        read_declaration(self.pairing, Pairing, "the pairing")
+        for part, kind in (
+            ("process", ProcessOntology),
+            ("domain", DomainDeclaration),
+            ("tiers", TierDeclaration),
+            ("pair", PairDeclaration),
+        ):
+            read_declaration(getattr(self.pairing, part), kind, f"the pairing's {part}")
 
     @property
     def pairing_version(self) -> PairingVersion:

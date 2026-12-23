@@ -27,6 +27,7 @@ from enum import StrEnum
 from byoo.bounded import bound_fields
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind, read_status
+from byoo.process.stage import plain_name, read_ontology
 from byoo.shown import shown_name, shown_repr
 
 
@@ -55,8 +56,8 @@ class Admissibility:
 
     def __init__(self, ontology: ProcessOntology):
         # like `Permissions` and the other engines, it holds the ontology and reads it when it is asked: an
-        # ontology that assembly accepted is what it reads
-        self._onto = ontology
+        # ontology that assembly accepted is what it reads (a value that is no ontology is refused here)
+        self._onto = read_ontology(ontology)
         self._names: frozenset[str] | None = None
 
     @property
@@ -87,6 +88,8 @@ class Admissibility:
             return Admission()
         # the record's status as `read_status` reads it: a str kind as its characters, any other kind by its kind
         status = read_status(status)
+        # a stage of no str kind is an undeclared stage, read as a status is: never compared by a method of its own
+        stage = read_status(stage)
         if action not in self._declared:
             return self._refuse(action, where, AdmissibilityCause.UNDECLARED, "a declared action")
         entries = [e for e in onto.admissibility if e.action == action]
@@ -149,10 +152,8 @@ class Admissibility:
         )
 
 
-def _plain(action: object) -> str | None:
-    """The characters of an action name of a str kind, as `read_status` reads a status, else None."""
-    plain = read_status(action)
-    return plain if type(plain) is str else None
+_plain = plain_name
+"""The characters of an action name of a str kind, as `read_status` reads a status, else None."""
 
 
 def _where(stage: str | None, status: str | None) -> str:

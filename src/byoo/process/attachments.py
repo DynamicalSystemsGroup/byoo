@@ -17,21 +17,57 @@ one named attachment) is carried apart from the others and refused when missing 
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, ItemsView, Iterable, KeysView, Mapping, ValuesView
+from types import GeneratorType
 from typing import Any
 
 from byoo.process.ontology import Action, Attribution, ProcessOntology, RoleKind
 from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.stage import NAME_KIND, kind_refusal, not_of_kind, plain_name
 from byoo.shown import LISTED, shown_name, shown_names, sorted_names
 
+MAPPING = "a mapping"
+NAMES = "a collection of names (a list, a tuple, a set, a frozenset, a dict, a generator) that is no text"
+_HOLDERS = (
+    list,
+    tuple,
+    set,
+    frozenset,
+    dict,
+    range,
+    GeneratorType,
+    KeysView,
+    ValuesView,
+    ItemsView,
+)
 
-def _present(supplied: Mapping[str, Any]) -> list[str]:
-    return [n for n, v in supplied.items() if v is not None]
+
+def _mapping(value: object) -> bool:
+    """Whether `value` is a mapping, read by its type alone (no method of the value runs)."""
+    return issubclass(type(value), Mapping)
+
+
+def _holds_names(value: object) -> bool:
+    """Whether `value` is a collection of names the base reads (a text is not one: it is never read by its
+    characters), by its type alone: a built-in collection, or a subclass of `Iterable` (one that says so)."""
+    t = type(value)
+    return issubclass(t, _HOLDERS) or Iterable in t.__mro__
+
+
+def _present(supplied: Mapping[str, Any]) -> list[Any]:
+    """The names given a value, a name of a str kind as its plain characters; a key of any other kind as it is (it
+    names no attachment, and is never hashed or compared)."""
+    return [n if (p := plain_name(n)) is None else p for n, v in supplied.items() if v is not None]
 
 
 def pending_attachments(action: Action, supplied: Mapping[str, Any]) -> tuple[str, ...]:
-    """The names of the required attachments of `action` not yet in `supplied`, in declaration order."""
-    given = set(_present(supplied))
+    """The names of the required attachments of `action` not yet in `supplied`, in declaration order; a value that
+    is no action, or supplied that is no mapping, is a `ValueError`."""
+    if not issubclass(type(action), Action):
+        raise not_of_kind(action, "the action", "an Action")
+    if not _mapping(supplied):
+        raise not_of_kind(supplied, "the attachments supplied", MAPPING)
+    given = {n for n in _present(supplied) if type(n) is str}
     return tuple(
         a.name
         for a in action.attachments
@@ -50,15 +86,21 @@ def check_attachments(
     from a machine role; a person-only one from a role that is not a person), then each required one
     missing in declaration order.
     """
+    refusal = _unreadable(ontology, action, supplied, role)
+    if refusal is not None:
+        return refusal
+    action = plain_name(action)  # type: ignore[assignment]
+    role = plain_name(role)
     act = ontology.action(action)
     where = f"action `{shown_name(action)}`"
     kinds = {r.name: r.kind for r in ontology.roles}
     kind = kinds.get(role) if role is not None else None
     given = _present(supplied)
+    names = {n for n in given if type(n) is str}
     declared = {a.name for a in act.attachments}
 
     for name in given:
-        if name not in declared:
+        if type(name) is not str or name not in declared:
             listed = shown_names(sorted_names(declared), ", ", LISTED) or "none"
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
@@ -69,7 +111,7 @@ def check_attachments(
                 detail=name,
             )
     for a in act.attachments:
-        if a.name not in given:
+        if a.name not in names:
             continue
         who = f"role `{shown_name(role)}`" if role is not None else "no role"
         if a.requirement is Attribution.NONE:
@@ -111,9 +153,23 @@ def check_attachments(
     return None
 
 
+def _unreadable(ontology: object, action: object, supplied: object, role: object) -> Refusal | None:
+    """The refusal of a part handed by hand that is of the wrong kind (the ontology, the action, the attachments
+    supplied, the role if one is given), by its kind alone: no method of it runs."""
+    if not issubclass(type(ontology), ProcessOntology):
+        return kind_refusal(ontology, "the process ontology", "a process ontology")
+    if plain_name(action) is None:
+        return kind_refusal(action, "the action", NAME_KIND)
+    if not _mapping(supplied):
+        return kind_refusal(supplied, "the attachments supplied", MAPPING)
+    if role is not None and plain_name(role) is None:
+        return kind_refusal(role, "the role", NAME_KIND)
+    return None
+
+
 def _image(name: object, names: Mapping[str, str] | None) -> object:
     """The mapped image of `name` (PC-35): its entry in `names`, or itself when it has none (or is no name)."""
-    if names and isinstance(name, str):
+    if names and type(name) is str:
         return names.get(name, name)
     return name
 
@@ -130,12 +186,19 @@ def check_writes(
     mapped images (PC-35, `names` the pairing's record-type part): a written type and a listed type are the same
     when their images are, and a name with no entry is its own image; with no map each name is its own image.
     """
+    refusal = _unwritable(ontology, action, written, names)
+    if refusal is not None:
+        return refusal
+    action = plain_name(action)  # type: ignore[assignment]
     act = ontology.action(action)
     listed_images = [_image(t, names) for t in act.writes]
-    unlisted = [k for k in written if not any(_image(k, names) == i for i in listed_images)]
-    for kind in sorted(
-        unlisted, key=lambda k: (not isinstance(k, str), k if isinstance(k, str) else "")
-    ):
+    # the whole of `written` is judged; a type of no str kind is listed by no action and is never compared
+    unlisted = [
+        k
+        for k in written
+        if (p := plain_name(k)) is None or not any(_image(p, names) == i for i in listed_images)
+    ]
+    for kind in sorted(unlisted, key=lambda k: (plain_name(k) is None, plain_name(k) or "")):
         listed = shown_names(act.writes, ", ", LISTED) or "none"
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
@@ -151,8 +214,27 @@ def check_writes(
     return None
 
 
+def _unwritable(ontology: object, action: object, written: object, names: object) -> Refusal | None:
+    """The refusal of a part of `check_writes` handed by hand that is of the wrong kind, by its kind alone."""
+    if not issubclass(type(ontology), ProcessOntology):
+        return kind_refusal(ontology, "the process ontology", "a process ontology")
+    if plain_name(action) is None:
+        return kind_refusal(action, "the action", NAME_KIND)
+    if not _holds_names(written):
+        return kind_refusal(written, "the record types written", NAMES)
+    if names is not None and not _mapping(names):
+        return kind_refusal(names, "the record-type map", MAPPING)
+    return None
+
+
 def check_trial_supported(ontology: ProcessOntology, action: str) -> Refusal | None:
     """PC-30: refuse a trial of an action that does not support plan mode, else None."""
+    if not issubclass(type(ontology), ProcessOntology):
+        return kind_refusal(ontology, "the process ontology", "a process ontology")
+    name = plain_name(action)
+    if name is None:
+        return kind_refusal(action, "the action", NAME_KIND)
+    action = name
     if ontology.action(action).supports_trial:
         return None
     return Refusal(

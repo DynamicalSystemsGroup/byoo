@@ -16,11 +16,56 @@ from typing import Any
 from byoo.process.detect import Advice, DetectRegistry
 from byoo.process.ontology import PredicateKind, ProcessOntology, RoleKind, Transition
 from byoo.process.port import StatePort
-from byoo.process.refusal import Refusal, RefusalKind
-from byoo.shown import LISTED, joined, shown_name, shown_repr
+from byoo.process.refusal import Refusal, RefusalKind, read_status
+from byoo.shown import LISTED, bounded_text, joined, shown_name, shown_repr
 
 ANY = "*"
 """A transition's target that stands for every declared stage (PC-8: a start from the unrecorded stage)."""
+
+NAME_KIND = "a name of a str kind (a str, a subclass of str or a member of a str enumeration)"
+
+
+def not_of_kind(value: object, what: str, required: str) -> ValueError:
+    """The `ValueError` of a value of the wrong kind handed where `required` is: one bounded printable line that shows
+    the value as `byoo.shown` shows any value (no method of it runs). A `ValueError`, as an entry that answers with a
+    value and no refusal says it; never an `AttributeError` or a `TypeError` from reading the value."""
+    return ValueError(bounded_text(f"{what}: {shown_repr(value)}, which is not {required}"))
+
+
+def read_ontology(value: object) -> ProcessOntology:
+    """`value` itself when it is a process ontology (an instance of `ProcessOntology` or of a subclass of it, read by
+    `type` alone, so no method of the value runs), else a `ValueError` of one bounded printable line that says what was
+    handed. The engines and the checks of a declaration take the ontology by hand and read it when asked; this is the
+    one judgment of what they are handed, made where they are built or first read it. What an ontology holds is
+    judged by assembly (`check_process`), not here."""
+    if issubclass(type(value), ProcessOntology):
+        return value  # type: ignore[return-value]
+    raise not_of_kind(value, "the process ontology", "a process ontology")
+
+
+def read_declaration(value: object, kind: type, what: str) -> None:
+    """Nothing when `value` is a declaration of `kind` (a subclass of it is one), else a `ValueError` of one bounded
+    printable line; read by `type` alone."""
+    if not issubclass(type(value), kind):
+        raise not_of_kind(value, what, f"a {kind.__name__}")
+
+
+def plain_name(value: object) -> str | None:
+    """The characters of a name of a str kind, as `read_status` reads a status left (no method of the value runs),
+    else None."""
+    plain = read_status(value)
+    return plain if type(plain) is str else None
+
+
+def kind_refusal(value: object, what: str, required: str) -> Refusal:
+    """`DECLARATION_UNMET` for a value of the wrong kind handed where `required` is: it is shown as `byoo.shown` shows
+    any value (no method of it runs) and never compared."""
+    return Refusal(
+        RefusalKind.DECLARATION_UNMET,
+        found=f"{what}: {shown_repr(value)}, which is not {required}",
+        where=what,
+        required=required,
+    )
 
 
 class MoveCause(StrEnum):
@@ -64,7 +109,7 @@ class StageEngine:
         *,
         enforce_deciders: bool = False,
     ):
-        self.ontology = ontology
+        self.ontology = read_ontology(ontology)
         self.port = port
         self.registry = registry
         self.enforce_deciders = enforce_deciders
@@ -75,11 +120,13 @@ class StageEngine:
 
     def exits(self, stage: str | None = None) -> tuple[Transition, ...]:
         """The listed transitions out of `stage` (default: the current stage), in declared order."""
-        frm = self.current() if stage is None else stage
+        # a stage of no str kind is no declared stage (as a status left is read): no transition leaves it
+        frm = self.current() if stage is None else read_status(stage)
         return tuple(t for t in self.ontology.transitions if t.from_ == frm)
 
     def advise(self, transition: Transition, subject: Any) -> Advice | None:
         """The answer of a detect predicate's reader, or None for a person predicate. Writes nothing."""
+        read_declaration(transition, Transition, "the transition")
         if transition.trigger is not PredicateKind.DETECT:
             return None
         if self.registry is None:
@@ -91,7 +138,8 @@ class StageEngine:
     def resolve_move(self, to: str) -> ResolvedMove | Refusal:
         """The move to `to` from the current stage, or the refusal that names it. Writes nothing."""
         frm = self.current()
-        if to not in self.ontology.stages:
+        name = plain_name(to)  # a stage of no str kind is no declared stage, and is never compared
+        if name is None or name not in self.ontology.stages:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
                 f"{shown_repr(to)} is not a declared stage",
@@ -99,6 +147,7 @@ class StageEngine:
                 f"one of {joined(self.ontology.stages, limit=LISTED) or 'no stage'}",
                 MoveCause.NOT_A_STAGE,
             )
+        to = name
         if to == frm:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
@@ -120,7 +169,14 @@ class StageEngine:
 
     def check_decider(self, t: Transition, role: str | None) -> Refusal | None:
         """PC-12, PC-21: refuse a move by a role that may not make it, else None."""
+        if not issubclass(type(t), Transition):
+            return kind_refusal(t, "the transition", "a transition")
         acting = self.port.acting_role() if role is None else role
+        if acting is not None:
+            plain = plain_name(acting)
+            if plain is None:
+                return kind_refusal(acting, "the role", NAME_KIND)
+            acting = plain
         kinds = {r.name: r.kind for r in self.ontology.roles}
         where = f"move {shown_name(t.from_)} to {shown_name(t.to)} ({shown_name(t.id)})"
         if t.trigger is PredicateKind.PERSON and kinds.get(acting) is RoleKind.MACHINE:
@@ -149,5 +205,5 @@ class StageEngine:
         if refusal is not None:
             return refusal
         advice = self.advise(t, subject)  # advice never blocks (PC-9)
-        self.port.write_stage(to)
-        return Moved(t, planned.from_, to, t.decider, self.enforce_deciders, advice)
+        self.port.write_stage(planned.to)
+        return Moved(t, planned.from_, planned.to, t.decider, self.enforce_deciders, advice)

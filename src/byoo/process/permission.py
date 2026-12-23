@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from byoo.process.ontology import Attribution, Enforcement, PermissionRule, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
-from byoo.process.stage import ANY
+from byoo.process.stage import ANY, NAME_KIND, kind_refusal, plain_name, read_ontology
 from byoo.shown import LISTED, joined, shown_name, shown_repr, sorted_names
 
 
@@ -36,7 +36,7 @@ class Permissions:
     """The permissions of the actions of one process ontology."""
 
     def __init__(self, ontology: ProcessOntology):
-        self._onto = ontology
+        self._onto = read_ontology(ontology)
 
     def check(
         self,
@@ -51,9 +51,18 @@ class Permissions:
         refusal = status_kind_refusal(status, "the status asked")
         if refusal is not None:
             return refusal
-        # a status left is read as `read_status` reads it: a str kind as its characters, any other kind by its kind
-        # alone, so that only a rule for any status left matches it, and no method of it runs
-        query = (stage, status, read_status(from_status))
+        asked_role, asked_action = role, action
+        role, action = (
+            plain_name(role),
+            plain_name(action),
+        )  # a name of a str kind as its characters
+        if role is None:
+            return kind_refusal(asked_role, "the role", NAME_KIND)
+        if action is None:
+            return kind_refusal(asked_action, "the action", NAME_KIND)
+        # a stage and a status left are read as `read_status` reads them: a str kind as its characters, any other kind
+        # by its kind alone, so that only a rule for any stage (any status left) matches it, and no method of it runs
+        query = (read_status(stage), status, read_status(from_status))
         rules = [r for r in self._onto.permissions if r.action == action]
         where = _where(stage, status, from_status)
         recorded = []
@@ -89,11 +98,19 @@ class Permissions:
 
     def require_actor(self, action: str, actor: str | None) -> Refusal | None:
         """PC-23: refuse an action that must carry its actor when none is given, else None."""
-        if self._onto.action(action).attribution is Attribution.REQUIRED and not actor:
+        name = plain_name(action)
+        if name is None:
+            return kind_refusal(action, "the action", NAME_KIND)
+        if self._onto.action(name).attribution is not Attribution.REQUIRED:
+            return None
+        plain = None if actor is None else plain_name(actor)
+        if actor is not None and plain is None:
+            return kind_refusal(actor, "the actor", NAME_KIND)
+        if not plain:
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
-                found=f"action `{shown_name(action)}` has no actor",
-                where=f"action `{shown_name(action)}`",
+                found=f"action `{shown_name(name)}` has no actor",
+                where=f"action `{shown_name(name)}`",
                 required="the actor, named",
             )
         return None

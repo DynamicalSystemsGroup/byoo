@@ -67,6 +67,7 @@ from byoo.process import (
     pending_attachments,
 )
 from byoo.process.refusal import status_kind_refusal
+from byoo.process.stage import kind_refusal, read_declaration, read_ontology
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -238,7 +239,16 @@ class Step:
         scopes: ScopeDeclaration | None = None,
         record_names: Mapping[str, str] | None = None,
     ):
-        self.ontology = ontology
+        self.ontology = read_ontology(ontology)
+        # the declarations handed by hand are judged by kind, once, where the step is made
+        for given, kind, what in (
+            (operations, Mapping, "the operations"),
+            (record_names, Mapping, "the record names"),
+            (scopes, ScopeDeclaration, "the scope declaration"),
+            (waivers, WaiverRoute, "the waiver route"),
+        ):
+            if given is not None:
+                read_declaration(given, kind, what)
         self.port = port
         self.operations = dict(operations or {})
         self.guards = guards
@@ -316,6 +326,8 @@ class Step:
         if isinstance(copied, Refusal):
             return copied
         request = copied
+        if trial is not None and not issubclass(type(trial), Trial):
+            return kind_refusal(trial, "the trial", "a trial")
         if trial is not None:
             where = f"the trial's parameters of action `{shown_name(request.action)}`"
             # the trial's parameters are the values the request carries (a landing refuses another trial):
@@ -689,6 +701,8 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
+    if not issubclass(type(request), Request):
+        return kind_refusal(request, "the request", "a request")
     budget = Budget()
     texts = _plain_texts(request)
     if isinstance(texts, Refusal):
