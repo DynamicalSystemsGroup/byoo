@@ -25,6 +25,7 @@ from enum import Enum
 from typing import Any
 
 from byoo.assembly import Outcome, Rejection
+from byoo.bounded import bound_fields
 from byoo.process import Refusal
 from byoo.step import StateSpaceRefusal
 
@@ -59,6 +60,11 @@ class SurfaceError:
     required: str
     detail: Any = None
 
+    def __post_init__(self) -> None:
+        """Its found, where and required are plain texts of at most `TEXT_BOUND` characters (together within
+        the refusal's budget), however they were built; a text already within the bound stays as it is."""
+        bound_fields(self, "found", "where", "required")
+
 
 class Stop(Exception):
     """Carries a surface error out of nested layer code to the operation that returns it."""
@@ -81,6 +87,10 @@ class NotCurrent:
     observer: str
     reason: str
     detail: Any = None
+
+    def __post_init__(self) -> None:
+        """Its observer and reason are plain texts of at most `TEXT_BOUND` characters, one printable line each."""
+        bound_fields(self, "observer", "reason")
 
 
 @dataclass(frozen=True)
