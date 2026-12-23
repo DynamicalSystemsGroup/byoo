@@ -826,6 +826,11 @@ def _runtime_ready() -> str | None:
     return None
 
 
+def _existing_environment(env: dict[str, str] | None = None) -> str | None:
+    """Why the smoke test must not start: containers or volumes of the disposable project already exist."""
+    return None
+
+
 def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, str, str]:
     """GET `path` from the proxy on 127.0.0.1:`port` as `host`, the certificate checked against `root`.
     The Host header carries the port, as a client of the resource URL sends it (the service answers only
@@ -1985,3 +1990,71 @@ def test_D7_the_readme_pulls_the_pinned_proxy_image_before_the_first_up():
     assert pull in section, f"the README's running steps say `{pull}`"
     assert section.index(pull) < section.index("`deploy/disposable/up.sh`")
     assert "proxy image" in _flat(section)
+
+
+# ---- the smoke test never touches an environment it did not create ------------------------------------------
+
+STAND_IN_DOCKER = """#!/bin/sh
+# a stand-in `docker`: answers the listing commands from STAND_IN_CONTAINERS and STAND_IN_VOLUMES
+echo "$@" >> "$STAND_IN_LOG"
+case "$1 $2" in
+  "ps -a") printf '%s' "$STAND_IN_CONTAINERS" ;;
+  "volume ls") printf '%s' "$STAND_IN_VOLUMES" ;;
+  *) exit 1 ;;
+esac
+"""
+
+
+def _stand_in(tmp_path, containers: str, volumes: str) -> tuple[dict[str, str], Path]:
+    docker = tmp_path / "docker"
+    docker.write_text(STAND_IN_DOCKER)
+    docker.chmod(0o755)
+    log = tmp_path / "calls.log"
+    env = {
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+        "STAND_IN_CONTAINERS": containers,
+        "STAND_IN_VOLUMES": volumes,
+        "STAND_IN_LOG": str(log),
+    }
+    return env, log
+
+
+@pytest.mark.parametrize(
+    ("containers", "volumes", "refused"),
+    [
+        ("", "", None),
+        ("0123456789ab\n", "", "containers"),
+        ("", "byoo-surface-disposable_store\n", "volumes"),
+        ("0123456789ab\n", "byoo-surface-disposable_store\n", "containers"),
+    ],
+)
+def test_D7_the_smoke_test_refuses_to_start_over_an_environment_that_exists(
+    tmp_path, containers, volumes, refused
+):
+    env, log = _stand_in(tmp_path, containers, volumes)
+    why = _existing_environment(env)
+    project = compose()["name"]
+    if refused is None:
+        assert why is None, why
+    else:
+        assert why and refused in why and project in why, why
+    calls = log.read_text().splitlines() if log.exists() else []
+    assert any(
+        c.startswith("ps -a") and f"label=com.docker.compose.project={project}" in c for c in calls
+    )
+    assert any(
+        c.startswith("volume ls") and f"label=com.docker.compose.project={project}" in c
+        for c in calls
+    )
+    assert not any(c.split()[0] in ("rm", "stop", "kill", "compose", "down") for c in calls), calls
+
+
+def test_D7_the_smoke_test_checks_before_it_brings_anything_up_and_removes_only_its_own():
+    source = Path(__file__).read_text()
+    body = source.split("def test_D7_the_disposable_environment_comes_up_on_the_local_host", 1)[1]
+    body = body.split("\ndef test_", 1)[0]
+    assert "_existing_environment()" in body, "the test body checks the environment first"
+    assert body.index("_existing_environment()") < body.index("try:") < body.index("reset")
+    assert (
+        "_existing_environment()" in source.split("def _runtime_ready", 1)[1].split("\ndef ", 1)[0]
+    )
