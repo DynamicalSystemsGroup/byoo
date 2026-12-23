@@ -26,6 +26,7 @@ from rdflib import RDFS, BNode, Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, SKOS, XSD
 
+from byoo.kinds_of import kept_as
 from byoo.shown import bounded_text, quoted, shown_name, shown_repr
 
 TEXT = "text"
@@ -301,9 +302,10 @@ def load_domain(source: Graph | str | Path, ns: Namespace, fmt: str = "turtle") 
     else:
         try:
             g = Graph().parse(source, format=str.__str__(fmt))
-        except Exception as e:  # noqa: BLE001 (the library's own errors, shown on one bounded line)
-            raise _refusal(
-                "source", f"{type(e).__name__}: {shown_name(' '.join(str(e).split()))}"
-            ) from None
+        except Exception as e:  # noqa: BLE001 (the library's own errors, kept as the class they are)
+            text = bounded_text(
+                f"source: {type(e).__name__}: {shown_name(' '.join(str(e).split()))}"
+            )
+            raise kept_as(e, text, ValueError) from None
     ns = Namespace(str.__str__(ns))
     return Domain(record_types=_record_types(g, ns), edge_types=_edge_types(g, ns))
