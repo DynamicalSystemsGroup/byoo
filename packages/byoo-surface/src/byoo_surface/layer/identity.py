@@ -24,6 +24,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from byoo.process import ProcessOntology, RoleKind
+from byoo_surface import forms
 from byoo_surface.layer.refusals import UNBOUND, stop
 
 LOCAL = "local"
@@ -99,18 +100,18 @@ class Bindings:
 
     def bind(self, claim: Claim | None, instance: str) -> Bound:
         """The bound identity of `claim` on `instance`, or `surface:unbound`."""
-        where = f"instance `{instance}`"
+        where = f"instance {forms.shown(instance, forms.NAME_SHOWN)}"
         required = "a verified identity that the operator has bound to a role on this instance"
         if claim is None:
             raise stop(UNBOUND, "a call with no identity", where, required)
         entry = self._entries.get((instance, claim.issuer, claim.subject))
-        who = f"subject `{claim.subject}` of issuer `{claim.issuer}`"
+        who = f"subject {forms.shown(claim.subject, forms.NAME_SHOWN)} of issuer {forms.shown(claim.issuer, forms.NAME_SHOWN)}"
         if entry is None:
             raise stop(UNBOUND, f"{who} has no binding entry", where, required)
         if entry.clients and claim.client not in entry.clients:
             raise stop(
                 UNBOUND,
-                f"{who} came through client `{claim.client}`, which its entry does not allow",
+                f"{who} came through client {forms.shown(claim.client, forms.NAME_SHOWN)}, which its entry does not allow",
                 where,
                 "the identity's own client: one identity cannot act as another",
             )

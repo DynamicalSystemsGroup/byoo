@@ -91,12 +91,41 @@ EVENTS: tuple[tuple[str, str, str], ...] = (
     ("mcp.server.lowlevel.server", "Received exception", "stream-error"),
     ("uvicorn.error", "Exception in ASGI", "unhandled"),
     ("uvicorn.error", "Invalid HTTP request", "invalid-request"),
+    ("uvicorn.error", "Unsupported upgrade", "unsupported-upgrade"),
+    ("uvicorn.error", "No supported WebSocket", "unsupported-upgrade"),
+    ("uvicorn.error", "Exceeded concurrency", "concurrency-limit"),
+    ("uvicorn.error", "ASGI callable", "bad-app-return"),
+    ("uvicorn.error", "Application startup failed", "startup-failed"),
+    ("uvicorn.error", "Application shutdown failed", "shutdown-failed"),
+    ("uvicorn.error", "Exception in 'lifespan'", "lifespan-failed"),
+    ("uvicorn.error", "Traceback (most recent call last)", "lifespan-failed"),
+    ("uvicorn.error", "ASGI 'lifespan' protocol appears unsupported", "lifespan-unsupported"),
+    ("uvicorn.error", "Cancel ", "shutdown-timeout"),
+    ("uvicorn.error", "Started server process", "server-starting"),
+    ("uvicorn.error", "Waiting for application startup", "server-starting"),
+    ("uvicorn.error", "Application startup complete", "server-started"),
+    ("uvicorn.error", "Uvicorn running on", "server-started"),
+    ("uvicorn.error", "Shutting down", "server-stopping"),
+    ("uvicorn.error", "Waiting for connections to close", "server-stopping"),
+    ("uvicorn.error", "Waiting for application shutdown", "server-stopping"),
+    ("uvicorn.error", "Maximum request limit", "server-stopping"),
+    ("uvicorn.error", "Lame duck", "server-stopping"),
+    ("uvicorn.error", "Application shutdown complete", "server-stopped"),
+    ("uvicorn.error", "Finished server process", "server-stopped"),
     ("py.warnings", "", "warning"),
 )
 """(logger, how its message begins, event name): the name a record of another logger is written as. The
 message is only compared, never written."""
 
 UNCLASSIFIED = "unclassified"
+
+BIND_FAILED = "bind-failed"
+"""What the HTTP server's record of an address it could not bind is written as: it logs the error itself, not
+a message, and its text names the address."""
+
+STOPPED = "stopped"
+"""What a record of the HTTP server's logger about an exception in the application is written as when that
+exception is a stop (an interrupt, an exit, a cancellation): the outermost layer has logged it already."""
 
 _PART = r"[A-Za-z0-9_+/-]*+=*+"
 _SEP = r"(?:\.|%(?:25)*+2[eE]|\\u002[eE]|\u3002|\uff0e|\uff61)"
@@ -156,6 +185,8 @@ def own(name: object) -> bool:
 
 def event(name: object, msg: object) -> str:
     """The fixed event name of a record of another logger (the message is compared, never kept)."""
+    if name == "uvicorn.error" and isinstance(msg, OSError):
+        return BIND_FAILED
     text = msg if isinstance(msg, str) else ""
     for logger, begins, kind in EVENTS:
         if name == logger and text.startswith(begins):
@@ -172,6 +203,12 @@ def classes(exc_info: object) -> str:
         names.append(type(exc).__name__)
         exc = exc.__cause__ if exc.__cause__ is not None else exc.__context__
     return "<-".join(names)
+
+
+def _stop(exc_info: object) -> bool:
+    """Whether a record's exception is a stop: one that is no `Exception`."""
+    exc = exc_info[1] if isinstance(exc_info, tuple) and len(exc_info) == 3 else None
+    return isinstance(exc, BaseException) and not isinstance(exc, Exception)
 
 
 def _message(record: logging.LogRecord) -> tuple[str, bool]:
@@ -192,7 +229,10 @@ def bounded(record: logging.LogRecord, detail: str = FIXED) -> logging.LogRecord
         if own(record.name):
             message, _fits = _message(record)
             return _rewritten(record, one_line(redacted(message + suffix)))
-        return _rewritten(record, f"event={event(record.name, record.msg)}{suffix}")
+        named = event(record.name, record.msg)
+        if named == "unhandled" and _stop(record.exc_info):
+            named = STOPPED
+        return _rewritten(record, f"event={named}{suffix}")
     message, fits = _message(record)
     if not (
         not fits

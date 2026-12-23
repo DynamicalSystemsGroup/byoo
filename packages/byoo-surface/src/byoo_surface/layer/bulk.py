@@ -44,10 +44,11 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
+from byoo_surface import forms
 from byoo_surface.layer import trials
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, NotCurrent, Refused, answers, stop
-from byoo_surface.layer.session import Session
+from byoo_surface.layer.session import Session, refuse_kinds
 from byoo_surface.layer.store import Act, Intent, VersionMoved, View
 
 NO_WHOLE = "surface:no-whole-write"
@@ -181,6 +182,7 @@ class Batch:
 @answers
 def trial(session: Session, candidates: Sequence[Candidate]) -> SetTrial:
     """Trial the set in order on one batch view; nothing is written (see the module note)."""
+    refuse_kinds({"candidates": candidates}, "argument", "a set")
     entry = session.entry()
     batch = Batch(session.view())
     pinned = batch.version()
@@ -224,7 +226,8 @@ def land(
     """Land the set whose trials are kept under `handles`, in their order, whole or not at all.
 
     `attachments`, when given, holds one mapping per handle: the attachments its landing carries."""
-    where = f"a set on instance `{session.instance}`"
+    where = f"a set on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
+    refuse_kinds({"handles": handles, "attachments": attachments}, "argument", where)
     if not handles:
         raise stop(
             BAD_ARGUMENTS, "a set of no candidates", where, "the handles a set trial returned"
@@ -278,7 +281,7 @@ def _candidates(given: Any) -> tuple[Candidate, ...]:
     `params` and `attachments` when it has any."""
     required = "a list of objects, each with a text `action`, and optional `params` and `attachments` objects"
     if not isinstance(given, list | tuple):
-        raise stop(BAD_ARGUMENTS, f"candidates {given!r}", "a set", required)
+        raise stop(BAD_ARGUMENTS, f"candidates {forms.bounded(repr(given))}", "a set", required)
     out = []
     for i, c in enumerate(given):
         ok = (
@@ -288,7 +291,7 @@ def _candidates(given: Any) -> tuple[Candidate, ...]:
             and isinstance(c.get("attachments", {}), Mapping)
         )
         if not ok:
-            raise stop(BAD_ARGUMENTS, f"candidate {i}: {c!r}", "a set", required)
+            raise stop(BAD_ARGUMENTS, f"candidate {i}: {forms.bounded(repr(c))}", "a set", required)
         out.append(
             Candidate(c["action"], dict(c.get("params", {})), dict(c.get("attachments", {})))
         )

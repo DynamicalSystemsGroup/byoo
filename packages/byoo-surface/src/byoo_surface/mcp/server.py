@@ -20,20 +20,26 @@ from, or, before it is started, the one the operator names.
 from the store and writes nothing. It holds when the store answers (a surface error from the store, such as
 an outside change, is still an answer) and, for an instance that was started when the service started, the
 instance is still there; and, for a store kept under a root directory, the root is a directory the service
-can read and write. A store that raises, a missing volume or a vanished instance is not ready.
+can read and write. A store that raises, a missing volume or a vanished instance is not ready. So is a store
+that says it is busy (another process holds a ref lock of the instance's repository, still held when the
+store's wait on it ends: the store is asked directly, `held_lock`, as well as for the settings) or that the service cannot read its own repository: neither is an answer for the
+instance, and the log says which, naming the lock file. The service holds no lock of its own while it serves:
+a lock its own landing holds is let go in a moment, so the store's wait ends before it is busy.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from byoo_surface import forms
 from byoo_surface.layer import catalogue, operations
 from byoo_surface.layer.identity import Claim
-from byoo_surface.layer.refusals import Stop
+from byoo_surface.layer.refusals import BUSY, RAISED, Stop
 from byoo_surface.layer.registry import Entry
 from byoo_surface.layer.session import ENTRY, Surface
 from byoo_surface.mcp import sdk, tools
@@ -44,6 +50,13 @@ Identity = Callable[[Bearer | None], Claim | None]
 
 
 logger = logging.getLogger("byoo_surface.mcp")
+
+LOCK_LOOK = 0.025
+"""Seconds between two looks at a lock the store says is held."""
+
+NOT_READY = frozenset({BUSY, RAISED})
+"""The surface errors of a store that mean it does not answer for the instance: a lock another process
+holds past the wait, a repository the service cannot read. Every other error of the store is an answer."""
 
 
 class Service:
@@ -61,10 +74,14 @@ class Service:
         if settings is not None:
             started = settings[ENTRY]
             if entry is not None and entry != started:
-                raise ValueError(f"instance {instance!r} runs under {started!r}, not {entry!r}")
+                raise ValueError(
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} runs under {forms.shown(started, forms.NAME_SHOWN)}, not {forms.shown(entry, forms.NAME_SHOWN)}"
+                )
             entry = started
         if entry is None:
-            raise ValueError(f"instance {instance!r} is not started: name its installed pairing")
+            raise ValueError(
+                f"instance {forms.shown(instance, forms.NAME_SHOWN)} is not started: name its installed pairing"
+            )
         self.surface = surface
         self.instance = instance
         self.entry = entry
@@ -76,7 +93,9 @@ class Service:
         try:
             return self.surface.registry.accepted(self.entry)
         except Stop as stopped:
-            raise ValueError(f"{stopped.error.kind}: {stopped.error.found}") from None
+            raise ValueError(
+                f"{stopped.error.kind}: {stopped.error.found}"
+            ) from None  # shown by its producer
 
     def offered(self) -> list[dict[str, Any]]:
         """The tools: the catalogue of the instance's installed pairing, rendered."""
@@ -86,6 +105,22 @@ class Service:
         """One call, as the layer's dispatcher runs it under the session's identity."""
         claim = self.identity(bearer)
         return tools.result(operations.call(self.surface, claim, self.instance, name, arguments))
+
+    @staticmethod
+    def _answered(stopped: Stop) -> bool:
+        """Whether a store's surface error is still an answer; one that is not is logged, naming the lock
+        file or folder the store names (the log only: the probe's own answer says nothing)."""
+        error = stopped.error
+        if error.kind not in NOT_READY:
+            return True
+        detail = error.detail if isinstance(error.detail, dict) else {}
+        named = detail.get("lock") or detail.get("folder")
+        logger.warning(
+            "the store does not answer the readiness probe (%s)%s: not ready",
+            error.kind,
+            "" if named is None else f": {named}",
+        )
+        return False
 
     def server(self):
         """The SDK's low-level server over this service."""
@@ -101,12 +136,36 @@ class Service:
             return False
         try:
             settings = store.settings(self.instance)
-        except Stop:
-            return True
+            held = self._held(store)
+        except Stop as stopped:
+            return self._answered(stopped)
         except Exception:
             logger.debug("the store did not answer the readiness probe", exc_info=True)
             return False
+        if held is not None:
+            logger.warning(
+                "the store does not answer the readiness probe (%s): %s: not ready", BUSY, held
+            )
+            return False
         return settings is not None or not self._started
+
+    def _held(self, store: Any) -> Any:
+        """A ref lock the store says is held and still is after the store's own wait on one
+        (`lock_wait`), or None: a lock the service's own landing holds is gone in a moment, one that is not
+        is another process's (or a stale file: a lock has no owner, so the two are not told apart). A store
+        that does not say (`held_lock`) has none. The first look is the store's scan; while the file it found is
+        there each look is a stat of that file alone, and the scan is made again once it is gone."""
+        look = getattr(store, "held_lock", None)
+        if look is None:
+            return None
+        wait = getattr(store, "lock_wait", 0)
+        deadline = time.monotonic() + (wait if isinstance(wait, int | float) else 0)
+        lock = look(self.instance)
+        while lock is not None and time.monotonic() < deadline:
+            time.sleep(LOCK_LOOK)
+            if not os.path.lexists(lock):
+                lock = look(self.instance)
+        return lock
 
 
 def local(surface: Surface, instance: str, entry: str | None, actor: str | None) -> Service:

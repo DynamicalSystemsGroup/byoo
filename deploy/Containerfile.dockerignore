@@ -3,7 +3,7 @@
 # it wins over any root .dockerignore. Everything is left out, then only what `uv sync --frozen --no-dev`
 # installs is let back in: the root project and lock, the licence files, each package's project file and
 # sources, and the data files a package's wheel takes in from outside its sources (a pyproject's
-# force-include: an ontology file and a contract text).
+# force-include: an ontology file and one contract text, named as narrowly as the tracked files allow).
 *
 !pyproject.toml
 !uv.lock
@@ -13,7 +13,7 @@
 !packages/*/pyproject.toml
 !packages/*/src
 !packages/*/ontology/*.ttl
-!packages/*/contracts/*.md
+!packages/*/contracts/lifecycle.md
 **/__pycache__
 **/*.pyc
 **/tests

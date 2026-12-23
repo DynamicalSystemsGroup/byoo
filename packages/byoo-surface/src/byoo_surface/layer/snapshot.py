@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import Finding, TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer.admission import ADMISSION, JUSTIFICATION, MARK, RETRIES, Admitted, admit
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import (
@@ -140,10 +141,10 @@ def _named(session: Session, view: View, name: str) -> Kept:
             return k
     raise stop(
         NO_SNAPSHOT,
-        f"no snapshot called `{name}`",
-        f"instance `{session.instance}`",
+        f"no snapshot called {forms.shown(name, forms.NAME_SHOWN)}",
+        f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "the name of a snapshot of this instance: "
-        + (", ".join(k.name for k in kept(view)) or "none taken"),
+        + forms.bounded(", ".join(k.name for k in kept(view)) or "none taken"),
     )
 
 
@@ -159,11 +160,11 @@ def take(
     at_version: str | None = None,
 ) -> Admitted | Refused:
     """Take the snapshot `name` of the state (at `at_version` when given), through the admission routine."""
-    where = f"`{MARK}{SNAPSHOT}` `{name}` on instance `{session.instance}`"
+    where = f"`{MARK}{SNAPSHOT}` {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     if not isinstance(name, str) or not NAME_RULE.fullmatch(name):
         raise stop(
             BAD_ARGUMENTS,
-            f"snapshot name {name!r}",
+            f"snapshot name {forms.shown(name, forms.NAME_SHOWN)}",
             where,
             "a name of a letter or digit, then letters, digits, `.`, `_` or `-`, at most 100 in all",
         )
@@ -173,15 +174,15 @@ def take(
         if at_version is not None and version != at_version:
             raise stop(
                 VERSION_MOVED,
-                f"the instance is at {version[:12]}, not at {at_version[:12]} as looked at",
+                f"the instance is at {version[:12]}, not at {forms.bounded(at_version[:12])} as looked at",
                 where,
                 "a new look, or the act on the current version",
-                detail={"looked at": at_version, "now": version},
+                detail={"looked at": forms.bounded(at_version), "now": version},
             )
         if any(k.name == name for k in kept(view)):
             raise stop(
                 SNAPSHOT_EXISTS,
-                f"a snapshot called `{name}` exists",
+                f"a snapshot called {forms.shown(name, forms.NAME_SHOWN)} exists",
                 where,
                 "a name no snapshot of this instance has: a snapshot is never moved",
             )
@@ -239,15 +240,20 @@ def snapshot_read(session: Session, name: str) -> Kept:
 
 
 def _pairing_of(session: Session, k: Kept) -> Entry:
-    where = f"`{MARK}{RETURN}` to snapshot `{k.name}` on instance `{session.instance}`"
-    required = f"`{k.entry}` installed and offered at the versions the snapshot holds"
+    where = f"`{MARK}{RETURN}` to snapshot {forms.shown(k.name, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
+    required = f"{forms.shown(k.entry, forms.NAME_SHOWN)} installed and offered at the versions the snapshot holds"
     entry = session.surface.registry.lookup(k.entry)
     if not entry.accepted:
-        raise stop(NOT_INSTALLED, f"`{k.entry}` is no longer offered", where, required)
+        raise stop(
+            NOT_INSTALLED,
+            f"{forms.shown(k.entry, forms.NAME_SHOWN)} is no longer offered",
+            where,
+            required,
+        )
     if dict(entry.installed.versions) != dict(k.versions):
         raise stop(
             NOT_INSTALLED,
-            f"`{k.entry}` is installed at {dict(entry.installed.versions)}, "
+            f"{forms.shown(k.entry, forms.NAME_SHOWN)} is installed at {dict(entry.installed.versions)}, "
             f"and the snapshot holds {dict(k.versions)}",
             where,
             required,
@@ -261,7 +267,7 @@ def return_to(
     session: Session, name: str, justification: str, looked_at: str | None = None
 ) -> Admitted | Refused:
     """Return the instance to the state of the snapshot `name`, keeping every record and trajectory entry."""
-    where = f"`{MARK}{RETURN}` to snapshot `{name}` on instance `{session.instance}`"
+    where = f"`{MARK}{RETURN}` to snapshot {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     for _ in range(RETRIES):
         view = session.view()
         version = view.version()

@@ -30,8 +30,8 @@ import dataclasses
 import gzip
 import hashlib
 import json
-import multiprocessing
 import os
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -46,6 +46,10 @@ from scat_tools.vault import read_vault
 
 from byoo.domain import conform
 from byoo.domain.region import checked_region, judge_region
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests" / "domain" / "data" / "scat_corpus.json.gz"
@@ -82,8 +86,7 @@ def pmap(fn, items, chunksize=1):
     workers = max(1, min(worker_cap(), os.cpu_count() or 1, len(items)))
     if workers == 1:
         return [fn(i) for i in items]
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        return pool.map(fn, items, chunksize=chunksize)
+    return map_in_workers(fn, items, workers=workers, recycle=2, chunksize=chunksize)
 
 
 # ---- states
