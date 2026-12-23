@@ -455,6 +455,15 @@ def test_an_assembly_error_holds_every_reason_and_cuts_its_message_at_the_bound_
     assert lines_of(message)[-1] == f"and {len(err.rejections) - kept} more", message[-80:]
 
 
+def test_the_message_of_an_assembly_error_keeps_whole_lines_up_to_the_bound_and_counts_the_rest():
+    base = len(str(Rejection("RR-1", "", "w", "r")))
+    rejections = tuple(Rejection("RR-1", "f" * (129 - base), "w", "r") for _ in range(40))
+    assert all(len(str(r)) == 129 for r in rejections)
+    message = str(AssemblyError(rejections))
+    assert lines_of(message) == [str(rejections[0])] * 30 + ["and 10 more"]
+    assert len(message) <= TEXT_BOUND
+
+
 def test_the_message_of_an_assembly_error_within_the_bound_is_its_reasons_and_notes_as_before():
     rejections = (Rejection("RR-1", "f1", "w1", "r1"), Rejection("RR-2", "f2", "w2", "r2"))
     err = AssemblyError(rejections, ("a note",))
