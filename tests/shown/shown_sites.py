@@ -406,11 +406,17 @@ def step_sites(value: Any) -> list[Any]:
     return each(STEP_SITES(), value)
 
 
+def _unless_huge_range(value: Any, *calls: Callable[[], Any]) -> tuple[Callable[[], Any], ...]:
+    """`calls`, or none when `value` is a range of over 10**6 (`len` of a range is safe: it is called on no other)."""
+    return () if isinstance(value, range) and len(value) > 10**6 else calls
+
+
 @driver("engine-kinds", values="data")
 def engine_kinds(value: Any) -> list[Any]:
     """The value handed by hand where an ontology, a declaration, a name map, the attachments supplied, the record
     types written or the operations of a step are expected: each answers with a one-line reason, not an error of
-    its own."""
+    its own. A range of more than 10**6 is not handed as the record types written: the step reads them whole, so
+    a range of 10**18 is no input it could take (the cases of 10**6 stay)."""
     import dataclasses
 
     from byoo.assembly import ConcreteTool
@@ -468,8 +474,11 @@ def engine_kinds(value: Any) -> list[Any]:
             lambda: ConcreteTool(dataclasses.replace(kit.pairing(), process=value)).admissibility(),
             lambda: ConcreteTool(dataclasses.replace(kit.pairing(), tiers=value)).tier_set(),
             lambda: check_attachments(onto, "act", value, "R"),
-            lambda: check_writes(onto, "act", value),
-            lambda: check_writes(onto, "act", ["T"], value),
+            *_unless_huge_range(
+                value,
+                lambda: check_writes(onto, "act", value),
+                lambda: check_writes(onto, "act", ["T"], value),
+            ),
             lambda: pending_attachments(act, value),
             lambda: step(operations=value),
             lambda: step(record_names=value),

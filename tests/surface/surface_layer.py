@@ -218,6 +218,8 @@ def _ordinary_flow(s, value: Any) -> list[Any]:
     out += call(s, "surface.return", {"name": value, "justification": "j"})
     for name in ("surface.stale", "surface.deliverable", "surface.flags", "surface.outstanding"):
         out += call(s, name)
+    for name in ("surface.export", "surface.product"):
+        out += call(s, name)  # no exporter is attached to this surface: the refusal that says so
     for name in ("surface.findings", "surface.trajectory", "surface.state", "read.tally"):
         out += call(s, name)
     return out

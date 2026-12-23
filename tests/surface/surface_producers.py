@@ -42,9 +42,11 @@ EXTRA_CALLEES = frozenset(
 """What the surface builds a text with besides the base's constructors."""
 
 ROWS = """
+export.attach refusal export-build: check
 export.build reason export-build: Exporter._build Exporter._put Exporter.build
     Exporter.observer
 export.build exception export-build: Exporter.outputs _Held.__enter__
+export.build refusal export-build: Exporter.export
 export.reading exception export-build: _got take
 forms exception codec-write: MarkdownFrontMatter._file MarkdownFrontMatter._front_lines
     MarkdownFrontMatter._kept MarkdownFrontMatter._write RdfTurtle._conflict
@@ -53,6 +55,7 @@ forms exception codec-write: MarkdownFrontMatter._file MarkdownFrontMatter._fron
 forms exception codec-read: MarkdownFrontMatter._read RdfTurtle._parsed RdfTurtle._seen
     _read_bounded
 forms exception forms-settings: resolve
+layer.discover exception layer-named: resolve
 layer.admission refusal layer-call-names: admit
 layer.bulk refusal layer-call-data: _candidates land
 layer.bundle refusal layer-declared: as_installed installed_of
@@ -62,6 +65,8 @@ layer.identity refusal layer-named: Bindings.bind
 layer.memory exception layer-call-names: MemoryStore._write MemoryStore._write_whole
 layer.migrate refusal layer-call-names: _look migrate
 layer.operations refusal layer-call-names: _copy_of _kinds _land _need _refuse_many _spec act call read start
+layer.operations refusal layer-call-data: _missing
+layer.product refusal layer-call-names: _products
 layer.promote refusal layer-call-data: land
 layer.refusals refusal layer-call-names: stop
 layer.registry exception layer-declared: Registry.__init__
@@ -71,6 +76,7 @@ layer.registry exception layer-named: Registry.load
 layer.session refusal layer-call-names: Session.entry Session.request Session.settings
     refuse_kinds
 layer.session reason layer-call-names: Surface.after_write
+layer.session exception layer-call-data: _Params.__missing__
 layer.snapshot exception layer-call-names: _finding
 layer.snapshot refusal layer-call-names: _named _pairing_of return_to take
 layer.staleness refusal layer-memory: _last_changes
@@ -91,15 +97,20 @@ stores.outside refusal git-store: _entry _found _outside_state reported
 that reaches it and its functions. A new producer in the source that is not here (or in `COVERED_BY_U14B`)
 fails `test_surface_bounded.py::test_every_producer_of_the_surface_is_registered`."""
 
+# FW-17 (work-packages/future-work.md): register the eight producers cli.local git_store_adapter, cli.outside
+# asked and run, cli.remote Guarded._run, connect and explained, mcp.operator _attached and mcp.sdk http_client
+# with the shown-text net, and take them off this list. They are unregistered, not found to produce unbounded text.
 COVERED_BY_U14B = """
 cli.__main__: <module>
-cli.local: build no_store_adapter read_bindings read_registry
+cli.local: build git_store_adapter read_bindings read_registry
 cli.main: _guard _json_value _raised _session
+cli.outside: asked run
+cli.remote: Guarded._run connect explained
 mcp.__main__: _bindable _refused _start_failures main store_limits
 mcp.lines: _Line.format _shown bounded
 mcp.oidc: _fetch_once fetch_json
-mcp.operator: _in_empty_folder installed named read_bindings token_hook
-mcp.sdk: _Caught.__call__ bindable
+mcp.operator: _attached _in_empty_folder installed named read_bindings token_hook
+mcp.sdk: _Caught.__call__ bindable http_client
 mcp.server: Service.__init__ Service._found
 mcp.settings: _Parser.error _bind_host _entries _grace _log_detail _no_wildcard
     _port_number _shown_entry _switch _url_host naming resolve

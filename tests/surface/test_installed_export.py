@@ -263,15 +263,16 @@ def test_a_product_folder_this_user_cannot_write_is_refused(user, tmp_path):
         held.chmod(0o755)
 
 
+@pytest.mark.skipif(os.geteuid() == 0, reason="the superuser can write any folder")
 def test_a_default_folder_next_to_a_store_in_an_unwritable_place_is_refused_by_name(user, tmp_path):
-    if os.geteuid() == 0:
-        pytest.skip("the superuser can write any folder")
     parent = tmp_path / "parent"
     (parent / "store").mkdir(parents=True)
     parent.chmod(0o555)
     try:
         got = refusal_of(user("--store", str(parent / "store"), "state"), "surface:bad-arguments")
         assert "next to the store root" in got["where"] and "--export" in got["where"]
+        assert "store-products" in got["where"], got  # the default folder is named
+        assert "cannot write" in got["found"], got
     finally:
         parent.chmod(0o755)
 
