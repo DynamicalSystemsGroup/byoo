@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import enum
 import heapq
+import itertools
 import math
 import re
 import types
@@ -347,19 +348,25 @@ def shown_repr(value: object) -> str:
 
 # ---- collections of names ---------------------------------------------------------------------------------
 
-_VIEWS = (
-    type({}.keys()),
-    type({}.values()),
-    type({}.items()),
-    range,
-    types.GeneratorType,
-)
+_VIEWS = (type({}.keys()), type({}.values()), type({}.items()))
 
 
 def _sort_key(value: object) -> tuple[bool, str, str]:
     if type(value) is str:  # equal texts are the same name: nothing to break a tie by
-        return (False, _escape(value), "")  # type: ignore[arg-type]
+        return (False, value, "")  # type: ignore[arg-type]
     return (True, plain_text(value), shown_repr(value))
+
+
+def _range_items(values: range, limit: int | None) -> tuple[list[object], int]:
+    """The first `limit` of a range and how many more: counted from its start, stop and step, never walked."""
+    start, stop, step = (
+        range.start.__get__(values),
+        range.stop.__get__(values),
+        range.step.__get__(values),
+    )
+    n = max(0, (stop - start + step - (1 if step > 0 else -1)) // step)
+    shown = n if limit is None else min(n, limit)
+    return [start + i * step for i in range(shown)], n - shown
 
 
 def _is_view(t: type) -> bool:
@@ -381,7 +388,13 @@ def _items(values: object, limit: int | None) -> tuple[list[object], int]:
             it = t.__iter__(values)  # type: ignore[attr-defined]
         elif t is dict:
             it = dict.__iter__(values)  # type: ignore[arg-type]
+        elif t is range:
+            return _range_items(values, limit)  # type: ignore[arg-type]
         elif _is_view(t):
+            n = t.__len__(values)  # type: ignore[attr-defined]
+            head = list(itertools.islice(iter(values), limit))  # type: ignore[call-overload]
+            return head, 0 if limit is None else max(n - limit, 0)
+        elif t is types.GeneratorType:
             it = iter(values)  # type: ignore[call-overload]
         else:
             return [values], 0
@@ -426,11 +439,11 @@ def shown_list(values: Iterable[object], brackets: str = "[]", limit: int = ENTR
 
 
 def sorted_names(values: Iterable[object]) -> list[object]:
-    """The names of `values` in a fixed order: the plain texts first, in the order ``sorted`` gives; then every
-    other value, by its text as `plain_text` writes it (a number as its digits, so ``[10, 2, 9]`` stays in that
-    order; anything not plain by its type's name), ties broken by `shown_repr`. The order is the same for
-    the same values whatever the hash seed, so that a text built from it is. Names are nearly always
-    texts, which sort as texts do. A value that is not a collection is a list of one."""
+    """The names of `values` in one fixed order: every text (an exact `str`) first, by the text itself as `sorted`
+    orders texts; then every other value, by its text as `plain_text` writes it (a number as its digits, so
+    ``[10, 2, 9]`` stays in that order; anything not plain by its type's name), ties broken by `shown_repr`.
+    The order is the same for the same values whatever the hash seed and whatever else is in the list, so that a
+    text built from it is. Names are nearly always texts. A value that is not a collection is a list of one."""
     items, _ = _items(values, None)
     try:
         if all(type(v) is str for v in items):
