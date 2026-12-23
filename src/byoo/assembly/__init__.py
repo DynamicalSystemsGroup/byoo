@@ -44,7 +44,7 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
-from byoo.step import Judge, Operation, Step, TrialPort
+from byoo.step import Judge, Operation, ScopeDeclaration, Step, TrialPort
 from byoo.tiers import (
     InMemoryLedger,
     Tier,
@@ -196,10 +196,12 @@ class ConcreteTool:
         enforce_deciders: bool = False,
         judge: Judge | None = None,
         clock: Callable[[], datetime] | None = None,
+        scopes: ScopeDeclaration | None = None,
     ) -> Step:
         """The step over this pairing's process ontology and `port` (MX-1 to MX-5): `operations` are the
         domain side's operations by action name; `judge` judges a trial copy, with the couplings in force
-        when it is given `evaluator()` (CC-7(c))."""
+        when it is given `evaluator()` (CC-7(c)). `scopes` is the declaration of scope values to ask of a written
+        record (`scope_declaration()`); none given, none is asked."""
         return Step(
             self.pairing.process,
             port,
@@ -209,8 +211,14 @@ class ConcreteTool:
             judge=judge,
             clock=clock,
             waivers=self.waiver_route(),
+            scopes=scopes,
             record_names=self.pairing.pair.names.record_types,
         )
+
+    def scope_declaration(self) -> ScopeDeclaration:
+        """DC-7: the scope dimensions the pairing's domain declares and the dimensions each type uses; empty where
+        it declares none. A pairing's entry gives it to `step` to have the values of a written record asked."""
+        return ScopeDeclaration.of(self.pairing.domain)
 
     def waiver_route(self) -> WaiverRoute | None:
         """The step's waiver route (PC-29, MX-6): the pairing's waiver rules, its tiers and its domain rules'

@@ -73,6 +73,15 @@ class Role:
     kind: RoleKind
 
 
+STATUS_FIELD = "status"
+"""PC-3: the field of a record that holds its status, where its status set names none."""
+STATUS_FIELD_LENGTH = 128
+"""The most characters a status field name may have (RR-90)."""
+RESERVED_RECORD_KEYS = frozenset({"type", "scopes"})
+"""The keys of a record the base reads for itself: its type, and its scope values (DC-7). No status field is
+named by one of them."""
+
+
 @dataclass(frozen=True)
 class StatusScheme:
     """PC-3, PC-4, PC-5: status-bearing record types, their ordered statuses and the initial one.
@@ -80,12 +89,16 @@ class StatusScheme:
     `values` runs from the least element upward, so the order is the tuple's order and the least
     element is its first value. Values are opaque to the base. A pairing may also name the least element
     it means (`declared_least`); assembly refuses one that is not the first member (RR-13).
+    `status_field` is the field of those types' records that holds the status (PC-3), `status` unless named;
+    assembly refuses a name that is not a text of 1 to 128 printable characters, is a key the base reserves for
+    a record (`RESERVED_RECORD_KEYS`), or is not the one name every set of a type gives (RR-90).
     """
 
     record_types: tuple[str, ...]
     values: tuple[str, ...]
     initial: str
     declared_least: str | None = None
+    status_field: str = STATUS_FIELD
 
     @property
     def least(self) -> str:
@@ -292,6 +305,15 @@ class ProcessOntology:
     attributes: tuple[Attribute, ...] = ()
     name: str | None = None
     version: str | None = None
+
+    def status_fields(self) -> dict[str, str]:
+        """PC-3: the field that holds the status, for each status-bearing type (the first set to name a type
+        gives it its field)."""
+        out: dict[str, str] = {}
+        for scheme in self.status_schemes:
+            for record_type in scheme.record_types:
+                out.setdefault(record_type, scheme.status_field)
+        return out
 
     def action(self, name: str) -> Action:
         for a in self.actions:

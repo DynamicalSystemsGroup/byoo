@@ -18,7 +18,8 @@ marks the landing as the second act on it (PC-30). The order of its checks, the 
 2. the declaration: the attachments (`check_attachments`: `DECLARATION_UNMET`, or `MACHINE_DECIDES_PERSON`
    for an attestation from a machine role; an attestation with no acting identity is `ACTOR_MISSING`, a
    signature naming an identity, PC-26), then the record types the trial copy changed (`check_writes`; the
-   trial copy is computed on the state as it now is, for this);
+   trial copy is computed on the state as it now is, for this), then the scope values of the records it changed
+   (`ScopeDeclaration`, DC-7, where the step is given one: `DECLARATION_UNMET`);
 3. that the state is unchanged since the trial, when one is given (a changed state is refused with the
    step's own kind, `StepRefusalKind.STATE_CHANGED`, never overwritten);
 4. the judgement of the trial copy: a hard finding the action introduces is refused (DC-16);
@@ -77,6 +78,7 @@ from byoo.step.canonical import (
     shown_name,
 )
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
+from byoo.step.scopes import ScopeDeclaration
 from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
 from byoo.tiers import WaiverRoute
 
@@ -205,7 +207,9 @@ class Step:
     pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29);
     `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
     of a written record's type with the mapped images of the types the action lists (PC-13), a name with no
-    entry being its own image.
+    entry being its own image. `scopes` is the pairing's scope declaration (DC-7): given one that declares a
+    dimension, a record the trial copy changes must hold one value for each dimension its type uses, else the
+    action is refused; none given (or none declared) asks nothing of any record.
     """
 
     def __init__(
@@ -219,6 +223,7 @@ class Step:
         judge: Judge | None = None,
         clock: Callable[[], datetime] | None = None,
         waivers: WaiverRoute | None = None,
+        scopes: ScopeDeclaration | None = None,
         record_names: Mapping[str, str] | None = None,
     ):
         self.ontology = ontology
@@ -229,6 +234,8 @@ class Step:
         self.judge = judge
         self.clock = clock or _utc_now
         self.waivers = waivers
+        self.scopes = scopes
+        self._status_fields = ontology.status_fields()
         self.record_names: Mapping[str, str] = dict(record_names or {})
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
@@ -243,6 +250,13 @@ class Step:
     def process_records(self) -> tuple[ProcessRecord, ...]:
         return self.port.process_records()
 
+    def records_in(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
+        """Copies of the records of one scope of the state (`{dimension: value}`, against the declaration: a
+        dimension it does not declare, or a value that is not a text or a member, is a `ValueError`); an empty
+        scope is the whole state, the one implicit scope of a pairing that declares no dimension."""
+        asked = (self.scopes or ScopeDeclaration()).restriction(scope)
+        return self.port.copy().scoped(asked)
+
     # ---- the two acts
 
     def trial(self, request: Request) -> Trial | Refusal:
@@ -252,7 +266,7 @@ class Step:
             return copied
         request = copied
         version = self.port.version()
-        before = self.port.copy()
+        before = self._state()
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -261,6 +275,9 @@ class Step:
             return refusal
         run = self._run(request, before)
         refusal = check_writes(self.ontology, request.action, run.written, self.record_names)
+        if refusal is not None:
+            return refusal
+        refusal = self._scoped(run)
         if refusal is not None:
             return refusal
         judgement = self._judge(before, run.copy)
@@ -293,7 +310,7 @@ class Step:
                 return trial_params
             trial = replace(trial, params=trial_params)
         version = self.port.version()
-        before = self.port.copy()
+        before = self._state()
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -303,6 +320,9 @@ class Step:
             return refusal
         run = self._run(request, before)
         refusal = self._declaration(request, run)
+        if refusal is not None:
+            return refusal
+        refusal = self._scoped(run)
         if refusal is not None:
             return refusal
         judgement: Judgement | None = None
@@ -497,10 +517,24 @@ class Step:
             )
         return check_writes(self.ontology, name, run.written, self.record_names)
 
+    def _state(self) -> TrialCopy:
+        """The port's copy of the state, reading each status-bearing type's status from the field the process
+        ontology declares for it (PC-3), where it declares any."""
+        copy = self.port.copy()
+        if self._status_fields:
+            copy.status_fields = self._status_fields
+        return copy
+
+    def _scoped(self, run: _Run) -> Refusal | None:
+        """DC-7: the scope values of the records the trial copy changed, where a declaration is given."""
+        if self.scopes is None:
+            return None
+        return self.scopes.refuse(run.changes, run.copy.records, self.record_names)
+
     # ---- the trial copy
 
     def _run(self, request: Request, before: TrialCopy) -> _Run:
-        copy = TrialCopy(before.stage, json_copy(before.records))
+        copy = TrialCopy(before.stage, json_copy(before.records), before.status_fields)
         op = self.operations.get(request.action)
         if op is not None:
             op(copy, dict(request.params))
