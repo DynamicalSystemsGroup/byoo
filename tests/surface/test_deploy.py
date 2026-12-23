@@ -906,6 +906,77 @@ def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(
         subprocess.run(["bash", str(reset)], check=False, capture_output=True, timeout=300)
 
 
+def _call_through_the_proxy(
+    port: int, host: str, root: Path, token: str, name: str, arguments: dict
+):
+    """One MCP tool call over the proxy on 127.0.0.1:`port` as `host`, the certificate checked against
+    `root` (the service is stateless: a call needs no handshake). Returns the call's structured result."""
+    context = ssl.create_default_context(cafile=str(root))
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call"}
+    body["params"] = {"name": name, "arguments": arguments}
+    headers = {
+        "Host": f"{host}:{port}",
+        "Accept": "application/json, text/event-stream",
+        "Authorization": f"Bearer {token}",
+    }
+    with httpx.Client(verify=context, timeout=30) as client:
+        got = client.post(
+            f"https://127.0.0.1:{port}/mcp",
+            json=body,
+            headers=headers,
+            extensions={"sni_hostname": host},
+        )
+    assert got.status_code == 200, (got.status_code, got.text)
+    return got.json()["result"]["structuredContent"]
+
+
+@pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
+def test_D7_the_disposable_entries_form_serves_ant_and_scat_by_name_through_the_proxy(tmp_path):
+    # As the smoke test above: an existing environment of the project fails this test, never skips it. It
+    # needs the image built after the Containerfile installs the two entries (deploy/README.md).
+    existing = _existing_environment()
+    assert existing is None, existing
+    resource = urlparse(setting(config.RESOURCE_VARIABLE))
+    up, reset = SCRIPTS[0], SCRIPTS[2]
+    root = tmp_path / "root.crt"
+    local_root = f"{PROXY_SERVICE}:/data/caddy/pki/authorities/local/root.crt"
+    try:
+        done = subprocess.run(
+            ["bash", str(up), "--entries", "ant,scat"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        bearers = dict(re.findall(r"^(ana|bo|bot): (\S+)$", done.stdout, re.MULTILINE))
+        assert set(bearers) == {"ana", "bo", "bot"}, done.stdout
+        subprocess.run(
+            ["docker", "compose", "--project-name", compose()["name"], "-f", str(COMPOSE)]
+            + ["cp", local_root, str(root)],
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+        call = _call_through_the_proxy
+        for name in ("ant", "scat"):
+            got = call(
+                resource.port,
+                resource.hostname,
+                root,
+                bearers["ana"],
+                "surface.describe",
+                {"entry": name},
+            )
+            assert got["outcome"] == "result" and got["value"]["entry"] == name, got
+        roles = {}
+        for who in ("ana", "bo", "bot"):
+            got = call(resource.port, resource.hostname, root, bearers[who], "surface.whoami", {})
+            roles[who] = got["value"]["role"]
+        assert roles == {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}, roles
+    finally:
+        subprocess.run(["bash", str(reset)], check=False, capture_output=True, timeout=300)
+
+
 def test_D7_the_image_holds_no_operator_module_and_no_tests():
     copied = " ".join(r for k, r in instructions() if k in ("COPY", "ADD"))
     assert copied and "deploy" not in copied and "tests" not in copied, copied
