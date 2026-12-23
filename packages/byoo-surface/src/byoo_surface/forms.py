@@ -86,7 +86,6 @@ import hashlib
 import json
 import math
 import re
-import secrets
 import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -1128,10 +1127,10 @@ class RdfTurtle:
             text = blob.decode("utf-8")
         except UnicodeDecodeError:
             raise ValueError(f"file {shown(path)}: not UTF-8 text") from None
-        # The file is read against a base no file can name: a scheme and a host made up for this read. An IRI
-        # that comes out under that scheme was relative (a scheme-relative `//host/path` too); one the file
-        # writes in full never does.
-        token = secrets.token_hex(8)
+        # The file is read against a base no file can name: a scheme and a host made from the file's own
+        # digest. An IRI that comes out under that scheme was relative (a scheme-relative `//host/path`
+        # too); one the file writes in full never does.
+        token = hashlib.sha256(blob).hexdigest()[:16]  # the file cannot hold the digest of itself
         scheme, base = f"x-byoo-{token}", f"x-byoo-{token}://{token}.invalid/"
         try:
             graph = Graph().parse(data=text, format="turtle", publicID=base)
