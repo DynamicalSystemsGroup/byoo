@@ -986,7 +986,11 @@ def test_D7_the_build_context_leaves_out_tests_and_git_and_keeps_what_the_image_
             needed.append(name)
         if parts[0] == "packages" and parts[-1] == "pyproject.toml" and len(parts) == 3:
             needed.append(name)
-            hatch = tomllib.loads((ROOT / name).read_text()).get("tool", {}).get("hatch", {})
+            project = tomllib.loads((ROOT / name).read_text())
+            readme = project.get("project", {}).get("readme")
+            if isinstance(readme, str):
+                needed.append(f"{parts[0]}/{parts[1]}/{readme}")
+            hatch = project.get("tool", {}).get("hatch", {})
             extra = (
                 hatch.get("build", {}).get("targets", {}).get("wheel", {}).get("force-include", {})
             )
@@ -996,7 +1000,15 @@ def test_D7_the_build_context_leaves_out_tests_and_git_and_keeps_what_the_image_
         assert not ignored(name, rules), name
     copied = " ".join(r for k, r in instructions() if k == "COPY" and "--from" not in r)
     sources = [w for w in copied.split() if not w.startswith("./")]
-    assert set(sources) <= {"pyproject.toml", "uv.lock", "LICENSE", "NOTICE", "src", "packages"}
+    assert set(sources) <= {
+        "pyproject.toml",
+        "uv.lock",
+        "LICENSE",
+        "NOTICE",
+        "README.md",
+        "src",
+        "packages",
+    }
     for name in tracked():
         if "tests" in name.split("/") or name.startswith(("deploy/", ".git")):
             assert ignored(name, rules), name
@@ -1006,9 +1018,12 @@ def test_D7_the_build_context_lets_in_only_the_data_files_a_wheel_takes_in():
     rules = ignore_rules()
     wanted = set()
     for project in (ROOT / "packages").glob("*/pyproject.toml"):
-        hatch = tomllib.loads(project.read_text()).get("tool", {}).get("hatch", {})
+        meta = tomllib.loads(project.read_text())
+        hatch = meta.get("tool", {}).get("hatch", {})
         extra = hatch.get("build", {}).get("targets", {}).get("wheel", {}).get("force-include", {})
         wanted |= {f"packages/{project.parent.name}/{f}" for f in extra}
+        if isinstance(meta.get("project", {}).get("readme"), str):  # read when the project is built
+            wanted.add(f"packages/{project.parent.name}/{meta['project']['readme']}")
     for name in tracked():
         parts = name.split("/")
         if parts[0] != "packages" or len(parts) < 3 or parts[2] in ("src", "pyproject.toml"):
