@@ -43,6 +43,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
 | Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
 - **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 8 GB until TI-3 merges, then 4 GB (WP6b-1-decisions 5838af92).
+- **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
