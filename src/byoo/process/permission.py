@@ -48,11 +48,13 @@ class Permissions:
         from_status: str | None = None,
     ) -> Permitted | Refusal:
         """Permit `role` the action, or refuse it with a typed refusal."""
-        for what, asked in (("the status asked", status), ("the status left", from_status)):
-            refusal = status_kind_refusal(asked, what)
-            if refusal is not None:
-                return refusal
-        query = (stage, status, from_status)
+        refusal = status_kind_refusal(status, "the status asked")
+        if refusal is not None:
+            return refusal
+        # a status left that is not exactly a text is read by its kind alone: it is a status left that no rule
+        # names, so only a rule for any status left matches it, and no method of it runs
+        left = from_status if type(from_status) is str or from_status is None else _OTHER
+        query = (stage, status, left)
         rules = [r for r in self._onto.permissions if r.action == action]
         where = _where(stage, status, from_status)
         recorded = []
@@ -96,6 +98,10 @@ class Permissions:
                 required="the actor, named",
             )
         return None
+
+
+_OTHER = object()
+"""What a status left of another kind than a text stands for in a query: some status, no one a rule names."""
 
 
 def _where(stage: str | None, status: str | None, from_status: str | None) -> str:
