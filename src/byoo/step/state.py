@@ -49,8 +49,8 @@ class TrialCopy:
         return rec.get(held)
 
     def scoped(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
-        """Copies of the records of one scope: those holding exactly `scope`'s value for each of its dimensions
-        (all of them for an empty `scope`, or none given). A record that holds no scope values is in no restricted
+        """Copies of the records of one scope: those whose value for each of `scope`'s dimensions is its member
+        or a list that holds it (all of them for an empty `scope`, or none given). A record that holds no scope values is in no restricted
         scope. `scope` is a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`; any other kind is a
         `ValueError` (the same as `ScopeDeclaration.restriction` and `Step.records_in` say)."""
         asked = scope_pairs(scope)

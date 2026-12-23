@@ -11,13 +11,10 @@ from __future__ import annotations
 
 from collections import Counter
 
-from byoo.assembly.reason import Rejection
+from byoo.assembly.reason import Rejection, reason
 from byoo.process import ProcessOntology
 from byoo.process.assembly import WHERE  # part of check 1
-
-
-def _q(v: object) -> str:
-    return f"`{v}`"
+from byoo.shown import quoted, shown_name
 
 
 def check_names(ontology: ProcessOntology) -> tuple[Rejection, ...]:
@@ -31,10 +28,10 @@ def check_names(ontology: ProcessOntology) -> tuple[Rejection, ...]:
         for name, n in Counter(names).items():
             if n > 1:
                 out.append(
-                    Rejection(
+                    reason(
                         "RR-74",
-                        f"{n} {what}s declared with the name {_q(name)}",
-                        f"{WHERE}{what} {name}",
+                        f"{n} {what}s declared with the name {quoted(name)}",
+                        f"{WHERE}{what} {shown_name(name)}",
                         f"each {what} name declared once",
                     )
                 )

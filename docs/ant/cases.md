@@ -18,6 +18,14 @@ the records is isomorphic to the case's graph (`test_each_case_is_read_whole_and
 handed to the step runs the entry's findings over each whole state: the conformed shapes through `conform` and
 the cross-reference rules through the base's runner.
 
+**Where a record is placed, and what ant-rdf reads.** The entry's form writes and reads each record by the place of
+its files: `cases/<case>/perspectives/<p>/` gives the case and the perspective, `cases/<case>/` the case only, and
+`shared/` neither. A record whose scope lists perspectives and no case (a shared item, DC-8) is written in a folder
+`perspectives/<p>/` for each perspective, beside `cases/`, and the entry's reader reads that place back as the list
+of perspectives with no case. ant-rdf's own loader (`d71b34e`) reads only `instances/shared/` and
+`instances/cases/<case>/`: it does not read `perspectives/<p>/` beside the cases, so those files are read by the
+entry and not by ant-rdf's tools.
+
 **What the pairing finds on each case** (equal to ant-rdf's own checks, re-run on the same data):
 
 | Case | Records | tier-1 (hard) | tier-2 (soft) | Rules |
