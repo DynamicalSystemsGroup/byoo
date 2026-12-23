@@ -95,7 +95,8 @@ def writing(make_value):
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_a_landing_whose_operation_writes_a_subclass_of_an_other_standard_kind_is_refused(kind):
-    s = writing(KINDS[kind][1])
+    value = KINDS[kind][1]()
+    s = writing(lambda: value)
     before = ops.state(s.session(ANA, "crates-1"))
     history = s.store.history("crates-1")
     ARMED[0] = True

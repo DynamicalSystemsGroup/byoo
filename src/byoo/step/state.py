@@ -14,10 +14,12 @@ dimensions holds its values under `scopes` (`byoo.step.scopes`); `records_in` an
 records of one scope.
 
 The port holds plain data and refuses anything else (`plain_copy`): its kinds are a mapping, a list, a tuple, a set, a
-frozen set, a deque and a byte array (copied) and the immutable standard kinds (held as they are); a subclass of one of
-these kinds is copied as the plain kind, read by the base type's own operations, so that none of its methods runs and
-what it holds beside its value (its own attributes) is not kept; a value of no plain kind raises `Refused`, which the
-step returns as `DECLARATION_UNMET`, and no method of it runs.
+frozen set, a deque and a byte array (copied) and the immutable standard kinds (held as they are, when the type is
+exactly that kind); a subclass of a mapping (of any of its kinds), a list, a tuple, a set, a frozen set, a deque, a byte
+array, a text, a number, a float or bytes (an enumeration member of those included) is copied as the plain kind, read by
+the base type's own operations, so that none of its methods runs and what it holds beside its value (its own
+attributes) is not kept; a value of no plain kind, and a subclass of any other standard kind (a fraction, a decimal, a
+date, an address, a path ...), raises `Refused`, which the step returns as `DECLARATION_UNMET`, and no method of it runs.
 """
 
 from __future__ import annotations
@@ -327,36 +329,7 @@ def _unheld(value: Any, where: str) -> Refused:
 
 
 _MRO = type.__dict__["__mro__"]
-_IP_KINDS = {
-    n: k for n, k in vars(ipaddress).items() if n[:4] in ("IPv4", "IPv6") and isinstance(k, type)
-}
-_ADDRESSES = tuple(k for n, k in _IP_KINDS.items() if n.endswith("Address"))
-_INTERFACES = tuple(k for n, k in _IP_KINDS.items() if n.endswith("Interface"))
-_BLOCKS = tuple(k for n, k in _IP_KINDS.items() if not n.endswith(("Address", "Interface")))
-_BASES = {
-    id(k): k
-    for k in (
-        *_COPIED,
-        str,
-        int,
-        float,
-        bytes,
-        complex,
-        Decimal,
-        Fraction,
-        datetime,
-        date,
-        time,
-        timedelta,
-        uuid.UUID,
-        pathlib.PosixPath,
-        pathlib.PurePosixPath,
-        pathlib.PureWindowsPath,
-        *_ADDRESSES,
-        *_INTERFACES,
-        *_BLOCKS,
-    )
-}
+_BASES = {id(k): k for k in (*_COPIED, str, int, float, bytes)}
 
 
 def _plain_base(t: type) -> type | None:
@@ -368,82 +341,17 @@ def _plain_base(t: type) -> type | None:
     return None
 
 
-def _leaf(value: Any, base: type, where: str) -> Any:
-    """The plain value of `value`, a value of a subclass of the immutable plain kind `base`, as a value of exactly
-    `base`: read by the base type's own operations (`str.__str__`, `int.__int__`, `datetime.year` ...), so no method
-    the subclass defines runs. A time of a zone of the author's kind is refused."""
-    try:
-        if base is str:
-            return str.__str__(value)
-        if base is int:
-            return int.__int__(value)
-        if base is float:
-            return float.__float__(value)
-        if base is bytes:
-            return bytes.__getitem__(value, slice(None))
-        if base is complex:
-            return complex(complex.real.__get__(value), complex.imag.__get__(value))
-        if base is Decimal:
-            return Decimal(Decimal.as_tuple(value))
-        if base is Fraction:
-            return Fraction(
-                int.__int__(Fraction.numerator.__get__(value)),
-                int.__int__(Fraction.denominator.__get__(value)),
-            )
-        if base is datetime or base is time:
-            zone = base.tzinfo.__get__(value)
-            if not (zone is None or type(zone) is timezone):
-                raise _unheld(zone, where)
-            fields = (base.hour, base.minute, base.second, base.microsecond)
-            parts = tuple(f.__get__(value) for f in fields)
-            if base is datetime:
-                parts = (
-                    datetime.year.__get__(value),
-                    datetime.month.__get__(value),
-                    datetime.day.__get__(value),
-                    *parts,
-                )
-            return base(*parts, tzinfo=zone, fold=base.fold.__get__(value))
-        if base is date:
-            return date(
-                date.year.__get__(value), date.month.__get__(value), date.day.__get__(value)
-            )
-        if base is timedelta:
-            return timedelta(
-                timedelta.days.__get__(value),
-                timedelta.seconds.__get__(value),
-                timedelta.microseconds.__get__(value),
-            )
-        if base is uuid.UUID:
-            return uuid.UUID(int=int.__int__(uuid.UUID.int.__get__(value)))
-        if _one_of(base, (pathlib.PosixPath, pathlib.PurePosixPath, pathlib.PureWindowsPath)):
-            return base(pathlib.PurePath.__str__(value))
-        if _one_of(base, _ADDRESSES):
-            ip = object.__getattribute__(value, "_ip")
-            scope = (
-                object.__getattribute__(value, "_scope_id")
-                if base is ipaddress.IPv6Address
-                else None
-            )
-            return base(ip) if scope is None else base(f"{base(ip)}%{scope}")
-        if _one_of(base, _INTERFACES):
-            return base(
-                (
-                    object.__getattribute__(value, "_ip"),
-                    object.__getattribute__(value, "_prefixlen"),
-                )
-            )
-        # a block of addresses holds its first address as the first of its own attributes
-        first = next(
-            m
-            for m in object.__getattribute__(value, "__dict__").values()
-            if _one_of(type(m), _ADDRESSES)
-        )
-        return base(
-            (object.__getattribute__(first, "_ip"), object.__getattribute__(value, "_prefixlen"))
-        )
-    except (TypeError, ValueError, AttributeError, OverflowError, ArithmeticError):
-        raise _unheld(value, where) from None
+def _leaf(value: Any, base: type) -> Any:
+    """The plain value of `value`, a value of a subclass of the plain kind `base`, as a value of exactly `base`: read by
+    the base type's own operations (`str.__str__`, `int.__int__`, `float.__float__`, `bytes.__getitem__`), so no method
+    the subclass defines runs and nothing is looked up on the value itself."""
+    if base is str:
+        return str.__str__(value)
+    if base is int:
+        return int.__int__(value)
+    if base is float:
+        return float.__float__(value)
+    return bytes.__getitem__(value, slice(None))
 
 
 def _refuse(value: Any, where: str, lenient: bool) -> Any:
@@ -458,12 +366,13 @@ def plain_copy(
     """A copy of `value` made by its kind, or `Refused`. A mapping (and an ordered or a default one), a list, a tuple,
     a set, a frozen set, a deque and a byte array are copied into new ones of exactly those kinds, parts shared inside
     `value` stay shared in the copy and a list that holds itself holds its copy; the immutable standard kinds
-    (`_immutable`) are held as they are. A subclass of any of these kinds (an enumeration member of a text or a number
-    included) is copied as the plain kind: read by the base type's own operations (`dict.items`, `list.__iter__`,
+    (`_immutable`) are held as they are, when the type is exactly that kind. A subclass of a plain kind (a mapping of any
+    of its kinds, a list, a tuple, a set, a frozen set, a deque, a byte array, a text, a number, a float or bytes; an
+    enumeration member of those included) is copied as the plain kind: read by the base type's own operations (`dict.items`, `list.__iter__`,
     `str.__str__`, `int.__int__` ...), so that none of its methods runs, and the copy is a new value of exactly the plain
     kind that shares nothing with it; what the subclass holds beside its value (its own attributes) is not kept. Any
-    other value (an object of the author's class that is no subclass of a plain kind, a time with a zone of the
-    author's, a function) is refused with a bounded reason that names its kind and says where it was (`where`): the
+    other value (an object of the author's class that is no subclass of a plain kind, a subclass of any other standard
+    kind, a time with a zone of the author's, a function) is refused with a bounded reason that names its kind and says where it was (`where`): the
     state is plain data, and a copy neither shares a value it cannot copy nor asks it to copy itself (as
     `copy.deepcopy` does). `lenient` leaves such a value as it is instead of refusing it (a version is written of a
     state that holds one). The kind is read from the type; no method of the value runs. One pass."""
@@ -479,10 +388,7 @@ def plain_copy(
         if k is None or k is t:
             return _refuse(value, where, lenient)
         if id(k) not in _COPIED_IDS:
-            try:
-                return _leaf(value, k, where)
-            except Refused:
-                return _refuse(value, where, lenient)
+            return _leaf(value, k)
     factory = defaultdict.default_factory.__get__(value) if k is defaultdict else None
     if k is defaultdict and not (factory is None or any(factory is d for d in _DEFAULTS)):
         return _refuse(factory, where, lenient)
