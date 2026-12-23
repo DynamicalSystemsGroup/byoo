@@ -48,7 +48,7 @@ from byoo_surface import forms
 from byoo_surface.layer import trials
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, BUSY, NotCurrent, Refused, answers, stop
-from byoo_surface.layer.session import Session
+from byoo_surface.layer.session import Session, refuse_kinds
 from byoo_surface.layer.store import Act, Intent, VersionMoved, View
 
 NO_WHOLE = "surface:no-whole-write"
@@ -182,6 +182,7 @@ class Batch:
 @answers
 def trial(session: Session, candidates: Sequence[Candidate]) -> SetTrial:
     """Trial the set in order on one batch view; nothing is written (see the module note)."""
+    refuse_kinds({"candidates": candidates}, "argument", "a set")
     entry = session.entry()
     batch = Batch(session.view())
     pinned = batch.version()
@@ -226,6 +227,7 @@ def land(
 
     `attachments`, when given, holds one mapping per handle: the attachments its landing carries."""
     where = f"a set on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
+    refuse_kinds({"handles": handles, "attachments": attachments}, "argument", where)
     if not handles:
         raise stop(
             BAD_ARGUMENTS, "a set of no candidates", where, "the handles a set trial returned"

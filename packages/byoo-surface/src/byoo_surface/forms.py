@@ -444,14 +444,15 @@ _END = object()
 """On the walk's stack, the mark that the walk of one value has ended."""
 
 
-def terms_problem(value: Any, budget: int | None = None) -> str | None:
+def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = False) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
     is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
     value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
     which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
     repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
     again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
-    (a caller that has refused `value` for its sharing asks only for a problem met near the start)."""
+    (a caller that has refused `value` for its sharing asks only for a problem met near the start). With
+    `kinds_only` the terms are not judged: the walk finds only a container of a kind that is no plain value."""
     stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
     done: dict[int, tuple[int, Any]] = {}
     while stack:
@@ -470,7 +471,7 @@ def terms_problem(value: Any, budget: int | None = None) -> str | None:
         if kind is dict:
             if done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
-            problem = term_problem(item)
+            problem = None if kinds_only else term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
