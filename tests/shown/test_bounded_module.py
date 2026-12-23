@@ -686,3 +686,66 @@ def test_a_text_cut_to_the_room_left_is_never_cut_inside_an_escape():
     assert whole.startswith("a" * 3928 + "\\u2028") and whole.endswith(
         "... (first 3934 shown, 3994 characters)"
     )
+
+
+# ---- a set in a detail is bounded the same whatever the hash seed ------------------------------------------
+
+_SEED_PROGRAM = """
+import sys
+from byoo.bounded import bound, bound_refusal
+
+class Opaque:
+    pass
+
+def canon(x):
+    t = type(x)
+    if t in (set, frozenset):
+        return [t.__name__, sorted(canon(v) for v in x)]
+    if t is dict:
+        return ["dict", [[canon(k), canon(v)] for k, v in x.items()]]
+    if t in (list, tuple):
+        return [t.__name__, [canon(v) for v in x]]
+    return repr(x) if t in (str, int, float, bool, type(None)) else t.__name__
+
+big = {f"s{i}" for i in range(5000)}
+mixed = {f"m{i}" for i in range(1500)} | set(range(1500)) | {None, 1.5, (1, 2)}
+detail = [big, frozenset(big), {"k": big}, {"k": frozenset(mixed)}, mixed, {Opaque(), Opaque()}]
+print(canon(bound(detail)))
+print(canon(bound(detail, size=3000)))
+print(canon(bound({frozenset(big): 1})))
+print(canon(bound_refusal("f", "w", "r", None, detail)[4]))
+small = {"c", "a", "b"}
+print(canon(bound([small, frozenset(small)])))
+"""
+
+
+def _canon_under_every_seed() -> set[str]:
+    import subprocess
+
+    outs = set()
+    for seed in ("0", "1", "2", "3", "4"):
+        run = subprocess.run(
+            [sys.executable, "-c", _SEED_PROGRAM],
+            capture_output=True,
+            text=True,
+            env={"PYTHONHASHSEED": seed, "PATH": ""},
+            check=False,
+        )
+        assert run.returncode == 0, run.stderr
+        outs.add(run.stdout)
+    return outs
+
+
+def test_a_set_in_a_detail_is_cut_to_the_same_entries_whatever_the_hash_seed():
+    assert len(_canon_under_every_seed()) == 1
+
+
+def test_the_entries_kept_of_a_set_are_the_least_in_the_formatters_order():
+    big = {f"s{i:05}" for i in range(5000)}
+    for kind in (set, frozenset):
+        got = bound(kind(big))
+        kept = sorted(x for x in got if not str(x).startswith("and "))
+        assert kept == [f"s{i:05}" for i in range(1000)] and type(got) is kind
+        assert [x for x in got if str(x).startswith("and ")] == ["and 4000 more"]
+    mixed = {5, "b", "a", None, 2.5}
+    assert bound(mixed) is mixed and bound(frozenset(mixed)) == frozenset(mixed)
