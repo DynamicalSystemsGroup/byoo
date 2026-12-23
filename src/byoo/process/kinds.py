@@ -78,9 +78,20 @@ _COLLECTIONS = {
 _WORDS = re.compile(r"(?<=[a-z])(?=[A-Z])")
 
 
+_PLAIN_WORDS = {
+    "EdgeDecl": "edge type",
+    "FieldDecl": "field",
+    "GuardDecl": "guard",
+    "TierDecl": "tier",
+    "TypeDecl": "type",
+}
+"""The kinds whose class name ends in `Decl`: a reader says the kind, not the way the class is spelled."""
+
+
 def kind_of(kind: type) -> str:
     """A kind of declaration as a reason says it, from its class name: `StatusScheme` is ``a status scheme``."""
-    words = _WORDS.sub(" ", shown_name(kind.__name__)).lower()
+    name = shown_name(kind.__name__)
+    words = _PLAIN_WORDS.get(name) or _WORDS.sub(" ", name).lower()
     return f"{'an' if words[0] in 'aeiou' else 'a'} {words}"
 
 
