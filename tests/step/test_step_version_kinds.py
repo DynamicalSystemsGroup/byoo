@@ -93,3 +93,17 @@ def test_a_slice_that_holds_an_authors_object_is_written_without_a_method_of_it(
         got = err
     assert isinstance(got, str) and len(got) == 64, repr(got)[:100]
     assert CALLS == []
+
+
+def test_a_kind_of_an_author_that_takes_the_name_of_an_address_kind_is_written_without_its_repr():
+    class IPv4Address:
+        def __repr__(self):
+            CALLS.append("repr")
+            raise RuntimeError("the repr of a value ran")
+
+    try:
+        got = state_version("", {"a": {"v": IPv4Address()}})
+    except Exception as err:  # noqa: BLE001 (the test says what was raised)
+        got = err
+    assert isinstance(got, str) and len(got) == 64, repr(got)[:100]
+    assert CALLS == []
