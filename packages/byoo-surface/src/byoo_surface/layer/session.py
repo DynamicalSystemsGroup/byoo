@@ -77,7 +77,9 @@ def refuse_kinds(given: Mapping[str, Any], what: str, where: str) -> None:
     exact containers are read, and no method of a subclass runs."""
     problem = forms.terms_problem(given, kinds_only=True)
     if problem is not None:
-        raise stop(BAD_ARGUMENTS, f"{what} {problem}", where, TERM_FORMS)
+        raise stop(
+            BAD_ARGUMENTS, f"{what} {forms.bounded(problem)}", forms.bounded(where), TERM_FORMS
+        )
 
 
 class Surface:
