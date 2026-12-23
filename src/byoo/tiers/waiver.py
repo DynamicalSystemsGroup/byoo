@@ -14,7 +14,7 @@ from typing import Any
 
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.shown import LISTED, quoted, shown_name, shown_names
+from byoo.shown import LISTED, bounded_text, quoted, shown_name, shown_names, shown_repr
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.tierset import Tier, TierSet
 
@@ -55,6 +55,36 @@ def _shown(value: Any) -> str:
     name = type.__dict__["__name__"].__get__(t, type)
     name = str.__str__(name) if issubclass(type(name), str) else "an unnamed kind"
     return f"a value of kind {shown_name(name[:80])}"
+
+
+class _NoPart(AttributeError, ValueError):
+    """A value that has not a part a call reads of it. It is what the call raised before (an `AttributeError`),
+    with one bounded printable line for its text, and a `ValueError` as every other reason of this package."""
+
+
+class _WrongKind(TypeError, ValueError):
+    """A value a call cannot read as the kind it needs (not an iterable, not hashable, no length): what the call
+    raised before (a `TypeError`), with one bounded printable line for its text, and a `ValueError`."""
+
+
+def _part(value: Any, name: str, what: str) -> Any:
+    """`value.<name>` as the call read it, or, where `value` has none, the bounded reason in place of the
+    `AttributeError` the interpreter raised. Only the read is guarded: a method of a collaborator that the call
+    then makes raises what it raises."""
+    try:
+        return getattr(value, name)
+    except AttributeError:
+        raise _NoPart(bounded_text(f"{what}: {shown_repr(value)}, which has no `{name}`")) from None
+
+
+def _each(value: Any, what: str) -> Any:
+    """`iter(value)`, or the bounded reason where `value` is no iterable. Only the call of `iter` is guarded."""
+    try:
+        return iter(value)
+    except TypeError:
+        raise _WrongKind(
+            bounded_text(f"{what}: {shown_repr(value)}, which is not an iterable")
+        ) from None
 
 
 def _moment(field: str, value: str) -> datetime:
@@ -123,7 +153,10 @@ class Finding:
 def waiver_finding(finding: Any) -> Finding:
     """The finding a waiver names, for a finding the step's judge reports (SN-14): the rule id is the
     constraint, the record is the record or scope, and the finding's tier is kept as reported."""
-    return Finding(finding.id, finding.record, finding.tier)
+    what = "the finding"
+    return Finding(
+        _part(finding, "id", what), _part(finding, "record", what), _part(finding, "tier", what)
+    )
 
 
 @dataclass(frozen=True)
@@ -145,10 +178,15 @@ class WaiverRule:
 
 def not_waivable(finding: Finding, tier: Tier) -> Refusal:
     """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
+    name = _part(tier, "name", "the tier")
+    constraint, subject = (
+        _part(finding, "constraint", "the finding"),
+        _part(finding, "subject", "the finding"),
+    )
     return Refusal(
         RefusalKind.NOT_WAIVABLE,
-        found=f"tier {quoted(tier.name)} of the finding is not waivable",
-        where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
+        found=f"tier {quoted(name)} of the finding is not waivable",
+        where=f"constraint {quoted(constraint)} on {quoted(subject)}",
         required="a finding at a waivable tier",
     )
 
@@ -207,37 +245,45 @@ class WaiverDesk:
         at: str,
         expires: str | None = None,
     ) -> Waiver | Refusal:
+        what = "the finding"
         if self._admissibility is not None:
-            admitted = self._admissibility.check(self._action)
+            admitted = _part(self._admissibility, "check", "the admissibility")(self._action)
             if isinstance(admitted, Refusal):
                 return admitted
-        verdict = self._permissions.check(role, self._action)
+        verdict = _part(self._permissions, "check", "the permissions")(role, self._action)
         if isinstance(verdict, Refusal):
             return verdict
+        name = _part(finding, "tier", what)
         try:
-            tier = self._tiers.tier(finding.tier)
+            tier = _part(self._tiers, "tier", "the tiers")(name)
         except KeyError:
             if self._route is None:
                 raise
-            waivable = [t.name for t in self._tiers.tiers if t.waivable]
+            tiers = _each(_part(self._tiers, "tiers", "the tiers"), "the tiers")
+            waivable = [_part(t, "name", "a tier") for t in tiers if _part(t, "waivable", "a tier")]
             named = shown_names(waivable, ", ", LISTED) or "none"
+            constraint, subject = (
+                _part(finding, "constraint", what),
+                _part(finding, "subject", what),
+            )
             return Refusal(
                 RefusalKind.NOT_WAIVABLE,
-                found=f"tier {quoted(finding.tier)} of the finding, which is no tier the desk reads",
-                where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
+                found=f"tier {quoted(name)} of the finding, which is no tier the desk reads",
+                where=f"constraint {quoted(constraint)} on {quoted(subject)}",
                 required=f"a finding at a waivable tier ({named})",
                 cause="waiver-unknown-tier",
             )
-        if not tier.waivable:
+        if not _part(tier, "waivable", "the tier"):
             return not_waivable(finding, tier)
+        constraint, subject = _part(finding, "constraint", what), _part(finding, "subject", what)
         if self._route is not None:
-            matched = self._route.match(
-                self._action, [finding.tier], finding.constraint, finding.subject
+            matched = _part(self._route, "match", "the route")(
+                self._action, [name], constraint, subject
             )
             if isinstance(matched, Refusal):
                 return matched
-        w = Waiver(finding.constraint, finding.subject, justification, by, at, expires)
-        self._ledger.append(w)
+        w = Waiver(constraint, subject, justification, by, at, expires)
+        _part(self._ledger, "append", "the ledger")(w)
         return w
 
 
@@ -249,11 +295,26 @@ def apply_waivers(
     A filter on the report: findings are returned as given, in order, none dropped or edited.
     """
     out = []
-    for f in findings:
+    what = "a finding"
+    for f in _each(findings, "the findings"):
         waiver_id = None
-        if tiers.tier(f.tier).waivable:
-            live = [w for w in ledger.query(f.constraint, f.subject) if w.in_force(at)]
+        try:
+            ftier, tier_of = f.tier, tiers.tier
+        except AttributeError:  # read again by `_part`, which raises the reason
+            ftier, tier_of = _part(f, "tier", what), _part(tiers, "tier", "the tiers")
+        tier = tier_of(ftier)
+        try:
+            waivable = tier.waivable
+        except AttributeError:
+            waivable = _part(tier, "waivable", "a tier")
+        if waivable:
+            query = _part(ledger, "query", "the ledger")
+            records = _each(
+                query(_part(f, "constraint", what), _part(f, "subject", what)), "the waivers"
+            )
+            live = [w for w in records if _part(w, "in_force", "a waiver")(at)]
             if live:
-                waiver_id = max(live, key=lambda w: _moment("at", w.at)).id
+                best = max(live, key=lambda w: _moment("at", _part(w, "at", "a waiver")))
+                waiver_id = _part(best, "id", "a waiver")
         out.append(Reported(f, waiver_id is not None, waiver_id))
     return tuple(out)

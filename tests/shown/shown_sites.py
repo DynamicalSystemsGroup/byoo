@@ -552,6 +552,44 @@ def tiers_sites(value: Any) -> list[Any]:
     return each(_tier_sites(), value)
 
 
+@driver("kinds-tiers", values="names")
+def kinds_tiers(value: Any) -> list[Any]:
+    """A name where a finding, a waiver, a tier, a map, the parameters or an entry of a landing are read."""
+    from types import SimpleNamespace
+
+    from byoo.tiers import (
+        InMemoryLedger,
+        Tier,
+        TierSet,
+        WaiverDesk,
+        WaiverRoute,
+        WaiverRule,
+        apply_waivers,
+        not_waivable,
+        waiver_finding,
+    )
+
+    at = "2026-12-21T12:00:00+00:00"
+    tier = Tier("a", blocks=False, waivable=True, advisory=False)
+    tiers = TierSet((tier,))
+    route = WaiverRoute(tiers, [WaiverRule("a", "waive", "j", None, "rule", "record")], {})
+    desk = WaiverDesk(InMemoryLedger(), tiers, SimpleNamespace(check=lambda role, action: None))
+    entry = SimpleNamespace(action="waive", parameters=value, attachments=(), actor="p", at=at)
+    named = SimpleNamespace(name=value, blocks=False, waivable=True, advisory=False)
+    return [
+        caught(waiver_finding, value),
+        caught(not_waivable, value, tier),
+        caught(apply_waivers, value, InMemoryLedger(), tiers, at=at),
+        caught(InMemoryLedger().append, value),
+        caught(desk.waive, "r", value, "j", "p", at),
+        caught(route.tier_of, value),
+        caught(route.check, "waive", value, {}, "p", [], at),
+        caught(route.ledger, [entry], []),
+        caught(WaiverRoute, tiers, [], {}, value),
+        caught(WaiverRoute, SimpleNamespace(tiers=[named]), [], {}),
+    ]
+
+
 # ---- the records --------------------------------------------------------------------------------------------
 
 
