@@ -27,7 +27,7 @@ import tempfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, NoReturn
 
 from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, resolve_actor
 from byoo.records.kinds import (
@@ -135,9 +135,22 @@ def store_directory(vault: Path | str) -> Path:
     return default_directory(vault)
 
 
+_UNUSABLE = (OSError, ValueError)
+"""What the file system or the process raises for a name it cannot hold or pass on: a component too long, a NUL, a
+lone surrogate."""
+
+
+def _holds(test: Callable[[Path], bool], path: Path) -> bool:
+    """`test(path)` (`Path.is_dir`, `Path.exists`), false for a name that cannot be held: it is no directory."""
+    try:
+        return test(path)
+    except _UNUSABLE:
+        return False
+
+
 def has_store(vault: Path | str) -> bool:
     """A store is its directory: no directory is no store (and `check` says nothing); an empty one is a store."""
-    return store_directory(vault).is_dir()
+    return _holds(Path.is_dir, store_directory(vault))
 
 
 @dataclass(frozen=True)
@@ -155,14 +168,14 @@ class InitResult:
 def init_store(vault: Path | str) -> InitResult:
     """Make `<vault>/.byoo/records/` and the empty-store marker in it. Idempotent: a second call changes nothing."""
     directory = store_directory(vault)
-    created = not directory.is_dir()
+    created = not _holds(Path.is_dir, directory)
     marker = directory / EMPTY_STORE_MARKER
-    added = not marker.exists()
+    added = not _holds(Path.exists, marker)
     try:
         directory.mkdir(parents=True, exist_ok=True)
         if added:
             marker.write_text(_MARKER_TEXT, encoding="utf-8")
-    except OSError as err:
+    except _UNUSABLE as err:
         raise StoreError(
             f"cannot make the store at {shown_name(str(directory))}: {shown_name(str(err))}"
         ) from None
@@ -170,7 +183,9 @@ def init_store(vault: Path | str) -> InitResult:
 
 
 def _held(directory: Path) -> set[str]:
-    return {p.name for p in directory.glob(f"*{SUFFIX}")} if directory.is_dir() else set()
+    return (
+        {p.name for p in directory.glob(f"*{SUFFIX}")} if _holds(Path.is_dir, directory) else set()
+    )
 
 
 @dataclass(frozen=True)
@@ -197,7 +212,7 @@ def append_kind(
     A name ending in an underscore stands for the name without it (`from_` is `from`).
     """
     directory = store_directory(vault)
-    if not directory.is_dir():
+    if not _holds(Path.is_dir, directory):
         raise Refused(
             f"no store at {shown_name(str(directory))}",
             "the vault",
@@ -263,7 +278,7 @@ def check_store(
     problems: tuple[Problem, ...] = ()
     findings: tuple[Finding, ...] = ()
     count: int | None = None
-    exists = directory.is_dir()
+    exists = _holds(Path.is_dir, directory)
     if exists:
         problems = store.verify()
         if not problems:
@@ -295,11 +310,7 @@ GIT_FAILED = "git-failed"
 @contextlib.contextmanager
 def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[Path]:
     path = Path(since)
-    try:
-        is_copy = path.is_dir()
-    except OSError:  # a name too long for the file system is no directory
-        is_copy = False
-    if is_copy:
+    if _holds(Path.is_dir, path):
         yield path
         return
     with tempfile.TemporaryDirectory(prefix="byoo-since-") as scratch:
@@ -321,6 +332,10 @@ def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path)
             )
         except OSError:
             raise refuse(GIT_UNAVAILABLE, "git cannot be run") from None
+        except (
+            ValueError
+        ):  # a NUL or a lone surrogate cannot be passed on: git is not asked, and fails
+            return subprocess.CompletedProcess(args, 1, b"", b"")
 
     if git("rev-parse", "--git-dir").returncode != 0:
         raise refuse(
@@ -337,7 +352,13 @@ def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path)
     listing = git("ls-tree", "-r", "--name-only", "-z", commit, "--", ".byoo/records")
     if listing.returncode != 0:
         raise refuse(GIT_FAILED, "the store at that commit could not be listed")
-    for name in listing.stdout.decode().split("\0"):
+    try:
+        names = listing.stdout.decode().split("\0")
+    except UnicodeDecodeError:
+        raise refuse(
+            GIT_FAILED, "the store at that commit lists a name that is not UTF-8"
+        ) from None
+    for name in names:
         if not name.endswith(SUFFIX):
             continue
         shown = git("show", f"{commit}:./{name}")
@@ -372,7 +393,7 @@ def git_config_reader(
                 text=True,
                 check=False,
             )
-        except OSError:
+        except _UNUSABLE:
             return None
         value = done.stdout.strip()
         return value if done.returncode == 0 and value else None
@@ -418,14 +439,36 @@ def resolve_time(flag: str | None, env: Mapping[str, str]) -> str | None:
 # ------------------------------------------------------------------------------------ the command line
 
 
+class _Parser(argparse.ArgumentParser):
+    """The command's parser: what it prints of what a person typed is bounded and on one printable line, and the
+    names an invalid choice offers are capped."""
+
+    def error(self, message: str) -> NoReturn:
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {bounded_text(message)}\n")
+
+    def _check_value(self, action: argparse.Action, value: Any) -> None:
+        if action.choices is not None and not isinstance(action.choices, str):
+            if value not in action.choices:
+                offered = joined(list(action.choices), limit=LISTED)
+                raise argparse.ArgumentError(
+                    action, f"invalid choice: {shown_repr(value)} (choose from {offered})"
+                )
+        else:
+            super()._check_value(action, value)
+
+
 def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="python -m byoo.records",
         description="Append process records to a vault's store and check the store.",
         epilog=_EXIT_TEXT,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    sub = parser.add_subparsers(dest="subcommand", required=True)
+    names = subcommand_names(registry)
+    # the usage line lists every subcommand; a registry of thousands lists the first few and counts the rest
+    metavar = "{" + joined(names, ",", LISTED) + "}" if len(names) > LISTED else None
+    sub = parser.add_subparsers(dest="subcommand", required=True, metavar=metavar)
 
     def with_vault(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
         p.add_argument("--vault", default=".", help="the vault's directory (default: here)")
