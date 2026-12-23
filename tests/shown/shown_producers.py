@@ -11,6 +11,7 @@ _BASE = {
     "byoo.assembly": (("assemble", EXCEPTION, "assembly-entry"),),
     "byoo.assembly.attributes": (("check_attributes", REASON, "assembly-sites"),),
     "byoo.assembly.domain": (("check_domain", REASON, "assembly-sites"),),
+    "byoo.assembly.kinds": (("pair_kinds", REASON, "assembly-sites"),),
     "byoo.assembly.names": (("check_names", REASON, "assembly-sites"),),
     "byoo.assembly.pair": (
         ("_reason_of", REASON, "assembly-sites"),
@@ -29,6 +30,7 @@ _BASE = {
     "byoo.coupling.validate": (
         ("_ladder", REASON, "coupling-sites"),
         ("check", EXCEPTION, "coupling-sites"),
+        ("coupling_kinds", REASON, "coupling-sites"),
         ("verify_couplings", REASON, "assembly-sites"),
     ),
     "byoo.domain.conform": (
@@ -77,6 +79,7 @@ _BASE = {
         ("Permissions.require_actor", REFUSAL, "process-sites"),
     ),
     "byoo.process.port": (("InMemoryPort.read_status", EXCEPTION, "process-sites"),),
+    "byoo.process.refusal": (("status_kind_refusal", REFUSAL, "process-sites"),),
     "byoo.process.stage": (
         ("StageEngine.advise", EXCEPTION, "process-sites"),
         ("StageEngine.check_decider", REFUSAL, "process-sites"),
@@ -96,6 +99,7 @@ _BASE = {
     "byoo.records.kinds": (
         ("KindRegistry.__init__", EXCEPTION, "records-sites"),
         ("KindRegistry._key", EXCEPTION, "records-data"),
+        ("KindRegistry._spec", EXCEPTION, "records-data"),
         ("Refused.refusal", REFUSAL, "records-sites"),
         ("_value", EXCEPTION, "records-data"),
         ("build", EXCEPTION, "records-data"),
