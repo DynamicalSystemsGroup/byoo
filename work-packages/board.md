@@ -184,14 +184,14 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U13-7 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
 | WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
-| WP6f-U18 | developer | WP6f-U18 | active | stacked on U17 (6621815e); merges after U17 | writer a12c40c5418dabfe8 started 04:3x; reproduce first, exact-type judgement, test first | before WP6f acceptance |
+| WP6f-U18 | developer | WP6f-U18 | built, verified | g25 with 2f and A16 | head 19c7428c (52 src lines vs dev, 189+ new tests, merge of dev done, 3 mutants killed; PM ran exact_kinds 189, hostile 64, terms 11, term_shapes 48, presize 22) | before WP6f acceptance |
 | WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
 | TI-2 | developer | TI-2 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | before the next gate |
 | TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
-| WP6b-A6c-2f | developer | WP6b-A6c-2f | review PASS (no block), fix round running | fix round: 2 exception messages bounded, M8 killing test, ordering nit; LISTED to byoo.shown awaits ACE; then g24 | head d812914d; A13 merges clean (merge-tree) | writer a314ae9df8d91ec66 started | |
+| WP6b-A6c-2f | developer | WP6b-A6c-2f | built, review PASS, fix round verified | g25 with U18 and A16 | head 47171757 (LISTED in byoo.shown, 2 messages bounded, M8 test; PM ran listed_in_shown 15, tiers bounded 230) | writer a314ae9df8d91ec66 started | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
 | WP6b-A13 | developer | WP6b-A13 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
