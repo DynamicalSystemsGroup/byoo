@@ -72,18 +72,17 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Tue 22 Dec 2026, 23:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 01:25 (step-back). The board holds the rows (true state as of 217d7b57). Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| WP6b-A8 + WP6f-U12 | gate #9 failed on U12's wall-clock test, now fixed (46565cb5); partial re-gate: fixed file 3 of 3 and SCAT 5757/26/5783 passed; the fast check on gate12 is running | merge together; then SN-12 is met; U12c merges forward |
-| TI-1 (worker cap) | reviewed, fix round done (e439d02a); real-fork files 2 of 4 passed | merge; then two gates at a time |
-| WP6b-A6c-2a to 2b-ii | reviewed and verified; sorted_names fix in | quick-check gate; then 2c to 2g (SN-22 in 2e and 2f) |
-| WP6f-U13-2 to U13-6 | verified (U13-2) and one round verified (U13-3 to 6) | sized gates in order; the last slice takes the combined `--full` |
-| WP6f-U13-7 | written; the PM's extra test for failures with a value on the wire | the PM verifies; merges after U13-6 |
-| WP6f-U12c, U12d | U12c verified; waits on U12's merge | merge forward; then U12d |
-| WP6f-U15 | in review | its gate |
-| Later | WP6b-A8b; WP6f-U13-8, U11b, U14, U16; WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
+| WP6f-U13-3 to U13-7 + U16 | in the sharded `--full` g18g (2 workers) | merge the stack head once, then U16; then U15 re-merges dev; U11b re-cut onto the merged stack (it sits on the old WP6f-U13 branch); U13-8 starts |
+| Next full gate | A6c-2c (ed933952), U12d, A8b (after their reviews), U17 (review restarts with bounded differentials) | sharded `--full`; after it, N-2 is met (A8b) |
+| WP6b-A13 (base copier) | writer; two runs stopped by the watchdog at 13 GB on an existing test | find the loop, red first in a subprocess |
+| WP6b-A14 (declared name kinds) | on the board | after A6c-2d and 2f |
+| WP6b-A6c-2d to 2g, A6c-3, A10 | not started | after 2c |
+| PM rotation | due: the PM has run since 22 Dec with a large history; small slips tonight (a gate on a half-merged tree, a load line of 18) | after g18g's merges, by draining from `briefs/pm-handover.md` |
+| Later | WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
 
 **PM rotation** (step-back 19:25): not due by its symptoms (relays take minutes, rulings are applied as sent), and it
 cannot be quiet while seven agents run. When it is due, it is done by **draining**: the old PM starts nothing new and
