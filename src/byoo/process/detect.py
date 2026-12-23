@@ -44,8 +44,7 @@ class DetectRegistry:
         try:
             reader = self.readers[name]
         except KeyError:
-            raise KeyError(
-                shown_name(name)
-            ) from None  # not the key as it came: it may be of any length
+            # not the key as it came (it may be of any length), but as a name is shown
+            raise KeyError(shown_name(name)) from None
         holds, detail = reader(subject)
         return Advice(holds, detail)

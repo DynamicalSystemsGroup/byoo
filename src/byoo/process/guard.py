@@ -48,7 +48,6 @@ class GuardRegistry:
         try:
             guard = self.guards[name]
         except KeyError:
-            raise KeyError(
-                shown_name(name)
-            ) from None  # not the key as it came: it may be of any length
+            # not the key as it came (it may be of any length), but as a name is shown
+            raise KeyError(shown_name(name)) from None
         return guard(subject)
