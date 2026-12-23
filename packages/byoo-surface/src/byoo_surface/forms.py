@@ -73,6 +73,11 @@ literal), and any subclass of a text or a number into the plain value, since the
 subclasses at its boundary; a mapping's key that is a text of any kind (a record's IRI, say) becomes its plain
 text.
 
+Only the exact containers (a `dict`, a `list`, a `tuple`; a `set` and a `frozenset` where a form holds one) are
+plain values. A subclass of one, or a mapping that is no dict, is judged by its kind and never read through its
+own methods: a request that holds one is refused by its kind before the step runs, a codec's `write` refuses it
+as a kind its form has no place for, `same` finds it unequal to anything, and `plain` leaves it as it is.
+
 A request's RDF terms are checked by `terms_problem` before the step runs: a mapping with a key beginning `@` is
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
