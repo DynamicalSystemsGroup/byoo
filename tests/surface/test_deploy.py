@@ -1796,3 +1796,178 @@ def test_D7_probe_an_ipv4_mapped_bind_address_stops_the_program_naming_the_host(
     assert done.stderr.count("\n") == 1 and "byoo-surface: instance" not in done.stderr
     for path in (README, READINESS):
         assert BIND_ONCE in _flat(path.read_text()), path
+
+
+# ---- the refusals the code's own lines make, each one in both docs ----------------------------------------
+
+SETTINGS_SOURCE = PACKAGE / "src/byoo_surface/mcp/settings.py"
+REFUSING_FUNCTIONS = {"resolve", "_url_host", "_grace", "_log_detail", "_switch", "error"}
+"""The functions of the settings module whose refusal lines the docs list (`error` is the command line's)."""
+
+RES = config.RESOURCE_VARIABLE
+HOST_URL = "https://surface.byoo-operator.net"
+LISTED_REFUSALS = (
+    # (a fragment of the code's own refusal line, what triggers it (environment values, or `argv`), the words
+    # the docs use for it)
+    (
+        " holds a space or a character that cannot be printed",
+        {RES: HOST_URL + "/m cp"},
+        "a space in a URL",
+    ),
+    (
+        " is not a URL with a usable host and port",
+        {RES: HOST_URL + ":99999/mcp"},
+        "a port out of range",
+    ),
+    (" names a port that is not a number", {RES: HOST_URL + ":/mcp"}, "an empty port"),
+    (" names port 0, which", {RES: HOST_URL + ":0/mcp"}, "port 0"),
+    (" names no host", {RES: "https:///mcp"}, "an empty host"),
+    (
+        " names a host with a percent sign",
+        {RES: "https://a%2Eb.byoo-operator.net/mcp"},
+        "a percent sign",
+    ),
+    (
+        " holds a joiner outside an internationalised host",
+        {RES: HOST_URL + "/m\u200dcp"},
+        "a joiner",
+    ),
+    (" holds a backslash, which", {RES: "https://a\\b.byoo-operator.net/mcp"}, "a backslash"),
+    (
+        " names a host the service's URL parser refuses",
+        {RES: "https://a\u200cb.byoo-operator.net/mcp"},
+        "URL parser refuses",
+    ),
+    (
+        " names a host that is not a host name, an address",
+        {RES: "https://a'b.byoo-operator.net/mcp"},
+        "neither a name nor an address",
+    ),
+    (" is a number of at most ", {config.KEY_GRACE_VARIABLE: "1" * 17}, "more than 16 characters"),
+    (
+        " is a whole number of seconds, 0 upward",
+        {config.KEY_GRACE_VARIABLE: "ten"},
+        "a key grace that is not a whole number of seconds",
+    ),
+    (" is at most ", {config.KEY_GRACE_VARIABLE: "86401"}, "a key grace over 86400 seconds"),
+    (
+        " is `fixed` (the default) or `full`",
+        {config.LOG_DETAIL_VARIABLE: "loud"},
+        "`fixed` (the default) or `full`",
+    ),
+    (
+        " is a switch: 1, true, yes or on, or 0, false, no or off",
+        {config.TEST_IDENTITIES_VARIABLE: "maybe"},
+        "a switch that is neither 1, true, yes or on, nor 0, false, no or off",
+    ),
+    ("the instance is required", {config.INSTANCE_VARIABLE: ""}, "no instance"),
+    (
+        "name the surface (--surface or ",
+        {config.INSTALLED_VARIABLE: ""},
+        "neither a surface nor installed pairings",
+    ),
+    (
+        " applies to the hosted form only",
+        {config.HTTP_VARIABLE: "0", config.TEST_IDENTITIES_VARIABLE: "1"},
+        "test identities on without the hosted form",
+    ),
+    (
+        " is the local form's: hosted, each call's identity is its token's",
+        {config.ACTOR_VARIABLE: "someone"},
+        "`BYOO_SURFACE_ACTOR` set",
+    ),
+    ("the hosted form needs ", {config.ISSUER_VARIABLE: ""}, "a missing resource or issuer"),
+    (
+        " must be an https URL (or http on the local host)",
+        {config.ISSUER_VARIABLE: "http://idp.byoo-operator.net"},
+        "not https (http is taken on the local machine only)",
+    ),
+    (
+        " holds a user name or password: give the URL with none",
+        {config.JWKS_VARIABLE: "https://u:p@idp.byoo-operator.net/jwks"},
+        "a key set URL with a user name or password",
+    ),
+    (
+        ", not both",
+        {
+            config.JWKS_VARIABLE: "https://idp.byoo-operator.net/jwks",
+            config.TOKEN_HOOK_VARIABLE: "pkg:hook",
+        },
+        "a key set URL together with a token hook",
+    ),
+    (" needs a store root", {config.STORE_VARIABLE: ""}, "a missing store root"),
+    (" needs a binding file", {config.BINDINGS_VARIABLE: ""}, "a missing binding file"),
+    (
+        " is published to every client",
+        {RES: HOST_URL + "/mcp?x=1"},
+        "a resource or issuer URL with a user name, password, query or fragment",
+    ),
+    (
+        " needs a resource whose host is reserved for tests",
+        {config.TEST_IDENTITIES_VARIABLE: "1"},
+        "test identities on a resource whose host is not reserved for tests",
+    ),
+    (
+        ", reserved for tests and examples",
+        {RES: "https://surface.example.invalid/mcp"},
+        "whose host is a placeholder",
+    ),
+    (
+        "=full shows what requests carry",
+        {config.LOG_DETAIL_VARIABLE: "full"},
+        "`full` is refused at start unless both",
+    ),
+    (
+        "the command line is not understood",
+        {"argv": ["--not-an-option"]},
+        "a command line that is not understood",
+    ),
+    (
+        "(--port) is a port number from 0 to 65535",
+        {config.PORT_VARIABLE: "70000"},
+        "a port that is not a whole number from 0 to 65535",
+    ),
+)
+
+
+def _refusal_texts() -> list[str]:
+    """The constant text of each refusal the settings module raises in `REFUSING_FUNCTIONS` (its f-string
+    parts joined, what is filled in left out)."""
+    tree = ast.parse(SETTINGS_SOURCE.read_text())
+    texts = []
+    for fn in ast.walk(tree):
+        if isinstance(fn, ast.FunctionDef) and fn.name in REFUSING_FUNCTIONS:
+            for raised in ast.walk(fn):
+                if isinstance(raised, ast.Raise) and isinstance(raised.exc, ast.Call):
+                    text = "".join(
+                        n.value
+                        for n in ast.walk(raised.exc)
+                        if isinstance(n, ast.Constant) and isinstance(n.value, str)
+                    )
+                    if text:
+                        texts.append(text)
+    return texts
+
+
+def test_D7_every_refusal_line_the_code_has_is_in_the_table_of_listed_refusals():
+    texts = _refusal_texts()
+    assert len(texts) >= 25, len(texts)  # the walk reads the module's refusals
+    fragments = [fragment for fragment, _, _ in LISTED_REFUSALS]
+    for text in texts:  # a refusal added to the code is not in the table until a doc lists it
+        assert any(fragment in text for fragment in fragments), text
+    for fragment in fragments:  # and no row of the table is stale
+        assert any(fragment in text for text in texts) or fragment in config.PORT_TEXT, fragment
+
+
+@pytest.mark.parametrize("row", LISTED_REFUSALS, ids=[w for _, _, w in LISTED_REFUSALS])
+def test_D7_each_listed_refusal_is_the_codes_and_each_doc_lists_it(row):
+    fragment, trigger, words = row
+    argv = trigger.get("argv", [])
+    env = {**filled(hosted_env()), **{k: v for k, v in trigger.items() if k != "argv"}}
+    with pytest.raises(config.SettingsError) as stopped:
+        config.settings(argv, env)
+    assert fragment.strip() in str(stopped.value) or fragment in config.PORT_TEXT, str(
+        stopped.value
+    )
+    for path in (README, READINESS):
+        assert words in _flat(path.read_text()), (path, words)
