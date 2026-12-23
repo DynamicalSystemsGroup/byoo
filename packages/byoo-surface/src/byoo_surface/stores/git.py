@@ -338,7 +338,7 @@ def _limited(
 
 def _flooded(args: Sequence[str], cap: int) -> Stop:
     """The refusal of a git process that wrote more than it may."""
-    rest = list(args[1:])
+    rest = [str.__str__(a) for a in args[1:]]  # plain texts: no method of an argument runs
     command = forms.bounded(
         "git " + next((a for a in rest if not a.startswith("-")), "".join(rest[:1]))
     )
@@ -355,7 +355,7 @@ def _flooded(args: Sequence[str], cap: int) -> Stop:
 
 def _hung(args: Sequence[str], timeout: float) -> Stop:
     """The refusal of a git process that outlived `timeout` seconds."""
-    rest = list(args[1:])
+    rest = [str.__str__(a) for a in args[1:]]  # plain texts: no method of an argument runs
     name = next((a for a in rest if not a.startswith("-")), rest[0] if rest else "")
     command = forms.bounded(f"git {name}")
     return stop(
@@ -438,7 +438,9 @@ class Repository:
             done.stderr.decode("utf-8", "replace"),
         )
         if check and done.returncode != 0:
-            raise GitFailure(f"git {args[0]} failed ({done.returncode}): {out.stderr.strip()}")
+            raise GitFailure(
+                forms.bounded(f"git {args[0]} failed ({done.returncode}): {out.stderr.strip()}")
+            )
         return out
 
     @classmethod
@@ -480,7 +482,9 @@ class Repository:
         """Every entry of the commit's tree, trees included: path -> (mode, type, id)."""
         out = self.raw("ls-tree", "-r", "-t", "-z", "--full-tree", commit)
         if out.returncode != 0:
-            raise GitFailure(f"git ls-tree failed: {out.stderr.decode(errors='replace').strip()}")
+            raise GitFailure(
+                forms.bounded(f"git ls-tree failed: {out.stderr.decode(errors='replace').strip()}")
+            )
         found = {}
         for item in out.stdout.split(b"\0"):
             if not item:
@@ -496,13 +500,15 @@ class Repository:
             return {}
         out = self.raw("cat-file", "--batch", input=("\n".join(unique) + "\n").encode())
         if out.returncode != 0:
-            raise GitFailure(f"git cat-file failed: {out.stderr.decode(errors='replace').strip()}")
+            raise GitFailure(
+                forms.bounded(f"git cat-file failed: {out.stderr.decode(errors='replace').strip()}")
+            )
         data, pos, found = out.stdout, 0, {}
         for oid in unique:
             nl = data.index(b"\n", pos)
             header = data[pos:nl].decode().split()
             if len(header) < 3 or header[1] == "missing":
-                raise GitFailure(f"object {oid} is missing")
+                raise GitFailure(forms.bounded(f"object {oid} is missing"))
             size = int(header[2])
             found[oid] = data[nl + 1 : nl + 1 + size]
             pos = nl + 1 + size + 1
@@ -1113,7 +1119,9 @@ class GitStore:
             for f in sorted(made.glob("*" + SUFFIX)) if made.is_dir() else ():
                 path = f"{RECORDS}/{f.name}"
                 if path in blobs:
-                    raise GitFailure(f"a landing would change the held record {f.name}")
+                    raise GitFailure(
+                        f"a landing would change the held record {forms.shown(f.name, forms.NAME_SHOWN)}"
+                    )
                 new[path] = f.read_bytes()
             settings = view.intent.settings if view.intent.settings is not None else base.settings()
             form = self.form_for(settings)
@@ -1213,7 +1221,7 @@ class GitStore:
             lines.append("set: " + canonical([[e.action, e.actor, e.role, e.at] for e in entries]))
         name = getattr(intent, "tag", None)
         if name:
-            lines.append(f"snapshot: {name}")
+            lines.append("snapshot: " + str.__str__(name))
         args = ["commit-tree", tree, "-m", "\n".join(lines)]
         if parent != ZERO:
             args += ["-p", parent]
@@ -1288,7 +1296,7 @@ class GitStore:
             raise VersionMoved(
                 "another writer holds a lock of the transaction: " + done.stderr.strip()
             )
-        raise GitFailure(f"git update-ref failed: {done.stderr.strip()}")
+        raise GitFailure(forms.bounded(f"git update-ref failed: {done.stderr.strip()}"))
 
     def _check_tag(
         self, repo: Repository, instance: str, name: str, refs: Mapping[str, str]
@@ -1518,7 +1526,8 @@ def _grouped(
         mine = tuple(records[at : at + len(entry.attachments)])
         if [(r.action, r.name) for r in mine] != [(entry.action, n) for n in entry.attachments]:
             raise GitFailure(
-                f"the set's records are out of step with its landings at `{entry.action}`"
+                "the set's records are out of step with its landings at "
+                f"{forms.shown(entry.action, forms.NAME_SHOWN)}"
             )
         out.append((mine, entry))
         at += len(mine)
