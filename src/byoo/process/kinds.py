@@ -182,7 +182,7 @@ class Names:
     def pair(self, rr: str, decl: str, what: str, values: object, labels: tuple[str, str]) -> None:
         """A pair of names: a tuple or a list of two, each judged as a name."""
         got = self.items(rr, decl, what, values)
-        if got and len(got) != 2:
+        if type(values) in SEQUENCE and len(got) != 2:
             self._add(rr, decl, what, values, "which is not a pair", "a pair of names")
             return
         for label, v in zip(labels, got, strict=False):
