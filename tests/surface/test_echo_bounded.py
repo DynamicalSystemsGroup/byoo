@@ -629,8 +629,10 @@ REGISTER = {
         'a version id the store made (hex), cut to twelve characters or whole',
     'layer/snapshot.py::view.version()':
         'a version id the store made (hex), cut to twelve characters or whole',
-    "layer/store.py::', '.join((f'`{LIMIT_VARIABLES[k]}`' for k in sorted(limits)))":
+    "layer/store.py::', '.join((f'`{SETTING_VARIABLES[k]}`' for k in sorted(limits)))":
         "a name or text the pairing, the operator or the layer declares, never a request's (the names of the store's settings)",
+    'layer/store.py::_SECONDS[setting][1]':
+        "a name or text the pairing, the operator or the layer declares, never a request's (what a setting must be)",
     'layer/store.py::forms.LIMIT_MAX[setting]':
         "a name or text the pairing, the operator or the layer declares, never a request's (a number)",
     'layer/store.py::variable':
@@ -639,6 +641,14 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (the operator's own phrase)",
     'stores/outside.py::found.brief()':
         "the change `plain` holds, with each path, author and name through the helper and the first ten of each list (`test_echo_bounded_more`: paths, authors, 5000 files)",
+    'stores/git.py::cap':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a number: the output limit)",
+    'stores/git.py::timeout':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a number: the process limit)",
+    'stores/git.py::git_timeout_problem(git_timeout)':
+        'a text the function that builds it has already shown through the helper',
+    'stores/git.py::dataclasses.replace(hung.error, found=forms.bounded(found))':
+        'a refusal whose found text is bounded whole through the helper (the stopped process, then the landing made or not known)',
     'stores/git.py::lock_wait_problem(lock_wait)':
         'a text the function that builds it has already shown through the helper',
     'stores/git.py::forms.limit_problem(setting, value)':
