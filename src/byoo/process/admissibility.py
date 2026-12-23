@@ -71,9 +71,8 @@ class Admissibility:
         """Admit `action` at `stage` and `status` (each optional), or refuse it with a typed refusal."""
         onto = self._onto
         where = _where(stage, status)  # the status as shown, safely
-        if (
-            type(action) is not str
-        ):  # a name is exactly a str: no other kind is declared, hashed or compared
+        # a name is exactly a str: no other kind is declared, hashed or compared
+        if type(action) is not str:
             return self._refuse(
                 action,
                 where,
