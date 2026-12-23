@@ -97,6 +97,9 @@ stores.outside refusal git-store: _entry _found _outside_state reported
 that reaches it and its functions. A new producer in the source that is not here (or in `COVERED_BY_U14B`)
 fails `test_surface_bounded.py::test_every_producer_of_the_surface_is_registered`."""
 
+# FW-17 (work-packages/future-work.md): register the eight producers cli.local git_store_adapter, cli.outside
+# asked and run, cli.remote Guarded._run, connect and explained, mcp.operator _attached and mcp.sdk http_client
+# with the shown-text net, and take them off this list. They are unregistered, not found to produce unbounded text.
 COVERED_BY_U14B = """
 cli.__main__: <module>
 cli.local: build git_store_adapter read_bindings read_registry
