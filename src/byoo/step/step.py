@@ -208,8 +208,8 @@ class Step:
     `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
     of a written record's type with the mapped images of the types the action lists (PC-13), a name with no
     entry being its own image. `scopes` is the pairing's scope declaration (DC-7): given one that declares a
-    dimension, a record the trial copy changes must hold one value for each dimension its type uses, else the
-    action is refused; none given (or none declared) asks nothing of any record.
+    dimension, a record the trial copy changes must hold one value (a text, or a list of texts for a record
+    shared between members) for each dimension its type uses, else the action is refused; none given (or none declared) asks nothing of any record.
     """
 
     def __init__(
@@ -251,9 +251,10 @@ class Step:
         return self.port.process_records()
 
     def records_in(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
-        """Copies of the records of one scope of the state (`{dimension: value}`, against the declaration: a
-        dimension it does not declare, or a value that is not a text or a member, is a `ValueError`); an empty
-        scope is the whole state, the one implicit scope of a pairing that declares no dimension."""
+        """Copies of the records of one scope of the state (`{dimension: member}`, against the declaration: a
+        dimension it does not declare, or a value that is not a text or a member, is a `ValueError`); a record is
+        read when its value is the member or its list holds it; an empty scope is the whole state, the one
+        implicit scope of a pairing that declares no dimension."""
         asked = (self.scopes or ScopeDeclaration()).restriction(scope)
         return self.port.copy().scoped(asked)
 
