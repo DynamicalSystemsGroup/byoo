@@ -197,7 +197,7 @@ def problems(items: Any) -> list[str]:
 def texts(items: Any) -> list[str]:
     """The texts of `items` that a repeat must give again: an exception's message, a line, a refusal's fields,
     an error's tool result (not a result's: it holds a handle that is new each time). A version (a run of
-    hexadecimal digits) is not compared: a commit's depends on the time."""
+    hexadecimal digits, a build's folder) and the name of a temporary folder are not compared."""
     out: list[Any] = []
     for item in items:
         if isinstance(item, BaseException):
@@ -209,7 +209,7 @@ def texts(items: Any) -> list[str]:
         else:
             refusal = getattr(item, "refusal", item)
             out.append(tuple(getattr(refusal, n, None) for n in ("kind", *TEXT_FIELDS, "detail")))
-    return [re.sub(r"[0-9a-f]{12,}", "#", repr(x)) for x in out]
+    return [re.sub(r"[0-9a-f]{12,}(-\w{8})?|byoo-surface-[a-z]+-\w+", "#", repr(x)) for x in out]
 
 
 def reached(fn: Any, watch: set[types.CodeType]) -> tuple[Any, set[types.CodeType]]:

@@ -75,8 +75,14 @@ def _repository(store: GitStore, value: Any) -> list[Any]:
     out += refused(repo.listing, head) + refused(repo.blobs, [head]) + refused(repo.refs, head)
     hung = git._hung(["git", value], 1.0)
     out += [git._flooded(["git", value], 10).error, hung.error, git._made(hung, "a" * 40).error]
-    out += [git._locked(Path(value), 1.0).error, git._locked(Path(value), 1.0, False).error]
-    out += [git._taken(value, value).error, git._unreadable(Path(value), OSError(value)).error]
+    out += [
+        git._locked(Path(str.__str__(value)), 1.0).error,
+        git._locked(Path(str.__str__(value)), 1.0, False).error,
+    ]
+    out += [
+        git._taken(value, value).error,
+        git._unreadable(Path(str.__str__(value)), OSError(value)).error,
+    ]
     out += [git._after_stop(repo, repo.refs(git.STATE_REF)[git.STATE_REF], hung).error]
     entry = store.open(INSTANCE).trajectory()[0]
     grouped = dataclasses.replace(entry, action=value, attachments=("a",))
