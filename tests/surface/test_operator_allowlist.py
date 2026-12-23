@@ -11,10 +11,181 @@ start line, and the mutants that survived the review.
 
 from __future__ import annotations
 
+import base64
+import inspect
+import io
+import json
+import logging
+import threading
+import time
+
 import pytest
-from byoo_surface.mcp import oidc
+from byoo_surface.mcp import lines, oidc
 from test_oidc import OTHER_RSA, RSA_KEY, Provider, public_jwk, verifier
 from test_oidc import token as signed_token
+from test_operator_probes import every_record
+
+__all__ = ["every_record"]  # the fixture, imported for the tests here
+
+
+LINE = logging.Formatter("%(levelname)s %(name)s: %(message)s")
+
+
+def log_detail(detail: str) -> None:
+    parameters = inspect.signature(lines.install).parameters
+    assert "detail" in parameters, "the record factory takes no log detail"
+    lines.install(detail)
+
+
+def b64(raw: bytes, std: bool = False, pad: bool = False) -> str:
+    text = (base64.b64encode(raw) if std else base64.urlsafe_b64encode(raw)).decode()
+    return text if pad else text.rstrip("=")
+
+
+HEAD = json.dumps({"alg": "RS256", "kid": "k1", "typ": "JWT"}).encode()
+
+
+BODY = json.dumps(
+    {"iss": "https://id.example", "sub": "PAYLOADSUBJECT?>~~12345", "exp": 1}
+).encode()
+
+
+SIG = b"S" * 40
+
+
+SHAPES = {
+    "plain": f"{b64(HEAD)}.{b64(BODY)}.{b64(SIG)}",
+    "padded": f"{b64(HEAD, pad=True)}.{b64(BODY, pad=True)}.{b64(SIG, pad=True)}",
+    "standard base64": f"{b64(HEAD, std=True)}.{b64(BODY, std=True)}.{b64(SIG, std=True)}",
+    "JWE, five parts": f"{b64(json.dumps({'alg': 'RSA-OAEP', 'enc': 'A256GCM'}).encode())}"
+    ".ENCKEYENCKEYENCKEYENCKEY.IVIVIVIVIVIV.CIPHERTEXTCIPHERTEXT1234.TAGTAGTAGTAGTAG12",
+    "percent-encoded dots": f"{b64(HEAD)}%2e{b64(BODY)}%252E{b64(SIG)}",
+}
+
+
+# ---- (d) the JWT-shape scan: linear time, every shape -----------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ey" * 8000,
+        "ew" * 8000 + "ey" * 8000,
+        "eyJ" + "a" * 32000,
+        ("eyJabcdefgh." * 4000),
+        "e" * 32000,
+    ],
+    ids=["ey", "ew-ey", "eyJ-run", "dotted", "e-run"],
+)
+def test_U13_the_jwt_shape_scan_is_linear(text):
+    start = time.perf_counter()
+    lines.JWT_SHAPED.search(text)
+    lines.redacted(text)
+    assert time.perf_counter() - start < 0.05
+
+
+@pytest.mark.parametrize("shape", sorted(SHAPES))
+def test_U13_every_token_shape_is_redacted(shape):
+    token = SHAPES[shape]
+    for text in (
+        f"got {token} now",
+        f"application/{token}",
+        f"Origin: https://{token}.example.org",
+    ):
+        out = lines.redacted(text)
+        parts = token.replace("%252E", ".").replace("%2e", ".").split(".")
+        assert not [p for p in parts if len(p) >= 8 and p in out], (shape, out)
+
+
+def test_U13_ordinary_dotted_text_is_left_alone():
+    plain = "host surface.operator-domain.net, version 1.2.3, address 127.0.0.1, file a.b.c, key.ey.json"
+    assert lines.redacted(plain) == plain
+
+
+# ---- (a), (b) what a record shows: fixed templates and event codes ------------------------------------
+
+
+def _one(every_record) -> str:
+    assert len(every_record.seen) == 1, [LINE.format(r) for r in every_record.seen]
+    return LINE.format(every_record.seen[0])
+
+
+def test_U13_another_logger_s_record_shows_its_event_code_and_never_its_text(every_record):
+    log_detail("fixed")
+    logging.getLogger("mcp.server.transport_security").warning(
+        "Invalid Origin header: https://CANARY1"
+    )
+    assert _one(every_record) == "WARNING mcp.server.transport_security: event=invalid-origin"
+
+
+def test_U13_another_logger_s_failure_shows_only_the_class_names(every_record):
+    log_detail("fixed")
+    try:
+        try:
+            raise KeyError("CANARY2")
+        except KeyError as inner:
+            raise RuntimeError("outer CANARY2") from inner
+    except RuntimeError:
+        logging.getLogger("some.library").exception("failed with %s", "CANARY2")
+    assert _one(every_record) == (
+        "ERROR some.library: event=unclassified class=RuntimeError<-KeyError"
+    )
+
+
+def test_U13_a_record_of_the_service_s_own_keeps_its_template_and_drops_the_traceback(every_record):
+    log_detail("fixed")
+    try:
+        raise ValueError("CANARY3")
+    except ValueError as exc:
+        logging.getLogger("byoo_surface.mcp").warning(
+            "the key set was not fetched: %s", type(exc).__name__, exc_info=exc
+        )
+    assert _one(every_record) == (
+        "WARNING byoo_surface.mcp: the key set was not fetched: ValueError class=ValueError"
+    )
+
+
+def test_U13_thread_and_task_names_are_not_shown(every_record):
+    log_detail("fixed")
+    t = threading.Thread(target=lambda: logging.getLogger("x").warning("w"), name="CANARY4")
+    t.start()
+    t.join()
+    assert "CANARY4" not in repr(vars(every_record.seen[0]))
+
+
+def test_U13_a_record_made_without_the_factory_is_bounded_by_the_service_s_handler():
+    log_detail("fixed")
+    stream = io.StringIO()
+    handler = lines.handler(stream)
+    handler.handle(
+        logging.makeLogRecord({"name": "x", "msg": "CANARY5 " + "z" * 5000, "levelname": "WARNING"})
+    )
+    out = stream.getvalue()
+    assert "CANARY5" not in out and out.count("\n") == 1 and len(out.encode()) < 1024, out[:200]
+
+
+def test_U13_a_failing_write_is_dropped_without_a_report(capsys):
+    class Broken(io.StringIO):
+        def write(self, text):
+            raise OSError("the stream is gone")
+
+    handler = lines.handler(Broken())
+    try:
+        raise ValueError("CANARY7 in hand")
+    except ValueError:
+        handler.handle(logging.makeLogRecord({"name": "x", "msg": "m", "levelname": "WARNING"}))
+    err = capsys.readouterr().err
+    assert "CANARY7" not in err and "Logging error" not in err, err[:300]
+
+
+def test_U13_the_full_log_detail_keeps_the_bound_and_the_jwt_barrier(every_record):
+    log_detail("full")
+    token = SHAPES["padded"]
+    logging.getLogger("some.library").warning("saw %s and CANARY6\n%s", token, "z" * 5000)
+    text = _one(every_record)
+    assert "CANARY6" in text and "\n" not in text and len(text.encode()) < 1024
+    assert b64(BODY, pad=True)[:20] not in text
+
 
 # ---- (6) an internationalised resource; the fetch connects where the parser points -------------------
 
@@ -56,3 +227,41 @@ def test_U13_a_repeated_key_id_keeps_the_first_key():
 )  # fmt: skip
 def test_U13_a_url_the_two_parsers_read_apart_is_never_secure(url, secure):
     assert oidc.secure_url(url) is secure
+
+
+# ---- the outermost layer, the factory's guard and the full detail's fold (mutant-killing) -------------
+
+
+class _Raising:
+    def __str__(self):
+        raise RuntimeError("cannot be shown")
+
+
+@pytest.mark.parametrize("detail", ["fixed", "full"])
+@pytest.mark.parametrize("name", ["byoo_surface.mcp", "some.library"])
+def test_U13_a_record_that_raises_when_read_is_one_fixed_line(detail, name, every_record):
+    log_detail(detail)
+    logging.getLogger(name).warning(_Raising())
+    text = _one(every_record)
+    if detail == "fixed" and name == "some.library":
+        assert text == "WARNING some.library: event=unclassified", text
+    else:
+        assert text.endswith("(it raised while it was read)"), text
+
+
+def test_U13_with_the_full_log_detail_arguments_that_do_not_fit_are_one_line(every_record, capsys):
+    log_detail("full")
+    two = "two %s %s"
+    logging.getLogger("some.library").warning(two, "only-one")
+    assert "(with arguments that do not fit it)" in _one(every_record)
+    assert "Logging error" not in capsys.readouterr().err
+
+
+def test_U13_with_the_full_log_detail_a_traceback_is_folded_into_the_line(every_record):
+    log_detail("full")
+    try:
+        raise ValueError("FOLDED8")
+    except ValueError:
+        logging.getLogger("some.library").exception("failed")
+    text = _one(every_record)
+    assert "ValueError: FOLDED8" in text and "\n" not in text
