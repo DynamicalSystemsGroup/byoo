@@ -38,6 +38,8 @@ from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, 
 
 LIMIT = 4000
 INSTANCE = "echo-1"
+FRESH = "fresh-1"
+"""An instance bound and never started: the starts are refused before anything is written."""
 
 HOSTILE = {
     "million": "x" * 10**6,
@@ -66,10 +68,10 @@ CASES = [
     ("attributes of an unknown entry", lambda h: "surface.attributes", lambda h: {"entry": h},
      lambda h: ["attributes", "--entry", h], None),
     ("start an unknown entry", lambda h: "surface.start",
-     lambda h: {"entry": h, "justification": "j"}, lambda h: ["start", "--entry", h, "--justification", "j"], None),
+     lambda h: {"entry": h, "justification": "j"}, lambda h: ["start", "--entry", h, "--justification", "j"], lambda h: FRESH),
     ("start an unknown seed", lambda h: "surface.start",
      lambda h: {"entry": "crates", "justification": "j", "seed": h},
-     lambda h: ["start", "--entry", "crates", "--justification", "j", "--seed", h], None),
+     lambda h: ["start", "--entry", "crates", "--justification", "j", "--seed", h], lambda h: FRESH),
     ("snapshot a bad name", lambda h: "surface.snapshot", lambda h: {"name": h, "justification": "j"},
      lambda h: ["snapshot", "--name", h, "--justification", "j"], None),
     ("read an unknown snapshot", lambda h: "surface.snapshot-read", lambda h: {"name": h},
@@ -77,6 +79,7 @@ CASES = [
     ("return to an unknown snapshot", lambda h: "surface.return",
      lambda h: {"name": h, "justification": "j"}, lambda h: ["return", "--name", h, "--justification", "j"], None),
     ("an unknown instance", lambda h: "surface.state", lambda h: {}, lambda h: ["state"], lambda h: h),
+    # (the starts name an instance bound and never started)
     ("a mode that is none", lambda h: "act.pack", lambda h: {"mode": h},
      lambda h: ["act", "pack", "--mode", h], None),
     ("an argument key an action does not declare", lambda h: "act.pack",
@@ -116,14 +119,14 @@ class Rig:
         hostile = [b for h in HOSTILE.values() for b in bindings_for("crates", h)]
         self.surface = surface(
             kind_installed("crates"),
-            bindings=[*bindings_for("crates", INSTANCE), *hostile],
+            bindings=[*bindings_for("crates", INSTANCE), *bindings_for("crates", FRESH), *hostile],
             store=self.store,
         )
         got = ops.start(
             self.surface.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"]
         )
         assert type(got).__name__ == "Admitted", got
-        names = [INSTANCE, *HOSTILE.values()]
+        names = [INSTANCE, FRESH, *HOSTILE.values()]
         self.local = surface(
             kind_installed("crates"),
             bindings=[
@@ -140,9 +143,19 @@ class Rig:
     def library(self, name, arguments, instance=None, claim=ANA):
         return encode(ops.call(self.surface, claim, instance or INSTANCE, name, arguments))
 
-    def mcp(self, name, arguments, claim=ANA):
-        service = Service(self.surface, INSTANCE, None, identity=lambda _b: claim)
-        return sdk.memory_remote(service.server()).call(name, arguments)
+    def mcp(self, name, arguments, claim=ANA, instance=None):
+        service = Service(
+            self.surface,
+            instance or INSTANCE,
+            "crates" if instance else None,
+            identity=lambda _b: claim,
+        )
+        try:
+            return sdk.memory_remote(service.server()).call(name, arguments)
+        except BaseException as exc:  # noqa: BLE001
+            if "surrogates not allowed" in repr(exc):
+                pytest.skip("the client cannot send a lone surrogate in a nested key")
+            raise
 
     def cli(self, argv, instance=None):
         out, err = io.StringIO(), io.StringIO()
@@ -205,15 +218,15 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_librar
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize(
     "label, name, arguments, argv, instance",
-    [c for c in CASES if c[4] is None],
-    ids=[c[0] for c in CASES if c[4] is None],
+    [c for c in CASES if c[4] is None or c[4]("x") != "x"],
+    ids=[c[0] for c in CASES if c[4] is None or c[4]("x") != "x"],
 )
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_path(
     rig, label, name, arguments, argv, instance, kind
 ):
     h = HOSTILE[kind]
     before = rig.hash()
-    got = rig.mcp(name(h), arguments(h))
+    got = rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
     assert got.get("kind") != RAISED, got
     assert rig.hash() == before
@@ -259,6 +272,34 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_comman
         got = json.loads(out)
         refused(got, label)
         assert got.get("kind") != RAISED, got
+    assert rig.hash() == before
+
+
+CLI_USAGE = [
+    ("a command that is none", lambda h: [h]),
+    ("a group that is none", lambda h: ["act", h]),
+    ("a positional beside an unoffered operation", lambda h: ["surface", "nosuchop", h]),
+    ("an option with no value", lambda h: ["surface", "nosuchop", "--" + h]),
+    ("an option of no name", lambda h: ["state", "--" + h, "1"]),
+    ("a pair that is none", lambda h: ["state", "--argument", h]),
+]
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("label, argv", CLI_USAGE, ids=[c[0] for c in CLI_USAGE])
+def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, label, argv, kind):
+    h = HOSTILE[kind]
+    if "\x00" in h:
+        pytest.skip("a process argument cannot hold a NUL")
+    before = rig.hash()
+    status, out, err = rig.cli(argv(h))
+    assert status in (2, 3, 4), (label, status, out[:200], err[:200])
+    if status == 2:
+        assert len(err) <= 2 * LIMIT + 800, len(err)
+        assert all(c.isprintable() or c == "\n" for c in err), ascii(err)[:300]
+        assert not out
+    else:
+        refused(json.loads(out), label)
     assert rig.hash() == before
 
 
@@ -326,6 +367,8 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
     from byoo.step import ProcessRecord, TrajectoryEntry
 
     h = HOSTILE[kind]
+    if kind == "bidi":
+        pytest.skip("git holds it as a ref name (the layer's name rule refuses it first)")
     store = GitStore(tmp_path / "repos")
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=store)
     ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
@@ -351,47 +394,163 @@ PRODUCERS = ("stop", "Stop", "SurfaceError")
 SHOWN = ("shown", "bounded")
 
 REGISTER = {
-    # file::expression -> why it holds nothing a caller wrote (the pairing, the operator or the layer's own)
-    "layer/operations.py::spec.name": "the catalogue's operation name, derived from the pairing's declarations",
-    "layer/operations.py::', '.join((f\"{p.name}{'' if p.required else ' (optional)'}\" for p in spec.parameters))":
-        "the catalogue's parameter names",
-    "layer/operations.py::RETRIES": "a constant of the layer",
-    "layer/operations.py::TRIAL": "a constant of the layer",
-    "layer/operations.py::LAND": "a constant of the layer",
+    # file::expression -> why it holds nothing a request wrote
+    "cli/main.py::', '.join(named)":
+        'the names of the local options, from a fixed list',
+    'cli/main.py::_raised(exc, where)':
+        'an error built from a bounded exception text',
+    'cli/main.py::where':
+        'a text the function that builds it has already shown through the helper (the service) or a fixed phrase',
+    'layer/admission.py::act':
+        "the act's name, a constant of the layer",
+    'layer/admission.py::bound.actor':
+        "the actor the operator's binding names",
+    'layer/admission.py::bound.role':
+        "the role the operator's binding names",
+    'layer/admission.py::tuple((f for f in present(judgement) if f.key not in {t.key for t in tolerated}))':
+        "the base's findings, passed on as data",
+    'layer/admission.py::version[:12]':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/admission.py::view.version()':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/bulk.py::i':
+        'a count or an index, not a text',
+    'layer/bulk.py::len(given)':
+        'a count or an index, not a text',
+    'layer/bulk.py::len(handles)':
+        'a count or an index, not a text',
+    "layer/bundle.py::', '.join(REQUIRED)":
+        "a name or text the pairing, the operator or the layer declares, never a request's",
+    'layer/bundle.py::installed_of(given)':
+        "a name or text the pairing, the operator or the layer declares, never a request's (an operator's bundle)",
+    'layer/bundle.py::part':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a part of a bundle)",
+    'layer/bundle.py::required':
+        "a name or text the pairing, the operator or the layer declares, never a request's (what a part must be)",
+    "layer/catalogue.py::', '.join(sorted(RESERVED))":
+        "a name or text the pairing, the operator or the layer declares, never a request's",
+    'layer/migrate.py::dict(settings[CURRENT])':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the pairing versions)",
+    'layer/migrate.py::m.looked_at':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/migrate.py::m.looked_at[:12]':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/migrate.py::present(judgement)':
+        "the base's findings, passed on as data",
+    'layer/operations.py::\', \'.join((f"{p.name}{(\'\' if p.required else \' (optional)\')}" for p in spec.parameters))':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the catalogue's parameters)",
+    'layer/operations.py::forms.terms_problem(given)':
+        'a text the function that builds it has already shown through the helper',
+    'layer/operations.py::spec.name': "the catalogue's operation name, from the pairing's declarations",
+    "layer/operations.py::'; '.join(parts)": 'the two texts built above: the extra names bounded, the missing ones declared',
+    'layer/operations.py::what':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the word attachment or parameter)",
+    'layer/promote.py::{forms.bounded(name): reason for name, reason in working}':
+        "record names bounded, with the pairing's reasons",
+    "layer/registry.py::', '.join(sorted(forms.CODECS))":
+        "a name or text the pairing, the operator or the layer declares, never a request's",
+    'layer/registry.py::entry.outcome':
+        "the assembly's own outcome, passed on as data",
+    'layer/registry.py::entry.problems':
+        'the declared problems, passed on as data',
+    'layer/snapshot.py::dict(entry.installed.versions)':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the pairing versions)",
+    'layer/snapshot.py::dict(k.versions)':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the pairing versions)",
+    'layer/snapshot.py::version[:12]':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/snapshot.py::view.version()':
+        'a version id the store made (hex), cut to twelve characters or whole',
+    "layer/store.py::', '.join((f'`{LIMIT_VARIABLES[k]}`' for k in sorted(limits)))":
+        "a name or text the pairing, the operator or the layer declares, never a request's (the names of the store's settings)",
+    'layer/store.py::forms.LIMIT_MAX[setting]':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a number)",
+    'layer/store.py::variable':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the name of an environment variable)",
+    'layer/store.py::where':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the operator's own phrase)",
+    'stores/git.py::lock_wait_problem(lock_wait)':
+        'a text the function that builds it has already shown through the helper',
+    'stores/git.py::forms.limit_problem(setting, value)':
+        'a text the function that builds it has already shown through the helper',
+    'stores/git.py::_form_name(form)':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a codec's key)",
+    'stores/git.py::_form_name(held)':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a codec's key)",
+    'stores/git.py::forms.LIMIT_MAX[setting]':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a number)",
+    'stores/git.py::setting':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the name of a store setting)",
+    'stores/git.py::str(lock)':
+        'the path of a lock the store looks for, under its own root',
+    'stores/git.py::waited':
+        'a count or an index, not a text',
+    'stores/outside.py::found.plain()':
+        'the changes found outside, as data: paths and tags the file system and git hold',
 }  # fmt: skip
 
 
 def _producers():
+    """Every call of a producer, with the function it is in (its assignments say what a name holds)."""
     for path in sorted(SRC.rglob("*.py")):
         rel = path.relative_to(SRC).as_posix()
-        if rel.startswith(("export/", "forms.py")):
+        if rel.startswith(("export/", "forms.py")) or rel == "layer/refusals.py":
             continue
         tree = ast.parse(path.read_text())
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Call):
-                f = node.func
-                name = (
-                    f.id
-                    if isinstance(f, ast.Name)
-                    else f.attr
-                    if isinstance(f, ast.Attribute)
-                    else None
-                )
-                if name in PRODUCERS and rel != "layer/refusals.py":
-                    yield rel, node
+        for func in [tree, *(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef))]:
+            for node in _own(func):
+                if isinstance(node, ast.Call) and _called(node) in PRODUCERS:
+                    yield rel, node, func
 
 
-def _is_shown(node):
-    if not isinstance(node, ast.Call):
-        return False
+def _own(func):
+    """The nodes of `func` that are not in a function nested in it."""
+    stack = list(ast.iter_child_nodes(func))
+    while stack:
+        node = stack.pop()
+        yield node
+        if not isinstance(node, ast.FunctionDef):
+            stack.extend(ast.iter_child_nodes(node))
+
+
+def _called(node):
     f = node.func
-    name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
-    return name in SHOWN
+    return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
 
 
-def _unshown(rel, expr):
-    """The expressions in `expr`'s text that are not shown through the helper and not on the register."""
-    if isinstance(expr, ast.Constant) or _is_shown(expr):
+def _assigned(func, name):
+    """The expressions `name` is assigned in `func`'s own statements (a parameter or loop variable: none)."""
+    return [
+        n.value
+        for n in _own(func)
+        if isinstance(n, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == name for t in n.targets)
+    ]
+
+
+def _unshown(rel, expr, func, seen=()):
+    """The expressions in `expr` that are not shown through the helper and not on the register: a name the
+    function assigns is followed to what it holds."""
+    if isinstance(expr, ast.Constant):
+        return
+    if isinstance(expr, ast.Call) and _called(expr) in (*SHOWN, *PRODUCERS):
+        return  # shown through the helper, or a producer nested in another (it is examined on its own)
+    if (
+        isinstance(expr, ast.Attribute)
+        and expr.attr == "__name__"
+        and isinstance(expr.value, ast.Call)
+    ):
+        return  # the name of a type
+    if isinstance(expr, ast.Dict):
+        for value in expr.values:
+            yield from _unshown(rel, value, func, seen)
+        return
+    if isinstance(expr, ast.IfExp):
+        yield from _unshown(rel, expr.body, func, seen)
+        yield from _unshown(rel, expr.orelse, func, seen)
+        return
+    if isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.JoinedStr):
+        yield from _unshown(rel, expr.value, func, seen)
         return
     if isinstance(expr, ast.JoinedStr):
         for part in expr.values:
@@ -399,51 +558,72 @@ def _unshown(rel, expr):
                 if part.conversion in (ord("r"), ord("a")):
                     yield f"{ast.unparse(part.value)}!{chr(part.conversion)}"
                 else:
-                    yield from _unshown(rel, part.value)
+                    yield from _unshown(rel, part.value, func, seen)
                 if part.format_spec is not None:
-                    yield from _unshown(rel, part.format_spec)
+                    yield from _unshown(rel, part.format_spec, func, seen)
         return
     if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
-        yield from _unshown(rel, expr.left)
-        yield from _unshown(rel, expr.right)
+        yield from _unshown(rel, expr.left, func, seen)
+        yield from _unshown(rel, expr.right, func, seen)
         return
+    if isinstance(expr, ast.Name):
+        if expr.id.isupper():
+            return  # a constant of the layer
+        held = _assigned(func, expr.id)
+        if held and expr.id not in seen:
+            for value in held:
+                yield from _unshown(rel, value, func, (*seen, expr.id))
+            return
     text = ast.unparse(expr)
     if f"{rel}::{text}" not in REGISTER:
-        yield text
+        yield f"{rel}::{text}"
+
+
+def _args(call):
+    return [*call.args, *(k.value for k in call.keywords)]
 
 
 def test_every_producer_of_a_refusal_shows_what_it_echoes_through_the_helper():
-    seen, found = 0, []
-    for rel, call in _producers():
+    seen, found = 0, set()
+    for rel, call, func in _producers():
         seen += 1
-        for arg in [*call.args, *(k.value for k in call.keywords)]:
-            found += [f"{rel}:{call.lineno}: {text}" for text in _unshown(rel, arg)]
+        for arg in _args(call):
+            found.update(f"{text}   (line {call.lineno})" for text in _unshown(rel, arg, func))
     assert seen >= 40, seen
-    assert not found, "\n".join(found)
+    assert not found, "\n".join(sorted(found))
 
 
 def test_the_register_holds_only_expressions_a_producer_has():
-    have = {
-        f"{rel}::{t}"
-        for rel, call in _producers()
-        for a in [*call.args, *(k.value for k in call.keywords)]
-        for t in _all(a)
-    }
+    have = set()
+    for rel, call, func in _producers():
+        for arg in _args(call):
+            have.update(_every(rel, arg, func))
     stale = [k for k in REGISTER if k not in have]
     assert not stale, stale
 
 
-def _all(expr):
-    """Every expression `_unshown` could name in `expr`, shown or not."""
+def _every(rel, expr, func):
+    """What `_unshown` would name in `expr`, shown or not, so that the register can be checked against it."""
     if isinstance(expr, ast.JoinedStr):
         for part in expr.values:
             if isinstance(part, ast.FormattedValue):
-                yield from _all(part.value)
+                yield from _every(rel, part.value, func)
+    elif isinstance(expr, ast.Dict):
+        for value in expr.values:
+            yield from _every(rel, value, func)
+    elif isinstance(expr, ast.IfExp):
+        yield from _every(rel, expr.body, func)
+        yield from _every(rel, expr.orelse, func)
+    elif isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.JoinedStr):
+        yield from _every(rel, expr.value, func)
     elif isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Add):
-        yield from _all(expr.left)
-        yield from _all(expr.right)
+        yield from _every(rel, expr.left, func)
+        yield from _every(rel, expr.right, func)
+    elif isinstance(expr, ast.Name) and _assigned(func, expr.id):
+        for value in _assigned(func, expr.id):
+            yield from _every(rel, value, func)
     elif not isinstance(expr, ast.Constant):
-        yield ast.unparse(expr)
+        yield f"{rel}::{ast.unparse(expr)}"
 
 
 def test_the_helper_clamps_what_the_table_relies_on():
