@@ -7,6 +7,8 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from byoo.coupling.declaration import Reason
+from byoo.coupling.kinds import refused
+from byoo.kinds_of import bounded_lines
 from byoo.shown import shown_name
 
 if TYPE_CHECKING:
@@ -18,7 +20,7 @@ class HypotheticalRefused(ValueError):
 
     def __init__(self, reason: Reason):
         self.reason = reason
-        super().__init__(str(reason))
+        super().__init__(bounded_lines([str(reason)], "reasons"))
 
 
 def overlay(status_of: Callable[[str], str] | None, record: str, status: str):
@@ -29,7 +31,12 @@ def overlay(status_of: Callable[[str], str] | None, record: str, status: str):
             return status
         if status_of is None:
             raise KeyError(shown_name(r))
-        return status_of(r)
+        try:
+            return status_of(r)
+        except TypeError as error:
+            if callable(status_of):  # a collaborator that raised: its own error passes by
+                raise
+            raise refused(error, "the status source", status_of, "which is not callable") from None
 
     return read
 
@@ -42,4 +49,8 @@ def evaluate_as_if(
     status: str,
 ) -> tuple[Graded, ...]:
     """Evaluate as if `record` had `status`, for this call only."""
-    return evaluator.evaluate(findings, status_of, as_if=(record, status))
+    try:
+        evaluate = evaluator.evaluate
+    except AttributeError as error:
+        raise refused(error, "the evaluator", evaluator, "which cannot evaluate") from None
+    return evaluate(findings, status_of, as_if=(record, status))

@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from byoo.coupling.declaration import StatusSet
+from byoo.coupling.kinds import refused
 from byoo.shown import bounded_text, shown_list, shown_repr
 
 
@@ -19,13 +20,28 @@ def derive_status(order: StatusSet, asserting: Iterable[str]) -> str | None:
 
     A status outside `order` is refused (ValueError), with the set named."""
     least: str | None = None
-    for status in asserting:
-        if status not in order:
+    try:
+        statuses = iter(asserting)
+    except TypeError as error:
+        raise refused(error, "asserting", asserting, "which is not an iterable") from None
+    for status in statuses:
+        try:
+            outside = status not in order
+        except TypeError as error:
+            raise refused(error, "the order", order, "which is not a status set") from None
+        if outside:
+            try:
+                names = order.names
+            except AttributeError as error:
+                raise refused(error, "the order", order, "which is not a status set") from None
             raise ValueError(
                 bounded_text(
-                    f"status {shown_repr(status)} is not in the set {shown_list(order.names, '()')}"
+                    f"status {shown_repr(status)} is not in the set {shown_list(names, '()')}"
                 )
             )
-        if least is None or order.rank(status) < order.rank(least):
-            least = status
+        try:
+            if least is None or order.rank(status) < order.rank(least):
+                least = status
+        except (AttributeError, TypeError) as error:
+            raise refused(error, "the order", order, "which is not a status set") from None
     return least

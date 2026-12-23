@@ -13,6 +13,8 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 
 from byoo.bounded import bound_fields
+from byoo.coupling.kinds import missed, refused
+from byoo.kinds_of import bounded_lines
 
 KINDS = ("threshold", "ladder", "aggregate")  # CC-11: the closed set of laws
 DIRECTION = "process-to-domain"  # CC-2: the only direction (X_P to X_D)
@@ -36,11 +38,19 @@ class Reason:
 
 
 class CouplingError(ValueError):
-    """A declaration was refused; `reasons` holds every reason."""
+    """A declaration was refused; `reasons` holds every reason. The text of the error is the reasons one to a line,
+    at most the bound of a text: those that do not fit are named by their count in a last line
+    (`... (N more reasons)`)."""
 
     def __init__(self, reasons: Iterable[Reason]):
-        self.reasons = tuple(reasons)
-        super().__init__("\n".join(str(r) for r in self.reasons) or "declaration refused")
+        try:
+            held = tuple(reasons)
+        except TypeError as error:
+            raise refused(
+                error, "reasons", reasons, "which is not an iterable of reasons"
+            ) from None
+        self.reasons = held
+        super().__init__(bounded_lines([str(r) for r in held], "reasons") or "declaration refused")
 
 
 @dataclass(frozen=True)
@@ -50,10 +60,16 @@ class StatusSet:
     names: tuple[str, ...]
 
     def __contains__(self, status: object) -> bool:
-        return status in self.names
+        try:
+            return status in self.names
+        except TypeError as error:
+            raise missed(error, "status", (status,), self.names) from None
 
     def rank(self, status: str) -> int:
-        return self.names.index(status)
+        try:
+            return self.names.index(status)
+        except (AttributeError, TypeError, ValueError) as error:
+            raise missed(error, "status", (status,), self.names) from None
 
 
 @dataclass(frozen=True)
@@ -63,11 +79,17 @@ class TierSet:
     names: tuple[str, ...]
 
     def __contains__(self, tier: object) -> bool:
-        return tier in self.names
+        try:
+            return tier in self.names
+        except TypeError as error:
+            raise missed(error, "tier", (tier,), self.names) from None
 
     def stricter(self, a: str, b: str) -> bool:
         """Whether tier `a` is strictly stricter than tier `b`."""
-        return self.names.index(a) < self.names.index(b)
+        try:
+            return self.names.index(a) < self.names.index(b)
+        except (AttributeError, TypeError, ValueError) as error:
+            raise missed(error, "tier", (a, b), self.names) from None
 
 
 @dataclass(frozen=True)

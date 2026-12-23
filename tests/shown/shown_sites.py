@@ -130,6 +130,44 @@ def coupling_sites(value: Any) -> list[Any]:
     ]
 
 
+@driver("kinds-coupling", values="names")
+def kinds_coupling(value: Any) -> list[Any]:
+    """A name where a status set, a tier set, an evaluator, an iterable of reasons or findings, a finding, a status
+    source or a pair is read: the raise of each becomes one bounded line."""
+    from byoo.coupling import (
+        CouplingError,
+        Evaluator,
+        Finding,
+        Reason,
+        StatusSet,
+        TierSet,
+        derive_status,
+        evaluate_as_if,
+        overlay,
+    )
+
+    cpl = slice_module("coupling", "coupling.test_bounded_texts")
+    evaluator = Evaluator([cpl.threshold("c1", "bud")], cpl.FACTS)
+    one = [Finding("c1", "r")]
+    return [
+        caught(StatusSet(("seed", "bud")).rank, value),
+        caught(StatusSet(value).rank, "seed"),
+        caught(lambda: value in StatusSet(value)),
+        caught(TierSet(("a",)).stricter, value, "a"),
+        caught(lambda: value in TierSet(value)),
+        caught(CouplingError, [Reason("RR-1", "found", value, "required")]),
+        caught(CouplingError, 5),
+        caught(evaluate_as_if, value, [], None, "r", "s"),
+        caught(derive_status, StatusSet(("seed",)), [value]),
+        caught(derive_status, value, ["seed"]),
+        caught(evaluator.evaluate, [Finding(value, "r")], lambda r: "seed"),
+        caught(evaluator.evaluate, one, value),
+        caught(evaluator.evaluate, one, lambda r: "seed", as_if=value),
+        caught(evaluator.evaluate, one, lambda r: "seed", as_if=("r", [value])),
+        caught(overlay(value, "r", "s"), "other"),
+    ]
+
+
 @driver("coupling-facts", values="names")
 def coupling_facts(value: Any) -> list[Any]:
     """`Facts` holding the value as a whole, as a key, as a member, as a name of each field."""

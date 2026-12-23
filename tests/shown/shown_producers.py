@@ -20,14 +20,25 @@ _BASE = {
     "byoo.assembly.reason": (("reason", REASON, "assembly-sites"),),
     "byoo.assembly.tiers": (("check_tiers", REASON, "assembly-sites"),),
     "byoo.coupling.aggregate": (("derive_status", EXCEPTION, "coupling-sites"),),
+    "byoo.coupling.declaration": (
+        ("CouplingError.__init__", EXCEPTION, "kinds-coupling"),
+        ("StatusSet.__contains__", EXCEPTION, "kinds-coupling"),
+        ("StatusSet.rank", EXCEPTION, "kinds-coupling"),
+        ("TierSet.__contains__", EXCEPTION, "kinds-coupling"),
+        ("TierSet.stricter", EXCEPTION, "kinds-coupling"),
+    ),
     "byoo.coupling.evaluate": (
         ("Evaluator.__init__", EXCEPTION, "coupling-sites"),
         ("Evaluator._admit", EXCEPTION, "coupling-sites"),
         ("Evaluator._grade", EXCEPTION, "coupling-sites"),
         ("Evaluator._refusal", REASON, "coupling-sites"),
+        ("Evaluator.evaluate", EXCEPTION, "kinds-coupling"),
     ),
     "byoo.coupling.facts": (("facts_kinds", REASON, "coupling-facts"),),
-    "byoo.coupling.hypothetical": (("overlay", EXCEPTION, "coupling-sites"),),
+    "byoo.coupling.hypothetical": (
+        ("evaluate_as_if", EXCEPTION, "kinds-coupling"),
+        ("overlay", EXCEPTION, "coupling-sites"),
+    ),
     "byoo.coupling.validate": (
         ("_ladder", REASON, "coupling-sites"),
         ("check", EXCEPTION, "coupling-sites"),
