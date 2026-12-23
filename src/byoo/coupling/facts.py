@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from byoo.coupling.declaration import Facts, OwnConstraint, Reason, StatusSet, TierSet
-from byoo.shown import shown_name, shown_repr, sorted_names
+from byoo.shown import shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
 _SEQUENCE = (tuple, list)
@@ -39,9 +39,15 @@ def facts_kinds(facts: object) -> tuple[Reason, ...]:
         members(rr, where, what, value)
 
     def members(rr: str, where: str, what: str, value: object) -> None:
-        sets = type(value) in (set, frozenset)
-        for k, v in enumerate(sorted_names(value) if sets else list(value)):  # type: ignore[call-overload]
-            name(rr, where, f"member of {what}" if sets else f"entry {k} of {what}", v)
+        if type(value) in (set, frozenset):
+            # every member is judged, however many (a set is read whole: the capped sort of `byoo.shown` is for a
+            # text, and would leave the members past its cap unjudged); the reasons come in an order of their own
+            # text, which does not depend on the hash seed
+            for v in sorted((v for v in value if type(v) is not str), key=shown_repr):  # type: ignore[attr-defined]
+                name(rr, where, f"member of {what}", v)
+            return
+        for k, v in enumerate(list(value)):  # type: ignore[call-overload]
+            name(rr, where, f"entry {k} of {what}", v)
 
     def entries(rr: str, where: str, what: str, value: object, phrase: str) -> list:
         """The (label, value) pairs of a mapping; a key that is no name is a reason."""
