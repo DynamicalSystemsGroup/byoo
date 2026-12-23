@@ -15,7 +15,7 @@ made now or later (allow-list logging). With the log detail `fixed` (the default
   traceback: the event name is fixed per logger and kind of message (`EVENTS`), `unclassified` when none is known;
 - no record keeps its thread's or task's name.
 
-With `full` (the operator's choice, on a loopback resource only), every record is shown, one line under the
+With `full` (the operator's choice; the module takes the detail it is given), every record is shown, one line under the
 bound, its traceback folded in. In both, a JWT-shaped string is shown as `REDACTED` (a second barrier, in
 linear time), a record whose message, arguments or traceback raise when read becomes one fixed line, and the
 factory never raises. Warnings are sent through logging, so they are records too. `handler(stream)` is the
@@ -25,6 +25,7 @@ factory (`logging.makeLogRecord`) is held to it too.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import re
 import traceback
@@ -169,7 +170,7 @@ def classes(exc_info: object) -> str:
     while isinstance(exc, BaseException) and id(exc) not in seen and len(names) < 8:
         seen.add(id(exc))
         names.append(type(exc).__name__)
-        exc = exc.__cause__ or exc.__context__
+        exc = exc.__cause__ if exc.__cause__ is not None else exc.__context__
     return "<-".join(names)
 
 
@@ -214,7 +215,11 @@ def bounded(record: logging.LogRecord, detail: str = FIXED) -> logging.LogRecord
 
 
 def _rewritten(record: logging.LogRecord, line: str, keep: bool = False) -> logging.LogRecord:
-    if not keep:
+    """`record` with `line` as its whole text. A record that needs nothing (`keep`) is left as it is, with
+    the text it was formatted to once (`byoo_text`): the handler writes that, and never formats it again."""
+    if keep:
+        record.byoo_text = line
+    else:
         record.msg = line
         record.args = None
         record.exc_info = None
@@ -224,11 +229,18 @@ def _rewritten(record: logging.LogRecord, line: str, keep: bool = False) -> logg
     return record
 
 
+def _shown(value: object, limit: int = 100) -> str:
+    """`value` as one bounded line of text; a value that raises when read as text is shown as `?`."""
+    with contextlib.suppress(Exception):
+        return one_line(str(value), limit)
+    return "?"
+
+
 def _safely(record: logging.LogRecord, detail: str) -> logging.LogRecord:
     try:
         return bounded(record, detail)
     except Exception:  # noqa: BLE001 (the factory never raises into the caller that logs)
-        return _rewritten(record, FALLBACK.format(name=one_line(str(record.name), 100)))
+        return _rewritten(record, FALLBACK.format(name=_shown(record.name)))
 
 
 def current_detail() -> str:
@@ -266,6 +278,16 @@ class _Again(logging.Filter):
         return _safely(record, current_detail())
 
 
+class _Line(logging.Formatter):
+    """One line for a record: its level, its logger's name and its text, each shown as one bounded line (a
+    name or a level that holds a line break or a million characters is still one short line)."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        text = getattr(record, "byoo_text", None)
+        text = record.getMessage() if text is None else text
+        return one_line(f"{_shown(record.levelname, 20)} {_shown(record.name)}: {text}")
+
+
 class _Quiet(logging.StreamHandler):
     """A handler that, when writing fails, writes nothing more: logging's own report of the failure would
     print the exception being handled, whatever it carries."""
@@ -278,6 +300,6 @@ def handler(stream: IO[str]) -> logging.Handler:
     """The service's one handler: one line per record on `stream`, each written through the rule; a write
     that fails is dropped without a report."""
     out = _Quiet(stream)
-    out.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+    out.setFormatter(_Line())
     out.addFilter(_Again())
     return out
