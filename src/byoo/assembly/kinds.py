@@ -2,7 +2,9 @@
 
 The reader and its rules are those of `byoo.process.kinds`; this module reads the declarations of assembly with it
 (`tier_kinds`, `domain_kinds`, `pair_kinds`). Each check of assembly calls its reader first and, when it finds a
-reason, reports those and judges nothing else of its declarations.
+reason, reports those and judges nothing else of its declarations. The reader reads the entries of every collection of
+declarations too (an entry that is no declaration is a reason at its place, `Names.entries`), and the parts of a
+pairing (an ontology that is none, a name map that is an int).
 
 Elements held: the kind of a declared name as the reasons it belongs to (RR-27 to RR-53, RR-67, RR-72, RR-75, RR-79,
 RR-83 and RR-85), over the declarations of DC-1 to DC-11, PC-28, PC-29, PC-35 and CC-2.
@@ -34,10 +36,16 @@ def _names(where: str) -> Names:
 
 def tier_kinds(decl: TierDeclaration, where: str = CHECK1) -> tuple[Rejection, ...]:
     """The names of the tiers and the waiver rules that are not exactly a `str`."""
+    from byoo.assembly.tiers import TierDecl, TierDeclaration
+
     w = _names(where)
-    for t in w.items("RR-72", "tier set", "tiers", decl.tiers, EITHER):
+    if not w.single("RR-72", "tier set", decl, TierDeclaration):
+        return tuple(w.out)
+    for _, t in w.entries("RR-72", "tier set", "tiers", decl.tiers, TierDecl, EITHER):
         w.name("RR-72", f"tier {shown_name(t.name)}", "name", t.name)
-    for j, rule in enumerate(w.items("RR-27", "tier set", "waiver rules", decl.waiver_rules)):
+    for j, rule in w.entries(
+        "RR-27", "tier set", "waiver rules", decl.waiver_rules, WaiverRule, text=True
+    ):
         d = f"waiver rule {j}"
         if isinstance(rule, WaiverRule):
             w.name("RR-27", d, "tier", rule.tier)
@@ -56,13 +64,24 @@ def tier_kinds(decl: TierDeclaration, where: str = CHECK1) -> tuple[Rejection, .
 
 def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejection, ...]:
     """The names of the domain declaration that are not exactly a `str`."""
+    from byoo.assembly.domain import (
+        Completeness,
+        Constraint,
+        DomainDeclaration,
+        EdgeDecl,
+        FieldDecl,
+        TypeDecl,
+    )
+
     w = _names(where)
     dom = "domain ontology"
-    for t in w.items("RR-29", dom, "types", decl.types):
+    if not w.single("RR-29", dom, decl, DomainDeclaration):
+        return tuple(w.out)
+    for _, t in w.entries("RR-29", dom, "types", decl.types, TypeDecl):
         d = f"type {shown_name(t.key)}"
         w.name("RR-29", d, "key", t.key)
         w.name("RR-30", d, "identity statement", t.identity, True)
-        for j, f in enumerate(w.items("RR-31", d, "fields", t.fields)):
+        for j, f in w.entries("RR-31", d, "fields", t.fields, FieldDecl):
             w.name("RR-31", d, f"field {j}, key", f.key)
             w.name("RR-31", d, f"field {j}, value kind", f.kind, True)
             w.name("RR-31", d, f"field {j}, value set", f.value_set, True)
@@ -70,13 +89,13 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
             w.name("RR-35", d, f"field {j}, cardinality", f.cardinality, True)
         w.each("RR-39", d, "scopes", t.scopes)
         w.each("RR-40", d, "identity fields", t.identity_fields)
-    for e in w.items("RR-36", dom, "edges", decl.edges):
+    for _, e in w.entries("RR-36", dom, "edges", decl.edges, EdgeDecl):
         d = f"edge type {shown_name(e.key)}"
         w.name("RR-36", d, "key", e.key)
         for j, end in enumerate(w.items("RR-36", d, "ends", e.ends)):
             w.pair("RR-36", d, f"end {j}", end, ("first type", "second type"))
         w.name("RR-38", d, "opposite", e.opposes, True)
-    for c in w.items("RR-41", dom, "constraints", decl.constraints):
+    for _, c in w.entries("RR-41", dom, "constraints", decl.constraints, Constraint):
         d = f"constraint {shown_name(c.id)}"
         w.name("RR-79", d, "id", c.id)
         w.name("RR-41", d, "kind", c.kind, True)
@@ -92,7 +111,7 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
                 w.name("RR-39", d, "reach, dimension", got[0])
                 w.name("RR-39", d, "reach, member", got[1] if len(got) > 1 else None, True)
         w.name("RR-41", d, "reason", c.reason, True)
-    for k in w.items("RR-45", dom, "completeness", decl.completeness):
+    for _, k in w.entries("RR-45", dom, "completeness", decl.completeness, Completeness):
         d = f"completeness rule {shown_name(k.id)}"
         w.name("RR-79", d, "id", k.id)
         w.name("RR-46", d, "family", k.family, True)
@@ -111,22 +130,37 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     for key, why in w.mapping("RR-41", dom, "exceptions", decl.exceptions):
         if w.name("RR-41", dom, "key of exceptions", key):
             w.name("RR-41", dom, f"exception {shown_name(key)}, reason", why)
+    # what a domain ontology must not declare (DC-13) is held as collections too
+    for what, held in (
+        ("stages", decl.stages),
+        ("signatures", decl.signatures),
+        ("roles", decl.roles),
+        ("permissions", decl.permissions),
+        ("deciders", decl.deciders),
+    ):
+        w.items("RR-47", dom, what, held)
     return tuple(w.out)
 
 
 def pair_kinds(pair: PairDeclaration, where: str = CHECK3) -> tuple[Rejection, ...]:
     """The names of the pair declaration (its guards, couplings and name map included) that are not exactly a `str`."""
+    from byoo.assembly.pair import Ask, GuardDecl, NameMap, PairDeclaration
+
     w = _names(where)
     p = "pair"
     out = w.out
+    if not w.single("RR-49", p, pair, PairDeclaration):
+        return tuple(out)
+    if not w.single("RR-83", "name map", pair.names, NameMap, p):
+        return tuple(out)
     for j, pr in enumerate(w.items("RR-49", p, "state fields", pair.state_fields)):
         w.pair("RR-49", p, f"process state {j}", pr, ("type", "field"))
     w.each("RR-50", p, "operations", pair.operations, SETS)
-    for g in w.items("RR-75", p, "guards", pair.guards):
+    for _, g in w.entries("RR-75", p, "guards", pair.guards, GuardDecl):
         d = f"guard {shown_name(g.name)}"
         w.name("RR-75", d, "name", g.name)
         w.name("RR-75", d, "kind", g.kind)
-        for j, ask in enumerate(w.items("RR-52", d, "asks", g.asks)):
+        for j, ask in w.entries("RR-52", d, "asks", g.asks, Ask):
             w.name("RR-52", d, f"ask {j}, question", ask.question, True)
             w.name("RR-51", d, f"ask {j}, check", ask.check, True)
             w.name("RR-53", d, f"ask {j}, status", ask.status, True)

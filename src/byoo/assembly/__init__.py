@@ -158,7 +158,7 @@ def check(pairing: Pairing) -> Outcome:
                 *check_process(p.process, p.readers),
                 *check_names(p.process),
                 *check_tiers(p.tiers, p.process),
-                *check_attributes(p.process, p.tiers),
+                *(check_attributes(p.process, p.tiers) if p.tiers is not None else ()),
             )
         )
     )

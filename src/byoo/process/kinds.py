@@ -13,23 +13,42 @@ name (as check 3 waits for checks 1 and 2). A closed set of texts (a kind of rol
 as a name that is a text or a member of its enumeration. A collection is read when it is a tuple or a list (a set
 or a frozenset where a set is meant), a mapping when it is a mapping; any other value there is a reason too.
 
+The entries of a collection of declarations are read the same way: an entry that is not a declaration of the kind
+the collection holds (an int, a text, none, a value of another kind) is a reason of its own, `entry <k> of <the
+collection>: <the value shown>, which is not <a kind of declaration>`, and the declarations whose entries are wrong
+are read no further. The kind is read by `issubclass` of the entry's `type` (a subclass of a declaration is a
+declaration, as the checks already read a waiver rule), so no method of the entry runs. A part of a pairing that is
+no declaration (a process ontology that is none) is a reason too.
+
 Elements held: the kind of a declared name as the reasons it belongs to (RR-1 to RR-10, RR-13 to RR-25, RR-74, RR-76,
 RR-80, RR-81 and RR-84), over the declarations of PC-3 to PC-8, PC-12 to PC-16, PC-20, PC-22, PC-23, PC-32 and PC-33.
 """
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Collection, Mapping
 from enum import Enum
 
 from byoo.process.ontology import (
+    Action,
+    AdmissibilityEntry,
+    Attachment,
+    Attribute,
     Attribution,
+    Citation,
     Direction,
     Effect,
     Enforcement,
+    Exemption,
+    PermissionRule,
     PredicateKind,
     ProcessOntology,
+    Role,
     RoleKind,
+    StatusChange,
+    StatusScheme,
+    Transition,
 )
 from byoo.shown import shown_name, shown_repr, sorted_names
 
@@ -45,6 +64,15 @@ _COLLECTIONS = {
     SETS: "set or a frozenset",
     EITHER: "tuple, list, set or frozenset",
 }
+
+
+_WORDS = re.compile(r"(?<=[a-z])(?=[A-Z])")
+
+
+def kind_of(kind: type) -> str:
+    """A kind of declaration as a reason says it, from its class name: `StatusScheme` is ``a status scheme``."""
+    words = _WORDS.sub(" ", shown_name(kind.__name__)).lower()
+    return f"{'an' if words[0] in 'aeiou' else 'a'} {words}"
 
 
 class Names:
@@ -68,6 +96,39 @@ class Names:
         required = NAME + (", or none" if none_ok else "")
         self._add(rr, decl, what, value, "which is not exactly a str", required)
         return False
+
+    def single(self, rr: str, what: str, value: object, kind: type, decl: str = "") -> bool:
+        """Whether `value` is a declaration of `kind` (a part of a pairing); else a reason is added."""
+        if issubclass(type(value), kind):
+            return True
+        phrase = kind_of(kind)
+        found = f"{what}: {shown_repr(value)}, which is not {phrase}"
+        place = f"{decl}, {what}" if decl else what
+        self.out.append(self.make(rr, found, f"{self.where}{place}", phrase))
+        return False
+
+    def entries(
+        self,
+        rr: str,
+        decl: str,
+        what: str,
+        values: object,
+        kind: type,
+        kinds: tuple = SEQUENCE,
+        text: bool = False,
+    ) -> list[tuple[int, object]]:
+        """The (place, entry) pairs of a collection of declarations of `kind` whose entries are one, each other
+        entry (a text where `text` allows one) being a reason at its place; the place counts every entry."""
+        phrase = kind_of(kind)
+        required = phrase + (f", or {NAME}" if text else "")
+        out = []
+        for k, v in enumerate(self.items(rr, decl, what, values, kinds)):
+            if issubclass(type(v), kind) or (text and type(v) is str):
+                out.append((k, v))
+            else:
+                label = f"entry {k} of {what}" if type(values) in SEQUENCE else f"member of {what}"
+                self._add(rr, decl, label, v, f"which is not {phrase}", required)
+        return out
 
     def closed(
         self, rr: str, decl: str, what: str, value: object, kind: type[Enum], plain: bool = False
@@ -134,16 +195,19 @@ def process_kinds(
     where: str,
     make: Callable[[str, str, str, str], object],
 ) -> tuple:
-    """Every name of the process ontology and of the readers a pairing supplies that is not exactly a `str`."""
+    """Every name of the process ontology and of the readers a pairing supplies that is not exactly a `str`, and
+    every entry of its collections that is not a declaration."""
     w = Names(where, make)
     onto = "process ontology"
-    for r in w.items("RR-74", onto, "roles", o.roles):
+    if not w.single("RR-74", onto, o, ProcessOntology):
+        return tuple(w.out)
+    for _, r in w.entries("RR-74", onto, "roles", o.roles, Role):
         d = f"role {shown_name(r.name)}"
         w.name("RR-74", d, "name", r.name)
         w.closed("RR-9", d, "kind", r.kind, RoleKind, plain=True)
     w.name("RR-1", onto, "unrecorded stage", o.unrecorded, True)
     w.each("RR-1", onto, "stages", o.stages)
-    for t in w.items("RR-2", onto, "transitions", o.transitions):
+    for _, t in w.entries("RR-2", onto, "transitions", o.transitions, Transition):
         d = f"transition {shown_name(t.id)}"
         w.name("RR-2", d, "id", t.id)
         w.name("RR-1", d, "from stage", t.from_)
@@ -153,39 +217,39 @@ def process_kinds(
         w.name("RR-6", d, "decider", t.decider)
         w.name("RR-10", d, "predicate", t.predicate)
         w.name("RR-73", d, "guard", t.guard, True)
-    for i, s in enumerate(w.items("RR-16", onto, "status schemes", o.status_schemes)):
+    for i, s in w.entries("RR-16", onto, "status schemes", o.status_schemes, StatusScheme):
         d = f"status set {i}"
         w.each("RR-16", d, "record types", s.record_types)
         w.each("RR-14", d, "values", s.values, EITHER)
         w.name("RR-15", d, "initial status", s.initial)
         w.name("RR-13", d, "least element", s.declared_least, True)
-    for c in w.items("RR-2", onto, "status changes", o.status_changes):
+    for _, c in w.entries("RR-2", onto, "status changes", o.status_changes, StatusChange):
         d = f"status change {shown_name(c.id)}"
         w.name("RR-2", d, "id", c.id)
         w.name("RR-17", d, "from status", c.from_)
         w.name("RR-17", d, "to status", c.to)
         w.name("RR-6", d, "decider", c.decider)
         w.name("RR-73", d, "guard", c.guard, True)
-    for a in w.items("RR-74", onto, "actions", o.actions):
+    for _, a in w.entries("RR-74", onto, "actions", o.actions, Action):
         d = f"action {shown_name(a.name)}"
         w.name("RR-74", d, "name", a.name)
         w.closed("RR-84", d, "effect", a.effect, Effect)
         w.closed("RR-25", d, "attribution", a.attribution, Attribution, plain=True)
         w.each("RR-84", d, "writes", a.writes)
-        for j, n in enumerate(w.items("RR-76", d, "attachments", a.attachments)):
+        for j, n in w.entries("RR-76", d, "attachments", a.attachments, Attachment):
             w.name("RR-76", d, f"attachment {j}, name", n.name)
             w.closed("RR-25", d, f"attachment {j}, requirement", n.requirement, Attribution, True)
-    for i, e in enumerate(w.items("RR-18", onto, "admissibility", o.admissibility)):
+    for i, e in w.entries("RR-18", onto, "admissibility", o.admissibility, AdmissibilityEntry):
         d = f"admissibility entry {i}"
         w.name("RR-18", d, "action", e.action)
         w.name("RR-20", d, "stage", e.stage, True)
         w.name("RR-19", d, "status", e.status, True)
-    for i, x in enumerate(w.items("RR-21", onto, "exemptions", o.exemptions)):
+    for i, x in w.entries("RR-21", onto, "exemptions", o.exemptions, Exemption):
         d = f"exemption {i}"
         w.name("RR-21", d, "action", x.action)
         w.name("RR-21", d, "status", x.status)
     w.each("RR-22", onto, "always admissible", o.always_admissible, SETS)
-    for i, p in enumerate(w.items("RR-24", onto, "permissions", o.permissions)):
+    for i, p in w.entries("RR-24", onto, "permissions", o.permissions, PermissionRule):
         d = f"permission rule {i}"
         w.name("RR-24", d, "role", p.role)
         w.name("RR-24", d, "action", p.action)
@@ -193,11 +257,11 @@ def process_kinds(
         w.name("RR-24", d, "status", p.status, True)
         w.name("RR-24", d, "status left", p.from_status, True)
         w.closed("RR-25", d, "enforcement", p.enforcement, Enforcement, plain=True)
-    for a in w.items("RR-80", onto, "attributes", o.attributes):
+    for _, a in w.entries("RR-80", onto, "attributes", o.attributes, Attribute):
         d = f"attribute {shown_name(a.key)}"
         w.name("RR-80", d, "key", a.key)
         w.name("RR-80", d, "reason", a.reason)
-        for j, c in enumerate(w.items("RR-81", d, "citations", a.cites)):
+        for j, c in w.entries("RR-81", d, "citations", a.cites, Citation):
             w.name("RR-81", d, f"citation {j}, kind", c.kind)
             w.each("RR-81", d, f"names of citation {j}", c.names)
     w.each("RR-10", "pairing", "readers", readers, EITHER)

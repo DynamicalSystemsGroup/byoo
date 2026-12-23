@@ -5,7 +5,15 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from byoo.coupling.declaration import DIRECTION, KINDS, Coupling, CouplingError, Facts, Reason
+from byoo.coupling.declaration import (
+    DIRECTION,
+    KINDS,
+    Coupling,
+    CouplingError,
+    Facts,
+    Reason,
+    Rung,
+)
 from byoo.shown import shown_list, shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
@@ -13,8 +21,9 @@ _NAME = "a name that is exactly a str"
 
 def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
     """The names of the declarations that are not exactly a `str` (nor none, where none is the declaration's own
-    answer): a reason for each, naming the coupling and the place. No method of a value runs (its kind is read by
-    `type` alone), and no reason is built from the declarations' own comparisons."""
+    answer), and the entries of the couplings and of a ladder that are no declaration (a subclass of one is one): a
+    reason for each, naming the coupling and the place. No method of a value runs (its kind is read by `type`
+    alone), and no reason is built from the declarations' own comparisons."""
     out: list[Reason] = []
 
     def sequence(value: object, what: str, where: str) -> list:
@@ -30,7 +39,19 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
         found = f"{what}: {shown_repr(value)}, which is not exactly a str"
         out.append(Reason(rr, found, f"{where}, {what}", _NAME + (", or none" if none_ok else "")))
 
-    for c in sequence(couplings, "couplings", "couplings"):
+    def entries(value: object, what: str, where: str, kind: type, phrase: str, rr: str) -> list:
+        """The (place, entry) pairs of a tuple or a list whose entries are `kind`; each other is a reason."""
+        got = []
+        held = where if where == what else f"{where}, {what}"
+        for k, v in enumerate(sequence(value, what, held)):
+            if issubclass(type(v), kind):
+                got.append((k, v))
+            else:
+                found = f"entry {k} of {what}: {shown_repr(v)}, which is not {phrase}"
+                out.append(Reason(rr, found, f"{where}, entry {k} of {what}", phrase))
+        return got
+
+    for _, c in entries(couplings, "couplings", "couplings", Coupling, "a coupling", "RR-56"):
         where = f"coupling {shown_name(c.id)}"
         name("RR-56", where, "id", c.id)
         name("RR-61", where, "kind", c.kind)
@@ -40,7 +61,7 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
         name("RR-62", where, "direction", c.direction)
         name("RR-59", where, "threshold", c.threshold, True)
         name("RR-60", where, "tier", c.tier, True)
-        for j, rung in enumerate(sequence(c.ladder, "ladder", f"{where}, ladder")):
+        for j, rung in entries(c.ladder, "ladder", where, Rung, "a rung", "RR-59"):
             name("RR-59", where, f"rung {j}, status", rung.status)
             name("RR-60", where, f"rung {j}, tier", rung.tier, True)
     return tuple(out)
