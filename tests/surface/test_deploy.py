@@ -1749,7 +1749,9 @@ def test_D7_the_docs_state_the_log_detail_setting_as_the_code_has_it():
     }
     for off_machine in (
         {config.HOST_VARIABLE: "0.0.0.0"},  # the resource on the machine, the bind address not
-        {config.RESOURCE_VARIABLE: "https://svc.hosted.net/mcp"},  # the bind address on the machine, the resource not
+        {
+            config.RESOURCE_VARIABLE: "https://svc.hosted.net/mcp"
+        },  # the bind address on the machine, the resource not
     ):
         with pytest.raises(config.SettingsError, match=config.LOG_DETAIL_VARIABLE):
             config.settings([], {**local, **off_machine})
