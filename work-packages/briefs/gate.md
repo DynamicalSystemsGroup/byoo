@@ -44,3 +44,6 @@ MEMORY WATCHDOG (ACE, 23 Dec): `python3 work-packages/briefs/watchdog.py [limit_
 ## Standing rule: keep the evidence of every failure (ACE, 23 Dec 2026)
 
 Every test run by a writer, a reviewer or a gate keeps the NAME and the TRACEBACK of each failing test: run pytest with `-rf --tb=short` (or keep the whole log) and keep the log file. A run that keeps only a count loses the evidence (the one-off `test_git_timeout_hardening` failure under load 22 left only `1 failed, 13 passed`). A failure that passes on re-run is still recorded with its name and traceback, and it is a defect to be hunted, not noise.
+
+## Image rebuild (ACE, 23 Dec)
+`gate-shards.sh` rebuilds `byoo-surface:disposable` only when `src/`, `packages/`, `deploy/`, `uv.lock`, `pyproject.toml`, `LICENSE` or `NOTICE` changed since the last tree the image was built for (`$S/image-built-commit`), and writes the choice and its reason to `$S/<label>-image.log`. The build cache is not pruned by us (the chief engineer's call). Until `.dockerignore` lands (WP6f-U21) every rebuild caches the whole tree: rebuild as seldom as the rule allows.
