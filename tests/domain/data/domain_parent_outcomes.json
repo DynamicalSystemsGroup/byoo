@@ -1683,6 +1683,10 @@
   "raised",
   "PluginException"
  ],
+ "load_domain fmt:str-enum": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
  "load_domain fmt:text subclass": [
   "ok",
   "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
@@ -1860,6 +1864,10 @@
   "('domain', [], [], [])"
  ],
  "load_domain source:str path": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:str-enum path": [
   "ok",
   "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
  ],

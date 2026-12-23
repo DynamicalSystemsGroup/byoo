@@ -69,6 +69,11 @@ class Plain(enum.Enum):
     A = "a"
 
 
+class Format(str, enum.Enum):
+    TURTLE = "turtle"
+    PATH = str(Path(__file__).resolve().parent / "data" / "shelf.ttl")
+
+
 class Held:
     """A class of the author's with `get` only (no `items`, no iteration)."""
 
@@ -803,6 +808,7 @@ SOURCES = {
     "path": lambda: SHELF,
     "str path": lambda: str(SHELF),
     "text subclass path": lambda: Text(str(SHELF)),
+    "str-enum path": lambda: Format.PATH,
     "graph": lambda: Graph().parse(SHELF, format="turtle"),
     "graph subclass": lambda: type("G", (Graph,), {})().parse(SHELF, format="turtle"),
     "bytes io": lambda: io.BytesIO(SHELF.read_bytes()),
@@ -853,6 +859,7 @@ FORMATS = {
     "turtle": lambda: "turtle",
     "ttl": lambda: "ttl",
     "text subclass": lambda: Text("turtle"),
+    "str-enum": lambda: Format.TURTLE,
     "xml": lambda: "xml",
     "n3": lambda: "n3",
     "nt": lambda: "nt",
@@ -898,6 +905,8 @@ LEFT = (
     "records:list values",
     "records:none values",
     "records:text values",
+    "records:autospec record",
+    "run registry:autospec",
     "record frozen",
     "record positional few",
     "load_domain",
