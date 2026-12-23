@@ -66,6 +66,7 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.process.refusal import status_kind_refusal
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -429,6 +430,9 @@ class Step:
         params = request.params
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
+        refusal = _status_refusal(params, state)
+        if refusal is not None:
+            return refusal
         status = state.status_of(record) if isinstance(record, str) else None
         statuses = _named_statuses(params, state)
         for asked in statuses:
@@ -642,6 +646,18 @@ def _named(params: Mapping[str, Any]) -> list[str]:
             seen.add(text)
             out.append(n)
     return out
+
+
+def _status_refusal(params: Mapping[str, Any], state: TrialCopy) -> Refusal | None:
+    """The refusal of the first named record whose status is not exactly a text (or none), else None: asked once,
+    before any status is judged (a status is a declared name, AX-4)."""
+    for name in _named(params):
+        refusal = status_kind_refusal(
+            state.status_of(name), f"the status of record `{shown_name(name)}`"
+        )
+        if refusal is not None:
+            return refusal
+    return None
 
 
 _LIST, _TUPLE, _MAP, _SET, _NO_KEY = (object() for _ in range(5))

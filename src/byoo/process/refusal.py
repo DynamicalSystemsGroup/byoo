@@ -10,7 +10,7 @@ from enum import StrEnum
 from typing import Any
 
 from byoo.bounded import NODES, REFUSAL_BYTES, bound_refusal
-from byoo.shown import ENTRIES, NAME_SHOWN, TEXT_BOUND, bounded_text, shown_name
+from byoo.shown import ENTRIES, NAME_SHOWN, TEXT_BOUND, bounded_text, shown_name, shown_repr
 
 __all__ = [
     "DETAIL_ENTRIES",
@@ -81,3 +81,22 @@ class Refusal:
         ):
             if after is not before:
                 object.__setattr__(self, name, after)
+
+
+STATUS_REQUIRED = "a status that is exactly a str (or none, where the record has none)"
+
+
+def status_kind_refusal(value: object, what: str, none_ok: bool = True) -> Refusal | None:
+    """The refusal of a status that is not exactly a `str` (nor none, where `none_ok`), else None: a status is a
+    declared name (AX-4), so a value of any other kind (a number, a list, a mapping, a subclass of `str`, a value of
+    the author's own kind) is refused for its kind and not judged by a comparison. `what` says which status it is
+    (`the status asked`, `the status left`, `the status of record `r``). The value is shown as `byoo.shown` shows any
+    value, so no method of it runs."""
+    if type(value) is str or (none_ok and value is None):
+        return None
+    return Refusal(
+        RefusalKind.DECLARATION_UNMET,
+        found=f"{what}: {shown_repr(value)}, which is not exactly a str",
+        where=what,
+        required=STATUS_REQUIRED,
+    )

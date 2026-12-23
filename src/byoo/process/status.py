@@ -18,7 +18,7 @@ from typing import Any
 from byoo.process.guard import GuardRegistry
 from byoo.process.ontology import ProcessOntology, StatusChange
 from byoo.process.permission import Permissions, Permitted
-from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.refusal import Refusal, RefusalKind, status_kind_refusal
 from byoo.process.stage import ANY
 from byoo.shown import shown_name, shown_repr
 
@@ -87,6 +87,13 @@ class StatusGate:
         stage: str | None = None,
     ) -> StatusAllowed | Refusal:
         """May `role` change a record from `current` to `to` by `action`? Refuse, or say what applies."""
+        for what, status, none_ok in (
+            ("the status left", current, True),
+            ("the status to", to, False),
+        ):
+            refusal = status_kind_refusal(status, what, none_ok)
+            if refusal is not None:
+                return refusal
         c = self.change(current, to)
         if c is None:
             return Refusal(
