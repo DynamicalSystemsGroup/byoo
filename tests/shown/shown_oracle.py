@@ -3,7 +3,7 @@ without ASCII escapes (`json.dumps(..., ensure_ascii=False, separators=(",", ":"
 six-byte escape), written independently of `byoo.shown` so that a wrong charge there is caught here.
 
 A dataclass is written as the mapping of its fields; a set as a list; an enum member as its value if it is a text
-and as an eight-byte atom otherwise; any other object as an eight-byte atom (the base never inspects it: the
+as its digits if it is an int and as an eight-byte atom otherwise; any other object as an eight-byte atom (the base never inspects it: the
 surface shows its type's name). Used by the accounting tests and the property test.
 """
 
@@ -29,7 +29,9 @@ def value_size(x: Any, depth: int = 0) -> int:
     if t is bool:
         return 4 if x else 5
     if isinstance(x, enum.Enum):
-        return text_size(str.__getitem__(x, slice(None))) if isinstance(x, str) else 8
+        if isinstance(x, str):
+            return text_size(str.__getitem__(x, slice(None)))
+        return len(int.__repr__(x)) if isinstance(x, int) else 8
     if isinstance(x, str):
         return text_size(str.__getitem__(x, slice(None)))
     if isinstance(x, int):

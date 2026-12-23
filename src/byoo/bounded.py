@@ -9,11 +9,16 @@ an int subclass, a float subclass and a str subclass become the plain value; a c
 or frozenset, or a subclass of one) keeps its first `ENTRIES` entries and names the rest; a dataclass is read
 through its class's fields and `object.__getattribute__` and, when a field changes, rebuilt with `object.__new__`
 and `object.__setattr__` (its own `__init__`, `__post_init__` and `__getattribute__` never run); a namedtuple is
-rebuilt with `tuple.__new__` (never its `_make`). In a key position (a dict's key, a set's element) only a text, a
-number, a truth value, none, an enum member and a tuple or frozenset of these survive; anything else is its type's
-name (a hostile `__hash__` or `__eq__` never runs), and keys that come out equal are told apart (``... #2``).
+rebuilt with `tuple.__new__` (never its `_make`); a class is read through its class dictionaries, never through
+its metaclass. A set or frozenset of at most `ENTRIES` entries stays as it is; a larger one keeps its least
+`ENTRIES` in the formatter's order, the same whatever the hash seed. An enumeration member of an int kind is
+charged by its digits, as an int is, and a huge one is shown by its bits. In a key position (a dict's key, a set's
+element) only a text, a number, a truth value, none, an enum member whose class keeps the standard hash and
+equality of its kind, and a tuple or frozenset of these survive; anything else is its type's name (a hostile
+`__hash__` or `__eq__` never runs), and keys that come out equal are told apart (``... #2``).
 Anything else is left as it is, charged 8 bytes, and never inspected. What is left out is named by a last entry
-``and <N> more`` (a `_More`, a `str` the next pass recognises), so that bounding what is already bounded changes
+``and <N> more`` (a `_More`, a `str` the next pass recognises; so is a last entry of a list, tuple or dict that
+reads exactly so, which is what a JSON round trip makes of it), so that bounding what is already bounded changes
 nothing: `bound(bound(x)) == bound(x)`, and a `Refusal` rebuilt from its own fields is equal to it. A whole
 refusal holds at most `REFUSAL_BYTES` (52000) UTF-8 bytes as JSON writes it (compact separators, no ASCII escapes:
 a `"` or `\\` and the control characters `\\b \\f \\n \\r \\t` two bytes, any other control character and a lone
@@ -25,6 +30,7 @@ from __future__ import annotations
 import dataclasses
 import enum
 import heapq
+import re
 from typing import Any
 
 from byoo.shown import (
@@ -35,6 +41,7 @@ from byoo.shown import (
     TEXT_SHOWN,
     _cut,
     _digits,
+    _found,
     _sort_key,
     bounded_text,
     plain_text,
@@ -51,6 +58,9 @@ REFUSAL_BYTES = 52_000
 """What one refusal may hold in all, in UTF-8 bytes as JSON writes it (compact, without ASCII escapes), against
 one budget shared in order by its found, where, required, cause and detail: never more, markers included."""
 
+_STD_HASH = (enum.Enum.__dict__["__hash__"], str.__dict__["__hash__"], int.__dict__["__hash__"])
+_STD_EQ = (object.__dict__["__eq__"], str.__dict__["__eq__"], int.__dict__["__eq__"])
+_MARKER = re.compile(r"and [1-9][0-9]{0,17} more")
 _ESCAPED_SHORT = frozenset('"\\\b\f\n\r\t')
 _NESTED = "a value nested too deeply, or holding itself, not shown"
 _NOT_SHOWN = "... (not shown)"
@@ -105,7 +115,7 @@ class _More(str):
     def count(self) -> int:  # type: ignore[override]
         try:
             return int(str.__getitem__(self, slice(4, str.index(self, " more"))))
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 (a marker that cannot be read counts nothing)
             return 0
 
 
@@ -207,7 +217,19 @@ def _walk(value: Any, depth: int, path: frozenset[int], b: _Budget, key: bool = 
     if depth > DEPTH and not issubclass(t, str):
         return _shown_text(_NESTED, b)
     if issubclass(t, enum.Enum):
-        size = json_bytes(str.__getitem__(value, _ALL)) if issubclass(t, str) else 8
+        if key and not _hashes_plainly(t):
+            return _shown_text(type_name(value), b)
+        if issubclass(t, str):
+            size = json_bytes(str.__getitem__(value, _ALL))
+        elif issubclass(t, int):
+            bits = int.bit_length(value)
+            if bits > INT_BITS:
+                return _shown_text(f"an int of {bits} bits", b)
+            size = _bits_cost(value)
+            if size > b.room():
+                return _shown_text(f"an int of {_digits(value)} digits", b)
+        else:
+            size = 8
         return value if _charge(b, size) else _NO_ROOM
     if issubclass(t, str):
         return _text(value, t, b)
@@ -237,7 +259,7 @@ def _walk(value: Any, depth: int, path: frozenset[int], b: _Budget, key: bool = 
     is_dc = (
         base is None
         and not isdict
-        and hasattr(t, "__dataclass_fields__")
+        and type(_found(t, "__dataclass_fields__")) is dict
         and not issubclass(t, type)
     )
     if not (isdict or base is not None or is_dc):
@@ -256,9 +278,27 @@ def _walk(value: Any, depth: int, path: frozenset[int], b: _Budget, key: bool = 
     return _container(value, t, isdict, base, depth, inner, b, key)
 
 
+def _hashes_plainly(t: type) -> bool:
+    """Whether the enumeration `t` keeps the standard hash and equality of its kind (so that using a member as a
+    key runs no method of the user's)."""
+    h, e = _found(t, "__hash__"), _found(t, "__eq__")
+    return any(h is x for x in _STD_HASH) and any(e is x for x in _STD_EQ)
+
+
+def _dc_names(t: type) -> list[str]:
+    """The names of the fields of the dataclass `t`, read from its class dictionaries as `dataclasses.fields` reads
+    them but without a metaclass method (a field is what is neither a class variable nor an init-only one)."""
+    held = _found(t, "__dataclass_fields__")
+    return [
+        object.__getattribute__(f, "name")
+        for f in dict.values(held)  # type: ignore[arg-type]
+        if object.__getattribute__(f, "_field_type") is dataclasses._FIELD
+    ]
+
+
 def _dataclass(value: Any, t: type, depth: int, path: frozenset[int], b: _Budget) -> Any:
     try:
-        names = [f.name for f in dataclasses.fields(t)]
+        names = _dc_names(t)
         olds = [object.__getattribute__(value, n) for n in names]
     except Exception:  # noqa: BLE001 (a dataclass whose fields cannot be read is shown by its type's name)
         return _shown_text(type_name(value), b)
@@ -311,9 +351,18 @@ def _ordered(cls: type) -> Any:
     return read
 
 
-def _is_ours(item: Any, isdict: bool) -> bool:
+def _left_out(item: Any, isdict: bool, last: bool, ordered: bool) -> int | None:
+    """What a container's last entry says is left out of it, or None if the entry is not such a marker: our own
+    `_More` anywhere, or, in a list, tuple or dict, a last entry that is exactly the text ``and <N> more`` (what
+    a JSON round trip makes of one, so that bounding it again changes nothing)."""
     m = item[0] if isdict else item
-    return type(m) is _More and (not isdict or item[1] is None)
+    if isdict and item[1] is not None:
+        return None
+    if type(m) is _More:
+        return m.count()
+    if last and ordered and type(m) is str and _MARKER.fullmatch(m):
+        return int(str.__getitem__(m, slice(4, -5)))
+    return None
 
 
 def _container(
@@ -330,11 +379,13 @@ def _container(
     n = cls.__len__(value)
     items = cls.items if isdict else (_ordered(cls) if base in (set, frozenset) else cls.__iter__)
     carried = markers = 0
+    ordered = base not in (set, frozenset)
     if n <= ENTRIES + 1:  # only our own output is this small: look for its last entry
-        for item in items(value):
-            if _is_ours(item, isdict):
+        for i, item in enumerate(items(value)):
+            said = _left_out(item, isdict, i == n - 1, ordered)
+            if said is not None:
                 markers += 1
-                carried += (item[0] if isdict else item).count()
+                carried += said
     real = n - markers
     total = real + carried
     mn = 2 if isdict else 1  # the nodes of the last entry
@@ -350,8 +401,8 @@ def _container(
     taken = 0
     held = (0, 0)
     try:
-        for item in items(value):
-            if markers and _is_ours(item, isdict):
+        for i, item in enumerate(items(value)):
+            if markers and _left_out(item, isdict, i == n - 1, ordered) is not None:
                 continue
             if taken >= ENTRIES:
                 break
@@ -409,7 +460,7 @@ def _container(
     if isdict:
         return dict(out)
     if base is tuple:
-        if not rest and not key and hasattr(t, "_fields"):
+        if not rest and not key and _found(t, "_fields") is not None:
             return tuple.__new__(t, out)
         return tuple(out)
     return base(out)  # type: ignore[misc,operator]
@@ -422,7 +473,9 @@ def _key_cost(k: Any) -> int:
     if k is None or t is bool:
         return 4 if k is None or k is True else 5
     if issubclass(t, enum.Enum):
-        return json_bytes(str.__getitem__(k, _ALL)) if issubclass(t, str) else 8
+        if issubclass(t, str):
+            return json_bytes(str.__getitem__(k, _ALL))
+        return _bits_cost(k) if issubclass(t, int) else 8
     if issubclass(t, str):
         return json_bytes(k)
     if issubclass(t, int):
@@ -456,14 +509,16 @@ def bound(value: Any, size: int = REFUSAL_BYTES, nodes: int = NODES) -> Any:
     return "and 1 more" if out is _NO_ROOM else out
 
 
-def _texts(b: _Budget, parts: tuple[object, ...], after: int) -> list[str | None]:
+def _texts(
+    b: _Budget, parts: tuple[object, ...], after: int, plain_upto: int = 0
+) -> list[str | None]:
     """The texts `parts` (a none stays a none), each bounded and all against `b`, in order; `after` bytes are kept
-    back for what is to follow."""
+    back for what is to follow. A member of a text enumeration shown whole stays that member, except in the first
+    `plain_upto` parts, which are always plain texts."""
     out: list[str | None] = []
     for i, part in enumerate(parts):
-        later = (
-            len(parts) - i - 1
-        ) * 2 + after  # the least the texts after this one, and what follows, hold
+        # the least the texts after this one hold (an empty text two bytes, a none four), and what follows
+        later = sum(4 if x is None else 2 for x in parts[i + 1 :]) + after
         if part is None:
             b.bytes -= 4
             out.append(None)
@@ -478,22 +533,24 @@ def _texts(b: _Budget, parts: tuple[object, ...], after: int) -> list[str | None
         b.bytes -= json_bytes(text)
         t = type(part)
         # a member of a text enumeration that is shown whole stays the member (a cause a pairing names)
-        out.append(
-            part if text is whole and issubclass(t, enum.Enum) and issubclass(t, str) else text
-        )  # type: ignore[arg-type]
+        keeps = (
+            i >= plain_upto and text is whole and issubclass(t, enum.Enum) and issubclass(t, str)
+        )
+        out.append(part if keeps else text)  # type: ignore[arg-type]
     return out
 
 
 def bound_texts(*parts: object) -> tuple[str | None, ...]:
-    """Texts bounded together, as one refusal's are: each a plain `str` of at most `TEXT_BOUND` characters (a none
-    stays a none), and all of them at most `REFUSAL_BYTES` UTF-8 bytes as JSON writes them, the later ones cut to
-    what the earlier left. The choke point of a reason, a finding or a refusal that holds texts and nothing else."""
+    """Texts bounded together, as one refusal's are: each a `str` of at most `TEXT_BOUND` characters (a member of a
+    text enumeration shown whole stays that member; a none stays a none), and all of them at most `REFUSAL_BYTES`
+    UTF-8 bytes as JSON writes them, the later ones cut to what the earlier left. The choke point of a reason, a finding or a refusal that holds texts and nothing else."""
     return tuple(_texts(_Budget(), parts, 0))
 
 
 def bound_fields(obj: object, *names: str) -> None:
     """Bound, in place, the text fields `names` of `obj` (a frozen dataclass's `__post_init__` calls this): each
-    becomes a plain `str` of at most `TEXT_BOUND` characters (a none stays a none), all together at most
+    becomes a `str` of at most `TEXT_BOUND` characters (a member of a text enumeration shown whole stays that
+    member; a none stays a none), all together at most
     `REFUSAL_BYTES` bytes as JSON. A field already within bounds is left as it is, the very same object."""
     olds = [object.__getattribute__(obj, n) for n in names]
     news = bound_texts(*olds)
@@ -509,12 +566,12 @@ def bound_refusal(
     `str`, `cause` or none), then the detail. The whole, written as JSON in UTF-8, is at most `REFUSAL_BYTES`."""
     b = _Budget()
     texts = _texts(
-        b, tuple("None" if x is None else x for x in (found, where, required)) + (cause,), 20
-    )  # 20: the least the detail holds
+        b, tuple("None" if x is None else x for x in (found, where, required)) + (cause,), 20, 3
+    )  # 20: the least the detail holds; found, where and required are plain texts
     try:
         out = _walk(detail, 0, frozenset(), b)
     except Exception:  # noqa: BLE001 (the bound never raises)
         out = _FALLBACK
     if out is _NO_ROOM:
         out = _More("and 1 more")
-    return texts[0] or "", texts[1] or "", texts[2] or "", texts[3], out
+    return texts[0], texts[1], texts[2], texts[3], out  # type: ignore[return-value]
