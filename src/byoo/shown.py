@@ -3,29 +3,44 @@
 Every refusal, finding and reason of the base shows a caller's names and values through this module, so that no
 text, built anywhere now or later, raises, runs a method of the value it shows, or is unbounded. It imports
 nothing from byoo and only the standard library, so any package (the operating surface among them) may import it
-without a cycle. The bounds, in one place (WP6b-1, the rulings of 22 Dec):
+without a cycle.
 
-- a text over `TEXT_BOUND` (4000) characters is shown as its first `TEXT_SHOWN` (3900) and
-  ``... (first 3900 shown, <N> characters)``;
-- a name is shown whole up to `NAME_SHOWN` (1000) characters, else its first 1000 and ``... (<N> characters)``;
-- a list of names shows at most `ENTRIES` (1000) of them, then ``and <N> more``;
-- the numbers `NODES` (10000), `DEPTH` (100), `INT_BITS` (13288) and `REFUSAL_BYTES` (52000) are those
-  of `byoo.bounded`, which bounds a refusal's detail and the whole refusal against them.
+**What it never does.** No method of a value runs: not its `__str__`, `__repr__`, `__format__`, `__iter__`,
+`__len__`, `__hash__` or `__eq__`, not its `__getattribute__`, and nothing of its class's metaclass (a type is
+only ever compared by identity and read through `type`'s own descriptors). It never raises.
 
-**The safe formatter** (`plain_text`) never raises and never runs a method of the value: the text of a value of
-an exact built-in kind (`str`, `int`, `float`, `bool`, `None`, `bytes`; and a small `list`, `tuple`, `dict`, `set`
-or `frozenset` of these, as ``repr`` writes it, while it is within 200 nodes, 2000 characters and 12 levels); the
-member's text for a member of an enumeration that keeps the standard `__str__`; for anything else, a subclass of
-a built-in kind included, the name of its type (so a `__str__`, `__repr__`, `__format__`, `__getattribute__`,
-`__hash__` or `__eq__` of the value's own is never called). An int over 4300 digits is ``an int of <N> digits``.
-A list nested 100000 deep is the text ``list``: nothing recurses.
+**What a text is.**
+
+- `plain_text`: a plain `str` as it is; an `int`, `float`, `bool`, `None` as written (an int of more than 4300
+  digits as ``an int of <N> digits``); `bytes` as ``repr`` writes them (``<N> bytes`` over 1000); a small `list`,
+  `tuple` or `dict` of these as ``repr`` writes it (200 nodes, 2000 characters, 12 levels); an enumeration member
+  whose enumeration keeps the standard text, as that text; for anything else, a subclass of a built-in kind and a
+  set or frozenset included, the name of its type (a set's text would depend on the hash seed).
+- Every text is **escaped for display**: the C0 controls (``\\n``, ``\\t`` and ``\\r`` by those names, the rest as
+  ``\\x1b``), DEL and the C1 controls (``\\x7f``, ``\\x85``), U+2028 and U+2029, the bidirectional controls
+  (U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and lone surrogates (``\\ud800``) are written as Python
+  writes them; ordinary text, letters of any script, emoji and the backslash itself are left as they are. The
+  backslash is not doubled, so the escaping is for display and is not a reversible encoding (``\\n`` the two
+  characters and the newline are shown alike); it is idempotent, escaping an escaped text changes nothing.
+- A bound counts the escaped text, and a cut never falls inside an escape sequence. A text of more than
+  `TEXT_BOUND` (4000) characters is its first ones (up to `TEXT_SHOWN`, 3900) and ``... (first <K> shown, <N>
+  characters)`` (`bounded_text`); a name of more than `NAME_SHOWN` (1000) characters is its first 1000 and
+  ``... (<N> characters)`` (`shown_name`, and the name of a type, `type_name`); a list of names shows at most
+  `ENTRIES` (1000) of them, then ``and <N> more``.
+- A collection of names (`shown_names`, `joined`, `shown_list`, `sorted_names`) is read only if it is a plain
+  `list`, `tuple`, `set`, `frozenset`, `dict` (its keys), a view of a dict, a `range` or a generator; anything
+  else, a text or bytes included, is **one** name. A set is read in sorted order, so that the text is the same
+  whatever the hash seed.
 """
 
 from __future__ import annotations
 
 import enum
+import heapq
 import math
-from collections.abc import Iterable, Iterator
+import re
+import types
+from collections.abc import Iterable
 
 TEXT_BOUND = 4000
 """The most characters any text in a refusal, finding or reason holds."""
@@ -34,27 +49,62 @@ NAME_SHOWN = 1000
 """The most characters of a name (an action, an attachment, a parameter, a rule, a record, a type) shown whole."""
 ENTRIES = 1000
 """The most entries a container keeps; the rest are counted in a last entry, ``and <N> more``."""
-NODES = 10_000
-DEPTH = 100
-INT_BITS = 13_288
 INT_DIGITS = 4300
 """An int with more decimal digits than this is shown as ``an int of <N> digits`` (Python's own limit)."""
-REFUSAL_BYTES = 52_000
-"""What one refusal may hold in all, in UTF-8 bytes as JSON writes it (compact, without ASCII escapes), against
-one budget shared in order by its found, where, required, cause and detail: never more, markers included."""
 
 _ALL = slice(None)
 _TYPE_NAME = type.__dict__["__name__"]
+_TYPE_MRO = type.__dict__["__mro__"]
+_TYPE_DICT = type.__dict__["__dict__"]
 _FALLBACK = "a value"
 
 
-# ---- the safe formatter -----------------------------------------------------------------------------------
+# ---- escaping ---------------------------------------------------------------------------------------------
+
+_ESCAPED = re.compile(
+    "[\x00-\x1f\x7f-\x9f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]"
+)
+_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4})")
+_SHORT = {9: "\\t", 10: "\\n", 13: "\\r"}
+
+
+def _escape_one(match: re.Match[str]) -> str:
+    code = ord(match.group())
+    return _SHORT.get(code) or (f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+
+
+def _escape(text: str) -> str:
+    """`text` (an exact `str`) with the characters that are unsafe to display written as Python writes them."""
+    if str.isascii(text) and str.isprintable(text):
+        return text
+    return _ESCAPED.sub(_escape_one, text)
+
+
+def _cut(text: str, k: int) -> int:
+    """The least `k` at most the given one at which `text` may be cut: not inside an escape sequence."""
+    for j in range(max(0, k - 5), k):
+        if str.__getitem__(text, j) == "\\":
+            found = _SEQUENCE.match(text, j)
+            if found is not None and found.end() > k:
+                return j
+    return k
+
+
+# ---- the names of types -----------------------------------------------------------------------------------
+
+
+def _name_text(text: str, n: int) -> str:
+    """An (escaped) name of `n` characters: whole up to `NAME_SHOWN`, else its first ones and its length."""
+    if n <= NAME_SHOWN or _is_shown_name(text, n):
+        return text
+    return f"{str.__getitem__(text, slice(0, _cut(text, NAME_SHOWN)))}... ({n} characters)"
 
 
 def type_name(value: object) -> str:
-    """The name of `value`'s type (never raises)."""
+    """The name of `value`'s type, escaped and bounded as a name (never raises, runs nothing of the type)."""
     try:
-        return _TYPE_NAME.__get__(type(value))
+        text = _escape(str.__getitem__(_TYPE_NAME.__get__(type(value)), _ALL))
+        return _name_text(text, str.__len__(text))
     except Exception:  # noqa: BLE001 (a type whose name cannot be read)
         return _FALLBACK
 
@@ -85,11 +135,14 @@ def int_text(value: int) -> str:
         return f"an int of {_digits(value)} digits"
 
 
+# ---- plain data -------------------------------------------------------------------------------------------
+
 _PLAIN_CHARS = (
     2 * NAME_SHOWN
-)  # the text of a plain list, tuple, set or mapping is shown whole up to this many characters
+)  # the text of a plain list, tuple or dict is shown whole up to this many characters
 _PLAIN_NODES = 200
 _PLAIN_DEPTH = 12
+_PLAIN_BITS = 200
 
 
 class _NotPlain(Exception):
@@ -97,80 +150,111 @@ class _NotPlain(Exception):
 
 
 def _plain_repr(value: object, depth: int, left: list[int]) -> str:
-    """What `repr` shows of plain data (exact `str`, `int`, `float`, `bool`, `None`, `list`, `tuple`, `set`,
-    `frozenset`, `dict`), built without any method of a value but the built-in kinds'. `left` holds the characters
-    and the nodes still allowed; a value that does not fit, or is anything else, raises `_NotPlain`."""
+    """What `repr` shows of plain data (exact `str`, `int`, `float`, `bool`, `None`, `bytes`, `list`, `tuple`,
+    `dict`), built without any method of a value but the built-in kinds'. `left` holds the characters and the
+    nodes still allowed; a value that does not fit, or is anything else, raises `_NotPlain`."""
     left[1] -= 1
     if left[1] < 0 or depth > _PLAIN_DEPTH:
         raise _NotPlain
     t = type(value)
     if t is str:
-        text = str.__repr__(value) if str.__len__(value) <= left[0] else None
-        if text is None:
+        if str.__len__(value) > left[0]:  # type: ignore[arg-type]
             raise _NotPlain
+        text = str.__repr__(value)  # type: ignore[arg-type]
     elif value is None:
         text = "None"
     elif t is bool:
         text = "True" if value else "False"
     elif t is int:
-        if int.bit_length(value) > 200:
+        if int.bit_length(value) > _PLAIN_BITS:  # type: ignore[arg-type]
             raise _NotPlain
-        text = int.__repr__(value)
+        text = int.__repr__(value)  # type: ignore[arg-type]
     elif t is float:
-        text = float.__repr__(value)
+        text = float.__repr__(value)  # type: ignore[arg-type]
     elif t is bytes:
-        if bytes.__len__(value) > NAME_SHOWN:
+        if bytes.__len__(value) > NAME_SHOWN:  # type: ignore[arg-type]
             raise _NotPlain
-        text = bytes.__repr__(value)
-    elif t in (list, tuple, set, frozenset, dict):
-        base: type = t
-        if base is dict:
+        text = bytes.__repr__(value)  # type: ignore[arg-type]
+    elif t is list or t is tuple or t is dict:
+        if t is dict:
             parts = [
                 f"{_plain_repr(k, depth + 1, left)}: {_plain_repr(v, depth + 1, left)}"
                 for k, v in dict.items(value)  # type: ignore[call-overload]
             ]
         else:
-            parts = [_plain_repr(x, depth + 1, left) for x in base.__iter__(value)]  # type: ignore[attr-defined]
+            parts = [_plain_repr(x, depth + 1, left) for x in t.__iter__(value)]  # type: ignore[attr-defined]
         body = ", ".join(parts)
-        if base is list:
+        if t is list:
             text = f"[{body}]"
-        elif base is tuple:
+        elif t is tuple:
             text = f"({body},)" if len(parts) == 1 else f"({body})"
-        elif base is dict:
-            text = f"{{{body}}}"
-        elif not parts:
-            text = "set()" if base is set else "frozenset()"
         else:
-            text = f"{{{body}}}" if base is set else f"frozenset({{{body}}})"
+            text = f"{{{body}}}"
+        left[0] -= len(text) - sum(len(p) for p in parts)  # the brackets and separators only
+        if left[0] < 0:
+            raise _NotPlain
+        return text
     else:
         raise _NotPlain
-    left[0] -= str.__len__(text)
+    left[0] -= len(text)
     if left[0] < 0:
         raise _NotPlain
     return text
 
 
-_ENUM_STRS = frozenset(
-    {c.__str__ for c in (enum.Enum, enum.StrEnum, enum.IntEnum, enum.Flag, enum.IntFlag)}
-)
+# ---- enumeration members ----------------------------------------------------------------------------------
+
+_ENUM_STR = enum.Enum.__dict__["__str__"]
+_ENUM_REPR = enum.Enum.__dict__["__repr__"]
+_STR_STR = str.__dict__["__str__"]
+_INT_STR = int.__dict__["__repr__"]
 
 
-_ENUM_REPRS = frozenset(
-    {c.__repr__ for c in (enum.Enum, enum.StrEnum, enum.IntEnum, enum.Flag, enum.IntFlag)}
-)
+def _found(t: type, name: str) -> object:
+    """What `name` is in the class dictionaries of `t` and its bases, in order, and read as `type` reads them:
+    no metaclass method and no descriptor runs."""
+    for c in _TYPE_MRO.__get__(t):
+        held = _TYPE_DICT.__get__(c)
+        if name in held:
+            return held[name]
+    return None
+
+
+def _member_name(value: object) -> str:
+    return str.__getitem__(object.__getattribute__(value, "_name_"), _ALL)
+
+
+def _enum_text(value: object, t: type) -> str:
+    """The text of an enumeration member whose class keeps the standard `__str__` (``Class.NAME``, or the value
+    of a text or int enumeration); the type's name for any other."""
+    std = _found(t, "__str__")
+    if std is _STR_STR and issubclass(t, str):
+        return str.__getitem__(value, _ALL)  # type: ignore[arg-type]
+    if std is _INT_STR and issubclass(t, int):
+        return int_text(value)  # type: ignore[arg-type]
+    if std is _ENUM_STR:
+        return f"{type_name(value)}.{_member_name(value)}"
+    return type_name(value)
+
+
+def _enum_repr(value: object, t: type) -> str:
+    if _found(t, "__repr__") is not _ENUM_REPR:
+        return type_name(value)
+    held = object.__getattribute__(value, "_value_")
+    return f"<{type_name(value)}.{_member_name(value)}: {shown_repr(held)}>"
+
+
+# ---- the formatter ----------------------------------------------------------------------------------------
 
 
 def plain_text(value: object) -> str:
-    """`value`'s text, whatever it is: never raises, never runs a method of `value` (see the module's docstring).
-
-    The text of a value of an exact built-in kind (`str`, `int`, `float`, `bool`, `None`, `bytes`, and a small
-    `list`, `tuple`, `dict`, `set` or `frozenset` of these, as `repr` writes it); the member's text for a member
-    of an enumeration that keeps the standard `__str__`; for anything else, a subclass of a built-in kind
-    included, the name of its type."""
+    """`value`'s text, whatever it is: escaped for display, never raises, never runs a method of `value` (see the
+    module's docstring). A plain `str` is its whole text (`bounded_text` and `shown_name` bound it); the text
+    of everything else is bounded by what it is made of."""
     try:
         t = type(value)
         if t is str:
-            return value  # type: ignore[return-value]
+            return _escape(value)  # type: ignore[arg-type]
         if value is None:
             return "None"
         if t is bool:
@@ -183,10 +267,11 @@ def plain_text(value: object) -> str:
             n = bytes.__len__(value)  # type: ignore[arg-type]
             return f"{n} bytes" if n > NAME_SHOWN else bytes.__repr__(value)  # type: ignore[arg-type]
         if issubclass(t, enum.Enum):
-            return str(value) if t.__str__ in _ENUM_STRS else type_name(value)
-        if t in (list, tuple, set, frozenset, dict):
+            text = _escape(_enum_text(value, t))
+            return _name_text(text, str.__len__(text))
+        if t is list or t is tuple or t is dict:
             try:
-                return _plain_repr(value, 0, [_PLAIN_CHARS, _PLAIN_NODES])
+                return _escape(_plain_repr(value, 0, [_PLAIN_CHARS, _PLAIN_NODES]))
             except (_NotPlain, RecursionError):
                 pass
         elif t is bytearray:
@@ -197,30 +282,30 @@ def plain_text(value: object) -> str:
 
 
 def bounded_text(value: object) -> str:
-    """The text of `value`, itself when at most `TEXT_BOUND` characters, else its first `TEXT_SHOWN` and its length."""
+    """The text of `value` (`plain_text`), itself when at most `TEXT_BOUND` characters, else its first ones (at
+    most `TEXT_SHOWN`, never cut inside an escape) and its length."""
     text = plain_text(value)
     n = str.__len__(text)
     if n <= TEXT_BOUND:
         return text
-    return f"{str.__getitem__(text, slice(0, TEXT_SHOWN))}... (first {TEXT_SHOWN} shown, {n} characters)"
+    keep = _cut(text, TEXT_SHOWN)
+    return f"{str.__getitem__(text, slice(0, keep))}... (first {keep} shown, {n} characters)"
 
 
 def shown_name(value: object) -> str:
     """A name as a text shows it: whole up to `NAME_SHOWN` characters, else its first ones and its length."""
     text = plain_text(value)
-    n = str.__len__(text)
-    if n <= NAME_SHOWN or _is_shown_name(text, n):
-        return text
-    return f"{str.__getitem__(text, slice(0, NAME_SHOWN))}... ({n} characters)"
+    return _name_text(text, str.__len__(text))
 
 
 def _is_shown_name(text: str, n: int) -> bool:
-    """Whether `text` is a name already shown by `shown_name` (its first `NAME_SHOWN` characters, then the length
-    of the whole), so that showing it again changes nothing."""
+    """Whether `text` is a name already shown by `shown_name` (its first `NAME_SHOWN` characters or a few fewer,
+    when the cut moved back from an escape, then the length of the whole), so that showing it again changes
+    nothing."""
     if not str.endswith(text, " characters)"):
         return False
-    head = str.rfind(text, "... (", NAME_SHOWN)
-    if head != NAME_SHOWN:
+    head = str.rfind(text, "... (", NAME_SHOWN - 5)
+    if head < NAME_SHOWN - 5 or head > NAME_SHOWN:
         return False
     count = str.__getitem__(text, slice(head + 5, n - 12))
     return (
@@ -237,86 +322,119 @@ def quoted(value: object) -> str:
     return f"`{shown_name(value)}`"
 
 
+def _quote(body: str) -> str:
+    """`body` in the quotes `repr` would choose (single, or double when it holds a single quote and no double)."""
+    if "'" in body and '"' not in body:
+        return f'"{body}"'
+    return "'" + body.replace("'", "\\'") + "'"
+
+
 def shown_repr(value: object) -> str:
-    """What ``!r`` would show of a name or a plain value, bounded and safe: a text in quotes (its first
-    `NAME_SHOWN` characters), a number, a truth value or none as written, anything else its type's name."""
+    """What ``!r`` would show of a name or a plain value, bounded and safe: a text in quotes (as a name, its first
+    `NAME_SHOWN` characters), a number, a truth value or none as written, a member of an enumeration as its
+    ``repr`` when the enumeration keeps the standard one, anything else its type's name."""
     try:
         t = type(value)
         if t is str:
-            return str.__repr__(shown_name(value))
+            return _quote(shown_name(value))
         if issubclass(t, enum.Enum):
-            return repr(value) if t.__repr__ in _ENUM_REPRS else type_name(value)
+            text = _escape(_enum_repr(value, t))
+            return _name_text(text, str.__len__(text))
         return plain_text(value)
-    except Exception:  # noqa: BLE001
+    except Exception:  # noqa: BLE001 (the formatter never raises)
         return _FALLBACK
+
+
+# ---- collections of names ---------------------------------------------------------------------------------
+
+_VIEWS = (
+    type({}.keys()),
+    type({}.values()),
+    type({}.items()),
+    range,
+    types.GeneratorType,
+)
+
+
+def _sort_key(value: object) -> tuple[bool, str, str]:
+    if type(value) is str:  # equal texts are the same name: nothing to break a tie by
+        return (False, _escape(value), "")  # type: ignore[arg-type]
+    return (True, plain_text(value), shown_repr(value))
+
+
+def _is_view(t: type) -> bool:
+    return any(t is v for v in _VIEWS)  # identity: a type's own `==` is the metaclass's to define
+
+
+def _items(values: object, limit: int | None) -> tuple[list[object], int]:
+    """The names of `values`: at most `limit` of them (all when none), and how many more there are. A plain
+    list, tuple, set, frozenset, dict (its keys), dict view, range or generator is read; anything else is one
+    name. A set is read in sorted order."""
+    t = type(values)
+    try:
+        if t is set or t is frozenset:
+            n = t.__len__(values)  # type: ignore[attr-defined]
+            if limit is None or n <= limit:
+                return sorted(t.__iter__(values), key=_sort_key), 0  # type: ignore[attr-defined]
+            return heapq.nsmallest(limit, t.__iter__(values), key=_sort_key), n - limit  # type: ignore[attr-defined]
+        if t is list or t is tuple:
+            it = t.__iter__(values)  # type: ignore[attr-defined]
+        elif t is dict:
+            it = dict.__iter__(values)  # type: ignore[arg-type]
+        elif _is_view(t):
+            it = iter(values)  # type: ignore[call-overload]
+        else:
+            return [values], 0
+        out: list[object] = []
+        rest = 0
+        for item in it:
+            if limit is None or len(out) < limit:
+                out.append(item)
+            else:
+                rest += 1
+        return out, rest
+    except Exception:  # noqa: BLE001 (a collection that cannot be read is one name)
+        return [values], 0
 
 
 def shown_names(names: Iterable[object], sep: str = " or ", limit: int = ENTRIES) -> str:
     """Names each in backticks, joined by `sep`: at most `limit` of them, then ``and <N> more``."""
-    shown: list[str] = []
-    rest = 0
-    for name in _iterate(names):
-        if len(shown) < limit:
-            shown.append(quoted(name))
-        else:
-            rest += 1
-    text = sep.join(shown)
+    shown, rest = _items(names, limit)
+    text = sep.join(quoted(name) for name in shown)
     return f"{text} and {rest} more" if rest else text
 
 
 def joined(names: Iterable[object], sep: str = ", ", limit: int = ENTRIES) -> str:
     """Names joined by `sep`, each shown as `shown_name` shows it: at most `limit` of them, then ``and <N> more``.
-    A value that is not a collection of names is its own text (`plain_text`)."""
-    try:
-        shown: list[str] = []
-        rest = 0
-        for name in _iterate(names):
-            if len(shown) < limit:
-                shown.append(shown_name(name))
-            else:
-                rest += 1
-    except Exception:  # noqa: BLE001 (not iterable: shown as the value it is)
-        return shown_name(names)
-    text = sep.join(shown)
+    A value that is not a collection is one name."""
+    shown, rest = _items(names, limit)
+    text = sep.join(shown_name(name) for name in shown)
     return f"{text} and {rest} more" if rest else text
 
 
 def shown_list(values: Iterable[object], brackets: str = "[]", limit: int = ENTRIES) -> str:
     """What ``repr`` of a list (or a tuple, with ``"()"``) of names shows, each name as `shown_repr` shows it: at
-    most `limit` entries, then ``and <N> more``. A value that is not a collection is its own text."""
-    try:
-        shown: list[str] = []
-        rest = 0
-        for value in _iterate(values):
-            if len(shown) < limit:
-                shown.append(shown_repr(value))
-            else:
-                rest += 1
-    except Exception:  # noqa: BLE001
-        return shown_name(values)
+    most `limit` entries, then ``and <N> more``. A value that is not a collection is a list of one."""
+    shown, rest = _items(values, limit)
+    parts = [shown_repr(value) for value in shown]
     if rest:
-        shown.append(f"and {rest} more")
-    body = ", ".join(shown)
-    if brackets == "()" and len(shown) == 1 and not rest:
+        parts.append(f"and {rest} more")
+    body = ", ".join(parts)
+    if brackets == "()" and len(parts) == 1 and not rest:
         body += ","
     return f"{brackets[0]}{body}{brackets[1]}"
 
 
 def sorted_names(values: Iterable[object]) -> list[object]:
-    """`values` in the order ``sorted`` gives when they are all texts, else texts first by their text and the rest
-    by the name of their type (a list of mixed kinds never raises). Never runs a method of a value."""
+    """The names of `values` in a fixed order: the plain texts first, in the order ``sorted`` gives; then every
+    other value, by its text as `plain_text` writes it (a number as its digits, so ``[10, 2, 9]`` stays in that
+    order; anything not plain by its type's name), ties broken by `shown_repr`. The order is the same for
+    the same values whatever the hash seed, so that a text built from it is. Names are nearly always
+    texts, which sort as texts do. A value that is not a collection is a list of one."""
+    items, _ = _items(values, None)
     try:
-        items = list(_iterate(values))
         if all(type(v) is str for v in items):
             return sorted(items)  # type: ignore[type-var]
-        return sorted(items, key=lambda v: (type(v) is not str, plain_text(v)))
-    except Exception:  # noqa: BLE001
-        return []
-
-
-def _iterate(values: Iterable[object]) -> Iterator[object]:
-    t = type(values)
-    for base in (tuple, list, frozenset, set, dict):
-        if issubclass(t, base):
-            return iter(base.__iter__(values))  # type: ignore[attr-defined]
-    return iter(values)
+        return sorted(items, key=_sort_key)
+    except Exception:  # noqa: BLE001 (not sortable by the texts: the order given)
+        return items
