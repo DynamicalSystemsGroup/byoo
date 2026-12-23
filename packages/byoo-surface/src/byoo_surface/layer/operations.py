@@ -644,12 +644,27 @@ def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -
     )
 
 
-def _copy_of(arguments: Mapping[str, Any] | None) -> dict[str, Any]:
-    """The arguments as a plain dict: a `dict` or a subclass of it is copied as stored, so no method of a
-    subclass runs (any other mapping is read through its own methods)."""
+def _copy_of(arguments: Mapping[str, Any] | None, name: Any) -> dict[str, Any]:
+    """The arguments as a plain dict. A `dict` or a subclass of it is copied as stored (`dict.copy` on the base
+    type: no key is hashed again, no method of a subclass runs); a subclass that iterates itself its own way
+    cannot be, so it is refused unless it is empty. Any other mapping is read through its own methods."""
     if arguments is None:
         return {}
-    return dict(dict.items(arguments)) if issubclass(type(arguments), dict) else dict(arguments)
+    kind = type(arguments)
+    if not issubclass(kind, dict):
+        return dict(arguments)
+    if type.__getattribute__(kind, "__iter__") is not dict.__iter__:
+        if not dict.__len__(arguments):
+            return {}
+        raise stop(
+            BAD_ARGUMENTS,
+            forms.bounded(
+                f"the arguments are {forms.shown(type.__getattribute__(kind, '__name__'), forms.NAME_SHOWN)}, a dict that iterates itself in its own way"
+            ),
+            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+            "a plain object of the operation's arguments by name",
+        )
+    return dict.copy(arguments)
 
 
 def _refuse_many(surface: Surface, given: Mapping[str, Any], name: Any) -> None:
@@ -684,7 +699,7 @@ def call(
             "an object of the operation's arguments by name",
         )
     try:
-        given = _copy_of(arguments)
+        given = _copy_of(arguments, name)
         _refuse_many(surface, given, name)
         refuse_kinds(given, "argument", f"operation {forms.shown(name, forms.NAME_SHOWN)}")
         session = surface.session(claim, instance)
