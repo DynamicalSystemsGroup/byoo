@@ -18,8 +18,6 @@ Couplings have no locality: they are judged over all the findings of the trial c
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
@@ -159,8 +157,9 @@ class WholeJudge:
 
 
 def _digest(copy: TrialCopy) -> str:
-    blob = json.dumps([copy.stage, copy.records], sort_keys=True, default=repr)
-    return hashlib.sha256(blob.encode()).hexdigest()
+    from byoo.step.state import state_version  # the state module imports this one
+
+    return state_version(copy.stage, copy.records)
 
 
 class RegionJudge:

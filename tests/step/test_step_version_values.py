@@ -108,7 +108,8 @@ def test_the_step_answers_over_a_state_that_holds_such_a_value(place, entry, val
     got = caught(
         getattr(step, entry), put_request({"b2": {"type": "book", "title": "T", "colour": "c"}})
     )
-    assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
+    assert isinstance(got, Refusal), repr(got)[:200]
+    assert got.kind is RefusalKind.DECLARATION_UNMET
     assert CALLS == []
 
 
@@ -131,7 +132,8 @@ def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing
     step, port = make()
     step.operations["put"] = write
     first = caught(step.land, put_request({}))
-    assert isinstance(first, Landing), repr(first)[:200]
+    assert isinstance(first, Refusal), repr(first)[:200]
+    assert first.kind is RefusalKind.DECLARATION_UNMET
     del CALLS[:]
     assert isinstance(caught(step.trial, req("look")), Trial | Refusal)
     assert isinstance(caught(step.land, req("drop", record="b1")), Landing)

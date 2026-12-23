@@ -42,7 +42,6 @@ moves to is `params["to"]`; every parameter is handed to the operation. The base
 
 from __future__ import annotations
 
-import copy as _copy
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -89,6 +88,7 @@ from byoo.step.state import (
     TrialPort,
     differs,
     params_text,
+    plain_copy,
 )
 from byoo.tiers import WaiverRoute
 
@@ -280,6 +280,8 @@ class Step:
         request = copied
         version = self.port.version()
         before = self._state()
+        if isinstance(before, Refusal):
+            return before
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -330,6 +332,8 @@ class Step:
             trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self._state()
+        if isinstance(before, Refusal):
+            return before
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -395,17 +399,7 @@ class Step:
             self.port.replace(run.copy, landed, entry)
         # every store refusal is a refusal, with a kind of PC-25 or without one
         except Refused as err:
-            refusal = err.refusal
-            if refusal is not None:
-                return refusal
-            return Refusal(
-                RefusalKind.DECLARATION_UNMET,
-                err.found,
-                err.where,
-                err.required,
-                err.cause,
-                err.detail,
-            )
+            return _refusal_of(err)
         except Exception as err:
             refusal = getattr(err, "refusal", None)
             if isinstance(refusal, Refusal):
@@ -560,10 +554,13 @@ class Step:
             detail=kind,
         )
 
-    def _state(self) -> TrialCopy:
+    def _state(self) -> TrialCopy | Refusal:
         """The port's copy of the state, reading each status-bearing type's status from the field the process
-        ontology declares for it (PC-3), where it declares any."""
-        copy = self.port.copy()
+        ontology declares for it (PC-3), where it declares any; the port's refusal of a state it cannot copy."""
+        try:
+            copy = self.port.copy()
+        except Refused as err:
+            return _refusal_of(err)
         if self._status_fields:
             copy.status_fields = self._status_fields
         return copy
@@ -624,9 +621,19 @@ class Step:
         )
 
 
+def _refusal_of(err: Refused) -> Refusal:
+    """A store's refusal as the step returns it: with its kind of PC-25, or without one as `DECLARATION_UNMET`."""
+    refusal = err.refusal
+    if refusal is not None:
+        return refusal
+    return Refusal(
+        RefusalKind.DECLARATION_UNMET, err.found, err.where, err.required, err.cause, err.detail
+    )
+
+
 def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
     """A deep copy of the records (they are plain data)."""
-    return _copy.deepcopy(dict(records))
+    return plain_copy(dict(records), None, "the records of the state")
 
 
 def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
