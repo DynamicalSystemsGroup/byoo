@@ -141,10 +141,16 @@ class Names:
             self._retired.discard(new)
 
     def resolve(self, name: str) -> str:
+        if not issubclass(type(name), str):  # no text is no name of a history: it is not hashed
+            return name
+        name = str.__getitem__(name, slice(None))
         return self._alias.get(name, name)
 
     def is_retired(self, name: str) -> bool:
         """True for a name a `retires` renaming left as history (and that no later renaming carries to)."""
+        if not issubclass(type(name), str):
+            return False
+        name = str.__getitem__(name, slice(None))
         return name in self._retired and self.resolve(name) == name
 
 
@@ -167,6 +173,8 @@ def heads_of(
     """The head status changes of `name` with renamings resolved (what `after` of a new change must list)."""
     recs = tuple(records)
     resolver = names if names is not None else Names(recs)
+    if not issubclass(type(name), str):  # no text is the name of no history: it is not hashed
+        return ()
     return _heads(_histories(recs, resolver).get(resolver.resolve(name), ()))
 
 
