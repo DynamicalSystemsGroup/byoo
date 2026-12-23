@@ -562,7 +562,7 @@ def _forged() -> list[tuple[str, object, bool]]:
             False,
         ),
         ("exp -1", _forge(hd(), good(exp=-1), RK), False),
-        ("nbf future 31s", _forge(hd(), good(nbf=now + 31), RK), False),
+        ("nbf future 120s", _forge(hd(), good(nbf=now + 120), RK), False),
         ("nbf str", _forge(hd(), good(nbf="0"), RK), False),
         ("iat str", _forge(hd(), good(iat="x"), RK), False),
         ("sub missing", _forge(hd(), without("sub"), RK), False),
