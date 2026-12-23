@@ -47,7 +47,7 @@ The installed pairing scat: the operations offered for it beside the [generic op
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the new page: a-z, 0-9 and single hyphens (its file name without \`.md\`); \`type\` (optional): the page's type, such as \`concern\`; give it, for SCAT refuses a stub with none. |
 
 ### act.attribution
 
@@ -92,7 +92,7 @@ The installed pairing scat: the operations offered for it beside the [generic op
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`record\` (required): the page, by its record name (its path); \`to\` (required): the status to set the page to, such as \`draft\` or \`done\`. |
 | signature | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`signature\`: requirement required; lands: yes; attests: yes; a person role only: yes |
 
 ### act.stub\_links

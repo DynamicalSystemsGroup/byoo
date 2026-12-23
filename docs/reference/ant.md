@@ -62,7 +62,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`candidates\` (required): an object of record name to candidate record (as for \`record\` of \`create\_record\`); a name the state holds is merged into that record. |
 | confirmation | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`confirmation\`: requirement required; lands: yes; attests: yes; a person role only: yes |
 
 ### act.upload
@@ -78,7 +78,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the record; \`record\` (required): the record, as an object with \`type\` (an ant-rdf class), \`fields\` (field key to a list of values) and \`scope\` (dimension to member). |
 
 ### act.create\_record
 
@@ -93,7 +93,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the record; \`record\` (required): the record, as an object with \`type\` (an ant-rdf class), \`fields\` (field key to a list of values) and \`scope\` (dimension to member). |
 
 ### act.edit\_record
 
@@ -108,7 +108,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the record; \`fields\` (required): an object of field key to the list of values it takes; an empty list removes the field. |
 
 ### act.remove\_record
 
@@ -123,7 +123,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the record. |
 
 ### act.waive
 
@@ -138,7 +138,7 @@ The installed pairing ant: the operations offered for it beside the [generic ope
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`rule\` (required): the rule of the finding excused; \`record\` (required): the record of the finding excused. |
 | justification | attachment | declared required; checked by the base when the act lands, not before | declared attachment \`justification\`: requirement required; lands: yes; attests: no; a person role only: yes |
 | expiry | attachment | declared optional | declared attachment \`expiry\`: requirement optional; lands: yes; attests: no; a person role only: yes |
 

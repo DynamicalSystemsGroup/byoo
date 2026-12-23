@@ -31,7 +31,9 @@ and letter case ignored.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from typing import Any
 
 from byoo.assembly import Pairing
 from byoo.process import Action, Attribution
@@ -201,7 +203,17 @@ def _spelt(name: str) -> str:
     return name.lower().replace("_", "-")
 
 
-def _action_spec(a: Action) -> Spec:
+def _members(keys: Mapping[str, Mapping[str, Any]]) -> str:
+    """The members of `params` an action's operation reads, as one sentence: required first, then optional."""
+    ordered = sorted(keys.items(), key=lambda kv: not kv[1]["required"])
+    held = "; ".join(
+        f"`{name}` ({'required' if row['required'] else 'optional'}): {row['description']}"
+        for name, row in ordered
+    )
+    return f". It reads these members: {held}."
+
+
+def _action_spec(a: Action, keys: Mapping[str, Mapping[str, Any]] | None = None) -> Spec:
     lines = [
         f"Declared action `{a.name}`.",
         f"Effect: {a.effect.value}.",
@@ -210,6 +222,11 @@ def _action_spec(a: Action) -> Spec:
         f"Supports a trial: {_flag(a.supports_trial)}; a trial by default: {_flag(a.trial_default)}.",
     ]
     params = _own_parameters()
+    if keys:  # the entry states the members its operation reads: they describe `params`
+        params = [
+            replace(p, description=p.description + _members(keys)) if p.name == "params" else p
+            for p in params
+        ]
     for at in a.attachments:
         params.append(
             _p(
@@ -242,15 +259,19 @@ def _reader_spec(name: str) -> Spec:
     )
 
 
-def catalogue(pairing: Pairing) -> tuple[Spec, ...]:
+def catalogue(
+    pairing: Pairing, params: Mapping[str, Mapping[str, Mapping[str, Any]]] | None = None
+) -> tuple[Spec, ...]:
     """The operations offered for `pairing`: its actions, its readers, then every generic operation (the
-    core's and the other modules', joined in `wiring`)."""
+    core's and the other modules', joined in `wiring`). `params` is the installed pairing's table of the
+    members of `params` each action's operation reads; it describes `params` and gates nothing."""
+    table = params or {}
     from byoo_surface.layer import (
         wiring,  # joined after every module that states operations is loaded
     )
 
     return (
-        *(_action_spec(a) for a in pairing.process.actions),
+        *(_action_spec(a, table.get(a.name)) for a in pairing.process.actions),
         *(_reader_spec(r) for r in pairing.readers),
         *wiring.specs(),
     )
