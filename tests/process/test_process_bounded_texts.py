@@ -19,6 +19,9 @@ a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional c
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 import unicodedata
 
 import pytest
@@ -1127,3 +1130,52 @@ def test_member_of_a_value_that_claims_a_class_is_judged_by_its_type_and_not_ask
     value, asked = spoof(claims)
     assert caught(member_of, RoleKind, value) is None
     assert asked == []
+
+
+# ---- the message of an assembly error is built only up to the bound --------------------------------------
+
+MEMORY_CHILD = """
+import json, os, threading, time, tracemalloc
+from byoo.process import AssemblyError, Rejection
+
+LINE = "f" * 3000  # one text shared by every reason: the child holds only the reasons' own objects
+rejections = tuple(Rejection("RR-1", LINE, "w", "r") for _ in range(100_000))
+tracemalloc.start()
+
+
+def watch():  # the child kills itself above 1 GB
+    while True:
+        if tracemalloc.get_traced_memory()[0] > 10**9:
+            os._exit(3)
+        time.sleep(0.05)
+
+
+threading.Thread(target=watch, daemon=True).start()
+before, _ = tracemalloc.get_traced_memory()
+tracemalloc.reset_peak()
+err = AssemblyError(rejections)
+_, peak = tracemalloc.get_traced_memory()
+message = str(err)
+print(json.dumps({"added": peak - before, "length": len(message), "lines": message.split("\\n"),
+                  "all": len(err.rejections), "same": err.rejections is rejections}))
+"""
+MEMORY_LIMIT = (
+    1_000_000  # bytes added while the message is built (the unfixed code adds about 300 MB)
+)
+
+
+def test_the_message_of_a_hundred_thousand_long_reasons_is_built_up_to_the_bound_only():
+    done = subprocess.run(
+        [sys.executable, "-c", MEMORY_CHILD],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert done.returncode == 0, (done.returncode, done.stderr[-300:])
+    got = json.loads(done.stdout)
+    print("peak memory added by the message:", got["added"], "bytes")
+    assert got["all"] == 100_000 and got["same"]
+    assert got["length"] <= TEXT_BOUND
+    assert got["lines"][-1].startswith("and 9999") and got["lines"][-1].endswith(" more")
+    assert got["added"] < MEMORY_LIMIT, got["added"]
