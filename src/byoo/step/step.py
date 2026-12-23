@@ -42,7 +42,6 @@ moves to is `params["to"]`; every parameter is handed to the operation. The base
 
 from __future__ import annotations
 
-import copy as _copy
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -89,6 +88,7 @@ from byoo.step.state import (
     TrialPort,
     differs,
     params_text,
+    plain_copy,
 )
 from byoo.tiers import WaiverRoute
 
@@ -626,7 +626,7 @@ class Step:
 
 def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
     """A deep copy of the records (they are plain data)."""
-    return _copy.deepcopy(dict(records))
+    return plain_copy(dict(records))
 
 
 def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:

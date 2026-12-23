@@ -16,12 +16,12 @@ records of one scope.
 
 from __future__ import annotations
 
-import copy as _copy
 import hashlib
 import ipaddress
 import json
 import pathlib
 import uuid
+from collections import OrderedDict, defaultdict, deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
@@ -61,9 +61,7 @@ class TrialCopy:
         scope. `scope` is a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`; any other kind is a
         `ValueError` (the same as `ScopeDeclaration.restriction` and `Step.records_in` say)."""
         asked = scope_pairs(scope)
-        return {
-            name: _copy.deepcopy(rec) for name, rec in self.records.items() if in_scope(rec, asked)
-        }
+        return {name: plain_copy(rec) for name, rec in self.records.items() if in_scope(rec, asked)}
 
 
 @dataclass(frozen=True)
@@ -184,24 +182,109 @@ def _written(value: Any) -> str:
     identity: a value of an author's class is written so, and a state that holds one has a version that does not
     survive a copy of the state (as an object with the default `repr` already did). No method of the value runs."""
     t = type(value)
-    if (
+    held = (
         _one_of(t, _HELD)
         or _from_ipaddress(value)
         or (_one_of(t, (datetime, time)) and _one_of(type(value.tzinfo), (type(None), timezone)))
-    ):
-        return repr(value)
-    if _one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value):
-        return repr(value)
-    if _one_of(t, (slice,)) and all(
-        _one_of(type(m), (int, type(None))) for m in (value.start, value.stop, value.step)
-    ):
-        return repr(value)
+        or (_one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value))
+        or (
+            _one_of(t, (slice,))
+            and all(
+                _one_of(type(m), (int, type(None))) for m in (value.start, value.stop, value.step)
+            )
+        )
+    )
+    if held:
+        try:
+            return repr(value)
+        except ValueError:
+            # a whole number in it is past the interpreter's limit on digits of a text; a set is copied with its
+            # members, so it is written by them (the other kinds are held by the copy, and keep their identity)
+            if _one_of(t, (set, frozenset)):
+                members = sorted(json.dumps(_tame(m)) for m in value)
+                return f"<{type_name(value)} {', '.join(members)}>"
     return f"<{type_name(value)} at {id(value):#x}>"
 
 
+_BITS = 14000
+"""Whole numbers of at most this many bits (about 4200 digits) are written by JSON; a larger one is written in hex."""
+
+
+def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
+    """`value` with what JSON cannot write written as text, for a value `json.dumps` refused: a key that is not a
+    text (the pairs of such a mapping are written whole, in one order), a whole number past the limit on digits, a
+    list that holds itself (written as a cycle where it recurs), and any other value as `_written` says. Only the
+    exact kinds of a mapping, a list and a tuple are walked: no method of any other value runs."""
+    t = type(value)
+    if t is int:
+        return value if value.bit_length() <= _BITS else f"<int {hex(value)}>"
+    if isinstance(value, str):
+        return str.__str__(value)
+    if _one_of(t, (float, bool, type(None))):
+        return value
+    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple)):
+        return _written(value)
+    if id(value) in path:
+        return "<a cycle>"
+    path += (id(value),)
+    if not isinstance(value, dict):
+        return [_tame(m, path) for m in value]
+    if all(isinstance(k, str) for k in value):
+        return {str.__str__(k): _tame(m, path) for k, m in value.items()}
+    pairs = ([_tame(k, path), _tame(m, path)] for k, m in value.items())
+    return {"<pairs>": sorted(json.dumps(p, sort_keys=True, default=_written) for p in pairs)}
+
+
+def version_text(value: Any) -> str:
+    """`value` as the canonical JSON text a version is the hash of: keys in order, a value JSON cannot hold written
+    by `_written`; a state JSON cannot write as it is (a key that is not a text, keys that cannot be put in one
+    order, a whole number past the limit on digits, a list that holds itself) is written by `_tame`."""
+    try:
+        return json.dumps(value, sort_keys=True, default=_written)
+    except (TypeError, ValueError):
+        return json.dumps(_tame(value), sort_keys=True, default=_written)
+
+
+_COPIED = (dict, OrderedDict, defaultdict, list, tuple, set, frozenset, deque, bytearray)
+
+
+def plain_copy(value: Any, memo: dict[int, Any] | None = None) -> Any:
+    """A copy of `value` made by its kind: a mapping (and an ordered or a default one), a list, a tuple, a set, a
+    frozen set, a deque and a byte array of exactly those kinds are copied into new ones, parts shared inside `value`
+    stay shared in the copy and a list that holds itself holds its copy; every other value is held as it is, as the
+    state is plain data by this port's convention, and no method of it runs (a copy by `copy.deepcopy` asks each
+    value to copy itself)."""
+    memo = {} if memo is None else memo
+    t = type(value)
+    if not _one_of(t, _COPIED):
+        return value
+    if (held := memo.get(id(value))) is not None:
+        return held
+    if _one_of(t, (tuple, frozenset)):
+        out: Any = t(plain_copy(m, memo) for m in value)
+    elif t is bytearray:
+        out = bytearray(value)
+    else:
+        out = memo[id(value)] = (
+            defaultdict(value.default_factory)
+            if t is defaultdict
+            else deque(maxlen=value.maxlen)
+            if t is deque
+            else t()
+        )
+        if isinstance(out, dict):
+            for k, m in value.items():
+                out[plain_copy(k, memo)] = plain_copy(m, memo)
+        elif t is set:
+            out.update(plain_copy(m, memo) for m in value)
+        else:
+            out.extend(plain_copy(m, memo) for m in value)
+    memo[id(value)] = out
+    return out
+
+
 def state_version(stage: str, records: Mapping[str, Any]) -> str:
-    blob = json.dumps([stage, records], sort_keys=True, default=_written)
-    return hashlib.sha256(blob.encode()).hexdigest()
+    return hashlib.sha256(version_text([stage, records]).encode()).hexdigest()
 
 
 class InMemoryTrialPort:
@@ -225,7 +308,7 @@ class InMemoryTrialPort:
 
     # reads
     def copy(self) -> TrialCopy:
-        return TrialCopy(self.stage, _copy.deepcopy(self.records), self.status_fields)
+        return TrialCopy(self.stage, plain_copy(self.records), self.status_fields)
 
     def version(self) -> str:
         return state_version(self.stage, self.records)
@@ -242,7 +325,7 @@ class InMemoryTrialPort:
 
     # the single writes
     def write_record(self, name: str, record: dict[str, Any]) -> None:
-        self.records[name] = _copy.deepcopy(record)
+        self.records[name] = plain_copy(record)
 
     def remove_record(self, name: str) -> None:
         del self.records[name]
@@ -251,7 +334,7 @@ class InMemoryTrialPort:
     def replace(
         self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
     ) -> None:
-        stage, held = self.stage, _copy.deepcopy(self.records)
+        stage, held = self.stage, plain_copy(self.records)
         process, trajectory = len(self._process), len(self._trajectory)
         try:
             self._apply_state(copy)

@@ -13,13 +13,13 @@ from __future__ import annotations
 
 import copy as _copy
 import hashlib
-import json
 import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy
+from byoo.step.state import version_text
 from byoo_surface import forms
 from byoo_surface.layer.refusals import data
 from byoo_surface.layer.store import Act, Intent, VersionMoved
@@ -30,11 +30,7 @@ def _first(instance: str) -> str:
 
 
 def _next(version: str, copy: TrialCopy, records: Sequence[Any], entry: TrajectoryEntry) -> str:
-    blob = json.dumps(
-        [version, data(entry), data(tuple(records)), copy.stage, copy.records],
-        sort_keys=True,
-        default=repr,
-    )
+    blob = version_text([version, data(entry), data(tuple(records)), copy.stage, copy.records])
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
