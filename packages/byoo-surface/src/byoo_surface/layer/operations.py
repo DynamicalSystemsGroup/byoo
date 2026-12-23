@@ -33,6 +33,7 @@ from typing import Any
 
 from byoo.assembly import Rejection
 from byoo.process import Refusal
+from byoo.shown import plain_text
 from byoo.step import (
     Finding,
     Landing,
@@ -499,14 +500,16 @@ def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
     met: dict[int, int] = {}
     while stack:
         item, depth = stack.pop()
-        if not isinstance(item, Mapping | list | tuple):
+        if not issubclass(type(item), Mapping | list | tuple):
             continue
         if depth > limit:
             return True
         if met.get(id(item), -1) >= depth:
             continue
         met[id(item)] = depth
-        stack.extend((v, depth + 1) for v in (item.values() if isinstance(item, Mapping) else item))
+        stack.extend(
+            (v, depth + 1) for v in (item.values() if issubclass(type(item), Mapping) else item)
+        )
     return False
 
 
@@ -527,12 +530,12 @@ def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
         refusal = None
         if _nested(value):
             refusal = f"argument `{p.name}` is nested more than {ARGUMENT_DEPTH} levels"
-        elif p.kind in KINDS and not isinstance(value, KINDS[p.kind][0]):
+        elif p.kind in KINDS and not issubclass(type(value), KINDS[p.kind][0]):
             refusal = f"argument `{p.name}` is {type(value).__name__}, not {KINDS[p.kind][1]}"
         elif (spec.name, p.name) in ITEMS:
             of = KINDS[ITEMS[spec.name, p.name]]
             for i, item in enumerate(value):
-                if not isinstance(item, of[0]):
+                if not issubclass(type(item), of[0]):
                     refusal = (
                         f"argument `{p.name}` at position {i} is {type(item).__name__}, not {of[1]}"
                     )
@@ -543,7 +546,7 @@ def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
 
 def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
     allowed = {p.name for p in spec.parameters}
-    named = {k if isinstance(k, str) else repr(k) for k in arguments}
+    named = {str.__str__(k) if issubclass(type(k), str) else plain_text(k) for k in arguments}
     extra = sorted(named - allowed)
     missing = [
         p.name
@@ -579,10 +582,11 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     from byoo_surface.layer import wiring
 
     by_name = {s.name: s for s in wiring.specs()}
-    if name not in by_name:
+    text = issubclass(type(name), str)  # by type: no method of a value that is no name runs
+    if not (text and name in by_name):
         offered = catalogue.catalogue(session.entry().installed.pairing)
         by_name = {s.name: s for s in offered}
-    if name not in by_name:
+    if not (text and name in by_name):
         raise stop(
             NO_OPERATION,
             f"no operation called {forms.shown(name, forms.NAME_SHOWN)} is offered",
@@ -611,6 +615,14 @@ def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -
     )
 
 
+def _copy_of(arguments: Mapping[str, Any] | None) -> dict[str, Any]:
+    """The arguments as a plain dict: a `dict` or a subclass of it is copied as stored, so no method of a
+    subclass runs (any other mapping is read through its own methods)."""
+    if arguments is None:
+        return {}
+    return dict.copy(arguments) if issubclass(type(arguments), dict) else dict(arguments)
+
+
 def call(
     surface: Surface,
     claim: Claim | None,
@@ -619,7 +631,7 @@ def call(
     arguments: Mapping[str, Any] | None = None,
 ) -> Any:
     """Bind `claim` on `instance` and run the operation called `name` with `arguments`."""
-    if arguments is not None and not isinstance(arguments, Mapping):
+    if arguments is not None and not issubclass(type(arguments), Mapping):
         return SurfaceError(
             BAD_ARGUMENTS,
             f"the arguments are {type(arguments).__name__}, not an object",
@@ -627,7 +639,7 @@ def call(
             "an object of the operation's arguments by name",
         )
     try:
-        given = dict(arguments or {})
+        given = _copy_of(arguments)
         refuse_kinds(given, "argument", f"operation {forms.shown(name, forms.NAME_SHOWN)}")
         session = surface.session(claim, instance)
         spec = _spec(session, name)
