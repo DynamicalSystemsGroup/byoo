@@ -33,7 +33,7 @@ import pytest
 from byoo_surface import forms
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import operations as ops
-from byoo_surface.layer.refusals import RAISED, SurfaceError, encode
+from byoo_surface.layer.refusals import RAISED, Stop, SurfaceError, encode
 from byoo_surface.layer.store import LIMIT_VARIABLES
 from byoo_surface.stores.git import GitStore
 from probes_kit import index_file, outsider, tree_hash, write_file
@@ -945,3 +945,23 @@ def test_the_empty_folder_refusal_shows_a_hostile_module_name_as_one_bounded_lin
     assert said["type"] == "SettingsError", said
     one_bounded_line(said["text"], "the empty-folder refusal")
     assert "is empty" in said["text"] or "MODULE:ATTRIBUTE" in said["text"], said["text"][:200]
+
+
+def _shared():
+    part = [0]
+    for _ in range(20):
+        part = [part, part]
+    return part
+
+
+@pytest.mark.parametrize("kind", ["million", "newline", "escape", "bidi", "word"])
+def test_the_session_request_shows_an_action_name_by_the_name_rule_when_a_value_shares_parts(
+    rig, kind
+):
+    h = OPERATOR_TEXTS[kind]
+    with pytest.raises(Stop) as raised:
+        rig.surface.session(ANA, INSTANCE).request(h, {}, {"p": _shared()})
+    one_bounded_line(encode(raised.value.error), "an action name")
+    assert raised.value.error.where == f"action {forms.shown(h, forms.NAME_SHOWN)}", (
+        raised.value.error.where[:200]
+    )
