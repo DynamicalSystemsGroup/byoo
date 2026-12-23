@@ -1137,9 +1137,9 @@ def _json_problem(value: Any) -> str | None:
     while stack:
         item, at = stack.pop()
         kind = type(item)
-        if item is None or kind in (bool, int, float, str):
+        if item is None or kind is bool or kind is int or kind is float or kind is str:
             continue
-        if kind in (list, dict):
+        if kind is list or kind is dict:
             if id(item) in met:
                 continue
             met.add(id(item))
