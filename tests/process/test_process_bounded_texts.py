@@ -962,3 +962,59 @@ def test_a_declaration_whose_kind_is_no_text_is_refused_without_running_a_method
     assert isinstance(found, tuple), repr(found)[:200]
     assert [r.id for r in found] == ["RR-9"]
     hold([found[0].found, found[0].where, found[0].required], "odd")
+
+
+# ---- the registries: a name that is not registered ----------------------------------------------------------
+
+REGISTRY_NAMES = {**NAMES, "long-newlines": "\n" * 10**6}
+
+
+def advise_unregistered(name):
+    """A detect transition whose reader is not registered, through `StageEngine.advise`."""
+    t = transition(trigger=PredicateKind.DETECT, decider="bot", predicate=name)
+    return StageEngine(make(), InMemoryPort("s1"), DetectRegistry({})).advise(t, None)
+
+
+def guard_unregistered(name):
+    """A status change whose guard is not registered, through `StatusGate.guard`."""
+    changes = (StatusChange("c1", "draft", "final", "keeper", guard=name),)
+    return StatusGate(make(status_changes=changes), GuardRegistry({})).guard("draft", "final", None)
+
+
+REGISTRY_SITES = {
+    "StageEngine.advise": advise_unregistered,
+    "StatusGate.guard": guard_unregistered,
+    "DetectRegistry.evaluate": lambda n: DetectRegistry({}).evaluate(n, None),
+    "GuardRegistry.run": lambda n: GuardRegistry({}).run(n, None),
+}
+
+
+@pytest.mark.parametrize("name", REGISTRY_NAMES.values(), ids=REGISTRY_NAMES)
+@pytest.mark.parametrize("site", REGISTRY_SITES)
+def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message(site, name):
+    err = caught(REGISTRY_SITES[site], name)
+    assert isinstance(err, KeyError), repr(err)[:200]
+    hold([str(err)], name, shown=False)
+    assert len(err.args) == 1 and isinstance(err.args[0], str)
+    hold([err.args[0]], name, shown=False)
+
+
+@pytest.mark.parametrize("site", REGISTRY_SITES)
+def test_an_ordinary_name_that_is_not_registered_is_the_key_error_it_was(site):
+    err = caught(REGISTRY_SITES[site], "reader-x")
+    assert isinstance(err, KeyError)
+    assert err.args == ("reader-x",)
+    assert str(err) == "'reader-x'"
+
+
+def test_a_registered_reader_or_guard_that_raises_a_key_error_raises_it_unchanged():
+    def reader(subject):
+        raise KeyError("inside the reader")
+
+    def guard(subject):
+        raise KeyError("inside the guard")
+
+    err = caught(DetectRegistry({"r": reader}).evaluate, "r", None)
+    assert isinstance(err, KeyError) and err.args == ("inside the reader",)
+    err = caught(GuardRegistry({"g": guard}).run, "g", None)
+    assert isinstance(err, KeyError) and err.args == ("inside the guard",)
