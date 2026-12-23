@@ -279,6 +279,12 @@ def test_the_gate_refuses_a_status_to_that_is_not_exactly_a_str(make):
     refused_status(got, value, "the status to")
 
 
+def test_the_gate_refuses_a_status_to_that_is_none_where_the_status_left_may_be():
+    gate = StatusGate(ontology())
+    got = gate.decide("lock", "open", None, role="keeper")
+    refused_status(got, None, "the status to")
+
+
 def test_the_gate_judges_texts_and_a_record_with_no_status_as_before():
     gate = StatusGate(ontology())
     assert not isinstance(gate.decide("lock", "open", "locked", role="keeper"), Refusal)
