@@ -189,6 +189,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U18 | developer | WP6f-U18 | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | before WP6f acceptance |
 | WP6f-U12e | test engineer | WP6f-U12e | merged | - | dev dbe7d621 (sized gate g26u: fast rc0, surface BYOO_FULL=1 8804 passed in 16:37; the one-off test passed there too) | writer starting | |
+| WP6f-U12f | test engineer | WP6f-U12f | active | - | opened by ACE ruling (a test that fails under load is a defect): git-timeout files, inventory + deterministic reds first, burners after g29; writer a3c1c2f8d09b2da17 | | |
 | WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
