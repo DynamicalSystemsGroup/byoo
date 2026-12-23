@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from byoo.process.ontology import Attribution, Enforcement, PermissionRule, ProcessOntology
-from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
 from byoo.process.stage import ANY
 from byoo.shown import LISTED, joined, shown_name, shown_repr, sorted_names
 
@@ -48,7 +48,12 @@ class Permissions:
         from_status: str | None = None,
     ) -> Permitted | Refusal:
         """Permit `role` the action, or refuse it with a typed refusal."""
-        query = (stage, status, from_status)
+        refusal = status_kind_refusal(status, "the status asked")
+        if refusal is not None:
+            return refusal
+        # a status left is read as `read_status` reads it: a str kind as its characters, any other kind by its kind
+        # alone, so that only a rule for any status left matches it, and no method of it runs
+        query = (stage, status, read_status(from_status))
         rules = [r for r in self._onto.permissions if r.action == action]
         where = _where(stage, status, from_status)
         recorded = []

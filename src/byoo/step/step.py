@@ -66,6 +66,7 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.process.refusal import status_kind_refusal
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -429,6 +430,9 @@ class Step:
         params = request.params
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
+        refusal = _status_refusal(params, state)
+        if refusal is not None:
+            return refusal
         status = state.status_of(record) if isinstance(record, str) else None
         statuses = _named_statuses(params, state)
         for asked in statuses:
@@ -644,52 +648,29 @@ def _named(params: Mapping[str, Any]) -> list[str]:
     return out
 
 
-_LIST, _TUPLE, _MAP, _SET, _NO_KEY = (object() for _ in range(5))
+def _status_refusal(params: Mapping[str, Any], state: TrialCopy) -> Refusal | None:
+    """The refusal of the first named record whose status is not exactly a text (or none), else None: asked once,
+    before any status is judged (a status is a declared name, AX-4)."""
+    for name in _named(params):
+        refusal = status_kind_refusal(
+            state.status_of(name), f"the status of record `{shown_name(name)}`"
+        )
+        if refusal is not None:
+            return refusal
+    return None
 
 
-def _equal_key(value: Any) -> Any:
-    """A value that can be hashed and is equal for two statuses exactly when the statuses are equal: the
-    status itself when it can be hashed, a stand-in for a list, tuple, mapping, set or frozenset (those
-    that hold such values in turn, too), and `_NO_KEY` for what it cannot say (another kind that cannot be
-    hashed, a cycle, a nesting too deep)."""
-    kind = type(value)
-    try:
-        if kind is set or kind is frozenset:
-            return (_SET, frozenset(value))
-        if kind is list or kind is tuple:
-            parts: Any = tuple(_equal_key(v) for v in value)
-            tag = _LIST if kind is list else _TUPLE
-        elif kind is dict:
-            parts = [_equal_key(v) for v in value.values()]
-            tag = _MAP
-        else:
-            hash(value)
-            return value
-    except (TypeError, RecursionError):
-        return _NO_KEY
-    if any(p is _NO_KEY for p in parts):
-        return _NO_KEY
-    return (tag, frozenset(zip(value, parts, strict=True)) if tag is _MAP else parts)
-
-
-def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
+def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[str | None]:
     """The statuses admissibility and permissions are asked at: each named record's own status (MX-3), in
     order, once each; a record with no status, or one the state does not hold, has the status None and is
-    asked at None. A request that names no record is asked at None once."""
-    out: list[Any] = []
-    # a status is told from the earlier ones by its `_equal_key`; `loose` holds those with none, which are
-    # compared one by one
-    seen: set[Any] = set()
-    loose: list[Any] = []
+    asked at None. A request that names no record is asked at None once. Each status is a text or none: a
+    record that holds another kind was refused before (`_status_refusal`)."""
+    out: list[str | None] = []
+    seen: set[str | None] = set()
     for name in _named(params):
         status = state.status_of(name)
-        key = _equal_key(status)
-        if key is _NO_KEY:
-            if status not in out:
-                out.append(status)
-                loose.append(status)
-        elif key not in seen and status not in loose:
-            seen.add(key)
+        if status not in seen:
+            seen.add(status)
             out.append(status)
     return out or [None]
 
