@@ -41,10 +41,8 @@ class DetectRegistry:
 
     def evaluate(self, name: str, subject: Any) -> Advice:
         """Run the reader `name` on `subject`; an unregistered name is a KeyError."""
-        try:
-            reader = self.readers[name]
-        except KeyError:
+        if name not in self.readers:
             # not the key as it came (it may be of any length), but as a name is shown
-            raise KeyError(shown_name(name)) from None
-        holds, detail = reader(subject)
+            raise KeyError(shown_name(name))
+        holds, detail = self.readers[name](subject)
         return Advice(holds, detail)

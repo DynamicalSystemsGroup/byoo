@@ -45,9 +45,7 @@ class GuardRegistry:
 
     def run(self, name: str, subject: Any) -> GuardVerdict:
         """Run the guard `name` on `subject`; an unregistered name is a KeyError."""
-        try:
-            guard = self.guards[name]
-        except KeyError:
+        if name not in self.guards:
             # not the key as it came (it may be of any length), but as a name is shown
-            raise KeyError(shown_name(name)) from None
-        return guard(subject)
+            raise KeyError(shown_name(name))
+        return self.guards[name](subject)
