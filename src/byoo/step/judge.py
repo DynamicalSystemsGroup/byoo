@@ -25,11 +25,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any, Protocol
 
+from byoo.bounded import bound_fields
 from byoo.coupling import Evaluator
 from byoo.coupling import Finding as CouplingFinding
 from byoo.domain import CONFORM, CheckedRegion, Registry, checked_region, conform, judge_region
 from byoo.domain.registry import CHECKERS, run
 from byoo.process import Refusal
+from byoo.records.kinds import LISTED
+from byoo.shown import bounded_text, shown_name
 
 if TYPE_CHECKING:
     from rdflib import Graph, URIRef
@@ -66,6 +69,11 @@ class Finding:
     place: str | None = None
     coupling: str | None = None
     status: str | None = None
+
+    def __post_init__(self) -> None:
+        # the message and the place are texts and are bounded; the rest names a rule, a record and a tier and is
+        # kept as given (it is the finding's key)
+        bound_fields(self, "message", "place")
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -111,16 +119,29 @@ class StateSpaceRefusal(Refusal):
 
 
 def refuse_outside(action: str, judgement: Judgement) -> StateSpaceRefusal | None:
-    """The refusal of DC-16 for `action`, or None when it introduces no hard finding."""
+    """The refusal of DC-16 for `action`, or None when it introduces no hard finding. Its texts list at most
+    `LISTED` findings and count the rest."""
     new = introduced(judgement)
     if not new:
         return None
+    shown = new[:LISTED]
+    more = f" and {len(new) - LISTED} more" if len(new) > LISTED else ""
+    kinds = sorted({f"{shown_name(f.kind)} `{shown_name(f.id)}`" for f in new})
     return StateSpaceRefusal(
         DomainRefusalKind.NOT_IN_STATE_SPACE,  # type: ignore[arg-type]  (the domain side's kind)
-        found="; ".join(f"record `{f.record}`: {f.message or 'a hard finding'}" for f in new),
-        where="; ".join(f"{f.kind} `{f.id}` on record `{f.record}`" for f in new),
+        found="; ".join(
+            f"record `{shown_name(f.record)}`: {bounded_text(f.message) or 'a hard finding'}"
+            for f in shown
+        )
+        + more,
+        where="; ".join(
+            f"{shown_name(f.kind)} `{shown_name(f.id)}` on record `{shown_name(f.record)}`"
+            for f in shown
+        )
+        + more,
         required="no hard finding that the state before did not have: "
-        + ", ".join(sorted({f"{f.kind} `{f.id}`" for f in new})),
+        + ", ".join(kinds[:LISTED])
+        + (f" and {len(kinds) - LISTED} more" if len(kinds) > LISTED else ""),
         cause=DomainRefusalKind.NOT_IN_STATE_SPACE.value,
         detail=action,
         findings=new,
@@ -266,7 +287,7 @@ class RegionJudge:
         def read(record: str):
             if self.status_of is None:
                 raise LookupError(
-                    f"a coupling reads the status of {record}, and no reader is given"
+                    f"a coupling reads the status of {shown_name(record)}, and no reader is given"
                 )
             return self.status_of(copy, record)
 

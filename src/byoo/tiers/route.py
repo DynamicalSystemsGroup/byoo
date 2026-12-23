@@ -36,7 +36,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from byoo.process.refusal import Refusal, RefusalKind, shown_name
+from byoo.process.refusal import Refusal, RefusalKind
+from byoo.records.kinds import LISTED
+from byoo.shown import quoted, shown_name, shown_names
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.memory import InMemoryLedger
 from byoo.tiers.tierset import Tier, TierSet
@@ -129,13 +131,13 @@ class WaiverRoute:
         for name in dict.fromkeys(tiers):
             found = [r for r in mine if self.tier_of(r) == name]
             if not found:
-                others = sorted({str(r.action) for r in self.rules if self.tier_of(r) == name})
+                others = {r.action for r in self.rules if self.tier_of(r) == name}
                 return Refusal(
                     RefusalKind.NOT_WAIVABLE,
-                    found=f"tier `{name}` of the finding, which no waiver rule of `{action}` is for",
-                    where=f"constraint `{shown_name(constraint)}` on `{shown_name(subject)}`",
+                    found=f"tier {quoted(name)} of the finding, which no waiver rule of {quoted(action)} is for",
+                    where=f"constraint {quoted(constraint)} on {quoted(subject)}",
                     required="a landing of the waive action of tier "
-                    + f"`{name}` ({', '.join(f'`{a}`' for a in others) or 'none declared'})",
+                    + f"{quoted(name)} ({shown_names(others, ', ', LISTED) or 'none declared'})",
                     cause="waiver-other-tier",
                 )
             chosen.append(found[0])
@@ -157,18 +159,18 @@ class WaiverRoute:
         rules = self.rules_for(action)
         if not rules:
             return None
-        where = f"action `{action}`"
+        where = f"action {quoted(action)}"
         named = self._named(rules, params)
         if named is None:
             r = rules[0]
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
                 found=(
-                    f"a waiver whose parameters name no finding (`{r.constraint}`: "
-                    f"{_shown(params.get(r.constraint))}, `{r.record}`: {_shown(params.get(r.record))})"
+                    f"a waiver whose parameters name no finding ({quoted(r.constraint)}: "
+                    f"{_shown(params.get(r.constraint))}, {quoted(r.record)}: {_shown(params.get(r.record))})"
                 ),
                 where=where,
-                required=f"the parameters `{r.constraint}` (the rule) and `{r.record}` (the record)",
+                required=f"the parameters {quoted(r.constraint)} (the rule) and {quoted(r.record)} (the record)",
                 cause="waiver-names-no-finding",
             )
         _, constraint, subject = named
@@ -210,9 +212,9 @@ class WaiverRoute:
         if rule.justification and not _text(attachments.get(rule.justification)):
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
-                found=f"justification `{rule.justification}` missing or empty",
+                found=f"justification {quoted(rule.justification)} missing or empty",
                 where=where,
-                required=f"a justification in `{rule.justification}`, stated by a person",
+                required=f"a justification in {quoted(rule.justification)}, stated by a person",
                 cause="waiver-unjustified",
                 detail=rule.justification,
             )
@@ -223,7 +225,7 @@ class WaiverRoute:
             except ValueError:
                 return Refusal(
                     RefusalKind.DECLARATION_UNMET,
-                    found=f"expiry `{rule.expiry}` {_shown(expiry)}, which is not an ISO 8601 time with a UTC offset",
+                    found=f"expiry {quoted(rule.expiry)} {_shown(expiry)}, which is not an ISO 8601 time with a UTC offset",
                     where=where,
                     required="an expiry given as an ISO 8601 time with a UTC offset",
                     cause="waiver-expiry-malformed",
@@ -232,7 +234,7 @@ class WaiverRoute:
             if ends <= _moment("at", at):
                 return Refusal(
                     RefusalKind.DECLARATION_UNMET,
-                    found=f"expiry `{rule.expiry}` {_shown(expiry)}, at or before the landing's time {at}",
+                    found=f"expiry {quoted(rule.expiry)} {_shown(expiry)}, at or before the landing's time {shown_name(at)}",
                     where=where,
                     required="an expiry after the landing's time",
                     cause="waiver-expired",

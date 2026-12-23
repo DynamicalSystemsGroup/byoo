@@ -100,6 +100,15 @@ class TrajectoryEntry:
         return json.loads(self.params) if self.params else {}
 
 
+def differs(a: Any, b: Any) -> bool:
+    """Whether two records differ; a pair whose comparison raises (a value in it whose own comparison does) is
+    counted as differing, so that no method of a value the state holds can stop a step."""
+    try:
+        return bool(a != b)
+    except Exception:  # noqa: BLE001
+        return True
+
+
 def params_text(params: Mapping[str, Any]) -> str:
     """A landing's parameters as the trajectory keeps them: canonical JSON text, empty for none."""
     return json.dumps(dict(params), sort_keys=True, default=str) if params else ""
@@ -198,7 +207,7 @@ class InMemoryTrialPort:
         for name in sorted(set(self.records) - set(copy.records)):
             self.remove_record(name)
         for name, record in copy.records.items():
-            if self.records.get(name) != record:
+            if differs(self.records.get(name), record):
                 self.write_record(name, record)
         self.stage = copy.stage
 

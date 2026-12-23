@@ -36,7 +36,8 @@ from typing import TYPE_CHECKING, Any
 
 from byoo.process import Refusal, RefusalKind
 from byoo.process.refusal import NAME_SHOWN
-from byoo.shown import shown_name
+from byoo.records.kinds import LISTED
+from byoo.shown import shown_name, shown_names, shown_repr
 from byoo.step.canonical import kind_name
 
 if TYPE_CHECKING:
@@ -105,30 +106,32 @@ class ScopeDeclaration:
         for name, members in self.dimensions.items():
             if not _text(name):
                 raise ValueError(
-                    f"a scope dimension that is not a text the records hold: {name!r:.60}"
+                    f"a scope dimension that is not a text the records hold: {shown_repr(name)}"
                 )
             if isinstance(members, str) or not isinstance(members, Collection):
                 raise ValueError(  # noqa: TRY004
-                    f"the members of dimension {name!r:.60} are not a collection of texts"
+                    f"the members of dimension {shown_repr(name)} are not a collection of texts"
                 )
             kept = tuple(members)
             if not all(_text(m) for m in kept) or len(set(kept)) != len(kept):
-                raise ValueError(f"the members of dimension {name!r:.60} are not distinct texts")
+                raise ValueError(
+                    f"the members of dimension {shown_repr(name)} are not distinct texts"
+                )
             dims[name] = kept
         used: dict[str, tuple[str, ...]] = {}
         for record_type, names in self.uses.items():
             if not _text(record_type):
                 raise ValueError(
-                    f"a record type that is not a text the records hold: {record_type!r:.60}"
+                    f"a record type that is not a text the records hold: {shown_repr(record_type)}"
                 )
             if isinstance(names, str) or not isinstance(names, Collection):
                 raise ValueError(  # noqa: TRY004
-                    f"the dimensions of type {record_type!r:.60} are not a collection"
+                    f"the dimensions of type {shown_repr(record_type)} are not a collection"
                 )
             kept = tuple(names)
             if len(set(kept)) != len(kept) or any(n not in dims for n in kept):
                 raise ValueError(
-                    f"type {record_type!r:.60} uses a dimension twice, or one that is not declared"
+                    f"type {shown_repr(record_type)} uses a dimension twice, or one that is not declared"
                 )
             used[record_type] = kept
         object.__setattr__(self, "dimensions", dims)
@@ -172,7 +175,7 @@ class ScopeDeclaration:
         image = record_names.get(kind, kind) if record_names and type(kind) is str else kind
         expected = self.uses.get(image, ()) if type(image) is str else ()
         if not dict.__contains__(record, SCOPES):
-            ours = ", ".join(f"`{_shown(d)}`" for d in expected)
+            ours = shown_names(expected, ", ", LISTED)
             return [f"no `scopes` field; a value is needed for {ours}"] if expected else []
         held = dict.get(record, SCOPES)
         if not expected:
@@ -242,9 +245,10 @@ class ScopeDeclaration:
         shown = _shown(name)
         kind = dict.get(record, "type") if isinstance(record, dict) else None
         of_type = f" of type `{_shown(kind)}`" if type(kind) is str else ""
+        more = f" and {len(problems) - LISTED} more" if len(problems) > LISTED else ""
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
-            found=f"record `{shown}`{of_type}: " + "; ".join(problems),
+            found=f"record `{shown}`{of_type}: " + "; ".join(problems[:LISTED]) + more,
             where=f"record `{shown}`, field `{SCOPES}`",
             required=_REQUIRED,
             cause=CAUSE,
