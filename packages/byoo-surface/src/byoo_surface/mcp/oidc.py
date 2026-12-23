@@ -24,9 +24,9 @@ A token is accepted only when every one of these holds; any doubt is a refusal (
 
 The claim is `(iss, sub)`: a subject is unique only within its issuer, and the binding is keyed on both. One
 service trusts one issuer; a second provider is a second service. The client is `azp`, else `client_id`. The
-test marker (`identity.MARKER_CLAIM`, true) is carried as the claim's mark; the hosted entry point refuses a
-marked claim unless test identities are allowed (`operator`), and the layer binds a marked claim only to an
-entry bound as a test identity. Roles never come from the token: the operator's binding gives them.
+test marker (`identity.MARKER_CLAIM`, true) is carried as the claim's mark; the layer binds a marked claim
+only to an entry bound as a test identity, and whoever uses the verifier decides whether a marked claim is
+accepted at all. Roles never come from the token: the binding gives them.
 
 **The key set.** Fetched when first needed and used for `KEY_SET_TTL` seconds (600). A token whose key id is
 not in the set, or a set past its time to live, starts a fetch, but at most one fetch is started in any
@@ -36,7 +36,7 @@ id is unknown while a refresh is in flight is refused at once; a token whose key
 once, never waiting on a fetch; when the set is past its time to live such a token starts the refresh in the
 background and is verified with the held key. A failed fetch keeps the keys already held, which still verify
 while the issuer cannot be reached for a grace of `KEY_GRACE` seconds (900) after the time to live, so up
-to 1500 s after the last good fetch; the operator may set the grace (`BYOO_SURFACE_KEY_GRACE_SECONDS`), and 0
+to 1500 s after the last good fetch; the grace is a parameter of the verifier (`grace`), and 0
 fails closed as soon as the time to live lapses. Past the grace, or with no keys ever fetched, every token is
 refused. The trade-off: a key the provider has revoked stays acceptable for up to the time to live plus the
 grace while the issuer is unreachable (about 25 minutes by default), and for up to about 11 minutes (the time
@@ -89,7 +89,7 @@ KEY_SET_TTL = 600
 
 KEY_GRACE = 900
 """The default grace: seconds past `KEY_SET_TTL` the held keys still verify while the provider cannot be
-reached (the operator may set it, 0 upward)."""
+reached (a parameter of the verifier, 0 upward)."""
 
 REFETCH_GAP = 60
 """At most one fetch of the key set is started in this many seconds."""
@@ -152,6 +152,8 @@ def fetch_json(url: str, deadline: float = FETCH_DEADLINE) -> Mapping[str, Any]:
     worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="byoo-surface-fetch")
     try:
         running = worker.submit(_fetch_once, url, deadline, end)
+    except RuntimeError:
+        raise OSError("the fetch could not start its thread") from None
     finally:
         worker.shutdown(wait=False)
     try:
@@ -166,12 +168,15 @@ def _fetch_once(url: str, deadline: float, end: float) -> Mapping[str, Any]:
     if host is None:
         raise ValueError("the URL's host is not read alike by the URL parsers")
     host = host.strip("[]")  # the host the URL parser read is the one connected to, and no other
-    if parts.scheme.lower() == "https":
+    secure = parts.scheme.lower() == "https"
+    # the port is given with the host: a bare IPv6 text would be split again at its last colon
+    port = parts.port or (443 if secure else 80)
+    if secure:
         connection: http.client.HTTPConnection = http.client.HTTPSConnection(
-            host, parts.port, timeout=deadline, context=ssl.create_default_context()
+            host, port, timeout=deadline, context=ssl.create_default_context()
         )
     else:
-        connection = http.client.HTTPConnection(host, parts.port, timeout=deadline)
+        connection = http.client.HTTPConnection(host, port, timeout=deadline)
     fired = threading.Event()
     watchdog = threading.Timer(max(0.0, end - time.monotonic()), _cut, (connection, fired))
     watchdog.daemon = True
@@ -353,8 +358,12 @@ class KeySet:
         behind = self._behind
         if behind is not None and behind.is_alive():
             return
-        self._behind = threading.Thread(target=self._refresh, args=(now,), daemon=True)
-        self._behind.start()
+        behind = threading.Thread(target=self._refresh, args=(now,), daemon=True)
+        try:
+            behind.start()
+        except RuntimeError:
+            return  # no thread to refresh in: the held key verifies, and the refresh is tried again later
+        self._behind = behind
 
     def settle(self, timeout: float | None = None) -> None:
         """Wait for a refresh started in the background, if any (for tests and orderly stops)."""
