@@ -397,9 +397,8 @@ def load_registry(
         if fields and not types:
             refuse("fields", "it names fields and no type", "the types whose fields these are")
         for t in (x for x in types if _declares(domain, "record_type", x) is not None):
-            declared = _declares(domain, "record_type", t)
             for f in fields:
-                if declared.field(f) is None:
+                if _declares(domain, "record_type", t).field(f) is None:
                     refuse(
                         "fields",
                         f"field `{shown_name(f)}` is not declared by type `{shown_name(t)}`",
