@@ -42,3 +42,24 @@ def test_a_stand_in_that_is_late_to_write_its_pids_is_still_beaten_by_the_limit(
             f"load race: the store stopped the stand-in git before it wrote its pids "
             f"(it was {SLOW} s late; the limit is too short): {missing}"
         )
+
+
+def test_a_stand_in_that_is_late_to_ignore_the_request_is_still_beaten_by_the_limit(
+    tmp_path, monkeypatch, real
+):
+    """The same race one step thinner: the stand-in sets `trap '' TERM` first, then hangs. A limit that fires
+    before the trap is set ends it by the request itself (returncode -SIGTERM), not by the kill after the grace."""
+    stand = hardening._stand
+
+    def slow(folder, real_git, pattern, body):
+        return stand(folder, real_git, pattern, f"    sleep {SLOW}\n{body}")
+
+    monkeypatch.setattr(hardening, "_stand", slow)
+    name = "test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace"
+    try:
+        getattr(hardening, name)(tmp_path, monkeypatch, real)
+    except AssertionError as failed:
+        pytest.fail(
+            f"load race: the store's limit fired before the stand-in git set its trap (it was {SLOW} s "
+            f"late; the limit is too short), so the request ended it and the kill never came: {failed}"
+        )
