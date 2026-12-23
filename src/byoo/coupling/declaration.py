@@ -12,6 +12,8 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 
+from byoo.bounded import bound_fields
+
 KINDS = ("threshold", "ladder", "aggregate")  # CC-11: the closed set of laws
 DIRECTION = "process-to-domain"  # CC-2: the only direction (X_P to X_D)
 
@@ -24,6 +26,11 @@ class Reason:
     found: str
     where: str
     required: str
+
+    def __post_init__(self) -> None:
+        bound_fields(
+            self, "found", "where", "required"
+        )  # a part is at most one bounded printable line
 
     def __str__(self) -> str:
         return f"{self.id}: found {self.found}; where {self.where}; required {self.required}"

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from byoo.coupling.declaration import Coupling, Facts, Reason
 from byoo.coupling.hypothetical import HypotheticalRefused
 from byoo.coupling.validate import check
+from byoo.shown import bounded_text, shown_list, shown_name, shown_repr
 
 
 @dataclass(frozen=True)
@@ -42,11 +43,17 @@ class Evaluator:
             if slot is None:
                 continue  # aggregates are evaluated by the aggregate module
             if c.constraint in slot:
-                raise ValueError(f"more than one {c.kind} declared on {c.constraint}")
+                raise ValueError(
+                    bounded_text(f"more than one {c.kind} declared on {shown_name(c.constraint)}")
+                )
             slot[c.constraint] = c
         for k in self._threshold.keys() & self._ladder.keys():
             if self._threshold[k].status_type != self._ladder[k].status_type:
-                raise ValueError(f"threshold and ladder on {k} read different status types")
+                raise ValueError(
+                    bounded_text(
+                        f"threshold and ladder on {shown_name(k)} read different status types"
+                    )
+                )
 
     def evaluate(
         self,
@@ -69,7 +76,8 @@ class Evaluator:
 
     def _admit(self, as_if: tuple[str, str]) -> None:
         record, status = as_if
-        sets = {self._type_sets(k) for k in self._threshold.keys() | self._ladder.keys()}
+        laws = [*self._threshold, *(k for k in self._ladder if k not in self._threshold)]
+        sets = list(dict.fromkeys(self._type_sets(k) for k in laws))  # in the order declared
         names = {n for s in sets for n in s}
         if sets and status not in names:
             raise HypotheticalRefused(self._refusal(record, status, sets))
@@ -80,14 +88,17 @@ class Evaluator:
 
     @staticmethod
     def _refusal(record: str, status: str, sets) -> Reason:
-        required = sorted(
-            {n for s in sets for n in s}, key=lambda n: next(s.index(n) for s in sets if n in s)
-        )
+        rank: dict[
+            str, int
+        ] = {}  # a name's first rank in any set; equal ranks keep the order declared
+        for s in sets:
+            for i, n in enumerate(s):
+                rank.setdefault(n, i)
         return Reason(
             "PC-19",
-            f"status {status!r}",
-            f"hypothetical status of {record}",
-            f"a member of {required}",
+            f"status {shown_repr(status)}",
+            f"hypothetical status of {shown_name(record)}",
+            f"a member of {shown_list(sorted(rank, key=rank.__getitem__))}",
         )
 
     def _grade(self, f: Finding, status_of, as_if) -> Graded | None:
@@ -104,11 +115,19 @@ class Evaluator:
                 raise HypotheticalRefused(self._refusal(f.record, status, [sset.names]))
         else:
             if status_of is None:
-                raise ValueError(f"a status source is needed to grade {f.constraint} on {f.record}")
+                raise ValueError(
+                    bounded_text(
+                        f"a status source is needed to grade {shown_name(f.constraint)} "
+                        f"on {shown_name(f.record)}"
+                    )
+                )
             status = status_of(f.record)
             if status not in sset:
                 raise ValueError(
-                    f"recorded status {status!r} of {f.record} is not in {list(sset.names)}"
+                    bounded_text(
+                        f"recorded status {shown_repr(status)} of {shown_name(f.record)} "
+                        f"is not in {shown_list(sset.names)}"
+                    )
                 )
         rank = sset.rank(status)
         if ld is not None:
