@@ -137,7 +137,12 @@ class ScopeDeclaration:
 
     # ---- the step's check of what a trial copy changed
 
-    def refuse(self, names: Collection[Any], records: Mapping[Any, Any]) -> Refusal | None:
+    def refuse(
+        self,
+        names: Collection[Any],
+        records: Mapping[Any, Any],
+        record_names: Mapping[str, str] | None = None,
+    ) -> Refusal | None:
         """The refusal of the first (in order of name) of the records `names` of `records` whose values are not
         the ones its type asks for, else None. Records that are not held (removed) are not read."""
         if not self.dimensions:
