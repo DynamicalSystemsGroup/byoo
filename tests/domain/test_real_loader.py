@@ -352,6 +352,11 @@ def all_rules() -> set[str]:
 RULES = sorted(all_rules())
 
 
+def worker_cap() -> int:
+    """STUB (TI-2, red): the cap on test worker processes; wrong on purpose until the next commit."""
+    return 8
+
+
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
     """The findings of the shapes over each side's graphs, as keys by namespace, by the differential's own worker.
     All sides go to one pool."""
