@@ -178,8 +178,8 @@ PARAMS: dict[str, dict[str, dict[str, Any]]] = {
             "description": "the name of the new page: a-z, 0-9 and single hyphens (its file name without `.md`)",
         },
         "type": {
-            "required": False,
-            "description": "the page's type, such as `concern`; give it, for SCAT refuses a stub with none",
+            "required": True,
+            "description": "the page's type, such as `concern`; SCAT refuses a stub with none",
         },
     },
     "set_status": {
@@ -188,7 +188,8 @@ PARAMS: dict[str, dict[str, dict[str, Any]]] = {
     },
 }
 """The members of a request's `params` each offered action reads (`_stub`, `_set_status`): each required (the
-operation indexes it) or optional (it reads it with `get`), with one plain description."""
+operation indexes it, or SCAT refuses the call without it: `stub` reads `type` with `get` and SCAT refuses a
+stub with none) or optional, with one plain description."""
 
 PAIRING = _offered(pairing.PAIRING)
 """SCAT's pairing as the bundle offers it."""

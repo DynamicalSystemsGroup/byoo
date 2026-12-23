@@ -4,8 +4,12 @@ action reads.
 `entries` and `attributes` show an entry's seed names (`start --seed NAME` takes one); `describe` shows, for each
 action whose entry states it, the members of the request's `params`, each marked required or optional, with one
 plain description. Every table is kept honest against the operation it describes: a request holding exactly the
-required members succeeds on a valid state, and a request that leaves one out is refused as
-`surface:bad-arguments` naming it (the refusal of an omitted member, `MissingParameter`/`MissingParam`).
+required members succeeds on a valid state, and a request that leaves one out is refused. The rule is split by
+how the operation reads the member: one it indexes (`params["x"]`) is refused as `surface:bad-arguments` naming
+it (the refusal of an omitted member, `MissingParameter`/`MissingParam`); one it reads with `get` and that the
+entry's own code then refuses without (SCAT's `stub` and its `type`: the table marks it required, being what the
+user must give) is refused by that code in its own words, naming the member, and is not bad-arguments
+(`GOT_BY_GET`).
 
 Each check runs the `byoo-surface` console script as a subprocess in a fresh temporary directory with a folder
 store, and only the settings a user gives (the installed entry, the instance, the actor, a binding file). No kit
@@ -183,7 +187,7 @@ def test_describe_names_the_members_a_user_needs_for_ant(tmp_path):
 def test_describe_names_the_members_a_user_needs_for_scat(tmp_path):
     folder = _folder(tmp_path, "coder")
     text = _described(folder, "scat", "stub")
-    assert "`name` (required)" in text and "`type` (optional)" in text
+    assert "`name` (required)" in text and "`type` (required)" in text
     text = _described(folder, "scat", "set_status")
     assert "`record` (required)" in text and "`to` (required)" in text
 
@@ -220,6 +224,8 @@ ANT_ACTIONS = [
     ("edit_record", "land", [], {"name": FOB, "fields": {"label": ["A brass fob"]}}),
     ("remove_record", "land", [], {"name": DESK}),
 ]
+GOT_BY_GET = {("stub", "type")}
+"""The required members the operation reads with `get`: the entry's own code refuses the request without them."""
 SCAT_ACTIONS = [
     ("stub", "land", [], {"name": "careful-record-keeping", "type": "concern"}),
     ("set_status", "land", ["--signature", "ana read it"], {"record": FUNDERS, "to": "draft"}),
@@ -257,15 +263,18 @@ def test_ant_a_request_leaving_out_a_required_member_is_refused_naming_it(
 def test_scat_a_request_leaving_out_a_required_member_is_refused_naming_it(
     scat, action, mode, extra, good
 ):
-    assert sorted(good) == sorted(
-        _required(scat_bundle.PARAMS, action) + ["type"] * (action == "stub")
-    )
-    for key in _required(scat_bundle.PARAMS, action):
+    assert sorted(good) == sorted(_required(scat_bundle.PARAMS, action))
+    for key in good:
         status, got = _act(
             scat, "scat", action, mode, extra, {k: v for k, v in good.items() if k != key}
         )
-        assert status != 0 and got["kind"] == BAD_ARGUMENTS, (action, key, got)
-        assert f"`{key}`" in got["found"], (action, key, got)
+        assert status != 0, (action, key, got)
+        if (action, key) in GOT_BY_GET:  # refused by SCAT's own code, naming the member
+            assert got.get("kind") != BAD_ARGUMENTS, (action, key, got)
+            assert key in json.dumps(got), (action, key, got)
+        else:
+            assert got["kind"] == BAD_ARGUMENTS, (action, key, got)
+            assert f"`{key}`" in got["found"], (action, key, got)
 
 
 def test_ant_requests_with_exactly_the_required_members_succeed(ant):
@@ -280,10 +289,5 @@ def test_scat_requests_with_exactly_the_required_members_succeed(scat):
         assert status == 0 and got["outcome"] == "result", (action, got)
 
 
-def test_scat_the_member_stated_optional_is_read_but_not_indexed(scat):
-    """`type` is read with `get`: leaving it out is not a missing member, SCAT's own refusal answers (and the
-    description says so)."""
-    status, got = _act(scat, "scat", "stub", "land", [], {"name": "another-page"})
-    assert status != 0 and got.get("kind") != BAD_ARGUMENTS, got
-    assert "type" in json.dumps(got)
+def test_scat_the_description_says_a_stub_without_a_type_is_refused(scat):
     assert "refuses a stub with none" in _described(scat, "scat", "stub")

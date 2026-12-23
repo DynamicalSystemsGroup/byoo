@@ -47,7 +47,7 @@ The installed pairing scat: the operations offered for it beside the [generic op
 |---|---|---|---|
 | mode | text | required | \`trial\` runs the action without applying it; \`land\` applies it |
 | trial | handle | optional | the handle of a trial, when this landing is its second act |
-| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the new page: a-z, 0-9 and single hyphens (its file name without \`.md\`); \`type\` (optional): the page's type, such as \`concern\`; give it, for SCAT refuses a stub with none. |
+| params | object | optional | the parameters handed to the action's operation, as given. It reads these members: \`name\` (required): the name of the new page: a-z, 0-9 and single hyphens (its file name without \`.md\`); \`type\` (required): the page's type, such as \`concern\`; SCAT refuses a stub with none. |
 
 ### act.attribution
 
