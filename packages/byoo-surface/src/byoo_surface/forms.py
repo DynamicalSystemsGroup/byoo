@@ -400,6 +400,15 @@ def same(a: Any, b: Any) -> bool:
     return True
 
 
+def _shown_json(value: Any) -> str:
+    """A value as JSON, shown bounded; a value JSON cannot show (a whole number past Python's digit limit)
+    is named by its kind."""
+    try:
+        return shown(json.dumps(value, ensure_ascii=True))
+    except (TypeError, ValueError, RecursionError):
+        return f"(a {type(value).__name__} JSON cannot show)"
+
+
 def _guard(
     records: Mapping[str, Any], files: dict[str, bytes], read: Callable[[dict], dict]
 ) -> dict[str, bytes]:
@@ -446,6 +455,11 @@ def paths_problem(owners: Mapping[str, str]) -> str | None:
     file system as themselves, or None: a part longer than `PART_BYTES` or a path longer than `PATH_BYTES`
     bytes; a file that would be a folder of another; two files or folders that would be one on a file system
     that ignores case or Unicode normalisation."""
+    problem = _paths_problem(owners)
+    return None if problem is None else bounded(problem)
+
+
+def _paths_problem(owners: Mapping[str, str]) -> str | None:
     seen: dict[str, tuple[str, str, bool]] = {}
     for path in sorted(owners):
         owner = owners[path]
@@ -1056,21 +1070,41 @@ class RdfTurtle:
         self, records: Mapping[str, Any], grouped: Mapping[str, Any], seen: Mapping[str, Any]
     ) -> str | None:
         """Why a record's `placed` field, which its files' place gives, cannot be kept: the entry's reader
-        does not read it back from the place as written (None when every one is)."""
+        does not read it back from the place as written (None when every one is). When what the reader reads
+        back is the same value in its own form (the same keys, placed in the same files), the refusal names
+        it as the form to write instead."""
         if self.placed is None:
             return None
         for name, rec in records.items():
             wanted = rec.get(self.placed, {})
             got = (seen.get(name) or {}).get(self.placed, {})
-            if not same(got, wanted):
-                path = min(p for p in grouped if name in grouped[p])
-                return bounded(
-                    f"file {shown(path)}: record {shown(name)}: its `{self.placed}` "
-                    f"{shown(json.dumps(wanted, ensure_ascii=True))} is not what the entry reads back "
-                    f"from the file's place ({shown(json.dumps(got, ensure_ascii=True))}), so it "
-                    "cannot be kept"
-                )
+            if same(got, wanted):
+                continue
+            paths = sorted(p for p in grouped if name in grouped[p])
+            text = (
+                f"file {shown(paths[0])}: record {shown(name)}: its `{self.placed}` "
+                f"{_shown_json(wanted)} is not what the entry reads back from the file's place "
+                f"({_shown_json(got)}), so it cannot be kept"
+            )
+            if self._equivalent(name, rec, wanted, got, paths):
+                text += f"; write {_shown_json(got)} instead"
+            return bounded(text)
         return None
+
+    def _equivalent(
+        self, name: str, rec: Mapping[str, Any], wanted: Any, got: Any, paths: list[str]
+    ) -> bool:
+        """Whether `got`, what the reader reads back, is `wanted` in the reader's own form: a mapping with the
+        same keys, which the entry places in the same files."""
+        if not (
+            isinstance(wanted, dict) and isinstance(got, dict) and got and set(got) == set(wanted)
+        ):
+            return False
+        try:
+            again = sorted(set(self.places(name, {**rec, self.placed: got})))
+        except _READ_ERRORS:
+            return False
+        return again == paths
 
     def _held(self, name: Any, rec: Any) -> None:
         if not is_iri(name):
