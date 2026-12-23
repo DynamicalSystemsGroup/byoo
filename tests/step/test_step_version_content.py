@@ -21,7 +21,9 @@ import copy
 import datetime
 import enum
 import fractions
+import ipaddress
 from collections import Counter, OrderedDict, defaultdict, deque
+from zoneinfo import ZoneInfo
 
 import pytest
 from step_kit import make, req
@@ -204,26 +206,22 @@ EXACT = {
     "a tuple key": lambda: {("a", 1): 1, ("b",): 2},
     "a frozen set key": lambda: {frozenset({1, 2}): 1, frozenset({3}): 2},
     "a time of day": lambda: NOON,
+    "a time of day of a named zone": lambda: datetime.datetime(
+        2026, 12, 23, 12, tzinfo=ZoneInfo("Europe/Paris")
+    ),
+    "a time of the day": lambda: datetime.time(7, 5),
+    "an address": lambda: ipaddress.ip_address("10.0.0.1"),
+    "a tuple that holds a time of day": lambda: (1, NOON),
     "a fraction of whole numbers of 5000 digits": lambda: fractions.Fraction(10**5000, 3),
     "a range of whole numbers of 5000 digits": lambda: range(10**5000, 10**5000 + 3),
     "a set with a whole number of 5000 digits": lambda: {1, 10**5000},
 }
 
 
-# A key or a member of a set that is a time of day is written as its text by the port's copy (A18e's `_member`): that
-# copy is another state than the one it was made of, and is reported apart, not pinned here
-HASHED = (
-    "a set member",
-    "a frozen set member",
-    "a key beside a text key",
-    "a key beside a tuple key",
-)
-HASHED += ("a key alone", "a part of a tuple key")
 COPIES = [
     pytest.param(PLACES[n], make_value, id=f"{n}-{kind}")
     for kind, make_value in EXACT.items()
     for n in PLACES
-    if not (kind == "a time of day" and n in HASHED)
 ]
 
 
