@@ -26,8 +26,16 @@ from datetime import UTC, datetime
 from typing import Any
 
 from byoo.step import Request, Step
+from byoo_surface import forms
 from byoo_surface.layer.identity import Bindings, Bound, Claim
-from byoo_surface.layer.refusals import NO_INSTANCE, NOT_INSTALLED, Answered, NotCurrent, stop
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    NO_INSTANCE,
+    NOT_INSTALLED,
+    Answered,
+    NotCurrent,
+    stop,
+)
 from byoo_surface.layer.registry import Entry, Registry
 from byoo_surface.layer.store import Store, View
 
@@ -102,7 +110,10 @@ class Surface:
                     got = observer(session, version)
                 except Exception as exc:  # noqa: BLE001 (an observer's failure is reported, never raised)
                     got = NotCurrent(
-                        version, name, f"{type(exc).__name__}: {exc}", type(exc).__name__
+                        version,
+                        name,
+                        f"{type(exc).__name__}: {forms.bounded(str(exc))}",
+                        type(exc).__name__,
                     )
                 if got is not None:
                     out.append(got)
@@ -169,8 +180,8 @@ class Session:
         if got is None:
             raise stop(
                 NO_INSTANCE,
-                f"instance `{self.instance}` was never started",
-                f"instance `{self.instance}`",
+                f"instance {forms.shown(self.instance, forms.NAME_SHOWN)} was never started",
+                f"instance {forms.shown(self.instance, forms.NAME_SHOWN)}",
                 "an instance started from an installed pairing",
             )
         return got
@@ -182,8 +193,8 @@ class Session:
         if not entry.accepted:
             raise stop(
                 NOT_INSTALLED,
-                f"instance `{self.instance}` runs under `{name}`, which is no longer offered",
-                f"instance `{self.instance}`",
+                f"instance {forms.shown(self.instance, forms.NAME_SHOWN)} runs under {forms.shown(name, forms.NAME_SHOWN)}, which is no longer offered",
+                f"instance {forms.shown(self.instance, forms.NAME_SHOWN)}",
                 "the installed pairing the instance was started from",
             )
         return entry
@@ -211,5 +222,15 @@ class Session:
     def request(
         self, action: str, attachments: Mapping[str, Any], params: Mapping[str, Any]
     ) -> Request:
-        """The base's request for `action`, as the bound identity in its bound role."""
+        """The base's request for `action`, as the bound identity in its bound role. A request whose attachments
+        or parameters share parts so that their copy would hold too many values is refused."""
+        for given, what in ((attachments, "attachment"), (params, "parameter")):
+            problem = forms.sharing_problem(given)
+            if problem is not None:
+                raise stop(
+                    BAD_ARGUMENTS,
+                    f"{what} {problem}",
+                    f"action {forms.shown(action, forms.NAME_SHOWN)}",
+                    "a value that holds no part in so many places",
+                )
         return Request(action, self.bound.actor, self.bound.role, dict(attachments), dict(params))

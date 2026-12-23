@@ -41,6 +41,7 @@ from typing import Any, Protocol
 from byoo.assembly import Pairing
 from byoo.process import GuardRegistry
 from byoo.step import Judge, Operation
+from byoo_surface import forms
 from byoo_surface.forms import is_spec
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError
 from byoo_surface.layer.registry import Installed
@@ -120,7 +121,11 @@ _MISSING = object()
 def installed_of(bundle: Any) -> Installed | SurfaceError:
     """The installed pairing `bundle` gives, or `surface:not-installed` naming the part that keeps it."""
     label = getattr(bundle, "name", None)
-    where = f"the bundle `{label}`" if isinstance(label, str) and label else "a bundle"
+    where = (
+        f"the bundle {forms.shown(label, forms.NAME_SHOWN)}"
+        if isinstance(label, str) and label
+        else "a bundle"
+    )
     retired = getattr(bundle, "waivers", None)
     if retired is not None:
         return SurfaceError(
@@ -146,7 +151,7 @@ def installed_of(bundle: Any) -> Installed | SurfaceError:
         if not check(value):
             return SurfaceError(
                 NOT_INSTALLED,
-                f"the `{part}` part is {type(value).__name__} {value!r}"[:300],
+                f"the `{part}` part is {type(value).__name__} {forms.bounded(repr(value), 300)}",
                 where,
                 f"`{part}`: {required}",
             )
