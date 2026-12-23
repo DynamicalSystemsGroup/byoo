@@ -307,7 +307,7 @@ def waivers_landed(entry: Entry, view) -> WaiverLedger | None:
 
 
 def _reported(session: Session, entry: Entry, view, at: str) -> tuple[Reported, ...]:
-    copy = view.copy()
+    copy = entry.installed.read_as_declared(view.copy())
     found = entry.installed.judge(copy, copy).after
     route = entry.tool.waiver_route() if entry.tool is not None else None
     if route is None:
