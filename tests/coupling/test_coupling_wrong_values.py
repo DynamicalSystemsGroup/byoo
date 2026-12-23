@@ -615,7 +615,7 @@ def test_a_pair_is_unpacked_once_and_indexed_by_the_laws_as_the_parent_did():
 # ---- the cost: no entry point is slower than the parent beyond noise -----------------------------------------------------
 
 
-def _best(fn, repeat=3):
+def _best(fn, repeat=5):
     out = []
     for _ in range(repeat):
         t0 = time.perf_counter()
@@ -640,8 +640,8 @@ def test_evaluate_costs_what_it_cost_per_finding():
             for f in findings
         )
 
-    assert graded < 3.5 * _best(floor)  # the parent: 1.5; the check-first rewrite: 5.9
-    assert _best(lambda: EV.evaluate(deck)) < 3.5 * _best(floor)
+    assert graded < 2.0 * _best(floor)  # the parent: 1.5; the check-first rewrite: 5.9
+    assert _best(lambda: EV.evaluate(deck)) < 2.0 * _best(floor)
 
 
 def test_the_status_set_calls_cost_what_they_cost():

@@ -186,9 +186,8 @@ class Evaluator:
             if rank < sset.rank(th.threshold):  # CC-8(c)
                 return None
             return Graded(f.constraint, f.record, own, th.id, status, th.reason)
-        except (
-            AttributeError
-        ) as error:  # what a finding has, read later (its record); a collaborator's own passes
+        except AttributeError as error:
+            # what a finding has, read later (its record); the attribute of anything else is a collaborator's own
             if error.obj is not f:
                 raise
             raise refused(error, "finding", f, f"which has no {shown_name(error.name)}") from None
