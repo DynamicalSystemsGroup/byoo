@@ -15,7 +15,7 @@ from byoo.coupling.declaration import (
     Rung,
 )
 from byoo.coupling.facts import facts_kinds
-from byoo.shown import shown_list, shown_name, shown_repr
+from byoo.shown import ENTRIES, shown_list, shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
 _TEXT = "a text that is exactly a str"
@@ -46,14 +46,27 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
     def entries(value: object, what: str, where: str, kind: type, phrase: str, rr: str) -> list:
         """The (place, entry) pairs of a tuple or a list whose entries are `kind`; each other is a reason."""
         got = []
+        told = 0
         held = where if where == what else f"{where}, {what}"
-        for k, v in enumerate(sequence(value, what, held)):
+        seq = sequence(value, what, held)
+        for k, v in enumerate(seq):
             if issubclass(type(v), kind):
                 got.append((k, v))
-            else:
+            elif (
+                told < ENTRIES
+            ):  # past that many, the rest are counted: a million entries are one bounded report
+                told += 1
                 found = f"entry {k} of {what}: {shown_repr(v)}, which is not {phrase}"
                 place = f"entry {k} of {what}" if where == what else f"{where}, entry {k} of {what}"
                 out.append(Reason(rr, found, place, phrase))
+            else:
+                rest = sum(1 for w in seq[k:] if not issubclass(type(w), kind))
+                out.append(
+                    Reason(
+                        rr, f"and {rest} more entries of {what} that are not {phrase}", held, phrase
+                    )
+                )
+                break
         return got
 
     for _, c in entries(couplings, "couplings", "couplings", Coupling, "a coupling", "RR-56"):

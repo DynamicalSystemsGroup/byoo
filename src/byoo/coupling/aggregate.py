@@ -12,6 +12,7 @@ from collections.abc import Iterable
 
 from byoo.coupling.declaration import StatusSet
 from byoo.coupling.kinds import read, want
+from byoo.kinds_of import str_kind_text
 from byoo.shown import bounded_text, shown_list, shown_repr
 
 
@@ -29,5 +30,5 @@ def derive_status(order: StatusSet, asserting: Iterable[str]) -> str | None:
                 )
             )
         if least is None or order.rank(status) < order.rank(least):
-            least = str.__str__(status)
+            least = str_kind_text(status)
     return least

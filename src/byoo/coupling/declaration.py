@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 
 from byoo.bounded import bound_fields
 from byoo.coupling.kinds import read, want
+from byoo.kinds_of import bounded_lines, str_kind_text
 from byoo.shown import bounded_text, shown_list, shown_repr
 
 KINDS = ("threshold", "ladder", "aggregate")  # CC-11: the closed set of laws
@@ -45,17 +46,18 @@ class CouplingError(ValueError):
             want(r, Reason, f"entry {k} of reasons", "a reason")
             for k, r in enumerate(read(reasons, "reasons"))
         )
-        super().__init__("\n".join(str(r) for r in self.reasons) or "declaration refused")
+        super().__init__(bounded_lines(self.reasons, "reasons") or "declaration refused")
 
 
 def _place(names: object, value: object, what: str) -> int | None:
     """The position of `value` among `names`, or None. A value or an entry that is no str matches nothing and no
-    method of it runs; a name of a str kind is read as its plain characters."""
-    want(names, (tuple, list), f"names of the {what} set", "a tuple or a list of names")
-    if issubclass(type(value), str):
-        plain = str.__str__(value)  # type: ignore[arg-type]
-        for i, n in enumerate(names):  # type: ignore[call-overload]
-            if issubclass(type(n), str) and str.__eq__(n, plain) is True:
+    method of it runs; a name of a str kind is read as its plain characters. `names` is any collection of names
+    (a tuple, a list, a set, any iterable that is no text), read whole."""
+    held = list(read(names, f"names of the {what} set"))
+    plain = str_kind_text(value)
+    if plain is not None:
+        for i, n in enumerate(held):
+            if str_kind_text(n) == plain:
                 return i
     return None
 

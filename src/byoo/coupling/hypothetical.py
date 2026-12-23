@@ -7,7 +7,8 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from byoo.coupling.declaration import Reason
-from byoo.coupling.kinds import has, plain, want
+from byoo.coupling.kinds import plain, want
+from byoo.kinds_of import has, str_kind_text
 from byoo.shown import bounded_text, shown_name, shown_repr
 
 if TYPE_CHECKING:
@@ -25,16 +26,17 @@ class HypotheticalRefused(ValueError):
 def overlay(status_of: Callable[[str], str] | None, record: str, status: str):
     """A status source that answers `status` for `record` and defers to `status_of` for every other."""
     record, status = plain(record, "the record"), plain(status, "the status")
-    if status_of is not None and not callable(status_of):
-        raise ValueError(
-            bounded_text(f"the status source: {shown_repr(status_of)}, which is no callable")
-        )
 
     def read(r: str) -> str:
-        if issubclass(type(r), str) and str.__eq__(r, record) is True:
+        if str_kind_text(r) == record:
             return status
         if status_of is None:
             raise KeyError(shown_name(r))
+        # a source is judged where it is asked: a record the overlay answers does not ask it
+        if not callable(status_of):
+            raise ValueError(  # noqa: TRY004 (a refusal, as the others)
+                bounded_text(f"the status source: {shown_repr(status_of)}, which is no callable")
+            )
         return status_of(r)
 
     return read
