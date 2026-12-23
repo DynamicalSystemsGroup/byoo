@@ -130,12 +130,20 @@ def _is_never(command: str) -> bool:
     first = os.path.basename(words[0])
     if not (first.startswith("python") or first in ("uv", "pytest")):
         return False
+    skip = False
     for word in words[1:]:
         if word == "-c":
             return False
+        if skip:
+            skip = False
+            continue
+        if word.startswith("-"):
+            skip = word in WITH_VALUE  # the value of -k / -m / -p ... is not a path
+            continue
         base = os.path.basename(word.split("::")[0])
-        if any(base.startswith(n.removesuffix(".py")) for n in NEVER) and (
-            base.endswith(".py") or "probe3d" in base
+        if base.endswith(".py") and any(
+            ("probe3d" in base) if n == "probe3d" else base.startswith(n.removesuffix(".py"))
+            for n in NEVER
         ):
             return True
     return False
