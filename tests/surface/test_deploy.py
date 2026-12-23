@@ -2211,3 +2211,17 @@ def test_D7_the_imports_the_service_needs_reach_the_surface_and_the_base_and_no_
     needed = imported_distributions()
     assert {"byoo", "byoo-surface"} <= needed, needed
     assert "scat-tools" not in needed and "byoo-ant" not in needed, needed
+
+
+@pytest.mark.parametrize(
+    ("url", "kind"),
+    [
+        ("https://256.1.1.1/mcp", "host name or address"),
+        ("https://a<b.byoo-operator.net/mcp", "host name or address"),
+        ("https://a\u200cb.byoo-operator.net/mcp", "internationalised name"),
+    ],
+)
+def test_D7_the_refusal_of_a_host_the_url_parser_refuses_reads_as_english(url, kind):
+    with pytest.raises(config.SettingsError) as stopped:
+        config.settings([], {**filled(hosted_env()), config.RESOURCE_VARIABLE: url})
+    assert str(stopped.value).endswith(f"not a valid {kind}"), str(stopped.value)
