@@ -12,12 +12,15 @@ from __future__ import annotations
 
 import dataclasses
 import unicodedata
+from collections import OrderedDict
 from dataclasses import dataclass, replace
+from types import MappingProxyType
 from typing import Any
 
 import pytest
 
 from byoo.coupling import (
+    Coupling,
     CouplingError,
     Evaluator,
     Facts,
@@ -350,3 +353,112 @@ def test_a_long_text_where_a_collection_is_said_is_refused_by_its_kind_and_bound
 def test_a_long_name_and_a_lone_surrogate_are_names():
     facts = replace(FACTS, derived=("d1", "n" * 10**6, "a\ud800b"))
     assert reasons_of(facts) == ()
+
+
+# ---- the members of a set are judged whole, whatever their number
+
+
+def aggregate_on(name: str):
+    return Coupling("ag", "aggregate", name, TYPE, reason="least advanced", tier="flag")
+
+
+SETS = {"a set": set, "a frozenset": frozenset}
+PAST_THE_CAP = 100_001  # more members than `sorted_names` reads
+BAD_MEMBERS = {
+    "an int": 5,
+    "none": None,
+    "bytes": b"x",
+    "a subclass of str": Text("x"),
+    "a subclass of str that raises": LoudText("x"),
+    "an unrelated object": object(),
+}
+
+
+@pytest.mark.parametrize("label", BAD_MEMBERS)
+@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+def test_a_set_member_past_the_cap_of_the_display_sort_is_judged(make, label):
+    derived = make({*(str(i) for i in range(PAST_THE_CAP)), BAD_MEMBERS[label]})
+    facts = replace(FACTS, derived=derived)
+    got, exc = outcome(lambda: verify_couplings((aggregate_on("x"),), facts))
+    assert exc is None, f"verify_couplings raised {type(exc).__name__}: {str(exc)[:120]}"
+    judged(got)
+    assert [r.id for r in got] == ["RR-57"], [str(r) for r in got][:3]
+    assert "member of derived" in got[0].where + got[0].found, str(got[0])
+
+
+@pytest.mark.parametrize("label", BAD_MEMBERS)
+@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+def test_a_set_member_inside_the_cap_is_judged(make, label):
+    facts = replace(FACTS, derived=make({"d1", "d2", BAD_MEMBERS[label]}))
+    got = reasons_of(facts)
+    judged(got)
+    assert [r.id for r in got] == ["RR-57"] and "member of derived" in got[0].found, [
+        str(r) for r in got
+    ]
+
+
+@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+def test_the_reasons_of_a_set_are_in_an_order_that_does_not_depend_on_the_hash_seed(make):
+    facts = replace(FACTS, derived=make({"d1", 5, 6.5, None, b"x"}))
+    got = reasons_of(facts)
+    assert [r.found for r in got] == sorted(r.found for r in got)
+
+
+# ---- what is legitimate stays accepted, with the result of the plain kind
+
+
+class OrderedStatuses(dict):
+    """A subclass of `dict`: a mapping."""
+
+
+@dataclass(frozen=True)
+class MoreFacts(Facts):
+    pass
+
+
+@dataclass(frozen=True)
+class MoreStatusSet(StatusSet):
+    pass
+
+
+LEGITIMATE = {
+    "a dict subclass for statuses": lambda: replace(
+        FACTS, statuses=OrderedStatuses(FACTS.statuses)
+    ),
+    "an OrderedDict for statuses": lambda: replace(FACTS, statuses=OrderedDict(FACTS.statuses)),
+    "a mapping proxy for statuses": lambda: replace(
+        FACTS, statuses=MappingProxyType(dict(FACTS.statuses))
+    ),
+    "a mapping proxy for constraints": lambda: replace(
+        FACTS, constraints=MappingProxyType(dict(FACTS.constraints))
+    ),
+    "a mapping proxy for written by": lambda: replace(
+        FACTS, written_by=MappingProxyType(dict(FACTS.written_by))
+    ),
+    "a list of names for a status set": lambda: replace(
+        FACTS, statuses={TYPE: StatusSet(list(FACTS.statuses[TYPE].names))}
+    ),
+    "a list of names for the tiers": lambda: replace(FACTS, tiers=TierSet(list(FACTS.tiers.names))),
+    "a list of names for derived": lambda: replace(FACTS, derived=["d1"]),
+    "a tuple of names for derived": lambda: replace(FACTS, derived=("d1",)),
+    "a set of names for derived": lambda: replace(FACTS, derived={"d1"}),
+    "a list of writers": lambda: replace(FACTS, written_by={"d1": ["a1"]}),
+    "a tuple of writers": lambda: replace(FACTS, written_by={"d1": ("a1",)}),
+    "a subclass of Facts": lambda: MoreFacts(
+        FACTS.statuses, FACTS.tiers, FACTS.constraints, FACTS.derived, FACTS.written_by
+    ),
+    "a subclass of StatusSet": lambda: replace(
+        FACTS, statuses={TYPE: MoreStatusSet(FACTS.statuses[TYPE].names)}
+    ),
+}
+# a coupling with a content reason, so that "the same result" is a result and not only an empty one
+WRONG = (threshold("c1", "zzz"),)
+
+
+@pytest.mark.parametrize("make", LEGITIMATE.values(), ids=LEGITIMATE)
+def test_a_legitimate_kind_stays_accepted_with_the_result_of_the_plain_kind(make):
+    facts = make()
+    assert verify_couplings(COUPLINGS, facts) == ()
+    assert verify_couplings(WRONG, facts) == verify_couplings(WRONG, replace(FACTS)) != ()
+    check(COUPLINGS, facts)
+    Evaluator(COUPLINGS, facts)
