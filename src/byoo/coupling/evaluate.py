@@ -130,7 +130,7 @@ class Evaluator:
                 error, "constraint", error.args[0] if error.args else f, "which is not declared"
             ) from None
         except TypeError as error:
-            raise refused(error, "finding", f, "whose constraint cannot be looked up") from None
+            raise refused(error, "constraint", f.constraint, "which cannot be a name") from None
         except AttributeError as error:
             raise refused(error, "finding", f, f"which has no {shown_name(error.name)}") from None
         try:

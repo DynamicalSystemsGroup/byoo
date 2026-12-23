@@ -50,6 +50,22 @@ def printable_line(text: str) -> bool:
     return not any(unicodedata.category(c) in ("Cc", "Cs", "Zl", "Zp") or c in BIDI for c in text)
 
 
+class NoNames:
+    """An order that finds nothing and has no names to say so with."""
+
+    def __contains__(self, status):
+        return False
+
+
+class RankNone:
+    """An order whose `rank` is no callable."""
+
+    rank = None
+
+    def __contains__(self, status):
+        return True
+
+
 def long_type():
     return type("N" * 10**6, (), {})()
 
@@ -342,6 +358,18 @@ ROWS = [
         TypeError,
     ),
     (
+        "derive: an order that has no names",
+        lambda v: derive_status(v, ["x"]),
+        NoNames(),
+        AttributeError,
+    ),
+    (
+        "derive: an order whose rank is no callable",
+        lambda v: derive_status(v, ["a", "b"]),
+        RankNone(),
+        TypeError,
+    ),
+    (
         "overlay: a source that is no callable",
         lambda v: overlay(v, "r1", "bud")("r2"),
         5,
@@ -416,6 +444,39 @@ NAMED = [
     ),
     ("status set: a status that is not there", lambda v: StatusSet(["a"]).rank(v), "gone"),
     ("tier set: a tier that is not there", lambda v: TierSet(["a"]).stricter(v, "a"), "gone"),
+    ("tier set: the second tier is not there", lambda v: TierSet(["a"]).stricter("a", v), "gone"),
+    ("status set: names that cannot be searched", lambda v: "x" in StatusSet(v), 5),
+    ("derive: an order that has no names", lambda v: derive_status(v, ["x"]), NoNames()),
+    (
+        "derive: an order whose rank is no callable",
+        lambda v: derive_status(v, ["a", "b"]),
+        RankNone(),
+    ),
+    (
+        "evaluate: a finding that has no constraint",
+        lambda v: EV.evaluate([v], RECORDED),
+        types.SimpleNamespace(record="r"),
+    ),
+    (
+        "evaluate: a finding with no record",
+        lambda v: EV.evaluate([v], RECORDED),
+        types.SimpleNamespace(constraint="c1"),
+    ),
+    (
+        "evaluate: an as_if that cannot be indexed",
+        lambda v: EV.evaluate([Finding("c1", "r1")], RECORDED, as_if=v),
+        {"r1": 1, "bloom": 2},
+    ),
+    (
+        "evaluate: a constraint that cannot be looked up",
+        lambda v: EV.evaluate([Finding(v, "r1")], RECORDED),
+        ["c1"],
+    ),
+    (
+        "evaluate: an as_if of one",
+        lambda v: EV.evaluate([Finding("c1", "r1")], RECORDED, as_if=v),
+        ("r1",),
+    ),
 ]
 
 
@@ -423,7 +484,11 @@ NAMED = [
 def test_the_reason_names_the_value_it_refuses(call, value):
     with pytest.raises(Exception) as caught:
         call(value)
-    assert shown_name(value) in str(caught.value)
+    text = str(caught.value)
+    assert shown_name(value) in text
+    assert (
+        ", which " in text
+    )  # `what: value, which is not ...`: the value and what is wrong with it
 
 
 def test_an_as_if_status_that_cannot_be_held_in_a_set_is_a_refusal_of_a_hypothetical_status():

@@ -32,7 +32,7 @@ def missed(error: BaseException, what: str, probes: tuple, names: object):
         raise error
     probe = " and ".join(shown_repr(p) for p in probes)
     if isinstance(error, ValueError):
-        text = f"{what} {probe} is not in {shown_list(names, '()')}"
+        text = f"{what} {probe}, which is not in {shown_list(names, '()')}"
     else:
-        text = f"{what} {probe}: {shown_repr(names)}, which cannot be searched for it"
+        text = f"{what} {probe} in {shown_repr(names)}, which cannot be searched for it"
     return kept_as(error, bounded_text(text))
