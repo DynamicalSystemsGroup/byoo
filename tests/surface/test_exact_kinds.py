@@ -1,0 +1,217 @@
+"""A record's value that is a subclass of a list, a tuple, a dict, a set or a frozenset is not a plain value, and
+the surface judges it by its exact kind before it iterates it or calls a method of it: a codec's `write` refuses it
+(its own refusal for a value that is not storable, one printable line within the bound, naming the record and the
+kind), `forms.same` reads it as unequal, and no method of the subclass runs (a class whose `__iter__`, `items`,
+`__eq__`, `__hash__`, `__repr__` and the rest raise, or count, or never end, is answered as a class with none of
+them is).
+
+A value of an exact kind (dict, list, tuple, set, frozenset, str, bytes, int, float, bool, None) is written as it
+was: the files of every other test of the codecs are the proof (none is edited).
+
+A subclass whose iteration never ends is run in a child process that is given `SECONDS` and is stopped when it
+holds `CEILING` bytes, so that a walk that follows it fails an assertion and neither holds the suite nor fills
+the machine.
+"""
+
+from __future__ import annotations
+
+import itertools
+import pickle
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+import pytest
+from byoo_surface import forms
+from forms_kit import ANT_FORM, SCAT_FORM
+from probes_kit import one_line
+
+SECONDS = 10
+CEILING = 512 * 1024 * 1024
+HERE = str(Path(__file__).resolve().parent)
+NAMES = {"markdown": "concerns/a.md", "turtle": "https://example.org/a"}
+FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
+BASES = {
+    "list": (list, [1, 2]),
+    "tuple": (tuple, (1, 2)),
+    "dict": (dict, {"a": 1}),
+    "set": (set, {1, 2}),
+    "frozenset": (frozenset, frozenset({1, 2})),
+}
+METHODS = (
+    "__iter__",
+    "__len__",
+    "__getitem__",
+    "__contains__",
+    "__eq__",
+    "__ne__",
+    "__hash__",
+    "__repr__",
+    "__str__",
+    "__bool__",
+    "__reversed__",
+    "items",
+    "keys",
+    "values",
+    "get",
+)
+PLACES = ("direct", "nested")
+CHILD = """
+import os, pickle, resource, sys, threading, time
+sys.path.insert(0, sys.argv[1])
+ceiling = int(sys.argv[2])
+scale = 1 if sys.platform == "darwin" else 1024
+
+def watch():
+    while True:
+        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale > ceiling:
+            os._exit(97)
+        time.sleep(0.02)
+
+threading.Thread(target=watch, daemon=True).start()
+import test_exact_kinds as m
+sys.stdout.buffer.write(pickle.dumps(m.outcome(*sys.argv[3:])))
+"""
+
+
+def subclass(base: type, mode: str, ran: list[str]) -> type:
+    """A subclass of `base` whose methods each note in `ran` that they ran, then raise (`raising`) or do what
+    the kind's own method does (`counting`); `endless` never ends iterating."""
+    body: dict[str, Any] = {}
+    for name in METHODS:
+        inherited = getattr(base, name, None)
+        if not hasattr(base, name) or (inherited is None and mode == "counting"):
+            continue
+
+        def method(self, *a: Any, _name: str = name, **k: Any) -> Any:
+            ran.append(_name)
+            if mode == "raising":
+                raise RuntimeError(_name)
+            return getattr(base, _name)(self, *a, **k)
+
+        body[name] = method
+    if mode == "endless":
+        body = {"__iter__": lambda self: itertools.count()} if base is not dict else {}
+        if base is dict:
+            body["items"] = lambda self: ((str(i), i) for i in itertools.count())
+    return type("Odd" + base.__name__.title(), (base,), body)
+
+
+def kind_of(kind: str, ran: list[str]) -> type:
+    base = kind.split("-")[0]
+    return subclass(BASES[base][0], kind.split("-")[1], ran)
+
+
+def value_of(cls: type, kind: str, place: str, ran: list[str]) -> Any:
+    held = cls(BASES[kind.split("-")[0]][1])
+    ran.clear()
+    return held if place == "direct" else {"x": [held]}
+
+
+def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
+    """What `route` came to for a value of `kind` put `place`: how it ended ("refused" for a `ValueError`, the
+    codec's own refusal; "returned"; "raised" with the kind of what it raised), its text, and which methods of
+    the subclass ran."""
+    ran: list[str] = []
+    cls = kind_of(kind, ran)
+    value = value_of(cls, kind, place, ran)
+    try:
+        if route == "same":
+            got = forms.same(value, value_of(cls, kind, place, ran))
+            status, text = ("returned", repr(got))
+        else:
+            files = forms.resolve(FORMS[route]).write(
+                {NAMES[route]: {"type": "concern", "v": value}}
+            )
+            status, text = "returned", repr(sorted(files))
+    except ValueError as refused:
+        status, text = "refused", str(refused)
+    except Exception as exc:  # noqa: BLE001
+        status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
+    return status, text, sorted(set(ran))
+
+
+def in_child(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", CHILD, HERE, str(CEILING), route, kind, place],
+            capture_output=True,
+            check=False,
+            timeout=SECONDS,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail(f"{route} {kind} {place}: still running after {SECONDS} s")
+    if done.returncode == 97:
+        pytest.fail(f"{route} {kind} {place}: held more than {CEILING} bytes")
+    assert done.returncode == 0, done.stderr.decode(errors="replace")[-600:]
+    return pickle.loads(done.stdout)
+
+
+KINDS = [f"{base}-{mode}" for base in BASES for mode in ("raising", "counting")]
+ENDLESS = ["list-endless", "tuple-endless", "dict-endless"]
+
+
+@pytest.mark.parametrize("place", PLACES)
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("route", NAMES)
+def test_a_subclass_of_a_container_in_a_record_is_refused_by_the_codec_and_none_of_its_methods_runs(
+    route, kind, place
+):
+    status, text, ran = outcome(route, kind, place)
+    assert status == "refused", (status, text)
+    one_line(text)
+    assert forms.shown(NAMES[route]) in text, text
+    assert "Odd" + kind.split("-")[0].title() in text, text
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("kind", ENDLESS)
+@pytest.mark.parametrize("route", NAMES)
+def test_a_subclass_that_never_ends_in_a_record_is_refused_by_the_codec_in_time(route, kind):
+    status, text, ran = in_child(route, kind, "direct")
+    assert status == "refused", (status, text)
+    one_line(text)
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_two_values_of_a_subclass_of_a_container_are_not_the_same_and_none_of_its_methods_runs(
+    kind,
+):
+    status, text, ran = outcome("same", kind, "nested")
+    assert (status, text) == ("returned", "False"), (status, text)
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("name", ["x\ny\x1b[31m", "L" * 20000])
+@pytest.mark.parametrize("route", NAMES)
+def test_a_subclass_with_a_long_or_unprintable_name_is_refused_on_one_printable_line(route, name):
+    odd = type(name, (list,), {})
+    with pytest.raises(ValueError) as refused:
+        forms.resolve(FORMS[route]).write({NAMES[route]: {"type": "concern", "v": odd([1])}})
+    one_line(str(refused.value))
+
+
+@pytest.mark.parametrize("route", NAMES)
+def test_a_subclass_as_a_mapping_key_is_refused_by_the_codec_and_none_of_its_methods_runs(route):
+    ran: list[str] = []
+
+    class Key(tuple):
+        def __repr__(self) -> str:
+            ran.append("__repr__")
+            raise RuntimeError("repr")
+
+        __str__ = __iter__ = __len__ = __getitem__ = __repr__
+
+    with pytest.raises(ValueError) as refused:
+        forms.resolve(FORMS[route]).write({NAMES[route]: {"type": "concern", "v": {Key((1,)): 1}}})
+    one_line(str(refused.value))
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("route", NAMES)
+def test_a_value_of_exact_kinds_is_written(route):
+    value = {"a": [1, 2.5, "t", None, True, {}, []], "b": {"c": "d", "e": {"f": [0.0]}}}
+    files = forms.resolve(FORMS[route]).write({NAMES[route]: {"type": "concern", "v": value}})
+    assert list(files) and all(isinstance(blob, bytes) for blob in files.values())
