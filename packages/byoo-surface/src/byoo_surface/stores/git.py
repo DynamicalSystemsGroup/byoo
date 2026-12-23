@@ -526,7 +526,8 @@ class GitStore:
         self.clock: Callable[[], float] = time.monotonic
         """The clock a reader's wait on a ref lock is measured by (a test seam)."""
         self.sleep: Callable[[float], None] = time.sleep
-        """What a reader waits with between two looks at the refs (a test seam)."""
+        """What a reader waits with between two looks at the refs (a test seam: what it raises propagates, as
+        what `on_unsettled` raises does)."""
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
         self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
@@ -738,15 +739,15 @@ class GitStore:
         return refs
 
     def _now(self) -> float | None:
-        """The clock's time, or None when it raises or gives no finite number."""
+        """The clock's time as a plain number, or None when it raises or gives no finite number."""
         try:
             now = self.clock()
-            usable = (
-                isinstance(now, int | float) and not isinstance(now, bool) and math.isfinite(now)
-            )
+            if isinstance(now, bool) or not isinstance(now, int | float):
+                return None
+            plain = float.__float__(now) if isinstance(now, float) else int.__int__(now)
+            return plain if math.isfinite(plain) else None
         except Exception:  # noqa: BLE001 (a clock is a seam: whatever it does, the wait must end)
             return None
-        return now if usable else None
 
     def _pin(self, instance: str, intent: Intent) -> Pinned:
         from byoo_surface.stores import outside

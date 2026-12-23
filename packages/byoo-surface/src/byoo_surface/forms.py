@@ -721,6 +721,9 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        problem = _shape_problem(rec, READ_DEPTH)
+        if problem is not None:
+            raise ValueError(bounded(f"record {shown(name)}: {problem}"))
         if self.check is not None:
             try:
                 self.check(name, rec)
@@ -960,8 +963,39 @@ def _unread(files: Mapping[str, Any], exc: Exception, reader: Callable) -> str:
 # ---- RDF Turtle -------------------------------------------------------------------------------------------
 
 
+def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
+    """Why `value` cannot be written, by its shape, or None: a list or mapping that contains itself, or (when
+    `deepest` is given) one nested more than `deepest` levels. Walked without recursion."""
+    on_path: set[int] = set()
+    stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
+    while stack:
+        item, at, depth, leaving = stack.pop()
+        if leaving:
+            on_path.discard(id(item))
+            continue
+        if not isinstance(item, list | tuple | dict):
+            continue
+        where = at or "the record"
+        if id(item) in on_path:
+            return bounded(f"a value that contains itself, at {where}")
+        if deepest is not None and depth > deepest:
+            return bounded(f"a value nested more than {deepest} levels, at {where}")
+        on_path.add(id(item))
+        stack.append((item, at, depth, True))
+        if isinstance(item, dict):
+            for k, v in item.items():
+                key = _segment(k) if type(k) is str else "?"
+                stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
+        else:
+            stack.extend((v, f"{at}[{i}]", depth + 1, False) for i, v in enumerate(item))
+    return None
+
+
 def _json_problem(value: Any) -> str | None:
     """The first value JSON has no form for, or None."""
+    cycle = _shape_problem(value)
+    if cycle is not None:
+        return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
     while stack:
         item, at = stack.pop()
