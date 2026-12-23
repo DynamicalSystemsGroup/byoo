@@ -69,7 +69,7 @@ from byoo.process.refusal import status_kind_refusal
 from byoo.process.stage import kind_refusal, not_of_kind, reads_ontology, view
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
-from byoo.shown import LISTED, shown_name, shown_names, shown_repr
+from byoo.shown import LISTED, quoted, shown_name, shown_names, shown_repr
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,
@@ -121,6 +121,15 @@ class MissingParam(ValueError):
         super().__init__(message)
         self.param = param
         self.action = action
+
+
+class NoSuchRecord(ValueError):
+    """A request that names a record the state does not hold, raised by an operation that reads the record by that
+    name. A `ValueError` (a caller that catches that one still does); its message names the record, bounded, and
+    the surface answers it as a refusal of the request's arguments, not as the operation's code failing."""
+
+    def __init__(self, name: Any) -> None:
+        super().__init__(f"no record {quoted(name)} in this state")
 
 
 @dataclass(frozen=True)

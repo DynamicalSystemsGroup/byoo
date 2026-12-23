@@ -230,7 +230,7 @@ def _step_sites() -> dict[str, Callable[[Any], Any]]:
     from byoo.process import Attribution, Effect, Role, RoleKind
     from byoo.records import Declaration, Record, RecordStore
     from byoo.shown import shown_name as shown_class
-    from byoo.step import STEP_KINDS, RecordsTrialPort, ScopeDeclaration
+    from byoo.step import STEP_KINDS, NoSuchRecord, RecordsTrialPort, ScopeDeclaration
     from byoo.step.canonical import canonical
     from byoo.step.judge import RegionJudge, refuse_outside
     from byoo.step.records_port import _entry, _untag, _written
@@ -335,6 +335,7 @@ def _step_sites() -> dict[str, Callable[[Any], Any]]:
             caught(ScopeDeclaration, dimensions={"d": ()}, uses={"t": ("e",)}),
         ],
         "a record the scope check names": scoped,
+        "a record a request names that the state does not hold": lambda n: caught(NoSuchRecord, n),
         "a value that is no tag": lambda n: [caught(_untag, {n: 1}), stored(n)],
         "an actor, a role and a version the records cannot hold": lambda n: caught(
             t.make()[0].land, dataclasses.replace(t.put({}), actor=n, role=n, guidance_version=n)

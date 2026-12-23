@@ -15,7 +15,7 @@ form `cases.py` reads: `{"type": <ant-rdf class local name>, "fields": {<field k
 - `remove_record` removes one record.
 
 `edit_record` and `remove_record` on a name the state does not hold are refused in a plain text naming the record
-(a `ValueError`, which the surface reports with the operation's own message).
+(a `NoSuchRecord`, which the surface answers as a refusal of the request's arguments).
 - `waive` writes nothing: a waiver lands through the step as a landing of `waive` (its parameters name the
   finding, its justification and expiry land in X_P); the action needs no operation (PC-13), and this no-op
   is kept so that the entry's operations stay one per declared action.
@@ -31,7 +31,7 @@ import json
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from byoo.shown import quoted
+from byoo.step import NoSuchRecord
 
 
 def _key(value: Any) -> str:
@@ -87,11 +87,11 @@ def create_record(copy, params: Mapping[str, Any]) -> None:
 
 
 def _held(copy, name: Any) -> dict[str, Any]:
-    """The record the state holds under `name`; a name it does not hold is refused in a plain text naming it."""
+    """The record the state holds under `name`; a name it does not hold is a `NoSuchRecord`, naming it."""
     try:
         return copy.records[name]
     except (KeyError, TypeError):
-        raise ValueError(f"no record {quoted(name)} in this state") from None
+        raise NoSuchRecord(name) from None
 
 
 def edit_record(copy, params: Mapping[str, Any]) -> None:

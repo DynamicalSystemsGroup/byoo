@@ -165,6 +165,7 @@ _BASE = {
         ("scope_pairs", EXCEPTION, "step-sites"),
     ),
     "byoo.step.step": (
+        ("NoSuchRecord.__init__", EXCEPTION, "step-sites"),
         ("Step._admit", EXCEPTION, "step-sites"),
         ("Step._declaration", REFUSAL, "step-sites"),
         ("Step._second_act", REFUSAL, "step-sites"),

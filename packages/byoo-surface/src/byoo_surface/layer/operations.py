@@ -39,6 +39,7 @@ from byoo.step import (
     Finding,
     Landing,
     MissingParam,
+    NoSuchRecord,
     ProcessRecord,
     StepRefusalKind,
     TrajectoryEntry,
@@ -746,6 +747,13 @@ def call(
         return _missing(spec, missing.args[0])
     except MissingParam as missing:
         return _missing(spec, missing.param)
+    except NoSuchRecord as absent:
+        return SurfaceError(
+            BAD_ARGUMENTS,
+            str(absent),
+            f"operation `{spec.name}`",
+            "the name of a record the state holds",
+        )
     except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
         return SurfaceError(
             RAISED,

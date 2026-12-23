@@ -1,11 +1,11 @@
-"""ANT's writing operations that index a record by a request's name refuse a name the state does not hold in a
-plain text naming the record, never in the interpreter's word (`KeyError: ...`).
+"""ANT's writing operations that index a record by a request's name refuse a name the state does not hold as a
+bad argument that names the record in plain text, never as the interpreter's word (`KeyError: ...`) and never
+as the operation's code failing (`surface:raised`).
 
 Every check runs the installed `byoo-surface` console script as a subprocess in a fresh temporary directory, with
 only the settings a user gives (`--store DIR`, `--installed ant`, the instance, `BYOO_ACTOR`, a binding file), on
-the entry's own hotel-keys seed, and reads what the user sees. The operation's refusal takes the layer's route for
-an operation's own refusal (an exception of the operation: `surface:raised`, a surface error, exit status 4), and
-its text is the operation's own message. No kit of the tests is imported.
+the entry's own hotel-keys seed, and reads what the user sees. The refusal is a surface error of kind
+`surface:bad-arguments` (exit status 4, the CLI's status for a surface error). No kit of the tests is imported.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ BIN = Path(sys.executable).parent
 INSTANCE = "visit"
 MISSING = "no-such-record"
 EXIT_ERROR = 4
+BAD = "surface:bad-arguments"
 
 
 def _environment() -> dict[str, str]:
@@ -85,23 +86,24 @@ def test_a_missing_record_is_refused_in_plain_text_naming_it(user, operation, pa
     before = _records(user)
     status, got = _act(user, operation, params)
     assert status == EXIT_ERROR, (status, got)
-    assert got["outcome"] == "error" and got["kind"] == "surface:raised", got
-    assert got["found"] == f"ValueError: no record `{MISSING}` in this state", got
+    assert got["outcome"] == "error" and got["kind"] == BAD, got
+    assert got["found"] == f"no record `{MISSING}` in this state", got
+    assert MISSING not in got["required"] and got["where"] == f"operation `act.{operation}`", got
     assert "KeyError" not in json.dumps(got), got
     assert _records(user) == before  # nothing landed
 
 
 def test_a_long_name_is_shown_bounded_in_the_refusal(user):
     status, got = _act(user, "remove_record", {"name": "n" * 5000})
-    assert status == EXIT_ERROR and got["kind"] == "surface:raised", (status, got)
-    assert got["found"].startswith("ValueError: no record `") and "KeyError" not in got["found"]
+    assert status == EXIT_ERROR and got["kind"] == BAD, (status, got)
+    assert got["found"].startswith("no record `") and "KeyError" not in got["found"]
     assert len(got["found"]) < 1000, len(got["found"])
 
 
 def test_a_name_that_is_no_name_is_refused_in_plain_text_too(user):
     status, got = _act(user, "edit_record", {"name": ["a", "list"], "fields": {}})
-    assert status == EXIT_ERROR and got["kind"] == "surface:raised", (status, got)
-    assert got["found"].startswith("ValueError: no record `"), got
+    assert status == EXIT_ERROR and got["kind"] == BAD, (status, got)
+    assert got["found"].startswith("no record `"), got
 
 
 def test_a_present_record_is_still_edited_and_removed(user):
