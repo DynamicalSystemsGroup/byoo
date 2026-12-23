@@ -529,7 +529,7 @@ class Step:
         """DC-7: the scope values of the records the trial copy changed, where a declaration is given."""
         if self.scopes is None:
             return None
-        return self.scopes.refuse(run.changes, run.copy.records)
+        return self.scopes.refuse(run.changes, run.copy.records, self.record_names)
 
     # ---- the trial copy
 

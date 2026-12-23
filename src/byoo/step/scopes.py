@@ -144,22 +144,26 @@ class ScopeDeclaration:
         record_names: Mapping[str, str] | None = None,
     ) -> Refusal | None:
         """The refusal of the first (in order of name) of the records `names` of `records` whose values are not
-        the ones its type asks for, else None. Records that are not held (removed) are not read."""
+        the ones its type asks for, else None. Records that are not held (removed) are not read. A record's type
+        is read through `record_names` (the record-type part of the pairing's name map, PC-35: a process side's
+        name to the domain's): the type the declaration asks about is the image of the name the record holds, a
+        name with no entry being its own image."""
         if not self.dimensions:
             return None
         for name in sorted(names):
             if name not in records:
                 continue
-            problems = self._problems(records[name])
+            problems = self._problems(records[name], record_names)
             if problems:
                 return self._refusal(name, records[name], problems)
         return None
 
-    def _problems(self, record: Any) -> list[str]:
+    def _problems(self, record: Any, record_names: Mapping[str, str] | None = None) -> list[str]:
         if not isinstance(record, dict):
             return ["a record that is not a dict, so it holds no `scopes` field"]
         kind = dict.get(record, "type")
-        expected = self.uses.get(kind, ()) if type(kind) is str else ()
+        image = record_names.get(kind, kind) if record_names and type(kind) is str else kind
+        expected = self.uses.get(image, ()) if type(image) is str else ()
         if not dict.__contains__(record, SCOPES):
             ours = ", ".join(f"`{_shown(d)}`" for d in expected)
             return [f"no `scopes` field; a value is needed for {ours}"] if expected else []
