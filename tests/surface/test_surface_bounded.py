@@ -56,6 +56,8 @@ QUICK = (
     "true",
     "a dict subclass whose items raise",
     "a dataclass whose __getattribute__ raises",
+    "a key that is no text",
+    "a tuple key holding such a key",
 )
 """The values run by default: each kind of awkward text and a few awkward objects (about 5 s a driver)."""
 REACH = (

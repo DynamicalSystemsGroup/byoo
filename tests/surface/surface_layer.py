@@ -31,6 +31,7 @@ from byoo_surface.stores.git import GitFailure
 from entries_kit import crates_bundle
 from probes_kit import GRANTS
 from shown_drivers import driver
+from shown_hostile import _ticking, register_hostile
 from surface_kit import ANA, ISSUER, bindings_for, kind_installed, surface
 
 from byoo.process import Attachment, Attribution
@@ -71,6 +72,29 @@ def call(s, name: Any, arguments: Any = None, *, instance: Any = INSTANCE, claim
 def named_in(value: Any) -> list[Any]:
     """The value where a record's name or a key stands: only a text can (a key is hashable)."""
     return [value] if issubclass(type(value), str) else []
+
+
+class _Key:
+    """A hashable value that is no text; the methods that make a text of it tick the tripwire and raise."""
+
+    __slots__ = ()
+
+    def __hash__(self) -> int:
+        return 7
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+
+_ticking(_Key, "__repr__", "__str__", "__format__")
+register_hostile("a key that is no text", _Key)
+register_hostile("a tuple key holding such a key", lambda: (_Key(),))
+
+
+def keys_in(value: Any) -> list[Any]:
+    """The value where a key stands: a text, or one of the two hostile keys that are no text."""
+    held = type(value) is tuple and len(value) == 1 and type(value[0]) is _Key
+    return [*named_in(value), *([value] if type(value) is _Key or held else [])]
 
 
 # ---- the dispatcher: the value as a name ----------------------------------------------------------------------
@@ -204,6 +228,14 @@ def layer_call_data(value: Any) -> Iterable[Any]:
     ):
         out += call(s, "surface.bulk-trial", {"candidates": [candidate]})
     out += call(s, "surface.bulk-trial", {"candidates": value})
+    for key in keys_in(value):
+        out += call(s, "surface.state", {key: 1})
+        out += call(s, "act.weigh", {"mode": "land", "params": {key: 1}})
+        out += call(
+            s,
+            "act.pack",
+            {"mode": "trial", "params": {"name": "c", "crate": {**PACK["crate"], key: 1}}},
+        )
     return out
 
 

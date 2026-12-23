@@ -9,7 +9,7 @@ from byoo_surface import forms
 from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import CASE
 from shown_drivers import driver
-from surface_layer import named_in, refused
+from surface_layer import keys_in, named_in, refused
 
 CODECS = (
     (SCAT_FORM, "concerns/a.md", b"---\ntype: concern\n---\nbody\n", b""),
@@ -27,7 +27,7 @@ def codec_write(value: Any) -> Iterable[Any]:
             {name: {"type": "concern", "v": value}},
             {name: {"type": "concern", "v": [value, value]}},
         ]
-        for key in named_in(value):
+        for key in keys_in(value):
             shapes += [{name: {"type": "concern", key: 1}}, {name: {key: {"type": "concern"}}}]
             shapes.append({key: {"type": "concern"}})
         for records in shapes:
