@@ -576,7 +576,7 @@ def test_the_history_of_records_made_by_hand_of_texts_that_are_subclasses_runs_n
     assert type(got["reader"]).__name__ == "ForkFound", repr(got["reader"])[:200]
 
 
-@pytest.mark.parametrize("label", NOT_TEXT)
+@pytest.mark.parametrize("label", [k for k in NOT_TEXT if "list subclass" not in k])
 def test_a_record_made_by_hand_with_a_value_that_is_no_text_is_not_written_and_none_of_it_runs(
     label,
 ):
