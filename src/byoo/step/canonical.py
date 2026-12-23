@@ -47,8 +47,9 @@ INT_BITS = 14284
 PARAM_INT_BITS = 2126
 """The most bits an integer of a parameter may have: at most 640 decimal digits (canonical JSON, any limit)."""
 
-SHARING_EXTRA = 100_000
-"""The most values a value's tree may hold beyond those it holds once (parts held in several places)."""
+SHARING_EXTRA = 1_000_000
+"""The most values the copies of one request may hold, every place counted, beyond those they hold once (parts
+held in several places), in all: the scale of the surface's 16 MB file limit in small JSON values."""
 
 HOLDS_ITSELF = "a value that holds itself"
 TOO_DEEP = f"a value nested too deeply (more than {CONTENT_DEPTH} levels)"
@@ -58,8 +59,8 @@ KEYS_COLLIDE = "a mapping whose keys are equal once copied"
 ELEMENTS_COLLIDE = "a set whose elements are equal once copied"
 UNHASHABLE = "a set element or mapping key that holds a list or dict"
 SHARING_TOO_WIDE = (
-    f"a value with parts held in several places, whose copy would hold more than {SHARING_EXTRA} values "
-    "beyond those it holds once"
+    f"values with parts held in several places, whose copies would hold more than {SHARING_EXTRA} values "
+    "beyond those they hold once"
 )
 RAISED = "a value that raised an error when read"
 NAN_KEY = "a NaN in a mapping key or a set element (it does not read back as itself)"
@@ -96,7 +97,10 @@ _LIST, _TUPLE, _SET, _FROZENSET, _DICT = range(5)
 
 
 class Budget:
-    """What the copies of one request hold beyond those they hold once, summed over its canonical calls."""
+    """What the copies of one request hold beyond those they hold once, summed over the request's canonical
+    calls (`extra`, every place counted) and what hashing their keys and elements reads beyond that (`hashed`).
+    A call under a budget never refuses for the bound: its caller does, after every call, so that another
+    problem anywhere in the request is the first one."""
 
     def __init__(self) -> None:
         self.extra = 0
@@ -104,33 +108,52 @@ class Budget:
 
     @property
     def over(self) -> bool:
-        return False
+        return self.extra > SHARING_EXTRA or self.hashed > SHARING_EXTRA
 
 
 def canonical(value: Any, *, params: bool = False, budget: Budget | None = None) -> Any:
-    """The canonical plain copy of `value` (see the module), or `Uncopyable`."""
+    """The canonical plain copy of `value` (see the module), or `Uncopyable`. With no `budget` the call is a
+    request of its own and refuses a value over the bound at the end of its walk; with one it adds to it."""
+    own = Budget() if budget is None else budget
     try:
-        return _copy(value, params)
+        out = _copy(value, params, own)
     except Uncopyable:
         raise
     except Exception:  # noqa: BLE001 (any failure while copying is a value that cannot be copied)
         raise Uncopyable(RAISED) from None
+    if budget is None and own.over:
+        raise Uncopyable(SHARING_TOO_WIDE)
+    return out
 
 
-def _copy(root: Any, params: bool) -> Any:
+class _Scan:
+    """What one walk has read of keys and elements already: the tuples and frozensets found free of a NaN, and
+    the tuples whose places hashing has been counted."""
+
+    def __init__(self, budget: Budget) -> None:
+        self.budget = budget
+        self.clean: set[int] = set()
+        self.hashed: set[int] = set()
+
+
+# an element list's containers, as (index, height, places, hash places)
+_Sub = tuple[int, int, int, int]
+
+
+def _copy(root: Any, params: bool, budget: Budget) -> Any:
     bits = PARAM_INT_BITS if params else INT_BITS
     holder: list[Any] = [None]
     path: set[int] = set()
-    # a container met again is not walked again: its copy, its height (the levels it nests, itself one) and its
-    # places (the values its copy holds when every place is counted) are kept by identity, with the container
-    # itself (so that its identity stays its own)
-    done: dict[int, tuple[Any, int, int, Any]] = {}
+    scan = _Scan(budget)
+    # a container met again is not walked again: its copy, its height (the levels it nests, itself one), its
+    # places (the values its copy holds when every place is counted) and its hash places (the places hashing
+    # it reads) are kept by identity, with the container itself (so that its identity stays its own)
+    done: dict[int, tuple[Any, int, int, int, Any]] = {}
     once = 1  # the values the value holds once: the root, and each element of each container copied
-    wide = False
-    kept: list[tuple[int, int, int]] = []  # the root's (index, height, places)
-    # a visit: (False, value, depth, sink, subs, index); a build: (True, (shape, items, subs, id, value), ...)
-    # where `subs` collects (index, height, places) of the containers an element list holds
-    stack: list[tuple[bool, Any, int, list[Any], list[tuple[int, int, int]], int]] = [
+    kept: list[_Sub] = []  # the root's own
+    # a visit: (False, value, depth, sink, subs, index); a build: (True, (shape, items, own, id, value), ...)
+    # where `subs` collects the containers an element list holds
+    stack: list[tuple[bool, Any, int, list[Any], list[_Sub], int]] = [
         (False, root, 1, holder, kept, 0)
     ]
     while stack:
@@ -139,15 +162,18 @@ def _copy(root: Any, params: bool) -> Any:
             shape, items, own, ident, original = value
             path.discard(ident)
             try:
-                built = _built(shape, items, own, params)
+                built = _built(shape, items, own, params, scan)
             except _TooWide:
-                wide, built = True, _PLACEHOLDER[shape]
-            height = 1 + max((h for _, h, _ in own), default=0)
-            places = len(items) + 1 + sum(p - 1 for _, _, p in own)
-            done[ident] = (built, height, places, original)
+                built = _PLACEHOLDER[shape]
+            height = 1 + max((h for _, h, _, _ in own), default=0)
+            places = len(items) + 1 + sum(p - 1 for _, _, p, _ in own)
+            hash_places = (
+                len(items) + 1 + sum(h - 1 for _, _, _, h in own) if shape == _TUPLE else 1
+            )
+            done[ident] = (built, height, places, hash_places, original)
             once += len(items)
             sink[index] = built
-            subs.append((index, height, places))
+            subs.append((index, height, places, hash_places))
             continue
         t = type(value)
         if value is None or t is bool:
@@ -165,11 +191,11 @@ def _copy(root: Any, params: bool) -> Any:
             raise Uncopyable(HOLDS_ITSELF)
         met = done.get(ident)
         if met is not None:
-            built, height, places, _ = met
+            built, height, places, hash_places, _ = met
             if depth + height - 1 > CONTENT_DEPTH:  # the bound is read where the part is met
                 raise Uncopyable(TOO_DEEP)
             sink[index] = built
-            subs.append((index, height, places))
+            subs.append((index, height, places, hash_places))
             continue
         if issubclass(t, dict):
             shape = _DICT
@@ -190,12 +216,12 @@ def _copy(root: Any, params: bool) -> Any:
             raise Uncopyable(TOO_DEEP)
         path.add(ident)
         items: list[Any] = [None] * len(elements)
-        own: list[tuple[int, int, int]] = []
+        own: list[_Sub] = []
         stack.append((True, (shape, items, own, ident, value), depth, sink, subs, index))
         for i in range(len(elements) - 1, -1, -1):
             stack.append((False, elements[i], depth + 1, items, own, i))
-    if wide or (kept and kept[0][2] - once > SHARING_EXTRA):
-        raise Uncopyable(SHARING_TOO_WIDE)
+    if kept:
+        budget.extra += kept[0][2] - once
     return holder[0]
 
 
@@ -251,12 +277,12 @@ class _TooWide(Exception):
 
 _PLACEHOLDER = {_DICT: {}, _SET: set(), _FROZENSET: frozenset()}
 """What stands for a mapping or a set whose keys or elements are too wide to hash: the walk goes on, so that a
-problem found later in the walk of every place is still the first one, and the value is refused at its end."""
+problem found later in the walk of every place is still the first one, and the request is refused at its end."""
 
 
-def _built(shape: int, items: list[Any], subs: list[tuple[int, int, int]], params: bool) -> Any:
+def _built(shape: int, items: list[Any], subs: list[_Sub], params: bool, scan: _Scan) -> Any:
     """A container of copied items (exact builtins only, so hashing and comparing them is safe). `subs` are the
-    (index, height, places) of the containers among the items."""
+    containers among the items."""
     if shape == _LIST:
         return items
     if shape == _TUPLE:
@@ -264,18 +290,18 @@ def _built(shape: int, items: list[Any], subs: list[tuple[int, int, int]], param
     try:
         if shape == _DICT:
             keys = items[0::2]
-            if _holds_nan(keys):
+            if _holds_nan(keys, scan):
                 raise Uncopyable(NAN_KEY)
             if params and any(type(k) is not str for k in keys):
                 raise Uncopyable(KEY_NOT_TEXT)
-            _check_hash_load(items, subs, 2)
+            _check_hash_load(items, subs, 2, scan)
             out = dict(zip(keys, items[1::2], strict=True))
             if len(out) != len(keys):
                 raise Uncopyable(KEYS_COLLIDE)
             return out
-        if _holds_nan(items):
+        if _holds_nan(items, scan):
             raise Uncopyable(NAN_KEY)
-        _check_hash_load(items, subs, 1)
+        _check_hash_load(items, subs, 1, scan)
         made = frozenset(items) if shape == _FROZENSET else set(items)
     except TypeError:
         raise Uncopyable(UNHASHABLE) from None
@@ -284,48 +310,42 @@ def _built(shape: int, items: list[Any], subs: list[tuple[int, int, int]], param
     return made
 
 
-def _check_hash_load(items: list[Any], subs: list[tuple[int, int, int]], step: int) -> None:
-    """Hashing a key or an element reads every place of it, as the tree it is; refuse (`_TooWide`) the ones whose
-    places are more than `SHARING_EXTRA` beyond those they hold once, taken together. The walk of what they hold
-    is made only when their places are that many."""
-    hashed = [(i, p) for i, _, p in subs if i % step == 0]
-    total = sum(p for _, p in hashed)
-    if total <= SHARING_EXTRA:
-        return
-    once = len(hashed)
-    seen: set[int] = set()
-    stack = [items[i] for i, _ in hashed]
-    while stack:
-        x = stack.pop()
-        if id(x) in seen:
+def _check_hash_load(items: list[Any], subs: list[_Sub], step: int, scan: _Scan) -> None:
+    """Hashing a tuple reads every place of it, as the tree it is (a frozenset's hash is read once, and a list,
+    set or mapping is no key). Count the places that hashing the keys or elements of one container reads,
+    beyond those the tuples hold once (a tuple read before holds one place), into the request's `hashed`, and
+    refuse (`_TooWide`) once that passes `SHARING_EXTRA`, before the hashing."""
+    budget = scan.budget
+    work = distinct = 0
+    for i, _, _, hash_places in subs:
+        if i % step or type(items[i]) is not tuple:
             continue
-        seen.add(id(x))
-        once += 2 * len(x) if type(x) is dict else len(x)
-        stack.extend(_containers_in(x))
-    if total - once > SHARING_EXTRA:
+        work += hash_places
+        distinct += 1
+        stack = [items[i]]
+        while stack:
+            t = stack.pop()
+            if id(t) in scan.hashed:
+                continue
+            scan.hashed.add(id(t))
+            distinct += len(t)
+            stack.extend(x for x in t if type(x) is tuple)
+    budget.hashed += work - distinct
+    if budget.hashed > SHARING_EXTRA:
         raise _TooWide
 
 
-def _containers_in(x: Any) -> list[Any]:
-    parts = [y for kv in x.items() for y in kv] if type(x) is dict else list(x)
-    return [y for y in parts if type(y) in _CONTAINERS]
-
-
-_CONTAINERS = (list, tuple, set, frozenset, dict)
-
-
-def _holds_nan(values: list[Any]) -> bool:
+def _holds_nan(values: list[Any], scan: _Scan) -> bool:
     """Whether a copied key or element is, or holds, a NaN (a key is a scalar, a tuple or a frozenset); each
-    tuple or frozenset held in several places is read once."""
+    tuple or frozenset is read once in the whole walk (one found free of a NaN is free wherever it is held)."""
     stack = list(values)
-    seen: set[int] = set()
     while stack:
         x = stack.pop()
         t = type(x)
         if t is float and math.isnan(x):
             return True
-        if (t is tuple or t is frozenset) and id(x) not in seen:
-            seen.add(id(x))
+        if (t is tuple or t is frozenset) and id(x) not in scan.clean:
+            scan.clean.add(id(x))
             stack.extend(x)
     return False
 
