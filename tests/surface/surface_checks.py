@@ -5,7 +5,8 @@ and surface errors (objects with `found`, `where`, `required`), the base's refus
 tool results as serialised. `problems(items)` says what is wrong with them, as plain sentences:
 
 - each text of a refusal (found, where, required, cause) is a plain `str` of at most `TEXT_BOUND` characters;
-  an exception's message is at most `BOUND_BYTES['exception']` bytes with no raw control character;
+  an exception's message is at most `TEXT_BOUND` characters and `BOUND_BYTES['exception']` bytes, with no raw
+  control character;
 - an object that stands for a refusal is, as JSON written without ASCII escapes in UTF-8, within the bound of
   its kind (`byoo.shown_registry.BOUND_BYTES`); so is an exception's message; so is a tool result, as the
   surface serialises it (`tools.result`: its text and its structured content);
@@ -131,6 +132,10 @@ def problems(items: Any) -> list[str]:
             raw = raw_character(message[:BIG])
             if raw is not None:
                 out.append(f"{type(item).__name__} message: a raw {raw}")
+            if len(message) > TEXT_BOUND:
+                out.append(
+                    f"{type(item).__name__}: a message of {len(message)} characters, over {TEXT_BOUND}"
+                )
             if len(message.encode("utf-8", "surrogatepass")) > BOUND_BYTES["exception"]:
                 out.append(
                     f"{type(item).__name__}: a message over {BOUND_BYTES['exception']} bytes"
