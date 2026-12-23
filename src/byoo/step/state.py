@@ -21,9 +21,12 @@ import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta, timezone
+from decimal import Decimal
 from typing import Any, Protocol, runtime_checkable
 
 from byoo.process import STATUS_FIELD
+from byoo.shown import type_name
 from byoo.step.judge import Finding
 from byoo.step.scopes import in_scope, scope_pairs
 
@@ -138,8 +141,31 @@ class TrialPort(Protocol):
     def process_records(self) -> tuple[ProcessRecord, ...]: ...
 
 
+_HELD = (bytes, bytearray, complex, Decimal, date, timedelta)
+_MEMBERS = (str, int, float, bool, type(None), bytes)
+
+
+def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
+    """Whether `t` is one of `kinds` exactly (by identity: no `__eq__` or `__hash__` of a metaclass runs)."""
+    return any(t is k for k in kinds)
+
+
+def _written(value: Any) -> str:
+    """The text of a value JSON cannot hold, as the version writes it: the `repr` of a standard kind whose `repr`
+    runs no method of anything the author wrote (bytes, a number, a date, a set of plain members), else the
+    value's kind and identity. No method of the value runs: its `repr` may raise or be of any length."""
+    t = type(value)
+    if _one_of(t, _HELD) or (
+        _one_of(t, (datetime, time)) and _one_of(type(value.tzinfo), (type(None), timezone))
+    ):
+        return repr(value)
+    if _one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value):
+        return repr(value)
+    return f"<{type_name(value)} at {id(value):#x}>"
+
+
 def state_version(stage: str, records: Mapping[str, Any]) -> str:
-    blob = json.dumps([stage, records], sort_keys=True, default=repr)
+    blob = json.dumps([stage, records], sort_keys=True, default=_written)
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
