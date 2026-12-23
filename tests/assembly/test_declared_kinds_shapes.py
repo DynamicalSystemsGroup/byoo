@@ -1,0 +1,242 @@
+"""The shape of what a declaration holds where a name or a pair of names goes is a reason, never a raise.
+
+The kind of a declared name (`test_declared_name_kinds.py`) reads each name of a declaration, and each collection
+of names, by its exact kind. Three places of a domain declaration were left to their own checks, which assume the
+shape and so raised on an author's plausible mistake:
+
+- a constraint's `reach` is a dimension and a member: a tuple or a list of a length other than two is a reason;
+- the five fields a domain ontology must leave empty (`stages`, `signatures`, `roles`, `permissions`, `deciders`)
+  and a type's `status_values` are collections: a value of another kind (none, a number, a text, an object of the
+  author's own kind) is a reason, and a text is never read character by character;
+- the words of a reason's place are not said twice ("domain ontology, domain ontology").
+
+Each case runs in a child process killed after 10 s (and by itself above 1 GB): a text of a million characters
+that was read one character at a time is a failure of the test and never a hang of the run.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import declared_kinds_support as dks
+import pytest
+
+HERE = Path(__file__).resolve().parent
+LIMIT_S = 10
+BOUND = dks.BOUND
+
+
+class LenText(str):
+    """A text of a subclass whose size, iteration and truth raise: read by its kind, none of them runs."""
+
+    def __len__(self):
+        dks.CALLS.append("__len__")
+        raise RuntimeError("the size of a text ran")
+
+    def __iter__(self):
+        dks.CALLS.append("__iter__")
+        raise RuntimeError("the iteration of a text ran")
+
+    def __bool__(self):
+        dks.CALLS.append("__bool__")
+        raise RuntimeError("the truth of a text ran")
+
+
+NOT_COLLECTIONS = {
+    "none": lambda: None,
+    "an int": lambda: 5,
+    "a float": lambda: 1.5,
+    "an enum member": lambda: dks.Colour.RED,
+    "a text": lambda: "abc",
+    "a text of a million characters": lambda: "x" * 10**6,
+    "a probe": lambda: dks.Probe(),
+    "a text subclass whose size raises": lambda: LenText("abc"),
+    "a hostile text": lambda: dks.HostileText("abc"),
+}
+FIELDS = {
+    "stages": ("domain.stages", "stages"),
+    "signatures": ("domain.signatures", "signatures"),
+    "roles": ("domain.roles", "roles"),
+    "permissions": ("domain.permissions", "permissions"),
+    "deciders": ("domain.deciders", "deciders"),
+    "status values": ("domain.types[0].status_values", "status values"),
+}
+REACHES = {
+    "one": ("D1",),
+    "none": (),
+    "three": ("a", "b", "c"),
+    "one in a list": ["D1"],
+    "none in a list": [],
+    "three in a list": ["a", "b", "c"],
+}
+PAIRS = {
+    "an edge's end": "domain.edges[0].ends[0]",
+    "a constraint's field": "domain.constraints[0].fields[0]",
+    "a process state": "pair.state_fields[0]",
+}
+SHAPES = {"none": (), "three": ("a", "b", "c"), "one": ("a",)}
+
+
+def build(label: str):
+    """The pairing that holds, at the place the label names, the value it names."""
+    kind, *rest = label.split("|")
+    pairing = dks.full()
+    if kind == "field":
+        path, _ = FIELDS[rest[0]]
+        return dks.put(pairing, dks.steps(path), NOT_COLLECTIONS[rest[1]]())
+    if kind == "reach":
+        return dks.put(pairing, dks.steps("domain.constraints[0].reach"), REACHES[rest[0]])
+    if kind == "pair":
+        return dks.put(pairing, dks.steps(PAIRS[rest[0]]), SHAPES[rest[1]])
+    if kind == "entries":
+        path, _ = FIELDS[rest[0]]
+        return dks.put(pairing, dks.steps(path), (5,))
+    if kind == "declared":
+        path, _ = FIELDS[rest[0]]
+        return dks.put(pairing, dks.steps(path), ("x",))
+    if kind == "member":
+        return dks.put(pairing, dks.steps("domain.constraints[0].reach"), ("D1", None))
+    raise AssertionError(label)
+
+
+LABELS = (
+    [f"field|{f}|{k}" for f in FIELDS for k in NOT_COLLECTIONS]
+    + [f"reach|{r}" for r in REACHES]
+    + [f"pair|{p}|{s}" for p in PAIRS for s in SHAPES]
+    + [f"entries|{f}" for f in FIELDS if f != "permissions"]
+    + [f"declared|{f}" for f in FIELDS]
+    + ["member|none"]
+)
+
+_CHILD = """
+import json, os, resource, sys, threading, time
+def _guard():
+    while True:
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        if sys.platform != "darwin":
+            rss *= 1024
+        if rss > 1 << 30:
+            os._exit(97)
+        time.sleep(0.05)
+threading.Thread(target=_guard, daemon=True).start()
+sys.path.insert(0, {here!r})
+import test_declared_kinds_shapes as m
+print(json.dumps({{l: m.dks.observed(m.build(l)) for l in m.LABELS if m.group(l) == {group!r}}}))
+"""
+
+
+def group(label: str) -> str:
+    """The cases that run together in one child: those of one field, and the rest of a kind."""
+    kind, *rest = label.split("|")
+    if kind != "field":
+        return kind
+    return f"{kind}|{rest[0]}" + ("|big" if "million" in rest[1] else "")
+
+
+@functools.cache
+def outcomes(which: str) -> dict | str:
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", _CHILD.format(here=str(HERE), group=which)],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=LIMIT_S,
+        )
+    except subprocess.TimeoutExpired:
+        return f"the cases did not finish in {LIMIT_S} s (the child was killed)"
+    if done.returncode == 97:
+        return "the cases grew past 1 GB (the child stopped itself)"
+    if done.returncode != 0:
+        return f"the child failed: {done.stderr[-1500:]}"
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+def got(label: str) -> dict:
+    result = outcomes(group(label))
+    assert isinstance(result, dict), result
+    return result[label]
+
+
+def bounded_lines(reasons: list[list[str]]) -> None:
+    for part in (p for r in reasons for p in r):
+        assert part.isprintable() and len(part) <= BOUND, part[:120]
+
+
+@pytest.mark.parametrize("kind", NOT_COLLECTIONS)
+@pytest.mark.parametrize("field", FIELDS)
+def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_characters(field, kind):
+    out = got(f"field|{field}|{kind}")
+    assert out["raised"] is None, out["raised"]
+    assert out["calls"] == [], out["calls"]
+    assert 1 <= len(out["reasons"]) <= 2, len(out["reasons"])
+    bounded_lines(out["reasons"])
+    ids, found, where, _required = zip(*out["reasons"], strict=True)
+    assert set(ids) == {"RR-47"}, ids
+    assert any(FIELDS[field][1] in w for w in where), where
+    assert any("which is not a tuple, list, set or frozenset" in f for f in found), found
+
+
+@pytest.mark.parametrize("field", FIELDS)
+def test_a_collection_of_declared_names_is_still_refused_by_what_it_declares(field):
+    out = got(f"declared|{field}")
+    assert out["raised"] is None and out["calls"] == []
+    assert out["reasons"] and all(r[0] == "RR-47" for r in out["reasons"]), out["reasons"]
+    assert not any("which is not a" in r[1] for r in out["reasons"]), out["reasons"]
+
+
+@pytest.mark.parametrize("field", [f for f in FIELDS if f != "permissions"])
+def test_an_entry_of_such_a_collection_that_is_not_exactly_a_str_is_a_reason(field):
+    out = got(f"entries|{field}")
+    assert out["raised"] is None and out["calls"] == []
+    assert any("which is not exactly a str" in r[1] for r in out["reasons"]), out["reasons"]
+    bounded_lines(out["reasons"])
+
+
+@pytest.mark.parametrize("shape", REACHES)
+def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
+    out = got(f"reach|{shape}")
+    assert out["raised"] is None, out["raised"]
+    assert out["calls"] == []
+    bounded_lines(out["reasons"])
+    assert [r for r in out["reasons"] if r[0] == "RR-39" and "reach" in r[2]], out["reasons"]
+    assert any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
+
+
+def test_a_reach_with_no_member_is_still_a_reach():
+    out = got("member|none")
+    assert out["raised"] is None
+    assert not any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+@pytest.mark.parametrize("pair", PAIRS)
+def test_a_pair_of_names_of_a_length_other_than_two_is_a_reason(pair, shape):
+    out = got(f"pair|{pair}|{shape}")
+    assert out["raised"] is None, out["raised"]
+    assert out["calls"] == []
+    bounded_lines(out["reasons"])
+    assert any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
+
+
+REPEATED = re.compile(r"\b(\w+(?: \w+)?), \1\b")
+
+
+@pytest.mark.parametrize("group", dks.GROUPS)
+def test_the_place_of_a_reason_does_not_say_its_words_twice(group):
+    seen = 0
+    for pos, kind in dks.cases():
+        if dks.group_of(pos) != group or kind != "an int":
+            continue
+        out = dks.run_case(pos, kind)
+        for _, _, where, _ in out["reasons"]:
+            seen += 1
+            assert not REPEATED.search(where), where
+        if seen > 40:
+            break
+    assert seen
