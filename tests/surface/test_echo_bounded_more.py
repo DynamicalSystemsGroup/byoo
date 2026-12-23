@@ -33,6 +33,7 @@ from byoo_surface import forms
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import RAISED, SurfaceError, encode
+from byoo_surface.layer.store import LIMIT_VARIABLES
 from byoo_surface.stores.git import GitStore
 from probes_kit import index_file, outsider, tree_hash, write_file
 from surface_kit import ANA, SEED, bindings_for, kind_installed, surface
@@ -758,9 +759,58 @@ def test_an_optional_argument_given_as_none_is_taken_as_not_given(rig, name, arg
 
 
 def test_an_argument_that_shares_its_parts_over_sixty_levels_is_refused_at_once(rig):
+    import threading
+
     shared: list = []
     for _ in range(60):
         shared = [shared, shared]  # 2**60 paths through sixty levels
-    got = rig.library("surface.describe", {"entry": shared})
+    answered: list = []
+    worker = threading.Thread(
+        target=lambda: answered.append(rig.library("surface.describe", {"entry": shared})),
+        daemon=True,
+    )
+    worker.start()
+    worker.join(timeout=30)
+    assert not worker.is_alive(), "the walk of an argument that shares its parts does not end"
+    got = answered[0]
     assert got["kind"] == "surface:bad-arguments", got
     assert "`entry`" in got["found"], got["found"]
+
+
+# ---- the read limits an environment gives, on the MCP entry and the command line ------------------------
+
+LIMIT_VALUES = {
+    "a million characters": "9" * 10**6 + "x",
+    "a newline": "1\n2",
+    "an escape": "\x1b[31m1",
+    "direction controls": "1\u202e2",
+}
+
+
+@pytest.mark.parametrize("label", list(LIMIT_VALUES))
+@pytest.mark.parametrize("variable", list(LIMIT_VARIABLES.values()))
+def test_a_bad_read_limit_stops_the_mcp_entry_with_one_bounded_line(rig, variable, label):
+    from byoo_surface.mcp import __main__ as entry
+
+    with pytest.raises(SystemExit) as exited:
+        entry.store_limits(rig.surface, {variable: LIMIT_VALUES[label]})
+    one_bounded_line(str(exited.value.code), "the entry's limit refusal")
+    assert variable in str(exited.value.code)
+
+
+@pytest.mark.parametrize("label", list(LIMIT_VALUES))
+@pytest.mark.parametrize("variable", list(LIMIT_VARIABLES.values()))
+def test_a_bad_read_limit_is_refused_on_the_command_line_as_one_bounded_line(variable, label):
+    out, err = io.StringIO(), io.StringIO()
+    environ = {
+        "BYOO_SURFACE_INSTALLED": "surface_kit:CRATES",
+        "BYOO_SURFACE_INSTANCE": "i",
+        variable: LIMIT_VALUES[label],
+    }
+    with contextlib.redirect_stderr(err):
+        cli_main.main(
+            ["surface", "state", "--json"], environ=environ, open_store=lambda root: None, out=out
+        )
+    got = json.loads(out.getvalue())
+    refused(got, "the command line's limit refusal")
+    assert variable in got["found"]
