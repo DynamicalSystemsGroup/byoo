@@ -33,6 +33,8 @@ run off the loop. Naming a hook (or a surface) by `module:attribute` imports tha
 
 from __future__ import annotations
 
+import asyncio
+import errno
 import os
 import socket
 import threading
@@ -69,6 +71,7 @@ from starlette.routing import Route
 
 from byoo_surface.layer.refusals import data
 from byoo_surface.mcp.identity import TOKEN_VARIABLE, Bearer, TokenHook
+from byoo_surface.mcp.oidc import url_host
 from byoo_surface.mcp.tools import Rendered, specs
 
 NAME = "byoo-surface"
@@ -155,6 +158,19 @@ class _HookVerifier:
         )
 
 
+def own_hosts(resource: str) -> list[str]:
+    """The Host header value of `resource` itself: its host as the URL parser reads it (an internationalised
+    name in its IDNA form), and its port when it is not the scheme's default."""
+    parsed = AnyHttpUrl(resource)
+    host = url_host(resource) or ""
+    port = parsed.port
+    default = DEFAULT_PORTS.get(parsed.scheme)
+    return [host if port in (None, default) else f"{host}:{port}"]
+
+
+DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
 def http_app(app: Server, hook: TokenHook, resource: str, issuer: str) -> Starlette:
     """The hosted form: `app` over streamable HTTP at `PATH`, as a resource server for `resource`."""
     manager = StreamableHTTPSessionManager(app=app, json_response=True, stateless=True)
@@ -178,6 +194,45 @@ def http_app(app: Server, hook: TokenHook, resource: str, issuer: str) -> Starle
         Middleware(AuthContextMiddleware),
     ]
     return Starlette(routes=routes, middleware=middleware, lifespan=lambda _: manager.run())
+
+
+class Unbindable(OSError):
+    """The service cannot serve on its bind address: `what` is "host" (it does not resolve, or is not an
+    address of this machine the server can bind) or "port"."""
+
+    def __init__(self, what: str, detail: str):
+        super().__init__(detail)
+        self.what = what
+
+
+PORT_ERRORS = frozenset({errno.EADDRINUSE, errno.EACCES})
+"""The bind failures that are the port's (taken, or not the service's to take); any other is the host's
+(an address this machine does not have, or one the server's sockets cannot take, say)."""
+
+
+def bindable(host: str, port: int) -> None:
+    """Bind `host` and `port` exactly as the HTTP server will (its event loop's `create_server`, every
+    address the host resolves to), then let go; or raise `Unbindable`."""
+
+    async def attempt() -> None:
+        listening = await asyncio.get_running_loop().create_server(asyncio.Protocol, host, port)
+        listening.close()
+        await listening.wait_closed()
+
+    try:
+        asyncio.run(attempt())
+    except (socket.gaierror, UnicodeError) as exc:
+        raise Unbindable("host", f"{host!r} does not resolve ({type(exc).__name__})") from None
+    except OSError as exc:
+        if exc.errno in PORT_ERRORS:
+            raise Unbindable(
+                "port", f"cannot bind port {port} on {host} ({exc.strerror})"
+            ) from None
+        reason = exc.strerror or type(exc).__name__
+        raise Unbindable(
+            "host",
+            f"cannot bind {host}: not an address of this machine the server can take ({reason})",
+        ) from None
 
 
 def run_http(asgi: Starlette, host: str, port: int) -> None:
@@ -296,15 +351,3 @@ def client(url: str, token: str | None = None) -> Remote:
 def memory_remote(app: Server) -> Remote:
     """The same blocking client, over the SDK's in-process streams to `app`."""
     return Remote(lambda: memory_client(app))
-
-
-def own_hosts(resource: str) -> list[str]:
-    return []
-
-
-class Unbindable(OSError):
-    pass
-
-
-def bindable(host: str, port: int) -> None:
-    return None
