@@ -598,12 +598,14 @@ def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
 def _named(params: Mapping[str, Any]) -> list[str]:
     """The records a request names: `params["record"]` and the names in `params["records"]`, in order."""
     out: list[str] = []
-    one = params.get("record")
-    if isinstance(one, str):
-        out.append(one)
+    # the names as plain texts: a name is judged by its characters, and no call is made into it
+    seen: set[str] = set()
     several = params.get("records")
-    if several is not None and not isinstance(several, str):
-        out += [n for n in several if isinstance(n, str) and n not in out]
+    walk = () if several is None or isinstance(several, str) else several
+    for n in (params.get("record"), *walk):
+        if isinstance(n, str) and (text := str.__str__(n)) not in seen:
+            seen.add(text)
+            out.append(n)
     return out
 
 
@@ -612,9 +614,20 @@ def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
     order, once each; a record with no status, or one the state does not hold, has the status None and is
     asked at None. A request that names no record is asked at None once."""
     out: list[Any] = []
+    # the statuses that can be hashed; `loose` holds the others (a list, a mapping)
+    seen: set[Any] = set()
+    loose: list[Any] = []
     for name in _named(params):
         status = state.status_of(name)
-        if status not in out:
+        try:
+            hash(status)
+        except TypeError:
+            if status not in out:
+                out.append(status)
+                loose.append(status)
+            continue
+        if status not in seen and status not in loose:
+            seen.add(status)
             out.append(status)
     return out or [None]
 
