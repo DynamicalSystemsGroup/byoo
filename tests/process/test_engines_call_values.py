@@ -58,14 +58,17 @@ def named(skip=()):
 STAGES = named(skip=("none",))  # none is "no stage asked"
 NAMES = named()
 NAMES_NO_NONE = named(skip=("none",))
-NOT_MAPPINGS = {k: v for k, v in NAMES.items() if k not in ("a dict",)}
+NOT_MAPPINGS = {**{k: v for k, v in NAMES.items() if k != "a dict"}, "a bare probe": kit.Bare()}
+# where names are read as an iterable's items, a value that iterates is of the right shape (a probe that iterates is
+# iterated): the wrong kinds are those of no such protocol
 NOT_ITERABLE = {
     **{k: v for k, v in NAMES.items() if k in ("none", "an int", "a float", "a type", "an object")},
-    "a probe": Probe(),
+    "a bare probe": kit.Bare(),
     "a value whose equality raises": kit.Raising(),
     "a text": "T",
     "a long text": "T" * 1_000_000,
     "bytes": b"T",
+    "a bytearray": bytearray(b"T"),
 }
 
 

@@ -35,14 +35,20 @@ def make(**over):
 
 
 NOT_DECLARED = {k: v for k, v in NOT_ONTOLOGIES.items() if k not in ("none",)}
-PARTS = ("operations", "record_names", "scopes", "waivers")
+# a map is given as a mapping, as an object with `keys` and `__getitem__`, or as pairs: what iterates is read as pairs
+MAPS = {k: v for k, v in NOT_DECLARED.items() if k not in ("a dict", "an empty list", "a probe")}
+MAPS["a bare probe"] = kit.Bare()
 
 
-@pytest.mark.parametrize("value", NOT_DECLARED.values(), ids=NOT_DECLARED)
-@pytest.mark.parametrize("part", PARTS)
+CASES = [(p, k, v) for p in ("scopes", "waivers") for k, v in NOT_DECLARED.items()] + [
+    (p, k, v) for p in ("operations", "record_names") for k, v in MAPS.items()
+]
+
+
+@pytest.mark.parametrize(
+    ("part", "value"), [c[::2] for c in CASES], ids=[f"{c[0]}-{c[1]}" for c in CASES]
+)
 def test_a_step_handed_a_declaration_of_the_wrong_kind_gives_a_bounded_reason(part, value):
-    if part in ("operations", "record_names") and isinstance(value, dict):
-        pytest.skip("a dict is a mapping")
     got, exc = outcome(lambda: make(**{part: value}).land(REQUEST))
     assert exc is not None or isinstance(got, Refusal), kit.brief(got, exc)
     assert verdict(got, exc) is None, verdict(got, exc)

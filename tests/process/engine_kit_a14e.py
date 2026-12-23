@@ -63,6 +63,28 @@ class Probe:
     del _ran
 
 
+class Bare:
+    """A value that records every method of it that runs and holds none of the protocols a collection is read by (no
+    `__iter__`, `__getitem__`, `keys`, `items` or `get`): where a collection is expected it is of the wrong kind."""
+
+    def _ran(name):
+        def method(self, *a, **k):
+            CALLS.append(name)
+            return {"__bool__": True, "__len__": 1, "__hash__": 1}.get(name, name)
+
+        return method
+
+    __repr__ = _ran("__repr__")
+    __str__ = _ran("__str__")
+    __format__ = _ran("__format__")
+    __hash__ = _ran("__hash__")
+    __eq__ = _ran("__eq__")
+    __bool__ = _ran("__bool__")
+    __len__ = _ran("__len__")
+    __getattr__ = _ran("__getattr__")
+    del _ran
+
+
 class Raising:
     """A value of no str kind whose equality, hash and text raise: handed as a stage, a role or an action."""
 
