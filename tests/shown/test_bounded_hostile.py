@@ -173,6 +173,20 @@ class LoudInt(int, enum.Enum):
         return self is other
 
 
+class LoudEq(int, enum.Enum):
+    """The standard hash of an int, an equality of its own."""
+
+    A = 1
+
+    def __eq__(self, other):
+        if ARMED["on"]:
+            TRIPWIRE.tick("eq")
+            raise RuntimeError("eq ran")
+        return self is other
+
+    __hash__ = int.__hash__
+
+
 class Std(enum.Enum):
     A = 1
     B = 2
@@ -203,6 +217,7 @@ LOUD_KEYS = {
     "in a frozenset key": lambda: {frozenset({LoudPlain.A}): 1},
     "a set's element": lambda: {LoudPlain.A, LoudPlain.B},
     "a frozenset's element": lambda: frozenset({LoudText.A, LoudText.B}),
+    "equality of its own, hash of its kind": lambda: {LoudEq.A: "a", 1: "b"},
     "a set changed by a long text": lambda: {LoudPlain.A, ("x" * 5000,)},
     "a frozenset changed by a long text": lambda: frozenset({LoudText.B, ("x" * 5000,)}),
 }
@@ -384,6 +399,15 @@ def test_a_the_text_after_a_full_list_that_reads_like_a_marker_is_not_added_to()
     value = [*range(1000), "and 5 more"]
     got = bound(value)
     assert got == value, got[-3:]
+
+
+def test_a_a_marker_like_entry_is_one_only_in_its_place_and_only_as_a_text():
+    got = bound(["and 5 more", "y" * 5000])
+    assert len(got) == 2 and got[0] == "and 5 more"
+    got = bound({"a": "y" * 5000, "and 3 more": 5})
+    assert list(got) == ["a", "and 3 more"] and got["and 3 more"] == 5
+    got = bound({"a" * 5000, "and 5 more"})
+    assert len(got) == 2 and "and 5 more" in got
 
 
 # ---- (c) an int enumeration's member is charged by its digits ---------------------------------------------

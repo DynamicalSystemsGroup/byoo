@@ -549,7 +549,8 @@ def bound_texts(*parts: object) -> tuple[str | None, ...]:
 
 def bound_fields(obj: object, *names: str) -> None:
     """Bound, in place, the text fields `names` of `obj` (a frozen dataclass's `__post_init__` calls this): each
-    becomes a plain `str` of at most `TEXT_BOUND` characters (a none stays a none), all together at most
+    becomes a `str` of at most `TEXT_BOUND` characters (a member of a text enumeration shown whole stays that
+    member; a none stays a none), all together at most
     `REFUSAL_BYTES` bytes as JSON. A field already within bounds is left as it is, the very same object."""
     olds = [object.__getattribute__(obj, n) for n in names]
     news = bound_texts(*olds)
