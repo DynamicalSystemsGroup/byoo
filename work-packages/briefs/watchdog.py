@@ -25,6 +25,10 @@ WATCHED = (
 LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/watchdog.log"
 GRACE = 1
 HARD_MB = 4096
+GATE = "/private/tmp/claude-501/s/028331487638/scratchpad/gate"
+GATE_MB = 14336
+"""A gate's own test shards (a scratch tree named gate*) legitimately hold more than 2 GB (one existing test builds
+a million wide texts, about 13 GB): they get this higher limit, still a bound."""
 
 
 def _processes() -> list[tuple[int, int, str]]:
@@ -51,12 +55,18 @@ def main() -> None:
     _log(f"watchdog started: limit {limit_kb // 1024} MB, every {interval} s, pid {me}")
     while True:
         for pid, rss, command in _processes():
-            if pid == me or rss <= limit_kb or "watchdog.py" in command:
+            if pid == me or "watchdog.py" in command:
+                continue
+            if rss <= (GATE_MB * 1024 if GATE in command else limit_kb):
                 continue
             if "python" not in command.lower() or not any(path in command for path in WATCHED):
                 continue
             _log(f"STOP pid {pid} rss {rss // 1024} MB: {command[:400]}")
-            sigs = (signal.SIGKILL,) if rss > HARD_MB * 1024 else (signal.SIGTERM, signal.SIGKILL)
+            sigs = (
+                (signal.SIGKILL,)
+                if rss > HARD_MB * 1024 or GATE in command
+                else (signal.SIGTERM, signal.SIGKILL)
+            )
             for sig in sigs:
                 try:
                     os.kill(pid, sig)
