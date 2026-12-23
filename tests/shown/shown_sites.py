@@ -345,8 +345,13 @@ def step_data(value: Any) -> list[Any]:
     except Exception:  # noqa: BLE001, S110
         pass
     store = RecordStore(scratch() / "r", Declaration(kinds=STEP_KINDS))
-    for step in (t.make()[0], t.make(port=RecordsTrialPort(store, stage=""))[0]):
-        for request in requests:
+    big = type(value) in (list, tuple, set, dict) and len(value) > 100_000
+    # a container of 10^6 entries is read whole (about 1.5 s and 300 MB a call): two requests on the plain port
+    ports = (
+        (t.make()[0],) if big else (t.make()[0], t.make(port=RecordsTrialPort(store, stage=""))[0])
+    )
+    for step in ports:
+        for request in requests[:2] if big else requests:
             out += [texts_of(caught(step.trial, request)), texts_of(caught(step.land, request))]
     wide = value  # a part held in 10^7 places is refused as too wide, naming where the total passed the bound
     for _ in range(7):
