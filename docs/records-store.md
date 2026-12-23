@@ -464,7 +464,7 @@ content and every parameter as a canonical plain copy (`byoo.step.canonical`): b
 type and, for a subclass of a plain container kind (a `list`, `tuple`, `dict`, `set` or `frozenset` subclass: a
 named tuple, an `OrderedDict`) or an `IntEnum` or `StrEnum` member, through the base type's own operations, so no
 method the subclass defines is called (a subclass of a plain scalar kind is refused: round 7, below); iterative,
-nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A part held in several places is copied once and the copy keeps the sharing; a part met again is read at the depth it is met at. A value whose tree (every place counted) holds more than `SHARING_EXTRA` (100000) values beyond those it holds once is refused, after the walk found no other problem; a value with no part held twice is never refused for its size. A content's integer has at most `INT_BITS` (14284) bits; a
+nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A part held in several places is copied once and the copy keeps the sharing; a part met again is read at the depth it is met at. The values of one request (every attachment's content, every parameter, and a trial's parameters, taken together) whose copies, every place counted, hold more than `SHARING_EXTRA` (1000000) values beyond those they hold once are refused, after every value was copied and none had another problem (the refusal names the value at which the running total passed the bound); a request with no part held twice is never refused for its size. A content's integer has at most `INT_BITS` (14284) bits; a
 parameter's at most `PARAM_INT_BITS` (2126), at most 640 decimal digits, because parameters are kept as canonical
 JSON (SN-15) and 640 is the smallest setting of the interpreter's digit limit. Both ports, and everything after the
 boundary, read only the copy: a container subclass or an enum member lands, and reads back from either port, as its
@@ -488,7 +488,7 @@ ports, with `where` naming the attachment (``attachment `<name>` of action `<act
 | a parameter's integer over 2126 bits (640 decimal digits: parameters are canonical JSON, SN-15, decimal) | `a number too long to write as text` |
 | containers nested more than 200 deep | `a value nested too deeply (more than 200 levels)` |
 | a container that holds itself | `a value that holds itself` |
-| parts held in several places whose tree exceeds the bound | `a value with parts held in several places, whose copy would hold more than 100000 values beyond those it holds once` |
+| the values of one request hold parts in several places beyond the bound (summed over the request) | `values with parts held in several places, whose copies would hold more than 1000000 values beyond those they hold once` |
 | a mapping that is not a `dict`, inside a content or a parameter | `a mapping that is not a dict (kind <kind>): pass a dict` |
 | the request's attachments, parameters or a trial's parameters not a `dict` (never read) | `a mapping that is not a dict: pass a dict` |
 | a NaN in a dict key or a set element | `a NaN in a mapping key or a set element (it does not read back as itself)` |
