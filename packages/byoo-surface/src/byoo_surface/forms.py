@@ -535,10 +535,48 @@ def _paths_problem(owners: Mapping[str, str]) -> str | None:
 def _read_bounded(path: str, blob: bytes) -> None:
     limit = _LIMITS.get(_DEFAULTS).file_bytes
     if len(blob) > limit:
+        size = f"more than {limit}" if isinstance(blob, _Cut) else len(blob)
         raise ValueError(
-            f"file {shown(path)}: {len(blob)} bytes, past the limit of {limit} bytes a file may hold "
+            f"file {shown(path)}: {size} bytes, past the limit of {limit} bytes a file may hold "
             "(the store setting `file_bytes` raises it)"
         )
+
+
+class _Cut(bytes):
+    """The first bytes of a file whose output went on past `file_bytes`: it was not written further, so its
+    size is not known."""
+
+    def __add__(self, other: Any) -> _Cut:
+        return _Cut(bytes.__add__(self, other))
+
+
+class _Past(Exception):
+    """Raised in a writer given its first byte past what a file may hold."""
+
+
+class _Held:
+    """The stream a serialiser writes to: it keeps what it is given and stops the writer with `_Past` at the
+    first byte past `limit`."""
+
+    def __init__(self, limit: int):
+        self.limit, self.size, self.parts = limit, 0, []
+
+    def write(self, data: bytes) -> int:
+        self.size += len(data)
+        self.parts.append(data)
+        if self.size > self.limit:
+            raise _Past
+        return len(data)
+
+
+def _serialized(graph: Any, limit: int) -> bytes:
+    """`graph` as Turtle in UTF-8, or (as a `_Cut`) its first `limit` + 1 bytes when it holds more."""
+    stream = _Held(limit)
+    try:
+        graph.serialize(destination=stream, format="turtle", encoding="utf-8")
+    except _Past:
+        return _Cut(b"".join(stream.parts)[: limit + 1])
+    return b"".join(stream.parts)
 
 
 # ---- markdown with front matter ---------------------------------------------------------------------------
@@ -1216,7 +1254,7 @@ class RdfTurtle:
                             Literal(exact[name], datatype=URIRef(RDF_JSON)),
                         )
                     )
-            out[path] = graph.serialize(format="turtle").encode("utf-8")
+            out[path] = _serialized(graph, _LIMITS.get(_DEFAULTS).file_bytes)
         return out
 
     @staticmethod

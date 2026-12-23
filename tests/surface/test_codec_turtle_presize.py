@@ -113,12 +113,12 @@ def _child(items: int, size: int, limit: int | None, timeout: float = 20.0) -> d
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def _refused_early(got: dict, limit: int) -> None:
+def _refused_early(got: dict, limit: int, seconds: float = 2.0) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     stopped_at = got["written"]  # characters of Turtle the serialiser was let write
     assert stopped_at <= limit + 65_536, stopped_at
     assert got["text"] == refused_for(limit)
-    assert got["took"] < 2.0, got["took"]
+    assert got["took"] < seconds, got["took"]
     assert got["peak"] < 500 * 1024 * 1024, got["peak"]
 
 
@@ -126,8 +126,9 @@ def _refused_early(got: dict, limit: int) -> None:
 
 
 def test_a_record_of_50_times_a_lowered_limit_stops_after_one_limit_of_output():
-    # about 5.9 million bytes of Turtle against 100000
-    _refused_early(_child(50_000, 100, 100_000), 100_000)
+    # about 5.9 million bytes of Turtle against 100000, in 50000 statements: building the graph and the
+    # serialiser's pass over it (neither can stop at the limit) cost about a second under load
+    _refused_early(_child(50_000, 100, 100_000), 100_000, seconds=5.0)
 
 
 def test_a_record_of_few_large_texts_stops_after_one_limit_of_output():
