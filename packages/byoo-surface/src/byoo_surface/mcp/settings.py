@@ -384,7 +384,7 @@ def _url_host(value: str, variable: str) -> str:
     try:
         AnyHttpUrl(value)
     except (ValidationError, ValueError):
-        kind = "an internationalised name" if not host.isascii() else "a host name or address"
+        kind = "internationalised name" if not host.isascii() else "host name or address"
         raise SettingsError(
             f"{variable} names a host the service's URL parser refuses: not a valid {kind}"
         ) from None
