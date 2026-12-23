@@ -158,3 +158,79 @@ def pairing() -> Pairing:
 
 
 PAIRING = pairing()
+
+
+LINKS = "links"
+"""The field under which a record of the state lists the pages it links to."""
+
+
+def page_file(name, templates_folder):
+    """Whether SCAT's vault reader reads the file at `name` (a vault-relative path) as a page file: a `.md` file
+    in no folder beginning with a dot and not in the templates folder `templates_folder` (as `scat.toml` names it,
+    `vault.read_vault`'s own rule; None for none, and one with no part, such as `.`, skips nothing). A file whose own name begins with a dot is read."""
+    from pathlib import PurePosixPath
+
+    folders = name.split("/")[:-1]
+    skip = None if templates_folder is None else PurePosixPath(templates_folder).parts or None
+    return (
+        name.endswith(".md")
+        and not any(p.startswith(".") for p in folders)
+        and (skip is None or tuple(folders[: len(skip)]) != skip)
+    )
+
+
+def read_pages(files):
+    """Records from page files (path to bytes), each read by SCAT's own page reader as the vault reader reads
+    it: the page's front matter as the record's fields, and its page links, where the page lists them under
+    the links heading, as `links`. Each file is read alone, under its own name (so two names a case-blind file
+    system would take for one are two pages); a file the vault reader would skip (`page_file`, with the templates
+    folder that the files' own `scat.toml` names, read by SCAT's own configuration reader) or would list as no
+    page (no front matter, or front matter with no `type`) holds no record, as in the vault reader; front matter
+    that does not parse is refused, naming the file."""
+    import tempfile
+    from pathlib import Path
+
+    from scat_tools.vault import _read_config, _read_page
+
+    out = {}
+    with tempfile.TemporaryDirectory() as root:
+        if "scat.toml" in files:
+            Path(root, "scat.toml").write_bytes(files["scat.toml"])
+        templates = _read_config(Path(root)).templates_folder
+        for name, blob in sorted(files.items()):
+            if not page_file(name, templates):
+                continue
+            held = Path(root, "file.md")
+            held.write_bytes(blob)
+            page = _read_page(held, name)
+            if page is None:
+                continue
+            if page.frontmatter_error is not None:
+                raise ValueError(f"{name}: {page.frontmatter_error.reason}")
+            record = dict(page.fields)
+            if FORM["heading"] in page.body.split("\n"):
+                record[LINKS] = [link.target for link in page.links]
+            out[name] = record
+    return out
+
+
+def page_check(name, record):
+    """Refuse a record SCAT's reader would not read back as a page: one in a folder the vault reader skips
+    whatever `scat.toml` says (a folder beginning with a dot) or one with no `type` field (a file whose front
+    matter has none is not a page). A record in the templates folder is refused when it is read back, where the
+    state's `scat.toml` is known."""
+    if not page_file(name, None):
+        raise ValueError(f"record `{name}`: not a page file the vault reader reads")
+    if "type" not in record:
+        raise ValueError(f"record `{name}`: no `type` field, so its file is not a page")
+
+
+FORM = {
+    "key": "markdown-front-matter",
+    "listed": LINKS,
+    "heading": "## Links",
+    "read": read_pages,
+    "check": page_check,
+}
+"""SCAT's form, named by key for an operating surface to resolve: one page per record, its fields as the front
+matter, its links as page links in the body, read back by SCAT's own vault reader."""

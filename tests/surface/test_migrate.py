@@ -39,7 +39,7 @@ from byoo_surface.layer.refusals import (
     SurfaceError,
 )
 from byoo_surface.layer.store import digest
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from surface_kit import ANA, BO, BOT, T0, ant_installed, bindings_for, surface
 
 from byoo.assembly.domain import Constraint, FieldDecl
@@ -208,7 +208,7 @@ def _started(revisions, waive: bool = True):
             for r in ops.findings(s.session(ANA, INSTANCE)).findings
             if r.finding.id == WAIVED_RULE
         )
-        words = words_of(soft.id, soft.record, "seen, fine for now")
+        words = "seen, fine for now"
         landed = ops.act(
             s.session(ANA, INSTANCE),
             "waive",

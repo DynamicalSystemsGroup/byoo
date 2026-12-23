@@ -30,9 +30,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import TrialCopy
+from byoo_surface.forms import bounded
 from byoo_surface.layer.admission import Admitted, admit
 from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
+    NOT_IN_STATE_SPACE,
     NOT_INSTALLED,
     Refused,
     SurfaceError,
@@ -69,6 +71,9 @@ class Accept(Intent):
 
     written: str = ZERO
     ref_lines: tuple[str, ...] = field(default=())
+    files: tuple[tuple[str, bytes], ...] | None = None
+    """The state's files as found outside (under the form's folder), which the form keeps what it does not
+    write of; None to keep what the last version the surface wrote holds."""
 
 
 @dataclass(frozen=True)
@@ -213,13 +218,31 @@ def _found(session: Session) -> tuple[GitStore, Change]:
     return store, found
 
 
-def _outside_state(store: GitStore, instance: str, found: Change) -> TrialCopy:
-    if not found.edited:
-        return store.tree(instance, found.version).copy()
-    files = store.checkout_files(instance) or {}
+def _outside_files(store: GitStore, instance: str, found: Change) -> tuple[str, dict[str, bytes]]:
+    """The stage and the form's files of the state as found outside: the local copy's, if edited."""
+    if found.edited:
+        files = store.checkout_files(instance) or {}
+    else:
+        files = store.tree(instance, found.version).state_files()
     form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
+    return files.get(STAGE, b"").decode(), form
+
+
+def _outside_state(
+    store: GitStore, instance: str, found: Change
+) -> tuple[TrialCopy, dict[str, bytes]]:
+    stage, form = _outside_files(store, instance, found)
     settings = _settings(store, instance, found)
-    return TrialCopy(files.get(STAGE, b"").decode(), store.form_for(settings).read(form))
+    try:
+        records = store.read_form(store.form_for(settings), form)
+    except ValueError as err:  # a file the form cannot read: refused, naming it
+        raise stop(
+            NOT_IN_STATE_SPACE,
+            bounded(str(err)),
+            f"the state of instance `{instance}` as changed outside the surface",
+            "state files the instance's form reads",
+        ) from None
+    return TrialCopy(stage, records), form
 
 
 def _settings(store: GitStore, instance: str, found: Change) -> Mapping[str, Any] | None:
@@ -249,9 +272,14 @@ def admit_outside(session: Session, justification: str) -> Admitted | Refused | 
     justification of the identity that admits it; X_P and the trajectory stay as the surface wrote them."""
     store, found = _found(session)
     entry = _entry(session, store, found)
-    candidate = _outside_state(store, session.instance, found)
+    candidate, files = _outside_state(store, session.instance, found)
     facts = {"outside": found.plain(), "digest": digest(candidate)}
-    intent = Accept(_settings(store, session.instance, found), found.written, found.ref_lines())
+    intent = Accept(
+        _settings(store, session.instance, found),
+        found.written,
+        found.ref_lines(),
+        tuple(sorted(files.items())),
+    )
     return admit(
         ADMIT_OUTSIDE,
         candidate,

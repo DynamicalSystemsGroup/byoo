@@ -8,7 +8,8 @@
 binding). Over stdio (the default, local form) the actor is `--actor`, then the environment variable
 `BYOO_SURFACE_ACTOR`. With `--http` (the hosted form) each call's identity comes from its bearer token, which
 the operator's `--token-hook` verifies; `--resource` is the service's own URL (the audience a token must name)
-and `--issuer` the identity provider published in the resource metadata.
+and `--issuer` the identity provider published in the resource metadata. In both forms the store's read limits
+come from the variables `BYOO_SURFACE_FILE_BYTES` and `BYOO_SURFACE_EXPANDED_VALUES` when set (`store_limits`).
 """
 
 from __future__ import annotations
@@ -17,9 +18,12 @@ import argparse
 import importlib
 import os
 import sys
+from collections.abc import Mapping
 from typing import Any
 
+from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.session import Surface
+from byoo_surface.layer.store import apply_limits, limits_from
 from byoo_surface.mcp import sdk, server
 from byoo_surface.mcp.identity import local_actor
 
@@ -34,6 +38,15 @@ def _named(reference: str) -> Any:
 def _surface(reference: str) -> Surface:
     got = _named(reference)
     return got if isinstance(got, Surface) else got()
+
+
+def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
+    """Give the surface's store the read limits the environment sets; an invalid variable, or one set for a
+    store that takes no limits, stops the entry point with one line naming the variable."""
+    try:
+        apply_limits(surface.store, limits_from(environ), "the surface's store")
+    except Stop as stopped:
+        raise SystemExit(f"{stopped.error.found} ({stopped.error.where})") from None
 
 
 def parser() -> argparse.ArgumentParser:
@@ -56,6 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     p = parser()
     a = p.parse_args(argv)
     surface = _surface(a.surface)
+    store_limits(surface, os.environ)
     if not a.http:
         actor = local_actor(a.actor, os.environ)
         sdk.run_stdio(server.local(surface, a.instance, a.entry, actor).server())

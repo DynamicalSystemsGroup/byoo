@@ -20,11 +20,20 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.registry import Installed
 from byoo_surface.stores.git import FORM, FORM_CLASH, GitStore, JsonForm
-from forms_kit import PageForm, TurtleForm
+from forms_kit import ANT_FORM, SCAT_FORM
 from sets_kit import SetMarks
 from sets_kit import installed as sets_installed
 from sets_kit import started as sets_started
 from surface_kit import ANA, BOT, SEED, bindings_for, crate, kind_installed, surface
+
+
+def codec(spec):
+    """The surface's codec a form part names, resolved as the registry resolves it."""
+    try:
+        from byoo_surface import forms
+    except ImportError as exc:  # pragma: no cover (before the surface has its named codecs)
+        raise AssertionError(f"the surface has no named codecs: {exc}") from None
+    return forms.resolve(spec)
 
 
 def test_SN18_the_installed_pairing_form_carries_marks_and_form():
@@ -67,7 +76,7 @@ LANDINGS = {
     ),
     "crates": (ANA, "pack", {"name": "c3", "crate": crate()}),
 }
-FORMS = {"scat": PageForm(), "ant": TurtleForm(), "crates": None}
+FORMS = {"scat": SCAT_FORM, "ant": ANT_FORM, "crates": None}
 
 
 def _git_started(kind, tmp_path, instance=None):
@@ -96,7 +105,7 @@ def test_form_scat_s_x_d_is_kept_as_its_pages_after_a_land(tmp_path):
     records = ops.state(s.session(ANA, instance)).records
     assert set(files) == set(records)  # one page per record, at the record's own name
     assert "concerns/c9.md" in files
-    assert files == PageForm().write(records)
+    assert files == codec(SCAT_FORM).write(records)
     assert files["concerns/c9.md"].startswith(b"---\n")
     assert not any(p.endswith(".json") for p in files)
     assert files != JsonForm().write(records)
@@ -106,7 +115,7 @@ def test_form_ant_s_x_d_is_kept_as_turtle_after_a_land(tmp_path):
     s, store, instance = _git_started("ant", tmp_path)
     files = _form_files(store, instance)
     records = ops.state(s.session(ANA, instance)).records
-    assert files == TurtleForm().write(records)
+    assert files == codec(ANT_FORM).write(records)
     assert all(p.endswith(".ttl") for p in files)
     fob = records["https://w3id.org/ant/cases/hotel-keys/actant/fob"]
     assert fob["fields"]["label"] == ["A brass fob"]
@@ -125,14 +134,16 @@ def test_form_a_pairing_with_no_form_falls_back_to_the_json_codec(tmp_path):
 
 def test_form_one_store_keeps_each_instance_in_its_own_pairing_s_form(tmp_path):
     store = GitStore(tmp_path / "repos")
-    scat = dataclasses.replace(kind_installed("scat"), form=PageForm())
+    scat = dataclasses.replace(kind_installed("scat"), form=SCAT_FORM)
     crates = kind_installed("crates")
     binds = bindings_for("scat", "s-1") + bindings_for("crates", "c-1")
     s = surface(scat, crates, bindings=binds, store=store)
     for kind, inst in (("scat", "s-1"), ("crates", "c-1")):
         got = ops.start(s.session(ANA, inst), kind, "the first state", SEED[kind])
         assert type(got).__name__ == "Admitted", got
-    assert _form_files(store, "s-1") == PageForm().write(ops.state(s.session(ANA, "s-1")).records)
+    assert _form_files(store, "s-1") == codec(SCAT_FORM).write(
+        ops.state(s.session(ANA, "s-1")).records
+    )
     assert _form_files(store, "c-1") == JsonForm().write(ops.state(s.session(ANA, "c-1")).records)
     again = GitStore(tmp_path / "repos")  # a second store object over the same repositories
     t = surface(scat, crates, bindings=binds, store=again)
@@ -141,7 +152,7 @@ def test_form_one_store_keeps_each_instance_in_its_own_pairing_s_form(tmp_path):
 
 def _two_surfaces_over_one_store(tmp_path, first_has_the_form: bool):
     store = GitStore(tmp_path / "repos")
-    scat = dataclasses.replace(kind_installed("scat"), form=PageForm())
+    scat = dataclasses.replace(kind_installed("scat"), form=SCAT_FORM)
     crates = kind_installed("crates")
     binds = bindings_for("scat", "s-1")
     one = surface(scat, crates, bindings=binds, store=store) if first_has_the_form else None
@@ -159,41 +170,45 @@ def test_form_two_surfaces_over_one_store_never_drop_a_form(tmp_path):
         got = ops.start(with_form.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
         assert type(got).__name__ == "Admitted", got
         records = ops.state(with_form.session(ANA, "s-1")).records
-        assert _form_files(store, "s-1") == PageForm().write(records), first
+        assert _form_files(store, "s-1") == codec(SCAT_FORM).write(records), first
 
 
 def test_form_two_surfaces_naming_different_forms_for_one_pairing_are_refused(tmp_path):
     store = GitStore(tmp_path / "repos")
     binds = bindings_for("scat", "s-1")
     one = surface(
-        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+        dataclasses.replace(kind_installed("scat"), form=SCAT_FORM), bindings=binds, store=store
     )
     got = ops.start(one.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
     assert type(got).__name__ == "Admitted", got
-    turtle = dataclasses.replace(kind_installed("scat"), form=TurtleForm())
+    turtle = dataclasses.replace(kind_installed("scat"), form=ANT_FORM)
     with pytest.raises(Stop) as refused:
         surface(turtle, bindings=binds, store=store)
     error = refused.value.error
     assert error.kind == FORM_CLASH
-    assert "`scat`" in error.found and "PageForm" in error.found and "TurtleForm" in error.found
+    assert (
+        "`scat`" in error.found
+        and "`markdown-front-matter`" in error.found
+        and "`rdf-turtle`" in error.found
+    )
     # the first surface still reads its pages as pages, the second's form never attached
-    assert store.form_for({"entry": "scat"}).__class__ is PageForm
+    assert store.form_for({"entry": "scat"}).key == "markdown-front-matter"
     records = ops.state(one.session(ANA, "s-1")).records
-    assert _form_files(store, "s-1") == PageForm().write(records)
+    assert _form_files(store, "s-1") == codec(SCAT_FORM).write(records)
 
 
 def test_form_two_surfaces_naming_the_same_form_share_it_and_add_nothing(tmp_path):
     store = GitStore(tmp_path / "repos")
     binds = bindings_for("scat", "s-1")
     one = surface(
-        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+        dataclasses.replace(kind_installed("scat"), form=SCAT_FORM), bindings=binds, store=store
     )
     held = dict(store.forms)
     two = surface(
-        dataclasses.replace(kind_installed("scat"), form=PageForm()), bindings=binds, store=store
+        dataclasses.replace(kind_installed("scat"), form=SCAT_FORM), bindings=binds, store=store
     )
     assert dict(store.forms) == held  # the same forms again add nothing
     got = ops.start(two.session(ANA, "s-1"), "scat", "the first state", SEED["scat"])
     assert type(got).__name__ == "Admitted", got
     records = ops.state(one.session(ANA, "s-1")).records
-    assert _form_files(store, "s-1") == PageForm().write(records)
+    assert _form_files(store, "s-1") == codec(SCAT_FORM).write(records)

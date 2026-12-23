@@ -9,14 +9,17 @@ actor and role of every request.
   instance's first state from a seed of the installed pairing (or the empty state) through `admit` (MX-8),
   with the instance's settings written in the same act.
 - **Read.** `state` (stage, records, version, digest), `findings` (the judge's findings of the state, by
-  declared tier, each marked waived through the base's `apply_waivers` when the installed pairing has a waiver
-  part), `outstanding` (findings not waived, trials not landed), `trajectory`, `pairing_version`, `whoami`,
+  declared tier, each marked waived where a waiver landed names it: read through the tool's waiver route from
+  the trajectory and the process records, as the step reads it; none where the pairing declares no waiver
+  rule), `outstanding` (findings not waived, trials not landed), `trajectory`, `pairing_version`, `whoami`,
   and `read`, which runs a declared reader over the state at one version.
 - **Trial and land.** `act` runs a declared action through the base's step: `trial` returns the base's
   `Trial` and keeps it under a handle; `land` rebuilds a named trial and calls `Step.land`. When the store's
   version moved between the step's read and its write (`VersionMoved`), the landing is run again on a fresh
   view, at most three times, so that the step itself compares the trial's version with the new one and
-  returns its own `STATE_CHANGED` refusal; the acts landed since the trial are carried beside it. Waiving is
+  returns its own `STATE_CHANGED` refusal; the acts landed since the trial are carried beside it. A landing
+  still stopped at the last run is refused `BUSY`, naming what the store says another process holds (a ref
+  lock, and how to clear it) when it says so. Waiving is
   the pairing's declared waiver action, landed like any other: the surface never appends to X_P itself.
 - `call(surface, claim, instance, name, arguments)` binds the claim and runs the catalogue's operation called
   `name`: the one entry the adapters use. An exception the pairing's code raises becomes `surface:raised`.
@@ -39,7 +42,8 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
-from byoo.tiers import apply_waivers
+from byoo.tiers import WaiverLedger
+from byoo_surface import forms
 from byoo_surface.layer import catalogue, trials
 from byoo_surface.layer.admission import Admitted, admit
 from byoo_surface.layer.identity import Claim
@@ -291,23 +295,25 @@ def state(session: Session) -> StateRead:
     return StateRead(copy.stage, copy.records, view.version(), digest(copy))
 
 
+def waivers_landed(entry: Entry, view) -> WaiverLedger | None:
+    """The waivers landed on the instance, read as the step reads them: through the tool's waiver route, from
+    the trajectory (each waive landing's parameters name the finding) and the process records (its
+    justification), so a waiver excuses the finding its landing's parameters name and nothing its words say.
+    None when the pairing declares no waiver rule: the step then admits no waiver."""
+    route = entry.tool.waiver_route() if entry.tool is not None else None
+    if route is None:
+        return None
+    return route.ledger(view.trajectory(), view.process_records())
+
+
 def _reported(session: Session, entry: Entry, view, at: str) -> tuple[Reported, ...]:
     copy = view.copy()
-    inst = entry.installed
-    found = inst.judge(copy, copy).after
-    if inst.waivers is None:
-        reported = tuple(Reported(f, False) for f in found)
-    else:
-        assert entry.tool is not None
-        ledger = inst.waivers.ledger(view.process_records())
-        filtered = apply_waivers(
-            [inst.waivers.finding(f) for f in found], ledger, entry.tool.tier_set(), at=at
-        )
-        reported = tuple(
-            Reported(f, r.waived, r.waiver_id) for f, r in zip(found, filtered, strict=True)
-        )
-    order = {t.name: i for i, t in enumerate(inst.pairing.tiers.tiers)}
-    return tuple(sorted(reported, key=lambda r: order.get(r.finding.tier, len(order))))
+    found = entry.installed.judge(copy, copy).after
+    route = entry.tool.waiver_route() if entry.tool is not None else None
+    if route is None:
+        return tuple(Reported(f, False) for f in found)
+    marked = route.marked(found, route.ledger(view.trajectory(), view.process_records()), at=at)
+    return tuple(Reported(f, r.waived, r.waiver_id) for f, r in zip(found, marked, strict=True))
 
 
 @answers
@@ -380,16 +386,20 @@ def _since(session: Session, version: str) -> tuple[Act, ...]:
 
 
 def _land(session: Session, entry: Entry, request, trial: Trial | None):
+    held = None
     for _ in range(RETRIES):
         view = session.view()
         try:
             got = session.step(view, entry).land(request, trial)
-        except VersionMoved:
+        except VersionMoved as moved:
+            held = moved.held
             continue
         return got, view
     raise stop(
         BUSY,
-        f"the instance moved under the landing {RETRIES} times",
+        f"the instance moved under the landing {RETRIES} times"
+        if held is None
+        else f"{held} (the landing was tried {RETRIES} times)",
         f"action `{request.action}` on instance `{session.instance}`",
         "the landing again, when the instance is quieter",
     )
@@ -404,7 +414,18 @@ def act(
     attachments: Mapping[str, Any] | None = None,
     params: Mapping[str, Any] | None = None,
 ) -> Tried | Landed | Refused:
-    """Trial or land the declared action `action` through the base's step."""
+    """Trial or land the declared action `action` through the base's step. A request whose attachments or
+    parameters hold an ill-formed RDF term (`forms.terms_problem`) is refused before the step runs."""
+    for given, what in ((attachments, "attachment"), (params, "parameter")):
+        problem = forms.terms_problem(given) if given else None
+        if problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                f"{what} {problem}",
+                f"action `{action}`",
+                'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
+                '{"@value": text, "@type": IRI} or {"@id": IRI}',
+            )
     entry = session.entry()
     store = session.surface.store
     if mode == TRIAL:

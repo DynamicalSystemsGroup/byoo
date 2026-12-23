@@ -37,7 +37,7 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from surface_kit import ANA, ROOT, SEED, T0, crate
 from test_after_write import PATHS, _version
 from test_operate import LANDINGS
@@ -230,7 +230,7 @@ def _why_landings(kind, s, instance):
     soft = [r.finding for r in ops.findings(session).findings if r.finding.sense == "soft"]
     if kind in ("crates", "ant") and soft:
         action, name = ("waive", "justification") if kind == "ant" else ("excuse", "words")
-        words = words_of(soft[0].id, soft[0].record, "seen, and fine for now")
+        words = "seen, and fine for now"
         land(s, instance, ANA, action, {name: words}, waiver_params(soft[0].id, soft[0].record))
 
 

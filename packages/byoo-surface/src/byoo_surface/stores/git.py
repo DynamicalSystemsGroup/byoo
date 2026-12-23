@@ -68,9 +68,25 @@ from typing import Any
 
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
-from byoo_surface.layer.refusals import BAD_ARGUMENTS, SNAPSHOT_EXISTS, stop
+from byoo_surface import forms
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    BUSY,
+    NOT_IN_STATE_SPACE,
+    RAISED,
+    SNAPSHOT_EXISTS,
+    stop,
+)
 from byoo_surface.layer.session import ENTRY
-from byoo_surface.layer.store import Act, Form, Intent, VersionMoved
+from byoo_surface.layer.store import (
+    LOCK_WAIT,
+    LOCK_WAIT_MAX,
+    Act,
+    Form,
+    Intent,
+    VersionMoved,
+    lock_wait_problem,
+)
 
 FORM_CLASH = "surface:form-clash"
 """The store's refusal of a surface that names a pairing in a form other than the one the store holds."""
@@ -98,7 +114,6 @@ SERVICE = "byoo surface"
 MAIL = "surface.invalid"
 
 _HANDLE = re.compile(r"[A-Za-z0-9_-]{1,128}")
-_TEXT_BAD = re.compile(r"[\x00-\x08\x0b-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 _ENCODED = "=json:"
 
 
@@ -120,6 +135,7 @@ class GitMissing(GitFailure):
 
 
 def canonical(value: Any) -> str:
+    """`value` as canonical JSON text (keys sorted, ASCII): the settings, the generic codec, the history."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
 
 
@@ -150,22 +166,24 @@ class JsonForm:
 # ---- process records as the records store holds them -------------------------------------------------
 
 
-def put(content: Any) -> str:
-    """An attachment's content as a text the records store holds: as it is when it is a plain text, else
-    marked canonical JSON (the records store's text fields take only non-empty text). A text that itself
-    begins with the mark is marked too, so it reads back unchanged. The codec is JSON: a tuple is written
-    as an array and reads back as a list, and a value JSON cannot hold is refused (nothing is written)."""
+def put(content: Any) -> Any:
+    """An attachment's content as the records store is given it: as it is, for the base's records port keeps a
+    content of any kind it takes, typed (`byoo.step.records_port`). A text that begins with the mark of the
+    stores written before typed content (`=json:`) is given marked, its JSON a JSON string, so `got` reads it
+    back as that text; no content (None), which the records port keeps as no field, is given as the mark's
+    `null`."""
     if (
-        isinstance(content, str)
-        and content.strip()
-        and not content.startswith(_ENCODED)
-        and not _TEXT_BAD.search(content)
-    ):
-        return content
-    return _ENCODED + canonical(content)
+        content is None
+    ):  # no content is no field to the records port: kept as the mark's JSON `null`
+        return _ENCODED + "null"
+    if isinstance(content, str) and str.startswith(content, _ENCODED):
+        return _ENCODED + json.dumps(str.__str__(content), ensure_ascii=True)
+    return content
 
 
 def got(content: Any) -> Any:
+    """A content as it was given: a text marked `=json:` (by a store written before typed content, or by
+    `put` for a text that begins with the mark) read back from its JSON."""
     if isinstance(content, str) and content.startswith(_ENCODED):
         return json.loads(content[len(_ENCODED) :])
     return content
@@ -386,7 +404,9 @@ class Tree:
             files = self.state_files()
             form = {p[len(FORM) + 1 :]: b for p, b in files.items() if p.startswith(FORM + "/")}
             stage = files.get(STAGE, b"").decode()
-            self._copy = TrialCopy(stage, self._store.form_for(self.settings()).read(form))
+            self._copy = TrialCopy(
+                stage, self._store.read_form(self._store.form_for(self.settings()), form)
+            )
         return TrialCopy(self._copy.stage, _copy.deepcopy(self._copy.records))
 
     def settings(self) -> Mapping[str, Any] | None:
@@ -495,7 +515,16 @@ class GitStore:
         form: Form | None = None,
         checkout: Path | str | None = None,
         service: str = SERVICE,
+        file_bytes: int | None = None,
+        expanded_values: int | None = None,
+        lock_wait: float | None = None,
     ):
+        self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
+        self.clock: Callable[[], float] = time.monotonic
+        """The clock a reader's wait on a ref lock is measured by (a test seam)."""
+        self.limits = forms.Limits()
+        self.lock_wait: float = LOCK_WAIT
+        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
         self.forms: dict[str, Form] = {}
@@ -506,6 +535,49 @@ class GitStore:
         self._parsed: dict[str, Record | None] = {}
         self._held_blobs: dict[str, bytes] = {}
         self._repos: dict[str, Repository] = {}
+
+    # ---- the read limits
+
+    def set_limits(
+        self,
+        *,
+        file_bytes: int | None = None,
+        expanded_values: int | None = None,
+        lock_wait: float | None = None,
+    ) -> None:
+        """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
+        one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
+        `lock_wait`, how many seconds a reader waits on a ref lock (None keeps a limit as it is). A value out
+        of range is refused naming the setting, and nothing is set."""
+        problem = None if lock_wait is None else lock_wait_problem(lock_wait)
+        if problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                problem,
+                "store setting `lock_wait`",
+                f"a number of seconds from 0 to {LOCK_WAIT_MAX}",
+            )
+        given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
+        for setting, value in given.items():
+            problem = None if value is None else forms.limit_problem(setting, value)
+            if problem is not None:
+                raise stop(
+                    BAD_ARGUMENTS,
+                    problem,
+                    f"store setting `{setting}`",
+                    f"a whole number from 1 to {forms.LIMIT_MAX[setting]}",
+                )
+        self.limits = dataclasses.replace(
+            self.limits, **{k: v for k, v in given.items() if v is not None}
+        )
+        if lock_wait is not None:
+            self.lock_wait = lock_wait
+
+    def read_form(self, form: Form, files: Mapping[str, bytes]) -> dict[str, Any]:
+        """The records `files` hold in `form`, read under the store's limits where the form takes them."""
+        if getattr(form, "keeps", False):
+            return form.read(files, limits=self.limits)
+        return form.read(files)
 
     # ---- the forms
 
@@ -521,8 +593,8 @@ class GitStore:
                 if held is not None and not _same_form(held, form):
                     raise stop(
                         FORM_CLASH,
-                        f"the installed pairing `{name}` is held in the form {type(held).__name__} "
-                        f"and is now given the form {type(form).__name__}",
+                        f"the installed pairing `{name}` is held in the form {_form_name(held)} "
+                        f"and is now given the form {_form_name(form)}",
                         f"the git store at {self.root}",
                         "one form for each installed pairing, the same in every surface over the store",
                     )
@@ -618,23 +690,35 @@ class GitStore:
         return repo.refs(STATE_REF, WRITTEN_REF, CHECKOUT_REF, SNAPSHOT_REF, TAKEN_REF)
 
     def _stable_refs(self, repo: Repository) -> dict[str, str]:
-        """The refs, read until they are in line (the version ref at the last-written version, each
-        snapshot tag at its note) or two reads a moment apart agree. Git applies one ref transaction
-        ref by ref, so a single read during another writer's landing can see one ref moved and its
-        partner not yet: that instant is never taken for a change made outside. A git failure in a
-        read again is raised as itself, never read as an empty instance.
+        """The refs as one consistent pair: in line (the version ref at the last-written version, each
+        snapshot tag at its note), or out of line with no ref transaction under way. Git applies one ref
+        transaction ref by ref, holding a lock (`<ref>.lock`) on every ref it has not yet moved, so a read
+        during another writer's landing can see one ref of a pair moved and its partner not yet. A read
+        out of line is taken as the refs stand only when no lock is held on a ref read and a read again
+        gives the same refs: a transaction under way at the first read either still holds a lock or, done,
+        has moved a ref since. So a change made outside is never reported while a lock is held. Refs that
+        changed under the read, with no lock held, are read again with no limit on the reads: the writer's
+        last move ends the tear. A lock still held `lock_wait` seconds after it was first met (on `clock`;
+        at once for 0) is refused (`BUSY`) on one line naming the lock file, which the store never removes.
+        A git failure in a read again is raised as itself, never read as an empty instance.
 
-        Near-equivalent mutants: the last read returned after eight reads that never agree is reached
-        only by a writer landing every few milliseconds without pause; the sleep lengths change
-        timing only."""
+        `on_unsettled`, when set, is called with the refs each time they are read again (a test seam)."""
         refs = self._refs(repo)
-        for i in range(8):
-            if _in_line(refs):
-                return refs
-            time.sleep(0.004 * (i + 1))
+        first_held: float | None = None
+        while not _in_line(refs):
+            held = _ref_lock(Path(repo.path))
+            if held is not None:
+                now = self.clock()
+                first_held = now if first_held is None else first_held
+                if now - first_held >= self.lock_wait:
+                    raise _locked(held, self.lock_wait)
             again = self._refs(repo)
-            if again == refs:
+            if held is None and again == refs:
                 return refs
+            if self.on_unsettled is not None:
+                self.on_unsettled(refs)
+            else:
+                time.sleep(0.001)  # yields to the writer; correctness does not rest on its length
             refs = again
         return refs
 
@@ -800,7 +884,29 @@ class GitStore:
                     raise GitFailure(f"a landing would change the held record {f.name}")
                 new[path] = f.read_bytes()
             settings = view.intent.settings if view.intent.settings is not None else base.settings()
-            for name, content in self.form_for(settings).write(copy.records).items():
+            form = self.form_for(settings)
+            # What the form does not write is kept from the state's files as they stand: as found outside
+            # for an admission of them, else as the base holds them.
+            if accept is not None and accept.files is not None:
+                before = dict(accept.files)
+            else:
+                held = base.state_files()
+                before = {
+                    p[len(FORM) + 1 :]: b for p, b in held.items() if p.startswith(FORM + "/")
+                }
+            try:
+                if getattr(form, "keeps", False):
+                    written = form.write(copy.records, before, limits=self.limits)
+                else:
+                    written = form.write(copy.records)
+            except ValueError as err:  # a state the form cannot hold: refused, nothing written
+                raise stop(
+                    NOT_IN_STATE_SPACE,
+                    forms.bounded(str(err)),
+                    f"the form `{getattr(form, 'key', type(form).__name__)}` of instance `{instance}`",
+                    "a state the instance's form holds and reads back as written",
+                ) from None
+            for name, content in written.items():
                 new[f"{FORM}/{name}"] = content
             new[STAGE] = copy.stage.encode()
             if view.intent.settings is not None:
@@ -918,6 +1024,14 @@ class GitStore:
         now = repo.refs(STATE_REF, WRITTEN_REF, SNAPSHOT_REF, TAKEN_REF)
         written = pinned.written if accept is not None else pinned.version
         moved = now.get(STATE_REF, ZERO) != pinned.version or now.get(WRITTEN_REF, ZERO) != written
+        held = None if moved else _ref_lock(Path(repo.path))
+        if (
+            held is not None
+        ):  # another git process holds a ref lock: named, so a stale one can be cleared
+            raise VersionMoved(
+                "another writer holds a ref lock: " + done.stderr.strip(),
+                held=f"the ref lock {forms.shown(str(held))} is held: {_remove_hint(held)}",
+            )
         if moved or any(f"cannot lock ref '{r}'" in done.stderr for r in (STATE_REF, WRITTEN_REF)):
             raise VersionMoved(
                 f"the version ref is at {now.get(STATE_REF, ZERO)[:12]}, not {pinned.version[:12]}, "
@@ -976,12 +1090,91 @@ class GitStore:
         }
 
 
+def _form_name(form: Form) -> str:
+    """A form as a refusal names it: its codec's key, else its class."""
+    key = getattr(form, "key", None)
+    return f"`{key}`" if isinstance(key, str) else type(form).__name__
+
+
 def _same_form(one: Form, other: Form) -> bool:
     """Whether two forms are one: the same object, or of one class with the same settings."""
     if one is other:
         return True
     return type(one) is type(other) and getattr(one, "__dict__", None) == getattr(
         other, "__dict__", 0
+    )
+
+
+def _ref_lock(git_dir: Path) -> Path | None:
+    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None. A folder or
+    file removed while it is looked at (a concurrent prune) is passed over; one the service cannot read is
+    refused naming it."""
+    ends = [git_dir / "packed-refs.lock"]
+    ends += [git_dir / (ref + ".lock") for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)]
+    for lock in ends:
+        try:
+            if lock.exists():
+                return lock
+        except OSError as exc:
+            raise _unreadable(lock.parent, exc) from None
+    for folder in (SNAPSHOT_REF, TAKEN_REF):
+        lock = _lock_under(git_dir / folder.rstrip("/"))
+        if lock is not None:
+            return lock
+    return None
+
+
+def _lock_under(folder: Path) -> Path | None:
+    """The first entry named `*.lock` under `folder`, walked without following links, or None."""
+    pending = [str(folder)]
+    while pending:
+        here = pending.pop()
+        try:
+            with os.scandir(here) as listing:
+                entries = sorted(listing, key=lambda e: e.name)
+        except (FileNotFoundError, NotADirectoryError):
+            continue  # removed (or replaced) under the walk
+        except OSError as exc:
+            raise _unreadable(Path(here), exc) from None
+        for entry in entries:
+            if entry.name.endswith(".lock"):
+                return Path(entry.path)
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(entry.path)
+            except FileNotFoundError:
+                continue
+    return None
+
+
+def _unreadable(folder: Path, exc: OSError) -> Exception:
+    return stop(
+        RAISED,
+        forms.bounded(
+            f"{type(exc).__name__}: the ref folder {forms.shown(str(folder))} cannot be read by the "
+            "service, so whether a ref lock is held there is not known"
+        ),
+        "the refs of the instance's repository",
+        "every ref folder of the repository readable by the service",
+        detail={"folder": forms.bounded(str(folder))},
+    )
+
+
+def _remove_hint(lock: Path) -> str:
+    return (
+        "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
+        f"{forms.shown(str(lock))}"
+    )
+
+
+def _locked(lock: Path, waited: float) -> Exception:
+    return stop(
+        BUSY,
+        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: "
+        + _remove_hint(lock),
+        "the refs of the instance's repository",
+        "no ref lock held longer than the store setting `lock_wait`",
+        detail={"lock": str(lock)},
     )
 
 
