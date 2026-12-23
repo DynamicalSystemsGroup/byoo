@@ -1,25 +1,65 @@
-"""Start an MCP service over one instance of a surface, from its settings (design 12.1)."""
+"""Start an MCP service over one instance of a surface, from its settings (design 12.1).
+
+    python -m byoo_surface.mcp                                  every setting from the environment
+    python -m byoo_surface.mcp --surface MODULE:ATTRIBUTE --instance NAME [--actor NAME]      local, stdio
+    python -m byoo_surface.mcp --http --installed MODULE:ATTRIBUTE --store DIR --bindings FILE
+        --instance NAME --resource URL --issuer URL [--jwks-url URL] [--host HOST] [--port PORT]
+
+Every option has an environment variable (`settings.OPTIONS`; `--help` shows them), and the option wins over
+the variable, the variable over the default. The hosted form (`--http`, `BYOO_SURFACE_HTTP=1`) is meant to be
+configured by environment alone: the store root, the installed pairings, the binding file, the resource URL
+(the audience a token must name), the issuer; each call's identity comes from its bearer token, verified
+against the issuer's published keys (`oidc.Verifier`) or by an operator's own `--token-hook`. Over stdio (the
+local form, the default) the actor is `--actor`, then `BYOO_SURFACE_ACTOR`.
+
+A setting the service cannot start with stops it before it serves, with one line naming the setting and exit
+status 2. The line written at start names what is served and never a token or credential (`operator`).
+"""
 
 from __future__ import annotations
 
 import sys
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 
-from byoo_surface.mcp import sdk
-from byoo_surface.mcp.settings import SettingsError, parser, settings
+from byoo_surface.mcp import lines, operator, sdk, server
+from byoo_surface.mcp.lines import one_line
+from byoo_surface.mcp.settings import (
+    ENTRY_VARIABLE,
+    HOST_VARIABLE,
+    INSTANCE_VARIABLE,
+    ISSUER_VARIABLE,
+    PORT_VARIABLE,
+    RESOURCE_VARIABLE,
+    TOKEN_HOOK_VARIABLE,
+    SettingsError,
+    naming,
+    parser,
+    resolve,
+)
 
-__all__ = ["main", "parser", "sdk"]
+__all__ = ["main", "parser"]
 
 PROGRAM = "byoo_surface.mcp"
 
 REFUSED = 2
+"""The exit status of every start the settings stop: one line, naming the setting, no traceback."""
 
 
-async def _nothing(scope, receive, send) -> None:
-    """An application that answers no request."""
-    if scope["type"] == "http":
-        await send({"type": "http.response.start", "status": 404, "headers": []})
-        await send({"type": "http.response.body", "body": b"{}"})
+@contextmanager
+def _start_failures() -> Iterator[None]:
+    """Any other failure before serving, as a `SettingsError`: so it is written as one line too."""
+    try:
+        yield
+    except SettingsError:
+        raise
+    except Exception as exc:
+        raise SettingsError(f"cannot start: {type(exc).__name__}: {exc}") from exc
+
+
+def _refused(message: str) -> int:
+    print(one_line(f"{PROGRAM}: {message}"), file=sys.stderr, flush=True)
+    return REFUSED
 
 
 def main(
@@ -28,15 +68,57 @@ def main(
     *,
     preflight: bool = False,
 ) -> int:
-    """The settings, checked; then an application that answers nothing is served."""
+    """Start the service; `REFUSED` with one line if a setting stops it. With `preflight`, as the program
+    runs, the bind address is resolved and bound once before the start line is written, so that a host or
+    port it cannot serve on is refused like any other setting."""
+    lines.install()
     try:
-        s = settings(argv, environ)
+        with _start_failures():
+            s = resolve(parser(environ).parse_args(argv))
+            lines.install(s.log_detail)
+            hook = None
+            if s.http:
+                with naming(TOKEN_HOOK_VARIABLE if s.token_hook else ISSUER_VARIABLE):
+                    hook = operator.token_hook(s)
+            surface = operator.surface(s)
+            with naming(ENTRY_VARIABLE if s.entry else INSTANCE_VARIABLE):
+                if not s.http:
+                    service = server.local(surface, s.instance, s.entry, s.actor)
+                else:
+                    service = server.Service(surface, s.instance, s.entry)
+            if s.http:
+                if s.resource is None or s.issuer is None or hook is None:
+                    raise SettingsError(
+                        f"the hosted form needs {RESOURCE_VARIABLE} and {ISSUER_VARIABLE}"
+                    )
+                hosts = list(s.allowed_hosts or sdk.own_hosts(s.resource))
+                with naming(RESOURCE_VARIABLE):
+                    app = server.hosted_app(service, hook, s.resource, s.issuer)
+                if preflight:
+                    _bindable(s.host, s.port)
+            operator.prepare(s)
     except SettingsError as exc:
-        print(f"{PROGRAM}: {exc}", file=sys.stderr)
-        return REFUSED
-    if s.http:
-        sdk.run_http(_nothing, s.host, s.port)  # type: ignore[arg-type]
+        return _refused(str(exc))
+    if not s.http:
+        sdk.run_stdio(service.server())
+        return 0
+    for line in operator.startup_lines(s, hosts):
+        print(one_line(line), file=sys.stderr, flush=True)
+    try:
+        sdk.run_http(app, s.host, s.port)
+    except SystemExit as exc:
+        if exc.code in (0, None):
+            return 0
+        return _refused(f"cannot serve on {s.host}:{s.port} ({HOST_VARIABLE}, {PORT_VARIABLE})")
     return 0
+
+
+def _bindable(host: str, port: int) -> None:
+    try:
+        sdk.bindable(host, port)
+    except sdk.Unbindable as exc:
+        variable = HOST_VARIABLE if exc.what == "host" else PORT_VARIABLE
+        raise SettingsError(f"{variable}: {exc}") from None
 
 
 if __name__ == "__main__":
