@@ -265,6 +265,7 @@ CAPPED = {
     "tests/ant/test_locality_ant.py",
     "tests/domain/scat_differential.py",
     "tests/coupling/capture_findings.py",
+    "tests/domain/test_real_loader.py",
 }
 # Not a process fan-out, and why it is fine.
 NOT_A_FAN_OUT = {

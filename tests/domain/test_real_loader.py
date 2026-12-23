@@ -353,14 +353,22 @@ RULES = sorted(all_rules())
 
 
 def worker_cap() -> int:
-    """STUB (TI-2, red): the cap on test worker processes; wrong on purpose until the next commit."""
-    return 8
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
 
 
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
     """The findings of the shapes over each side's graphs, as keys by namespace, by the differential's own worker.
     All sides go to one pool."""
-    workers = max(1, min(8, os.cpu_count() or 1))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1))
     jobs, labels = [], []
     for side, graphs in graphs_by_side.items():
         texts = {prep.ns[g]: graph.serialize(format="nt") for g, graph in graphs.items()}
