@@ -17,6 +17,7 @@ from byoo.coupling.declaration import (
 from byoo.shown import shown_list, shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
+_TEXT = "a text that is exactly a str"
 
 
 def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
@@ -33,11 +34,13 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
         out.append(Reason("RR-56", problem, where, "a collection of declarations"))
         return []
 
-    def name(rr: str, where: str, what: str, value: object, none_ok: bool = False) -> None:
+    def name(
+        rr: str, where: str, what: str, value: object, none_ok: bool = False, kind: str = _NAME
+    ) -> None:
         if type(value) is str or (none_ok and value is None):
             return
         found = f"{what}: {shown_repr(value)}, which is not exactly a str"
-        out.append(Reason(rr, found, f"{where}, {what}", _NAME + (", or none" if none_ok else "")))
+        out.append(Reason(rr, found, f"{where}, {what}", kind + (", or none" if none_ok else "")))
 
     def entries(value: object, what: str, where: str, kind: type, phrase: str, rr: str) -> list:
         """The (place, entry) pairs of a tuple or a list whose entries are `kind`; each other is a reason."""
@@ -48,7 +51,8 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
                 got.append((k, v))
             else:
                 found = f"entry {k} of {what}: {shown_repr(v)}, which is not {phrase}"
-                out.append(Reason(rr, found, f"{where}, entry {k} of {what}", phrase))
+                place = f"entry {k} of {what}" if where == what else f"{where}, entry {k} of {what}"
+                out.append(Reason(rr, found, place, phrase))
         return got
 
     for _, c in entries(couplings, "couplings", "couplings", Coupling, "a coupling", "RR-56"):
@@ -57,7 +61,7 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
         name("RR-61", where, "kind", c.kind)
         name("RR-57", where, "constraint", c.constraint)
         name("RR-58", where, "status type", c.status_type)
-        name("RR-63", where, "reason", c.reason, True)
+        name("RR-63", where, "reason", c.reason, True, _TEXT)
         name("RR-62", where, "direction", c.direction)
         name("RR-59", where, "threshold", c.threshold, True)
         name("RR-60", where, "tier", c.tier, True)

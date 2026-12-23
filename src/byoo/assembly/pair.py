@@ -151,7 +151,7 @@ def check_pair(
 ) -> tuple[Rejection, ...]:
     """Every reason the pair is refused, in the order of the requirements; empty when it is accepted."""
     wrong = pair_kinds(pair)
-    if wrong:  # a name that is not exactly a text is the reason: no other is asked of it
+    if wrong:  # a name, flag or text of the wrong kind is the reason: no other is asked of it
         return wrong
     out: list[Rejection] = []
 
