@@ -302,9 +302,8 @@ def load_registry(
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
     bad: list[Refusal] = []
-    wrong: list[
-        BaseException
-    ] = []  # the raises of a value of the wrong kind the parent let out, in order
+    # the raises of a value of the wrong kind that the parent let out, in order
+    wrong: list[BaseException] = []
     exceptions = dict(BASE_EXCEPTIONS)
     for name, reason in _pairs_of(_declared(declarations, "exceptions"), "exceptions", "reasons"):
         if _text(reason) is None:
@@ -455,9 +454,8 @@ def load_registry(
                 **stated,
             )  # fmt: skip
     bad.extend(_existence_left_to_no_rule(rules))
-    if (
-        bad
-    ):  # a value of the wrong kind that the parent raised on is of its class too, the first one's
+    if bad:
+        # the error is also of the class of each raise of a value of the wrong kind that the parent let out
         raise _class_of(*wrong)(bad)
     return Registry(rules, exceptions)
 
@@ -505,9 +503,8 @@ def parse_declarations(text: str) -> dict:
     `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
     is, to be refused by the loader.
     """
-    if not isinstance(
-        text, str
-    ):  # the reader takes text: bytes, lines or a file are none (it never took them)
+    # the reader takes text: bytes, lines or a file are none (it never took them)
+    if not isinstance(text, str):
         raise _wrong((AttributeError, TypeError), "declarations text", text, "text in INI form")
     twice = _sections_written_twice(text)
     if twice:  # a rule id used twice: a refusal or a finding would not name one rule
@@ -526,9 +523,8 @@ def parse_declarations(text: str) -> dict:
     cp.optionxform = str
     try:
         cp.read_string(text)
-    except (
-        configparser.Error
-    ) as e:  # the reader's own error, kept as its class, also a refusal of bounded text
+    except configparser.Error as e:
+        # the reader's own error, kept as its class, and also a refusal of bounded text
         found = f"the text is not INI ({type(e).__name__}, line {getattr(e, 'lineno', None)})"
         refusal = Refusal("declarations text", found, "sections of `key = value` lines")
         out = kept_as(e, str(refusal), DeclarationError)
@@ -719,10 +715,7 @@ def run(
     for k, r in enumerate(records):
         try:
             by_id[r.id] = r
-        except (
-            AttributeError,
-            TypeError,
-        ) as e:  # an entry that is no record, an id that cannot be a key
+        except (AttributeError, TypeError) as e:  # no record, or an id that cannot be a key
             if not raised_by(e):
                 raise
             raise _wrong(e, f"entry {k} of the records", r, "a record") from None
@@ -731,9 +724,7 @@ def run(
         place_of = f"the check of rule {shown_name(rule.id)}"
         try:
             answer = iter(fn(rule, domain, records))
-        except (
-            TypeError
-        ) as e:  # a check that is no function of three values, an answer that is no iterable
+        except TypeError as e:  # not a function of three values, or an answer no iterable
             if not raised_by(e):
                 raise
             raise _wrong(e, place_of, fn, "a function answering an iterable of pairs") from None
