@@ -89,7 +89,7 @@ region gives the findings of judging the whole state. Tested by `tests/ant/test_
 harness (`byoo.domain.region`; the method is in `docs/mechanics/locality.md`). Counts, rule ids and times only.
 
 **The declarations** (`packages/ant-entry/src/ant_entry/domain/rules.ini`, the `locality` key of each rule; 11
-record, 7 neighbourhood 1, no global rule, so no reason is owed). A shape rule is a record rule exactly when its
+record, 12 neighbourhood 1, no global rule, so no reason is owed). A shape rule is a record rule exactly when its
 shape reads only the judged record's own statements; the test reads each shape and checks this.
 
 | Rule | Locality | What it reads |
@@ -112,9 +112,18 @@ shape reads only the judged record's own statements; the test reads each shape a
 | `ANT-XREF-CHARACTERIZATION` | neighbourhood 1 | the same, for a characterization |
 | `ANT-XREF-BLACKBOX` | neighbourhood 1 | the same, for a black box |
 | `ANT-XREF-PROGRAM` | neighbourhood 1 | the same, for a program or an anti-program |
+| `ANT-REF-ACTANT` | neighbourhood 1 | the type of each record its reference fields name (DC-4), for an actant |
+| `ANT-REF-TRANSLATION` | neighbourhood 1 | the type of each record its reference fields name (DC-4), for a translation or a moment |
+| `ANT-REF-CHARACTERIZATION` | neighbourhood 1 | the type of each record its reference fields name (DC-4), for a characterization |
+| `ANT-REF-BLACKBOX` | neighbourhood 1 | the type of each record its reference fields name (DC-4), for a black box |
+| `ANT-REF-PROGRAM` | neighbourhood 1 | the type of each record its reference fields name (DC-4), for a program or an anti-program |
 
 All 18 localities were found as U1 declared them: no locality was changed, none was missing, and none was
 over-declared (each neighbourhood rule lowered to record misses its neighbour seed).
+The five `ANT-REF-*` rules (WP6b-1 A11) are declared neighbourhood 1 like the cross-reference rules whose fields they
+share, and are tested the same way: 23 localities in all. They declare `existence = elsewhere` (DC-9): a value that
+reaches no record is the cross-reference rule's finding alone, except a blank one (empty, or white space only),
+which the cross-reference rule reads as absent and the reference-type rule reports: one finding either way.
 
 **The cross-reference rules on the region route** (need N-15, `docs/ant/needs.md`). The base's `judge_region`
 runs only the rules a shape states, and carries the findings of the state before. ANT's five cross-reference

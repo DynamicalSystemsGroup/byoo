@@ -11,6 +11,7 @@ dependencies = [
     "httpx>=0.27.1,<1",
     "mcp>=1.30,<2",
     "pydantic>=2.11,<3",
+    "pyjwt[crypto]>=2.10.1,<3",
     "rdflib>=7.6,<8",
     "starlette>=0.27,<2",
     "uvicorn>=0.31.1,<1",
@@ -23,7 +24,7 @@ byoo-surface = "byoo_surface.cli.main:main"
 byoo = { workspace = true }
 
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.sdist]

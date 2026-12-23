@@ -12,7 +12,7 @@ ANT's domain entry (`packages/ant-entry/src/ant_entry/domain/`) is ant-rdf's cor
 | `entry` | the ids of the entry's elements the term became: `type:<key>`, `field:<key>`, `edge:<slug>`, `value:<field>` (a member of that field's value set, or the set), `rule:<id>`, `tier:<tier>`, `meta:name` and `meta:version`; `-` when not carried |
 | `how_or_why` | how a mapped term changed, or why a term is not carried |
 
-The rows cover every class, property and named individual of `ontology/material-semiotics-core.ttl`, its ontology IRI, every named shape of the three files of `ontology/shapes/` (the lint included), the PROV module, ant-rdf's cross-reference check, its three severities and the six allowed differences. Every term the worked cases use (their predicates, their types and the members of the value sets they name) is carried or mapped. The tests fail on a term with no row, on a used term that is not carried, and on an id that names nothing in the entry or names an element that does not mean the term.
+The rows cover every class, property and named individual of `ontology/material-semiotics-core.ttl`, its ontology IRI, every named shape of the three files of `ontology/shapes/` (the lint included), the PROV module, ant-rdf's cross-reference check, its three severities and the seven allowed differences. Every term the worked cases use (their predicates, their types and the members of the value sets they name) is carried or mapped. The tests fail on a term with no row, on a used term that is not carried, and on an id that names nothing in the entry or names an element that does not mean the term.
 
 ## What changed, in brief
 
@@ -35,8 +35,9 @@ The rows cover every class, property and named individual of `ontology/material-
 | AD-4 | a reference on a subject that is no record (untyped, of a type not carried, or of two carried types), or that the record's type does not declare | ant-rdf |
 | AD-5 | a dangling value of a waiver property (`waivesForTarget`, `waivedBy`) | ant-rdf |
 | AD-6 | a reference to a subject that is no record (it has triples, but no carried type or two) | the entry |
+| AD-7 | a reference reaching a record of a type the field's target does not list (an `ANT-REF-*` rule; ant-rdf's shapes carry no class constraint and its cross-reference check asks only existence) | the entry |
 
-AD-2, AD-3 and AD-6 come from one rule of the base: a reference must reach a record (DC-4). ant-rdf asks only that the value, if it is an IRI in its own namespace, be the subject of some triple. AD-4 is the converse: the entry reads a record's fields from its one declared type.
+AD-2, AD-3 and AD-6 come from one rule of the base: a reference must reach a record (DC-4). ant-rdf asks only that the value, if it is an IRI in its own namespace, be the subject of some triple. AD-4 is the converse: the entry reads a record's fields from its one declared type. AD-7 comes from DC-4's other half, a reference reaching a record of the wrong type, judged by the base's checker of reference resolves (the `ANT-REF-*` rules, WP6b-1). Those rules declare `existence = elsewhere` (DC-9), so a value that reaches no record is found by the `ANT-XREF-*` rule of its field alone: one finding, as in ant-rdf. A blank value (an empty literal, or one of white space only) is the exception: the `ANT-XREF-*` rule reads it as absent and the `ANT-REF-*` rule reports it, still one finding; ant-rdf checks only IRIs, so like any literal it is AD-3.
 
 ## Needs
 

@@ -112,7 +112,12 @@ def apply_limits(store: Any, limits: Mapping[str, int | float], where: str) -> N
 
 
 class VersionMoved(Exception):
-    """The instance is no longer at the version the view was pinned to; nothing was written."""
+    """The instance is no longer at the version the view was pinned to; nothing was written. `held`, when the
+    store gives it, says on one line what another process holds that stopped the write, and how to clear it."""
+
+    def __init__(self, *args: Any, held: str | None = None):
+        super().__init__(*args)
+        self.held = held
 
 
 @dataclass

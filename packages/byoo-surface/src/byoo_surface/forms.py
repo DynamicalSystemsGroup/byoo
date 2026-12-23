@@ -42,13 +42,15 @@ fixed), never a raise of another kind.
   outside those lines is kept; when the kept text names members too, the members written under the heading
   are those it does not. The entry supplies the reader (`read`, the files to records; a file it reads as no
   record is kept) and may supply `check` (a record's name and data; `ValueError` for one its reader would not
-  read as one of its files). The guard refuses: a name that is not a relative path to a `.md` file or has a
-  part beginning with a dot (a YAML-and-Markdown file there is not read back); what `check` refuses; a tuple,
+  read as one of its files). The guard refuses: a name that is not a relative path to a `.md` file or is in a
+  folder beginning with a dot (a YAML-and-Markdown file there is not read back); what `check` refuses; a tuple,
   a frozenset or a mapping key of either (YAML's safe kinds have no tuple and no frozen set: they would read
   back as a list and a set).
 - `rdf-turtle` (`RdfTurtle`, `text/turtle`): Turtle files. The entry supplies `graph` (records to an rdflib
   graph), `places` (a record's name and data to the relative paths of the files that hold it) and `read`
-  (each file's path and parsed graph to the records). Where the entry's reading of its graph does not give a
+  (each file's path and parsed graph to the records), and may supply `placed` (the field that the place of a
+  record's files gives, such as ANT's scope: a record whose value of it the entry's reader does not read back
+  from the place as written cannot be kept, and is refused on one line naming the file). Where the entry's reading of its graph does not give a
   record back exactly (Turtle keeps a field's values as a set and a typed literal's value normalised, and an
   entry's reader reads what its form declares: a field's order, a repeated value, a scope's shape, a key it
   does not read, a plain JSON value beside value objects), the codec adds to each file holding the record one
@@ -411,6 +413,15 @@ def same(a: Any, b: Any) -> bool:
     return True
 
 
+def _shown_json(value: Any) -> str:
+    """A value as JSON, shown bounded; a value JSON cannot show (a whole number past Python's digit limit)
+    is named by its kind."""
+    try:
+        return shown(json.dumps(value, ensure_ascii=True))
+    except (TypeError, ValueError, RecursionError):
+        return f"(a {type(value).__name__} JSON cannot show)"
+
+
 def _guard(
     records: Mapping[str, Any], files: dict[str, bytes], read: Callable[[dict], dict]
 ) -> dict[str, bytes]:
@@ -431,14 +442,18 @@ def _guard(
     return files
 
 
-def _path_ok(name: Any, suffix: str) -> bool:
+def _path_ok(name: Any, suffix: str, dotted_file: bool = False) -> bool:
+    """A relative path to a `suffix` file with no folder beginning with a dot (nor the file, unless
+    `dotted_file`)."""
     if type(name) is not str or not _encodes(name):
         return False
     parts = name.split("/")
     return (
         name.endswith(suffix)
         and not name.startswith("/")
-        and all(p and not p.startswith(".") for p in parts)
+        and all(p and not p.startswith(".") for p in parts[:-1])
+        and parts[-1] != ""
+        and (dotted_file or not parts[-1].startswith("."))
         and "\\" not in name
         and not any(ord(c) < 0x20 for c in name)
     )
@@ -453,6 +468,11 @@ def paths_problem(owners: Mapping[str, str]) -> str | None:
     file system as themselves, or None: a part longer than `PART_BYTES` or a path longer than `PATH_BYTES`
     bytes; a file that would be a folder of another; two files or folders that would be one on a file system
     that ignores case or Unicode normalisation."""
+    problem = _paths_problem(owners)
+    return None if problem is None else bounded(problem)
+
+
+def _paths_problem(owners: Mapping[str, str]) -> str | None:
     seen: dict[str, tuple[str, str, bool]] = {}
     for path in sorted(owners):
         owner = owners[path]
@@ -687,9 +707,9 @@ class MarkdownFrontMatter:
         return lines
 
     def _file(self, name: Any, rec: Any) -> bytes:
-        if not _path_ok(name, ".md"):
+        if not _path_ok(name, ".md", dotted_file=True):
             raise ValueError(
-                f"record {shown(name)}: its name is not a relative path to a `.md` file with no part "
+                f"record {shown(name)}: its name is not a relative path to a `.md` file in no folder "
                 "beginning with a dot"
             )
         if type(rec) is not dict:
@@ -823,8 +843,13 @@ class MarkdownFrontMatter:
         was = self._one(name, old)
         if was is not None and same(was, rec):
             return old
+        if was is None:  # the file holds no record: it is kept as found, never written over
+            raise ValueError(
+                f"record {shown(name)} and the file kept as found {shown(name)}: the write would "
+                "replace the kept file"
+            )
         page = _Page.cut(old)
-        if page is None or was is None:
+        if page is None:
             return fresh
         body = self._kept_body(name, rec, page)
         if body is None:
@@ -1047,10 +1072,52 @@ class RdfTurtle:
         graph: Callable[[Mapping[str, Mapping[str, Any]]], Any],
         places: Callable[[str, Mapping[str, Any]], list[str]],
         read: Callable[[Mapping[str, Any]], Mapping[str, Mapping[str, Any]]],
+        placed: str | None = None,
     ):
         self.graph = graph
         self.places = places
         self.reader = read
+        self.placed = placed
+
+    def _placed_problem(
+        self, records: Mapping[str, Any], grouped: Mapping[str, Any], seen: Mapping[str, Any]
+    ) -> str | None:
+        """Why a record's `placed` field, which its files' place gives, cannot be kept: the entry's reader
+        does not read it back from the place as written (None when every one is). When what the reader reads
+        back is the same value in its own form (the same keys, placed in the same files), the refusal names
+        it as the form to write instead."""
+        if self.placed is None:
+            return None
+        for name, rec in records.items():
+            wanted = rec.get(self.placed, {})
+            got = (seen.get(name) or {}).get(self.placed, {})
+            if same(got, wanted):
+                continue
+            paths = sorted(p for p in grouped if name in grouped[p])
+            text = (
+                f"file {shown(paths[0])}: record {shown(name)}: its `{self.placed}` "
+                f"{_shown_json(wanted)} is not what the entry reads back from the file's place "
+                f"({_shown_json(got)}), so it cannot be kept"
+            )
+            if self._equivalent(name, rec, wanted, got, paths):
+                text += f"; write {_shown_json(got)} instead"
+            return bounded(text)
+        return None
+
+    def _equivalent(
+        self, name: str, rec: Mapping[str, Any], wanted: Any, got: Any, paths: list[str]
+    ) -> bool:
+        """Whether `got`, what the reader reads back, is `wanted` in the reader's own form: a mapping with the
+        same keys, which the entry places in the same files."""
+        if not (
+            isinstance(wanted, dict) and isinstance(got, dict) and got and set(got) == set(wanted)
+        ):
+            return False
+        try:
+            again = sorted(set(self.places(name, {**rec, self.placed: got})))
+        except _READ_ERRORS:
+            return False
+        return again == paths
 
     def _held(self, name: Any, rec: Any) -> None:
         if not is_iri(name):
@@ -1270,6 +1337,9 @@ class RdfTurtle:
             raise ValueError(
                 bounded(f"record {shown(first)}: the files written do not read back: {exc}")
             ) from None
+        problem = self._placed_problem(records, grouped, seen)
+        if problem is not None:
+            raise ValueError(problem)
         exact = {
             name: json.dumps(
                 {"read": _digest(seen.get(name)), "record": rec},
@@ -1347,7 +1417,12 @@ CODECS: dict[str, Codec] = {
     TURTLE: Codec(
         TURTLE,
         RdfTurtle.media_type,
-        {"graph": (True, _FUNCTION), "places": (True, _FUNCTION), "read": (True, _FUNCTION)},
+        {
+            "graph": (True, _FUNCTION),
+            "places": (True, _FUNCTION),
+            "read": (True, _FUNCTION),
+            "placed": (False, _TEXT),
+        },
         RdfTurtle,
     ),
 }
@@ -1360,12 +1435,17 @@ def _kind_ok(value: Any, kind: str) -> bool:
 
 def resolve(spec: Mapping[str, Any]) -> Any:
     """The form a form part names: the codec of its key made with its settings. Raises `ValueError` with one
-    line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind."""
+    line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind. An optional
+    setting given as None is taken as not given."""
     key = spec.get(KEY)
     codec = CODECS.get(key) if isinstance(key, str) else None
     if codec is None:
         raise ValueError(f"no form has the key `{key}`; the keys are: {', '.join(sorted(CODECS))}")
-    given = {k: v for k, v in spec.items() if k != KEY}
+    given = {  # an optional setting given as None is unset
+        k: v
+        for k, v in spec.items()
+        if k != KEY and not (v is None and k in codec.settings and not codec.settings[k][0])
+    }
     for name in sorted(set(given) - set(codec.settings)):
         raise ValueError(f"form `{key}` takes no setting `{name}`")
     for name, (required, kind) in codec.settings.items():

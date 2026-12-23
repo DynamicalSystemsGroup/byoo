@@ -17,7 +17,9 @@ actor and role of every request.
   `Trial` and keeps it under a handle; `land` rebuilds a named trial and calls `Step.land`. When the store's
   version moved between the step's read and its write (`VersionMoved`), the landing is run again on a fresh
   view, at most three times, so that the step itself compares the trial's version with the new one and
-  returns its own `STATE_CHANGED` refusal; the acts landed since the trial are carried beside it. Waiving is
+  returns its own `STATE_CHANGED` refusal; the acts landed since the trial are carried beside it. A landing
+  still stopped at the last run is refused `BUSY`, naming what the store says another process holds (a ref
+  lock, and how to clear it) when it says so. Waiving is
   the pairing's declared waiver action, landed like any other: the surface never appends to X_P itself.
 - `call(surface, claim, instance, name, arguments)` binds the claim and runs the catalogue's operation called
   `name`: the one entry the adapters use. An exception the pairing's code raises becomes `surface:raised`.
@@ -385,16 +387,20 @@ def _since(session: Session, version: str) -> tuple[Act, ...]:
 
 
 def _land(session: Session, entry: Entry, request, trial: Trial | None):
+    held = None
     for _ in range(RETRIES):
         view = session.view()
         try:
             got = session.step(view, entry).land(request, trial)
-        except VersionMoved:
+        except VersionMoved as moved:
+            held = moved.held
             continue
         return got, view
     raise stop(
         BUSY,
-        f"the instance moved under the landing {RETRIES} times",
+        f"the instance moved under the landing {RETRIES} times"
+        if held is None
+        else f"{forms.bounded(held, 3800)} (the landing was tried {RETRIES} times)",
         f"action {forms.shown(request.action, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "the landing again, when the instance is quieter",
     )

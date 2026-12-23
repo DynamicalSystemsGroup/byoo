@@ -166,7 +166,7 @@ def test_R19_ant_s_worked_case_round_trips_through_its_form_with_its_scopes():
     assert len(scopes) == 3  # in a perspective, in the case only, shared
 
 
-def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page():
+def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page(tmp_path):
     from entries_kit import scat_seed
 
     records = scat_seed().records
@@ -184,9 +184,21 @@ def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page():
             codec(SCAT_FORM).write(bad)
     # what a page or a Turtle file can hold, though not as a link line or a folder, is kept exactly
     odd = {"concerns/c1.md": {"type": "concern", "links": ["a|b"]}}
-    assert codec(SCAT_FORM).read(codec(SCAT_FORM).write(odd)) == odd
+    files = codec(SCAT_FORM).write(odd)
+    assert codec(SCAT_FORM).read(files) == odd
+    assert codec(SCAT_FORM).write(codec(SCAT_FORM).read(files)) == files  # byte for byte
+    from scat_tools.vault import read_vault
+
+    for name, blob in files.items():  # SCAT's own vault reader reads the same value
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_bytes(blob)
+    pages = read_vault(tmp_path).pages
+    assert [(p.path, dict(p.fields)) for p in pages] == list(odd.items())
+    # a scope ANT's reader does not read back from the file's place is refused, naming the file
     scoped = {FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}}
-    assert codec(ANT_FORM).read(codec(ANT_FORM).write(scoped)) == scoped
+    with pytest.raises(ValueError) as refused:
+        codec(ANT_FORM).write(scoped)
+    assert "`shared/actant.ttl`" in str(refused.value)
 
 
 # ---- the fallback, and two pairings over one store ---------------------------------------------------

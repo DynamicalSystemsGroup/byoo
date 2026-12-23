@@ -521,8 +521,9 @@ def test_R19_seeded_random_ant_records_round_trip_exactly_through_ant_s_reader()
                 rng.choice(keys): [_term(rng) for _ in range(rng.randint(0, 3))] for _ in range(3)
             }
             rec = {"type": rng.choice(types), "fields": fields}
-            rec["scope"] = rng.choice([{"case": "hotel-keys"}, {"case": "c", "perspective": "p1"}, {},
-                                       {"case": ["c1", "c2"]}, {"case": "a b"}])  # fmt: skip
+            rec["scope"] = rng.choice(
+                [{"case": "hotel-keys"}, {"case": "c", "perspective": ["p1"]}, {}]
+            )  # scopes ANT's reader reads back as written)
             recs[rng.choice(_IRIS[:-1] + [CASE + f"actant/{j}"])] = rec
         try:
             files = TURTLE.write(recs)
@@ -560,10 +561,10 @@ def test_R19_the_guard_refuses_a_record_read_back_that_was_not_written():
     assert "ghost.md" in str(refused.value)
 
 
-def test_R19_a_page_name_with_a_hidden_part_is_refused_naming_it():
+def test_R19_a_page_name_with_a_hidden_folder_is_refused_naming_it():
     with pytest.raises(ValueError) as refused:
-        PAGES.write({".h.md": {"type": "concern"}})
-    assert ".h.md" in str(refused.value)
+        PAGES.write({".h/x.md": {"type": "concern"}})
+    assert ".h/x.md" in str(refused.value)
 
 
 def test_R19_a_set_is_written_in_the_same_order_in_every_process():

@@ -110,15 +110,31 @@ def check_attachments(
     return None
 
 
+def _image(name: object, names: Mapping[str, str] | None) -> object:
+    """The mapped image of `name` (PC-35): its entry in `names`, or itself when it has none (or is no name)."""
+    if names and isinstance(name, str):
+        return names.get(name, name)
+    return name
+
+
 def check_writes(
-    ontology: ProcessOntology, action: str, written: Collection[str]
+    ontology: ProcessOntology,
+    action: str,
+    written: Collection[str],
+    names: Mapping[str, str] | None = None,
 ) -> Refusal | None:
     """PC-13: refuse a trial that writes a record type `action` does not list, else None.
 
-    `written` holds the types of the records the trial created, altered or removed.
+    `written` holds the types of the records the trial created, altered or removed. The comparison is on the
+    mapped images (PC-35, `names` the pairing's record-type part): a written type and a listed type are the same
+    when their images are, and a name with no entry is its own image; with no map each name is its own image.
     """
     act = ontology.action(action)
-    for kind in sorted(set(written) - set(act.writes)):
+    listed_images = [_image(t, names) for t in act.writes]
+    unlisted = [k for k in written if not any(_image(k, names) == i for i in listed_images)]
+    for kind in sorted(
+        unlisted, key=lambda k: (not isinstance(k, str), k if isinstance(k, str) else "")
+    ):
         listed = ", ".join(f"`{t}`" for t in act.writes) or "none"
         return Refusal(
             RefusalKind.DECLARATION_UNMET,

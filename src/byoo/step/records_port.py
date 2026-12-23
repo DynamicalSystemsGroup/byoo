@@ -38,7 +38,7 @@ import binascii
 import copy as _copy
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from byoo.process import RefusalKind
@@ -120,7 +120,11 @@ class RecordsTrialPort(InMemoryTrialPort):
     `STEP_KINDS` (`RecordStore(directory, Declaration(kinds=STEP_KINDS))`)."""
 
     def __init__(
-        self, store: RecordStore, stage: str = "", records: dict[str, dict[str, Any]] | None = None
+        self,
+        store: RecordStore,
+        stage: str = "",
+        records: dict[str, dict[str, Any]] | None = None,
+        status_fields: Mapping[str, str] | None = None,
     ):
         registry = store.declaration.registry
         missing = [k for k in (SIGNED, TAKEN, ATTACHED, LANDED) if k not in registry]
@@ -132,7 +136,7 @@ class RecordsTrialPort(InMemoryTrialPort):
                 "the store's kinds are not STEP_KINDS: "
                 + (", ".join(missing) or "a kind without its added fields")
             )
-        super().__init__(stage, records)
+        super().__init__(stage, records, status_fields)
         self.store = store
 
     # reads

@@ -15,6 +15,8 @@ from byoo.process.guard import Guard, GuardRegistry, GuardVerdict
 from byoo.process.ontology import (
     ACTOR_ATTACHMENT,
     REQUIRED_KEYS,
+    RESERVED_RECORD_KEYS,
+    STATUS_FIELD,
     Action,
     AdmissibilityEntry,
     Attachment,
@@ -45,6 +47,8 @@ __all__ = [
     "ACTOR_ATTACHMENT",
     "ANY",
     "REQUIRED_KEYS",
+    "RESERVED_RECORD_KEYS",
+    "STATUS_FIELD",
     "Action",
     "Admissibility",
     "AdmissibilityCause",

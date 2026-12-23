@@ -74,6 +74,7 @@ from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     BUSY,
     NOT_IN_STATE_SPACE,
+    RAISED,
     SNAPSHOT_EXISTS,
     stop,
 )
@@ -1026,6 +1027,14 @@ class GitStore:
         now = repo.refs(STATE_REF, WRITTEN_REF, SNAPSHOT_REF, TAKEN_REF)
         written = pinned.written if accept is not None else pinned.version
         moved = now.get(STATE_REF, ZERO) != pinned.version or now.get(WRITTEN_REF, ZERO) != written
+        held = None if moved else _ref_lock(Path(repo.path))
+        if (
+            held is not None
+        ):  # another git process holds a ref lock: named, so a stale one can be cleared
+            raise VersionMoved(
+                "another writer holds a ref lock: " + done.stderr.strip(),
+                held=f"the ref lock {forms.shown(str(held))} is held: {_remove_hint(held)}",
+            )
         if moved or any(f"cannot lock ref '{r}'" in done.stderr for r in (STATE_REF, WRITTEN_REF)):
             raise VersionMoved(
                 f"the version ref is at {now.get(STATE_REF, ZERO)[:12]}, not {pinned.version[:12]}, "
@@ -1103,25 +1112,72 @@ def _same_form(one: Form, other: Form) -> bool:
 
 
 def _ref_lock(git_dir: Path) -> Path | None:
-    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None."""
+    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None. A folder or
+    file removed while it is looked at (a concurrent prune) is passed over; one the service cannot read is
+    refused naming it."""
     ends = [git_dir / "packed-refs.lock"]
     ends += [git_dir / (ref + ".lock") for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)]
     for lock in ends:
-        if lock.exists():
-            return lock
+        try:
+            if lock.exists():
+                return lock
+        except OSError as exc:
+            raise _unreadable(lock.parent, exc) from None
     for folder in (SNAPSHOT_REF, TAKEN_REF):
-        lock = next((git_dir / folder.rstrip("/")).rglob("*.lock"), None)
+        lock = _lock_under(git_dir / folder.rstrip("/"))
         if lock is not None:
             return lock
     return None
 
 
+def _lock_under(folder: Path) -> Path | None:
+    """The first entry named `*.lock` under `folder`, walked without following links, or None."""
+    pending = [str(folder)]
+    while pending:
+        here = pending.pop()
+        try:
+            with os.scandir(here) as listing:
+                entries = sorted(listing, key=lambda e: e.name)
+        except (FileNotFoundError, NotADirectoryError):
+            continue  # removed (or replaced) under the walk
+        except OSError as exc:
+            raise _unreadable(Path(here), exc) from None
+        for entry in entries:
+            if entry.name.endswith(".lock"):
+                return Path(entry.path)
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    pending.append(entry.path)
+            except FileNotFoundError:
+                continue
+    return None
+
+
+def _unreadable(folder: Path, exc: OSError) -> Exception:
+    return stop(
+        RAISED,
+        forms.bounded(
+            f"{type(exc).__name__}: the ref folder {forms.shown(str(folder))} cannot be read by the "
+            "service, so whether a ref lock is held there is not known"
+        ),
+        "the refs of the instance's repository",
+        "every ref folder of the repository readable by the service",
+        detail={"folder": forms.bounded(str(folder))},
+    )
+
+
+def _remove_hint(lock: Path) -> str:
+    return (
+        "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
+        f"{forms.shown(str(lock))}"
+    )
+
+
 def _locked(lock: Path, waited: float) -> Exception:
     return stop(
         BUSY,
-        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: a landing is in "
-        "progress or a git process stopped mid-move; if no git process runs, remove "
-        f"{forms.shown(str(lock))}",
+        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: "
+        + _remove_hint(lock),
         "the refs of the instance's repository",
         "no ref lock held longer than the store setting `lock_wait`",
         detail={"lock": str(lock)},
