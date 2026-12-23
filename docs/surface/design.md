@@ -317,7 +317,7 @@ Backup is a scheduled push of the repository, every ref included, to a remote th
 
 The MCP adapter is an OAuth 2.1 resource server (TS-F3, recommendation). `mcp/sdk.py` registers the SDK's token-verifier hook and resource-server settings, which publish the RFC 9728 metadata naming the operator's provider by configuration.
 
-**The token hook** is, by default, the built-in verifier `mcp/oidc.py` (`Verifier`), which verifies the provider's signed access tokens with PyJWT and its `cryptography` backend; nothing in the surface computes a signature. (The note first placed this verification in `layer/identity.py`; it sits in the adapter, beside the transport that carries the token, and the layer still does the binding.) A token is accepted only when every check holds, and any doubt refuses it (fail closed):
+**The token hook.** The built-in verifier `mcp/oidc.py` (`Verifier`) verifies the provider's signed access tokens with PyJWT and its `cryptography` backend; nothing in the surface computes a signature. (The note first placed this verification in `layer/identity.py`; it sits in the adapter, beside the transport that carries the token, and the layer still does the binding.) A token is accepted only when every check holds, and any doubt refuses it (fail closed):
 
 - at most 16 KiB long, checked before it is parsed;
 - the header's algorithm in the allow-list, RS256 and ES256 only: `none` and every HMAC algorithm are refused, so a token signed with the provider's public key as an HMAC secret never verifies; no critical header (`crit`), since the surface implements no extension;

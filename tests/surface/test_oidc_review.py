@@ -8,6 +8,7 @@ None, never a raise, even when a fetch cannot start its thread.
 
 import socket
 import threading
+import time
 
 import pytest
 from byoo_surface.mcp import oidc
@@ -26,6 +27,10 @@ from test_oidc import AUDIENCE, ISSUER, RSA_KEY, Clock, Provider, public_jwk, to
         ("http://localhost/jwks", ("localhost", 80)),
         ("https://id.operator-domain.net/jwks", ("id.operator-domain.net", 443)),
         ("https://id.operator-domain.net:8443/jwks", ("id.operator-domain.net", 8443)),
+        ("http://127.0.0.1:0/jwks", ("127.0.0.1", 0)),
+        ("https://id.operator-domain.net:0/jwks", ("id.operator-domain.net", 0)),
+        ("http://[::1]:0/jwks", ("::1", 0)),
+        ("http://0177.0.0.1:0/jwks", ("127.0.0.1", 0)),
     ],
 )
 def test_U13_the_fetch_connects_to_the_host_and_port_the_url_parser_read(
@@ -89,32 +94,105 @@ def test_U13_the_client_is_azp_else_client_id(claims, client):
     assert got is not None and got.claim.client == client
 
 
-def _no_thread(*_a, **_kw):
-    raise RuntimeError("can't start new thread")
+def _fails_to_start(monkeypatch, exc, which):
+    """Thread (or Timer) starts raise `exc`: `which` is "thread" (the plain threads), "timer" (the watchdog's)."""
+    real = threading.Thread.start
+
+    def start(self, *args, **kwargs):
+        if isinstance(self, threading.Timer) == (which == "timer"):
+            raise exc("injected")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(threading.Thread, "start", start)
 
 
-def test_U13_a_fetch_that_cannot_start_its_thread_refuses_the_token_and_never_raises(monkeypatch):
-    v = oidc.Verifier(ISSUER, AUDIENCE, "http://127.0.0.1:9/jwks", clock=Clock())
-    monkeypatch.setattr(threading.Thread, "start", _no_thread)
-    raised, got = None, "unset"
+def _called(hook, text):
     try:
-        got = v(token())
-    except Exception as exc:  # noqa: BLE001 (the point: nothing may come out of a token hook)
-        raised = exc
+        return hook(text), None
+    except (RuntimeError, MemoryError) as exc:
+        return None, exc
+
+
+def _fetch_threads_gone():
+    for _ in range(100):
+        if not [t for t in threading.enumerate() if t.name.startswith("byoo-surface-fetch")]:
+            return True
+        time.sleep(0.02)
+    return False
+
+
+@pytest.mark.parametrize("exc", [RuntimeError, MemoryError])
+@pytest.mark.parametrize("site", ["thread", "timer"])
+def test_U13_a_fetch_that_cannot_start_a_thread_or_its_watchdog_refuses_the_token_and_never_raises(
+    exc, site, monkeypatch
+):
+    v = oidc.Verifier(ISSUER, AUDIENCE, "http://127.0.0.1:9/jwks", clock=Clock())
+    _fails_to_start(monkeypatch, exc, site)
+    got, raised = _called(v, token())
     assert raised is None, repr(raised)
     assert got is None
+    assert _fetch_threads_gone() and not v.keys._lock.locked()
 
 
-def test_U13_a_refresh_that_cannot_start_its_thread_still_verifies_with_the_key_held(monkeypatch):
+@pytest.mark.parametrize("exc", [RuntimeError, MemoryError])
+def test_U13_a_refresh_that_cannot_start_its_thread_still_verifies_with_the_key_held(
+    exc, monkeypatch
+):
     clock = Clock()
     v, _ = verifier(Provider(public_jwk(RSA_KEY, "k1")), clock)
     assert v(token()) is not None
     clock.now += oidc.KEY_SET_TTL + 1
-    monkeypatch.setattr(threading.Thread, "start", _no_thread)
-    raised, got = None, None
-    try:
-        got = v(token())
-    except Exception as exc:  # noqa: BLE001 (the point: nothing may come out of a token hook)
-        raised = exc
+    _fails_to_start(monkeypatch, exc, "thread")
+    got, raised = _called(v, token())
     assert raised is None, repr(raised)
     assert got is not None
+    assert not v.keys._lock.locked()
+
+
+def _recording(monkeypatch):
+    made = []
+
+    def connection(kind):
+        class Refusing:
+            def __init__(self, host, port=None, **_kw):
+                made.append((kind, host, port))
+                self.sock = None
+
+            def connect(self):
+                raise OSError("no connection in a test")
+
+            def close(self):
+                pass
+
+        return Refusing
+
+    monkeypatch.setattr(oidc.http.client, "HTTPSConnection", connection("tls"))
+    monkeypatch.setattr(oidc.http.client, "HTTPConnection", connection("plain"))
+    return made
+
+
+@pytest.mark.parametrize(
+    "url,made",
+    [
+        ("HTTPS://id.operator-domain.net/k", ("tls", "id.operator-domain.net", 443)),
+        ("Https://id.operator-domain.net:8443/k", ("tls", "id.operator-domain.net", 8443)),
+        ("HTTP://127.0.0.1:9/k", ("plain", "127.0.0.1", 9)),
+        ("hTTp://localhost/k", ("plain", "localhost", 80)),
+        ("https://id.operator-domain.net/k", ("tls", "id.operator-domain.net", 443)),
+    ],
+)
+def test_U13_the_scheme_is_read_in_any_case_and_chooses_the_connection(url, made, monkeypatch):
+    seen = _recording(monkeypatch)
+    with pytest.raises(OSError):
+        oidc.fetch_json(url)
+    assert seen == [made]
+
+
+@pytest.mark.parametrize(
+    "url", ["HTTP://id.operator-domain.net/k", "Http://10.0.0.7:9/k", "ftp://127.0.0.1/k"]
+)
+def test_U13_a_plain_or_other_scheme_beyond_the_local_machine_is_never_connected(url, monkeypatch):
+    seen = _recording(monkeypatch)
+    with pytest.raises(ValueError):
+        oidc.fetch_json(url)
+    assert seen == []

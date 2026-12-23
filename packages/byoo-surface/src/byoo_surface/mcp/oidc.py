@@ -152,7 +152,7 @@ def fetch_json(url: str, deadline: float = FETCH_DEADLINE) -> Mapping[str, Any]:
     worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="byoo-surface-fetch")
     try:
         running = worker.submit(_fetch_once, url, deadline, end)
-    except RuntimeError:
+    except (RuntimeError, MemoryError):
         raise OSError("the fetch could not start its thread") from None
     finally:
         worker.shutdown(wait=False)
@@ -170,7 +170,7 @@ def _fetch_once(url: str, deadline: float, end: float) -> Mapping[str, Any]:
     host = host.strip("[]")  # the host the URL parser read is the one connected to, and no other
     secure = parts.scheme.lower() == "https"
     # the port is given with the host: a bare IPv6 text would be split again at its last colon
-    port = parts.port or (443 if secure else 80)
+    port = parts.port if parts.port is not None else (443 if secure else 80)
     if secure:
         connection: http.client.HTTPConnection = http.client.HTTPSConnection(
             host, port, timeout=deadline, context=ssl.create_default_context()
@@ -180,7 +180,10 @@ def _fetch_once(url: str, deadline: float, end: float) -> Mapping[str, Any]:
     fired = threading.Event()
     watchdog = threading.Timer(max(0.0, end - time.monotonic()), _cut, (connection, fired))
     watchdog.daemon = True
-    watchdog.start()
+    try:
+        watchdog.start()
+    except (RuntimeError, MemoryError):
+        raise OSError("the fetch could not start its watchdog") from None
     try:
         connection.connect()
         if time.monotonic() > end:
@@ -361,7 +364,7 @@ class KeySet:
         behind = threading.Thread(target=self._refresh, args=(now,), daemon=True)
         try:
             behind.start()
-        except RuntimeError:
+        except (RuntimeError, MemoryError):
             return  # no thread to refresh in: the held key verifies, and the refresh is tried again later
         self._behind = behind
 
