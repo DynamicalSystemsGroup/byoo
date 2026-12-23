@@ -13,14 +13,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from byoo.assembly.reason import Rejection
+from byoo.assembly.reason import Rejection, reason
 from byoo.assembly.tiers import TierDeclaration
 from byoo.process import ACTOR_ATTACHMENT, REQUIRED_KEYS, Attribution, CitationKind, ProcessOntology
 from byoo.process.assembly import WHERE  # the attribute half is part of check 1
-
-
-def _q(v: object) -> str:
-    return f"`{v}`"
+from byoo.shown import joined, shown_name
+from byoo.shown import quoted as _q
 
 
 def _ruled_tiers(tiers: TierDeclaration) -> set[str]:
@@ -71,7 +69,7 @@ def check_attributes(
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
-        out.append(Rejection(rr, found, WHERE + where, required))
+        out.append(reason(rr, found, WHERE + where, required))
 
     by_key: dict[str, list] = {}
     for a in ontology.attributes:
@@ -80,7 +78,7 @@ def check_attributes(
     # RR-80: each required key answered with a citation, or declared silent with its reason
     for key in REQUIRED_KEYS:
         stated = by_key.get(key, [])
-        where = f"attributes, key {key}"
+        where = f"attributes, key {shown_name(key)}"
         required = "the key answered with at least one citation, or declared silent with its reason"
         if not stated:
             reject("RR-80", f"no statement for the key {_q(key)}", where, required)
@@ -102,7 +100,11 @@ def check_attributes(
     resolve = _resolvers(ontology, tiers)
     for a in ontology.attributes:
         for c in a.cites:
-            where = f"attributes, key {a.key}, citation {c.kind} {' '.join(map(str, c.names))}"
+            names = tuple(c.names)
+            where = (
+                f"attributes, key {shown_name(a.key)}, citation {shown_name(c.kind)} "
+                f"{joined(names, ' ')}"
+            )
             required = "a citation of a kind of the set that names a declaration"
             try:
                 kind = CitationKind(c.kind)
@@ -115,7 +117,6 @@ def check_attributes(
                     required,
                 )
                 continue
-            names = tuple(c.names)
             if len(names) != _ARITY.get(kind, 1) or not resolve[kind](*names):
                 place = (
                     "the tiers the process entry carries"
@@ -124,7 +125,7 @@ def check_attributes(
                 )
                 reject(
                     "RR-81",
-                    f"a citation of the {kind.value} {_q(' '.join(map(str, names)))}, "
+                    f"a citation of the {kind.value} `{joined(names, ' ')}`, "
                     f"which names no declaration of {place}",
                     where,
                     required,

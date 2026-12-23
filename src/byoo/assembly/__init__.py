@@ -44,6 +44,7 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
+from byoo.shown import bounded_text, joined, shown_name
 from byoo.step import Judge, Operation, ScopeDeclaration, Step, TrialPort
 from byoo.tiers import (
     InMemoryLedger,
@@ -134,10 +135,13 @@ class Outcome:
         recorded = [
             line
             for e in self.exceptions
-            for line in (
-                f"exception recorded: {e.kind} ({e.reason}); "
-                + (f"used by {', '.join(e.used_by)}" if e.used_by else "used by no constraint"),
-                *(f"  {rule}: {why}" for rule, why in e.rule_reasons),
+            for line in map(
+                bounded_text,
+                (
+                    f"exception recorded: {shown_name(e.kind)} ({shown_name(e.reason)}); "
+                    + (f"used by {joined(e.used_by)}" if e.used_by else "used by no constraint"),
+                    *(f"  {shown_name(rule)}: {shown_name(why)}" for rule, why in e.rule_reasons),
+                ),
             )
         ]
         return "\n".join([*(str(r) for r in self.reasons), *recorded, self.note])
