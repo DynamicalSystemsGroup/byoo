@@ -45,9 +45,16 @@ _BASE = {
     "byoo.domain.loader": (
         ("_list", EXCEPTION, "domain-registry"),
         ("_target", EXCEPTION, "domain-registry"),
+        ("load_domain", EXCEPTION, "kinds-domain"),
     ),
     "byoo.domain.registry": (
+        ("Registry.tier_table", EXCEPTION, "kinds-domain"),
+        ("_declared", EXCEPTION, "kinds-domain"),
+        ("_declares", EXCEPTION, "kinds-domain"),
         ("_existence_left_to_no_rule", REFUSAL, "domain-registry"),
+        ("_missing", EXCEPTION, "kinds-domain"),
+        ("_pairs_of", EXCEPTION, "kinds-domain"),
+        ("_wrong", REFUSAL, "kinds-domain"),
         ("load_registry", REFUSAL, "domain-registry"),
         ("parse_declarations", REFUSAL, "domain-registry"),
         ("run", FINDING, "domain-registry"),

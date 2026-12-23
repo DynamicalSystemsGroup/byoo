@@ -26,7 +26,15 @@ from dataclasses import dataclass
 from byoo.bounded import bound_fields
 from byoo.domain import completeness
 from byoo.domain.loader import Domain
-from byoo.shown import bounded_text, joined, shown_name, shown_names, sorted_names
+from byoo.kinds_of import bounded_lines, kept_as, raised_by
+from byoo.shown import (
+    bounded_text,
+    joined,
+    shown_name,
+    shown_names,
+    shown_repr,
+    sorted_names,
+)
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
 KINDS = (
@@ -87,14 +95,43 @@ class Refusal:
 
 
 class DeclarationError(ValueError):
-    """A declaration was refused when the registry was loaded; `refusals` holds every reason."""
+    """A declaration was refused when the registry was loaded; `refusals` holds every reason. The text of the error
+    is the reasons one to a line, at most the bound of a text: those that do not fit are named by their count in a
+    last line."""
 
     def __init__(self, refusals: Iterable[Refusal]):
         self.refusals = tuple(refusals)
-        super().__init__("; ".join(str(r) for r in self.refusals) or "declaration refused")
+        super().__init__(bounded_lines(self.refusals, "refusals", "; ") or "declaration refused")
 
     def __str__(self) -> str:
-        return "\n".join(str(r) for r in self.refusals)
+        return bounded_lines(self.refusals, "refusals") or "declaration refused"
+
+
+_ALSO: dict[tuple, type] = {}
+
+
+def _class_of(*errors: BaseException | type) -> type[DeclarationError]:
+    """`DeclarationError`, or a class of it that is also the class of each of `errors` (an exception or its class: an
+    `AttributeError`, a `TypeError`..), so that every `except` of the parent's class still catches it."""
+    classes = tuple(e if isinstance(e, type) else type(e) for e in errors)
+    classes = tuple(c for c in dict.fromkeys(classes) if not issubclass(DeclarationError, c))
+    if not classes:
+        return DeclarationError
+    if classes not in _ALSO:
+        name, module = "DeclarationError", DeclarationError.__module__
+        _ALSO[classes] = type(name, (DeclarationError, *classes), {"__module__": module})
+    return _ALSO[classes]
+
+
+def _wrong(
+    error: BaseException | type | tuple, place: str, value: object, required: str
+) -> DeclarationError:
+    """One bounded reason for a value of the wrong kind: where the call raised `error` (an exception, or its class),
+    a `DeclarationError` that is also of that class, so that every old `except` still catches it. The value is
+    named by its kind (`shown_repr`), never by a method of its own."""
+    return _class_of(*(error if isinstance(error, tuple) else (error,)))(
+        [Refusal(place, f"it is {shown_repr(value)}", required)]
+    )
 
 
 @dataclass(frozen=True)
@@ -129,7 +166,69 @@ class Registry:
 
     def tier_table(self) -> dict[str, str]:
         """id -> tier, in declared order."""
-        return {i: r.tier for i, r in self.rules.items()}
+        try:
+            return {i: r.tier for i, r in self.rules.items()}
+        except (AttributeError, TypeError) as e:  # the registry's rules are no mapping of rules
+            if not raised_by(e):
+                raise
+            raise _wrong(e, "registry, rules", self.rules, "a mapping of rules") from None
+
+
+def _declared(declarations: object, key: str):
+    """What the declarations hold under `key`, none given as empty: `declarations.get(key) or {}`. Declarations
+    with no `get` are one bounded reason."""
+    try:
+        return declarations.get(key) or {}  # type: ignore[attr-defined]
+    except (AttributeError, TypeError) as e:  # no `get`, or a class (an unbound `get`) in its place
+        if not raised_by(e):
+            raise
+        what = "a mapping with `rules` and `exceptions`"
+        raise _wrong(e, "declarations", declarations, what) from None
+
+
+def _pairs_of(held: object, key: str, what: str):
+    """The pairs of the mapping `held` under `key`, as `held.items()` gives them. A value with no `items`, or whose
+    `items` is no iterable, is one bounded reason."""
+    try:
+        return iter(held.items())  # type: ignore[attr-defined]
+    except (AttributeError, TypeError) as e:
+        if not raised_by(e):
+            raise
+        raise _wrong(e, f"declarations, key `{key}`", held, f"a mapping of {what}") from None
+
+
+def _declares(domain: object, lookup: str, name: str):
+    """What the domain's `record_type` or `edge_type` gives for `name`. A domain with no such lookup is one bounded
+    reason."""
+    try:
+        found = getattr(domain, lookup)
+    except AttributeError as e:
+        if not raised_by(e):
+            raise
+        raise _wrong(e, "the domain", domain, f"a domain with `{lookup}`") from None
+    return found(name)
+
+
+def _in_order(names: Collection, wrong: list) -> list:
+    """The names in their own order. Names that cannot be compared (a number among texts) are told in the order
+    `sorted_names` gives, and the raise of the comparison is kept in `wrong` for the class of the error."""
+    try:
+        return sorted(names)
+    except TypeError as e:
+        if not raised_by(e):
+            raise
+        wrong.append(e)
+        return sorted_names(names)
+
+
+def _missing(tier: str, tiers: object) -> bool:
+    """`tier not in tiers`; tiers that are no collection are one bounded reason."""
+    try:
+        return tier not in tiers  # type: ignore[operator]
+    except TypeError as e:
+        if not raised_by(e):
+            raise
+        raise _wrong(e, "tiers", tiers, "a collection of tier names") from None
 
 
 def _text(v) -> str | None:
@@ -176,8 +275,16 @@ def read_locality(
                 "a neighbourhood rule gives no reach",
                 "neighbourhood <n>, n the whole number of hops, 1 or more",
             )
-        if rest.isascii() and rest.isdigit() and int(rest) >= 1:
-            return ("neighbourhood", int(rest), None), None
+        if rest.isascii() and rest.isdigit():
+            try:
+                reach = int(rest)
+            except ValueError:  # more digits than the interpreter reads as a number
+                return None, (
+                    f"the reach has {len(rest)} digits, more than a whole number is read from",
+                    "neighbourhood <n>, n the whole number of hops, 1 or more",
+                )
+            if reach >= 1:
+                return ("neighbourhood", reach, None), None
         return None, (
             f"the reach `{shown_name(rest)}` is not a whole number of hops",
             "neighbourhood <n>, n the whole number of hops, 1 or more",
@@ -195,8 +302,11 @@ def load_registry(
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
     bad: list[Refusal] = []
+    wrong: list[
+        BaseException
+    ] = []  # the raises of a value of the wrong kind the parent let out, in order
     exceptions = dict(BASE_EXCEPTIONS)
-    for name, reason in (declarations.get("exceptions") or {}).items():
+    for name, reason in _pairs_of(_declared(declarations, "exceptions"), "exceptions", "reasons"):
         if _text(reason) is None:
             bad.append(
                 Refusal(
@@ -207,7 +317,7 @@ def load_registry(
             )
             reason = ""
         exceptions[name] = reason
-    raw_rules = declarations.get("rules") or {}
+    raw_rules = _declared(declarations, "rules")
     if not raw_rules:
         bad.append(
             Refusal("declaration", "it declares no rules", "at least one rule under `rules`")
@@ -215,17 +325,26 @@ def load_registry(
     tier_list = joined(sorted_names(tiers)) if tiers is not None else None
     tier_need = f"one of the declared tiers: {tier_list}" if tiers is not None else "a tier name"
     rules: dict[str, Rule] = {}
-    for rid, raw in raw_rules.items():
+    for rid, raw in _pairs_of(raw_rules, "rules", "rules"):
 
         def refuse(key: str, reason: str, required: str, rid=rid):
             place = f"rule {shown_name(rid)}, key `{shown_name(key)}`"
             bad.append(Refusal(place, reason, required))
 
+        try:
+            keys, _ = set(raw), raw.get
+        except (AttributeError, TypeError) as e:  # a rule that is no mapping of keys
+            if not raised_by(e):
+                raise
+            wrong.append(e)
+            bad.extend(_wrong(e, f"rule {shown_name(rid)}", raw, "a mapping of keys").refusals)
+            continue
+
         def tier_ok(key: str, value, rid=rid) -> str | None:
             t = _text(value)
             if t is None:
                 refuse(key, "no tier", tier_need)
-            elif tiers is not None and t not in tiers:
+            elif tiers is not None and _missing(t, tiers):
                 refuse(key, f"tier `{shown_name(t)}` is not declared", tier_need)
             else:
                 return t
@@ -241,7 +360,7 @@ def load_registry(
                 return s
             return None
 
-        for k in sorted(set(raw) - _RULE_KEYS):
+        for k in _in_order(keys - _RULE_KEYS, wrong):
             refuse(
                 k,
                 f"`{shown_name(k)}` is not a key of a rule declaration",
@@ -266,7 +385,7 @@ def load_registry(
             refuse("types", "not a list of names", "a list of record type keys")
             types = []
         for t in types:
-            if domain.record_type(t) is None:
+            if _declares(domain, "record_type", t) is None:
                 refuse(
                     "types",
                     f"type `{shown_name(t)}` is not declared by the domain",
@@ -278,9 +397,10 @@ def load_registry(
             fields = []
         if fields and not types:
             refuse("fields", "it names fields and no type", "the types whose fields these are")
-        for t in (x for x in types if domain.record_type(x) is not None):
+        for t in (x for x in types if _declares(domain, "record_type", x) is not None):
+            declared = _declares(domain, "record_type", t)
             for f in fields:
-                if domain.record_type(t).field(f) is None:
+                if declared.field(f) is None:
                     refuse(
                         "fields",
                         f"field `{shown_name(f)}` is not declared by type `{shown_name(t)}`",
@@ -291,7 +411,7 @@ def load_registry(
             refuse("edge_types", "not a list of names", "a list of edge type slugs")
             edges = []
         for e in edges:
-            if domain.edge_type(e) is None:
+            if _declares(domain, "edge_type", e) is None:
                 refuse(
                     "edge_types",
                     f"edge type `{shown_name(e)}` is not declared by the domain",
@@ -335,8 +455,10 @@ def load_registry(
                 **stated,
             )  # fmt: skip
     bad.extend(_existence_left_to_no_rule(rules))
-    if bad:
-        raise DeclarationError(bad)
+    if (
+        bad
+    ):  # a value of the wrong kind that the parent raised on is of its class too, the first one's
+        raise _class_of(*wrong)(bad)
     return Registry(rules, exceptions)
 
 
@@ -383,6 +505,10 @@ def parse_declarations(text: str) -> dict:
     `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
     is, to be refused by the loader.
     """
+    if not isinstance(
+        text, str
+    ):  # the reader takes text: bytes, lines or a file are none (it never took them)
+        raise _wrong((AttributeError, TypeError), "declarations text", text, "text in INI form")
     twice = _sections_written_twice(text)
     if twice:  # a rule id used twice: a refusal or a finding would not name one rule
         raise DeclarationError(
@@ -398,7 +524,16 @@ def parse_declarations(text: str) -> dict:
         interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
     )
     cp.optionxform = str
-    cp.read_string(text)
+    try:
+        cp.read_string(text)
+    except (
+        configparser.Error
+    ) as e:  # the reader's own error, kept as its class, also a refusal of bounded text
+        found = f"the text is not INI ({type(e).__name__}, line {getattr(e, 'lineno', None)})"
+        refusal = Refusal("declarations text", found, "sections of `key = value` lines")
+        out = kept_as(e, str(refusal), DeclarationError)
+        out.refusals = (refusal,)  # type: ignore[attr-defined]
+        raise out from None
     out: dict = {"rules": {}, "exceptions": {}}
     for section in cp.sections():
         items = dict(cp.items(section))
@@ -546,24 +681,81 @@ def run(
     default reports the declared tier. A rule with neither a checker of its kind nor a supplied function raises
     LookupError before anything is checked.
     """
-    records = list(records)
+    try:
+        records = list(records)
+    except TypeError as e:  # records that are no iterable
+        if not raised_by(e):
+            raise
+        raise _wrong(e, "records", records, "an iterable of records") from None
     checks = checks or {}
+    try:
+        rules = registry.rules.values()
+    except AttributeError as e:  # a registry that holds no mapping of rules
+        if not raised_by(e):
+            raise
+        raise _wrong(e, "the registry", registry, "a registry") from None
     plan = []
-    for rule in registry.rules.values():
-        fn = checks.get(rule.id) or CHECKERS.get(rule.kind)
+    for rule in rules:
+        try:
+            rule_id, rule_kind = rule.id, rule.kind
+        except AttributeError as e:  # an entry of the rules that is no rule
+            if not raised_by(e):
+                raise
+            raise _wrong(e, "the rules of the registry", rule, "a rule") from None
+        try:
+            supplied = checks.get(rule_id)
+        except AttributeError as e:  # checks that have no `get`
+            if not raised_by(e):
+                raise
+            raise _wrong(e, "checks", checks, "a mapping of functions") from None
+        fn = supplied or CHECKERS.get(rule_kind)
         if fn is None:
             raise LookupError(
                 f"rule {shown_name(rule.id)} of kind `{shown_name(rule.kind)}` has no checker: "
                 "none in the base, none supplied"
             )
         plan.append((rule, fn))
-    by_id = {r.id: r for r in records}
+    by_id = {}
+    for k, r in enumerate(records):
+        try:
+            by_id[r.id] = r
+        except (
+            AttributeError,
+            TypeError,
+        ) as e:  # an entry that is no record, an id that cannot be a key
+            if not raised_by(e):
+                raise
+            raise _wrong(e, f"entry {k} of the records", r, "a record") from None
     out: list[Finding] = []
     for rule, fn in plan:
-        for item in fn(rule, domain, records):
-            rid, message, place = (*item, None)[:3]
-            rec = by_id[rid]
-            tier = rule.tier if tier_of is None else tier_of(rule, rec)
+        place_of = f"the check of rule {shown_name(rule.id)}"
+        try:
+            answer = iter(fn(rule, domain, records))
+        except (
+            TypeError
+        ) as e:  # a check that is no function of three values, an answer that is no iterable
+            if not raised_by(e):
+                raise
+            raise _wrong(e, place_of, fn, "a function answering an iterable of pairs") from None
+        for item in answer:
+            try:
+                rid, message, place = (*item, None)[:3]
+            except (TypeError, ValueError) as e:  # an answer that is no pair
+                if not raised_by(e):
+                    raise
+                raise _wrong(e, f"an answer of {place_of}", item, "a pair") from None
+            try:
+                rec = by_id[rid]
+            except (KeyError, TypeError) as e:  # the id of no record of the run
+                if not raised_by(e):
+                    raise
+                raise _wrong(e, f"an answer of {place_of}", rid, "the id of a record") from None
+            try:
+                tier = rule.tier if tier_of is None else tier_of(rule, rec)
+            except TypeError as e:  # a `tier_of` that is no function of a rule and a record
+                if not raised_by(e):
+                    raise
+                raise _wrong(e, "tier_of", tier_of, "a function of a rule and a record") from None
             if tier is None:
                 continue
             out.append(Finding(rule.id, tier, rule.sense, rid, message, place))
