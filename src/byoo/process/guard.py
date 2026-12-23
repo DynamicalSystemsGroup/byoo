@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
-from byoo.shown import shown_repr
+from byoo.shown import shown_name, shown_repr
 
 
 class GuardVerdict(NamedTuple):
@@ -45,4 +45,10 @@ class GuardRegistry:
 
     def run(self, name: str, subject: Any) -> GuardVerdict:
         """Run the guard `name` on `subject`; an unregistered name is a KeyError."""
-        return self.guards[name](subject)
+        try:
+            guard = self.guards[name]
+        except KeyError:
+            raise KeyError(
+                shown_name(name)
+            ) from None  # not the key as it came: it may be of any length
+        return guard(subject)

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
-from byoo.shown import shown_repr
+from byoo.shown import shown_name, shown_repr
 
 
 class Advice(NamedTuple):
@@ -41,5 +41,11 @@ class DetectRegistry:
 
     def evaluate(self, name: str, subject: Any) -> Advice:
         """Run the reader `name` on `subject`; an unregistered name is a KeyError."""
-        holds, detail = self.readers[name](subject)
+        try:
+            reader = self.readers[name]
+        except KeyError:
+            raise KeyError(
+                shown_name(name)
+            ) from None  # not the key as it came: it may be of any length
+        holds, detail = reader(subject)
         return Advice(holds, detail)
