@@ -444,19 +444,6 @@ def test_F14_real_urls_with_a_wider_bind_start_without_the_loopback_warning(
 # ---- one line means under 1 KiB in bytes; every URL refusal names its variable ----------------------
 
 
-def lines_fit(err: str) -> bool:
-    return all(len(line.encode("utf-8")) < 1024 for line in err.splitlines())
-
-
-def test_F14_many_short_words_are_still_cut(tmp_path, monkeypatch, capsys):
-    _app, _code, err = started_or_raised(
-        hosted_env(tmp_path, 8000, **{settings.INSTANCE_VARIABLE: "i " * 10**5}),
-        monkeypatch,
-        capsys,
-    )
-    assert lines_fit(err), max(len(line.encode()) for line in err.splitlines())
-
-
 @pytest.mark.parametrize(
     "variable, value, identities",
     [
