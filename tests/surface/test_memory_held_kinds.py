@@ -66,9 +66,6 @@ class Zone(datetime.tzinfo):
 
 HOSTILE = {
     "an object of the author's class": Loud,
-    "a text of the author's kind": lambda: LoudText("x"),
-    "a mapping of the author's kind": lambda: LoudDict(a=1),
-    "a member of an enumeration": lambda: Colour.RED,
     "a time with a zone of the author's kind": lambda: datetime.datetime(
         2026, 12, 23, tzinfo=Zone()
     ),

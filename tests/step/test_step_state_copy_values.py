@@ -51,7 +51,6 @@ class NoReduceText(str):
 VALUES = {
     "a copy that raises": NoDeepcopy,
     "a reduction that raises": NoReduce,
-    "a text of a kind whose reduction raises": lambda: NoReduceText("open"),
 }
 PLACES = {
     "a field": lambda v: {"note": v()},

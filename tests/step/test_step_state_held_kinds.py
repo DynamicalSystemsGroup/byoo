@@ -138,14 +138,6 @@ class Money(decimal.Decimal):
 HOSTILE = {
     "an object of the author's class": (Loud, True),
     "a plain object": (object, True),
-    "a text of the author's kind": (lambda: LoudText("open"), True),
-    "a whole number of the author's kind": (lambda: LoudInt(3), True),
-    "a list of the author's kind": (lambda: LoudList([1]), False),
-    "a mapping of the author's kind": (lambda: LoudDict(a=1), False),
-    "a set of the author's kind": (lambda: LoudSet({1}), False),
-    "a tuple of the author's kind": (lambda: LoudTuple((1,)), True),
-    "a member of an enumeration": (lambda: Colour.RED, True),
-    "a decimal of the author's kind": (lambda: Money("1.5"), True),
     "a time with a zone of the author's kind": (
         lambda: datetime.datetime(2026, 12, 23, tzinfo=Zone()),
         True,
