@@ -209,6 +209,7 @@ class ConcreteTool:
             judge=judge,
             clock=clock,
             waivers=self.waiver_route(),
+            record_names=self.pairing.pair.names.record_types,
         )
 
     def waiver_route(self) -> WaiverRoute | None:

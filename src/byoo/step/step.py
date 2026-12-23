@@ -202,7 +202,10 @@ class Step:
     the copy in place (an action that only reads, or only appends process records, needs none: PC-13). `guards` holds the guard functions a status
     change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
     `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
-    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29).
+    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29);
+    `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
+    of a written record's type with the mapped images of the types the action lists (PC-13), a name with no
+    entry being its own image.
     """
 
     def __init__(
@@ -216,6 +219,7 @@ class Step:
         judge: Judge | None = None,
         clock: Callable[[], datetime] | None = None,
         waivers: WaiverRoute | None = None,
+        record_names: Mapping[str, str] | None = None,
     ):
         self.ontology = ontology
         self.port = port
@@ -225,6 +229,7 @@ class Step:
         self.judge = judge
         self.clock = clock or _utc_now
         self.waivers = waivers
+        self.record_names: Mapping[str, str] = dict(record_names or {})
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -255,7 +260,7 @@ class Step:
         if refusal is not None:
             return refusal
         run = self._run(request, before)
-        refusal = check_writes(self.ontology, request.action, run.written)
+        refusal = check_writes(self.ontology, request.action, run.written, self.record_names)
         if refusal is not None:
             return refusal
         judgement = self._judge(before, run.copy)
@@ -490,7 +495,7 @@ class Step:
                 cause="attestation",
                 detail=signs[0],
             )
-        return check_writes(self.ontology, name, run.written)
+        return check_writes(self.ontology, name, run.written, self.record_names)
 
     # ---- the trial copy
 
