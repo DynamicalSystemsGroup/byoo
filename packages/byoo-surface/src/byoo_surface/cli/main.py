@@ -176,7 +176,7 @@ def global_options() -> argparse.ArgumentParser:
     p.add_argument(
         "--installed",
         action="append",
-        help="local mode: an installed pairing as `module:attribute`, repeatable "
+        help="local mode: an installed pairing, by the name of an installed entry or as `module:attribute`, repeatable "
         f"(else ${local.INSTALLED_VARIABLE}, comma-separated)",
     )
     p.add_argument(
@@ -185,7 +185,7 @@ def global_options() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--store",
-        help="local mode: the store root, opened by the store opener "
+        help="local mode: the folder of a git store, made when first written, so state persists across commands "
         f"(else ${local.STORE_VARIABLE}; none: a store in memory, for this process only)",
     )
     p.add_argument("--service", help="remote mode: the URL of a hosted service")
@@ -477,7 +477,7 @@ def _session(
             return _guard(where, lambda: client.call(name, arguments))
 
     else:
-        surface = (build or local.build)(config, open_store or local.no_store_adapter)
+        surface = (build or local.build)(config, open_store or local.git_store_adapter)
         claim = local.claim(config)
         instance = config.instance or ""
         offered = offer(surface, claim, instance, config.pairing)
