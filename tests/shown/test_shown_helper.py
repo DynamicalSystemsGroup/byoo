@@ -27,13 +27,10 @@ def test_the_numbers_are_the_aces():
         1000,
         1000,
     )
-    assert (shown.NODES, shown.DEPTH, shown.INT_BITS, shown.INT_DIGITS) == (
-        10_000,
-        100,
-        13_288,
-        4300,
-    )
-    assert shown.REFUSAL_BYTES == 52_000
+    assert shown.INT_DIGITS == 4300
+    # the numbers of the bound of a refusal belong to the module that bounds one, and are defined only there
+    for name in ("NODES", "DEPTH", "INT_BITS", "REFUSAL_BYTES"):
+        assert not hasattr(helper(), name), name
 
 
 def test_the_helper_imports_nothing_of_byoo_so_the_surface_may_import_it_without_a_cycle():
@@ -88,6 +85,7 @@ def test_names_are_joined_as_names_up_to_1000_then_and_n_more():
     assert shown.joined([f"t{i}" for i in range(1000)]).endswith("t999")
     assert shown.joined(["a", "b", "c"], limit=2) == "a, b and 1 more"
     assert shown.joined(7) == "7" and shown.joined(object()) == "object"
+    assert shown.joined("abc") == "abc" and shown.joined(None) == "None"
 
 
 def test_a_list_of_names_is_written_as_repr_writes_it_up_to_1000_then_and_n_more():
@@ -99,14 +97,19 @@ def test_a_list_of_names_is_written_as_repr_writes_it_up_to_1000_then_and_n_more
     got = shown.shown_list([f"t{i}" for i in range(1002)])
     assert got.endswith("'t999', and 2 more]") and got.startswith("['t0', 't1', ")
     assert shown.shown_list(["a", "b", "c"], limit=2) == "['a', 'b', and 1 more]"
-    assert shown.shown_list(5) == "5"
+    assert shown.shown_list(5) == "[5]" and shown.shown_list("ab") == "['ab']"
 
 
-def test_names_are_sorted_as_texts_with_the_rest_after_by_type_name_and_nothing_raises():
+def test_names_are_sorted_as_texts_with_the_rest_after_by_their_text_and_nothing_raises():
     assert shown.sorted_names({"b", "a", "c"}) == ["a", "b", "c"]
     assert shown.sorted_names(["b", 1, "a", None]) == ["a", "b", 1, None]
     assert shown.sorted_names([]) == []
-    assert shown.sorted_names(5) == []
+    assert shown.sorted_names(5) == [5] and shown.sorted_names("ab") == ["ab"]
+    assert shown.sorted_names([10, 2, 9]) == [
+        10,
+        2,
+        9,
+    ]  # numbers sort by their text, as the docstring says
     TRIPWIRE.reset()
     shown.sorted_names([HostileStr("a"), "b", HostileInt(1)])
     assert TRIPWIRE.count == 0, TRIPWIRE.names
@@ -146,8 +149,8 @@ def test_each_name_of_a_list_is_shown_as_a_name():
         ([1], "[1]"),
         ((1,), "(1,)"),
         ({1: 2}, "{1: 2}"),
-        ({1}, "{1}"),
-        (frozenset(), "frozenset()"),
+        ({1}, "set"),
+        (frozenset(), "frozenset"),
         (b"abc", "b'abc'"),
         (b"x" * 1001, "1001 bytes"),
         (bytearray(b"a"), "1 bytes"),
@@ -258,10 +261,6 @@ PLAIN = [
     (),
     (1,),
     (1, 2),
-    set(),
-    {1},
-    frozenset(),
-    frozenset({"a"}),
     {},
     {"a": 1, "b": [None, True, 2.5, ("x",)]},
     ["it's", 'say "hi"', "\n\t\x00", "\u4e2d\U0001f600", "\ud800"],
