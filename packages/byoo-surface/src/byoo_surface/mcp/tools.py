@@ -117,9 +117,21 @@ class Rendered:
     text: str
 
 
+def _written(value: Any) -> Any:
+    """`value` (decoded JSON) with each lone surrogate in a text written as its escape (`\\ud800`): a text that
+    UTF-8 cannot encode never reaches the transport."""
+    if isinstance(value, str):
+        return value.encode("utf-8", "backslashreplace").decode("utf-8")
+    if isinstance(value, dict):
+        return {_written(k): _written(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_written(v) for v in value]
+    return value
+
+
 def result(outcome: Any) -> Rendered:
     """What the layer returned, as a tool result: the encoded object whole, an error when not a result."""
-    encoded = json.loads(json.dumps(encode(outcome), default=str))
+    encoded = _written(json.loads(json.dumps(encode(outcome), default=str)))
     return Rendered(
         encoded["outcome"] != RESULT,
         encoded,
