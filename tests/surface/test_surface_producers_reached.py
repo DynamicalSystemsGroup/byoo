@@ -19,11 +19,8 @@ import surface_layer  # noqa: F401 (puts tests/shown on the path)
 
 from byoo_surface.stores import git
 from shown_drivers import DRIVERS, code_of
-from shown_hostile import ODD, register_hostile
 from surface_producers import rows
 
-register_hostile("an odd text", lambda: ODD[:300] + "one", name_like=True)
-register_hostile("another odd text", lambda: ODD[:300] + "two", name_like=True)
 NAMES_OF_DRIVERS = sorted({driver for *_, driver in rows()})
 
 

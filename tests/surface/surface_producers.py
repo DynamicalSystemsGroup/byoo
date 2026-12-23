@@ -21,6 +21,8 @@ from shown_hostile import ODD, register_hostile
 from byoo.shown_registry import register_rows
 
 register_hostile("a short odd mixed text", lambda: ODD[:2000], name_like=True)
+register_hostile("an odd text", lambda: ODD[:300] + "one", name_like=True)
+register_hostile("another odd text", lambda: ODD[:300] + "two", name_like=True)
 """Every awkward character in a text of two thousand, for the runs that cannot afford a million."""
 
 PACKAGE = "byoo_surface"
