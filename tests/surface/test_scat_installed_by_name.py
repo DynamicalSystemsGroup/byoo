@@ -148,6 +148,7 @@ def started(folder):
         out = io.StringIO()
         head = ["--installed", BY_REFERENCE, "--instance", INSTANCE, "--actor", actor]
         head += ["--bindings", str(folder / "bindings.json"), "--store", "kept", "--json"]
+        head += ["--export", str(folder / "products")]  # not a folder beside the working directory
         status = cli_main.main([*head, *argv], environ={}, open_store=lambda root: store, out=out)
         return status, json.loads(out.getvalue())
 
