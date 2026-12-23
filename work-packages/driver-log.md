@@ -45,6 +45,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 6 GB (RSS counts fork-shared pages; WP6b-1-decisions, g23 re-run).
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
+- Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
+- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -75,16 +77,18 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 07:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 11:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| g26 (dev + A6c-2g 29acf251 + U12e) | fast, SCAT, rest, locality passed; surface 8803/1 (front-floor 1.005 s against 1.0 s); domain running | a partial re-gate of `test_codec_front_floor.py` on the g26 tree, then 2g merges (WP6f-decisions 40950e62) |
-| A14 (d8f74973) | built; contract sentences and the 202 old-to-new tests committed; fresh review running | review, then g27 with A6c-3r and A6c-3g if they are ready |
-| Writing | A14b, A18 (stdlib list), A6c-3r, A6c-3g, U14a, U20b | A18b on A18's final head; A17 after A14b; U14b after U14a |
-| A6c-3 (41b180d0) | committed; 25 red cases, each a finding in 3r, 3g or A14 | merges after A14, 3r and 3g, green with no xfail; its final round (mutants, collect-only) |
-| Later | A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
-| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click; a start from an automated or peer turn is refused | by draining when it starts (WP6f-decisions 96ba450c) |
+| g30 (dev + A14c alone) | fast, SCAT, rest passed; domain, surface, locality running | merge A14c; then U12f's burner loops and A6c-3's full run, each only while no gate runs |
+| g31 (A18b c4980274 + A18d + A18e) | A18b stands after its third failed review (re-cut 9237e132); A18e built (ba5c4707), regression resuming; A18d writing | A18e's fresh review; A18d's report; gated together |
+| U14a round 2 | the 100,000-node argument bound (87d32b06) and block 2 | re-review; U14b after |
+| A14d | writing, from dev | review; then A17 |
+| A6c-3 (d24dded3) | no known red; light checks clean | its full `BYOO_FULL=1` run when no gate runs; merges after |
+| U12f (c4b4a948) | fixes done; load loops 21/21 before the shed | iterations 6 to 10 when no gate runs; sized gate |
+| Later | A18c, A17, U14b, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click | by draining when it starts (WP6f-decisions 96ba450c) |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every

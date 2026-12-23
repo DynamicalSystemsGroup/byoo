@@ -163,7 +163,7 @@ def _target(target: object) -> str:
 def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the requirements; empty when it is accepted."""
     wrong = domain_kinds(decl)
-    if wrong:  # a name that is not exactly a text is the reason: no other is asked of it
+    if wrong:  # a name, flag or text of the wrong kind is the reason: no other is asked of it
         return wrong
     out: list[Rejection] = []
 

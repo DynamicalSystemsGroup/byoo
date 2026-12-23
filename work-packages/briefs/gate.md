@@ -40,3 +40,7 @@ LOAD HOLD (ACE, 23 Dec): `gate-shards.sh` starts only while the 1-minute load is
 
 MEMORY WATCHDOG (ACE, 23 Dec): `python3 work-packages/briefs/watchdog.py [limit_mb=2048] [interval_s=1]` (SIGKILL at once above 4 GB, SIGTERM then SIGKILL between 2 and 4 GB) (one copy per run, started with nohup by the PM) stops by PID any python process whose command line holds the worktrees folder or the scratchpad and whose RSS is over the limit, and logs it with its command line to <scratchpad>/watchdog.log. Differentials against an old exponential walk use only inputs the old walk finishes in under a second.
 - STANDING VERIFY ITEM (ACE 23 Dec): any SCAT-touching or status-touching unit: run a SCAT malformed-frontmatter probe (status 3, [a,b], true, 1.5, {a:b}) through set_status draft and done, record_statement, record_edge: compare with the base.
+
+## Standing rule: keep the evidence of every failure (ACE, 23 Dec 2026)
+
+Every test run by a writer, a reviewer or a gate keeps the NAME and the TRACEBACK of each failing test: run pytest with `-rf --tb=short` (or keep the whole log) and keep the log file. A run that keeps only a count loses the evidence (the one-off `test_git_timeout_hardening` failure under load 22 left only `1 failed, 13 passed`). A failure that passes on re-run is still recorded with its name and traceback, and it is a defect to be hunted, not noise.
