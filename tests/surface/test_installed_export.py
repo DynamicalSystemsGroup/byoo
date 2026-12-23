@@ -350,3 +350,28 @@ def test_the_hosted_form_attaches_the_exporter_by_the_same_function(user, tmp_pa
     )  # no store and no folder: the refusal, in the hosted form too
     assert Path(got["folder"]) == tmp_path / "hosted-store-products"
     assert manifest_of(Path(got["folder"]) / INSTANCE / "current")["version"] == got["version"]
+
+
+# ---- what a client is told of the two tools
+
+
+def test_the_mcp_tools_list_marks_export_as_writing_files_and_product_as_read_only():
+    probe = (
+        "import json, sys\n"
+        "sys.path.insert(0, sys.argv[1])\n"
+        "from byoo_surface.layer import catalogue\n"
+        "from byoo_surface.mcp import tools\n"
+        "import surface_kit\n"
+        "got = tools.tools(catalogue.catalogue(surface_kit.CRATES.pairing))\n"
+        "print(json.dumps({t['name']: t['annotations'] for t in got}))\n"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", probe, str(HERE)], capture_output=True, text=True, check=False
+    )
+    assert done.returncode == 0, done.stderr
+    marks = json.loads(done.stdout)
+    assert marks["surface.export"] == {"readOnlyHint": False, "idempotentHint": True}
+    assert marks["surface.product"] == {"readOnlyHint": True}
+    assert marks["surface.state"] == {"readOnlyHint": True}
+    assert marks["surface.snapshot"] == {"readOnlyHint": False}
+    assert all("idempotentHint" not in v for k, v in marks.items() if k != "surface.export")

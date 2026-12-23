@@ -105,7 +105,11 @@ def test_R6_every_tool_states_its_parameters_and_what_it_returns(kind, three):
         for p in s.parameters:
             assert p.description in t["inputSchema"]["properties"][p.name]["description"]
         assert s.returns in t["description"]
-        assert t["annotations"]["readOnlyHint"] is (not s.changes_state)
+        if s.source != (
+            "generic",
+            "export",
+        ):  # the one that writes files, not state (tools.WRITES_FILES)
+            assert t["annotations"]["readOnlyHint"] is (not s.changes_state)
 
 
 def test_R6_a_listing_reads_back_whole_and_a_dropped_parameter_is_seen(three):
