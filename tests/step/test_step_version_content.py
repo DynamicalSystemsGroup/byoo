@@ -21,7 +21,9 @@ import copy
 import datetime
 import enum
 import fractions
+import hashlib
 import ipaddress
+import json
 from collections import Counter, OrderedDict, defaultdict, deque
 from zoneinfo import ZoneInfo
 
@@ -31,7 +33,7 @@ from step_kit import put as put_request
 
 from byoo.process import Refusal
 from byoo.step import InMemoryTrialPort, Landing, Trial
-from byoo.step.state import plain_copy, state_version
+from byoo.step.state import plain_copy, state_version, version_text
 
 CALLS: list[str] = []
 
@@ -426,8 +428,12 @@ COUNTER_PLACES = {
 
 
 @pytest.mark.parametrize("place", COUNTER_PLACES.values(), ids=COUNTER_PLACES)
-def test_a_counter_is_written_as_the_mapping_it_is_in_every_place(place):
-    held = (place(Counter(a=2, b=1)), place({"a": 2, "b": 1}))
-    one, other = version_of(held[0]), version_of(held[1])
+def test_a_counter_is_written_under_its_tag_in_every_place(place):
+    """A18f: an exact Counter is written as the mapping it holds under the one key `<Counter>` (A18e wrote it as that mapping)."""
+    plain = version_text(["s", {"b1": {"type": "book", "note": place({"a": 2, "b": 1})}}])
+    body, tagged = '{"a": 2, "b": 1}', '{"<Counter>": {"a": 2, "b": 1}}'
+    text = plain.replace(body, tagged).replace(json.dumps(body)[1:-1], json.dumps(tagged)[1:-1])
+    expected = hashlib.sha256(text.encode()).hexdigest()
+    one = version_of(place(Counter(a=2, b=1)))
     assert is_version(one), repr(one)[:100]
-    assert one == other
+    assert one == expected
