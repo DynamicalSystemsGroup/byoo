@@ -15,12 +15,14 @@ past that (a unit is what a repeating part of the record costs: its items and th
 - a text `"ab"` or a null in a list: 4 bytes and a `, ` between items = 6 bytes, 1 pull;
 - a mapping `{"k": 1}` in a list: 2 + `"k"` 3 + `: ` 2 + `1` 1 = 8 bytes and the `, ` = 10 bytes, 2 pulls (the
   list's item, the mapping's pair);
+- an empty list `[]` in a list: 2 bytes and the `, ` = 4 bytes, 1 pull (it has no item of its own to pull: only
+  the container's own stop can end the walk);
 - a row `{"part": ["ab", "cd", "ef"]}`: 2 + `"part"` 6 + `: ` 2 + the list (2 + 3 * 4 + 2 * 2 = 18) = 28 bytes and
   the `, ` = 30 bytes, 5 pulls (the row, its pair, the list's 3 items).
 
 The page's own first two pairs (the type and the field) add 2 pulls. So at most `pulls * (limit // bytes + 1) + 2`;
 measured at the default limit of 16 MiB: 2796201 for texts and nulls, 3355441 for mappings, 2796200 for the shared
-rows, the same for 5 and for 10 million.
+rows, 4194305 for the empty lists, the same for 5 and for 10 million.
 """
 
 from __future__ import annotations
@@ -48,7 +50,7 @@ def test_the_backstop_of_each_case_is_three_times_its_old_bound_and_four_times_t
 
 
 # bytes of a unit of the record, and the items pulled for it (see the note above)
-UNIT = {"items": (6, 1), "none": (6, 1), "pairs": (10, 2), "shared": (30, 5)}
+UNIT = {"items": (6, 1), "none": (6, 1), "pairs": (10, 2), "shared": (30, 5), "empty": (4, 1)}
 
 
 def at_most(kind: str, limit: int = DEFAULT) -> int:
@@ -107,6 +109,8 @@ CHILD = textwrap.dedent(
         rec = {"type": "c", "v": [None] * size}
     elif kind == "pairs":
         rec = {"type": "c", "v": [{"k": 1}] * size}
+    elif kind == "empty":
+        rec = {"type": "c", "v": [[]] * size}
     else:
         rec = {"type": "c", "rows": [{"part": ["ab", "cd", "ef"]}] * size}
     limits = forms.Limits(file_bytes=spec["limit"])
@@ -151,7 +155,13 @@ def test_the_floor_pulls_no_more_than_the_limit_and_one_unit_whatever_the_record
 
 @pytest.mark.parametrize(
     "kind,size",
-    [("items", 4_000_000), ("none", 4_000_000), ("pairs", 2_500_000), ("shared", 700_000)],
+    [
+        ("items", 4_000_000),
+        ("none", 4_000_000),
+        ("pairs", 2_500_000),
+        ("shared", 700_000),
+        ("empty", 5_000_000),
+    ],
 )
 def test_a_floor_that_walks_the_whole_record_first_pulls_more_than_that_and_the_count_catches_it(
     kind, size
