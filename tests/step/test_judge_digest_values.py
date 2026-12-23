@@ -20,6 +20,7 @@ import pytest
 from shelf_rdf import ONTOLOGY, OPERATIONS, REGISTRY, SEED, SHAPES, graph_of, name_of
 from test_step_version_values import EXPECTED_FIXED, EXPECTED_SEEDED, FIXED, seeded_states
 
+from byoo.process import Refusal
 from byoo.step import (
     InMemoryTrialPort,
     Judgement,
@@ -120,27 +121,37 @@ def test_the_judge_keeps_the_state_before_it_judged_whole_once(value):
     assert CALLS == []
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
+def of_the_author(name):
+    """The values that are of the author's own kind: the port that holds the state refuses them (the judge, given one
+    directly, still writes its digest: the tests above)."""
+    return "repr" in name
+
+
+@pytest.mark.parametrize("name", VALUES)
 @pytest.mark.parametrize("entry", ("trial", "land"))
 @pytest.mark.parametrize("place", ("a", "d", "s1"))
 def test_the_step_judged_over_the_region_answers_over_a_state_that_holds_such_a_value(
-    place, entry, value
+    place, entry, name
 ):
-    port = InMemoryTrialPort(stage="", records=held(value(), place))
+    port = InMemoryTrialPort(stage="", records=held(VALUES[name](), place))
     step = Step(ONTOLOGY, port, operations=OPERATIONS, judge=judge())
     got = caught(getattr(step, entry), EDIT)
-    assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
+    if of_the_author(name):
+        assert isinstance(got, Refusal), repr(got)[:200]
+    else:
+        assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
     assert CALLS == []
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
-def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing(value):
+@pytest.mark.parametrize("name", VALUES)
+def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing(name):
     def write(copy, params):
-        copy.records["a"]["note"] = value()
+        copy.records["a"]["note"] = VALUES[name]()
 
     port = InMemoryTrialPort(stage="", records=json.loads(json.dumps(SEED)))
     step = Step(ONTOLOGY, port, operations={"edit": write}, judge=judge())
-    assert isinstance(caught(step.land, EDIT), Landing)
+    first = caught(step.land, EDIT)
+    assert isinstance(first, Refusal if of_the_author(name) else Landing), repr(first)[:200]
     del CALLS[:]
     step.operations["edit"] = OPERATIONS["edit"]
     assert isinstance(caught(step.trial, EDIT), Trial)

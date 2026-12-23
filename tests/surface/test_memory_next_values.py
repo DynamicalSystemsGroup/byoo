@@ -97,7 +97,11 @@ def is_version(text):
     return isinstance(text, str) and len(text) == 64 and set(text) <= set("0123456789abcdef")
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
+# the values of the author's own kind are refused by the store (`test_memory_held_kinds.py`); the others land
+LANDS = {k: v for k, v in VALUES.items() if "repr" not in k}
+
+
+@pytest.mark.parametrize("value", LANDS.values(), ids=LANDS)
 @pytest.mark.parametrize("place", PLACES.values(), ids=PLACES)
 def test_a_landing_whose_operation_writes_such_a_value_lands_and_the_state_is_read_after(
     place, value
@@ -112,7 +116,7 @@ def test_a_landing_whose_operation_writes_such_a_value_lands_and_the_state_is_re
     assert CALLS == []
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
+@pytest.mark.parametrize("value", LANDS.values(), ids=LANDS)
 def test_the_landings_that_follow_it_land_with_versions_that_tell_the_acts_apart(value):
     s = writing(value, PLACES["a field"])
     first, second, third = pack(s, "c9"), pack(s, "c8"), pack(s, "c7")

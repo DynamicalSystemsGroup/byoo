@@ -98,26 +98,37 @@ def test_the_port_writes_a_version_of_a_state_that_holds_such_a_value(place, val
     assert CALLS == []
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
+def refused(name):
+    """A value of the author's own kind is refused by the port that holds the state (the version is still written)."""
+    return "author" in name
+
+
+@pytest.mark.parametrize("name", VALUES)
 @pytest.mark.parametrize("entry", ENTRIES)
-def test_the_step_answers_over_a_state_that_holds_such_a_value(entry, value):
-    step, _ = make(port=seeded({"note": value()}))
+def test_the_step_answers_over_a_state_that_holds_such_a_value(entry, name):
+    step, _ = make(port=seeded({"note": VALUES[name]()}))
     got = caught(
         getattr(step, entry), put_request({"b2": {"type": "book", "title": "T", "colour": "c"}})
     )
-    assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
+    if refused(name):
+        assert isinstance(got, Refusal), repr(got)[:200]
+    else:
+        assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
     assert CALLS == []
 
 
-@pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
-def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing(value):
+@pytest.mark.parametrize("name", VALUES)
+def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing(name):
     def write(copy, params):
-        copy.records["b2"] = {"type": "book", "title": "T", "colour": "c", "note": value()}
+        copy.records["b2"] = {"type": "book", "title": "T", "colour": "c", "note": VALUES[name]()}
 
     step, port = make()
     step.operations["put"] = write
     first = caught(step.land, put_request({}))
-    assert isinstance(first, Landing), repr(first)[:200]
+    if refused(name):
+        assert isinstance(first, Refusal), repr(first)[:200]
+    else:
+        assert isinstance(first, Landing), repr(first)[:200]
     assert is_version(caught(port.version))
     assert isinstance(caught(step.trial, req("look")), Trial | Refusal)
     assert isinstance(caught(step.land, req("drop", record="b1")), Landing)

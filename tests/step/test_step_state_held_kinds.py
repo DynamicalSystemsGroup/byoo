@@ -383,3 +383,35 @@ def test_an_immutable_standard_kind_is_held_as_it_is(name):
     assert got.records["b1"]["n"] is not port.records["b1"]["n"]
     port.write_record("b2", {"type": "book", "v": value})
     assert port.records["b2"]["v"] is value
+
+
+# ---- a default mapping is held with a default of a plain kind only
+
+
+def test_a_default_mapping_whose_default_is_an_object_of_the_authors_is_refused():
+    class Factory:
+        def __call__(self):
+            CALLS.append("called")
+            return 1
+
+    port = InMemoryTrialPort(
+        stage="", records={"b1": {"type": "book", "note": collections.defaultdict(Factory())}}
+    )
+    bounded(caught(port.copy))
+    port = InMemoryTrialPort(
+        stage="", records={"b1": {"type": "book", "note": collections.defaultdict(Loud)}}
+    )
+    bounded(caught(port.copy))
+    assert CALLS == []
+
+
+@pytest.mark.parametrize("factory", [list, dict, set, int, str, tuple, None])
+def test_a_default_mapping_whose_default_is_a_plain_kind_is_copied_with_it(factory):
+    port = InMemoryTrialPort(
+        stage="", records={"b1": {"type": "book", "note": collections.defaultdict(factory, k=1)}}
+    )
+    got = caught(port.copy)
+    assert isinstance(got, TrialCopy), shown(got)
+    copied = got.records["b1"]["note"]
+    assert copied.default_factory is factory and copied == {"k": 1}
+    assert copied is not port.records["b1"]["note"]

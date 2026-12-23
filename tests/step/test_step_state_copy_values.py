@@ -3,11 +3,12 @@
 A trial copy is made of the state the port holds (`InMemoryTrialPort.copy`, and the step's own copy of it), and a
 landing keeps a copy to undo a failed replacement. They were made by `copy.deepcopy`, which asks every value in the
 records to copy itself (`__deepcopy__`, `__reduce_ex__`): a held status, or any value, whose copy raises made the
-trial, the landing and `copy()` raise, before the step could refuse a status that is not a text by its kind. The state
-is plain data by this port's convention, yet the port takes whatever the author puts in it. The records are now copied
-by their kinds: a mapping, a list, a tuple, a set, a frozen set, a byte array, a deque, each into a new one; every other
-value is held as it is, and no method of it runs. The copy of plain data is the copy it was (pinned below: equal, as
-independent, with the same kinds, order and shared parts).
+trial, the landing and `copy()` raise, before the step could refuse a status that is not a text by its kind. The
+records are now copied by their kinds, and a value that is not plain data is refused at the port (the kinds the port
+holds are pinned in `test_step_state_held_kinds.py`): here each such value, whose copy or reduction raises, is driven
+through the port's copy, the step's trial and landing and the records of a scope, and none of its methods runs. The
+copy of plain data is the copy it was (pinned below: equal, as independent, with the same kinds, order and shared
+parts).
 """
 
 from __future__ import annotations
@@ -22,8 +23,9 @@ from step_kit import make, req
 from step_kit import put as put_request
 
 from byoo.process import Refusal, RefusalKind
+from byoo.records.kinds import Refused
 from byoo.shown import TEXT_BOUND
-from byoo.step import InMemoryTrialPort, Landing, Trial, TrialCopy
+from byoo.step import InMemoryTrialPort
 
 CALLS: list[str] = []
 
@@ -87,8 +89,7 @@ def one_line(text):
 def test_the_port_copies_a_state_that_holds_such_a_value(place, value):
     port = seeded(place(value))
     got = caught(port.copy)
-    assert isinstance(got, TrialCopy), repr(got)[:200]
-    assert got.records["b1"]["title"] == "A title"
+    assert isinstance(got, Refused), repr(got)[:200]
     assert CALLS == []
 
 
@@ -100,7 +101,8 @@ def test_the_step_answers_over_a_state_that_holds_such_a_value(place, entry, val
     got = caught(
         getattr(step, entry), put_request({"b2": {"type": "book", "title": "T", "colour": "c"}})
     )
-    assert isinstance(got, Trial if entry == "trial" else Landing), repr(got)[:200]
+    assert isinstance(got, Refusal), repr(got)[:200]
+    assert got.kind is RefusalKind.DECLARATION_UNMET
     assert CALLS == []
 
 
@@ -116,21 +118,21 @@ def test_the_step_refuses_a_status_that_is_such_a_value_by_its_kind(entry, value
 
 
 @pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
-def test_a_landing_next_to_such_a_value_changes_the_state_and_leaves_the_value(value):
+def test_a_landing_next_to_such_a_value_is_refused_and_leaves_the_state_as_it_was(value):
     port = seeded({"note": value()})
     step, _ = make(port=port)
     held = port.records["b1"]["note"]
     got = caught(step.land, put_request({"b2": {"type": "book", "title": "T", "colour": "c"}}))
-    assert isinstance(got, Landing), repr(got)[:200]
-    assert set(port.records) == {"b1", "b2"}
+    assert isinstance(got, Refusal), repr(got)[:200]
+    assert set(port.records) == {"b1"}
     assert port.records["b1"]["note"] is held
     assert CALLS == []
 
 
 @pytest.mark.parametrize("value", VALUES.values(), ids=VALUES)
-def test_the_records_of_a_scope_are_read_from_a_state_that_holds_such_a_value(value):
+def test_the_records_of_a_scope_are_refused_from_a_state_that_holds_such_a_value(value):
     got = caught(seeded({"note": value()}).records_in, {})
-    assert isinstance(got, dict), repr(got)[:200]
+    assert isinstance(got, Refused), repr(got)[:200]
     assert CALLS == []
 
 
