@@ -63,6 +63,8 @@ def explained(exc: BaseException, url: str, variable: str) -> BaseException:
     from the exception: a status, a class name and the address, so no token reaches any output."""
     import httpx
 
+    from byoo_surface.mcp.sdk import HANDSHAKE_SECONDS, NotMcp
+
     leaf = next(_leaves(exc), exc)
     where = f"the client of the service at {_address(url)}"
     if isinstance(leaf, httpx.HTTPStatusError):
@@ -85,6 +87,17 @@ def explained(exc: BaseException, url: str, variable: str) -> BaseException:
                 where,
                 "a service that answers the protocol of the command line's client",
                 detail=status,
+            )
+        )
+    if isinstance(leaf, NotMcp):
+        return Stop(
+            SurfaceError(
+                RAISED,
+                f"the service at {_address(url)} answered, but not as an MCP service within "
+                f"{HANDSHAKE_SECONDS} s",
+                where,
+                "a service that answers the protocol of the command line's client",
+                detail="NotMcp",
             )
         )
     if isinstance(leaf, httpx.TransportError | OSError):

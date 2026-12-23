@@ -187,5 +187,10 @@ def test_an_answer_that_is_not_mcp_ends_with_a_named_error():
         server.shutdown()
         server.server_close()
     assert done.returncode == 4, done
-    _named(shown, "surface:raised", found=("could not be reached",))
+    _named(
+        shown,
+        "surface:raised",
+        found=("answered, but not as an MCP service within 30 s", "127.0.0.1:"),
+    )
+    assert "could not be reached" not in shown["found"] and "TimeoutError" not in json.dumps(shown)
     _never_shows_the_token(done)
