@@ -184,7 +184,7 @@ def test_a_perspective_the_type_does_not_use_is_refused_naming_the_file():
 def test_a_text_perspective_with_no_case_is_refused_naming_the_list_to_write_instead():
     got = written(actant("s", {"perspective": "a"}))
     assert isinstance(got, ValueError), got
-    assert 'write {"perspective": ["a"]} instead' in str(got), str(got)
+    assert 'write `{"perspective": ["a"]}` instead' in str(got), str(got)
     instead = actant("s", {"perspective": ["a"]})
     files = written(instead)
     assert isinstance(files, dict), files
