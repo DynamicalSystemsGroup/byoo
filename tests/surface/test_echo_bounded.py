@@ -33,6 +33,7 @@ from byoo_surface.layer.refusals import RAISED, SurfaceError, encode
 from byoo_surface.mcp import sdk
 from byoo_surface.mcp.server import Service
 from byoo_surface.stores.git import GitStore
+from entries_kit import crate
 from probes_kit import tree_hash
 from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, surface
 
@@ -354,6 +355,63 @@ def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
         ]
 
 
+# ---- a record name in a finding, an observer's failure, the operator's references -----------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_finding_the_state_already_held_shows_a_record_name_as_one_bounded_line(rig, kind):
+    from byoo.step.judge import HARD, Finding, Judgement
+
+    h = HOSTILE[kind]
+    held = Finding("constraint", "c1", h, "required", HARD, message="m")
+    installed = dataclasses.replace(
+        kind_installed("crates"), judge=lambda before, after: Judgement((held,), (held,))
+    )
+    s = surface(installed, bindings=bindings_for("crates", FRESH), store=rig.store)
+    before = rig.hash()
+    got = encode(
+        ops.call(s, ANA, FRESH, "surface.start", {"entry": "crates", "justification": "j"})
+    )
+    assert got["kind"] == "surface:not-in-state-space", got
+    one_bounded_line(got, "a finding's record name")
+    assert rig.hash() == before
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_an_observer_s_failure_is_reported_as_one_bounded_line(tmp_path, kind):
+    from byoo_surface.layer.memory import MemoryStore
+
+    h = HOSTILE[kind]
+    s = surface(
+        kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=MemoryStore()
+    )
+    ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+
+    def failing(session, version):
+        raise ValueError(h)
+
+    s.observe(failing)
+    arguments = {"mode": "land", "params": {"name": "c9", "crate": crate()}}
+    got = encode(ops.call(s, ANA, INSTANCE, "act.pack", arguments))
+    assert got["outcome"] == "result", got
+    assert got["value"]["not_current"], got
+    one_bounded_line(got, "an observer's failure")
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_operator_s_references_and_names_are_shown_as_one_bounded_line(kind):
+    from byoo_surface.layer.registry import Registry
+
+    h = HOSTILE[kind]
+    with pytest.raises(ValueError) as raised:
+        Registry.load([h])
+    one_bounded_line(str(raised.value), "a reference")
+    twice = dataclasses.replace(kind_installed("crates"), name=h)
+    with pytest.raises(ValueError) as raised:
+        Registry([twice, twice])
+    one_bounded_line(str(raised.value), "two pairings of one name")
+
+
 # ---- the store's own write entry -----------------------------------------------------------------------
 
 
@@ -447,12 +505,14 @@ REGISTER = {
         "the actor the operator's binding names",
     'layer/admission.py::bound.role':
         "the role the operator's binding names",
-    'layer/admission.py::tuple((f for f in present(judgement) if f.key not in {t.key for t in tolerated}))':
-        "the base's findings, passed on as data",
     'layer/admission.py::version[:12]':
         'a version id the store made (hex), cut to twelve characters or whole',
     'layer/admission.py::view.version()':
         'a version id the store made (hex), cut to twelve characters or whole',
+    'layer/admission.py::tuple((dataclasses.replace(f, record=forms.bounded(f.record), message=forms.bounded(f.message)) for f in standing))':
+        'the base findings, with each record and message bounded',
+    'layer/migrate.py::tuple((dataclasses.replace(f, record=forms.bounded(f.record), message=forms.bounded(f.message)) for f in standing))':
+        'the base findings, with each record and message bounded',
     'layer/bulk.py::i':
         'a count or an index, not a text',
     'layer/bulk.py::len(given)':
@@ -475,8 +535,6 @@ REGISTER = {
         'a version id the store made (hex), cut to twelve characters or whole',
     'layer/migrate.py::m.looked_at[:12]':
         'a version id the store made (hex), cut to twelve characters or whole',
-    'layer/migrate.py::present(judgement)':
-        "the base's findings, passed on as data",
     'layer/operations.py::\', \'.join((f"{p.name}{(\'\' if p.required else \' (optional)\')}" for p in spec.parameters))':
         "a name or text the pairing, the operator or the layer declares, never a request's (the catalogue's parameters)",
     'layer/operations.py::forms.terms_problem(given)':
