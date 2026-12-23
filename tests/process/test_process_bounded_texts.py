@@ -1179,3 +1179,26 @@ def test_the_message_of_a_hundred_thousand_long_reasons_is_built_up_to_the_bound
     assert got["length"] <= TEXT_BOUND
     assert got["lines"][-1].startswith("and 9999") and got["lines"][-1].endswith(" more")
     assert got["added"] < MEMORY_LIMIT, got["added"]
+
+
+class Counted:
+    """A stand-in for a reason that counts how often its text is asked for."""
+
+    asked = 0
+
+    def __init__(self, text):
+        self.text = text
+
+    def __str__(self):
+        Counted.asked += 1
+        return self.text
+
+
+def test_the_reasons_are_read_one_at_a_time_and_reading_stops_once_the_cut_is_known():
+    Counted.asked = 0
+    reasons = tuple(Counted("x" * 99) for _ in range(100_000))
+    err = AssemblyError(reasons)  # type: ignore[arg-type]
+    assert err.rejections is reasons
+    assert lines_of(str(err)) == ["x" * 99] * 39 + ["and 99961 more"]
+    print("texts asked for:", Counted.asked)
+    assert 40 <= Counted.asked <= 100, Counted.asked
