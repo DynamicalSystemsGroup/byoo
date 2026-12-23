@@ -359,6 +359,75 @@ def step_sites(value: Any) -> list[Any]:
     return each(STEP_SITES(), value)
 
 
+@driver("engine-kinds", values="data")
+def engine_kinds(value: Any) -> list[Any]:
+    """The value handed by hand where an ontology, a declaration, a name map, the attachments supplied, the record
+    types written or the operations of a step are expected: each answers with a one-line reason, not an error of
+    its own."""
+    import dataclasses
+
+    from byoo.assembly import ConcreteTool
+    from byoo.process import (
+        Admissibility,
+        Permissions,
+        StageEngine,
+        StatusGate,
+        check_attachments,
+        check_trial_supported,
+        check_writes,
+        pending_attachments,
+    )
+    from byoo.step import InMemoryTrialPort, Request, Step
+
+    kit = slice_module("process", "engine_kit_a14e")
+    onto, act = kit.ONTOLOGY, kit.ONTOLOGY.action("act")
+    request = Request(action="act", actor="p", role="R", attachments={"n": 1}, params={})
+
+    def step(**over: Any) -> Any:
+        return Step(onto, InMemoryTrialPort("A", {}), **{"operations": {}, **over})
+
+    calls: list[Callable[[], Any]] = [
+        lambda: Permissions(value),
+        lambda: Admissibility(value),
+        lambda: StatusGate(value),
+        lambda: StageEngine(value, kit.port()),
+        lambda: StageEngine(onto, kit.port()).advise(value, "p"),
+        lambda: Permissions(onto).check(value, "act", stage="A"),
+        lambda: Permissions(onto).require_actor("sign", value),
+        lambda: check_attachments(value, "act", {"n": 1}, "R"),
+        lambda: check_trial_supported(onto, value),
+        lambda: pending_attachments(value, {}),
+        lambda: step(scopes=value),
+        lambda: step(waivers=value),
+        lambda: Step(value, InMemoryTrialPort("A", {}), {}),
+        lambda: step().land(value),
+        lambda: step().land(request, value),
+        lambda: ConcreteTool(value),
+        lambda: ConcreteTool(dataclasses.replace(kit.pairing(), process=value)),
+        lambda: ConcreteTool(dataclasses.replace(kit.pairing(), tiers=value)),
+    ]
+    # where a collection is read (the attachments supplied, the types written, the name map, the operations, the record names)
+    # a subclass of a built-in collection that is the author's own kind is read by its own methods, which an
+    # author's object may make raise: it is the author's own exception and is not driven there
+    own = issubclass(type(value), (list, tuple, set, frozenset, dict)) and type(value) not in (
+        list,
+        tuple,
+        set,
+        frozenset,
+        dict,
+    )
+    if not own:
+        calls += [
+            lambda: check_attachments(onto, "act", value, "R"),
+            lambda: check_writes(onto, "act", value),
+            lambda: check_writes(onto, "act", ["T"], value),
+            lambda: pending_attachments(act, value),
+            lambda: step(operations=value),
+            lambda: step(record_names=value),
+        ]
+    return [texts_of(caught(call)) for call in calls]
+
+
 @driver("step-state", values="data")
 def step_state(value: Any) -> list[Any]:
     """The state's own copies and a port holding the value: as a status, a kind, a key, a field, a whole record."""
