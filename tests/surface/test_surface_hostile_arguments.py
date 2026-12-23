@@ -61,6 +61,68 @@ def test_a_key_that_is_no_text_is_shown_by_its_kind_without_a_method_of_it(held,
     assert getattr(got, "kind", None) != RAISED and problems([got]) == []
 
 
+class _Late:
+    """A key that is hashed only to be stored: a hash it is asked for afterwards is a method of the value that ran."""
+
+    __slots__ = ()
+
+    def __hash__(self) -> int:
+        TRIPWIRE.tick("_Late.__hash__")
+        return 7
+
+    def __eq__(self, other: object) -> bool:
+        TRIPWIRE.tick("_Late.__eq__")
+        return self is other
+
+
+class _Plain(dict):
+    """A subclass that overrides nothing."""
+
+
+class _Copying(dict):
+    """A subclass that overrides what copies it, without iterating it."""
+
+
+_ticking(
+    _Copying, "copy", "items", "keys", "values", "get", "__getitem__", "__len__", "__contains__"
+)
+
+
+class _Iterating(_Copying):
+    """... and its iteration too."""
+
+
+_ticking(_Iterating, "__iter__")
+
+
+@pytest.mark.parametrize("held", [dict, _Plain, _Copying, _Iterating], ids=lambda t: t.__name__)
+def test_a_key_is_not_hashed_again_when_the_arguments_are_copied(held):
+    s = surface_layer.started_crates()
+    arguments = held()
+    TRIPWIRE.reset()
+    dict.__setitem__(arguments, _Late(), 1)
+    TRIPWIRE.reset()
+    got = ops.call(s, ANA, surface_layer.INSTANCE, "act.weigh", arguments)
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+    assert getattr(got, "kind", None) != RAISED and problems([got]) == []
+
+
+def test_a_subclass_that_iterates_itself_its_own_way_is_refused_not_read():
+    s = surface_layer.started_crates()
+    arguments = _Iterating()
+    dict.__setitem__(arguments, "x", 1)
+    TRIPWIRE.reset()
+    got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", arguments)
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+    assert getattr(got, "kind", None) == "surface:bad-arguments" and problems([got]) == []
+
+
+def test_a_subclass_that_overrides_nothing_is_taken_as_a_dict():
+    s = surface_layer.started_crates()
+    got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", _Plain())
+    assert not isinstance(got, SurfaceError), got
+
+
 def _deep(n: int) -> list:
     out: list = []
     for _ in range(n):

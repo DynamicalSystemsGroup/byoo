@@ -59,6 +59,7 @@ QUICK = (
     "a key that is no text",
     "hostile str subclasses as dict keys",
     "a tuple key holding such a key",
+    "a dict with a key whose __eq__ raises",
 )
 """The values run by default: each kind of awkward text and a few awkward objects (about 5 s a driver)."""
 REACH = (
