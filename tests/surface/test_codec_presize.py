@@ -229,6 +229,56 @@ def test_the_count_walks_a_deep_record_without_recursion():
     assert forms._expanded(deep, 10**9) == 50_001
 
 
+CYCLE = textwrap.dedent(
+    """
+    import json, sys
+    from byoo_surface import forms
+
+    loop = []
+    loop.append(loop)
+    own = {"v": loop}
+    own["me"] = own
+    got = [forms._expanded({"v": loop}, 2_000_000), forms._expanded(own, 2_000_000)]
+    pages = forms.resolve(__import__("forms_kit").SCAT_FORM)
+    for rec in ({"type": "c", "v": loop}, {"type": "c", "v": [[]] * 5, "me": own}):
+        try:
+            pages.write({"a.md": rec}, limits=forms.Limits(expanded_values=10**9))
+            got.append("written")
+        except ValueError as refused:
+            got.append(str(refused))
+    sys.stdout.write(json.dumps(got))
+    """
+)
+
+
+def test_the_count_never_follows_a_part_into_itself():
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", CYCLE],
+            check=False,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+    except subprocess.TimeoutExpired:
+        pytest.fail("the count walked a cycle (the child was stopped)")
+    assert done.returncode == 0, done.stderr[-500:]
+    got = json.loads(done.stdout)
+    assert got[:2] == [3, 4]
+    assert all("contains itself" in x for x in got[2:]), got
+
+
+def test_a_record_nested_past_what_a_read_takes_is_still_refused_for_its_depth():
+    deep: list = []
+    for _ in range(forms.READ_DEPTH + 5):
+        deep = [deep]
+    with pytest.raises(ValueError) as refused:
+        PAGES.write({"a.md": {"type": "c", "v": deep}})
+    assert "nested more than" in str(refused.value)
+
+
 HOSTILE = textwrap.dedent(
     """
     import sys
