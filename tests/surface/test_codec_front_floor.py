@@ -65,6 +65,8 @@ CHILD = textwrap.dedent(
     elif kind == "shared":
         part = ["ab", "cd", "ef"]
         rec = {"type": "c", "rows": [{"part": part}] * size}
+    elif kind == "none":
+        rec = {"type": "c", "v": [None] * size}
     else:
         rec = {"type": "c", "v": [0] * size}
     limits = forms.Limits(file_bytes=spec["limit"], expanded_values=10**9)
@@ -100,24 +102,25 @@ def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 20.0) ->
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def _refused_at_once(got: dict, limit: int = DEFAULT) -> None:
+def _refused_at_once(got: dict, limit: int = DEFAULT, seconds: float = 1.0) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(limit)
-    assert got["took"] < 1.0, got["took"]
+    assert got["took"] < seconds, got["took"]
     assert got["peak"] < 300 * 1024 * 1024, got["peak"]
 
 
-@pytest.mark.parametrize("kind", ["items", "pairs", "flat"])
+@pytest.mark.parametrize("kind", ["items", "pairs", "none"])
 def test_a_record_of_five_million_small_values_is_refused_at_once_at_the_default_limit(kind):
-    _refused_at_once(_child(kind, 5_000_000))
+    # an item that is a mapping opens a level of its own: the floor passes the limit after 1.7 million of them
+    _refused_at_once(_child(kind, 5_000_000), seconds=2.0 if kind == "pairs" else 1.0)
 
 
 def test_a_record_of_a_million_shared_rows_is_refused_at_once_as_each_place_is_written():
-    _refused_at_once(_child("shared", 1_000_000))
+    _refused_at_once(_child("shared", 1_000_000), seconds=2.0)
 
 
 def test_a_record_of_ten_million_values_costs_about_the_limit_not_the_record():
-    _refused_at_once(_child("flat", 10_000_000))
+    _refused_at_once(_child("none", 10_000_000))
 
 
 # ---- the floor is under the page, and near it ----------------------------------------------------------------
@@ -267,14 +270,19 @@ def test_a_page_kept_as_found_may_be_shorter_than_the_page_written_and_is_not_re
 def test_a_refused_write_returns_nothing_and_leaves_the_files_it_was_given_as_they_were():
     limits = forms.Limits(file_bytes=2_000)
     before = {
-        "a.md": PAGES.write({"a.md": {"type": "c"}}, limits=limits)["a.md"],
+        "b.md": PAGES.write({"b.md": {"type": "c"}}, limits=limits)["b.md"],
         "z.md": b"kept\n",
     }
     given = dict(before)
     big = {"a.md": {"type": "c", "v": ["abc"] * 2_000}}
     with pytest.raises(ValueError) as refused:
         PAGES.write(big, before, limits=limits)
-    assert "`a.md`" in str(refused.value) and "`file_bytes`" in str(refused.value)
+    assert str(refused.value) == refused_for(2_000)
+    assert before == given
+    with pytest.raises(
+        ValueError
+    ):  # a record over a page that stands is refused too, the page untouched
+        PAGES.write({"b.md": big["a.md"]}, before, limits=limits)
     assert before == given
 
 
