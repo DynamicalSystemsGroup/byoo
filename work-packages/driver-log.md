@@ -67,18 +67,19 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Tue 22 Dec 2026, 19:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Tue 22 Dec 2026, 21:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| WP6b-A6c-1 (name map, RR-89) | fixes approved by the ACE's reading (0ad8d0bb); scratch tree `gate7` built | `--full` at 19:38, alone or with U13-1 |
-| WP6f-U13-1 (identity, 460 source lines) | in review at af54f926 | the gate (full `--full`, it changes `uv.lock`) |
-| WP6f-U13-2 to U13-6 | U13-2 (logging) being written on af54f926 | slices in order; U11b after U13-6 |
-| WP6f-U12 (worked examples) | round 7, four fixes only | a delta review of the fixes, then the gate |
-| WP6f-U12c, WP6f-U15 | being written on U12's head | small units before WP6f acceptance |
-| WP6b-A8 (scope values) | part 1 fixes and part 2 being written | the DC-7 and PC-3 sentences verbatim; then WP6b-A8b (shared values) |
-| WP6b-A6c-2a (safe formatter, 322 source lines) | red redone to fail on assertions; green written | review |
-| Later | WP6f-U12b, WP6f-U14, WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
+| WP6f-U13-1 (identity) | in gate #8 (batched `--full`, with dev b3b372bb) | merge on OK |
+| WP6f-U13-2 to U13-6 | U13-2 fixed and checked by the PM; U13-3 fix round (secret echo, control characters, 47 tests that cannot fail); U13-4+5 in review (one reviewer); U13-6 passed | merge in order; U13-4 and U13-5 together; then U13-7 (channel-table hardening) and U11b |
+| WP6b-A8 (scope values) | merge round after A6c-1 | the next batched gate; then A8b (shared values) |
+| WP6f-U12 (worked examples) | fix round a289e682 checked by the PM except hand mutants | the next batched gate |
+| WP6f-U12c (lock hardening) | passed review; round 2 (killers, cyclic record) | the PM's check; then U12d (git process time limit) |
+| WP6f-U15 (bounded layer echoes) | in review at 83037cba | its gate |
+| WP6b-A6c-2 (text helper) | 2a-v2 and 2b-i fix rounds; 2b-ii being written | quick-check gates; 2c to 2g call sites carry SN-22 |
+| TI-1 (test worker cap) | not started | after gate #8 |
+| Later | WP6f-U12b, U14, U16; WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
 
 **PM rotation** (step-back 19:25): not due by its symptoms (relays take minutes, rulings are applied as sent), and it
 cannot be quiet while seven agents run. When it is due, it is done by **draining**: the old PM starts nothing new and
