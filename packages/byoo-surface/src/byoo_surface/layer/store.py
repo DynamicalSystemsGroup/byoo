@@ -46,6 +46,17 @@ LOCK_WAIT = 10
 """How many seconds a reader waits on a ref lock another git process holds, by default (`lock_wait`)."""
 LOCK_WAIT_MAX = 3600
 """The longest wait the setting `lock_wait` takes."""
+GIT_TIMEOUT_VARIABLE = "BYOO_SURFACE_GIT_TIMEOUT"
+"""The environment variable that gives a store its wall-clock limit on one git process (`git_timeout`)."""
+GIT_TIMEOUT = 60
+"""How many seconds one git process the store starts may run, by default (`git_timeout`)."""
+GIT_TIMEOUT_MAX = 3600
+"""The longest limit the setting `git_timeout` takes."""
+
+
+def git_timeout_problem(value: Any) -> str | None:
+    """Why `value` cannot be the setting `git_timeout`, or None."""
+    return None
 
 
 def lock_wait_problem(value: Any) -> str | None:
@@ -105,7 +116,7 @@ def apply_limits(store: Any, limits: Mapping[str, int | float], where: str) -> N
         return
     setter = getattr(store, "set_limits", None)
     if setter is None:
-        named = ", ".join(f"`{LIMIT_VARIABLES[k]}`" for k in sorted(limits))
+        named = ", ".join(f"`{LIMIT_VARIABLES.get(k, k)}`" for k in sorted(limits))
         raise stop(
             BAD_ARGUMENTS,
             f"{named} set, and the store takes no read limits",

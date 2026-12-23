@@ -80,6 +80,7 @@ from byoo_surface.layer.refusals import (
 )
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import (
+    GIT_TIMEOUT,
     LOCK_WAIT,
     LOCK_WAIT_MAX,
     Act,
@@ -522,6 +523,7 @@ class GitStore:
         file_bytes: int | None = None,
         expanded_values: int | None = None,
         lock_wait: float | None = None,
+        git_timeout: float | None = None,
     ):
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.clock: Callable[[], float] = time.monotonic
@@ -531,7 +533,13 @@ class GitStore:
         what `on_unsettled` raises does)."""
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
-        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
+        self.git_timeout: float = GIT_TIMEOUT
+        self.set_limits(
+            file_bytes=file_bytes,
+            expanded_values=expanded_values,
+            lock_wait=lock_wait,
+            git_timeout=git_timeout,
+        )
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
         self.forms: dict[str, Form] = {}
@@ -551,6 +559,7 @@ class GitStore:
         file_bytes: int | None = None,
         expanded_values: int | None = None,
         lock_wait: float | None = None,
+        git_timeout: float | None = None,
     ) -> None:
         """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
         one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
