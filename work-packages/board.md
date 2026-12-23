@@ -184,7 +184,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U13-7 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
 | WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
-| WP6f-U18 | developer | WP6f-U18 | built, verified | g25 with 2f and A16; docs sentence and call() order await ACE | head 24de2596 (109 src lines vs dev; 432 exact_kinds tests; 15 mutants killed over 3 rounds; PM ran 7 files) | before WP6f acceptance |
+| WP6f-U18 | developer | WP6f-U18 | accepted by ACE (round 3), round 4 verified | g25 with 2f and A16; docs sentence and call() order await ACE | head d186ad41 (109 src lines vs dev; round 4: design.md:274 and the ops.call order pin, 467 exact_kinds tests; PM ran exact_kinds+git_timeout 533) | before WP6f acceptance |
 | WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
