@@ -42,7 +42,14 @@ def tier_kinds(decl: TierDeclaration, where: str = CHECK1) -> tuple[Rejection, .
     if not w.single("RR-72", "tier set", decl, TierDeclaration):
         return tuple(w.out)
     for _, t in w.entries("RR-72", "tier set", "tiers", decl.tiers, TierDecl, EITHER):
-        w.name("RR-72", f"tier {shown_name(t.name)}", "name", t.name)
+        d = f"tier {shown_name(t.name)}"
+        w.name("RR-72", d, "name", t.name)
+        for what, held in (
+            ("blocks", t.blocks),
+            ("waivable", t.waivable),
+            ("advisory", t.advisory),
+        ):
+            w.flag("RR-28", d, what, held, True)
     for j, rule in w.entries(
         "RR-27", "tier set", "waiver rules", decl.waiver_rules, WaiverRule, text=True
     ):
@@ -77,10 +84,14 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     dom = "domain ontology"
     if not w.single("RR-29", dom, decl, DomainDeclaration):
         return tuple(w.out)
+    w.text("RR-29", dom, "name", decl.name, True)
+    w.text("RR-29", dom, "version", decl.version, True)
     for _, t in w.entries("RR-29", dom, "types", decl.types, TypeDecl):
         d = f"type {shown_name(t.key)}"
         w.name("RR-29", d, "key", t.key)
-        w.name("RR-30", d, "identity statement", t.identity, True)
+        w.text("RR-30", d, "identity statement", t.identity, True)
+        w.flag("RR-40", d, "shareable", t.shareable)
+        w.flag("RR-47", d, "status bearing", t.status_bearing)
         for j, f in w.entries("RR-31", d, "fields", t.fields, FieldDecl):
             w.name("RR-31", d, f"field {j}, key", f.key)
             w.name("RR-31", d, f"field {j}, value kind", f.kind, True)
@@ -110,7 +121,7 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
             if got:
                 w.name("RR-39", d, "reach, dimension", got[0])
                 w.name("RR-39", d, "reach, member", got[1] if len(got) > 1 else None, True)
-        w.name("RR-41", d, "reason", c.reason, True)
+        w.text("RR-41", d, "reason", c.reason, True)
     for _, k in w.entries("RR-45", dom, "completeness", decl.completeness, Completeness):
         d = f"completeness rule {shown_name(k.id)}"
         w.name("RR-79", d, "id", k.id)
@@ -124,12 +135,13 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
         for key, members in w.mapping(rr, dom, f"{label}s", held):
             if w.name(rr, dom, f"key of {label}s", key):
                 w.each(rr, dom, f"{label} {shown_name(key)}", members)
-    for what, held in (("templates", decl.templates), ("guidance texts", decl.guidance)):
-        for key, _ in w.mapping("RR-32", dom, what, held):
-            w.name("RR-32", dom, f"key of {what}", key)
+    for what, held in (("template", decl.templates), ("guidance text", decl.guidance)):
+        for key, text in w.mapping("RR-32", dom, f"{what}s", held):
+            if w.name("RR-32", dom, f"key of {what}s", key):
+                w.text("RR-32", dom, f"{what} {shown_name(key)}", text)
     for key, why in w.mapping("RR-41", dom, "exceptions", decl.exceptions):
         if w.name("RR-41", dom, "key of exceptions", key):
-            w.name("RR-41", dom, f"exception {shown_name(key)}, reason", why)
+            w.text("RR-41", dom, f"exception {shown_name(key)}, reason", why)
     return tuple(w.out)
 
 
@@ -151,6 +163,7 @@ def pair_kinds(pair: PairDeclaration, where: str = CHECK3) -> tuple[Rejection, .
         d = f"guard {shown_name(g.name)}"
         w.name("RR-75", d, "name", g.name)
         w.name("RR-75", d, "kind", g.kind)
+        w.flag("RR-52", d, "writes", g.writes)
         for j, ask in w.entries("RR-52", d, "asks", g.asks, Ask):
             w.name("RR-52", d, f"ask {j}, question", ask.question, True)
             w.name("RR-51", d, f"ask {j}, check", ask.check, True)
