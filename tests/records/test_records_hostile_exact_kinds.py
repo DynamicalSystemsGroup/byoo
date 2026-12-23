@@ -210,6 +210,8 @@ def run(fn, *args, **kwargs):
 
 
 def texts_of(got) -> list[str]:
+    if not issubclass(type(got), Exception):
+        return []
     if isinstance(got, Refused):
         return [got.found, got.where, got.required, str(got), *([got.cause] if got.cause else [])]
     if isinstance(got, Exception):
@@ -224,7 +226,9 @@ def held(label: str, outcomes: dict[str, object], *, allow: tuple[type, ...] = R
     """Nothing of the hostile value ran; every exception is a refusal of the package; every text is bounded."""
     assert not TRIPWIRE.ran, (label, TRIPWIRE.ran[:5])
     for site, got in outcomes.items():
-        if isinstance(got, Exception):
+        if issubclass(
+            type(got), Exception
+        ):  # by type: a returned value may be the hostile one itself
             assert isinstance(got, allow), (label, site, type(got).__name__, str(got)[:120])
         for text in texts_of(got):
             assert isinstance(text, str), (label, site)

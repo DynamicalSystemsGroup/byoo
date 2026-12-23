@@ -17,6 +17,7 @@ import errno
 import hashlib
 import json
 import re
+import types as _types
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -47,6 +48,19 @@ _NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 _FORBIDDEN_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 
 Value = str | tuple[str, ...]
+
+_ALL = slice(None)
+
+
+def _chars(text: str) -> str:
+    """A text (a `str` subclass included) as a plain `str` of its own characters: no method of it runs."""
+    return str.__getitem__(text, _ALL)
+
+
+def _is_text(value: object) -> bool:
+    """Whether `value` is a text, judged by its type alone (`isinstance` asks the value for its `__class__`)."""
+    return issubclass(type(value), str)
+
 
 UNUSABLE = (OSError, ValueError)
 """What the file system or the process can raise about a path."""
@@ -193,11 +207,18 @@ class KindRegistry:
                     )
             self._specs[spec.name] = spec
 
+    @staticmethod
+    def _key(name: object) -> str:
+        """The name to look up: the text of a text; a value that is no text is refused before it is hashed."""
+        if _is_text(name):
+            return _chars(name)  # type: ignore[arg-type]
+        raise KeyError(shown_name(name))
+
     def __getitem__(self, name: str) -> KindSpec:
-        return self._specs[name]
+        return self._specs[self._key(name)]
 
     def __contains__(self, name: object) -> bool:
-        return name in self._specs
+        return _is_text(name) and _chars(name) in self._specs  # type: ignore[arg-type]
 
     def __iter__(self) -> Iterator[KindSpec]:
         return iter(self._specs.values())
@@ -210,7 +231,7 @@ class KindRegistry:
 
     def field_types(self, name: str) -> dict[str, Field]:
         """Every field a record of this kind may hold, the common fields included."""
-        spec = self._specs[name]
+        spec = self._specs[self._key(name)]
         common = {k: v for k, v in COMMON.items() if k != "role" or spec.actor_role}
         return {**common, **spec.fields()}
 
@@ -278,11 +299,13 @@ class Declaration:
 
 def normalise_instant(value: str | datetime) -> str:
     """An instant as `YYYY-MM-DDTHH:MM:SS+00:00`: UTC, whole seconds. Raises `Refused` otherwise."""
-    if isinstance(value, datetime):
+    if issubclass(type(value), datetime):
         moment = value
     else:
         try:
-            moment = datetime.fromisoformat(value)
+            # a text is read as its own characters: the interpreter's error for a text that is no time shows
+            # the `repr` of the text it was given
+            moment = datetime.fromisoformat(_chars(value) if _is_text(value) else value)  # type: ignore[arg-type]
         except (TypeError, ValueError):
             raise Refused(
                 shown_repr(value), "an instant", "an ISO 8601 time with a UTC offset, to the second"
@@ -298,6 +321,23 @@ def normalise_instant(value: str | datetime) -> str:
     return moment.astimezone(UTC).isoformat()
 
 
+def _plain(value: Any) -> Any:
+    """What a record holds for `value`: a text as plain characters; a list or tuple as a tuple of its members
+    (a text among them as plain characters), read by the base type's own iterator; any other value as it is."""
+    t = type(value)
+    if issubclass(t, str):
+        return _chars(value)
+    if issubclass(t, list):
+        return tuple(_plain_member(x) for x in list.__iter__(value))
+    if issubclass(t, tuple):
+        return tuple(_plain_member(x) for x in tuple.__iter__(value))
+    return value
+
+
+def _plain_member(value: Any) -> Any:
+    return _chars(value) if _is_text(value) else value
+
+
 @dataclass(frozen=True, eq=False)
 class Record:
     """One record: a kind and its fields (a text, a tuple of ids for a set of ids, an instant as text)."""
@@ -306,10 +346,12 @@ class Record:
     fields: Mapping[str, Value]
 
     def __post_init__(self) -> None:
-        frozen = {
-            k: (tuple(v) if isinstance(v, list | tuple) else v)
-            for k, v in sorted(dict(self.fields).items())
-        }
+        # a record holds plain texts and tuples, whatever it was given: nothing later runs a method of the value
+        if _is_text(self.kind):
+            object.__setattr__(self, "kind", _chars(self.kind))
+        given = self.fields
+        items = dict.items(given) if issubclass(type(given), dict) else dict(given).items()
+        frozen = dict(sorted((_plain(k), _plain(v)) for k, v in items))
         object.__setattr__(self, "fields", MappingProxyType(frozen))
 
     def __getitem__(self, name: str) -> Value:
@@ -319,7 +361,7 @@ class Record:
         return self.fields.get(name, default)
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, Record) and (self.kind, dict(self.fields)) == (
+        return issubclass(type(other), Record) and (self.kind, dict(self.fields)) == (
             other.kind,
             dict(other.fields),
         )
@@ -399,12 +441,26 @@ def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record
     return Record(kind, values)
 
 
+def _id_items(raw: Any) -> list[Any] | None:
+    """The members of a list of ids: an exact `list`, `tuple`, `set`, `frozenset` or `dict` (its keys), read by its
+    own type's iterator, or a generator; any other value, a subclass of one of these included, is not a list of
+    ids (its own `__iter__` would run), and None is returned."""
+    t = type(raw)
+    if t is dict:
+        return list(dict.__iter__(raw))
+    if t is list or t is tuple or t is set or t is frozenset:
+        return list(t.__iter__(raw))
+    if t is _types.GeneratorType:
+        return list(raw)
+    return None
+
+
 def _value(kind: str, name: str, spec: Field, raw: Any) -> Value:
     where = f"{shown_name(kind)} field `{shown_name(name)}`"
     match spec.type:
         case FieldType.TEXT:
             if not takes_text(raw):
-                if not isinstance(raw, str):
+                if not _is_text(raw):
                     raise Refused(f"{type_name(raw)} {shown_repr(raw)}", where, "a text")
                 if not str.strip(raw):
                     raise Refused("an empty text", where, "a non-empty text")
@@ -413,25 +469,28 @@ def _value(kind: str, name: str, spec: Field, raw: Any) -> Value:
                     where,
                     "text without control characters",
                 )
-            if spec.choices is not None and raw not in spec.choices:
+            text = _chars(
+                raw
+            )  # the plain text is what is tested against the choices and what is stored
+            if spec.choices is not None and text not in spec.choices:
                 raise Refused(
                     shown_repr(raw),
                     where,
                     f"one of {joined(sorted_names(spec.choices), limit=LISTED)}",
                 )
-            return raw
+            return text
         case FieldType.ID:
-            if not isinstance(raw, str) or not ID_PATTERN.fullmatch(raw):
+            if not _is_text(raw) or not ID_PATTERN.fullmatch(raw):
                 raise Refused(shown_repr(raw), where, "a record id (32 hex digits)")
-            return raw
+            return _chars(raw)
         case FieldType.IDS:
-            if isinstance(raw, str) or not isinstance(raw, Iterable):
+            items = _id_items(raw)
+            if items is None:
                 raise Refused(shown_repr(raw), where, "a list of record ids")
-            items = list(raw)
-            bad = [i for i in items if not isinstance(i, str) or not ID_PATTERN.fullmatch(i)]
+            bad = [i for i in items if not _is_text(i) or not ID_PATTERN.fullmatch(i)]
             if bad:
                 raise Refused(shown_repr(sorted_names(bad)[0]), where, "record ids (32 hex digits)")
-            return tuple(sorted(set(items)))
+            return tuple(sorted({_chars(i) for i in items}))
         case FieldType.INSTANT:
             try:
                 return normalise_instant(raw)
