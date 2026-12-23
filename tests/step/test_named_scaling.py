@@ -15,6 +15,7 @@ import math
 import random
 import subprocess
 import sys
+from collections import OrderedDict
 
 import pytest
 
@@ -431,6 +432,132 @@ def test_a_request_that_names_nothing_is_asked_at_none_once():
     state = TrialCopy("", {"a": {"status": "open"}})
     assert _named_statuses({}, state) == [None]
     assert _named_statuses({"records": ["gone", "gone2"]}, state) == [None]
+
+
+# ---- statuses that cannot be hashed (lists, mappings, sets): equal ones are one status, in time that grows
+# with the request
+
+
+class _L(list):
+    """A list of a subclass (equal to a list with the same entries)."""
+
+
+def _unhashable_cases():
+    """Each case: the statuses of records r0, r1, ... in order."""
+    nan = float("nan")
+    return {
+        "list_int_float": [[1], [1.0]],
+        "dict_int_float": [{"a": 1}, {"a": 1.0}],
+        "list_bool_int": [[True], [1]],
+        "nested_list": [[[1]], [[1.0]]],
+        "set_then_frozenset": [{1}, frozenset({1})],
+        "frozenset_then_set": [frozenset({1}), {1}],
+        "list_in_set_kinds": [[{1}], [frozenset({1})]],
+        "list_vs_tuple": [[1], (1,)],
+        "list_vs_scalar": [[1], 1, "1", None],
+        "list_vs_other_list": [[1], [2], [1, 2], [2, 1], []],
+        "dict_vs_dict": [{"a": 1}, {"a": 2}, {"b": 1}, {}, {"a": 1, "b": 2}, {"b": 2, "a": 1}],
+        "dict_nested_list": [{"a": [1]}, {"a": [1.0]}, {"a": (1,)}],
+        "tuple_with_list": [(1, [2]), (1.0, [2]), (1, (2,)), (1, [3])],
+        "list_with_dict_set": [[{"a": 1}, {2}], [{"a": 1.0}, frozenset({2})], [{"a": 1}]],
+        "dict_int_keys": [{1: "a"}, {True: "a"}, {1.0: "a"}],
+        "nan_same_object": [[nan], [nan]],
+        "nan_other_object": [[nan], [float("nan")]],
+        "list_subclass": [_L([1]), [1], [1.0]],
+        "list_then_subclass": [[1], _L([1]), _L([2])],
+        "ordered_dict": [OrderedDict(a=1), {"a": 1}, OrderedDict(a=1)],
+        "hashable_mix": [1, 1.0, True, "1", (1, 2), (1.0, 2), None, 0, False],
+        "empties": [[], (), {}, set(), frozenset(), "", None],
+    }
+
+
+# The places (in the order of the statuses given) of the statuses kept, read from the answer of the code
+# before this change, run on these very cases.
+_PARENT_KEPT = {
+    "list_int_float": [0],
+    "dict_int_float": [0],
+    "list_bool_int": [0],
+    "nested_list": [0],
+    "set_then_frozenset": [0],
+    "frozenset_then_set": [0],
+    "list_in_set_kinds": [0],
+    "list_vs_tuple": [0, 1],
+    "list_vs_scalar": [0, 1, 2, 3],
+    "list_vs_other_list": [0, 1, 2, 3, 4],
+    "dict_vs_dict": [0, 1, 2, 3, 4],
+    "dict_nested_list": [0, 2],
+    "tuple_with_list": [0, 2, 3],
+    "list_with_dict_set": [0, 2],
+    "dict_int_keys": [0],
+    "nan_same_object": [0],
+    "nan_other_object": [0, 1],
+    "list_subclass": [0],
+    "list_then_subclass": [0, 2],
+    "ordered_dict": [0],
+    "hashable_mix": [0, 3, 4, 6, 7],
+    "empties": [0, 1, 2, 3, 5, 6],
+}
+
+
+@pytest.mark.parametrize("case", sorted(_PARENT_KEPT))
+def test_equal_statuses_that_cannot_be_hashed_are_one_status_as_before(case):
+    statuses = _unhashable_cases()[case]
+    records = {f"r{i}": {"status": s} for i, s in enumerate(statuses)}
+    got = _named_statuses({"records": list(records)}, TrialCopy("", records))
+    kept = [next(i for i, s in enumerate(statuses) if s is g) for g in got]
+    assert kept == _PARENT_KEPT[case], (case, kept)
+
+
+_UNHASHABLE_BUILD = """
+names = [f"r{i}" for i in range(N)]
+state = TrialCopy("", {n: {"status": STATUS} for i, n in enumerate(names)})
+"""
+
+
+@pytest.mark.parametrize(
+    ("status", "label"),
+    [
+        ("[i]", "lists"),
+        ("([i] if i % 2 else {'k': i})", "lists and mappings"),
+    ],
+)
+def test_100000_records_of_distinct_statuses_that_cannot_be_hashed_are_read_in_under_a_second(
+    status, label
+):
+    got = _statuses_case(
+        _UNHASHABLE_BUILD.replace("(N)", f"({BIG})").replace("STATUS", status),
+        "[state.records[n]['status'] for n in names]",
+    )
+    assert got["ok"] and got["n"] == BIG, (label, got)
+    assert got["dt"] < SECOND, (label, got)
+
+
+def test_100000_records_of_a_few_statuses_that_cannot_be_hashed_give_the_few_in_first_seen_order():
+    got = _statuses_case(
+        f"""names = [f"r{{i}}" for i in range({BIG})]
+few = [[3], {{"k": 1}}, [1, 2], {{4}}, [3.0], {{"k": 1.0}}]
+state = TrialCopy("", {{n: {{"status": few[i % 6]}} for i, n in enumerate(names)}})""",
+        "[few[0], few[1], few[2], few[3]]",
+    )
+    assert got["ok"] and got["n"] == 4, got
+    assert got["dt"] < SECOND, got
+
+
+def test_a_trial_naming_100000_records_of_distinct_statuses_that_cannot_be_hashed_is_read_in_time():
+    got = _child(
+        _TRIAL_PRELUDE
+        + f"""
+recs = {{f"r{{i}}": {{"type": "doc", "status": [i]}} for i in range({BIG})}}
+step = Step(ONT, InMemoryTrialPort(stage="", records=recs), operations={{"pair": op}})
+req = Request("pair", "Ann", "p", {{}}, {{"records": list(recs)}})
+t0 = time.perf_counter()
+got = step.trial(req)
+dt = time.perf_counter() - t0
+print(json.dumps({{"dt": dt, "trial": type(got).__name__}}))
+"""
+    )
+    assert got["trial"] == "Trial", got
+    assert got["dt"] < SECOND, got
 
 
 # ---- through the entry point
