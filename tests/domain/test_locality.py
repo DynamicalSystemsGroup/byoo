@@ -63,10 +63,23 @@ FAST_LARGEST = 40  # ... none with more files than this
 SHAPES = Graph().parse(SHAPES_FILE, format="turtle")
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
+
+
 def pmap(fn, items, chunksize=1):
     """`fn` over `items`, in worker processes where there are several CPUs (the states are independent)."""
     items = list(items)
-    workers = max(1, min(8, os.cpu_count() or 1, len(items)))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1, len(items)))
     if workers == 1:
         return [fn(i) for i in items]
     with multiprocessing.get_context("fork").Pool(workers) as pool:
