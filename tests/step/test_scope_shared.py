@@ -540,5 +540,5 @@ def _row(name):
 
 def test_the_contract_row_of_scopes_states_the_list_form_and_the_read():
     row = _row("DC-7")
-    for phrase in ("non-empty list of distinct", "shared", "whose list holds"):
+    for phrase in ("non-empty list of distinct", "shared", "its list holds"):
         assert phrase in row, phrase
