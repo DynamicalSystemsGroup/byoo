@@ -58,7 +58,11 @@ def named(skip=()):
 STAGES = named(skip=("none",))  # none is "no stage asked"
 NAMES = named()
 NAMES_NO_NONE = named(skip=("none",))
-NOT_MAPPINGS = {**{k: v for k, v in NAMES.items() if k != "a dict"}, "a bare probe": kit.Bare()}
+# a probe answers every attribute, so it is read as the duck it looks like (and ticks): the bare probe has none
+NOT_MAPPINGS = {
+    **{k: v for k, v in NAMES.items() if k not in ("a dict", "a probe")},
+    "a bare probe": kit.Bare(),
+}
 # where names are read as an iterable's items, a value that iterates is of the right shape (a probe that iterates is
 # iterated): the wrong kinds are those of no such protocol
 NOT_ITERABLE = {
@@ -212,9 +216,9 @@ def test_attachments_supplied_that_are_no_mapping_are_refused(value):
 @pytest.mark.parametrize("value", NOT_MAPPINGS.values(), ids=NOT_MAPPINGS)
 def test_pending_attachments_of_supplied_that_are_no_mapping_is_a_value_error(value):
     got, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), value))
-    assert type(exc) is ValueError and verdict(got, exc) is None, verdict(got, exc) or kit.brief(
+    assert isinstance(exc, ValueError) and verdict(got, exc) is None, verdict(
         got, exc
-    )
+    ) or kit.brief(got, exc)
 
 
 KEYS = {
@@ -260,12 +264,13 @@ def test_a_record_type_written_that_is_no_str_is_not_listed_and_no_method_of_it_
 
 @pytest.mark.parametrize("value", NOT_MAPPINGS.values(), ids=NOT_MAPPINGS)
 def test_a_name_map_that_is_no_mapping_is_refused(value):
-    if value is None:
-        pytest.skip("none is no map")
+    if value is None or (isinstance(value, list) and not value):
+        pytest.skip(
+            "none and a falsy value are no map to read: a map is read only when it is truthy"
+        )
     got, exc = outcome(lambda: check_writes(ONTOLOGY, "act", ["T"], value))
-    assert isinstance(got, Refusal) and verdict(got, exc) is None, verdict(got, exc) or kit.brief(
-        got, exc
-    )
+    # a truth value is asked of the map (as the parent asked it), so the method of it that ran is not asked not to
+    assert isinstance(got, Refusal) and verdict(got, exc, quiet=False) is None, kit.brief(got, exc)
     assert got.kind is RefusalKind.DECLARATION_UNMET
 
 

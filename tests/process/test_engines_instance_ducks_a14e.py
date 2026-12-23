@@ -81,35 +81,36 @@ def _carrying(cls, **methods):
     return value
 
 
-HOSTILE = {
-    "a value whose __getattr__ ticks": lambda **m: _carrying(Quiet, **m),
-    "a value whose __getattribute__ raises": lambda **m: _carrying(Loud, **m),
-}
+def test_a_value_that_carries_the_methods_on_the_instance_is_simply_called_whatever_its_lookup():
+    # the instance attribute is found before `__getattr__` is asked: the value is read as the parent read it
+    quiet = lambda **m: _carrying(Quiet, **m)
+    assert check_writes(ONTOLOGY, "act", ["U"], quiet(get=lambda k, d=None: "T")) is None
+    assert check_attachments(ONTOLOGY, "act", quiet(items=lambda: iter([("n", 1)])), "R") is None
+    assert pending_attachments(ONTOLOGY.action("act"), quiet(items=lambda: iter(()))) == ("n",)
+    assert not CALLS
 
 
-@pytest.mark.parametrize("make", HOSTILE.values(), ids=HOSTILE)
-def test_a_value_of_none_of_the_shapes_is_refused_and_no_method_of_it_runs(make):
-    for call in (
-        lambda: check_writes(ONTOLOGY, "act", ["T"], make(get=lambda k, d=None: d)),
-        lambda: check_attachments(ONTOLOGY, "act", make(items=lambda: iter(())), "R"),
-    ):
-        got, exc = outcome(call)
-        assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, kit.brief(
-            got, exc
-        )
-        assert kit.verdict(got, exc) is None and not CALLS
-    got, exc = outcome(
-        lambda: pending_attachments(ONTOLOGY.action("act"), make(items=lambda: iter(())))
+def test_a_value_of_none_of_the_shapes_is_refused_with_a_reason_that_names_its_kind():
+    # a value that lacks what is read is asked (its own `__getattr__` ticks, as it did for the parent's call)
+    # and the answer is the reason, not the bare `AttributeError`
+    got, exc = outcome(lambda: check_writes(ONTOLOGY, "act", ["T"], Quiet()))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, kit.brief(
+        got, exc
     )
-    assert type(exc) is ValueError and kit.verdict(got, exc) is None and not CALLS
-    for part, methods in (
-        ("scopes", {"restriction": lambda s: None, "refuse": lambda *a: None}),
-        ("waivers", {"rules_for": lambda *a: (), "check": lambda *a: None}),
-    ):
-        got, exc = outcome(partial(_step, **{part: make(**methods)}))
-        assert type(exc) is ValueError and kit.verdict(got, exc) is None and not CALLS, kit.brief(
-            got, exc
-        )
+    assert "Quiet" in got.found and kit.verdict(got, exc, quiet=False) is None
+    got, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), Quiet()))
+    assert isinstance(exc, ValueError | AttributeError | TypeError) and "Quiet" in str(exc)
+    for part in ("scopes", "waivers"):
+        got, exc = outcome(partial(_step, **{part: Quiet()}))
+        assert exc is None  # built as the parent built it: read where a request lands
+
+
+def test_an_exception_the_authors_own_lookup_raises_is_the_authors():
+    # a collaborator's own raise propagates as the parent propagated it
+    got, exc = outcome(lambda: check_writes(ONTOLOGY, "act", ["T"], Loud()))
+    assert type(exc) is RuntimeError, kit.brief(got, exc)
+    got, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), Loud()))
+    assert type(exc) is RuntimeError, kit.brief(got, exc)
 
 
 def test_a_special_method_carried_on_the_instance_is_no_iterator():

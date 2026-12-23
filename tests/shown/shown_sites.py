@@ -386,38 +386,40 @@ def engine_kinds(value: Any) -> list[Any]:
     def step(**over: Any) -> Any:
         return Step(onto, InMemoryTrialPort("A", {}), **{"operations": {}, **over})
 
+    # the value handed as a name, a request or a trial is judged by its type: no method of it runs
     calls: list[Callable[[], Any]] = [
-        lambda: Permissions(value),
-        lambda: Admissibility(value),
-        lambda: StatusGate(value),
-        lambda: StageEngine(value, kit.port()),
-        lambda: StageEngine(onto, kit.port()).advise(value, "p"),
         lambda: Permissions(onto).check(value, "act", stage="A"),
         lambda: Permissions(onto).require_actor("sign", value),
-        lambda: check_attachments(value, "act", {"n": 1}, "R"),
         lambda: check_trial_supported(onto, value),
-        lambda: pending_attachments(value, {}),
-        lambda: step(scopes=value),
-        lambda: step(waivers=value),
-        lambda: Step(value, InMemoryTrialPort("A", {}), {}),
         lambda: step().land(value),
         lambda: step().land(request, value),
-        lambda: ConcreteTool(value),
-        lambda: ConcreteTool(dataclasses.replace(kit.pairing(), process=value)),
-        lambda: ConcreteTool(dataclasses.replace(kit.pairing(), tiers=value)),
     ]
-    # where a collection is read (the attachments supplied, the types written, the name map, the operations, the record names)
-    # a subclass of a built-in collection that is the author's own kind is read by its own methods, which an
-    # author's object may make raise: it is the author's own exception and is not driven there
-    own = issubclass(type(value), (list, tuple, set, frozenset, dict)) and type(value) not in (
-        list,
-        tuple,
-        set,
-        frozenset,
-        dict,
+    # the value handed as a collaborator (an ontology, a declaration, a pairing, the attachments supplied, the
+    # types written, a name map, the operations) is simply called as it was before the kinds were judged: an author's
+    # object that overrides the lookup, or a subclass of a built-in collection that is the author's own kind and is
+    # read by its own methods, answers with its own raise, which is its own and is not driven there
+    own = (
+        issubclass(type(value), (list, tuple, set, frozenset, dict))
+        and type(value) not in (list, tuple, set, frozenset, dict)
+    ) or any(
+        "__getattribute__" in vars(c) for c in type(value).__mro__ if c.__module__ != "builtins"
     )
     if not own:
         calls += [
+            lambda: Permissions(value).check("R", "act", stage="A"),
+            lambda: Admissibility(value).check("act", stage="A"),
+            lambda: StatusGate(value).change("s0", "s1"),
+            lambda: StageEngine(value, kit.port()).exits(),
+            lambda: StageEngine(onto, kit.port()).advise(value, "p"),
+            lambda: StageEngine(onto, kit.port()).check_decider(value, "R"),
+            lambda: check_attachments(value, "act", {"n": 1}, "R"),
+            lambda: pending_attachments(value, {}),
+            lambda: step(scopes=value),
+            lambda: step(waivers=value),
+            lambda: Step(value, InMemoryTrialPort("A", {}), {}),
+            lambda: ConcreteTool(value).admissibility(),
+            lambda: ConcreteTool(dataclasses.replace(kit.pairing(), process=value)).admissibility(),
+            lambda: ConcreteTool(dataclasses.replace(kit.pairing(), tiers=value)).tier_set(),
             lambda: check_attachments(onto, "act", value, "R"),
             lambda: check_writes(onto, "act", value),
             lambda: check_writes(onto, "act", ["T"], value),

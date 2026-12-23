@@ -61,7 +61,7 @@ _BASE = {
         ("check_attachments", REFUSAL, "process-sites"),
         ("check_trial_supported", REFUSAL, "process-sites"),
         ("check_writes", REFUSAL, "process-sites"),
-        ("pending_attachments", EXCEPTION, "engine-kinds"),
+        ("_read_once", EXCEPTION, "engine-kinds"),
     ),
     "byoo.process.detect": (
         ("DetectRegistry.evaluate", EXCEPTION, "process-sites"),
@@ -87,8 +87,8 @@ _BASE = {
         ("StageEngine.check_decider", REFUSAL, "process-sites"),
         ("StageEngine.resolve_move", REFUSAL, "process-sites"),
         ("kind_refusal", REFUSAL, "engine-kinds"),
-        ("read_declaration", EXCEPTION, "engine-kinds"),
-        ("read_ontology", EXCEPTION, "engine-kinds"),
+        ("Reads.__getattr__", EXCEPTION, "engine-kinds"),
+        ("refuses_unreadable", REFUSAL, "engine-kinds"),
     ),
     "byoo.process.status": (
         ("StatusGate.decide", REFUSAL, "process-sites"),
@@ -158,7 +158,6 @@ _BASE = {
         ("scope_pairs", EXCEPTION, "step-sites"),
     ),
     "byoo.step.step": (
-        ("Step.__init__", EXCEPTION, "engine-kinds"),
         ("Step._admit", EXCEPTION, "step-sites"),
         ("Step._declaration", REFUSAL, "step-sites"),
         ("Step._second_act", REFUSAL, "step-sites"),

@@ -65,7 +65,7 @@ class Probe:
 
 class Bare:
     """A value that records every method of it that runs and holds none of the protocols a collection is read by (no
-    `__iter__`, `__getitem__`, `keys`, `items` or `get`): where a collection is expected it is of the wrong kind."""
+    `__iter__`, `__getitem__`, `keys`, `items`, `get` or any attribute at all): where a collection is expected it is of the wrong kind."""
 
     def _ran(name):
         def method(self, *a, **k):
@@ -81,7 +81,6 @@ class Bare:
     __eq__ = _ran("__eq__")
     __bool__ = _ran("__bool__")
     __len__ = _ran("__len__")
-    __getattr__ = _ran("__getattr__")
     del _ran
 
 
@@ -212,6 +211,13 @@ def outcome(call):
         return None, e
 
 
+def accepted(call):
+    """What the call returned: an assertion (so that a red test is red on its assertion) that it raised nothing."""
+    got, exc = outcome(call)
+    assert exc is None, brief(got, exc)
+    return got
+
+
 def one_line(text) -> bool:
     return isinstance(text, str) and len(text) <= BOUND and text.isprintable()
 
@@ -225,13 +231,14 @@ def brief(got, exc) -> str:
     return f"returned a {type(got).__name__}"
 
 
-def verdict(got, exc) -> str | None:
-    """Why the outcome is not a bounded reason, or None when it is one: a refusal, or a `ValueError`, each of one
-    bounded printable line, with no method of the value run."""
-    if CALLS:
+def verdict(got, exc, quiet=True) -> str | None:
+    """Why the outcome is not a bounded reason, or None when it is one: a refusal, or a `ValueError` (a `NotReadable`
+    is one, and is also the `AttributeError` or `TypeError` the parent raised), each of one bounded printable line.
+    `quiet`: no method of the value ran (a value read as a duck is called, as the parent called it: not asked there)."""
+    if quiet and CALLS:
         return f"a method of the value ran: {CALLS[:3]}"
     if exc is not None:
-        if type(exc) is not ValueError:
+        if not isinstance(exc, ValueError):
             return f"{type(exc).__name__}: {str(exc)[:100]}"
         return (
             None

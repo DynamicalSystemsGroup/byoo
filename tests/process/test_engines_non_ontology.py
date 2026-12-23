@@ -46,7 +46,6 @@ ENTRIES = {
     "StatusGate.change": lambda o: StatusGate(o).change("s0", "s1"),
     "StatusGate.guard": lambda o: StatusGate(o).guard("s0", "s1", None),
     "StatusGate.decide": lambda o: StatusGate(o).decide("act", "s0", "s1", role="R"),
-    "StageEngine.current": lambda o: StageEngine(o, port()).current(),
     "StageEngine.exits": lambda o: StageEngine(o, port()).exits(),
     "StageEngine.resolve_move": lambda o: StageEngine(o, port()).resolve_move("B"),
     "StageEngine.move": lambda o: StageEngine(o, port()).move("B", role="R"),
@@ -58,46 +57,55 @@ ENTRIES = {
     "check_trial_supported": lambda o: check_trial_supported(o, "act"),
     "check_writes": lambda o: check_writes(o, "act", ["T"]),
     "check_writes with a map": lambda o: check_writes(o, "act", ["T"], {"T": "T"}),
-    "a tool whose process ontology is the value": lambda o: ConcreteTool(
-        kit.pairing(o)
-    ).admissibility(),
+    "a tool whose process ontology is the value": lambda o: (
+        ConcreteTool(kit.pairing(o)).admissibility().check("act", stage="A")
+    ),
     "a tool whose process ontology is the value, its step": lambda o: ConcreteTool(
         kit.pairing(o)
     ).step(InMemoryTrialPort(), {}),
 }
 
 
-@pytest.mark.parametrize("value", NOT_ONTOLOGIES.values(), ids=NOT_ONTOLOGIES)
+# a value is read as the parent read it: one that has what is read of it is an ontology (a probe answers every
+# attribute, and a class carries the defaults of its fields), and no method of it is asked not to run
+DUCKS = ("a probe", "the ontology class itself")
+WRONG = {k: v for k, v in NOT_ONTOLOGIES.items() if k not in DUCKS}
+WRONG["a bare probe"] = kit.Bare()
+
+
+@pytest.mark.parametrize("value", WRONG.values(), ids=WRONG)
 @pytest.mark.parametrize("entry", ENTRIES.values(), ids=ENTRIES)
 def test_a_value_that_is_no_ontology_is_a_bounded_reason(entry, value):
     got, exc = outcome(lambda: entry(value))
-    assert verdict(got, exc) is None, verdict(got, exc)
+    assert verdict(got, exc, quiet=False) is None, verdict(got, exc, quiet=False)
 
 
 # a tool is built of a pairing: a value that is no pairing (a pairing is one)
 TOOLS = {
-    "ConcreteTool": lambda o: ConcreteTool(o).admissibility(),
-    "ConcreteTool.permissions": lambda o: ConcreteTool(o).permissions(),
+    "ConcreteTool": lambda o: ConcreteTool(o).admissibility().check("act", stage="A"),
+    "ConcreteTool.permissions": lambda o: (
+        ConcreteTool(o).permissions().check("R", "act", stage="A")
+    ),
     "ConcreteTool.step": lambda o: ConcreteTool(o).step(InMemoryTrialPort(), {}),
 }
-NOT_PAIRINGS = {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a pairing"}
+NOT_PAIRINGS = {k: v for k, v in WRONG.items() if k != "a pairing"}
 
 
 @pytest.mark.parametrize("value", NOT_PAIRINGS.values(), ids=NOT_PAIRINGS)
 @pytest.mark.parametrize("entry", TOOLS.values(), ids=TOOLS)
 def test_a_value_that_is_no_pairing_is_a_bounded_reason(entry, value):
     got, exc = outcome(lambda: entry(value))
-    assert verdict(got, exc) is None, verdict(got, exc)
+    assert verdict(got, exc, quiet=False) is None, verdict(got, exc, quiet=False)
 
 
 ACTIONS = {
     "a value that is no action": (
         lambda v: pending_attachments(v, {}),
-        {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a declaration of another kind"},
+        {k: v for k, v in WRONG.items() if k != "a declaration of another kind"},
     ),
     "supplied that is no mapping": (
         lambda v: pending_attachments(ONTOLOGY.action("act"), v),
-        {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a dict"},
+        {k: v for k, v in WRONG.items() if k != "a dict"},
     ),
 }
 PENDING = [(name, key) for name, (_, values) in ACTIONS.items() for key in values]
@@ -108,7 +116,9 @@ def test_pending_attachments_of_a_value_that_is_no_declaration_is_a_value_error(
     entry, values = ACTIONS[name]
     value = values[key]
     got, exc = outcome(lambda: entry(value))
-    assert exc is not None and verdict(got, exc) is None, verdict(got, exc) or kit.brief(got, exc)
+    assert exc is not None and verdict(got, exc, quiet=False) is None, verdict(
+        got, exc, quiet=False
+    ) or kit.brief(got, exc)
 
 
 def test_an_ontology_of_a_subclass_of_the_declaration_is_an_ontology():

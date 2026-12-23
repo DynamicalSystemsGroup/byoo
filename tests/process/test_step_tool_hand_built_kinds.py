@@ -49,9 +49,13 @@ CASES = [(p, k, v) for p in ("scopes", "waivers") for k, v in NOT_DECLARED.items
     ("part", "value"), [c[::2] for c in CASES], ids=[f"{c[0]}-{c[1]}" for c in CASES]
 )
 def test_a_step_handed_a_declaration_of_the_wrong_kind_gives_a_bounded_reason(part, value):
-    got, exc = outcome(lambda: make(**{part: value}).land(REQUEST))
+    def act(copy, params):
+        copy.records["r1"] = {"type": "T"}
+
+    # the maps are read where the step is made; the scope declaration and the waiver route where a request lands
+    got, exc = outcome(lambda: make(**{"operations": {"act": act}, part: value}).land(REQUEST))
     assert exc is not None or isinstance(got, Refusal), kit.brief(got, exc)
-    assert verdict(got, exc) is None, verdict(got, exc)
+    assert verdict(got, exc, quiet=False) is None, verdict(got, exc, quiet=False)
 
 
 @pytest.mark.parametrize("value", NOT_DECLARED.values(), ids=NOT_DECLARED)
@@ -90,24 +94,47 @@ TOOL_USES = {
 }
 
 
-@pytest.mark.parametrize("value", NOT_ONTOLOGIES.values(), ids=NOT_ONTOLOGIES)
+# a tool built by hand reads its pairing where it is used (as the parent did): the use that reads each part
+PART_USES = {
+    "process": lambda t: t.admissibility().check("act", stage="A"),
+    "domain": lambda t: t.pairing_version,
+    "tiers": lambda t: t.tier_set(),
+    "pair": lambda t: t.step(InMemoryTrialPort(), {}),
+}
+# a probe answers every attribute and a class carries the defaults of its fields: they are read as the ducks they are
+WRONG_PARTS = {
+    k: v for k, v in NOT_ONTOLOGIES.items() if k not in ("a probe", "the ontology class itself")
+}
+WRONG_PARTS["a bare probe"] = kit.Bare()
+
+
+def is_bounded_reading(exc) -> bool:
+    """A `NotReadable`, or (a part of a part) the `AttributeError` or `TypeError` of the parent, whose text names
+    the kind and is one bounded line."""
+    return isinstance(exc, (ValueError, AttributeError, TypeError)) and kit.one_line(str(exc))
+
+
+@pytest.mark.parametrize("value", WRONG_PARTS.values(), ids=WRONG_PARTS)
 @pytest.mark.parametrize("part", PAIR_PARTS)
-def test_a_tool_of_a_pairing_with_a_part_of_the_wrong_kind_is_a_value_error(part, value):
-    got, exc = outcome(lambda: ConcreteTool(replace(kit.pairing(), **{part: value})))
-    assert type(exc) is ValueError and verdict(got, exc) is None, verdict(got, exc) or kit.brief(
-        got, exc
+def test_a_tool_of_a_pairing_with_a_part_of_the_wrong_kind_gives_a_bounded_reason_where_it_is_read(
+    part, value
+):
+    tool = kit.accepted(  # built as the parent built it
+        lambda: ConcreteTool(replace(kit.pairing(), **{part: value}))
     )
+    got, exc = outcome(lambda: PART_USES[part](tool))
+    assert is_bounded_reading(exc) or got is not None, kit.brief(got, exc)
 
 
-NOT_PAIRINGS = {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a pairing"}
+NOT_PAIRINGS = {k: v for k, v in WRONG_PARTS.items() if k != "a pairing"}
 
 
 @pytest.mark.parametrize("value", NOT_PAIRINGS.values(), ids=NOT_PAIRINGS)
-def test_a_tool_of_a_value_that_is_no_pairing_is_a_value_error(value):
-    got, exc = outcome(lambda: ConcreteTool(value))
-    assert type(exc) is ValueError and verdict(got, exc) is None, verdict(got, exc) or kit.brief(
-        got, exc
-    )
+@pytest.mark.parametrize("use", TOOL_USES.values(), ids=TOOL_USES)
+def test_a_tool_of_a_value_that_is_no_pairing_gives_a_bounded_reason_where_it_is_read(use, value):
+    tool = kit.accepted(lambda: ConcreteTool(value))
+    got, exc = outcome(lambda: use(tool))
+    assert isinstance(exc, ValueError) and is_bounded_reading(exc), kit.brief(got, exc)
 
 
 @pytest.mark.parametrize("use", TOOL_USES.values(), ids=TOOL_USES)

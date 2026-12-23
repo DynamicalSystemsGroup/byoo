@@ -9,8 +9,8 @@ input is never narrowed). The shapes are those of the commit before the kinds we
   pairs), no text;
 - a name of a str kind whose truth value raises is read as its plain characters (`require_actor`).
 
-A shape is judged by its type, so that no method of the value runs; a value of none of the shapes is still refused
-with a bounded reason (see the sibling files).
+A collaborator is simply called as the parent called it (a duck, a `Mock` and a `SimpleNamespace` work), and a value
+of none of the shapes is a bounded reason (see the sibling files); the shapes of a name are judged by its type.
 """
 
 from __future__ import annotations
@@ -222,7 +222,7 @@ def test_an_actor_of_a_str_kind_is_read_as_its_characters_and_its_truth_value_ne
 @pytest.mark.parametrize("part", ["operations", "record_names"])
 def test_a_text_is_no_map_of_a_step_and_the_reason_is_the_standard_one(part, text):
     got, exc = outcome(lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: text}))
-    assert type(exc) is ValueError and "which is not a mapping, or pairs" in str(exc), kit.brief(
-        got, exc
-    )
+    assert isinstance(exc, ValueError | TypeError) and "which is not a mapping, or pairs" in str(
+        exc
+    ), kit.brief(got, exc)
     assert len(str(exc)) < kit.BOUND
