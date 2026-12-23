@@ -123,7 +123,7 @@ def discover_surface(root: Path = ROOT) -> set[tuple[str, str]]:
         parts = [PACKAGE, *path.relative_to(root).with_suffix("").parts]
         if parts[-1] == "__init__":
             parts.pop()
-        finder = _Finder(".".join(parts))
+        finder = _Finder(".".join(parts), shown_drivers.CONSTRUCTORS, True)
         finder.visit(ast.parse(path.read_text(encoding="utf-8")))
         found |= finder.found
     return found
