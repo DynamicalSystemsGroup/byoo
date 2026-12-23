@@ -19,8 +19,8 @@ a `dict`, only a `str` of its own kind: no method of a value is called) and says
 (`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
 is in a scope when, for each dimension asked, its value is the member asked or its list holds it (the scope is
 given as a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`, one text for each dimension, or none for
-every record: `scope_pairs`); a record that holds none, or malformed ones, is in no restricted scope and never
-breaks a read. Judging a rule per scope is not here.
+every record: `scope_pairs`); a record that holds none, or malformed ones (a list that is empty, repeats an entry or holds an
+entry that is no printable line), is in no restricted scope and never breaks a read. Judging a rule per scope is not here.
 """
 
 from __future__ import annotations
@@ -286,16 +286,19 @@ def scope_pairs(scope: Any) -> dict[Any, Any]:
 
 
 def _holds(got: Any, member: str) -> bool:
-    """Whether a record's value for a dimension is `member` (a text) or holds it (a list of texts). A value of
-    any other kind, or a list with an entry that is no text, holds nothing."""
+    """Whether a record's value for a dimension is `member` (a text) or holds it (a list). A value of any other
+    kind is in no scope, and so is a list that is no shared value: empty, or with an entry that is no text, not
+    one printable line (`_text`, the check of a write), or a repeat of an earlier one."""
     if type(got) is str:
         return str.__eq__(got, member)
-    if type(got) is not list:
+    if type(got) is not list or not got:
         return False
     found = False
+    seen: set[str] = set()
     for entry in got:
-        if type(entry) is not str:
+        if not _text(entry) or entry in seen:
             return False
+        seen.add(entry)
         found = found or str.__eq__(entry, member)
     return found
 
