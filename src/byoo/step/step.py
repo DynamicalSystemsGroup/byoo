@@ -68,6 +68,7 @@ from byoo.process import (
 )
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
+from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,
@@ -77,11 +78,17 @@ from byoo.step.canonical import (
     canonical,
     kind_name,
     scalar_subclass_refusal,
-    shown_name,
 )
 from byoo.step.judge import Finding, Judge, Judgement, refuse_outside
 from byoo.step.scopes import ScopeDeclaration
-from byoo.step.state import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort, params_text
+from byoo.step.state import (
+    ProcessRecord,
+    TrajectoryEntry,
+    TrialCopy,
+    TrialPort,
+    differs,
+    params_text,
+)
 from byoo.tiers import WaiverRoute
 
 Operation = Callable[[TrialCopy, Mapping[str, Any]], Any]
@@ -171,6 +178,8 @@ class _Run:
     touched: frozenset[str]
     changes: Mapping[str, tuple[Any, Any]]
     written: frozenset[str]
+    unnamed: tuple[Any, ...] = ()
+    """The first type written that is no text (none, or one value), which no action lists."""
 
 
 def _utc_now() -> datetime:
@@ -277,7 +286,7 @@ class Step:
         if refusal is not None:
             return refusal
         run = self._run(request, before)
-        refusal = check_writes(self.ontology, request.action, run.written, self.record_names)
+        refusal = self._written(request.action, run)
         if refusal is not None:
             return refusal
         refusal = self._scoped(run)
@@ -349,14 +358,14 @@ class Step:
             )
             if refusal is not None:
                 return refusal
-        if trial is not None and trial.version != version:
+        if trial is not None and (type(trial.version) is not str or trial.version != version):
             return Refusal(
                 StepRefusalKind.STATE_CHANGED,  # type: ignore[arg-type]  (the step's own kind)
                 found=(
-                    f"the state's version at land ({version[:12]}) differs from the one the trial was "
-                    f"made on ({trial.version[:12]})"
+                    f"the state's version at land ({_short(version)}) differs from the one the trial was "
+                    f"made on ({_short(trial.version)})"
                 ),
-                where=f"action `{request.action}`" + _named_where(request.params),
+                where=f"action `{shown_name(request.action)}`" + _named_where(request.params),
                 required="a state unchanged since the trial, or a new trial",
                 cause=STATE_CHANGED,
             )
@@ -413,10 +422,10 @@ class Step:
             got = self._admissibility.check(name)
             if isinstance(got, Refusal):
                 return got
-            raise LookupError(f"action {name!r} is always admissible and not declared")
+            raise LookupError(f"action {shown_repr(name)} is always admissible and not declared")
         act = self.ontology.action(name)
         if act.effect not in (Effect.READ, Effect.PROCESS_RECORD) and name not in self.operations:
-            raise LookupError(f"no operation is given for action {name!r}")
+            raise LookupError(f"no operation is given for action {shown_repr(name)}")
         params = request.params
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
@@ -432,7 +441,9 @@ class Step:
         role = request.role or ""
         if act.effect is Effect.STATUS:
             if not isinstance(record, str) or "to" not in params:
-                raise ValueError(f"a status change `{name}` needs params `record` and `to`")
+                raise ValueError(
+                    f"a status change `{shown_name(name)}` needs params `record` and `to`"
+                )
             subject = GuardSubject(record, params["to"], _frozen(state.records))
             decided = self._gate.decide(
                 name, status, params["to"], role=role, subject=subject, stage=stage
@@ -446,7 +457,7 @@ class Step:
                 return allowed
         if act.effect is Effect.STAGE:
             if "to" not in params:
-                raise ValueError(f"a stage move `{name}` needs the param `to`")
+                raise ValueError(f"a stage move `{shown_name(name)}` needs the param `to`")
             engine = StageEngine(
                 self.ontology,
                 _CopyPort(state, request.role),
@@ -472,13 +483,15 @@ class Step:
     ) -> Refusal | None:
         """PC-30: an action whose default is a trial lands only on a person's act on a trial of it."""
         name = request.action
-        where = f"action `{name}`"
+        where = f"action `{shown_name(name)}`"
         if trial is not None and (
-            trial.action != name or dict(trial.params) != dict(request.params)
+            type(trial.action) is not str
+            or trial.action != name
+            or dict(trial.params) != dict(request.params)
         ):
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"the trial given is of `{trial.action}` with other parameters, not of this request",
+                found=f"the trial given is of `{shown_name(trial.action)}` with other parameters, not of this request",
                 where=where,
                 required="the second act on a trial of this same request",
                 cause=NOT_THIS_TRIAL,
@@ -488,7 +501,7 @@ class Step:
         if trial is None:
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"`{name}` landed with no trial",
+                found=f"`{shown_name(name)}` landed with no trial",
                 where=where,
                 required="a trial of the action first, and a person's act on it",
                 cause=NO_TRIAL,
@@ -496,7 +509,7 @@ class Step:
         if self._kinds.get(request.role) is not RoleKind.PERSON:
             return Refusal(
                 RefusalKind.PLAN_WITHOUT_PERSON,
-                found=f"the second act is by role `{request.role}`, which is not a person role",
+                found=f"the second act is by role `{shown_name(request.role)}`, which is not a person role",
                 where=where,
                 required="a person's act on the trial",
                 cause=NOT_A_PERSON,
@@ -518,13 +531,30 @@ class Step:
         if signs and not _named_actor(request.actor):
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
-                found=f"attestation `{signs[0]}` supplied with no acting identity",
-                where=f"action `{name}`",
+                found=f"attestation `{shown_name(signs[0])}` supplied with no acting identity",
+                where=f"action `{shown_name(name)}`",
                 required="the identity that attests, named (a signature names who made it)",
                 cause="attestation",
                 detail=signs[0],
             )
-        return check_writes(self.ontology, name, run.written, self.record_names)
+        return self._written(name, run)
+
+    def _written(self, action: str, run: _Run) -> Refusal | None:
+        """PC-13: the refusal of a record type the trial wrote that the action does not list (`check_writes` on the
+        texts), else of a type that is no text, which no action lists, else None."""
+        refusal = check_writes(self.ontology, action, run.written, self.record_names)
+        if refusal is not None or not run.unnamed:
+            return refusal
+        kind = run.unnamed[0]
+        listed = shown_names(self.ontology.action(action).writes, ", ", LISTED) or "none"
+        return Refusal(
+            RefusalKind.DECLARATION_UNMET,
+            found=f"a record of type `{shown_name(kind)}` written by `{shown_name(action)}`, which does not list it",
+            where=f"action `{shown_name(action)}`",
+            required=f"only the record types the action declares it may write ({listed})",
+            cause="write-undeclared",
+            detail=kind,
+        )
 
     def _state(self) -> TrialCopy:
         """The port's copy of the state, reading each status-bearing type's status from the field the process
@@ -551,15 +581,20 @@ class Step:
         changes = {
             n: (before.records.get(n), copy.records.get(n))
             for n in sorted(names)
-            if before.records.get(n) != copy.records.get(n)
+            if differs(before.records.get(n), copy.records.get(n))
         }
-        written = {
-            rec["type"]
-            for pair in changes.values()
-            for rec in pair
-            if isinstance(rec, Mapping) and "type" in rec
-        }
-        return _Run(copy, frozenset(changes), changes, frozenset(written))
+        written: set[str] = set()
+        unnamed: list[Any] = []
+        for pair in changes.values():
+            for rec in pair:
+                if isinstance(rec, Mapping) and "type" in rec:
+                    kind = rec["type"]
+                    if issubclass(type(kind), str):
+                        # a text subclass is its text, as a request's texts are
+                        written.add(str.__str__(kind))
+                    elif not unnamed:
+                        unnamed.append(kind)
+        return _Run(copy, frozenset(changes), changes, frozenset(written), tuple(unnamed))
 
     def _judge(self, before: TrialCopy, after: TrialCopy) -> Judgement:
         if self.judge is None:
@@ -795,7 +830,12 @@ def _named_pairs(given: Any) -> list[tuple[str, Any]] | str:
 
 def _named_where(params: Mapping[str, Any]) -> str:
     names = _named(params)
-    return f" on records {', '.join(f'`{n}`' for n in names)}" if names else ""
+    return f" on records {shown_names(names, ', ', LISTED)}" if names else ""
+
+
+def _short(version: Any) -> str:
+    """The first twelve characters of a state's version, as a name is shown."""
+    return shown_name(version)[:12]
 
 
 __all__ = [

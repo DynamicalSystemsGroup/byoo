@@ -55,6 +55,7 @@ from byoo.records import (
     takes_text,
 )
 from byoo.records.batch import append_together
+from byoo.shown import LISTED, bounded_text, shown_list, sorted_names
 from byoo.step.canonical import Uncopyable, canonical
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy
@@ -300,7 +301,11 @@ def _untag(value: Any) -> Any:
             and _HEX.fullmatch(value["int"])
         ):
             return int(value["int"], 16)
-        raise ValueError(f"an object that is not a tagged value: {sorted(value)}")
+        raise ValueError(
+            bounded_text(
+                f"an object that is not a tagged value: {shown_list(sorted_names(value), limit=LISTED)}"
+            )
+        )
     return value
 
 

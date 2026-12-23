@@ -14,6 +14,7 @@ from typing import Any
 
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
+from byoo.shown import LISTED, quoted, shown_name, shown_names
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.tierset import Tier, TierSet
 
@@ -53,7 +54,7 @@ def _shown(value: Any) -> str:
         return f"a {_COUNTED[t]} of {t.__len__(value)} items"
     name = type.__dict__["__name__"].__get__(t, type)
     name = str.__str__(name) if issubclass(type(name), str) else "an unnamed kind"
-    return f"a value of kind {name[:80]}"
+    return f"a value of kind {shown_name(name[:80])}"
 
 
 def _moment(field: str, value: str) -> datetime:
@@ -142,8 +143,8 @@ def not_waivable(finding: Finding, tier: Tier) -> Refusal:
     """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
     return Refusal(
         RefusalKind.NOT_WAIVABLE,
-        found=f"tier `{tier.name}` of the finding is not waivable",
-        where=f"constraint `{finding.constraint}` on `{finding.subject}`",
+        found=f"tier {quoted(tier.name)} of the finding is not waivable",
+        where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
         required="a finding at a waivable tier",
     )
 
@@ -214,11 +215,12 @@ class WaiverDesk:
         except KeyError:
             if self._route is None:
                 raise
-            named = ", ".join(f"`{t.name}`" for t in self._tiers.tiers if t.waivable) or "none"
+            waivable = [t.name for t in self._tiers.tiers if t.waivable]
+            named = shown_names(waivable, ", ", LISTED) or "none"
             return Refusal(
                 RefusalKind.NOT_WAIVABLE,
-                found=f"tier `{finding.tier}` of the finding, which is no tier the desk reads",
-                where=f"constraint `{finding.constraint}` on `{finding.subject}`",
+                found=f"tier {quoted(finding.tier)} of the finding, which is no tier the desk reads",
+                where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
                 required=f"a finding at a waivable tier ({named})",
                 cause="waiver-unknown-tier",
             )

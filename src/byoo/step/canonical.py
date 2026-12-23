@@ -85,12 +85,13 @@ KIND_NAME_LENGTH = 80
 
 
 def _kind_name(t: type) -> str:
-    """The kind's own name, read through `type` (no method of the kind runs), at most 80 characters shown."""
+    """The kind's own name, read through `type` (no method of the kind runs), at most 80 characters shown, and
+    written on one printable line (a control character in the name is shown as an escape)."""
     try:
         name = str.__str__(_NAME.__get__(t, type))
     except Exception:  # noqa: BLE001
         return "an unnamed kind"
-    return name if len(name) <= KIND_NAME_LENGTH else name[:KIND_NAME_LENGTH] + "..."
+    return shown_name(name if len(name) <= KIND_NAME_LENGTH else name[:KIND_NAME_LENGTH] + "...")
 
 
 _LIST, _TUPLE, _SET, _FROZENSET, _DICT = range(5)
