@@ -17,12 +17,13 @@ the last two optional (`capabilities` absent means the layer's defaults).
 
 The store: with no root, a store held in memory for this one process. With a root (`--store`), the store is
 opened by a store opener, `open_store(root) -> Store`, given to `main`; a store adapter that opens a root (the
-git store) is handed in there, and with none a root is a surface error.
+git store) is handed in there, and with none the git store opens it (`git_store_adapter`).
 """
 
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -36,6 +37,8 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_INSTALLED, RAISED, St
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from byoo_surface.layer.store import Store
+from byoo_surface.stores import git as git_store
+from byoo_surface.stores.git import GitStore
 
 ACTOR_VARIABLE = "BYOO_ACTOR"
 INSTANCE_VARIABLE = "BYOO_SURFACE_INSTANCE"
@@ -85,14 +88,60 @@ def claim(config: Settings) -> Claim | None:
     return Claim(LOCAL, config.actor) if config.actor else None
 
 
-def no_store_adapter(root: str) -> Store:
-    """The store opener when none is given: a root cannot be opened."""
-    raise stop(
-        BAD_ARGUMENTS,
-        f"a store root {forms.shown(root, forms.NAME_SHOWN)}, and no store adapter that opens a root in this command line",
-        "option --store",
-        "a store opener given to the command line, or no store root (a store in memory, one process)",
-    )
+def git_store_adapter(root: str) -> Store:
+    """The store opener when none is given: the git store at `root`, the store the hosted form opens
+    (`mcp.operator.surface`), with the root and each instance's repository under it made when first written.
+
+    What cannot be opened is a refusal here, before any command runs: no `git` program, a root that is a file
+    or lies under one, one this user cannot write, or a folder holding anything but this store's own entries
+    (instance repositories, `.scratch`, a leftover `.new-*`)."""
+    where = f"option --store {forms.shown(root, forms.NAME_SHOWN)}"
+    try:
+        git_store.program()
+    except git_store.GitFailure as exc:
+        raise stop(
+            NOT_INSTALLED,
+            f"the git program cannot be run: {forms.bounded(str(exc))}",
+            where,
+            "the `git` program on the path, which the store at a root needs",
+        ) from None
+    path = Path(root)
+    required = "a folder, or a path where one can be made, that this user can write"
+    try:
+        held = next((p for p in (path, *path.parents) if p.exists()), None)
+        if held is not None and not held.is_dir():
+            raise stop(
+                BAD_ARGUMENTS,
+                "a store root that is a file" if held == path else "a store root under a file",
+                where,
+                required,
+            )
+        if held is not None and not os.access(held, os.W_OK | os.X_OK):
+            raise stop(BAD_ARGUMENTS, "a store root that this user cannot write", where, required)
+        foreign = sorted(e.name for e in path.iterdir() if not _own(e)) if held == path else []
+    except (OSError, ValueError) as exc:
+        raise stop(
+            BAD_ARGUMENTS,
+            f"a store root that cannot be read ({type(exc).__name__}: {forms.bounded(str(exc))})",
+            where,
+            required,
+        ) from None
+    if foreign:
+        raise stop(
+            BAD_ARGUMENTS,
+            f"a folder that holds what is not this store's, such as {forms.shown(foreign[0], forms.NAME_SHOWN)}",
+            where,
+            "an empty or absent folder, or one this command line made as a store root",
+        )
+    return GitStore(root)
+
+
+def _own(entry: Path) -> bool:
+    """Whether `entry` of a store root is the store's own: an instance repository, its scratch folder, or a
+    repository left half-made."""
+    if entry.name == ".scratch" or entry.name.startswith(".new-"):
+        return entry.is_dir()
+    return entry.name.endswith(".git") and entry.name != ".git" and (entry / "HEAD").is_file()
 
 
 def read_bindings(path: str | None) -> Bindings:
