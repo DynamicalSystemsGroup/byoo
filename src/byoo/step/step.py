@@ -582,9 +582,8 @@ class Step:
                 if isinstance(rec, Mapping) and "type" in rec:
                     kind = rec["type"]
                     if issubclass(type(kind), str):
-                        written.add(
-                            str.__str__(kind)
-                        )  # a text subclass is its text, as in a request
+                        # a text subclass is its text, as a request's texts are
+                        written.add(str.__str__(kind))
                     elif not unnamed:
                         unnamed.append(kind)
         return _Run(copy, frozenset(changes), changes, frozenset(written), tuple(unnamed))
