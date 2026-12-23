@@ -9,7 +9,7 @@ import surface_layer
 # isort: split
 
 from byoo_surface.layer import operations as ops
-from byoo_surface.layer.refusals import SurfaceError
+from byoo_surface.layer.refusals import RAISED, SurfaceError
 from byoo_surface.mcp import tools
 from shown_hostile import TRIPWIRE, _ticking
 from surface_checks import problems
@@ -58,7 +58,7 @@ def test_a_key_that_is_no_text_is_shown_by_its_kind_without_a_method_of_it(held,
     TRIPWIRE.reset()
     got = ops.call(s, ANA, surface_layer.INSTANCE, "act.weigh", arguments)
     assert TRIPWIRE.count == 0, TRIPWIRE.names
-    assert isinstance(got, SurfaceError) and problems([got]) == []
+    assert getattr(got, "kind", None) != RAISED and problems([got]) == []
 
 
 def _deep(n: int) -> list:
