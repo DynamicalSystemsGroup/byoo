@@ -27,7 +27,7 @@ from enum import StrEnum
 from byoo.bounded import bound_fields
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind, read_status
-from byoo.shown import shown_name
+from byoo.shown import shown_name, shown_repr
 
 
 class AdmissibilityCause(StrEnum):
@@ -54,17 +54,35 @@ class Admissibility:
     """The admissibility of the actions of one process ontology."""
 
     def __init__(self, ontology: ProcessOntology):
+        # like `Permissions` and the other engines, it holds the ontology and reads it when it is asked: an
+        # ontology that assembly accepted is what it reads
         self._onto = ontology
-        self._declared = {a.name for a in ontology.actions}
+        self._names: frozenset[str] | None = None
+
+    @property
+    def _declared(self) -> frozenset[str]:
+        if self._names is None:
+            self._names = frozenset(a.name for a in self._onto.actions)
+        return self._names
 
     def check(
         self, action: str, *, stage: str | None = None, status: str | None = None
     ) -> Admission | Refusal:
         """Admit `action` at `stage` and `status` (each optional), or refuse it with a typed refusal."""
         onto = self._onto
+        where = _where(stage, status)  # the status as shown, safely
+        if (
+            type(action) is not str
+        ):  # a name is exactly a str: no other kind is declared, hashed or compared
+            return self._refuse(
+                action,
+                where,
+                AdmissibilityCause.UNDECLARED,
+                "a declared action",
+                f"action {shown_repr(action)}, which is not exactly a str",
+            )
         if action in onto.always_admissible:
             return Admission()
-        where = _where(stage, status)  # the status as shown, safely
         # the record's status as `read_status` reads it: a str kind as its characters, any other kind by its kind
         status = read_status(status)
         if action not in self._declared:
@@ -95,7 +113,7 @@ class Admissibility:
 
     def always_open(self, action: str) -> bool:
         """PC-16: `action` is in the always-admissible set."""
-        return action in self._onto.always_admissible
+        return type(action) is str and action in self._onto.always_admissible
 
     def stages_admitting(self, action: str) -> tuple[str, ...]:
         """The stages, in the ontology's order, in which `action` has an admitting entry (PC-14).
@@ -104,6 +122,8 @@ class Admissibility:
         in every stage.
         """
         stages = self._onto.stages
+        if type(action) is not str:
+            return ()
         if action in self._onto.always_admissible:
             return stages
         entries = [e for e in self._onto.admissibility if e.action == action and e.admit]
@@ -113,10 +133,12 @@ class Admissibility:
         return tuple(s for s in stages if s in named)
 
     @staticmethod
-    def _refuse(action: str, where: str, cause: AdmissibilityCause, required: str) -> Refusal:
+    def _refuse(
+        action: str, where: str, cause: AdmissibilityCause, required: str, found: str = ""
+    ) -> Refusal:
         return Refusal(
             RefusalKind.NOT_ADMISSIBLE,
-            found=f"action `{shown_name(action)}` {where}",
+            found=found or f"action `{shown_name(action)}` {where}",
             where=where,
             required=required,
             cause=cause,

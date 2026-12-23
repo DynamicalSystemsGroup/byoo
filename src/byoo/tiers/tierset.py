@@ -18,6 +18,16 @@ class Tier:
     advisory: bool
 
     def __post_init__(self) -> None:
+        # a flag is exactly a bool: the text `false` is truthy, and no method of a value of another kind runs
+        for flag in ("blocks", "waivable", "advisory"):
+            value = getattr(self, flag)
+            if type(value) is not bool:
+                raise ValueError(
+                    bounded_text(
+                        f"tier {shown_repr(self.name)}, {flag}: {shown_repr(value)}, "
+                        "which is not exactly a bool"
+                    )
+                )
         if self.advisory and (self.blocks or self.waivable):
             raise ValueError(
                 f"tier {shown_repr(self.name)} is advisory and so neither blocks nor needs a waiver"
@@ -32,6 +42,18 @@ class TierSet:
     tiers: tuple[Tier, ...]
 
     def __post_init__(self) -> None:
+        if type(self.tiers) not in (tuple, list):
+            raise ValueError(
+                bounded_text(f"tiers: {shown_repr(self.tiers)}, which is not a tuple or a list")
+            )
+        for k, t in enumerate(self.tiers):
+            what = f"entry {k} of tiers"
+            if not issubclass(type(t), Tier):
+                raise ValueError(bounded_text(f"{what}: {shown_repr(t)}, which is not a tier"))  # noqa: TRY004
+            if type(t.name) is not str:
+                raise ValueError(
+                    bounded_text(f"{what}, name: {shown_repr(t.name)}, which is not exactly a str")
+                )
         object.__setattr__(self, "tiers", tuple(self.tiers))
         if not self.tiers:
             raise ValueError("a tier set needs at least one tier")

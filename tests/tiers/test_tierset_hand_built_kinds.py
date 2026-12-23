@@ -149,7 +149,7 @@ def test_an_entry_that_is_no_tier_is_a_reason_at_its_place(label):
     one_reason(lambda: TierSet((A, HOSTILE[label])), "entry 1 of tiers", "a tier")
 
 
-@pytest.mark.parametrize("label", [k for k in HOSTILE if k != "a text"])
+@pytest.mark.parametrize("label", [k for k in HOSTILE if k not in ("a text", "the text false")])
 def test_a_tier_whose_name_is_not_exactly_a_str_is_a_reason_at_its_place(label):
     tier = Tier(
         HOSTILE[label], blocks=True, waivable=False, advisory=False
