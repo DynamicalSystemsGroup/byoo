@@ -3030,7 +3030,22 @@ def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, act
 )
 def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_in_utf8(char):
     big = char * 1_000_000
-    detail = [big] * 20 + [char * 2000 for _ in range(1_000_000)]
+    wide = char * 2000
+    detail = [big] * 20 + [wide] * 1_000_000
+    start = time.perf_counter()
+    got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
+    assert time.perf_counter() - start < 2
+    assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
+
+
+@pytest.mark.parametrize(
+    "char",
+    ["a", "\x00", "\U0001f600", "\u4e16", '"'],
+    ids=["ascii", "NUL", "astral", "CJK", "quote"],
+)
+def test_probe3d_a_refusal_with_a_thousand_distinct_wide_texts_is_under_64_kib_in_utf8(char):
+    big = char * 1_000_000
+    detail = [big] * 20 + [char * 2000 + str(i) for i in range(1000)]
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
     assert time.perf_counter() - start < 2
