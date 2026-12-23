@@ -204,10 +204,12 @@ class Step:
     the copy in place (an action that only reads, or only appends process records, needs none: PC-13). `guards` holds the guard functions a status
     change names; `enforce_deciders` says whether a move's decider is enforced or only claimed (PC-12);
     `judge` judges a trial copy (none: nothing is found); `clock` gives the time recorded; `waivers` is the
-    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29). `scopes` is the
-    pairing's scope declaration (DC-7): given one that declares a dimension, a record the trial copy changes must
-    hold one value for each dimension its type uses, else the action is refused; none given (or none declared)
-    asks nothing of any record.
+    pairing's waiver route, under which a landing of a waive action is judged as a waiver (PC-29);
+    `record_names` is the record-type part of the pairing's name map (PC-35): the step compares the mapped image
+    of a written record's type with the mapped images of the types the action lists (PC-13), a name with no
+    entry being its own image. `scopes` is the pairing's scope declaration (DC-7): given one that declares a
+    dimension, a record the trial copy changes must hold one value for each dimension its type uses, else the
+    action is refused; none given (or none declared) asks nothing of any record.
     """
 
     def __init__(
@@ -222,6 +224,7 @@ class Step:
         clock: Callable[[], datetime] | None = None,
         waivers: WaiverRoute | None = None,
         scopes: ScopeDeclaration | None = None,
+        record_names: Mapping[str, str] | None = None,
     ):
         self.ontology = ontology
         self.port = port
@@ -233,6 +236,7 @@ class Step:
         self.waivers = waivers
         self.scopes = scopes
         self._status_fields = ontology.status_fields()
+        self.record_names: Mapping[str, str] = dict(record_names or {})
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -270,7 +274,7 @@ class Step:
         if refusal is not None:
             return refusal
         run = self._run(request, before)
-        refusal = check_writes(self.ontology, request.action, run.written)
+        refusal = check_writes(self.ontology, request.action, run.written, self.record_names)
         if refusal is not None:
             return refusal
         refusal = self._scoped(run)
@@ -511,7 +515,7 @@ class Step:
                 cause="attestation",
                 detail=signs[0],
             )
-        return check_writes(self.ontology, name, run.written)
+        return check_writes(self.ontology, name, run.written, self.record_names)
 
     def _state(self) -> TrialCopy:
         """The port's copy of the state, reading each status-bearing type's status from the field the process

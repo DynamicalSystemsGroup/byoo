@@ -212,6 +212,7 @@ class ConcreteTool:
             clock=clock,
             waivers=self.waiver_route(),
             scopes=scopes,
+            record_names=self.pairing.pair.names.record_types,
         )
 
     def scope_declaration(self) -> ScopeDeclaration:
