@@ -8,8 +8,10 @@ from __future__ import annotations
 import dataclasses
 import enum
 import inspect
+import re
 import subprocess
 import sys
+import threading
 import time
 
 import pytest
@@ -586,6 +588,107 @@ def test_no_hostile_text_comes_out_with_a_character_that_is_unsafe_to_display():
             out = fn(text)
             assert not any(ord(c) in ESCAPED for c in out), (fn.__name__, text, out)
         assert not any(ord(c) in ESCAPED for c in shown.shown_names([text, [text]]))
+
+
+# ---- one order for sorted_names: texts by the raw text, the rest after them by their text ------------------
+
+
+def test_texts_sort_by_the_text_itself_whether_or_not_other_values_are_among_them():
+    assert shown.sorted_names(["[", "\x01"]) == ["\x01", "["]
+    assert shown.sorted_names(["[", "\x01", 1]) == ["\x01", "[", 1]
+    assert shown.sorted_names(["b", "\n", "a", None, 3]) == ["\n", "a", "b", 3, None]
+    assert shown.shown_names({"[", "\x01", 2}) == "`\\x01` or `[` or `2`"
+
+
+# ---- a cut is never inside an escape, at every offset ----------------------------------------------------
+
+RUNS = ["\x01", "\n", "\u202e", "\x85", "\ud800", "\u2028", "\x7f"]
+_PARTIAL = re.compile(r"\\(?:x[0-9a-f]?|u[0-9a-f]{0,3})?$")
+
+
+@pytest.mark.parametrize("char", RUNS, ids=[f"U+{ord(c):04X}" for c in RUNS])
+def test_a_name_is_never_cut_inside_an_escape_at_any_offset(char):
+    for offset in range(8):
+        for width in (1, 2, 3):
+            text = "a" * (1000 - offset) + char * width + "b" * 20
+            got = shown.shown_name(text)
+            head = got.split("... (", 1)[0] if got != text else got
+            assert not _PARTIAL.search(head), (offset, width, head[-12:])
+            assert shown.shown_name(got) == got
+
+
+@pytest.mark.parametrize("char", RUNS, ids=[f"U+{ord(c):04X}" for c in RUNS])
+def test_a_text_is_never_cut_inside_an_escape_at_any_offset(char):
+    for offset in range(8):
+        for width in (1, 2, 3):
+            text = "a" * (3900 - offset) + char * width + "b" * 300
+            got = shown.bounded_text(text)
+            head = got.split("... (first", 1)[0]
+            assert not _PARTIAL.search(head), (offset, width, head[-12:])
+            assert shown.bounded_text(got) == got
+
+
+# ---- a metaclass instance and a subclass of a collection go through the collection functions as one name ----
+
+
+class DictSub(dict):
+    def __iter__(self):
+        TRIPWIRE.tick("DictSub.__iter__")
+        raise RuntimeError("iter")
+
+
+@pytest.mark.parametrize("fn", ["shown_names", "joined", "shown_list", "sorted_names"])
+def test_a_metaclass_instance_passed_as_a_collection_runs_no_metaclass_method(fn):
+    ARMED[0] = True
+    TRIPWIRE.reset()
+    try:
+        got = attempt(getattr(shown, fn), WithMeta())
+    finally:
+        ARMED[0] = False
+    assert not isinstance(got, Raised), got
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+
+
+def test_a_dict_subclass_is_one_name_and_not_read_as_its_keys():
+    TRIPWIRE.reset()
+    value = DictSub(a=1, b=2)
+    assert shown.shown_names(value) == "`DictSub`" and shown.joined(value) == "DictSub"
+    assert shown.shown_list(value) == "[DictSub]" and shown.sorted_names(value) == [value]
+    assert shown.shown_names({"a": 1, "b": 2}) == "`a` or `b`"
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+
+
+# ---- a range and a dict view are counted by their length, not walked -----------------------------------------
+
+
+def _within(seconds: float, fn, *args, **kwargs):
+    """`fn(*args)`, or a `Raised` when it has not returned in `seconds` (a walk of a huge range is no answer)."""
+    box: list = []
+    worker = threading.Thread(target=lambda: box.append(attempt(fn, *args, **kwargs)), daemon=True)
+    worker.start()
+    worker.join(seconds)
+    return box[0] if box else Raised(TimeoutError("not returned"))
+
+
+def test_a_huge_range_or_a_dict_view_is_counted_and_not_walked():
+    got = _within(2, shown.shown_names, range(10**12), limit=3)
+    assert got == "`0` or `1` or `2` and 999999999997 more"
+    assert (
+        _within(2, shown.joined, range(10**30), limit=2) == "0, 1 and " + str(10**30 - 2) + " more"
+    )
+    count = len(range(5, 10**12, 3))
+    assert (
+        _within(2, shown.shown_list, range(5, 10**12, 3), limit=2)
+        == f"[5, 8, and {count - 2} more]"
+    )
+    assert (
+        shown.shown_names(range(0), limit=3) == ""
+        and shown.shown_names(range(3, 0, -1)) == "`3` or `2` or `1`"
+    )
+    assert (
+        _within(2, shown.joined, {i: 0 for i in range(1005)}.keys(), limit=2)
+        == "0, 1 and 1003 more"
+    )
 
 
 # ---- the module itself -------------------------------------------------------------------------------------
