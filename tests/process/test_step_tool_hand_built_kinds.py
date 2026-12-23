@@ -93,7 +93,10 @@ def test_a_tool_of_a_pairing_with_a_part_of_the_wrong_kind_is_a_value_error(part
     )
 
 
-@pytest.mark.parametrize("value", NOT_ONTOLOGIES.values(), ids=NOT_ONTOLOGIES)
+NOT_PAIRINGS = {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a pairing"}
+
+
+@pytest.mark.parametrize("value", NOT_PAIRINGS.values(), ids=NOT_PAIRINGS)
 def test_a_tool_of_a_value_that_is_no_pairing_is_a_value_error(value):
     got, exc = outcome(lambda: ConcreteTool(value))
     assert type(exc) is ValueError and verdict(got, exc) is None, verdict(got, exc) or kit.brief(

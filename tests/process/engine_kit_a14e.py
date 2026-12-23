@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from byoo.assembly import Pairing
 from byoo.assembly.domain import DomainDeclaration
 from byoo.assembly.pair import PairDeclaration
-from byoo.assembly.tiers import TierDeclaration
+from byoo.assembly.tiers import TierDecl, TierDeclaration
 from byoo.process import (
     Action,
     AdmissibilityEntry,
@@ -166,7 +166,8 @@ ONTOLOGY = ProcessOntology(
     always_admissible=frozenset({"peek"}),
     permissions=(
         PermissionRule("M", "act", allow=False, reason="a machine does not act"),
-        PermissionRule("R", "sign", allow=True),
+        PermissionRule("R", "act", allow=False, stage="B", reason="not at B"),
+        PermissionRule("R", "sign", allow=True, stage="A"),
     ),
 )
 
@@ -176,7 +177,8 @@ def port() -> InMemoryPort:
 
 
 def pairing(process=ONTOLOGY) -> Pairing:
-    return Pairing(process, DomainDeclaration(), TierDeclaration(), PairDeclaration())
+    tiers = TierDeclaration(tiers=(TierDecl("hard", True, False, False),))
+    return Pairing(process, DomainDeclaration(), tiers, PairDeclaration())
 
 
 def outcome(call):

@@ -58,9 +58,6 @@ ENTRIES = {
     "check_trial_supported": lambda o: check_trial_supported(o, "act"),
     "check_writes": lambda o: check_writes(o, "act", ["T"]),
     "check_writes with a map": lambda o: check_writes(o, "act", ["T"], {"T": "T"}),
-    "ConcreteTool": lambda o: ConcreteTool(o).admissibility(),
-    "ConcreteTool.permissions": lambda o: ConcreteTool(o).permissions(),
-    "ConcreteTool.step": lambda o: ConcreteTool(o).step(InMemoryTrialPort(), {}),
     "a tool whose process ontology is the value": lambda o: ConcreteTool(
         kit.pairing(o)
     ).admissibility(),
@@ -77,15 +74,39 @@ def test_a_value_that_is_no_ontology_is_a_bounded_reason(entry, value):
     assert verdict(got, exc) is None, verdict(got, exc)
 
 
-ACTIONS = {
-    "a value that is no action": lambda v: pending_attachments(v, {}),
-    "supplied that is no mapping": lambda v: pending_attachments(ONTOLOGY.action("act"), v),
+# a tool is built of a pairing: a value that is no pairing (a pairing is one)
+TOOLS = {
+    "ConcreteTool": lambda o: ConcreteTool(o).admissibility(),
+    "ConcreteTool.permissions": lambda o: ConcreteTool(o).permissions(),
+    "ConcreteTool.step": lambda o: ConcreteTool(o).step(InMemoryTrialPort(), {}),
 }
+NOT_PAIRINGS = {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a pairing"}
 
 
-@pytest.mark.parametrize("value", NOT_ONTOLOGIES.values(), ids=NOT_ONTOLOGIES)
-@pytest.mark.parametrize("entry", ACTIONS.values(), ids=ACTIONS)
-def test_pending_attachments_of_a_value_that_is_no_declaration_is_a_value_error(entry, value):
+@pytest.mark.parametrize("value", NOT_PAIRINGS.values(), ids=NOT_PAIRINGS)
+@pytest.mark.parametrize("entry", TOOLS.values(), ids=TOOLS)
+def test_a_value_that_is_no_pairing_is_a_bounded_reason(entry, value):
+    got, exc = outcome(lambda: entry(value))
+    assert verdict(got, exc) is None, verdict(got, exc)
+
+
+ACTIONS = {
+    "a value that is no action": (
+        lambda v: pending_attachments(v, {}),
+        {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a declaration of another kind"},
+    ),
+    "supplied that is no mapping": (
+        lambda v: pending_attachments(ONTOLOGY.action("act"), v),
+        {k: v for k, v in NOT_ONTOLOGIES.items() if k != "a dict"},
+    ),
+}
+PENDING = [(name, key) for name, (_, values) in ACTIONS.items() for key in values]
+
+
+@pytest.mark.parametrize(("name", "key"), PENDING, ids=[f"{n}, {k}" for n, k in PENDING])
+def test_pending_attachments_of_a_value_that_is_no_declaration_is_a_value_error(name, key):
+    entry, values = ACTIONS[name]
+    value = values[key]
     got, exc = outcome(lambda: entry(value))
     assert exc is not None and verdict(got, exc) is None, verdict(got, exc) or kit.brief(got, exc)
 

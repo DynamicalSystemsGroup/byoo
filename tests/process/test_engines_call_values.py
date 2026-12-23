@@ -227,11 +227,13 @@ KEYS = {
 
 @pytest.mark.parametrize("key", KEYS.values(), ids=KEYS)
 def test_an_attachment_named_by_no_str_is_undeclared_and_no_method_of_it_runs(key):
-    got, exc = outcome(lambda: check_attachments(ONTOLOGY, "act", {"n": 1, key: 1}, "R"))
+    supplied = {"n": 1, key: 1}  # a key is hashed when the mapping is made: not by the check
+    got, exc = outcome(lambda: check_attachments(ONTOLOGY, "act", supplied, "R"))
     assert exc is None and not CALLS, verdict(got, exc) or kit.brief(got, exc)
     assert isinstance(got, Refusal) and got.cause == "attachment-undeclared", kit.brief(got, exc)
     assert verdict(got, exc) is None
-    left, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), {key: 1}))
+    only = {key: 1}
+    left, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), only))
     assert exc is None and left == ("n",) and not CALLS, kit.brief(left, exc)
 
 

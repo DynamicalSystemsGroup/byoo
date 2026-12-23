@@ -118,6 +118,24 @@ def test_a_role_and_an_action_of_a_str_kind_answer_as_the_plain_ones_do(make):
 
 
 @pytest.mark.parametrize("make", KINDS.values(), ids=KINDS)
+def test_a_decider_is_enforced_on_the_plain_characters_of_the_role(make):
+    gate = StatusGate(ONTOLOGY, enforce_deciders=True)
+    for role in ("R", "M"):
+        answers_as_plain(
+            lambda r: gate.decide("sign", "s0", "s1", role=r),
+            (make(role),),
+            (role,),
+        )
+        answers_as_plain(
+            lambda r: StageEngine(ONTOLOGY, port(), enforce_deciders=True).check_decider(T1, r),
+            (make(role),),
+            (role,),
+        )
+    got = gate.decide("sign", "s0", "s1", role=make("R"))
+    assert not isinstance(got, Refusal) and got.decider_checked is True
+
+
+@pytest.mark.parametrize("make", KINDS.values(), ids=KINDS)
 def test_an_actor_of_a_str_kind_is_an_actor_and_a_blank_one_is_none(make):
     assert Permissions(ONTOLOGY).require_actor("sign", make("p")) is None
     assert Permissions(ONTOLOGY).require_actor("sign", make("")).kind.value == "actor-missing"
