@@ -17,7 +17,15 @@ stack), and its bounds are enforced while copying:
 - a dict whose keys, or a set whose elements, become equal once copied is refused (the copy would lose one);
 - a NaN in a dict key or a set element is refused: NaN is not equal to itself, so two NaN keys are two keys in
   memory, while JSON reads every NaN back as one value and the records port would give back one key;
-- a mapping that is not a `dict` is refused (its own methods would have to be called): pass a dict.
+- a mapping that is not a `dict` is refused (its own methods would have to be called): pass a dict;
+- a part held in several places (one list in many places: a DAG) is copied once, by identity, and the copy keeps
+  the sharing; the walk answers as the walk of every place would (the same copy, the same first problem in the
+  same order), a part met again deeper than it was first met being read at the depth it is met at (its height
+  is kept), and a cycle through a shared part being a cycle. Everything after the boundary reads the copy as a
+  tree (the canonical JSON of the parameters, the tagged JSON of a landed content, the equality of records, the
+  hash of a key), which no copy can make linear, so a value whose tree holds more than `SHARING_EXTRA` (100000)
+  values beyond those it holds once is refused, after the walk found no other problem; a value with no part held
+  twice is never refused for its size.
 
 Anything else (another kind, a plain `Enum` or `Flag` member, a generator, a cycle, a value too deep or too
 long, or any error raised while copying) is `Uncopyable`; the step refuses it with `DECLARATION_UNMET`.
@@ -101,14 +109,33 @@ def _copy(root: Any, params: bool) -> Any:
     bits = PARAM_INT_BITS if params else INT_BITS
     holder: list[Any] = [None]
     path: set[int] = set()
-    # a visit: (False, value, depth, sink, index); a build: (True, (shape, items, id), depth, sink, index)
-    stack: list[tuple[bool, Any, int, list[Any], int]] = [(False, root, 1, holder, 0)]
+    # a container met again is not walked again: its copy, its height (the levels it nests, itself one) and its
+    # places (the values its copy holds when every place is counted) are kept by identity, with the container
+    # itself (so that its identity stays its own)
+    done: dict[int, tuple[Any, int, int, Any]] = {}
+    once = 1  # the values the value holds once: the root, and each element of each container copied
+    wide = False
+    kept: list[tuple[int, int, int]] = []  # the root's (index, height, places)
+    # a visit: (False, value, depth, sink, subs, index); a build: (True, (shape, items, subs, id, value), ...)
+    # where `subs` collects (index, height, places) of the containers an element list holds
+    stack: list[tuple[bool, Any, int, list[Any], list[tuple[int, int, int]], int]] = [
+        (False, root, 1, holder, kept, 0)
+    ]
     while stack:
-        build, value, depth, sink, index = stack.pop()
+        build, value, depth, sink, subs, index = stack.pop()
         if build:
-            shape, items, ident = value
+            shape, items, own, ident, original = value
             path.discard(ident)
-            sink[index] = _built(shape, items, params)
+            try:
+                built = _built(shape, items, own, params)
+            except _TooWide:
+                wide, built = True, _PLACEHOLDER[shape]
+            height = 1 + max((h for _, h, _ in own), default=0)
+            places = len(items) + 1 + sum(p - 1 for _, _, p in own)
+            done[ident] = (built, height, places, original)
+            once += len(items)
+            sink[index] = built
+            subs.append((index, height, places))
             continue
         t = type(value)
         if value is None or t is bool:
@@ -120,6 +147,17 @@ def _copy(root: Any, params: bool) -> Any:
             if scalar is int and plain.bit_length() > bits:
                 raise Uncopyable(TOO_LONG)
             sink[index] = plain
+            continue
+        ident = id(value)
+        if ident in path:  # (the kind of a container on the path has been read)
+            raise Uncopyable(HOLDS_ITSELF)
+        met = done.get(ident)
+        if met is not None:
+            built, height, places, _ = met
+            if depth + height - 1 > CONTENT_DEPTH:  # the bound is read where the part is met
+                raise Uncopyable(TOO_DEEP)
+            sink[index] = built
+            subs.append((index, height, places))
             continue
         if issubclass(t, dict):
             shape = _DICT
@@ -136,16 +174,16 @@ def _copy(root: Any, params: bool) -> Any:
             raise Uncopyable(f"a mapping that is not a dict (kind {_kind_name(t)}): pass a dict")
         else:
             raise Uncopyable(f"a value of kind {_kind_name(t)}")
-        ident = id(value)
-        if ident in path:
-            raise Uncopyable(HOLDS_ITSELF)
         if depth > CONTENT_DEPTH:
             raise Uncopyable(TOO_DEEP)
         path.add(ident)
         items: list[Any] = [None] * len(elements)
-        stack.append((True, (shape, items, ident), depth, sink, index))
+        own: list[tuple[int, int, int]] = []
+        stack.append((True, (shape, items, own, ident, value), depth, sink, subs, index))
         for i in range(len(elements) - 1, -1, -1):
-            stack.append((False, elements[i], depth + 1, items, i))
+            stack.append((False, elements[i], depth + 1, items, own, i))
+    if wide or (kept and kept[0][2] - once > SHARING_EXTRA):
+        raise Uncopyable(SHARING_TOO_WIDE)
     return holder[0]
 
 
@@ -195,8 +233,18 @@ def _scalar_subclass(value: Any, t: type, base: type) -> Any:
     return _ENUM_READ[base](value)  # an IntEnum or StrEnum member, read through its base type
 
 
-def _built(shape: int, items: list[Any], params: bool) -> Any:
-    """A container of copied items (exact builtins only, so hashing and comparing them is safe)."""
+class _TooWide(Exception):
+    """What `_built` raises for keys or elements whose hashing would read too many places."""
+
+
+_PLACEHOLDER = {_DICT: {}, _SET: set(), _FROZENSET: frozenset()}
+"""What stands for a mapping or a set whose keys or elements are too wide to hash: the walk goes on, so that a
+problem found later in the walk of every place is still the first one, and the value is refused at its end."""
+
+
+def _built(shape: int, items: list[Any], subs: list[tuple[int, int, int]], params: bool) -> Any:
+    """A container of copied items (exact builtins only, so hashing and comparing them is safe). `subs` are the
+    (index, height, places) of the containers among the items."""
     if shape == _LIST:
         return items
     if shape == _TUPLE:
@@ -204,16 +252,18 @@ def _built(shape: int, items: list[Any], params: bool) -> Any:
     try:
         if shape == _DICT:
             keys = items[0::2]
-            if any(_holds_nan(k) for k in keys):
+            if _holds_nan(keys):
                 raise Uncopyable(NAN_KEY)
             if params and any(type(k) is not str for k in keys):
                 raise Uncopyable(KEY_NOT_TEXT)
+            _check_hash_load(items, subs, 2)
             out = dict(zip(keys, items[1::2], strict=True))
             if len(out) != len(keys):
                 raise Uncopyable(KEYS_COLLIDE)
             return out
-        if any(_holds_nan(x) for x in items):
+        if _holds_nan(items):
             raise Uncopyable(NAN_KEY)
+        _check_hash_load(items, subs, 1)
         made = frozenset(items) if shape == _FROZENSET else set(items)
     except TypeError:
         raise Uncopyable(UNHASHABLE) from None
@@ -222,15 +272,48 @@ def _built(shape: int, items: list[Any], params: bool) -> Any:
     return made
 
 
-def _holds_nan(value: Any) -> bool:
-    """Whether a copied key or element is, or holds, a NaN (a key is a scalar, a tuple or a frozenset)."""
-    stack = [value]
+def _check_hash_load(items: list[Any], subs: list[tuple[int, int, int]], step: int) -> None:
+    """Hashing a key or an element reads every place of it, as the tree it is; refuse (`_TooWide`) the ones whose
+    places are more than `SHARING_EXTRA` beyond those they hold once, taken together. The walk of what they hold
+    is made only when their places are that many."""
+    hashed = [(i, p) for i, _, p in subs if i % step == 0]
+    total = sum(p for _, p in hashed)
+    if total <= SHARING_EXTRA:
+        return
+    once = len(hashed)
+    seen: set[int] = set()
+    stack = [items[i] for i, _ in hashed]
+    while stack:
+        x = stack.pop()
+        if id(x) in seen:
+            continue
+        seen.add(id(x))
+        once += 2 * len(x) if type(x) is dict else len(x)
+        stack.extend(_containers_in(x))
+    if total - once > SHARING_EXTRA:
+        raise _TooWide
+
+
+def _containers_in(x: Any) -> list[Any]:
+    parts = [y for kv in x.items() for y in kv] if type(x) is dict else list(x)
+    return [y for y in parts if type(y) in _CONTAINERS]
+
+
+_CONTAINERS = (list, tuple, set, frozenset, dict)
+
+
+def _holds_nan(values: list[Any]) -> bool:
+    """Whether a copied key or element is, or holds, a NaN (a key is a scalar, a tuple or a frozenset); each
+    tuple or frozenset held in several places is read once."""
+    stack = list(values)
+    seen: set[int] = set()
     while stack:
         x = stack.pop()
         t = type(x)
         if t is float and math.isnan(x):
             return True
-        if t is tuple or t is frozenset:
+        if (t is tuple or t is frozenset) and id(x) not in seen:
+            seen.add(id(x))
             stack.extend(x)
     return False
 
