@@ -80,8 +80,10 @@ def _callee(node: ast.Call) -> str | None:
 
 
 class _Finder(ast.NodeVisitor):
-    def __init__(self, module: str) -> None:
+    def __init__(self, module: str, constructors: frozenset[str], raising: bool) -> None:
         self.module = module
+        self.constructors = constructors
+        self.raising = raising
         self.stack: list[tuple[bool, str]] = []
         self.found: set[tuple[str, str]] = set()
 
@@ -107,13 +109,17 @@ class _Finder(ast.NodeVisitor):
         return (self.module, ".".join(names) or "<module>")
 
     def visit_Call(self, node: ast.Call) -> None:
-        if _callee(node) in CONSTRUCTORS:
+        if _callee(node) in self.constructors:
             self.found.add(self._here())
         self.generic_visit(node)
 
     def visit_Raise(self, node: ast.Raise) -> None:
         exc = node.exc
-        if isinstance(exc, ast.Call) and any(not isinstance(a, ast.Constant) for a in exc.args):
+        if (
+            self.raising
+            and isinstance(exc, ast.Call)
+            and any(not isinstance(a, ast.Constant) for a in exc.args)
+        ):
             self.found.add(self._here())
         self.generic_visit(node)
 
@@ -123,13 +129,16 @@ def discover(
 ) -> set[tuple[str, str]]:
     """The `(module, name)` of every function under `root` (the directory of the top package `package`) that
     builds a shown text: it calls `CONSTRUCTORS` or raises an exception with a message that is not a literal.
-    `name` is the function, or `Class.method`, outermost (a nested function is its enclosing function's)."""
+    `name` is the function, or `Class.method`, outermost (a nested function is its enclosing function's).
+    A package whose own constructors build texts passes their names as `constructors` (added to the base set);
+    `raising=False` leaves out the rule for an exception whose message is not a literal."""
+    names = CONSTRUCTORS | frozenset(constructors)
     found: set[tuple[str, str]] = set()
     for path in sorted(root.rglob("*.py")):
         parts = [package, *path.relative_to(root).with_suffix("").parts]
         if parts[-1] == "__init__":
             parts.pop()
-        finder = _Finder(".".join(parts))
+        finder = _Finder(".".join(parts), names, raising)
         finder.visit(ast.parse(path.read_text(encoding="utf-8")))
         found |= finder.found
     return found
