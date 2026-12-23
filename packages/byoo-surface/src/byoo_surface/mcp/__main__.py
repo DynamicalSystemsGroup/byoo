@@ -107,7 +107,9 @@ def main(
     except SystemExit as exc:
         if exc.code in (0, None):
             return 0
-        return _refused(f"cannot serve on {s.host}:{s.port} ({HOST_VARIABLE}, {PORT_VARIABLE})")
+        return _refused(
+            f"cannot serve on {operator.address(s.host, s.port)} ({HOST_VARIABLE}, {PORT_VARIABLE})"
+        )
     return 0
 
 
