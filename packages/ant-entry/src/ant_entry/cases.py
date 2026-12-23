@@ -331,6 +331,12 @@ def read_files(parsed: Mapping[str, Graph]) -> dict[str, dict[str, Any]]:
     )
 
 
-FORM = {"key": "rdf-turtle", "graph": written_graph, "places": places, "read": read_files}
+FORM = {
+    "key": "rdf-turtle",
+    "graph": written_graph,
+    "places": places,
+    "read": read_files,
+    "placed": "scope",
+}
 """The entry's form, named by key for an operating surface to resolve: RDF Turtle, with the entry's own
-graph, placement and reader as the codec's settings."""
+graph, placement and reader as the codec's settings, and the field a file's place gives (the scope)."""

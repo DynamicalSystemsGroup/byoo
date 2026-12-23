@@ -81,7 +81,7 @@ def test_R10_names_a_file_system_holds_as_distinct_are_both_written(tmp_path, ch
 def _actant(case, perspective=None):
     scope = {"case": case}
     if perspective:
-        scope["perspective"] = perspective
+        scope["perspective"] = [perspective]  # a list, as ANT's reader reads a perspective back
     return {"type": "Actant", "fields": {"label": ["P"], "description": ["d"]}, "scope": scope}
 
 

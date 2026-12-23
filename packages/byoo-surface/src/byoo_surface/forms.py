@@ -48,7 +48,9 @@ fixed), never a raise of another kind.
   back as a list and a set).
 - `rdf-turtle` (`RdfTurtle`, `text/turtle`): Turtle files. The entry supplies `graph` (records to an rdflib
   graph), `places` (a record's name and data to the relative paths of the files that hold it) and `read`
-  (each file's path and parsed graph to the records). Where the entry's reading of its graph does not give a
+  (each file's path and parsed graph to the records), and may supply `placed` (the field that the place of a
+  record's files gives, such as ANT's scope: a record whose value of it the entry's reader does not read back
+  from the place as written cannot be kept, and is refused on one line naming the file). Where the entry's reading of its graph does not give a
   record back exactly (Turtle keeps a field's values as a set and a typed literal's value normalised, and an
   entry's reader reads what its form declares: a field's order, a repeated value, a scope's shape, a key it
   does not read, a plain JSON value beside value objects), the codec adds to each file holding the record one
@@ -1043,10 +1045,32 @@ class RdfTurtle:
         graph: Callable[[Mapping[str, Mapping[str, Any]]], Any],
         places: Callable[[str, Mapping[str, Any]], list[str]],
         read: Callable[[Mapping[str, Any]], Mapping[str, Mapping[str, Any]]],
+        placed: str | None = None,
     ):
         self.graph = graph
         self.places = places
         self.reader = read
+        self.placed = placed
+
+    def _placed_problem(
+        self, records: Mapping[str, Any], grouped: Mapping[str, Any], seen: Mapping[str, Any]
+    ) -> str | None:
+        """Why a record's `placed` field, which its files' place gives, cannot be kept: the entry's reader
+        does not read it back from the place as written (None when every one is)."""
+        if self.placed is None:
+            return None
+        for name, rec in records.items():
+            wanted = rec.get(self.placed, {})
+            got = (seen.get(name) or {}).get(self.placed, {})
+            if not same(got, wanted):
+                path = min(p for p in grouped if name in grouped[p])
+                return bounded(
+                    f"file {shown(path)}: record {shown(name)}: its `{self.placed}` "
+                    f"{shown(json.dumps(wanted, ensure_ascii=True))} is not what the entry reads back "
+                    f"from the file's place ({shown(json.dumps(got, ensure_ascii=True))}), so it "
+                    "cannot be kept"
+                )
+        return None
 
     def _held(self, name: Any, rec: Any) -> None:
         if not is_iri(name):
@@ -1266,6 +1290,9 @@ class RdfTurtle:
             raise ValueError(
                 bounded(f"record {shown(first)}: the files written do not read back: {exc}")
             ) from None
+        problem = self._placed_problem(records, grouped, seen)
+        if problem is not None:
+            raise ValueError(problem)
         exact = {
             name: json.dumps(
                 {"read": _digest(seen.get(name)), "record": rec},
@@ -1343,7 +1370,12 @@ CODECS: dict[str, Codec] = {
     TURTLE: Codec(
         TURTLE,
         RdfTurtle.media_type,
-        {"graph": (True, _FUNCTION), "places": (True, _FUNCTION), "read": (True, _FUNCTION)},
+        {
+            "graph": (True, _FUNCTION),
+            "places": (True, _FUNCTION),
+            "read": (True, _FUNCTION),
+            "placed": (False, _TEXT),
+        },
         RdfTurtle,
     ),
 }
