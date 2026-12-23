@@ -63,12 +63,16 @@ class AssemblyError(ValueError):
         super().__init__("\n".join([*(str(r) for r in rejections), *notes]))
 
 
-def _is(value: object, kind: type[Enum]) -> bool:
+def member_of(kind: type[Enum], value: object) -> Enum | None:
+    """The member of `kind` that `value` names, or None."""
     try:
-        kind(value)
+        return kind(value)
     except ValueError:
-        return False
-    return True
+        return None
+
+
+def _is(value: object, kind: type[Enum]) -> bool:
+    return member_of(kind, value) is not None
 
 
 def _dupes(values: tuple) -> list:
