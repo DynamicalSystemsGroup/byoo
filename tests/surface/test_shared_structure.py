@@ -72,6 +72,22 @@ class Shape:
             for _ in range(self.levels):
                 cur = [cur, part]
             return cur
+        if self.kind == "ladder":  # `levels` lists, each holding the one inside it `width` times
+            cur2: list = [0]
+            for _ in range(self.levels):
+                cur2 = [cur2] * self.width
+            return cur2
+        if (
+            self.kind == "wrappers"
+        ):  # `levels` lists, each the list inside it and one list of `width` values
+            part = list(range(self.width))
+            cur3: list = [part]
+            for _ in range(self.levels):
+                cur3 = [cur3, part]
+            return cur3
+        if self.kind == "late":  # the list met at depth 5, then in `levels` other places at depth 7
+            part = list(range(self.width))
+            return [[[[[[part]]]]] for _ in range(self.levels)] + [[[[part]]]]
         if self.kind == "bad_first":
             return [BAD, dag(self.levels, self.width)]
         assert self.kind == "loop"
@@ -647,3 +663,102 @@ def test_R9_a_refusal_for_shared_parts_or_a_term_names_a_long_action_in_a_bounde
     assert isinstance(short, SurfaceError) and short.where == "action `pack`"
     short = ops.act(_sess(), "pack", "trial", params=_pack([list(range(1000))] * 102))
     assert isinstance(short, SurfaceError) and short.where == "action `pack`"
+
+
+# ---- the walk that tells a record's shape (a value that holds itself, or nests too deeply) ---------------------
+
+
+def tree_shape_problem(value: Any, deepest: int | None = None) -> str | None:
+    on_path: set[int] = set()
+    stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
+    while stack:
+        item, at, depth, leaving = stack.pop()
+        if leaving:
+            on_path.discard(id(item))
+            continue
+        if not isinstance(item, list | tuple | dict):
+            continue
+        where = at or "the record"
+        if id(item) in on_path:
+            return forms.bounded(f"a value that contains itself, at {where}")
+        if deepest is not None and depth > deepest:
+            return forms.bounded(f"a value nested more than {deepest} levels, at {where}")
+        on_path.add(id(item))
+        stack.append((item, at, depth, True))
+        if isinstance(item, dict):
+            for k, v in item.items():
+                key = forms._segment(k) if type(k) is str else "?"
+                stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
+        else:
+            stack.extend((v, f"{at}[{i}]", depth + 1, False) for i, v in enumerate(item))
+    return None
+
+
+@pytest.mark.parametrize("deepest", [None, 1, 2, 3, 4, 5])
+@pytest.mark.parametrize("seed", SEEDS)
+def test_R9_a_small_value_with_shared_parts_gets_the_shape_answer_of_the_walk_of_every_place(
+    seed, deepest
+):
+    value = build(spec_of(seed, bad=False))
+    assert forms._shape_problem(value, deepest) == tree_shape_problem(value, deepest)
+
+
+@pytest.mark.parametrize(
+    ("deepest", "where"),
+    [(3, "[0][0][0][0]"), (4, None), (2, "[0][0][0]")],
+)
+def test_R9_a_part_met_first_where_it_fits_is_met_again_deeper_where_it_may_not(deepest, where):
+    """`part` holds a list: it is met at depth 1 (the last place, which the walk takes first) and at depth 3."""
+    part = [[]]
+    value = [[[part]], part]
+    got = forms._shape_problem(value, deepest)
+    assert got == tree_shape_problem(value, deepest)
+    if where is None:
+        assert got is None
+    else:
+        assert got == f"a value nested more than {deepest} levels, at {where}"
+
+
+@pytest.mark.parametrize("deepest", [3, 4, 5])
+def test_R9_a_part_met_first_deep_and_again_nearer_the_top_is_refused_where_it_does_not_fit(
+    deepest,
+):
+    part = [[]]
+    value = [part, [[part]]]  # the deep place is met first
+    assert forms._shape_problem(value, deepest) == tree_shape_problem(value, deepest)
+    assert (forms._shape_problem(value, deepest) is None) == (deepest >= 4)
+
+
+@pytest.mark.parametrize("deepest", [None, 250])
+@pytest.mark.parametrize("kind", ["wrappers", "ladder"])
+def test_R9_a_hundred_and_ninety_levels_of_shared_parts_are_told_their_shape_in_under_a_second(
+    kind, deepest
+):
+    shape = Shape(kind, 190, 1000 if kind == "wrappers" else 2)
+    seconds, shape_got, json_got = guarded(timed_shapes, shape, deepest)
+    assert seconds < 1, seconds
+    assert shape_got is None and json_got is None
+
+
+@pytest.mark.parametrize("levels", range(1, 11))
+@pytest.mark.parametrize("deepest", [None, 5, 8])
+def test_R9_a_small_ladder_gets_the_shape_answer_of_the_walk_of_every_place(levels, deepest):
+    value = Shape("ladder", levels, 2).build()
+    assert forms._shape_problem(value, deepest) == tree_shape_problem(value, deepest)
+
+
+def test_R9_a_part_met_deeper_than_it_first_was_is_walked_once_there_and_not_again_at_each_place():
+    shape = Shape("late", 300, 20000)  # 300 places at depth 7 after the one at depth 5
+    seconds, shape_got, _ = guarded(timed_shapes, shape, 250)
+    assert seconds < 1, seconds
+    assert shape_got is None
+
+
+def timed_shapes(value: Any, deepest: int | None) -> tuple[float, Any, Any]:
+    """The seconds the shape walk and the JSON check of `value` took, and their answers."""
+    import time
+
+    start = time.perf_counter()
+    got = forms._shape_problem(value, deepest)
+    json_got = forms._json_problem(value)
+    return time.perf_counter() - start, got, json_got
