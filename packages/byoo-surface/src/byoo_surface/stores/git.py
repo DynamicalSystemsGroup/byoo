@@ -764,6 +764,10 @@ class GitStore:
                 raise outside.reported(instance, found)
         return pinned
 
+    def held_lock(self, instance: str) -> Path | None:
+        """A ref lock of the instance's repository, or None (stub)."""
+        return None
+
     def head(self, instance: str) -> str:
         repo = self.found(instance)
         return ZERO if repo is None else self._refs(repo).get(STATE_REF, ZERO)
