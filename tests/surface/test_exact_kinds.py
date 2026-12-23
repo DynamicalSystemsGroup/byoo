@@ -467,3 +467,47 @@ def test_a_subclass_that_never_ends_in_an_entry_s_value_is_answered_in_time(rout
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
     assert ran == [], ran
+
+
+# ---- the dispatcher refuses a kind before it looks for the operation ---------------------------------------
+
+HOSTILE_NAMES = ("no-such-operation", "x\ny\x1b[31m", "N" * 10**6)
+UNKNOWN_TEXT = "is offered"  # the text of the refusal for a name no operation has
+
+
+def call_outcome(name: str, kind: str, place: str) -> tuple[str, str, list[str]]:
+    """What `ops.call` of the operation `name` came to with `kind` put `place` in an argument: "refused" with the
+    `bad-arguments` line, or "returned" with the kind of the answer and its first line, and which methods of
+    the subclass ran."""
+    ran: list[str] = []
+    s, instance = sets_started()
+    value = value_of(kind_of(kind, ran), kind, place, ran)
+    got = ops.call(s, ANA, instance, name, {"params": {"x": value}})
+    if isinstance(got, SurfaceError):
+        return ("refused" if got.kind == BAD_ARGUMENTS else "error"), got.found, sorted(set(ran))
+    return "returned", type(got).__name__, sorted(set(ran))
+
+
+@pytest.mark.parametrize("place", LAYER_PLACES)
+@pytest.mark.parametrize(
+    "kind", ["list-raising", "tuple-raising", "dict-raising", "mapping-raising"]
+)
+@pytest.mark.parametrize("name", [*HOSTILE_NAMES, "act.lift"])
+def test_a_subclass_in_an_argument_is_refused_by_its_kind_before_the_operation_is_looked_for(
+    name, kind, place
+):
+    status, text, ran = call_outcome(name, kind, place)
+    assert status == "refused", (status, text[:200])
+    one_line(text)
+    assert text.startswith("argument a value of kind Odd"), text
+    assert UNKNOWN_TEXT not in text, text
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("name", HOSTILE_NAMES)
+def test_an_unknown_operation_with_exact_arguments_is_still_refused_as_unknown(name):
+    s, instance = sets_started()
+    got = ops.call(s, ANA, instance, name, {"params": {"x": [1, {"a": (2,)}]}})
+    assert isinstance(got, SurfaceError) and got.kind == "surface:unknown-operation", got
+    one_line(got.found)
+    assert UNKNOWN_TEXT in got.found, got.found
