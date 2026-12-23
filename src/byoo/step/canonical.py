@@ -39,6 +39,9 @@ INT_BITS = 14284
 PARAM_INT_BITS = 2126
 """The most bits an integer of a parameter may have: at most 640 decimal digits (canonical JSON, any limit)."""
 
+SHARING_EXTRA = 100_000
+"""The most values a value's tree may hold beyond those it holds once (parts held in several places)."""
+
 HOLDS_ITSELF = "a value that holds itself"
 TOO_DEEP = f"a value nested too deeply (more than {CONTENT_DEPTH} levels)"
 TOO_LONG = "a number too long to write as text"
@@ -46,6 +49,10 @@ KEY_NOT_TEXT = "a mapping with a key that is not a text"
 KEYS_COLLIDE = "a mapping whose keys are equal once copied"
 ELEMENTS_COLLIDE = "a set whose elements are equal once copied"
 UNHASHABLE = "a set element or mapping key that holds a list or dict"
+SHARING_TOO_WIDE = (
+    f"a value with parts held in several places, whose copy would hold more than {SHARING_EXTRA} values "
+    "beyond those it holds once"
+)
 RAISED = "a value that raised an error when read"
 NAN_KEY = "a NaN in a mapping key or a set element (it does not read back as itself)"
 
