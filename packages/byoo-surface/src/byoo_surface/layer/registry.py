@@ -78,11 +78,8 @@ class Installed:
         return TrialCopy(copy.stage, copy.records, self.pairing.process.status_fields())
 
     def judged(self, candidate: TrialCopy) -> Judgement:
-        """The pairing's judgement of `candidate` against no state before, both read as declared."""
-        return self.judge(
-            self.read_as_declared(TrialCopy(stage="", records={})),
-            self.read_as_declared(candidate),
-        )
+        """The pairing's judgement of `candidate` against no state before, read as declared."""
+        return self.judge(TrialCopy(stage="", records={}), self.read_as_declared(candidate))
 
 
 @dataclass(frozen=True)
