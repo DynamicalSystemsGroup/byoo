@@ -120,12 +120,11 @@ def test_the_status_of_a_record_in_a_mapping_of_records_of_a_subclass_is_asked(m
 
 @pytest.mark.parametrize("entry", ("trial", "land"))
 def test_a_record_that_is_a_subclass_of_a_mapping_with_a_plain_status_is_held_as_a_mapping(entry):
-    port = InMemoryTrialPort(stage="", records=LoudRecords(b1=record("open")))
-    copy = caught(port.copy)
+    copy = caught(InMemoryTrialPort(stage="", records=LoudRecords(b1=record("open"))).copy)
     assert isinstance(copy, TrialCopy), type(copy).__name__
     assert type(copy.records) is dict and type(copy.records["b1"]) is dict
     assert copy.records["b1"]["status"] == "open"
-    step, _ = make(port=port)
+    step, _ = make(port=InMemoryTrialPort(stage="", records={"b1": record("open")}))
     assert not isinstance(caught(getattr(step, entry), req("look")), Exception)
     assert CALLS == []
 

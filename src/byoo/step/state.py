@@ -27,7 +27,7 @@ import ipaddress
 import json
 import pathlib
 import uuid
-from collections import OrderedDict, defaultdict, deque
+from collections import Counter, OrderedDict, defaultdict, deque
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
@@ -290,7 +290,10 @@ def version_text(value: Any) -> str:
 
 _COPIED = (dict, OrderedDict, defaultdict, list, tuple, set, frozenset, deque, bytearray)
 _COPIED_IDS = frozenset(id(k) for k in _COPIED)
-_DEFAULTS = (list, dict, set, frozenset, tuple, deque, str, bytes, int, float, bool, type(None))
+_DEFAULTS = (
+    *(list, dict, set, frozenset, tuple, deque, str, bytes, int, float, bool, type(None)),
+    *(OrderedDict, defaultdict, Counter, bytearray, complex, Decimal, Fraction),
+)
 _IMMUTABLE = (*(k for k in _HELD if k is not bytearray), str, int, float, bool, type(None))
 _LEAF_IDS = frozenset(id(k) for k in _IMMUTABLE)
 
@@ -516,13 +519,14 @@ def plain_records(
     refuses a status that is not exactly a `str` (`status_kind_refusal`, naming the record), whatever else the record holds and whichever field
     comes first; a status that is plain data and no text is left to the step, which asks it of the records a request
     names. `status_fields` says in which field a type holds its status (the default field for the others)."""
-    if type(records) is dict:
-        for name, rec in records.items():
-            if type(rec) is not dict:
+    if issubclass(type(records), dict):
+        for name, rec in dict.items(records):
+            if not issubclass(type(rec), dict):
                 continue
-            kind = rec.get("type")
-            status = rec.get(
-                status_fields.get(kind, STATUS_FIELD) if type(kind) is str else STATUS_FIELD
+            kind = dict.get(rec, "type")
+            text = str.__str__(kind) if issubclass(type(kind), str) else None
+            status = dict.get(
+                rec, STATUS_FIELD if text is None else status_fields.get(text, STATUS_FIELD)
             )
             if type(status) is not str and status is not None:
                 try:
