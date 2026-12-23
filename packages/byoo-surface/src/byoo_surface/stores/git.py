@@ -223,6 +223,10 @@ def _environment() -> dict[str, str]:
     return env
 
 
+OUTPUT_CAP = 256 * 1024 * 1024
+"""The most bytes a git process may write to its standard output before it is stopped."""
+ERROR_CAP = 1024 * 1024
+"""The most bytes a git process may write to its standard error before it is stopped."""
 STOP_GRACE = 2.0
 """Seconds a git process asked to end is given to remove its ref locks before it is killed."""
 
@@ -304,8 +308,9 @@ def blob_id(content: bytes) -> str:
 class Repository:
     """One bare repository, driven by the `git` program."""
 
-    def __init__(self, path: Path, timeout: float = GIT_TIMEOUT):
+    def __init__(self, path: Path, timeout: float = GIT_TIMEOUT, cap: int | None = None):
         self.path = path
+        self.cap = 0 if cap is None else cap
         self.timeout = timeout
         """Seconds each git process of this repository may run (the store setting `git_timeout`)."""
         self._env = _environment()
