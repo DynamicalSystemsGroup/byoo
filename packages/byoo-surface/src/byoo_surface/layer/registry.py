@@ -29,7 +29,7 @@ from typing import Any, Protocol
 
 from byoo.assembly import ConcreteTool, Outcome, Pairing, check
 from byoo.process import GuardRegistry
-from byoo.step import Judge, Operation, TrialCopy
+from byoo.step import Judge, Judgement, Operation, TrialCopy
 from byoo_surface.layer import catalogue
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
@@ -71,6 +71,18 @@ class Installed:
     attributes: Any = None
     marks: Marks | None = None
     form: Form | None = None
+
+    def read_as_declared(self, copy: TrialCopy) -> TrialCopy:
+        """`copy` as the pairing reads a state: each status-bearing type's status is read from the field
+        the process ontology names for it (PC-3), as the base's step reads it."""
+        return TrialCopy(copy.stage, copy.records, self.pairing.process.status_fields())
+
+    def judged(self, candidate: TrialCopy) -> Judgement:
+        """The pairing's judgement of `candidate` against no state before, both read as declared."""
+        return self.judge(
+            self.read_as_declared(TrialCopy(stage="", records={})),
+            self.read_as_declared(candidate),
+        )
 
 
 @dataclass(frozen=True)

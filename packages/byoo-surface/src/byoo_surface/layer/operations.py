@@ -372,7 +372,7 @@ def read(session: Session, reader: str) -> Answer:
         )
     view = session.view()
     function = entry.installed.readers[reader]
-    return Answer(reader, view.version(), function(view.copy()))
+    return Answer(reader, view.version(), function(entry.installed.read_as_declared(view.copy())))
 
 
 # ---- trial and land
