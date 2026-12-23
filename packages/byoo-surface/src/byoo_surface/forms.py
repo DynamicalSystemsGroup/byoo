@@ -75,7 +75,9 @@ A request's RDF terms are checked by `terms_problem` before the step runs: a map
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
 value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
-character outside the printable set escaped, so a refusal is one line.
+character outside the printable set escaped, so a refusal is one line. A name a request gives (an operation, an
+argument, an entry, an instance, a snapshot) is shown with the limit `NAME_SHOWN`: whole up to that many
+characters, else its head and how many there are; a text of several names is bounded as a whole.
 """
 
 from __future__ import annotations
