@@ -151,7 +151,7 @@ def installed_of(bundle: Any) -> Installed | SurfaceError:
         if not check(value):
             return SurfaceError(
                 NOT_INSTALLED,
-                f"the `{part}` part is {type(value).__name__} {forms.bounded(repr(value), 300)}",
+                f"the `{part}` part is {forms.shown(value, 300)}",
                 where,
                 f"`{part}`: {required}",
             )
