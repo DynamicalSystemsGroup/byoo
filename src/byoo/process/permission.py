@@ -21,7 +21,7 @@ from dataclasses import dataclass
 
 from byoo.process.ontology import Attribution, Enforcement, PermissionRule, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
-from byoo.process.stage import ANY, NAME_KIND, kind_refusal, plain_name, read_ontology
+from byoo.process.stage import ANY, NAME_KIND, kind_refusal, plain_name, reads_ontology
 from byoo.shown import LISTED, joined, shown_name, shown_repr, sorted_names
 
 
@@ -36,7 +36,7 @@ class Permissions:
     """The permissions of the actions of one process ontology."""
 
     def __init__(self, ontology: ProcessOntology):
-        self._onto = read_ontology(ontology)
+        self._onto = reads_ontology(ontology)
 
     def check(
         self,

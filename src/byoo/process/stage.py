@@ -9,7 +9,7 @@ claimed otherwise (PC-12); a machine role never decides a person predicate (PC-1
 
 from __future__ import annotations
 
-import types
+import functools
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -26,84 +26,66 @@ ANY = "*"
 NAME_KIND = "a name of a str kind (a str, a subclass of str or a member of a str enumeration)"
 
 
-def not_of_kind(value: object, what: str, required: str) -> ValueError:
-    """The `ValueError` of a value of the wrong kind handed where `required` is: one bounded printable line that shows
-    the value as `byoo.shown` shows any value (no method of it runs). A `ValueError`, as an entry that answers with a
-    value and no refusal says it; never an `AttributeError` or a `TypeError` from reading the value."""
-    return ValueError(bounded_text(f"{what}: {shown_repr(value)}, which is not {required}"))
+class NotReadable(AttributeError, ValueError, TypeError):
+    """What the parent raised as an `AttributeError` or a `TypeError` where a value handed by hand lacks what the engine
+    reads of it, as one bounded printable line that names the kind of the value (no method of it runs). It is all three
+    classes, so that every `except` of the old code still catches it."""
+
+    def __init__(self, text: str, what: str = "", required: str = "") -> None:
+        super().__init__(text)
+        self.what, self.required = what, required
 
 
-def read_ontology(value: object) -> ProcessOntology:
-    """`value` itself when it is a process ontology (an instance of `ProcessOntology` or of a subclass of it, read by
-    `type` alone, so no method of the value runs), else a `ValueError` of one bounded printable line that says what was
-    handed. The engines and the checks of a declaration take the ontology by hand and read it when asked; this is the
-    one judgment of what they are handed, made where they are built or first read it. What an ontology holds is
-    judged by assembly (`check_process`), not here."""
-    if issubclass(type(value), ProcessOntology):
-        return value  # type: ignore[return-value]
-    raise not_of_kind(value, "the process ontology", "a process ontology")
+def not_of_kind(value: object, what: str, required: str) -> NotReadable:
+    """The `NotReadable` of a value of the wrong kind handed where `required` is."""
+    return NotReadable(
+        bounded_text(f"{what}: {shown_repr(value)}, which is not {required}"), what, required
+    )
 
 
-def read_declaration(value: object, kind: type, what: str) -> None:
-    """Nothing when `value` is a declaration of `kind` (a subclass of it is one), else a `ValueError` of one bounded
-    printable line; read by `type` alone."""
-    if not issubclass(type(value), kind):
-        raise not_of_kind(value, what, f"a {kind.__name__}")
+def read_attr(value: object, name: str, what: str, required: str) -> Any:
+    """`value.name` as the parent read it (a duck is simply called); a value that has none is a `NotReadable`."""
+    try:
+        return getattr(value, name)
+    except AttributeError:
+        raise not_of_kind(value, what, required) from None
 
 
-def _on_type(t: type, name: str) -> bool:
-    """Whether the type `t` has a callable `name` among the entries of its own classes (nothing is run)."""
-    for k in t.__mro__:
-        entry = vars(k).get(name)
-        if entry is not None:
-            return callable(entry) or isinstance(entry, classmethod)
-    return False
+class Reads:
+    """A value handed by hand where a declaration is read, read as the parent read it (every attribute is the value's
+    own, a duck is simply called); an attribute it lacks is a `NotReadable` that names the kind of the value, not the
+    bare `AttributeError`."""
+
+    __slots__ = ("_required", "_value", "_what")
+
+    def __init__(self, value: object, what: str, required: str) -> None:
+        self._value, self._what, self._required = value, what, required
+
+    def __getattr__(self, name: str) -> Any:
+        return read_attr(self._value, name, self._what, self._required)
 
 
-def _plain_lookup(t: type) -> bool:
-    """Whether attributes of an instance of `t` are looked up plainly: no `__getattribute__` or `__getattr__` of its
-    own, and the `__dict__` is the interpreter's (a getset or member descriptor of the class, or none)."""
-    if t.__getattribute__ is not object.__getattribute__:
-        return False
-    if any("__getattr__" in vars(k) for k in t.__mro__):
-        return False
-    held = next((vars(k)["__dict__"] for k in t.__mro__ if "__dict__" in vars(k)), None)
-    return held is None or type(held) in (types.GetSetDescriptorType, types.MemberDescriptorType)
+def view(value: object, kind: type, what: str) -> Any:
+    """`value` itself when it is a `kind` (a subclass is one), else what reads it as the parent did (`Reads`)."""
+    return value if issubclass(type(value), kind) else Reads(value, what, f"a {kind.__name__}")
 
 
-def reads_as(value: object, *methods: str) -> bool:
-    """Whether `value` has each of the named methods, as its type does or as an entry of the instance (a
-    `SimpleNamespace`, an object that sets them in `__init__`): the shape an object of the author's own kind is
-    accepted by, as the declaration's own class is. Nothing of the value runs: the type is read by its classes'
-    own entries, the instance only where the type keeps the plain attribute lookup (`_plain_lookup`) by reading its
-    `__dict__` with `object.__getattribute__`; a value whose type overrides the lookup is judged by its type alone,
-    and a special method (`__iter__`) is only ever the type's."""
-    t = type(value)
-    held = None
-    for m in methods:
-        if _on_type(t, m):
-            continue
-        if m.startswith("__") or not _plain_lookup(t):
-            return False
-        if held is None:
-            try:
-                held = object.__getattribute__(value, "__dict__")
-            except AttributeError:
-                return False  # no instance `__dict__` (slots)
-        entry = held.get(m) if type(held) is dict else None
-        if entry is None or not callable(entry):
-            return False
-    return True
+def reads_ontology(value: object) -> Any:
+    """The process ontology handed by hand, read as the parent read it (`view`)."""
+    return view(value, ProcessOntology, "the process ontology")
 
 
-def holds_names(value: object) -> bool:
-    """Whether `value` is something read as a sequence of its items (its type iterates: `__iter__`, or the sequence
-    protocol `__getitem__`) and no text (`str`, `bytes`, `bytearray`, whose characters are never read as names); judged
-    by the type alone, so that nothing of the value runs."""
-    t = type(value)
-    if issubclass(t, (str, bytes, bytearray)):
-        return False
-    return reads_as(value, "__iter__") or reads_as(value, "__getitem__")
+def refuses_unreadable(fn: Any) -> Any:
+    """The entry `fn` answers with a refusal where it would raise a `NotReadable` (the parent raised there)."""
+
+    @functools.wraps(fn)
+    def run(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except NotReadable as err:
+            return Refusal(RefusalKind.DECLARATION_UNMET, str(err), err.what, err.required)
+
+    return run
 
 
 def plain_name(value: object) -> str | None:
@@ -165,7 +147,8 @@ class StageEngine:
         *,
         enforce_deciders: bool = False,
     ):
-        self.ontology = read_ontology(ontology)
+        self.ontology = ontology
+        self._onto = reads_ontology(ontology)
         self.port = port
         self.registry = registry
         self.enforce_deciders = enforce_deciders
@@ -178,11 +161,11 @@ class StageEngine:
         """The listed transitions out of `stage` (default: the current stage), in declared order."""
         # a stage of no str kind is no declared stage (as a status left is read): no transition leaves it
         frm = self.current() if stage is None else read_status(stage)
-        return tuple(t for t in self.ontology.transitions if t.from_ == frm)
+        return tuple(t for t in self._onto.transitions if t.from_ == frm)
 
     def advise(self, transition: Transition, subject: Any) -> Advice | None:
         """The answer of a detect predicate's reader, or None for a person predicate. Writes nothing."""
-        read_declaration(transition, Transition, "the transition")
+        transition = view(transition, Transition, "the transition")
         if transition.trigger is not PredicateKind.DETECT:
             return None
         if self.registry is None:
@@ -195,12 +178,12 @@ class StageEngine:
         """The move to `to` from the current stage, or the refusal that names it. Writes nothing."""
         frm = self.current()
         name = plain_name(to)  # a stage of no str kind is no declared stage, and is never compared
-        if name is None or name not in self.ontology.stages:
+        if name is None or name not in self._onto.stages:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
                 f"{shown_repr(to)} is not a declared stage",
                 f"move {shown_name(frm)} to {shown_name(to)}",
-                f"one of {joined(self.ontology.stages, limit=LISTED) or 'no stage'}",
+                f"one of {joined(self._onto.stages, limit=LISTED) or 'no stage'}",
                 MoveCause.NOT_A_STAGE,
             )
         to = name
@@ -223,17 +206,17 @@ class StageEngine:
             MoveCause.NO_TRANSITION,
         )
 
+    @refuses_unreadable
     def check_decider(self, t: Transition, role: str | None) -> Refusal | None:
         """PC-12, PC-21: refuse a move by a role that may not make it, else None."""
-        if not issubclass(type(t), Transition):
-            return kind_refusal(t, "the transition", "a transition")
+        t = view(t, Transition, "the transition")
         acting = self.port.acting_role() if role is None else role
         if acting is not None:
             plain = plain_name(acting)
             if plain is None:
                 return kind_refusal(acting, "the role", NAME_KIND)
             acting = plain
-        kinds = {r.name: r.kind for r in self.ontology.roles}
+        kinds = {r.name: r.kind for r in self._onto.roles}
         where = f"move {shown_name(t.from_)} to {shown_name(t.to)} ({shown_name(t.id)})"
         if t.trigger is PredicateKind.PERSON and kinds.get(acting) is RoleKind.MACHINE:
             return Refusal(

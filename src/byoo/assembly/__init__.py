@@ -23,6 +23,7 @@ from __future__ import annotations
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from byoo.assembly.attributes import check_attributes
 from byoo.assembly.domain import (
@@ -45,7 +46,7 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
-from byoo.process.stage import read_declaration
+from byoo.process.stage import view
 from byoo.shown import bounded_text, joined, shown_name
 from byoo.step import Judge, Operation, ScopeDeclaration, Step, TrialPort
 from byoo.tiers import (
@@ -175,41 +176,34 @@ class ConcreteTool:
 
     pairing: Pairing
 
-    def __post_init__(self) -> None:
-        """A pairing is what the tool reads: a value that is no pairing, or a pairing one of whose four parts is no
-        declaration of its kind, is a `ValueError` here, of one bounded line (what each part holds is judged by `check`,
-        which `assemble` runs; a tool built by hand reads it as the engines read what they are handed)."""
-        read_declaration(self.pairing, Pairing, "the pairing")
-        for part, kind in (
-            ("process", ProcessOntology),
-            ("domain", DomainDeclaration),
-            ("tiers", TierDeclaration),
-            ("pair", PairDeclaration),
-        ):
-            read_declaration(getattr(self.pairing, part), kind, f"the pairing's {part}")
+    @property
+    def _p(self) -> Any:
+        """The pairing as the parent read it: a duck is simply called, and a value that lacks a part is a
+        `NotReadable` of one bounded line where the part is read."""
+        return view(self.pairing, Pairing, "the pairing")
 
     @property
     def pairing_version(self) -> PairingVersion:
         """ASM-7: the name and version each of the two ontologies states, as its own label."""
-        p, d = self.pairing.process, self.pairing.domain
+        p, d = self._p.process, self._p.domain
         return PairingVersion(Label(p.name, p.version), Label(d.name, d.version))
 
     def admissibility(self) -> Admissibility:
-        return Admissibility(self.pairing.process)
+        return Admissibility(self._p.process)
 
     def permissions(self) -> Permissions:
-        return Permissions(self.pairing.process)
+        return Permissions(self._p.process)
 
     def status_gate(self, guards: GuardRegistry | None = None) -> StatusGate:
-        return StatusGate(self.pairing.process, guards)
+        return StatusGate(self._p.process, guards)
 
     def evaluator(self) -> Evaluator:
-        p = self.pairing
+        p = self._p
         return Evaluator(p.pair.couplings, facts_of(p.process, p.domain, p.tiers, p.pair))
 
     def tier_set(self) -> TierSet:
         return TierSet(
-            tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self.pairing.tiers.tiers)
+            tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self._p.tiers.tiers)
         )
 
     def step(
@@ -228,7 +222,7 @@ class ConcreteTool:
         when it is given `evaluator()` (CC-7(c)). `scopes` is the declaration of scope values to ask of a written
         record (`scope_declaration()`); none given, none is asked."""
         return Step(
-            self.pairing.process,
+            self._p.process,
             port,
             operations,
             guards,
@@ -237,18 +231,18 @@ class ConcreteTool:
             clock=clock,
             waivers=self.waiver_route(),
             scopes=scopes,
-            record_names=self.pairing.pair.names.record_types,
+            record_names=self._p.pair.names.record_types,
         )
 
     def scope_declaration(self) -> ScopeDeclaration:
         """DC-7: the scope dimensions the pairing's domain declares and the dimensions each type uses; empty where
         it declares none. A pairing's entry gives it to `step` to have the values of a written record asked."""
-        return ScopeDeclaration.of(self.pairing.domain)
+        return ScopeDeclaration.of(self._p.domain)
 
     def waiver_route(self) -> WaiverRoute | None:
         """The step's waiver route (PC-29, MX-6): the pairing's waiver rules, its tiers and its domain rules'
         tiers, read through the tier part of the name map (PC-35); None where it declares no waiver rule."""
-        p = self.pairing
+        p = self._p
         if not any(isinstance(r, WaiverRule) for r in p.tiers.waiver_rules):
             return None
         return waiver_route(p.tiers, p.domain, p.pair.names.tiers)

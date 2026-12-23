@@ -27,7 +27,7 @@ from enum import StrEnum
 from byoo.bounded import bound_fields
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind, read_status
-from byoo.process.stage import plain_name, read_ontology
+from byoo.process.stage import plain_name, reads_ontology
 from byoo.shown import shown_name, shown_repr
 
 
@@ -56,8 +56,8 @@ class Admissibility:
 
     def __init__(self, ontology: ProcessOntology):
         # like `Permissions` and the other engines, it holds the ontology and reads it when it is asked: an
-        # ontology that assembly accepted is what it reads (a value that is no ontology is refused here)
-        self._onto = read_ontology(ontology)
+        # ontology that assembly accepted is what it reads (a value that lacks what is read of one is a bounded reason where it is read)
+        self._onto = reads_ontology(ontology)
         self._names: frozenset[str] | None = None
 
     @property
