@@ -169,8 +169,10 @@ binding file, and `--actor` the `subject` of your entry in it:
 Both need a grant. `admit-outside` has no default grant, and `return` is a person's by default, but a
 `capabilities` list in an entry replaces the defaults: so your entry in the binding file must list both, as the
 example above does (`"capabilities": ["admit-outside", "return"]` at least). Without them the answer is
-`surface:not-granted` and nothing is written. The local form's default binding (when no `--bindings` is given) is
-meant to grant them, but a binding file you write, and so a hosted service's, never grants what it does not list.
+`surface:not-granted` and nothing is written. The local form's default binding (when no `--bindings` is given) grants them,
+and binds whoever the local actor is in every person role of the pairing, so with none one person holds every role
+and separation of duties needs a binding file; the log records the role each act was made in, and a local actor's
+name is not checked. A binding file you write, and so a hosted service's, never grants what it does not list.
 The other way out is to restore a backup made before the change (next section).
 
 ## Back up and restore the store
