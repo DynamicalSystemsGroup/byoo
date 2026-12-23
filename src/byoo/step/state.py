@@ -204,7 +204,7 @@ _MARK = re.compile(
 )
 _REPR = re.compile(
     r"(?:datetime\.(?:date|datetime|time|timedelta|timezone)|zoneinfo\.ZoneInfo|Decimal|Fraction|UUID"
-    r"|(?:Pure)?(?:Posix|Windows)Path|IPv[46](?:Address|Interface|Network)|range|slice|bytearray|frozenset)\(.*\)"
+    r"|(?:Pure)?(?:Posix|Windows)Path|IPv[46][A-Za-z]+|range|slice|bytearray|frozenset)\(.*\)"
     r"|set\(\)|datetime\.timezone\.utc|Ellipsis|NotImplemented|\(.*j\)|-?(?:\d[\d.e+-]*|nan|inf)j|b['\"].*['\"]"
     r"|\{(?:b?(?:'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|-?(?:\d[\d.e+-]*|inf)|nan|True|False|None)(?:, .*)?\}|\{\[.*\}",
     re.DOTALL,
