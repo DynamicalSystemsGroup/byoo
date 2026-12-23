@@ -13,7 +13,6 @@ any other value in it is refused (`Refused`), whole, before anything is changed.
 
 from __future__ import annotations
 
-import copy as _copy
 import hashlib
 import threading
 from collections.abc import Mapping, Sequence
@@ -211,18 +210,19 @@ class MemoryStore:
             )
 
     def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
+        # a kept trial is plain data (`data`): copied by kind, a value of no plain kind (a rarity) is left as it is
         with self._lock:
-            self._get(instance).trials[handle] = _copy.deepcopy(dict(kept))
+            self._get(instance).trials[handle] = plain_copy(dict(kept), None, WHERE, True)
 
     def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None:
         with self._lock:
             held = self._held.get(instance)
             got = None if held is None else held.trials.get(handle)
-            return None if got is None else _copy.deepcopy(got)
+            return None if got is None else plain_copy(got, None, WHERE, True)
 
     def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]:
         with self._lock:
             held = self._held.get(instance)
             if held is None:
                 return ()
-            return tuple((h, _copy.deepcopy(t)) for h, t in held.trials.items())
+            return tuple((h, plain_copy(t, None, WHERE, True)) for h, t in held.trials.items())

@@ -1,26 +1,21 @@
 """A subclass of a plain kind is held as the plain kind, read by the base type's own operations.
 
 A state is plain data, and a value of a subclass of a plain kind (a mapping, a list, a tuple, a set, a frozen set, a
-deque, a byte array, a text, a number, bytes, a decimal, a fraction, a date, a time, a duration, an identifier, a path,
-or a member of an enumeration of one of those) is its plain value with a name of the author's: the port holds it as the
-plain kind. The copy is a fresh exact value (`dict`, `str`, `int` ...), read by the base type's own operation
-(`dict.items`, `list.__iter__`, `str.__getitem__`, `int.__int__` ...), so no method the subclass defines runs; the
-state the copy was made from is not shared with it, and what the subclass held as its own instance state (attributes
-beside the value) is not kept. The version of a state that holds one is the version of its plain value: the same text
-as the version of the state with the plain kind in its place, and as that of its copy. A value of no plain kind (an
-object of the author's class, a time with a zone of the author's) is still refused, and so is a subclass that holds
-such a value as a member, a value or a key; a status that is not exactly a text is still refused as a status.
+deque, a byte array, a text, a number, a float, bytes, or a member of an enumeration of one of those) is its plain value
+with a name of the author's: the port holds it as the plain kind. The copy is a fresh exact value (`dict`, `str`, `int`
+...), read by the base type's own operation (`dict.items`, `list.__iter__`, `str.__str__`, `int.__int__` ...), so no
+method the subclass defines runs; the state the copy was made from is not shared with it, and what the subclass held as
+its own instance state (attributes beside the value) is not kept. The version of such a state is read with no method of
+the value run. A value of no plain kind (an object of the author's class, a subclass of any other standard kind: see
+`test_step_state_exotic_subclasses.py`) is refused, and so is a subclass that holds such a value as a member, a value or
+a key; a status that is not exactly a text is still refused as a status.
 """
 
 from __future__ import annotations
 
 import collections
 import datetime
-import decimal
 import enum
-import fractions
-import pathlib
-import uuid
 
 import pytest
 from step_kit import make, req
@@ -118,49 +113,6 @@ KINDS = {
     "a whole number": (lambda: subclass(int)(7), 7, int, False, True),
     "a float": (lambda: subclass(float)(1.5), 1.5, float, False, True),
     "bytes": (lambda: subclass(bytes)(b"ab"), b"ab", bytes, False, True),
-    "a decimal": (
-        lambda: subclass(decimal.Decimal)("1.50"),
-        decimal.Decimal("1.50"),
-        decimal.Decimal,
-        False,
-        True,
-    ),
-    "a fraction": (
-        lambda: subclass(fractions.Fraction)(1, 3),
-        fractions.Fraction(1, 3),
-        fractions.Fraction,
-        False,
-        True,
-    ),
-    "a date": (
-        lambda: subclass(datetime.date)(2026, 12, 23),
-        datetime.date(2026, 12, 23),
-        datetime.date,
-        False,
-        True,
-    ),
-    "a time of day": (
-        lambda: subclass(datetime.datetime)(2026, 12, 23, 7, 5, tzinfo=datetime.UTC),
-        datetime.datetime(2026, 12, 23, 7, 5, tzinfo=datetime.UTC),
-        datetime.datetime,
-        False,
-        True,
-    ),
-    "a duration": (
-        lambda: subclass(datetime.timedelta)(seconds=90),
-        datetime.timedelta(seconds=90),
-        datetime.timedelta,
-        False,
-        True,
-    ),
-    "an identifier": (lambda: subclass(uuid.UUID)(int=5), uuid.UUID(int=5), uuid.UUID, False, True),
-    "a path": (
-        lambda: subclass(pathlib.PurePosixPath, skip=("__str__",))("a/b"),
-        pathlib.PurePosixPath("a/b"),
-        pathlib.PurePosixPath,
-        False,
-        True,
-    ),
 }
 
 
