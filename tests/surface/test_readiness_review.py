@@ -2,10 +2,10 @@
 
 - the Host and Origin check runs BEFORE any token is read: the token hook is never called for a request with
   a wrong Host or Origin, or with more than one Host or Origin header;
-- only GET and HEAD of exactly `/healthz`, with no query, read no token and answer whatever Host is sent: the
-  same path in another case, with a prefix or a suffix, or with a query string is an ordinary request: it is
-  host-checked, and its token is read where a header is sent (the hook is called, whatever it answers), and the
-  route then answers readiness (a path that is no route is 404, or a redirect to one);
+- only GET and HEAD of exactly `/healthz`, with no query, read no token and answer whatever Host is sent;
+  the same path with a query string is host-checked, and a token sent with it is passed to the hook, but the
+  route answers readiness whatever the hook decides; the path in another case, with a prefix or a suffix, is
+  an ordinary request (host-checked, its token read, and no route: 404, or a redirect to one);
 - the readiness of the store's root needs the root to be a directory that can be read, written and entered;
 - starting the service in a thread leaves the HTTP server's own logging configuration where it was.
 """
