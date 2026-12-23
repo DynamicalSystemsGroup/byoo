@@ -39,7 +39,9 @@ class Reason:
 
 
 class CouplingError(ValueError):
-    """A declaration was refused; `reasons` holds every reason."""
+    """A declaration was refused; `reasons` holds every reason. The text of the error is the reasons one to a line,
+    at most the bound of a text: the reasons that do not fit are named by their count in a last line
+    (`... (N more reasons)`)."""
 
     def __init__(self, reasons: Iterable[Reason]):
         self.reasons = tuple(

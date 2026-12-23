@@ -32,26 +32,24 @@ def str_kind_text(value: object) -> str | None:
 def has(value: object, method: str) -> bool:
     """Whether a call `value.<method>(...)` would find a callable, read without running anything of `value`.
 
-    Three things are asked, in this order, and none runs a method of the value: the class (`getattr` of the type
-    finds a function, a callable class attribute), the instance's own `__dict__` (a collaborator whose method is
-    an attribute of the instance, as a `SimpleNamespace` holds it), and, only when the class declares a
-    `__getattr__` of its own (an object that answers attributes by itself: a proxy, a mock), that `__getattr__`
-    is asked as a call would ask it. A value whose class declares none (an int, a list, any object of no such
-    kind) is judged by the first two alone, so a method of it never runs."""
-    if callable(getattr(type(value), method, None)):
+    The class is asked (`getattr` of the type finds a function, a callable class attribute), and then the
+    instance's own `__dict__` (a collaborator whose method is an attribute of the instance, as a `SimpleNamespace`
+    holds it). A type that answers attributes by itself (it overrides `__getattribute__` or declares
+    `__getattr__`: a proxy, a mock) is judged by its type alone: what it would answer is the author's own code,
+    which is never run to ask."""
+    t = type(value)
+    if callable(getattr(t, method, None)):
         return True
+    if (
+        getattr(t, "__getattr__", None) is not None
+        or t.__getattribute__ is not object.__getattribute__
+    ):
+        return False
     try:
         own = object.__getattribute__(value, "__dict__")
     except AttributeError:
-        own = None
-    if issubclass(type(own), dict) and callable(dict.get(own, method)):
-        return True
-    if callable(getattr(type(value), "__getattr__", None)):
-        try:
-            return callable(getattr(value, method))
-        except AttributeError:
-            return False
-    return False
+        return False
+    return issubclass(type(own), dict) and callable(dict.get(own, method))
 
 
 _EMPTY_KINDS = (bool, int, float, str, bytes, bytearray, list, tuple, dict, set, frozenset)

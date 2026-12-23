@@ -96,7 +96,10 @@ class Refusal:
 
 
 class DeclarationError(ValueError):
-    """A declaration was refused when the registry was loaded; `refusals` holds every reason."""
+    """A declaration was refused when the registry was loaded; `refusals` holds every reason. The text of the error
+    is the refusals, at most the bound of a text: the refusals that do not fit are named by their count in a last
+    line (`... (N more refusals)`). A rule that names more than fifty things the domain does not declare under one
+    key is refused for the first fifty and one last refusal counts the rest."""
 
     def __init__(self, refusals: Iterable[Refusal]):
         self.refusals = tuple(
@@ -128,10 +131,10 @@ def _items(value: object, place: str, required: str) -> Iterable:
 
 
 def _supplied(fn: object, rule_id: object) -> Callable | None:
-    """The function supplied for a rule: a callable (or none when it is falsy, as it was read), none for none or an
-    empty builtin value, else a refusal that names the rule."""
+    """The function supplied for a rule: a callable, none for none or an empty builtin value, else a refusal that
+    names the rule. A falsy one is read as none given by the caller (`or`), as it was."""
     if callable(fn):
-        return fn or None
+        return fn
     if is_empty(fn):
         return None
     raise _refuse(f"check of rule {shown_name(rule_id)}", fn, "a function")

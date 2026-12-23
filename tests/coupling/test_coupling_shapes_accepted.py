@@ -118,15 +118,31 @@ def test_an_evaluator_held_as_an_instance_attribute_evaluates():
     assert seen == [([1], ("r1", "bloom"))]
 
 
-class Proxy:
-    """An object that answers every method by itself (a proxy, a mock): the class declares no `evaluate`."""
+class Declared:
+    """A class that declares `evaluate` and also answers other attributes by itself: judged by its type, which has it."""
+
+    def evaluate(self, findings, status_of, *, as_if):
+        return ("declared", as_if)
 
     def __getattr__(self, name):
-        return lambda findings, status_of, *, as_if: (name, as_if)
+        raise AttributeError(name)
 
 
-def test_an_evaluator_that_answers_attributes_by_itself_evaluates():
-    assert evaluate_as_if(Proxy(), [], None, "r1", "bloom") == ("evaluate", ("r1", "bloom"))
+def test_an_evaluator_whose_class_declares_evaluate_evaluates_whatever_else_it_answers():
+    assert evaluate_as_if(Declared(), [], None, "r1", "bloom") == ("declared", ("r1", "bloom"))
+
+
+def test_an_evaluator_that_would_answer_evaluate_only_by_its_own_getattr_is_judged_by_its_type_alone():
+    ticks = []
+
+    class Answers:
+        def __getattr__(self, name):
+            ticks.append(name)
+            return lambda *a, **k: ("answered", name)
+
+    with pytest.raises(ValueError, match="cannot evaluate"):
+        evaluate_as_if(Answers(), [], None, "r1", "bloom")
+    assert ticks == []  # what it would answer is its author's code: it is never run to ask
 
 
 # ---- a status source is judged where it is asked, as it was read: a source no finding reads is not asked

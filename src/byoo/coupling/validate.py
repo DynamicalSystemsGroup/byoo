@@ -52,9 +52,7 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
         for k, v in enumerate(seq):
             if issubclass(type(v), kind):
                 got.append((k, v))
-            elif (
-                told < ENTRIES
-            ):  # past that many, the rest are counted: a million entries are one bounded report
+            elif told < ENTRIES:  # past that many they are counted: a million entries, one report
                 told += 1
                 found = f"entry {k} of {what}: {shown_repr(v)}, which is not {phrase}"
                 place = f"entry {k} of {what}" if where == what else f"{where}, entry {k} of {what}"

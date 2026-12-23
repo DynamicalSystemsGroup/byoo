@@ -48,24 +48,6 @@ def namespace_ledger():
     )
 
 
-class Proxy:
-    """A collaborator that answers every attribute itself (a mock): its class declares none of the methods."""
-
-    def __init__(self, held):
-        self.held = held
-
-    def __getattr__(self, name):
-        if name == "append":
-            return lambda w: self.held.append(w) or w.id
-        if name == "query":
-            return lambda constraint=None, subject=None: tuple(self.held)
-        if name == "check":
-            return lambda *a: None
-        if name == "match":
-            return lambda *a: ()
-        raise AttributeError(name)
-
-
 def test_a_desk_is_made_of_collaborators_held_as_instance_attributes():
     held, ledger = namespace_ledger()
     desk = WaiverDesk(
@@ -80,12 +62,50 @@ def test_a_desk_is_made_of_collaborators_held_as_instance_attributes():
     assert held == [got]
 
 
-def test_a_desk_is_made_of_collaborators_that_answer_attributes_by_themselves():
+class Declared:
+    """A collaborator whose class declares the methods and also answers other attributes by itself."""
+
+    def __init__(self, held):
+        self.held = held
+
+    def append(self, waiver):
+        self.held.append(waiver)
+        return waiver.id
+
+    def query(self, constraint=None, subject=None):
+        return tuple(self.held)
+
+    def check(self, *a):
+        return None
+
+    def match(self, *a):
+        return ()
+
+    def __getattr__(self, name):
+        raise AttributeError(name)
+
+
+def test_a_desk_is_made_of_collaborators_whose_class_declares_the_methods():
     held = []
-    proxy = Proxy(held)
-    desk = WaiverDesk(proxy, TIERS, proxy, route=proxy, admissibility=proxy)
+    one = Declared(held)
+    desk = WaiverDesk(one, TIERS, one, route=one, admissibility=one)
     assert isinstance(desk.waive("reviewer", Finding("c", "s", "a"), "j", "p", AT), Waiver)
     assert len(held) == 1
+
+
+def test_a_collaborator_that_would_answer_a_method_only_by_its_own_getattr_is_judged_by_its_type_alone():
+    ticks = []
+
+    class Answers:
+        def __getattr__(self, name):
+            ticks.append(name)
+            return lambda *a, **k: ()
+
+    with pytest.raises(ValueError, match="no `append`"):
+        WaiverDesk(Answers(), TIERS, Permissions(ONTO))
+    with pytest.raises(ValueError, match="no `query`"):
+        apply_waivers([Finding("c", "s", "a")], Answers(), TIERS, at=AT)
+    assert ticks == []
 
 
 def test_a_ledger_held_as_instance_attributes_reports_the_waivers():
@@ -94,7 +114,7 @@ def test_a_ledger_held_as_instance_attributes_reports_the_waivers():
     got = apply_waivers([Finding("c", "s", "a")], ledger, TIERS, at=AT)
     assert [r.waived for r in got] == [True]
     assert [
-        r.waived for r in apply_waivers([Finding("c", "s", "a")], Proxy(held), TIERS, at=AT)
+        r.waived for r in apply_waivers([Finding("c", "s", "a")], Declared(held), TIERS, at=AT)
     ] == [True]
 
 
