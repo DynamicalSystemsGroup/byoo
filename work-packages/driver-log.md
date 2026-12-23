@@ -46,6 +46,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 - Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
+- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
