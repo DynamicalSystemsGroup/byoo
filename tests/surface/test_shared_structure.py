@@ -64,6 +64,14 @@ class Shape:
             return dict_dag(self.levels, self.width, self.bottom)
         if self.kind == "fan":  # `width` places of one list of `levels` values
             return [list(range(self.levels))] * self.width
+        if (
+            self.kind == "walls"
+        ):  # `levels` lists, each of the list inside it and one list of `width` values
+            part = list(range(self.width))
+            cur: list = [part]
+            for _ in range(self.levels):
+                cur = [cur, part]
+            return cur
         if self.kind == "bad_first":
             return [BAD, dag(self.levels, self.width)]
         assert self.kind == "loop"
@@ -559,3 +567,83 @@ def test_R9_a_value_of_shared_parts_that_the_copy_may_hold_lands_and_reads_back_
     assert isinstance(got, ops.Landed), got
     state = ops.state(s.session(ANA, instance))
     assert state.records["c9"]["extra"] == copy.deepcopy(value)
+
+
+# ---- the order of the checks, the exact limit and the action a refusal names ---------------------------------
+
+
+def test_R9_a_value_the_sharing_of_which_refuses_it_is_answered_without_walking_it_at_every_depth():
+    """`part` is met at the deepest place first and then at each place above it: a walk that meets it again
+    at each shallower depth walks its 120000 values 190 times, where the sharing alone refuses the value."""
+    got = guarded(act_fresh, "pack", "trial", "pack", Shape("walls", 190, 120000))
+    assert got[:2] == ("error", BAD_ARGUMENTS), got
+    assert got[2].startswith("parameter ") and str(forms.NODES) in got[2], got[2]
+
+
+def test_R9_a_term_problem_in_a_value_the_sharing_of_which_refuses_is_named_when_it_is_met_first():
+    got = guarded(act_fresh, "pack", "trial", "pack", Shape("bad_first", 190, 40000))
+    assert got[:2] == ("error", BAD_ARGUMENTS), got
+    assert got[2].endswith("at crate.extra[0]"), got[2]
+
+
+def _spread(places: int) -> list:
+    return [
+        [0]
+    ] * places  # holds 1 + places + 1 values once, its copy 1 + 2 * places: `places - 1` more
+
+
+@pytest.mark.parametrize("beyond", [4, 5, 6])
+def test_R9_the_limit_is_exact_at_the_value_that_holds_exactly_that_many_more_values(
+    monkeypatch, beyond
+):
+    monkeypatch.setattr(forms, "NODES", 5)
+    got = forms.sharing_problem(_spread(beyond + 1))
+    if beyond <= 5:
+        assert got is None
+    else:
+        assert got is not None and "more than 5 values" in got
+        assert f"beyond the {beyond + 3} it holds" in got
+
+
+@pytest.mark.parametrize(
+    ("value", "once"),
+    [
+        (_spread(2), 4),
+        (_spread(3), 5),
+        ({"a": [1, 2], "b": "x"}, None),
+        ([[1, 2]] * 2, 5),
+        ({"a": [1, 2], "b": [1, 2]}, None),
+    ],
+)
+def test_R9_the_values_a_value_holds_once_are_counted_by_each_place_of_each_container_once(
+    monkeypatch, value, once
+):
+    monkeypatch.setattr(forms, "NODES", 0)
+    got = forms.sharing_problem(value)
+    if once is None:
+        assert got is None
+    else:
+        assert got is not None and f"beyond the {once} it holds" in got, got
+
+
+def test_R9_the_values_of_a_mapping_that_holds_one_part_twice_are_its_keys_and_its_values(
+    monkeypatch,
+):
+    monkeypatch.setattr(forms, "NODES", 0)
+    part = [1, 2]
+    got = forms.sharing_problem(
+        {"a": part, "b": part}
+    )  # the root, its 4 places, the part's 2 places
+    assert got is not None and "beyond the 7 it holds" in got, got
+
+
+def test_R9_a_refusal_for_shared_parts_or_a_term_names_a_long_action_in_a_bounded_line():
+    name = "x" * 10**6
+    for params in ({"a": BAD}, _pack([list(range(1000))] * 102)):
+        got = ops.act(_sess(), name, "trial", params=params)
+        assert isinstance(got, SurfaceError) and got.kind == BAD_ARGUMENTS, got
+        assert len(got.where) <= 4000 and got.where.startswith("action `xxx"), got.where[:80]
+    short = ops.act(_sess(), "pack", "trial", params={"a": BAD})
+    assert isinstance(short, SurfaceError) and short.where == "action `pack`"
+    short = ops.act(_sess(), "pack", "trial", params=_pack([list(range(1000))] * 102))
+    assert isinstance(short, SurfaceError) and short.where == "action `pack`"
