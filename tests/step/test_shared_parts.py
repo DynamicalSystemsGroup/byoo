@@ -342,16 +342,24 @@ def test_the_sharing_is_kept_in_the_child_too():
 
 
 def test_a_dag_of_tuples_a_mapping_key_a_set_element_are_answered_with_the_bound():
+    # a key is hashed where the caller builds the mapping: the one that can be built is of 2 ** 18 places
+    key = ["tdag", [17, 2]]
+    assert refused({"value": ["key", key]}) == SHARING_TOO_WIDE
+    assert refused({"value": ["frozenset", key]}) == SHARING_TOO_WIDE
+    assert refused({"value": ["set", key]}) == SHARING_TOO_WIDE
     deep = ["tdag", [197, 2]]  # one level for the holder
-    assert refused({"value": ["key", deep]}) == SHARING_TOO_WIDE
-    assert refused({"value": ["frozenset", deep]}) == SHARING_TOO_WIDE
-    assert refused({"value": ["set", deep]}) == SHARING_TOO_WIDE
     assert refused({"value": ["list", [deep]]}) == SHARING_TOO_WIDE
     assert refused({"value": ["tdag", [199, 2]]}) == SHARING_TOO_WIDE
 
 
+def test_a_problem_after_a_key_that_is_too_wide_to_hash_is_still_the_first_problem():
+    wide = ["key", ["tdag", [17, 2]]]
+    assert refused({"value": ["list", [wide, ["object", 0]]]}) == "a value of kind object"
+    assert refused({"value": ["list", [["object", 0], wide]]}) == "a value of kind object"
+
+
 def test_a_nan_deep_in_a_shared_key_is_found_where_the_walk_would_find_it():
-    assert refused({"value": ["key", ["tdag_nan", [40, 2]]]}) == C.NAN_KEY
+    assert refused({"value": ["key", ["tdag_nan", [17, 2]]]}) == C.NAN_KEY
 
 
 @pytest.mark.parametrize(
