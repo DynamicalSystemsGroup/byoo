@@ -19,7 +19,7 @@ from byoo.process.guard import GuardRegistry
 from byoo.process.ontology import ProcessOntology, StatusChange
 from byoo.process.permission import Permissions, Permitted
 from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
-from byoo.process.stage import ANY
+from byoo.process.stage import ANY, plain_name, reads_ontology
 from byoo.shown import shown_name, shown_repr
 
 
@@ -49,6 +49,7 @@ class StatusGate:
         enforce_deciders: bool = False,
     ):
         self.ontology = ontology
+        self._onto = reads_ontology(ontology)
         self.guards = guards
         self.enforce_deciders = enforce_deciders
         self.permissions = Permissions(ontology)
@@ -61,7 +62,7 @@ class StatusGate:
         left = read_status(current)
         if left == to:
             return None
-        for c in self.ontology.status_changes:
+        for c in self._onto.status_changes:
             if c.from_ in (left, ANY) and c.to in (to, ANY):
                 return c
         return None
@@ -115,6 +116,8 @@ class StatusGate:
         got = self.permissions.check(role, action, stage=stage, status=to, from_status=current)
         if isinstance(got, Refusal):
             return got
+        # the permission check passed it, so it is a name of a str kind: compared as its characters
+        role = plain_name(role)
         if self.enforce_deciders and c.decider not in (role, ANY):
             return Refusal(
                 RefusalKind.DECIDER_NOT_ALLOWED,

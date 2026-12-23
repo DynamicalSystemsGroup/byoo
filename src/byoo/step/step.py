@@ -66,6 +66,7 @@ from byoo.process import (
     pending_attachments,
 )
 from byoo.process.refusal import status_kind_refusal
+from byoo.process.stage import kind_refusal, not_of_kind, reads_ontology, view
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -238,21 +239,26 @@ class Step:
         scopes: ScopeDeclaration | None = None,
         record_names: Mapping[str, str] | None = None,
     ):
+        # what is handed by hand is read as the parent read it: a duck is simply called, and what it lacks is a
+        # `NotReadable` where it is read; the maps are what `dict` takes
         self.ontology = ontology
+        self._onto = onto = reads_ontology(ontology)
+        operations = _mapped(operations, "the operations")
+        record_names = _mapped(record_names, "the record names")
         self.port = port
-        self.operations = dict(operations or {})
+        self.operations = operations
         self.guards = guards
         self.enforce_deciders = enforce_deciders
         self.judge = judge
         self.clock = clock or _utc_now
         self.waivers = waivers
         self.scopes = scopes
-        self._status_fields = ontology.status_fields()
-        self.record_names: Mapping[str, str] = dict(record_names or {})
+        self._status_fields = onto.status_fields()
+        self.record_names: Mapping[str, str] = record_names
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
-        self._kinds = {r.name: r.kind for r in ontology.roles}
+        self._kinds = {r.name: r.kind for r in onto.roles}
 
     # ---- reads
 
@@ -267,7 +273,7 @@ class Step:
         dimension it does not declare, or a value that is not a text or a member, is a `ValueError`); a record is
         read when its value is the member or its list holds it; an empty scope is the whole state, the one
         implicit scope of a pairing that declares no dimension."""
-        asked = (self.scopes or ScopeDeclaration()).restriction(scope)
+        asked = _scopes(self.scopes or ScopeDeclaration()).restriction(scope)
         return self.port.copy().scoped(asked)
 
     # ---- the two acts
@@ -299,7 +305,7 @@ class Step:
         refusal = refuse_outside(request.action, judgement)
         if refusal is not None:
             return refusal
-        act = self.ontology.action(request.action)
+        act = self._onto.action(request.action)
         return Trial(
             action=request.action,
             params=dict(request.params),
@@ -318,6 +324,8 @@ class Step:
         if isinstance(copied, Refusal):
             return copied
         request = copied
+        if trial is not None and not issubclass(type(trial), Trial):
+            return kind_refusal(trial, "the trial", "a trial")
         if trial is not None:
             where = f"the trial's parameters of action `{shown_name(request.action)}`"
             # the trial's parameters are the values the request carries (a landing refuses another trial):
@@ -337,7 +345,7 @@ class Step:
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
-        act = self.ontology.action(request.action)
+        act = self._onto.action(request.action)
         refusal = self._second_act(request, trial, act.trial_default)
         if refusal is not None:
             return refusal
@@ -350,10 +358,10 @@ class Step:
             return refusal
         judgement: Judgement | None = None
         at: str | None = None
-        if self.waivers is not None and self.waivers.rules_for(request.action):
+        if self.waivers is not None and _waivers(self.waivers).rules_for(request.action):
             at = self._now()
             judgement = self._judge(before, run.copy)
-            refusal = self.waivers.check(
+            refusal = _waivers(self.waivers).check(
                 request.action,
                 request.params,
                 request.attachments,
@@ -412,18 +420,18 @@ class Step:
     def _admit(self, request: Request, state: TrialCopy) -> _Admitted | Refusal:
         """Resolve and admit: admissibility, the actor, permissions, a move's decider and guard."""
         name = request.action
-        declared = {a.name for a in self.ontology.actions}
+        declared = {a.name for a in self._onto.actions}
         if name not in declared:
             got = self._admissibility.check(name)
             if isinstance(got, Refusal):
                 return got
             raise LookupError(f"action {shown_repr(name)} is always admissible and not declared")
-        act = self.ontology.action(name)
+        act = self._onto.action(name)
         if act.effect not in (Effect.READ, Effect.PROCESS_RECORD) and name not in self.operations:
             raise LookupError(f"no operation is given for action {shown_repr(name)}")
         params = request.params
         record = params.get("record")
-        stage = state.stage if self.ontology.stages else None
+        stage = state.stage if self._onto.stages else None
         refusal = _status_refusal(params, state)
         if refusal is not None:
             return refusal
@@ -520,7 +528,7 @@ class Step:
         refusal = check_attachments(self.ontology, name, request.attachments, request.role)
         if refusal is not None:
             return refusal
-        act = self.ontology.action(name)
+        act = self._onto.action(name)
         signs = [
             a.name
             for a in act.attachments
@@ -544,7 +552,7 @@ class Step:
         if refusal is not None or not run.unnamed:
             return refusal
         kind = run.unnamed[0]
-        listed = shown_names(self.ontology.action(action).writes, ", ", LISTED) or "none"
+        listed = shown_names(self._onto.action(action).writes, ", ", LISTED) or "none"
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
             found=f"a record of type `{shown_name(kind)}` written by `{shown_name(action)}`, which does not list it",
@@ -569,7 +577,7 @@ class Step:
         """DC-7: the scope values of the records the trial copy changed, where a declaration is given."""
         if self.scopes is None:
             return None
-        return self.scopes.refuse(run.changes, run.copy.records, self.record_names)
+        return _scopes(self.scopes).refuse(run.changes, run.copy.records, self.record_names)
 
     # ---- the trial copy
 
@@ -629,6 +637,27 @@ def _refusal_of(err: Refused) -> Refusal:
     return Refusal(
         RefusalKind.DECLARATION_UNMET, err.found, err.where, err.required, err.cause, err.detail
     )
+
+
+def _scopes(given: Any) -> Any:
+    return view(given, ScopeDeclaration, "the scope declaration")
+
+
+def _waivers(given: Any) -> Any:
+    return view(given, WaiverRoute, "the waiver route")
+
+
+def _mapped(given: Any, what: str) -> dict[str, Any]:
+    """`dict(given or {})` as the parent made it (a mapping, an object with `keys`, or pairs, none given being empty).
+    What `dict` itself cannot read (a text, a non-iterable, pairs that are no pairs) is a `NotReadable` of one bounded
+    line; what the author's own code raises while `dict` reads it (a Python frame below this one) propagates."""
+    given = given or {}
+    try:
+        return dict(given)
+    except (TypeError, ValueError) as err:
+        if err.__traceback__ is not None and err.__traceback__.tb_next is not None:
+            raise  # the author's own `keys`, `__iter__` or iterator raised it
+        raise not_of_kind(given, what, "a mapping, or pairs of a name and its value") from None
 
 
 def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
@@ -696,6 +725,8 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
+    if not issubclass(type(request), Request):
+        return kind_refusal(request, "the request", "a request")
     budget = Budget()
     texts = _plain_texts(request)
     if isinstance(texts, Refusal):

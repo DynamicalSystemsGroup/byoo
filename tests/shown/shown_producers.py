@@ -61,6 +61,7 @@ _BASE = {
         ("check_attachments", REFUSAL, "process-sites"),
         ("check_trial_supported", REFUSAL, "process-sites"),
         ("check_writes", REFUSAL, "process-sites"),
+        ("_read_once", EXCEPTION, "engine-kinds"),
     ),
     "byoo.process.detect": (
         ("DetectRegistry.evaluate", EXCEPTION, "process-sites"),
@@ -85,6 +86,9 @@ _BASE = {
         ("StageEngine.advise", EXCEPTION, "process-sites"),
         ("StageEngine.check_decider", REFUSAL, "process-sites"),
         ("StageEngine.resolve_move", REFUSAL, "process-sites"),
+        ("kind_refusal", REFUSAL, "engine-kinds"),
+        ("read_attr", EXCEPTION, "engine-kinds"),
+        ("refuses_unreadable", REFUSAL, "engine-kinds"),
     ),
     "byoo.process.status": (
         ("StatusGate.decide", REFUSAL, "process-sites"),
@@ -160,6 +164,7 @@ _BASE = {
         ("Step._written", REFUSAL, "step-sites"),
         ("Step.land", REFUSAL, "step-sites"),
         ("_canonical_params", REFUSAL, "step-data"),
+        ("_mapped", EXCEPTION, "engine-kinds"),
         ("_too_wide", REFUSAL, "step-data"),
         ("_canonical_request", REFUSAL, "step-data"),
         ("_plain_texts", REFUSAL, "step-data"),
