@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy
-from byoo.step.state import plain_copy, version_text
+from byoo.step.state import plain_copy, plain_records, version_text
 from byoo_surface import forms
 from byoo_surface.layer.refusals import data
 from byoo_surface.layer.store import Act, Intent, VersionMoved
@@ -176,7 +176,9 @@ class MemoryStore:
         intent: Intent,
     ) -> None:
         """Make `copy` the state at `version`, appending the records and entries (under the lock)."""
-        kept = plain_copy(copy.records, None, WHERE)  # refused before anything is changed
+        kept = plain_records(
+            copy.records, copy.status_fields, WHERE
+        )  # refused before anything is changed
         held.stage = copy.stage
         held.records = kept
         held.process = (*held.process, *records)

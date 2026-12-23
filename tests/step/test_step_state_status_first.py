@@ -178,15 +178,15 @@ def test_the_port_refuses_a_replacement_whose_copy_holds_such_a_status_as_a_stat
 @pytest.mark.parametrize("make_status", STATUSES.values(), ids=STATUSES)
 def test_the_step_refuses_a_landing_whose_operation_writes_such_a_status_as_a_status(make_status):
     def write(copy, params):
-        copy.records["b2"] = {"type": "book", "title": "T", "colour": "c", "status": make_status()}
+        copy.records["b3"] = {"type": "book", "title": "T", "colour": "c", "status": make_status()}
 
     step, port = make()
     step.operations["put"] = write
     got = caught(step.land, put_request({}))
     assert isinstance(got, Refusal), type(got).__name__
-    assert got.kind is RefusalKind.DECLARATION_UNMET and "the status of record `b2`" in got.found
+    assert got.kind is RefusalKind.DECLARATION_UNMET and "the status of record `b3`" in got.found
     assert "not exactly a str" in got.found
-    assert set(port.records) == {"b1"}
+    assert set(port.records) == {"b1", "b2"}
     assert CALLS == []
 
 

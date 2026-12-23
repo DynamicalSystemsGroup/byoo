@@ -34,6 +34,7 @@ from fractions import Fraction
 from typing import Any, Protocol, runtime_checkable
 
 from byoo.process import STATUS_FIELD
+from byoo.process.refusal import status_kind_refusal
 from byoo.records.kinds import Refused
 from byoo.shown import shown_name, type_name
 from byoo.step.judge import Finding
@@ -66,11 +67,8 @@ class TrialCopy:
         scope. `scope` is a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`; any other kind is a
         `ValueError` (the same as `ScopeDeclaration.restriction` and `Step.records_in` say)."""
         asked = scope_pairs(scope)
-        return {
-            name: plain_copy(rec, None, "the records of the copy")
-            for name, rec in self.records.items()
-            if in_scope(rec, asked)
-        }
+        picked = {name: rec for name, rec in self.records.items() if in_scope(rec, asked)}
+        return plain_records(picked, self.status_fields, "the records of the copy")
 
 
 @dataclass(frozen=True)
@@ -355,6 +353,33 @@ def plain_copy(value: Any, memo: dict[int, Any] | None = None, where: str = "the
     return out
 
 
+def plain_records(
+    records: Mapping[str, Any], status_fields: Mapping[str, str], where: str
+) -> dict[str, Any]:
+    """`plain_copy` of `records`, after the statuses are asked: a status that `plain_copy` would refuse for its kind (an
+    enumeration member, a text of a subclass, an object of the author's) is refused as the base refuses a status that is
+    not exactly a `str` (`status_kind_refusal`, naming the record), whatever else the record holds and whichever field
+    comes first; a status that is plain data and no text is left to the step, which asks it of the records a request
+    names. `status_fields` says in which field a type holds its status (the default field for the others)."""
+    if type(records) is dict:
+        for name, rec in records.items():
+            if type(rec) is not dict:
+                continue
+            kind = rec.get("type")
+            status = rec.get(
+                status_fields.get(kind, STATUS_FIELD) if type(kind) is str else STATUS_FIELD
+            )
+            if type(status) is not str and status is not None:
+                try:
+                    plain_copy(status, None, where)
+                except Refused:
+                    refusal = status_kind_refusal(
+                        status, f"the status of record `{shown_name(name)}`"
+                    )
+                    raise Refused.of(refusal) from None  # type: ignore[arg-type]
+    return plain_copy(records, None, where)
+
+
 def state_version(stage: str, records: Mapping[str, Any]) -> str:
     return hashlib.sha256(version_text([stage, records]).encode()).hexdigest()
 
@@ -382,7 +407,7 @@ class InMemoryTrialPort:
     def copy(self) -> TrialCopy:
         return TrialCopy(
             self.stage,
-            plain_copy(self.records, None, "the records the port holds"),
+            plain_records(self.records, self.status_fields, "the records the port holds"),
             self.status_fields,
         )
 
@@ -401,7 +426,8 @@ class InMemoryTrialPort:
 
     # the single writes
     def write_record(self, name: str, record: dict[str, Any]) -> None:
-        self.records[name] = plain_copy(record, None, f"record `{shown_name(name)}` to write")
+        where = f"record `{shown_name(name)}` to write"
+        self.records[name] = plain_records({name: record}, self.status_fields, where)[name]
 
     def remove_record(self, name: str) -> None:
         del self.records[name]
@@ -410,7 +436,8 @@ class InMemoryTrialPort:
     def replace(
         self, copy: TrialCopy, records: Sequence[ProcessRecord], entry: TrajectoryEntry
     ) -> None:
-        stage, held = self.stage, plain_copy(self.records, None, "the records the port holds")
+        stage = self.stage
+        held = plain_records(self.records, self.status_fields, "the records the port holds")
         process, trajectory = len(self._process), len(self._trajectory)
         try:
             self._apply_state(copy)
