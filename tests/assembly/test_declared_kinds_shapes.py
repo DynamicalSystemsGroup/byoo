@@ -211,7 +211,7 @@ def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
 def test_a_reach_with_no_member_is_still_a_reach():
     out = got("member|none")
     assert out["raised"] is None
-    assert not any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
+    assert not [r for r in out["reasons"] if "reach" in r[2]], out["reasons"]
 
 
 @pytest.mark.parametrize("shape", SHAPES)
