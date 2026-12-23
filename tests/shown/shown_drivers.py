@@ -79,16 +79,61 @@ def _callee(node: ast.Call) -> str | None:
     return f.id if isinstance(f, ast.Name) else (f.attr if isinstance(f, ast.Attribute) else None)
 
 
+SHAPES = frozenset(
+    {
+        "returns_text",  # `return f"...{v}..."`
+        "returns_format",  # `return "...".format(...)`
+        "returns_percent",  # `return "..." % v`
+        "dunder_text",  # a `__str__`, `__repr__` or `__format__`
+        "lambda_text",  # a lambda whose body is one of the three expressions above
+        "assert_message",  # `assert c, <message that is not a literal>`
+        "keyword_raise",  # `raise E(key=<not a literal>)`
+        "reraise_name",  # `raise err` (a name, not a call)
+    }
+)
+_DUNDERS = ("__str__", "__repr__", "__format__")
+
+
+def _text_shape(node: ast.AST | None) -> str | None:
+    if isinstance(node, ast.JoinedStr) and any(
+        isinstance(v, ast.FormattedValue) for v in node.values
+    ):
+        return "returns_text"
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "format"
+    ):
+        return "returns_format" if isinstance(node.func.value, ast.Constant) else None
+    if (
+        isinstance(node, ast.BinOp)
+        and isinstance(node.op, ast.Mod)
+        and isinstance(node.left, ast.Constant)
+    ):
+        return "returns_percent" if isinstance(node.left.value, str) else None
+    return None
+
+
 class _Finder(ast.NodeVisitor):
-    def __init__(self, module: str, constructors: frozenset[str], raising: bool) -> None:
+    def __init__(
+        self,
+        module: str,
+        constructors: frozenset[str],
+        raising: bool,
+        shapes: frozenset[str] = frozenset(),
+    ) -> None:
         self.module = module
         self.constructors = constructors
         self.raising = raising
+        self.shapes = shapes
+        self.assigned: set[int] = set()
         self.stack: list[tuple[bool, str]] = []
         self.found: set[tuple[str, str]] = set()
 
     def _scope(self, node: ast.AST, is_function: bool) -> None:
         self.stack.append((is_function, node.name))  # type: ignore[attr-defined]
+        if is_function and "dunder_text" in self.shapes and node.name in _DUNDERS:  # type: ignore[attr-defined]
+            self.found.add(self._here())
         self.generic_visit(node)
         self.stack.pop()
 
@@ -113,8 +158,52 @@ class _Finder(ast.NodeVisitor):
             self.found.add(self._here())
         self.generic_visit(node)
 
+    def visit_Return(self, node: ast.Return) -> None:
+        if _text_shape(node.value) in self.shapes:
+            self.found.add(self._here())
+        self.generic_visit(node)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        value, target = node.value, node.targets[0]
+        plain = isinstance(value, ast.Lambda) and isinstance(target, ast.Name)
+        if (
+            plain
+            and "lambda_text" in self.shapes
+            and not any(f for f, _ in self.stack)
+            and _text_shape(value.body)  # type: ignore[attr-defined]
+        ):
+            self.found.add((self.module, ".".join([n for _, n in self.stack] + [target.id])))  # type: ignore[attr-defined]
+            self.assigned.add(id(value))
+        self.generic_visit(node)
+
+    def visit_Lambda(self, node: ast.Lambda) -> None:
+        if (
+            "lambda_text" in self.shapes
+            and _text_shape(node.body)
+            and id(node) not in self.assigned
+        ):
+            self.found.add(self._here())
+        self.generic_visit(node)
+
+    def visit_Assert(self, node: ast.Assert) -> None:
+        if (
+            "assert_message" in self.shapes
+            and node.msg is not None
+            and not isinstance(node.msg, ast.Constant)
+        ):
+            self.found.add(self._here())
+        self.generic_visit(node)
+
     def visit_Raise(self, node: ast.Raise) -> None:
         exc = node.exc
+        if "reraise_name" in self.shapes and isinstance(exc, ast.Name):
+            self.found.add(self._here())
+        if (
+            "keyword_raise" in self.shapes
+            and isinstance(exc, ast.Call)
+            and any(not isinstance(k.value, ast.Constant) for k in exc.keywords)
+        ):
+            self.found.add(self._here())
         if (
             self.raising
             and isinstance(exc, ast.Call)
@@ -122,9 +211,6 @@ class _Finder(ast.NodeVisitor):
         ):
             self.found.add(self._here())
         self.generic_visit(node)
-
-
-SHAPES: frozenset[str] = frozenset()
 
 
 def discover(
@@ -138,14 +224,29 @@ def discover(
     builds a shown text: it calls `CONSTRUCTORS` or raises an exception with a message that is not a literal.
     `name` is the function, or `Class.method`, outermost (a nested function is its enclosing function's).
     A package whose own constructors build texts passes their names as `constructors` (added to the base set);
-    `raising=False` leaves out the rule for an exception whose message is not a literal."""
+    `raising=False` leaves out the rule for an exception whose message is not a literal.
+
+    **What it finds, exactly.** By default (what the registry test uses): a call of a constructor (`CONSTRUCTORS`
+    and the package's own), and `raise E(<arguments of which one is not a literal>)`. On request, `shapes` (names of
+    `SHAPES`) adds: a `return` of an f-string with a field, of `"...".format(...)`, of `"..." % x`; a `__str__`,
+    `__repr__` or `__format__`; a lambda assigned at module or class level, or inside a function, whose body is one
+    of those three expressions; `assert c, <message that is not a literal>`; `raise E(key=<not a literal>)`;
+    `raise err` (a name). A nested function is its enclosing function's.
+    **What it does not find, by design of a scan that reads one module at a time:** a text built by a helper in
+    another module, `functools.partial`, a line written by `print`, `logging` or `warnings`, a lambda stored
+    elsewhere than in a plain assignment, a text built by `"".join`, concatenation or a call, and a producer built
+    at run time. A new producer of those kinds is not found; a new one of the others is."""
     names = CONSTRUCTORS | frozenset(constructors)
+    asked = frozenset(shapes)
+    unknown = asked - SHAPES
+    if unknown:
+        raise ValueError(f"unknown shapes {sorted(unknown)}; the shapes are {sorted(SHAPES)}")
     found: set[tuple[str, str]] = set()
     for path in sorted(root.rglob("*.py")):
         parts = [package, *path.relative_to(root).with_suffix("").parts]
         if parts[-1] == "__init__":
             parts.pop()
-        finder = _Finder(".".join(parts), names, raising)
+        finder = _Finder(".".join(parts), names, raising, asked)
         finder.visit(ast.parse(path.read_text(encoding="utf-8")))
         found |= finder.found
     return found

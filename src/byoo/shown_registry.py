@@ -1,7 +1,9 @@
 """The registry of the places that build a text a person reads: a refusal, a finding, a reason, an exception's
 message, a serialised reply. Each is a **producer**, and the repo-wide test of bounded texts
 (`tests/test_bounded_everywhere.py`) drives every registered producer with hostile values and fails when a producer
-exists in the source that nobody registered, so that a new unbounded echo cannot be added silently.
+exists in the source that nobody registered, so that a new producer of the shapes `discover` finds cannot be added
+silently (a function that calls a constructor of a text, or raises an exception whose message is not a literal; its
+docstring lists exactly what it finds and what it does not: a text built by a helper in another module, say, it does not).
 
 It imports only `byoo.shown` and `byoo.bounded` (themselves standard-library only), so any package, the operating
 surface among them, imports it without a cycle (a package imports `byoo`, never the reverse), and it is readable
