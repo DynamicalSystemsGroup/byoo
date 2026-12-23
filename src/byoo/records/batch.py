@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from byoo.records.kinds import Record, build
+from byoo.records.kinds import Record, build, holds
 from byoo.records.store import SUFFIX, RecordStore
 
 
@@ -25,9 +25,9 @@ def append_together(store: RecordStore, records: Sequence[Record]) -> tuple[Reco
         for record in records:
             made = build(store.declaration.registry, record.kind, record.fields)
             path = store.directory / f"{made.id}{SUFFIX}"
-            fresh = not path.exists()
+            fresh = not holds(Path.exists, path)
             out.append(store.append_record(record))
-            if fresh and path.exists():
+            if fresh and holds(Path.exists, path):
                 written.append(path)
     except BaseException:
         for path in reversed(written):

@@ -26,6 +26,7 @@ from byoo.records import (
 )
 from byoo.records import command as cmd
 from byoo.records.store import FROM_NOT_HEAD
+from byoo.shown import shown_name
 
 MARKERS = [
     "<<<<<<< HEAD",
@@ -130,7 +131,7 @@ def test_a_marker_as_a_page_status_is_reported_as_an_unrecorded_status_and_not_a
     (finding,) = reconcile_records(held.records(), {"p": marker}, "draft")
     assert finding.kind == "unrecorded-status"
     assert finding.subject == "p"
-    assert finding.found == f"page status {marker}, which matches no record"
+    assert finding.found == f"page status {shown_name(marker)}, which matches no record"
     assert finding.where == "page p, field `status`"
     assert "conflict" not in finding.kind and "conflict" not in finding.message.lower()
 

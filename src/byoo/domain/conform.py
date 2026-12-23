@@ -26,10 +26,16 @@ from rdflib.namespace import RDF, SH
 
 from byoo.domain.neighbourhood import widen
 from byoo.domain.registry import Finding, Registry
+from byoo.shown import bounded_text, shown_name
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
 
 _SHACL_TIERS = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
+
+
+def _term(term: object) -> str:
+    """A term of a graph (an IRI, a blank node, a literal) as a message shows it: its text, as a name."""
+    return shown_name(str(term))
 
 
 def _rule_of(shapes: Graph, shape) -> str | None:
@@ -73,7 +79,7 @@ def _sense(registry: Registry | None, rule: str, tier: str) -> str:
         return ""
     r = registry.rules.get(rule)
     if r is None:
-        raise LookupError(f"rule {rule} is not in the registry")
+        raise LookupError(bounded_text(f"rule {shown_name(rule)} is not in the registry"))
     return r.sense
 
 
@@ -128,18 +134,22 @@ def conform(
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
-            f"the shapes graph is refused: {getattr(report, 'message', text)}"
+            bounded_text(f"the shapes graph is refused: {getattr(report, 'message', text)}")
         )
     found = []
     for res in report.subjects(RDF.type, SH.ValidationResult):
         source = report.value(res, SH.sourceShape)
         rule = _rule_of(shapes, source)
         if rule is None:
-            raise ValueError(f"shape {source} states no rule: it needs a `conform:rule` id")
+            raise ValueError(
+                bounded_text(f"shape {_term(source)} states no rule: it needs a `conform:rule` id")
+            )
         severity = report.value(res, SH.resultSeverity)
         tier = tiers.get(severity)
         if tier is None:
-            raise ValueError(f"severity {severity} of shape {source} maps to no tier")
+            raise ValueError(
+                bounded_text(f"severity {_term(severity)} of shape {_term(source)} maps to no tier")
+            )
         focus = report.value(res, SH.focusNode)
         place = _place_of(shapes, source, report.value(res, SH.resultPath))
         message = str(report.value(res, SH.resultMessage) or "")

@@ -6,6 +6,8 @@ A record type may have a template (the skeleton of a new record) and guidance (t
 readers); guidance may be split into named topics when a type has several pieces.
 """
 
+from byoo.shown import bounded_text, shown_name, shown_repr, type_name
+
 KINDS = ("template", "guidance")
 
 
@@ -18,12 +20,17 @@ class Guidance:
     def put(self, record_type: str, kind: str, content: str, topic: str = "") -> None:
         """Hold `content` for `record_type`, as `kind` ("template" or "guidance"), under `topic`."""
         if kind not in KINDS:
-            raise ValueError(f"kind must be one of {KINDS}, not {kind!r}")
+            raise ValueError(bounded_text(f"kind must be one of {KINDS}, not {shown_repr(kind)}"))
         if not isinstance(content, str):
-            raise TypeError(f"content must be text, not {type(content).__name__}")
+            raise TypeError(f"content must be text, not {type_name(content)}")
         key = (record_type, kind, topic)
         if key in self._content:
-            raise ValueError(f"{kind} for {record_type!r} (topic {topic!r}) is already held")
+            raise ValueError(
+                bounded_text(
+                    f"{shown_name(kind)} for {shown_repr(record_type)} "
+                    f"(topic {shown_repr(topic)}) is already held"
+                )
+            )
         self._content[key] = content
 
     def deliver(self, record_type: str, kind: str, topic: str = "") -> str:
@@ -32,7 +39,10 @@ class Guidance:
             return self._content[(record_type, kind, topic)]
         except KeyError:
             raise KeyError(
-                f"no {kind} for record type {record_type!r} (topic {topic!r}) is held"
+                bounded_text(
+                    f"no {shown_name(kind)} for record type {shown_repr(record_type)} "
+                    f"(topic {shown_repr(topic)}) is held"
+                )
             ) from None
 
     def topics(self, record_type: str, kind: str) -> tuple[str, ...]:

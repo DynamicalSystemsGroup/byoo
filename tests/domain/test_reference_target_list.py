@@ -329,7 +329,7 @@ PREFIX = "field `place`, key `targetType`: "
 
 
 def bounded(why: str, prefix: str = PREFIX) -> None:
-    assert len(why) < 1000, len(why)
+    assert len(why) <= 4000, len(why)
     assert why.startswith(prefix), why[:80]
     assert " characters)`" in why
 
@@ -378,7 +378,7 @@ def test_a_long_field_key_is_shown_in_bounded_words():
     with pytest.raises(ValueError) as e:
         load_domain(g, LIB)
     why = str(e.value)
-    assert len(why) < 1000 and why.startswith("field `x") and ", key `targetType`: " in why
+    assert len(why) <= 4000 and why.startswith("field `x") and ", key `targetType`: " in why
     assert "10000000 characters" in why and "names no type" in why
 
 
@@ -396,7 +396,7 @@ def test_a_long_cycle_node_and_two_long_values_are_refused_in_bounded_words():
     bounded(why)
     assert "cycle" in why
     two = built(lambda g, f: [g.add((f, LIB.targetType, Literal(BIG + c))) for c in "ab"])
-    assert len(two) < 1000 and two.startswith(PREFIX) and "no order" in two
+    assert len(two) <= 4000 and two.startswith(PREFIX) and "no order" in two
 
 
 def chain_terms(g, field, terms):

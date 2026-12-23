@@ -27,17 +27,20 @@ import tempfile
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, NoReturn
 
 from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, resolve_actor
 from byoo.records.kinds import (
     KINDS,
+    LISTED,
+    UNUSABLE,
     Declaration,
     FieldType,
     KindRegistry,
     Record,
     Refused,
     StoreError,
+    holds,
 )
 from byoo.records.reconcile import (
     Finding,
@@ -47,6 +50,7 @@ from byoo.records.reconcile import (
     reconcile_records,
 )
 from byoo.records.store import SUFFIX, Problem, RecordStore, default_directory
+from byoo.shown import bounded_text, joined, shown_name, shown_repr, sorted_names
 
 EMPTY_STORE_MARKER = ".byoo-store"
 """The file `init` writes in the store's directory. It is no record (the store reads only `*.ttl`). Git does
@@ -135,7 +139,7 @@ def store_directory(vault: Path | str) -> Path:
 
 def has_store(vault: Path | str) -> bool:
     """A store is its directory: no directory is no store (and `check` says nothing); an empty one is a store."""
-    return store_directory(vault).is_dir()
+    return holds(Path.is_dir, store_directory(vault))
 
 
 @dataclass(frozen=True)
@@ -153,20 +157,24 @@ class InitResult:
 def init_store(vault: Path | str) -> InitResult:
     """Make `<vault>/.byoo/records/` and the empty-store marker in it. Idempotent: a second call changes nothing."""
     directory = store_directory(vault)
-    created = not directory.is_dir()
+    created = not holds(Path.is_dir, directory)
     marker = directory / EMPTY_STORE_MARKER
-    added = not marker.exists()
+    added = not holds(Path.exists, marker)
     try:
         directory.mkdir(parents=True, exist_ok=True)
         if added:
             marker.write_text(_MARKER_TEXT, encoding="utf-8")
-    except OSError as err:
-        raise StoreError(f"cannot make the store at {directory}: {err}") from None
+    except UNUSABLE as err:
+        raise StoreError(
+            f"cannot make the store at {shown_name(str(directory))}: {shown_name(str(err))}"
+        ) from None
     return InitResult(directory, created, added)
 
 
 def _held(directory: Path) -> set[str]:
-    return {p.name for p in directory.glob(f"*{SUFFIX}")} if directory.is_dir() else set()
+    return (
+        {p.name for p in directory.glob(f"*{SUFFIX}")} if holds(Path.is_dir, directory) else set()
+    )
 
 
 @dataclass(frozen=True)
@@ -193,9 +201,9 @@ def append_kind(
     A name ending in an underscore stands for the name without it (`from_` is `from`).
     """
     directory = store_directory(vault)
-    if not directory.is_dir():
+    if not holds(Path.is_dir, directory):
         raise Refused(
-            f"no store at {directory}",
+            f"no store at {shown_name(str(directory))}",
             "the vault",
             "a store: run `init` on the vault first",
         )
@@ -259,7 +267,7 @@ def check_store(
     problems: tuple[Problem, ...] = ()
     findings: tuple[Finding, ...] = ()
     count: int | None = None
-    exists = directory.is_dir()
+    exists = holds(Path.is_dir, directory)
     if exists:
         problems = store.verify()
         if not problems:
@@ -291,7 +299,7 @@ GIT_FAILED = "git-failed"
 @contextlib.contextmanager
 def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[Path]:
     path = Path(since)
-    if path.is_dir():
+    if holds(Path.is_dir, path):
         yield path
         return
     with tempfile.TemporaryDirectory(prefix="byoo-since-") as scratch:
@@ -304,7 +312,7 @@ def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path)
     environ = {**os.environ, **env}
 
     def refuse(cause: str, why: str) -> SinceError:
-        return SinceError(f"{ref!r}: {why}", "`--since`", _SINCE_REQUIRED, cause=cause)
+        return SinceError(f"{shown_repr(ref)}: {why}", "`--since`", _SINCE_REQUIRED, cause=cause)
 
     def git(*args: str) -> subprocess.CompletedProcess[bytes]:
         try:
@@ -313,9 +321,15 @@ def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path)
             )
         except OSError:
             raise refuse(GIT_UNAVAILABLE, "git cannot be run") from None
+        except (
+            ValueError
+        ):  # a NUL or a lone surrogate cannot be passed on: git is not asked, and fails
+            return subprocess.CompletedProcess(args, 1, b"", b"")
 
     if git("rev-parse", "--git-dir").returncode != 0:
-        raise refuse(NOT_A_REPOSITORY, f"the vault {vault} is in no git repository")
+        raise refuse(
+            NOT_A_REPOSITORY, f"the vault {shown_name(str(vault))} is in no git repository"
+        )
     named = (
         None
         if ref.startswith("-")
@@ -327,12 +341,18 @@ def _extract_store_at(vault: Path, ref: str, env: Mapping[str, str], into: Path)
     listing = git("ls-tree", "-r", "--name-only", "-z", commit, "--", ".byoo/records")
     if listing.returncode != 0:
         raise refuse(GIT_FAILED, "the store at that commit could not be listed")
-    for name in listing.stdout.decode().split("\0"):
+    try:
+        names = listing.stdout.decode().split("\0")
+    except UnicodeDecodeError:
+        raise refuse(
+            GIT_FAILED, "the store at that commit lists a name that is not UTF-8"
+        ) from None
+    for name in names:
         if not name.endswith(SUFFIX):
             continue
         shown = git("show", f"{commit}:./{name}")
         if shown.returncode != 0:
-            raise refuse(GIT_FAILED, f"{name} could not be read at that commit")
+            raise refuse(GIT_FAILED, f"{shown_name(name)} could not be read at that commit")
         (into / Path(name).name).write_bytes(shown.stdout)
 
 
@@ -362,7 +382,7 @@ def git_config_reader(
                 text=True,
                 check=False,
             )
-        except OSError:
+        except UNUSABLE:
             return None
         value = done.stdout.strip()
         return value if done.returncode == 0 and value else None
@@ -408,14 +428,36 @@ def resolve_time(flag: str | None, env: Mapping[str, str]) -> str | None:
 # ------------------------------------------------------------------------------------ the command line
 
 
+class _Parser(argparse.ArgumentParser):
+    """The command's parser: what it prints of what a person typed is bounded and on one printable line, and the
+    names an invalid choice offers are capped."""
+
+    def error(self, message: str) -> NoReturn:
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_USAGE, f"{self.prog}: error: {bounded_text(message)}\n")
+
+    def _check_value(self, action: argparse.Action, value: Any) -> None:
+        if action.choices is not None and not isinstance(action.choices, str):
+            if value not in action.choices:
+                offered = joined(list(action.choices), limit=LISTED)
+                raise argparse.ArgumentError(
+                    action, f"invalid choice: {shown_repr(value)} (choose from {offered})"
+                )
+        else:
+            super()._check_value(action, value)
+
+
 def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog="python -m byoo.records",
         description="Append process records to a vault's store and check the store.",
         epilog=_EXIT_TEXT,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    sub = parser.add_subparsers(dest="subcommand", required=True)
+    names = subcommand_names(registry)
+    # the usage line lists every subcommand; a registry of thousands lists the first few and counts the rest
+    metavar = "{" + joined(names, ",", LISTED) + "}" if len(names) > LISTED else None
+    sub = parser.add_subparsers(dest="subcommand", required=True, metavar=metavar)
 
     def with_vault(p: argparse.ArgumentParser) -> argparse.ArgumentParser:
         p.add_argument("--vault", default=".", help="the vault's directory (default: here)")
@@ -447,7 +489,7 @@ def _parser(registry: KindRegistry) -> argparse.ArgumentParser:
             text = _help(spec.name, name)
             if field.choices is not None:
                 options["choices"] = sorted(field.choices)
-                text += f" (one of {', '.join(sorted(field.choices))})"
+                text += f" (one of {joined(sorted_names(field.choices), limit=LISTED)})"
             p.add_argument(_flag(name), help=text, **options)
     return parser
 
@@ -469,7 +511,7 @@ def refusal_line(refused: Refused) -> str:
         [str(refused.kind) if refused.kind else "record"]
         + ([refused.cause] if refused.cause else [])
     )
-    return f"refused [{label}]: {_found_where_required(refused)}"
+    return bounded_text(f"refused [{label}]: {_found_where_required(refused)}")
 
 
 def _found_where_required(refused: Refused) -> str:
@@ -479,23 +521,24 @@ def _found_where_required(refused: Refused) -> str:
 def _fix_line(finding: Finding) -> list[str]:
     lines = []
     for fix in finding.fix:
-        to = f" (to {fix.to})" if fix.to is not None else ""
-        lines.append(f"  fix: {fix.action} {fix.subject}{to}")
+        to = f" (to {shown_name(fix.to)})" if fix.to is not None else ""
+        lines.append(f"  fix: {fix.action} {shown_name(fix.subject)}{to}")
     return lines
 
 
 def _check_lines(result: CheckResult, vault: Path) -> list[str]:
     lines = []
     if not result.has_store:
-        lines.append(f"no records store has been initialised in {vault}")
+        lines.append(f"no records store has been initialised in {shown_name(str(vault))}")
     for p in result.problems:
-        lines.append(f"{p.kind}: {p.record_id}: {p.detail}".removesuffix(": "))
+        problem = f"{p.kind}: {shown_name(p.record_id)}: {shown_name(p.detail)}"
+        lines.append(problem.removesuffix(": "))
     if result.problems:
         lines.append(f"{len(result.problems)} problem(s) in the store; its records were not read")
     for finding in result.findings:
         lines.append(finding.message)
         lines.extend(_fix_line(finding))
-    lines.extend(f"since: {p.kind}: {p.record_id}" for p in result.since)
+    lines.extend(f"since: {p.kind}: {shown_name(p.record_id)}" for p in result.since)
     if result.ok and result.has_store:
         n = result.records or 0
         noun = "record" if n == 1 else "records"
@@ -534,11 +577,16 @@ def main(
         if args.subcommand == "init":
             done = init_store(vault)
             if done.created:
-                print(f"initialised an empty store at {done.directory}", file=out)
+                print(f"initialised an empty store at {shown_name(str(done.directory))}", file=out)
             elif done.marker_added:
-                print(f"added the empty-store marker to the store at {done.directory}", file=out)
+                print(
+                    f"added the empty-store marker to the store at {shown_name(str(done.directory))}",
+                    file=out,
+                )
             else:
-                print(f"store already at {done.directory}; nothing changed", file=out)
+                print(
+                    f"store already at {shown_name(str(done.directory))}; nothing changed", file=out
+                )
             return EXIT_OK
         if args.subcommand == "check":
             result = check_store(
@@ -574,14 +622,15 @@ def main(
         record = done.record
         who = ""
         if "by" in record.fields:
-            who = f" by {record['by']}"
+            who = f" by {shown_name(record['by'])}"
             if "via" in record.fields:
-                who += f" via {record['via']}"
+                who += f" via {shown_name(record['via'])}"
         verb = "appended" if done.new else "already held"
         print(f"{verb} {record.kind} {record.id}{who} at {record['at']}", file=out)
         return EXIT_OK
     except SinceError as refused:
-        print(f"unusable `--since` [{refused.cause}]: {_found_where_required(refused)}", file=err)
+        line = f"unusable `--since` [{refused.cause}]: {_found_where_required(refused)}"
+        print(bounded_text(line), file=err)
         return EXIT_SINCE
     except Refused as refused:
         print(refusal_line(refused), file=err)
