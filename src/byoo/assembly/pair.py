@@ -278,6 +278,8 @@ def check_pair(
         str | None, tuple[tuple, frozenset]
     ] = {}  # the statuses of a type, or of all: read once
 
+    allowed_text: dict[str | None, str] = {}  # the statuses of a type, as a reason says them
+
     def allowed_statuses(status_type: str | None) -> tuple[tuple, frozenset]:
         if status_type not in allowed_by_type:
             values = (
@@ -336,11 +338,14 @@ def check_pair(
             if ask.status is not None:
                 allowed, members = allowed_statuses(ask.status_type)
                 if ask.status not in members:
+                    # said once for the type, not once for each finding
+                    if ask.status_type not in allowed_text:
+                        allowed_text[ask.status_type] = shown_list(allowed)
                     reject(
                         "RR-53",
                         f"{shown_name(g.kind)} {_q(g.name)} asking under status {_q(ask.status)}",
                         where,
-                        f"a member of the set {shown_list(allowed)}",
+                        f"a member of the set {allowed_text[ask.status_type]}",
                     )
 
     for what, items in (

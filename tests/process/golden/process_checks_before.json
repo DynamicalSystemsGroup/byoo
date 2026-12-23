@@ -87,6 +87,40 @@
 "process": [],
 "tiers": []
 },
+"asks-missing": {
+"pair": [
+"b2edbe8dda",
+"7285aa6e31",
+"3720a516cb",
+"a3badef351",
+"0195baad23",
+"96c0affabf",
+"141d81e616",
+"a684758948",
+"50cb528939",
+"d4a1262bd8",
+"b39dc987fc",
+"1e127b77a7",
+"aa36fddfca",
+"adad59ec87",
+"b064cc08a6",
+"ff2b6a80f0",
+"f36b1ba08e",
+"059eecb949",
+"72be2cc4ac",
+"0d11003978",
+"aac78d90eb",
+"96277eef4f",
+"8e0519a890",
+"6b6414f2b3",
+"b65c9e1442",
+"9e7459cf17",
+"762616cb65",
+"5dbf549061",
+"0304e94b4e",
+"c9748fbbb2"
+]
+},
 "graph-0": {
 "process": [
 "57b12f378f",

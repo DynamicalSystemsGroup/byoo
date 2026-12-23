@@ -357,6 +357,23 @@ def _pair_asks(n: int) -> Callable[[], object]:
     return lambda: check_pair(o, _domain(), TierDeclaration(), pair)
 
 
+def _asks_missing(n: int, values: int, status_type: str | None) -> Callable[[], object]:
+    """n asks at statuses that no set holds, of a process whose sets hold `values` statuses: each is a reason."""
+    names = tuple(f"v{i}" for i in range(values))
+    o = ProcessOntology(status_schemes=(StatusScheme(("T",), names, "v0"),))
+    asks = tuple(Ask("count-by-status", status=f"zz{i}", status_type=status_type) for i in range(n))
+    pair = PairDeclaration(guards=(GuardDecl("g", asks=asks),))
+    return lambda: check_pair(o, _domain(), TierDeclaration(), pair)
+
+
+def _pair_asks_miss(n: int) -> Callable[[], object]:
+    return _asks_missing(n, 2_000, None)
+
+
+def _pair_asks_miss_typed(n: int) -> Callable[[], object]:
+    return _asks_missing(n // 2, 20_000, "T")
+
+
 def _pair_tier_miss(n: int) -> Callable[[], object]:
     """n tiers on the process side, n domain constraints that name a tier that is none of them."""
     tiers = TierDeclaration(tuple(TierDecl(f"t{i}", True, False, False) for i in range(n)))
@@ -418,6 +435,8 @@ SCALING: dict[str, Callable[[int], Callable[[], object]]] = {
     "cites-shared-action": _cites_shared_action,
     **{f"cites-{k.value.replace(' ', '-')}": _citation_case(k) for k in CitationKind},
     "pair-asks": _pair_asks,
+    "pair-asks-miss": _pair_asks_miss,
+    "pair-asks-miss-typed": _pair_asks_miss_typed,
     "pair-tier-miss": _pair_tier_miss,
     "pair-guards": _pair_guards,
     "whole": _whole,
@@ -708,10 +727,31 @@ def random_graph(seed: int) -> ProcessOntology:
     )
 
 
+def asks_missing_case() -> dict[str, list[str]]:
+    """Guards that ask at statuses of no set: asks with no status type (every set's statuses are the allowed ones)
+    and asks of each type, of a type no set has and at a status of the type, in two guards."""
+    o = ProcessOntology(
+        status_schemes=(
+            StatusScheme(("T",), ("a", "b", "c"), "a"),
+            StatusScheme(("U", "V"), ("x", "y"), "x"),
+            StatusScheme(("T",), ("a", "d"), "a"),
+        )
+    )
+    asks = tuple(
+        Ask("count-by-status", status=status, status_type=kind)
+        for kind in (None, "T", "U", "W")
+        for status in ("a", "x", "d", "zz", "b")
+    )
+    guards = (GuardDecl("g", asks=asks), GuardDecl("r", "reader", asks=asks[::-1]))
+    pair = PairDeclaration(guards=guards)
+    return {"pair": findings(check_pair(o, _domain(), TierDeclaration(), pair))}
+
+
 def equivalence_cases() -> dict[str, dict[str, list[str]]]:
     """The findings of every case, by case: the shipped pairings with faults, the seeded small pairings and the
     seeded small lifecycles."""
     cases = {name: _runs(p) for name, p in _fixture_pairings().items()}
+    cases["asks-missing"] = asks_missing_case()
     cases.update({f"seed-{s}": _runs(random_pairing(s)) for s in _SEEDS})
     cases.update(
         {f"graph-{s}": {"process": findings(check_process(random_graph(s)))} for s in range(120)}
