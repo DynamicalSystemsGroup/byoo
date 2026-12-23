@@ -18,3 +18,4 @@ Work found during the build that byoo does not need in order to be used, and whi
 | [FW-11](https://github.com/DynamicalSystemsGroup/byoo/issues/11) | Bulk sets read from a file or stdin (`--candidates @file`) | Inline JSON works for the sets a first user makes | none |
 | [FW-12](https://github.com/DynamicalSystemsGroup/byoo/issues/12) | One hosted service serving more than one instance | One instance per service is documented, and is enough for 0.1.0 | none |
 | [FW-13](https://github.com/DynamicalSystemsGroup/byoo/issues/13) | An `assemble` command in the CLI and MCP | Installing an entry by name (U24) covers the user's path | none |
+| [FW-14](https://github.com/DynamicalSystemsGroup/byoo/issues/14) | `admit-outside` and `return --outside` as an MCP tool for the operator role in the hosted form | The operator can run the local commands against the hosted store (the operator guide says how), which is enough for 0.1.0 | U26 |
