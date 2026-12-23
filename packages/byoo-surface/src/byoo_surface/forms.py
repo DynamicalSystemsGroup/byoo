@@ -73,6 +73,11 @@ literal), and any subclass of a text or a number into the plain value, since the
 subclasses at its boundary; a mapping's key that is a text of any kind (a record's IRI, say) becomes its plain
 text.
 
+Only the exact containers (a `dict`, a `list`, a `tuple`; a `set` and a `frozenset` where a form holds one) are
+plain values. A subclass of one, or a mapping that is no dict, is judged by its kind and never read through its
+own methods: a request that holds one is refused by its kind before the step runs, a codec's `write` refuses it
+as a kind its form has no place for, `same` finds it unequal to anything, and `plain` leaves it as it is.
+
 A request's RDF terms are checked by `terms_problem` before the step runs: a mapping with a key beginning `@` is
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
@@ -292,6 +297,12 @@ def _restore(token: contextvars.Token[Limits] | None) -> None:
         _LIMITS.reset(token)
 
 
+def _derives(kind: type, bases: tuple[type, ...]) -> bool:
+    """Whether `kind` is one of `bases` or has one among its own bases, read from the kind's `__mro__` alone:
+    no method of the kind, of its metaclass or of an abstract base's check runs."""
+    return any(c is b for c in type.__dict__["__mro__"].__get__(kind) for b in bases)
+
+
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
@@ -313,6 +324,13 @@ def _plain(value: Any, left: list, depth: int) -> Any:
         left[0] -= 1
         if left[0] < 0:
             raise _past(_LIMITS.get(_DEFAULTS).expanded_values)
+    kind = type(value)
+    if kind is dict:
+        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
+    if kind is list or kind is tuple:
+        return [_plain(v, left, depth + 1) for v in value]
+    if _derives(kind, (list, tuple, dict, Mapping, set, frozenset)):
+        return value  # no plain value: left as it is, and no method of it runs
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -324,10 +342,6 @@ def _plain(value: Any, left: list, depth: int) -> Any:
         if value.datatype is not None:
             return {"@value": text, "@type": str.__str__(value.datatype)}
         return text
-    if isinstance(value, Mapping):
-        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [_plain(v, left, depth + 1) for v in value]
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, str):
@@ -435,14 +449,15 @@ _END = object()
 """On the walk's stack, the mark that the walk of one value has ended."""
 
 
-def terms_problem(value: Any, budget: int | None = None) -> str | None:
+def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = False) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
     is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
     value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
     which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
     repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
     again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
-    (a caller that has refused `value` for its sharing asks only for a problem met near the start)."""
+    (a caller that has refused `value` for its sharing asks only for a problem met near the start). With
+    `kinds_only` the terms are not judged: the walk finds only a container of a kind that is no plain value."""
     stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
     done: dict[int, tuple[int, Any]] = {}
     while stack:
@@ -457,22 +472,35 @@ def terms_problem(value: Any, budget: int | None = None) -> str | None:
             continue
         if depth > DEPTH:
             continue  # the step refuses a value nested too deeply, with its own refusal
-        if isinstance(item, Mapping):
+        kind = type(item)
+        if kind is dict:
             if done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
-            problem = term_problem(item)
+            problem = None if kinds_only else term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
-        elif isinstance(item, list | tuple):
+        elif kind is list or kind is tuple:
             if done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
+        elif _derives(kind, (list, tuple, dict, Mapping)):  # no plain value: refused by its kind
+            return bounded(f"a value of kind {kind.__name__}, at {at or 'the top'}")
         else:
             continue
         stack.append((_END, item, depth))
         stack.extend((v, where, depth + 1) for v, where in reversed(children))
     return None
+
+
+_CONTAINERS = (list, tuple, dict, set, frozenset)
+"""The containers a plain value holds; a subclass of one is judged by its kind, never by its methods."""
+
+
+def _exact(kind: type) -> bool:
+    """Whether `kind` is one of the containers itself (compared by identity, so that no method of a subclass or
+    of its metaclass runs)."""
+    return any(kind is c for c in _CONTAINERS)
 
 
 def _held(item: Any) -> list[Any] | None:
@@ -537,12 +565,13 @@ def sharing_problem(value: Any) -> str | None:
 
 def same(a: Any, b: Any) -> bool:
     """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0). A pair
-    of values met again (the same two objects, however they are shared) is compared once."""
+    of values met again (the same two objects, however they are shared) is compared once. A subclass of a
+    container is no plain value: it is never equal to anything, and none of its methods runs."""
     stack = [(a, b)]
     met: set[tuple[int, int]] = set()
     while stack:
         x, y = stack.pop()
-        if type(x) is not type(y):
+        if type(x) is not type(y) or (issubclass(type(x), _CONTAINERS) and not _exact(type(x))):
             return False
         if type(x) is float:
             if repr(x) != repr(y):
@@ -1000,7 +1029,7 @@ class MarkdownFrontMatter:
         try:
             lines = [FENCE, *self._front_lines(rec, members), FENCE]
         except ValueError as missing:
-            raise ValueError(f"record {shown(name)}: {missing}") from None
+            raise ValueError(bounded(f"record {shown(name)}: {missing}")) from None
         text = "\n".join(lines) + "\n"
         if members is not None:
             text += f"\n{self.heading}\n\n" + "".join(f"- [[{m}]]\n" for m in members)
@@ -1271,8 +1300,9 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
             held = done.get(id(item))
             done[id(item)] = (depth if held is None else max(held[0], depth), item)
             continue
-        if not isinstance(item, list | tuple | dict):
-            continue
+        kind = type(item)
+        if kind is not list and kind is not tuple and kind is not dict:
+            continue  # a subclass is walked by no method of its own: the codec refuses it by its kind
         where = at or "the record"
         if id(item) in on_path:
             return bounded(f"a value that contains itself, at {where}")
@@ -1283,7 +1313,7 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
             return bounded(f"a value nested more than {deepest} levels, at {where}")
         on_path.add(id(item))
         stack.append((item, at, depth, True))
-        if isinstance(item, dict):
+        if kind is dict:
             for k, v in item.items():
                 key = _segment(k) if type(k) is str else "?"
                 stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
@@ -1302,9 +1332,9 @@ def _json_problem(value: Any) -> str | None:
     while stack:
         item, at = stack.pop()
         kind = type(item)
-        if item is None or kind in (bool, int, float, str):
+        if item is None or kind is bool or kind is int or kind is float or kind is str:
             continue
-        if kind in (list, dict):
+        if kind is list or kind is dict:
             if id(item) in met:
                 continue
             met.add(id(item))

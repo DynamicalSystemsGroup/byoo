@@ -25,11 +25,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.refusals import NotCurrent, Refused, answers
 from byoo_surface.layer.registry import Entry, Marks
-from byoo_surface.layer.session import Session
+from byoo_surface.layer.session import Session, refuse_kinds
 
 
 def marks_of(entry: Entry) -> Marks | None:
@@ -96,6 +97,7 @@ def signoff(
     if batch is None:
         entry = session.entry()
         batch = [f.name for f in flags_of(marks_of(entry), session.view().copy())]
+    refuse_kinds({"batch": batch}, "argument", f"action {forms.shown(action, forms.NAME_SHOWN)}")
     names = list(batch)
     got = ops.act(session, action, ops.LAND, attachments=attachments, params={"records": names})
     if isinstance(got, ops.Landed):

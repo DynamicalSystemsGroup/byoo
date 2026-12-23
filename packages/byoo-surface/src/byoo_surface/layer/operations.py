@@ -61,7 +61,15 @@ from byoo_surface.layer.refusals import (
     stop,
 )
 from byoo_surface.layer.registry import Entry
-from byoo_surface.layer.session import CURRENT, ENTRY, MADE_UNDER, Session, Surface
+from byoo_surface.layer.session import (
+    CURRENT,
+    ENTRY,
+    MADE_UNDER,
+    TERM_FORMS,
+    Session,
+    Surface,
+    refuse_kinds,
+)
 from byoo_surface.layer.store import Act, Intent, VersionMoved, digest
 
 TRIAL = "trial"
@@ -427,8 +435,7 @@ def act(
                 BAD_ARGUMENTS,
                 f"{what} {problem}",
                 f"action {forms.shown(action, forms.NAME_SHOWN)}",
-                'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
-                '{"@value": text, "@type": IRI} or {"@id": IRI}',
+                TERM_FORMS,
             )
     entry = session.entry()
     store = session.surface.store
@@ -621,6 +628,7 @@ def call(
         )
     try:
         given = dict(arguments or {})
+        refuse_kinds(given, "argument", f"operation {forms.shown(name, forms.NAME_SHOWN)}")
         session = surface.session(claim, instance)
         spec = _spec(session, name)
         _need(given, spec)

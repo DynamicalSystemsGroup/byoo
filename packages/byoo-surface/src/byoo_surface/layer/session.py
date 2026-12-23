@@ -65,6 +65,23 @@ def _now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
 
 
+TERM_FORMS = (
+    'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
+    '{"@value": text, "@type": IRI} or {"@id": IRI}'
+)
+"""What a request's value must be where it is refused for its kind or its terms."""
+
+
+def refuse_kinds(given: Mapping[str, Any], what: str, where: str) -> None:
+    """Refuse a value that holds a list, tuple, dict or mapping that is a subclass of one, by its kind: only the
+    exact containers are read, and no method of a subclass runs."""
+    problem = forms.terms_problem(given, kinds_only=True)
+    if problem is not None:
+        raise stop(
+            BAD_ARGUMENTS, f"{what} {forms.bounded(problem)}", forms.bounded(where), TERM_FORMS
+        )
+
+
 class Surface:
     """A service's parts: the registry, the store, the binding and the clock."""
 
@@ -233,4 +250,5 @@ class Session:
                     f"action {forms.shown(action, forms.NAME_SHOWN)}",
                     "a value that holds no part in so many places",
                 )
+            refuse_kinds(given, what, f"action {forms.shown(action, forms.NAME_SHOWN)}")
         return Request(action, self.bound.actor, self.bound.role, dict(attachments), dict(params))

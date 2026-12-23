@@ -38,7 +38,7 @@ from byoo_surface.layer import trials
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
 from byoo_surface.layer.flags import Marks, marks_of
 from byoo_surface.layer.refusals import Refused, answers, stop
-from byoo_surface.layer.session import Session
+from byoo_surface.layer.session import Session, refuse_kinds
 from byoo_surface.layer.staleness import stale_of
 
 WORKING = "surface:working-material"
@@ -105,6 +105,9 @@ def trial(
     attachments: Mapping[str, Any] | None = None,
 ) -> PromotionTrial:
     """Trial the promotion of `records` by the declared action `action` (see the module note)."""
+    refuse_kinds(
+        {"records": records}, "parameter", f"action {forms.shown(action, forms.NAME_SHOWN)}"
+    )
     entry = session.entry()
     marks = marks_of(entry)
     view = session.view()
