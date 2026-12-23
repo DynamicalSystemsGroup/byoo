@@ -19,7 +19,7 @@ from, or, before it is started, the one the operator names.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from byoo_surface.layer import catalogue, operations
@@ -85,7 +85,15 @@ def local(surface: Surface, instance: str, entry: str | None, actor: str | None)
     return Service(surface, instance, entry, identity=lambda _bearer: claim)
 
 
-def hosted_app(service: Service, hook: TokenHook, resource: str, issuer: str):
+def hosted_app(
+    service: Service,
+    hook: TokenHook,
+    resource: str,
+    issuer: str,
+    *,
+    allowed_hosts: Sequence[str] | None = None,
+    allowed_origins: Sequence[str] | None = None,
+):
     """The hosted form of `service`: streamable HTTP, each call's identity from its verified token."""
     if service.identity is not claim_of:
         raise ValueError("a hosted service takes each call's identity from its verified token")

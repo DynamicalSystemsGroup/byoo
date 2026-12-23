@@ -25,6 +25,7 @@ import time
 import types
 from pathlib import Path
 
+import httpx
 import pytest
 from byoo_surface.layer.identity import Claim
 from byoo_surface.mcp import __main__ as entry
@@ -482,6 +483,28 @@ def _started_app(tmp_path, monkeypatch, capsys, hook, port):
     return caught["app"]
 
 
+def test_F14_probe_rdy_readiness_answers_any_host_with_an_empty_body_and_says_when_the_store_goes(
+    tmp_path, monkeypatch, capsys
+):
+    port = sdk.free_port()
+    app = _started_app(tmp_path, monkeypatch, capsys, lambda t: None, port)
+    with sdk.background_http(app, port):
+        for method in (b"GET", b"HEAD"):
+            got = _send(port, method + b" /healthz HTTP/1.1\r\nHost: evil.example\r\n\r\n")
+            head, _, body = got.partition(b"\r\n\r\n")
+            assert head.startswith(b"HTTP/1.1 200") and body == b"", got[:200]
+            assert b"server:" not in head.lower()
+        got = _send(port, b"GET /healthz HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer junk\r\n\r\n")
+        assert got.startswith(b"HTTP/1.1 200")
+        got = _send(port, b"POST /healthz HTTP/1.1\r\nHost: x\r\nContent-Length: 0\r\n\r\n")
+        assert got.startswith(b"HTTP/1.1 405"), got[:100]
+        import shutil
+
+        shutil.rmtree(tmp_path / "store")
+        got = _send(port, b"GET /healthz HTTP/1.1\r\nHost: x\r\n\r\n")
+        assert got.startswith(b"HTTP/1.1 503"), got[:100]
+
+
 # ---- probe idp: the built-in verifier ----------------------------------------------------------------
 
 
@@ -750,6 +773,30 @@ def test_F14_the_entry_point_puts_the_factory_in_first(tmp_path, monkeypatch, ca
         logging.setLogRecordFactory(plain)
 
 
+def test_F14_a_raising_token_hook_is_a_refused_token_not_a_traceback(
+    tmp_path, monkeypatch, capsys, every_record
+):
+    port = sdk.free_port()
+
+    def hook(t):
+        raise ValueError("bad token " + t)
+
+    app = _started_app(tmp_path, monkeypatch, capsys, hook, port)
+    with sdk.background_http(app, port) as base:
+        got = httpx.post(
+            base + "/mcp",
+            json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}},
+            headers={
+                "Authorization": "Bearer " + GOOD,
+                "Accept": "application/json, text/event-stream",
+            },
+            timeout=10,
+        )
+    assert got.status_code == 401
+    records_hold_no_secret_and_fit(every_record, [GOOD])
+    assert not any(r.exc_info for r in every_record.seen)
+
+
 # ---- the U11b review: the start line's URL, the allowed hosts and origins, and the Host comparison ---
 
 
@@ -826,6 +873,76 @@ def test_F14_a_well_formed_allowed_host_or_origin_is_taken(
     assert judged(code, err, variable) == "accept", err
 
 
+def _status(port: int, host: str, origin: str | None = None) -> int:
+    headers = {"Host": host, "Accept": "application/json, text/event-stream"}
+    if origin is not None:
+        headers["Origin"] = origin
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    return httpx.post(
+        f"http://127.0.0.1:{port}/mcp", json=body, headers=headers, timeout=10
+    ).status_code
+
+
+def _hosted(resource: str, allowed_hosts=None, allowed_origins=None):
+    from byoo_surface.mcp.server import Service, hosted_app
+    from surface_kit import bindings_for, kind_installed, surface
+
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
+    return hosted_app(
+        Service(s, "crates-1", "crates"),
+        lambda t: None,
+        resource,
+        REAL_ISSUER,
+        allowed_hosts=allowed_hosts,
+        allowed_origins=allowed_origins,
+    )
+
+
+def test_F14_the_host_is_compared_without_case_and_with_the_default_port_elided():
+    port = sdk.free_port()
+    app = _hosted(
+        "https://surface.operator-domain.net/mcp", None, ["https://client.operator-domain.net"]
+    )
+    with sdk.background_http(app, port):
+        for host in (
+            "surface.operator-domain.net",
+            "SURFACE.Operator-Domain.NET",
+            "surface.operator-domain.net:443",
+        ):
+            assert _status(port, host) == 401, host
+        for host in (
+            "surface.operator-domain.net:80",
+            "surface.operator-domain.net:8443",
+            "evil.operator-domain.net",
+            "surface.operator-domain.net.evil.net",
+        ):
+            assert _status(port, host) == 421, host
+        good = "surface.operator-domain.net"
+        for origin in (
+            "https://client.operator-domain.net",
+            "HTTPS://Client.Operator-Domain.NET",
+            "https://client.operator-domain.net:443",
+        ):
+            assert _status(port, good, origin) == 401, origin
+        for origin in (
+            "http://client.operator-domain.net",
+            "https://client.operator-domain.net:8443",
+            "https://evil.operator-domain.net",
+            "null",
+        ):
+            assert _status(port, good, origin) == 403, origin
+
+
+def test_F14_an_http_resource_elides_port_80_only():
+    port = sdk.free_port()
+    app = _hosted("http://127.0.0.1/mcp")
+    with sdk.background_http(app, port):
+        assert _status(port, "127.0.0.1") == 401
+        assert _status(port, "127.0.0.1:80") == 401
+        assert _status(port, "127.0.0.1:443") == 421
+        assert _status(port, f"127.0.0.1:{port}") == 421
+
+
 def test_F14_the_entry_point_puts_the_factory_in_before_any_setting_is_read(
     tmp_path, monkeypatch, capsys
 ):
@@ -852,6 +969,53 @@ HELD_QUERY = "q-secret value/xyz"
 HELD_QUERY_SENT = "q-secret%20value%2Fxyz"
 
 
+def _failing(mode: str):
+    """A request handler that fails in the way `mode` names, its failure carrying the token and query."""
+    import asyncio
+
+    async def handle(self, scope, receive, send):
+        said = f"store failed for {HELD_TOKEN} q={HELD_QUERY}"
+        if mode == "raise":
+            raise ValueError(said)
+        if mode == "chain":
+            try:
+                try:
+                    raise KeyError(HELD_TOKEN)
+                except KeyError:
+                    raise OSError(HELD_QUERY) from None
+            except OSError as inner:
+                raise RuntimeError("outer failure") from inner
+        if mode == "context":
+            try:
+                raise KeyError(said)
+            except KeyError:
+                raise RuntimeError("while handling")
+        if mode == "group":
+            raise ExceptionGroup(
+                "outer", [ExceptionGroup("inner", [ValueError(said)]), KeyError(HELD_QUERY)]
+            )
+        if mode == "stream":
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"part", "more_body": True})
+            raise ValueError(said)
+        if mode == "background":
+
+            async def later():
+                await asyncio.sleep(0.05)
+                try:
+                    raise ValueError(said)
+                except ValueError:
+                    logging.getLogger("mcp.server.background_probe").exception("late failure")
+
+            asyncio.get_running_loop().create_task(later())
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b""})
+            return
+        raise AssertionError(mode)
+
+    return handle
+
+
 CLIENT_LOGGERS = ("httpx", "httpcore")
 
 
@@ -872,6 +1036,45 @@ def _held_values_absent(handler) -> None:
             continue
         for form in forms:
             assert form not in text, (name, form, text[:300])
+
+
+@pytest.mark.parametrize("mode", ["raise", "chain", "context", "group", "stream", "background"])
+def test_F14_an_unexpected_failure_while_serving_shows_no_token_or_query_value(
+    mode, tmp_path, monkeypatch, capsys, every_record
+):
+    port = sdk.free_port()
+    resource = f"http://127.0.0.1:{port}/mcp"
+
+    def hook(t):
+        return Verified(Claim(REAL_ISSUER, "ana", "c"), resource, int(time.time()) + 600)
+
+    app = _started_app(tmp_path, monkeypatch, capsys, hook, port)
+    monkeypatch.setattr(sdk.StreamableHTTPSessionManager, "handle_request", _failing(mode))
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+    with sdk.background_http(app, port) as base:
+        try:
+            got = httpx.post(
+                f"{base}/mcp?access_token={HELD_QUERY_SENT}",
+                json=body,
+                headers={
+                    "Authorization": "Bearer " + HELD_TOKEN,
+                    "Accept": "application/json, text/event-stream",
+                },
+                timeout=10,
+            )
+        except httpx.HTTPError:
+            got = None
+        time.sleep(0.3)
+    if mode in ("raise", "chain", "context", "group"):
+        assert got is not None and got.status_code == 500, got
+        assert len(got.content) < 200, got.content[:300]
+        assert HELD_TOKEN.split(".")[0].encode() not in got.content
+        assert any("Error" in text or "Group" in text for _n, text in every_record.texts())
+    if got is not None:
+        for form in (HELD_TOKEN, HELD_QUERY):
+            assert form.encode() not in got.content
+    assert every_record.seen, "the failure was not logged at all"
+    _held_values_absent(every_record)
 
 
 def test_F14_a_token_only_in_the_cause_or_context_of_a_failure_is_redacted(every_record):

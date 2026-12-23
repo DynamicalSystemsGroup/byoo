@@ -39,7 +39,7 @@ import os
 import socket
 import threading
 import time
-from collections.abc import AsyncIterator, Callable, Iterator, Mapping
+from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from typing import Any
 
@@ -76,6 +76,7 @@ from byoo_surface.mcp.tools import Rendered, specs
 
 NAME = "byoo-surface"
 PATH = "/mcp"
+READY_PATH = "/healthz"
 MARKER = "byoo-surface/test-identity"
 """The claim under which a verified token carries the test marker to the server."""
 
@@ -171,7 +172,24 @@ def own_hosts(resource: str) -> list[str]:
 DEFAULT_PORTS = {"http": 80, "https": 443}
 
 
-def http_app(app: Server, hook: TokenHook, resource: str, issuer: str) -> Starlette:
+class _Caught:
+    def __init__(self, app: Any):
+        self.app = app
+
+    async def __call__(self, scope, receive, send) -> None:
+        await self.app(scope, receive, send)
+
+
+def http_app(
+    app: Server,
+    hook: TokenHook,
+    resource: str,
+    issuer: str,
+    *,
+    allowed_hosts: Sequence[str] | None = None,
+    allowed_origins: Sequence[str] | None = None,
+    ready: Callable[[], bool] | None = None,
+) -> Starlette:
     """The hosted form: `app` over streamable HTTP at `PATH`, as a resource server for `resource`."""
     manager = StreamableHTTPSessionManager(app=app, json_response=True, stateless=True)
     resource_url = AnyHttpUrl(resource)

@@ -39,7 +39,9 @@ from pydantic import AnyHttpUrl
 from test_oidc import token as signed_token
 from test_operator_probes import (
     REAL_ISSUER,
+    REAL_RESOURCE,
     URL_VARIABLES,
+    _hosted,
     _send,
     _started_app,
     every_record,
@@ -426,6 +428,122 @@ def test_F14_probe_lo2_a_spelling_of_the_local_machine_warns_as_the_plain_one(sp
 def test_F14_a_bind_on_127_1_is_the_local_machine_and_warns_of_nothing(tmp_path):
     assert _warned(tmp_path, "http://127.0.0.1:8000/mcp", "127.1") == "quiet"
     assert _warned(tmp_path, "http://127.0.0.1:8000/mcp", "LOCALHOST.") == "quiet"
+
+
+# ---- probe ho1 (F5): the Host and Origin matrix -------------------------------------------------------
+
+
+HOST_PASSES = [b"surface.operator-domain.net", b"SURFACE.Operator-Domain.NET", b"surface.operator-domain.net:443",
+               b"SURFACE.operator-domain.net:443"]  # fmt: skip
+
+
+HOST_REFUSED = [
+    b"surface.operator-domain.net:0443", b"surface.operator-domain.net:8443", b"surface.operator-domain.net:80",
+    b"surface.operator-domain.net.", b"surface.operator-domain.net.:443", b"surface.operator-domain.net:",
+    b"user@surface.operator-domain.net", b"surface.operator-domain.net@evil", b"evil@surface.operator-domain.net",
+    b"xn--surface.operator-domain.net", b"surface.operator-domain.net,evil.test",
+    b"surface.operator-domain.net evil.test", b"[::1]", b"localhost", b"surface.operator-domain.net:443:443",
+    b"surface.operator-domain.net%2e", b"surface\xc2\xa0.operator-domain.net", b"surf\xc4\xb1ce.operator-domain.net",
+]  # fmt: skip
+
+
+ORIGIN_PASSES = [b"https://surface.operator-domain.net", b"HTTPS://SURFACE.Operator-Domain.NET",
+                 b"https://surface.operator-domain.net:443"]  # fmt: skip
+
+
+ORIGIN_REFUSED = [
+    b"https://surface.operator-domain.net:8443", b"http://surface.operator-domain.net",
+    b"https://surface.operator-domain.net/", b"https://surface.operator-domain.net.",
+    b"https://user@surface.operator-domain.net", b"null", b"*", b"https://evil.test",
+    b"https://surface.operator-domain.net.evil.test", b"https://surface.operator-domain.net evil",
+    b"https://surface.operator-domain.net,https://evil.test", b"https://SURFACE.operator-domain.net:",
+    b"https://[::1]", b"file://", b"https://surface.operator-domain.net?x", b"https://surface.operator-domain.net#x",
+    b"https://surface.operator-domain.net:", JWT_TOKEN.encode(),
+]  # fmt: skip
+
+
+def _status_of(
+    port: int, host: bytes = b"surface.operator-domain.net", origin: bytes | None = None
+) -> str:
+    o = (b"Origin: " + origin + b"\r\n") if origin is not None else b""
+    raw = (
+        b"POST /mcp HTTP/1.1\r\nHost: " + host + b"\r\n" + o + b"Content-Type: application/json\r\n"
+    )
+    raw += b"Accept: application/json, text/event-stream\r\nContent-Length: 2\r\n\r\n{}"
+    got = _send(port, raw)
+    return got.split(b"\r\n", 1)[0][9:12].decode() or "---"
+
+
+def test_F14_probe_ho1_any_other_host_or_origin_is_refused(every_record):
+    port = sdk.free_port()
+    app = _hosted(REAL_RESOURCE)
+    with sdk.background_http(app, port):
+        for h in HOST_PASSES:
+            assert _status_of(port, h) == "401", h
+        for h in HOST_REFUSED:
+            assert _status_of(port, h) in ("421", "400"), h
+        for o in ORIGIN_PASSES:
+            assert _status_of(port, origin=o) == "401", o
+        for o in ORIGIN_REFUSED:
+            assert _status_of(port, origin=o) == "403", o
+    assert not leaks(every_record, JWT_TOKEN)
+
+
+# ---- probes l5, phook (F6): what the catch-all lets through ------------------------------------------
+
+
+def _failing(mode: str):
+    async def handle(self, scope, receive, send):
+        tok = dict(scope["headers"]).get(b"authorization", b"").decode().partition(" ")[2]
+        if mode == "cancel":
+            try:
+                raise ValueError("inner " + tok)
+            except ValueError as e:
+                raise asyncio.CancelledError("cancelled " + tok) from e
+        if mode == "systemexit":
+            raise SystemExit("exit " + tok)
+        if mode == "kbd":
+            raise KeyboardInterrupt("kbd " + tok)
+        if mode == "group":
+            raise ExceptionGroup(
+                "g", [ValueError(tok), BaseExceptionGroup("h", [KeyboardInterrupt(tok)])]
+            )
+        if mode == "logfail":
+
+            class Boom(Exception):
+                def __repr__(self):
+                    raise RuntimeError("repr boom " + tok)
+
+            logging.getLogger("mcp.server").warning("x %r", Boom())
+            raise ValueError("after " + tok)
+        if mode == "big":
+            raise ValueError(tok + "x" * (3 * 1024 * 1024))
+        if mode == "stream":
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"part", "more_body": True})
+            raise ValueError("late " + tok)
+        raise AssertionError(mode)
+
+    return handle
+
+
+@pytest.mark.parametrize(
+    "mode", ["cancel", "systemexit", "kbd", "group", "logfail", "big", "stream"]
+)
+def test_F14_probe_l5_no_failure_shows_the_token_to_the_server_s_logger(
+    mode, tmp_path, monkeypatch, capsys, every_record
+):
+    port = sdk.free_port()
+    app = started(tmp_path, monkeypatch, capsys, port)
+    monkeypatch.setattr(sdk.StreamableHTTPSessionManager, "handle_request", _failing(mode))
+    with sdk.background_http(app, port):
+        _send(port, post(port, tok=PLAIN_TOKEN.encode()))
+        time.sleep(0.3)
+        health = _send(port, b"GET /healthz HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+    assert health.startswith(b"HTTP/1.1 200"), health[:40]
+    assert every_record.seen
+    assert not leaks(every_record, PLAIN_TOKEN), leaks(every_record, PLAIN_TOKEN)[:2]
+    records_hold_no_secret_and_fit(every_record, [])
 
 
 # ---- probe l4 (F7, F8): the factory never raises and never lets a record print more than one line ---
@@ -895,3 +1013,14 @@ def test_F14_probe_v1_forged_tokens_are_refused_and_good_ones_taken():
         if got is not expected:
             wrong.append(name)
     assert not wrong, wrong
+
+
+def test_F14_an_unreadable_origin_is_never_logged_as_sent(every_record):
+    sent = "https://surface.operator-domain.net?" + "q" * 40 + "-client-text"
+    port = sdk.free_port()
+    app = _hosted(REAL_RESOURCE)
+    with sdk.background_http(app, port):
+        assert _status_of(port, origin=sent.encode()) == "403"
+    refused = [r.getMessage() for r in every_record.seen if "invalid-origin" in r.getMessage()]
+    assert refused == ["event=invalid-origin"], "the refused Origin was not logged by its event"
+    assert not any("client-text" in text or "q" * 20 in text for text in refused), refused

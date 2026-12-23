@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import logging
 import re
 
 import anyio
@@ -27,8 +28,9 @@ from byoo_surface.layer.refusals import Stop
 from byoo_surface.mcp import __main__ as entry
 from byoo_surface.mcp import operator, sdk, settings
 from byoo_surface.mcp.identity import Verified
+from byoo_surface.mcp.server import Service, hosted_app
 from byoo_surface.mcp.settings import SettingsError
-from surface_kit import ANA, BOT_MARKED, ISSUER, ROOT
+from surface_kit import ANA, BOT_MARKED, ISSUER, ROOT, bindings_for, kind_installed, surface
 
 TOKENS = {"t-ana": ANA, "t-marked": BOT_MARKED}
 
@@ -433,12 +435,168 @@ def test_F14_a_resource_with_a_user_password_or_query_is_refused_without_showing
         assert secret not in err
 
 
+# ---- allowed hosts and origins ----------------------------------------------------------------------
+
+
+def _served(allowed_hosts=None, allowed_origins=None):
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
+    from byoo_surface.layer import operations
+
+    operations.start(s.session(ANA, "crates-1"), "crates", "the first state", "two")
+    port = sdk.free_port()
+    url = f"http://127.0.0.1:{port}{sdk.PATH}"
+    AUDIENCE[0] = url
+    CURRENT_ISSUER[0] = ISSUER
+    app = hosted_app(
+        Service(s, "crates-1"),
+        fixed_hook,
+        url,
+        ISSUER,
+        allowed_hosts=allowed_hosts,
+        allowed_origins=allowed_origins,
+    )
+    return Hosted(app, port), port
+
+
+def test_F14_another_host_is_421_and_another_origin_403_before_any_token_is_read():
+    h, port = _served()
+    with h:
+        assert h.post("t-ana") == 200
+        assert h.post("t-ana", {"Origin": f"http://127.0.0.1:{port}"}) == 200
+        assert h.post("t-ana", {"Host": "rebound.example.test"}) == 421
+        assert h.post(None, {"Host": "rebound.example.test"}) == 421
+        assert h.post("t-ana", {"Host": f"127.0.0.1:{port + 1}"}) == 421
+        assert h.post("t-ana", {"Origin": "http://rebound.example.test"}) == 403
+        assert h.post(None, {"Origin": "http://rebound.example.test"}) == 403
+        meta = "/.well-known/oauth-protected-resource/mcp"
+        assert httpx.get(h.base + meta, headers={"Host": "rebound.example.test"}).status_code == 421
+
+
+def test_F14_configured_hosts_and_origins_are_the_only_ones_answered():
+    h, _port = _served(["surface.example.test"], ["https://client.example.test"])
+    with h:
+        assert h.post("t-ana", {"Host": "surface.example.test"}) == 200
+        assert h.post("t-ana") == 421  # the resource's own host is not configured
+        good = {"Host": "surface.example.test", "Origin": "https://client.example.test"}
+        assert h.post("t-ana", good) == 200
+        bad = {"Host": "surface.example.test", "Origin": "https://other.example.test"}
+        assert h.post("t-ana", bad) == 403
+
+
+def test_F14_the_entry_point_takes_the_allowed_hosts_from_the_environment(
+    tmp_path, monkeypatch, capsys
+):
+    port = sdk.free_port()
+    env = hosted_env(tmp_path, port, **{settings.ALLOWED_HOSTS_VARIABLE: "surface.example.test"})
+    app, code, err = started_from(env, monkeypatch, capsys)
+    assert code == 0 and "surface.example.test" in err
+    with Hosted(app, port) as h:
+        assert h.post("t-ana") == 421
+        assert h.post("t-ana", {"Host": "surface.example.test"}) == 200
+
+
 # ---- the hosted-form marker -------------------------------------------------------------------------
 
 
 def test_R18_the_hosted_form_marker_is_registered(pytestconfig):
     names = [m.split(":")[0].strip() for m in pytestconfig.getini("markers")]
     assert "hosted" in names
+
+
+def test_F14_an_origin_near_the_resource_s_own_is_not_answered():
+    h, port = _served()
+    with h:
+        for origin in (
+            f"https://127.0.0.1:{port}",
+            f"http://127.0.0.1:{port + 1}",
+            f"http://localhost:{port}",
+            "null",
+            f"http://127.0.0.1:{port}.rebound.example.test",
+        ):
+            assert h.post("t-ana", {"Origin": origin}) == 403, origin
+        assert h.post("t-ana", {"Origin": f"http://127.0.0.1:{port}"}) == 200
+
+
+def test_F14_a_slow_token_hook_does_not_stall_another_request():
+    import threading
+    import time
+
+    from byoo_surface.layer import operations
+
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
+    operations.start(s.session(ANA, "crates-1"), "crates", "the first state", "two")
+    port = sdk.free_port()
+    url = f"http://127.0.0.1:{port}{sdk.PATH}"
+
+    def hook(t: str):
+        if t == "t-slow":
+            time.sleep(2)
+            return None
+        return Verified(ANA, url) if t == "t-ana" else None
+
+    h = Hosted(hosted_app(Service(s, "crates-1"), hook, url, ISSUER), port)
+    with h:
+        slow = threading.Thread(target=h.post, args=("t-slow",))
+        slow.start()
+        time.sleep(0.3)
+        started = time.monotonic()
+        assert h.post("t-ana") == 200
+        took = time.monotonic() - started
+        slow.join(10)
+    assert took < 1.0, took
+
+
+def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait_on_a_hung_refresh():
+    import concurrent.futures
+    import threading
+    import time
+
+    from byoo_surface.layer import operations
+    from byoo_surface.mcp import oidc
+    from test_oidc import RSA_KEY, Clock, Provider, public_jwk, token
+
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
+    operations.start(s.session(ANA, "crates-1"), "crates", "the first state", "two")
+    port = sdk.free_port()
+    url = f"http://127.0.0.1:{port}{sdk.PATH}"
+    release = threading.Event()
+    p = Provider(public_jwk(RSA_KEY, "k1"))
+    real = p.fetch
+
+    def fetch(u):
+        if p.fetched:
+            release.wait(10)
+        return real(u)
+
+    clock = Clock()
+    hook = oidc.Verifier(ISSUER, url, "https://issuer.example.test/jwks", fetch=fetch, clock=clock)
+    good = token(aud=url, iss=ISSUER)
+    assert hook(good) is not None  # the key is held
+    clock.now += 61  # a made-up key id may start a refresh, which hangs
+    h = Hosted(hosted_app(Service(s, "crates-1"), hook, url, ISSUER), port)
+    made_up = [token(aud=url, iss=ISSUER, kid=f"made-up-{i}") for i in range(100)]
+    try:
+        with h, concurrent.futures.ThreadPoolExecutor(100) as pool:
+            flood = [pool.submit(h.post, t) for t in made_up]
+            time.sleep(0.5)
+            begun = time.monotonic()
+            try:
+                status = h.post(good)
+            except httpx.TimeoutException:
+                status = "no answer while the refresh hung"
+            assert status == 200, status
+            took = time.monotonic() - begun
+            release.set()
+            answers = set()
+            for f in flood:
+                try:
+                    answers.add(f.result())
+                except httpx.TimeoutException:
+                    answers.add("no answer")
+            assert answers == {401}, answers
+    finally:
+        release.set()
+    assert took < 1.0, took
 
 
 # ---- a placeholder issuer or resource never starts a hosted service ---------------------------------
@@ -885,3 +1043,47 @@ def test_F14_an_internationalised_host_with_a_lawful_joiner_is_taken(
         changes[settings.TOKEN_HOOK_VARIABLE] = None
     app, code, err = started_from(hosted_env(tmp_path, 8000, **changes), monkeypatch, capsys)
     assert code == 0 and app is not None, err
+
+
+# ---- what an unauthenticated client sends is never logged raw ---------------------------------------
+
+
+def records_fit(caplog) -> bool:
+    for record in caplog.records:
+        text = record.getMessage()
+        if len(text.encode("utf-8")) >= 1024 or not text.isprintable():
+            return False
+    return True
+
+
+def test_F14_a_huge_or_unprintable_host_or_origin_is_never_logged_raw(caplog):
+    caplog.set_level(logging.DEBUG)
+    h, _port = _served()
+    junk = b"h" * 15000 + b"\x85" + b"h" * 10
+    with h:
+        accept = {"Accept": "application/json, text/event-stream"}
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+        got = httpx.post(h.base + sdk.PATH, json=body, headers={**accept, "Host": junk}, timeout=10)
+        assert got.status_code in (400, 421)
+        origin = b"http://" + junk
+        got = httpx.post(
+            h.base + sdk.PATH, json=body, headers={**accept, "Origin": origin}, timeout=10
+        )
+        assert got.status_code in (400, 403)
+    security = [r for r in caplog.records if r.name == "mcp.server.transport_security"]
+    assert security, "the SDK's host check logged nothing"
+    assert records_fit(caplog), [len(r.getMessage()) for r in caplog.records]
+
+
+def test_F14_an_access_log_line_is_bounded_and_printable(caplog):
+    _served()
+    access = logging.getLogger("uvicorn.access")
+    access.addHandler(caplog.handler)
+    try:
+        caplog.set_level(logging.INFO, logger="uvicorn.access")
+        access.info(
+            '%s - "%s %s HTTP/%s" %d', "127.0.0.1:1", "GET", "/" + "p" * 15000 + "\x85", "1.1", 404
+        )
+    finally:
+        access.removeHandler(caplog.handler)
+    assert caplog.records and records_fit(caplog), [len(r.getMessage()) for r in caplog.records]
