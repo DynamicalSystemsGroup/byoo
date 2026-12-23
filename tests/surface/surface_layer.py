@@ -68,7 +68,7 @@ def call(s, name: Any, arguments: Any = None, *, instance: Any = INSTANCE, claim
     echoes a million entries of the caller's data back: that is data, not a text, and a driver keeps many)."""
     outcome = ops.call(s, claim, instance, name, arguments)
     rendered = tools.result(outcome)
-    return [outcome, rendered] if rendered.is_error or len(rendered.text) < 10**6 else [outcome]
+    return [outcome, rendered] if rendered.is_error or len(rendered.text) < 10**6 else []
 
 
 def named_in(value: Any) -> list[Any]:
