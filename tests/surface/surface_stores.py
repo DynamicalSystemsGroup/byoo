@@ -107,9 +107,13 @@ def _outside(s, root: Path, value: Any) -> list[Any]:
 
 @driver("export-build", values="names")
 def export_build(value: Any) -> Iterable[Any]:
+    return [x for x in _exports(value, INSTANCE) if x is not None]
+
+
+def _exports(value: Any, instance: Any) -> list[Any]:
     out: list[Any] = []
-    s = started_crates()
-    session = s.session(ANA, INSTANCE)
+    s = started_crates(instance)
+    session = s.session(ANA, instance)
     reading = take(session)
 
     def raising(_reading: Any) -> bytes:
@@ -128,12 +132,11 @@ def export_build(value: Any) -> Iterable[Any]:
             out += refused(exporter.outputs, reading)
             out.append(exporter.put(reading))
         exporter = Exporter(s, ANA, tmp, wait=1.0)
-        out += [
-            exporter.build(value),
-            exporter.build(INSTANCE, value),
-            exporter.observer(session, value),
-        ]
-        out.append(exporter.observer(s.session(ANA, INSTANCE), reading.version))
-        out.append(Exporter(s, ANA, tmp, deliverable=refusing, wait=1.0).build(INSTANCE))
+        out += [exporter.build(value), exporter.build(instance, value)]
+        out += [exporter.observer(session, value), exporter.observer(session, reading.version)]
+        out.append(Exporter(s, ANA, tmp, deliverable=refusing, wait=1.0).build(instance))
+        again = Exporter(s, ANA, tmp, deliverable=lambda r: builder[0].build(instance), wait=1.0)
+        builder = [again]  # a deliverable that builds again, in the thread that is building
+        out += refused(again.build, instance) + [again.observer(session, reading.version)]
         out += refused(take, session, refusing)
-    return [x for x in out if x is not None]
+    return out

@@ -53,11 +53,11 @@ def refused(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> list[Any]:
     return list(result) if isinstance(result, list) else []
 
 
-def started_crates():
-    """A surface over the synthetic pairing with one instance started by `ana` (a store in memory)."""
-    s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE, ana=GRANTS))
+def started_crates(instance: Any = INSTANCE):
+    """A surface over the synthetic pairing with one instance (named `instance`) started by `ana`, in memory."""
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", instance, ana=GRANTS))
     seed = {"entry": "crates", "justification": "j", "seed": "two"}
-    assert type(ops.call(s, ANA, INSTANCE, "surface.start", seed)).__name__ == "Admitted"
+    assert type(ops.call(s, ANA, instance, "surface.start", seed)).__name__ == "Admitted"
     return s
 
 
