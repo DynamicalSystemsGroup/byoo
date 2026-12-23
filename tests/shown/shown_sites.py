@@ -42,6 +42,16 @@ def thrown(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
     return got if isinstance(got, Exception) else None
 
 
+def texts_of(result: Any) -> Any:
+    """What a call returned if it is a text, a refusal or an exception; none for a success (which holds copies of
+    what it was given: a million-entry value kept for each of dozens of calls is a gigabyte)."""
+    if isinstance(result, BaseException) or "found" in getattr(
+        type(result), "__dataclass_fields__", {}
+    ):
+        return result
+    return None
+
+
 def each(table: dict[str, Callable[[Any], Any]], value: Any) -> list[Any]:
     """Every site of a table run with `value`: what each returned or raised."""
     return [caught(site, value) for site in table.values()]
@@ -85,7 +95,7 @@ def process_sites(value: Any) -> list[Any]:
     proc = slice_module("process", "test_process_bounded_texts")
     from byoo.process import assemble, check_process
 
-    out = each(proc.SITES, value)
+    out = each(proc.SITES, value) + each(proc.REGISTRY_SITES, value)
     for _code, declared in proc.ASSEMBLY_SITES.values():
         onto = caught(lambda d=declared: proc.make(**d(value)))
         if not isinstance(onto, Exception):
@@ -337,7 +347,17 @@ def step_data(value: Any) -> list[Any]:
     store = RecordStore(scratch() / "r", Declaration(kinds=STEP_KINDS))
     for step in (t.make()[0], t.make(port=RecordsTrialPort(store, stage=""))[0]):
         for request in requests:
-            out += [caught(step.trial, request), caught(step.land, request)]
+            out += [texts_of(caught(step.trial, request)), texts_of(caught(step.land, request))]
+    wide = value  # a part held in 10^7 places is refused as too wide, naming where the total passed the bound
+    for _ in range(7):
+        wide = [wide] * 10
+    out.append(
+        texts_of(
+            caught(
+                t.make()[0].trial, t.Request("put", "Kim", "keeper", {"note": wide}, {"books": {}})
+            )
+        )
+    )
     return out
 
 
@@ -371,6 +391,7 @@ def records_data(value: Any) -> list[Any]:
         out.append(thrown(to_turtle, record))
     out.append(thrown(store.append, "Waiver", **t.waiver(subject=value)))
     out.append(thrown(store.status_change, value, "x"))
+    out.append(thrown(KINDS.__getitem__, value))
     return out
 
 

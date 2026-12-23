@@ -59,8 +59,14 @@ _BASE = {
         ("check_trial_supported", REFUSAL, "process-sites"),
         ("check_writes", REFUSAL, "process-sites"),
     ),
-    "byoo.process.detect": (("DetectRegistry.register", EXCEPTION, "process-sites"),),
-    "byoo.process.guard": (("GuardRegistry.register", EXCEPTION, "process-sites"),),
+    "byoo.process.detect": (
+        ("DetectRegistry.evaluate", EXCEPTION, "process-sites"),
+        ("DetectRegistry.register", EXCEPTION, "process-sites"),
+    ),
+    "byoo.process.guard": (
+        ("GuardRegistry.register", EXCEPTION, "process-sites"),
+        ("GuardRegistry.run", EXCEPTION, "process-sites"),
+    ),
     "byoo.process.ontology": (
         ("Action.attachment", EXCEPTION, "process-sites"),
         ("ProcessOntology.action", EXCEPTION, "process-sites"),
@@ -89,6 +95,7 @@ _BASE = {
     "byoo.records.history": (("current_status", EXCEPTION, "records-sites"),),
     "byoo.records.kinds": (
         ("KindRegistry.__init__", EXCEPTION, "records-sites"),
+        ("KindRegistry._key", EXCEPTION, "records-data"),
         ("Refused.refusal", REFUSAL, "records-sites"),
         ("_value", EXCEPTION, "records-data"),
         ("build", EXCEPTION, "records-data"),
@@ -148,6 +155,7 @@ _BASE = {
         ("Step._written", REFUSAL, "step-sites"),
         ("Step.land", REFUSAL, "step-sites"),
         ("_canonical_params", REFUSAL, "step-data"),
+        ("_too_wide", REFUSAL, "step-data"),
         ("_canonical_request", REFUSAL, "step-data"),
         ("_plain_texts", REFUSAL, "step-data"),
         ("_unwritable", REFUSAL, "step-data"),
