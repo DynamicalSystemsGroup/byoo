@@ -100,6 +100,12 @@ PATH = "/mcp"
 READY_PATH = "/healthz"
 """The readiness route: no token, an empty body, 200 or 503."""
 
+READY_BOUND = 15.0
+"""Seconds the readiness route waits for the store to answer."""
+
+READY_LIMIT = 4
+"""The most readiness reads of the store under way at once."""
+
 logger = logging.getLogger("byoo_surface.mcp")
 MARKER = "byoo-surface/test-identity"
 """The claim under which a verified token carries the test marker to the server."""
