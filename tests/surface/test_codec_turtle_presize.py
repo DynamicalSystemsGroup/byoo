@@ -376,3 +376,15 @@ def test_the_refusals_of_the_lowered_batch_say_more_than_the_limit():
                     str(refused),
                 )
     assert seen == LOWERED_REFUSED
+
+
+def test_a_cut_file_with_text_kept_as_found_added_still_says_more_than_the_limit():
+    cut = forms._Cut(b"x" * 11) + b"kept"  # what the codec joins to a file it cut
+    token = forms._under(forms.Limits(file_bytes=10))
+    try:
+        with pytest.raises(ValueError) as refused:
+            forms._read_bounded("a.ttl", cut)
+    finally:
+        forms._restore(token)
+    text = str(refused.value)
+    assert text.startswith("file `a.ttl`: more than 10 bytes, past the limit of 10 bytes")
