@@ -14,11 +14,12 @@ description, and the pairing's attributes as stated. It opens no instance, binds
 a store: the surface it reads through has a store that refuses every access and a binding with no entries.
 
 Which pairings: by default the real entries, SCAT's (`scat_tools.pairing.PAIRING`) and ANT's
-(`ant_entry.pairing.PAIRING`, with `ant_entry.attributes.ATTRIBUTES`). Neither entry yet exports an installable
-bundle, so each is installed here for describing only (`describe_only`): its declarations and attributes,
-with an operation table, judge and reader functions that refuse to run. `describe` reads only the
-declarations and the attributes. With `--installed`, the pairings are the bundles or installed pairings the
-`module:attribute` references name (as the command line's `--installed` takes them).
+(`ant_entry.pairing.PAIRING`, with `ant_entry.attributes.ATTRIBUTES`). Both entries are installed by name
+(`byoo-surface --installed ant`, `--installed scat`; SCAT offers only the actions that run), but each is
+installed here for describing only (`describe_only`): its declarations and attributes, with an operation table,
+judge and reader functions that refuse to run. `describe` reads only the declarations and the attributes. With
+`--installed`, the pairings are the bundles or installed pairings the `module:attribute` references name (as
+the command line's `--installed` takes them).
 
 Output: `README.md` (the index), `generic.md` (the operations offered for every pairing, once; the generator
 stops if two pairings are offered different ones) and one page per pairing (its own operations and its

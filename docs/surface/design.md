@@ -349,7 +349,7 @@ The test provider of the disposable environment (section 12) sets a marker claim
 
 ### 8.4 Local: T
 
-Locally (stdio MCP or the command line in local mode) the actor comes from a flag, then the environment, as the records command does (`byoo.records.command`); the role comes from the same binding file, under the issuer `local`. T cannot stop one local user typing another's name, so the local form is a single user's (TS-F3: never for the hosted form).
+Locally (stdio MCP or the command line in local mode) the actor comes from a flag, then the environment, as the records command does (`byoo.records.command`); the role comes from the same binding file, under the issuer `local`. T cannot stop one local user typing another's name, so the local form is a single user's (TS-F3: never for the hosted form). In the local form with no binding file the actor (`--actor`, `BYOO_ACTOR`, else the operating-system user) is bound on any instance in the person roles of the pairing it runs under, with the operator's grant including `admit-outside` and `return`, and `entries`, `attributes` and `describe` read the installed pairings with no identity; a binding file given replaces this entirely, and the hosted form never defaults an identity. With no binding file one person holds every person role of the pairing, so separation of duties needs a binding file; the log records the role each act was made in, and a local actor's name is not checked.
 
 ### 8.5 One identity on every path (F-12)
 
