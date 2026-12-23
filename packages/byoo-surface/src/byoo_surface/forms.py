@@ -1002,13 +1002,19 @@ class MarkdownFrontMatter:
                 "utf-8"
             ),
         ]
+        limit, fits = _LIMITS.get(_DEFAULTS).file_bytes, False
         for front in fronts:
             if front is None:
                 continue
             blob = page.joined(front, body)
+            if len(blob) > limit:
+                continue
+            fits = True
             got = self._one(name, blob)
             if got is not None and same(got, rec):
                 return blob
+        if not fits and any(front is not None for front in fronts):
+            raise _Past
         raise ValueError(
             f"file {shown(name)}: the write changes what the file's own text kept as found also states"
         )
@@ -1046,15 +1052,15 @@ class MarkdownFrontMatter:
             old = before.get(name)
             try:
                 fresh = self._file(name, rec, old is None)
+                files[name] = (
+                    fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
+                )
             except _Past:
                 text = _bytes_past(name, f"more than {_LIMITS.get(_DEFAULTS).file_bytes}")
                 first = shown(next(iter(records)))
                 raise ValueError(
                     bounded(f"record {first}: the files written do not read back: {text}")
                 ) from None
-            files[name] = (
-                fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
-            )
         owners = {name: f"record {shown(name)}" for name in files}
         for path in sorted(set(before) - set(records)):
             if self._one_or_raise(path, before[path]) is None:
@@ -1552,7 +1558,12 @@ class RdfTurtle:
     def _conflict(
         self, records: Mapping[str, Any], generated: Mapping[str, bytes], files: Mapping[str, bytes]
     ) -> None:
-        """Refuse naming the first file whose text kept as found states what the write changes."""
+        """Refuse naming the first file whose text kept as found states what the write changes (not when the
+        files the codec generated are refused without it, as for their size)."""
+        try:
+            _guard(records, dict(generated), self.read)
+        except ValueError:
+            return
         for path in sorted(p for p in files if files[p] != generated.get(p)):
             try:
                 _guard(records, {**generated, path: files[path]}, self.read)
