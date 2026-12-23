@@ -190,7 +190,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
 | TI-2 | developer | TI-2 | merged | - | dev 35daf4b4 (g22 domain shard 1601/2) | before the next gate |
 | TI-3 | developer | TI-3 | built | PM verification (single files + 1 mutant) when load < 15; proposal to add to g23 (the full tier proves recycling) | head d893503d (tests only: tests/support/pool_support.py; red 22+8+2 hangs; 188 green; 3 mutants killed) | |
-| WP6b-A6c-2e | developer | WP6b-A6c-2e | fix round 3 built | merge 2d (writer), then g24 with 2d and U20 | head 32770cd9 (holds() narrowed: EACCES raises as before; PM verified 3 files) | |
+| WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
 | WP6b-A13 | developer | WP6b-A13 | built (fix round 2) | g23 | head 952ec14f (docs sentence + ACE clause committed; in the g23 tree) |
