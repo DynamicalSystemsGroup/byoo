@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import dataclasses
 import enum
+import heapq
 from typing import Any
 
 from byoo.shown import (
@@ -34,6 +35,7 @@ from byoo.shown import (
     TEXT_SHOWN,
     _cut,
     _digits,
+    _sort_key,
     bounded_text,
     plain_text,
     type_name,
@@ -296,6 +298,19 @@ def _dataclass(value: Any, t: type, depth: int, path: frozenset[int], b: _Budget
         return dict(zip(names, news, strict=True))
 
 
+def _ordered(cls: type) -> Any:
+    """The way to read a set or frozenset: in the formatter's order and at most `ENTRIES` + 1 entries (the one
+    past them tells there are more), so that what is kept of a set is the same whatever the hash seed."""
+
+    def read(value: Any) -> Any:
+        n = cls.__len__(value)  # type: ignore[attr-defined]
+        if n <= ENTRIES + 1:
+            return iter(sorted(cls.__iter__(value), key=_sort_key))  # type: ignore[attr-defined]
+        return iter(heapq.nsmallest(ENTRIES + 1, cls.__iter__(value), key=_sort_key))  # type: ignore[attr-defined]
+
+    return read
+
+
 def _is_ours(item: Any, isdict: bool) -> bool:
     m = item[0] if isdict else item
     return type(m) is _More and (not isdict or item[1] is None)
@@ -313,7 +328,7 @@ def _container(
 ) -> Any:
     cls: Any = dict if isdict else base
     n = cls.__len__(value)
-    items = cls.items if isdict else cls.__iter__
+    items = cls.items if isdict else (_ordered(cls) if base in (set, frozenset) else cls.__iter__)
     carried = markers = 0
     if n <= ENTRIES + 1:  # only our own output is this small: look for its last entry
         for item in items(value):
