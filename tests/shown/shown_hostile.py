@@ -341,6 +341,9 @@ HOSTILE: dict[str, Callable[[], Any]] = {
     "NotImplemented": lambda: NotImplemented,
     "bytes of 5000": lambda: b"\xff" * 5000,
     "a tuple of texts": lambda: ("t" * 3000, "u" * 3000),
+    "dict keys": lambda: {"k" * 5000: 1, "j" * 5000: 2}.keys(),
+    "dict values": lambda: {1: "v" * 5000, 2: "w" * 5000}.values(),
+    "dict items": lambda: {"k" * 5000: "v" * 5000}.items(),
 }
 
 NAME_LIKE = set(NAMES)
