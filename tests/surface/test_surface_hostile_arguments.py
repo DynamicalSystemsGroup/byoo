@@ -9,9 +9,9 @@ import surface_layer
 # isort: split
 
 from byoo_surface.layer import operations as ops
-from byoo_surface.layer.refusals import RAISED, SurfaceError
+from byoo_surface.layer.refusals import RAISED, SurfaceError, data
 from byoo_surface.mcp import tools
-from shown_hostile import TRIPWIRE, _ticking
+from shown_hostile import TRIPWIRE, HostileStr, _ticking
 from surface_checks import problems
 from surface_kit import ANA
 
@@ -121,6 +121,26 @@ def test_a_subclass_that_overrides_nothing_is_taken_as_a_dict():
     s = surface_layer.started_crates()
     got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", _Plain())
     assert not isinstance(got, SurfaceError), got
+
+
+@pytest.mark.parametrize(
+    "key", [lambda: HostileStr("k"), lambda: HostileStr("k" * 5000)], ids=["short", "long"]
+)
+def test_a_text_subclass_as_a_key_of_data_is_the_text_it_holds_made_without_a_method_of_it(key):
+    held = {key(): 1}
+    TRIPWIRE.reset()
+    got = data(held)
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+    assert [type(k) for k in got] == [str] and list(got.values()) == [1]
+
+
+def test_a_text_subclass_as_a_key_of_a_result_is_shown_without_a_method_of_it():
+    """The adapter makes the tool result of whatever an operation returns, through `data`."""
+    held = {HostileStr("k" * 5000): {HostileStr("j"): 1}}
+    TRIPWIRE.reset()
+    rendered = tools.result(held)
+    assert TRIPWIRE.count == 0, TRIPWIRE.names
+    assert problems([rendered]) == []
 
 
 def _deep(n: int) -> list:
