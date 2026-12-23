@@ -65,7 +65,10 @@ def _ps(extra: str = "") -> list[tuple[int, str]]:
 
 def _cwd(pid: int) -> str:
     out = subprocess.run(
-        ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"], capture_output=True, text=True, check=False
+        ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     for line in out.splitlines():
         if line.startswith("n"):
@@ -85,11 +88,74 @@ def _log(text: str) -> None:
         handle.write(f"{time.strftime('%H:%M:%S')} {text}\n")
 
 
+SHELLS = (
+    "sh",
+    "bash",
+    "zsh",
+    "dash",
+    "fish",
+    "perl",
+    "nohup",
+    "timeout",
+    "env",
+    "time",
+    "caffeinate",
+)
+
+
+def _is_pytest(command: str) -> bool:
+    """True only for a process that IS pytest: `.../pytest ...`, `python -m pytest ...` or `uv run ... pytest ...`.
+    A shell wrapper, a probe child whose path merely contains the word (pytest-of-z), a `-c` program: not."""
+    words = command.split()
+    if not words or os.path.basename(words[0]) in SHELLS:
+        return False
+    first = os.path.basename(words[0])
+    if not (first.startswith("python") or first in ("uv", "pytest", "py.test")):
+        return False
+    for i, word in enumerate(words[1:], 1):
+        if os.path.basename(word) in ("pytest", "py.test") or (
+            word == "-m" and i + 1 < len(words) and words[i + 1] == "pytest"
+        ):
+            return True
+        if word == "-c":
+            return False
+    return first in ("pytest", "py.test")
+
+
+def _is_never(command: str) -> bool:
+    """True for a python/uv/pytest process whose argument is a never-outside-a-gate file or script."""
+    words = command.split()
+    if not words or os.path.basename(words[0]) in SHELLS:
+        return False
+    first = os.path.basename(words[0])
+    if not (first.startswith("python") or first in ("uv", "pytest")):
+        return False
+    skip = False
+    for word in words[1:]:
+        if word == "-c":
+            return False
+        if skip:
+            skip = False
+            continue
+        if word.startswith("-"):
+            skip = word in WITH_VALUE  # the value of -k / -m / -p ... is not a path
+            continue
+        base = os.path.basename(word.split("::")[0])
+        if base.endswith(".py") and any(
+            ("probe3d" in base) if n == "probe3d" else base.startswith(n.removesuffix(".py"))
+            for n in NEVER
+        ):
+            return True
+    return False
+
+
 def _tokens(command: str) -> list[str]:
-    """The arguments after the `pytest` word (or the script of the never list), for the path judgement."""
+    """The arguments after the `pytest` word, for the path judgement."""
     words = command.split()
     for i, word in enumerate(words):
-        if word.endswith("pytest") or (word == "-m" and i + 1 < len(words) and words[i + 1] == "pytest"):
+        if os.path.basename(word) in ("pytest", "py.test") or (
+            word == "-m" and i + 1 < len(words) and words[i + 1] == "pytest"
+        ):
             return words[i + 1 + (word == "-m") :]
     return []
 
@@ -115,9 +181,9 @@ def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
     ours = any(o in command or o in cwd for o in OURS)
     if in_gate or not ours or "BYOO_GUARD_ALLOW=1" in env:
         return None
-    if any(n in command for n in NEVER) and ("pytest" in command or ".py" in command):
+    if _is_never(command):
         return "a file of the never-outside-a-gate list"
-    if "pytest" not in command:
+    if not _is_pytest(command):
         return None
     if re.search(r"(^|\s)(-n\s*\S+|--numprocesses[= ]\S+|-p\s+xdist)", command):
         return "xdist (-n)"
@@ -154,14 +220,16 @@ def main() -> None:
             for pid, command in _ps():
                 if pid == me or pid in seen or "gate-guard" in command:
                     continue
-                if "pytest" not in command and not any(n in command for n in NEVER):
+                if not _is_pytest(command) and not _is_never(command):
                     continue
                 cwd = _cwd(pid)
                 why = verdict(pid, command, cwd, _env(pid))
                 seen.add(pid)
                 if why is None:
                     continue
-                _log(f"{'WOULD STOP' if selftest else 'STOP'} pid {pid} ({why}) cwd {cwd}: {command[:400]}")
+                _log(
+                    f"{'WOULD STOP' if selftest else 'STOP'} pid {pid} ({why}) cwd {cwd}: {command[:400]}"
+                )
                 if selftest:
                     continue
                 for sig in (signal.SIGTERM, signal.SIGKILL):
