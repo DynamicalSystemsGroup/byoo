@@ -45,6 +45,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 6 GB (RSS counts fork-shared pages; WP6b-1-decisions, g23 re-run).
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
+- Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
