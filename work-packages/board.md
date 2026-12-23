@@ -185,7 +185,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U18 | developer | WP6f-U18 | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | before WP6f acceptance |
-| WP6f-U12e | test engineer | WP6f-U12e | built and verified, waits for g26 | cut from dev | head 21f65863 (3 sites: pids 0.3->1.5; ignores-request 0.3->1.5, sleep 3, took<2.7; killpg left); one unexplained non-reproduced failure of test_after_a_hung_update_... (untouched) in my first run; watch in g26 | writer starting | |
+| WP6f-U12e | test engineer | WP6f-U12e | in gates g26u (sized, alone) and g26 | cut from dev | head 21f65863 (3 sites: pids 0.3->1.5; ignores-request 0.3->1.5, sleep 3, took<2.7; killpg left); one unexplained non-reproduced failure of test_after_a_hung_update_... (untouched) in my first run; watch in g26 | writer starting | |
 | WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
@@ -193,7 +193,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
 | WP6b-A6c-2f | developer | WP6b-A6c-2f | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | writer a314ae9df8d91ec66 started | |
-| WP6b-A6c-2g | developer | WP6b-A6c-2g | built, reviewed FAIL then fixed and verified by PM | g26 with A14, A6c-3, U12e (U12e alone in g26u now) | head 29acf251: B1 fixed, AssemblyError streamed (611 MB -> 14 KB), 4 pins + early-stop pin (mutant killed); src delta ~60 lines | writer started | |
+| WP6b-A6c-2g | developer | WP6b-A6c-2g | in gate g26 | g26 with A14, A6c-3, U12e (U12e alone in g26u now) | head 29acf251: B1 fixed, AssemblyError streamed (611 MB -> 14 KB), 4 pins + early-stop pin (mutant killed); src delta ~60 lines | writer started | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
 | WP6b-A13 | developer | WP6b-A13 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
