@@ -1,18 +1,36 @@
-"""The MCP entry point's settings: every option has an environment variable (design 12.4). Checks not yet built."""
+"""The MCP entry point's settings: every option has an environment variable (design 12.1, the environment
+reference).
+
+The hosted form is configured by environment alone; the options are for local use and for tests. Each setting
+is its option when given, else its environment variable, else its default. `OPTIONS` is the one table: the
+parser is built from it and the design's environment reference states it. A switch (`--http`,
+`--test-identities`) is on when its option is given or its variable is `1`, `true`, `yes` or `on`; any other
+value but empty, `0`, `false`, `no` or `off` is refused.
+
+`resolve` checks the settings together and refuses, with one line naming the setting, what cannot start
+safely (fail closed): the hosted form needs the resource URL, the issuer, a store root and a binding file
+(unless an operator's surface reference supplies the surface), every URL https (or http on the local host),
+test identities only on a resource whose host is a name reserved for tests or the local machine, and the
+full log detail only on a resource on the local machine.
+"""
 
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import os
+import re
+import unicodedata
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from pydantic import AnyHttpUrl, ValidationError
 
 from byoo_surface.mcp import lines
 from byoo_surface.mcp.identity import ACTOR_VARIABLE
-from byoo_surface.mcp.oidc import KEY_GRACE
+from byoo_surface.mcp.oidc import KEY_GRACE, loopback, secure_url, url_host
 
 SURFACE_VARIABLE = "BYOO_SURFACE_OPERATOR"
 INSTALLED_VARIABLE = "BYOO_SURFACE_INSTALLED"
@@ -255,38 +273,187 @@ def _listed(value: str | None) -> tuple[str, ...] | None:
     return got or None
 
 
+DOTS = ("\u3002", "\uff0e", "\uff61")
+"""Characters that IDNA reads as a label separator: a name written with them is the dotted name."""
+
+
+def _name(host: str) -> str:
+    name = unicodedata.normalize("NFKC", host).lower()
+    for dot in DOTS:
+        name = name.replace(dot, ".")
+    return name.rstrip(".")
+
+
+def _local_machine(name: str) -> bool:
+    return loopback(name)
+
+
 def on_local_machine(host: str | None) -> bool:
-    return False
+    """Whether `host` is the local machine itself (`oidc.loopback`, the one test every check uses)."""
+    return loopback(host)
 
 
 def reserved_for_tests(host: str | None) -> bool:
-    return False
+    """Whether `host` is a name reserved for tests or the local machine (never a hosted service's)."""
+    if not host:
+        return False
+    name = _name(host)
+    return name.endswith(RESERVED_SUFFIXES) or _local_machine(name)
 
 
 def placeholder_host(host: str | None) -> bool:
-    return False
+    """Whether `host` is reserved for tests but is not the local machine itself.
+
+    Such a name (under .test, .localhost, .invalid or .example, or example.com, example.net or example.org
+    and their subdomains) is never a real service's or a real issuer's: a hosted service that names one
+    would start and refuse every token.
+    """
+    name = _name(host or "")
+    if any(name == domain or name.endswith("." + domain) for domain in EXAMPLE_DOMAINS):
+        return True
+    return reserved_for_tests(host) and not _local_machine(name)
+
+
+def _url_host(value: str, variable: str) -> str:
+    """The host of the URL setting `value`; `SettingsError` naming `variable` if it is not a usable URL."""
+    if any(c.isspace() or not (c.isprintable() or c in JOINERS) for c in value):
+        raise SettingsError(f"{variable} holds a space or a character that cannot be printed")
+    try:
+        parts = urlsplit(value)
+        port = parts.port
+    except ValueError:
+        raise SettingsError(f"{variable} is not a URL with a usable host and port") from None
+    if port == 0:
+        raise SettingsError(f"{variable} names port 0, which no client can reach")
+    host = parts.hostname
+    if not host:
+        raise SettingsError(f"{variable} names no host")
+    if "%" in host:
+        raise SettingsError(
+            f"{variable} names a host with a percent sign (a zone id or an escaped character): "
+            "give the plain host"
+        )
+    if host.isascii() and any(c in JOINERS for c in value):
+        raise SettingsError(f"{variable} holds a joiner outside an internationalised host")
+    if "\\" in value:
+        raise SettingsError(
+            f"{variable} holds a backslash, which URL parsers read differently: give a plain URL"
+        )
+    try:
+        AnyHttpUrl(value)
+    except (ValidationError, ValueError):
+        kind = "an internationalised name" if not host.isascii() else "a host name or address"
+        raise SettingsError(
+            f"{variable} names a host the service's URL parser refuses: not a valid {kind}"
+        ) from None
+    checked = url_host(value)
+    if checked is None:
+        raise SettingsError(
+            f"{variable} names a host that is not a host name, an address or an internationalised name "
+            "as the service's URL parser reads it"
+        )
+    return checked
+
+
+UNUSABLE_CATEGORIES = ("Cc", "Cs", "Zl", "Zp")
+"""Control characters, lone surrogates, line and paragraph separators: never in a setting's value."""
+
+BIDI_CONTROLS = frozenset("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+"""Characters that reorder text as it is shown: never in a setting's value."""
+
+
+def _usable(value: str) -> bool:
+    return not any(
+        c in BIDI_CONTROLS or unicodedata.category(c) in UNUSABLE_CATEGORIES for c in value
+    )
+
+
+LABEL = r"[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9_])?"
+NAME = rf"(?:\[[0-9A-Fa-f:.]+\]|{LABEL}(?:\.{LABEL})*\.?)"
+HOST_ENTRY = re.compile(rf"{NAME}(?::([0-9]{{1,5}}))?")
+ORIGIN_ENTRY = re.compile(rf"(https?)://{NAME}(?::([0-9]{{1,5}}))?", re.IGNORECASE)
+DEFAULT_PORTS = {"http": "80", "https": "443"}
+
+
+def _entries(value: str | None, variable: str, origins: bool) -> tuple[str, ...] | None:
+    """The allowed hosts or origins of `value`, each checked: a host is `name` or `name:port`, an origin
+    `scheme://name[:port]`; an empty entry, a duplicate or anything else is refused naming `variable`."""
+    if value is None or not value.strip():
+        return None
+    form = "each origin is scheme://name[:port]" if origins else "each host is name or name:port"
+    pieces = tuple(p.strip() for p in value.split(","))
+    _no_wildcard(pieces, variable)
+    seen: set[str] = set()
+    for piece in pieces:
+        if not piece:
+            raise SettingsError(f"{variable} holds an empty entry: {form}")
+        match = (ORIGIN_ENTRY if origins else HOST_ENTRY).fullmatch(piece)
+        port = match.groups()[-1] if match else None
+        if match is None or (port is not None and int(port) > 65535):
+            raise SettingsError(f"{variable} holds {piece!r}: {form}")
+        key = piece.lower()
+        if origins:
+            scheme = key.split("://", 1)[0]
+            default = ":" + DEFAULT_PORTS[scheme]
+            key = key.removesuffix(default)
+        if key in seen:
+            raise SettingsError(f"{variable} holds {piece!r} twice: {form}")
+        seen.add(key)
+    return pieces
+
+
+def _bind_host(host: str) -> str:
+    """The bind address `host`, checked: an IP address, or a host name of letters, digits, hyphens and
+    underscores in labels of 1 to 63 (an internationalised name is taken in its IDNA form)."""
+    try:
+        ipaddress.ip_address(host)
+        return host
+    except ValueError:
+        pass
+    refused = SettingsError(
+        f"{HOST_VARIABLE} is not an address or host name the service can bind "
+        "(an IP address, or a host name in labels of 1 to 63 letters, digits and hyphens)"
+    )
+    try:
+        name = host.encode("idna").decode("ascii")
+    except UnicodeError:
+        raise refused from None
+    if len(name.rstrip(".")) > 253 or not re.fullmatch(rf"{LABEL}(?:\.{LABEL})*\.?", name):
+        raise refused
+    if any(label.startswith("-") or label.endswith("-") for label in name.rstrip(".").split(".")):
+        raise refused
+    return host
 
 
 def _grace(value: str | None) -> int:
     text = (value or "").strip()
-    return int(text) if text.isdigit() and len(text) < 10 else KEY_GRACE
+    if not text.isdigit() or not text.isascii() or len(text) > len(str(KEY_GRACE_CAP)) + 1:
+        raise SettingsError(f"{KEY_GRACE_VARIABLE} is a whole number of seconds, 0 upward")
+    if int(text) > KEY_GRACE_CAP:
+        raise SettingsError(f"{KEY_GRACE_VARIABLE} is at most {KEY_GRACE_CAP} seconds")
+    return int(text)
+
+
+def _no_wildcard(values: tuple[str, ...] | None, variable: str) -> None:
+    if values and any("*" in v for v in values):
+        raise SettingsError(
+            f"{variable} holds a wildcard: name each host or origin answered, a wildcard is never taken"
+        )
+
+
+def _log_detail(value: str | None) -> str:
+    if value not in lines.DETAILS:
+        raise SettingsError(f"{LOG_DETAIL_VARIABLE} is `fixed` (the default) or `full`")
+    return value
 
 
 def resolve(given: argparse.Namespace) -> Settings:
-    """The settings of the parsed options `given`, unchecked but for a URL the URL parser cannot read."""
-    for variable, value in (
-        (RESOURCE_VARIABLE, given.resource),
-        (ISSUER_VARIABLE, given.issuer),
-        (JWKS_VARIABLE, given.jwks_url),
-    ):
-        if value:
-            if "\\" in value:
-                raise SettingsError(f"{variable} is not a URL")
-            try:
-                AnyHttpUrl(value)
-            except (ValidationError, ValueError):
-                raise SettingsError(f"{variable} is not a URL") from None
-    return Settings(
+    """The checked settings of the parsed options `given`; `SettingsError` names the first that fails."""
+    for o in OPTIONS:
+        value = getattr(given, o.flag[2:].replace("-", "_"), None)
+        if isinstance(value, str) and not _usable(value):
+            raise SettingsError(f"{o.variable} holds a character that cannot be printed or used")
+    s = Settings(
         surface=given.surface or None,
         installed=_listed(given.installed) or (),
         store=given.store or None,
@@ -299,14 +466,70 @@ def resolve(given: argparse.Namespace) -> Settings:
         issuer=given.issuer or None,
         jwks_url=given.jwks_url or None,
         token_hook=given.token_hook or None,
-        host=given.host,
+        host=_bind_host(given.host),
         port=given.port,
-        allowed_hosts=_listed(given.allowed_hosts),
-        allowed_origins=_listed(given.allowed_origins),
+        allowed_hosts=_entries(given.allowed_hosts, ALLOWED_HOSTS_VARIABLE, origins=False),
+        allowed_origins=_entries(given.allowed_origins, ALLOWED_ORIGINS_VARIABLE, origins=True),
         test_identities=bool(given.test_identities),
         key_grace=_grace(given.key_grace_seconds),
-        log_detail=given.log_detail or lines.FIXED,
+        log_detail=_log_detail(given.log_detail),
     )
+    if not s.instance:
+        raise SettingsError(f"the instance is required: --instance or {INSTANCE_VARIABLE}")
+    if s.surface is None and not s.installed:
+        raise SettingsError(
+            f"name the surface (--surface or {SURFACE_VARIABLE}) or the installed pairings "
+            f"(--installed or {INSTALLED_VARIABLE})"
+        )
+    if not s.http:
+        if s.test_identities:
+            raise SettingsError(f"{TEST_IDENTITIES_VARIABLE} applies to the hosted form only")
+        return s
+    if s.actor is not None:
+        raise SettingsError(
+            f"--actor or {ACTOR_VARIABLE} is the local form's: hosted, each call's identity is its token's"
+        )
+    urls = (
+        (s.resource, "--resource", RESOURCE_VARIABLE),
+        (s.issuer, "--issuer", ISSUER_VARIABLE),
+        (s.jwks_url, None, JWKS_VARIABLE),
+    )
+    hosts: list[tuple[str, str]] = []
+    for value, flag, variable in urls:
+        if value is None:
+            if flag is None:
+                continue
+            raise SettingsError(f"the hosted form needs {flag} or {variable}")
+        hosts.append((_url_host(value, variable), variable))
+        if not secure_url(value):
+            raise SettingsError(f"{variable} must be an https URL (or http on the local host)")
+    if s.jwks_url is not None and s.token_hook is not None:
+        raise SettingsError(f"give {JWKS_VARIABLE} or {TOKEN_HOOK_VARIABLE}, not both")
+    if s.surface is None:
+        if s.store is None:
+            raise SettingsError(f"the hosted form needs a store root: --store or {STORE_VARIABLE}")
+        if s.bindings is None:
+            raise SettingsError(
+                f"the hosted form needs a binding file: --bindings or {BINDINGS_VARIABLE}"
+            )
+    if not s.test_identities:
+        for host, variable in hosts:
+            if placeholder_host(host):
+                raise SettingsError(
+                    f"{variable} names the host {host!r}, reserved for tests and examples: "
+                    f"give the real one (or turn on {TEST_IDENTITIES_VARIABLE} for a disposable test service)"
+                )
+    if s.test_identities and not reserved_for_tests(url_host(s.resource or "")):
+        raise SettingsError(
+            f"{TEST_IDENTITIES_VARIABLE} needs a resource whose host is reserved for tests "
+            "(localhost, a loopback address, or a name under .test, .localhost, .invalid or .example)"
+        )
+    if s.log_detail == lines.FULL and not loopback(url_host(s.resource or "")):
+        raise SettingsError(
+            f"{LOG_DETAIL_VARIABLE}=full shows what requests carry: only on a resource on the local "
+            "machine (localhost or a loopback address)"
+        )
+    return s
 
 
 def settings(
