@@ -140,11 +140,24 @@ def offer(
 # ---- the parser
 
 
+ERROR_LIMIT = 4000
+"""The most characters a usage error prints in all: the usage, the program's name and the message."""
+PROG_SHOWN = 200
+"""The most characters of an operation's name the program's name of its parser holds."""
+_MARK = 60
+"""What `forms.bounded` adds after a head: how many of the characters were shown and how many there were."""
+
+
 class _Parser(argparse.ArgumentParser):
-    """An argument parser whose usage error shows what it echoes as one bounded printable line."""
+    """An argument parser whose usage error is one bounded text: the usage, then the message as one
+    printable line of what is left of `ERROR_LIMIT` (the program's name is bounded where the parser is made)."""
 
     def error(self, message: str):
-        super().error(forms.bounded(message))
+        usage = self.format_usage()
+        head = f"{self.prog}: error: "
+        room = max(_MARK, ERROR_LIMIT - len(usage) - len(head) - 1 - _MARK)
+        self.print_usage(sys.stderr)
+        self.exit(2, f"{head}{forms.bounded(message, room - _MARK)}\n")
 
 
 def global_options() -> argparse.ArgumentParser:
@@ -367,7 +380,7 @@ def _raised(exc: Exception, where: str) -> SurfaceError:
     return SurfaceError(
         RAISED,
         f"{type(exc).__name__}: {forms.bounded(str(exc))}",
-        where,
+        forms.bounded(where),
         "a command the command line's parts can run",
         detail=type(exc).__name__,
     )
@@ -484,7 +497,7 @@ def _session(
     sent = _unoffered(rest, offered)
     if sent is not None:
         name, tail = sent
-        small = _Parser(prog=f"{PROG} {name}", allow_abbrev=False)
+        small = _Parser(prog=f"{PROG} {forms.bounded(name, PROG_SHOWN)}", allow_abbrev=False)
         _namespaced(small)
         try:
             with contextlib.redirect_stdout(out):

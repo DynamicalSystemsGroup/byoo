@@ -63,6 +63,11 @@ NOTHING_OUTSIDE = "surface:nothing-outside"
 ADMIT_OUTSIDE = "admit-outside"
 RETURN = "return"
 
+FILES_SHOWN = 10
+"""How many of the files, commits, tags or lines of a change made outside a refusal names; then how many more."""
+PATH_SHOWN = 200
+"""The most characters of a path, an author's name or a tag's name a refusal shows whole."""
+
 
 @dataclass
 class Accept(Intent):
@@ -100,6 +105,29 @@ class Change:
             "records": [list(r) for r in self.records],
             "tags": [list(t) for t in self.tags],
             "edited": list(self.edited),
+        }
+
+    def brief(self) -> dict[str, Any]:
+        """`plain`, as a refusal shows it: each path, author's name and tag's name an outsider chose as one
+        bounded printable line (`PATH_SHOWN`), and the first `FILES_SHOWN` of each list, then how many more."""
+
+        def few(items, show):
+            out = [show(i) for i in items[:FILES_SHOWN]]
+            if len(items) > FILES_SHOWN:
+                out.append(f"and {len(items) - FILES_SHOWN} more")
+            return out
+
+        def line(text):
+            return bounded(text, PATH_SHOWN) if isinstance(text, str) else text
+
+        return {
+            "version": line(self.version),
+            "written": line(self.written),
+            "changes": few(self.changes, lambda c: bounded(c, 2 * PATH_SHOWN)),
+            "commits": few(self.commits, lambda c: [line(x) for x in c]),
+            "records": few(self.records, lambda r: [line(x) for x in r]),
+            "tags": few(self.tags, lambda t: [line(x) for x in t]),
+            "edited": few(self.edited, line),
         }
 
     def ref_lines(self) -> tuple[str, ...]:
@@ -178,16 +206,18 @@ def examine(store: GitStore, instance: str, pinned: Pinned) -> Change | None:
                 f"version the surface wrote ({len(commits)} commit(s) made outside the surface)"
             )
             changes += [
-                f"record file {bounded(p)} {kind} outside the surface" for kind, p in records
+                f"record file {bounded(p, PATH_SHOWN)} {kind} outside the surface"
+                for kind, p in records
             ]
     tags = _tags(pinned)
     changes += [
-        f"snapshot tag {forms.shown(name, forms.NAME_SHOWN)} {kind} outside the surface"
+        f"snapshot tag {forms.shown(name, PATH_SHOWN)} {kind} outside the surface"
         for name, kind, *_ in tags
     ]
     edited = _edited(store, instance, pinned) if pinned.version == pinned.written else ()
     changes += [
-        f"the local copy's file {bounded(p)} was edited outside the surface" for p in edited
+        f"the local copy's file {bounded(p, PATH_SHOWN)} was edited outside the surface"
+        for p in edited
     ]
     if not changes:
         return None
@@ -198,11 +228,11 @@ def reported(instance: str, found: Change) -> Exception:
     """The surface's error that reports `found` as made outside the step."""
     return stop(
         OUTSIDE_CHANGE,
-        forms.bounded("; ".join(found.changes)),
+        forms.bounded("; ".join(found.brief()["changes"])),
         f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
         f"`{ADMIT_OUTSIDE}` (the outside state admitted through MX-8) or a return to the last version "
         "the surface wrote, before any further act",
-        detail=found.plain(),
+        detail=found.brief(),
     )
 
 

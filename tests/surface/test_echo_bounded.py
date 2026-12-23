@@ -560,8 +560,6 @@ REGISTER = {
         'the names of the local options, from a fixed list',
     'cli/main.py::_raised(exc, where)':
         'an error built from a bounded exception text',
-    'cli/main.py::where':
-        'a text the function that builds it has already shown through the helper (the service) or a fixed phrase',
     'layer/admission.py::act':
         "the act's name, a constant of the layer",
     'layer/admission.py::bound.actor':
@@ -598,8 +596,16 @@ REGISTER = {
         'a version id the store made (hex), cut to twelve characters or whole',
     'layer/migrate.py::m.looked_at[:12]':
         'a version id the store made (hex), cut to twelve characters or whole',
-    'layer/operations.py::\', \'.join((f"{p.name}{(\'\' if p.required else \' (optional)\')}" for p in spec.parameters))':
+    'layer/operations.py::_parameters(spec)':
         "a name or text the pairing, the operator or the layer declares, never a request's (the catalogue's parameters)",
+    'layer/operations.py::KINDS[p.kind][1]':
+        "a name or text the pairing, the operator or the layer declares, never a request's (how a kind is named)",
+    'layer/operations.py::of[1]':
+        "a name or text the pairing, the operator or the layer declares, never a request's (how a kind is named)",
+    'layer/operations.py::p.name':
+        "a name or text the pairing, the operator or the layer declares, never a request's (a declared parameter)",
+    'layer/operations.py::i':
+        'a count or an index, not a text',
     'layer/operations.py::forms.terms_problem(given)':
         'a text the function that builds it has already shown through the helper',
     'layer/operations.py::spec.name': "the catalogue's operation name, from the pairing's declarations",
@@ -630,6 +636,8 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (the name of an environment variable)",
     'layer/store.py::where':
         "a name or text the pairing, the operator or the layer declares, never a request's (the operator's own phrase)",
+    'stores/outside.py::found.brief()':
+        "the change `plain` holds, with each path, author and name through the helper and the first ten of each list (`test_echo_bounded_more`: paths, authors, 5000 files)",
     'stores/git.py::lock_wait_problem(lock_wait)':
         'a text the function that builds it has already shown through the helper',
     'stores/git.py::forms.limit_problem(setting, value)':
@@ -646,8 +654,6 @@ REGISTER = {
         'the path of a lock the store looks for, under its own root',
     'stores/git.py::waited':
         'a count or an index, not a text',
-    'stores/outside.py::found.plain()':
-        'the changes found outside, as data: paths and tags the file system and git hold',
 }  # fmt: skip
 
 

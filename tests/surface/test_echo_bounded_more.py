@@ -24,6 +24,7 @@ import contextlib
 import dataclasses
 import io
 import json
+import re
 import subprocess
 
 import probes_kit
@@ -168,7 +169,8 @@ def test_the_files_of_a_change_made_outside_are_shown_the_first_few_and_how_many
     encoded = encode(got)
     records = encoded["detail"]["records"]
     assert len(records) <= 11, len(records)
-    assert any("4990 more" in str(r) or "and 49" in str(r) for r in records), records[-2:]
+    more = [int(m) for r in records for m in re.findall(r"^and (\d+) more$", str(r))]
+    assert more and more[0] >= 4990, records[-2:]
     assert len(encoded["detail"]["changes"]) <= 12, len(encoded["detail"]["changes"])
     assert "more" in encoded["found"], encoded["found"][-200:]
 

@@ -12,10 +12,12 @@ One list of operation specifications, which every adapter renders and nothing el
 
 A declared name becomes an operation name by keeping letters, digits, `_` and `-` and joining the rest with
 `_`; the specification keeps the declared name, which is what the call carries to the base. The schema
-describes and never gates: no parameter carries a set of allowed values, so a value the pairing did not declare
-still reaches the base and comes back as the base's refusal; and an attachment's requirement is described,
-never enforced before the base, which checks attachments when an action lands (and lists the missing ones
-at a trial). No operation is hidden, reordered or offered by
+describes and never gates what a value is: no parameter carries a set of allowed values, so a value the
+pairing did not declare still reaches the base and comes back as the base's refusal. Only the kind of an
+argument is checked before the call (a text, a handle, an object or a list, and the kind of the items of a
+list: `operations.ITEMS`), so a mapping where a text is named is refused naming the argument, never raised inside
+the layer. An attachment's requirement is described, never enforced before the base, which checks attachments
+when an action lands (and lists the missing ones at a trial). No operation is hidden, reordered or offered by
 role, and the catalogue reads the declarations only, never the state.
 
 `problems(pairing)` lists what keeps a pairing from being offered at all, as surface errors: a declared action
@@ -41,6 +43,10 @@ READ = "read."
 GENERIC = "surface."
 ADMISSION_MARK = "@"
 ATTACHMENT = "attachment"
+TEXT = "text"
+HANDLE = "handle"
+OBJECT = "object"
+LIST = "list"
 
 
 @dataclass(frozen=True)

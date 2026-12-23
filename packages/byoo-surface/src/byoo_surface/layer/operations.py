@@ -455,9 +455,86 @@ def act(
 # ---- the dispatcher
 
 
+ARGUMENT_DEPTH = 500
+"""How deeply an argument may nest before the call refuses it (the base's own check, at 200 levels of a
+parameter, comes first for one that nests less)."""
+KINDS: dict[str, tuple[Any, str]] = {
+    catalogue.TEXT: (str, "a text"),
+    catalogue.HANDLE: (str, "a handle"),
+    catalogue.OBJECT: (Mapping, "an object"),
+    catalogue.LIST: ((list, tuple), "a list"),
+}
+"""The kinds of an argument the call checks: what each is a value of, and how a refusal names it."""
+ITEMS = {
+    ("surface.bulk-trial", "candidates"): catalogue.OBJECT,
+    ("surface.bulk-land", "handles"): catalogue.TEXT,
+    ("surface.bulk-land", "attachments"): catalogue.OBJECT,
+    ("surface.promote-trial", "records"): catalogue.TEXT,
+    ("surface.signoff", "batch"): catalogue.TEXT,
+}
+"""The kind of each member of the lists an operation takes, by the operation and the parameter."""
+
+
+def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
+    """Whether `value` nests more than `limit` levels of lists and mappings, or holds itself (a cycle), by
+    walking it without recursion."""
+    stack: list[tuple[Any, int, bool]] = [(value, 0, False)]
+    path: set[int] = set()
+    done: dict[int, int] = {}
+    while stack:
+        item, depth, leaving = stack.pop()
+        if leaving:
+            path.discard(id(item))
+            continue
+        if not isinstance(item, Mapping | list | tuple):
+            continue
+        if depth > limit or id(item) in path:
+            return True
+        if done.get(id(item), -1) >= depth:
+            continue
+        done[id(item)] = depth
+        path.add(id(item))
+        stack.append((item, depth, True))
+        children = item.values() if isinstance(item, Mapping) else item
+        stack.extend((v, depth + 1, False) for v in children)
+    return False
+
+
+def _parameters(spec: catalogue.Spec) -> str:
+    return f"the parameters of `{spec.name}`: " + ", ".join(
+        f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters
+    )
+
+
+def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
+    """Refuse an argument that nests without end, or is not of the kind its parameter is declared as (and a
+    list one of whose items is not of its kind), naming the argument and the kind: the layer's functions
+    take a text, an object or a list, and raise something else on a value of another kind."""
+    for p in spec.parameters:
+        if p.name not in arguments or (arguments[p.name] is None and not p.required):
+            continue
+        value = arguments[p.name]
+        refusal = None
+        if _nested(value):
+            refusal = f"argument `{p.name}` is nested more than {ARGUMENT_DEPTH} levels"
+        elif p.kind in KINDS and not isinstance(value, KINDS[p.kind][0]):
+            refusal = f"argument `{p.name}` is {type(value).__name__}, not {KINDS[p.kind][1]}"
+        elif (spec.name, p.name) in ITEMS:
+            of = KINDS[ITEMS[spec.name, p.name]]
+            for i, item in enumerate(value):
+                if not isinstance(item, of[0]):
+                    refusal = (
+                        f"argument `{p.name}` at position {i} is {type(item).__name__}, not {of[1]}"
+                    )
+                    break
+        if refusal is not None:
+            raise stop(BAD_ARGUMENTS, refusal, f"operation `{spec.name}`", _parameters(spec))
+
+
 def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
     allowed = {p.name for p in spec.parameters}
-    extra = sorted(set(arguments) - allowed)
+    named = {k if isinstance(k, str) else repr(k) for k in arguments}
+    extra = sorted(named - allowed)
     missing = [
         p.name
         for p in spec.parameters
@@ -469,13 +546,8 @@ def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
             parts.append("arguments not declared: " + forms.bounded(", ".join(extra)))
         if missing:
             parts.append(f"required arguments missing: {', '.join(missing)}")
-        raise stop(
-            BAD_ARGUMENTS,
-            "; ".join(parts),
-            f"operation `{spec.name}`",
-            f"the parameters of `{spec.name}`: "
-            + ", ".join(f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters),
-        )
+        raise stop(BAD_ARGUMENTS, "; ".join(parts), f"operation `{spec.name}`", _parameters(spec))
+    _kinds(arguments, spec)
 
 
 GENERIC: dict[str, Callable[..., Any]] = {
@@ -537,8 +609,15 @@ def call(
     arguments: Mapping[str, Any] | None = None,
 ) -> Any:
     """Bind `claim` on `instance` and run the operation called `name` with `arguments`."""
-    given = dict(arguments or {})
+    if arguments is not None and not isinstance(arguments, Mapping):
+        return SurfaceError(
+            BAD_ARGUMENTS,
+            f"the arguments are {type(arguments).__name__}, not an object",
+            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+            "an object of the operation's arguments by name",
+        )
     try:
+        given = dict(arguments or {})
         session = surface.session(claim, instance)
         spec = _spec(session, name)
         _need(given, spec)
