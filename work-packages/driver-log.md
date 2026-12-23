@@ -44,6 +44,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
 - **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 6 GB (RSS counts fork-shared pages; WP6b-1-decisions, g23 re-run).
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
+- **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -74,17 +75,13 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 03:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 05:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| g22 (full; dev + TI-2 + U11b, tree `byoo-wt/gate-trees/gate22`) | fast, rest, SCAT passed; surface failed only D7 (Colima's port forward opens after `healthy`); domain running | TI-2 merges on g22's domain shard; U11b's `up.sh` waits for a TCP connect, then a sized g22b with D7 |
-| g23 (next full) | ready: U13-8 (e4af7ce9), U17 (6621815e), U15 (6ab828e5), U19 (2e383299) | plus A13 and A6c-2d once their rounds pass |
-| WP6b-A13 | round review failed: B1 (masked first problem), F1 (trial parameters counted twice); fixing | the PM verifies; the budget is passed explicitly if possible; the sentence gets a clause if needed |
-| A6c-2d / A6c-2e | built; 2d in review; 2e stacked, review may run beside | merge in order |
-| TI-3 (pool workers recycle; a lost worker fails within 30 s) | writer | after it merges, the gate-tree watchdog limit goes back to 4 GB (it is 8 GB now) |
-| WP6f-U20 (Turtle write stops at `file_bytes`) | built; early lower bound for both codecs going in | the PM verifies; split if over about 150 lines |
-| Later | U18 (after U17), A14 (after 2d and 2f), A6c-2f and 2g, A6c-3, A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| g24 (dev + A6c-2e, which brings 2d, + U20 72cbf4b6) | fast, rest, SCAT passed; surface and domain running | if surface fails only U20's `pairs` case: a partial re-gate of the surface shard at 37a710fe (WP6f-decisions ddb58b7e) |
+| g25 | A6c-2f (47171757, verified), U18 (round 3: `bulk.trial` and `promote` refuse subclasses), A16 (round: unhashable statuses refused or keyed, by the contract) | one full gate, 2 workers, under `byoo-wt/gate-trees/` |
+| Later | A6c-2g, A6c-3, A10, A14; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
 | PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click; a start from an automated or peer turn is refused | by draining when it starts (WP6f-decisions 96ba450c) |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
