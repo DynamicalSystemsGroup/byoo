@@ -95,7 +95,19 @@ def _kind_name(t: type) -> str:
 _LIST, _TUPLE, _SET, _FROZENSET, _DICT = range(5)
 
 
-def canonical(value: Any, *, params: bool = False) -> Any:
+class Budget:
+    """What the copies of one request hold beyond those they hold once, summed over its canonical calls."""
+
+    def __init__(self) -> None:
+        self.extra = 0
+        self.hashed = 0
+
+    @property
+    def over(self) -> bool:
+        return False
+
+
+def canonical(value: Any, *, params: bool = False, budget: Budget | None = None) -> Any:
     """The canonical plain copy of `value` (see the module), or `Uncopyable`."""
     try:
         return _copy(value, params)

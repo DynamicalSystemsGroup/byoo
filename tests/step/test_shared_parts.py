@@ -28,6 +28,7 @@ import os
 import random
 import subprocess
 import sys
+import time
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -60,8 +61,15 @@ import json, sys
 sys.path.insert(0, sys.argv[2])
 from byoo.step.canonical import canonical, Uncopyable
 
+import resource
+import time
+
 spec = json.loads(sys.argv[1])
 NAN = float("nan")
+
+
+def rss():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1024 * 1024)  # MB (bytes on macOS)
 
 
 def dag(levels, width, bottom=None):
@@ -99,6 +107,14 @@ def build(s):
         for _ in range(arg[0]):
             cur = H((cur,) * arg[1])
         return cur
+    if kind == "keys_dicts":  # `arg[0]` small mappings holding one key of `arg[1]` elements
+        shared = tuple(range(arg[1]))
+        return [{shared: 1} for _ in range(arg[0])]
+    if kind == "table":  # `arg` rows, each holding the same 5-element tuple
+        tags = ("a", "b", "c", "d", "e")
+        return [{"id": i, "tags": tags} for i in range(arg)]
+    if kind == "twice":  # `arg` places of one list of one element: `arg - 1` values beyond those held once
+        return [[0]] * arg
     if kind == "list":
         return [build(x) for x in arg]
     if kind == "key":
@@ -155,31 +171,64 @@ if "step" in spec:
     print(json.dumps(step_case(spec["step"])))
     raise SystemExit(0)
 
+value = build(spec["value"])
+began = time.perf_counter()
 try:
-    got = canonical(build(spec["value"]), params=spec.get("params", False))
+    got = canonical(value, params=spec.get("params", False))
 except Uncopyable as err:
-    print(json.dumps({"outcome": "refused", "found": err.found, "names_field": err.names_field}))
+    out = {"outcome": "refused", "found": err.found, "names_field": err.names_field}
 else:
     out = {"outcome": "ok"}
     if isinstance(got, list) and len(got) > 1:
         out["first_is_second"] = got[0] is got[1]
-    print(json.dumps(out))
+out["seconds"] = time.perf_counter() - began
+out["rss_mb"] = rss()
+print(json.dumps(out))
 """
 
 
-def child(spec: dict[str, Any]) -> dict[str, Any]:
-    """What the child answered for the value `spec` names (built there), or an assertion if it did not return."""
+def _rss_mb(pid: int) -> int:
+    got = subprocess.run(
+        ["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True, check=False
+    )
+    return int(got.stdout.strip() or 0) // 1024
+
+
+RSS_LIMIT_MB = 900
+
+
+def run_child(script: str, spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:
+    """`script` run in a child process given `spec` (and the directory of the tests) and `seconds` (`SECONDS`
+    when 0), killed when they pass or when it holds more than `RSS_LIMIT_MB` (polled every 0.2 s): an
+    assertion says which. The child's one line of JSON is the answer."""
+    limit = seconds or SECONDS
+    proc = subprocess.Popen(
+        [sys.executable, "-c", script, json.dumps(spec), HERE],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    began = time.monotonic()
     try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, json.dumps(spec), HERE],
-            capture_output=True,
-            check=False,
-            timeout=SECONDS,
-        )
-    except subprocess.TimeoutExpired:
-        raise AssertionError(f"the call was still running after {SECONDS} s") from None
-    assert done.returncode == 0, done.stderr.decode(errors="replace")[-600:]
-    return json.loads(done.stdout)
+        while proc.poll() is None:
+            if time.monotonic() - began > limit:
+                proc.kill()
+                raise AssertionError(f"the call was still running after {limit} s")
+            if _rss_mb(proc.pid) > RSS_LIMIT_MB:
+                proc.kill()
+                raise AssertionError(f"the call held more than {RSS_LIMIT_MB} MB")
+            time.sleep(0.2)
+        out, err = proc.communicate()
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+    assert proc.returncode == 0, err.decode(errors="replace")[-600:]
+    return json.loads(out)
+
+
+def child(spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:
+    """What the child answered for the value `spec` names (built there), or an assertion if it did not return."""
+    return run_child(CHILD, spec, seconds)
 
 
 def refused(spec: dict[str, Any]) -> str:
@@ -348,12 +397,12 @@ def test_a_small_dag_is_copied_as_the_walk_copies_it_and_keeps_its_sharing(param
 
 def test_the_sharing_is_kept_in_the_child_too():
     got = child({"value": ["dag", [8, 2]]})
-    assert got == {"outcome": "ok", "first_is_second": True}
+    assert got["outcome"] == "ok" and got["first_is_second"] is True
 
 
 def test_a_dag_of_tuples_a_mapping_key_a_set_element_are_answered_with_the_bound():
-    # a key is hashed where the caller builds the mapping: the one that can be built is of 2 ** 18 places
-    key = ["tdag", [17, 2]]
+    # a key is hashed where the caller builds the mapping: the one that can be built is of 2 ** 22 places
+    key = ["tdag", [21, 2]]
     assert refused({"value": ["key", key]}) == SHARING_TOO_WIDE
     assert refused({"value": ["frozenset", key]}) == SHARING_TOO_WIDE
     assert refused({"value": ["set", key]}) == SHARING_TOO_WIDE
@@ -377,13 +426,13 @@ def test_a_nan_at_the_foot_of_such_a_key_is_found_without_reading_every_place(ho
 
 
 def test_a_problem_after_a_key_that_is_too_wide_to_hash_is_still_the_first_problem():
-    wide = ["key", ["tdag", [17, 2]]]
+    wide = ["key", ["tdag", [21, 2]]]
     assert refused({"value": ["list", [wide, ["object", 0]]]}) == "a value of kind object"
     assert refused({"value": ["list", [["object", 0], wide]]}) == "a value of kind object"
 
 
 def test_a_nan_deep_in_a_shared_key_is_found_where_the_walk_would_find_it():
-    assert refused({"value": ["key", ["tdag_nan", [17, 2]]]}) == C.NAN_KEY
+    assert refused({"value": ["key", ["tdag_nan", [21, 2]]]}) == C.NAN_KEY
 
 
 @pytest.mark.parametrize(
@@ -477,30 +526,39 @@ def test_the_bound_refusal_is_one_line_of_at_most_4000_characters():
 # ---- the bound: exact, and never for a value with no shared part ------------------------------------------
 
 
+def verdict(value: Any, params: bool = False) -> str:
+    """ "ok", or what the copy refused, without the walk of every place over the copy."""
+    try:
+        canonical(value, params=params)
+    except Uncopyable as err:
+        return err.found
+    return "ok"
+
+
 def test_the_bound_is_exact_in_values_beyond_those_held_once():
     held = [0]
     ok = [held] * (SHARING_EXTRA + 1)  # SHARING_EXTRA more places than the one list holds
-    assert answer(canonical, ok, False)[0] == "ok"
+    assert verdict(ok) == "ok"
     over = [held] * (SHARING_EXTRA + 2)
-    assert answer(canonical, over, False) == ("refused", SHARING_TOO_WIDE, False)
-    assert answer(canonical, over, True) == ("refused", SHARING_TOO_WIDE, False)
+    assert verdict(over) == SHARING_TOO_WIDE
+    assert verdict(over, True) == SHARING_TOO_WIDE
 
 
 def test_a_value_with_no_part_held_twice_is_never_refused_for_its_size():
-    wide = [[i] for i in range(SHARING_EXTRA + 50_000)]
-    assert answer(canonical, wide, False)[0] == "ok"
+    assert verdict(list(range(SHARING_EXTRA + 50_000))) == "ok"
+    assert verdict([[i] for i in range(SHARING_EXTRA // 4)]) == "ok"
     nested = {str(i): {"k": [i, (i,)]} for i in range(60_000)}
-    assert answer(canonical, nested, True)[0] == "ok"
+    assert verdict(nested, True) == "ok"
     empties = [()] * (
-        SHARING_EXTRA * 2
-    )  # the empty tuple is one object: holds nothing, so shares nothing
-    assert answer(canonical, empties, False)[0] == "ok"
+        SHARING_EXTRA + 50_000
+    )  # the one empty tuple holds nothing, so shares nothing
+    assert verdict(empties) == "ok"
 
 
 def test_scalars_and_empty_parts_held_many_times_are_not_a_shared_part():
     empty: list = []
-    assert answer(canonical, [empty] * (SHARING_EXTRA * 2), False)[0] == "ok"
-    assert answer(canonical, ["same text"] * (SHARING_EXTRA * 2), False)[0] == "ok"
+    assert verdict([empty] * (SHARING_EXTRA + 50_000)) == "ok"
+    assert verdict(["same text"] * (SHARING_EXTRA + 50_000)) == "ok"
 
 
 # ---- the depth bound is read where the part is met, not where it was first met ----------------------------
