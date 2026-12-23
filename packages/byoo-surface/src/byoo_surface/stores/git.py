@@ -241,6 +241,45 @@ WATCH = 0.02
 """Seconds between two looks at a running git process (its output size and its limit)."""
 
 
+BLOB_CACHE_COUNT = 4096
+BLOB_CACHE_BYTES = 64 * 1024 * 1024
+RECORD_CACHE_COUNT = 4096
+RECORD_CACHE_BYTES = 16 * 1024 * 1024
+"""The most blobs, and the most blob bytes, the store keeps in memory, and the most parsed records and the most
+bytes of the text they were parsed from (a record's size in memory is a few times its text, so its cap is a
+quarter of the blobs'). A hosted store a group keeps for months reads far more than this; an entry the cap
+evicts is read from the repository again (a blob never changes). A state file is at most `file_bytes` (4 MiB
+by default), so a state's files fit well inside the blob cap."""
+
+
+class _Lru:
+    """Values by key, the least recently used dropped past `count` entries or `size` bytes held (a value
+    over `size` is not kept). The owner's lock guards every call."""
+
+    def __init__(self, count: int, size: int):
+        self.count, self.size, self.held = count, size, 0
+        self._items: OrderedDict[str, tuple[Any, int]] = OrderedDict()
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        if key not in self._items:
+            return default
+        self._items.move_to_end(key)
+        return self._items[key][0]
+
+    def put(self, key: str, value: Any, size: int) -> None:
+        if key in self._items:
+            self.held -= self._items.pop(key)[1]
+        if size > self.size:
+            return
+        self._items[key] = (value, size)
+        self.held += size
+        while len(self._items) > self.count or self.held > self.size:
+            self.held -= self._items.popitem(last=False)[1][1]
+
+
 def _group_of(proc: subprocess.Popen[bytes]) -> int | None:
     """The process group the child leads (it runs in a session of its own), or None when it is not its own
     group's leader or the group is this process's own: that group is never signalled."""
@@ -715,8 +754,8 @@ class GitStore:
         self.service = service
         self._lock = threading.Lock()
         self._trees: OrderedDict[tuple[str, str], Tree] = OrderedDict()
-        self._parsed: dict[str, Record | None] = {}
-        self._held_blobs: dict[str, bytes] = {}
+        self._parsed = _Lru(RECORD_CACHE_COUNT, RECORD_CACHE_BYTES)
+        self._held_blobs = _Lru(BLOB_CACHE_COUNT, BLOB_CACHE_BYTES)
 
     # ---- the read limits
 
@@ -866,31 +905,40 @@ class GitStore:
         return made
 
     def _contents(self, repo: Repository, oids: Iterable[str]) -> dict[str, bytes]:
-        """Blob contents by id, read from the repository once and kept (a blob never changes)."""
+        """Blob contents by id, read from the repository and kept while the cache has room (a blob never changes)."""
         wanted = list(oids)
         with self._lock:
-            missing = [oid for oid in wanted if oid not in self._held_blobs]
-        found = repo.blobs(missing)
+            got = {oid: b for oid in wanted if (b := self._held_blobs.get(oid)) is not None}
+        found = repo.blobs([oid for oid in wanted if oid not in got])
         with self._lock:
-            self._held_blobs.update(found)
-            return {oid: self._held_blobs[oid] for oid in wanted}
+            for oid, content in found.items():
+                self._held_blobs.put(oid, content, len(content))
+        got.update(found)
+        return {oid: got[oid] for oid in wanted}
 
     def _parse(
         self, repo: Repository, files: Mapping[str, str]
     ) -> tuple[tuple[Record, ...], tuple[tuple[str, str], ...]]:
-        missing = [oid for oid in files.values() if oid not in self._parsed]
-        texts = repo.blobs(missing)
+        """The records of the files (path -> blob id) and the files that are not one record named by its id.
+        A parsed record is kept by its blob id, its size taken as the blob's."""
+        none = object()
+        with self._lock:
+            parsed = {
+                oid: r for oid in files.values() if (r := self._parsed.get(oid, none)) is not none
+            }
+        texts = repo.blobs([oid for oid in files.values() if oid not in parsed])
         problems = []
         for oid, text in texts.items():
             try:
                 record: Record | None = from_turtle(text.decode("utf-8"), STEP_KINDS)
             except Exception:  # noqa: BLE001 (an unreadable record file is a finding, reported)
                 record = None
+            parsed[oid] = record
             with self._lock:
-                self._parsed[oid] = record
+                self._parsed.put(oid, record, len(text))
         found = []
         for path, oid in sorted(files.items()):
-            record = self._parsed[oid]
+            record = parsed[oid]
             stem = path.rsplit("/", 1)[-1].removesuffix(SUFFIX)
             if record is None or record.id != stem or not path.endswith(SUFFIX):
                 problems.append(("altered", path))
@@ -1179,7 +1227,7 @@ class GitStore:
         blobs.update(ids)
         with self._lock:
             for p, content in new.items():
-                self._held_blobs[ids[p]] = content
+                self._held_blobs.put(ids[p], content, len(content))
         tree = self._make_tree(repo, base, blobs)
         entries = [entry for _, entry in landings]
         # The parent is the version ref's commit, an outside one included, so the history keeps what was
