@@ -124,8 +124,15 @@ class _Finder(ast.NodeVisitor):
         self.generic_visit(node)
 
 
+SHAPES: frozenset[str] = frozenset()
+
+
 def discover(
-    root: Path, package: str, constructors: Iterable[str] = frozenset(), raising: bool = True
+    root: Path,
+    package: str,
+    constructors: Iterable[str] = frozenset(),
+    raising: bool = True,
+    shapes: Iterable[str] = (),
 ) -> set[tuple[str, str]]:
     """The `(module, name)` of every function under `root` (the directory of the top package `package`) that
     builds a shown text: it calls `CONSTRUCTORS` or raises an exception with a message that is not a literal.
