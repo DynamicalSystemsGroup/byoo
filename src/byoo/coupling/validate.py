@@ -14,6 +14,7 @@ from byoo.coupling.declaration import (
     Reason,
     Rung,
 )
+from byoo.coupling.facts import facts_kinds
 from byoo.shown import shown_list, shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
@@ -72,7 +73,7 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
 
 
 def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reason, ...]:
-    wrong = coupling_kinds(couplings)
+    wrong = (*coupling_kinds(couplings), *facts_kinds(facts))
     if wrong:
         return wrong
     out: list[Reason] = []
