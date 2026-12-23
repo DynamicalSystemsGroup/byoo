@@ -1971,3 +1971,17 @@ def test_D7_each_listed_refusal_is_the_codes_and_each_doc_lists_it(row):
     )
     for path in (README, READINESS):
         assert words in _flat(path.read_text()), (path, words)
+
+
+def test_D7_the_readme_pulls_the_pinned_proxy_image_before_the_first_up():
+    # `up.sh` starts compose with `--pull never`, and `build` builds only the service: the proxy image must
+    # already be on the machine.
+    image = compose()["services"][PROXY_SERVICE]["image"]
+    assert ":" in image and not image.endswith(":latest"), image  # pinned by tag
+    assert "--pull" in SCRIPTS[0].read_text() and "never" in SCRIPTS[0].read_text()
+    text = README.read_text()
+    section = text.split("## Running the disposable environment", 1)[1].split("\n## ", 1)[0]
+    pull = f"docker pull {image}"
+    assert pull in section, f"the README's running steps say `{pull}`"
+    assert section.index(pull) < section.index("`deploy/disposable/up.sh`")
+    assert "proxy image" in _flat(section)
