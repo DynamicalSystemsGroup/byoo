@@ -1,11 +1,13 @@
 """A memory watchdog for a run (ACE, 23 Dec, after three memory incidents).
 
-Every INTERVAL seconds, any python process whose command line holds a WATCHED path (the worktrees folder or the
-scratchpad) and whose resident memory is over LIMIT_MB is stopped by its PID (SIGTERM, then SIGKILL after
-GRACE seconds if it is still there), and the stop is appended with its command line to <scratch>/watchdog.log.
-Only PIDs are signalled, never names or groups. rlimits are not enforced on macOS, so this is the bound.
+Every INTERVAL seconds (1 by default: a runaway test grows over 2 GB a second), any python process whose command
+line holds a WATCHED path (the worktrees folder or the scratchpad) and whose resident memory is over LIMIT_MB is
+stopped by its PID, and the stop is appended with its command line to <scratch>/watchdog.log: over HARD_MB
+(4096) with SIGKILL at once; between LIMIT_MB and HARD_MB with SIGTERM, then SIGKILL after GRACE seconds if it
+is still there. Only PIDs are signalled, never names or groups. rlimits are not enforced on macOS, so this is
+the bound.
 
-Usage: python3 watchdog.py [limit_mb=2048] [interval_s=5]   (run it with nohup, one copy per run)
+Usage: python3 watchdog.py [limit_mb=2048] [interval_s=1]   (run it with nohup, one copy per run)
 """
 
 from __future__ import annotations
@@ -21,7 +23,8 @@ WATCHED = (
     "/private/tmp/claude-501/s/028331487638/scratchpad",
 )
 LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/watchdog.log"
-GRACE = 3
+GRACE = 1
+HARD_MB = 4096
 
 
 def _processes() -> list[tuple[int, int, str]]:
@@ -43,7 +46,7 @@ def _log(text: str) -> None:
 
 def main() -> None:
     limit_kb = int(float(sys.argv[1]) * 1024) if len(sys.argv) > 1 else 2048 * 1024
-    interval = float(sys.argv[2]) if len(sys.argv) > 2 else 5.0
+    interval = float(sys.argv[2]) if len(sys.argv) > 2 else 1.0
     me = os.getpid()
     _log(f"watchdog started: limit {limit_kb // 1024} MB, every {interval} s, pid {me}")
     while True:
@@ -53,7 +56,8 @@ def main() -> None:
             if "python" not in command.lower() or not any(path in command for path in WATCHED):
                 continue
             _log(f"STOP pid {pid} rss {rss // 1024} MB: {command[:400]}")
-            for sig in (signal.SIGTERM, signal.SIGKILL):
+            sigs = (signal.SIGKILL,) if rss > HARD_MB * 1024 else (signal.SIGTERM, signal.SIGKILL)
+            for sig in sigs:
                 try:
                     os.kill(pid, sig)
                 except ProcessLookupError:
