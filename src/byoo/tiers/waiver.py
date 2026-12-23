@@ -14,8 +14,7 @@ from typing import Any
 
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.records.kinds import LISTED
-from byoo.shown import quoted, shown_name, shown_names
+from byoo.shown import LISTED, quoted, shown_name, shown_names
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.tierset import Tier, TierSet
 

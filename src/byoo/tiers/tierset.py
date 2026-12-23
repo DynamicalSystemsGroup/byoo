@@ -5,8 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from byoo.records.kinds import LISTED
-from byoo.shown import bounded_text, shown_list, shown_repr
+from byoo.shown import LISTED, bounded_text, shown_list, shown_repr
 
 
 @dataclass(frozen=True)

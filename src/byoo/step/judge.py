@@ -31,8 +31,7 @@ from byoo.coupling import Finding as CouplingFinding
 from byoo.domain import CONFORM, CheckedRegion, Registry, checked_region, conform, judge_region
 from byoo.domain.registry import CHECKERS, run
 from byoo.process import Refusal
-from byoo.records.kinds import LISTED
-from byoo.shown import bounded_text, shown_name
+from byoo.shown import LISTED, bounded_text, shown_name
 
 if TYPE_CHECKING:
     from rdflib import Graph, URIRef

@@ -55,8 +55,7 @@ from byoo.records import (
     takes_text,
 )
 from byoo.records.batch import append_together
-from byoo.records.kinds import LISTED
-from byoo.shown import bounded_text, shown_list, sorted_names
+from byoo.shown import LISTED, bounded_text, shown_list, sorted_names
 from byoo.step.canonical import Uncopyable, canonical
 from byoo.step.judge import Finding
 from byoo.step.state import InMemoryTrialPort, ProcessRecord, TrajectoryEntry, TrialCopy

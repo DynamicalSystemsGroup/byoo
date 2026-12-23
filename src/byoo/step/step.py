@@ -67,8 +67,8 @@ from byoo.process import (
     pending_attachments,
 )
 from byoo.records import takes_text
-from byoo.records.kinds import LISTED, Refused
-from byoo.shown import shown_name, shown_names, shown_repr
+from byoo.records.kinds import Refused
+from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,

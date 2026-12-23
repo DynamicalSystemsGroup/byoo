@@ -36,8 +36,7 @@ from typing import TYPE_CHECKING, Any
 
 from byoo.process import Refusal, RefusalKind
 from byoo.process.refusal import NAME_SHOWN
-from byoo.records.kinds import LISTED
-from byoo.shown import shown_name, shown_names, shown_repr
+from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import kind_name
 
 if TYPE_CHECKING:

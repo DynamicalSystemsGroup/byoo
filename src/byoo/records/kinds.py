@@ -27,7 +27,15 @@ from typing import Any
 
 from byoo.bounded import bound_refusal
 from byoo.process import Attribution, Refusal, RefusalKind
-from byoo.shown import bounded_text, joined, shown_name, shown_repr, sorted_names, type_name
+from byoo.shown import (
+    LISTED,  # re-exported: `byoo.records.kinds.LISTED` is `byoo.shown.LISTED`
+    bounded_text,
+    joined,
+    shown_name,
+    shown_repr,
+    sorted_names,
+    type_name,
+)
 
 CARRIES = "carries"
 """A renaming whose new name continues the history of the old one."""
@@ -61,11 +69,6 @@ def holds(test: Callable[[Path], bool], path: Path) -> bool:
         if not unusable(err):
             raise
         return False
-
-
-LISTED = 50
-"""The most names a text lists (the kinds a store accepts, the fields of a kind, the statuses a subject may take, the
-heads of a history): the rest are counted (``and <N> more``), so a text does not grow with what it lists."""
 
 
 class Refused(Exception):

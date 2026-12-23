@@ -52,6 +52,10 @@ ENTRIES = 1000
 """The most entries a container keeps; the rest are counted in a last entry, ``and <N> more``."""
 INT_DIGITS = 4300
 """An int with more decimal digits than this is shown as ``an int of <N> digits`` (Python's own limit)."""
+LISTED = 50
+"""The most names a text lists (the kinds a store accepts, the fields of a kind, the statuses a subject may take, the
+heads of a history, the findings or records a refusal names): the rest are counted (``and <N> more``), so a text
+does not grow with what it lists."""
 
 _ALL = slice(None)
 _TYPE_NAME = type.__dict__["__name__"]
