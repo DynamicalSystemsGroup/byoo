@@ -6,6 +6,8 @@ container once, the arguments themselves included), not of keys."""
 
 from __future__ import annotations
 
+import tracemalloc
+
 import pytest
 import surface_layer
 import surface_producers  # noqa: F401 (puts tests/shown on the path)
@@ -71,6 +73,38 @@ def test_the_texts_of_the_refusal_name_the_limit_and_the_setting_and_show_no_val
     assert _counted(got)
     assert "secret" not in repr(got)
     assert got.where == "operation `surface.state`" and "100000" in got.required
+
+
+def test_one_container_met_again_is_counted_once_and_each_distinct_one_is_counted():
+    """A library entry shares parts (JSON cannot): a list repeated a hundred thousand times holds one value."""
+    s = surface_layer.started_crates()
+    shared, own = [], [[] for _ in range(CAP + 1)]
+    assert not _counted(
+        ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", {"x": [shared] * (CAP + 1)})
+    )
+    assert _counted(ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", {"x": own}))
+
+
+WIDE = {
+    "a million empty lists": lambda: {"x": [[] for _ in range(10**6)]},
+    "a million entries": lambda: {"x": {str(i): 0 for i in range(10**6)}},
+    "a million scalars": lambda: {"x": [0] * 10**6},
+}
+
+
+@pytest.mark.parametrize("build", WIDE.values(), ids=list(WIDE))
+def test_the_count_of_a_wide_argument_holds_memory_to_the_values_it_counts_not_to_the_width(build):
+    """The memory the count takes is the ids of what it has counted, whatever the width of the level it is on."""
+    value = build()
+    tracemalloc.start()
+    tracemalloc.reset_peak()
+    try:
+        over = ops._holds_more_than(value, CAP)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert over
+    assert peak <= 20 * 10**6, f"the count held {peak / 1e6:.0f} MB for a limit of {CAP} values"
 
 
 # ---- the store setting --------------------------------------------------------------------------------------
