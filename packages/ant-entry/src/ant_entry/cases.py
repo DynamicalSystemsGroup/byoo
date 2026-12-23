@@ -3,8 +3,9 @@
 A worked case is the set of Turtle files of one directory of the snapshot (`cases/instances/cases/<case>/`),
 read with the shared practices (`cases/instances/shared/`), as ant-rdf reads it: one graph, the union of the
 files (ADR-0001, decision 5 of ant-rdf). Each file's place gives its scope (DC-7): a file under
-`perspectives/<p>/` is in case and perspective `p`; any other file of a case directory is in the case only;
-a shared file is in no case.
+`perspectives/<p>/` of a case is in that case and perspective `p`; any other file of a case directory is in the
+case only; a file under `perspectives/<p>/` beside the cases' folders is in perspective `p` and no case (a shared
+item that states perspectives with no case, DC-8); a shared file is in no case and no perspective.
 
 `read(scoped)` makes the step's records out of such files. A record is a subject with exactly one carried type
 on the union (the entry's rule, `domain.records`), held under its IRI as a plain dict:
@@ -65,6 +66,8 @@ class Scoped:
 def scope_of(path: Path) -> dict[str, str]:
     """The scope a file's place in the snapshot gives it."""
     parts = path.relative_to(INSTANCES).parts
+    if parts[0] == "perspectives" and len(parts) > 2:
+        return {"perspective": parts[1]}
     if parts[0] != "cases":
         return {}
     out = {"case": parts[1]}
@@ -243,22 +246,24 @@ def _folders(scope: Any) -> list[str]:
         return ["shared"]
     in_cases = _members(scope["case"]) if "case" in scope else []
     perspectives = _members(scope["perspective"]) if "perspective" in scope else []
-    if in_cases is None or perspectives is None or (perspectives and len(in_cases) != 1):
+    if in_cases is None or perspectives is None:
         return [
             "shared"
         ]  # a scope no folder of the snapshot gives: the record is read with no scope
     if not in_cases:
+        return [f"perspectives/{p}" for p in perspectives] or ["shared"]
+    if not perspectives:
+        return [f"cases/{c}" for c in in_cases]
+    if len(in_cases) != 1:
         return ["shared"]
-    if perspectives:
-        return [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
-    return [f"cases/{c}" for c in in_cases]
+    return [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
 
 
 def places(name: str, record: Mapping[str, Any]) -> list[str]:
     """The files that hold a record, placed as the snapshot places them so that each file's place gives its
-    scope (`scope_of`): `cases/<case>/perspectives/<perspective>/`, `cases/<case>/`, or `shared/`; one file
-    per record type in each place. A scope that names no folder (a member that is not a folder's name, a
-    perspective without exactly one case) is placed in `shared/`."""
+    scope (`scope_of`): `cases/<case>/perspectives/<perspective>/`, `cases/<case>/`, `perspectives/<perspective>/`
+    (perspectives and no case), or `shared/`; one file per record type in each place. A scope that names no
+    folder (a member that is not a folder's name, perspectives with several cases) is placed in `shared/`."""
     kind = record.get("type")
     stem = kind.lower() if isinstance(kind, str) and _FOLDER.fullmatch(kind) else "records"
     return [f"{f}/{stem}.ttl" for f in _folders(record.get("scope", {}))]
