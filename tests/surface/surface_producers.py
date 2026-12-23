@@ -59,7 +59,7 @@ layer.identity exception layer-named: Bindings.__init__
 layer.identity refusal layer-named: Bindings.bind
 layer.memory exception layer-call-names: MemoryStore._write MemoryStore._write_whole
 layer.migrate refusal layer-call-names: _look migrate
-layer.operations refusal layer-call-names: _kinds _land _need _refuse_many _spec act call read start
+layer.operations refusal layer-call-names: _copy_of _kinds _land _need _refuse_many _spec act call read start
 layer.promote refusal layer-call-data: land
 layer.refusals refusal layer-call-names: stop
 layer.registry exception layer-declared: Registry.__init__

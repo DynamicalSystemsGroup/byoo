@@ -87,10 +87,23 @@ class _Key:
 
 
 _ticking(_Key, "__repr__", "__str__", "__format__")
+
+
+class _Iterates(dict):
+    """Arguments that iterate themselves their own way: refused unread, so no method of them may run."""
+
+
+_ticking(_Iterates, "__iter__", "keys", "items", "copy", "__getitem__", "__len__")
 register_hostile("a key that is no text", _Key)
 register_hostile("a tuple key holding such a key", lambda: (_Key(),))
 register_hostile("a list at the call limit", lambda: [[] for _ in range(99_990)])
 register_hostile("a dict at the call limit", lambda: {str(i): [0] for i in range(49_990)})
+
+
+def _iterating() -> dict:
+    held = _Iterates()
+    dict.__setitem__(held, "x", 1)
+    return held
 
 
 def keys_in(value: Any) -> list[Any]:
@@ -168,6 +181,7 @@ def layer_call_names(value: Any) -> Iterable[Any]:
     s = started_crates()
     out: list[Any] = []
     out += call(s, value, {})
+    out += call(s, value, _iterating())
     out += call(s, "surface.state", {value: 1})
     out += call(s, "act.weigh", {"mode": "trial", value: 1, "params": {}})
     out += call(s, "act.weigh", {"mode": "land", "params": {value: 1}})

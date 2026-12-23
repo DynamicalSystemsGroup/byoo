@@ -38,7 +38,7 @@ def _texts(value: Any, depth: int = 4) -> set[str]:
     if depth == 0:
         return set()
     if isinstance(value, dict):
-        value = [*value, *value.values()]
+        value = [*dict.keys(value), *dict.values(value)]
     elif dataclasses.is_dataclass(value) and not isinstance(value, type):
         value = [getattr(value, f.name, None) for f in dataclasses.fields(value)]
     if type(value) in (list, tuple, set, frozenset):
