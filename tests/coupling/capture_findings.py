@@ -27,6 +27,7 @@ import hashlib
 import io
 import json
 import multiprocessing
+import os
 import re
 import sys
 import tempfile
@@ -137,8 +138,12 @@ def dump(name: str, header: dict, rows: list) -> bytes:
 
 
 def worker_cap() -> int:
-    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
-    return 8
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    try:
+        n = int(os.environ.get("BYOO_TEST_WORKERS", ""))
+    except ValueError:
+        return 4
+    return min(n, 64) if n > 0 else 4
 
 
 def capture() -> dict[str, bytes]:
@@ -156,7 +161,7 @@ def capture() -> dict[str, bytes]:
     for n, call in enumerate(calls):
         per_vault[vault_key(call)].append((n, call))
     ctx = multiprocessing.get_context("fork")
-    with ctx.Pool(8) as pool:
+    with ctx.Pool(worker_cap()) as pool:
         recorded = dict(
             x
             for part in pool.map(_recorded_job, [(k, per_vault[k]) for k in order], 4)

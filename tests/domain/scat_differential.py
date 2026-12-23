@@ -302,8 +302,12 @@ def _conform_chunk(args):
 
 
 def worker_cap() -> int:
-    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
-    return 8
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    try:
+        n = int(os.environ.get("BYOO_TEST_WORKERS", ""))
+    except ValueError:
+        return 4
+    return min(n, 64) if n > 0 else 4
 
 
 def main(corpus_path, shapes_path, out_path, only=None, seed=None):
@@ -357,7 +361,7 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
                 FACT_SEEDS[name][1](records)
             texts[graphs[gkey]] = records.serialize(format="nt")
         prepared.append((n, call, gkey, pages))
-    workers = max(1, min(8, os.cpu_count() or 1))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1))
     chunks = [[] for _ in range(workers)]
     for i, ns in enumerate(sorted(texts, key=lambda k: -len(texts[k]))):
         chunks[i % workers].append(texts[ns])  # the largest first, dealt round the workers

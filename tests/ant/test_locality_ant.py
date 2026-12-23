@@ -70,14 +70,18 @@ RECORDS_OF_CASE = {
 
 
 def worker_cap() -> int:
-    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
-    return 8
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    try:
+        n = int(os.environ.get("BYOO_TEST_WORKERS", ""))
+    except ValueError:
+        return 4
+    return min(n, 64) if n > 0 else 4
 
 
 def pmap(fn, items):
     """`fn` over `items`, in worker processes where there are several CPUs (the changes are independent)."""
     items = list(items)
-    workers = max(1, min(8, os.cpu_count() or 1, len(items)))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1, len(items)))
     if workers == 1:
         return [fn(i) for i in items]
     with multiprocessing.get_context("fork").Pool(workers) as pool:
