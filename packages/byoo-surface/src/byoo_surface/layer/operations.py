@@ -514,23 +514,31 @@ def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
 
 
 def _holds_more_than(value: Any, most: int) -> bool:
-    """Whether `value` holds more than `most` values (a container or a scalar, `value` itself among them, a
-    value met again counted again), counted by walking its lists and mappings without recursion and stopping at
-    the first one over: the cost is at most `most`, whatever `value` is."""
-    stack: list[Any] = [value]
+    """Whether `value` holds more than `most` values: each scalar where it stands and each list, tuple or dict
+    once (a container met again is not walked again, so a value that holds itself, or shares its parts, is
+    counted by its distinct parts; nesting is followed to `ARGUMENT_DEPTH` levels, the refusal of what is
+    deeper being the nesting check's). Counted without recursion, stopping at the first value over `most`: the
+    cost is at most `most`, whatever `value` is. No method of a subclass of a container runs."""
+    stack: list[tuple[Any, int]] = [(value, 0)]
+    met: set[int] = set()
     counted = 0
     while stack:
-        item = stack.pop()
+        item, depth = stack.pop()
+        kind = type(item)
+        plain = issubclass(kind, dict | list | tuple)
+        if plain:
+            if id(item) in met:
+                continue
+            met.add(id(item))
         counted += 1
         if counted > most:
             return True
-        kind = type(item)  # read as a plain container is read: no method of a subclass runs
-        if issubclass(kind, dict):
-            stack.extend(dict.values(item))
-        elif issubclass(kind, list):
-            stack.extend(list.__iter__(item))
-        elif issubclass(kind, tuple):
-            stack.extend(tuple.__iter__(item))
+        if plain and depth <= ARGUMENT_DEPTH + 1:
+            if issubclass(kind, dict):
+                children = dict.values(item)
+            else:
+                children = list.__iter__(item) if issubclass(kind, list) else tuple.__iter__(item)
+            stack.extend((v, depth + 1) for v in children)
     return False
 
 
@@ -651,9 +659,12 @@ def _refuse_many(surface: Surface, given: Mapping[str, Any], name: Any) -> None:
     if _holds_more_than(given, most):
         raise stop(
             BAD_ARGUMENTS,
-            f"the arguments hold more than {most} values, the most one call takes (the store setting `call_values` raises it)",
+            forms.bounded(
+                f"the arguments hold more than {most} values, the most one call takes "
+                "(the store setting `call_values` raises it)"
+            ),
             f"operation {forms.shown(name, forms.NAME_SHOWN)}",
-            f"arguments of at most {most} values in all",
+            forms.bounded(f"arguments of at most {most} values in all"),
         )
 
 

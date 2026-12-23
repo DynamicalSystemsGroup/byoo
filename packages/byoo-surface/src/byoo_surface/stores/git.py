@@ -751,11 +751,11 @@ class GitStore:
                 "store setting `git_timeout`",
                 f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}",
             )
-        problem = None if call_values is None else call_values_problem(call_values)
-        if problem is not None:
+        call_problem = None if call_values is None else call_values_problem(call_values)
+        if call_problem is not None:
             raise stop(
                 BAD_ARGUMENTS,
-                problem,
+                forms.bounded(call_problem),
                 "store setting `call_values`",
                 f"a whole number from 1 to {CALL_VALUES_MAX}",
             )
