@@ -13,6 +13,7 @@ byte-identical record made in two clones is one record and the same content at a
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import re
@@ -40,15 +41,25 @@ _FORBIDDEN_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udff
 Value = str | tuple[str, ...]
 
 UNUSABLE = (OSError, ValueError)
-"""What the file system or the process raises for a name it cannot hold or pass on: a component too long, a NUL, a
-lone surrogate."""
+"""What the file system or the process can raise about a path."""
+
+
+def unusable(err: BaseException) -> bool:
+    """Whether `err` says the name cannot be held or passed on: a NUL or a lone surrogate (a `ValueError`) or a
+    component too long. Any other failure (permission denied, an input or output error) is not about the name."""
+    return isinstance(err, ValueError) or (
+        isinstance(err, OSError) and err.errno == errno.ENAMETOOLONG
+    )
 
 
 def holds(test: Callable[[Path], bool], path: Path) -> bool:
-    """`test(path)` (`Path.is_dir`, `Path.exists`), false for a name that cannot be held: it is no directory."""
+    """`test(path)` (`Path.is_dir`, `Path.exists`), false for a name that cannot be held (it is no directory); a
+    failure that is not about the name, permission denied among them, is raised."""
     try:
         return test(path)
-    except UNUSABLE:
+    except UNUSABLE as err:
+        if not unusable(err):
+            raise
         return False
 
 

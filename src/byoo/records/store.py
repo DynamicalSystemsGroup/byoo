@@ -12,7 +12,6 @@ Nothing local (a file's time, which a clone resets) takes part in it.
 
 from __future__ import annotations
 
-import errno
 import os
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -31,6 +30,7 @@ from byoo.records.kinds import (
     StoreError,
     build,
     holds,
+    unusable,
 )
 from byoo.records.reconcile import Names, heads_of
 from byoo.records.serialize import from_turtle, to_turtle
@@ -337,8 +337,10 @@ class RecordStore:
         out = []
         try:
             held = sorted(root.glob(f"*{SUFFIX}"))
-        except UNUSABLE:  # a name that cannot be held holds no copy
-            held = []
+        except UNUSABLE as err:
+            if not unusable(err):
+                raise
+            held = []  # a name that cannot be held holds no copy
         for old in held:
             now = self.directory / old.name
             if not holds(Path.exists, now):
@@ -394,9 +396,9 @@ class RecordStore:
                 os.replace(tmp, path)
             finally:
                 tmp.unlink(missing_ok=True)
-        except (ValueError, OSError) as err:
-            if isinstance(err, OSError) and err.errno != errno.ENAMETOOLONG:
-                raise  # not a name the file system cannot hold: permission, space, a file in the way
+        except UNUSABLE as err:
+            if not unusable(err):
+                raise  # not about the name: permission, space, a file in the way
             raise StoreError(
                 f"cannot make the store at {shown_name(str(self.directory))}: {shown_name(str(err))}"
             ) from None
