@@ -575,7 +575,15 @@ def test_R5_the_store_option_hands_its_root_to_the_store_opener_across_invocatio
         return stores.setdefault(root, MemoryStore())
 
     head = ["--installed", "surface_kit:CRATES", "--bindings", str(bindings), "--store", "R1"]
-    head += ["--instance", "crates-9", "--actor", "ana", "--json"]
+    head += [
+        "--export",
+        str(tmp_path / "products"),
+        "--instance",
+        "crates-9",
+        "--actor",
+        "ana",
+        "--json",
+    ]
 
     def go(*argv):
         out = io.StringIO()
@@ -590,10 +598,19 @@ def test_R5_the_store_option_hands_its_root_to_the_store_opener_across_invocatio
     assert opened == ["R1", "R1", "R1"]
 
 
-def test_R5_a_store_root_with_no_store_adapter_is_a_surface_error(tmp_path):
+def test_R5_a_store_root_the_default_opener_cannot_open_is_a_surface_error(tmp_path):
+    (tmp_path / "a-file").write_text("not a folder")
     out = io.StringIO()
     status = cli_main.main(
-        ["--installed", "surface_kit:CRATES", "--store", str(tmp_path), "--instance", "i", "state"],
+        [
+            "--installed",
+            "surface_kit:CRATES",
+            "--store",
+            str(tmp_path / "a-file"),
+            "--instance",
+            "i",
+            "state",
+        ],
         environ={},
         out=out,
     )

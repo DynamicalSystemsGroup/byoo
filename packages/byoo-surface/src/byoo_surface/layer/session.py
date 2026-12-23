@@ -20,11 +20,14 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import functools
 import threading
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
+from byoo.process import RoleKind
+from byoo.process.permission import Permissions, Permitted
 from byoo.step import Request, Step
 from byoo_surface import forms
 from byoo_surface.layer.identity import Bindings, Bound, Claim
@@ -65,6 +68,28 @@ def _now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
 
 
+class MissingParameter(KeyError):
+    """A member of a request's `params` that an operation of the pairing read and the request did not hold:
+    the client's omission, answered by `operations.call` as a bad-arguments refusal, not as the pairing's
+    code raising."""
+
+
+class _Params(dict):
+    """The `params` an operation of the pairing is handed: the request's, with a member read and not held
+    raising `MissingParameter` (a `KeyError`, so an operation that catches the one catches this)."""
+
+    def __missing__(self, key: Any) -> Any:
+        raise MissingParameter(key)
+
+
+def _watching(operation: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(operation)
+    def run(copy: Any, params: Mapping[str, Any]) -> Any:
+        return operation(copy, _Params(params))
+
+    return run
+
+
 TERM_FORMS = (
     'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
     '{"@value": text, "@type": IRI} or {"@id": IRI}'
@@ -98,6 +123,8 @@ class Surface:
         self.bindings = bindings
         self.clock = clock or _now
         self.observers: list[AfterWrite] = []
+        # The exporter attached (`Exporter.attach`), for `export` and `product`; None when no folder is set.
+        self.products: Any = None
         self._calling = threading.local()
         use_forms = getattr(store, "use_forms", None)
         if callable(use_forms):
@@ -144,7 +171,37 @@ class Surface:
 
     def session(self, claim: Claim | None, instance: str) -> Session:
         """A session of `claim` on `instance`; `surface:unbound` when the claim is not bound there."""
-        return Session(self, self.bindings.bind(claim, instance))
+        bound = self.bindings.bind(claim, instance)
+        return Session(
+            self, self.place(bound, self._started(instance)) if bound.by_default else bound
+        )
+
+    def _started(self, instance: str) -> str | None:
+        """The installed pairing `instance` runs under; None when it was never started (or is not named)."""
+        got = self.store.settings(instance) if instance else None
+        return None if got is None else got.get(ENTRY)
+
+    def place(self, bound: Bound, entry: str | None) -> Bound:
+        """`bound` with the roles of the pairing `entry`, when it is the local default binding (any other is
+        returned as it is): the person roles of the pairing's process in declaration order, the first the
+        role. With no `entry` named, the one accepted installed pairing, if there is just one; else no role
+        until `start` names it."""
+        if not bound.by_default:
+            return bound
+        found = [e for e in self.registry.entries() if e.accepted]
+        chosen = (
+            next((e for e in found if e.name == entry), None)
+            if entry
+            else (found[0] if len(found) == 1 else None)
+        )
+        roles = (
+            tuple(
+                r.name for r in chosen.installed.pairing.process.roles if r.kind is RoleKind.PERSON
+            )
+            if chosen is not None
+            else ()
+        )
+        return dataclasses.replace(bound, role=roles[0] if roles else "", roles=roles)
 
 
 class Session:
@@ -229,7 +286,7 @@ class Session:
         assert entry.tool is not None
         return entry.tool.step(
             view,
-            inst.operations,
+            {name: _watching(op) for name, op in inst.operations.items()},
             guards=inst.guards,
             enforce_deciders=inst.enforce_deciders,
             judge=inst.judge,
@@ -251,4 +308,17 @@ class Session:
                     "a value that holds no part in so many places",
                 )
             refuse_kinds(given, what, f"action {forms.shown(action, forms.NAME_SHOWN)}")
-        return Request(action, self.bound.actor, self.bound.role, dict(attachments), dict(params))
+        return Request(
+            action, self.bound.actor, self.role_for(action), dict(attachments), dict(params)
+        )
+
+    def role_for(self, action: str) -> str:
+        """The role `action` is made in: the bound one; for the local default binding, the first of the
+        pairing's person roles that its permissions let take the action (the base decides the rest)."""
+        roles = self.bound.roles
+        if len(roles) < 2:
+            return self.bound.role
+        permissions = Permissions(self.entry().installed.pairing.process)
+        return next(
+            (r for r in roles if isinstance(permissions.check(r, action), Permitted)), roles[0]
+        )

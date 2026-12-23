@@ -16,6 +16,10 @@ The capabilities are the operator's grant of the acts no process declares (start
 return, a migration). An entry that lists none holds the defaults: every bound identity may take a snapshot,
 and only an identity bound in a person role may start, return or migrate, because those change the shared
 product for everyone. The operator may grant otherwise.
+
+The local form may hold a `LocalDefault` in place of a binding file: every local claim is then bound on any
+instance, in a person role of the pairing the instance runs under (placed by the surface, which knows the
+pairing; see `Surface.place`), with the grant the default names. The hosted form never holds one.
 """
 
 from __future__ import annotations
@@ -67,8 +71,20 @@ class Binding:
 
 
 @dataclass(frozen=True)
+class LocalDefault:
+    """What the local form holds when no binding file is given: any local claim, on any instance, is bound as
+    itself in the person roles of the pairing, with the grant `capabilities` (never the hosted form's)."""
+
+    capabilities: frozenset[str]
+
+
+@dataclass(frozen=True)
 class Bound:
-    """A claim bound to an instance: the actor as recorded, the role and the grant."""
+    """A claim bound to an instance: the actor as recorded, the role and the grant.
+
+    `roles` is set only for a local default binding: the person roles of the pairing in declaration order, of
+    which `role` is the first; the role of an act is the first of them its permissions allow
+    (`Session.role_for`)."""
 
     claim: Claim
     instance: str
@@ -76,6 +92,8 @@ class Bound:
     role: str
     capabilities: frozenset[str] | None
     test: bool
+    roles: tuple[str, ...] = ()
+    by_default: bool = False
 
     def may(self, act: str, process: ProcessOntology) -> bool:
         """Whether the operator's grant lets this identity make `act` on its instance."""
@@ -90,12 +108,18 @@ class Bound:
 class Bindings:
     """The operator's binding of claims to roles, per instance."""
 
-    def __init__(self, entries: Iterable[Binding]):
+    def __init__(self, entries: Iterable[Binding], local_default: LocalDefault | None = None):
+        self.local_default = local_default
         self._entries: dict[tuple[str, str, str], Binding] = {}
         for b in entries:
             key = (b.instance, b.issuer, b.subject)
             if key in self._entries:
-                raise ValueError(f"two binding entries for {key}")
+                raise ValueError(
+                    "two binding entries for instance "
+                    f"{forms.shown(b.instance, forms.NAME_SHOWN)} of issuer "
+                    f"{forms.shown(b.issuer, forms.NAME_SHOWN)} and subject "
+                    f"{forms.shown(b.subject, forms.NAME_SHOWN)}"
+                )
             self._entries[key] = b
 
     def bind(self, claim: Claim | None, instance: str) -> Bound:
@@ -105,6 +129,16 @@ class Bindings:
         if claim is None:
             raise stop(UNBOUND, "a call with no identity", where, required)
         entry = self._entries.get((instance, claim.issuer, claim.subject))
+        if entry is None and self.local_default is not None and claim.issuer == LOCAL:
+            return Bound(
+                claim,
+                instance,
+                claim.subject,
+                "",
+                self.local_default.capabilities,
+                False,
+                by_default=True,
+            )
         who = f"subject {forms.shown(claim.subject, forms.NAME_SHOWN)} of issuer {forms.shown(claim.issuer, forms.NAME_SHOWN)}"
         if entry is None:
             raise stop(UNBOUND, f"{who} has no binding entry", where, required)

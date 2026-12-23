@@ -26,7 +26,8 @@ from rdflib import RDFS, BNode, Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, SKOS, XSD
 
-from byoo.shown import bounded_text, quoted
+from byoo.kinds_of import kept_as
+from byoo.shown import bounded_text, quoted, shown_name
 
 TEXT = "text"
 VALUE_SET = "value-set"
@@ -292,6 +293,13 @@ def load_domain(source: Graph | str | Path, ns: Namespace, fmt: str = "turtle") 
     if isinstance(source, Graph):
         g = source
     else:
-        g = Graph().parse(source, format=fmt)
+        # a name of a str kind is read as its plain characters: no method of the value runs in the reader
+        source = str.__str__(source) if issubclass(type(source), str) else source
+        fmt = str.__str__(fmt) if issubclass(type(fmt), str) else fmt
+        try:
+            g = Graph().parse(source, format=fmt)
+        except Exception as e:  # noqa: BLE001 (the library's own error, kept as the class it is, its text bounded)
+            text = f"source: {type(e).__name__}: {shown_name(' '.join(str(e).split()))}"
+            raise kept_as(e, bounded_text(text)) from None
     ns = Namespace(str(ns))
     return Domain(record_types=_record_types(g, ns), edge_types=_edge_types(g, ns))

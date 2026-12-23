@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.process import Refusal
+from byoo.shown import plain_text
 from byoo.step import (
     Finding,
     Landing,
@@ -280,18 +281,22 @@ def _candidates(given: Any) -> tuple[Candidate, ...]:
     """The candidates of a set as a call carries them: a list of objects, each with its `action`, and its
     `params` and `attachments` when it has any."""
     required = "a list of objects, each with a text `action`, and optional `params` and `attachments` objects"
-    if not isinstance(given, list | tuple):
-        raise stop(BAD_ARGUMENTS, f"candidates {forms.bounded(repr(given))}", "a set", required)
+    if not issubclass(type(given), list | tuple):
+        raise stop(
+            BAD_ARGUMENTS, f"candidates {forms.bounded(plain_text(given))}", "a set", required
+        )
     out = []
     for i, c in enumerate(given):
         ok = (
-            isinstance(c, Mapping)
-            and isinstance(c.get("action"), str)
-            and isinstance(c.get("params", {}), Mapping)
-            and isinstance(c.get("attachments", {}), Mapping)
+            issubclass(type(c), Mapping)
+            and issubclass(type(c.get("action")), str)
+            and issubclass(type(c.get("params", {})), Mapping)
+            and issubclass(type(c.get("attachments", {})), Mapping)
         )
         if not ok:
-            raise stop(BAD_ARGUMENTS, f"candidate {i}: {forms.bounded(repr(c))}", "a set", required)
+            raise stop(
+                BAD_ARGUMENTS, f"candidate {i}: {forms.bounded(plain_text(c))}", "a set", required
+            )
         out.append(
             Candidate(c["action"], dict(c.get("params", {})), dict(c.get("attachments", {})))
         )

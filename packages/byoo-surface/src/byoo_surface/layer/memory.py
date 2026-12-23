@@ -29,7 +29,8 @@ WHERE = "the records the store holds"
 
 
 def _first(instance: str) -> str:
-    return hashlib.sha256(f"instance:{instance}".encode("utf-8", "surrogatepass")).hexdigest()
+    name = str.__str__(instance) if issubclass(type(instance), str) else str(instance)
+    return hashlib.sha256(("instance:" + name).encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _next(version: str, copy: TrialCopy, records: Sequence[Any], entry: TrajectoryEntry) -> str:

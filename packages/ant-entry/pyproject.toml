@@ -3,6 +3,7 @@ name = "byoo-ant"
 version = "0.1.0"
 description = "ANT's entry in the registries: its domain ontology, its process and its worked cases"
 requires-python = ">=3.12"
+readme = "README.md"
 license = "Apache-2.0 AND CC0-1.0 AND CC-BY-4.0"
 license-files = [
     "LICENSE",
@@ -13,6 +14,9 @@ license-files = [
     "src/ant_entry/cases/NOTICE.md",
 ]
 dependencies = ["byoo>=0.1.0,<0.2", "rdflib>=7.6,<8"]
+
+[project.entry-points."byoo_surface.entries"]
+ant = "ant_entry.bundle:BUNDLE"
 
 [tool.uv.sources]
 byoo = { workspace = true }

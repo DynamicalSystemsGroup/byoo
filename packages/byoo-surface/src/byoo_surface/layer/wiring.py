@@ -2,7 +2,7 @@
 (`CALLS`), as one list the catalogue offers and the dispatcher runs (R-5, R-6).
 
 The parts are snapshot and return (`snapshot`), versioned pairings and migrate (`migrate`), the work on
-sets (`bulk`, `flags`, `promote`, `staleness`), and the core's (`catalogue.GENERIC_SPECS` and
+sets (`bulk`, `flags`, `promote`, `staleness`), the data product (`product`), and the core's (`catalogue.GENERIC_SPECS` and
 `operations.GENERIC`). Each is read where its module states it, at call time, so an operation a module
 gains on a running service is offered at once. `joined` refuses a list in which an operation has no call, a call has no operation, or two
 operations share a name, so no operation is offered that the dispatcher cannot run and none is dropped.
@@ -19,12 +19,14 @@ from collections import ChainMap
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from byoo_surface import forms
 from byoo_surface.layer import (
     bulk,
     catalogue,
     flags,
     migrate,
     operations,
+    product,
     promote,
     snapshot,
     staleness,
@@ -37,6 +39,7 @@ _SOURCES = (
     (bulk, "SPECS", bulk, "CALLS"),
     (flags, "SPECS", flags, "CALLS"),
     (promote, "SPECS", promote, "CALLS"),
+    (product, "SPECS", product, "CALLS"),
     (staleness, "SPECS", staleness, "CALLS"),
     (catalogue, "GENERIC_SPECS", operations, "GENERIC"),
 )
@@ -70,13 +73,21 @@ def problems(specs: tuple[Spec, ...], calls: Mapping[str, Callable[..., Any]]) -
     names = [s.source[1] for s in specs]
     for s in specs:
         if s.source[0] != "generic" or not s.name.startswith(catalogue.GENERIC):
-            out.append(f"`{s.name}` is not stated as a generic operation")
+            out.append(
+                f"{forms.shown(s.name, forms.NAME_SHOWN)} is not stated as a generic operation"
+            )
         if s.source[1] not in calls:
-            out.append(f"`{s.name}` has no layer call")
+            out.append(f"{forms.shown(s.name, forms.NAME_SHOWN)} has no layer call")
     out += [
-        f"two generic operations are named `{n}`" for n in sorted(set(names)) if names.count(n) > 1
+        f"two generic operations are named {forms.shown(n, forms.NAME_SHOWN)}"
+        for n in sorted(set(names))
+        if names.count(n) > 1
     ]
-    out += [f"the layer call `{c}` has no operation" for c in calls if c not in names]
+    out += [
+        f"the layer call {forms.shown(c, forms.NAME_SHOWN)} has no operation"
+        for c in calls
+        if c not in names
+    ]
     return tuple(out)
 
 
@@ -86,7 +97,7 @@ def joined(
     """`specs` and `calls` as one list, or `ValueError` naming every problem."""
     found = problems(specs, calls)
     if found:
-        raise ValueError("; ".join(found))
+        raise ValueError(forms.bounded("; ".join(found)))
     return specs, dict(calls)
 
 

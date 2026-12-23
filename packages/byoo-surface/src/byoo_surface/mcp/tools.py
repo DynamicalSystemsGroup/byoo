@@ -71,13 +71,24 @@ def _meta(spec: catalogue.Spec) -> dict[str, Any]:
     }
 
 
+WRITES_FILES = frozenset({("generic", "export")})
+"""The operations that change no instance state but write files (the product folder): not read-only for a
+client that treats read-only tools as safe to call unasked, and idempotent, since the same state builds the same product."""
+
+
+def _annotations(spec: catalogue.Spec) -> dict[str, bool]:
+    if spec.source in WRITES_FILES:
+        return {"readOnlyHint": False, "idempotentHint": True}
+    return {"readOnlyHint": not spec.changes_state}
+
+
 def tool(spec: catalogue.Spec) -> dict[str, Any]:
     """One operation of the catalogue as an MCP tool, in the protocol's field names."""
     return {
         "name": spec.name,
         "description": f"{spec.description} Returns: {spec.returns}.",
         "inputSchema": schema(spec),
-        "annotations": {"readOnlyHint": not spec.changes_state},
+        "annotations": _annotations(spec),
         "_meta": {META: _meta(spec)},
     }
 
@@ -117,9 +128,21 @@ class Rendered:
     text: str
 
 
+def _written(value: Any) -> Any:
+    """`value` (decoded JSON) with each lone surrogate in a text written as its escape (`\\ud800`): a text that
+    UTF-8 cannot encode never reaches the transport."""
+    if isinstance(value, str):
+        return value.encode("utf-8", "backslashreplace").decode("utf-8")
+    if isinstance(value, dict):
+        return {_written(k): _written(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_written(v) for v in value]
+    return value
+
+
 def result(outcome: Any) -> Rendered:
     """What the layer returned, as a tool result: the encoded object whole, an error when not a result."""
-    encoded = json.loads(json.dumps(encode(outcome), default=str))
+    encoded = _written(json.loads(json.dumps(encode(outcome), default=str)))
     return Rendered(
         encoded["outcome"] != RESULT,
         encoded,
