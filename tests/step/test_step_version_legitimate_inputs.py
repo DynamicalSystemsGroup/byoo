@@ -50,7 +50,7 @@ class Ticking:
 FACTORIES = {
     "a partial": lambda: functools.partial(list),
     "an instance of an author's class": Ticking,
-    "a lambda": lambda: list,
+    "a lambda": lambda: (lambda: [1]),
     "an author's type": lambda: type("Made", (), {}),
 }
 

@@ -188,8 +188,6 @@ def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
     return any(t is k for k in kinds)
 
 
-_BITS = 14000
-"""Whole numbers of at most this many bits (about 4200 digits) are written by JSON; a larger one is written in hex."""
 _SHARED = 1024
 """A part held in more than one place whose text is longer than this is written once, as the hash of its text."""
 _STR_ID = frozenset({id(str)})
@@ -287,9 +285,10 @@ class _Text:
         long one is written as the hash of its text)."""
         t = type(value)
         if t is int:
-            return (
-                int.__repr__(value) if value.bit_length() <= _BITS else _STR(f"<int {hex(value)}>")
-            )
+            try:
+                return int.__repr__(value)
+            except ValueError:  # past the interpreter's limit on digits of a text
+                return _STR(f"<int {hex(value)}>")
         if t is float or t is bool or value is None:
             return json.dumps(value)
         i = id(value)
@@ -305,7 +304,7 @@ class _Text:
             out = "[" + ", ".join([self.text(m, key) for m in value]) + "]"
             out = '{"<tuple>": ' + out + "}" if t is tuple and not key else out
         elif t is OrderedDict:
-            pairs = [f"[{self.text(k, True)}, {self.text(m)}]" for k, m in dict.items(value)]
+            pairs = [f"[{self.text(k, True)}, {self.text(m)}]" for k, m in OrderedDict.items(value)]
             out = '{"<OrderedDict>": [' + ", ".join(pairs) + "]}"
         elif issubclass(t, dict):
             items = _ordered(list(dict.items(value)))
@@ -318,7 +317,8 @@ class _Text:
                 out = "{" + ", ".join([f"{_STR(_esc(k))}: {self.text(m)}" for k, m in items]) + "}"
             if t is defaultdict:
                 factory = defaultdict.default_factory.__get__(value)
-                name = "null" if factory is None else _STR(factory.__name__)
+                named = next((d.__name__ for d in _DEFAULTS if d is factory), None)
+                name = "null" if factory is None else _STR(named or self.opaque(factory))
                 out = f'{{"<defaultdict>": [{name}, {out}]}}'
             elif t is Counter:
                 out = '{"<Counter>": ' + out + "}"
@@ -394,8 +394,8 @@ def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int], boo
                 False  # an exact `Counter`, `OrderedDict` or `defaultdict` is written by its kind
             )
         if kind is _LONG:
-            if t is str and (v[:1] == "<" or v[-1:] in _TAILS or v in _WORDS):
-                simple = False  # a text that may have the shape of what is written for a kind is written apart (`_esc`)
+            if t is str and (v[:1] == "<" or v[-1:] in _TAILS or v in _WORDS) and _esc(v) is not v:
+                simple = False  # a text with the shape of what is written for a kind is written apart (`_esc`)
             if len(v) > _SHARED:
                 (shared if id(v) in seen else seen).add(id(v))
         elif kind is None:
@@ -435,7 +435,7 @@ def version_text(value: Any) -> str:
     place (its text would be as long as the parts are many) is written by `_Text`. The version of a state tells apart a tuple from a list, a text key from a number, truth or none
     key, a text from the repr a kind is written by, an exact Counter, OrderedDict or defaultdict from a mapping, and a cycle
     by the ancestor it holds; a state of text keys, lists, mappings, numbers, texts, none and truth values has the version
-    it always had; a state holding any of the others has a new version once, from this change (A18f)."""
+    it always had; a state holding any of the others has a new version once, from this change."""
     exact, simple, shared, tuples = _survey(value)
     if not exact:
         value = plain_copy(value, None, "the state", True)
