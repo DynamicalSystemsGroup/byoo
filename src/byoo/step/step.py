@@ -312,7 +312,8 @@ class Step:
             trial_params = _canonical_params(trial.params, where, request.action, budget)
             if isinstance(trial_params, Refusal):
                 return trial_params
-            if budget is not None and (wide := _too_wide(budget)) is not None:
+            wide = None if budget is None else _too_wide(budget)
+            if wide is not None:
                 return wide
             trial = replace(trial, params=trial_params)
         version = self.port.version()
@@ -656,9 +657,9 @@ def _canonical_request(request: Request) -> Request | Refusal:
     )
     if isinstance(params, Refusal):
         return params
-    if (
-        wide := _too_wide(budget)
-    ) is not None:  # after every value was copied and none had a problem
+    # after every value was copied and none had a problem
+    wide = _too_wide(budget)
+    if wide is not None:
         return wide
     copied = replace(request, attachments=attachments, params=params)
     object.__setattr__(copied, "_budget", budget)

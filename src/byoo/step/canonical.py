@@ -170,7 +170,8 @@ def _copy(root: Any, params: bool, budget: Budget) -> Any:
             path.discard(ident)
             try:
                 built = _built(shape, items, own, params, scan)
-            except _TooWide:
+            except _TooWide:  # the placeholder never leaves: the budget is over
+                budget.hashed = max(budget.hashed, SHARING_EXTRA + 1)
                 built = _PLACEHOLDER[shape]
             height = 1 + max((h for _, h, _, _ in own), default=0)
             places = len(items) + 1 + sum(p - 1 for _, _, p, _ in own)
