@@ -29,6 +29,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | Gates sized to the slice: no change under `src/`, `packages/scat-tools/`, `packages/*-entry/`, `baselines/` or `uv.lock` means the fast check plus `tests/surface` under BYOO_FULL=1 | `WP6f-decisions.md` (ba9a0840), `WP6b-1-decisions.md` (8e4ff510) |
 | No slice leaves dev's hosted form weaker than it is | `WP6f-decisions.md` (ba9a0840) |
 | Resource cap: at load above 25 on 10 CPUs nothing new starts; at most two agent suite runs plus one gate, each `-n 2` or less; the gate first; kill only by PID after checking the command line | this file (recorded 22 Dec 18:50; given to the PM 22 Dec, about 15:40) |
+| While a `--full` gate runs, other agents run single test files only; test pools take `BYOO_TEST_WORKERS` (default 4) | `WP6b-1-decisions.md` (test worker cap, 22 Dec 19:5x) |
 | After a milestone PR merges: merge `main` back into `dev`, check behind = 0 | `AGENTS.md` (9a761068) |
 | Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
 | Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
