@@ -89,6 +89,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 from starlette.routing import Route
 
+from byoo_surface import forms
 from byoo_surface.layer.refusals import data
 from byoo_surface.mcp import lines
 from byoo_surface.mcp.identity import TOKEN_VARIABLE, Bearer, TokenHook
@@ -459,16 +460,19 @@ def bindable(host: str, port: int) -> None:
     try:
         asyncio.run(attempt())
     except (socket.gaierror, UnicodeError) as exc:
-        raise Unbindable("host", f"{host!r} does not resolve ({type(exc).__name__})") from None
+        raise Unbindable(
+            "host", f"{forms.shown(host, forms.NAME_SHOWN)} does not resolve ({type(exc).__name__})"
+        ) from None
     except OSError as exc:
         if exc.errno in PORT_ERRORS:
             raise Unbindable(
-                "port", f"cannot bind port {port} on {host} ({exc.strerror})"
+                "port",
+                f"cannot bind port {port} on {forms.bounded(host, forms.NAME_SHOWN)} ({exc.strerror})",
             ) from None
         reason = exc.strerror or type(exc).__name__
         raise Unbindable(
             "host",
-            f"cannot bind {host}: not an address of this machine the server can take ({reason})",
+            f"cannot bind {forms.bounded(host, forms.NAME_SHOWN)}: not an address of this machine the server can take ({reason})",
         ) from None
 
 
