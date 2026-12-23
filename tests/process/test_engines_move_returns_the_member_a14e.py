@@ -22,4 +22,4 @@ def test_move_returns_and_writes_the_stage_as_it_was_passed():
     got = accepted(lambda: StageEngine(kit.ONTOLOGY, p).move(Named.B, role="R"))
     assert isinstance(got, Moved), kit.brief(got, None)
     assert got.to is Named.B
-    assert p.current_stage() is Named.B
+    assert p.read_stage() is Named.B

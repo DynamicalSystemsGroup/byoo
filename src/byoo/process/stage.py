@@ -186,8 +186,7 @@ class StageEngine:
                 f"one of {joined(self._onto.stages, limit=LISTED) or 'no stage'}",
                 MoveCause.NOT_A_STAGE,
             )
-        to = name
-        if to == frm:
+        if name == frm:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
                 f"already in {shown_name(to)}",
@@ -196,8 +195,8 @@ class StageEngine:
                 MoveCause.ALREADY_THERE,
             )
         for t in self.exits(frm):
-            if t.to in (to, ANY):
-                return ResolvedMove(t, frm, to)
+            if t.to in (name, ANY):
+                return ResolvedMove(t, frm, to)  # the stage as it was passed
         return Refusal(
             RefusalKind.UNDECLARED_MOVE,
             f"no transition from {shown_name(frm)} to {shown_name(to)} is listed",
