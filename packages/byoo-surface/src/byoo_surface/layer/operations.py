@@ -38,6 +38,7 @@ from byoo.shown import plain_text
 from byoo.step import (
     Finding,
     Landing,
+    MissingParam,
     ProcessRecord,
     StepRefusalKind,
     TrajectoryEntry,
@@ -68,6 +69,7 @@ from byoo_surface.layer.session import (
     ENTRY,
     MADE_UNDER,
     TERM_FORMS,
+    MissingParameter,
     Session,
     Surface,
     refuse_kinds,
@@ -634,6 +636,17 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     return by_name[name]
 
 
+def _missing(spec: catalogue.Spec, member: Any) -> SurfaceError:
+    """The refusal of a request that left out a member of `params` the operation's action reads."""
+    key = f"`{forms.shown(member, forms.NAME_SHOWN)}`"
+    return SurfaceError(
+        BAD_ARGUMENTS,
+        f"required parameter missing: {key} of `params`",
+        f"operation `{spec.name}`",
+        f"{_parameters(spec)}; `params` must hold {key}",
+    )
+
+
 def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -> Any:
     kind, declared = spec.source
     if kind == "generic":
@@ -723,6 +736,10 @@ def call(
         return _run(session, spec, given)
     except Stop as stopped:
         return stopped.error
+    except MissingParameter as missing:
+        return _missing(spec, missing.args[0])
+    except MissingParam as missing:
+        return _missing(spec, missing.param)
     except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
         return SurfaceError(
             RAISED,
