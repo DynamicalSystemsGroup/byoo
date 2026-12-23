@@ -20,6 +20,7 @@ import http.server
 import json
 import logging
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -27,6 +28,7 @@ import threading
 import time
 import types
 import warnings
+from pathlib import Path
 
 import httpx
 import jwt
@@ -509,22 +511,82 @@ def test_U13_the_search_finds_a_canary_in_a_record_it_must_find(
     assert [r for r in every_record.seen if _shown(r, canary)]
 
 
-def test_U13_the_table_names_every_channel_of_the_ruling():
-    """The channels the ruling lists, each a row (a new channel is a new row)."""
-    named = {
-        "authorization", "authorization-odd-casing-and-spacing", "authorization-repeated", "cookie",
-        "host", "origin", "referer", "x-forwarded", "header-name", "header-value", "path-segment",
-        "query-key", "query-value", "query-value-percent-encoded-once", "query-value-percent-encoded-twice",
-        "fragment", "form-body", "multipart-body", "json-body-field", "content-type-parameter", "jsonrpc-id",
-        "jsonrpc-method", "jsonrpc-params", "tool-name", "tool-arguments", "resource-uri", "mcp-session-id",
-        "client-name-and-version", "jwt-subject", "jwt-audience-issuer-custom", "jwt-header-kid-typ",
-        "jwt-header-alg", "key-set-fetch-error", "key-set-fetch-body-and-status", "pyjwt-exception",
-        "httpx-exception", "hook-anyio-exception", "malformed-request-line", "jsonrpc-params-wrong-type",
-        "hook-warns", "hook-thread-name", "hook-task-name", "wrong-method", "hook-lets-out-a-base-exception",
-        "readiness", "tool-instance-and-record-names", "hook-stops-the-process",
-    }  # fmt: skip
-    named.discard("hook-warns")  # every hook row warns with the token (channel_hook)
-    assert named <= set(ROWS), sorted(named - set(ROWS))
+GROUP_OF = {
+    # the request line
+    "method": "the request line", "path-segment": "the request line", "path-unknown": "the request line",
+    "path-metadata": "the request line", "query-key": "the request line", "query-value": "the request line",
+    "query-value-percent-encoded-once": "the request line",
+    "query-value-percent-encoded-twice": "the request line", "query-token": "the request line",
+    "fragment": "the request line", "malformed-request-line": "the request line",
+    "wrong-method": "the request line", "no-token": "the request line",
+    # header names and values
+    "authorization": "header names and values",
+    "authorization-odd-casing-and-spacing": "header names and values",
+    "authorization-repeated": "header names and values", "authorization-basic": "header names and values",
+    "authorization-scheme-repeated": "header names and values", "cookie": "header names and values",
+    "host": "header names and values", "host-with-port": "header names and values",
+    "origin": "header names and values", "origin-unreadable": "header names and values",
+    "referer": "header names and values", "x-forwarded": "header names and values",
+    "header-name": "header names and values", "header-value": "header names and values",
+    "content-type-parameter": "header names and values", "content-type": "header names and values",
+    "accept": "header names and values", "mcp-session-id": "header names and values",
+    "mcp-protocol-version": "header names and values", "malformed-header-line": "header names and values",
+    "content-length-not-a-number": "header names and values",
+    # the body
+    "form-body": "the body", "multipart-body": "the body", "json-body-malformed": "the body",
+    "json-body-field": "the body", "jsonrpc-id": "the body", "jsonrpc-method": "the body",
+    "jsonrpc-params": "the body", "jsonrpc-params-wrong-type": "the body", "tool-name": "the body",
+    "tool-arguments": "the body", "tool-instance-and-record-names": "the body", "resource-uri": "the body",
+    "prompt-name": "the body", "client-name-and-version": "the body", "notification": "the body",
+    "batch": "the body",
+    # the token's own contents
+    "jwt-subject": "the token's own contents", "jwt-audience-issuer-custom": "the token's own contents",
+    "jwt-header-kid-typ": "the token's own contents", "jwt-header-alg": "the token's own contents",
+    "jwt-garbage": "the token's own contents",
+    # the key set fetch
+    "key-set-fetch-error": "the key set fetch", "key-set-fetch-body-and-status": "the key set fetch",
+    # the token hook
+    "hook-raises-chained": "the token hook", "hook-stops-the-process": "the token hook",
+    "hook-lets-out-a-base-exception": "the token hook", "hook-anyio-exception": "the token hook",
+    "hook-thread-name": "the token hook", "hook-task-name": "the token hook",
+    "hook-late-thread": "the token hook", "hook-logger-under-the-service-name": "the token hook",
+    "hook-logger-root": "the token hook", "httpx-exception": "the token hook",
+    "pyjwt-exception": "the token hook",
+    # readiness
+    "readiness": "readiness", "readiness-path-prefix": "readiness", "readiness-query-valid-host": "readiness",
+}  # fmt: skip
+"""The group each row belongs to: the way a request carries its value in, as design 12.4 names the ways."""
+
+DESIGN = Path(__file__).resolve().parents[2] / "docs" / "surface" / "design.md"
+
+
+def _groups_named_by_the_design() -> list[str]:
+    text = DESIGN.read_text(encoding="utf-8")
+    found = re.search(
+        r"its rows are grouped by the way a request carries a value in, the groups being (.+?), "
+        r"and a group with no row, or a row in no named group, fails the table's own test",
+        text,
+    )
+    assert found, "design 12.4 does not name the groups of the table's rows"
+    parts = found.group(1).split(", ")
+    parts[-1] = parts[-1].removeprefix("and ")
+    return parts
+
+
+def test_U13_the_design_names_the_groups_of_the_ways_in_once_each():
+    named = _groups_named_by_the_design()
+    assert len(named) == len(set(named)) and len(named) >= 7, named
+
+
+def test_U13_every_row_is_in_exactly_one_group_the_design_names():
+    named = set(_groups_named_by_the_design())
+    assert set(GROUP_OF) == set(ROWS), sorted(set(GROUP_OF) ^ set(ROWS))
+    assert {group for group in GROUP_OF.values()} <= named, sorted(set(GROUP_OF.values()) - named)
+
+
+def test_U13_every_group_the_design_names_has_a_row():
+    named = set(_groups_named_by_the_design())
+    assert named <= set(GROUP_OF.values()), sorted(named - set(GROUP_OF.values()))
 
 
 # ---- the handler `run_http` puts on the root logger -------------------------------------------------------
