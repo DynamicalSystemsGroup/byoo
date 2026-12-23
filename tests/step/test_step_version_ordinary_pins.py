@@ -12,12 +12,13 @@ the ordinary states of `step_version_corpus.named()`, and they must not change.
 from __future__ import annotations
 
 import hashlib
+import json
 import random
 
 import pytest
 from step_version_corpus import named
 
-from byoo.step.state import state_version
+from byoo.step.state import state_version, version_text
 
 NAMED_AT_07BFEB32 = {
     "empty": "725c7c46395be1b0c3151effeccacc7a615e2d4c45fc18784d6383e337dc71b1",
@@ -66,3 +67,24 @@ def test_the_version_of_300_seeded_ordinary_states_is_what_it_was_at_07bfeb32():
     for note in seeded():
         h.update(version(note).encode())
     assert h.hexdigest() == SEEDED
+
+
+JSON_LIKE = [
+    '{"name": "c9"}',
+    '{"a": 1, "b": [1, 2]}',
+    '{"a": null}',
+    "{'a': 1}",
+    "{1: 2}",
+    "{1: 'a', 2: 'b'}",
+    "{x}",
+    "{}",
+    '{"a": "b, c"}',
+    "(x)",
+    "{0} items",
+]
+
+
+@pytest.mark.parametrize("text", JSON_LIKE)
+def test_a_text_that_looks_like_a_mapping_but_is_no_set_has_the_version_it_always_had(text):
+    for state in (["s", {"b": text}], ["s", {"b": [text, {text: 1}]}]):
+        assert version_text(state) == json.dumps(state, sort_keys=True)
