@@ -58,6 +58,7 @@ the environment variable is the one to use in a container.
 | `BYOO_SURFACE_PORT` | `8000` | A port that is not a whole number from 0 to 65535, or is already taken, stops the service, naming this setting. |
 | `BYOO_SURFACE_STORE` | unset | The store's root directory; required. The image sets `/var/lib/byoo-surface/store`, on the volume. |
 | `BYOO_SURFACE_INSTALLED` | unset | The pairings the service may serve, `module:attribute` references, comma-separated. With none (and no `BYOO_SURFACE_OPERATOR`) the service stops. A module that cannot be imported stops it, naming it. |
+| `BYOO_SURFACE_EXPORT` | unset | The folder the data product is kept in, rebuilt after every landing. Unset: the folder next to the store root, named after it with `-products` added (the image's is `/var/lib/byoo-surface/store-products`, on the volume). |
 | `BYOO_SURFACE_BINDINGS` | unset | The binding file (see below); required. A missing or unreadable file stops the service. |
 | `BYOO_SURFACE_INSTANCE` | unset | The instance served; required. One service serves one instance. |
 | `BYOO_SURFACE_ENTRY` | unset | The installed pairing the instance is first started under. Needed until the instance has started; a different one afterwards is refused. |

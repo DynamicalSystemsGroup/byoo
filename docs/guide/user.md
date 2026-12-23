@@ -181,7 +181,7 @@ bs migrate --revision NAME --justification "move to the revision" --looked_at VE
 
 ## Export
 
-*As of version 0.1.0* there is no export command. `bs deliverable` reads the deliverable at the current version. The product files (the records in Turtle, a Markdown report and a manifest of checksums) are built by an exporter that an operator attaches to the service. Ask your operator whether one is attached and where the files are published.
+Every landing builds the instance's data product (the records in Turtle, a Markdown report and a manifest of checksums) into the product folder before the command returns. `bs product` states where that folder is, each file with its path, form, checksum and size, and the version it states; `bs export` builds it again now, for a change made outside the surface or to be sure. Neither changes the instance's state. If your operator has set no product folder, both answer `surface:not-installed` and name the setting; ask your operator where the product is published. `bs deliverable` reads the deliverable at the current version.
 
 ## Reading a refusal
 
@@ -231,6 +231,7 @@ An error is the surface's own, not the process's. It has the same `found`, `wher
 | `surface:not-installed` | no installed pairing has that name | the error lists the names that are |
 | `surface:bad-arguments` | the call is missing something it needs or has an argument the operation does not take | check the operation in the [reference](../reference/README.md) |
 | `surface:version-moved` | the version you named with `--looked_at` is not the current one | look again, then act on the current version |
+| `surface:outside-change` | the store's files were changed outside the surface, so every read and write is refused until the operator admits the change or returns to the last version written | ask the operator: see [the operator's guide](operator.md#when-the-store-was-changed-outside-the-surface) |
 | `surface:busy` | other writers kept moving the state while this call tried to land | try again |
 
 ## The state version, and a refused landing
