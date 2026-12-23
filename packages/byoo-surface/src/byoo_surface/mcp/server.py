@@ -146,17 +146,21 @@ class Service:
         """A ref lock the store says is held and still is after the store's own wait on one
         (`lock_wait`), or None: a lock the service's own landing holds is gone in a moment, one that is not
         is another process's (or a stale file: a lock has no owner, so the two are not told apart). A store
-        that does not say (`held_lock`) has none."""
+        that does not say (`held_lock`) has none. The first look is the store's scan; while the file it found is
+        there each look is a stat of that file alone, and the scan is made again once it is gone."""
         look = getattr(store, "held_lock", None)
         if look is None:
             return None
         wait = getattr(store, "lock_wait", 0)
         deadline = time.monotonic() + (wait if isinstance(wait, int | float) else 0)
-        while True:
-            lock = look(self.instance)
-            if lock is None or time.monotonic() >= deadline:
-                return lock
+        lock = look(self.instance)
+        while lock is not None and time.monotonic() < deadline:
             time.sleep(LOCK_LOOK)
+            if not os.path.lexists(
+                lock
+            ):  # the file it found is the one looked at; asked again once it is gone
+                lock = look(self.instance)
+        return lock
 
 
 def local(surface: Surface, instance: str, entry: str | None, actor: str | None) -> Service:
