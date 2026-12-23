@@ -476,27 +476,21 @@ ITEMS = {
 
 
 def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
-    """Whether `value` nests more than `limit` levels of lists and mappings, or holds itself (a cycle), by
-    walking it without recursion."""
-    stack: list[tuple[Any, int, bool]] = [(value, 0, False)]
-    path: set[int] = set()
-    done: dict[int, int] = {}
+    """Whether `value` nests more than `limit` levels of lists and mappings (a value that holds itself does,
+    at the `limit`th turn), by walking it without recursion; a value met again at a depth it was met at, or
+    a greater one, is not walked again."""
+    stack: list[tuple[Any, int]] = [(value, 0)]
+    met: dict[int, int] = {}
     while stack:
-        item, depth, leaving = stack.pop()
-        if leaving:
-            path.discard(id(item))
-            continue
+        item, depth = stack.pop()
         if not isinstance(item, Mapping | list | tuple):
             continue
-        if depth > limit or id(item) in path:
+        if depth > limit:
             return True
-        if done.get(id(item), -1) >= depth:
+        if met.get(id(item), -1) >= depth:
             continue
-        done[id(item)] = depth
-        path.add(id(item))
-        stack.append((item, depth, True))
-        children = item.values() if isinstance(item, Mapping) else item
-        stack.extend((v, depth + 1, False) for v in children)
+        met[id(item)] = depth
+        stack.extend((v, depth + 1) for v in (item.values() if isinstance(item, Mapping) else item))
     return False
 
 
