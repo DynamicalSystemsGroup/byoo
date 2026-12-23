@@ -34,12 +34,12 @@ number of waive actions (WP6b-A6b). A desk given no route knows no rules, as bef
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import replace
 from typing import Any
 
-from byoo.coupling.kinds import plain, read, want
+from byoo.coupling.kinds import attrs, pairs, plain, read, want
+from byoo.kinds_of import has, str_kind_text
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.shown import LISTED, bounded_text, joined, quoted, shown_name, shown_names, shown_repr
+from byoo.shown import LISTED, bounded_text, quoted, shown_name, shown_names, shown_repr
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.memory import InMemoryLedger
 from byoo.tiers.tierset import Tier, TierSet
@@ -64,38 +64,33 @@ _PARTS = ("tier", "action", "justification", "expiry", "constraint", "record")
 
 
 def _rule(rule: object, what: str) -> WaiverRule:
-    """A rule whose parts are of a str kind (the tier) or none or of a str kind (the rest), read as plain characters."""
-    want(rule, WaiverRule, what, "a waiver rule")
-    got = {p: getattr(rule, p) for p in _PARTS}
+    """A rule: a `WaiverRule`, a subclass of it, or anything that has its parts (the tier, the action, the two
+    attachments and the two parameter names). A part is of a str kind (the tier) or none or of a str kind (the
+    rest), read as plain characters; the rule itself is kept when its parts are plain already."""
+    got = dict(zip(_PARTS, attrs(rule, what, *_PARTS), strict=True))
     read_ = {
         p: v if v is None and p != "tier" else plain(v, f"{what}, {p}") for p, v in got.items()
     }
-    return rule if all(read_[p] is got[p] for p in _PARTS) else replace(rule, **read_)  # type: ignore[type-var]
+    if issubclass(type(rule), WaiverRule) and all(read_[p] is got[p] for p in _PARTS):
+        return rule  # type: ignore[return-value]
+    return WaiverRule(**read_)
 
 
 def _names(value: object, what: str, none_ok: bool = False) -> dict[str, str]:
-    """A mapping of names to names (or none), read as plain characters."""
+    """A mapping of names to names (or none), as `dict(...)` reads one (a mapping, or any iterable of pairs), each
+    name read as plain characters."""
     if none_ok and value is None:
         return {}
-    want(value, Mapping, what, "a mapping of names to names")
     return {
-        plain(k, f"key of {what}"): plain(v, f"{shown_repr(k)} of {what}") for k, v in value.items()
-    }  # type: ignore[attr-defined]
-
-
-def _attrs(value: object, what: str, *names: str) -> tuple:
-    """The attributes `names` of a value that is read by what it has (a finding, an entry of a trajectory)."""
-    try:
-        return tuple(getattr(value, n) for n in names)
-    except AttributeError:
-        raise ValueError(
-            bounded_text(f"{what}: {shown_repr(value)}, which has not {joined(names)}")
-        ) from None
+        plain(k, f"key of {what}"): plain(v, f"{shown_repr(k)} of {what}")
+        for k, v in pairs(value, what)
+    }
 
 
 def _same(a: object, b: object) -> bool:
     """Whether two names of a str kind are equal; a value of another kind equals none."""
-    return issubclass(type(a), str) and issubclass(type(b), str) and str.__eq__(a, b) is True  # type: ignore[arg-type]
+    text = str_kind_text(a)
+    return text is not None and text == str_kind_text(b)
 
 
 class WaiverRoute:
@@ -208,8 +203,13 @@ class WaiverRoute:
         rules = self.rules_for(action)
         if not rules:
             return None
-        want(params, Mapping, "the parameters", "a mapping")
-        want(attachments, Mapping, "the attachments", "a mapping")
+        for what, held in (("the parameters", params), ("the attachments", attachments)):
+            if not has(held, "get"):
+                raise ValueError(
+                    bounded_text(
+                        f"{what}: {shown_repr(held)}, which is not a mapping (it has no `get`)"
+                    )
+                )
         where = f"action {quoted(action)}"
         named = self._named(rules, params)
         if named is None:
@@ -228,7 +228,7 @@ class WaiverRoute:
         where = f"{where}: rule `{shown_name(constraint)}` on `{shown_name(subject)}`"
         found = []
         for k, f in enumerate(read(findings, "findings")):
-            fid, rec, tier = _attrs(f, f"entry {k} of findings", "id", "record", "tier")
+            fid, rec, tier = attrs(f, f"entry {k} of findings", "id", "record", "tier")
             if _same(fid, constraint) and _same(rec, subject):
                 found.append(tier)
         if not found:
@@ -311,16 +311,26 @@ class WaiverRoute:
         out = InMemoryLedger()
         held = []
         for k, r in enumerate(read(process_records, "process records")):
-            held.append(_attrs(r, f"entry {k} of the process records", "action", "name", "content"))
+            held.append(attrs(r, f"entry {k} of the process records", "action", "name", "content"))
         i = 0
         for k, entry in enumerate(read(trajectory, "trajectory")):
             what = f"entry {k} of the trajectory"
-            action, parameters, attachments, actor, at = _attrs(
+            action, parameters, attachments, actor, at = attrs(
                 entry, what, "action", "parameters", "attachments", "actor", "at"
             )
             action = plain(action, f"the action of {what}")
-            want(parameters, Mapping, f"the parameters of {what}", "a mapping")
-            want(attachments, (tuple, list), f"the attachments of {what}", "a tuple or a list")
+            if not has(parameters, "get"):
+                raise ValueError(
+                    bounded_text(
+                        f"the parameters of {what}: {shown_repr(parameters)}, which has no `get`"
+                    )
+                )
+            if not has(attachments, "__len__"):
+                raise ValueError(
+                    bounded_text(
+                        f"the attachments of {what}: {shown_repr(attachments)}, which has no length"
+                    )
+                )
             mine = held[i : i + len(attachments)]
             i += len(attachments)
             contents = {

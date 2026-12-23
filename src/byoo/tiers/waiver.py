@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from byoo.coupling.kinds import has, plain, read, want
+from byoo.coupling.kinds import attrs, plain, read, want
+from byoo.kinds_of import has
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.shown import LISTED, bounded_text, quoted, shown_name, shown_names, shown_repr
@@ -149,14 +150,20 @@ class WaiverRule:
     record: str | None = None
 
 
+def _parts(finding: object, what: str = "the finding") -> tuple[Any, Any, Any]:
+    """The constraint, the subject and the tier of a finding: any object that has the three (a `Finding`, a
+    subclass of it, a namespace of the three), read by what it has."""
+    return attrs(finding, what, "constraint", "subject", "tier")
+
+
 def not_waivable(finding: Finding, tier: Tier) -> Refusal:
     """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
-    want(finding, Finding, "the finding", "a finding")
+    constraint, subject, _ = _parts(finding)
     want(tier, Tier, "the tier", "a tier")
     return Refusal(
         RefusalKind.NOT_WAIVABLE,
         found=f"tier {quoted(tier.name)} of the finding is not waivable",
-        where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
+        where=f"constraint {quoted(constraint)} on {quoted(subject)}",
         required="a finding at a waivable tier",
     )
 
@@ -225,7 +232,7 @@ class WaiverDesk:
         at: str,
         expires: str | None = None,
     ) -> Waiver | Refusal:
-        want(finding, Finding, "the finding", "a finding")
+        constraint, subject, finding_tier = _parts(finding)
         role = plain(role, "the role")
         if self._admissibility is not None:
             admitted = self._admissibility.check(self._action)
@@ -235,7 +242,7 @@ class WaiverDesk:
         if isinstance(verdict, Refusal):
             return verdict
         try:
-            tier = self._tiers.tier(finding.tier)
+            tier = self._tiers.tier(finding_tier)
         except KeyError:
             if self._route is None:
                 raise
@@ -243,20 +250,18 @@ class WaiverDesk:
             named = shown_names(waivable, ", ", LISTED) or "none"
             return Refusal(
                 RefusalKind.NOT_WAIVABLE,
-                found=f"tier {quoted(finding.tier)} of the finding, which is no tier the desk reads",
-                where=f"constraint {quoted(finding.constraint)} on {quoted(finding.subject)}",
+                found=f"tier {quoted(finding_tier)} of the finding, which is no tier the desk reads",
+                where=f"constraint {quoted(constraint)} on {quoted(subject)}",
                 required=f"a finding at a waivable tier ({named})",
                 cause="waiver-unknown-tier",
             )
         if not tier.waivable:
             return not_waivable(finding, tier)
         if self._route is not None:
-            matched = self._route.match(
-                self._action, [finding.tier], finding.constraint, finding.subject
-            )
+            matched = self._route.match(self._action, [finding_tier], constraint, subject)
             if isinstance(matched, Refusal):
                 return matched
-        w = Waiver(finding.constraint, finding.subject, justification, by, at, expires)
+        w = Waiver(constraint, subject, justification, by, at, expires)
         self._ledger.append(w)
         return w
 
@@ -273,10 +278,10 @@ def apply_waivers(
         raise ValueError(bounded_text(f"the ledger: {shown_repr(ledger)}, which has no `query`"))
     want(tiers, TierSet, "the tiers", "a tier set")
     for k, f in enumerate(read(findings, "findings")):
-        want(f, Finding, f"entry {k} of findings", "a finding")
+        constraint, subject, tier = _parts(f, f"entry {k} of findings")
         waiver_id = None
-        if tiers.tier(f.tier).waivable:
-            live = [w for w in ledger.query(f.constraint, f.subject) if w.in_force(at)]
+        if tiers.tier(tier).waivable:
+            live = [w for w in ledger.query(constraint, subject) if w.in_force(at)]
             if live:
                 waiver_id = max(live, key=lambda w: _moment("at", w.at)).id
         out.append(Reported(f, waiver_id is not None, waiver_id))

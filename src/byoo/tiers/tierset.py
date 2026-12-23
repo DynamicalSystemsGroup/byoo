@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from byoo.kinds_of import str_kind_text
 from byoo.shown import LISTED, bounded_text, shown_list, shown_repr
 
 
@@ -71,7 +72,7 @@ class TierSet:
 
     def tier(self, name: str) -> Tier:
         # a name of a str kind is read as its plain characters; a value of any other kind names no tier
-        text = str.__str__(name) if issubclass(type(name), str) else None  # type: ignore[arg-type]
+        text = str_kind_text(name)
         for t in self.tiers:
             if text is not None and t.name == text:
                 return t
