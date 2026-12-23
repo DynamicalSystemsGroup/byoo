@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from byoo.bounded import bound_fields
 from byoo.domain import completeness
 from byoo.domain.loader import Domain
-from byoo.shown import joined, shown_name, shown_names, sorted_names
+from byoo.shown import bounded_text, joined, shown_name, shown_names, sorted_names
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
 KINDS = (
@@ -516,7 +516,8 @@ def _identity_unique(rule, domain, records):
                 seen.setdefault(key, []).append(r.id)
     for ids in seen.values():
         if len(ids) > 1:
-            shared = f"identity ({joined(rule.fields)}) is shared by {joined(ids)}"  # one text for the group
+            # one text for the group, bounded once here: each finding then holds it at the cost of the bound
+            shared = bounded_text(f"identity ({joined(rule.fields)}) is shared by {joined(ids)}")
             for i in ids:
                 yield i, shared, None
 

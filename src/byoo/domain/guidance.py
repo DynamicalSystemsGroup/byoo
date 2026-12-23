@@ -6,7 +6,7 @@ A record type may have a template (the skeleton of a new record) and guidance (t
 readers); guidance may be split into named topics when a type has several pieces.
 """
 
-from byoo.shown import bounded_text, shown_name, shown_repr
+from byoo.shown import bounded_text, shown_name, shown_repr, type_name
 
 KINDS = ("template", "guidance")
 
@@ -22,7 +22,7 @@ class Guidance:
         if kind not in KINDS:
             raise ValueError(bounded_text(f"kind must be one of {KINDS}, not {shown_repr(kind)}"))
         if not isinstance(content, str):
-            raise TypeError(f"content must be text, not {type(content).__name__}")
+            raise TypeError(f"content must be text, not {type_name(content)}")
         key = (record_type, kind, topic)
         if key in self._content:
             raise ValueError(

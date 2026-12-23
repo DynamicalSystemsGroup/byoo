@@ -77,7 +77,9 @@ class Evaluator:
     def _admit(self, as_if: tuple[str, str]) -> None:
         record, status = as_if
         laws = [*self._threshold, *(k for k in self._ladder if k not in self._threshold)]
-        sets = list(dict.fromkeys(self._type_sets(k) for k in laws))  # in the order declared
+        # the status sets of the laws, each once: the threshold laws' first, then those of the ladders on
+        # constraints with no threshold law
+        sets = list(dict.fromkeys(self._type_sets(k) for k in laws))
         names = {n for s in sets for n in s}
         if sets and status not in names:
             raise HypotheticalRefused(self._refusal(record, status, sets))
@@ -88,9 +90,8 @@ class Evaluator:
 
     @staticmethod
     def _refusal(record: str, status: str, sets) -> Reason:
-        rank: dict[
-            str, int
-        ] = {}  # a name's first rank in any set; equal ranks keep the order declared
+        # a name's first rank in any set; equal ranks keep the order of `sets`
+        rank: dict[str, int] = {}
         for s in sets:
             for i, n in enumerate(s):
                 rank.setdefault(n, i)
