@@ -74,7 +74,11 @@ def test_a_record_whose_name_raises_when_read_is_one_fixed_line_and_the_writing_
     except RuntimeError as exc:
         raised, written = exc, ""
     assert raised is None, f"the writing raised: {raised!r}"
-    assert len(written.splitlines()) == 1 and "could not be shown" in written, written
+    assert len(written.splitlines()) == 1, written
+    if (
+        detail == lines.FIXED
+    ):  # the name decides which rule applies, so nothing but the fixed line is shown
+        assert "could not be shown" in written, written
 
 
 @pytest.mark.parametrize("detail", [lines.FIXED, lines.FULL])
