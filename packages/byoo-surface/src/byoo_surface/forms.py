@@ -326,6 +326,10 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     return value
 
 
+def _expanded(value: Any, limit: int) -> int:
+    return 0
+
+
 def _key(key: Any) -> Any:
     """A mapping's key as plain data: a text of any kind (an IRI, a literal) as its plain text."""
     return str.__str__(key) if isinstance(key, str) else plain(key)
