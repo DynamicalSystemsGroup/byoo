@@ -21,7 +21,11 @@ What it offers the rest of the surface, in plain data:
   is answered. A failure a request lets out is caught by the outermost layer, logged as one fixed record and
   answered with a bare 500. The readiness route `READY_PATH` (that path exactly, with no query) reads no
   token (the token hook is never called for it, whatever `Authorization` header is sent), answers
-  GET and HEAD with an empty body, 200 when `ready()` holds and 503 when not, and says nothing else.
+  GET and HEAD with an empty body, 200 when `ready()` holds and 503 when not, and says nothing else. The
+  probe's read of the store runs in a thread of a limiter of its own (`READY_LIMIT` reads at most) and is
+  held to `READY_BOUND` seconds, so a hung hook, a slow call or a store that does not answer never makes
+  the route late or hang; the tool calls run in a worker thread too, one at a time (`CALL_LIMIT`), so the
+  event loop is never held by one.
   `run_http` serves it, and `background_http` serves it on a local port for the length of a `with` block;
   neither sends a `Server` header.
 - `bearer_of(server)`: inside a call, the verified token of the request that carries it, as a
@@ -513,7 +517,25 @@ def http_app(
         ),
         Middleware(AuthContextMiddleware),
     ]
-    return Starlette(routes=routes, middleware=middleware, lifespan=lambda _: manager.run())
+
+    @asynccontextmanager
+    async def lifespan(started: Starlette) -> AsyncIterator[None]:
+        up = False
+        try:
+            async with manager.run():
+                up = True
+                yield
+        except BaseException:
+            if not up:
+                started.state.startup_failed = True
+            raise
+
+    return Starlette(routes=routes, middleware=middleware, lifespan=lifespan)
+
+
+class StartupFailed(Exception):
+    """The application's own startup raised, so the HTTP server stopped before it served: not a failure to
+    take its address. Carries nothing of what raised."""
 
 
 class Unbindable(OSError):
@@ -557,14 +579,21 @@ def bindable(host: str, port: int) -> None:
 
 def run_http(asgi: Starlette, host: str, port: int) -> None:
     """Serve the hosted form until stopped, its records written by one handler on the root logger (uvicorn
-    adds none of its own), each record as the log detail writes it (`lines`)."""
+    adds none of its own), each record as the log detail writes it (`lines`). The HTTP server's exit is
+    raised as the `SystemExit` it ends with, except a start the application itself failed (its lifespan
+    raised), which is raised as `StartupFailed`."""
     lines.install()
     root = logging.getLogger()
     root.handlers[:] = [lines.handler(sys.stderr)]
     root.setLevel(logging.WARNING)
-    uvicorn.run(
-        asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
-    )
+    try:
+        uvicorn.run(
+            asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
+        )
+    except SystemExit:
+        if getattr(getattr(asgi, "state", None), "startup_failed", False):
+            raise StartupFailed from None
+        raise
 
 
 def free_port(host: str = "127.0.0.1") -> int:

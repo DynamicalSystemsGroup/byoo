@@ -15,7 +15,10 @@ limits come from the variables `BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED
 `BYOO_SURFACE_LOCK_WAIT` when set (`store_limits`).
 
 A setting the service cannot start with stops it before it serves, with one line naming the setting and exit
-status 2. The line written at start names what is served and never a token or credential (`operator`).
+status 2. The line written at start names what is served and never a token or credential (`operator`). A
+server that cannot take its address ends with `cannot serve on <address>`, and one whose application failed
+to start (its lifespan raised) with `cannot start: the application's startup failed`: each one line, exit
+status 2, nothing of what failed.
 """
 
 from __future__ import annotations
@@ -132,6 +135,8 @@ def main(
         print(one_line(line), file=sys.stderr, flush=True)
     try:
         sdk.run_http(app, s.host, s.port)
+    except sdk.StartupFailed:
+        return _refused("cannot start: the application's startup failed")
     except SystemExit as exc:
         if exc.code in (0, None):
             return 0
