@@ -2,14 +2,22 @@
 # The sharded full gate (ACE, 22 Dec 23:25): the same checks as `scripts/check.sh --full`, as parallel
 # real logs on one tree. Usage: gate-shards.sh <tree> <label> [workers]   (workers: BYOO_TEST_WORKERS, default 2;
 # 4 once the worker cap is in dev). Logs: $S/<label>-{fast,s1-locality,s2-domain,s3-surface,s4-rest,scat,collect-*}.log,
-# each ending with its own `rc=<n>`; the verdict is $S/<label>-verdict.txt. Nothing here edits the tree.
+# a tree that is not a clean commit is refused (exit 2). Each log ends with its own `rc=<n>`; the verdict is $S/<label>-verdict.txt. Nothing here edits the tree.
 set -u
 tree=$1; label=$2; workers=${3:-2}
 S=${S:-/private/tmp/claude-501/s/028331487638/scratchpad}
 cd "$tree" || exit 1
+# Refuse a tree that is not a clean commit (an unmerged path, a conflict marker, an uncommitted change): ACE, 23 Dec.
+if [ -n "$(git -C "$tree" status --porcelain)" ]; then echo "gate-shards: $tree is not a clean commit (git status --porcelain shows changes); nothing started" >&2; exit 2; fi
 # QUICK=1: the quick check as shards (BYOO_FULL unset, no SCAT suite, no SCAT lint); the coverage check stays.
 quick=${QUICK:-0}
 if [ "$quick" = 1 ]; then unset BYOO_FULL; export BYOO_TEST_WORKERS=$workers; else export BYOO_FULL=1 BYOO_TEST_WORKERS=$workers; fi
+# Start more work only while the 1-minute load is under HOLD (ACE: 15; 25 is the hard cap): wait up to 30 minutes, else exit 3.
+HOLD=${HOLD:-15}; waited=0
+while [ "$(uptime | sed 's/.*load averages*: //' | cut -d' ' -f1 | cut -d. -f1 | tr -d ,)" -ge "$HOLD" ]; do
+  [ "$waited" -ge 1800 ] && { echo "gate-shards: load stayed at or above $HOLD for 30 minutes; nothing started" >&2; exit 3; }
+  sleep 30; waited=$((waited + 30))
+done
 py() { uv run --frozen --all-packages "$@"; }
 run() { # name, command...
   local n=$1; shift
