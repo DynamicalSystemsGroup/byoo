@@ -91,7 +91,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "pyshacl", specifier = "==0.40.2" },
+    { name = "pyshacl", specifier = ">=0.40.2,<0.41" },
     { name = "rdflib", specifier = ">=7.6,<8" },
 ]
 
@@ -1880,7 +1880,7 @@ wheels = [
 
 [[package]]
 name = "scat-tools"
-version = "0.2.0.dev0"
+version = "0.2.0"
 source = { editable = "packages/scat-tools" }
 dependencies = [
     { name = "byoo" },

@@ -1,8 +1,10 @@
 [project]
 name = "scat-tools"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Tools for checking and working on a SCAT knowledge-graph vault"
 requires-python = ">=3.12"
+# SCAT's own README.md (a docs-preview note that its tests read) stays as it is; the package page reads this one.
+readme = "src/scat_tools/README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 # Each floor is at or below the locked version (the only one tested): byoo's own 0.1 line (one number across byoo's distributions);
@@ -56,6 +58,7 @@ only-include = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/scat_tools"]
+exclude = ["src/scat_tools/README.md"]  # the package page text: in the metadata, not a data file
 
 [tool.hatch.build.targets.wheel.force-include]
 "ontology/scat.ttl" = "scat_tools/scat.ttl"

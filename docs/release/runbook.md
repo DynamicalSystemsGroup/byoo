@@ -10,8 +10,8 @@ token in your shell only; never write it in a file or the repository.
 ## Notes before you start
 
 - **The release set** is four distributions: `byoo`, `byoo-surface`, `byoo-ant` (imports as `ant_entry`) and
-  `scat-tools`. The first three are 0.1.0; scat-tools keeps its own number, `0.2.0.dev0`, a pre-release that
-  `pip install scat-tools` skips unless asked for it by number (`scat-tools==0.2.0.dev0`) or with `--pre`.
+  `scat-tools`. The first three are 0.1.0; scat-tools keeps its own number, `0.2.0`, a final
+  number so that a plain `pip install scat-tools` finds it. The chief engineer confirms the number at publication.
 - **byoo-surface ships with byoo as a separate distribution**, not inside it: it needs `byoo>=0.1.0,<0.2`, installs
   the `byoo-surface` command, and is uploaded right after `byoo`. Pairings are separate again: a user installs
   `byoo-ant` or `scat-tools` beside it. The hosted service's container image is not part of this release; it is built
@@ -35,7 +35,7 @@ token in your shell only; never write it in a file or the repository.
        uv build --all-packages --out-dir ../byoo-release-0.1.0
        ls ../byoo-release-0.1.0
 
-   Eight files appear: `byoo-0.1.0`, `byoo_ant-0.1.0`, `byoo_surface-0.1.0` and `scat_tools-0.2.0.dev0`, each as a
+   Eight files appear: `byoo-0.1.0`, `byoo_ant-0.1.0`, `byoo_surface-0.1.0` and `scat_tools-0.2.0`, each as a
    `.tar.gz` and a `-py3-none-any.whl`.
 
 4. **Try the wheels on a clean environment.**
@@ -54,7 +54,7 @@ token in your shell only; never write it in a file or the repository.
        uv publish ../byoo-release-0.1.0/byoo-0.1.0*
        uv publish ../byoo-release-0.1.0/byoo_surface-0.1.0*
        uv publish ../byoo-release-0.1.0/byoo_ant-0.1.0*
-       uv publish ../byoo-release-0.1.0/scat_tools-0.2.0.dev0*   # last, and only if you accept the note above
+       uv publish ../byoo-release-0.1.0/scat_tools-0.2.0*   # last, and only if you accept the note above
 
    If an upload stops part-way, run the rest again with `--check-url https://pypi.org/simple/` added to each
    `uv publish`: it skips files already there. PyPI never accepts the same file name twice.
@@ -63,7 +63,7 @@ token in your shell only; never write it in a file or the repository.
    same two `--help` commands as step 4:
 
        uv venv --python 3.12 ../byoo-fresh
-       uv pip install --python ../byoo-fresh/bin/python byoo-surface byoo-ant scat-tools==0.2.0.dev0
+       uv pip install --python ../byoo-fresh/bin/python byoo-surface byoo-ant scat-tools
        ../byoo-fresh/bin/byoo-surface --help
 
 7. **Tag. The chief engineer's act: not run.** The tag marks the commit from step 1:
@@ -72,8 +72,7 @@ token in your shell only; never write it in a file or the repository.
        git push origin v0.1.0
 
 8. **Release notes. The chief engineer's act: not run.** Create the GitHub release from the tag, with notes that name the four
-   distributions and versions, give the install line (`pip install byoo-surface byoo-ant`, and scat-tools by its
-   number), state the licences (Apache-2.0; ANT's entry also CC0-1.0 and CC-BY-4.0 for ant-rdf's data, credit
+   distributions and versions, give the install line (`pip install byoo-surface byoo-ant scat-tools`; scat-tools 0.2.0 is a final number), state the licences (Apache-2.0; ANT's entry also CC0-1.0 and CC-BY-4.0 for ant-rdf's data, credit
    `d71b34e`), and link `docs/release/readiness.md`:
 
        gh release create v0.1.0 --title "byoo 0.1.0" --notes-file <his notes file>
