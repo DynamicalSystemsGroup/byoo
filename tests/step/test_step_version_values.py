@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import random
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta, tzinfo
 from decimal import Decimal
 
 import pytest
@@ -160,6 +160,22 @@ def test_the_version_of_a_value_of_a_kind_with_methods_of_its_own_runs_none_of_t
         pass
 
     got = caught(state_version, "", {"a": {"v": Kind(), "w": {Kind()}, "x": [Kind(), 1]}})
+    assert isinstance(got, str) and len(got) == 64, repr(got)[:100]
+    assert CALLS == []
+
+
+def test_the_version_of_a_time_with_a_zone_of_the_authors_kind_runs_no_method_of_the_zone():
+    class Zone(tzinfo):
+        def utcoffset(self, when):
+            CALLS.append("utcoffset")
+            return timedelta(0)
+
+        def __repr__(self):
+            CALLS.append("repr")
+            return "zone"
+
+    moment = datetime(2026, 12, 23, 7, 5, tzinfo=Zone())
+    got = caught(state_version, "", {"a": {"v": moment, "w": moment.timetz()}})
     assert isinstance(got, str) and len(got) == 64, repr(got)[:100]
     assert CALLS == []
 
