@@ -7,6 +7,7 @@ name of any other kind is, and not hashed (a list raised `TypeError`).
 
 from __future__ import annotations
 
+import enum
 from dataclasses import replace
 
 import pytest
@@ -51,7 +52,31 @@ class Probe:
 
 
 class Text(str):
-    """A subclass of `str`: an action is named by exactly a `str`."""
+    """A subclass of `str`: an action it names is read as its plain characters."""
+
+
+class LoudText(str):
+    """A subclass of `str` whose own methods raise: none of them runs."""
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        raise RuntimeError("the equality of a name ran")
+
+    def __hash__(self):
+        CALLS.append("__hash__")
+        raise RuntimeError("the hash of a name ran")
+
+    def __repr__(self):
+        CALLS.append("__repr__")
+        raise RuntimeError("the repr of a name ran")
+
+    __str__ = __repr__
+
+
+class Named(enum.StrEnum):
+    WRITE = "write"
+    PEEK = "peek"
+    NOTHING = "nothing"
 
 
 ONTOLOGY = ProcessOntology(
@@ -124,29 +149,58 @@ NOT_TEXTS = {
     "a tuple": ("write",),
     "a type": int,
     "a probe": Probe(),
-    "a subclass of str": Text("write"),
     "a long list": [0] * 100_000,
 }
 
 
 @pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
-def test_an_action_that_is_not_exactly_a_str_is_refused_as_undeclared(value):
+def test_an_action_of_no_str_kind_is_refused_as_undeclared(value):
     adm = Admissibility(ONTOLOGY)
     for kw in ({}, {"stage": "A"}, {"stage": "A", "status": "s"}):
         got, exc = outcome(lambda kw=kw: adm.check(value, **kw))
         assert exc is None, f"{type(exc).__name__}: {str(exc)[:120]}"
         assert isinstance(got, Refusal) and got.cause is AdmissibilityCause.UNDECLARED, got
-        assert "which is not exactly a str" in got.found, got.found[:200]
+        assert "which is not a str" in got.found, got.found[:200]
         assert len(got.found) <= 4000 and "\n" not in got.found and "\n" not in got.where
         assert not CALLS, CALLS
 
 
 @pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
-def test_an_action_that_is_not_exactly_a_str_is_open_in_no_stage(value):
+def test_an_action_of_no_str_kind_is_open_in_no_stage(value):
     adm = Admissibility(ONTOLOGY)
     got, exc = outcome(lambda: adm.always_open(value))
     assert exc is None and got is False, f"{type(exc).__name__ if exc else got}"
     assert not CALLS, CALLS
     got, exc = outcome(lambda: adm.stages_admitting(value))
     assert exc is None and got == (), f"{type(exc).__name__ if exc else got}"
+    assert not CALLS, CALLS
+
+
+KINDS = {
+    "a subclass of str": lambda n: Text(n),
+    "a subclass of str that raises": lambda n: LoudText(n),
+    "a member of a str enumeration": lambda n: Named(n),
+}
+
+
+@pytest.mark.parametrize("make", KINDS.values(), ids=KINDS)
+def test_an_action_of_a_str_kind_is_read_as_its_plain_characters(make):
+    adm = Admissibility(ONTOLOGY)
+    for name, kw, admitted in (
+        ("peek", {}, True),
+        ("write", {"stage": "A"}, True),
+        ("write", {"stage": "B"}, False),
+    ):
+        got, exc = outcome(lambda name=name, kw=kw: adm.check(make(name), **kw))
+        assert exc is None, f"{type(exc).__name__}: {str(exc)[:120]}"
+        assert isinstance(got, Admission) is admitted, got
+        assert not CALLS, CALLS
+    got, exc = outcome(lambda: adm.check(make("nothing")))
+    assert exc is None and isinstance(got, Refusal), f"{type(exc).__name__ if exc else got}"
+    assert got.cause is AdmissibilityCause.UNDECLARED and "write" not in got.found
+    assert not CALLS, CALLS
+    assert outcome(lambda: adm.always_open(make("peek")))[0] is True
+    assert outcome(lambda: adm.always_open(make("write")))[0] is False
+    assert outcome(lambda: adm.stages_admitting(make("write")))[0] == ("A",)
+    assert outcome(lambda: adm.stages_admitting(make("peek")))[0] == ("A", "B")
     assert not CALLS, CALLS

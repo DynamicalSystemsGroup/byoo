@@ -39,8 +39,6 @@ class Probe:
     __eq__ = _ran("__eq__")
     __bool__ = _ran("__bool__")
     __len__ = _ran("__len__")
-    __iter__ = _ran("__iter__")
-    __getitem__ = _ran("__getitem__")
     del _ran
 
 
@@ -137,11 +135,57 @@ def test_an_advisory_tier_that_blocks_is_still_refused_as_before():
     assert isinstance(exc, ValueError) and "advisory" in str(exc)
 
 
-@pytest.mark.parametrize(
-    "label", [k for k in HOSTILE if k not in ("an empty list", "an empty tuple", "a list of ints")]
+NOT_COLLECTIONS = (
+    "none",
+    "an int",
+    "zero",
+    "one",
+    "a float",
+    "bytes",
+    "a type",
+    "an unrelated object",
+    "a probe",
+    "a subclass of str",
+    "a subclass of str that raises",
+    "the text false",
+    "a text",
 )
-def test_a_collection_of_tiers_that_is_not_a_tuple_or_a_list_is_a_reason(label):
-    one_reason(lambda: TierSet(HOSTILE[label]), "tiers", "a tuple or a list")
+
+
+@pytest.mark.parametrize("label", NOT_COLLECTIONS)
+def test_a_value_that_is_no_iterable_of_tiers_is_a_reason(label):
+    one_reason(lambda: TierSet(HOSTILE[label]), "tiers", "an iterable of tiers")
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: (t for t in (A, B)),
+        lambda: iter([A, B]),
+        lambda: (t for t in [A, B]),
+        lambda: {A: 1, B: 2},
+        lambda: [A, B],
+        lambda: (A, B),
+    ],
+    ids=["a generator", "an iterator", "a map", "a dict of tiers", "a list", "a tuple"],
+)
+def test_any_iterable_of_tiers_is_a_collection_of_tiers(make):
+    got, exc = refusal_of(lambda: TierSet(make()))
+    assert exc is None, f"{type(exc).__name__}: {str(exc)[:120]}"
+    assert got.tiers == (A, B)
+
+
+def test_an_iterable_is_read_once_and_each_entry_of_it_is_judged():
+    reads = []
+
+    def tiers():
+        for t in (A, 5, B):
+            reads.append(t)
+            yield t
+
+    _got, exc = refusal_of(lambda: TierSet(tiers()))
+    assert isinstance(exc, ValueError) and "entry 1 of tiers" in str(exc), str(exc)[:200]
+    assert reads == [A, 5, B]
 
 
 @pytest.mark.parametrize("label", list(HOSTILE))
@@ -155,10 +199,6 @@ def test_a_tier_whose_name_is_not_exactly_a_str_is_a_reason_at_its_place(label):
         HOSTILE[label], blocks=True, waivable=False, advisory=False
     )  # the name is the set's to judge
     one_reason(lambda: TierSet((A, tier)), "entry 1 of tiers, name", "exactly a str")
-
-
-def test_a_list_of_tiers_is_a_collection_of_tiers():
-    assert TierSet([A, B]).tiers == (A, B)
 
 
 def test_a_subclass_of_tier_is_a_tier():
