@@ -40,8 +40,10 @@ fast() {
   return $bad
 }
 SHARD2="--ignore=tests/domain/test_locality.py tests/domain tests/ant tests/factors tests/coupling"
-SHARD3="tests/surface"
-SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface)/?$' | tr '\n' ' ')
+# tests/test_bounded_everywhere.py runs WITH the surface directory (after it): the surface registers its own drivers and hostile values
+# in the registry the file reads, so alone it has 506 ids and after tests/surface 932 (g34, 23 Dec: 426 ids ran in no shard)
+SHARD3="tests/surface tests/test_bounded_everywhere.py"
+SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface)/?$|^tests/test_bounded_everywhere.py$' | tr '\n' ' ')
 # The disposable image (D7): rebuilt only when what the image COPIES (src, packages, deploy, the lock, pyproject,
 # LICENSE, NOTICE) changed since the last tree it was built for (the ACE, 23 Dec: every rebuild caches the whole
 # context); the choice and its reason are logged in $S/$label-image.log. A full gate only (the quick tier runs no D7).

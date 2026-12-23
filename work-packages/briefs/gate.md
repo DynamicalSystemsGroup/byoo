@@ -47,3 +47,6 @@ Every test run by a writer, a reviewer or a gate keeps the NAME and the TRACEBAC
 
 ## Image rebuild (ACE, 23 Dec)
 `gate-shards.sh` rebuilds `byoo-surface:disposable` only when `src/`, `packages/`, `deploy/`, `uv.lock`, `pyproject.toml`, `LICENSE` or `NOTICE` changed since the last tree the image was built for (`$S/image-built-commit`), and writes the choice and its reason to `$S/<label>-image.log`. The build cache is not pruned by us (the chief engineer's call). Until `.dockerignore` lands (WP6f-U21) every rebuild caches the whole tree: rebuild as seldom as the rule allows.
+
+## Never edit a script a gate is running (23 Dec, g34)
+bash reads a script as it runs: editing `gate-shards.sh` in place while g34 ran shifted its bytes and the script died with a syntax error AFTER every shard had finished (the shards' logs were complete; the collect checks and the verdict were then run by hand from the script's own tail, `S/g34-tail.sh`). Start a gate from a COPY (`cp work-packages/briefs/gate-shards.sh $S/gate-shards-<label>.sh; bash $S/gate-shards-<label>.sh ...`), and edit the repository's copy freely.
