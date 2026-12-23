@@ -215,7 +215,7 @@ ROWS: tuple[Row, ...] = (
         "tiers",
         "tier set",
         "tiers",
-        "a tier decl",
+        "a tier",
         _TIERS,
     ),
     _r(
@@ -236,7 +236,7 @@ ROWS: tuple[Row, ...] = (
         "types",
         "domain ontology",
         "types",
-        "a type decl",
+        "a type",
         _DOMAIN,
     ),
     _r(
@@ -246,7 +246,7 @@ ROWS: tuple[Row, ...] = (
         "fields",
         "type T1",
         "fields",
-        "a field decl",
+        "a field",
         _DOMAIN,
     ),
     _r(
@@ -256,7 +256,7 @@ ROWS: tuple[Row, ...] = (
         "edges",
         "domain ontology",
         "edges",
-        "an edge decl",
+        "an edge type",
         _DOMAIN,
     ),
     _r(
@@ -286,7 +286,7 @@ ROWS: tuple[Row, ...] = (
         "guards",
         "pair",
         "guards",
-        "a guard decl",
+        "a guard",
         _PAIR,
     ),
     _r("pair.guards[0].asks", Ask, GuardDecl, "asks", "guard g1", "asks", "an ask", _PAIR),

@@ -275,7 +275,7 @@ def test_a_set_of_tiers_with_an_entry_that_is_no_tier_names_the_member():
     assert raised is None, f"check raised {raised}"
     assert len(reasons) == 1, [str(r) for r in reasons]
     r = reasons[0]
-    assert r.found == "member of tiers: 5, which is not a tier decl", r.found
+    assert r.found == "member of tiers: 5, which is not a tier", r.found
     assert "member of tiers" in r.where
 
 
