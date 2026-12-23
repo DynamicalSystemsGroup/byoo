@@ -166,11 +166,11 @@ def _escaped(c: str, quoted: bool) -> str:
     return f"\\U{o:08x}"
 
 
-def _bounded(text: str, quoted: bool) -> str:
+def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     out, length, taken = [], 0, 0
-    for c in text[:SHOWN]:
+    for c in text[:room]:
         piece = _escaped(c, quoted)
-        if length + len(piece) > SHOWN:
+        if length + len(piece) > room:
             break
         out.append(piece)
         length += len(piece)
@@ -187,12 +187,40 @@ def bounded(text: str) -> str:
     return _bounded(str.__str__(text), quoted=False)
 
 
-def shown(value: Any) -> str:
+def shown(value: Any, room: int = SHOWN) -> str:
     """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too); any other value by its kind."""
+    and a backslash escaped too) to at most `room` characters; any other value by its kind."""
     if isinstance(value, str):
-        return "`" + _bounded(str.__str__(value), quoted=True) + "`"
+        return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
+
+
+def fitted(before: str, value: Any, after: str = "", *, setting: bool = False) -> str:
+    """`before`, `value` as `shown` gives it (as `setting_shown` gives it, for a store setting's value) and
+    `after`, as one line of at most 4000 characters: the value is given the room the rest leaves."""
+    room = max(SHOWN - len(before) - len(after) - 2, 100)
+    middle = setting_shown(value, room) if setting else shown(value, room)
+    return before + middle + after
+
+
+def setting_shown(value: Any, room: int = SHOWN) -> str:
+    """A store setting's refused `value` as a refusal shows it: a text by `shown`; True, False, None, an integer
+    or a float by its value (an integer of more than about 900 digits only by how many it has, never converted
+    to text); any other value by its kind."""
+    if isinstance(value, str):
+        return shown(value, room)
+    if value is None:
+        return "None"
+    if isinstance(value, bool):
+        return bool.__repr__(value)
+    if isinstance(value, int):
+        bits = int.bit_length(value)
+        if bits > 3000:
+            return f"an integer of about {bits * 30103 // 100000 + 1} digits"
+        return int.__repr__(value)
+    if isinstance(value, float):
+        return float.__repr__(value)
+    return _bounded(type(value).__name__, quoted=False, room=60)
 
 
 def _key_text(key: Any) -> str:
@@ -219,8 +247,12 @@ def limit_problem(setting: str, value: Any) -> str | None:
     """Why `value` cannot be the read limit `setting`, or None: a whole number from 1 to its `LIMIT_MAX`."""
     top = LIMIT_MAX[setting]
     if type(value) is not int or not 1 <= value <= top:
-        shown_value = shown(value) if isinstance(value, str) else bounded(repr(value))
-        return f"the store setting `{setting}` is {shown_value}, not a whole number from 1 to {top}"
+        return fitted(
+            f"the store setting `{setting}` is ",
+            value,
+            f", not a whole number from 1 to {top}",
+            setting=True,
+        )
     return None
 
 
@@ -1387,6 +1419,7 @@ __all__ = [
     "MarkdownFrontMatter",
     "RdfTurtle",
     "bounded",
+    "fitted",
     "is_iri",
     "is_spec",
     "limit_problem",
@@ -1394,6 +1427,7 @@ __all__ = [
     "plain",
     "resolve",
     "same",
+    "setting_shown",
     "shown",
     "term_problem",
     "terms_problem",
