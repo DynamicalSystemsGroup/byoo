@@ -18,7 +18,11 @@ from __future__ import annotations
 
 import collections
 import dataclasses
+import datetime
+import decimal
 import enum
+import fractions
+import pathlib
 import time
 from collections.abc import Callable
 from typing import Any
@@ -262,6 +266,7 @@ NAMES: dict[str, Callable[[], str]] = {
     "a short name with bidi marks": lambda: "rtl\u202e\u2066name\u2069",
     "a short name with a lone surrogate": lambda: "s\ud800x",
     "1000 control characters": lambda: "\x01" * 1000,
+    "2000 control characters": lambda: "\x01" * 2000,
     "a str subclass": lambda: HostileStr("sub"),
     "a long str subclass": lambda: HostileStr("s" * 50_000),
 }
@@ -320,6 +325,22 @@ HOSTILE: dict[str, Callable[[], Any]] = {
     "a tuple key with a long text": lambda: {("x" * 5000, 1): 1},
     "hostile str subclasses as dict keys": lambda: {HostileStr("k" * 5000): HostileStr("v" * 5000)},
     "a class (not an instance)": lambda: DcEqRepr,
+    "a complex number": lambda: complex(1e308, -1e308),
+    "a frozenset": lambda: frozenset({"x" * 5000, 1}),
+    "a range": lambda: range(10**18),
+    "a slice": lambda: slice("x" * 5000, None),
+    "a Decimal": lambda: decimal.Decimal("1E+999999"),
+    "a Fraction": lambda: fractions.Fraction(10**5000, 3),
+    "a datetime": lambda: datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC),
+    "a path": lambda: pathlib.PurePosixPath("p" * 5000),
+    "a function": lambda: lambda: "x" * 5000,
+    "an exception instance": lambda: ValueError("x" * 5000),
+    "a generator": lambda: (c * 5000 for c in "ab"),
+    "a plain object": lambda: object(),
+    "Ellipsis": lambda: ...,
+    "NotImplemented": lambda: NotImplemented,
+    "bytes of 5000": lambda: b"\xff" * 5000,
+    "a tuple of texts": lambda: ("t" * 3000, "u" * 3000),
 }
 
 NAME_LIKE = set(NAMES)
