@@ -86,7 +86,7 @@ VALUES = [
     ("empty", "", resolver_only("")),
     ("spaces", "  ", resolver_only("  ")),
     ("tab", "\t", resolver_only("\\t")),
-    ("nbsp", "\u00a0", resolver_only("\u00a0")),
+    ("nbsp", "\u00a0", resolver_only("\\xa0")),
     ("blank-in-list", ["s1", " "], resolver_only(" ")),
     ("int", 5, both("5")),
     ("float", 5.0, both("5.0")),
@@ -187,10 +187,15 @@ def test_the_key_is_read_after_white_space_is_trimmed(value):
 def test_any_other_value_of_the_key_is_refused_as_rr86(value):
     reg, why = load(X=xref(), R=ref(existence=value))
     assert reg is None
+    shown = (
+        "".join(c if c.isprintable() else ascii(c)[1:-1] for c in value)
+        if isinstance(value, str)
+        else value
+    )
     assert why == [
         (
             "rule R, key `existence`",
-            f"existence `{value}` is not `elsewhere`",
+            f"existence `{shown}` is not `elsewhere`",
             "elsewhere, or the key left out",
         )
     ]

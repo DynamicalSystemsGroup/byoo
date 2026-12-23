@@ -908,7 +908,7 @@ def history_lines(tmp_path) -> list[str]:
 
 ORDINARY = {
     "lines": 1200,
-    "digest": "0263097b5f17736f07b12daf731242b4f4d93bfef8954cd225c21694da2aa766",
+    "digest": "8ebf968b84b69c663b7eac4002443385d265f88551e93dc46e42b3aaece04c21",
 }
 HISTORY = {
     "lines": 115,
