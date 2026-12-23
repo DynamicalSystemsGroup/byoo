@@ -65,9 +65,8 @@ class Admissibility:
         if action in onto.always_admissible:
             return Admission()
         where = _where(stage, status)  # the status as shown, safely
-        status = read_status(
-            status
-        )  # a str kind as its characters, any other kind by its kind alone
+        # the record's status as `read_status` reads it: a str kind as its characters, any other kind by its kind
+        status = read_status(status)
         if action not in self._declared:
             return self._refuse(action, where, AdmissibilityCause.UNDECLARED, "a declared action")
         entries = [e for e in onto.admissibility if e.action == action]
