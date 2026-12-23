@@ -54,7 +54,7 @@ def version(note):
 
 
 @pytest.mark.parametrize("name", AT_07BFEB32)
-def test_the_version_of_an_ordinary_state_is_what_it_was_at_07bfeb32(name):
+def test_the_version_of_an_ordinary_state_is_pinned(name):
     assert version(named()[name]) == AT_07BFEB32[name]
 
 
@@ -68,7 +68,7 @@ def test_the_version_of_a_state_with_a_tuple_key_is_what_it_was(name):
     assert version(tuple_keys()[name]) == TUPLE_KEYS_AT_2819AF2D[name]
 
 
-def test_the_version_of_300_seeded_states_is_what_it_was_at_07bfeb32():
+def test_the_version_of_300_seeded_states_is_pinned():
     h = hashlib.sha256()
     for note in seeded():
         h.update(version(note).encode())
