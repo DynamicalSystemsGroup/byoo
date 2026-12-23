@@ -654,30 +654,32 @@ def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -
 
 
 def _copy_of(arguments: Mapping[str, Any] | None, name: Any) -> dict[str, Any]:
-    """The arguments as a plain dict. A `dict` or a subclass of it is copied as stored (`dict.copy` on the base
-    type: no key is hashed again, no method of a subclass runs); a subclass that iterates itself its own way
-    cannot be, so it is refused unless it is empty; the standard ordered dict itself (the result of a JSON or
-    YAML reader) is taken from its stored entries, each key hashed once, as no copy of it avoids. Any other
-    mapping is read through its own methods."""
+    """The arguments as a plain dict. A `dict` or a subclass of it that iterates as a `dict` does is copied as
+    stored (`dict.copy` on the base type); one that iterates as an `OrderedDict` does, in that order, by the
+    base iteration and `dict.__getitem__`; in both no method of a subclass runs. A subclass that overrides its
+    iteration itself is refused unless it is empty, which gives `{}`. Any other mapping is read through its
+    own methods."""
     if arguments is None:
         return {}
     kind = type(arguments)
     if not issubclass(kind, dict):
         return dict(arguments)
-    if kind is OrderedDict:
-        return dict(dict.items(arguments))
-    if type.__getattribute__(kind, "__iter__") is not dict.__iter__:
-        if not dict.__len__(arguments):
-            return {}
-        raise stop(
-            BAD_ARGUMENTS,
-            forms.bounded(
-                f"the arguments are {forms.shown(type.__getattribute__(kind, '__name__'), forms.NAME_SHOWN)}, a dict that iterates itself in its own way"
-            ),
-            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
-            "a plain object of the operation's arguments by name",
-        )
-    return dict.copy(arguments)
+    walk = type.__getattribute__(kind, "__iter__")
+    if walk is dict.__iter__:
+        return dict.copy(arguments)
+    if walk is OrderedDict.__iter__:
+        return {k: dict.__getitem__(arguments, k) for k in OrderedDict.__iter__(arguments)}
+    if not dict.__len__(arguments):
+        return {}
+    raise stop(
+        BAD_ARGUMENTS,
+        forms.bounded(
+            f"the arguments are {forms.shown(type.__getattribute__(kind, '__name__'), forms.NAME_SHOWN)}, "
+            "a dict that iterates itself in its own way"
+        ),
+        f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+        "a plain object of the operation's arguments by name",
+    )
 
 
 def _refuse_many(surface: Surface, given: Mapping[str, Any], name: Any) -> None:
