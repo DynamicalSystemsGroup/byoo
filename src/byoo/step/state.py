@@ -380,11 +380,23 @@ def _refuse(value: Any, where: str, lenient: bool, zoned: bool = False) -> Any:
     raise _unheld(value, where)
 
 
+def _held(value: Any) -> bool:
+    """Whether `value` is of a held kind: of exactly an immutable standard kind, or a tuple or a frozen set of those."""
+    todo = [value]
+    while todo:
+        v = todo.pop()
+        if _one_of(type(v), (tuple, frozenset)):
+            todo.extend(type(v).__iter__(v))
+        elif not _immutable(v):
+            return False
+    return True
+
+
 def _member(value: Any, memo: dict[int, Any], where: str, lenient: bool) -> Any:
-    """`plain_copy` of a key or a member of a set: when `lenient`, one that holds a value of no
-    plain kind is written as that kind's text, as the version writes it, rather than asked for its hash."""
+    """`plain_copy` of a key or a member of a set: when `lenient`, one that is not of a held kind (it holds a value of no
+    plain kind) is written as that kind's text, as the version writes it, rather than asked for its hash."""
     got = plain_copy(value, memo, where, lenient)
-    return got if id(type(got)) in _LEAF_IDS or _exact(got, True) else _written(got)
+    return got if not lenient or _held(got) else _written(got)
 
 
 def plain_copy(
