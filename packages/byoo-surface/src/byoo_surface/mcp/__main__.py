@@ -91,7 +91,14 @@ def main(
                     )
                 hosts = list(s.allowed_hosts or sdk.own_hosts(s.resource))
                 with naming(RESOURCE_VARIABLE):
-                    app = server.hosted_app(service, hook, s.resource, s.issuer)
+                    app = server.hosted_app(
+                        service,
+                        hook,
+                        s.resource,
+                        s.issuer,
+                        allowed_hosts=hosts,
+                        allowed_origins=s.allowed_origins,
+                    )
                 if preflight:
                     _bindable(s.host, s.port)
             operator.prepare(s)
