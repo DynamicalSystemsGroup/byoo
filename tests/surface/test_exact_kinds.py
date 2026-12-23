@@ -25,10 +25,14 @@ from typing import Any
 
 import pytest
 from byoo_surface import forms
+from byoo_surface.layer import bulk, flags, promote
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
 from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import one_line
+from sets_kit import held
+from sets_kit import started as sets_started
+from surface_kit import ANA, BO
 from test_shared_structure import _pack, _sess, dag
 
 SECONDS = 10
@@ -145,6 +149,8 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     the subclass ran."""
     if route in LAYER_ROUTES:
         return layer_outcome(route, kind, place)
+    if route in SET_ROUTES or route in ARGUMENT_ROUTES:
+        return set_outcome(route, kind, place)
     ran: list[str] = []
     cls = kind_of(kind, ran)
     value = value_of(cls, kind, place, ran)
@@ -336,6 +342,128 @@ def test_a_subclass_of_a_container_is_made_plain_by_no_method_of_its_own(kind, p
 @pytest.mark.parametrize("route", ["act_trial", "act_land", "terms", "plain"])
 @pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
 def test_a_subclass_that_never_ends_in_a_request_is_answered_in_time(route, kind):
+    status, text, ran = in_child(route, kind, "direct")
+    assert status in ("refused", "returned"), (status, text)
+    assert ran == [], ran
+
+
+# ---- the other entries that hand a caller's value to the step: sets, promotion, sign-off, the dispatcher ------
+
+SET_ROUTES = (  # a value the caller's mapping holds
+    "bulk_params",
+    "bulk_attach",
+    "bulk_land",
+    "promote_attach",
+    "promote_land",
+    "signoff_attach",
+    "call_bulk",
+    "call_act",
+)
+ARGUMENT_ROUTES = (  # the list or mapping the caller hands in is itself the subclass
+    "bulk_candidates",
+    "bulk_handles",
+    "bulk_attachments",
+    "promote_records",
+    "signoff_batch",
+)
+SET_KINDS = LAYER_KINDS
+NAMED = {"list": ["s1"], "tuple": ("s1",), "dict": {"s1": 1}, "mapping": {"s1": 1}}
+
+
+def _sets_value(route: str, kind: str, place: str, ran: list[str]) -> Any:
+    cls = kind_of(kind, ran)
+    if route in ARGUMENT_ROUTES:
+        held_value = cls(NAMED[kind.split("-")[0]])
+        ran.clear()
+        return held_value
+    return value_of(cls, kind, place, ran)
+
+
+def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
+    """What `route`, an entry that takes values for the step on the pairing with sets, came to for a value of
+    `kind` put `place`: "refused" (the `bad-arguments` error), "changed" when the state moved, "returned", or
+    "raised"; its text; and which methods of the subclass ran."""
+    ran: list[str] = []
+    s, instance = sets_started()
+    value = _sets_value(route, kind, place, ran)
+    ana, bo = s.session(ANA, instance), s.session(BO, instance)
+    lift = {"records": ["s1"]}
+    try:
+        before = held(s, instance)[:2]
+        if route == "bulk_params":
+            got = bulk.trial(ana, [bulk.Candidate("lift", {**lift, "x": value})])
+        elif route == "bulk_attach":
+            got = bulk.trial(ana, [bulk.Candidate("lift", lift, {"x": value})])
+        elif route == "bulk_candidates":
+            got = bulk.trial(ana, value)
+        elif route in ("bulk_land", "bulk_handles", "bulk_attachments"):
+            tried = bulk.trial(ana, [bulk.Candidate("lift", lift, {"stamp": "Ana"})])
+            assert isinstance(tried, bulk.SetTrial) and tried.handles, tried
+            handles, att = tried.handles, [{"stamp": "Ana"}]
+            if route == "bulk_land":
+                att = [{"stamp": "Ana", "x": value}]
+            elif route == "bulk_handles":
+                handles = value
+            else:
+                att = value
+            got = bulk.land(bo, handles, att)
+        elif route == "promote_attach":
+            got = promote.trial(ana, "lift", ["s1"], {"x": value})
+        elif route == "promote_records":
+            got = promote.trial(ana, "lift", value)
+        elif route == "promote_land":
+            tried = promote.trial(ana, "lift", ["s1"])
+            assert tried.handle, tried
+            got = promote.land(bo, tried.handle, {"stamp": "Bo", "x": value})
+        elif route == "signoff_attach":
+            got = flags.signoff(ana, "lift", {"x": value}, ["s1"])
+        elif route == "signoff_batch":
+            got = flags.signoff(ana, "lift", {}, value)
+        elif route == "call_bulk":
+            args = {"candidates": [{"action": "lift", "params": {**lift, "x": value}}]}
+            got = ops.call(s, ANA, instance, "surface.bulk-trial", args)
+        else:
+            args = {"mode": "trial", "params": {**lift, "x": value}}
+            got = ops.call(s, ANA, instance, "act.lift", args)
+        if isinstance(got, SurfaceError) and got.kind == BAD_ARGUMENTS:
+            status, text = "refused", got.found
+        else:
+            status, text = "returned", type(got).__name__
+        if held(s, instance)[:2] != before:
+            status = "changed"
+    except Exception as exc:  # noqa: BLE001
+        status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
+    return status, text, sorted(set(ran))
+
+
+@pytest.mark.parametrize("place", LAYER_PLACES)
+@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("route", SET_ROUTES)
+def test_a_subclass_of_a_container_in_a_value_an_entry_hands_the_step_is_refused_by_its_kind(
+    route, kind, place
+):
+    status, text, ran = outcome(route, kind, place)
+    assert status == "refused", (status, text)
+    one_line(text)
+    assert kind.split("-")[0].title() in text, text
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("route", ARGUMENT_ROUTES)
+def test_a_subclass_of_a_container_that_is_an_entry_s_own_argument_is_refused_by_its_kind(
+    route, kind
+):
+    status, text, ran = outcome(route, kind, "direct")
+    assert status == "refused", (status, text)
+    one_line(text)
+    assert kind.split("-")[0].title() in text, text
+    assert ran == [], ran
+
+
+@pytest.mark.parametrize("route", ["bulk_params", "promote_attach", "call_bulk", "bulk_handles"])
+@pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
+def test_a_subclass_that_never_ends_in_an_entry_s_value_is_answered_in_time(route, kind):
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
     assert ran == [], ran
