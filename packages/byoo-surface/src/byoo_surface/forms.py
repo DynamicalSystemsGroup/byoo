@@ -1324,7 +1324,9 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
 
 def _json_problem(value: Any) -> str | None:
     """The first value JSON has no form for, or None."""
-    cycle = _shape_problem(value)
+    cycle = _shape_problem(
+        value, READ_DEPTH
+    )  # a bound: the path of a place is as long as its depth
     if cycle is not None:
         return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
