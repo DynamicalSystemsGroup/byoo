@@ -377,6 +377,52 @@ def test_a_finding_the_state_already_held_shows_a_record_name_as_one_bounded_lin
     assert rig.hash() == before
 
 
+TICK = "a`b\\c\nd"
+"""A name with a backquote, a backslash and a newline: shown, it is quoted so that the line is not ambiguous."""
+SHOWN_TICK = "`a\\`b\\\\c\\nd`"
+
+
+def _held_finding():
+    from byoo.step.judge import HARD, Finding, Judgement
+
+    held = Finding("constraint", "c1", TICK, "required", HARD, message="m")
+    return lambda before, after: Judgement((held,), (held,))
+
+
+def test_a_start_shows_a_record_name_quoted_and_escaped(rig):
+    installed = dataclasses.replace(kind_installed("crates"), judge=_held_finding())
+    s = surface(installed, bindings=bindings_for("crates", FRESH), store=rig.store)
+    got = encode(
+        ops.call(s, ANA, FRESH, "surface.start", {"entry": "crates", "justification": "j"})
+    )
+    assert got["found"] == f"record {SHOWN_TICK}: m", got
+
+
+def test_a_migration_shows_a_record_name_quoted_and_escaped(tmp_path):
+    from byoo_surface.layer.memory import MemoryStore
+    from byoo_surface.layer.migrate import Carried, Revised
+
+    from byoo.step import TrialCopy
+
+    installed = kind_installed("crates")
+    fields = {f.name: getattr(installed, f.name) for f in dataclasses.fields(installed)}
+    fields.update(
+        name="crates-b",
+        versions={k: v + "x" for k, v in installed.versions.items()},
+        judge=_held_finding(),
+    )
+    revised = Revised(
+        **fields, migrations=lambda state: Carried(TrialCopy(state.stage, dict(state.records)))
+    )
+    s = surface(installed, revised, bindings=bindings_for("crates", INSTANCE), store=MemoryStore())
+    ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    arguments = {"revision": "crates-b", "justification": "j"}
+    got = encode(ops.call(s, ANA, INSTANCE, "surface.migrate", arguments))
+    assert got["kind"] == "surface:not-in-state-space", got
+    assert got["found"] == f"record {SHOWN_TICK}: m", got
+    one_bounded_line(got, "a migration's finding")
+
+
 @pytest.mark.parametrize("kind", KINDS)
 def test_an_observer_s_failure_is_reported_as_one_bounded_line(tmp_path, kind):
     from byoo_surface.layer.memory import MemoryStore
