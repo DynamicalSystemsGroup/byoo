@@ -4,12 +4,22 @@
 per identity, in the disposable environment); `pytest -m hosted` selects them.
 
 The record factory the hosted entry point puts in (`lines.install`) is process-wide; each test here gets back
-the factory it started with (and warnings back on their own path), so no other test sees it.
+the factory it started with (and warnings back on their own path), so no other test sees it. A fixture that
+starts the service once for a whole file (module scope) is set up before the fixture that restores after each
+test, so a second fixture restores after the file.
 """
 
 import logging
 
 import pytest
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _record_factory_restored_after_the_file():
+    factory = logging.getLogRecordFactory()
+    yield
+    logging.setLogRecordFactory(factory)
+    logging.captureWarnings(False)
 
 
 @pytest.fixture(autouse=True)
