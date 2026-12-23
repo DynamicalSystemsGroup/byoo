@@ -1,13 +1,9 @@
-"""Every text the surface produces for a caller is bounded as serialised, printable, escaped, and built without
-running a method of a hostile value (the registry `byoo.shown_registry` holds the producers; `surface_producers.py` registers
-those of the surface; `surface_layer.py`, `surface_forms.py` and `surface_stores.py` drive them).
-
-Each driver calls a real entry point with a hostile value where the surface echoes it. The checks are in
-`surface_checks.py`: no raise out of the entry point, no method of the value ran (`TRIPWIRE`), each text within
-the bound of its kind as serialised (JSON without ASCII escapes, UTF-8 bytes), one printable line where a line
-is meant, a time bound with a margin of five, and the same texts on a repeat. A quick set of values runs by
-default; `scripts/check.sh --full` (`BYOO_FULL=1`) runs every value of each driver.
-"""
+"""Every text the surface produces for a caller is bounded as serialised (JSON without ASCII escapes, UTF-8
+bytes), printable, escaped, one line where a line is meant, and built without running a method of a hostile
+value. The registry `byoo.shown_registry` holds the producers; `surface_producers.py` registers those of the
+surface; `surface_layer.py`, `surface_forms.py` and `surface_stores.py` drive them, each by calling a real entry
+point with a hostile value where the surface echoes it; `surface_checks.py` judges what came out. A quick set of
+values runs by default; `scripts/check.sh --full` (`BYOO_FULL=1`) runs every value of each driver."""
 
 from __future__ import annotations
 
@@ -71,7 +67,6 @@ REACH = (
     "a cyclic dict",
     "true",
 )
-"""The values a driver is run with to prove it reaches its producers (some are reached by a kind of value)."""
 REPEAT = ("odd mixed", "4001 characters", "empty", "none")
 MEASURED = {
     "layer-call-names": 3.5,
@@ -85,8 +80,7 @@ MEASURED = {
     "git-store": 4.5,
     "export-build": 1.0,
 }
-"""The longest run, in seconds, of each driver over the quick values, measured with the machine busy. A run
-that takes more than five times as long is a hang or a cost that grows with the value."""
+"""The longest run of each driver over the quick values, in seconds, with the machine busy (limit: five times)."""
 SLOW = {("codec-write", "odd mixed"): 30.0, ("codec-write", "a million control characters"): 12.0}
 """The quick values that take over 10 s (a million characters the YAML writer escapes one by one): `--full`
 only, each with its measured seconds."""
@@ -142,7 +136,6 @@ CASES = [
 @pytest.mark.parametrize(("name", "label"), CASES, ids=[f"{n}|{label}" for n, label in CASES])
 def test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value(name, label):
     found, items = _case(name, label)
-    print(f"{name} | {label}: {found['seconds']:.2f} s")
     assert found["error"] is None, f"the entry point raised: {found['error']}"
     assert found["ticks"] == 0, f"{found['ticks']} methods of the value ran: {found['ticked']}"
     assert found["problems"] == []
@@ -209,6 +202,14 @@ def test_each_driver_reaches_the_producers_registered_for_it(name):
         value = DRIVERS[name].hostile()[label]()
         seen |= called_codes(lambda v=value: list(DRIVERS[name].run(v)), watch)[1]
     assert sorted(k for k, code in mine.items() if code not in seen) == []
+
+
+@pytest.mark.parametrize("name", NAMES_OF_DRIVERS)
+def test_each_driver_puts_its_value_where_a_producer_shows_it(name):
+    runs = [
+        texts(DRIVERS[name].run(DRIVERS[name].hostile()[x]())) for x in ("empty", "4001 characters")
+    ]
+    assert runs[0] != runs[1]
 
 
 # ---- the choke points, the arguments of a call and the texts that must not change ----------------------------
