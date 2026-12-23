@@ -552,7 +552,7 @@ def test_the_mcp_entry_point_shows_a_reference_and_an_instance_as_one_bounded_li
 
 PRODUCERS = ("stop", "Stop", "SurfaceError")
 """The calls whose arguments are a refusal's found, where, required and detail."""
-SHOWN = ("shown", "bounded")
+SHOWN = ("shown", "bounded", "fitted")
 
 REGISTER = {
     # file::expression -> why it holds nothing a request wrote
@@ -638,8 +638,6 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (the operator's own phrase)",
     'stores/outside.py::found.brief()':
         "the change `plain` holds, with each path, author and name through the helper and the first ten of each list (`test_echo_bounded_more`: paths, authors, 5000 files)",
-    'stores/git.py::_remove_hint(lock)':
-        'a text the function that builds it has already shown through the helper',
     'stores/git.py::lock_wait_problem(lock_wait)':
         'a text the function that builds it has already shown through the helper',
     'stores/git.py::forms.limit_problem(setting, value)':
@@ -652,8 +650,6 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (a number)",
     'stores/git.py::setting':
         "a name or text the pairing, the operator or the layer declares, never a request's (the name of a store setting)",
-    'stores/git.py::waited':
-        'a count or an index, not a text',
 }  # fmt: skip
 
 
