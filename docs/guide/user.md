@@ -16,6 +16,8 @@ bs() { byoo-surface --service "$BYOO_SERVICE" "$@"; }
 
 Where the examples say "as the scribe" or "as the ethnographer", set `BYOO_SURFACE_TOKEN` to that person's token first. The same operations are offered as tools to any MCP client under the names in the reference (`surface.state` is `state` here, `act.ingest` is `act ingest`), with the same arguments and the same answers.
 
+Working alone on your own machine, with no service, the same commands run locally (`byoo-surface --installed ant --store DIR ...`, see the getting-started guides) and need no bindings file: with none you hold every person role, so separation of duties needs a bindings file; the log records the role each act was made in, and a local actor's name is not checked.
+
 Every call answers in one of three ways, and the exit status tells which:
 
 | Answer | Exit status | Meaning |
