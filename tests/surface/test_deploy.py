@@ -2103,3 +2103,111 @@ def test_D7_the_health_check_route_is_served_and_an_unserved_path_is_not_with_th
     assert missing.status_code == 404
     assert metadata.status_code == 200 and metadata.json()["resource"] == resource
     assert elsewhere.status_code == 421
+
+
+# ---- the image installs what the disposable service imports, and nothing else ----------------------------------
+
+
+def _workspace() -> dict[str, tuple[str, Path]]:
+    """The workspace's importable top-level names, each with its distribution name and source folder."""
+    found = {}
+    roots = [ROOT] + sorted((ROOT / "packages").glob("*"))
+    for root in roots:
+        pyproject = root / "pyproject.toml"
+        if not pyproject.is_file() or not (root / "src").is_dir():
+            continue
+        name = tomllib.loads(pyproject.read_text())["project"]["name"]
+        for top in (root / "src").iterdir():
+            if top.is_dir() and (top / "__init__.py").is_file():
+                found[top.name] = (name, root / "src")
+    return found
+
+
+def _module_file(dotted: str, roots: list[Path]) -> Path | None:
+    for root in roots:
+        base = root.joinpath(*dotted.split("."))
+        if (base / "__init__.py").is_file():
+            return base / "__init__.py"
+        if base.with_suffix(".py").is_file():
+            return base.with_suffix(".py")
+    return None
+
+
+def _imported_names(path: Path, dotted: str, everywhere: bool) -> set[str]:
+    """The modules `path` imports: those at its top level (an import in a function runs only when called),
+    or every one if `everywhere`."""
+    tree = ast.parse(path.read_text())
+    package = dotted if path.name == "__init__.py" else dotted.rpartition(".")[0]
+    names = set()
+    nodes = ast.walk(tree) if everywhere else _top_level(tree)
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            names.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            if node.level:
+                parts = package.split(".")[: len(package.split(".")) - (node.level - 1)]
+                base = ".".join(parts + ([node.module] if node.module else []))
+            names.add(base)
+            names.update(f"{base}.{a.name}" for a in node.names)
+    return names
+
+
+def _top_level(tree: ast.Module):
+    """The statements run when the module loads: the module's own, and those inside its `if` and `try`."""
+    todo = list(tree.body)
+    while todo:
+        node = todo.pop()
+        yield node
+        if isinstance(node, ast.If | ast.Try):
+            todo += node.body + node.orelse
+            if isinstance(node, ast.Try):
+                todo += node.finalbody + [h for handler in node.handlers for h in handler.body]
+
+
+def imported_distributions() -> set[str]:
+    """The workspace distributions the disposable service loads: what the entry point imports at load, what the
+    operator module imports (all it names), and what the tests' kits it mounts import at load, followed through
+    the workspace's own modules (read statically: no import is run)."""
+    workspace = _workspace()
+    kits = ROOT / "tests" / "surface"
+    roots = [src for _, src in workspace.values()] + [kits]
+    seen: set[str] = set()
+    needed: set[str] = set()
+    todo = [("byoo_surface.mcp.__main__", False), ("byoo_disposable", True)]
+    while todo:
+        dotted, everywhere = todo.pop()
+        if dotted in seen:
+            continue
+        seen.add(dotted)
+        path = OPERATOR if dotted == "byoo_disposable" else _module_file(dotted, roots)
+        if path is None:
+            continue
+        top = dotted.split(".")[0]
+        if top in workspace:
+            needed.add(workspace[top][0])
+        for name in _imported_names(path, dotted, everywhere):
+            if name.split(".")[0] in workspace or _module_file(name, [kits]):
+                todo.append((name, False))
+    return needed
+
+
+def _synced_packages() -> tuple[str, list[str]]:
+    (line,) = [rest for key, rest in instructions() if key == "RUN" and "uv sync" in rest]
+    return line, re.findall(r"--package[ =](\S+)", line)
+
+
+def test_D7_the_image_installs_the_packages_the_disposable_service_imports_and_not_the_whole_workspace():
+    line, packages = _synced_packages()
+    assert "--all-packages" not in line, line
+    assert "--frozen" in line and "--no-dev" in line, line
+    assert packages, line
+    assert len(packages) == len(set(packages)), packages
+    assert set(packages) <= {name for name, _ in _workspace().values()}, packages
+    assert set(packages) == imported_distributions(), (packages, imported_distributions())
+
+
+def test_D7_the_imports_the_service_needs_reach_the_surface_and_the_base_and_no_other_entry():
+    needed = imported_distributions()
+    assert {"byoo", "byoo-surface"} <= needed, needed
+    assert "scat-tools" not in needed and "byoo-ant" not in needed, needed
