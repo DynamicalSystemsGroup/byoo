@@ -215,8 +215,17 @@ class KindRegistry:
             return _chars(name)  # type: ignore[arg-type]
         raise KeyError(shown_name(name))
 
+    def _spec(self, name: object) -> KindSpec:
+        """The spec of the kind `name`, or a `KeyError` that shows the name as a bounded line (a dict's own would
+        carry the whole name)."""
+        key = self._key(name)
+        try:
+            return self._specs[key]
+        except KeyError:
+            raise KeyError(shown_name(key)) from None
+
     def __getitem__(self, name: str) -> KindSpec:
-        return self._specs[self._key(name)]
+        return self._spec(name)
 
     def __contains__(self, name: object) -> bool:
         return _is_text(name) and _chars(name) in self._specs  # type: ignore[arg-type]
@@ -232,7 +241,7 @@ class KindRegistry:
 
     def field_types(self, name: str) -> dict[str, Field]:
         """Every field a record of this kind may hold, the common fields included."""
-        spec = self._specs[self._key(name)]
+        spec = self._spec(name)
         common = {k: v for k, v in COMMON.items() if k != "role" or spec.actor_role}
         return {**common, **spec.fields()}
 
