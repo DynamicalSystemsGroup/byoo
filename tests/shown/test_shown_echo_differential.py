@@ -3,10 +3,11 @@
 The old code escaped a whole text (a regex with a Python callback, one call per unsafe character) and cut it
 afterwards. The new code cuts the input before it escapes it and counts the escaped length of the rest in C. The
 text must not change by a character. This file keeps a copy of the OLD escape-and-cut logic as the oracle
-(written from the source at dev `0e141069`, not imported from `byoo.shown`) and compares every public entry of
+(the cut, the marker and the entries written from the source at dev `0e141069`, the escaped set widened to
+`str.isprintable` as the A6c-3 review asked; not imported from `byoo.shown`) and compares every public entry of
 the formatter against it over a seeded corpus, the boundary grid of every bound, the escapes that land on and
 just before a cut, a backslash followed by escape-like text at the cut, str subclasses and enumeration members.
-It is green before the change and after it. The cost is asserted in `test_shown_echo_cost.py`.
+It was green on the old code (the narrow set) and is green after the change. The cost is asserted in `test_shown_echo_cost.py`.
 
 The seeded part is 20 000 cases under `BYOO_FULL=1` and 4 000 without it (`CASES`).
 """
@@ -29,26 +30,30 @@ CASES = 20_000 if os.environ.get("BYOO_FULL") == "1" else 4_000
 
 # ---- the oracle: the old code, as it was at dev --------------------------------------------------------------
 
-_OLD_ESCAPED = re.compile(
+_LEGACY_ESCAPED = re.compile(
     "[\x00-\x1f\x7f-\x9f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]"
 )
-_OLD_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4})")
-_OLD_SHORT = {9: "\\t", 10: "\\n", 13: "\\r"}
+_OLD_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4}|U[0-9a-f]{8})")
 
 
-def _old_escape_one(match):
+def _legacy_escape_one(match):
     code = ord(match.group())
-    return _OLD_SHORT.get(code) or (f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+    short = {9: "\\t", 10: "\\n", 13: "\\r"}
+    return short.get(code) or (f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+
+
+def legacy_escape(text):
+    """The escape before A6c-4: the narrow set (kept to show the text of that set is unchanged)."""
+    return _LEGACY_ESCAPED.sub(_legacy_escape_one, text)
 
 
 def old_escape(text):
-    if str.isascii(text) and str.isprintable(text):
-        return text
-    return _OLD_ESCAPED.sub(_old_escape_one, text)
+    """The reference: every character `str.isprintable` rejects as `ascii` writes it (the parent's `_shown`)."""
+    return "".join(c if str.isprintable(c) else ascii(c)[1:-1] for c in text)
 
 
 def old_cut(text, k):
-    for j in range(max(0, k - 5), k):
+    for j in range(max(0, k - 9), k):
         if str.__getitem__(text, j) == "\\":
             found = _OLD_SEQUENCE.match(text, j)
             if found is not None and found.end() > k:
@@ -59,8 +64,8 @@ def old_cut(text, k):
 def old_is_shown_name(text, n):
     if not str.endswith(text, " characters)"):
         return False
-    head = str.rfind(text, "... (", NAME_SHOWN - 5)
-    if head < NAME_SHOWN - 5 or head > NAME_SHOWN:
+    head = str.rfind(text, "... (", NAME_SHOWN - 9)
+    if head < NAME_SHOWN - 9 or head > NAME_SHOWN:
         return False
     count = str.__getitem__(text, slice(head + 5, n - 12))
     return (
@@ -159,6 +164,18 @@ CONTROLS = [chr(c) for c in range(0x20)] + [chr(c) for c in range(0x7F, 0xA0)]
 WIDE = ["\u200e", "\u200f", "\u2028", "\u2029", *map(chr, range(0x202A, 0x202F))]
 WIDE += [*map(chr, range(0x2066, 0x206A)), "\ud800", "\udbff", "\udc00", "\udfff", "\udabc"]
 SHORT = ["\t", "\n", "\r"]
+EXOTIC = [
+    "\xa0",
+    "\xad",
+    "\u061c",
+    "\u200b",
+    "\ufeff",
+    "\ue000",
+    "\U000e0001",
+    "\U0010ffff",
+    "\u0378",
+    "\u3000",
+]
 PRINTABLE = ["a", "Z", "0", " ", "~", "é", "ß", "日", "本", "ж", "😀", "\u200d", "\u00a0", "\ufeff"]
 LOOKALIKE = [
     "\\n",
@@ -178,14 +195,17 @@ ALPHABETS = {
     "controls": CONTROLS,
     "wide": WIDE,
     "short": SHORT,
+    "exotic": EXOTIC,
     "lookalike": LOOKALIKE + ["a"],
-    "mixed": PRINTABLE + CONTROLS + WIDE + SHORT + LOOKALIKE,
+    "mixed": PRINTABLE + CONTROLS + WIDE + SHORT + LOOKALIKE + EXOTIC,
     "light": ["a"] * 40 + CONTROLS[:3] + WIDE[:2] + LOOKALIKE[:3] + PRINTABLE[4:8],
 }
 
 LENGTHS = sorted(
     {
         *range(6),
+        NAME_SHOWN - 10,
+        NAME_SHOWN - 9,
         NAME_SHOWN - 6,
         NAME_SHOWN - 5,
         NAME_SHOWN - 1,
@@ -263,6 +283,12 @@ ESCAPERS = [
     "\u2069",
     "\ud800",
     "\udfff",
+    "\xa0",
+    "\xad",
+    "\ue000",
+    "\U000e0001",
+    "\U0010ffff",
+    "\u061c",
 ]
 
 
@@ -389,3 +415,11 @@ def test_an_ordinary_short_text_takes_the_same_fast_path_and_costs_no_more(new, 
         new_best = min(new_best, run(new))
     assert new(ordinary) is ordinary
     assert new_best <= 1.3 * old_best, (new_best, old_best)
+
+
+def test_the_text_of_the_narrow_set_is_what_it_was_before_the_set_was_widened():
+    rng = random.Random("legacy")
+    pool = CONTROLS + WIDE + SHORT + LOOKALIKE + ["a", "Z", " ", "é", "日", "😀"]
+    for _ in range(300):
+        value = "".join(rng.choices(pool, k=rng.randint(0, 200)))
+        assert shown.plain_text(value) == legacy_escape(value) == old_escape(value)

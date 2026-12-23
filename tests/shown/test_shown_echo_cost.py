@@ -12,6 +12,9 @@ case is the best of 3 runs, the memory its peak growth. The bounds are from the 
 long must cost at most 3 times the short one (plus 0.05 s of noise), and at most 0.2 s, and grow the process by at
 most 20 MB (the old code: 1.1 s, 260 MB).
 
+A text beyond Latin-1 cannot be counted by its bytes: its escaped length is counted in C at about 0.1 us a
+character (0.4 s for 4 MiB of one private-use character), so the cases of other escapes are 512 KiB.
+
 `plain_text` is the one entry that returns the WHOLE escaped text by its contract (the escaped 4 MiB of controls
 is 16 MiB of text, which the caller asked for): it is held to the cheapest way to write that text, not to O(bound).
 """
@@ -47,7 +50,7 @@ threading.Thread(target=watchdog, daemon=True).start()
 name, kind, small_n, big_n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 
 def make(n):
-    text = {"ctrl": "\x01", "wide": "\u2028", "mixed": "a\x01\n\u2029"}[kind]
+    text = {"ctrl": "\x01", "wide": "\u2028", "mixed": "a\x01\n\u2029", "nbsp": "\xa0", "private": "\ue000", "astral": "\U000e0001"}[kind]
     value = (text * (n // len(text) + 1))[:n]
     if name == "type_name":
         return type("T" + value[1:].replace("\x00", ""), (), {})()
@@ -109,10 +112,10 @@ def test_an_echo_of_a_4_mib_control_text_costs_what_a_short_one_does(name):
     assert got["mb"] <= 20, got
 
 
-@pytest.mark.parametrize("kind", ["wide", "mixed"])
+@pytest.mark.parametrize("kind", ["wide", "mixed", "nbsp", "private", "astral"])
 @pytest.mark.parametrize("name", ["shown_repr", "bounded_text", "refusal"])
-def test_an_echo_of_a_4_mib_text_of_other_escapes_stays_in_memory_bound(name, kind):
-    got = measure(name, kind, big=BIG // 4)
+def test_an_echo_of_a_512_kib_text_of_other_escapes_costs_little_time_and_memory(name, kind):
+    got = measure(name, kind, big=BIG // 8)
     assert got["mb"] <= 20, got
     assert got["big"] < 0.2, got
 

@@ -16,10 +16,11 @@ only ever compared by identity and read through `type`'s own descriptors). It ne
   `tuple` or `dict` of these as ``repr`` writes it (200 nodes, 2000 characters, 12 levels); an enumeration member
   whose enumeration keeps the standard text, as that text; for anything else, a subclass of a built-in kind and a
   set or frozenset included, the name of its type (a set's text would depend on the hash seed).
-- Every text is **escaped for display**: the C0 controls (``\\n``, ``\\t`` and ``\\r`` by those names, the rest as
-  ``\\x1b``), DEL and the C1 controls (``\\x7f``, ``\\x85``), U+2028 and U+2029, the bidirectional controls
-  (U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and lone surrogates (``\\ud800``) are written as Python
-  writes them; ordinary text, letters of any script, emoji and the backslash itself are left as they are. The
+- Every text is **escaped for display**: every character `str.isprintable` rejects is written as Python's `ascii`
+  writes it (``\\n``, ``\\t`` and ``\\r`` by those names, the C0 and C1 controls and DEL as ``\\x1b``, a space other
+  than the ASCII one, the soft hyphen, the zero-width, bidirectional and other format controls, U+2028 and U+2029,
+  lone surrogates, private-use, unassigned and tag code points as ``\\xa0``, ``\\u200b``, ``\\ud800``,
+  ``\\U000e0001``); ordinary text, letters of any script, emoji and the backslash itself are left as they are. The
   backslash is not doubled, so the escaping is for display and is not a reversible encoding (``\\n`` the two
   characters and the newline are shown alike); it is idempotent, escaping an escaped text changes nothing.
 - A bound counts the escaped text, and a cut never falls inside an escape sequence. A text of more than
@@ -36,6 +37,7 @@ only ever compared by identity and read through `type`'s own descriptors). It ne
 from __future__ import annotations
 
 import enum
+import functools
 import heapq
 import itertools
 import math
@@ -66,11 +68,13 @@ _FALLBACK = "a value"
 
 # ---- escaping ---------------------------------------------------------------------------------------------
 
-_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4})")
+_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4}|U[0-9a-f]{8})")
 _SHORT = {9: "\\t", 10: "\\n", 13: "\\r"}
+# the characters met most, written by table; every other one `str.isprintable` rejects is found by `_exotic`
 _UNSAFE = (
     *range(0x20),
-    *range(0x7F, 0xA0),
+    *range(0x7F, 0xA1),
+    0xAD,
     0x200E,
     0x200F,
     0x2028,
@@ -79,17 +83,48 @@ _UNSAFE = (
     *range(0x2066, 0x206A),
     *range(0xD800, 0xE000),
 )
-_TABLE = {c: _SHORT.get(c) or (f"\\x{c:02x}" if c < 0x100 else f"\\u{c:04x}") for c in _UNSAFE}
+
+
+def _written(c: int) -> str:
+    """The escape of the code point `c`, as `ascii` writes it."""
+    if c < 0x100:
+        return _SHORT.get(c) or f"\\x{c:02x}"
+    return f"\\u{c:04x}" if c < 0x10000 else f"\\U{c:08x}"
+
+
+_TABLE = {c: _written(c) for c in _UNSAFE}
 _LATIN_UNSAFE = bytes(c for c in _UNSAFE if c < 0x100)
 # the input a name reads: whole to its limit, the check of a name already shown, a cut
 _NAME_KEEP = NAME_SHOWN + 40
 
 
+@functools.cache
+def _exotic() -> re.Pattern[str]:
+    """A pattern for the characters not printable that the table does not hold (built once, from this
+    interpreter's own idea of what is printable)."""
+    runs: list[list[int]] = []
+    for c in range(0x110000):
+        if c not in _TABLE and not chr(c).isprintable():
+            if runs and runs[-1][1] == c - 1:
+                runs[-1][1] = c
+            else:
+                runs.append([c, c])
+    return re.compile("[" + "".join(f"\\U{a:08x}-\\U{z:08x}" for a, z in runs) + "]")
+
+
 def _escape(text: str) -> str:
-    """`text` (an exact `str`) with the characters that are unsafe to display written as Python writes them."""
-    if str.isascii(text) and str.isprintable(text):
+    """`text` (an exact `str`) with every character `str.isprintable` rejects written as `ascii` writes it."""
+    if str.isprintable(text):
         return text
-    return str.translate(text, _TABLE)
+    text = str.translate(text, _TABLE)
+    if str.isprintable(text):
+        return text
+    return _exotic().sub(lambda m: _written(ord(m.group())), text)
+
+
+def _astral(text: str) -> int:
+    """How many characters of `text` are from U+10000 (two UTF-16 units each)."""
+    return len(str.encode(text, "utf-16-le")) // 2 - len(text)
 
 
 def _grown(text: str) -> int:
@@ -98,9 +133,19 @@ def _grown(text: str) -> int:
     try:
         raw = str.encode(text, "latin-1")
     except UnicodeEncodeError:
-        step = 1 << 16
-        pieces = (str.__getitem__(text, slice(i, i + step)) for i in range(0, len(text), step))
-        return sum(len(str.translate(piece, _TABLE)) - len(piece) for piece in pieces)
+        step, grown = 1 << 16, 0
+        for i in range(0, len(text), step):
+            piece = str.__getitem__(text, slice(i, i + step))
+            if not str.isprintable(piece):
+                written = str.translate(piece, _TABLE)
+                grown += len(written) - len(piece)
+                if not str.isprintable(written):
+                    kept = "".join(filter(str.isprintable, written))
+                    high = _astral(written) - _astral(
+                        kept
+                    )  # not printable, from U+10000: ten characters
+                    grown += 5 * (len(written) - len(kept) - high) + 9 * high
+        return grown
     n = len(raw)
     other = n - len(bytes.translate(raw, None, _LATIN_UNSAFE))
     return 3 * other - 2 * (n - len(bytes.translate(raw, None, b"\t\n\r")))
@@ -130,7 +175,7 @@ def _named(text: str) -> str:
 
 def _cut(text: str, k: int) -> int:
     """The least `k` at most the given one at which `text` may be cut: not inside an escape sequence."""
-    for j in range(max(0, k - 5), k):
+    for j in range(max(0, k - 9), k):
         if str.__getitem__(text, j) == "\\":
             found = _SEQUENCE.match(text, j)
             if found is not None and found.end() > k:
@@ -356,8 +401,8 @@ def _is_shown_name(text: str, n: int) -> bool:
     nothing."""
     if not str.endswith(text, " characters)"):
         return False
-    head = str.rfind(text, "... (", NAME_SHOWN - 5)
-    if head < NAME_SHOWN - 5 or head > NAME_SHOWN:
+    head = str.rfind(text, "... (", NAME_SHOWN - 9)
+    if head < NAME_SHOWN - 9 or head > NAME_SHOWN:
         return False
     count = str.__getitem__(text, slice(head + 5, n - 12))
     return (
