@@ -31,7 +31,6 @@ from byoo.bounded import bound_refusal
 from byoo.process import Attribution, Refusal, RefusalKind
 from byoo.shown import (
     LISTED,  # re-exported: `byoo.records.kinds.LISTED` is `byoo.shown.LISTED`
-    NAME_SHOWN,
     bounded_text,
     joined,
     shown_name,
@@ -217,13 +216,13 @@ class KindRegistry:
         raise KeyError(shown_name(name))
 
     def _spec(self, name: object) -> KindSpec:
-        """The spec of the kind `name`, or a `KeyError` that carries the name as given up to `NAME_SHOWN`
-        characters, and as a bounded line beyond (a dict's own would carry the whole name)."""
+        """The spec of the kind `name`, or a `KeyError` that carries the name as a bounded, escaped line (a dict's
+        own would carry the whole name, with its control characters)."""
         key = self._key(name)
         try:
             return self._specs[key]
         except KeyError:
-            raise KeyError(key if len(key) <= NAME_SHOWN else shown_name(key)) from None
+            raise KeyError(shown_name(key)) from None
 
     def __getitem__(self, name: str) -> KindSpec:
         return self._spec(name)
