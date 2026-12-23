@@ -724,6 +724,7 @@ def outcome_lines(n: str) -> list[str]:
 
 # ---- the assertions
 
+LONG_RUN = "n" * 1001  # more of the 10^6-character name than a name shows
 ALL = {**{k: v for k, v in PAIR_CASES.items()}, **DOMAIN_CASES, **OTHER_CASES}
 HOSTILE = pytest.mark.parametrize("hostile", list(NAMES), ids=list(NAMES))
 
@@ -750,6 +751,9 @@ def test_the_reason_at_a_site_is_bounded_one_line_and_shows_the_name(label, host
         label,
         [ascii(str(r)[:200]) for r in sited],
     )
+    # a name appears only as a name is shown (its first 1000 characters and its length), in every part
+    for r in sited:
+        assert all(LONG_RUN not in part for part in (r.found, r.where, r.required)), (label, r.id)
 
 
 @HOSTILE
@@ -759,6 +763,18 @@ def test_the_printed_outcome_is_bounded_and_one_line_per_exception(hostile):
     assert all(l.isprintable() for l in lines), [ascii(l[:200]) for l in lines]
     assert all(len(l) <= TEXT_BOUND for l in lines), [len(l) for l in lines]
     assert any(shown_name(name) in l for l in lines)
+
+
+def test_the_exceptions_a_declaration_records_are_one_bounded_line_each_however_many_rules_use_them():
+    """The names in a line are shown one by one, and the line as a whole is held to the bound."""
+    ids = tuple(f"{'c' * 1000}{i}" for i in range(3000))
+    ex = RecordedException("written-form", "why", ids, tuple((i, "because") for i in ids))
+    lines = str(Outcome((), (), None, (ex,))).split("\n")
+    assert (
+        len(lines) == 3000 + 2
+    )  # the kind, one per rule, and the line that says whether check 3 ran
+    assert all(len(line) <= TEXT_BOUND for line in lines), max(map(len, lines))
+    assert lines[0].startswith("exception recorded: written-form (why); used by " + "c" * 1000)
 
 
 @HOSTILE
