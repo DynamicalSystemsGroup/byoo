@@ -269,6 +269,16 @@ def code_of(module: str, name: str) -> types.CodeType | None:
     return getattr(obj, "__code__", None)
 
 
+def code_family(code: types.CodeType) -> set[types.CodeType]:
+    """`code` and the code objects nested in it, recursively: a decorator's `run` is the code that enters when
+    the function it wraps is called, and a nested producer is entered through its parent."""
+    out = {code}
+    for const in code.co_consts:
+        if isinstance(const, types.CodeType):
+            out |= code_family(const)
+    return out
+
+
 def called_codes(
     fn: Callable[[], Any], watch: set[types.CodeType]
 ) -> tuple[Any, set[types.CodeType]]:
