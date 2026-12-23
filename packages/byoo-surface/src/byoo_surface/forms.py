@@ -1826,14 +1826,16 @@ def resolve(spec: Mapping[str, Any]) -> Any:
     key = spec.get(KEY)
     codec = CODECS.get(key) if isinstance(key, str) else None
     if codec is None:
-        raise ValueError(f"no form has the key `{key}`; the keys are: {', '.join(sorted(CODECS))}")
+        raise ValueError(
+            f"no form has the key {shown(key, NAME_SHOWN)}; the keys are: {', '.join(sorted(CODECS))}"
+        )
     given = {  # an optional setting given as None is unset
         k: v
         for k, v in spec.items()
         if k != KEY and not (v is None and k in codec.settings and not codec.settings[k][0])
     }
     for name in sorted(set(given) - set(codec.settings)):
-        raise ValueError(f"form `{key}` takes no setting `{name}`")
+        raise ValueError(f"form `{key}` takes no setting {shown(name, NAME_SHOWN)}")
     for name, (required, kind) in codec.settings.items():
         if name not in given:
             if required:
