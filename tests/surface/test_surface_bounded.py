@@ -57,6 +57,7 @@ QUICK = (
     "a dict subclass whose items raise",
     "a dataclass whose __getattribute__ raises",
     "a key that is no text",
+    "hostile str subclasses as dict keys",
     "a tuple key holding such a key",
 )
 """The values run by default: each kind of awkward text and a few awkward objects (about 5 s a driver)."""
@@ -86,14 +87,6 @@ MEASURED = {
 SLOW = {("codec-write", "odd mixed"): 30.0, ("codec-write", "a million control characters"): 12.0}
 """The quick values that take over 10 s (a million characters the YAML writer escapes one by one): `--full`
 only, each with its measured seconds."""
-NOT_RUN = (
-    ("layer-call-data", "a million-entry dict"),
-    ("layer-call-data", "a million empty lists"),
-    ("layer-call-data", "hostile str subclasses as dict keys"),
-)
-"""The first two, with the dispatcher's linear walks of them, peak near 1.3 GB, past the gigabyte a child may
-use. The third is a finding left to a later unit: `layer.refusals.data` calls `str(key)` on a key of a str
-subclass (a method of the value runs)."""
 
 
 def _limit(name: str, label: str) -> float:
@@ -131,7 +124,7 @@ CASES = [
     (name, label)
     for name in NAMES_OF_DRIVERS
     for label in _labels(name)
-    if (name, label) not in NOT_RUN and (FULL or (name, label) not in SLOW)
+    if FULL or (name, label) not in SLOW
 ]
 
 

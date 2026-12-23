@@ -1,8 +1,8 @@
 """The most values one call's arguments hold: 100000 by default, the store setting `call_values` (variable
 `BYOO_SURFACE_CALL_VALUES`) raises or lowers it. A call over it is refused as every argument of the wrong shape
 is, before any of its values is read: the hosted entry (the real `/mcp`, in a child process) takes a body of up
-to 4 MiB, so a request must not cost more than the request body. The count is of values (a container or a
-scalar, the arguments themselves included, a value met again counted again), not of keys."""
+to 4 MiB, so a request must not cost more than the request body. The count is of values (a scalar where it stands, a
+container once, the arguments themselves included), not of keys."""
 
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ import surface_producers  # noqa: F401 (puts tests/shown on the path)
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer import store as layer_store
 from byoo_surface.layer.refusals import Stop, SurfaceError
+from byoo_surface.mcp import sdk
+from byoo_surface.mcp.server import Service, hosted_app
 from byoo_surface.stores.git import GitStore
 from probes_kit import GRANTS
 from surface_checks import problems
@@ -63,7 +65,9 @@ def test_the_default_is_100000_values_and_a_call_at_the_limit_goes_on_and_one_mo
 
 def test_the_texts_of_the_refusal_name_the_limit_and_the_setting_and_show_no_value():
     s = surface_layer.started_crates()
-    got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", {"x": [["secret"]] * CAP})
+    got = ops.call(
+        s, ANA, surface_layer.INSTANCE, "surface.state", {"x": [["secret"] for _ in range(CAP)]}
+    )
     assert _counted(got)
     assert "secret" not in repr(got)
     assert got.where == "operation `surface.state`" and "100000" in got.required
@@ -144,4 +148,34 @@ def test_the_hosted_entry_refuses_what_a_body_of_4_mib_can_hold_at_once_and_with
     assert not got.get("killed"), "the entry grew past a gigabyte"
     assert got["status"] == 200 and "call_values" in got["reply"], got["reply"][:300]
     assert got["seconds"] <= 1.0, f"{got['seconds']:.1f} s: the body itself takes about 0.2"
-    assert got["grew_mb"] <= 300, f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+    assert got["grew_mb"] <= 250, f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+
+
+# ---- the body limit of the hosted entry ----------------------------------------------------------------------
+
+MIB4 = 4 * 1024 * 1024
+
+
+def test_the_body_limit_of_the_hosted_entry_is_given_to_the_sdk_at_4_mib_and_holds_over_http(
+    monkeypatch,
+):
+    """The SDK's own default is 4 MiB; the surface names it, so that an upgrade cannot lift it unseen."""
+    seen: dict = {}
+    real = sdk.StreamableHTTPSessionManager
+
+    class Recording(real):
+        def __init__(self, *args, **kwargs):
+            seen.update(kwargs)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(sdk, "StreamableHTTPSessionManager", Recording)
+    url = "http://127.0.0.1:1/mcp"
+    hosted_app(
+        Service(surface_layer.started_crates(), surface_layer.INSTANCE),
+        lambda t: None,
+        url,
+        "https://i",
+    )
+    assert seen.get("max_request_body_size") == getattr(sdk, "REQUEST_BYTES", None) == MIB4
+    assert post("", "x" * (MIB4 + 1))["status"] == 413
+    assert post("", "x" * MIB4)["status"] != 413
