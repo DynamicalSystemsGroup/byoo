@@ -35,6 +35,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from byoo.assembly.domain import DomainDeclaration
+from byoo.assembly.kinds import pair_kinds
 from byoo.assembly.reason import Rejection, reason
 from byoo.assembly.tiers import TierDeclaration
 from byoo.coupling import (
@@ -102,31 +103,11 @@ def _unresolved(name: str) -> str:
     return f"unresolved name {shown_name(name)} (no mapping)"
 
 
-_PLAIN = (str, int, float, bytes, type(None))
-_STANDARD = {
-    name: frozenset(getattr(t, name) for t in _PLAIN) | {getattr(object, name)}
-    for name in ("__eq__", "__ne__", "__hash__")
-}
-
-
-def _plain_end(end: object) -> bool:
-    """Whether an end of a name-map entry is a name that can be judged: a text or a plain scalar (a subclass of one
-    included) whose hash and comparisons are the built-in ones, so that no method of its own runs when the check
-    compares it, looks it up or puts it in a set. Anything else (a list, a tuple, a text whose hash or equality is
-    its own) is no name of its kind."""
-    try:
-        t = type(end)
-        return issubclass(t, _PLAIN) and all(
-            getattr(t, name) in kept for name, kept in _STANDARD.items()
-        )
-    except Exception:  # noqa: BLE001 (a type that cannot be read is no name)
-        return False
-
-
 def _readable(source: object, target: object) -> bool:
-    """Whether an entry of the name map can be judged: both its ends are plain names (`_plain_end`). An entry with
-    an end that is not is refused (RR-83) and read no further."""
-    return _plain_end(source) and _plain_end(target)
+    """Whether an entry of the name map can be judged: both its ends are names, exactly a `str`, so that no method
+    of an end's own runs when the check compares it, looks it up or puts it in a set. An entry with an end that is
+    not is refused (RR-83) and read no further."""
+    return type(source) is str and type(target) is str
 
 
 def _usable(mapping: Mapping) -> dict:
@@ -169,6 +150,9 @@ def check_pair(
     pair: PairDeclaration = PairDeclaration(),
 ) -> tuple[Rejection, ...]:
     """Every reason the pair is refused, in the order of the requirements; empty when it is accepted."""
+    wrong = pair_kinds(pair)
+    if wrong:  # a name that is not exactly a text is the reason: no other is asked of it
+        return wrong
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
@@ -204,7 +188,7 @@ def check_pair(
                 reject(
                     "RR-83",
                     f"the entry {_q(source)} -> {_q(target)}, which is not a pair of names "
-                    "(an end of it cannot be hashed or compared)",
+                    "(an end of it is not exactly a str)",
                     f"name map, {part} part, {shown_name(source)}",
                     "every target a name of its kind on the domain side; one process tier per domain tier",
                 )

@@ -28,9 +28,10 @@ from byoo.process import (
     RoleKind,
     StatusScheme,
 )
+from byoo.process.refusal import RefusalKind, status_kind_refusal
 from byoo.step import InMemoryTrialPort, Request, Step, Trial
 from byoo.step.state import TrialCopy
-from byoo.step.step import _named, _named_statuses
+from byoo.step.step import _named, _named_statuses, _status_refusal
 
 LIMIT_S = 10
 BIG = 100_000
@@ -328,6 +329,22 @@ print(json.dumps({{"dt": dt, "ok": got == expected, "n": len(got)}}))
     )
 
 
+def _refusal_case(build: str, expected: str) -> dict:
+    return _child(
+        f"""
+from byoo.process.refusal import status_kind_refusal
+from byoo.step.state import TrialCopy
+from byoo.step.step import _status_refusal
+{build}
+expected = {expected}
+t0 = time.perf_counter()
+got = _status_refusal({{"records": names}}, state)
+dt = time.perf_counter() - t0
+print(json.dumps({{"dt": dt, "ok": got == expected and got is not None}}))
+"""
+    )
+
+
 def test_100000_records_with_100000_distinct_statuses_are_read_in_under_a_second():
     got = _statuses_case(
         f"""names = [f"r{{i}}" for i in range({BIG})]
@@ -358,39 +375,27 @@ state = TrialCopy("", {{n: {{"status": "open"}} for n in names}})""",
     assert got["dt"] < SECOND, got
 
 
+def _text(value: str) -> str:
+    """A text equal to `value` that is not the same object."""
+    return bytes(ord(c) for c in value).decode()
+
+
 def _status_pool():
+    """The statuses a record may hold, that a step reads: texts (equal ones among them not the same object) and
+    none. Every other kind is refused before (`_status_refusal`) and has its own test below."""
+    return [None, "open", "locked", "", _text("open"), _text("locked")]
+
+
+def _not_text_pool():
     nan = float("nan")
     return [
-        None,
-        "open",
-        "locked",
-        "",
-        1,
-        1.0,
-        True,
-        0,
-        False,
-        nan,
-        nan,
-        float("nan"),
-        b"x",
-        (1, 2),
-        (1, [2]),
-        (1, [2]),
-        [1],
-        [1.0],
-        [True],
-        {"a": 1},
-        {"a": 1.0},
-        frozenset({1}),
-        {1},
-        {1.0},
-        [float("nan")],
-    ]
+        1, 1.0, True, 0, False, nan, nan, float("nan"), b"x", (1, 2), (1, [2]), [1], [1.0], [True],
+        {"a": 1}, {"a": 1.0}, frozenset({1}), {1}, {1.0}, [float("nan")], Sub("open"),
+    ]  # fmt: skip
 
 
-def _random_state(rng):
-    pool = _status_pool()
+def _random_state(rng, pool=None):
+    pool = pool or _status_pool()
     held = {}
     for i in range(rng.randint(0, 12)):
         status = rng.choice(pool)
@@ -411,11 +416,48 @@ def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     assert _same(got, want), (params, got, want)
 
 
-def test_a_set_and_a_frozenset_that_are_equal_are_one_status():
-    for first, second in (({1}, frozenset({1})), (frozenset({1}), {1})):
-        state = TrialCopy("", {"a": {"status": first}, "b": {"status": second}})
-        got = _named_statuses({"records": ["a", "b"]}, state)
-        assert len(got) == 1 and got[0] is first
+@pytest.mark.parametrize("seed", range(300))
+def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed):
+    rng = random.Random(seed)
+    state, held = _random_state(rng, _status_pool() + _not_text_pool())
+    asked = [rng.choice(held + ["gone", "gone2"]) for _ in range(rng.randint(0, 14))]
+    params = {"records": asked}
+    if rng.random() < 0.3 and held:
+        params["record"] = rng.choice(held)
+    first = next(
+        (
+            n
+            for n in _reference_named(params)
+            if not (type(state.status_of(n)) is str or state.status_of(n) is None)
+        ),
+        None,
+    )
+    got = _status_refusal(params, state)
+    if first is None:
+        assert got is None, (params, got)
+        return
+    want = status_kind_refusal(state.status_of(first), f"the status of record `{first}`")
+    assert got == want, (params, got, want)
+    assert got.kind is RefusalKind.DECLARATION_UNMET and len(got.found) <= 4000
+
+
+@pytest.mark.parametrize(
+    "first, second", [({1}, frozenset({1})), (frozenset({1}), {1})], ids=["set", "frozenset"]
+)
+def test_a_set_and_a_frozenset_that_are_equal_are_each_refused_by_kind(first, second):
+    for held, other in ((first, second), (second, first)):
+        state = TrialCopy("", {"a": {"status": held}, "b": {"status": other}})
+        got = _status_refusal({"records": ["a", "b"]}, state)
+        assert got == status_kind_refusal(held, "the status of record `a`")
+        assert got.kind is RefusalKind.DECLARATION_UNMET and type(held).__name__ in got.found
+
+
+def test_equal_texts_that_are_not_the_same_object_are_still_one_status():
+    first, second = _text("open"), "open"
+    state = TrialCopy("", {"a": {"status": first}, "b": {"status": second}, "c": {"status": "x"}})
+    assert _status_refusal({"records": ["a", "b", "c"]}, state) is None
+    got = _named_statuses({"records": ["a", "b", "c"]}, state)
+    assert len(got) == 2 and got[0] is first and got[1] == "x"
 
 
 def test_one_nan_object_is_one_status_and_two_are_two():
@@ -471,41 +513,18 @@ def _unhashable_cases():
     }
 
 
-# The places (in the order of the statuses given) of the statuses kept, read from the answer of the code
-# before this change, run on these very cases.
-_PARENT_KEPT = {
-    "list_int_float": [0],
-    "dict_int_float": [0],
-    "list_bool_int": [0],
-    "nested_list": [0],
-    "set_then_frozenset": [0],
-    "frozenset_then_set": [0],
-    "list_in_set_kinds": [0],
-    "list_vs_tuple": [0, 1],
-    "list_vs_scalar": [0, 1, 2, 3],
-    "list_vs_other_list": [0, 1, 2, 3, 4],
-    "dict_vs_dict": [0, 1, 2, 3, 4],
-    "dict_nested_list": [0, 2],
-    "tuple_with_list": [0, 2, 3],
-    "list_with_dict_set": [0, 2],
-    "dict_int_keys": [0],
-    "nan_same_object": [0],
-    "nan_other_object": [0, 1],
-    "list_subclass": [0],
-    "list_then_subclass": [0, 2],
-    "ordered_dict": [0],
-    "hashable_mix": [0, 3, 4, 6, 7],
-    "empties": [0, 1, 2, 3, 5, 6],
-}
+def _first_not_text(statuses):
+    return next(i for i, s in enumerate(statuses) if not (type(s) is str or s is None))
 
 
-@pytest.mark.parametrize("case", sorted(_PARENT_KEPT))
-def test_equal_statuses_that_cannot_be_hashed_are_one_status_as_before(case):
+@pytest.mark.parametrize("case", sorted(_unhashable_cases()))
+def test_statuses_that_cannot_be_hashed_are_refused_by_kind_at_the_first_of_them(case):
     statuses = _unhashable_cases()[case]
     records = {f"r{i}": {"status": s} for i, s in enumerate(statuses)}
-    got = _named_statuses({"records": list(records)}, TrialCopy("", records))
-    kept = [next(i for i, s in enumerate(statuses) if s is g) for g in got]
-    assert kept == _PARENT_KEPT[case], (case, kept)
+    got = _status_refusal({"records": list(records)}, TrialCopy("", records))
+    first = _first_not_text(statuses)
+    assert got == status_kind_refusal(statuses[first], f"the status of record `r{first}`"), case
+    assert got.kind is RefusalKind.DECLARATION_UNMET and len(got.found) <= 4000, case
 
 
 _UNHASHABLE_BUILD = """
@@ -521,29 +540,54 @@ state = TrialCopy("", {n: {"status": STATUS} for i, n in enumerate(names)})
         ("([i] if i % 2 else {'k': i})", "lists and mappings"),
     ],
 )
-def test_100000_records_of_distinct_statuses_that_cannot_be_hashed_are_read_in_under_a_second(
+def test_100000_records_of_distinct_statuses_that_cannot_be_hashed_are_refused_in_under_a_second(
     status, label
 ):
-    got = _statuses_case(
+    got = _refusal_case(
         _UNHASHABLE_BUILD.replace("(N)", f"({BIG})").replace("STATUS", status),
-        "[state.records[n]['status'] for n in names]",
+        "status_kind_refusal(state.records['r0']['status'], 'the status of record `r0`')",
     )
-    assert got["ok"] and got["n"] == BIG, (label, got)
+    assert got["ok"], (label, got)
     assert got["dt"] < SECOND, (label, got)
 
 
-def test_100000_records_of_a_few_statuses_that_cannot_be_hashed_give_the_few_in_first_seen_order():
-    got = _statuses_case(
+def test_100000_records_of_texts_and_one_status_that_is_a_list_last_are_refused_in_under_a_second():
+    got = _refusal_case(
         f"""names = [f"r{{i}}" for i in range({BIG})]
-few = [[3], {{"k": 1}}, [1, 2], {{4}}, [3.0], {{"k": 1.0}}]
-state = TrialCopy("", {{n: {{"status": few[i % 6]}} for i, n in enumerate(names)}})""",
-        "[few[0], few[1], few[2], few[3]]",
+state = TrialCopy("", {{n: {{"status": "s" + n}} for n in names[:-1]}} | {{names[-1]: {{"status": [1]}}}})""",
+        "status_kind_refusal([1], f'the status of record `{names[-1]}`')",
     )
-    assert got["ok"] and got["n"] == 4, got
+    assert got["ok"], got
     assert got["dt"] < SECOND, got
 
 
-def test_a_trial_naming_100000_records_of_distinct_statuses_that_cannot_be_hashed_is_read_in_time():
+def test_100000_records_of_a_few_statuses_that_cannot_be_hashed_are_refused_in_first_seen_order():
+    """With the first records' statuses made texts one by one, the refusal moves to the next of the few in the
+    order they were first seen, and shows each once as it is."""
+    got = _child(
+        f"""
+from byoo.process.refusal import status_kind_refusal
+from byoo.step.state import TrialCopy
+from byoo.step.step import _status_refusal
+names = [f"r{{i}}" for i in range({BIG})]
+few = ["open", [3], {{"k": 1}}, [1, 2], {{4}}, [3.0], {{"k": 1.0}}]
+seen = []
+dt = 0.0
+for k in range(1, 6):
+    cycle = [few[j] if j == 0 or j >= k else f"t{{j}}" for j in range(len(few))]
+    state = TrialCopy("", {{n: {{"status": cycle[i % len(few)]}} for i, n in enumerate(names)}})
+    t0 = time.perf_counter()
+    r = _status_refusal({{"records": names}}, state)
+    dt = max(dt, time.perf_counter() - t0)
+    seen.append(r == status_kind_refusal(few[k], f"the status of record `r{{k}}`"))
+print(json.dumps({{"dt": dt, "ok": all(seen), "n": len(seen)}}))
+"""
+    )
+    assert got["ok"] and got["n"] == 5, got
+    assert got["dt"] < SECOND, got
+
+
+def test_a_trial_naming_100000_records_of_distinct_statuses_that_cannot_be_hashed_is_refused_in_time():
     got = _child(
         _TRIAL_PRELUDE
         + f"""
@@ -553,10 +597,12 @@ req = Request("pair", "Ann", "p", {{}}, {{"records": list(recs)}})
 t0 = time.perf_counter()
 got = step.trial(req)
 dt = time.perf_counter() - t0
-print(json.dumps({{"dt": dt, "trial": type(got).__name__}}))
+print(json.dumps({{"dt": dt, "trial": type(got).__name__, "found": getattr(got, "found", "")[:60]}}))
 """
     )
-    assert got["trial"] == "Trial", got
+    assert got["trial"] == "Refusal" and got["found"].startswith(
+        "the status of record `r0`: [0]"
+    ), got
     # the rest of a trial of 100,000 records (the copy of the state) takes about a second itself: the
     # bound is a few times that, and far below what a scan of the statuses takes (minutes)
     assert got["dt"] < 5.0, got

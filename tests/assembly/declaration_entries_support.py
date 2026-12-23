@@ -1,0 +1,603 @@
+"""The matrix of the declaration-entry-kinds test: where a pairing holds a collection of declarations, the entry
+that is no declaration, and the entry points of assembly that read it.
+
+The module is imported by the test and by the child process that runs a group of cases (`python -c`, killed on a
+time limit), so that a case that hangs or grows is a failure of the test and never a hang of the run. It builds on
+the pairing and the helpers of `declared_kinds_support`.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import importlib
+import json
+import pkgutil
+import sys
+import typing
+from collections.abc import Collection
+from dataclasses import dataclass
+from typing import Any
+
+import declared_kinds_support as dks
+
+from byoo.assembly import Pairing, assemble, check
+from byoo.assembly.attributes import check_attributes
+from byoo.assembly.domain import (
+    Completeness,
+    Constraint,
+    DomainDeclaration,
+    EdgeDecl,
+    FieldDecl,
+    TypeDecl,
+    check_domain,
+)
+from byoo.assembly.names import check_names
+from byoo.assembly.pair import Ask, GuardDecl, NameMap, PairDeclaration, check_pair, facts_of
+from byoo.assembly.reason import AssemblyError
+from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
+from byoo.coupling import Coupling, Rung, verify_couplings
+from byoo.process import (
+    Action,
+    AdmissibilityEntry,
+    Attachment,
+    Attribute,
+    Citation,
+    Exemption,
+    PermissionRule,
+    ProcessOntology,
+    Role,
+    StatusChange,
+    StatusScheme,
+    Transition,
+    check_process,
+)
+from byoo.process import assemble as process_assemble
+from byoo.tiers import WaiverRule
+
+CALLS = dks.CALLS
+Probe = dks.Probe
+HostileText = dks.HostileText
+
+
+@dataclass(frozen=True)
+class Row:
+    """A collection of declarations of `full()`: `path` is the place, `cls` the declaration the entries are, `owner`
+    and `field` the dataclass and the field that hold it (found again by introspection), `decl` the words the
+    reason names the holder by, `what` the collection's name in the reason, `phrase` the kind of the entry as the
+    reason says it, `points` the entry points that read it."""
+
+    path: str
+    cls: type
+    owner: type
+    field: str
+    decl: str
+    what: str
+    phrase: str
+    group: str
+    points: tuple[str, ...]
+    str_ok: bool = False  # a text is an entry too (a waiver rule given as its tier's name alone)
+
+
+_PROCESS = (
+    "check",
+    "check_process",
+    "check_names",
+    "check_attributes",
+    "check_tiers",
+    "assemble",
+    "process_assemble",
+)
+_TIERS = ("check", "check_tiers", "check_tiers_process", "check_attributes", "assemble")
+_DOMAIN = ("check", "check_domain", "assemble")
+_PAIR = ("check", "check_pair", "assemble")
+_COUPLING = (*_PAIR, "verify_couplings")
+
+
+def _r(path, cls, owner, field, decl, what, phrase, points, str_ok=False):
+    return Row(path, cls, owner, field, decl, what, phrase, path.split(".")[0], points, str_ok)
+
+
+ROWS: tuple[Row, ...] = (
+    _r(
+        "process.roles",
+        Role,
+        ProcessOntology,
+        "roles",
+        "process ontology",
+        "roles",
+        "a role",
+        _PROCESS,
+    ),
+    _r(
+        "process.transitions",
+        Transition,
+        ProcessOntology,
+        "transitions",
+        "process ontology",
+        "transitions",
+        "a transition",
+        _PROCESS,
+    ),
+    _r(
+        "process.status_schemes",
+        StatusScheme,
+        ProcessOntology,
+        "status_schemes",
+        "process ontology",
+        "status schemes",
+        "a status scheme",
+        _PROCESS,
+    ),
+    _r(
+        "process.status_changes",
+        StatusChange,
+        ProcessOntology,
+        "status_changes",
+        "process ontology",
+        "status changes",
+        "a status change",
+        _PROCESS,
+    ),
+    _r(
+        "process.actions",
+        Action,
+        ProcessOntology,
+        "actions",
+        "process ontology",
+        "actions",
+        "an action",
+        _PROCESS,
+    ),
+    _r(
+        "process.admissibility",
+        AdmissibilityEntry,
+        ProcessOntology,
+        "admissibility",
+        "process ontology",
+        "admissibility",
+        "an admissibility entry",
+        _PROCESS,
+    ),
+    _r(
+        "process.exemptions",
+        Exemption,
+        ProcessOntology,
+        "exemptions",
+        "process ontology",
+        "exemptions",
+        "an exemption",
+        _PROCESS,
+    ),
+    _r(
+        "process.permissions",
+        PermissionRule,
+        ProcessOntology,
+        "permissions",
+        "process ontology",
+        "permissions",
+        "a permission rule",
+        _PROCESS,
+    ),
+    _r(
+        "process.attributes",
+        Attribute,
+        ProcessOntology,
+        "attributes",
+        "process ontology",
+        "attributes",
+        "an attribute",
+        _PROCESS,
+    ),
+    _r(
+        "process.actions[0].attachments",
+        Attachment,
+        Action,
+        "attachments",
+        "action a1",
+        "attachments",
+        "an attachment",
+        _PROCESS,
+    ),
+    _r(
+        "process.attributes[0].cites",
+        Citation,
+        Attribute,
+        "cites",
+        "attribute who-acts",
+        "citations",
+        "a citation",
+        _PROCESS,
+    ),
+    _r(
+        "tiers.tiers",
+        TierDecl,
+        TierDeclaration,
+        "tiers",
+        "tier set",
+        "tiers",
+        "a tier decl",
+        _TIERS,
+    ),
+    _r(
+        "tiers.waiver_rules",
+        WaiverRule,
+        TierDeclaration,
+        "waiver_rules",
+        "tier set",
+        "waiver rules",
+        "a waiver rule",
+        _TIERS,
+        True,
+    ),
+    _r(
+        "domain.types",
+        TypeDecl,
+        DomainDeclaration,
+        "types",
+        "domain ontology",
+        "types",
+        "a type decl",
+        _DOMAIN,
+    ),
+    _r(
+        "domain.types[0].fields",
+        FieldDecl,
+        TypeDecl,
+        "fields",
+        "type T1",
+        "fields",
+        "a field decl",
+        _DOMAIN,
+    ),
+    _r(
+        "domain.edges",
+        EdgeDecl,
+        DomainDeclaration,
+        "edges",
+        "domain ontology",
+        "edges",
+        "an edge decl",
+        _DOMAIN,
+    ),
+    _r(
+        "domain.constraints",
+        Constraint,
+        DomainDeclaration,
+        "constraints",
+        "domain ontology",
+        "constraints",
+        "a constraint",
+        _DOMAIN,
+    ),
+    _r(
+        "domain.completeness",
+        Completeness,
+        DomainDeclaration,
+        "completeness",
+        "domain ontology",
+        "completeness",
+        "a completeness",
+        _DOMAIN,
+    ),
+    _r(
+        "pair.guards",
+        GuardDecl,
+        PairDeclaration,
+        "guards",
+        "pair",
+        "guards",
+        "a guard decl",
+        _PAIR,
+    ),
+    _r("pair.guards[0].asks", Ask, GuardDecl, "asks", "guard g1", "asks", "an ask", _PAIR),
+    _r(
+        "pair.couplings",
+        Coupling,
+        PairDeclaration,
+        "couplings",
+        "couplings",
+        "couplings",
+        "a coupling",
+        _COUPLING,
+    ),
+    _r(
+        "pair.couplings[1].ladder",
+        Rung,
+        Coupling,
+        "ladder",
+        "coupling k2",
+        "ladder",
+        "a rung",
+        _COUPLING,
+    ),
+)
+
+
+@dataclass(frozen=True)
+class Single:
+    """A place of `full()` that holds ONE declaration (the pairing's own parts): `cls` is its kind."""
+
+    path: str
+    cls: type
+    decl: str
+    what: str
+    phrase: str
+    group: str
+    points: tuple[str, ...]
+    absent: tuple[
+        str, ...
+    ] = ()  # entry points that take none for a part not given: no reason is asked of none
+
+
+SINGLES: tuple[Single, ...] = (
+    Single(
+        "process",
+        ProcessOntology,
+        "process ontology",
+        "process ontology",
+        "a process ontology",
+        "process",
+        _PROCESS,
+        ("check_tiers",),
+    ),
+    Single(
+        "tiers",
+        TierDeclaration,
+        "tier set",
+        "tier set",
+        "a tier declaration",
+        "tiers",
+        _TIERS,
+        ("check_attributes",),
+    ),
+    Single(
+        "domain",
+        DomainDeclaration,
+        "domain ontology",
+        "domain ontology",
+        "a domain declaration",
+        "domain",
+        _DOMAIN,
+    ),
+    Single("pair", PairDeclaration, "pair", "pair", "a pair declaration", "pair", _PAIR),
+    Single("pair.names", NameMap, "pair", "name map", "a name map", "pair", _PAIR),
+)
+
+
+# the kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance
+NOT_COLLECTIONS = {
+    "none": None,
+    "an int": 5,
+    "a str": "ab",
+    "bytes": b"ab",
+    "a dict": {"a": 1},
+    "a set": {"a"},
+    "a float": 1.5,
+}
+
+
+class Raising:
+    """An instance of a class of the author's own whose every method raises and records that it ran: the report
+    reads its type and nothing else of it."""
+
+    def __getattribute__(self, name):
+        CALLS.append(f"__getattribute__({name})")
+        raise RuntimeError("an attribute of an entry was read")
+
+    def __getattr__(self, name):
+        CALLS.append("__getattr__")
+        raise RuntimeError("an attribute of an entry was read")
+
+    def __repr__(self):
+        CALLS.append("__repr__")
+        raise RuntimeError("the repr of an entry ran")
+
+    def __str__(self):
+        CALLS.append("__str__")
+        raise RuntimeError("the str of an entry ran")
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        raise RuntimeError("the equality of an entry ran")
+
+    def __hash__(self):
+        CALLS.append("__hash__")
+        raise RuntimeError("the hash of an entry ran")
+
+    def __bool__(self):
+        CALLS.append("__bool__")
+        raise RuntimeError("the truth of an entry ran")
+
+    def __len__(self):
+        CALLS.append("__len__")
+        raise RuntimeError("the length of an entry ran")
+
+    def __iter__(self):
+        CALLS.append("__iter__")
+        raise RuntimeError("an entry was iterated")
+
+
+def _other(cls: type):
+    """An instance of a declaration class that is not `cls`."""
+    return Rung("s0", None) if cls is not Rung else Exemption("a1", "s2", "kept")
+
+
+def hostile(cls: type) -> dict[str, Any]:
+    """The values that are no `cls`, each built fresh, so that a record of the methods that ran is its own."""
+    return {
+        "none": None,
+        "an int": 5,
+        "a float": 1.5,
+        "bytes": b"x",
+        "a str": "R1",
+        "a long str": "x" * 10**6,
+        "a lone-surrogate str": "\ud800",
+        "a subclass of str whose methods raise": HostileText("R1"),
+        "a dict": {"name": "R1"},
+        "a list": ["R1"],
+        "a tuple": ("R1", "R1"),
+        "a set": {"R1"},
+        "a type": int,
+        "the class of the kind": cls,
+        "an unrelated instance": Probe(),
+        "an instance whose methods all raise": Raising(),
+        "an instance of another declaration class": _other(cls),
+    }
+
+
+STR_KINDS = ("a str", "a long str", "a lone-surrogate str")
+"""A text is a name and not a declaration, except where a rule may be given as its tier's name alone."""
+
+
+def subclass_of(entry: object) -> object:
+    """An instance of a subclass of the declaration `entry` is, holding what it holds."""
+    t = type(entry)
+    sub = type(f"Sub{t.__name__}", (t,), {})
+    return sub(**{f.name: getattr(entry, f.name) for f in dataclasses.fields(t)})
+
+
+# ---- what the entry points return, as data
+
+
+def _out(reasons) -> list[list[str]]:
+    return [[r.id, r.found, r.where, r.required] for r in reasons]
+
+
+def _assembled(p: Pairing):
+    try:
+        assemble(p)
+    except AssemblyError as err:
+        return err.rejections
+    return ()
+
+
+def _process_assembled(p: Pairing):
+    try:
+        process_assemble(p.process, p.readers)
+    except AssemblyError as err:
+        return err.rejections
+    return ()
+
+
+def _checked(p: Pairing):
+    outcome = check(p)
+    str(outcome)
+    return outcome.reasons
+
+
+def _facts(p: Pairing):
+    return facts_of(p.process, p.domain, p.tiers, p.pair)
+
+
+POINTS = {
+    "check": _checked,
+    "assemble": _assembled,
+    "process_assemble": _process_assembled,
+    "check_process": lambda p: check_process(p.process, p.readers),
+    "check_names": lambda p: check_names(p.process),
+    "check_attributes": lambda p: check_attributes(p.process, p.tiers),
+    "check_tiers": lambda p: check_tiers(p.tiers, p.process),
+    "check_tiers_process": lambda p: check_tiers(p.tiers),
+    "check_domain": lambda p: check_domain(p.domain),
+    "check_pair": lambda p: check_pair(p.process, p.domain, p.tiers, p.pair),
+    "verify_couplings": lambda p: verify_couplings(p.pair.couplings, _facts(p)),
+}
+
+
+def observe(p: Pairing, points: tuple[str, ...]) -> dict[str, dict]:
+    """What each entry point did with `p`: what it raised, its reasons, and the methods of a value that ran."""
+    out = {}
+    for name in points:
+        del CALLS[:]
+        raised, reasons = None, []
+        try:
+            reasons = _out(POINTS[name](p))
+        except Exception as err:  # noqa: BLE001 (the test says what was raised)
+            raised = f"{type(err).__name__}: {str(err)[:200]}"
+        out[name] = {"raised": raised, "reasons": reasons, "calls": list(CALLS)}
+    return out
+
+
+def with_entry(row: Row, value: object) -> Pairing:
+    """`full()` with the first entry of the collection of `row` replaced by `value`."""
+    return dks.put(dks.full(), [*dks.steps(row.path), ("idx", 0)], value)
+
+
+def with_value(path: str, value: object) -> Pairing:
+    return dks.put(dks.full(), dks.steps(path), value)
+
+
+def run_group(group: str) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for row in ROWS:
+        if row.group != group:
+            continue
+        for kind, value in hostile(row.cls).items():
+            if row.str_ok and kind in STR_KINDS:
+                continue
+            out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points)
+        for kind, value in NOT_COLLECTIONS.items():
+            if row.path == "tiers.tiers" and kind == "a set":
+                continue  # a set of tiers is a collection of tiers: its members are judged
+            out[f"{row.path}|container|{kind}"] = observe(with_value(row.path, value), row.points)
+        entry = dks.get(dks.full(), [*dks.steps(row.path), ("idx", 0)])
+        if not isinstance(entry, str):
+            out[f"{row.path}|subclass"] = observe(with_entry(row, subclass_of(entry)), row.points)
+    for one in SINGLES:
+        if one.group != group:
+            continue
+        for kind, value in hostile(one.cls).items():
+            out[f"{one.path}|{kind}"] = observe(with_value(one.path, value), one.points)
+    return out
+
+
+GROUPS = ("process", "tiers", "domain", "pair")
+
+
+# ---- the dataclasses of the base, found by introspection
+
+
+def _elements(hint: object, inside: bool = False) -> set[type]:
+    """The dataclasses a field's annotation holds as the entries of a collection or the values of a mapping (a
+    dataclass that is the whole annotation, or one half of `X | None`, is one declaration and not an entry)."""
+    out: set[type] = set()
+    if inside and isinstance(hint, type) and dataclasses.is_dataclass(hint):
+        return {hint}
+    origin = typing.get_origin(hint)
+    holds = inside or (isinstance(origin, type) and issubclass(origin, Collection))
+    for arg in typing.get_args(hint):
+        out |= _elements(arg, holds)
+    return out
+
+
+def introspect() -> set[tuple[str, str, str]]:
+    """Every (owner, field, entry class) of the dataclasses of `byoo.{process,tiers,domain,assembly,coupling}`
+    whose field is a collection or a mapping of dataclasses, as qualified names; a class whose annotations cannot
+    be resolved is one entry of ``("<unresolved>", name, "")``, so that it is never silently left out."""
+    found: set[tuple[str, str, str]] = set()
+    for pkg in ("process", "tiers", "domain", "assembly", "coupling"):
+        top = importlib.import_module(f"byoo.{pkg}")
+        for info in pkgutil.walk_packages(top.__path__, f"byoo.{pkg}."):
+            mod = importlib.import_module(info.name)
+            for cls in vars(mod).values():
+                if not (isinstance(cls, type) and dataclasses.is_dataclass(cls)):
+                    continue
+                if cls.__module__ != mod.__name__:
+                    continue
+                try:
+                    hints = typing.get_type_hints(cls)
+                except Exception:  # noqa: BLE001 (reported, not skipped)
+                    found.add(("<unresolved>", named(cls), ""))
+                    continue
+                for f in dataclasses.fields(cls):
+                    for el in _elements(hints[f.name]):
+                        found.add((named(cls), f.name, named(el)))
+    return found
+
+
+def named(cls: type) -> str:
+    return f"{cls.__module__}.{cls.__qualname__}"
+
+
+if __name__ == "__main__":
+    print(json.dumps(run_group(sys.argv[1])))
