@@ -186,7 +186,7 @@ The schema describes and never gates. No parameter carries an enumeration or pat
 
 ### 5.3 Self-description (R-6)
 
-`surface.describe` returns the catalogue as data: every operation with its parameters and returns, and, per entry, the attributes as stated. It is the same list the MCP adapter returns from `tools/list` and the command line prints from `describe --json`, so WP8 can render its reference from any one of them (amendment 4; scope inconsistency 8).
+`surface.describe` returns the catalogue as data: every operation with its parameters and returns, and, per entry, the attributes as stated. It is the same list the MCP adapter returns from `tools/list` and the command line prints from `describe --json`, so WP8 can render its reference from any one of them (amendment 4; scope inconsistency 8). `entries` and `attributes` list each accepted entry's seed names (the names `start --seed` takes); `describe` gives, for an act whose entry states a `params` table, the members of `params` its operation reads, each marked required or optional with one plain description, and checks none before the call.
 
 ### 5.4 The two adapters
 
