@@ -187,24 +187,24 @@ def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
 def _written(value: Any) -> str:
     """The text of a value JSON cannot hold, as the version writes it: the `repr` of an exact standard kind whose
     `repr` is a function of its value and runs no method of anything the author wrote (bytes, a number, a date, a
-    zone, a range, an address, a path, a slice of plain bounds), a set by its members, else the value's kind and
+    zone, a range, an address, a path, a set of plain members, a slice of plain bounds), else the value's kind and
     identity: a value of an author's class is written so, and a state that holds one has a version that does not
     survive a copy of the state (as an object with the default `repr` already did). No method of the value runs."""
     t = type(value)
-    if _one_of(t, (set, frozenset)):
-        if all(_one_of(type(m), _MEMBERS) for m in value):
-            try:
-                return repr(value)
-            except ValueError:
-                pass  # a whole number in it is past the interpreter's limit on digits of a text
-        # any other set is written by its members (in one order), so that a set and its copy are written alike
-        members = sorted(json.dumps(_tame(m), sort_keys=True, default=_written) for m in value)
-        return f"<{type_name(value)} {', '.join(members)}>"
-    if t is bytearray or _immutable(value):
+    held = (
+        t is bytearray
+        or _immutable(value)
+        or (_one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value))
+    )
+    if held:
         try:
             return repr(value)
         except ValueError:
-            pass  # a whole number in it is past the limit on digits; the kind is held by the copy, with its identity
+            # a whole number in it is past the interpreter's limit on digits of a text; a set is copied with its
+            # members, so it is written by them (the other kinds are held by the copy, and keep their identity)
+            if _one_of(t, (set, frozenset)):
+                members = sorted(json.dumps(_tame(m)) for m in value)
+                return f"<{type_name(value)} {', '.join(members)}>"
     return f"<{type_name(value)} at {id(value):#x}>"
 
 
@@ -224,14 +224,11 @@ def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
         return str.__str__(value)
     if _one_of(t, (float, bool, type(None))):
         return value
-    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple, deque)):
+    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple)):
         return _written(value)
     if id(value) in path:
         return "<a cycle>"
     path += (id(value),)
-    if t is deque:
-        members = json.dumps([_tame(m, path) for m in value], sort_keys=True, default=_written)
-        return f"<deque maxlen={value.maxlen} {members}>"
     if not issubclass(t, dict):
         return [_tame(m, path) for m in value]
     if all(issubclass(type(k), str) for k in value):
@@ -241,10 +238,11 @@ def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
 
 
 def _exact(value: Any, strict: bool = False) -> bool:
-    """Whether every part of `value` is of exactly a plain kind: no subclass of a plain kind anywhere (a mapping, a
-    list, a tuple, a set, a text, a number ...: its version is that of its plain copy), and no deque (written by
-    `_tame`, which looks out for a cycle); `strict` also asks that no part is of a kind that is none of the plain
-    ones. Read from the type, with no method of any value run; one pass."""
+    """Whether no part of `value` is a subclass of a plain kind (a mapping, a list, a tuple, a set, a text, a number ...:
+    `json` would ask a mapping or a tuple of them for its items, so such a state is written from its plain copy, and
+    comparing two states would ask their members for their equality);
+    `strict` also asks that no part is of a kind that is none of the plain ones. Read from the type, with no method of
+    any value run; one pass."""
     seen: set[int] = set()
     todo = [value]
     while todo:
@@ -257,12 +255,10 @@ def _exact(value: Any, strict: bool = False) -> bool:
                 seen.add(id(v))
                 todo.extend(v)
                 todo.extend(v.values())
-        elif t is list or t is tuple or t is set or t is frozenset:
+        elif t is list or t is tuple or t is set or t is frozenset or t is deque:
             if id(v) not in seen:
                 seen.add(id(v))
                 todo.extend(v)
-        elif t is deque:
-            return False
         elif (base := _plain_base(t)) is None:
             if strict:
                 return False
@@ -273,10 +269,10 @@ def _exact(value: Any, strict: bool = False) -> bool:
 
 def version_text(value: Any) -> str:
     """`value` as the canonical JSON text a version is the hash of: keys in order, a value JSON cannot hold written
-    by `_written`. A state that holds a subclass of a plain kind has the version of its plain copy (`plain_copy`, which
-    reads it by the base type's own operations and runs none of its methods); a state JSON cannot write as it is (a
-    key that is not a text, keys that cannot be put in one order, a whole number past the limit on digits, a list that
-    holds itself) or that holds a deque is written by `_tame`."""
+    by `_written`. A state that holds a subclass of a plain kind is written from its plain copy (`plain_copy`, which
+    reads it by the base type's own operations, so that no method of the subclass runs); a state JSON cannot write as
+    it is (a key that is not a text, keys that cannot be put in one order, a whole number past the limit on digits, a
+    list that holds itself) is written by `_tame`."""
     if _exact(value):
         try:
             return json.dumps(value, sort_keys=True, default=_written)

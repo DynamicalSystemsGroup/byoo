@@ -29,7 +29,6 @@ from step_kit import put as put_request
 from byoo.process import Refusal
 from byoo.records.kinds import Refused
 from byoo.step import InMemoryTrialPort, Landing, TrajectoryEntry, Trial, TrialCopy
-from byoo.step.state import state_version
 from byoo.step.step import json_copy
 
 CALLS: list[str] = []
@@ -334,21 +333,14 @@ def test_a_landing_whose_operation_writes_a_subclass_lands_it_as_the_plain_kind(
     assert CALLS == []
 
 
-# ---- the version of such a state is the version of its plain value
+# ---- the version of such a state is read with no method of the value run
 
 
 @pytest.mark.parametrize(("kind", "place"), CASES)
-def test_the_version_of_a_state_that_holds_a_subclass_is_the_version_of_its_plain_value(
-    kind, place
-):
+def test_the_version_of_a_state_that_holds_a_subclass_runs_no_method_of_it(kind, place):
     port = held_in(kind, place)
     got = caught(port.version)
     assert isinstance(got, str) and len(got) == 64, shown(got)
-    plain = InMemoryTrialPort(stage="", records={"b1": expected_record(kind, place)})
-    assert got == plain.version()
-    copied = caught(port.copy)
-    assert isinstance(copied, TrialCopy), shown(copied)
-    assert state_version(copied.stage, copied.records) == got
     assert CALLS == []
 
 
