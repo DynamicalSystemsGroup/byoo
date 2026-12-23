@@ -534,3 +534,71 @@ def test_a_handle_no_trial_is_kept_under_is_not_echoed(rig, label, name, argumen
     for text in strings(got):
         assert h not in text and shown not in text, (label, text[:100])
     assert rig.hash() == before
+
+
+# ---- what a change made outside shows of a name: its head and its length -------------------------------
+
+
+def test_a_tag_added_outside_is_shown_with_a_head_of_its_name_and_its_length(tmp_path):
+    from byoo_surface.stores import git as gitstore
+
+    s, instance = _started(tmp_path)
+    repo = s.store.repository(instance)
+    first = s.store.history(instance)[0].version
+    name = "t" * 250
+    env = probes_kit._env(tmp_path)
+    probes_kit._git(
+        env, f"--git-dir={repo.path}", "update-ref", gitstore.SNAPSHOT_REF + name, first
+    )
+    got = ops.state(s.session(ANA, instance))
+    assert isinstance(got, SurfaceError) and got.kind == "surface:outside-change", got
+    assert f"`{'t' * 200}... (first 200 shown, 250 characters)` added outside" in got.found
+    one_bounded_line(encode(got), "a tag added outside")
+
+
+def test_a_path_made_outside_is_shown_with_a_head_of_it_and_its_length(tmp_path, monkeypatch):
+    got, _, _ = _outside(tmp_path, monkeypatch, _record("d" * 4030 + ".json"))
+    head = "records/" + "d" * 192
+    assert f"record file {head}... (first 200 shown, 4043 characters) added" in got.found, (
+        got.found[:300]
+    )
+    assert any("(first 200 shown, 4043 characters)" in x for x in encode(got)["detail"]["changes"])
+
+
+def test_a_file_of_the_local_copy_edited_outside_is_shown_with_a_head_and_its_length(tmp_path):
+    s = surface(
+        kind_installed("crates"),
+        bindings=bindings_for("crates", INSTANCE),
+        store=GitStore(tmp_path / "repos", checkout=tmp_path / "copy"),
+    )
+    got = ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
+    assert type(got).__name__ == "Admitted", got
+    name = "e" * 250 + ".json"
+    (s.store.checkout_dir(INSTANCE) / "form" / name).write_text("{}")
+    got = ops.state(s.session(ANA, INSTANCE))
+    assert isinstance(got, SurfaceError) and got.kind == "surface:outside-change", got
+    head = "form/" + "e" * 195
+    assert f"file {head}... (first 200 shown, 260 characters) was edited" in got.found, got.found
+    one_bounded_line(encode(got), "an edited file")
+
+
+def test_the_brief_of_a_change_shows_every_field_as_one_bounded_line():
+    from byoo_surface.stores.outside import Change
+
+    h = "x" * 10**6
+    n = "a\nb\x1b" * 5000
+    change = Change(
+        h,
+        n,
+        (h, n) * 20,
+        ((h, n),) * 30,
+        (("added", h), (n, n)) * 20,
+        ((h, "moved", h, None), (n, "added", None, n)) * 20,
+        (h, n) * 20,
+    )
+    brief = change.brief()
+    one_bounded_line(brief, "the brief of a change")
+    assert total(brief) <= 24_000, total(brief)
+    for key in ("changes", "commits", "records", "tags", "edited"):
+        assert len(brief[key]) == 11, (key, len(brief[key]))
+        assert brief[key][-1].startswith("and "), brief[key][-1]
