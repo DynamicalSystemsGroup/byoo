@@ -12,6 +12,8 @@ The second review's findings: the data cut (`check([5] * 5000, FACTS)` has 5000 
 
 from __future__ import annotations
 
+import dataclasses
+import operator
 import time
 import types
 import unicodedata
@@ -39,7 +41,8 @@ from .shelf import FACTS, ladder, threshold
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 CPL = (threshold("c1", "bud"), ladder("c3", [("sprout", "note")]))
 EV = Evaluator(CPL, FACTS)
-RECORDED = {"r1": "bud", "r2": "sprout"}.get
+RECORDED_ALL = {"r1": "bud", "r2": "sprout"}
+RECORDED = RECORDED_ALL.get
 ORDER = StatusSet(("seed", "sprout", "bud", "bloom"))
 
 
@@ -386,7 +389,7 @@ def test_a_wrong_value_is_one_bounded_reason_of_the_class_the_parent_raised(
 
 
 NAMED = [
-    ("derive: order none", lambda v: derive_status(v, ["bud"]), None),
+    ("derive: order a number", lambda v: derive_status(v, ["bud"]), 5),
     ("derive: asserting a number", lambda v: derive_status(ORDER, v), 5),
     ("coupling error: reasons a number", lambda v: CouplingError(v), 5),
     ("evaluate: findings a number", lambda v: EV.evaluate(v, RECORDED), 5),
@@ -409,7 +412,7 @@ NAMED = [
     (
         "as if: an evaluator that has no evaluate",
         lambda v: evaluate_as_if(v, [], None, "r1", "bud"),
-        None,
+        5,
     ),
     ("status set: a status that is not there", lambda v: StatusSet(["a"]).rank(v), "gone"),
     ("tier set: a tier that is not there", lambda v: TierSet(["a"]).stricter(v, "a"), "gone"),
@@ -585,3 +588,54 @@ def test_the_status_set_calls_cost_what_they_cost():
     spent = time.perf_counter() - t0
     floor = _best(lambda: [("seed", "sprout", "bud", "bloom").index("bud") for _ in range(200_000)])
     assert spent < 8 * floor  # the parent: 3.2; the check-first rewrite: 43
+
+
+# ---- what a collaborator of C or of a class of ours raises passes by as it came --------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("source", "record", "error"),
+    [
+        (operator.attrgetter("nope"), "r1", AttributeError),
+        (dict(RECORDED_ALL).__getitem__, "zz", KeyError),
+        (len, 5, TypeError),
+        (int, "not a number", ValueError),
+    ],
+    ids=["attrgetter", "dict getitem", "len", "int"],
+)
+def test_a_status_source_of_c_that_raises_passes_its_error_by_as_the_interpreter_wrote_it(
+    source, record, error
+):
+    try:
+        source(record)
+    except error as own:
+        expected = own
+    with pytest.raises(error) as caught:
+        EV.evaluate([Finding("c1", record)], source)
+    assert type(caught.value) is error
+    assert str(caught.value) == str(expected)
+    with pytest.raises(error) as again:
+        overlay(source, "other", "bud")(record)
+    assert type(again.value) is error
+    assert str(again.value) == str(expected)
+
+
+def test_a_mapping_of_constraints_whose_own_code_raises_a_key_error_passes_it_by():
+    class Own(dict):
+        def __missing__(self, key):
+            raise KeyError("its own")
+
+    facts = dataclasses.replace(FACTS, constraints=Own(FACTS.constraints))
+    with pytest.raises(KeyError, match="its own") as caught:
+        Evaluator(CPL, facts).evaluate([Finding("zz", "r1")])
+    assert type(caught.value) is KeyError
+
+
+def test_an_object_that_is_no_finding_reads_as_one_when_it_has_the_two_parts():
+    got = EV.evaluate([types.SimpleNamespace(constraint="c1", record="r1")], RECORDED)
+    assert [(g.constraint, g.record) for g in got] == [("c1", "r1")]
+
+
+def test_a_status_source_that_no_finding_reads_is_never_judged():
+    assert [g.tier for g in EV.evaluate([Finding("c2", "r1")], 5)] == ["block"]
+    assert [g.tier for g in EV.evaluate([Finding("c2", "r1")], "not a function")] == ["block"]
