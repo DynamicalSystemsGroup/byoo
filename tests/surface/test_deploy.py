@@ -1326,6 +1326,7 @@ REFUSALS = {
         "not a URL with a usable host and port",
     ),
     "port 0": ("https://surface.byoo-operator.net:0/mcp", "port 0"),
+    "an empty port": ("https://surface.byoo-operator.net:/mcp", "port that is not a number"),
     "a host with a percent sign": ("https://a%2Eb.byoo-operator.net/mcp", "percent sign"),
     "a backslash": ("https://a\\b.byoo-operator.net/mcp", "backslash"),
     "a host that parser reads as neither a name nor an address": (
