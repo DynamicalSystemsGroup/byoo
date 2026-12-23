@@ -42,6 +42,26 @@ fast() {
 SHARD2="--ignore=tests/domain/test_locality.py tests/domain tests/ant tests/factors tests/coupling"
 SHARD3="tests/surface"
 SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface)/?$' | tr '\n' ' ')
+# The disposable image (D7): rebuilt only when what the image COPIES (src, packages, deploy, the lock, pyproject,
+# LICENSE, NOTICE) changed since the last tree it was built for (the ACE, 23 Dec: every rebuild caches the whole
+# context); the choice and its reason are logged in $S/$label-image.log. A full gate only (the quick tier runs no D7).
+if [ "$quick" != 1 ]; then
+  imglog="$S/$label-image.log"; state="$S/image-built-commit"
+  last=$(cat "$state" 2>/dev/null || true)
+  if [ -n "$last" ] && git cat-file -e "$last^{commit}" 2>/dev/null; then
+    changed=$(git diff --name-only "$last" HEAD -- src packages deploy uv.lock pyproject.toml LICENSE NOTICE)
+    why="changed since $last"
+  else
+    changed="(no record of a built tree)"; why=""
+  fi
+  if [ -z "$changed" ]; then
+    echo "image: NOT rebuilt: nothing the image copies changed since $last" > "$imglog"
+  else
+    { echo "image: REBUILT $why: $(echo "$changed" | head -8 | tr '\n' ' ')"; docker compose --file deploy/compose.yaml build 2>&1 | tail -3; } > "$imglog" 2>&1
+    if grep -q "Built" "$imglog"; then git rev-parse HEAD > "$state"; else echo "image: BUILD FAILED, see log" >> "$imglog"; fi
+  fi
+  cat "$imglog"
+fi
 run fast fast
 run s1-locality py pytest -q -p no:cacheprovider tests/domain/test_locality.py
 run s2-domain py pytest -q -p no:cacheprovider $SHARD2
