@@ -295,11 +295,7 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if left[0] is not None:
         left[0] -= 1
         if left[0] < 0:
-            limit = _LIMITS.get(_DEFAULTS).expanded_values
-            raise _TooLarge(
-                f"more than {limit} values once its YAML aliases are expanded, past the limit of "
-                f"{limit} (the store setting `expanded_values` raises it)"
-            )
+            raise _past(_LIMITS.get(_DEFAULTS).expanded_values)
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -326,8 +322,35 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     return value
 
 
+def _past(limit: int) -> _TooLarge:
+    return _TooLarge(
+        f"more than {limit} values once its YAML aliases are expanded, past the limit of "
+        f"{limit} (the store setting `expanded_values` raises it)"
+    )
+
+
 def _expanded(value: Any, limit: int) -> int:
-    return 0
+    """How many values `value` holds as a read counts them (the value, each item of a list, each value of a
+    mapping; a shared part at every place it stands), or `limit` + 1 once it holds more. Walked without
+    recursion, by exact kind (the code of a subclass never runs); a part within itself is counted, not
+    entered."""
+    count = 0
+    walk, held, on_path = [iter((value,))], [0], set()
+    while walk:
+        for item in walk[-1]:
+            count += 1
+            if count > limit:
+                return count
+            kind = type(item)
+            if (kind is list or kind is dict) and id(item) not in on_path:
+                walk.append(iter(item) if kind is list else iter(dict.values(item)))
+                held.append(id(item))
+                on_path.add(id(item))
+                break
+        else:
+            walk.pop()
+            on_path.discard(held.pop())
+    return count
 
 
 def _key(key: Any) -> Any:
@@ -745,6 +768,9 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        limit = _LIMITS.get(_DEFAULTS).expanded_values
+        if _expanded(rec, limit) > limit:
+            raise _past(limit)
         problem = _shape_problem(rec, READ_DEPTH)
         if problem is not None:
             raise ValueError(bounded(f"record {shown(name)}: {problem}"))
@@ -935,7 +961,16 @@ class MarkdownFrontMatter:
         before = dict(before or {})
         files = {}
         for name, rec in records.items():
-            fresh = self._file(name, rec)
+            try:
+                fresh = self._file(name, rec)
+            except _TooLarge as big:
+                first = next(iter(records))
+                raise ValueError(
+                    bounded(
+                        f"record {shown(first)}: the files written do not read back: "
+                        f"file {shown(name)}: {big}"
+                    )
+                ) from None
             old = before.get(name)
             files[name] = (
                 fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
