@@ -290,7 +290,7 @@ def test_a7_7_a_list_keeps_exactly_the_entries_that_fit_with_its_last_entry(entr
     assert value_size(got) <= size
 
 
-@pytest.mark.parametrize("size", [25, 40, 41, 60, 100, 333])
+@pytest.mark.parametrize("size", list(range(20, 140)))
 def test_a7_7_a_dicts_pair_is_charged_its_key_its_colon_its_comma_and_its_value(size):
     value = {f"key{i}": f"v{i}" for i in range(80)}
     got = bound(value, size=size)
@@ -619,3 +619,37 @@ def test_bound_fields_runs_no_method_of_the_value_and_never_raises():
     r = Reason(HostileStr("a" * 9000), HostileList([1]))
     assert type(r.found) is str and type(r.where) is str
     assert TRIPWIRE.count == 0, TRIPWIRE.names
+
+
+@pytest.mark.parametrize("entry", [float("nan"), float("inf"), float("-inf")])
+@pytest.mark.parametrize("size", list(range(20, 80)))
+def test_a_float_that_json_writes_as_a_word_is_charged_that_word(entry, size):
+    """NaN is three bytes, Infinity eight and -Infinity nine, as `json.dumps` writes them."""
+    value = [entry] * 120
+    got = bound(value, size=size)
+    want = brute_list(value, size, lambda n: f"and {n} more")
+    assert want is not None and len(got) == len(want) and value_size(got) <= size
+
+
+def test_a_value_nested_deeper_than_100_levels_is_named_at_level_101():
+    nest: object = "x"
+    for _ in range(150):
+        nest = [nest]
+    got = bound(nest)
+    for _ in range(101):
+        assert isinstance(got, list)
+        got = got[0]
+    assert type(got) is str and got != "x"
+    got = bound(nest)
+    for _ in range(100):
+        got = got[0]
+    assert isinstance(got, list)
+
+
+class HashableList(list):
+    __hash__ = lambda self: 1
+
+
+def test_a_hashable_list_subclass_in_a_key_position_is_its_types_name():
+    got = bound({HashableList([1]): "v", frozenset([HashableList([2])]): "w"})
+    assert "HashableList" in got and all(type(k) is not HashableList for k in got)
