@@ -8,12 +8,12 @@ A document marked "coming" is not written yet and has no link.
 
 | Document | What it is for | Version |
 |---|---|---|
-| Getting started, heavy (a process as in SCAT) | From nothing to a first data product on a heavy process | coming |
-| Getting started, light (a process as in ANT) | From nothing to a first data product on a light process | coming |
+| [Getting started, heavy](heavy.md) (a process as in SCAT) | From nothing to a first data product on a heavy process | 0.1.0 |
+| [Getting started, light](light.md) (a process as in ANT) | From nothing to a first data product on a light process | 0.1.0 |
 | Getting started, agentic | From nothing to a first data product on an agentic process | coming |
-| User guide (`user.md`) | Operating an instance by command line or MCP | coming |
+| [User guide](user.md) | Operating an instance by command line or MCP | 0.1.0 |
 | [Reference](../reference/README.md) | Every operation of each installed pairing, and its attributes; generated, never edited by hand | generated from the installed pairings |
-| Operator guide (`operator.md`) | Hosting, collective use, backup and restore, identity | coming |
+| [Operator guide](operator.md) | Hosting, collective use, backup and restore, identity | 0.1.0 |
 | Author guide (`author.md`) | Writing an entry and registering it | coming |
 
 ## Who is given what
