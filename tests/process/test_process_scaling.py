@@ -22,7 +22,9 @@ LIMIT_S = 10
 CASES_DIR = Path(__file__).resolve().parent
 BIG = 100_000
 
-# family: (declarations, bound in seconds, reasons found)
+# family: (declarations, bound in seconds, reasons found). The bounds are wall-clock times with a margin of 5 and
+# assume a machine that is not loaded past about 30 (the 1-minute load average); under more, a case can fail
+# for the load and not for the check.
 CASES = {
     "transition-ids": (BIG, 1.4, 0),
     "status-change-ids": (BIG, 1.0, 0),
@@ -46,6 +48,8 @@ CASES = {
     "cites-waiver-rule": (BIG, 2.2, 0),
     "cites-shared-action": (BIG, 2.1, 0),
     "pair-asks": (BIG, 1.0, 0),
+    "pair-asks-miss": (40_000, 6.8, 40_000),
+    "pair-asks-miss-typed": (40_000, 3.3, 20_000),
     "pair-tier-miss": (40_000, 6.4, 40_000),
     "whole": (20_000, 3.3, 0),
 }
