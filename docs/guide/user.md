@@ -164,6 +164,8 @@ bs return --name before-relabel --justification "the relabelling was wrong"
 
 A return restores the state and the pairing version as the snapshot held them, and keeps every record and trajectory entry made since: the waivers stay, the acts in between stay, and one entry (`@return`, with who and why) is added. The state then equals the snapshot's (the same digest); the version is new. A name that was never taken is `surface:unknown-snapshot`.
 
+If the files of the store were edited directly, outside this command, every read and write is answered `surface:outside-change` until the operator admits the edit or returns to the last version written: see [When the store was changed outside the surface](operator.md#when-the-store-was-changed-outside-the-surface).
+
 ## Migrate to a revised pairing
 
 When the operator installs a revised version of the pairing, look first, then migrate:
