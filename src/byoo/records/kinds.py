@@ -20,6 +20,7 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from types import MappingProxyType
 from typing import Any
 
@@ -37,6 +38,19 @@ _NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 _FORBIDDEN_CHARACTERS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff\ufffe\uffff]")
 
 Value = str | tuple[str, ...]
+
+UNUSABLE = (OSError, ValueError)
+"""What the file system or the process raises for a name it cannot hold or pass on: a component too long, a NUL, a
+lone surrogate."""
+
+
+def holds(test: Callable[[Path], bool], path: Path) -> bool:
+    """`test(path)` (`Path.is_dir`, `Path.exists`), false for a name that cannot be held: it is no directory."""
+    try:
+        return test(path)
+    except UNUSABLE:
+        return False
+
 
 LISTED = 50
 """The most names a text lists (the kinds a store accepts, the fields of a kind, the statuses a subject may take, the

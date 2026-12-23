@@ -33,12 +33,14 @@ from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, resolve_ac
 from byoo.records.kinds import (
     KINDS,
     LISTED,
+    UNUSABLE,
     Declaration,
     FieldType,
     KindRegistry,
     Record,
     Refused,
     StoreError,
+    holds,
 )
 from byoo.records.reconcile import (
     Finding,
@@ -135,22 +137,9 @@ def store_directory(vault: Path | str) -> Path:
     return default_directory(vault)
 
 
-_UNUSABLE = (OSError, ValueError)
-"""What the file system or the process raises for a name it cannot hold or pass on: a component too long, a NUL, a
-lone surrogate."""
-
-
-def _holds(test: Callable[[Path], bool], path: Path) -> bool:
-    """`test(path)` (`Path.is_dir`, `Path.exists`), false for a name that cannot be held: it is no directory."""
-    try:
-        return test(path)
-    except _UNUSABLE:
-        return False
-
-
 def has_store(vault: Path | str) -> bool:
     """A store is its directory: no directory is no store (and `check` says nothing); an empty one is a store."""
-    return _holds(Path.is_dir, store_directory(vault))
+    return holds(Path.is_dir, store_directory(vault))
 
 
 @dataclass(frozen=True)
@@ -168,14 +157,14 @@ class InitResult:
 def init_store(vault: Path | str) -> InitResult:
     """Make `<vault>/.byoo/records/` and the empty-store marker in it. Idempotent: a second call changes nothing."""
     directory = store_directory(vault)
-    created = not _holds(Path.is_dir, directory)
+    created = not holds(Path.is_dir, directory)
     marker = directory / EMPTY_STORE_MARKER
-    added = not _holds(Path.exists, marker)
+    added = not holds(Path.exists, marker)
     try:
         directory.mkdir(parents=True, exist_ok=True)
         if added:
             marker.write_text(_MARKER_TEXT, encoding="utf-8")
-    except _UNUSABLE as err:
+    except UNUSABLE as err:
         raise StoreError(
             f"cannot make the store at {shown_name(str(directory))}: {shown_name(str(err))}"
         ) from None
@@ -184,7 +173,7 @@ def init_store(vault: Path | str) -> InitResult:
 
 def _held(directory: Path) -> set[str]:
     return (
-        {p.name for p in directory.glob(f"*{SUFFIX}")} if _holds(Path.is_dir, directory) else set()
+        {p.name for p in directory.glob(f"*{SUFFIX}")} if holds(Path.is_dir, directory) else set()
     )
 
 
@@ -212,7 +201,7 @@ def append_kind(
     A name ending in an underscore stands for the name without it (`from_` is `from`).
     """
     directory = store_directory(vault)
-    if not _holds(Path.is_dir, directory):
+    if not holds(Path.is_dir, directory):
         raise Refused(
             f"no store at {shown_name(str(directory))}",
             "the vault",
@@ -278,7 +267,7 @@ def check_store(
     problems: tuple[Problem, ...] = ()
     findings: tuple[Finding, ...] = ()
     count: int | None = None
-    exists = _holds(Path.is_dir, directory)
+    exists = holds(Path.is_dir, directory)
     if exists:
         problems = store.verify()
         if not problems:
@@ -310,7 +299,7 @@ GIT_FAILED = "git-failed"
 @contextlib.contextmanager
 def _earlier_copy(vault: Path, since: str, env: Mapping[str, str]) -> Iterator[Path]:
     path = Path(since)
-    if _holds(Path.is_dir, path):
+    if holds(Path.is_dir, path):
         yield path
         return
     with tempfile.TemporaryDirectory(prefix="byoo-since-") as scratch:
@@ -393,7 +382,7 @@ def git_config_reader(
                 text=True,
                 check=False,
             )
-        except _UNUSABLE:
+        except UNUSABLE:
             return None
         value = done.stdout.strip()
         return value if done.returncode == 0 and value else None

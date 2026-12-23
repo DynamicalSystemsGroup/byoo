@@ -12,6 +12,7 @@ Nothing local (a file's time, which a clone resets) takes part in it.
 
 from __future__ import annotations
 
+import errno
 import os
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -22,12 +23,14 @@ from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, system_clo
 from byoo.records.kinds import (
     ID_PATTERN,
     LISTED,
+    UNUSABLE,
     AlteredRecord,
     Declaration,
     Record,
     Refused,
     StoreError,
     build,
+    holds,
 )
 from byoo.records.reconcile import Names, heads_of
 from byoo.records.serialize import from_turtle, to_turtle
@@ -105,7 +108,7 @@ class RecordStore:
             raise self._actor_missing(record.kind)
         text = to_turtle(record, registry)
         path = self.directory / f"{record.id}{SUFFIX}"
-        if path.exists():
+        if holds(Path.exists, path):
             if path.read_text(encoding="utf-8") != text:
                 raise StoreError(f"{path.name} exists with other bytes than the record to write")
             return record
@@ -332,9 +335,13 @@ class RecordStore:
         """Every record of an earlier copy of the store that is missing here (`removed`) or whose bytes differ (`changed`)."""
         root = earlier.directory if isinstance(earlier, RecordStore) else Path(earlier)
         out = []
-        for old in sorted(root.glob(f"*{SUFFIX}")):
+        try:
+            held = sorted(root.glob(f"*{SUFFIX}"))
+        except UNUSABLE:  # a name that cannot be held holds no copy
+            held = []
+        for old in held:
             now = self.directory / old.name
-            if not now.exists():
+            if not holds(Path.exists, now):
                 out.append(Problem("removed", old.stem))
             elif now.read_bytes() != old.read_bytes():
                 out.append(Problem("changed", old.stem))
@@ -343,7 +350,9 @@ class RecordStore:
     # ---- files
 
     def _files(self) -> list[Path]:
-        return sorted(self.directory.glob(f"*{SUFFIX}")) if self.directory.is_dir() else []
+        return (
+            sorted(self.directory.glob(f"*{SUFFIX}")) if holds(Path.is_dir, self.directory) else []
+        )
 
     def _load(self) -> tuple[dict[str, Record], tuple[Problem, ...]]:
         registry = self.declaration.registry
@@ -377,10 +386,17 @@ class RecordStore:
         return found, tuple(problems)
 
     def _write(self, path: Path, text: str) -> None:
-        self.directory.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_name(path.name + ".tmp")
         try:
-            tmp.write_bytes(text.encode("utf-8"))
-            os.replace(tmp, path)
-        finally:
-            tmp.unlink(missing_ok=True)
+            self.directory.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(path.name + ".tmp")
+            try:
+                tmp.write_bytes(text.encode("utf-8"))
+                os.replace(tmp, path)
+            finally:
+                tmp.unlink(missing_ok=True)
+        except (ValueError, OSError) as err:
+            if isinstance(err, OSError) and err.errno != errno.ENAMETOOLONG:
+                raise  # not a name the file system cannot hold: permission, space, a file in the way
+            raise StoreError(
+                f"cannot make the store at {shown_name(str(self.directory))}: {shown_name(str(err))}"
+            ) from None

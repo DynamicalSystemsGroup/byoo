@@ -32,11 +32,12 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from byoo.bounded import bound_fields
 from byoo.records.history import Fork
-from byoo.records.kinds import LISTED, RETIRES, Record
+from byoo.records.kinds import LISTED, RETIRES, Record, holds
 from byoo.shown import bounded_text, shown_list, shown_name
 
 if TYPE_CHECKING:
@@ -258,7 +259,7 @@ def check(store: RecordStore | None, pages: Pages, initial: Initial = None) -> t
     file that is altered or unreadable raises `StoreError`: that is the store's integrity (`verify`), not a
     finding of this module.
     """
-    if store is None or not store.directory.is_dir():
+    if store is None or not holds(Path.is_dir, store.directory):
         return ()
     return reconcile_records(store.records(), pages, initial)
 
