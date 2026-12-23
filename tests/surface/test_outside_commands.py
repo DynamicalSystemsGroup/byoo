@@ -197,7 +197,8 @@ def test_admit_outside_takes_the_state_as_it_is_and_records_who_admitted_it(user
     assert now["c1"]["weight"] == 9 and before["c1"]["weight"] != 9
     entry = last_entry(user)
     assert (entry["action"], entry["actor"], entry["role"]) == ("@admit-outside", "Ana", "keeper")
-    assert "the scales were read again" in json.dumps(entry)
+    held = said(user("trajectory"))["value"]["process_records"]
+    assert "the scales were read again" in json.dumps(held[-2:])
     lands(user)
 
 
@@ -297,3 +298,11 @@ def test_the_help_names_the_two_local_commands(user):
     done = user("--help")
     assert done.returncode == 0
     assert "admit-outside" in done.stdout and "return --outside" in done.stdout
+
+
+def test_a_long_option_the_command_does_not_have_is_shown_bounded(user):
+    started(user)
+    outside_edit(user, "c1", weight=9)
+    done = user("return", "--outside", "--justification", "x", "--" + "w" * 200_000, "v")
+    assert kind_of(done, ERROR) == "surface:bad-arguments"
+    assert len(done.stdout) < 5_000

@@ -56,7 +56,7 @@ from dataclasses import dataclass
 from typing import Any, TextIO
 
 from byoo_surface import forms
-from byoo_surface.cli import local, remote
+from byoo_surface.cli import local, outside, remote
 from byoo_surface.layer import catalogue
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.identity import Claim
@@ -296,7 +296,7 @@ def build_parser(offered: Offer) -> argparse.ArgumentParser:
         allow_abbrev=False,
         description="The operations offered, as commands. Exit statuses: "
         f"{EXIT_RESULT} a result, {EXIT_REFUSED} a refusal, {EXIT_ERROR} a surface error, "
-        f"{EXIT_USAGE} usage.",
+        f"{EXIT_USAGE} usage. {outside.HELP}.",
     )
     top = parser.add_subparsers(dest="_command", metavar="command", required=True)
     groups: dict[str, Any] = {}
@@ -486,6 +486,17 @@ def _session(
         surface = (build or local.build)(config, open_store or local.git_store_adapter)
         claim = local.claim(config)
         instance = config.instance or ""
+        try:
+            with contextlib.redirect_stdout(out):
+                held = outside.asked(rest, _Parser)
+        except SystemExit as exc:
+            return int(exc.code or 0)
+        if held is not None:
+            return emit(
+                out,
+                encode(outside.run(surface, claim, instance, held)),
+                bool(given.as_json or held.as_json),
+            )
         offered = offer(surface, claim, instance, config.pairing)
 
         def runner(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
