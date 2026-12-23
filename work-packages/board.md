@@ -171,29 +171,29 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U13-6 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
 | WP8-W-A2 | release engineer | WP8-WA2 | merged | | gate #5a; scat-tools requirements bounded to admit locked versions |
 | WP8-W-A3 | release engineer | WP8-WA3 | merged | | gate #5a; every published requirement has a floor and an upper bound; dependency groups left unbounded (ACE) |
-| WP6f-U11b | developer | WP6f-U11b | built | sized gate g22b (quick shards + tests/surface FULL incl. D7) in a $HOME tree after g22 ends; no image rebuild needed (src/Containerfile unchanged since the rebuild) | head f5785713: up.sh waits for the published address (BYOO_UP_ADDRESS, BYOO_UP_WAIT_SECONDS); PM read the script delta; 3 new tests red-first, 3 mutants killed |
+| WP6f-U11b | developer | WP6f-U11b | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6b-A6c-1 | developer | WP6b-A6c | merged | merged to dev (b7f59e07): partial re-gate (ACE, WP6b-1-decisions 20:16 row): byoo suite 5837/6 + lint/format/lock from gate7-full.log, SCAT alone 5757/26/5783 = baseline, fast check on the merged tree rc 0; the review fixes at 0ad8d0bb were approved by the ACE after its own read | the step name map and RR-89 only (red 95e066ce, green 00ebb4b5; about 65 source and contract lines) |
 | WP6b-A6c-2 | developer | WP6b-A6c-2 | active | 2a, 2b, 2c merged; 2d built 57831d1c, fresh review running (ab548d2260edc7586); 2e writer started stacked on 2d; 2f, 2g after | 2a/2b merged (30e49f8a); 2c assembly built 2d6fda00, review FAIL on one block (a name-map end with __eq__ raising against others), fix round running; 2d coupling+domain, 2e records, 2f step+tiers, 2g process next (SN-22 in 2e/2f); then A6c-3 |
 | WP6b-A6c-3 | developer | | todo | A6c-2 merged | the repo-wide property test and its registry |
 | WP6f-U14 | developer | | todo | U12, U13 and A6c merged | the surface bounded-text property test: `one_line`, the forms' texts and every surface reply as actually serialised; registers the surface producers in A6c's registry; WP6f acceptance needs it (scope +1, ACE) |
 | WP6f-U12b | developer | | absorbed | into WP6f-U13-8 (ACE): both touch ready() and /healthz | /healthz answers 503 not-ready on `surface:busy` (a held ref lock), naming the lock file; live test and mutant; U11b's readiness wording follows if needed; WP6f acceptance needs it (scope +1, ACE) |
 | WP6f-U12c | developer | WP6f-U12c | merged | merged to dev 2d60603c (partial re-gate (ACE, a4515c6b): quick shards rc=0 bar one skip in a test body, fixed to skipif; fixed files + whole tests/surface BYOO_FULL=1 rc=0); U12d next | the git store's lock hardening |
-| WP6f-U15 | developer | WP6f-U15 | built | g23 | head 0aeb5c66 (merges U11b and U17 as separate commits; session.py NAME_SHOWN fix) |
+| WP6f-U15 | developer | WP6f-U15 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U16 | developer | WP6f-U16 | merged | head babe38be after a failed first review (findings/outstanding/stale read the status the default way: fixed with the read-path table, 21 tests, 3 mutants killed); in the next full gate | merged (gate g19, 000594cf) |
 | WP6f-U12d | developer | WP6f-U12d | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
 | WP6f-U13-7 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
-| WP6f-U13-8 | developer | | built | g23 | head e4af7ce9: review follow-ups fixed test first ((a) a queued call whose client left is not run: NOT_RUN result, a started call never abandoned; (b) CALL_LIMIT pinned; (c) the lock wait stats the found lock); PM re-ran 4 files + CALL_LIMIT mutant (2 failed): green |
-| WP6f-U17 | developer | WP6f-U17 | built | g22 (full gate: src call sites) | head 6621815e: B1 exact base-method walking, F1 sharing first, F2 killed, F3a bounded name; the two memo mutants killed by new tests (PM re-ran: M1 41 failed, M2 1 failed; real 3209 passed) |
+| WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U18 | developer | WP6f-U18 | active | stacked on U17 (6621815e); merges after U17 | writer a12c40c5418dabfe8 started 04:3x; reproduce first, exact-type judgement, test first | before WP6f acceptance |
-| WP6f-U19 | developer | WP6f-U19 | built | g23 (full gate: surface src) | head 2e383299 (51 src lines in forms.py): the codec counts expanded values before the dump, same refusal text; 200,000 rows 16.5 s/956 MB -> 0.015 s/108 MB; PM re-ran 3 files (22, 83, 61) + cycle-guard mutant killed | |
+| WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
-| TI-2 | developer | TI-2 | merged | - | dev 35daf4b4 (g22 domain shard 1601/2) | before the next gate |
-| TI-3 | developer | TI-3 | built | PM verification (single files + 1 mutant) when load < 15; proposal to add to g23 (the full tier proves recycling) | head d893503d (tests only: tests/support/pool_support.py; red 22+8+2 hangs; 188 green; 3 mutants killed) | |
+| TI-2 | developer | TI-2 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | before the next gate |
+| TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
 | WP6b-A6c-2f | developer | WP6b-A6c-2f | active | stacked on 2e (2fcab873) | step and tiers echoes (about 155 lines), SN-22 action-name acceptance test, written-type fix; A13 lands first (step.py conflict risk) | writer a314ae9df8d91ec66 started | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
-| WP6b-A13 | developer | WP6b-A13 | built (fix round 2) | g23 | head 952ec14f (docs sentence + ACE clause committed; in the g23 tree) |
+| WP6b-A13 | developer | WP6b-A13 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6b-A15 | developer | WP6b-A15 | merged | tests only (ACE, scope +1): the 13 GB test `test_probe3d_a_refusal_with_a_million_entries...` shares one wide object; plus a 1,000-distinct case; head 4f77622d; in the gate g19 | merged (gate g19, 000594cf) | the g19 merge |
 | WP6b-A14 | developer | | todo | A6c-2d and 2f merged (same files) | declared name kinds: a declared name that is not exactly a str (int, enum, list, None) gets a bounded reason naming the declaration and position from check(), test first, across every declaration kind; raising __hash__/__eq__ objects inside declarations stay out (18:37 (2)); found by the A6c-2c review (ACE: scope +1) |
