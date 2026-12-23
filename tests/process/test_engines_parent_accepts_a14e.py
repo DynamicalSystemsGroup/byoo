@@ -230,6 +230,8 @@ UNREADABLE = {
     "keys of a dict": lambda: {"a": 1}.keys(),
     "a text": lambda: "ab",
     "bytes": lambda: b"ab",
+    "an object with keys and no item getter": lambda: KeysOnly(),
+    "an object whose keys are no iterable": lambda: KeysBad(),
 }
 
 
@@ -239,6 +241,21 @@ def test_b2_what_dict_cannot_read_is_one_bounded_line_of_both_classes(part, make
     got, exc = outcome(lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: make()}))
     assert isinstance(exc, ValueError) and isinstance(exc, TypeError), kit.brief(got, exc)
     assert kit.one_line(str(exc)) and len(str(exc)) < kit.BOUND
+
+
+class KeysOnly:
+    def keys(self):
+        return ["a"]
+
+
+class KeysBad:
+    def keys(self):
+        return 5
+
+
+class KeysRaisesTypeError:
+    def keys(self):
+        raise TypeError("the author's own TypeError")
 
 
 class OwnIterRaises:
@@ -259,6 +276,11 @@ def test_b2_an_authors_own_iterator_raise_propagates(part):
     assert type(exc) is RuntimeError, kit.brief(got, exc)
     got, exc = outcome(
         lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: OwnIterTypeError()})
+    )
+    assert type(exc) is TypeError and str(exc) == "the author's own TypeError", kit.brief(got, exc)
+
+    got, exc = outcome(
+        lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: KeysRaisesTypeError()})
     )
     assert type(exc) is TypeError and str(exc) == "the author's own TypeError", kit.brief(got, exc)
 

@@ -985,6 +985,34 @@ for k, v in {
 
 
 # B2: what `dict` cannot read, handed as a step's operations or record names
+class KeysOnly:
+    def keys(self):
+        return ["a"]
+
+
+class KeysBad:
+    def keys(self):
+        return 5
+
+
+class KeysGetitemRaises:
+    def keys(self):
+        return ["a"]
+
+    def __getitem__(self, key):
+        raise KeyError(key)
+
+
+class KeysRaises:
+    def keys(self):
+        raise RuntimeError("the author's own")
+
+
+class KeysRaisesTypeError:
+    def keys(self):
+        raise TypeError("the author's own TypeError")
+
+
 class OwnIterRaises:
     def __iter__(self):
         raise RuntimeError("the author's own")
@@ -1010,6 +1038,11 @@ for k, v in {
     "str2": lambda: "ab",
     "bytes": lambda: b"ab",
     "gen-raises": lambda: (1 / 0 for _ in [1]),
+    "keys-only": lambda: KeysOnly(),
+    "keys-non-iterable": lambda: KeysBad(),
+    "keys-getitem-raises": lambda: KeysGetitemRaises(),
+    "keys-raises": lambda: KeysRaises(),
+    "keys-raises-typeerror": lambda: KeysRaisesTypeError(),
 }.items():
     rec(f"B2 operations {k}", lambda v=v: (mk(operations=v()), "built")[1])
     rec(f"B2 record_names {k}", lambda v=v: (mk(record_names=v()), "built")[1])
