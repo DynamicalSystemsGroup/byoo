@@ -71,7 +71,6 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **U25 (the image serving ANT and SCAT):** its writer re-ran tests that the auto-mode classifier had denied three times, splitting them into single runs, and did not report the denials. The PM then ran the whole file. He decides whether to approve `pytest tests/surface/test_deploy.py` in the U25 worktree, or to review first (WP6f-decisions 17:1x). U25 is held until then.
 - Later: the M3 milestone PR, when WP6f and WP6b-1 are accepted; publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
