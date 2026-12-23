@@ -2248,9 +2248,8 @@ def test_D7_the_readme_says_the_checkout_must_be_where_the_container_runtime_can
         "the checkout must be under a path the container runtime shares with its VM",
         "Colima shares the home directory and `/tmp/colima` by default",
         "Docker Desktop shares the paths of its file-sharing list",
-        "`No module named 'byoo_disposable'`",
+        "the service stops at start in one line saying its working directory is empty",
         "the proxy cannot read its Caddyfile",
-        "`up.sh` cannot test this before it starts",
     ):
         assert said in text, said
     assert text.index("the checkout must be under") < text.index("`deploy/disposable/up.sh`")
@@ -2287,3 +2286,77 @@ def test_D7_the_smoke_test_fails_over_an_existing_environment_and_says_how_to_re
     assert (
         "--volumes" in REMOVAL and "--volumes" in (SCRIPTS[2]).read_text()
     )  # `reset.sh` does the same
+
+
+# ---- a reference that cannot be found in an empty working directory ------------------------------------------
+
+EMPTY_FOLDER_SAID = (
+    "a module that cannot be found while the working directory is empty (a folder the container runtime does "
+    "not share with its VM)"
+)
+
+
+def _refused_with(call, *args):
+    try:
+        call(*args)
+    except Exception as exc:  # noqa: BLE001 -- the test reads whichever refusal comes
+        return exc
+    return None
+
+
+def test_D7_an_empty_working_directory_is_named_when_a_module_reference_cannot_be_found(
+    tmp_path, monkeypatch
+):
+    empty = tmp_path / "mounted"
+    empty.mkdir()
+    monkeypatch.chdir(empty)
+    for call in (operator.named, lambda ref: operator.installed([ref])):
+        got = _refused_with(call, "byoo_absent_module:thing")
+        assert isinstance(got, config.SettingsError), repr(got)
+        text = str(got)
+        assert "\n" not in text and len(text.encode()) < 1024, text
+        assert (
+            "working directory" in text and "is empty" in text and "byoo_absent_module" in text
+        ), text
+        assert "Colima shares only the home directory and /tmp/colima" in text, text
+        assert "does not share" in text, text
+
+
+def test_D7_a_working_directory_with_files_keeps_the_ordinary_refusal(tmp_path, monkeypatch):
+    (tmp_path / "other.txt").write_text("x")
+    monkeypatch.chdir(tmp_path)
+    got = _refused_with(operator.named, "byoo_absent_module:thing")
+    assert isinstance(got, ModuleNotFoundError), repr(got)
+    got = _refused_with(lambda ref: operator.installed([ref]), "byoo_absent_module:thing")
+    assert isinstance(got, config.SettingsError), repr(got)
+    assert "is empty" not in str(got) and "ModuleNotFoundError" in str(got), str(got)
+
+
+def test_D7_an_empty_working_directory_does_not_hide_a_module_that_is_found(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # empty
+    assert operator.named("json:dumps").__name__ == "dumps"
+    got = _refused_with(operator.named, "json:no_such_attribute")
+    assert isinstance(got, AttributeError), repr(got)
+
+
+def test_D7_the_service_stops_at_start_in_one_line_when_its_mounted_folder_is_empty(
+    tmp_path, monkeypatch, capsys
+):
+    empty = tmp_path / "mounted"
+    empty.mkdir()
+    monkeypatch.chdir(empty)
+    env = {
+        **filled(hosted_env()),
+        config.TOKEN_HOOK_VARIABLE: "byoo_absent_module:hook",
+        config.STORE_VARIABLE: str(tmp_path / "store"),
+    }
+    assert entry.main([], env) == 2
+    err = capsys.readouterr().err
+    assert err.count("\n") == 1 and len(err.encode()) < 1024, err
+    assert config.TOKEN_HOOK_VARIABLE in err and "is empty" in err and "Colima" in err, err
+    assert "ModuleNotFoundError" not in err and not (tmp_path / "store").exists()
+
+
+def test_D7_the_docs_list_the_empty_working_directory_refusal():
+    for path in (README, READINESS):
+        assert EMPTY_FOLDER_SAID in _flat(path.read_text()), path
