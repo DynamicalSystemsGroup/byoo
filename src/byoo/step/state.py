@@ -227,7 +227,7 @@ def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
         return str.__str__(value)
     if _one_of(t, (float, bool, type(None))):
         return value
-    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple)):
+    if not _one_of(t, (dict, OrderedDict, defaultdict, Counter, list, tuple)):
         return _written(value)
     if id(value) in path:
         return "<a cycle>"
@@ -253,7 +253,7 @@ def _exact(value: Any, strict: bool = False) -> bool:
         t = type(v)
         if id(t) in _LEAF_IDS:
             continue
-        if t is dict or t is OrderedDict or t is defaultdict:
+        if t is dict or t is OrderedDict or t is defaultdict or t is Counter:
             if id(v) not in seen:
                 seen.add(id(v))
                 todo.extend(v)
@@ -291,7 +291,7 @@ def version_text(value: Any) -> str:
     return json.dumps(_tame(value), sort_keys=True, default=_written)
 
 
-_COPIED = (dict, OrderedDict, defaultdict, list, tuple, set, frozenset, deque, bytearray)
+_COPIED = (dict, OrderedDict, defaultdict, Counter, list, tuple, set, frozenset, deque, bytearray)
 _COPIED_IDS = frozenset(id(k) for k in _COPIED)
 _DEFAULTS = (
     *(list, dict, set, frozenset, tuple, deque, str, bytes, int, float, bool, type(None)),
@@ -336,7 +336,16 @@ def _unheld(value: Any, where: str, noun: str = "a value") -> Refused:
 
 
 _MRO = type.__dict__["__mro__"]
-_BASES = {id(k): k for k in (*_COPIED, str, int, float, bytes)}
+_BASES = {
+    id(k): k
+    for k in (
+        *(k for k in _COPIED if k is not Counter),
+        str,
+        int,
+        float,
+        bytes,
+    )  # a subclass of a counter is a mapping
+}
 
 
 def _plain_base(t: type) -> type | None:
