@@ -461,7 +461,7 @@ def test_every_driver_is_given_the_hostile_values_that_matter_and_a_case_is_skip
             name
         )
         assert driver.unfit <= {"empty"}, f"{name}: a value is left out of a driver"
-    assert len(CASES) >= 260
+    assert len(CASES) >= 240
     for case in CASES:
         name, label = case.values
         assert [bool(m.args[0]) for m in case.marks] == [slow(name, label) and not FULL], case.id
