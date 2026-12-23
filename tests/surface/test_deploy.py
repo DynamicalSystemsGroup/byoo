@@ -823,7 +823,10 @@ def _runtime_ready() -> str | None:
     probe = ["docker", "image", "inspect", image]
     if subprocess.run(probe, capture_output=True, check=False).returncode != 0:
         return f"the image {image} is not built locally (build it once: see deploy/README.md)"
-    return _existing_environment()
+    return None
+
+
+REMOVAL = "docker compose --project-name byoo-surface-disposable --file deploy/compose.yaml down --volumes"
 
 
 def _existing_environment(env: dict[str, str] | None = None) -> str | None:
@@ -845,7 +848,9 @@ def _existing_environment(env: dict[str, str] | None = None) -> str | None:
     if found:
         return (
             f"{' and '.join(found)} of the project {project} exist already (or cannot be listed): the "
-            "smoke test never starts over, or removes, an environment it did not create"
+            "smoke test never starts over, or removes, an environment it did not create. Remove it "
+            f"yourself if you do not need it: {REMOVAL} (`deploy/disposable/reset.sh` does the same and "
+            "removes the bearer values; `down.sh` keeps the volumes)"
         )
     return None
 
@@ -870,8 +875,8 @@ def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, s
 
 @pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
 def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(tmp_path):
-    # The `skipif` above runs at collection; this refuses (fails, naming what exists) if an environment
-    # appeared since, before anything is brought up or can be removed.
+    # An environment of the project that exists makes this test FAIL, naming it and how to remove it (never
+    # a skip: a gate does not pass by skipping its smoke test), before anything is brought up or removed.
     existing = _existing_environment()
     assert existing is None, existing
     resource = urlparse(setting(config.RESOURCE_VARIABLE))
@@ -2251,9 +2256,6 @@ def test_D7_the_readme_says_the_checkout_must_be_where_the_container_runtime_can
     assert text.index("the checkout must be under") < text.index("`deploy/disposable/up.sh`")
 
 
-REMOVAL = "docker compose --project-name byoo-surface-disposable --file deploy/compose.yaml down --volumes"
-
-
 @pytest.mark.parametrize(
     ("containers", "volumes", "named"),
     [
@@ -2271,7 +2273,10 @@ def test_D7_the_smoke_test_fails_over_an_existing_environment_and_says_how_to_re
     failure = None
     try:
         smoke(tmp_path)
-    except BaseException as exc:  # a failure is an AssertionError; a skip is not
+    except (
+        AssertionError,
+        pytest.skip.Exception,
+    ) as exc:  # a failure is an AssertionError; a skip is not
         failure = exc
     assert isinstance(failure, AssertionError), repr(failure)
     assert named in str(failure) and compose()["name"] in str(failure), str(failure)
