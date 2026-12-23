@@ -279,6 +279,7 @@ CAPPED = {
 POOL_SITE = {"tests/support/pool_support.py"}
 NOT_A_FAN_OUT = {
     "tests/domain/test_worker_cap.py": "this file: it stubs `get_context` and `cpu_count`, forks nothing, and names the patterns",
+    "tests/support/test_pool_recycling_held.py": "tests the helper (recycle by held counts and pids): its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
     "tests/support/test_pool_support.py": "tests the helper: its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
     "tests/surface/test_review_probes_store.py": "ThreadPoolExecutor(max_workers=6): six threads of one process, each lands one small record in a temporary store (about 10 ms of work); no fork, no extra memory",
     "tests/surface/test_operator.py": "ThreadPoolExecutor(100): 100 threads of one process posting to a local server that is made to wait; they hold sockets, not memory",
