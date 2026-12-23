@@ -765,8 +765,22 @@ class GitStore:
         return pinned
 
     def held_lock(self, instance: str) -> Path | None:
-        """A ref lock of the instance's repository, or None (stub)."""
-        return None
+        """A ref lock held anywhere in the instance's repository, or None: the packed refs' lock, or a
+        `*.lock` under `refs/` at any depth (never `objects/`, which holds no ref). Reads, never writes, makes
+        no repository, and costs one listing of each folder under `refs/`. A lock file has no owner, so a
+        stale one (a git process that died mid-move) is held as far as this can tell."""
+        repo = self.found(instance)
+        if repo is None:
+            return None
+        git_dir = Path(repo.path)
+        packed = git_dir / "packed-refs.lock"
+        try:
+            os.lstat(packed)
+        except (FileNotFoundError, NotADirectoryError):
+            return _lock_under(git_dir / "refs")
+        except OSError as exc:
+            raise _unreadable(packed.parent, exc) from None
+        return packed
 
     def head(self, instance: str) -> str:
         repo = self.found(instance)

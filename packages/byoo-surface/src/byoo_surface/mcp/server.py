@@ -22,7 +22,7 @@ an outside change, is still an answer) and, for an instance that was started whe
 instance is still there; and, for a store kept under a root directory, the root is a directory the service
 can read and write. A store that raises, a missing volume or a vanished instance is not ready. So is a store
 that says it is busy (another process holds a ref lock of the instance's repository, still held when the
-store's wait on it ends) or that the service cannot read its own repository: neither is an answer for the
+store's wait on it ends: the store is asked directly, `held_lock`, as well as for the settings) or that the service cannot read its own repository: neither is an answer for the
 instance, and the log says which, naming the lock file. The service holds no lock of its own while it serves:
 a lock its own landing holds is let go in a moment, so the store's wait ends before it is busy.
 """
@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,9 @@ Identity = Callable[[Bearer | None], Claim | None]
 
 
 logger = logging.getLogger("byoo_surface.mcp")
+
+LOCK_LOOK = 0.025
+"""Seconds between two looks at a lock the store says is held."""
 
 NOT_READY = frozenset({BUSY, RAISED})
 """The surface errors of a store that mean it does not answer for the instance: a lock another process
@@ -125,12 +129,34 @@ class Service:
             return False
         try:
             settings = store.settings(self.instance)
+            held = self._held(store)
         except Stop as stopped:
             return self._answered(stopped)
         except Exception:
             logger.debug("the store did not answer the readiness probe", exc_info=True)
             return False
+        if held is not None:
+            logger.warning(
+                "the store does not answer the readiness probe (%s): %s: not ready", BUSY, held
+            )
+            return False
         return settings is not None or not self._started
+
+    def _held(self, store: Any) -> Any:
+        """A ref lock the store says is held and still is after the store's own wait on one
+        (`lock_wait`), or None: a lock the service's own landing holds is gone in a moment, one that is not
+        is another process's (or a stale file: a lock has no owner, so the two are not told apart). A store
+        that does not say (`held_lock`) has none."""
+        look = getattr(store, "held_lock", None)
+        if look is None:
+            return None
+        wait = getattr(store, "lock_wait", 0)
+        deadline = time.monotonic() + (wait if isinstance(wait, int | float) else 0)
+        while True:
+            lock = look(self.instance)
+            if lock is None or time.monotonic() >= deadline:
+                return lock
+            time.sleep(LOCK_LOOK)
 
 
 def local(surface: Surface, instance: str, entry: str | None, actor: str | None) -> Service:

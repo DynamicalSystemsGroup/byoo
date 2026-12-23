@@ -147,6 +147,15 @@ def test_held_lock_names_a_lock_under_refs_at_any_depth_and_the_packed_refs_lock
     assert s.store.held_lock(INSTANCE) == packed
 
 
+def test_held_lock_ignores_a_lock_file_outside_refs(tmp_path):
+    s = _started(tmp_path / "store", lock_wait=0)
+    git_dir, _version = _repository(s)
+    (git_dir / "objects" / "ab").mkdir(exist_ok=True)
+    (git_dir / "objects" / "ab" / "x.lock").write_text("")
+    (git_dir / "config.lock").write_text("")
+    assert s.store.held_lock(INSTANCE) is None
+
+
 def test_held_lock_of_an_instance_with_no_repository_is_none_and_it_makes_none(tmp_path):
     s = _started(tmp_path / "store", lock_wait=0)
     assert s.store.held_lock("never-started") is None
