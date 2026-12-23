@@ -1,7 +1,7 @@
 """Local mode: the settings of one invocation, the operator's binding file, and the store opener.
 
 Each setting comes from its option, then from the environment: the instance, the actor (`BYOO_ACTOR`, as the
-records command reads it), the installed pairings (`module:attribute` references, comma-separated in the
+records command reads it), the installed pairings (each the name of an installed entry or a `module:attribute` reference, comma-separated in the
 environment), the binding file and the store root, and the store's read limits (`BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES`, given
 to a store opened at a root; see `layer.store.limits_from`).
 
@@ -175,7 +175,7 @@ def read_bindings(path: str | None) -> Bindings:
 
 
 def read_registry(references: tuple[str, ...]) -> Registry:
-    """The registry of the installed pairings the `module:attribute` references name."""
+    """The registry of the installed pairings the references name (an installed entry's name, or `module:attribute`)."""
     try:
         return Registry.load(references)
     except Exception as exc:  # noqa: BLE001 (an installed module may raise anything on import)
@@ -183,7 +183,7 @@ def read_registry(references: tuple[str, ...]) -> Registry:
             NOT_INSTALLED,
             f"{type(exc).__name__}: {forms.bounded(str(exc))}",
             "the installed-pairing references",
-            "`module:attribute` references, each naming an installed pairing",
+            "the names of installed entries or `module:attribute` references, each naming an installed pairing",
         ) from None
 
 

@@ -22,7 +22,6 @@ readers have no function, is listed the same way with the surface's own reasons.
 from __future__ import annotations
 
 import dataclasses
-import importlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -32,6 +31,7 @@ from byoo.process import GuardRegistry
 from byoo.step import Judge, Judgement, Operation, TrialCopy
 from byoo_surface import forms
 from byoo_surface.layer import catalogue
+from byoo_surface.layer.discover import resolve
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
 
@@ -174,15 +174,9 @@ class Registry:
 
     @classmethod
     def load(cls, references: Iterable[str]) -> Registry:
-        """A registry of the installed pairings the operator's `module:attribute` references name."""
-        found = []
-        for ref in references:
-            module, _, attribute = ref.partition(":")
-            if not module or not attribute:
-                raise ValueError(
-                    f"an installed-pairing reference is `module:attribute`, not {forms.shown(ref, forms.NAME_SHOWN)}"
-                )
-            found.append(getattr(importlib.import_module(module), attribute))
+        """A registry of the installed pairings the operator's references name: `module:attribute`, or the name
+        of an installed entry (`discover.resolve`)."""
+        found = [resolve(ref) for ref in references]
         return cls(found)
 
     def form_of(self, name: str) -> Form | None:

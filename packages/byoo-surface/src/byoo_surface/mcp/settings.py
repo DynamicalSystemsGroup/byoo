@@ -99,7 +99,7 @@ OPTIONS: tuple[Option, ...] = (
         "--installed",
         INSTALLED_VARIABLE,
         None,
-        "the installed pairings, `module:attribute` references, comma-separated",
+        "the installed pairings, each the name of an installed entry or a `module:attribute` reference, comma-separated",
     ),
     Option("--store", STORE_VARIABLE, None, "the git store's root directory (hosted: required)"),
     Option(
