@@ -1564,6 +1564,12 @@ class RdfTurtle:
             _guard(records, dict(generated), self.read)
         except ValueError:
             return
+        limit = _LIMITS.get(_DEFAULTS).file_bytes
+        big = sorted(p for p in files if len(files[p]) > limit)
+        if big:
+            text = _bytes_past(big[0], f"more than {limit}")
+            first = shown(next(iter(records), ""))
+            raise ValueError(bounded(f"record {first}: the files written do not read back: {text}"))
         for path in sorted(p for p in files if files[p] != generated.get(p)):
             try:
                 _guard(records, {**generated, path: files[path]}, self.read)
