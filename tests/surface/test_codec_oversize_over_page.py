@@ -126,7 +126,7 @@ def test_pages_within_the_limit_that_do_not_read_back_as_the_record_are_refused_
     was = PAGES._one
 
     def only_the_old(name, blob):
-        return was(name, blob) if blob == PAGE else None
+        return None if b'n": 1' in blob else was(name, blob)
 
     monkeypatch.setattr(PAGES, "_one", only_the_old)
     rec = {"type": "c", "links": ["a", "c", "b"], "n": 1}
