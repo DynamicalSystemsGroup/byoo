@@ -229,3 +229,16 @@ def test_each_wrong_entry_is_one_reason_and_the_first_is_said():
     _got, exc = refusal_of(lambda: TierSet(tuple(range(300))))
     assert isinstance(exc, ValueError), f"{type(exc).__name__}: {str(exc)[:120]}"
     assert "entry 0 of tiers" in str(exc) and len(str(exc)) <= TEXT_BOUND
+
+
+def test_an_iterable_that_can_be_read_again_is_read_once():
+    class Counted:
+        reads = 0
+
+        def __iter__(self):
+            Counted.reads += 1
+            return iter((A, B))
+
+    got, exc = refusal_of(lambda: TierSet(Counted()))
+    assert exc is None and got.tiers == (A, B), f"{type(exc).__name__}: {str(exc)[:120]}"
+    assert Counted.reads == 1
