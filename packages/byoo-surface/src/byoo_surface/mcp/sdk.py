@@ -7,11 +7,23 @@ What it offers the rest of the surface, in plain data:
   `tools.Rendered`. No tool is registered by itself and the SDK's own input check is off, so every call reaches
   the layer whatever its arguments (the schema describes and never gates).
 - `run_stdio(server)`: the local form, over standard input and output.
-- `http_app(server, hook, resource, issuer)`: the hosted form, streamable HTTP as a resource server. The
-  operator's token hook verifies each bearer token; the SDK's middleware refuses a request with no verified
-  token, or with a token issued for another resource, with the transport's 401, and publishes the protected
-  resource metadata naming the issuer (RFC 9728). `run_http` serves it, and `background_http` serves it on a
-  local port for the length of a `with` block.
+- `http_app(server, hook, resource, issuer, allowed_hosts=, allowed_origins=, ready=)`: the hosted form,
+  streamable HTTP as a resource server. The token hook verifies each bearer token (run off the event loop,
+  since a hook may fetch a provider's keys); the SDK's middleware refuses a request with no verified token, or
+  with a token issued for another resource, with the transport's 401 and its `WWW-Authenticate` header
+  naming the protected resource metadata (RFC 9728), which it publishes, naming the issuer. Every request but
+  the readiness route is first held to the allowed hosts and origins (`_Hosts`, the DNS-rebinding check):
+  another Host is refused with 421, another Origin with 403, before any token is read, and so is a request
+  with more than one Host or more than one Origin header. Host and Origin are compared without case, a name
+  in its IDNA form, their ports read by one function (`authority_key`: digits only, no leading zero), and
+  the default port of the scheme (443 for https, 80 for http) is the same as no port. Unset, the allowed host
+  is the resource URL's own and the allowed origin its own origin, as the URL parser reads them; nothing else
+  is answered. A failure a request lets out is caught by the outermost layer, logged as one fixed record and
+  answered with a bare 500. The readiness route `READY_PATH` (that path exactly, with no query) reads no
+  token (the token hook is never called for it, whatever `Authorization` header is sent), answers
+  GET and HEAD with an empty body, 200 when `ready()` holds and 503 when not, and says nothing else.
+  `run_http` serves it, and `background_http` serves it on a local port for the length of a `with` block;
+  neither sends a `Server` header.
 - `bearer_of(server)`: inside a call, the verified token of the request that carries it, as a
   `identity.Bearer`, or None.
 - `client(url, token)`: a blocking client of a hosted service for the command line: `operations()` gives the
@@ -26,22 +38,27 @@ What it offers the rest of the surface, in plain data:
 
 Notes for whoever runs it. starlette, uvicorn, anyio, httpx and pydantic are used here as `mcp`'s own
 dependencies, through the lock; the surface's package does not declare them itself. The operator's token hook
-is called synchronously inside the SDK's asynchronous verifier, so a hook that blocks (one that fetches a
-provider's keys from afar, say) blocks the event loop while it runs: such a hook must be wrapped to
-run off the loop. Naming a hook (or a surface) by `module:attribute` imports that module, which runs its code.
+is called in a worker thread from the SDK's asynchronous verifier, so a hook that blocks (one that fetches
+a provider's keys from afar, say) does not block the event loop; a hook must be safe to call from several
+threads at once. Naming a hook (or a surface) by `module:attribute` imports that module, which runs its code.
 """
 
 from __future__ import annotations
 
 import asyncio
 import errno
+import logging
 import os
+import re
 import socket
+import sys
 import threading
 import time
+import unicodedata
 from collections.abc import AsyncIterator, Callable, Iterator, Mapping, Sequence
 from contextlib import asynccontextmanager, contextmanager
 from typing import Any
+from urllib.parse import urlsplit
 
 import anyio
 import httpx
@@ -62,14 +79,18 @@ from mcp.server.auth.routes import build_resource_metadata_url, create_protected
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 from mcp.server.streamable_http_manager import StreamableHTTPSessionManager
+from mcp.server.transport_security import TransportSecurityMiddleware, TransportSecuritySettings
 from mcp.shared.memory import create_connected_server_and_client_session
 from pydantic import AnyHttpUrl
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.authentication import AuthenticationMiddleware
+from starlette.requests import Request
+from starlette.responses import Response
 from starlette.routing import Route
 
 from byoo_surface.layer.refusals import data
+from byoo_surface.mcp import lines
 from byoo_surface.mcp.identity import TOKEN_VARIABLE, Bearer, TokenHook
 from byoo_surface.mcp.oidc import url_host
 from byoo_surface.mcp.tools import Rendered, specs
@@ -77,6 +98,9 @@ from byoo_surface.mcp.tools import Rendered, specs
 NAME = "byoo-surface"
 PATH = "/mcp"
 READY_PATH = "/healthz"
+"""The readiness route: no token, an empty body, 200 or 503."""
+
+logger = logging.getLogger("byoo_surface.mcp")
 MARKER = "byoo-surface/test-identity"
 """The claim under which a verified token carries the test marker to the server."""
 
@@ -144,7 +168,11 @@ class _HookVerifier:
         self.hook = hook
 
     async def verify_token(self, token: str) -> AccessToken | None:
-        got = self.hook(token)
+        try:
+            got = await anyio.to_thread.run_sync(self.hook, token)
+        except Exception as exc:
+            logger.warning("the token hook raised: the token is refused", exc_info=exc)
+            return None
         if got is None:
             return None
         c = got.claim
@@ -169,15 +197,188 @@ def own_hosts(resource: str) -> list[str]:
     return [host if port in (None, default) else f"{host}:{port}"]
 
 
+def own_origins(resource: str) -> list[str]:
+    """The Origin of `resource` itself: its scheme, host and port."""
+    return [f"{AnyHttpUrl(resource).scheme}://{own_hosts(resource)[0]}"]
+
+
 DEFAULT_PORTS = {"http": 80, "https": 443}
+PORT_TEXT = re.compile(r"[1-9][0-9]{0,4}")
+"""A port as Host and Origin write it: digits, no sign and no leading zero."""
+
+
+def _idna(host: str) -> str:
+    """`host` without case, each label that is not ASCII in its IDNA (punycode) form."""
+    labels = []
+    for label in unicodedata.normalize("NFC", host).lower().split("."):
+        if label.isascii():
+            labels.append(label)
+            continue
+        try:
+            labels.append("xn--" + label.encode("punycode").decode("ascii"))
+        except UnicodeError:
+            return ""
+    return ".".join(labels)
+
+
+def authority_key(value: str, default_port: int | None) -> str | None:
+    """A host and port, as a Host header or an Origin writes them, as compared: without case, a name in its
+    IDNA form, the default port dropped; None if it holds a user, an empty or unreadable port, or no host.
+    The one reading of a port for Host and Origin alike."""
+    text = value.strip()
+    if not text or "@" in text:
+        return None
+    if text.startswith("["):
+        end = text.find("]")
+        if end < 0:
+            return None
+        host, rest = text[: end + 1].lower(), text[end + 1 :]
+    else:
+        name, colon, port_text = text.partition(":")
+        host, rest = _idna(name), colon + port_text
+    if not host or host == "[]":
+        return None
+    if not rest:
+        return host
+    if not rest.startswith(":") or not PORT_TEXT.fullmatch(rest[1:]) or int(rest[1:]) > 65535:
+        return None
+    port = int(rest[1:])
+    return host if port == default_port else f"{host}:{port}"
+
+
+def host_key(value: str, default_port: int | None) -> str | None:
+    """A Host header value as compared (`authority_key`)."""
+    return authority_key(value, default_port)
+
+
+def origin_key(value: str) -> str | None:
+    """An Origin as compared: its scheme without case and its host and port read as a Host header's
+    (`authority_key`); None if it is no origin of a scheme the service knows, or holds anything an origin
+    does not (a path, a query, a fragment, a user, an empty port)."""
+    scheme, sep, rest = value.strip().partition("://")
+    scheme = scheme.lower()
+    if not sep or scheme not in DEFAULT_PORTS or any(c in rest for c in "/?#\\"):
+        return None
+    key = authority_key(rest, DEFAULT_PORTS[scheme])
+    return None if key is None else f"{scheme}://{key}"
+
+
+UNREADABLE_ORIGIN = "unreadable-origin"
+"""What an Origin that is no origin is compared as: never allowed."""
+
+UNREADABLE_HOST = "unreadable-host"
+"""What a Host that is no host is compared as: never allowed."""
+
+
+class _Hosts:
+    """The SDK's DNS-rebinding check of Host and Origin on every request but the readiness route, over the
+    compared forms (`host_key`, `origin_key`) of the allowed values and of the request's headers: another
+    Host is 421, another Origin 403, before any token is read."""
+
+    def __init__(
+        self, app: Any, hosts: Sequence[str], origins: Sequence[str], resource: str, exempt: str
+    ):
+        self.app = app
+        self.default = DEFAULT_PORTS.get(urlsplit(resource).scheme.lower())
+        security = TransportSecuritySettings(
+            enable_dns_rebinding_protection=True,
+            allowed_hosts=sorted({host_key(h, self.default) or h for h in hosts}),
+            allowed_origins=sorted({origin_key(o) or o for o in origins}),
+        )
+        self.check = TransportSecurityMiddleware(security)
+        self.exempt = exempt
+
+    def _compared(self, scope: Any) -> Any:
+        headers = []
+        for name, value in scope.get("headers") or ():
+            if name.lower() == b"host":
+                key = host_key(_text(value), self.default) or UNREADABLE_HOST
+                value = key.encode("ascii", "replace")
+            elif name.lower() == b"origin":
+                key = origin_key(_text(value)) or UNREADABLE_ORIGIN
+                value = key.encode("ascii", "replace")
+            headers.append((name, value))
+        return {**scope, "headers": headers}
+
+    def _exempt(self, scope: Any) -> bool:
+        return scope["path"] == self.exempt and not scope.get("query_string")
+
+    async def __call__(self, scope, receive, send) -> None:
+        if scope["type"] == "http" and not self._exempt(scope):
+            names = [name.lower() for name, _value in scope.get("headers") or ()]
+            if names.count(b"host") > 1:
+                await Response("Invalid Host header", status_code=421)(scope, receive, send)
+                return
+            if names.count(b"origin") > 1:
+                await Response("Invalid Origin header", status_code=403)(scope, receive, send)
+                return
+            refused = await self.check.validate_request(
+                Request(self._compared(scope)), is_post=False
+            )
+            if refused is not None:
+                await refused(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
+
+
+def _text(value: bytes) -> str:
+    """A header value as text: UTF-8 when it is (an internationalised name sent as is), else Latin-1."""
+    try:
+        return value.decode("utf-8")
+    except UnicodeDecodeError:
+        return value.decode("latin-1")
+
+
+NOT_CAUGHT = (SystemExit, KeyboardInterrupt, asyncio.CancelledError)
+"""What the outermost middleware lets through: stopping the process, or cancelling the request. Each is
+logged first, as one fixed record, and passed on bare (its kind and exit status only), so the HTTP server's
+own logger never sees what it carried."""
+
+
+def _bare(exc: BaseException) -> BaseException:
+    if isinstance(exc, SystemExit):
+        return SystemExit(exc.code if isinstance(exc.code, int) else 1)
+    return type(exc)()
 
 
 class _Caught:
+    """The outermost layer: any failure the app lets out is logged once, as a fixed record (`event=unhandled`
+    and the exception's class names: `lines`), and answered with a bare 500 if no answer was begun; a stop
+    is logged so and passed on bare. Nothing reaches the HTTP server's own logger."""
+
     def __init__(self, app: Any):
         self.app = app
 
     async def __call__(self, scope, receive, send) -> None:
-        await self.app(scope, receive, send)
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        begun = False
+
+        async def sending(message) -> None:
+            nonlocal begun
+            if message.get("type") == "http.response.start":
+                begun = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, sending)
+        except NOT_CAUGHT as exc:
+            logger.error("a request was stopped: event=stopped", exc_info=exc)
+            raise _bare(exc) from None
+        except BaseException as exc:  # every failure: one fixed record, then answered
+            logger.error("a request failed: event=unhandled", exc_info=exc)
+            if not begun:
+                await Response("Internal Server Error", status_code=500)(scope, receive, send)
+
+
+class _Backend(BearerAuthBackend):
+    """The SDK's bearer backend, except on the readiness route, where no token is read at all."""
+
+    async def authenticate(self, conn):
+        if conn.scope.get("path") == READY_PATH and not conn.scope.get("query_string"):
+            return None
+        return await super().authenticate(conn)
 
 
 def http_app(
@@ -190,24 +391,42 @@ def http_app(
     allowed_origins: Sequence[str] | None = None,
     ready: Callable[[], bool] | None = None,
 ) -> Starlette:
-    """The hosted form: `app` over streamable HTTP at `PATH`, as a resource server for `resource`."""
+    """The hosted form: `app` over streamable HTTP at `PATH`, as a resource server for `resource`.
+
+    The record factory is put in first (`lines.install`): the SDK logs a refused Host or Origin header as
+    the client sent it, before any token is read, and the factory writes it as its event name only.
+    """
+    lines.install()
+    hosts = list(own_hosts(resource) if allowed_hosts is None else allowed_hosts)
+    origins = list(own_origins(resource) if allowed_origins is None else allowed_origins)
     manager = StreamableHTTPSessionManager(app=app, json_response=True, stateless=True)
     resource_url = AnyHttpUrl(resource)
 
     async def handle(scope, receive, send) -> None:
         await manager.handle_request(scope, receive, send)
 
+    async def readiness(_request: Request) -> Response:
+        try:
+            up = True if ready is None else bool(await anyio.to_thread.run_sync(ready))
+        except Exception:
+            logger.debug("the readiness probe failed", exc_info=True)
+            up = False
+        return Response(status_code=200 if up else 503)
+
     routes = [
         Route(
             PATH,
             endpoint=RequireAuthMiddleware(handle, [], build_resource_metadata_url(resource_url)),
         ),
+        Route(READY_PATH, endpoint=readiness, methods=["GET"]),
         *create_protected_resource_routes(resource_url, [AnyHttpUrl(issuer)]),
     ]
     middleware = [
+        Middleware(_Caught),
+        Middleware(_Hosts, hosts=hosts, origins=origins, resource=resource, exempt=READY_PATH),
         Middleware(
             AuthenticationMiddleware,
-            backend=BearerAuthBackend(_HookVerifier(hook), resource_server_url=resource_url),
+            backend=_Backend(_HookVerifier(hook), resource_server_url=resource_url),
         ),
         Middleware(AuthContextMiddleware),
     ]
@@ -254,8 +473,15 @@ def bindable(host: str, port: int) -> None:
 
 
 def run_http(asgi: Starlette, host: str, port: int) -> None:
-    """Serve the hosted form until stopped."""
-    uvicorn.run(asgi, host=host, port=port, log_level="warning")
+    """Serve the hosted form until stopped, its records written by one handler on the root logger (uvicorn
+    adds none of its own), each record as the log detail writes it (`lines`)."""
+    lines.install()
+    root = logging.getLogger()
+    root.handlers[:] = [lines.handler(sys.stderr)]
+    root.setLevel(logging.WARNING)
+    uvicorn.run(
+        asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
+    )
 
 
 def free_port(host: str = "127.0.0.1") -> int:
@@ -268,7 +494,11 @@ def free_port(host: str = "127.0.0.1") -> int:
 @contextmanager
 def background_http(asgi: Starlette, port: int, host: str = "127.0.0.1") -> Iterator[str]:
     """Serve the hosted form on a local port in a thread; yields its base URL, stops it on exit."""
-    running = uvicorn.Server(uvicorn.Config(asgi, host=host, port=port, log_level="warning"))
+    running = uvicorn.Server(
+        uvicorn.Config(
+            asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
+        )
+    )
     thread = threading.Thread(target=running.run, daemon=True)
     thread.start()
     deadline = time.monotonic() + 10
