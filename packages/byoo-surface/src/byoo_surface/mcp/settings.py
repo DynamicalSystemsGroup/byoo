@@ -11,7 +11,8 @@ value but empty, `0`, `false`, `no` or `off` is refused.
 safely (fail closed): the hosted form needs the resource URL, the issuer, a store root and a binding file
 (unless an operator's surface reference supplies the surface), every URL https (or http on the local host),
 test identities only on a resource whose host is a name reserved for tests or the local machine, and the
-full log detail only on a resource on the local machine.
+full log detail only with the resource and the bind address on the local machine, and a published URL (the
+resource, the issuer) with no user name, password, query or fragment.
 """
 
 from __future__ import annotations
@@ -192,7 +193,16 @@ def naming(variable: str) -> Iterator[None]:
 
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str):
-        raise SettingsError(message)
+        """A refusal of the command line, naming at most an option of the service: what was typed is never
+        repeated (argparse's own text carries it), so a value given by mistake is not shown."""
+        if PORT_VARIABLE in message:
+            raise SettingsError(f"{PORT_VARIABLE} (--port) is a port number from 0 to 65535")
+        known = self._option_string_actions
+        named = sorted(
+            {t for t in re.findall(r"--[A-Za-z0-9][A-Za-z0-9_-]*", message) if t in known}
+        )
+        shown = f" ({', '.join(named)})" if named else ""
+        raise SettingsError(f"the command line is not understood{shown}: see --help")
 
 
 def _port_number(text: str) -> int:
@@ -312,6 +322,12 @@ def placeholder_host(host: str | None) -> bool:
     if any(name == domain or name.endswith("." + domain) for domain in EXAMPLE_DOMAINS):
         return True
     return reserved_for_tests(host) and not _local_machine(name)
+
+
+def _carries_more_than_a_place(value: str) -> bool:
+    """Whether the URL holds a user name or password (an `@` in its authority), a query or a fragment."""
+    parts = urlsplit(value)
+    return "@" in parts.netloc or "?" in value or "#" in value
 
 
 def _url_host(value: str, variable: str) -> str:
@@ -519,15 +535,23 @@ def resolve(given: argparse.Namespace) -> Settings:
                     f"{variable} names the host {host!r}, reserved for tests and examples: "
                     f"give the real one (or turn on {TEST_IDENTITIES_VARIABLE} for a disposable test service)"
                 )
+    for value, variable in ((s.resource, RESOURCE_VARIABLE), (s.issuer, ISSUER_VARIABLE)):
+        if value is not None and _carries_more_than_a_place(value):
+            raise SettingsError(
+                f"{variable} is published to every client: give a URL with no user name, "
+                "password, query or fragment"
+            )
     if s.test_identities and not reserved_for_tests(url_host(s.resource or "")):
         raise SettingsError(
             f"{TEST_IDENTITIES_VARIABLE} needs a resource whose host is reserved for tests "
             "(localhost, a loopback address, or a name under .test, .localhost, .invalid or .example)"
         )
-    if s.log_detail == lines.FULL and not loopback(url_host(s.resource or "")):
+    if s.log_detail == lines.FULL and not (
+        loopback(url_host(s.resource or "")) and loopback(s.host)
+    ):
         raise SettingsError(
-            f"{LOG_DETAIL_VARIABLE}=full shows what requests carry: only on a resource on the local "
-            "machine (localhost or a loopback address)"
+            f"{LOG_DETAIL_VARIABLE}=full shows what requests carry: only with the resource and the "
+            f"bind address ({HOST_VARIABLE}) both on the local machine (localhost or a loopback address)"
         )
     return s
 
