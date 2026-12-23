@@ -32,12 +32,22 @@ BAD = {
     "a detail over 64 KiB": _refusal(detail={"k": "x" * 70_000}),
     "an exception with a raw escape": ValueError("a\x1b[31m"),
     "an exception over 32000 bytes": ValueError("x" * 32_001),
+    "an exception message over the text bound": ValueError("x" * 4001),
+    "an exception message of wide characters over the text bound": ValueError("\u00e9" * 4001),
     "a bare text with a newline": "a\nb",
     "a result that cannot be UTF-8": _result("\ud800"),
     "an error reply over 64 KiB": _result("x" * 70_000),
     "a refusal in a result's data": _result(structured={"a": [{"found": "a\x00", "where": "w"}]}),
 }
-GOOD = [_refusal(), ValueError("a plain message"), "a text", _result(), _result(is_error=False)]
+GOOD = [
+    _refusal(),
+    ValueError("a plain message"),
+    ValueError("x" * 4000),
+    ValueError("\u00e9" * 4000),
+    "a text",
+    _result(),
+    _result(is_error=False),
+]
 
 
 @pytest.mark.parametrize("label", BAD)
