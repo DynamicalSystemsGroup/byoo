@@ -89,6 +89,8 @@ class _Key:
 _ticking(_Key, "__repr__", "__str__", "__format__")
 register_hostile("a key that is no text", _Key)
 register_hostile("a tuple key holding such a key", lambda: (_Key(),))
+register_hostile("a list at the call limit", lambda: [[] for _ in range(99_990)])
+register_hostile("a dict at the call limit", lambda: {str(i): [0] for i in range(49_990)})
 
 
 def keys_in(value: Any) -> list[Any]:
