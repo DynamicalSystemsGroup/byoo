@@ -278,6 +278,12 @@ def _restore(token: contextvars.Token[Limits] | None) -> None:
         _LIMITS.reset(token)
 
 
+def _derives(kind: type, bases: tuple[type, ...]) -> bool:
+    """Whether `kind` is one of `bases` or has one among its own bases, read from the kind's `__mro__` alone:
+    no method of the kind, of its metaclass or of an abstract base's check runs."""
+    return any(c is b for c in type.__dict__["__mro__"].__get__(kind) for b in bases)
+
+
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
@@ -303,6 +309,13 @@ def _plain(value: Any, left: list, depth: int) -> Any:
                 f"more than {limit} values once its YAML aliases are expanded, past the limit of "
                 f"{limit} (the store setting `expanded_values` raises it)"
             )
+    kind = type(value)
+    if kind is dict:
+        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
+    if kind is list or kind is tuple:
+        return [_plain(v, left, depth + 1) for v in value]
+    if _derives(kind, (list, tuple, dict, Mapping, set, frozenset)):
+        return value  # no plain value: left as it is, and no method of it runs
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -314,10 +327,6 @@ def _plain(value: Any, left: list, depth: int) -> Any:
         if value.datatype is not None:
             return {"@value": text, "@type": str.__str__(value.datatype)}
         return text
-    if isinstance(value, Mapping):
-        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [_plain(v, left, depth + 1) for v in value]
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, str):
@@ -416,17 +425,20 @@ def terms_problem(value: Any, budget: int | None = None) -> str | None:
             continue
         if depth > DEPTH:
             continue  # the step refuses a value nested too deeply, with its own refusal
-        if isinstance(item, Mapping):
+        kind = type(item)
+        if kind is dict:
             if done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
             problem = term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
-        elif isinstance(item, list | tuple):
+        elif kind is list or kind is tuple:
             if done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
+        elif _derives(kind, (list, tuple, dict, Mapping)):  # no plain value: refused by its kind
+            return bounded(f"a value of kind {kind.__name__}, at {at or 'the top'}")
         else:
             continue
         stack.append((_END, item, depth))
