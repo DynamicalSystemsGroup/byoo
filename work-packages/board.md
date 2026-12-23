@@ -185,7 +185,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
 | WP6f-U18 | developer | WP6f-U18 | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | before WP6f acceptance |
-| WP6f-U12e | test engineer | WP6f-U12e | round 1 verified, round 2 running | cut from dev | writer af347d972aec15ca0 started (load 5, no gate running) | writer starting | |
+| WP6f-U12e | test engineer | WP6f-U12e | built and verified, waits for g26 | cut from dev | head 21f65863 (3 sites: pids 0.3->1.5; ignores-request 0.3->1.5, sleep 3, took<2.7; killpg left); one unexplained non-reproduced failure of test_after_a_hung_update_... (untouched) in my first run; watch in g26 | writer starting | |
 | WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6f-U20 | developer | WP6f-U20 | built (round 4) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
 | TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
