@@ -11,17 +11,149 @@ of them (an operator's token hook, say) is any other logger. An empty entry is r
 
 from __future__ import annotations
 
+import contextlib
+import io
 import logging
 import re
 from pathlib import Path
 
 import pytest
-from byoo_surface.mcp import lines
+from byoo_surface.mcp import lines, settings
+from entry_standin import entry
+from test_operator import hosted_env
 
 C = "CANARYSECRET0042"
 
 
 SOURCE = Path(__file__).resolve().parents[2] / "packages" / "byoo-surface" / "src" / "byoo_surface"
+
+
+def _resolve(tmp_path, **changes):
+    env = hosted_env(tmp_path, 8000, **{settings.ALLOWED_HOSTS_VARIABLE: None, **changes})
+    return settings.settings([], env)
+
+
+def _main(argv, env) -> tuple[object, str]:
+    """The entry point over `argv` and `env`, serving nothing; its status and what it wrote."""
+    err = io.StringIO()
+    with pytest.MonkeyPatch.context() as mp, contextlib.redirect_stderr(err):
+        mp.setattr(entry.sdk, "run_http", lambda app, host, port: None)
+        code = entry.main(argv, env)
+    return code, err.getvalue()
+
+
+# ---- (1) the full log detail: the resource and the bind address on the local machine --------------------
+
+
+def test_U13_full_detail_is_refused_on_a_reserved_test_name_even_with_test_identities(tmp_path):
+    with pytest.raises(settings.SettingsError, match=settings.LOG_DETAIL_VARIABLE):
+        _resolve(
+            tmp_path,
+            **{
+                settings.RESOURCE_VARIABLE: "https://svc.test/mcp",
+                settings.TEST_IDENTITIES_VARIABLE: "1",
+                settings.LOG_DETAIL_VARIABLE: "full",
+            },
+        )
+
+
+@pytest.mark.parametrize(
+    "bind", ["0.0.0.0", "::", "192.0.2.1", "10.0.0.7", "fe80::1", "surface-host"]
+)
+def test_U13_full_detail_is_refused_when_the_service_binds_beyond_the_local_machine(tmp_path, bind):
+    with pytest.raises(settings.SettingsError, match=settings.LOG_DETAIL_VARIABLE) as refused:
+        _resolve(tmp_path, **{settings.LOG_DETAIL_VARIABLE: "full", settings.HOST_VARIABLE: bind})
+    assert settings.HOST_VARIABLE in str(refused.value)
+
+
+@pytest.mark.parametrize("bind", ["127.0.0.1", "127.0.0.2", "::1", "localhost"])
+def test_U13_full_detail_is_taken_when_the_resource_and_the_bind_address_are_local(tmp_path, bind):
+    s = _resolve(tmp_path, **{settings.LOG_DETAIL_VARIABLE: "full", settings.HOST_VARIABLE: bind})
+    assert s.log_detail == lines.FULL
+
+
+# ---- (2) a published URL holds no user name, password, query or fragment ------------------------------
+
+
+PUBLISHED_UNFIT = {
+    "user and password": f"https://user:{C}@surface.operator-domain.net/mcp",
+    "user": f"https://{C}@surface.operator-domain.net/mcp",
+    "empty user": "https://@surface.operator-domain.net/mcp",
+    "query": f"https://surface.operator-domain.net/mcp?token={C}",
+    "empty query": "https://surface.operator-domain.net/mcp?",
+    "fragment": f"https://surface.operator-domain.net/mcp#{C}",
+    "empty fragment": "https://surface.operator-domain.net/mcp#",
+}
+
+
+@pytest.mark.parametrize("variable", [settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE])
+@pytest.mark.parametrize("kind", sorted(PUBLISHED_UNFIT))
+def test_U13_a_published_url_with_credentials_a_query_or_a_fragment_is_refused(
+    tmp_path, variable, kind
+):
+    with pytest.raises(settings.SettingsError, match=variable) as refused:
+        _resolve(tmp_path, **{variable: PUBLISHED_UNFIT[kind]})
+    assert C not in str(refused.value)
+
+
+@pytest.mark.parametrize("variable", [settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE])
+@pytest.mark.parametrize("kind", sorted(PUBLISHED_UNFIT))
+def test_U13_the_refusal_of_a_published_url_is_one_line_with_no_value(tmp_path, variable, kind):
+    env = hosted_env(
+        tmp_path, 8000, **{settings.ALLOWED_HOSTS_VARIABLE: None, variable: PUBLISHED_UNFIT[kind]}
+    )
+    code, err = _main([], env)
+    assert code == entry.REFUSED and len(err.splitlines()) == 1 and variable in err, err
+    assert C not in err, err
+
+
+# ---- (3) a refusal of the command line never echoes a value --------------------------------------------
+
+
+ARGV = {
+    "unrecognised option and its value": [
+        "--jwks-urll",
+        f"https://user:{C}@keys.operator-domain.net/jwks?token={C}",
+    ],
+    "unrecognised after a value given with =": [f"--issuer=https://user:{C}@x", "--bogus"],
+    "an unknown option": [f"--{C}"],
+    "an unknown option with a value": [f"--{C}={C}"],
+    "a positional value": [C],
+    "a value given to a switch": [f"--http={C}"],
+    "an ambiguous prefix with a value": [f"--ho={C}"],
+    "an ambiguous prefix": ["--ho", C],
+    "a port that is not a number": ["--port", C],
+    "a port with =": [f"--port={C}"],
+    "an option missing its value": ["--issuer"],
+    "an option missing its value before another": ["--issuer", "--resource", C, C],
+    "a single dash": [f"-{C}"],
+    "a lone dash and a value": ["-", C],
+    "after the end of options": ["--", C],
+}
+
+
+KNOWN = {o.flag for o in settings.OPTIONS} | {"--help"}
+
+
+@pytest.mark.parametrize("kind", sorted(ARGV))
+def test_U13_a_refusal_of_the_command_line_never_echoes_a_value(tmp_path, kind):
+    code, err = _main(ARGV[kind], hosted_env(tmp_path, 8000))
+    assert code == entry.REFUSED and len(err.splitlines()) == 1, err
+    assert C not in err and C.lower() not in err.lower(), err
+    named = set(re.findall(r"--?[A-Za-z0-9][A-Za-z0-9_-]*", err))
+    assert named <= KNOWN, (sorted(named - KNOWN), err)
+
+
+def test_U13_help_shows_no_value_of_the_environment(tmp_path):
+    env = {
+        o.variable: "1" if o.switch or o.flag == "--port" else f"{C}{i}"
+        for i, o in enumerate(settings.OPTIONS)
+    }
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out), pytest.raises(SystemExit) as stopped:
+        entry.parser(env).parse_args(["--help"])
+    assert stopped.value.code == 0
+    assert out.getvalue() and C not in out.getvalue(), out.getvalue()[-400:]
 
 
 # ---- (4) the service's own loggers are a closed set ----------------------------------------------------
