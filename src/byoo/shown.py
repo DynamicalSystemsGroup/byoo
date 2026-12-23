@@ -357,6 +357,8 @@ def _sort_key(value: object) -> tuple[bool, str, str]:
     return (True, plain_text(value), shown_repr(value))
 
 
+SORT_CAP = 100_000
+"""The most names `sorted_names` reads; what is beyond is named by a last entry."""
 _WALK_CAP = 1_000_000
 """The most entries read of a generator; one that goes on is named ``and more``, without a count."""
 _UNCOUNTED = -1
@@ -385,8 +387,8 @@ def _is_view(t: type) -> bool:
 def _items(values: object, limit: int | None) -> tuple[list[object], int]:
     """The names of `values`: at most `limit` of them (all when none), and how many more there are. A plain
     list, tuple, set, frozenset, dict (its keys), dict view, range or generator is read; anything else is one
-    name. A set is read in sorted order; a range and a dict view are counted by their length, a generator is read
-    to `_WALK_CAP` entries (the rest, uncounted, is -1)."""
+    name. A set is read in sorted order; every sized collection and a range are counted by their length and read
+    only as far as `limit`; a generator is read to `_WALK_CAP` entries (the rest, uncounted, is -1)."""
     t = type(values)
     try:
         if t is set or t is frozenset:
@@ -394,28 +396,23 @@ def _items(values: object, limit: int | None) -> tuple[list[object], int]:
             if limit is None or n <= limit:
                 return sorted(t.__iter__(values), key=_sort_key), 0  # type: ignore[attr-defined]
             return heapq.nsmallest(limit, t.__iter__(values), key=_sort_key), n - limit  # type: ignore[attr-defined]
-        if t is list or t is tuple:
-            it = t.__iter__(values)  # type: ignore[attr-defined]
-        elif t is dict:
-            it = dict.__iter__(values)  # type: ignore[arg-type]
-        elif t is range:
+        if t is range:
             return _range_items(values, limit)  # type: ignore[arg-type]
-        elif _is_view(t):
+        if t is list or t is tuple or t is dict or _is_view(t):
             n = t.__len__(values)  # type: ignore[attr-defined]
-            head = list(itertools.islice(iter(values), limit))  # type: ignore[call-overload]
+            it = dict.__iter__(values) if t is dict else iter(values)  # type: ignore[call-overload,arg-type]
+            head = list(itertools.islice(it, limit))
             return head, 0 if limit is None else max(n - limit, 0)
-        elif t is types.GeneratorType:
-            it = iter(values)  # type: ignore[call-overload]
-        else:
+        if t is not types.GeneratorType:
             return [values], 0
         out: list[object] = []
         rest = 0
-        for item in it:
+        for item in iter(values):  # type: ignore[call-overload]
             if limit is None or len(out) < limit:
                 out.append(item)
             else:
                 rest += 1
-            if t is types.GeneratorType and rest + len(out) >= _WALK_CAP:
+            if rest + len(out) >= _WALK_CAP:
                 return out, _UNCOUNTED
         return out, rest
     except Exception:  # noqa: BLE001 (a collection that cannot be read is one name)
@@ -455,8 +452,19 @@ def sorted_names(values: Iterable[object]) -> list[object]:
     orders texts; then every other value, by its text as `plain_text` writes it (a number as its digits, so
     ``[10, 2, 9]`` stays in that order; anything not plain by its type's name), ties broken by `shown_repr`.
     The order is the same for the same values whatever the hash seed and whatever else is in the list, so that a
-    text built from it is. Names are nearly always texts. A value that is not a collection is a list of one."""
-    items, _ = _items(values, None)
+    text built from it is. Names are nearly always texts. A value that is not a collection is a list of one.
+    At most `SORT_CAP` names are read, whatever the input (the first of a list, tuple, dict, dict view, range or
+    generator in its own order; the least of a set in the formatter's order), and when there are more the list
+    ends with one more entry that says so: ``and <N> more`` when the input is sized, ``and more`` when it is not
+    (a generator that went on). That entry is a text and sorts nowhere: it is always last. A caller that needs
+    every item must not use this function: it is for the names of a message, not for data."""
+    items, rest = _items(values, SORT_CAP)
+    if rest:
+        return [*_sorted(items), _more_text(rest)]
+    return _sorted(items)
+
+
+def _sorted(items: list[object]) -> list[object]:
     try:
         if all(type(v) is str for v in items):
             return sorted(items)  # type: ignore[type-var]
