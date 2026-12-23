@@ -343,3 +343,26 @@ def test_the_kind_of_every_entry_is_read_before_any_content_of_the_collection():
     assert len(reasons) == 1 and "entry 0 of transitions" in reasons[0].found, [
         str(r) for r in reasons
     ]
+
+
+# ---- a pair of names that is not a pair (an empty one among them) is a reason at its place
+
+
+PAIRS = (
+    ("domain.constraints[0].fields[0]", "constraint", "field 0"),
+    ("domain.edges[0].ends[0]", "edge type", "end 0"),
+    ("pair.state_fields[0]", "pair", "process state 0"),
+)
+
+
+@pytest.mark.parametrize("value", [(), [], ("T1",), ("T1", "f1", "x")], ids=repr)
+@pytest.mark.parametrize(("path", "decl", "what"), PAIRS, ids=[p[0] for p in PAIRS])
+def test_a_pair_of_names_that_is_not_two_names_is_one_reason_at_its_place(path, decl, what, value):
+    import declared_kinds_support as dks
+
+    reasons, raised = reasons_or_raise(dks.put(dks.full(), dks.steps(path), value))
+    assert raised is None, raised
+    assert len(reasons) == 1, [str(r) for r in reasons]
+    (r,) = reasons
+    assert r.found.startswith(f"{what}: ") and r.found.endswith("which is not a pair"), r.found
+    assert decl in r.where and what in r.where, r.where
