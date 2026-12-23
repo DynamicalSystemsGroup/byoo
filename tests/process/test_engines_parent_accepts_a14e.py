@@ -428,3 +428,23 @@ def test_what_is_written_is_iterated_once():
     written = CountsIterations()
     assert accepted(lambda: check_writes(ONTOLOGY, "act", written)) is None
     assert written.iterated == 1
+
+
+class CountsItems:
+    def __init__(self):
+        self.asked = 0
+
+    def items(self):
+        self.asked += 1
+        return iter([("n", 1)])
+
+
+def test_the_attachments_supplied_are_asked_for_their_items_as_often_as_the_parent_asked():
+    supplied = CountsItems()
+    assert accepted(lambda: check_attachments(ONTOLOGY, "act", supplied, "R")) is None
+    assert (
+        supplied.asked == 2
+    )  # the parent read the items twice in `check_attachments`, once in `pending_attachments`
+    supplied = CountsItems()
+    assert accepted(lambda: pending_attachments(ONTOLOGY.action("act"), supplied)) == ()
+    assert supplied.asked == 1
