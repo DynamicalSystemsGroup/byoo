@@ -55,6 +55,10 @@ LOG_DETAIL_VARIABLE = "BYOO_SURFACE_LOG_DETAIL"
 KEY_GRACE_CAP = 86400
 """The largest key grace taken, in seconds (one day); a larger one stops the service."""
 
+NUMBER_TEXT_LIMIT = 16
+"""The longest text a number setting (a port, the key grace) may have, however many leading zeros: a longer
+text is refused as too long before it is read as a number."""
+
 KEY_GRACE_WARNING = 3600
 """A key grace above this many seconds starts the service with a warning line."""
 
