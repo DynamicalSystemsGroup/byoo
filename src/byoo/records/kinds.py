@@ -13,6 +13,7 @@ byte-identical record made in two clones is one record and the same content at a
 
 from __future__ import annotations
 
+import collections
 import errno
 import hashlib
 import json
@@ -441,14 +442,31 @@ def build(registry: KindRegistry, kind: str, given: Mapping[str, Any]) -> Record
     return Record(kind, values)
 
 
+_ID_ITERABLES = (
+    list,
+    tuple,
+    set,
+    frozenset,
+    collections.deque,
+    type({}.keys()),
+    type({}.values()),
+    bytes,
+    bytearray,
+    range,
+)
+"""The exact standard kinds a list of ids may be, each read by its own iterator (bytes and a range hold ints, so
+they are refused as ids that are no ids)."""
+
+
 def _id_items(raw: Any) -> list[Any] | None:
-    """The members of a list of ids: an exact `list`, `tuple`, `set`, `frozenset` or `dict` (its keys), read by its
-    own type's iterator, or a generator; any other value, a subclass of one of these included, is not a list of
-    ids (its own `__iter__` would run), and None is returned."""
+    """The members of a list of ids: a value of one of the exact standard kinds (`_ID_ITERABLES`, or a `dict`, whose
+    members are its keys) read by its own type's iterator, or a generator; any other value, a subclass of one of
+    these or an author's own iterable included, is not a list of ids (its own `__iter__` would run), and None is
+    returned. The items of a dict are pairs, not ids."""
     t = type(raw)
     if t is dict:
         return list(dict.__iter__(raw))
-    if t is list or t is tuple or t is set or t is frozenset:
+    if any(t is kind for kind in _ID_ITERABLES):
         return list(t.__iter__(raw))
     if t is _types.GeneratorType:
         return list(raw)
