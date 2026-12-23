@@ -83,7 +83,7 @@ KINDS = {
     "time": datetime.time(1, 2),
     "duration": datetime.timedelta(1),
     "zone": datetime.UTC,
-    "zone from the database": zoneinfo.ZoneInfo("UTC"),
+    "date and time with a database zone": NOW.replace(tzinfo=zoneinfo.ZoneInfo("UTC")),
     "uuid": uuid.UUID(int=1),
     "path": pathlib.PurePosixPath("a/b"),
     "windows path": pathlib.PureWindowsPath("a/b"),
@@ -378,7 +378,7 @@ def random_value(rnd: random.Random, depth: int = 0, hashable: bool = False):
             return defaultdict(list, items)
         if kind == "default none":
             return defaultdict(None, items)
-        return kind(items)
+        return Counter(dict(items)) if kind is Counter else kind(items)
     if k < 10:
         return frozenset(_leaf_or_tuple(rnd, depth) for _ in range(rnd.randrange(3)))
     if k < 12 and not hashable:
