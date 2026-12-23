@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """A memory watchdog for a run (ACE, 23 Dec, after three memory incidents).
 
 Every INTERVAL seconds, any python process whose command line holds a WATCHED path (the worktrees folder or the
