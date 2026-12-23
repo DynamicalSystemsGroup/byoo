@@ -60,6 +60,16 @@ class WideBoom(Wide):
         raise RuntimeError("make")
 
 
+def test_the_numbers_of_the_whole_are_the_aces_and_defined_here():
+    module = bounded_module()
+    assert (module.NODES, module.DEPTH, module.INT_BITS, module.REFUSAL_BYTES) == (
+        10_000,
+        100,
+        13_288,
+        52_000,
+    )
+
+
 # ---- D2: the clamp is idempotent: replace(r) == r and a second clamp changes nothing -----------------
 
 KINDS = {
@@ -381,14 +391,14 @@ def test_a7_7_the_whole_refusal_is_within_52000_bytes_at_every_shape_where_the_b
 def test_a7_7_found_where_required_and_cause_count_against_the_same_budget_in_order():
     r = Refusal(
         K,
-        "\x01" * 4000,
-        "\x01" * 4000,
-        "\x01" * 4000,
-        cause="\x01" * 4000,
+        "\U0001f600" * 4000,
+        "\U0001f600" * 4000,
+        "\U0001f600" * 4000,
+        cause="\U0001f600" * 4000,
         detail=["z" * 3999] * 20,
     )
     assert refusal_size(r) <= REFUSAL_BYTES
-    assert r.found == "\x01" * 4000 and r.where == "\x01" * 4000  # 24000 bytes each
+    assert r.found == "\U0001f600" * 4000 and r.where == "\U0001f600" * 4000  # 16000 bytes each
     assert text_size(r.required) + text_size(r.found) + text_size(r.where) <= REFUSAL_BYTES
     assert "(first" in r.cause or len(r.cause) < 4000  # the cause was cut to what was left
 
@@ -653,3 +663,26 @@ class HashableList(list):
 def test_a_hashable_list_subclass_in_a_key_position_is_its_types_name():
     got = bound({HashableList([1]): "v", frozenset([HashableList([2])]): "w"})
     assert "HashableList" in got and all(type(k) is not HashableList for k in got)
+
+
+# ---- the texts of a refusal are escaped for display, and the budget never cuts inside an escape
+
+
+def test_the_texts_of_a_refusal_are_escaped_and_its_detail_is_data_left_as_it_is():
+    r = Refusal(K, "a\nb", "\x1b[0m", "\u202e", cause="c\td", detail=["x\ny", {"k\n": "v\x00"}])
+    assert (r.found, r.where, r.required, r.cause) == ("a\\nb", "\\x1b[0m", "\\u202e", "c\\td")
+    assert r.detail == ["x\ny", {"k\n": "v\x00"}]
+    assert bounded_module().bound_texts("a\nb", None) == ("a\\nb", None)
+
+
+def test_a_text_cut_to_the_room_left_is_never_cut_inside_an_escape():
+    """Twelve texts of 4000 characters leave room for 3934 characters of the thirteenth; its escape (six
+    characters, from n) would be cut when n is between 3929 and 3933, so the cut falls at n."""
+    texts = bounded_module().bound_texts
+    for n in range(3929, 3934):
+        got = texts(*(["q" * 4000] * 12), "a" * n + "\u2028" + "b" * 60)[-1]
+        assert got == "a" * n + f"... (first {n} shown, {n + 66} characters)", n
+    whole = texts(*(["q" * 4000] * 12), "a" * 3928 + "\u2028" + "b" * 60)[-1]
+    assert whole.startswith("a" * 3928 + "\\u2028") and whole.endswith(
+        "... (first 3934 shown, 3994 characters)"
+    )

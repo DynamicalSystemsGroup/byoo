@@ -1,7 +1,8 @@
 """The bound of a refusal: `bound` limits any value a refusal or finding carries to what a person can read.
 
-The numbers are `byoo.shown`'s (`TEXT_BOUND`, `ENTRIES`, `NODES`, `DEPTH`, `INT_BITS`, `REFUSAL_BYTES`) and the
-texts are shown as its formatter shows them. This module imports `byoo.shown` and nothing else of byoo.
+The numbers of the text and of a list's entries are `byoo.shown`'s (`TEXT_BOUND`, `ENTRIES`) and the texts are
+shown as its formatter shows them; the numbers of the whole are defined here (`NODES`, `DEPTH`, `INT_BITS`,
+`REFUSAL_BYTES`). This module imports `byoo.shown` and nothing else of byoo.
 
 **What `bound` does to a value** (the detail of a refusal): a text is cut; bytes and bytearrays are ``<N> bytes``;
 an int subclass, a float subclass and a str subclass become the plain value; a container (a dict, list, tuple, set
@@ -28,18 +29,25 @@ from typing import Any
 from byoo.shown import (
     _ALL,
     _FALLBACK,
-    DEPTH,
     ENTRIES,
-    INT_BITS,
-    NODES,
-    REFUSAL_BYTES,
     TEXT_BOUND,
     TEXT_SHOWN,
+    _cut,
     _digits,
     bounded_text,
     plain_text,
     type_name,
 )
+
+NODES = 10_000
+"""The most nodes (values and containers) one refusal's detail holds."""
+DEPTH = 100
+"""The deepest nesting one refusal's detail keeps; what is deeper is named."""
+INT_BITS = 13_288
+"""An int of more bits than this is shown as ``an int of <N> bits`` (it has about 4000 digits)."""
+REFUSAL_BYTES = 52_000
+"""What one refusal may hold in all, in UTF-8 bytes as JSON writes it (compact, without ASCII escapes), against
+one budget shared in order by its found, where, required, cause and detail: never more, markers included."""
 
 _ESCAPED_SHORT = frozenset('"\\\b\f\n\r\t')
 _NESTED = "a value nested too deeply, or holding itself, not shown"
@@ -82,6 +90,7 @@ def _fit(text: str, room: int, total: int) -> str | None:
         if k_room < 0:
             break
         keep += 1
+    keep = _cut(text, keep)
     head = str.__getitem__(text, slice(0, keep))
     return f"{head}... (first {keep} shown, {total} characters)"
 
