@@ -130,15 +130,6 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     for key, why in w.mapping("RR-41", dom, "exceptions", decl.exceptions):
         if w.name("RR-41", dom, "key of exceptions", key):
             w.name("RR-41", dom, f"exception {shown_name(key)}, reason", why)
-    # what a domain ontology must not declare (DC-13) is held as collections too
-    for what, held in (
-        ("stages", decl.stages),
-        ("signatures", decl.signatures),
-        ("roles", decl.roles),
-        ("permissions", decl.permissions),
-        ("deciders", decl.deciders),
-    ):
-        w.items("RR-47", dom, what, held)
     return tuple(w.out)
 
 
