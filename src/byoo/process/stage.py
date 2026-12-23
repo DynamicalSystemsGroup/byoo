@@ -9,6 +9,7 @@ claimed otherwise (PC-12); a machine role never decides a person predicate (PC-1
 
 from __future__ import annotations
 
+import types
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
@@ -50,11 +51,49 @@ def read_declaration(value: object, kind: type, what: str) -> None:
         raise not_of_kind(value, what, f"a {kind.__name__}")
 
 
+def _on_type(t: type, name: str) -> bool:
+    """Whether the type `t` has a callable `name` among the entries of its own classes (nothing is run)."""
+    for k in t.__mro__:
+        entry = vars(k).get(name)
+        if entry is not None:
+            return callable(entry) or isinstance(entry, classmethod)
+    return False
+
+
+def _plain_lookup(t: type) -> bool:
+    """Whether attributes of an instance of `t` are looked up plainly: no `__getattribute__` or `__getattr__` of its
+    own, and the `__dict__` is the interpreter's (a getset or member descriptor of the class, or none)."""
+    if t.__getattribute__ is not object.__getattribute__:
+        return False
+    if any("__getattr__" in vars(k) for k in t.__mro__):
+        return False
+    held = next((vars(k)["__dict__"] for k in t.__mro__ if "__dict__" in vars(k)), None)
+    return held is None or type(held) in (types.GetSetDescriptorType, types.MemberDescriptorType)
+
+
 def reads_as(value: object, *methods: str) -> bool:
-    """Whether the type of `value` has each of the named methods (looked up on the type: nothing of the value runs):
-    the shape an object of the author's own kind is accepted by, as the declaration's own class is."""
+    """Whether `value` has each of the named methods, as its type does or as an entry of the instance (a
+    `SimpleNamespace`, an object that sets them in `__init__`): the shape an object of the author's own kind is
+    accepted by, as the declaration's own class is. Nothing of the value runs: the type is read by its classes'
+    own entries, the instance only where the type keeps the plain attribute lookup (`_plain_lookup`) by reading its
+    `__dict__` with `object.__getattribute__`; a value whose type overrides the lookup is judged by its type alone,
+    and a special method (`__iter__`) is only ever the type's."""
     t = type(value)
-    return all(callable(getattr(t, m, None)) for m in methods)
+    held = None
+    for m in methods:
+        if _on_type(t, m):
+            continue
+        if m.startswith("__") or not _plain_lookup(t):
+            return False
+        if held is None:
+            try:
+                held = object.__getattribute__(value, "__dict__")
+            except AttributeError:
+                return False  # no instance `__dict__` (slots)
+        entry = held.get(m) if type(held) is dict else None
+        if entry is None or not callable(entry):
+            return False
+    return True
 
 
 def holds_names(value: object) -> bool:

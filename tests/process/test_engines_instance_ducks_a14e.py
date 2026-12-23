@@ -110,3 +110,28 @@ def test_a_value_of_none_of_the_shapes_is_refused_and_no_method_of_it_runs(make)
         assert type(exc) is ValueError and kit.verdict(got, exc) is None and not CALLS, kit.brief(
             got, exc
         )
+
+
+def test_a_special_method_carried_on_the_instance_is_no_iterator():
+    # `iter()` reads a special method from the type: an instance entry is never one
+    got, exc = outcome(lambda: check_writes(ONTOLOGY, "act", NS(__iter__=lambda: iter(["T"]))))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, kit.brief(
+        got, exc
+    )
+
+
+class OwnDict:
+    """Keeps its own `__dict__` (a property that ticks): the instance side is not read."""
+
+    @property
+    def __dict__(self):
+        CALLS.append("__dict__")
+        return {"get": lambda k, d=None: d}
+
+
+def test_a_type_with_its_own_dict_is_judged_by_its_type_alone():
+    got, exc = outcome(lambda: check_writes(ONTOLOGY, "act", ["T"], OwnDict()))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, kit.brief(
+        got, exc
+    )
+    assert not CALLS
