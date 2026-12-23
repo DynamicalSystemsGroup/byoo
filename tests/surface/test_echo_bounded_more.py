@@ -755,3 +755,12 @@ def test_a_version_given_to_take_a_snapshot_at_is_shown_as_one_bounded_line(kind
 def test_an_optional_argument_given_as_none_is_taken_as_not_given(rig, name, arguments):
     got = rig.library(name, arguments)
     assert got["kind"] != "surface:bad-arguments", got  # (the pairing's own code may still raise)
+
+
+def test_an_argument_that_shares_its_parts_over_sixty_levels_is_refused_at_once(rig):
+    shared: list = []
+    for _ in range(60):
+        shared = [shared, shared]  # 2**60 paths through sixty levels
+    got = rig.library("surface.describe", {"entry": shared})
+    assert got["kind"] == "surface:bad-arguments", got
+    assert "`entry`" in got["found"], got["found"]
