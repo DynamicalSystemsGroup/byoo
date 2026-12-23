@@ -191,7 +191,7 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | TI-2 | developer | TI-2 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | before the next gate |
 | TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
 | WP6b-A6c-2e | developer | WP6b-A6c-2e | built (merges 2d) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
-| WP6b-A6c-2f | developer | WP6b-A6c-2f | accepted by ACE (23 Dec) | g25 | head 47171757 (LISTED in byoo.shown, 2 messages bounded, M8 test; PM ran listed_in_shown 15, tiers bounded 230) | writer a314ae9df8d91ec66 started | |
+| WP6b-A6c-2f | developer | WP6b-A6c-2f | accepted; basename fix 47215505 verified (g25b) | g25 (other shards) + g25b (rest, collect) | head 47215505 (renames + guard test tests/test_unique_test_basenames.py; collect-only tests: 13628, rc 0) | writer a314ae9df8d91ec66 started | |
 | WP6b-A6c-2g | developer | WP6b-A6c-2g | active | stacked on 2f (47171757) | process package echoes (about 275 lines), member_of, SN-22 process side; A14 then stacks on 2g (same process/ files) | writer started | |
 | WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
 | WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
