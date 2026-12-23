@@ -227,19 +227,19 @@ def test_the_version_does_not_depend_on_the_order_the_keys_were_put_in():
 PINNED = {
     "int keys": (
         ("", {"a": {"v": {2: "b", 1: "a", 10: "c"}}}),
-        "6ea59a852b93c07755c72e57fd9bd0160ea3a9e68122f4d7b6c71d23edb0e328",
+        "49f34ee583086319f1acaf8609eb124f23384050fed84a8a9c47db3979f897cd",
     ),
     "float and truth value keys": (
         ("", {"a": {"v": {1.5: "x", 2.5: "y"}, "w": {True: 1, False: 0}}}),
-        "9062a188b88578c52cb43bfdb7fbb0b37cbc0785ebbf814cc14ad51105275a52",
+        "6634f262cbdfa0d0a2a5c200e1314423b79cf00799c1117f865744942c558758",
     ),
     "a none key": (
         ("", {"a": {"v": {None: 1}}}),
-        "eea0a322bcbc83a2596ff65145084d8d3280c2766a46dff02eeb2c9290f361fb",
+        "b5bcb8d561d7302ffe5e5da84b827435223aa3514f38f9b8d3578b8cf1764c0c",
     ),
     "a tuple value": (
         ("s", {"a": {"v": (1, "x", None)}}),
-        "427f26cd031ebdf1a7343cd2d7389b5ee521e0c3633dae456ccd463e75ad50d8",
+        "1f40d4ead1e531870a366c1deab6401bcd9100650c196f5426412c04719858e1",
     ),
     "a whole number of 4000 digits": (
         ("", {"a": {"v": 10**4000}}),

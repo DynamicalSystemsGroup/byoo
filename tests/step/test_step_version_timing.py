@@ -3,7 +3,7 @@
 The probes `perf.py` and `perf2.py` of the A18b review measured `state_version` at 20 000 records (0.075 s at A18b's
 head) and at 10**6 elements. The text of a state that JSON cannot write as it is (a tuple key, a part held in many places,
 a deque, a set) is written by the version's own writer, which has to take time linear in the size of the state as well. The
-timings compare one run with another (twice the size: at most three times the time; the ordinary state: at most six
+timings compare one run with another (twice the size: at most three times the time; the ordinary state, which holds a tuple per record: at most nine
 times the time of `json.dumps` of it, which the version takes four times, and a state that is written by the version's own
 writer nine), never with a number of seconds.
 """
@@ -49,7 +49,7 @@ def test_the_version_of_20000_ordinary_records_costs_little_more_than_writing_th
     state = records(20000)
     version = best(lambda: state_version("", state))
     as_json = best(lambda: json.dumps(["", state], sort_keys=True, default=repr))
-    assert version < 6 * as_json + 0.02, (version, as_json)
+    assert version < 9 * as_json + 0.02, (version, as_json)
 
 
 SHAPES = {

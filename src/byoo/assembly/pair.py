@@ -274,6 +274,22 @@ def check_pair(
 
     # AX-17: guards and readers ask what the domain offers (RR-51 to RR-53)
     named: set[str] = set()
+    allowed_by_type: dict[
+        str | None, tuple[tuple, frozenset]
+    ] = {}  # the statuses of a type, or of all: read once
+
+    allowed_text: dict[str | None, str] = {}  # the statuses of a type, as a reason says them
+
+    def allowed_statuses(status_type: str | None) -> tuple[tuple, frozenset]:
+        if status_type not in allowed_by_type:
+            values = (
+                sets.get(status_type, ())
+                if status_type is not None
+                else tuple(v for values in sets.values() for v in values)
+            )
+            allowed_by_type[status_type] = (values, frozenset(values))
+        return allowed_by_type[status_type]
+
     for g in pair.guards:
         if g.name in named:
             reject(
@@ -320,17 +336,16 @@ def check_pair(
                     "a domain check the domain ontology offers, as named or through the name map",
                 )
             if ask.status is not None:
-                allowed = (
-                    sets.get(ask.status_type, ())
-                    if ask.status_type is not None
-                    else tuple(v for values in sets.values() for v in values)
-                )
-                if ask.status not in allowed:
+                allowed, members = allowed_statuses(ask.status_type)
+                if ask.status not in members:
+                    # said once for the type, not once for each finding
+                    if ask.status_type not in allowed_text:
+                        allowed_text[ask.status_type] = shown_list(allowed)
                     reject(
                         "RR-53",
                         f"{shown_name(g.kind)} {_q(g.name)} asking under status {_q(ask.status)}",
                         where,
-                        f"a member of the set {shown_list(allowed)}",
+                        f"a member of the set {allowed_text[ask.status_type]}",
                     )
 
     for what, items in (
@@ -347,6 +362,8 @@ def check_pair(
                 )
 
     # AX-18: tiers agree across the two sides (RR-54, RR-55), the domain tier read back through the map
+    declared_tiers = None  # the tiers the process side declares, as a reason says them, read once
+
     judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
     judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
     for id_, tier, sense, what in judged:
@@ -355,11 +372,13 @@ def check_pair(
         sources = reached.get(tier, [])
         declared = tier_by_name.get(sources[0]) if sources else None
         if declared is None:
+            if declared_tiers is None:
+                declared_tiers = joined(tier_by_name)
             reject(
                 "RR-54",
                 _unresolved(tier),
                 f"{what} {shown_name(id_)}",
-                f"a tier of the process side, as named or through the name map ({joined(tier_by_name)})",
+                f"a tier of the process side, as named or through the name map ({declared_tiers})",
             )
         elif sense == "hard" and not (declared.blocks and not declared.waivable):
             through = f" (the process tier {_q(declared.name)})" if declared.name != tier else ""
