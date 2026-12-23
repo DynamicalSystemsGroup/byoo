@@ -131,3 +131,43 @@ def test_pages_within_the_limit_that_do_not_read_back_as_the_record_are_refused_
     monkeypatch.setattr(PAGES, "_one", only_the_old)
     rec = {"type": "c", "links": ["a", "c", "b"], "n": 1}
     assert refused(PAGES, {"a.md": rec}, {"a.md": PAGE}) == f"file `a.md`: {KEPT}"
+
+
+# ---- the record fits alone, the file does not once the kept text is added ---------------------------------------
+
+
+def _words_at(limit: int, first: str, path: str) -> str:
+    return size_words(first, path).replace(f"{LIMIT} bytes", f"{limit} bytes")
+
+
+def _alone_and_kept():
+    rec = {NAME: {**actant("one", 1.5, {"k": [1, 2]}), "unknown": [1, 2]}}
+    old = TURTLE.write({NAME: actant("x")})
+    before = {PATH: old[PATH] + f'\n# by hand\n<{BASE}actant/zz> <{LABEL}> "hand" .\n'.encode()}
+    return rec, before
+
+
+def test_a_record_that_fits_alone_but_not_with_the_text_kept_as_found_is_refused_for_the_size():
+    rec, before = _alone_and_kept()
+    alone = len(TURTLE.write(rec)[PATH])
+    kept = len(TURTLE.write(rec, before)[PATH])
+    assert alone < kept - 50
+    for limit in range(alone, kept):
+        with pytest.raises(ValueError) as got:
+            TURTLE.write(rec, before, limits=forms.Limits(file_bytes=limit))
+        assert str(got.value) == _words_at(limit, NAME, PATH), limit
+    assert TURTLE.write(rec, before, limits=forms.Limits(file_bytes=kept))[PATH]
+
+
+def test_a_change_to_what_a_kept_statement_states_is_still_refused_for_that_at_limits_that_fit_it():
+    zz = BASE + "actant/zz"
+    records = {NAME: actant("one"), zz: actant("x")}
+    for limit in (1_000, 1_500, 3_000):
+        got = refused_at(limit, records, _standing())
+        assert got == f"file `{PATH}`: {KEPT}", limit
+
+
+def refused_at(limit, records, before):
+    with pytest.raises(ValueError) as got:
+        TURTLE.write(records, before, limits=forms.Limits(file_bytes=limit))
+    return str(got.value)
