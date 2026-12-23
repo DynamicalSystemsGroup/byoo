@@ -88,3 +88,11 @@ JSON_LIKE = [
 def test_a_text_that_looks_like_a_mapping_but_is_no_set_has_the_version_it_always_had(text):
     for state in (["s", {"b": text}], ["s", {"b": [text, {text: 1}]}]):
         assert version_text(state) == json.dumps(state, sort_keys=True)
+
+
+def test_a_tuple_that_is_a_key_or_a_member_of_a_set_is_written_as_the_list_it_was():
+    """A key and a member of a set hold no list, so a tuple in them, and a tuple in that tuple, need no tag."""
+    key = version_text(["s", {(("a", 1), 2): 1}])
+    assert key == json.dumps(["s", {"<pairs>": ['[[["a", 1], 2], 1]']}])
+    member = version_text(["s", {((1,), 2)}])
+    assert member == json.dumps(["s", "{[[1], 2]}"])
