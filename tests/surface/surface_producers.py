@@ -49,7 +49,7 @@ export.reading exception export-build: _got take
 forms exception codec-write: MarkdownFrontMatter._file MarkdownFrontMatter._front_lines
     MarkdownFrontMatter._kept MarkdownFrontMatter._write RdfTurtle._conflict
     RdfTurtle._grouped RdfTurtle._held RdfTurtle._parse RdfTurtle._write _guard _plain
-    _yaml plain
+    _text_bounded _yaml plain
 forms exception codec-read: MarkdownFrontMatter._read RdfTurtle._parsed RdfTurtle._seen
     _read_bounded
 forms exception forms-settings: resolve

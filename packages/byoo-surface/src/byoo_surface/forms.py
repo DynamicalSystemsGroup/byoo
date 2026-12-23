@@ -911,18 +911,23 @@ class _Page:
         return None
 
 
+def _text_bounded(call: Callable[..., Any], args: tuple, kwargs: dict) -> Any:
+    """What `call(*args, **kwargs)` gives; its `ValueError` carries a message of at most 4000 characters (a longer
+    one is given as `bounded` gives it, one that fits is raised as it is)."""
+    try:
+        return call(*args, **kwargs)
+    except ValueError as exc:
+        if len(str(exc)) <= 4000:
+            raise
+        raise ValueError(bounded(str(exc))) from exc
+
+
 def _within_text_bound(call: Callable[..., Any]) -> Callable[..., Any]:
-    """`call` whose `ValueError` carries a message of at most 4000 characters: a longer one is given as `bounded`
-    gives it (one that fits is raised as it is)."""
+    """`call` whose `ValueError` has a message of at most 4000 characters."""
 
     @functools.wraps(call)
     def bounded_call(*args: Any, **kwargs: Any) -> Any:
-        try:
-            return call(*args, **kwargs)
-        except ValueError as exc:
-            if len(str(exc)) <= 4000:
-                raise
-            raise ValueError(bounded(str(exc))) from exc
+        return _text_bounded(call, args, kwargs)
 
     return bounded_call
 
