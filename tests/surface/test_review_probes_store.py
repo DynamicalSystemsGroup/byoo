@@ -141,11 +141,24 @@ def test_R10_a_path_part_over_255_bytes_or_a_path_too_long_is_refused_and_reads_
 
 
 MUST_REFUSE = {
-    "../escape.md", "/abs.md", "concerns/../../esc2.md", ".git/config.md", "a/.git/x.md",
-    "concerns/x\x00y.md", "concerns/a\nb.md", "concerns/case.md", "concerns/\u00e9.md", "a.md",
-    "x" * 300 + ".md", "templates/t.md", ".hid/x.md", "concerns/.dot.md", "concerns//dbl.md",
-    "concerns\\win.md", "concerns/trail.md ", "x" * 5000 + ".md",
-}  # fmt: skip
+    "../escape.md",
+    "/abs.md",
+    "concerns/../../esc2.md",
+    ".git/config.md",
+    "a/.git/x.md",
+    "concerns/x\x00y.md",
+    "concerns/a\nb.md",
+    "concerns/case.md",
+    "concerns/\u00e9.md",
+    "a.md",
+    "x" * 300 + ".md",
+    "templates/t.md",
+    ".hid/x.md",
+    "concerns//dbl.md",
+    "concerns\\win.md",
+    "concerns/trail.md ",
+    "x" * 5000 + ".md",
+}  # fmt: skip  (a page whose own name begins with a dot, "concerns/.dot.md", is one SCAT reads)
 NAMES = [
     "concerns/a.md", "../escape.md", "/abs.md", "concerns/../../esc2.md", ".git/config.md", "a/.git/x.md",
     "concerns/x\x00y.md", "concerns/a\nb.md", "concerns/CaSe.md", "concerns/case.md", "concerns/e\u0301.md",
@@ -183,15 +196,45 @@ def test_R10_hostile_page_names_never_reach_outside_the_store_and_every_read_sta
 
 CODEC_REFUSED = [
     "a\tb.md", "a.MD", "a\x00b.md", "a\\b.md", "a\nb.md", "a/./b.md", "a/../b.md", "./a.md", "a/b/",
-    "a.md/", "a/.md", ".md", "x" * 300 + ".md",
+    "a.md/", "x" * 300 + ".md",
 ]  # fmt: skip
 CODEC_HELD = [
-    "a/b.md", "x y/\u00e9.md", " a.md", "a .md", "A.md", "a.md.md", "a#b.md", "a:b.md", "a|b.md",
-    "a[b].md", "a'b.md", "e\u0301.md", "x" * 251 + ".md", "\u65e5\u672c/\u8a9e.md", "a\u2028b.md",
-    "a\x85b.md", "a\ufeffb.md", "con.md", "a\x7fb.md", "a?b.md", "a*b.md", 'a"b.md', "a<b>.md",
-    "a%20b.md", "a~.md", "~a.md", "-a.md", "@a.md", "\u202ea.md", "a\u200b.md", "\U0001f600.md",
+    "a/b.md",
+    "x y/\u00e9.md",
+    " a.md",
+    "a .md",
+    "A.md",
+    "a.md.md",
+    "a#b.md",
+    "a:b.md",
+    "a|b.md",
+    "a[b].md",
+    "a'b.md",
+    "e\u0301.md",
+    "x" * 251 + ".md",
+    "\u65e5\u672c/\u8a9e.md",
+    "a\u2028b.md",
+    "a\x85b.md",
+    "a\ufeffb.md",
+    "con.md",
+    "a\x7fb.md",
+    "a?b.md",
+    "a*b.md",
+    'a"b.md',
+    "a<b>.md",
+    "a%20b.md",
+    "a~.md",
+    "~a.md",
+    "-a.md",
+    "@a.md",
+    "\u202ea.md",
+    "a\u200b.md",
+    "\U0001f600.md",
     "a/b/c/d/e/f/g/h.md",
-]  # fmt: skip
+    "a/.md",
+    ".md",
+    ".a.md",
+]  # fmt: skip  (a file whose own name begins with a dot is a page SCAT's vault reader reads)
 
 
 def test_R19_the_page_codec_holds_every_name_a_vault_holds_and_refuses_the_rest_on_one_line(
@@ -224,7 +267,7 @@ def _listing(root: Path):
 def test_R10_a_refused_page_name_leaves_the_store_s_files_and_folders_as_they_were(tmp_path):
     s = started(tmp_path / "store", kind="scat", instance="a")
     before = _listing(tmp_path / "store")
-    for name in ("concerns/x\ty.md", "../up.md", "concerns/.h.md", "templates/q.md"):
+    for name in ("concerns/x\ty.md", "../up.md", "concerns/.h/x.md", "templates/q.md"):
         got = _stub(s, name, "a")
         assert isinstance(got, SurfaceError), ascii(name)
         one_line(got.found)
