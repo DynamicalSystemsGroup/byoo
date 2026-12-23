@@ -494,6 +494,84 @@ def test_a_subject_that_is_a_str_subclass_names_the_history_of_its_own_character
     assert heads == (first,) and resolved == "page" and is_exactly_str(resolved)
 
 
+# ---- a Record made by hand holds plain texts, whatever it was given -----------------------------------------
+
+
+class TextStr(str):
+    """A text whose text methods tick the tripwire and raise; its hash and equality are the text's (it may be a
+    key of a dictionary a caller holds)."""
+
+
+ticking(
+    TextStr,
+    "__str__",
+    "__repr__",
+    "__format__",
+    "__getitem__",
+    "__add__",
+    "__iter__",
+    "__lt__",
+    "__gt__",
+    "strip",
+)
+
+
+def hand_change(subject, to, *, at=AT, **more):
+    return Record("StatusChange", {"at": at, "subject": subject, "to": to, **more})
+
+
+def test_a_record_made_by_hand_holds_plain_texts_for_its_kind_its_names_and_its_values():
+    after = TickList([TextStr(ID_B), TextStr(ID_A)])
+    record = run(
+        Record,
+        TextStr("StatusChange"),
+        {TextStr("at"): TextStr(AT), TextStr("subject"): TextStr("s"), "to": "t", "after": after},
+    )
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert isinstance(record, Record), repr(record)[:200]
+    assert is_exactly_str(record.kind) and record.kind == "StatusChange"
+    assert all(is_exactly_str(k) for k in record.fields), list(record.fields)
+    assert record["after"] == (ID_B, ID_A)
+    for value in record.fields.values():
+        for item in value if isinstance(value, tuple) else (value,):
+            assert is_exactly_str(item), type(item).__name__
+    twin = run(
+        Record,
+        "StatusChange",
+        {"at": AT, "subject": "s", "to": "t", "after": (ID_B, ID_A)},
+    )
+    assert run(lambda: record == twin) is True
+    assert run(hash, record) == hash(twin)
+    assert record.id == twin.id
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+def test_a_record_made_by_hand_from_a_dict_subclass_reads_it_by_the_dicts_own_methods():
+    got = run(Record, "Waiver", TickDict(at=AT, subject="s"))
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert isinstance(got, Record), repr(got)[:200]
+    assert dict(got.fields) == {"at": AT, "subject": "s"}
+
+
+def test_the_history_of_records_made_by_hand_of_texts_that_are_subclasses_runs_none_of_them():
+    s, a, b = TextStr("page"), TextStr("draft"), TextStr("review")
+    first, second = hand_change(s, a), hand_change(s, b, at="2026-01-02T00:00:00+00:00")
+    forked = (first, second)
+    got = {
+        "findings": run(reconcile_records, list(forked), {s: None}),
+        "findings with a page": run(reconcile_records, [first], {s: b}, initial=a),
+        "reader": run(RecordStatusReader(forked).read_status_marked, s),
+        "names": run(lambda: Names([first]).resolve(s)),
+        "turtle": run(to_turtle, first),
+    }
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert isinstance(got["findings"], tuple) and len(got["findings"]) == 1, got["findings"]
+    assert isinstance(got["findings with a page"], tuple), got["findings with a page"]
+    assert isinstance(got["turtle"], str), repr(got["turtle"])[:200]
+    assert got["names"] == "page" and is_exactly_str(got["names"])
+    assert type(got["reader"]).__name__ == "ForkFound", repr(got["reader"])[:200]
+
+
 # ---- the ordinary values of the package are as they were -------------------------------------------------
 
 
