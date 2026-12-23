@@ -536,12 +536,13 @@ def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, f
 
 @pytest.mark.parametrize("kind", KINDS)
 def test_the_mcp_entry_point_shows_a_reference_and_an_instance_as_one_bounded_line(rig, kind):
-    from byoo_surface.mcp import __main__ as entry
+    from byoo_surface.mcp import operator
+    from byoo_surface.mcp.settings import SettingsError
 
     h = HOSTILE[kind]
-    with pytest.raises(SystemExit) as exited:
-        entry._named(h)
-    one_bounded_line(str(exited.value.code), "a reference")
+    with pytest.raises(SettingsError) as exited:
+        operator.named(h)
+    one_bounded_line(str(exited.value), "a reference")
     for instance, named in ((h, None), (INSTANCE, h)):
         with pytest.raises(ValueError) as raised:
             Service(rig.surface, instance, named)

@@ -834,3 +834,20 @@ def test_a_ref_lock_a_store_finds_held_is_shown_as_one_bounded_line(kind):
     one_bounded_line(got, "a held ref lock")
     assert got["found"].count("ROOT-7f3a") == 1, got["found"][:120]
     assert "ROOT-7f3a" in got["detail"]["lock"], got["detail"]
+
+
+# ---- the operator's references (the module that reads them is the operator's, not the entry point's) ----
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_operator_s_reference_is_shown_once_by_the_name_rule(kind):
+    from byoo_surface.mcp import operator
+    from byoo_surface.mcp.settings import SettingsError
+
+    h = HOSTILE[kind]
+    with pytest.raises(SettingsError) as raised:
+        operator.named(h)
+    text = str(raised.value)
+    one_bounded_line(text, "a reference")
+    assert text.endswith(forms.shown(h, forms.NAME_SHOWN)), text[-200:]
+    assert text.count("MODULE:ATTRIBUTE") == 1
