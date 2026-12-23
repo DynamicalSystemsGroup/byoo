@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from byoo.records.kinds import LISTED
-from byoo.shown import shown_list, shown_repr
+from byoo.shown import bounded_text, shown_list, shown_repr
 
 
 @dataclass(frozen=True)
@@ -47,7 +47,9 @@ class TierSet:
             if t.name == name:
                 return t
         declared = shown_list([t.name for t in self.tiers], limit=LISTED)
-        raise KeyError(f"tier {shown_repr(name)} is not declared (declared: {declared})")
+        raise KeyError(
+            bounded_text(f"tier {shown_repr(name)} is not declared (declared: {declared})")
+        )
 
     def rank(self, name: str) -> int:
         """Position in the order; a lower rank is more severe."""

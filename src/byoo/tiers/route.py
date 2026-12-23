@@ -131,7 +131,9 @@ class WaiverRoute:
         for name in dict.fromkeys(tiers):
             found = [r for r in mine if self.tier_of(r) == name]
             if not found:
-                others = {r.action for r in self.rules if self.tier_of(r) == name}
+                others = sorted(
+                    {shown_name(r.action) for r in self.rules if self.tier_of(r) == name}
+                )
                 return Refusal(
                     RefusalKind.NOT_WAIVABLE,
                     found=f"tier {quoted(name)} of the finding, which no waiver rule of {quoted(action)} is for",
