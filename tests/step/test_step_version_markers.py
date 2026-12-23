@@ -1,7 +1,7 @@
 """A version is a concurrency check: no state an author writes can have the version of another state by the way it is written.
 
 The version text writes a part held in many places as `{"<shared>": <hash of its text>}`, a mapping whose keys cannot be
-put in order as `{"<pairs>": [...]}`, a list that holds itself as the text `<a cycle>`, a whole number past the limit on
+put in order as `{"<pairs>": [...]}`, a list that holds itself as the text `<a cycle n>` (n: the parts between it and the one it holds), a whole number past the limit on
 digits as the text `<int 0x...>`, a deque as a text, and a value of an author's kind by its kind and identity. A state
 that held a mapping or a text of exactly such a shape had the version of the state that held the real thing, so a landing
 pinned at a version could be passed by a state that only looked like the one the version was of (a stale landing passed:
