@@ -1,4 +1,4 @@
-"""Scope values on records (DC-7; ANT's N-2, the surface's SN-12; OD4 (b)): the declaration, the check of a
+"""Scope values on records (DC-7): the declaration, the check of a
 written record, and the read restricted to a scope.
 
 A pairing may declare scope dimensions (`DomainDeclaration.dimensions`: a dimension and the members it lists,
@@ -18,7 +18,7 @@ a `dict`, only a `str` of its own kind: no method of a value is called) and says
 (`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
 is in a scope when it holds exactly those values for those dimensions (the scope is given as a `dict`, `OrderedDict`,
 `defaultdict` or `MappingProxyType`, or none for every record: `scope_pairs`); a record that holds none, or malformed
-ones, is in no restricted scope and never breaks a read. Judging a rule per scope is not here (OD4 (b)).
+ones, is in no restricted scope and never breaks a read. Judging a rule per scope is not here.
 """
 
 from __future__ import annotations

@@ -308,7 +308,7 @@ def check_process(
             )
     named: dict[str, list[str]] = {}
     for s in o.status_schemes:
-        if type(s.status_field) is str:
+        if _field_problem(s.status_field) is None:  # a malformed name is its own finding, above
             for t in s.record_types:
                 got = named.setdefault(t, [])
                 if s.status_field not in got:

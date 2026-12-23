@@ -1,4 +1,4 @@
-"""WP6b-1 unit A8, part 2 (the ACE's ruling at `work-packages/WP6f-decisions.md` 07:19): the name of the field that
+"""WP6b-1 unit A8, part 2 (the ACE's ruling at `work-packages/WP6b-1-decisions.md` 18:32): the name of the field that
 holds a record's status is the process ontology's to declare (PC-3), not a word fixed in the base.
 
 A status set (`StatusScheme`) names, beside its status-bearing types, the field of their records that holds the

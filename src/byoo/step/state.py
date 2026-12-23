@@ -43,10 +43,9 @@ class TrialCopy:
         rec = self.records.get(name)
         if rec is None:
             return None
-        try:
-            held = self.status_fields.get(rec.get("type"), STATUS_FIELD)
-        except TypeError:  # a type that cannot be a key (it is no type)
-            held = STATUS_FIELD
+        kind = rec.get("type")
+        # a type is a text of exactly that kind; anything else is no type and holds its status in the default field
+        held = self.status_fields.get(kind, STATUS_FIELD) if type(kind) is str else STATUS_FIELD
         return rec.get(held)
 
     def scoped(self, scope: Mapping[str, str]) -> dict[str, dict[str, Any]]:
