@@ -22,8 +22,6 @@ test identities and is for that form only. So to try the service on your own mac
 it is the docker compose path of `deploy/README.md`, with its own throwaway identities. No token is made up for a
 hosted service.
 
-To try the ANT and SCAT entries in the disposable environment, run `deploy/disposable/up.sh --entries ant,scat` (after rebuilding the image once, which now installs both entries' packages): the service serves both by name, the instance `ant-1` runs the first name given, and `ana`, `bo` and `bot` are bound in the roles of each entry.
-
 ## Start the disposable form
 
 Build the image once and pull the proxy image once (these two steps reach the internet), then bring it up:
