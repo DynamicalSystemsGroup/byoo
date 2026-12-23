@@ -366,3 +366,21 @@ def test_a_pair_of_names_that_is_not_two_names_is_one_reason_at_its_place(path, 
     (r,) = reasons
     assert r.found.startswith(f"{what}: ") and r.found.endswith("which is not a pair"), r.found
     assert decl in r.where and what in r.where, r.where
+
+
+@pytest.mark.parametrize(
+    ("field", "rr", "phrase"),
+    [("status_schemes", "RR-16", "a status scheme"), ("status_changes", "RR-2", "a status change")],
+)
+def test_a_collection_of_texts_where_declarations_are_is_one_reason_per_text(field, rr, phrase):
+    import declared_kinds_support as dks
+
+    base = dks.full()
+    p = replace(base, process=replace(base.process, **{field: ["a", "b"]}))
+    reasons, raised = reasons_or_raise(p)
+    assert raised is None, raised
+    assert [r.id for r in reasons] == [rr, rr], [str(r) for r in reasons]
+    assert [r.found for r in reasons] == [
+        f"entry 0 of {field.replace('_', ' ')}: 'a', which is not {phrase}",
+        f"entry 1 of {field.replace('_', ' ')}: 'b', which is not {phrase}",
+    ]
