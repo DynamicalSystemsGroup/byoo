@@ -2474,7 +2474,7 @@ def test_D7_up_names_the_address_and_exits_non_zero_when_it_never_answers(tmp_pa
     assert done.returncode != 0, done.stdout
     assert time.monotonic() - started <= 10
     assert not any(line.startswith("up:") for line in done.stdout.splitlines()), done.stdout
-    assert done.stderr.count("\\n") == 1 and f"127.0.0.1:{port}" in done.stderr, done.stderr
+    assert done.stderr.count("\n") == 1 and f"127.0.0.1:{port}" in done.stderr, done.stderr
     assert "port forward" in done.stderr, done.stderr
 
 

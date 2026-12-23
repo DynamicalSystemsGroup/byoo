@@ -46,7 +46,7 @@ test this itself (the only test would be a container that mounts the folder); th
        docker compose --file deploy/compose.yaml build
        docker pull caddy:2.8.4-alpine
 
-2. `deploy/disposable/up.sh`: prints one bearer value per identity and waits until the service is healthy.
+2. `deploy/disposable/up.sh`: prints one bearer value per identity and waits until the service is healthy. `up.sh` returns only when the published address accepts a connection (a runtime that runs in a VM opens it a moment after the containers are healthy), no later than 30 seconds after the containers are healthy; if it does not, it prints one line naming the address and exits non-zero. `BYOO_UP_ADDRESS` (default `127.0.0.1:8443`) and `BYOO_UP_WAIT_SECONDS` (default 30) set the address and the bound; they exist for the tests.
 3. Call it as an MCP client at `https://surface.test:8443/mcp`, with the name `surface.test` resolving to
    `127.0.0.1` on your machine and the proxy's local root certificate trusted for this session only (copy it
    out with `docker compose --project-name byoo-surface-disposable --file deploy/compose.yaml cp proxy:/data/caddy/pki/authorities/local/root.crt .`).
