@@ -22,6 +22,7 @@ import sys
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
+from byoo_surface.layer.session import Surface
 from byoo_surface.mcp import lines, operator, sdk, server
 from byoo_surface.mcp.lines import one_line
 from byoo_surface.mcp.settings import (
@@ -32,6 +33,7 @@ from byoo_surface.mcp.settings import (
     PORT_VARIABLE,
     RESOURCE_VARIABLE,
     TOKEN_HOOK_VARIABLE,
+    Settings,
     SettingsError,
     naming,
     parser,
@@ -81,11 +83,7 @@ def main(
                 with naming(TOKEN_HOOK_VARIABLE if s.token_hook else ISSUER_VARIABLE):
                     hook = operator.token_hook(s)
             surface = operator.surface(s)
-            with naming(ENTRY_VARIABLE if s.entry else INSTANCE_VARIABLE):
-                if not s.http:
-                    service = server.local(surface, s.instance, s.entry, s.actor)
-                else:
-                    service = server.Service(surface, s.instance, s.entry)
+            service = _service(s, surface)
             if s.http:
                 if s.resource is None or s.issuer is None or hook is None:
                     raise SettingsError(
@@ -111,6 +109,22 @@ def main(
             return 0
         return _refused(f"cannot serve on {s.host}:{s.port} ({HOST_VARIABLE}, {PORT_VARIABLE})")
     return 0
+
+
+def _service(s: Settings, surface: Surface) -> server.Service:
+    """The service over `surface`. Its refusals (the instance is not started and no pairing is named, it runs
+    under another pairing, the pairing is not installed) are about the entry; any other failure, the store's
+    answer for the instance say, is about the instance."""
+    try:
+        if not s.http:
+            return server.local(surface, s.instance, s.entry, s.actor)
+        return server.Service(surface, s.instance, s.entry)
+    except ValueError:
+        with naming(ENTRY_VARIABLE):
+            raise
+    except Exception:
+        with naming(INSTANCE_VARIABLE):
+            raise
 
 
 def _bindable(host: str, port: int) -> None:

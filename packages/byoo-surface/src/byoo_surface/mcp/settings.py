@@ -231,6 +231,7 @@ def parser(environ: Mapping[str, str] | None = None) -> argparse.ArgumentParser:
     env = os.environ if environ is None else environ
     p = _Parser(
         prog="python -m byoo_surface.mcp",
+        allow_abbrev=False,
         description="Serve one instance of a surface over MCP. Every option has an environment "
         "variable (shown); the option wins.",
     )
