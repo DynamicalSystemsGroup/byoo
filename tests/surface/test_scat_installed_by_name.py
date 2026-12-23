@@ -216,3 +216,21 @@ def test_a_stub_lands_as_a_page_of_its_type(started):
     again = started("act", "stub", "--mode", "land", "--params", params)[1]
     assert again["outcome"] == "result"  # SCAT's stub of a page that is there writes nothing
     assert sorted(records(started)) == sorted([QUICK, FUNDERS, "concern/careful-record-keeping.md"])
+
+
+# ---- what is offered runs ---------------------------------------------------------------------------------
+
+
+def test_every_action_describe_offers_runs_or_refuses_by_name(started):
+    offered = [
+        o["name"].removeprefix("act.")
+        for o in started("describe", "--entry", "scat")[1]["value"]["operations"]
+        if o["name"].startswith("act.")
+    ]
+    for banned in ("record_edge", "record_statement", "merge", "rename", "link_page", "index"):
+        assert banned not in offered  # an action whose effect is on a page body is not offered
+    assert {"stub", "set_status"} <= set(offered)
+    for action in offered:
+        status, got = started("act", action, "--mode", "land", "--params", "{}")
+        assert status in (0, 3, 4), (action, got)
+        assert "no operation is given" not in json.dumps(got), (action, got)

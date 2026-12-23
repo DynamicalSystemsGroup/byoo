@@ -10,7 +10,7 @@ operation, the guard and the judge here therefore lay the records out as a vault
 SCAT's own function on it (`stub`, `set_status`, `check`, the done check), and read back only what changed. So
 SCAT's rules are applied by SCAT's code, and none is written again here. What a record does not hold, a page's
 body text, is not carried, so only the actions that change fields and links are offered as operations:
-`stub` and `set_status`. The vault's configuration (`scat.toml`) is no record: the scratch vault takes the
+the ones below. The vault's configuration (`scat.toml`) is no record: the scratch vault takes the
 public example vault's, `CONFIG`.
 
 The seed `small` is the public example vault's two smallest pages (`contracts/examples`, a community tool library).
@@ -21,12 +21,13 @@ from __future__ import annotations
 import tempfile
 from collections.abc import Callable, Iterable, Mapping
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 import yaml
-from byoo.process import REQUIRED_KEYS, GuardRegistry, GuardVerdict
+from byoo.assembly import Pairing
+from byoo.process import REQUIRED_KEYS, Effect, GuardRegistry, GuardVerdict
 from byoo.step import Finding, Judge, Operation, TrialCopy, WholeJudge
 
 import scat_tools
@@ -138,6 +139,40 @@ def _set_status(copy: TrialCopy, params: Mapping[str, Any]) -> None:
 OPERATIONS: dict[str, Operation] = {"stub": _stub, "set_status": _set_status}
 """The operations that change what a record holds (its fields and links): SCAT's own `stub` and `set_status`."""
 
+NOT_OFFERED = frozenset(
+    a.name
+    for a in pairing.PAIRING.process.actions
+    if a.effect not in (Effect.READ, Effect.PROCESS_RECORD) and a.name not in OPERATIONS
+)
+"""The actions SCAT's process declares that change the state and have no operation here: the bundle does not
+offer them, so none is offered that cannot run. Their effects are on a page's body text (the statements and the
+`Edges told` rows, the link pages, the generated index, a rewrite of links through the rows), or reach it, and a
+record holds a page's front matter and links only."""
+
+
+def _offered(whole: Pairing) -> Pairing:
+    """SCAT's pairing without the actions the state cannot carry: their declarations, their admissibility
+    entries and exemptions, and the citations of those entries; every other declaration as SCAT states it."""
+    process = whole.process
+    cited = {("admissibility entry", n) for n in NOT_OFFERED}
+    attributes = tuple(
+        replace(a, cites=tuple(c for c in a.cites if (c.kind, c.names[0]) not in cited))
+        for a in process.attributes
+    )
+    process = replace(
+        process,
+        actions=tuple(a for a in process.actions if a.name not in NOT_OFFERED),
+        admissibility=tuple(e for e in process.admissibility if e.action not in NOT_OFFERED),
+        exemptions=tuple(e for e in process.exemptions if e.action not in NOT_OFFERED),
+        attributes=attributes,
+    )
+    pair = replace(whole.pair, operations=whole.pair.operations - NOT_OFFERED)
+    return replace(whole, process=process, pair=pair)
+
+
+PAIRING = _offered(pairing.PAIRING)
+"""SCAT's pairing as the bundle offers it."""
+
 
 def _done_check(subject: Any) -> GuardVerdict:
     """SCAT's guard on the top status, on the records laid out as a vault."""
@@ -196,7 +231,7 @@ def _attributes() -> dict[str, dict[str, Any]]:
             "answer": a.answer,
             "cites": tuple((_SHORT.get(c.kind, c.kind), *c.names) for c in a.cites),
         }
-        for a in instance.ATTRIBUTES
+        for a in PAIRING.process.attributes
     }
 
 
@@ -212,12 +247,12 @@ def _readers() -> dict[str, Callable[[TrialCopy], Any]]:
 
 BUNDLE = Bundle(
     name="scat",
-    pairing=pairing.PAIRING,
+    pairing=PAIRING,
     operations=OPERATIONS,
     judge=WholeJudge(_findings),
     versions={
         "process": f"{instance.NAME} {instance.VERSION}",
-        "domain": f"{pairing.PAIRING.domain.name} {pairing.PAIRING.domain.version}",
+        "domain": f"{PAIRING.domain.name} {PAIRING.domain.version}",
     },
     guards=GuardRegistry({instance.DONE_CHECK: _done_check}),
     enforce_deciders=True,
