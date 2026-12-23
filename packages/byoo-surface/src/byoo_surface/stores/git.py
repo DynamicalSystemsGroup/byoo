@@ -1169,18 +1169,18 @@ def _unreadable(folder: Path, exc: OSError) -> Exception:
 def _remove_hint(lock: Path) -> str:
     return (
         "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
-        f"{forms.shown(str(lock))}"
+        f"{forms.shown(str(lock), forms.NAME_SHOWN)}"
     )
 
 
 def _locked(lock: Path, waited: float) -> Exception:
     return stop(
         BUSY,
-        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: "
+        f"the ref lock {forms.shown(str(lock), forms.NAME_SHOWN)} is still held after {waited} seconds: "
         + _remove_hint(lock),
         "the refs of the instance's repository",
         "no ref lock held longer than the store setting `lock_wait`",
-        detail={"lock": str(lock)},
+        detail={"lock": forms.bounded(str(lock), forms.NAME_SHOWN)},
     )
 
 
