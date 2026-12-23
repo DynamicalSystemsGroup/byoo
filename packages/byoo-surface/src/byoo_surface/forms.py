@@ -77,7 +77,12 @@ A request's RDF terms are checked by `terms_problem` before the step runs: a map
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
 value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
-character outside the printable set escaped, so a refusal is one line.
+character outside the printable set escaped, so a refusal is one line. A refusal shows a name a request gave as
+one printable line: its text with control and direction characters written as escapes, whole to 1000
+characters of that written text and then its head and its length, and never more than 4000 characters in all
+(a name is an operation, an argument, an entry, an instance or a snapshot, shown with the limit `NAME_SHOWN`;
+the limit counts the written text, so a newline counts two and a direction control six; a text of several
+names is bounded as a whole).
 """
 
 from __future__ import annotations
@@ -108,6 +113,10 @@ KEPT = "# kept as found"
 
 SHOWN = 3900
 """The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
+NAME_SHOWN = 1000
+"""The most characters of the written text of a name a request gives (an operation, an argument, an entry, an
+instance, a snapshot) a refusal shows whole: the base's own limit for a name, so several names fit one line of
+4000."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
 READ_DEPTH = 250
@@ -189,15 +198,20 @@ def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     return body
 
 
-def bounded(text: str) -> str:
-    """`text` as one printable line of at most 4000 characters: each character outside the printable set
-    escaped, and past the first `SHOWN` characters only how many there are."""
-    return _bounded(str.__str__(text), quoted=False)
+def bounded(text: str, room: int = SHOWN) -> str:
+    """`text` as one printable line of at most 4000 characters: its text with control and direction characters
+    written as escapes, whole to `room` characters (`SHOWN` unless given) of that written text and then its
+    head and its length. The head is the whole characters whose written text fits `room`; the length is
+    that of `text` itself."""
+    return _bounded(str.__str__(text), quoted=False, room=room)
 
 
 def shown(value: Any, room: int = SHOWN) -> str:
-    """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too) to at most `room` characters; any other value by its kind."""
+    """`value` as a refusal shows it: a text in backquotes, written as one printable line as `bounded` does (a
+    backquote and a backslash written as escapes too) to at most `room` characters; any other value by its
+    kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
+    characters written as escapes, whole to 1000 characters of that written text and then its head and its
+    length."""
     if isinstance(value, str):
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
@@ -281,6 +295,9 @@ def _restore(token: contextvars.Token[Limits] | None) -> None:
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
+    problem = sharing_problem(value)
+    if problem is not None:
+        raise ValueError(f"a value that {problem}")
     try:
         return _plain(value, [None], 0)
     except _TooLarge as big:
@@ -295,11 +312,7 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if left[0] is not None:
         left[0] -= 1
         if left[0] < 0:
-            limit = _LIMITS.get(_DEFAULTS).expanded_values
-            raise _TooLarge(
-                f"more than {limit} values once its YAML aliases are expanded, past the limit of "
-                f"{limit} (the store setting `expanded_values` raises it)"
-            )
+            raise _past(_LIMITS.get(_DEFAULTS).expanded_values)
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -324,6 +337,37 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if isinstance(value, float):
         return float(value)
     return value
+
+
+def _past(limit: int) -> _TooLarge:
+    return _TooLarge(
+        f"more than {limit} values once its YAML aliases are expanded, past the limit of "
+        f"{limit} (the store setting `expanded_values` raises it)"
+    )
+
+
+def _expanded(value: Any, limit: int) -> int:
+    """How many values `value` holds as a read counts them (the value, each item of a list, each value of a
+    mapping; a shared part at every place it stands), or `limit` + 1 once it holds more. Walked without
+    recursion, by exact kind (the code of a subclass never runs); a part within itself is counted, not
+    entered."""
+    count = 0
+    walk, held, on_path = [iter((value,))], [0], set()
+    while walk:
+        for item in walk[-1]:
+            count += 1
+            if count > limit:
+                return count
+            kind = type(item)
+            if (kind is list or kind is dict) and id(item) not in on_path:
+                walk.append(iter(item) if kind is list else iter(dict.values(item)))
+                held.append(id(item))
+                on_path.add(id(item))
+                break
+        else:
+            walk.pop()
+            on_path.discard(held.pop())
+    return count
 
 
 def _key(key: Any) -> Any:
@@ -387,24 +431,104 @@ def _segment(key: Any) -> str:
     return _key_text(key)[:SHOWN]
 
 
-def terms_problem(value: Any) -> str | None:
+_END = object()
+"""On the walk's stack, the mark that the walk of one value has ended."""
+
+
+def terms_problem(value: Any, budget: int | None = None) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
-    is, as one bounded line (`bounded`), or None."""
-    stack: list[tuple[Any, str, int]] = [(value, "", 0)]
+    is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
+    value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
+    which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
+    repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
+    again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
+    (a caller that has refused `value` for its sharing asks only for a problem met near the start)."""
+    stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
+    done: dict[int, tuple[int, Any]] = {}
     while stack:
         item, at, depth = stack.pop()
+        if budget is not None:
+            budget -= 1
+            if budget < 0:
+                return None
+        if item is _END:
+            held = done.get(id(at))
+            done[id(at)] = (depth if held is None else min(held[0], depth), at)
+            continue
         if depth > DEPTH:
             continue  # the step refuses a value nested too deeply, with its own refusal
         if isinstance(item, Mapping):
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
             problem = term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
         elif isinstance(item, list | tuple):
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
         else:
             continue
+        stack.append((_END, item, depth))
         stack.extend((v, where, depth + 1) for v, where in reversed(children))
+    return None
+
+
+def _held(item: Any) -> list[Any] | None:
+    """What a container holds as the step's copy reads it, through the base kind's own operations (no code of
+    a subclass runs), or None for a value that is no container the copy follows (a mapping that is no dict
+    is refused by the copy)."""
+    t = type(item)
+    if issubclass(t, dict):
+        return [x for pair in dict.items(item) for x in pair]
+    if issubclass(t, list):
+        return list(list.__iter__(item))
+    if issubclass(t, tuple):
+        return list(tuple.__iter__(item))
+    if issubclass(t, frozenset):
+        return list(frozenset.__iter__(item))
+    if issubclass(t, set):
+        return list(set.__iter__(item))
+    return None
+
+
+def sharing_problem(value: Any) -> str | None:
+    """Why the copy of `value` would hold too many values, or None. A copy is a tree: a container held in
+    several places is copied once for each place. The copy holds one value for each place of each container
+    and for each place it holds a value in, where `value` holds each container's once; the problem is a
+    difference of more than `NODES` between the two, so a value that holds no container twice has none,
+    whatever its size. The walk meets each container once, and reads it as the copy does (`_held`). A
+    container that holds itself is left to the copy, which refuses it."""
+    if _held(value) is None:
+        return None
+    places: dict[
+        int, tuple[int, Any]
+    ] = {}  # a walked container: its places in the copy, and itself
+    open_: set[int] = set()
+    once = 1
+    stack: list[tuple[Any, bool]] = [(value, False)]
+    while stack:
+        item, ended = stack.pop()
+        held = _held(item)
+        assert held is not None
+        if ended:
+            places[id(item)] = (
+                1 + sum(places[id(x)][0] if id(x) in places else 1 for x in held),
+                item,
+            )
+            open_.discard(id(item))
+            once += len(held)
+        elif id(item) not in places and id(item) not in open_:
+            open_.add(id(item))
+            stack.append((item, True))
+            stack.extend((x, False) for x in held if _held(x) is not None)
+    extra = places[id(value)][0] - once
+    if extra > NODES:
+        return (
+            f"holds parts in several places, so that its copy would hold more than {NODES} values "
+            f"beyond the {once} it holds"
+        )
     return None
 
 
@@ -412,8 +536,10 @@ def terms_problem(value: Any) -> str | None:
 
 
 def same(a: Any, b: Any) -> bool:
-    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0)."""
+    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0). A pair
+    of values met again (the same two objects, however they are shared) is compared once."""
     stack = [(a, b)]
+    met: set[tuple[int, int]] = set()
     while stack:
         x, y = stack.pop()
         if type(x) is not type(y):
@@ -422,6 +548,9 @@ def same(a: Any, b: Any) -> bool:
             if repr(x) != repr(y):
                 return False
         elif type(x) is dict:
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             kinds = {(type(k), k) for k in y}
@@ -430,6 +559,9 @@ def same(a: Any, b: Any) -> bool:
                     return False
                 stack.append((v, y[k]))
         elif type(x) in (list, tuple):
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             stack.extend(zip(x, y, strict=True))
@@ -850,6 +982,9 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        limit = _LIMITS.get(_DEFAULTS).expanded_values
+        if _expanded(rec, limit) > limit:
+            raise _past(limit)
         limit = _LIMITS.get(_DEFAULTS).file_bytes
         if floor and self._floor(rec, limit) > limit:
             raise _Past
@@ -1055,6 +1190,14 @@ class MarkdownFrontMatter:
                 files[name] = (
                     fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
                 )
+            except _TooLarge as big:
+                first = next(iter(records))
+                raise ValueError(
+                    bounded(
+                        f"record {shown(first)}: the files written do not read back: "
+                        f"file {shown(name)}: {big}"
+                    )
+                ) from None
             except _Past:
                 text = _bytes_past(name, f"more than {_LIMITS.get(_DEFAULTS).file_bytes}")
                 first = shown(next(iter(records)))
@@ -1117,17 +1260,25 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
     """Why `value` cannot be written, by its shape, or None: a list or mapping that contains itself, or (when
     `deepest` is given) one nested more than `deepest` levels. Walked without recursion."""
     on_path: set[int] = set()
+    done: dict[
+        int, tuple[int, Any]
+    ] = {}  # a value walked to its end with no problem: how deep it lay
     stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
     while stack:
         item, at, depth, leaving = stack.pop()
         if leaving:
             on_path.discard(id(item))
+            held = done.get(id(item))
+            done[id(item)] = (depth if held is None else max(held[0], depth), item)
             continue
         if not isinstance(item, list | tuple | dict):
             continue
         where = at or "the record"
         if id(item) in on_path:
             return bounded(f"a value that contains itself, at {where}")
+        held = done.get(id(item))
+        if held is not None and (deepest is None or depth <= held[0]):
+            continue  # walked before from as deep or deeper: nothing in it is new
         if deepest is not None and depth > deepest:
             return bounded(f"a value nested more than {deepest} levels, at {where}")
         on_path.add(id(item))
@@ -1147,11 +1298,16 @@ def _json_problem(value: Any) -> str | None:
     if cycle is not None:
         return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
+    met: set[int] = set()  # a list or mapping met again holds nothing it did not at its first place
     while stack:
         item, at = stack.pop()
         kind = type(item)
         if item is None or kind in (bool, int, float, str):
             continue
+        if kind in (list, dict):
+            if id(item) in met:
+                continue
+            met.add(id(item))
         if kind is list:
             stack.extend((v, f"{at}[{i}]") for i, v in enumerate(item))
         elif kind is dict:

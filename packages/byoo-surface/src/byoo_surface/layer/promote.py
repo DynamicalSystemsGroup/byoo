@@ -32,6 +32,7 @@ from typing import Any
 
 from byoo.process import Refusal
 from byoo.step import Finding, Trial
+from byoo_surface import forms
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer import trials
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec
@@ -141,10 +142,14 @@ def land(
     if working:
         raise stop(
             WORKING,
-            "; ".join(f"`{name}`: {reason}" for name, reason in working),
-            f"the promotion `{kept.trial.action}` on instance `{session.instance}`",
+            forms.bounded(
+                "; ".join(
+                    f"{forms.shown(name, forms.NAME_SHOWN)}: {reason}" for name, reason in working
+                )
+            ),
+            f"the promotion {forms.shown(kept.trial.action, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "a promotion of material that is not working material",
-            detail=dict(working),
+            detail={forms.bounded(name): reason for name, reason in working},
         )
     return ops.act(session, kept.trial.action, ops.LAND, trial=handle, attachments=attachments)
 

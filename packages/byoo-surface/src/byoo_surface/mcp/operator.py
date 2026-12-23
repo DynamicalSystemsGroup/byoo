@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from byoo_surface import forms
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
@@ -66,18 +67,59 @@ TEST_WARNING = (
 )
 
 
+def _in_empty_folder(exc: ModuleNotFoundError) -> SettingsError | None:
+    """The refusal for a module not found while the working directory is empty, else None.
+
+    A container's working directory holds the operator's module by a mount; a runtime that runs in a virtual
+    machine mounts a folder it does not share with the machine as an empty one, and the module is then not
+    found. The one line names that likely cause."""
+    try:
+        empty = not any(Path.cwd().iterdir())
+        where = lines.one_line(str(Path.cwd()), 100)
+    except OSError:
+        return None
+    if not empty:
+        return None
+    return SettingsError(
+        f"the working directory {where} is empty, so the module {lines.one_line(str(exc.name), 100)!r} "
+        "cannot be found: the container runtime probably does not share the folder mounted there with "
+        "its virtual machine (Colima shares only the home directory and /tmp/colima)"
+    )
+
+
+def _imported(module: str) -> Any:
+    try:
+        return importlib.import_module(module)
+    except ModuleNotFoundError as exc:
+        if exc.name is not None and module.split(".")[0] == exc.name.split(".")[0]:
+            refusal = _in_empty_folder(exc)
+            if refusal is not None:
+                raise refusal from None
+        raise
+
+
 def named(reference: str) -> Any:
     """The attribute a `module:attribute` reference names (importing the module runs its code)."""
     module, _, attribute = reference.partition(":")
     if not module or not attribute:
-        raise SettingsError(f"a reference is MODULE:ATTRIBUTE, not {reference!r}")
-    return getattr(importlib.import_module(module), attribute)
+        raise SettingsError(
+            f"a reference is MODULE:ATTRIBUTE, not {forms.shown(reference, forms.NAME_SHOWN)}"
+        )
+    return getattr(_imported(module), attribute)
 
 
 def installed(references: Sequence[str]) -> Registry:
     """The registry of the installed pairings: the extension point for the registry's own descriptors."""
     try:
         return Registry.load(references)
+    except ModuleNotFoundError as exc:
+        modules = {ref.partition(":")[0].split(".")[0] for ref in references}
+        refusal = _in_empty_folder(exc) if (exc.name or "").split(".")[0] in modules else None
+        if refusal is None:
+            raise SettingsError(
+                f"the installed pairings cannot be loaded: {type(exc).__name__}"
+            ) from exc
+        raise refusal from None
     except Exception as exc:
         raise SettingsError(
             f"the installed pairings cannot be loaded: {type(exc).__name__}"

@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer.catalogue import GENERIC, Spec
 from byoo_surface.layer.flags import Marks, marks_of
 from byoo_surface.layer.refusals import answers, stop
@@ -80,7 +81,7 @@ def _last_changes(session: Session, version: str) -> dict[str, int]:
         raise stop(
             NO_PAST,
             "the store keeps no state by version",
-            f"instance `{session.instance}`",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "a store that reads the state at each version of its history",
         )
     versions: list[str] = []
