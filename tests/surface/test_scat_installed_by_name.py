@@ -21,6 +21,9 @@ from importlib import metadata
 import pytest
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer.memory import MemoryStore
+from scat_tools.bundle import BUNDLE
+
+from byoo.step import TrialCopy
 
 BY_NAME = "scat"
 BY_REFERENCE = "scat_tools.bundle:BUNDLE"
@@ -234,3 +237,38 @@ def test_every_action_describe_offers_runs_or_refuses_by_name(started):
         status, got = started("act", action, "--mode", "land", "--params", "{}")
         assert status in (0, 3, 4), (action, got)
         assert "no operation is given" not in json.dumps(got), (action, got)
+
+
+# ---- names a file system takes for one file ---------------------------------------------------------------
+
+FIRST = {"type": "concern", "status": "stub", "title": "A"}
+OTHER = {"type": "stakeholder", "status": "stub", "title": "S"}
+
+
+@pytest.mark.parametrize(
+    ("one", "two"),
+    [("concern/a.md", "concern/A.md"), ("concern/\u00e9.md", "concern/e\u0301.md")],
+    ids=["case", "NFC-NFD"],
+)
+def test_two_names_one_file_are_refused_and_the_state_is_unchanged(one, two):
+    copy = TrialCopy("code", {one: dict(FIRST), two: dict(FIRST), "stakeholder/s.md": dict(OTHER)})
+    kept = {n: dict(r) for n, r in copy.records.items()}
+    with pytest.raises(ValueError, match="one file to a file system"):
+        BUNDLE.operations["stub"](copy, {"name": "zz", "type": "concern"})
+    assert copy.records == kept  # no record vanished
+    with pytest.raises(ValueError, match="one file to a file system"):
+        list(BUNDLE.judge.findings_of(copy))
+
+
+@pytest.mark.parametrize("name", ["scat.toml", ".byoo/x.md", "../x.md", "/x.md", "concern/x.txt"])
+def test_a_name_that_is_no_page_place_is_refused(name):
+    copy = TrialCopy("code", {name: dict(FIRST)})
+    with pytest.raises(ValueError, match="not a page place"):
+        BUNDLE.operations["stub"](copy, {"name": "zz", "type": "concern"})
+    assert list(copy.records) == [name]
+
+
+def test_two_names_that_do_not_collide_still_land():
+    copy = TrialCopy("code", {"concern/a.md": dict(FIRST), "concern/b.md": dict(FIRST)})
+    BUNDLE.operations["stub"](copy, {"name": "zz", "type": "concern"})
+    assert sorted(copy.records) == ["concern/a.md", "concern/b.md", "concern/zz.md"]
