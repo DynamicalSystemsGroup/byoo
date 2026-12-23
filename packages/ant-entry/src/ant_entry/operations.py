@@ -13,6 +13,9 @@ form `cases.py` reads: `{"type": <ant-rdf class local name>, "fields": {<field k
 - `create_record` adds one record; a name the state holds is an error.
 - `edit_record` replaces the values of the fields given (`params["fields"]`); an empty list removes a field.
 - `remove_record` removes one record.
+
+`edit_record` and `remove_record` on a name the state does not hold are refused in a plain text naming the record
+(a `ValueError`, which the surface reports with the operation's own message).
 - `waive` writes nothing: a waiver lands through the step as a landing of `waive` (its parameters name the
   finding, its justification and expiry land in X_P); the action needs no operation (PC-13), and this no-op
   is kept so that the entry's operations stay one per declared action.
@@ -27,6 +30,8 @@ import copy as _copy
 import json
 from collections.abc import Iterable, Mapping
 from typing import Any
+
+from byoo.shown import quoted
 
 
 def _key(value: Any) -> str:
@@ -81,8 +86,16 @@ def create_record(copy, params: Mapping[str, Any]) -> None:
     copy.records[name] = _copy.deepcopy(dict(params["record"]))
 
 
+def _held(copy, name: Any) -> dict[str, Any]:
+    """The record the state holds under `name`; a name it does not hold is refused in a plain text naming it."""
+    try:
+        return copy.records[name]
+    except (KeyError, TypeError):
+        raise ValueError(f"no record {quoted(name)} in this state") from None
+
+
 def edit_record(copy, params: Mapping[str, Any]) -> None:
-    fields = copy.records[params["name"]].setdefault("fields", {})
+    fields = _held(copy, params["name"]).setdefault("fields", {})
     for key, values in params["fields"].items():
         if values:
             fields[key] = list(values)
@@ -91,6 +104,7 @@ def edit_record(copy, params: Mapping[str, Any]) -> None:
 
 
 def remove_record(copy, params: Mapping[str, Any]) -> None:
+    _held(copy, params["name"])
     del copy.records[params["name"]]
 
 
