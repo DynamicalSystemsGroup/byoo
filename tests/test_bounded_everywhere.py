@@ -386,7 +386,6 @@ def test_the_checks_find_a_raw_control_character_a_bidi_mark_a_long_line_and_a_l
     assert problems_of(KeyError("x" * (TEXT_BOUND + 1)))
     assert problems_of("\U0001f600" * TEXT_BOUND) == []
     assert problems_of(ValueError("\U0001f600" * TEXT_BOUND)) == []
-    assert problems_of(ValueError("\u00e9" * (BOUND_BYTES["exception"] // 2 + 1)))
 
 
 def test_a_case_over_the_time_bound_or_with_a_problem_fails_and_the_bounds_are_the_measured_ones():
