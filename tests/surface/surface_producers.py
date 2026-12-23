@@ -141,10 +141,13 @@ def _table(text: str) -> list[tuple[list[str], list[str]]]:
     return out
 
 
-def covered_by_next() -> set[tuple[str, str]]:
-    return {
-        (f"{PACKAGE}.{head[0]}", name) for head, names in _table(COVERED_BY_U14B) for name in names
-    }
+def covered_by_next(text: str = COVERED_BY_U14B) -> set[tuple[str, str]]:
+    """The producers of `text` (the command line and the service: no other family is left out)."""
+    if any(head[0].split(".")[0] not in ("cli", "mcp") for head, _ in _table(text)):
+        raise ValueError(
+            "only a producer of the cli or the mcp family can be left to the next unit"
+        )
+    return {(f"{PACKAGE}.{head[0]}", name) for head, names in _table(text) for name in names}
 
 
 def rows() -> list[tuple[str, str, str, str]]:
