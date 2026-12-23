@@ -17,6 +17,8 @@ What assembly accepts and what it rejects, and why. Equipping the base with a pa
 
 **Behaviour of a run.** The default taken here, flagged for the ACE: check 1 and check 2 are independent and each reports every reason it finds, not the first. Check 3 judges the pair only when check 1 and check 2 both accepted their instance, because a pair cannot be judged when a side is malformed; when it does not run, the report says so. Assembly accepts the pairing, or rejects it with the full list of reasons. It never accepts with a repair.
 
+**A refusal is whole.** A declaration that is refused is refused whole: every reason is kept, and the text of the error is bounded, with the reasons that do not fit named by their count in a last line.
+
 **Assembly judges form and not policy.** A pairing with a different permission rule, a different set of stages or a different tier set is accepted equally, if it is well formed and compatible. That is the property that lets a test pairing differ from SCAT's and ANT's only in a permission rule and behave accordingly (scope R-7); the tests are WP5's. Likewise a pairing that declares no coupling constraint is accepted, and is then checked as two independent factors (`CC-1`).
 
 ## The requirements
