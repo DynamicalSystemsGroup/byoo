@@ -12,10 +12,12 @@ One list of operation specifications, which every adapter renders and nothing el
 
 A declared name becomes an operation name by keeping letters, digits, `_` and `-` and joining the rest with
 `_`; the specification keeps the declared name, which is what the call carries to the base. The schema
-describes and never gates: no parameter carries a set of allowed values, so a value the pairing did not declare
-still reaches the base and comes back as the base's refusal; and an attachment's requirement is described,
-never enforced before the base, which checks attachments when an action lands (and lists the missing ones
-at a trial). No operation is hidden, reordered or offered by
+describes and never gates what a value is: no parameter carries a set of allowed values, so a value the
+pairing did not declare still reaches the base and comes back as the base's refusal. Only the kind of an
+argument is checked before the call (a text, a handle, an object or a list, and the kind of the items of a
+list: `operations.ITEMS`), so a mapping where a text is named is refused naming the argument, never raised inside
+the layer. An attachment's requirement is described, never enforced before the base, which checks attachments
+when an action lands (and lists the missing ones at a trial). No operation is hidden, reordered or offered by
 role, and the catalogue reads the declarations only, never the state.
 
 `problems(pairing)` lists what keeps a pairing from being offered at all, as surface errors: a declared action
@@ -33,6 +35,7 @@ from dataclasses import dataclass
 
 from byoo.assembly import Pairing
 from byoo.process import Action, Attribution
+from byoo_surface import forms
 from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError
 
 ACT = "act."
@@ -40,6 +43,10 @@ READ = "read."
 GENERIC = "surface."
 ADMISSION_MARK = "@"
 ATTACHMENT = "attachment"
+TEXT = "text"
+HANDLE = "handle"
+OBJECT = "object"
+LIST = "list"
 
 
 @dataclass(frozen=True)
@@ -256,12 +263,12 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
     declared = [(ACT, a.name) for a in pairing.process.actions]
     declared += [(READ, r) for r in pairing.readers]
     for prefix, name in declared:
-        where = f"declared name `{name}`"
+        where = f"declared name {forms.shown(name, forms.NAME_SHOWN)}"
         if prefix == ACT and name.startswith(ADMISSION_MARK):
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"a declared action named `{name}`",
+                    f"a declared action named {forms.shown(name, forms.NAME_SHOWN)}",
                     where,
                     f"no declared action whose name starts with `{ADMISSION_MARK}`, the mark of an "
                     "admission",
@@ -273,7 +280,7 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"`{name}` forms no operation name",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} forms no operation name",
                     where,
                     "a name holding at least one letter, digit, `_` or `-`",
                 )
@@ -284,7 +291,7 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"`{name}` and `{seen[full]}` both form the operation name `{full}`",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} and {forms.shown(seen[full], forms.NAME_SHOWN)} both form the operation name {forms.shown(full, forms.NAME_SHOWN)}",
                     where,
                     "declared names that form distinct operation names",
                 )
@@ -298,9 +305,9 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
                 out.append(
                     SurfaceError(
                         NOT_INSTALLED,
-                        f"`{at.name}` is a name the surface reserves "
-                        f"(as `{reserved[_spelt(at.name)]}`)",
-                        f"declared attachment `{at.name}` of action `{a.name}`",
+                        f"{forms.shown(at.name, forms.NAME_SHOWN)} is a name the surface reserves "
+                        f"(as {forms.shown(reserved[_spelt(at.name)], forms.NAME_SHOWN)})",
+                        f"declared attachment {forms.shown(at.name, forms.NAME_SHOWN)} of action {forms.shown(a.name, forms.NAME_SHOWN)}",
                         "an attachment name none of the surface's reserved names takes: "
                         + ", ".join(sorted(RESERVED)),
                     )

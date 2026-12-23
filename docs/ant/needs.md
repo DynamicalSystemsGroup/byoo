@@ -60,7 +60,7 @@ needs of the process entry are listed in `process.md` ("NEEDS") and named here P
 | # | Recommendation |
 |---|---|
 | N-1 | amendment candidate AC: correct DC-10 to name the conform route, or add the three checkers (owner per OD7: WP6b or WP7) |
-| N-2 | route to WP6b (carried by WP6f as SN-12) |
+| N-2 | met by WP6b-A8 and WP6b-A8b (merged 23 Dec 2026, 2dceddab and 73c23f80): a record carries a scope value, one text or, for a shared record, a list of members (DC-7, DC-8), and the step reads one scope; judging a rule per scope stays OD4 (b)'s recorded gap (ACE) |
 | N-3 | route to WP7 (D-13) |
 | N-4 | no action: faithful to ant-rdf's direct-type validation; no finding changes |
 | N-5 | route to WP7 (D-13) |

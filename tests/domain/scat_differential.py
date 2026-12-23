@@ -26,8 +26,8 @@ import argparse
 import gzip
 import hashlib
 import json
-import multiprocessing
 import os
+import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
@@ -42,6 +42,10 @@ from scat_tools.checks.problem import REGISTRY
 from scat_tools.vault import read_vault
 
 from byoo.domain import CONFORM, conform
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import WorkerMap
 
 TIERS = {SH.Violation: "error", SH.Warning: "warning"}
 VAULT_FILE = "scat.toml"
@@ -369,9 +373,9 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     chunks = [[] for _ in range(workers)]
     for i, ns in enumerate(sorted(texts, key=lambda k: -len(texts[k]))):
         chunks[i % workers].append(texts[ns])  # the largest first, dealt round the workers
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        # the shapes run in the workers while this process runs the check functions
-        pending = pool.map_async(_conform_chunk, [(str(shapes_path), only, c) for c in chunks if c])
+    jobs = [(str(shapes_path), only, c) for c in chunks if c]
+    # the shapes run in the workers while this process runs the check functions
+    with WorkerMap(_conform_chunk, jobs, workers=workers, recycle=1) as pending:
         oracles = []
         for n, call, gkey, pages in prepared:
             vault = vaults[gkey[0]]

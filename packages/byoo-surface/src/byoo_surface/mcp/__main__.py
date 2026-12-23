@@ -11,11 +11,15 @@ configured by environment alone: the store root, the installed pairings, the bin
 (the audience a token must name), the issuer; each call's identity comes from its bearer token, verified
 against the issuer's published keys (`oidc.Verifier`) or by an operator's own `--token-hook`. Over stdio (the
 local form, the default) the actor is `--actor`, then `BYOO_SURFACE_ACTOR`. In both forms the store's read
-limits come from the variables `BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES` and
-`BYOO_SURFACE_LOCK_WAIT` when set (`store_limits`).
+limits come from the variables `BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES`,
+`BYOO_SURFACE_LOCK_WAIT` and `BYOO_SURFACE_GIT_TIMEOUT` (the wall-clock limit of each git process) when set
+(`store_limits`).
 
 A setting the service cannot start with stops it before it serves, with one line naming the setting and exit
-status 2. The line written at start names what is served and never a token or credential (`operator`).
+status 2. The line written at start names what is served and never a token or credential (`operator`). A
+server that cannot take its address ends with `cannot serve on <address>`, and one whose application failed
+to start (its lifespan raised) with `cannot start: the application's startup failed`: each one line, exit
+status 2, nothing of what failed.
 """
 
 from __future__ import annotations
@@ -75,7 +79,9 @@ def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
     try:
         apply_limits(surface.store, limits_from(environ), "the surface's store")
     except Stop as stopped:
-        raise SystemExit(f"{stopped.error.found} ({stopped.error.where})") from None
+        raise SystemExit(
+            f"{stopped.error.found} ({stopped.error.where})"
+        ) from None  # shown by its producer
 
 
 def main(
@@ -132,6 +138,8 @@ def main(
         print(one_line(line), file=sys.stderr, flush=True)
     try:
         sdk.run_http(app, s.host, s.port)
+    except sdk.StartupFailed:
+        return _refused("cannot start: the application's startup failed")
     except SystemExit as exc:
         if exc.code in (0, None):
             return 0

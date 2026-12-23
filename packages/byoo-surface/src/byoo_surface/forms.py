@@ -77,7 +77,12 @@ A request's RDF terms are checked by `terms_problem` before the step runs: a map
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
 value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
-character outside the printable set escaped, so a refusal is one line.
+character outside the printable set escaped, so a refusal is one line. A refusal shows a name a request gave as
+one printable line: its text with control and direction characters written as escapes, whole to 1000
+characters of that written text and then its head and its length, and never more than 4000 characters in all
+(a name is an operation, an argument, an entry, an instance or a snapshot, shown with the limit `NAME_SHOWN`;
+the limit counts the written text, so a newline counts two and a direction control six; a text of several
+names is bounded as a whole).
 """
 
 from __future__ import annotations
@@ -108,6 +113,10 @@ KEPT = "# kept as found"
 
 SHOWN = 3900
 """The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
+NAME_SHOWN = 1000
+"""The most characters of the written text of a name a request gives (an operation, an argument, an entry, an
+instance, a snapshot) a refusal shows whole: the base's own limit for a name, so several names fit one line of
+4000."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
 READ_DEPTH = 250
@@ -189,15 +198,20 @@ def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     return body
 
 
-def bounded(text: str) -> str:
-    """`text` as one printable line of at most 4000 characters: each character outside the printable set
-    escaped, and past the first `SHOWN` characters only how many there are."""
-    return _bounded(str.__str__(text), quoted=False)
+def bounded(text: str, room: int = SHOWN) -> str:
+    """`text` as one printable line of at most 4000 characters: its text with control and direction characters
+    written as escapes, whole to `room` characters (`SHOWN` unless given) of that written text and then its
+    head and its length. The head is the whole characters whose written text fits `room`; the length is
+    that of `text` itself."""
+    return _bounded(str.__str__(text), quoted=False, room=room)
 
 
 def shown(value: Any, room: int = SHOWN) -> str:
-    """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too) to at most `room` characters; any other value by its kind."""
+    """`value` as a refusal shows it: a text in backquotes, written as one printable line as `bounded` does (a
+    backquote and a backslash written as escapes too) to at most `room` characters; any other value by its
+    kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
+    characters written as escapes, whole to 1000 characters of that written text and then its head and its
+    length."""
     if isinstance(value, str):
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
@@ -304,11 +318,7 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if left[0] is not None:
         left[0] -= 1
         if left[0] < 0:
-            limit = _LIMITS.get(_DEFAULTS).expanded_values
-            raise _TooLarge(
-                f"more than {limit} values once its YAML aliases are expanded, past the limit of "
-                f"{limit} (the store setting `expanded_values` raises it)"
-            )
+            raise _past(_LIMITS.get(_DEFAULTS).expanded_values)
     kind = type(value)
     if kind is dict:
         return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
@@ -336,6 +346,37 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if isinstance(value, float):
         return float(value)
     return value
+
+
+def _past(limit: int) -> _TooLarge:
+    return _TooLarge(
+        f"more than {limit} values once its YAML aliases are expanded, past the limit of "
+        f"{limit} (the store setting `expanded_values` raises it)"
+    )
+
+
+def _expanded(value: Any, limit: int) -> int:
+    """How many values `value` holds as a read counts them (the value, each item of a list, each value of a
+    mapping; a shared part at every place it stands), or `limit` + 1 once it holds more. Walked without
+    recursion, by exact kind (the code of a subclass never runs); a part within itself is counted, not
+    entered."""
+    count = 0
+    walk, held, on_path = [iter((value,))], [0], set()
+    while walk:
+        for item in walk[-1]:
+            count += 1
+            if count > limit:
+                return count
+            kind = type(item)
+            if (kind is list or kind is dict) and id(item) not in on_path:
+                walk.append(iter(item) if kind is list else iter(dict.values(item)))
+                held.append(id(item))
+                on_path.add(id(item))
+                break
+        else:
+            walk.pop()
+            on_path.discard(held.pop())
+    return count
 
 
 def _key(key: Any) -> Any:
@@ -855,6 +896,9 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        limit = _LIMITS.get(_DEFAULTS).expanded_values
+        if _expanded(rec, limit) > limit:
+            raise _past(limit)
         problem = _shape_problem(rec, READ_DEPTH)
         if problem is not None:
             raise ValueError(bounded(f"record {shown(name)}: {problem}"))
@@ -1045,7 +1089,16 @@ class MarkdownFrontMatter:
         before = dict(before or {})
         files = {}
         for name, rec in records.items():
-            fresh = self._file(name, rec)
+            try:
+                fresh = self._file(name, rec)
+            except _TooLarge as big:
+                first = next(iter(records))
+                raise ValueError(
+                    bounded(
+                        f"record {shown(first)}: the files written do not read back: "
+                        f"file {shown(name)}: {big}"
+                    )
+                ) from None
             old = before.get(name)
             files[name] = (
                 fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)

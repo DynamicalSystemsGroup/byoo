@@ -195,7 +195,7 @@ def test_R19_scat_s_pages_round_trip_and_refuse_what_is_not_a_page(tmp_path):
     pages = read_vault(tmp_path).pages
     assert [(p.path, dict(p.fields)) for p in pages] == list(odd.items())
     # a scope ANT's reader does not read back from the file's place is refused, naming the file
-    scoped = {FOB: {"type": "Actant", "scope": {"perspective": ["_default"]}}}
+    scoped = {FOB: {"type": "Actant", "scope": {"perspective": []}}}
     with pytest.raises(ValueError) as refused:
         codec(ANT_FORM).write(scoped)
     assert "`shared/actant.ttl`" in str(refused.value)

@@ -56,6 +56,7 @@ import math
 import os
 import re
 import shutil
+import signal
 import subprocess
 import tempfile
 import threading
@@ -70,22 +71,27 @@ from typing import Any
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
 from byoo_surface import forms
+from byoo_surface.forms import NAME_SHOWN, shown
 from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     BUSY,
     NOT_IN_STATE_SPACE,
     RAISED,
     SNAPSHOT_EXISTS,
+    Stop,
     stop,
 )
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import (
+    GIT_TIMEOUT,
+    GIT_TIMEOUT_MAX,
     LOCK_WAIT,
     LOCK_WAIT_MAX,
     Act,
     Form,
     Intent,
     VersionMoved,
+    git_timeout_problem,
     lock_wait_problem,
 )
 
@@ -219,10 +225,155 @@ def _environment() -> dict[str, str]:
     return env
 
 
+OUTPUT_CAP = 256 * 1024 * 1024
+"""The most bytes a git process may write to its standard output before it is stopped: 16 times the default
+`file_bytes` (one read of the state is one `cat-file` over all its files); a store with a larger `file_bytes`
+allows twice that."""
+ERROR_CAP = 1024 * 1024
+"""The most bytes a git process may write to its standard error before it is stopped."""
+STOP_GRACE = 2.0
+"""Seconds a git process asked to end is given to remove its ref locks before it is killed."""
+ASK, FORCE = signal.SIGTERM, signal.SIGKILL
+WATCH = 0.02
+"""Seconds between two looks at a running git process (its output size and its limit)."""
+
+
+def _group_of(proc: subprocess.Popen[bytes]) -> int | None:
+    """The process group the child leads (it runs in a session of its own), or None when it is not its own
+    group's leader or the group is this process's own: that group is never signalled."""
+    try:
+        if os.getpgid(proc.pid) == proc.pid != os.getpgid(0):
+            return proc.pid
+    except OSError:
+        pass
+    return None
+
+
+def _send(proc: subprocess.Popen[bytes], group: int | None, sig: signal.Signals) -> None:
+    """Signal the child's own group (the git process and everything it started, a hook included), or the
+    child alone where it has none; a process that is already gone is passed over."""
+    try:
+        if group is not None:
+            os.killpg(group, sig)
+        else:
+            proc.send_signal(sig)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def _stop(proc: subprocess.Popen[bytes], group: int | None) -> None:
+    """Ask the process to end (so git removes the ref locks it holds), kill it after `STOP_GRACE`, and kill
+    whatever of its group is left."""
+    _send(proc, group, ASK)
+    try:
+        proc.wait(timeout=STOP_GRACE)
+    except subprocess.TimeoutExpired:
+        _send(proc, group, FORCE)
+        proc.wait()
+    if group is not None:
+        _send(proc, group, FORCE)
+
+
+def _limited(
+    args: Sequence[str],
+    *,
+    timeout: float,
+    cap: int = OUTPUT_CAP,
+    input: bytes | None = None,
+    env: Mapping[str, str] | None = None,
+) -> subprocess.CompletedProcess[bytes]:
+    """Run `args`, its output kept, in a session of its own. A process still running after `timeout` seconds,
+    or one that writes more than `cap` bytes to its standard output (`ERROR_CAP` to its standard error), is
+    stopped (see `_stop`) and refused on one line naming the command; a process that has ended by then
+    is a success. The output goes to files, so the memory held stays small until the process ends in time."""
+    with (
+        tempfile.TemporaryFile() as out,
+        tempfile.TemporaryFile() as err,
+        tempfile.TemporaryFile() as feed,
+    ):
+        if input is not None:
+            feed.write(input)
+            feed.seek(0)
+        with subprocess.Popen(
+            args,
+            stdin=None if input is None else feed,
+            stdout=out,
+            stderr=err,
+            env=env,
+            start_new_session=True,
+        ) as proc:
+            group = _group_of(proc)
+            deadline = time.monotonic() + timeout
+            try:
+                why = None
+                while why is None:
+                    left = deadline - time.monotonic()
+                    try:
+                        proc.wait(timeout=max(0.0, min(WATCH, left)))
+                        break
+                    except subprocess.TimeoutExpired:
+                        pass
+                    if (
+                        os.fstat(out.fileno()).st_size > cap
+                        or os.fstat(err.fileno()).st_size > ERROR_CAP
+                    ):
+                        why = "output"
+                    elif left <= 0:
+                        why = "time"
+                if why is not None:
+                    running = proc.poll() is None
+                    if running:
+                        _stop(proc, group)
+                    if why == "output" or (running and proc.returncode != 0):
+                        raise _flooded(args, cap) if why == "output" else _hung(args, timeout)
+            except BaseException:
+                _send(proc, group, FORCE)
+                raise
+            if os.fstat(out.fileno()).st_size > cap or os.fstat(err.fileno()).st_size > ERROR_CAP:
+                raise _flooded(args, cap)
+        out.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(args, proc.returncode, out.read(), err.read())
+
+
+def _flooded(args: Sequence[str], cap: int) -> Stop:
+    """The refusal of a git process that wrote more than it may."""
+    rest = list(args[1:])
+    command = forms.bounded(
+        "git " + next((a for a in rest if not a.startswith("-")), "".join(rest[:1]))
+    )
+    return stop(
+        RAISED,
+        forms.bounded(
+            f"`{command}` wrote output over the limit of {cap} bytes (standard error: {ERROR_CAP}) and was stopped"
+        ),
+        "the git store's repository",
+        "a git command whose output is within the limit",
+        detail={"command": command, "output_limit": cap},
+    )
+
+
+def _hung(args: Sequence[str], timeout: float) -> Stop:
+    """The refusal of a git process that outlived `timeout` seconds."""
+    rest = list(args[1:])
+    name = next((a for a in rest if not a.startswith("-")), rest[0] if rest else "")
+    command = forms.bounded(f"git {name}")
+    return stop(
+        RAISED,
+        forms.bounded(
+            f"`{command}` ran longer than the store setting `git_timeout` of {timeout:g} seconds "
+            "and was stopped"
+        ),
+        "the git store's repository",
+        f"a git command that ends within the store setting `git_timeout` (up to {GIT_TIMEOUT_MAX} seconds)",
+        detail={"command": command, "git_timeout": timeout},
+    )
+
+
 _PROGRAM: list[str] = []
 
 
-def program() -> str:
+def program(timeout: float = GIT_TIMEOUT) -> str:
     """The `git` program: the binary in git's own exec path when there is one (it skips a launcher
     such as macOS's `/usr/bin/git`, which costs tens of milliseconds a call), else `git` from the path.
 
@@ -231,16 +382,10 @@ def program() -> str:
     if not _PROGRAM:
         found = "git"
         try:
-            done = subprocess.run(
-                ["git", "--exec-path"],
-                capture_output=True,
-                text=True,
-                env=_environment(),
-                check=False,
-            )
+            done = _limited(["git", "--exec-path"], timeout=timeout, env=_environment())
         except FileNotFoundError:
             raise GitMissing("the git program is not found on the path") from None
-        candidate = Path(done.stdout.strip()) / "git"
+        candidate = Path(done.stdout.decode(errors="replace").strip()) / "git"
         if done.returncode == 0 and candidate.is_file() and os.access(candidate, os.X_OK):
             found = str(candidate)
         _PROGRAM.append(found)
@@ -255,20 +400,24 @@ def blob_id(content: bytes) -> str:
 class Repository:
     """One bare repository, driven by the `git` program."""
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, timeout: float = GIT_TIMEOUT, cap: int | None = None):
         self.path = path
+        self.cap = OUTPUT_CAP if cap is None else cap
+        """The most bytes a git process of this repository may write to its standard output."""
+        self.timeout = timeout
+        """Seconds each git process of this repository may run (the store setting `git_timeout`)."""
         self._env = _environment()
 
     def raw(
         self, *args: str, input: bytes | None = None, env: Mapping[str, str] | None = None
     ) -> subprocess.CompletedProcess[bytes]:
         try:
-            return subprocess.run(
-                [program(), f"--git-dir={self.path}", *args],
+            return _limited(
+                [program(self.timeout), f"--git-dir={self.path}", *args],
+                timeout=self.timeout,
+                cap=self.cap,
                 input=input,
-                capture_output=True,
                 env={**self._env, **(env or {})},
-                check=False,
             )
         except FileNotFoundError:
             raise GitMissing(f"the git program {program()!r} cannot be run") from None
@@ -293,7 +442,7 @@ class Repository:
         return out
 
     @classmethod
-    def ensure(cls, path: Path) -> Repository:
+    def ensure(cls, path: Path, timeout: float = GIT_TIMEOUT, cap: int | None = None) -> Repository:
         """The repository at `path`, made (bare, sha1, no automatic collection) if there is none."""
         if not (path / "HEAD").exists():
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -301,20 +450,27 @@ class Repository:
             env = _environment()
             for args in (
                 ["init", "--bare", "-q", "--object-format=sha1", str(fresh)],
-                ["--git-dir", str(fresh), "config", "gc.auto", "0"],
-                ["--git-dir", str(fresh), "config", "core.logAllRefUpdates", "always"],
-                ["--git-dir", str(fresh), "symbolic-ref", "HEAD", STATE_REF],
+                [f"--git-dir={fresh}", "config", "gc.auto", "0"],
+                [f"--git-dir={fresh}", "config", "core.logAllRefUpdates", "always"],
+                [f"--git-dir={fresh}", "symbolic-ref", "HEAD", STATE_REF],
             ):
                 try:
-                    subprocess.run([program(), *args], env=env, check=True, capture_output=True)
+                    done = _limited([program(timeout), *args], timeout=timeout, env=env)
+                    if done.returncode != 0:
+                        raise subprocess.CalledProcessError(
+                            done.returncode, done.args, done.stdout, done.stderr
+                        )
                 except FileNotFoundError:
                     shutil.rmtree(fresh, ignore_errors=True)
                     raise GitMissing(f"the git program {program()!r} cannot be run") from None
+                except Stop:  # a command outlived its limit: no half-made repository is left
+                    shutil.rmtree(fresh, ignore_errors=True)
+                    raise
             try:
                 os.rename(fresh, path)
             except OSError:
                 shutil.rmtree(fresh, ignore_errors=True)
-        return cls(path)
+        return cls(path, timeout, cap)
 
     def refs(self, *patterns: str) -> dict[str, str]:
         out = self.run("for-each-ref", "--format=%(refname) %(objectname)", *patterns).stdout
@@ -522,6 +678,7 @@ class GitStore:
         file_bytes: int | None = None,
         expanded_values: int | None = None,
         lock_wait: float | None = None,
+        git_timeout: float | None = None,
     ):
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.clock: Callable[[], float] = time.monotonic
@@ -531,7 +688,14 @@ class GitStore:
         what `on_unsettled` raises does)."""
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
-        self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
+        self.git_timeout: float = GIT_TIMEOUT
+        self._repos: dict[str, Repository] = {}
+        self.set_limits(
+            file_bytes=file_bytes,
+            expanded_values=expanded_values,
+            lock_wait=lock_wait,
+            git_timeout=git_timeout,
+        )
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
         self.forms: dict[str, Form] = {}
@@ -541,7 +705,6 @@ class GitStore:
         self._trees: OrderedDict[tuple[str, str], Tree] = OrderedDict()
         self._parsed: dict[str, Record | None] = {}
         self._held_blobs: dict[str, bytes] = {}
-        self._repos: dict[str, Repository] = {}
 
     # ---- the read limits
 
@@ -551,11 +714,13 @@ class GitStore:
         file_bytes: int | None = None,
         expanded_values: int | None = None,
         lock_wait: float | None = None,
+        git_timeout: float | None = None,
     ) -> None:
         """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
         one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
-        `lock_wait`, how many seconds a reader waits on a ref lock (None keeps a limit as it is). A value out
-        of range is refused naming the setting, and nothing is set."""
+        `lock_wait`, how many seconds a reader waits on a ref lock; and `git_timeout`, how many seconds each git
+        process the store starts may run before it is stopped (None keeps a limit as it is). A value out of
+        range is refused naming the setting, and nothing is set."""
         problem = None if lock_wait is None else lock_wait_problem(lock_wait)
         if problem is not None:
             raise stop(
@@ -563,6 +728,14 @@ class GitStore:
                 problem,
                 "store setting `lock_wait`",
                 f"a number of seconds from 0 to {LOCK_WAIT_MAX}",
+            )
+        problem = None if git_timeout is None else git_timeout_problem(git_timeout)
+        if problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                problem,
+                "store setting `git_timeout`",
+                f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}",
             )
         given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
         for setting, value in given.items():
@@ -579,6 +752,15 @@ class GitStore:
         )
         if lock_wait is not None:
             self.lock_wait = lock_wait
+        if git_timeout is not None:
+            self.git_timeout = git_timeout
+        for repo in list(self._repos.values()):
+            repo.timeout, repo.cap = self.git_timeout, self._cap()
+
+    def _cap(self) -> int:
+        """The most a git process of the store may write to its standard output: `OUTPUT_CAP`, or twice the
+        largest state file the store reads where that is more."""
+        return max(OUTPUT_CAP, 2 * self.limits.file_bytes)
 
     def read_form(self, form: Form, files: Mapping[str, bytes]) -> dict[str, Any]:
         """The records `files` hold in `form`, read under the store's limits where the form takes them."""
@@ -600,9 +782,9 @@ class GitStore:
                 if held is not None and not _same_form(held, form):
                     raise stop(
                         FORM_CLASH,
-                        f"the installed pairing `{name}` is held in the form {_form_name(held)} "
+                        f"the installed pairing {shown(name, NAME_SHOWN)} is held in the form {_form_name(held)} "
                         f"and is now given the form {_form_name(form)}",
-                        f"the git store at {self.root}",
+                        f"the git store at {shown(str(self.root))}",
                         "one form for each installed pairing, the same in every surface over the store",
                     )
             self.forms.update((n, f) for n, f in given.items() if n not in self.forms)
@@ -618,13 +800,17 @@ class GitStore:
     @staticmethod
     def slug(instance: str) -> str:
         safe = re.sub(r"[^A-Za-z0-9._-]", "-", instance)[:40].strip(".-") or "instance"
-        return f"{safe}-{hashlib.sha256(instance.encode()).hexdigest()[:12]}"
+        return (
+            f"{safe}-{hashlib.sha256(instance.encode('utf-8', 'surrogatepass')).hexdigest()[:12]}"
+        )
 
     def repository(self, instance: str) -> Repository:
         with self._lock:
             repo = self._repos.get(instance)
         if repo is None:
-            repo = Repository.ensure(self.root / f"{self.slug(instance)}.git")
+            repo = Repository.ensure(
+                self.root / f"{self.slug(instance)}.git", self.git_timeout, self._cap()
+            )
             with self._lock:
                 self._repos[instance] = repo
         return repo
@@ -763,6 +949,24 @@ class GitStore:
             if found is not None:
                 raise outside.reported(instance, found)
         return pinned
+
+    def held_lock(self, instance: str) -> Path | None:
+        """A ref lock held anywhere in the instance's repository, or None: the packed refs' lock, or a
+        `*.lock` under `refs/` at any depth (never `objects/`, which holds no ref). Reads, never writes, makes
+        no repository, and costs one listing of each folder under `refs/`. A lock file has no owner, so a
+        stale one (a git process that died mid-move) is held as far as this can tell."""
+        repo = self.found(instance)
+        if repo is None:
+            return None
+        git_dir = Path(repo.path)
+        packed = git_dir / "packed-refs.lock"
+        try:
+            os.lstat(packed)
+        except (FileNotFoundError, NotADirectoryError):
+            return _lock_under(git_dir / "refs")
+        except OSError as exc:
+            raise _unreadable(packed.parent, exc) from None
+        return packed
 
     def head(self, instance: str) -> str:
         repo = self.found(instance)
@@ -931,7 +1135,7 @@ class GitStore:
                 raise stop(
                     NOT_IN_STATE_SPACE,
                     forms.bounded(str(err)),
-                    f"the form `{getattr(form, 'key', type(form).__name__)}` of instance `{instance}`",
+                    f"the form {_form_name(form)} of instance {shown(instance, NAME_SHOWN)}",
                     "a state the instance's form holds and reads back as written",
                 ) from None
             for name, content in written.items():
@@ -959,7 +1163,10 @@ class GitStore:
             parent = accept.written
         new_commit = self._commit_tree(repo, tree, parent, entries, view.intent)
         self._move(repo, pinned, new_commit, entries[-1], view.intent, accept, instance)
-        self._refresh_checkout(instance, new_commit)
+        try:
+            self._refresh_checkout(instance, new_commit)
+        except Stop as hung:  # the landing is made; the copy is left as it was, with its ref
+            raise _made(hung, new_commit) from None
         return new_commit
 
     def _make_tree(self, repo: Repository, base: Tree, blobs: Mapping[str, str]) -> str:
@@ -1042,9 +1249,17 @@ class GitStore:
                 lines.append(f"create {ref} {new}")
         if accept is not None:
             lines += accept.ref_lines
-        done = repo.run(
-            "update-ref", "-m", entry.action, "--stdin", input="\n".join(lines) + "\n", check=False
-        )
+        try:
+            done = repo.run(
+                "update-ref",
+                "-m",
+                entry.action,
+                "--stdin",
+                input="\n".join(lines) + "\n",
+                check=False,
+            )
+        except Stop as hung:  # stopped at its limit: git may have moved the refs just before
+            raise _after_stop(repo, new, hung) from None
         if done.returncode == 0:
             return
         # Tell the cases apart: the version ref (or the last-written ref) moved or is locked by another
@@ -1058,7 +1273,7 @@ class GitStore:
         ):  # another git process holds a ref lock: named, so a stale one can be cleared
             raise VersionMoved(
                 "another writer holds a ref lock: " + done.stderr.strip(),
-                held=f"the ref lock {forms.shown(str(held))} is held: {_remove_hint(held)}",
+                held=f"the ref lock {forms.shown(str(held), forms.NAME_SHOWN)} is held: {_remove_hint(held)}",
             )
         if moved or any(f"cannot lock ref '{r}'" in done.stderr for r in (STATE_REF, WRITTEN_REF)):
             raise VersionMoved(
@@ -1080,11 +1295,14 @@ class GitStore:
     ) -> None:
         """A snapshot name git can hold as a ref, and not taken: refused before anything is built."""
         for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
-            if repo.run("check-ref-format", ref, check=False).returncode != 0:
+            if (
+                not _holds_as_ref(ref)
+                or repo.run("check-ref-format", ref, check=False).returncode != 0
+            ):
                 raise stop(
                     BAD_ARGUMENTS,
-                    f"{name!r} cannot name a snapshot",
-                    f"instance `{instance}`",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} cannot name a snapshot",
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
                     "a snapshot name git can hold as a ref name",
                 )
         if _clash(name, refs):
@@ -1093,19 +1311,22 @@ class GitStore:
     # ---- the local form's copy of the state files
 
     def _refresh_checkout(self, instance: str, commit: str) -> None:
+        """Bring the local copy, and its ref, to `commit`. A git process that outlives its limit leaves the
+        copy as it was (the files written are put back), so the copy and its ref still agree."""
         where = self.checkout_dir(instance)
         if where is None:
             return
         files = self.tree(instance, commit).state_files()
-        if where.exists():
-            for p in sorted(where.rglob("*"), reverse=True):
-                if p.is_file() and p.relative_to(where).as_posix() not in files:
-                    p.unlink()
-        for rel, content in files.items():
-            target = where / rel
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(content)
-        self.repository(instance).run("update-ref", CHECKOUT_REF, commit)
+        before = self.checkout_files(instance)
+        _put_copy(where, files)
+        try:
+            self.repository(instance).run("update-ref", CHECKOUT_REF, commit)
+        except Stop:
+            if before is None:
+                shutil.rmtree(where, ignore_errors=True)
+            else:
+                _put_copy(where, before)
+            raise
 
     def checkout_files(self, instance: str) -> dict[str, bytes] | None:
         where = self.checkout_dir(instance)
@@ -1116,6 +1337,35 @@ class GitStore:
             for p in sorted(where.rglob("*"))
             if p.is_file()
         }
+
+
+def _put_copy(where: Path, files: Mapping[str, bytes]) -> None:
+    """Make the local copy at `where` hold exactly `files`."""
+    if where.exists():
+        for p in sorted(where.rglob("*"), reverse=True):
+            if p.is_file() and p.relative_to(where).as_posix() not in files:
+                p.unlink()
+    for rel, content in files.items():
+        target = where / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+
+
+def _made(hung: Stop, commit: str) -> Stop:
+    """`hung` (a refusal) said after the landing at `commit` was made: a retry would land it twice."""
+    found = f"the landing is made, at version {commit[:12]}; {hung.error.found}"
+    return Stop(dataclasses.replace(hung.error, found=forms.bounded(found)))
+
+
+def _after_stop(repo: Repository, new: str, hung: Stop) -> Stop:
+    """The refusal of a move of the version ref stopped at its limit: the refs are read again, and the
+    landing is said to be made when the version ref is at `new`; refs that cannot be read are said so."""
+    try:
+        at = repo.refs(STATE_REF).get(STATE_REF, ZERO)
+    except Stop:
+        found = f"{hung.error.found}; whether the landing was made is not known: the refs could not be read"
+        return Stop(dataclasses.replace(hung.error, found=forms.bounded(found)))
+    return _made(hung, new) if at == new else hung
 
 
 def _form_name(form: Form) -> str:
@@ -1199,7 +1449,7 @@ def _unreadable(folder: Path, exc: OSError) -> Exception:
 def _remove_hint(lock: Path) -> str:
     return (
         "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
-        f"{forms.shown(str(lock))}"
+        f"{forms.shown(str(lock), forms.NAME_SHOWN)}"
     )
 
 
@@ -1236,11 +1486,25 @@ def _clash(name: str, refs: Mapping[str, str]) -> bool:
     return any(h == name or h.startswith(name + "/") or name.startswith(h + "/") for h in held)
 
 
+_REF_PART = 200
+"""The most bytes of one part of a ref name this store writes: a file system holds a name of at most 255, and a
+ref's lock file adds five."""
+
+
+def _holds_as_ref(ref: str) -> bool:
+    """A ref name a process argument and a file system can hold: no NUL, no lone surrogate, no part too long."""
+    try:
+        encoded = ref.encode()
+    except UnicodeEncodeError:
+        return False
+    return b"\0" not in encoded and all(len(p) <= _REF_PART for p in encoded.split(b"/"))
+
+
 def _taken(name: str, instance: str) -> Exception:
     return stop(
         SNAPSHOT_EXISTS,
-        f"the snapshot name `{name}` is taken, or clashes with a taken one",
-        f"snapshot `{name}` on instance `{instance}`",
+        f"the snapshot name {forms.shown(name, forms.NAME_SHOWN)} is taken, or clashes with a taken one",
+        f"snapshot {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(instance, forms.NAME_SHOWN)}",
         "a snapshot name not taken, neither a folder of a taken name nor one a taken name is a folder of",
     )
 
