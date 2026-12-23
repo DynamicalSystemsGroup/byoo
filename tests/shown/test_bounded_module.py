@@ -1,5 +1,5 @@
 """WP6b-1 A6c, the ACE's named acceptance tests of the bound (rulings 22 Dec 13:27, 13:38, 13:43), run
-against a stand-in refusal (`shown_standin`) and `byoo.bounded.bound`: A7's D2 and D4.1 to D4.6, its slack accounting (7), its ints just under
+against `Refusal` and `byoo.bounded.bound`: A7's D2 and D4.1 to D4.6, its slack accounting (7), its ints just under
 13288 bits (8) and its bytes (9). The reviewer's probe drivers are committed here as tests (rv-a7b probe3, 3b, 3c,
 6, 7; rv-a7c p_size, p_size2b); each case is named by its label in the ACE's list.
 """
@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 import pytest
-from shown_api import REFUSAL_BYTES, bound, bounded_module
+from shown_api import REFUSAL_BYTES, Raised, attempt, bound, bounded_module
 from shown_hostile import (
     ARMED,
     TRIPWIRE,
@@ -29,7 +29,9 @@ from shown_hostile import (
     canon,
 )
 from shown_oracle import nodes, refusal_size, text_size, value_size
-from shown_standin import Refusal, RefusalKind
+
+from byoo.process import Refusal, RefusalKind
+from byoo.records.kinds import Refused
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step"))
 from test_records_port_content import HUGE_DETAILS
@@ -117,6 +119,16 @@ def test_d2_a_container_cut_by_the_budget_keeps_its_count_when_rebuilt():
     assert str(r.detail[-1]).startswith("and ") or r.detail[-1] == r.detail[-1]
 
 
+def test_d2_the_stores_rebuild_path_never_shows_a_wrong_and_n_more():
+    for label in ("list", "tuple", "dict", "set", "dataclass"):
+        r = refusal(kind=RefusalKind.NOT_PERMITTED, detail=KINDS[label]())
+        back = Refused.of(r).refusal
+        assert back == r and canon(back.detail) == canon(r.detail), label
+    r = refusal(kind=RefusalKind.NOT_PERMITTED, detail=list(range(5000)))
+    assert Refused.of(r).refusal.detail[-1] == "and 4000 more"
+    assert Refused.of(Refused.of(r).refusal).refusal.detail[-1] == "and 4000 more"
+
+
 @pytest.mark.parametrize("how", ["pickle", "deepcopy", "copy"])
 def test_d2_a_refusal_copied_or_pickled_is_equal_to_itself(how):
     r = Refusal(
@@ -186,13 +198,14 @@ def test_d4_2_a_non_str_cause_is_a_bounded_plain_str_and_none_stays_none():
 
 def test_d4_3_a_dataclass_whose_getattribute_raises_held_in_detail_never_raises():
     TRIPWIRE.reset()
-    r = refusal(detail=[DcGetattr(), {"k": DcGetattr()}])
+    r = attempt(refusal, detail=[DcGetattr(), {"k": DcGetattr()}])
+    assert not isinstance(r, Raised), r
     assert TRIPWIRE.count == 0, TRIPWIRE.names
     got = r.detail[0]
     assert type(got) is DcGetattr
     ok = len(object.__getattribute__(got, "a")) <= 4000 and object.__getattribute__(got, "b") == 1
     assert ok
-    assert refusal(detail=DcGetattr()).detail is not None
+    assert not isinstance(attempt(refusal, detail=DcGetattr()), Raised)
     assert TRIPWIRE.count == 0
 
 
@@ -205,15 +218,20 @@ def test_d4_4_a_namedtuple_subclass_whose_make_raises_never_raises_when_changed_
     TRIPWIRE.reset()
     ARMED["on"] = True
     try:
-        changed = refusal(detail=held).detail
+        built = attempt(refusal, detail=held)
+        assert not isinstance(built, Raised), built
+        changed = built.detail
         assert (
             type(changed) is NtMakeRaises
             and changed.a == "x" * 3900 + "... (first 3900 shown, 5000 characters)"
         )
-        cut = refusal(detail=wide).detail
+        built = attempt(refusal, detail=wide)
+        assert not isinstance(built, Raised), built
+        cut = built.detail
         assert isinstance(cut, tuple) and len(cut) == 1001 and cut[-1] == "and 500 more"
-        plain = refusal(detail=custom).detail
-        assert isinstance(plain, tuple)
+        built = attempt(refusal, detail=custom)
+        assert not isinstance(built, Raised), built
+        assert isinstance(built.detail, tuple)
     finally:
         ARMED["on"] = False
     assert TRIPWIRE.count == 0, TRIPWIRE.names
