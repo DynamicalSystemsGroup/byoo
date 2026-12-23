@@ -125,7 +125,7 @@ Every candidate is trialled in order on the state as it is now. The result gives
 bs bulk-land --handles '["HANDLE1", "HANDLE2"]' --attachments '[{"confirmation": "yes"}, {"confirmation": "yes"}]'
 ```
 
-The set lands as one act, one new version, and a trajectory entry for each candidate. If a candidate is refused at landing, none lands. *As of version 0.1.0* that refusal comes back inside a result (exit status 0), as `refused` holding the base's refusal: read the answer, not only the status.
+The set lands as one act, one new version, and a trajectory entry for each candidate. If a candidate is refused at landing, none lands, and `bulk-land` exits 3 like any refusal (0 when the set landed). The body is JSON with outcome `result` and the base's refusal under `refused`. A `bulk-trial` exits 0 whether or not the set would land: read its `lands`.
 
 ## Review and promote
 

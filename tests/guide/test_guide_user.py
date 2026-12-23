@@ -313,7 +313,7 @@ def test_the_tasks_of_the_guide_run_and_answer_as_it_says(service, monkeypatch):
     handles = got["value"]["handles"]
     both = json.dumps([{"confirmation": "yes"}] * 2)
     status, got = call(SCRIBE, "bulk-land", "--handles", json.dumps(handles))
-    assert status == 0 and got["value"]["refused"]["refusal"]["kind"] == "plan-without-person"
+    assert status == 3 and got["value"]["refused"]["refusal"]["kind"] == "plan-without-person"
     status, got = call(ANA, "bulk-land", "--handles", json.dumps(handles), "--attachments", both)
     assert status == 0 and len(got["value"]["landings"]) == 2
     status, got = call(ANA, "trajectory")
