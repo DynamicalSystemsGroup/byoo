@@ -402,3 +402,21 @@ def test_the_step_refuses_a_state_that_holds_an_object_of_an_authors_kind_and_ru
     got = caught(getattr(step, entry), req("look"))
     assert isinstance(got, Refusal), repr(got)[:200]
     assert CALLS == []
+
+
+HUGE = {
+    "a fraction": lambda: fractions.Fraction(10**5000, 3),
+    "a fraction of a subclass": lambda: subclass(fractions.Fraction)(10**5000, 3),
+    "a range": lambda: range(10**5000, 10**5000 + 3),
+    "a slice": lambda: slice(10**5000, None, 2),
+}
+
+
+@pytest.mark.parametrize("name", HUGE)
+def test_two_values_of_equal_content_past_the_limit_on_digits_have_one_version(name):
+    held = (HUGE[name](), HUGE["a fraction" if "fraction" in name else name]())
+    one, other = version_of(held[0]), version_of(held[1])
+    assert is_version(one), repr(one)[:100]
+    assert one == other
+    assert version_of(HUGE[name]()) != version_of("another")
+    assert CALLS == []
