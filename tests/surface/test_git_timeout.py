@@ -10,7 +10,7 @@ landing again).
 
 - the real loop (a link to a folder of the same name, built under `refs/tags/snapshot`) runs in a subprocess
   killed on a time limit, a hung git of it included, as the repo's hang-test rule says;
-- every place the store starts a git process is covered through a stand-in `git` that hangs for two seconds on
+- every place the store starts a git process is covered through a stand-in `git` that hangs for five seconds on
   the one command named: `git --exec-path`; `init`, `config` and `symbolic-ref` of a repository made;
   `for-each-ref`, `ls-tree`, `cat-file`, `log`, `merge-base`, `check-ref-format`, `hash-object` (a landing's
   blobs and a kept trial), `mktree`, `commit-tree`, and `update-ref` (the landing's move, a kept trial, and
@@ -46,9 +46,10 @@ from surface_kit import ANA, ROOT
 
 INSTANCE = "hung"
 HERE = Path(__file__).parent
-LIMIT = 0.5
-"""The store setting the stand-in cases run with, in seconds (the stand-in hangs for two)."""
-HANG = 2
+LIMIT = 2.5
+"""The store setting the stand-in cases run with, in seconds (the stand-in hangs for five). It bounds every
+git command of a read or a landing, so it is several times what an ordinary command takes on a busy machine."""
+HANG = 5
 """How long the stand-in `git` hangs, in seconds: never longer."""
 
 
