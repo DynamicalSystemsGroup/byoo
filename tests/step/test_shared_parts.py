@@ -92,6 +92,13 @@ def build(s):
         return tdag(*arg)
     if kind == "tdag_nan":
         return tdag(arg[0], arg[1], (NAN,))
+    if kind in ("hdag", "hdag_nan"):  # a tuple subclass whose hash is one number: the caller can hold it as a key
+        class H(tuple):
+            __hash__ = lambda self: 7  # noqa: E731
+        cur = H((NAN,)) if kind == "hdag_nan" else H()
+        for _ in range(arg[0]):
+            cur = H((cur,) * arg[1])
+        return cur
     if kind == "list":
         return [build(x) for x in arg]
     if kind == "key":
@@ -353,6 +360,20 @@ def test_a_dag_of_tuples_a_mapping_key_a_set_element_are_answered_with_the_bound
     deep = ["tdag", [197, 2]]  # one level for the holder
     assert refused({"value": ["list", [deep]]}) == SHARING_TOO_WIDE
     assert refused({"value": ["tdag", [199, 2]]}) == SHARING_TOO_WIDE
+
+
+@pytest.mark.parametrize("holder", ["key", "set", "frozenset"])
+def test_a_key_the_caller_holds_cheaply_but_whose_copy_hashes_every_place_is_answered_with_the_bound(
+    holder,
+):
+    """A tuple subclass with a hash of its own is a key the caller builds in no time, and the copy of it is a
+    plain tuple that hashes every place: 2 ** 198 of them."""
+    assert refused({"value": [holder, ["hdag", [197, 2]]]}) == SHARING_TOO_WIDE
+
+
+@pytest.mark.parametrize("holder", ["key", "set", "frozenset"])
+def test_a_nan_at_the_foot_of_such_a_key_is_found_without_reading_every_place(holder):
+    assert refused({"value": [holder, ["hdag_nan", [197, 2]]]}) == C.NAN_KEY
 
 
 def test_a_problem_after_a_key_that_is_too_wide_to_hash_is_still_the_first_problem():
