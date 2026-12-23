@@ -26,6 +26,7 @@ _BASE = {
         ("Evaluator._grade", EXCEPTION, "coupling-sites"),
         ("Evaluator._refusal", REASON, "coupling-sites"),
     ),
+    "byoo.coupling.facts": (("facts_kinds", REASON, "coupling-facts"),),
     "byoo.coupling.hypothetical": (("overlay", EXCEPTION, "coupling-sites"),),
     "byoo.coupling.validate": (
         ("_ladder", REASON, "coupling-sites"),
@@ -162,7 +163,12 @@ _BASE = {
         ("_too_wide", REFUSAL, "step-data"),
         ("_canonical_request", REFUSAL, "step-data"),
         ("_plain_texts", REFUSAL, "step-data"),
+        ("_refusal_of", REFUSAL, "step-state"),
         ("_unwritable", REFUSAL, "step-data"),
+    ),
+    "byoo.step.state": (
+        ("_refuse", EXCEPTION, "step-state"),
+        ("plain_records", EXCEPTION, "step-state"),
     ),
     "byoo.tiers.route": (
         ("WaiverRoute.check", REFUSAL, "tiers-sites"),

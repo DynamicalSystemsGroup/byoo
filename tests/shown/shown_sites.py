@@ -130,6 +130,45 @@ def coupling_sites(value: Any) -> list[Any]:
     ]
 
 
+@driver("coupling-facts", values="names")
+def coupling_facts(value: Any) -> list[Any]:
+    """`Facts` holding the value as a whole, as a key, as a member, as a name of each field."""
+    import dataclasses
+
+    from byoo.coupling.declaration import OwnConstraint, StatusSet, TierSet
+    from byoo.coupling.facts import facts_kinds
+
+    base = slice_module("coupling", "coupling.test_bounded_texts").FACTS
+    mapped = {value: None} if _hashable(value) else {"k": value}
+    parts = [
+        value,
+        dataclasses.replace(base, statuses=mapped),
+        dataclasses.replace(base, statuses={"t": value}),
+        dataclasses.replace(base, statuses={"t": StatusSet((value, "b"))}),
+        dataclasses.replace(base, statuses={"t": StatusSet(value)}),  # type: ignore[arg-type]
+        dataclasses.replace(base, tiers=TierSet((value, "a"))),
+        dataclasses.replace(base, tiers=value),
+        dataclasses.replace(base, constraints=mapped),
+        dataclasses.replace(base, constraints={"c": OwnConstraint(value, "soft")}),
+        dataclasses.replace(base, constraints={"c": OwnConstraint("a", value)}),  # type: ignore[arg-type]
+        dataclasses.replace(base, constraints={value if _hashable(value) else "k": value}),
+        dataclasses.replace(base, derived=[value]),
+        dataclasses.replace(base, derived=value),
+        dataclasses.replace(base, written_by=mapped),
+        dataclasses.replace(base, written_by={"d": (value,)}),
+        dataclasses.replace(base, written_by={"d": value}),
+    ]
+    return [caught(facts_kinds, f) for f in parts]
+
+
+def _hashable(value: Any) -> bool:
+    try:
+        hash(value)
+    except Exception:  # noqa: BLE001
+        return False
+    return True
+
+
 # ---- the step -----------------------------------------------------------------------------------------------
 
 
@@ -318,6 +357,41 @@ STEP_SITES = _step_sites
 @driver("step-sites", values="names")
 def step_sites(value: Any) -> list[Any]:
     return each(STEP_SITES(), value)
+
+
+@driver("step-state", values="data")
+def step_state(value: Any) -> list[Any]:
+    """The state's own copies and a port holding the value: as a status, a kind, a key, a field, a whole record."""
+    from byoo.step.state import InMemoryTrialPort, plain_copy, plain_records
+
+    t = slice_module("step", "test_step_bounded_texts")
+    out: list[Any] = [
+        thrown(plain_copy, value),
+        thrown(plain_copy, {"k": [value]}, None, "the place"),
+        thrown(plain_records, {"a": {"type": "book", "status": value}}, {}, "the records"),
+        thrown(
+            plain_records, {"a": {"type": value, "status": "x"}}, {"book": "state"}, "the records"
+        ),
+        thrown(
+            plain_records, {"a": {"type": "book", "state": value}}, {"book": "state"}, "the records"
+        ),
+        thrown(plain_records, {"a": value}, {}, "the records"),
+        thrown(plain_records, value, {}, "the records"),
+    ]
+    big = type(value) in (list, tuple, set, dict) and len(value) > 100_000
+    held = [
+        {"b": {"type": "book", "status": value}},
+        {"b": value},
+        {"b": {"type": "book", "note": value}},
+    ]
+    if _hashable(value):  # the record's name is echoed by the refusal of its status
+        held.append({value: {"type": "book", "status": object()}})
+    for records in held[:1] if big else held:
+        step, port = t.make(port=InMemoryTrialPort(stage="", records=records))
+        out.append(thrown(port.copy))
+        for request in (t.put({"b": {"type": "book"}}), t.put({})):
+            out += [texts_of(caught(step.trial, request)), texts_of(caught(step.land, request))]
+    return out
 
 
 @driver("step-data", values="data")
