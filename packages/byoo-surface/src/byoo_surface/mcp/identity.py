@@ -30,6 +30,9 @@ ACTOR_VARIABLE = "BYOO_SURFACE_ACTOR"
 TOKEN_VARIABLE = "BYOO_SURFACE_TOKEN"
 """The environment variable holding the bearer token a remote client presents when none is given."""
 
+MARKER_CLAIM = "byoo-surface/test-identity"
+"""The token claim that marks a test identity (design 8.3): set by a test provider, never by a hosted one."""
+
 
 @dataclass(frozen=True)
 class Verified:
