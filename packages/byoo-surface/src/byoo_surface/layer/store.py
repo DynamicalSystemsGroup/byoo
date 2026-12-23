@@ -86,7 +86,7 @@ def limits_from(environ: Mapping[str, str]) -> dict[str, int | float]:
                 wanted = f"a whole number from 1 to {forms.LIMIT_MAX[setting]}"
             raise stop(
                 BAD_ARGUMENTS,
-                f"`{variable}` is {forms.shown(text)}, not {wanted}",
+                f"`{variable}` is {forms.shown(text, forms.NAME_SHOWN)}, not {wanted}",
                 f"environment variable `{variable}`",
                 f"{wanted}, in decimal digits",
             )
