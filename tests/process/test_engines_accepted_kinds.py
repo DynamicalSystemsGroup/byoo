@@ -98,11 +98,12 @@ def test_a_stage_of_a_str_kind_answers_as_the_plain_stage_does(make, stage):
 
 
 @pytest.mark.parametrize("make", KINDS.values(), ids=KINDS)
-def test_a_move_to_a_stage_of_a_str_kind_is_made_and_the_plain_stage_is_written(make):
+def test_a_move_to_a_stage_of_a_str_kind_is_made_and_the_stage_as_passed_is_written(make):
     p = port()
-    got, exc = outcome(lambda: StageEngine(ONTOLOGY, p).move(make("B"), role="R"))
+    stage = make("B")
+    got, exc = outcome(lambda: StageEngine(ONTOLOGY, p).move(stage, role="R"))
     assert exc is None and not CALLS and not isinstance(got, Refusal), kit.brief(got, exc)
-    assert p.stage == "B"
+    assert p.stage is stage  # as the parent wrote it: the value passed, never converted
 
 
 @pytest.mark.parametrize("make", KINDS.values(), ids=KINDS)
