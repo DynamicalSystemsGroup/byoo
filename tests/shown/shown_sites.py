@@ -118,6 +118,53 @@ def domain_registry(value: Any) -> list[Any]:
     return out
 
 
+@driver("kinds-domain", values="names")
+def kinds_domain(value: Any) -> list[Any]:
+    """A value where the registry and the loader read a source, declarations, a rule, a domain, tiers, records, checks
+    and a `tier_of`: each of the wrong kind is one bounded reason."""
+    from rdflib import Namespace
+
+    from byoo.domain import (
+        Record,
+        Registry,
+        Rule,
+        load_domain,
+        load_registry,
+        parse_declarations,
+        run,
+    )
+
+    ns = Namespace("https://example.org/shelf#")
+    dom = load_domain(TESTS / "domain" / "data" / "shelf.ttl", ns)
+    spec = {"kind": "field-presence", "tier": "strict", "sense": "hard"}
+    rule = {**spec, "types": ["book"], "fields": ["title"]}
+    reg = Registry(
+        {"R-1": Rule("R-1", "field-presence", "strict", "hard", ("book",), ("title",), ())}, {}
+    )
+    records = [Record("b1", "book", {})]
+    return [
+        caught(load_domain, value, ns),
+        caught(load_domain, TESTS / "domain" / "data" / "shelf.ttl", ns, value),
+        caught(parse_declarations, value),
+        caught(load_registry, value, dom),
+        caught(load_registry, {"rules": value, "exceptions": value}, dom),
+        caught(load_registry, {"rules": {"R-1": value}}, dom),
+        caught(load_registry, {"rules": {"R-1": rule}}, value),
+        caught(load_registry, {"rules": {"R-1": rule}}, dom, value),
+        caught(Registry(value, {}).tier_table),
+        caught(run, value, dom, records),
+        caught(run, reg, dom, value),
+        caught(run, Registry({"R-1": value}, {}), dom, records),
+        caught(run, reg, dom, records, value),
+        caught(run, reg, dom, records, {"R-1": value}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: value}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: [value]}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: [(value, "m")]}),
+        caught(run, reg, dom, records, tier_of=value),
+        caught(run, Registry({"R-1": value}, {}), dom, [Record(value, "book", {})]),
+    ]
+
+
 @driver("coupling-sites", values="names")
 def coupling_sites(value: Any) -> list[Any]:
     cpl = slice_module("coupling", "coupling.test_bounded_texts")

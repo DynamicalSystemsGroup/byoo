@@ -1,0 +1,2862 @@
+{
+ "answer:bytes": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:deque": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:dict": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:empty": [
+  "ok",
+  "('findings', [])"
+ ],
+ "answer:empty tuple": [
+  "raised",
+  "ValueError"
+ ],
+ "answer:generator": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:int": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:int record id": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:item bytes": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:item deque": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:item dict": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:item generator": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:item int": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:item long text": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:item namespace": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:item none": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:item range": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:item set": [
+  "raised",
+  "ValueError"
+ ],
+ "answer:item text": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:iterator": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:lazy generator that raises": [
+  "raised",
+  "ZeroDivisionError"
+ ],
+ "answer:list of lists": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:list of tuples": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:long tuple": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', 'title')])"
+ ],
+ "answer:magic mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "answer:mapping proxy": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:message int": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', '5', None)])"
+ ],
+ "answer:message long": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm... (first 3900 shown, 100000 characters)', None)])"
+ ],
+ "answer:message none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', None, None)])"
+ ],
+ "answer:none": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:none record id": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:object": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:place int": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', 5)])"
+ ],
+ "answer:raises": [
+  "raised",
+  "RuntimeError"
+ ],
+ "answer:raises attribute": [
+  "raised",
+  "AttributeError"
+ ],
+ "answer:raises key": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:raises type": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:set of tuples": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:short tuple": [
+  "raised",
+  "ValueError"
+ ],
+ "answer:str-enum id": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:text": [
+  "raised",
+  "ValueError"
+ ],
+ "answer:text subclass id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:triples": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', 'title')])"
+ ],
+ "answer:tuple": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'm', None)])"
+ ],
+ "answer:unhashable record id": [
+  "raised",
+  "TypeError"
+ ],
+ "answer:unknown record": [
+  "raised",
+  "KeyError"
+ ],
+ "answer:unknown record long": [
+  "raised",
+  "KeyError"
+ ],
+ "checks:dict": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:dict with autospec": [
+  "ok",
+  "('findings', [])"
+ ],
+ "checks:dict with class": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'c', None)])"
+ ],
+ "checks:dict with empty list": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:dict with empty text": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:dict with falsy": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:dict with int": [
+  "raised",
+  "TypeError"
+ ],
+ "checks:dict with list": [
+  "raised",
+  "TypeError"
+ ],
+ "checks:dict with mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "checks:dict with none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:dict with object": [
+  "raised",
+  "TypeError"
+ ],
+ "checks:dict with other id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:dict with partial": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:dict with text": [
+  "raised",
+  "TypeError"
+ ],
+ "checks:empty dict": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy bytes": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy false": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy list": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy set": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy text": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy tuple": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:falsy zero": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:get only": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:get only empty": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:instance get": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:keyed": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:magic mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "checks:mapping proxy": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "checks:mock": [
+  "raised",
+  "TypeError"
+ ],
+ "checks:none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "checks:truthy int": [
+  "raised",
+  "AttributeError"
+ ],
+ "checks:truthy list": [
+  "raised",
+  "AttributeError"
+ ],
+ "checks:truthy object": [
+  "raised",
+  "AttributeError"
+ ],
+ "checks:truthy text": [
+  "raised",
+  "AttributeError"
+ ],
+ "count ' 3 '": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count '2'": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count 'x'": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count -1": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count 0": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count 1": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count 2.0": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count 2.5": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count None": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count True": [
+  "raised",
+  "DeclarationError"
+ ],
+ "count [1]": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:autospec dict": [
+  "ok",
+  "('registry', [], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:bytes": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:dict": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:empty dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:exception name int": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), (3, 'why')])"
+ ],
+ "declarations:exception reason int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:exception reason none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:exception reason text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'why')])"
+ ],
+ "declarations:exception used by kind": [
+  "ok",
+  "('registry', [('R-1', 'x', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'why')])"
+ ],
+ "declarations:exceptions empty list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:exceptions empty text": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:exceptions int": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:exceptions list": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:exceptions none": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:exceptions pairs": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:exceptions text": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:generator": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:get only": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:instance get": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:int": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:keyed mapping": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:list": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:magic mock": [
+  "ok",
+  "('registry', [], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:mapping proxy": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:mock": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:nested mapping proxy": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:no rules": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:none": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:object": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:ordered dict": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)'), ('x', 'a reason')])"
+ ],
+ "declarations:rule bytes": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rule empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:rule get only": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:rule id int": [
+  "ok",
+  "('registry', [(1, 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule id none": [
+  "ok",
+  "('registry', [(None, 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule id str-enum": [
+  "ok",
+  "('registry', [(<Tint.STRICT: 'strict'>, 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule id text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule id tuple": [
+  "ok",
+  "('registry', [(('a', 'b'), 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule int": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:rule keyed": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule list": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rule list of pairs": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rule mapping proxy": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "declarations:rule mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:rule none": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:rule set": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rule text": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rules falsy list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:rules falsy zero": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:rules int": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rules list": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rules list of pairs": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:rules none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "declarations:rules text": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:set": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:simple namespace": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:text": [
+  "raised",
+  "AttributeError"
+ ],
+ "declarations:two rules bad then wrong": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:two rules one wrong kind": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:two rules wrong then bad": [
+  "raised",
+  "TypeError"
+ ],
+ "declarations:type": [
+  "raised",
+  "TypeError"
+ ],
+ "domain:autospec:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:autospec:edge types": [
+  "ok",
+  "('registry', [('R-1', 'edge-ends', 'strict', 'hard', (), (), ('likes',), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:autospec:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:autospec:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:dict:completeness": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:dict:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:dict:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:dict:typed rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:domain:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:domain:edge types": [
+  "ok",
+  "('registry', [('R-1', 'edge-ends', 'strict', 'hard', (), (), ('likes',), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:domain:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:domain:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:duck domain:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:duck domain:edge types": [
+  "ok",
+  "('registry', [('R-1', 'edge-ends', 'strict', 'hard', (), (), ('likes',), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:duck domain:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:duck domain:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:instance methods:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:instance methods:edge types": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:instance methods:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:instance methods:typed rule": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:int:completeness": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:int:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:int:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:int:typed rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:magic mock:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:magic mock:edge types": [
+  "ok",
+  "('registry', [('R-1', 'edge-ends', 'strict', 'hard', (), (), ('likes',), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:magic mock:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:magic mock:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:mock:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:mock:edge types": [
+  "ok",
+  "('registry', [('R-1', 'edge-ends', 'strict', 'hard', (), (), ('likes',), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:mock:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:mock:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:none:completeness": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:none:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:none:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:none:typed rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:object:completeness": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:object:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:object:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:object:typed rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:record type only:completeness": [
+  "raised",
+  "DeclarationError"
+ ],
+ "domain:record type only:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:record type only:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:record type only:typed rule": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:text:completeness": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:text:edge types": [
+  "raised",
+  "AttributeError"
+ ],
+ "domain:text:no types": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', (), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "domain:text:typed rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "key count:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:none": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key count:padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key count:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:deque": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:empty dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:empty list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key edge_types:empty text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:empty tuple": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key edge_types:frozenset": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:generator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:get only": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:iterator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:keys view": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list of str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list of text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list with blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list with int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:list with none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:mapping proxy": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:nested list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:set": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:tuple": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key edge_types:zero": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key existence:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:deque": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:empty dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:empty list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key fields:empty text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:empty tuple": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), (), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key fields:frozenset": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:generator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:get only": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:iterator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:keys view": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list of str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list of text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list with blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list with int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:list with none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:mapping proxy": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:nested list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:set": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:tuple": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key fields:zero": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key kind:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key locality:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key note:blank": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:bool": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:bytes": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:dict": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:empty": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:float": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:int": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:magic mock": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:none": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:padded": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), 'strict', None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:plain enum": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:str-enum": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), 'strict', None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:text": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), 'strict', None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), 'strict', None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key note:undeclared": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), 'nonsense', None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key sense:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:hard": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key sense:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:padded": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:soft": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'soft', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key sense:str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:text subclass": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key sense:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:bool": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:empty": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:float": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:padded": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key tier:plain enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key tier:str-enum": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key tier:text": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key tier:text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key tier:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:bytes": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:deque": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:empty dict": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:empty list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:empty text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:empty tuple": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:frozenset": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:generator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:get only": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:iterator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:keys view": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:list of str-enum": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:list of text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:list padded": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:list with blank": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:list with int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:list with none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:mapping proxy": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:nested list": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:set": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:text": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:text subclass": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:tuple": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "key types:undeclared": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key types:zero": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key unknown": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key unknown int": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key unknown mixed": [
+  "raised",
+  "TypeError"
+ ],
+ "key unknown non text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key unknown none": [
+  "raised",
+  "DeclarationError"
+ ],
+ "key unknown tuple": [
+  "raised",
+  "DeclarationError"
+ ],
+ "load_domain fmt:bytes": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:empty": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:int": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:json-ld": [
+  "raised",
+  "JSONDecodeError"
+ ],
+ "load_domain fmt:list": [
+  "raised",
+  "TypeError"
+ ],
+ "load_domain fmt:long": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:n3": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:none": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:nt": [
+  "raised",
+  "ParserError"
+ ],
+ "load_domain fmt:object": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:str-enum": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:text subclass": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:ttl": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:turtle": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain fmt:unknown": [
+  "raised",
+  "PluginException"
+ ],
+ "load_domain fmt:xml": [
+  "raised",
+  "SAXParseException"
+ ],
+ "load_domain graph ignores fmt": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain ns defaults": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain ns:bytes": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:empty": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:int": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:list": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:long": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:magic mock": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:namespace": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain ns:none": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:object": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:other namespace": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain ns:str": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain ns:text subclass": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain ns:uri ref": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:bad turtle": [
+  "raised",
+  "BadSyntax"
+ ],
+ "load_domain source:bytes": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:bytes io": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:bytes of a path": [
+  "raised",
+  "BadSyntax"
+ ],
+ "load_domain source:dict": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:directory": [
+  "raised",
+  "IsADirectoryError"
+ ],
+ "load_domain source:empty path": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain source:empty text": [
+  "raised",
+  "IsADirectoryError"
+ ],
+ "load_domain source:file like binary": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:file like text": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:float": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:fspath object": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:graph": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:graph subclass": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:int": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:list": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:magic mock": [
+  "raised",
+  "TypeError"
+ ],
+ "load_domain source:missing": [
+  "raised",
+  "FileNotFoundError"
+ ],
+ "load_domain source:missing str": [
+  "raised",
+  "FileNotFoundError"
+ ],
+ "load_domain source:name too long": [
+  "raised",
+  "OSError"
+ ],
+ "load_domain source:none": [
+  "raised",
+  "ValueError"
+ ],
+ "load_domain source:object": [
+  "raised",
+  "Exception"
+ ],
+ "load_domain source:path": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:simple namespace": [
+  "ok",
+  "('domain', [], [], [])"
+ ],
+ "load_domain source:str path": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:str-enum path": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:string io": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:text subclass path": [
+  "ok",
+  "('domain', ['book', 'reader', 'shelf'], ['dislikes', 'likes', 'stands-on'], [('book', ['genre', 'title', 'reviewer', 'shelf']), ('reader', ['title']), ('shelf', ['title'])])"
+ ],
+ "load_domain source:turtle text": [
+  "raised",
+  "OSError"
+ ],
+ "load_domain source:url": [
+  "raised",
+  "URLError"
+ ],
+ "locality form:  record  ": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'record', None, None, True, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "locality form:global": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:global:": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:global: because": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'because', True, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "locality form:neighbourhood": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:neighbourhood 0": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:neighbourhood 2": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'neighbourhood', 2, None, True, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "locality form:neighbourhood x": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:neighbourhood \u0663": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:nowhere": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality form:record": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'record', None, None, True, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "locality form:record 3": [
+  "raised",
+  "DeclarationError"
+ ],
+ "locality:bytes": [
+  "ok",
+  "(None, ('it is not text', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:empty": [
+  "ok",
+  "(None, ('no locality', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:global": [
+  "ok",
+  "(('global', None, 'reason'), None)"
+ ],
+ "locality:int": [
+  "ok",
+  "(None, ('it is not text', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:list": [
+  "ok",
+  "(None, ('it is not text', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:long head": [
+  "ok",
+  "(None, ('locality `xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (100000 characters)` is none of the three', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:magic mock": [
+  "ok",
+  "(None, ('it is not text', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:neighbourhood": [
+  "ok",
+  "(('neighbourhood', 3, None), None)"
+ ],
+ "locality:none": [
+  "ok",
+  "(None, ('it is not text', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:record": [
+  "ok",
+  "(('record', None, None), None)"
+ ],
+ "locality:str-enum": [
+  "ok",
+  "(None, ('locality `strict` is none of the three', 'record, neighbourhood <n> (n hops, 1 or more) or global: <reason>'))"
+ ],
+ "locality:subclass": [
+  "ok",
+  "(('record', None, None), None)"
+ ],
+ "parse:blank": [
+  "ok",
+  "{'rules': {}, 'exceptions': {}}"
+ ],
+ "parse:bytearray": [
+  "raised",
+  "TypeError"
+ ],
+ "parse:bytes": [
+  "raised",
+  "TypeError"
+ ],
+ "parse:colon": [
+  "raised",
+  "ParsingError"
+ ],
+ "parse:comment only": [
+  "ok",
+  "{'rules': {}, 'exceptions': {}}"
+ ],
+ "parse:dict": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:empty": [
+  "ok",
+  "{'rules': {}, 'exceptions': {}}"
+ ],
+ "parse:exceptions": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'x', 'tier': 'strict', 'sense': 'hard'}}, 'exceptions': {'x': 'a reason'}}"
+ ],
+ "parse:exceptions twice": [
+  "raised",
+  "DeclarationError"
+ ],
+ "parse:file like": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:generator": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:int": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:list of lines": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:lists": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title'], 'edge_types': ['likes', 'dislikes']}}, 'exceptions': {}}"
+ ],
+ "parse:long line header": [
+  "raised",
+  "MissingSectionHeaderError"
+ ],
+ "parse:long line no equals": [
+  "raised",
+  "ParsingError"
+ ],
+ "parse:multi line value": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title'], 'note': 'one two'}}, 'exceptions': {}}"
+ ],
+ "parse:no equals": [
+  "raised",
+  "ParsingError"
+ ],
+ "parse:no header": [
+  "raised",
+  "MissingSectionHeaderError"
+ ],
+ "parse:none": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:object with splitlines": [
+  "raised",
+  "TypeError"
+ ],
+ "parse:option twice": [
+  "raised",
+  "DuplicateOptionError"
+ ],
+ "parse:path": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:percent": [
+  "ok",
+  "{'rules': {'a': {'k': '100%'}}, 'exceptions': {}}"
+ ],
+ "parse:text": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title']}}, 'exceptions': {}}"
+ ],
+ "parse:text subclass": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title']}}, 'exceptions': {}}"
+ ],
+ "parse:tuple of lines": [
+  "raised",
+  "AttributeError"
+ ],
+ "parse:twice": [
+  "raised",
+  "DeclarationError"
+ ],
+ "parse:twice in a comment": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title']}}, 'exceptions': {}}"
+ ],
+ "parse:unicode": [
+  "ok",
+  "{'rules': {'\u00e9': {'kind': '\u00fc'}}, 'exceptions': {}}"
+ ],
+ "parse:unknown option": [
+  "ok",
+  "{'rules': {'R-1': {'kind': 'field-presence', 'tier': 'strict', 'sense': 'hard', 'types': ['book'], 'fields': ['title'], 'colour': 'red'}}, 'exceptions': {}}"
+ ],
+ "record equal": [
+  "ok",
+  "True"
+ ],
+ "record fields:id": [
+  "ok",
+  "('b1', 'book')"
+ ],
+ "record frozen": [
+  "raised",
+  "FrozenInstanceError"
+ ],
+ "record mock": [
+  "ok",
+  "'Record'"
+ ],
+ "record positional few": [
+  "raised",
+  "TypeError"
+ ],
+ "records:autospec record": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:bytes": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:chain": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:deque": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:dict keys": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:dict of records": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:duck": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:duck instance get": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:duplicate ids": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:empty list": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:empty tuple": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:generator": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:get only values": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:int": [
+  "raised",
+  "TypeError"
+ ],
+ "records:int id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 6, 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:int type": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:int values": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:iterator": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:keyed values": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:list of dicts": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:list of int": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:list of none": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:list of pairs": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:list values": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:magic mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:map": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:mapping proxy values": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:mock record": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:mock values": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:none id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', None, 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:none type": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:none values": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:range": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:records": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:set of ids": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:str-enum id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', <Tint.STRICT: 'strict'>, 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:subclass": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:text": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:text subclass id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:text values": [
+  "raised",
+  "AttributeError"
+ ],
+ "records:tuple": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:tuple id": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', ('a', 1), 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:values blank": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:values int": [
+  "ok",
+  "('findings', [])"
+ ],
+ "records:values none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'field `title` is missing or blank', 'title')])"
+ ],
+ "records:values with a list": [
+  "ok",
+  "('findings', [])"
+ ],
+ "registry run:dicts": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:exceptions list": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:exceptions none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:keyed": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:mapping proxies": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:ordered": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:rule duck": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "registry run:rule duck mock": [
+  "raised",
+  "LookupError"
+ ],
+ "registry run:rule none": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry run:rule not a rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry run:rules int": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry run:rules items only": [
+  "ok",
+  "('findings', [])"
+ ],
+ "registry run:rules list": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry run:rules magic mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "registry run:rules none": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry run:rules text": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:dicts": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:exceptions list": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:exceptions none": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:keyed": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:mapping proxies": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:ordered": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:rule duck": [
+  "ok",
+  "{'R-1': 'strict'}"
+ ],
+ "registry tier_table:rule duck mock": [
+  "ok",
+  "{'R-1': 'MagicMock'}"
+ ],
+ "registry tier_table:rule none": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:rule not a rule": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:rules int": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:rules items only": [
+  "ok",
+  "{}"
+ ],
+ "registry tier_table:rules list": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:rules magic mock": [
+  "ok",
+  "{}"
+ ],
+ "registry tier_table:rules none": [
+  "raised",
+  "AttributeError"
+ ],
+ "registry tier_table:rules text": [
+  "raised",
+  "AttributeError"
+ ],
+ "rule run:dict keys": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:frozensets": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:generator types": [
+  "ok",
+  "('findings', [])"
+ ],
+ "rule run:int fields": [
+  "raised",
+  "TypeError"
+ ],
+ "rule run:int id": [
+  "ok",
+  "('findings', [(1, 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:int kind": [
+  "raised",
+  "LookupError"
+ ],
+ "rule run:int tier": [
+  "ok",
+  "('findings', [('R-1', 3, 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:int types": [
+  "raised",
+  "TypeError"
+ ],
+ "rule run:lists": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:magic mock fields": [
+  "ok",
+  "('findings', [])"
+ ],
+ "rule run:none fields": [
+  "raised",
+  "TypeError"
+ ],
+ "rule run:none id": [
+  "ok",
+  "('findings', [(None, 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:none kind": [
+  "raised",
+  "LookupError"
+ ],
+ "rule run:none types": [
+  "raised",
+  "TypeError"
+ ],
+ "rule run:sets": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:str-enum tier": [
+  "ok",
+  "('findings', [('R-1', <Tint.STRICT: 'strict'>, 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:text subclass": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:text types": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:tuples": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "rule run:unknown kind": [
+  "raised",
+  "LookupError"
+ ],
+ "run domain:domain:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:domain:sets": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', '`x` is not in the value set of `genre`', 'genre')])"
+ ],
+ "run domain:duck:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:duck:sets": [
+  "raised",
+  "AttributeError"
+ ],
+ "run domain:int:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:int:sets": [
+  "raised",
+  "AttributeError"
+ ],
+ "run domain:mock:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:mock:sets": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', '`x` is not in the value set of `genre`', 'genre')])"
+ ],
+ "run domain:none:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:none:sets": [
+  "raised",
+  "AttributeError"
+ ],
+ "run domain:text:presence": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run domain:text:sets": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:autospec": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:dict": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:duck": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run registry:duck rules only": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run registry:empty registry": [
+  "ok",
+  "('findings', [])"
+ ],
+ "run registry:int": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:list of rules": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:mock": [
+  "ok",
+  "('findings', [])"
+ ],
+ "run registry:mock rules": [
+  "ok",
+  "('findings', [])"
+ ],
+ "run registry:none": [
+  "raised",
+  "AttributeError"
+ ],
+ "run registry:registry": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run registry:rule from unknown kind": [
+  "raised",
+  "LookupError"
+ ],
+ "run registry:subclass": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "run registry:text": [
+  "raised",
+  "AttributeError"
+ ],
+ "run:checker supplied for a recorded exception": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b1', 'mine', None)])"
+ ],
+ "run:no checker": [
+  "raised",
+  "LookupError"
+ ],
+ "run:records one rule many": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tier_of:autospec": [
+  "ok",
+  "('findings', [('R-1', 'advisory', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:class instance": [
+  "ok",
+  "('findings', [('R-1', 'advisory', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:dict": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:drops": [
+  "ok",
+  "('findings', [])"
+ ],
+ "tier_of:empty list": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:empty text": [
+  "ok",
+  "('findings', [('R-1', '', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:falsy": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:int": [
+  "ok",
+  "('findings', [('R-1', 3, 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:int value": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:keeps": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:lowers": [
+  "ok",
+  "('findings', [('R-1', 'advisory', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:mock": [
+  "ok",
+  "('findings', [('R-1', 'advisory', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:mock none": [
+  "ok",
+  "('findings', [])"
+ ],
+ "tier_of:none": [
+  "ok",
+  "('findings', [('R-1', 'strict', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:not called when no findings": [
+  "ok",
+  "('findings', [])"
+ ],
+ "tier_of:object": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:raises": [
+  "raised",
+  "ZeroDivisionError"
+ ],
+ "tier_of:str-enum": [
+  "ok",
+  "('findings', [('R-1', <Tint.ADVISORY: 'advisory'>, 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:text": [
+  "raised",
+  "TypeError"
+ ],
+ "tier_of:text subclass": [
+  "ok",
+  "('findings', [('R-1', 'advisory', 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:tuple": [
+  "ok",
+  "('findings', [('R-1', ('strict',), 'hard', 'b2', 'field `title` is missing or blank', 'title')])"
+ ],
+ "tier_of:wrong arity": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:bytes": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:container only": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:deque": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:dict": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:empty set": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:empty tuple": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:falsy false": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:falsy text": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:falsy zero": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:float": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:frozenset": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:generator": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:int": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:int members": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:iterator": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:keys view": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:list": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:magic mock": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:map": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:mapping proxy": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:none": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:none member": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:object": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:plain enum members": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:range": [
+  "raised",
+  "DeclarationError"
+ ],
+ "tiers:set": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:simple namespace": [
+  "raised",
+  "TypeError"
+ ],
+ "tiers:str-enum members": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:text": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:text of tiers": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:text subclass members": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:tuple": [
+  "ok",
+  "('registry', [('R-1', 'field-presence', 'strict', 'hard', ('book',), ('title',), (), None, None, 'global', None, 'no locality is declared, so the rule is read as global', False, False)], [('written-form', 'the rule checks how a record is written, not what it means; it moves with the written form that storage chooses (domain contract, open point 1)')])"
+ ],
+ "tiers:tuple member": [
+  "raised",
+  "DeclarationError"
+ ]
+}
