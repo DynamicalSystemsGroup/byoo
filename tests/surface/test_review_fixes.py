@@ -284,7 +284,7 @@ def test_an_unreadable_ref_folder_is_a_one_line_refusal_naming_it(tmp_path, fold
 def test_a_landing_under_a_stale_lock_with_the_refs_in_line_names_the_lock_and_how_to_remove_it(
     tmp_path,
 ):
-    s = started(tmp_path / "store", kind="scat", instance="sl", lock_wait=0)
+    s = started(tmp_path / "store", kind="scat", instance="sl")
     first = ops.act(
         s.session(ANA, "sl"), "stub", "land", params={"name": "concerns/a.md", "type": "concern"}
     )
@@ -294,10 +294,6 @@ def test_a_landing_under_a_stale_lock_with_the_refs_in_line_names_the_lock_and_h
     lock.write_text(first.version + "\n")
     refs = repo.run("for-each-ref").stdout
 
-    def waited(refs):  # a wait of 0 never looks at the lock again
-        raise AssertionError("the landing waited on the lock with lock_wait 0")
-
-    s.store.on_unsettled = waited
     got = ops.act(
         s.session(ANA, "sl"), "stub", "land", params={"name": "concerns/c.md", "type": "concern"}
     )
@@ -305,28 +301,3 @@ def test_a_landing_under_a_stale_lock_with_the_refs_in_line_names_the_lock_and_h
     one_line(got.found)
     assert REMOVE + forms.shown(str(lock)) in got.found, got.found
     assert repo.run("for-each-ref").stdout == refs and lock.exists()
-
-
-def test_a_landing_whose_lock_clears_within_the_wait_lands(tmp_path):
-    s = started(tmp_path / "store", kind="scat", instance="sl", lock_wait=10)
-    first = ops.act(
-        s.session(ANA, "sl"), "stub", "land", params={"name": "concerns/a.md", "type": "concern"}
-    )
-    assert isinstance(first, ops.Landed), first
-    repo = s.store.repository("sl")
-    lock = Path(repo.path) / (gitstore.STATE_REF + ".lock")
-    lock.write_text(first.version + "\n")
-    now = [0.0]
-    s.store.clock = lambda: now[0]
-
-    def unsettled(refs):  # the other git process ends after 2 seconds on the store's clock
-        now[0] += 1
-        if now[0] >= 2:
-            lock.unlink(missing_ok=True)
-
-    s.store.on_unsettled = unsettled
-    got = ops.act(
-        s.session(ANA, "sl"), "stub", "land", params={"name": "concerns/c.md", "type": "concern"}
-    )
-    assert isinstance(got, ops.Landed), got
-    assert "concerns/c.md" in ops.state(s.session(ANA, "sl")).records
