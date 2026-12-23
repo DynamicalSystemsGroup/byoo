@@ -75,16 +75,19 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 07:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 09:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| g26 (dev + A6c-2g 29acf251 + U12e) | fast, SCAT, rest, locality passed; surface 8803/1 (front-floor 1.005 s against 1.0 s); domain running | a partial re-gate of `test_codec_front_floor.py` on the g26 tree, then 2g merges (WP6f-decisions 40950e62) |
-| A14 (d8f74973) | built; contract sentences and the 202 old-to-new tests committed; fresh review running | review, then g27 with A6c-3r and A6c-3g if they are ready |
-| Writing | A14b, A18 (stdlib list), A6c-3r, A6c-3g, U14a, U20b | A18b on A18's final head; A17 after A14b; U14b after U14a |
-| A6c-3 (41b180d0) | committed; 25 red cases, each a finding in 3r, 3g or A14 | merges after A14, 3r and 3g, green with no xfail; its final round (mutants, collect-only) |
-| Later | A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
-| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click; a start from an automated or peer turn is refused | by draining when it starts (WP6f-decisions 96ba450c) |
+| A14 (14bfb05d) | rounds 2 and 3 in delta re-review; 2 failed reviews so far; then a small commit: a str-subclass status left read as plain characters (WP6b-1 315e62ba) | on pass: g29 with A18; **a third failure re-cuts A14** into the status-kind part (process/status.py, permission.py, refusal.py) and the declared-kinds part, each its own unit |
+| A14b (c1436fdf) | review passed | merges A14 forward, re-runs its files |
+| A14c | started early, stacked on A14b (09:25 call) | merges forward after A14 lands; then A14d, then A17 |
+| A18b (copy) and A18d (version text) | re-cut 334d6013; A18b's round running, A18d after it | gated together |
+| U14a | told to stop near 600 lines and report | review; U14a2 or U14b takes what is left |
+| A6c-3 (41b180d0 + dev) | final round (mutants, escape audit, collect) | merges after A14 |
+| TI-3b | writing (tests only) | sized gate |
+| Later | A18c, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click | by draining when it starts (WP6f-decisions 96ba450c) |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
