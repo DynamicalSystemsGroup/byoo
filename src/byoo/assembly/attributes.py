@@ -30,7 +30,10 @@ def _ruled_tiers(tiers: TierDeclaration) -> set[str]:
 
 
 def _resolvers(o: ProcessOntology, tiers: TierDeclaration) -> dict[str, Callable[..., bool]]:
+    """What each kind of citation resolves against, each a set of names read once, not once per citation (the
+    names are texts: `process_kinds` and `tier_kinds` have read them)."""
     actions = {a.name: a for a in o.actions}
+    attachments: dict[str, set[str]] = {}  # the attachment names of each action cited, read once
 
     def attachment(action: str, name: str) -> bool:
         a = actions.get(action)
@@ -38,22 +41,29 @@ def _resolvers(o: ProcessOntology, tiers: TierDeclaration) -> dict[str, Callable
             return False
         if name == ACTOR_ATTACHMENT:
             return a.attribution != Attribution.NONE
-        return name in {n.name for n in a.attachments}
+        if action not in attachments:
+            attachments[action] = {n.name for n in a.attachments}
+        return name in attachments[action]
 
     stages = set(o.stages) | ({o.unrecorded} if o.unrecorded else set())
+    roles = {r.name for r in o.roles}
+    moves = {t.id for t in o.transitions}
+    changes = {c.id for c in o.status_changes}
+    permitted = {(p.role, p.action) for p in o.permissions}
+    admitted = {e.action for e in o.admissibility}
+    tier_names = {t.name for t in tiers.tiers}
+    ruled = _ruled_tiers(tiers)
     return {
-        CitationKind.ROLE: lambda n: n in {r.name for r in o.roles},
+        CitationKind.ROLE: lambda n: n in roles,
         CitationKind.ACTION: lambda n: n in actions,
         CitationKind.ATTACHMENT: attachment,
         CitationKind.STAGE: lambda n: n in stages,
-        CitationKind.TRANSITION: lambda n: n in {t.id for t in o.transitions},
-        CitationKind.STATUS_CHANGE: lambda n: n in {c.id for c in o.status_changes},
-        CitationKind.PERMISSION_RULE: lambda r, a: any(
-            p.role == r and p.action == a for p in o.permissions
-        ),
-        CitationKind.ADMISSIBILITY_ENTRY: lambda n: any(e.action == n for e in o.admissibility),
-        CitationKind.TIER: lambda n: n in {t.name for t in tiers.tiers},
-        CitationKind.WAIVER_RULE: lambda n: n in _ruled_tiers(tiers),
+        CitationKind.TRANSITION: lambda n: n in moves,
+        CitationKind.STATUS_CHANGE: lambda n: n in changes,
+        CitationKind.PERMISSION_RULE: lambda r, a: (r, a) in permitted,
+        CitationKind.ADMISSIBILITY_ENTRY: lambda n: n in admitted,
+        CitationKind.TIER: lambda n: n in tier_names,
+        CitationKind.WAIVER_RULE: lambda n: n in ruled,
     }
 
 

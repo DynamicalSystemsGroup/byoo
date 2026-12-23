@@ -153,8 +153,12 @@ def check_tiers(
 
     # RR-85: a waiver rule names a declared action, attachments of it and both parameter names
     if process is not None:
+        actions = {
+            a.name: a for a in process.actions
+        }  # read once, with the attachments of each used action
+        attachments: dict[str, dict] = {}
         for rule in decl.waiver_rules:
-            for found in _unresolved(rule, process):
+            for found in _unresolved(rule, actions, attachments):
                 reject(
                     "RR-85",
                     found,
@@ -169,8 +173,11 @@ def _named(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _unresolved(rule: str | WaiverRule, process: ProcessOntology) -> list[str]:
-    """What does not resolve in `rule`, each as RR-85's found part."""
+def _unresolved(
+    rule: str | WaiverRule, actions: Mapping, attachments: dict[str, dict]
+) -> list[str]:
+    """What does not resolve in `rule`, each as RR-85's found part: against the declared actions by name, and
+    the attachments each declares by name (`attachments` holds those already read)."""
     if not isinstance(rule, WaiverRule):
         return [
             (
@@ -179,7 +186,6 @@ def _unresolved(rule: str | WaiverRule, process: ProcessOntology) -> list[str]:
             )
         ]
     out: list[str] = []
-    actions = {a.name: a for a in process.actions}
     act = actions.get(rule.action) if isinstance(rule.action, str) else None
     if act is None:
         out.append(
@@ -190,7 +196,9 @@ def _unresolved(rule: str | WaiverRule, process: ProcessOntology) -> list[str]:
     if not _named(rule.justification):
         out.append("no justification attachment")
     if act is not None:
-        declared = {a.name: a for a in act.attachments}
+        declared = attachments.get(act.name)
+        if declared is None:
+            declared = attachments[act.name] = {a.name: a for a in act.attachments}
         for part, name in (("justification", rule.justification), ("expiry", rule.expiry)):
             if _named(name) and name not in declared:
                 out.append(f"{part} {_q(name)}, which {_q(act.name)} does not declare")

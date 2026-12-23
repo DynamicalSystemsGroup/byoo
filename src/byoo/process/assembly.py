@@ -130,6 +130,40 @@ def _dupes(values: tuple) -> list:
     return [v for v in values if v in seen or seen.add(v)]
 
 
+def _reached(o: ProcessOntology, stages: set[str]) -> set[str]:
+    """The stages (and the unrecorded stage) that listed transitions enter, from the unrecorded stage: one walk
+    over the transitions, grouped by the stage they leave. A transition that leaves any stage is always open,
+    and one that enters any stage enters them all."""
+    leaving: dict[str, list[str]] = {}
+    open_to: list[str] = []
+    for t in o.transitions:
+        (open_to if t.from_ == ANY else leaving.setdefault(t.from_, [])).append(t.to)
+    reached: set[str] = {o.unrecorded} if o.unrecorded else set()
+    todo = list(reached)
+    everything = False
+
+    def enter(to: str) -> None:
+        nonlocal everything
+        if to == ANY:
+            if everything:
+                return
+            everything = True
+            entered = stages
+        else:
+            entered = {to} & stages
+        for s in entered:
+            if s not in reached:
+                reached.add(s)
+                todo.append(s)
+
+    for to in open_to:
+        enter(to)
+    while todo:
+        for to in leaving.get(todo.pop(), ()):
+            enter(to)
+    return reached
+
+
 _FIELD_REQUIRED = (
     f"a status field name that is a text of 1 to {STATUS_FIELD_LENGTH} printable characters, not blank, not a "
     f"key the base reserves for a record ({', '.join(f'`{k}`' for k in sorted(RESERVED_RECORD_KEYS))}), the "
@@ -193,12 +227,22 @@ def check_process(
 
     roles = {r.name: r.kind for r in o.roles}
     stages = set(o.stages)
+    # every reader is a text (`process_kinds`): hashed once, not scanned
+    reader_names = frozenset(readers)
     stage_names = stages | ({o.unrecorded} if o.unrecorded else set())
     set_values = {v for s in o.status_schemes for v in s.values}
     actions = {a.name for a in o.actions}
 
-    def decider_roles(decider: str) -> list[str]:
-        return list(roles) if decider == ANY else [decider]
+    every_role_machine = bool(roles) and all(k == RoleKind.MACHINE for k in roles.values())
+
+    def machine_only(decider: str) -> bool:
+        """Whether the deciders a name stands for are machine roles, and there is one (any stands for every
+        role)."""
+        if decider == ANY:
+            return every_role_machine
+        return decider in roles and roles[decider] == RoleKind.MACHINE
+
+    attesting: dict[Effect, list[tuple[str, str]]] = {}
 
     def check_decider(code_id: str, what: str, decider: str, person_only: bool) -> None:
         where = f"{what} {shown_name(code_id)}"
@@ -211,30 +255,29 @@ def check_process(
             )
         elif decider != ANY and decider not in roles:
             reject("RR-6", f"decider {shown_repr(decider)}", where, "a declared role")
-        elif person_only:
-            kinds = [roles[r] for r in decider_roles(decider)]
-            if kinds and all(k == RoleKind.MACHINE for k in kinds):
-                reject(
-                    "RR-8",
-                    f"a person predicate whose deciders are all machine roles ({shown_repr(decider)})",
-                    where,
-                    "at least one person role as decider",
-                )
+        elif person_only and machine_only(decider):
+            reject(
+                "RR-8",
+                f"a person predicate whose deciders are all machine roles ({shown_repr(decider)})",
+                where,
+                "at least one person role as decider",
+            )
 
     def move_attestations(effect: Effect) -> list[tuple[str, str]]:
-        """(action, attachment) for each attestation attachment declared by an action of `effect`."""
-        return [
-            (a.name, n.name)
-            for a in o.actions
-            if a.effect == effect
-            for n in a.attachments
-            if n.attests
-        ]
+        """(action, attachment) for each attestation attachment declared by an action of `effect`, read once."""
+        if effect not in attesting:
+            attesting[effect] = [
+                (a.name, n.name)
+                for a in o.actions
+                if a.effect == effect
+                for n in a.attachments
+                if n.attests
+            ]
+        return attesting[effect]
 
     def check_signed_move(what: str, move_id: str, decider: str, effect: Effect) -> None:
         """RR-8, the signature half: a move whose action declares an attestation needs a person decider."""
-        kinds = [roles[r] for r in decider_roles(decider) if r in roles]
-        if not (kinds and all(k == RoleKind.MACHINE for k in kinds)):
+        if not machine_only(decider):
             return
         for action, attachment in move_attestations(effect):
             reject(
@@ -247,10 +290,13 @@ def check_process(
             )
 
     # AX-1 and AX-2: stages, transitions, deciders (PC-7, PC-8, PC-10, PC-12)
-    for i, t in enumerate(o.transitions):
+    from_stages = stage_names | {ANY}
+    to_stages = stages | {ANY}
+    moved: set[str] = set()  # the ids of the transitions before this one
+    for t in o.transitions:
         where = f"transition {shown_name(t.id)}"
         if stages:
-            ends = (("from", t.from_, stage_names | {ANY}), ("to", t.to, stages | {ANY}))
+            ends = (("from", t.from_, from_stages), ("to", t.to, to_stages))
             for end, value, ok in ends:
                 if value not in ok:
                     reject(
@@ -259,10 +305,11 @@ def check_process(
                         where,
                         "from and to each a declared stage",
                     )
-        if t.id in [u.id for u in o.transitions[:i]]:
+        if t.id in moved:
             reject(
                 "RR-2", f"transition id {shown_repr(t.id)} again", where, "transition ids unique"
             )
+        moved.add(t.id)
         for what, value, kind in (
             ("kind", t.trigger, PredicateKind),
             ("direction", t.direction, Direction),
@@ -276,7 +323,7 @@ def check_process(
                 )
         check_decider(t.id, "transition", t.decider, t.trigger == PredicateKind.PERSON)
         check_signed_move("stage move", t.id, t.decider, Effect.STAGE)
-        if t.trigger == PredicateKind.DETECT and t.predicate not in readers:
+        if t.trigger == PredicateKind.DETECT and t.predicate not in reader_names:
             reject(
                 "RR-10",
                 f"reader {shown_repr(t.predicate)}",
@@ -291,16 +338,7 @@ def check_process(
             "a non-empty stage set whenever a transition is declared",
         )
     if stages and o.transitions:
-        reached: set[str] = {o.unrecorded} if o.unrecorded else set()
-        grew = True
-        while grew:
-            grew = False
-            for t in o.transitions:
-                if t.from_ in reached or t.from_ == ANY:
-                    new = stages if t.to == ANY else {t.to} & stages
-                    if not new <= reached:
-                        reached |= new
-                        grew = True
+        reached = _reached(o, stages)
         for s in o.stages:
             if s not in reached:
                 reject(
@@ -309,12 +347,14 @@ def check_process(
                     f"stage {shown_name(s)}",
                     "every declared stage reachable by listed transitions from the unrecorded stage",
                 )
-    for i, c in enumerate(o.status_changes):
+    changed: set[str] = set()  # the ids of the status changes before this one
+    for c in o.status_changes:
         where = f"status change {shown_name(c.id)}"
-        if c.id in [u.id for u in o.status_changes[:i]]:
+        if c.id in changed:
             reject(
                 "RR-2", f"status change id {shown_repr(c.id)} again", where, "transition ids unique"
             )
+        changed.add(c.id)
         check_decider(c.id, "status change", c.decider, False)
         check_signed_move("status change", c.id, c.decider, Effect.STATUS)
     for r in o.roles:
@@ -387,18 +427,16 @@ def check_process(
                 where,
                 "an initial status that is a member of the type's set",
             )
-    named: dict[str, list[str]] = {}
+    named: dict[str, dict[str, None]] = {}  # the field names of each type, in the order first named
     for s in o.status_schemes:
         if _field_problem(s.status_field) is None:  # a malformed name is its own finding, above
             for t in s.record_types:
-                got = named.setdefault(t, [])
-                if s.status_field not in got:
-                    got.append(s.status_field)
+                named.setdefault(t, {})[s.status_field] = None
     for t, got in named.items():
         if len(got) > 1:
             reject(
                 "RR-90",
-                f"status field names {_shown_names(got)} for one type",
+                f"status field names {_shown_names(list(got))} for one type",
                 f"status sets of {shown_name(t)}",
                 _FIELD_REQUIRED,
             )
@@ -494,9 +532,9 @@ def check_process(
                 where,
                 "trials supported by every action marked as a trial by default",
             )
-        names = [ACTOR_ATTACHMENT, *(n.name for n in a.attachments)]
-        for i, n in enumerate(a.attachments):
-            if n.name in names[: i + 1]:
+        earlier = {ACTOR_ATTACHMENT}  # the actor's attachment and the attachments before this one
+        for n in a.attachments:
+            if n.name in earlier:
                 what = "the actor's" if n.name == ACTOR_ATTACHMENT else "an earlier attachment's"
                 reject(
                     "RR-76",
@@ -504,6 +542,7 @@ def check_process(
                     f"{where}, attachment {shown_name(n.name)}",
                     "each attachment named once per action",
                 )
+            earlier.add(n.name)
             if not _is(n.requirement, Attribution):
                 reject(
                     "RR-25",
