@@ -63,6 +63,17 @@ def _state(s):
     return ops.state(s.session(ANA, INSTANCE))
 
 
+class _Clock:
+    """The store's clock in a test: it moves only when the test moves it, so no outcome rests
+    on how long a real read takes."""
+
+    def __init__(self):
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
 def test_a_reader_between_a_landing_s_two_ref_moves_sees_the_new_state_never_an_outside_change(
     tmp_path,
 ):
@@ -80,6 +91,7 @@ def test_a_reader_between_a_landing_s_two_ref_moves_sees_the_new_state_never_an_
         if lock.exists():
             _finish(s, gitstore.WRITTEN_REF, lock)
 
+    s.store.clock = _Clock()  # frozen: the reads take no time on the store's clock
     s.store.on_unsettled = unsettled
     got = _state(s)
     assert not isinstance(got, SurfaceError), (got.kind, got.found)
@@ -103,6 +115,7 @@ def test_a_reader_between_the_moves_of_a_landing_whose_version_ref_moves_last_se
         if lock.exists():
             _finish(s, gitstore.STATE_REF, lock)
 
+    s.store.clock = _Clock()  # frozen: the reads take no time on the store's clock
     s.store.on_unsettled = unsettled
     got = _state(s)
     assert not isinstance(got, SurfaceError), (got.kind, got.found)
@@ -132,6 +145,7 @@ def test_a_reader_waits_through_many_reads_while_the_transaction_stays_half_appl
         if len(calls) == 50:
             _finish(s, gitstore.WRITTEN_REF, lock)
 
+    s.store.clock = _Clock()  # frozen: the reads take no time on the store's clock
     s.store.on_unsettled = unsettled
     got = _state(s)
     assert not isinstance(got, SurfaceError), (got.kind, got.found)
@@ -175,6 +189,7 @@ def test_a_change_made_outside_during_another_transaction_is_reported_once_it_is
         calls.append(1)
         lock.unlink(missing_ok=True)  # the other transaction ends with nothing of its own moved
 
+    s.store.clock = _Clock()  # frozen: the reads take no time on the store's clock
     s.store.on_unsettled = unsettled
     got = _state(s)
     assert isinstance(got, SurfaceError) and got.kind == outside.OUTSIDE_CHANGE, got
@@ -186,16 +201,6 @@ def test_a_change_made_outside_during_another_transaction_is_reported_once_it_is
 REMOVE = (
     "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
 )
-
-
-class _Clock:
-    """The store's clock in a test: it moves only when the test moves it."""
-
-    def __init__(self):
-        self.now = 1000.0
-
-    def __call__(self) -> float:
-        return self.now
 
 
 def _half_applied(tmp_path, **settings):
