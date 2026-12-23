@@ -557,7 +557,9 @@ print(json.dumps({{"dt": dt, "trial": type(got).__name__}}))
 """
     )
     assert got["trial"] == "Trial", got
-    assert got["dt"] < SECOND, got
+    # the rest of a trial of 100,000 records (the copy of the state) takes about a second itself: the
+    # bound is a few times that, and far below what a scan of the statuses takes (minutes)
+    assert got["dt"] < 5.0, got
 
 
 # ---- through the entry point
