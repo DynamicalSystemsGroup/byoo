@@ -11,13 +11,14 @@ and a `NOTICE`; each built file (sdist and wheel) holds them.
 
 | Distribution | Version | Licence | Licence files it carries | Requires (runtime) |
 |---|---|---|---|---|
-| `byoo` | 0.1.0 | Apache-2.0 | `LICENSE`, `NOTICE` (the root one) | `pyshacl==0.40.2`, `rdflib>=7.6,<8` |
+| `byoo` | 0.1.0 | Apache-2.0 | `LICENSE`, `NOTICE` (the root one) | `pyshacl>=0.40.2,<0.41`, `rdflib>=7.6,<8` |
 | `byoo-surface` | 0.1.0 | Apache-2.0 | `LICENSE`, `NOTICE` (its own: no scat-tools line) | `byoo>=0.1.0,<0.2`, `anyio`, `httpx`, `mcp>=1.30,<2`, `pydantic`, `pyjwt[crypto]`, `rdflib`, `starlette`, `uvicorn` (each bounded) |
 | `byoo-ant` | 0.1.0 | Apache-2.0 AND CC0-1.0 AND CC-BY-4.0 | `LICENSE`, `NOTICE`, and ant-rdf's four notices (ontology CC0, case records CC-BY with credit, ant-rdf at `d71b34e`) | `byoo>=0.1.0,<0.2`, `rdflib>=7.6,<8` |
-| `scat-tools` | 0.2.0.dev0 | Apache-2.0 | `LICENSE`, `NOTICE` (the root one, which names scat-tools) | `byoo>=0.1.0,<0.2`, `pydantic`, `PyYAML`, `rdflib`; extras `draw` (matplotlib) and `mcp` (mcp, pydantic-core, uvicorn) |
+| `scat-tools` | 0.2.0 | Apache-2.0 | `LICENSE`, `NOTICE` (the root one, which names scat-tools) | `byoo>=0.1.0,<0.2`, `pydantic`, `PyYAML`, `rdflib`; extras `draw` (matplotlib) and `mcp` (mcp, pydantic-core, uvicorn) |
 
 `byoo-ant` is the distribution name; it imports as `ant_entry`. `scat-tools` keeps its own project's version
-line, so it is a pre-release (`0.2.0.dev0`): see the runbook. The four names were free on PyPI when checked (a
+line, `0.2.0`: a final number, because `pip` skips pre-releases and a plain install of a package that needs
+scat-tools would not resolve with a `dev` number. The chief engineer confirms the number at publication (runbook). The four names were free on PyPI when checked (a
 plain lookup returned "not found" for each on 23 Dec 2026); another party could still take one before the first upload.
 
 ## What was checked, and the result
