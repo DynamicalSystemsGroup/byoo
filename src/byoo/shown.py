@@ -357,6 +357,15 @@ def _sort_key(value: object) -> tuple[bool, str, str]:
     return (True, plain_text(value), shown_repr(value))
 
 
+_WALK_CAP = 1_000_000
+"""The most entries read of a generator; one that goes on is named ``and more``, without a count."""
+_UNCOUNTED = -1
+
+
+def _more_text(rest: int) -> str:
+    return "and more" if rest < 0 else f"and {rest} more"
+
+
 def _range_items(values: range, limit: int | None) -> tuple[list[object], int]:
     """The first `limit` of a range and how many more: counted from its start, stop and step, never walked."""
     start, stop, step = (
@@ -376,7 +385,8 @@ def _is_view(t: type) -> bool:
 def _items(values: object, limit: int | None) -> tuple[list[object], int]:
     """The names of `values`: at most `limit` of them (all when none), and how many more there are. A plain
     list, tuple, set, frozenset, dict (its keys), dict view, range or generator is read; anything else is one
-    name. A set is read in sorted order."""
+    name. A set is read in sorted order; a range and a dict view are counted by their length, a generator is read
+    to `_WALK_CAP` entries (the rest, uncounted, is -1)."""
     t = type(values)
     try:
         if t is set or t is frozenset:
@@ -405,6 +415,8 @@ def _items(values: object, limit: int | None) -> tuple[list[object], int]:
                 out.append(item)
             else:
                 rest += 1
+            if t is types.GeneratorType and rest + len(out) >= _WALK_CAP:
+                return out, _UNCOUNTED
         return out, rest
     except Exception:  # noqa: BLE001 (a collection that cannot be read is one name)
         return [values], 0
@@ -414,7 +426,7 @@ def shown_names(names: Iterable[object], sep: str = " or ", limit: int = ENTRIES
     """Names each in backticks, joined by `sep`: at most `limit` of them, then ``and <N> more``."""
     shown, rest = _items(names, limit)
     text = sep.join(quoted(name) for name in shown)
-    return f"{text} and {rest} more" if rest else text
+    return f"{text} {_more_text(rest)}" if rest else text
 
 
 def joined(names: Iterable[object], sep: str = ", ", limit: int = ENTRIES) -> str:
@@ -422,7 +434,7 @@ def joined(names: Iterable[object], sep: str = ", ", limit: int = ENTRIES) -> st
     A value that is not a collection is one name."""
     shown, rest = _items(names, limit)
     text = sep.join(shown_name(name) for name in shown)
-    return f"{text} and {rest} more" if rest else text
+    return f"{text} {_more_text(rest)}" if rest else text
 
 
 def shown_list(values: Iterable[object], brackets: str = "[]", limit: int = ENTRIES) -> str:
@@ -431,7 +443,7 @@ def shown_list(values: Iterable[object], brackets: str = "[]", limit: int = ENTR
     shown, rest = _items(values, limit)
     parts = [shown_repr(value) for value in shown]
     if rest:
-        parts.append(f"and {rest} more")
+        parts.append(_more_text(rest))
     body = ", ".join(parts)
     if brackets == "()" and len(parts) == 1 and not rest:
         body += ","
