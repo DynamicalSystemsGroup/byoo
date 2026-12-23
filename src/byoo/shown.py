@@ -81,9 +81,8 @@ _UNSAFE = (
 )
 _TABLE = {c: _SHORT.get(c) or (f"\\x{c:02x}" if c < 0x100 else f"\\u{c:04x}") for c in _UNSAFE}
 _LATIN_UNSAFE = bytes(c for c in _UNSAFE if c < 0x100)
-_NAME_KEEP = (
-    NAME_SHOWN + 40
-)  # the input a name reads: whole to its limit, a shown name's check, a cut
+# the input a name reads: whole to its limit, the check of a name already shown, a cut
+_NAME_KEEP = NAME_SHOWN + 40
 
 
 def _escape(text: str) -> str:
