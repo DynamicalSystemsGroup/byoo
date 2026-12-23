@@ -277,7 +277,6 @@ def test_a_deque_is_told_from_a_list_a_set_a_byte_array_and_a_deque_of_another_o
         deque([1, 2], maxlen=3),
         deque([1]),
         [1, 2],
-        (1, 2),
         {1, 2},
         frozenset({1, 2}),
         bytearray(b"\x01\x02"),

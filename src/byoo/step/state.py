@@ -184,57 +184,126 @@ def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
     return any(t is k for k in kinds)
 
 
-def _written(value: Any) -> str:
-    """The text of a value JSON cannot hold, as the version writes it: the `repr` of an exact standard kind whose
-    `repr` is a function of its value and runs no method of anything the author wrote (bytes, a number, a date, a
-    zone, a range, an address, a path, a set of plain members, a slice of plain bounds), else the value's kind and
-    identity: a value of an author's class is written so, and a state that holds one has a version that does not
-    survive a copy of the state (as an object with the default `repr` already did). No method of the value runs."""
-    t = type(value)
-    held = (
-        t is bytearray
-        or _immutable(value)
-        or (_one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value))
-    )
-    if held:
-        try:
-            return repr(value)
-        except ValueError:
-            # a whole number in it is past the interpreter's limit on digits of a text; a set is copied with its
-            # members, so it is written by them (the other kinds are held by the copy, and keep their identity)
-            if _one_of(t, (set, frozenset)):
-                members = sorted(json.dumps(_tame(m)) for m in value)
-                return f"<{type_name(value)} {', '.join(members)}>"
-    return f"<{type_name(value)} at {id(value):#x}>"
-
-
 _BITS = 14000
 """Whole numbers of at most this many bits (about 4200 digits) are written by JSON; a larger one is written in hex."""
+_SHARED = 1024
+"""A part held in more than one place whose text is longer than this is written once, as the hash of its text."""
+_KEY_IDS = frozenset(id(k) for k in (str, int, float, bool, type(None)))
+_BOX_IDS = frozenset(
+    id(k) for k in (dict, OrderedDict, defaultdict, list, tuple, set, frozenset, deque)
+)
+_STR = json.encoder.encode_basestring_ascii
 
 
-def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
-    """`value` with what JSON cannot write written as text, for a value `json.dumps` refused: a key that is not a
-    text (the pairs of such a mapping are written whole, in one order), a whole number past the limit on digits, a
-    list that holds itself (written as a cycle where it recurs), and any other value as `_written` says. Only the
-    exact kinds of a mapping, a list and a tuple are walked: no method of any other value runs."""
-    t = type(value)
-    if t is int:
-        return value if value.bit_length() <= _BITS else f"<int {hex(value)}>"
-    if issubclass(t, str):
-        return str.__str__(value)
-    if _one_of(t, (float, bool, type(None))):
-        return value
-    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple)):
-        return _written(value)
-    if id(value) in path:
-        return "<a cycle>"
-    path += (id(value),)
-    if not issubclass(t, dict):
-        return [_tame(m, path) for m in value]
-    if all(issubclass(type(k), str) for k in value):
-        return {str.__str__(k): _tame(m, path) for k, m in value.items()}
-    pairs = ([_tame(k, path), _tame(m, path)] for k, m in value.items())
-    return {"<pairs>": sorted(json.dumps(p, sort_keys=True, default=_written) for p in pairs)}
+def _ordered(items: list[tuple[Any, Any]]) -> list[tuple[Any, Any]] | None:
+    """`items` of a mapping in the order of their keys when the keys are all texts, numbers, truth values or none of
+    exactly those kinds that `<` can put in one order (the order JSON writes them in), else None: the order of a key of
+    any other kind is never asked of the key."""
+    if all(
+        id(type(k)) in _KEY_IDS and (type(k) is not int or k.bit_length() <= _BITS)
+        for k, _ in items
+    ):
+        try:
+            return sorted(items, key=lambda item: item[0])
+        except TypeError:
+            pass
+    return None
+
+
+class _Text:
+    """The text of a state, written by content and never by a method of anything the author wrote: what `json.dumps` writes
+    of the states it can write (so that their versions are what they were), and for the rest a text that is a function of
+    what the state holds, read through the base kind of each part, whatever its subclass."""
+
+    def __init__(self, shared: set[int] | frozenset[int] = frozenset()):
+        self.shared = shared  # ids of the parts held in more than one place
+        self.memo: dict[int, str] = {}  # id -> the text of a shared part
+        self.path: set[int] = set()  # ids of the parts being written
+
+    def opaque(self, value: Any) -> str:
+        """The text of a value JSON cannot hold: a deque or a set by its members (those of a set in the order of their
+        texts), a byte array or an exact standard kind by its `repr`, anything else (an object of an author's class,
+        which the port refuses) by its kind and identity. No method of the value runs."""
+        t = type(value)
+        if t is deque:
+            bound = "" if value.maxlen is None else f", maxlen={value.maxlen}"
+            return f"deque([{', '.join([self.text(m) for m in value])}]{bound})"
+        if t is set or t is frozenset:
+            body = ", ".join(sorted([self.member(m) for m in value]))
+            if not body:
+                return "set()" if t is set else "frozenset()"
+            return f"{{{body}}}" if t is set else f"frozenset({{{body}}})"
+        if t is bytearray or _immutable(value):
+            try:
+                return repr(value)
+            except ValueError:
+                # a whole number in it is past the interpreter's limit on digits of a text: written by its parts
+                if _one_of(t, (Fraction, range, slice)):
+                    names = (
+                        ("numerator", "denominator") if t is Fraction else ("start", "stop", "step")
+                    )
+                    return f"<{type_name(value)} {', '.join([self.text(getattr(value, n)) for n in names])}>"
+        return f"<{type_name(value)} at {id(value):#x}>"
+
+    def member(self, value: Any) -> str:
+        """The text of a member of a set: its `repr` when it is of exactly a kind whose `repr` is its value's."""
+        if _one_of(type(value), _MEMBERS):
+            try:
+                return repr(value)
+            except ValueError:
+                pass
+        return self.text(value)
+
+    def text(self, value: Any) -> str:
+        """The JSON text of `value` (keys in order, `", "` and `": "` as `json.dumps` writes them). A mapping whose keys
+        JSON cannot write or put in one order is written as its pairs in the order of their texts; a list that holds
+        itself is written as a cycle where it recurs; a part held in more than one place is written once (its text is
+        kept; a long one is written as the hash of its text)."""
+        t = type(value)
+        if t is int:
+            return (
+                int.__repr__(value) if value.bit_length() <= _BITS else _STR(f"<int {hex(value)}>")
+            )
+        if t is float or t is bool or value is None:
+            return json.dumps(value)
+        i = id(value)
+        if id(t) not in _BOX_IDS:
+            out = _STR(value) if t is str else _STR(self.opaque(value))
+            return _hashed(out) if len(out) > _SHARED and i in self.shared else out
+        if i in self.path:
+            return '"<a cycle>"'
+        if (done := self.memo.get(i)) is not None:
+            return done
+        self.path.add(i)
+        if t is list or t is tuple:
+            out = "[" + ", ".join([self.text(m) for m in value]) + "]"
+        elif issubclass(t, dict):
+            items = _ordered(list(dict.items(value)))
+            if items is None:
+                pairs = sorted([f"[{self.text(k)}, {self.text(m)}]" for k, m in dict.items(value)])
+                out = '{"<pairs>": [' + ", ".join(map(_STR, pairs)) + "]}"
+            else:
+                keys = [k if type(k) is str else json.dumps(k) for k, _ in items]
+                out = (
+                    "{"
+                    + ", ".join([f"{_STR(k)}: {self.text(m)}" for k, (_, m) in zip(keys, items)])
+                    + "}"
+                )
+        else:
+            out = _STR(self.opaque(value))
+        self.path.discard(i)
+        if i in self.shared:
+            self.memo[i] = out = _hashed(out) if len(out) > _SHARED else out
+        return out
+
+
+def _hashed(text: str) -> str:
+    return '{"<shared>": "' + hashlib.sha256(text.encode()).hexdigest() + '"}'
+
+
+def _written(value: Any) -> str:
+    """The text of a value JSON cannot hold, as the version writes it (see `_Text.opaque`)."""
+    return _Text().opaque(value)
 
 
 def _exact(value: Any, strict: bool = False) -> bool:
@@ -267,25 +336,59 @@ def _exact(value: Any, strict: bool = False) -> bool:
     return True
 
 
+def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int]]:
+    """One pass over `value`, no method of any value run: whether no part of it is of a subclass of a plain kind (a
+    mapping, a list, a tuple, a set, a text, a number ...: `json` would ask a mapping or a tuple of them for its items, and
+    comparing two states would ask their members for their equality); whether `json.dumps` can write it as it is, in
+    time linear in its size (the keys of each mapping are texts or numbers, and no part is held in two places); and the
+    ids of the parts held in more than one place that have members or are long. `copied` says `value` is a plain copy:
+    what is left of a subclass in it (a time with a zone of the author's) is written by identity."""
+    seen: set[int] = set()
+    shared: set[int] = set()
+    todo = [value]
+    simple = True
+    while todo:
+        v = todo.pop()
+        t = type(v)
+        kind = _KINDS.get(id(t))
+        if kind is _LEAF:
+            continue
+        if kind is _LONG:
+            if len(v) > _SHARED:
+                (shared if id(v) in seen else seen).add(id(v))
+        elif kind is None:
+            if (base := _plain_base(t)) is not None and base is not t and not copied:
+                return False, False, shared
+        elif v:  # a part with members, and no other
+            if id(v) in seen:
+                shared.add(id(v))
+                continue
+            seen.add(id(v))
+            todo.extend(v)
+            if kind is _MAPPING:
+                todo.extend(v.values())
+                if simple:
+                    simple = _KEY_IDS.issuperset(map(id, map(type, v)))
+    return True, simple and not shared, shared
+
+
 def version_text(value: Any) -> str:
-    """`value` as the canonical JSON text a version is the hash of: keys in order, a value JSON cannot hold written
-    by `_written`. A state that holds a subclass of a plain kind is written from its plain copy (`plain_copy`, which
-    reads it by the base type's own operations, so that no method of the subclass runs); a state JSON cannot write as
-    it is (a key that is not a text, keys that cannot be put in one order, a whole number past the limit on digits, a
-    list that holds itself) is written by `_tame`."""
-    if _exact(value):
+    """`value` as the canonical text a version is the hash of: the JSON text of a state JSON can write (keys in order, a
+    value JSON cannot hold written by `_written`), else `_Text`'s. A state that holds a subclass of a plain kind is written
+    from its plain copy (`plain_copy`, which reads it by the base type's own operations, so that no method of the subclass
+    runs): a state and its copy have one version. A state JSON cannot write as it is (a key that is not a text, keys that
+    cannot be put in one order, a whole number past the limit on digits, a list that holds itself) or that holds a part in
+    more than one place (its text would be as long as the parts are many) is written by `_Text`."""
+    exact, simple, shared = _survey(value)
+    if not exact:
+        value = plain_copy(value, None, "the state", True)
+        _, simple, shared = _survey(value, True)
+    if simple:
         try:
             return json.dumps(value, sort_keys=True, default=_written)
         except (TypeError, ValueError):
             pass
-    else:
-        value = plain_copy(value, None, "the state", True)
-        if _exact(value):
-            try:
-                return json.dumps(value, sort_keys=True, default=_written)
-            except (TypeError, ValueError):
-                pass
-    return json.dumps(_tame(value), sort_keys=True, default=_written)
+    return _Text(shared).text(value)
 
 
 _COPIED = (dict, OrderedDict, defaultdict, list, tuple, set, frozenset, deque, bytearray)
@@ -296,6 +399,13 @@ _DEFAULTS = (
 )
 _IMMUTABLE = (*(k for k in _HELD if k is not bytearray), str, int, float, bool, type(None))
 _LEAF_IDS = frozenset(id(k) for k in _IMMUTABLE)
+_LEAF, _LONG, _MAPPING, _BOX = range(4)
+_KINDS = {
+    **dict.fromkeys(_LEAF_IDS, _LEAF),
+    **dict.fromkeys((id(str), id(bytes)), _LONG),
+    **dict.fromkeys((id(k) for k in (dict, OrderedDict, defaultdict)), _MAPPING),
+    **dict.fromkeys((id(k) for k in (list, tuple, set, frozenset, deque)), _BOX),
+}
 
 PLAIN_REQUIRED = (
     "a state of plain kinds: a text, a number, a truth value, none, bytes, a date, a time, a duration, an address, "
