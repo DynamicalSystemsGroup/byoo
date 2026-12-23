@@ -240,3 +240,64 @@ def test_the_place_of_a_reason_does_not_say_its_words_twice(group):
         if seen > 40:
             break
     assert seen
+
+
+# ---- one reason for one fault
+
+
+ONE_REASON = {
+    "an int": 5,
+    "a text": "abc",
+    "none": None,
+    "a set": {"a"},
+    "bytes": b"x",
+}
+
+
+def reasons_of(path: str, value) -> list[list[str]]:
+    out = dks.observed(dks.put(dks.full(), dks.steps(path), value))
+    assert out["raised"] is None, out["raised"]
+    return out["reasons"]
+
+
+@pytest.mark.parametrize("kind", ONE_REASON)
+def test_a_types_declaration_that_is_no_collection_is_one_reason_not_two(kind):
+    got = reasons_of("domain.types", ONE_REASON[kind])
+    assert len(got) == 1, got
+
+
+@pytest.mark.parametrize("kind", ONE_REASON)
+@pytest.mark.parametrize("pair", PAIRS)
+def test_a_pair_of_names_that_is_no_collection_is_one_reason_not_two(pair, kind):
+    got = reasons_of(PAIRS[pair], ONE_REASON[kind])
+    assert len(got) == 1, got
+    assert "which is not a" in got[0][1], got
+
+
+INITIAL = {
+    "an int": lambda: 5,
+    "a float": lambda: 1.5,
+    "bytes": lambda: b"x",
+    "a list": lambda: ["a"],
+    "an enum member": lambda: dks.Colour.RED,
+    "a subclass of str": lambda: dks.Text("a"),
+    "a subclass of str whose methods raise": lambda: dks.HostileText("a"),
+    "a probe": lambda: dks.Probe(),
+}
+
+
+@pytest.mark.parametrize("kind", INITIAL)
+def test_an_initial_status_a_domain_type_leaves_empty_is_a_name_or_none(kind):
+    del dks.CALLS[:]
+    got = reasons_of("domain.types[0].initial_status", INITIAL[kind]())
+    assert dks.CALLS == [], dks.CALLS
+    assert len(got) == 1, got
+    assert got[0][0] == "RR-47" and "initial status" in got[0][2], got
+    assert "not exactly a str" in got[0][1], got
+    bounded_lines(got)
+
+
+def test_an_initial_status_that_is_a_text_or_none_is_judged_as_before():
+    assert reasons_of("domain.types[0].initial_status", None) == []
+    got = reasons_of("domain.types[0].initial_status", "open")
+    assert len(got) == 1 and got[0][1].startswith("an initial status")
