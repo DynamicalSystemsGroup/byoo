@@ -5,7 +5,6 @@
 # a tree that is not a clean commit is refused (exit 2). Each log ends with its own `rc=<n>`; the verdict is $S/<label>-verdict.txt. Nothing here edits the tree.
 set -u
 tree=$1; label=$2; workers=${3:-2}
-if [ "$workers" -gt 2 ] && [ "${ALLOW_MORE_WORKERS:-}" != 1 ]; then echo "gate-shards.sh: $workers workers per shard do not fit this machine (load 60 at g23, 23 Dec): using 2; set ALLOW_MORE_WORKERS=1 to override" >&2; workers=2; fi
 S=${S:-/private/tmp/claude-501/s/028331487638/scratchpad}
 cd "$tree" || exit 1
 # Refuse a tree that is not a clean commit (an unmerged path, a conflict marker, an uncommitted change): ACE, 23 Dec.
