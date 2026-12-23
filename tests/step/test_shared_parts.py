@@ -33,8 +33,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from step_kit import SEED, book, make, put
 
 from byoo.process import RefusalKind
+from byoo.records import Declaration, RecordStore
+from byoo.step import STEP_KINDS, InMemoryTrialPort, Landing, RecordsTrialPort
 from byoo.step import canonical as C
 from byoo.step.canonical import (
     CONTENT_DEPTH,
@@ -413,6 +416,31 @@ def test_the_step_lands_a_small_dag_as_a_content():
     got = child({"step": {"value": ["dag", [5, 2]], "where": "note"}})
     assert got["trial"] == "Trial" and got["land"] == "Landing"
     assert got["process_records"] == 1
+
+
+def test_a_shared_value_within_the_bound_lands_on_both_ports_and_reads_back_as_the_tree(tmp_path):
+    """The consumers after the boundary read the copy as a tree (tagged JSON, canonical JSON of the parameters,
+    equality of records): at 2 ** 16 places they land, and a fresh port reads back the value of every place."""
+    seed = json.loads(json.dumps(SEED))
+    ports = {
+        "memory": InMemoryTrialPort(stage="", records=json.loads(json.dumps(seed))),
+        "records": RecordsTrialPort(
+            RecordStore(tmp_path / "r", Declaration(kinds=STEP_KINDS)), stage="", records=seed
+        ),
+    }
+    for kind, port in ports.items():
+        step, _ = make(port=port)
+        got = step.land(
+            put({"b3": book("Three")}, attachments={"note": dag(15, 2)}, shared=dag(15, 2))
+        )
+        assert isinstance(got, Landing), (kind, type(got).__name__)
+        (landed,) = [r for r in port.process_records() if r.name == "note"]
+        equal = landed.content == dag(15, 2)
+        assert equal, kind
+    fresh = RecordsTrialPort(RecordStore(tmp_path / "r", Declaration(kinds=STEP_KINDS)), stage="")
+    (read,) = [r for r in fresh.process_records() if r.name == "note"]
+    equal = read.content == dag(15, 2)
+    assert equal
 
 
 # ---- 3 and 4: the refusal is one short line ---------------------------------------------------------------
