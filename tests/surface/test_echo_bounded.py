@@ -51,6 +51,10 @@ HOSTILE = {
     "word": "w" * 4000,
 }
 KINDS = list(HOSTILE)
+ARGV_KINDS = [k for k in KINDS if k != "nul"]
+"""A process argument cannot hold a NUL."""
+STORE_KINDS = [k for k in KINDS if k != "bidi"]
+"""A name git holds as a ref name is not refused by the store (the layer's name rule refuses it first)."""
 SRC = Path(__file__).resolve().parents[2] / "packages" / "byoo-surface" / "src" / "byoo_surface"
 
 
@@ -152,7 +156,7 @@ class Rig:
         )
         try:
             return sdk.memory_remote(service.server()).call(name, arguments)
-        except BaseException as exc:  # noqa: BLE001
+        except BaseException as exc:
             if "surrogates not allowed" in repr(exc):
                 pytest.skip("the client cannot send a lone surrogate in a nested key")
             raise
@@ -251,14 +255,12 @@ def test_a_refusal_echoes_an_identity_as_one_bounded_line_through_the_library_an
 # ---- the command line ----------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize("label, name, arguments, argv, instance", CASES, ids=[c[0] for c in CASES])
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_command_line(
     rig, label, name, arguments, argv, instance, kind
 ):
     h = HOSTILE[kind]
-    if "\x00" in h:
-        pytest.skip("a process argument cannot hold a NUL")
     before = rig.hash()
     status, out, err = rig.cli(argv(h), instance=None if instance is None else instance(h))
     assert status in (2, 3, 4), (label, status, out[:200], err[:200])
@@ -285,12 +287,10 @@ CLI_USAGE = [
 ]
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize("label, argv", CLI_USAGE, ids=[c[0] for c in CLI_USAGE])
 def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, label, argv, kind):
     h = HOSTILE[kind]
-    if "\x00" in h:
-        pytest.skip("a process argument cannot hold a NUL")
     before = rig.hash()
     status, out, err = rig.cli(argv(h))
     assert status in (2, 3, 4), (label, status, out[:200], err[:200])
@@ -331,14 +331,12 @@ def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
     assert rig.hash() == before
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize(
     "option", ["--store", "--bindings", "--installed", "--instance", "--actor"]
 )
 def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
     h = HOSTILE[kind]
-    if "\x00" in h:
-        pytest.skip("a process argument cannot hold a NUL")
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stderr(err):
         status = cli_main.main(
@@ -359,7 +357,7 @@ def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
 # ---- the store's own write entry -----------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", STORE_KINDS)
 def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line(tmp_path, kind):
     from byoo_surface.layer import snapshot as snap
     from byoo_surface.layer.refusals import Stop
@@ -367,8 +365,6 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
     from byoo.step import ProcessRecord, TrajectoryEntry
 
     h = HOSTILE[kind]
-    if kind == "bidi":
-        pytest.skip("git holds it as a ref name (the layer's name rule refuses it first)")
     store = GitStore(tmp_path / "repos")
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=store)
     ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
@@ -385,6 +381,50 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
         )
     one_bounded_line(encode(stopped.value.error), "the store's snapshot name")
     assert tree_hash(tmp_path / "repos") == before
+
+
+# ---- a change made outside the surface, with names of its own ------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("file_kind", ["newline", "escape", "bidi", "word"])
+def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, file_kind):
+    from probes_kit import outsider, write_file
+
+    h = HOSTILE[kind]
+    name = HOSTILE[file_kind][:200] + ".json"
+    s = surface(
+        kind_installed("crates"),
+        bindings=bindings_for("crates", h),
+        store=GitStore(tmp_path / "repos"),
+    )
+    assert (
+        type(ops.start(s.session(ANA, h), "crates", "the first state", SEED["crates"])).__name__
+        == "Admitted"
+    )
+    outsider(s, h, tmp_path / "work", write_file("form/" + name, "{}"))
+    before = tree_hash(tmp_path / "repos")
+    got = ops.trajectory(s.session(ANA, h))
+    assert isinstance(got, SurfaceError) and got.kind == "surface:outside-change", got
+    one_bounded_line(encode(got), "an outside change")
+    assert tree_hash(tmp_path / "repos") == before
+
+
+# ---- the names an operator gives the MCP entry point ----------------------------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_the_mcp_entry_point_shows_a_reference_and_an_instance_as_one_bounded_line(rig, kind):
+    from byoo_surface.mcp import __main__ as entry
+
+    h = HOSTILE[kind]
+    with pytest.raises(SystemExit) as exited:
+        entry._named(h)
+    one_bounded_line(str(exited.value.code), "a reference")
+    for instance, named in ((h, None), (INSTANCE, h)):
+        with pytest.raises(ValueError) as raised:
+            Service(rig.surface, instance, named)
+        one_bounded_line(str(raised.value), "an instance or an entry named to the service")
 
 
 # ---- every producer of a refusal shows what it echoes through the helper --------------------------------
