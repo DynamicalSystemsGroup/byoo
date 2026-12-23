@@ -69,6 +69,7 @@ class Bundle:
     seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
     attributes: Any = None
     form: Any = None
+    params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
 
 
 def _plain(value: Any) -> Any:
@@ -190,6 +191,26 @@ def _offered(whole: Pairing) -> Pairing:
     return replace(whole, process=process, pair=pair)
 
 
+PARAMS: dict[str, dict[str, dict[str, Any]]] = {
+    "stub": {
+        "name": {
+            "required": True,
+            "description": "the name of the new page: a-z, 0-9 and single hyphens (its file name without `.md`)",
+        },
+        "type": {
+            "required": True,
+            "description": "the page's type, such as `concern`; SCAT refuses a stub with none",
+        },
+    },
+    "set_status": {
+        "record": {"required": True, "description": "the page, by its record name (its path)"},
+        "to": {"required": True, "description": "the status to set the page to, such as `draft` or `done`"},
+    },
+}
+"""The members of a request's `params` each offered action reads (`_stub`, `_set_status`): each required (the
+operation indexes it, or SCAT refuses the call without it: `stub` reads `type` with `get` and SCAT refuses a
+stub with none) or optional, with one plain description."""
+
 PAIRING = _offered(pairing.PAIRING)
 """SCAT's pairing as the bundle offers it."""
 
@@ -280,6 +301,7 @@ BUNDLE = Bundle(
     seeds={"small": _seed},
     attributes=_attributes(),
     form=pairing.FORM,
+    params=PARAMS,
 )
 """SCAT, installable: the pairing as it is, SCAT's own operations, guard and judge over the records of a state,
 the public example's seed, SCAT's attributes, and its form (pages with front matter)."""

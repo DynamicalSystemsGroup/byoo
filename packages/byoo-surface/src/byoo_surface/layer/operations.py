@@ -36,6 +36,7 @@ from byoo.process import Refusal
 from byoo.step import (
     Finding,
     Landing,
+    MissingParam,
     ProcessRecord,
     StepRefusalKind,
     TrajectoryEntry,
@@ -66,6 +67,7 @@ from byoo_surface.layer.session import (
     ENTRY,
     MADE_UNDER,
     TERM_FORMS,
+    MissingParameter,
     Session,
     Surface,
     refuse_kinds,
@@ -90,14 +92,16 @@ class Listed:
     reasons: tuple[Rejection, ...]
     note: str
     problems: tuple[SurfaceError, ...]
+    seeds: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Stated:
-    """An entry's when-and-why attributes, as the entry states them."""
+    """An entry's when-and-why attributes, as the entry states them, and the names of its seeds."""
 
     entry: str
     attributes: Any
+    seeds: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -217,6 +221,7 @@ def entries(surface: Surface) -> tuple[Listed, ...]:
             e.outcome.reasons,
             e.outcome.note,
             e.problems,
+            tuple(e.installed.seeds) if e.installed is not None else (),
         )
         for e in surface.registry.entries()
     )
@@ -228,7 +233,7 @@ def attributes(surface: Surface, entry: str) -> Stated:
     found = surface.registry.lookup(entry)
     if found.installed is None:  # a bundle the adapter refused: every reason, as `accepted` gives
         found = surface.registry.accepted(entry)
-    return Stated(entry, found.installed.attributes)
+    return Stated(entry, found.installed.attributes, tuple(found.installed.seeds))
 
 
 @answers
@@ -236,7 +241,9 @@ def describe(surface: Surface, entry: str) -> Described:
     """Every operation offered for the entry, from its declarations, and its attributes."""
     found = surface.registry.accepted(entry)
     return Described(
-        entry, catalogue.catalogue(found.installed.pairing), found.installed.attributes
+        entry,
+        catalogue.catalogue(found.installed.pairing, found.installed.params),
+        found.installed.attributes,
     )
 
 
@@ -592,6 +599,17 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     return by_name[name]
 
 
+def _missing(spec: catalogue.Spec, member: Any) -> SurfaceError:
+    """The refusal of a request that left out a member of `params` the operation's action reads."""
+    key = f"`{forms.shown(member, forms.NAME_SHOWN)}`"
+    return SurfaceError(
+        BAD_ARGUMENTS,
+        f"required parameter missing: {key} of `params`",
+        f"operation `{spec.name}`",
+        f"{_parameters(spec)}; `params` must hold {key}",
+    )
+
+
 def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -> Any:
     kind, declared = spec.source
     if kind == "generic":
@@ -635,6 +653,10 @@ def call(
         return _run(session, spec, given)
     except Stop as stopped:
         return stopped.error
+    except MissingParameter as missing:
+        return _missing(spec, missing.args[0])
+    except MissingParam as missing:
+        return _missing(spec, missing.param)
     except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
         return SurfaceError(
             RAISED,

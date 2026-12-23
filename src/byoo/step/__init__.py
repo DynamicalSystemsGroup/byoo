@@ -35,6 +35,7 @@ from byoo.step.state import (
 from byoo.step.step import (
     GuardSubject,
     Landing,
+    MissingParam,
     Operation,
     Request,
     Step,
@@ -55,6 +56,7 @@ __all__ = [
     "Judge",
     "Judgement",
     "Landing",
+    "MissingParam",
     "Operation",
     "ProcessRecord",
     "RecordsTrialPort",

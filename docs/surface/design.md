@@ -186,7 +186,7 @@ The schema describes and never gates. No parameter carries an enumeration or pat
 
 ### 5.3 Self-description (R-6)
 
-`surface.describe` returns the catalogue as data: every operation with its parameters and returns, and, per entry, the attributes as stated. It is the same list the MCP adapter returns from `tools/list` and the command line prints from `describe --json`, so WP8 can render its reference from any one of them (amendment 4; scope inconsistency 8).
+`surface.describe` returns the catalogue as data: every operation with its parameters and returns, and, per entry, the attributes as stated. It is the same list the MCP adapter returns from `tools/list` and the command line prints from `describe --json`, so WP8 can render its reference from any one of them (amendment 4; scope inconsistency 8). `entries` and `attributes` list each accepted entry's seed names (the names `start --seed` takes); `describe` gives, for an act whose entry states a `params` table, the members of `params` its operation reads, each marked required or optional with one plain description, and checks none before the call.
 
 ### 5.4 The two adapters
 
@@ -390,6 +390,8 @@ The exporter has one extension point: a function from the records at a version t
 
 - **A base refusal** (`Refusal`, `StateSpaceRefusal`, a `STATE_CHANGED` refusal, an assembly `Rejection`) is encoded field for field: kind (its string value: the ten PC-25 kinds, `not-in-state-space`, `state-changed`), found, where, required, cause and, for a domain refusal, its findings and present findings; a rejection's `RR-n` code. Nothing is reworded, merged or dropped. `detail` is passed as data. In MCP a refusal is a successful tool result whose content is the refusal, not a protocol error, so a client cannot mistake it for a transport failure; on the command line it prints the four parts and exits with a status that says "refused", distinct from success and from error.
 - **A surface error** is the surface's own and is never given a base kind: `surface:unbound`, `surface:not-granted`, `surface:busy`, `surface:version-moved`, `surface:not-in-state-space`, `surface:unknown-instance`, `surface:not-installed`, `surface:unknown-snapshot`, `surface:snapshot-exists` (a snapshot name already taken, whether the layer or the git store finds it), `surface:outside-change`, each with found, where and required in the same form (MX-7's form, PH-14) and a code in its own namespace. The transport's own refusals (401 or 403 for a missing or invalid token) stay the transport's.
+- **An omitted parameter.** A member of an action's `params` that the action's operation reads and the request omits is refused as `surface:bad-arguments`, naming the member and the operation, never as `surface:raised`, which stays for the pairing's code raising on a value the request gave.
+- **An omitted `record` or `to`.** A status change or stage move proposed without its `record` or `to` raises `MissingParam`, a `ValueError` carrying `param` and `action`; the surface refuses it as `surface:bad-arguments` like any omitted parameter.
 
 R-9's test compares each encoded refusal with the base's own object, field for field, on both adapters.
 

@@ -61,10 +61,16 @@ GENERIC = "generic.md"
 # declarations carry their attributes (or the entries export installable bundles), change this place, and
 # only this place, to read them from there.
 DEFAULTS = (
-    ("ant", "ant_entry.pairing:PAIRING", "ant_entry.attributes:ATTRIBUTES"),
-    ("scat", "scat_tools.pairing:PAIRING", None),
+    (
+        "ant",
+        "ant_entry.pairing:PAIRING",
+        "ant_entry.attributes:ATTRIBUTES",
+        "ant_entry.bundle:PARAMS",
+    ),
+    ("scat", "scat_tools.pairing:PAIRING", None, "scat_tools.bundle:PARAMS"),
 )
-"""The real entries: the installed pairing's name, its pairing, and its attributes (None: it states none)."""
+"""The real entries: the installed pairing's name, its pairing, its attributes (None: it states none) and the
+table of the members of `params` its bundle gives for each action."""
 
 ATTACHMENT_REQUIRED = "declared required; checked by the base when the act lands, not before"
 ATTACHMENT_OPTIONAL = "declared optional"
@@ -89,9 +95,10 @@ def _not_run(*_args: Any, **_kwargs: Any) -> Any:
     raise RuntimeError("installed for describing only: nothing of the pairing is run")
 
 
-def describe_only(name: str, pairing: Any, attributes: Any = None) -> Installed:
-    """An installed pairing that `describe` can read: the declarations and the attributes, with nothing
-    that runs (no operation, a judge and reader functions that refuse)."""
+def describe_only(name: str, pairing: Any, attributes: Any = None, params: Any = None) -> Installed:
+    """An installed pairing that `describe` can read: the declarations, the attributes and the table of the
+    members of `params` each action reads, with nothing that runs (no operation, a judge and reader
+    functions that refuse)."""
     return Installed(
         name=name,
         pairing=pairing,
@@ -100,6 +107,7 @@ def describe_only(name: str, pairing: Any, attributes: Any = None) -> Installed:
         versions={},
         readers={r: _not_run for r in pairing.readers},
         attributes=attributes,
+        params={} if params is None else params,
     )
 
 
@@ -132,8 +140,10 @@ def _accepted(reference: str, given: Any) -> Any:
 def default_installed() -> list[Installed]:
     """The real entries, installed for describing only."""
     return [
-        describe_only(name, _resolve(pairing), None if attrs is None else _resolve(attrs))
-        for name, pairing, attrs in DEFAULTS
+        describe_only(
+            name, _resolve(pairing), None if attrs is None else _resolve(attrs), _resolve(params)
+        )
+        for name, pairing, attrs, params in DEFAULTS
     ]
 
 

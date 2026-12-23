@@ -110,6 +110,18 @@ NO_TRIAL = "no-trial"
 NOT_A_PERSON = "not-a-person"
 
 
+class MissingParam(ValueError):
+    """A request for a status change or a stage move that leaves out a parameter the step reads: `param` is
+    the first parameter missing (`record` or `to`) and `action` the action proposed. A `ValueError` with the
+    message the step has always raised, so a caller that catches that one still does; a caller that can tell a
+    client's omission from the code raising catches this one."""
+
+    def __init__(self, message: str, *, param: str, action: str) -> None:
+        super().__init__(message)
+        self.param = param
+        self.action = action
+
+
 @dataclass(frozen=True)
 class Request:
     """A proposed action: what, by whom (the acting identity and its role), with which attachments (name to
@@ -439,9 +451,11 @@ class Step:
         role = request.role or ""
         if act.effect is Effect.STATUS:
             if not isinstance(record, str) or "to" not in params:
-                raise ValueError(
-                    f"a status change `{shown_name(name)}` needs params `record` and `to`"
-                )
+                message = f"a status change `{shown_name(name)}` needs params `record` and `to`"
+                missing = [p for p in ("record", "to") if p not in params]
+                if missing:
+                    raise MissingParam(message, param=missing[0], action=name)
+                raise ValueError(message)
             subject = GuardSubject(record, params["to"], _frozen(state.records))
             decided = self._gate.decide(
                 name, status, params["to"], role=role, subject=subject, stage=stage
@@ -455,7 +469,11 @@ class Step:
                 return allowed
         if act.effect is Effect.STAGE:
             if "to" not in params:
-                raise ValueError(f"a stage move `{shown_name(name)}` needs the param `to`")
+                raise MissingParam(
+                    f"a stage move `{shown_name(name)}` needs the param `to`",
+                    param="to",
+                    action=name,
+                )
             engine = StageEngine(
                 self.ontology,
                 _CopyPort(state, request.role),
