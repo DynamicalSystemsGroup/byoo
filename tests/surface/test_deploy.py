@@ -2225,3 +2225,23 @@ def test_D7_the_refusal_of_a_host_the_url_parser_refuses_reads_as_english(url, k
     with pytest.raises(config.SettingsError) as stopped:
         config.settings([], {**filled(hosted_env()), config.RESOURCE_VARIABLE: url})
     assert str(stopped.value).endswith(f"not a valid {kind}"), str(stopped.value)
+
+
+def test_D7_the_readme_says_the_checkout_must_be_where_the_container_runtime_can_see_it():
+    # The compose file bind-mounts folders of the checkout (the operator module, the kits, the bearer values,
+    # the Caddyfiles). A runtime that runs in a VM sees only the paths it shares with it: elsewhere the
+    # mounts are empty folders and the service stops at start.
+    section = (
+        README.read_text().split("## Running the disposable environment", 1)[1].split("\n## ", 1)[0]
+    )
+    text = _flat(section)
+    for said in (
+        "the checkout must be under a path the container runtime shares with its VM",
+        "Colima shares the home directory and `/tmp/colima` by default",
+        "Docker Desktop shares the paths of its file-sharing list",
+        "`No module named 'byoo_disposable'`",
+        "the proxy cannot read its Caddyfile",
+        "`up.sh` cannot test this before it starts",
+    ):
+        assert said in text, said
+    assert text.index("the checkout must be under") < text.index("`deploy/disposable/up.sh`")
