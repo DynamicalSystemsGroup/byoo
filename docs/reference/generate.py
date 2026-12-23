@@ -388,6 +388,12 @@ def render(surface: Surface) -> dict[str, str]:
             "left out."
         ),
         (
+            "- A call whose arguments hold more than 100000 values in all (each scalar and each container "
+            f"counted once, keys not counted) is answered with `{BAD_ARGUMENTS}` before any value is read; "
+            "the store setting `call_values` (variable `BYOO_SURFACE_CALL_VALUES`, 1 to 10^9) raises or "
+            "lowers the limit."
+        ),
+        (
             "- A declared attachment (kind `attachment`) is the pairing's, supplied with the act. Its "
             f'cell gives the pairing\'s declaration: "{ATTACHMENT_REQUIRED}" or '
             f'"{ATTACHMENT_OPTIONAL}". The layer never refuses a call for a missing attachment; the '

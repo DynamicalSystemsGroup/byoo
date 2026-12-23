@@ -27,12 +27,14 @@ actor and role of every request.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from byoo.assembly import Rejection
 from byoo.process import Refusal
+from byoo.shown import plain_text
 from byoo.step import (
     Finding,
     Landing,
@@ -70,7 +72,7 @@ from byoo_surface.layer.session import (
     Surface,
     refuse_kinds,
 )
-from byoo_surface.layer.store import Act, Intent, VersionMoved, digest
+from byoo_surface.layer.store import CALL_VALUES, Act, Intent, VersionMoved, digest
 
 TRIAL = "trial"
 LAND = "land"
@@ -499,14 +501,53 @@ def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
     met: dict[int, int] = {}
     while stack:
         item, depth = stack.pop()
-        if not isinstance(item, Mapping | list | tuple):
+        if not issubclass(type(item), Mapping | list | tuple):
             continue
         if depth > limit:
             return True
         if met.get(id(item), -1) >= depth:
             continue
         met[id(item)] = depth
-        stack.extend((v, depth + 1) for v in (item.values() if isinstance(item, Mapping) else item))
+        stack.extend(
+            (v, depth + 1) for v in (item.values() if issubclass(type(item), Mapping) else item)
+        )
+    return False
+
+
+def _holds_more_than(value: Any, most: int) -> bool:
+    """Whether `value` holds more than `most` values: each scalar where it stands and each list, tuple or dict
+    once (a container met again is not walked again, so a value that holds itself, or shares its parts, is
+    counted by its distinct parts; nesting is followed to `ARGUMENT_DEPTH` levels, the refusal of what is
+    deeper being the nesting check's). Counted as each value is met, without recursion, stopping at the first
+    value over `most`: what it holds is the ids of the containers counted (at most `most`) and one iterator a
+    level of nesting, whatever the width of a level; the steps it takes are those of the entries met, a part
+    met again included, never more than the entries `value` holds. No method of a subclass of a container runs."""
+    met: set[int] = set()
+    counted = 0
+    levels: list[tuple[Any, int]] = [(iter((value,)), -1)]
+    while levels:
+        children, depth = levels[-1]
+        for item in children:
+            kind = type(item)
+            plain = issubclass(kind, dict | list | tuple)
+            if plain:
+                if id(item) in met:
+                    continue
+                met.add(id(item))
+            counted += 1
+            if counted > most:
+                return True
+            if plain and depth + 1 <= ARGUMENT_DEPTH + 1:
+                if issubclass(kind, dict):
+                    below = iter(dict.values(item))
+                elif issubclass(kind, list):
+                    below = list.__iter__(item)
+                else:
+                    below = tuple.__iter__(item)
+                levels.append((below, depth + 1))
+                break
+        else:
+            levels.pop()
     return False
 
 
@@ -527,12 +568,12 @@ def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
         refusal = None
         if _nested(value):
             refusal = f"argument `{p.name}` is nested more than {ARGUMENT_DEPTH} levels"
-        elif p.kind in KINDS and not isinstance(value, KINDS[p.kind][0]):
+        elif p.kind in KINDS and not issubclass(type(value), KINDS[p.kind][0]):
             refusal = f"argument `{p.name}` is {type(value).__name__}, not {KINDS[p.kind][1]}"
         elif (spec.name, p.name) in ITEMS:
             of = KINDS[ITEMS[spec.name, p.name]]
             for i, item in enumerate(value):
-                if not isinstance(item, of[0]):
+                if not issubclass(type(item), of[0]):
                     refusal = (
                         f"argument `{p.name}` at position {i} is {type(item).__name__}, not {of[1]}"
                     )
@@ -543,7 +584,7 @@ def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
 
 def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
     allowed = {p.name for p in spec.parameters}
-    named = {k if isinstance(k, str) else repr(k) for k in arguments}
+    named = {str.__str__(k) if issubclass(type(k), str) else plain_text(k) for k in arguments}
     extra = sorted(named - allowed)
     missing = [
         p.name
@@ -579,10 +620,11 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     from byoo_surface.layer import wiring
 
     by_name = {s.name: s for s in wiring.specs()}
-    if name not in by_name:
+    text = issubclass(type(name), str)  # by type: no method of a value that is no name runs
+    if not (text and name in by_name):
         offered = catalogue.catalogue(session.entry().installed.pairing)
         by_name = {s.name: s for s in offered}
-    if name not in by_name:
+    if not (text and name in by_name):
         raise stop(
             NO_OPERATION,
             f"no operation called {forms.shown(name, forms.NAME_SHOWN)} is offered",
@@ -611,6 +653,51 @@ def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -
     )
 
 
+def _copy_of(arguments: Mapping[str, Any] | None, name: Any) -> dict[str, Any]:
+    """The arguments as a plain dict. A `dict` or a subclass of it that iterates as a `dict` does is copied as
+    stored (`dict.copy` on the base type); one that iterates as an `OrderedDict` does, in that order, by the
+    base iteration and `dict.__getitem__`; in both no method of a subclass runs. A subclass that overrides its
+    iteration itself is refused unless it is empty, which gives `{}`. Any other mapping is read through its
+    own methods."""
+    if arguments is None:
+        return {}
+    kind = type(arguments)
+    if not issubclass(kind, dict):
+        return dict(arguments)
+    walk = type.__getattribute__(kind, "__iter__")
+    if walk is dict.__iter__:
+        return dict.copy(arguments)
+    if walk is OrderedDict.__iter__:
+        return {k: dict.__getitem__(arguments, k) for k in OrderedDict.__iter__(arguments)}
+    if not dict.__len__(arguments):
+        return {}
+    raise stop(
+        BAD_ARGUMENTS,
+        forms.bounded(
+            f"the arguments are {forms.shown(type.__getattribute__(kind, '__name__'), forms.NAME_SHOWN)}, "
+            "a dict that iterates itself in its own way"
+        ),
+        f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+        "a plain object of the operation's arguments by name",
+    )
+
+
+def _refuse_many(surface: Surface, given: Mapping[str, Any], name: Any) -> None:
+    """Refuse arguments that hold more values than the store setting `call_values` allows (the default
+    `CALL_VALUES`), before any of them is read: the count names the limit and the setting, never a value."""
+    most = getattr(surface.store, "call_values", CALL_VALUES)
+    if _holds_more_than(given, most):
+        raise stop(
+            BAD_ARGUMENTS,
+            forms.bounded(
+                f"the arguments hold more than {most} values, the most one call takes "
+                "(the store setting `call_values` raises it)"
+            ),
+            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+            forms.bounded(f"arguments of at most {most} values in all"),
+        )
+
+
 def call(
     surface: Surface,
     claim: Claim | None,
@@ -619,7 +706,7 @@ def call(
     arguments: Mapping[str, Any] | None = None,
 ) -> Any:
     """Bind `claim` on `instance` and run the operation called `name` with `arguments`."""
-    if arguments is not None and not isinstance(arguments, Mapping):
+    if arguments is not None and not issubclass(type(arguments), Mapping):
         return SurfaceError(
             BAD_ARGUMENTS,
             f"the arguments are {type(arguments).__name__}, not an object",
@@ -627,7 +714,8 @@ def call(
             "an object of the operation's arguments by name",
         )
     try:
-        given = dict(arguments or {})
+        given = _copy_of(arguments, name)
+        _refuse_many(surface, given, name)
         refuse_kinds(given, "argument", f"operation {forms.shown(name, forms.NAME_SHOWN)}")
         session = surface.session(claim, instance)
         spec = _spec(session, name)

@@ -95,7 +95,12 @@ class Bindings:
         for b in entries:
             key = (b.instance, b.issuer, b.subject)
             if key in self._entries:
-                raise ValueError(f"two binding entries for {key}")
+                raise ValueError(
+                    "two binding entries for instance "
+                    f"{forms.shown(b.instance, forms.NAME_SHOWN)} of issuer "
+                    f"{forms.shown(b.issuer, forms.NAME_SHOWN)} and subject "
+                    f"{forms.shown(b.subject, forms.NAME_SHOWN)}"
+                )
             self._entries[key] = b
 
     def bind(self, claim: Claim | None, instance: str) -> Bound:

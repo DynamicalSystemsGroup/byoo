@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import base64
 import contextvars
+import functools
 import hashlib
 import json
 import math
@@ -217,7 +218,7 @@ def shown(value: Any, room: int = SHOWN) -> str:
     kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
     characters written as escapes, whole to 1000 characters of that written text and then its head and its
     length."""
-    if isinstance(value, str):
+    if issubclass(type(value), str):  # by type: no method of the value runs
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
 
@@ -234,24 +235,24 @@ def setting_shown(value: Any, room: int = SHOWN) -> str:
     """A store setting's refused `value` as a refusal shows it: a text by `shown`; True, False, None, an integer
     or a float by its value (an integer of more than about 900 digits only by how many it has, never converted
     to text); any other value by its kind."""
-    if isinstance(value, str):
+    if issubclass(type(value), str):
         return shown(value, room)
     if value is None:
         return "None"
-    if isinstance(value, bool):
+    if issubclass(type(value), bool):
         return bool.__repr__(value)
-    if isinstance(value, int):
+    if issubclass(type(value), int):
         bits = int.bit_length(value)
         if bits > 3000:
             return f"an integer of about {bits * 30103 // 100000 + 1} digits"
         return int.__repr__(value)
-    if isinstance(value, float):
+    if issubclass(type(value), float):
         return float.__repr__(value)
     return _bounded(type(value).__name__, quoted=False, room=60)
 
 
 def _key_text(key: Any) -> str:
-    return str.__str__(key) if isinstance(key, str) else repr(key)
+    return str.__str__(key) if issubclass(type(key), str) else setting_shown(key)
 
 
 # ---- plain data ---------------------------------------------------------------------------------------------
@@ -910,6 +911,27 @@ class _Page:
         return None
 
 
+def _text_bounded(call: Callable[..., Any], args: tuple, kwargs: dict) -> Any:
+    """What `call(*args, **kwargs)` gives; its `ValueError` carries a message of at most 4000 characters (a longer
+    one is given as `bounded` gives it, one that fits is raised as it is)."""
+    try:
+        return call(*args, **kwargs)
+    except ValueError as exc:
+        if len(str(exc)) <= 4000:
+            raise
+        raise ValueError(bounded(str(exc))) from exc
+
+
+def _within_text_bound(call: Callable[..., Any]) -> Callable[..., Any]:
+    """`call` whose `ValueError` has a message of at most 4000 characters."""
+
+    @functools.wraps(call)
+    def bounded_call(*args: Any, **kwargs: Any) -> Any:
+        return _text_bounded(call, args, kwargs)
+
+    return bounded_call
+
+
 class MarkdownFrontMatter:
     """Markdown with YAML front matter, one file per record (see the module note)."""
 
@@ -1183,6 +1205,7 @@ class MarkdownFrontMatter:
             f"file {shown(name)}: the write changes what the file's own text kept as found also states"
         )
 
+    @_within_text_bound
     def write(
         self,
         records: Mapping[str, Mapping[str, Any]],
@@ -1197,6 +1220,7 @@ class MarkdownFrontMatter:
         finally:
             _restore(token)
 
+    @_within_text_bound
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
     ) -> dict[str, dict[str, Any]]:
@@ -1324,7 +1348,9 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
 
 def _json_problem(value: Any) -> str | None:
     """The first value JSON has no form for, or None."""
-    cycle = _shape_problem(value)
+    cycle = _shape_problem(
+        value, READ_DEPTH
+    )  # a bound: the path of a place is as long as its depth
     if cycle is not None:
         return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
@@ -1673,6 +1699,7 @@ class RdfTurtle:
                 owners.setdefault(path, f"the file kept as found {shown(path)}")
         return owners
 
+    @_within_text_bound
     def write(
         self,
         records: Mapping[str, Mapping[str, Any]],
@@ -1687,6 +1714,7 @@ class RdfTurtle:
         finally:
             _restore(token)
 
+    @_within_text_bound
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
     ) -> dict[str, dict[str, Any]]:
@@ -1819,6 +1847,14 @@ def _kind_ok(value: Any, kind: str) -> bool:
     return callable(value) if kind == _FUNCTION else isinstance(value, str) and bool(value)
 
 
+def _key_shown(value: Any) -> str:
+    """A name as a refusal quotes it: a text by `shown`, another value (a number, none) by its setting text
+    between backquotes."""
+    if issubclass(type(value), str):
+        return shown(value, NAME_SHOWN)
+    return "`" + setting_shown(value, NAME_SHOWN) + "`"
+
+
 def resolve(spec: Mapping[str, Any]) -> Any:
     """The form a form part names: the codec of its key made with its settings. Raises `ValueError` with one
     line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind. An optional
@@ -1826,14 +1862,16 @@ def resolve(spec: Mapping[str, Any]) -> Any:
     key = spec.get(KEY)
     codec = CODECS.get(key) if isinstance(key, str) else None
     if codec is None:
-        raise ValueError(f"no form has the key `{key}`; the keys are: {', '.join(sorted(CODECS))}")
+        raise ValueError(
+            f"no form has the key {_key_shown(key)}; the keys are: {', '.join(sorted(CODECS))}"
+        )
     given = {  # an optional setting given as None is unset
         k: v
         for k, v in spec.items()
         if k != KEY and not (v is None and k in codec.settings and not codec.settings[k][0])
     }
     for name in sorted(set(given) - set(codec.settings)):
-        raise ValueError(f"form `{key}` takes no setting `{name}`")
+        raise ValueError(f"form `{key}` takes no setting {shown(name, NAME_SHOWN)}")
     for name, (required, kind) in codec.settings.items():
         if name not in given:
             if required:
