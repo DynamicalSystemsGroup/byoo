@@ -118,3 +118,16 @@ def test_a_record_within_the_limit_beside_kept_statements_is_written_with_them()
 def test_an_oversize_record_whose_links_the_kept_prose_forbids_is_refused_for_that_as_no_page_can_be_made():
     rec = {"type": "c", "links": ["a"], "v": ["abc"] * 2_000}
     assert refused(PAGES, {"a.md": rec}, {"a.md": PAGE}) == f"file `a.md`: {KEPT}"
+
+
+def test_pages_within_the_limit_that_do_not_read_back_as_the_record_are_refused_for_the_kept_text(
+    monkeypatch,
+):
+    was = PAGES._one
+
+    def only_the_old(name, blob):
+        return was(name, blob) if blob == PAGE else None
+
+    monkeypatch.setattr(PAGES, "_one", only_the_old)
+    rec = {"type": "c", "links": ["a", "c", "b"], "n": 1}
+    assert refused(PAGES, {"a.md": rec}, {"a.md": PAGE}) == f"file `a.md`: {KEPT}"
