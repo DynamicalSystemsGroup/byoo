@@ -18,11 +18,15 @@ from __future__ import annotations
 
 import copy as _copy
 import hashlib
+import ipaddress
 import json
+import pathlib
+import uuid
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
+from fractions import Fraction
 from typing import Any, Protocol, runtime_checkable
 
 from byoo.process import STATUS_FIELD
@@ -141,8 +145,31 @@ class TrialPort(Protocol):
     def process_records(self) -> tuple[ProcessRecord, ...]: ...
 
 
-_HELD = (bytes, bytearray, complex, Decimal, date, timedelta)
+_HELD = (
+    bytes,
+    bytearray,
+    complex,
+    Decimal,
+    Fraction,
+    date,
+    timedelta,
+    timezone,
+    range,
+    uuid.UUID,
+    pathlib.PurePosixPath,
+    pathlib.PureWindowsPath,
+    pathlib.PosixPath,
+    type(...),
+    type(NotImplemented),
+)
 _MEMBERS = (str, int, float, bool, type(None), bytes)
+
+
+def _from_ipaddress(value: Any) -> bool:
+    """Whether `value` is of exactly a kind `ipaddress` holds under the name of an address, an interface or a block
+    of them (the module's own names, `IPv4...` and `IPv6...`): a kind of an author's is none of them."""
+    name = type_name(value)
+    return name.startswith("IPv") and vars(ipaddress).get(name) is type(value)
 
 
 def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
@@ -151,15 +178,23 @@ def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
 
 
 def _written(value: Any) -> str:
-    """The text of a value JSON cannot hold, as the version writes it: the `repr` of a standard kind whose `repr`
-    runs no method of anything the author wrote (bytes, a number, a date, a set of plain members), else the
-    value's kind and identity. No method of the value runs: its `repr` may raise or be of any length."""
+    """The text of a value JSON cannot hold, as the version writes it: the `repr` of an exact standard kind whose
+    `repr` is a function of its value and runs no method of anything the author wrote (bytes, a number, a date, a
+    zone, a range, an address, a path, a set of plain members, a slice of plain bounds), else the value's kind and
+    identity: a value of an author's class is written so, and a state that holds one has a version that does not
+    survive a copy of the state (as an object with the default `repr` already did). No method of the value runs."""
     t = type(value)
-    if _one_of(t, _HELD) or (
-        _one_of(t, (datetime, time)) and _one_of(type(value.tzinfo), (type(None), timezone))
+    if (
+        _one_of(t, _HELD)
+        or _from_ipaddress(value)
+        or (_one_of(t, (datetime, time)) and _one_of(type(value.tzinfo), (type(None), timezone)))
     ):
         return repr(value)
     if _one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value):
+        return repr(value)
+    if _one_of(t, (slice,)) and all(
+        _one_of(type(m), (int, type(None))) for m in (value.start, value.stop, value.step)
+    ):
         return repr(value)
     return f"<{type_name(value)} at {id(value):#x}>"
 
