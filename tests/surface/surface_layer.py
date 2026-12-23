@@ -274,31 +274,59 @@ def _pairing_with(**declared: Any):
     return dataclasses.replace(installed, pairing=dataclasses.replace(pairing, process=process))
 
 
-@driver("layer-declared", values="declaration")
+NOT_PLACED = {
+    "a name": "a name is a text or a plain number or bytes: a registry keys its entries by it, so the layer "
+    "hashes it, and a hash a value gives itself (a list, a dict or a set has none; an int subclass, a record "
+    "or a hostile key has its own) is a method of the value the layer runs by design",
+    "a part": "a part of a bundle is read by the layer as what it is declared to be (a mapping of readers or "
+    "seeds, a record): a mapping subclass whose items raise, or a record whose attributes raise, is read by "
+    "its own methods, which is the reading a declaration is for",
+}
+"""Where `layer-declared` cannot place a hostile value, each with its reason: there it is given a plain text
+instead (the value is given to every other place that shows it)."""
+
+
+def _is_record(value: Any) -> bool:
+    return dataclasses.is_dataclass(type(value))
+
+
+def _as_name(value: Any) -> Any:
+    plain = type(value) in (int, float, bool, bytes, type(None)) or issubclass(type(value), str)
+    return value if plain else "x"
+
+
+def _as_part(value: Any) -> Any:
+    own_reading = issubclass(type(value), dict) and type(value) is not dict
+    return "x" if own_reading or _is_record(value) else value
+
+
+@driver("layer-declared", values="data")
 def layer_declared(value: Any) -> Iterable[Any]:
-    """A pairing's declarations (its name, an action's name, an attachment's name, a part of its bundle)."""
+    """A pairing's declarations (its name, an action's name, an attachment's name, a part of its bundle);
+    where a value cannot be placed (`NOT_PLACED`) a text stands in its place."""
     out: list[Any] = []
+    named, part = _as_name(value), _as_part(value)
     parts = ("readers", "seeds", "form", "enforce_deciders", "attributes")
     for bundle in (
-        dataclasses.replace(crates_bundle(), name=value),
-        _Bundle(name=value),
-        *(dataclasses.replace(crates_bundle(), **{part: value}) for part in parts),
+        dataclasses.replace(crates_bundle(), name=named),
+        _Bundle(name=named),
+        *(dataclasses.replace(crates_bundle(), **{p: part}) for p in parts),
     ):
         out.append(installed_of(bundle))
         out += refused(Registry, [bundle, bundle])
         out += refused(as_installed, bundle)
-    for declared in ({"name": value}, {"attachments": (Attachment(value, Attribution.OPTIONAL),)}):
+    for declared in ({"name": named}, {"attachments": (Attachment(named, Attribution.OPTIONAL),)}):
         installed = _pairing_with(**declared)
         out += refused(catalogue.problems, installed.pairing)
         out += refused(Registry, [installed])
-    registry = Registry([dataclasses.replace(kind_installed("crates"), name=value)])
+    registry = Registry([dataclasses.replace(kind_installed("crates"), name=named)])
     out += call(
         surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE)),
         "surface.entries",
     )
     for entry in registry.entries():
         out += [entry.outcome, *entry.problems]
-    return out + refused(registry.lookup, value) + refused(registry.accepted, value)
+    return out + refused(registry.lookup, named) + refused(registry.accepted, named)
 
 
 @driver("layer-named", values="names")
