@@ -33,6 +33,7 @@ from dataclasses import dataclass
 
 from byoo.assembly import Pairing
 from byoo.process import Action, Attribution
+from byoo_surface import forms
 from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError
 
 ACT = "act."
@@ -256,12 +257,12 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
     declared = [(ACT, a.name) for a in pairing.process.actions]
     declared += [(READ, r) for r in pairing.readers]
     for prefix, name in declared:
-        where = f"declared name `{name}`"
+        where = f"declared name {forms.shown(name, forms.NAME_SHOWN)}"
         if prefix == ACT and name.startswith(ADMISSION_MARK):
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"a declared action named `{name}`",
+                    f"a declared action named {forms.shown(name, forms.NAME_SHOWN)}",
                     where,
                     f"no declared action whose name starts with `{ADMISSION_MARK}`, the mark of an "
                     "admission",
@@ -273,7 +274,7 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"`{name}` forms no operation name",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} forms no operation name",
                     where,
                     "a name holding at least one letter, digit, `_` or `-`",
                 )
@@ -284,7 +285,7 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
             out.append(
                 SurfaceError(
                     NOT_INSTALLED,
-                    f"`{name}` and `{seen[full]}` both form the operation name `{full}`",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} and {forms.shown(seen[full], forms.NAME_SHOWN)} both form the operation name {forms.shown(full, forms.NAME_SHOWN)}",
                     where,
                     "declared names that form distinct operation names",
                 )
@@ -298,9 +299,9 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
                 out.append(
                     SurfaceError(
                         NOT_INSTALLED,
-                        f"`{at.name}` is a name the surface reserves "
-                        f"(as `{reserved[_spelt(at.name)]}`)",
-                        f"declared attachment `{at.name}` of action `{a.name}`",
+                        f"{forms.shown(at.name, forms.NAME_SHOWN)} is a name the surface reserves "
+                        f"(as {forms.shown(reserved[_spelt(at.name)], forms.NAME_SHOWN)})",
+                        f"declared attachment {forms.shown(at.name, forms.NAME_SHOWN)} of action {forms.shown(a.name, forms.NAME_SHOWN)}",
                         "an attachment name none of the surface's reserved names takes: "
                         + ", ".join(sorted(RESERVED)),
                     )

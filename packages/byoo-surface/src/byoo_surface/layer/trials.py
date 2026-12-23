@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from byoo.step import Finding, Trial
+from byoo_surface import forms
 from byoo_surface.layer.refusals import NO_TRIAL, data, stop
 from byoo_surface.layer.store import Store
 
@@ -86,7 +87,7 @@ def kept(store: Store, instance: str, handle: str) -> Kept:
         raise stop(
             NO_TRIAL,
             "no trial is kept under the handle given",
-            f"instance `{instance}`",
+            f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
             "the handle a trial of this instance returned",
         )
     return _kept(handle, got)

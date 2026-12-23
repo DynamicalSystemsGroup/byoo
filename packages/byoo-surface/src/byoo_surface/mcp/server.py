@@ -22,6 +22,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import Any
 
+from byoo_surface import forms
 from byoo_surface.layer import catalogue, operations
 from byoo_surface.layer.identity import Claim
 from byoo_surface.layer.refusals import Stop
@@ -49,10 +50,14 @@ class Service:
         if settings is not None:
             started = settings[ENTRY]
             if entry is not None and entry != started:
-                raise ValueError(f"instance {instance!r} runs under {started!r}, not {entry!r}")
+                raise ValueError(
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} runs under {forms.shown(started, forms.NAME_SHOWN)}, not {forms.shown(entry, forms.NAME_SHOWN)}"
+                )
             entry = started
         if entry is None:
-            raise ValueError(f"instance {instance!r} is not started: name its installed pairing")
+            raise ValueError(
+                f"instance {forms.shown(instance, forms.NAME_SHOWN)} is not started: name its installed pairing"
+            )
         self.surface = surface
         self.instance = instance
         self.entry = entry
@@ -63,7 +68,9 @@ class Service:
         try:
             return self.surface.registry.accepted(self.entry)
         except Stop as stopped:
-            raise ValueError(f"{stopped.error.kind}: {stopped.error.found}") from None
+            raise ValueError(
+                f"{stopped.error.kind}: {forms.bounded(stopped.error.found)}"
+            ) from None
 
     def offered(self) -> list[dict[str, Any]]:
         """The tools: the catalogue of the instance's installed pairing, rendered."""

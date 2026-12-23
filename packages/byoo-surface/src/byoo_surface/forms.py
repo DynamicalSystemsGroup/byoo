@@ -106,6 +106,9 @@ KEPT = "# kept as found"
 
 SHOWN = 3900
 """The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
+NAME_SHOWN = 1000
+"""The most characters of a name a request gives (an operation, an argument, an entry, an instance, a snapshot)
+a refusal shows: the base's own limit for a name, so several names fit one line of 4000."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
 READ_DEPTH = 250
@@ -166,11 +169,11 @@ def _escaped(c: str, quoted: bool) -> str:
     return f"\\U{o:08x}"
 
 
-def _bounded(text: str, quoted: bool) -> str:
+def _bounded(text: str, quoted: bool, limit: int = SHOWN) -> str:
     out, length, taken = [], 0, 0
-    for c in text[:SHOWN]:
+    for c in text[:limit]:
         piece = _escaped(c, quoted)
-        if length + len(piece) > SHOWN:
+        if length + len(piece) > limit:
             break
         out.append(piece)
         length += len(piece)
@@ -181,17 +184,18 @@ def _bounded(text: str, quoted: bool) -> str:
     return body
 
 
-def bounded(text: str) -> str:
+def bounded(text: str, limit: int = SHOWN) -> str:
     """`text` as one printable line of at most 4000 characters: each character outside the printable set
-    escaped, and past the first `SHOWN` characters only how many there are."""
-    return _bounded(str.__str__(text), quoted=False)
+    escaped, and past the first `limit` characters (`SHOWN` unless given) only how many there are."""
+    return _bounded(str.__str__(text), quoted=False, limit=limit)
 
 
-def shown(value: Any) -> str:
+def shown(value: Any, limit: int = SHOWN) -> str:
     """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too); any other value by its kind."""
+    and a backslash escaped too); any other value by its kind. A name a request gives is shown with
+    `limit=NAME_SHOWN`: whole up to that many characters, else its head and its length."""
     if isinstance(value, str):
-        return "`" + _bounded(str.__str__(value), quoted=True) + "`"
+        return "`" + _bounded(str.__str__(value), quoted=True, limit=limit) + "`"
     return type(value).__name__
 
 

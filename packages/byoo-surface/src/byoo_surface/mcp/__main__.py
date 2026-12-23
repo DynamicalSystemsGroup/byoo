@@ -21,6 +21,7 @@ import sys
 from collections.abc import Mapping
 from typing import Any
 
+from byoo_surface import forms
 from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.session import Surface
 from byoo_surface.layer.store import apply_limits, limits_from
@@ -31,7 +32,9 @@ from byoo_surface.mcp.identity import local_actor
 def _named(reference: str) -> Any:
     module, _, attribute = reference.partition(":")
     if not module or not attribute:
-        raise SystemExit(f"a reference is MODULE:ATTRIBUTE, not {reference!r}")
+        raise SystemExit(
+            f"a reference is MODULE:ATTRIBUTE, not {forms.shown(reference, forms.NAME_SHOWN)}"
+        )
     return getattr(importlib.import_module(module), attribute)
 
 
@@ -46,7 +49,9 @@ def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
     try:
         apply_limits(surface.store, limits_from(environ), "the surface's store")
     except Stop as stopped:
-        raise SystemExit(f"{stopped.error.found} ({stopped.error.where})") from None
+        raise SystemExit(
+            f"{forms.bounded(stopped.error.found)} ({forms.bounded(stopped.error.where)})"
+        ) from None
 
 
 def parser() -> argparse.ArgumentParser:

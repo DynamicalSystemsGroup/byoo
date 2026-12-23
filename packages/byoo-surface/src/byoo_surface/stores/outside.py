@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import TrialCopy
+from byoo_surface import forms
 from byoo_surface.forms import bounded
 from byoo_surface.layer.admission import Admitted, admit
 from byoo_surface.layer.refusals import (
@@ -176,11 +177,18 @@ def examine(store: GitStore, instance: str, pinned: Pinned) -> Change | None:
                 f"the version ref is at {pinned.version[:12]}, not at {pinned.written[:12]}, the last "
                 f"version the surface wrote ({len(commits)} commit(s) made outside the surface)"
             )
-            changes += [f"record file {p} {kind} outside the surface" for kind, p in records]
+            changes += [
+                f"record file {bounded(p)} {kind} outside the surface" for kind, p in records
+            ]
     tags = _tags(pinned)
-    changes += [f"snapshot tag `{name}` {kind} outside the surface" for name, kind, *_ in tags]
+    changes += [
+        f"snapshot tag {forms.shown(name, forms.NAME_SHOWN)} {kind} outside the surface"
+        for name, kind, *_ in tags
+    ]
     edited = _edited(store, instance, pinned) if pinned.version == pinned.written else ()
-    changes += [f"the local copy's file {p} was edited outside the surface" for p in edited]
+    changes += [
+        f"the local copy's file {bounded(p)} was edited outside the surface" for p in edited
+    ]
     if not changes:
         return None
     return Change(pinned.version, pinned.written, tuple(changes), commits, records, tags, edited)
@@ -190,8 +198,8 @@ def reported(instance: str, found: Change) -> Exception:
     """The surface's error that reports `found` as made outside the step."""
     return stop(
         OUTSIDE_CHANGE,
-        "; ".join(found.changes),
-        f"instance `{instance}`",
+        forms.bounded("; ".join(found.changes)),
+        f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
         f"`{ADMIT_OUTSIDE}` (the outside state admitted through MX-8) or a return to the last version "
         "the surface wrote, before any further act",
         detail=found.plain(),
@@ -203,7 +211,7 @@ def reported(instance: str, found: Change) -> Exception:
 
 def _found(session: Session) -> tuple[GitStore, Change]:
     store = session.surface.store
-    where = f"instance `{session.instance}`"
+    where = f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     if not isinstance(store, GitStore):
         raise stop(BAD_ARGUMENTS, "a store with no outside", where, "an instance in a git store")
     pinned = store._pin(session.instance, Accept())
@@ -239,7 +247,7 @@ def _outside_state(
         raise stop(
             NOT_IN_STATE_SPACE,
             bounded(str(err)),
-            f"the state of instance `{instance}` as changed outside the surface",
+            f"the state of instance {forms.shown(instance, forms.NAME_SHOWN)} as changed outside the surface",
             "state files the instance's form reads",
         ) from None
     return TrialCopy(stage, records), form
@@ -259,8 +267,8 @@ def _entry(session: Session, store: GitStore, found: Change) -> Entry:
     if not entry.accepted:
         raise stop(
             NOT_INSTALLED,
-            f"instance `{session.instance}` runs under `{settings[ENTRY]}`, which is no longer offered",
-            f"instance `{session.instance}`",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)} runs under {forms.shown(settings[ENTRY], forms.NAME_SHOWN)}, which is no longer offered",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "the installed pairing the instance was started from",
         )
     return entry
@@ -302,7 +310,7 @@ def return_to_written(session: Session, justification: str) -> Admitted | Refuse
         raise stop(
             NOTHING_OUTSIDE,
             "the surface has written no version of this instance",
-            f"instance `{session.instance}`",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "a version the surface wrote",
         )
     candidate = store.tree(session.instance, found.written).copy()

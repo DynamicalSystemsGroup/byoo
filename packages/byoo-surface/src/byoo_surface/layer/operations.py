@@ -243,8 +243,8 @@ def start(
     unstarted = session.view().version()
     exists = stop(
         INSTANCE_EXISTS,
-        f"instance `{session.instance}` is already started",
-        f"`{entry}` on instance `{session.instance}`",
+        f"instance {forms.shown(session.instance, forms.NAME_SHOWN)} is already started",
+        f"{forms.shown(entry, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "a start of an instance that holds no state yet",
     )
     if session.surface.store.settings(session.instance) is not None:
@@ -257,9 +257,10 @@ def start(
     else:
         raise stop(
             BAD_ARGUMENTS,
-            f"installed pairing `{entry}` supplies no seed `{seed}`",
-            f"`{entry}`",
-            f"one of: {', '.join(inst.seeds) or 'no seed'}, or none",
+            f"installed pairing {forms.shown(entry, forms.NAME_SHOWN)} supplies no seed "
+            f"{forms.shown(seed, forms.NAME_SHOWN)}",
+            forms.shown(entry, forms.NAME_SHOWN),
+            f"one of: {forms.bounded(', '.join(inst.seeds) or 'no seed')}, or none",
         )
     versions = dict(inst.versions)
     settings = {ENTRY: entry, MADE_UNDER: versions, CURRENT: versions}
@@ -364,8 +365,8 @@ def read(session: Session, reader: str) -> Answer:
     if reader not in entry.installed.readers:
         raise stop(
             NO_OPERATION,
-            f"no reader called `{reader}` is declared",
-            f"instance `{session.instance}`",
+            f"no reader called {forms.shown(reader, forms.NAME_SHOWN)} is declared",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "a reader the pairing declares",
         )
     view = session.view()
@@ -394,7 +395,7 @@ def _land(session: Session, entry: Entry, request, trial: Trial | None):
     raise stop(
         BUSY,
         f"the instance moved under the landing {RETRIES} times",
-        f"action `{request.action}` on instance `{session.instance}`",
+        f"action {forms.shown(request.action, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "the landing again, when the instance is quieter",
     )
 
@@ -416,7 +417,7 @@ def act(
             raise stop(
                 BAD_ARGUMENTS,
                 f"{what} {problem}",
-                f"action `{action}`",
+                f"action {forms.shown(action, forms.NAME_SHOWN)}",
                 'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
                 '{"@value": text, "@type": IRI} or {"@id": IRI}',
             )
@@ -434,8 +435,8 @@ def act(
     if mode != LAND:
         raise stop(
             BAD_ARGUMENTS,
-            f"mode `{mode}`",
-            f"action `{action}`",
+            f"mode {forms.shown(mode, forms.NAME_SHOWN)}",
+            f"action {forms.shown(action, forms.NAME_SHOWN)}",
             f"mode `{TRIAL}` or `{LAND}`",
         )
     earlier = None if trial is None else trials.kept(store, session.instance, trial)
@@ -463,16 +464,14 @@ def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
         if p.required and p.kind != catalogue.ATTACHMENT and p.name not in arguments
     ]
     if extra or missing:
+        parts = []
+        if extra:
+            parts.append("arguments not declared: " + forms.bounded(", ".join(extra)))
+        if missing:
+            parts.append(f"required arguments missing: {', '.join(missing)}")
         raise stop(
             BAD_ARGUMENTS,
-            "; ".join(
-                part
-                for part in (
-                    f"arguments not declared: {', '.join(extra)}" if extra else "",
-                    f"required arguments missing: {', '.join(missing)}" if missing else "",
-                )
-                if part
-            ),
+            "; ".join(parts),
             f"operation `{spec.name}`",
             f"the parameters of `{spec.name}`: "
             + ", ".join(f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters),
@@ -504,8 +503,8 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     if name not in by_name:
         raise stop(
             NO_OPERATION,
-            f"no operation called `{name}` is offered",
-            f"instance `{session.instance}`",
+            f"no operation called {forms.shown(name, forms.NAME_SHOWN)} is offered",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "an operation of the catalogue",
         )
     return by_name[name]
@@ -549,8 +548,8 @@ def call(
     except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
         return SurfaceError(
             RAISED,
-            f"{type(exc).__name__}: {exc}",
-            f"operation `{name}` on instance `{instance}`",
+            f"{type(exc).__name__}: {forms.bounded(str(exc))}",
+            f"operation {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(instance, forms.NAME_SHOWN)}",
             "a request the pairing's functions can run",
             detail=type(exc).__name__,
         )

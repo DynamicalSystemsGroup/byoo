@@ -39,6 +39,7 @@ from typing import Any
 
 from byoo.step import Finding, ProcessRecord, TrajectoryEntry, TrialCopy
 from byoo.step.judge import Judgement, present, refuse_outside
+from byoo_surface import forms
 from byoo_surface.layer.refusals import (
     BUSY,
     NOT_GRANTED,
@@ -99,7 +100,7 @@ def admit(
     are the operation's, as given, kept in the admission fact; every operation of the layer gives them."""
     action = MARK + act
     bound = session.bound
-    where = f"`{action}` on instance `{session.instance}`"
+    where = f"`{action}` on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     if not bound.may(act, entry.installed.pairing.process):
         raise stop(
             NOT_GRANTED,
@@ -117,7 +118,12 @@ def admit(
     if standing:
         raise stop(
             NOT_IN_STATE_SPACE,
-            "; ".join(f"record `{f.record}`: {f.message or 'a hard finding'}" for f in standing),
+            forms.bounded(
+                "; ".join(
+                    f"record {forms.shown(f.record, forms.NAME_SHOWN)}: {f.message or 'a hard finding'}"
+                    for f in standing
+                )
+            ),
             where,
             "a model wholly in X: MX-8 admits a model entering the base only with no hard finding",
             detail=standing,
@@ -129,10 +135,10 @@ def admit(
         if expected_version is not None and version != expected_version:
             raise stop(
                 VERSION_MOVED,
-                f"the instance is at {version[:12]}, not at {expected_version[:12]} as looked at",
+                f"the instance is at {version[:12]}, not at {forms.bounded(expected_version[:12])} as looked at",
                 where,
                 "a new look, or the act on the current version",
-                detail={"looked at": expected_version, "now": version},
+                detail={"looked at": forms.bounded(expected_version), "now": version},
             )
         at = session.surface.now()
         records = (

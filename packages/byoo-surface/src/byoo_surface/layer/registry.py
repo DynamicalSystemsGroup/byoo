@@ -30,6 +30,7 @@ from typing import Any, Protocol
 from byoo.assembly import ConcreteTool, Outcome, Pairing, check
 from byoo.process import GuardRegistry
 from byoo.step import Judge, Operation, TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer import catalogue
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
@@ -98,8 +99,8 @@ def _problems(installed: Installed) -> tuple[SurfaceError, ...]:
     missing = tuple(
         SurfaceError(
             NOT_INSTALLED,
-            f"declared reader `{r}` has no function",
-            f"installed pairing `{installed.name}`",
+            f"declared reader {forms.shown(r, forms.NAME_SHOWN)} has no function",
+            f"installed pairing {forms.shown(installed.name, forms.NAME_SHOWN)}",
             "a function for every reader the pairing declares (PC-11)",
         )
         for r in installed.pairing.readers
@@ -121,8 +122,8 @@ def _formed(installed: Installed) -> tuple[Installed, tuple[SurfaceError, ...]]:
         return installed, (
             SurfaceError(
                 NOT_INSTALLED,
-                str(exc),
-                f"the form part of installed pairing `{installed.name}`",
+                forms.bounded(str(exc)),
+                f"the form part of installed pairing {forms.shown(installed.name, forms.NAME_SHOWN)}",
                 f"a form key the surface offers: {', '.join(sorted(forms.CODECS))}",
             ),
         )
@@ -157,7 +158,9 @@ class Registry:
             except Stop as refused:  # listed as refused, the other entries still served
                 entry = _unread(given, place, refused)
             if entry.name in self._entries:
-                raise ValueError(f"two installed pairings named {entry.name!r}")
+                raise ValueError(
+                    f"two installed pairings named {forms.shown(entry.name, forms.NAME_SHOWN)}"
+                )
             self._entries[entry.name] = entry
 
     @classmethod
@@ -168,7 +171,7 @@ class Registry:
             module, _, attribute = ref.partition(":")
             if not module or not attribute:
                 raise ValueError(
-                    f"an installed-pairing reference is `module:attribute`, not {ref!r}"
+                    f"an installed-pairing reference is `module:attribute`, not {forms.shown(ref, forms.NAME_SHOWN)}"
                 )
             found.append(getattr(importlib.import_module(module), attribute))
         return cls(found)
@@ -187,9 +190,9 @@ class Registry:
         if entry is None:
             raise stop(
                 NOT_INSTALLED,
-                f"no installed pairing is called `{name}`",
+                f"no installed pairing is called {forms.shown(name, forms.NAME_SHOWN)}",
                 "the registry",
-                f"one of: {', '.join(self._entries) or 'none installed'}",
+                f"one of: {forms.bounded(', '.join(self._entries) or 'none installed')}",
             )
         return entry
 
@@ -199,7 +202,7 @@ class Registry:
         if not entry.accepted:
             raise stop(
                 NOT_INSTALLED,
-                f"installed pairing `{name}` is refused",
+                f"installed pairing {forms.shown(name, forms.NAME_SHOWN)} is refused",
                 "the registry",
                 "a pairing that assembly and the surface accept",
                 detail={

@@ -69,6 +69,7 @@ from typing import Any
 from byoo.records import Declaration, Record, RecordStore, from_turtle
 from byoo.step import STEP_KINDS, ProcessRecord, RecordsTrialPort, TrajectoryEntry, TrialCopy
 from byoo_surface import forms
+from byoo_surface.forms import NAME_SHOWN, shown
 from byoo_surface.layer.refusals import (
     BAD_ARGUMENTS,
     BUSY,
@@ -592,9 +593,9 @@ class GitStore:
                 if held is not None and not _same_form(held, form):
                     raise stop(
                         FORM_CLASH,
-                        f"the installed pairing `{name}` is held in the form {_form_name(held)} "
+                        f"the installed pairing {shown(name, NAME_SHOWN)} is held in the form {_form_name(held)} "
                         f"and is now given the form {_form_name(form)}",
-                        f"the git store at {self.root}",
+                        f"the git store at {shown(str(self.root))}",
                         "one form for each installed pairing, the same in every surface over the store",
                     )
             self.forms.update((n, f) for n, f in given.items() if n not in self.forms)
@@ -610,7 +611,9 @@ class GitStore:
     @staticmethod
     def slug(instance: str) -> str:
         safe = re.sub(r"[^A-Za-z0-9._-]", "-", instance)[:40].strip(".-") or "instance"
-        return f"{safe}-{hashlib.sha256(instance.encode()).hexdigest()[:12]}"
+        return (
+            f"{safe}-{hashlib.sha256(instance.encode('utf-8', 'surrogatepass')).hexdigest()[:12]}"
+        )
 
     def repository(self, instance: str) -> Repository:
         with self._lock:
@@ -902,7 +905,7 @@ class GitStore:
                 raise stop(
                     NOT_IN_STATE_SPACE,
                     forms.bounded(str(err)),
-                    f"the form `{getattr(form, 'key', type(form).__name__)}` of instance `{instance}`",
+                    f"the form {_form_name(form)} of instance {shown(instance, NAME_SHOWN)}",
                     "a state the instance's form holds and reads back as written",
                 ) from None
             for name, content in written.items():
@@ -1043,11 +1046,14 @@ class GitStore:
     ) -> None:
         """A snapshot name git can hold as a ref, and not taken: refused before anything is built."""
         for ref in (SNAPSHOT_REF + name, TAKEN_REF + name):
-            if repo.run("check-ref-format", ref, check=False).returncode != 0:
+            if (
+                not _holds_as_ref(ref)
+                or repo.run("check-ref-format", ref, check=False).returncode != 0
+            ):
                 raise stop(
                     BAD_ARGUMENTS,
-                    f"{name!r} cannot name a snapshot",
-                    f"instance `{instance}`",
+                    f"{forms.shown(name, forms.NAME_SHOWN)} cannot name a snapshot",
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
                     "a snapshot name git can hold as a ref name",
                 )
         if _clash(name, refs):
@@ -1136,11 +1142,25 @@ def _clash(name: str, refs: Mapping[str, str]) -> bool:
     return any(h == name or h.startswith(name + "/") or name.startswith(h + "/") for h in held)
 
 
+_REF_PART = 200
+"""The most bytes of one part of a ref name this store writes: a file system holds a name of at most 255, and a
+ref's lock file adds five."""
+
+
+def _holds_as_ref(ref: str) -> bool:
+    """A ref name a process argument and a file system can hold: no NUL, no lone surrogate, no part too long."""
+    try:
+        encoded = ref.encode()
+    except UnicodeEncodeError:
+        return False
+    return b"\0" not in encoded and all(len(p) <= _REF_PART for p in encoded.split(b"/"))
+
+
 def _taken(name: str, instance: str) -> Exception:
     return stop(
         SNAPSHOT_EXISTS,
-        f"the snapshot name `{name}` is taken, or clashes with a taken one",
-        f"snapshot `{name}` on instance `{instance}`",
+        f"the snapshot name {forms.shown(name, forms.NAME_SHOWN)} is taken, or clashes with a taken one",
+        f"snapshot {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(instance, forms.NAME_SHOWN)}",
         "a snapshot name not taken, neither a folder of a taken name nor one a taken name is a folder of",
     )
 

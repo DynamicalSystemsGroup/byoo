@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy
+from byoo_surface import forms
 from byoo_surface.layer.refusals import data
 from byoo_surface.layer.store import Act, Intent, VersionMoved
 
@@ -134,7 +135,8 @@ class MemoryStore:
             held = self._get(instance)
             if held.version != pinned:
                 raise VersionMoved(
-                    f"instance {instance!r} is at {held.version[:12]}, not {pinned[:12]}"
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} is at {held.version[:12]}, "
+                    f"not {forms.bounded(pinned[:12])}"
                 )
             version = _next(pinned, copy, records, entry)
             self._apply(instance, held, version, copy, records, (entry,), intent)
@@ -153,7 +155,8 @@ class MemoryStore:
             held = self._get(instance)
             if held.version != pinned:
                 raise VersionMoved(
-                    f"instance {instance!r} is at {held.version[:12]}, not {pinned[:12]}"
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} is at {held.version[:12]}, "
+                    f"not {forms.bounded(pinned[:12])}"
                 )
             version = pinned
             for entry in entries:

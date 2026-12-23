@@ -37,6 +37,7 @@ from typing import Any
 from byoo.process import Refusal
 from byoo.step import Finding, TrialCopy
 from byoo.step.judge import present, refuse_outside
+from byoo_surface import forms
 from byoo_surface.layer.admission import MARK, Admitted, admit, canonical
 from byoo_surface.layer.catalogue import GENERIC, Parameter, Spec, operation_name
 from byoo_surface.layer.refusals import (
@@ -203,11 +204,11 @@ def _look(session: Session, revision: str):
     now = session.entry()
     settings = session.settings()
     revised = session.surface.registry.accepted(revision)
-    where = f"`{MARK}{MIGRATE}` to `{revision}` on instance `{session.instance}`"
+    where = f"`{MARK}{MIGRATE}` to {forms.shown(revision, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     if revision == settings[ENTRY] and dict(revised.installed.versions) == dict(settings[CURRENT]):
         raise stop(
             BAD_ARGUMENTS,
-            f"instance `{session.instance}` already has `{revision}` at {dict(settings[CURRENT])}",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)} already has {forms.shown(revision, forms.NAME_SHOWN)} at {dict(settings[CURRENT])}",
             where,
             "a revision at a pairing version the instance does not have",
         )
@@ -224,7 +225,12 @@ def _look(session: Session, revision: str):
     if refusal is None and standing:
         refusal = SurfaceError(
             NOT_IN_STATE_SPACE,
-            "; ".join(f"record `{f.record}`: {f.message or 'a hard finding'}" for f in standing),
+            forms.bounded(
+                "; ".join(
+                    f"record {forms.shown(f.record, forms.NAME_SHOWN)}: {f.message or 'a hard finding'}"
+                    for f in standing
+                )
+            ),
             where,
             "a model wholly in X under the revision: fix the data first, or migrate in steps",
             detail=standing,
@@ -265,14 +271,14 @@ def migrate(
     given = {"revision": revision, "justification": justification, "looked_at": looked_at}
     look, candidate, revised, settings = _look(session, revision)
     m = look.summary
-    where = f"`{MARK}{MIGRATE}` to `{revision}` on instance `{session.instance}`"
+    where = f"`{MARK}{MIGRATE}` to {forms.shown(revision, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
     if looked_at is not None and looked_at != m.looked_at:
         raise stop(
             VERSION_MOVED,
-            f"the instance is at {m.looked_at[:12]}, not at {looked_at[:12]} as looked at",
+            f"the instance is at {m.looked_at[:12]}, not at {forms.bounded(looked_at[:12])} as looked at",
             where,
             "a new look, or the migration on the current version",
-            detail={"looked at": looked_at, "now": m.looked_at},
+            detail={"looked at": forms.bounded(looked_at), "now": m.looked_at},
         )
     if not session.bound.may(MIGRATE, revised.installed.pairing.process):
         # Asked of the routine before the snapshot, so that a refused grant writes nothing.

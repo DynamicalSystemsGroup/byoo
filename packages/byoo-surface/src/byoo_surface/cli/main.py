@@ -55,6 +55,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, TextIO
 
+from byoo_surface import forms
 from byoo_surface.cli import local, remote
 from byoo_surface.layer import catalogue
 from byoo_surface.layer import operations as ops
@@ -139,9 +140,16 @@ def offer(
 # ---- the parser
 
 
+class _Parser(argparse.ArgumentParser):
+    """An argument parser whose usage error shows what it echoes as one bounded printable line."""
+
+    def error(self, message: str):
+        super().error(forms.bounded(message))
+
+
 def global_options() -> argparse.ArgumentParser:
     """The settings every command takes, before the command."""
-    p = argparse.ArgumentParser(prog=PROG, add_help=False, allow_abbrev=False)
+    p = _Parser(prog=PROG, add_help=False, allow_abbrev=False)
     p.add_argument("--instance", help=f"the instance (else ${local.INSTANCE_VARIABLE})")
     p.add_argument(
         "--actor",
@@ -263,7 +271,7 @@ def _command(holder: Any, word: str, spec: Mapping[str, Any]) -> None:
 
 def build_parser(offered: Offer) -> argparse.ArgumentParser:
     """The parser of every command the offer holds, and no other."""
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog=PROG,
         parents=[global_options()],
         allow_abbrev=False,
@@ -358,7 +366,7 @@ def _arguments(ns: argparse.Namespace) -> dict[str, Any]:
 def _raised(exc: Exception, where: str) -> SurfaceError:
     return SurfaceError(
         RAISED,
-        f"{type(exc).__name__}: {exc}",
+        f"{type(exc).__name__}: {forms.bounded(str(exc))}",
         where,
         "a command the command line's parts can run",
         detail=type(exc).__name__,
@@ -433,7 +441,7 @@ def _session(
                 SurfaceError(
                     BAD_ARGUMENTS,
                     f"settings of local mode given in remote mode: {', '.join(named)}",
-                    f"option --service `{config.service}`",
+                    f"option --service {forms.shown(config.service, forms.NAME_SHOWN)}",
                     "remote mode with no local setting: the service binds the identity its client "
                     "signed in with",
                 )
@@ -444,12 +452,12 @@ def _session(
             raise Stop(
                 SurfaceError(
                     BAD_ARGUMENTS,
-                    f"remote mode, and this build has no client for a service: {exc}",
-                    f"option --service `{config.service}`",
+                    f"remote mode, and this build has no client for a service: {forms.bounded(str(exc))}",
+                    f"option --service {forms.shown(config.service, forms.NAME_SHOWN)}",
                     "a build with the MCP adapter's client, or local mode",
                 )
             ) from None
-        where = f"the client of the service `{config.service}`"
+        where = f"the client of the service {forms.shown(config.service, forms.NAME_SHOWN)}"
         offered = Offer(tuple(_plain(list(_guard(where, client.operations)))))
 
         def runner(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -476,7 +484,7 @@ def _session(
     sent = _unoffered(rest, offered)
     if sent is not None:
         name, tail = sent
-        small = argparse.ArgumentParser(prog=f"{PROG} {name}", allow_abbrev=False)
+        small = _Parser(prog=f"{PROG} {name}", allow_abbrev=False)
         _namespaced(small)
         try:
             with contextlib.redirect_stdout(out):
@@ -492,7 +500,7 @@ def _session(
         raise Stop(
             SurfaceError(
                 BAD_ARGUMENTS,
-                f"the operations offered form no command line: {exc}",
+                f"the operations offered form no command line: {forms.bounded(str(exc))}",
                 "the operations offered",
                 "operation names that form distinct commands",
             )
