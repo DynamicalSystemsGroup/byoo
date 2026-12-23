@@ -15,11 +15,20 @@ low-level server holds (`sdk.server`):
 
 The instance's installed pairing is fixed while the service runs (an operator installs it): the one the instance was started
 from, or, before it is started, the one the operator names.
+
+`ready()` is the readiness probe of the hosted form (`sdk.READY_PATH`): it reads the instance's settings
+from the store and writes nothing. It holds when the store answers (a surface error from the store, such as
+an outside change, is still an answer) and, for an instance that was started when the service started, the
+instance is still there; and, for a store kept under a root directory, the root is a directory the service
+can read and write. A store that raises, a missing volume or a vanished instance is not ready.
 """
 
 from __future__ import annotations
 
+import logging
+import os
 from collections.abc import Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 from byoo_surface.layer import catalogue, operations
@@ -32,6 +41,9 @@ from byoo_surface.mcp.identity import Bearer, TokenHook, claim_of, local_claim
 
 Identity = Callable[[Bearer | None], Claim | None]
 """How a service finds the identity of a call from what the transport verified."""
+
+
+logger = logging.getLogger("byoo_surface.mcp")
 
 
 class Service:
@@ -57,6 +69,7 @@ class Service:
         self.instance = instance
         self.entry = entry
         self.identity = identity
+        self._started = settings is not None
         self._found()
 
     def _found(self) -> Entry:
@@ -78,6 +91,23 @@ class Service:
         """The SDK's low-level server over this service."""
         return sdk.server(self.offered, self.answer)
 
+    def ready(self) -> bool:
+        """Whether the store answers for the instance, read only (see the module)."""
+        store = self.surface.store
+        root = getattr(store, "root", None)
+        if isinstance(root, (str, Path)) and not (
+            Path(root).is_dir() and os.access(root, os.R_OK | os.W_OK | os.X_OK)
+        ):
+            return False
+        try:
+            settings = store.settings(self.instance)
+        except Stop:
+            return True
+        except Exception:
+            logger.debug("the store did not answer the readiness probe", exc_info=True)
+            return False
+        return settings is not None or not self._started
+
 
 def local(surface: Surface, instance: str, entry: str | None, actor: str | None) -> Service:
     """The local form: every call is the local actor's (none when no actor is named)."""
@@ -94,7 +124,16 @@ def hosted_app(
     allowed_hosts: Sequence[str] | None = None,
     allowed_origins: Sequence[str] | None = None,
 ):
-    """The hosted form of `service`: streamable HTTP, each call's identity from its verified token."""
+    """The hosted form of `service`: streamable HTTP, each call's identity from its verified token; only
+    the allowed hosts and origins answered (unset, the resource URL's own); `service.ready` as readiness."""
     if service.identity is not claim_of:
         raise ValueError("a hosted service takes each call's identity from its verified token")
-    return sdk.http_app(service.server(), hook, resource, issuer)
+    return sdk.http_app(
+        service.server(),
+        hook,
+        resource,
+        issuer,
+        allowed_hosts=allowed_hosts,
+        allowed_origins=allowed_origins,
+        ready=service.ready,
+    )
