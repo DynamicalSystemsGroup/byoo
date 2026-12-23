@@ -32,6 +32,7 @@ operator's grant, held with the binding (MX-2).
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass
@@ -126,7 +127,12 @@ def admit(
             ),
             where,
             "a model wholly in X: MX-8 admits a model entering the base only with no hard finding",
-            detail=standing,
+            detail=tuple(
+                dataclasses.replace(
+                    f, record=forms.bounded(f.record), message=forms.bounded(f.message)
+                )
+                for f in standing
+            ),
         )
     for _ in range(RETRIES):
         view = session.view()

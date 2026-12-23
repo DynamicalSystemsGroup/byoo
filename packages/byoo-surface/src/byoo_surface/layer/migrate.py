@@ -233,7 +233,12 @@ def _look(session: Session, revision: str):
             ),
             where,
             "a model wholly in X under the revision: fix the data first, or migrate in steps",
-            detail=standing,
+            detail=tuple(
+                dataclasses.replace(
+                    f, record=forms.bounded(f.record), message=forms.bounded(f.message)
+                )
+                for f in standing
+            ),
         )
     records = view.process_records()
     summary = Summary(
