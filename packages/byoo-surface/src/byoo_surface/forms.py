@@ -434,6 +434,16 @@ def terms_problem(value: Any, budget: int | None = None) -> str | None:
     return None
 
 
+_CONTAINERS = (list, tuple, dict, set, frozenset)
+"""The containers a plain value holds; a subclass of one is judged by its kind, never by its methods."""
+
+
+def _exact(kind: type) -> bool:
+    """Whether `kind` is one of the containers itself (compared by identity, so that no method of a subclass or
+    of its metaclass runs)."""
+    return any(kind is c for c in _CONTAINERS)
+
+
 def _held(item: Any) -> list[Any] | None:
     """What a container holds as the step's copy reads it, through the base kind's own operations (no code of
     a subclass runs), or None for a value that is no container the copy follows (a mapping that is no dict
@@ -496,12 +506,13 @@ def sharing_problem(value: Any) -> str | None:
 
 def same(a: Any, b: Any) -> bool:
     """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0). A pair
-    of values met again (the same two objects, however they are shared) is compared once."""
+    of values met again (the same two objects, however they are shared) is compared once. A subclass of a
+    container is no plain value: it is never equal to anything, and none of its methods runs."""
     stack = [(a, b)]
     met: set[tuple[int, int]] = set()
     while stack:
         x, y = stack.pop()
-        if type(x) is not type(y):
+        if type(x) is not type(y) or (issubclass(type(x), _CONTAINERS) and not _exact(type(x))):
             return False
         if type(x) is float:
             if repr(x) != repr(y):
@@ -844,7 +855,7 @@ class MarkdownFrontMatter:
         try:
             lines = [FENCE, *self._front_lines(rec, members), FENCE]
         except ValueError as missing:
-            raise ValueError(f"record {shown(name)}: {missing}") from None
+            raise ValueError(bounded(f"record {shown(name)}: {missing}")) from None
         text = "\n".join(lines) + "\n"
         if members is not None:
             text += f"\n{self.heading}\n\n" + "".join(f"- [[{m}]]\n" for m in members)
@@ -1094,8 +1105,9 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
             held = done.get(id(item))
             done[id(item)] = (depth if held is None else max(held[0], depth), item)
             continue
-        if not isinstance(item, list | tuple | dict):
-            continue
+        kind = type(item)
+        if kind is not list and kind is not tuple and kind is not dict:
+            continue  # a subclass is walked by no method of its own: the codec refuses it by its kind
         where = at or "the record"
         if id(item) in on_path:
             return bounded(f"a value that contains itself, at {where}")
@@ -1106,7 +1118,7 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
             return bounded(f"a value nested more than {deepest} levels, at {where}")
         on_path.add(id(item))
         stack.append((item, at, depth, True))
-        if isinstance(item, dict):
+        if kind is dict:
             for k, v in item.items():
                 key = _segment(k) if type(k) is str else "?"
                 stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
