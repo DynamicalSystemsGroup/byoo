@@ -12,6 +12,12 @@ if [ -n "$(git -C "$tree" status --porcelain)" ]; then echo "gate-shards: $tree 
 # QUICK=1: the quick check as shards (BYOO_FULL unset, no SCAT suite, no SCAT lint); the coverage check stays.
 quick=${QUICK:-0}
 if [ "$quick" = 1 ]; then unset BYOO_FULL; export BYOO_TEST_WORKERS=$workers; else export BYOO_FULL=1 BYOO_TEST_WORKERS=$workers; fi
+# Start more work only while the 1-minute load is under HOLD (ACE: 15; 25 is the hard cap): wait up to 30 minutes, else exit 3.
+HOLD=${HOLD:-15}; waited=0
+while [ "$(uptime | sed 's/.*load averages*: //' | cut -d' ' -f1 | cut -d. -f1 | tr -d ,)" -ge "$HOLD" ]; do
+  [ "$waited" -ge 1800 ] && { echo "gate-shards: load stayed at or above $HOLD for 30 minutes; nothing started" >&2; exit 3; }
+  sleep 30; waited=$((waited + 30))
+done
 py() { uv run --frozen --all-packages "$@"; }
 run() { # name, command...
   local n=$1; shift
