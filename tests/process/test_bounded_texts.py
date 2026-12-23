@@ -84,16 +84,17 @@ def printable_line(text: str) -> bool:
     )
 
 
-def hold(texts, name, *, shown: bool = True) -> None:
+def hold(texts, name, *, shown: bool = True, whole: bool = True) -> None:
     """Each text is at most the bound and one printable line; unless `shown` is off, one of them holds the name
-    as the formatter shows it."""
+    as the formatter shows it; unless `whole` is off, no text holds more of a name than a name shows (a text
+    that holds the name inside a container, or as a part cut at the bound, is judged by the bound alone)."""
     texts = list(texts)
     assert texts
     for t in texts:
         assert isinstance(t, str)
         assert len(t) <= TEXT_BOUND, len(t)
         assert printable_line(t), repr(t[:80])
-    if isinstance(name, str) and len(name) > NAME_SHOWN:
+    if whole and isinstance(name, str) and len(name) > NAME_SHOWN:
         # no echo of a name holds more of it than a name shows: the bound of a text is not what cuts it
         assert all(name[: NAME_SHOWN + 1] not in t for t in texts), [t[:80] for t in texts]
     if shown:
@@ -472,7 +473,7 @@ def test_the_message_of_an_assembly_error_within_the_bound_is_its_reasons_and_no
 def test_a_rejection_built_from_a_hostile_text_is_bounded_and_one_printable_line(part, name):
     texts = {"id": "RR-1", "found": "f", "where": "w", "required": "r", part: name}
     r = Rejection(**texts)
-    hold([r.id, r.found, r.where, r.required], name, shown=False)
+    hold([r.id, r.found, r.where, r.required], name, shown=False, whole=False)
     assert len(str(r)) <= 4 * TEXT_BOUND + 60
     assert printable_line(str(r))
 
@@ -495,7 +496,7 @@ def test_the_reason_of_an_exemption_is_bounded_and_one_printable_line(name):
     )
     got = Admissibility(onto).check("edit", status="draft")
     assert isinstance(got, Admission) and got.status_kept, got
-    hold([got.reason], name, shown=False)
+    hold([got.reason], name, shown=False, whole=False)
 
 
 def test_the_reason_of_an_exemption_within_the_bound_is_the_text_declared():
@@ -743,6 +744,13 @@ def test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line
     got = caught(SITES[site], name)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
     hold(parts(got), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_the_set_a_status_is_not_in_is_one_bounded_printable_line(name):
+    err = caught(StatusScheme(("doc",), (name, "b"), "b").rank, "zz")
+    assert isinstance(err, ValueError), repr(err)[:200]
+    hold(parts(err), name, shown=False, whole=False)
 
 
 # a text that lists the names of a declaration shows them as the formatter does and lists at most `LISTED`
