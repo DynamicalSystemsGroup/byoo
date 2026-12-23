@@ -19,6 +19,7 @@ from __future__ import annotations
 import pytest
 from byoo_surface.mcp import settings
 from test_operator import hosted_env
+from test_operator_probes import probe_env
 
 SECRET = "SECRET-7d41"
 
@@ -247,3 +248,88 @@ def test_a_refused_entry_is_still_named_when_it_is_short_and_plain(tmp_path, kin
     entry = form.format("bad host")
     shown = _refused(_env(tmp_path, **{variable: entry}))
     assert variable in shown and "bad host" in shown, shown
+
+
+# ---- a key set URL with a user name or password; an empty port ------------------------------------------
+
+
+KEYSET_SHAPES = [
+    "https://user:{s}@keys.operator-domain.net/jwks",
+    "https://{s}@keys.operator-domain.net/jwks",
+    "https://:{s}@keys.operator-domain.net/jwks",
+    "http://u:{s}@127.0.0.1:9/jwks",
+]
+
+
+def _no_secret_anywhere(refused: settings.SettingsError, secret: str) -> None:
+    assert secret not in str(refused) and secret not in repr(refused), str(refused)[:300]
+    assert all(secret not in str(a) for a in refused.args)
+    assert refused.__cause__ is None
+    context = refused.__context__
+    assert context is None or secret not in f"{context} {context!r}", repr(context)[:300]
+
+
+@pytest.mark.parametrize("shape", KEYSET_SHAPES)
+def test_a_key_set_url_with_a_user_name_or_password_is_refused_by_name_never_shown(
+    tmp_path, shape, caplog
+):
+    env = probe_env(tmp_path, **{settings.JWKS_VARIABLE: shape.format(s=SECRET)})
+    with caplog.at_level(0), pytest.raises(settings.SettingsError) as refused:
+        settings.settings([], env)
+    text = _refused(env)
+    assert settings.JWKS_VARIABLE in text and "user name or password" in text, text
+    _no_secret_anywhere(refused.value, SECRET)
+    assert SECRET not in caplog.text
+
+
+@pytest.mark.parametrize("shape", KEYSET_SHAPES)
+def test_a_key_set_url_with_a_user_name_or_password_is_not_shown_by_the_entry_point(
+    tmp_path, shape, monkeypatch, capsys
+):
+    from test_operator import started_or_raised
+
+    env = probe_env(tmp_path, **{settings.JWKS_VARIABLE: shape.format(s=SECRET)})
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    assert code == 2 and len(err.splitlines()) == 1 and SECRET not in err, err
+    assert settings.JWKS_VARIABLE in err, err
+
+
+def test_a_key_set_url_without_a_user_name_is_still_taken(tmp_path):
+    env = probe_env(
+        tmp_path, **{settings.JWKS_VARIABLE: "https://keys.operator-domain.net:8443/jwks?v=1"}
+    )
+    assert _taken(env).jwks_url == "https://keys.operator-domain.net:8443/jwks?v=1"
+
+
+EMPTY_PORTS = {
+    settings.RESOURCE_VARIABLE: "https://surface.operator-domain.net:/mcp",
+    settings.ISSUER_VARIABLE: "https://id.operator-domain.net:",
+    settings.JWKS_VARIABLE: "https://keys.operator-domain.net:/jwks",
+}
+
+
+@pytest.mark.parametrize("variable", sorted(EMPTY_PORTS))
+def test_an_empty_port_is_refused_in_every_url_as_a_port_that_is_not_a_number(tmp_path, variable):
+    shown = _refused(probe_env(tmp_path, **{variable: EMPTY_PORTS[variable]}))
+    assert variable in shown and "port that is not a number" in shown, shown
+
+
+@pytest.mark.parametrize("variable", sorted(EMPTY_PORTS))
+@pytest.mark.parametrize(
+    "value", ["http://127.0.0.1:/mcp", "http://[::1]:/mcp", "http://localhost:"]
+)
+def test_an_empty_port_on_the_local_machine_is_refused_too(tmp_path, variable, value):
+    shown = _refused(probe_env(tmp_path, **{variable: value}))
+    assert variable in shown and "port that is not a number" in shown, shown
+
+
+WITH_PORT = {
+    settings.RESOURCE_VARIABLE: "https://surface.operator-domain.net:8443/mcp",
+    settings.ISSUER_VARIABLE: "https://id.operator-domain.net:8443",
+    settings.JWKS_VARIABLE: "https://keys.operator-domain.net:8443/jwks",
+}
+
+
+@pytest.mark.parametrize("variable", sorted(WITH_PORT))
+def test_a_url_with_a_port_is_still_taken(tmp_path, variable):
+    _taken(probe_env(tmp_path, **{variable: WITH_PORT[variable]}))
