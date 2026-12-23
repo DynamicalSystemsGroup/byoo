@@ -56,24 +56,32 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- Nothing to decide now. Later: building the container image (about 200 to 300 MB of downloads), when WP6f-U11b is
-  ready to gate; the M3 milestone PR, when M3 closes; publishing on PyPI, after he has used the tool.
+- Nothing to decide now. The local container image build for U11b's gate is approved (`WP6f-decisions.md`, 18:45).
+  Later: the M3 milestone PR, when M3 closes; publishing on PyPI, after he has used the tool.
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of Tue 22 Dec 2026, 18:50. The board holds the rows. Here are only the threads the ACE is holding.
+As of Tue 22 Dec 2026, 19:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| WP6f-U13 (sign-in), six slices U13-1 to U13-6 | a fresh writer cuts the stack from `WP6f-U13` at 7c77e471 (53 red tests of round 12 committed) | U13-1 identity is reviewed and gated first (a full `--full`, because it changes `uv.lock`) |
-| WP6b-A6c-1 (name map, RR-89) | in review at 00ebb4b5 | gate, merge |
-| WP6b-A6c-2 (text helper) | cut approved: 2a, 2b-i, 2b-ii, 2c to 2g | the writer starts when a slot frees |
-| WP6b-A8 (scope values) | part 1 in review at 16bcb3d3; part 2 (status field, RR-90) being written | the ACE gets the PC-3 sentence and RR-90 verbatim; one merge |
-| WP6f-U12 (worked examples) | review of rounds 5 and 6 | findings outside its diff become small units |
-| WP6f-U11b (deployment) | ready at 75cfaaf2 | after U13-6; container image build waits on the chief engineer |
+| WP6b-A6c-1 (name map, RR-89) | fixes approved by the ACE's reading (0ad8d0bb); scratch tree `gate7` built | `--full` at 19:38, alone or with U13-1 |
+| WP6f-U13-1 (identity, 460 source lines) | in review at af54f926 | the gate (full `--full`, it changes `uv.lock`) |
+| WP6f-U13-2 to U13-6 | U13-2 (logging) being written on af54f926 | slices in order; U11b after U13-6 |
+| WP6f-U12 (worked examples) | round 7, four fixes only | a delta review of the fixes, then the gate |
+| WP6f-U12c, WP6f-U15 | being written on U12's head | small units before WP6f acceptance |
+| WP6b-A8 (scope values) | part 1 fixes and part 2 being written | the DC-7 and PC-3 sentences verbatim; then WP6b-A8b (shared values) |
+| WP6b-A6c-2a (safe formatter, 322 source lines) | red redone to fail on assertions; green written | review |
 | Later | WP6f-U12b, WP6f-U14, WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
-| Docker | Colima runs (`colima start`); `docker run hello-world` passed | the image build, when his turn comes |
+
+**PM rotation** (step-back 19:25): not due by its symptoms (relays take minutes, rulings are applied as sent), and it
+cannot be quiet while seven agents run. When it is due, it is done by **draining**: the old PM starts nothing new and
+only finishes, gates and merges its in-flight units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`,
+the board and these records, starts every new unit. The old PM is stopped when it holds no unit.
+
+**Measuring sizes:** a stacked branch's diff against dev includes its base. Measure a unit's own size against its
+base (for example `git diff --shortstat af54f926..WP6f-U13-2`), not against dev.
 
 From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions files, not in the table below.
 
