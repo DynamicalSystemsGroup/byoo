@@ -32,6 +32,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | While a `--full` gate runs, other agents run single test files only, unless the 1-minute load is under 15, when one agent suite run at a time (`-n 2` or less) may go alongside; test pools take `BYOO_TEST_WORKERS` (default 4) | `WP6b-1-decisions.md` (test worker cap, 22 Dec 19:5x) |
 | A delta review blocks only on its own lines and only for a raise, hang, state change, data loss, wrong result on legitimate input, fail-open security result or contract/code disagreement; other findings are follow-up items before the package's acceptance; nits never block | `WP6f-decisions.md` (22 Dec, 20:0x) |
 | Full gates are batched: the next `--full` takes every unit review-passed by the time the first is ready plus 20 minutes; on a failure the owner is found per unit, and the clean units merge | this file (22 Dec, 20:00; the gate is the critical path) |
+| Every record commit runs the attribution scan (`scripts/check.sh`'s pattern, files and messages) before it is pushed | `WP6b-1-decisions.md` (gate #7, 22 Dec 20:2x) |
 | After a milestone PR merges: merge `main` back into `dev`, check behind = 0 | `AGENTS.md` (9a761068) |
 | Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
 | Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
