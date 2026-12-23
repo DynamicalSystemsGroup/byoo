@@ -272,8 +272,13 @@ def test_permissions_judge_a_text_and_none_as_before(text):
 def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", value, "locked", role="keeper")
-    assert isinstance(got, Refusal) and got.kind is RefusalKind.UNDECLARED_MOVE, repr(got)[:200]
-    lines_ok(got)
+    if issubclass(
+        type(value), str
+    ):  # a str kind is the characters it holds: `open` to `locked` is declared
+        assert not isinstance(got, Refusal | Exception), repr(got)[:200]
+    else:
+        assert isinstance(got, Refusal) and got.kind is RefusalKind.UNDECLARED_MOVE, repr(got)[:200]
+        lines_ok(got)
     assert CALLS == [], CALLS
 
 

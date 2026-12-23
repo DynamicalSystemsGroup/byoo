@@ -112,6 +112,13 @@ class HostileText(str):
     __contains__ = _boom("__contains__")
 
 
+class SubText(str):
+    """A text of a subclass with no method of its own."""
+
+
+Named = enum.StrEnum("Named", {"OPEN": "open", "LOCKED": "locked"})
+
+
 class Colour(enum.Enum):
     OPEN = "open"
 
@@ -121,12 +128,17 @@ NOT_TEXT = {
     "a list": lambda: ["open"],
     "a dict": lambda: {"open": 1},
     "an enum member": lambda: Colour.OPEN,
-    "a subclass of str with its own equality": lambda: EqText("open"),
     "a probe": lambda: Probe(),
     "bytes": lambda: b"open",
     "an object whose every method raises": lambda: Hostile(),
-    "a text whose every method raises": lambda: HostileText("open"),
 }
+STR_KINDS = {
+    "a subclass of str with its own equality": lambda: EqText("open"),
+    "a text whose every method raises": lambda: HostileText("open"),
+    "a plain subclass of str": lambda: SubText("open"),
+    "a member of a str enum": lambda: Named.OPEN,
+}
+ALL = {**NOT_TEXT, **STR_KINDS}
 
 
 def gate() -> StatusGate:
@@ -166,7 +178,7 @@ def test_guard_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind_and_ref
     assert CALLS == [], CALLS
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", ALL.values(), ids=ALL)
 def test_guard_refuses_a_status_to_that_is_not_exactly_a_str(make):
     got = caught(gate().guard, "open", make(), None)
     assert isinstance(got, Refusal), repr(got)[:200]
@@ -180,7 +192,7 @@ def test_guard_refuses_none_as_the_status_to():
     assert isinstance(got, Refusal) and "the status to" in got.where, repr(got)[:200]
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", ALL.values(), ids=ALL)
 def test_change_declares_no_change_to_a_status_that_is_not_exactly_a_str(make):
     for g in (gate(), any_gate()):
         got = caught(g.change, "open", make())
@@ -210,7 +222,7 @@ def test_decide_reads_a_status_left_that_is_not_exactly_a_str_as_guard_and_chang
     assert CALLS == [], CALLS
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", ALL.values(), ids=ALL)
 def test_decide_refuses_a_status_to_that_is_not_exactly_a_str(make):
     got = caught(lambda: any_gate().decide("lock", "open", make(), role="keeper"))
     assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, repr(got)[:200]
@@ -272,8 +284,8 @@ def test_a_record_with_no_status_is_asked_as_it_always_was():
     assert got.detail == ("why",)
 
 
-@pytest.mark.parametrize("right", NOT_TEXT.values(), ids=NOT_TEXT)
-@pytest.mark.parametrize("left", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("right", ALL.values(), ids=ALL)
+@pytest.mark.parametrize("left", ALL.values(), ids=ALL)
 def test_every_pair_of_statuses_of_the_wrong_kind_is_judged_without_a_raise_or_a_method_run(
     left, right
 ):
@@ -287,4 +299,90 @@ def test_every_pair_of_statuses_of_the_wrong_kind_is_judged_without_a_raise_or_a
             if isinstance(got, Refusal):
                 assert got.found.isprintable() and len(got.found) <= 4000
                 assert got.kind is RefusalKind.DECLARATION_UNMET  # the status to is the wrong kind
+    assert CALLS == [], CALLS
+
+
+# ---- a status left of a str kind is read as the characters it holds
+
+
+def named_gate() -> StatusGate:
+    """A change declared by value (open to locked) with a guard that fails, and one from any status to `done`."""
+    ontology = ProcessOntology(
+        roles=(Role("keeper", RoleKind.PERSON),),
+        status_schemes=(StatusScheme(("doc",), ("open", "locked", "done"), "open"),),
+        status_changes=(
+            StatusChange("lock", "open", "locked", "keeper", guard="g"),
+            StatusChange("finish", ANY, "done", "keeper"),
+        ),
+        actions=(Action("lock", Effect.STATUS, writes=("doc",), supports_trial=True),),
+        admissibility=(AdmissibilityEntry("lock"),),
+    )
+    guards = GuardRegistry(
+        {"g": lambda subject: GuardVerdict(False, "found", "required", ("why",))}
+    )
+    return StatusGate(ontology, guards)
+
+
+@pytest.mark.parametrize("make", STR_KINDS.values(), ids=STR_KINDS)
+def test_change_matches_a_status_left_of_a_str_kind_by_the_characters_it_holds(make):
+    got = caught(named_gate().change, make(), "locked")
+    assert getattr(got, "id", got) == "lock", repr(got)[:200]
+    got = caught(named_gate().change, make(), "done")
+    assert getattr(got, "id", got) == "finish", repr(got)[:200]
+    assert CALLS == [], CALLS
+
+
+def test_change_declares_none_from_a_status_to_itself_by_value_or_through_a_str_kind():
+    ontology = ProcessOntology(
+        roles=(Role("keeper", RoleKind.PERSON),),
+        status_schemes=(StatusScheme(("doc",), ("open", "locked"), "open"),),
+        status_changes=(StatusChange("any", ANY, ANY, "keeper"),),
+        actions=(Action("lock", Effect.STATUS, writes=("doc",), supports_trial=True),),
+        admissibility=(AdmissibilityEntry("lock"),),
+    )
+    g = StatusGate(ontology)
+    assert g.change("open", "open") is None
+    assert g.change(None, "open").id == "any"
+    for make in STR_KINDS.values():
+        got = caught(g.change, make(), "open")
+        assert got is None, repr(got)[:200]
+    assert CALLS == [], CALLS
+
+
+@pytest.mark.parametrize("make", STR_KINDS.values(), ids=STR_KINDS)
+def test_guard_and_decide_judge_a_status_left_of_a_str_kind_as_the_text_it_holds(make):
+    got = caught(named_gate().guard, make(), "locked", None)
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED, repr(got)[:200]
+    assert got.detail == ("why",) and got.found.isprintable() and len(got.where) <= 4000
+    got = caught(lambda: named_gate().decide("lock", make(), "locked", role="keeper"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED, repr(got)[:200]
+    got = caught(lambda: named_gate().decide("lock", make(), "done", role="keeper"))
+    assert not isinstance(got, Refusal | Exception), repr(got)[:200]  # `finish`, from any status
+    assert CALLS == [], CALLS
+
+
+def with_rules(*rules: PermissionRule) -> Permissions:
+    ontology = ProcessOntology(
+        roles=(Role("keeper", RoleKind.PERSON),),
+        status_schemes=(StatusScheme(("doc",), ("open", "locked"), "open"),),
+        actions=(Action("lock", Effect.STATUS, writes=("doc",), supports_trial=True),),
+        admissibility=(AdmissibilityEntry("lock"),),
+        permissions=rules,
+    )
+    return Permissions(ontology)
+
+
+@pytest.mark.parametrize("make", STR_KINDS.values(), ids=STR_KINDS)
+def test_a_deny_rule_for_a_status_left_applies_to_one_of_a_str_kind(make):
+    perm = with_rules(PermissionRule("keeper", "lock", allow=False, from_status="open"))
+    got = caught(lambda: perm.check("keeper", "lock", status="locked", from_status=make()))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_PERMITTED, repr(got)[:200]
+    assert got.cause == "deny" and CALLS == [], (got.cause, CALLS)
+
+
+@pytest.mark.parametrize("make", STR_KINDS.values(), ids=STR_KINDS)
+def test_an_allow_rule_for_a_status_left_permits_one_of_a_str_kind(make):
+    perm = with_rules(PermissionRule("keeper", "lock", from_status="open"))
+    got = caught(lambda: perm.check("keeper", "lock", status="locked", from_status=make()))
+    assert isinstance(got, Permitted), repr(got)[:200]
     assert CALLS == [], CALLS
