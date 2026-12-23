@@ -65,6 +65,27 @@ def judge() -> WholeJudge:
     return WholeJudge(findings)
 
 
+class Marks:
+    """The marks part: the record `r1` is an interpretation resting on `h1` and claiming that `h2` is swarmed."""
+
+    def flag(self, name: str, record: Any) -> None:
+        return None
+
+    def working(self, name: str, record: Any) -> None:
+        return None
+
+    def deliverable(self, name: str, record: Any) -> bool:
+        return True
+
+    def grounds(self, name: str, record: Any) -> tuple[str, ...] | None:
+        return tuple(record["grounds"]) if "grounds" in record else None
+
+    def claim(self, name: str, record: Any, copy: TrialCopy) -> bool | None:
+        if "grounds" not in record:
+            return None
+        return copy.status_of("h2") == N["swarmed"]
+
+
 def installed(name: str = sk.KIND, version: int = 1, **changes: Any) -> Installed:
     """The synthetic pairing with its status set naming the field `mood`, and the judge above."""
     base = sk.bundle(N, name)
@@ -136,11 +157,13 @@ def start(path: str, s, seed: str) -> dict[str, Any]:
 
 def started_bare(path: str, *pairings: Installed):
     """A surface whose instance holds two hives (one swarmed), landed by the base's step from an empty start.
-    The pairing installed first is the instance's; `installed()` when none is given."""
+    The pairing installed first is the instance's; `installed()` when none is given. A third record, `r1`, rests
+    on `h1` (an interpretation, for the marks part)."""
     s = surface_of(*(pairings or (installed(),)))
     assert start(path, s, "bare")["outcome"] == "result"
-    for name, mood in (("h1", N["quiet"]), ("h2", N["swarmed"])):
-        args = {"mode": "land", "params": {"name": name, N["hive"]: hive(mood)}}
+    held = (("h1", hive(N["quiet"])), ("h2", hive(N["swarmed"])), ("r1", hive(grounds=["h1"])))
+    for name, record in held:
+        args = {"mode": "land", "params": {"name": name, N["hive"]: record}}
         got = call(path, s, "act." + N["found_hive"], args)
         assert got["outcome"] == "result", got
     return s
@@ -206,3 +229,51 @@ def test_PC3_a_reader_is_given_the_state_read_through_the_named_field(path):
     got = call(path, s, "read." + N["census"], {})
     assert got["outcome"] == "result", got
     assert got["value"]["answer"] == ["h2"], got
+
+
+def marked() -> Installed:
+    return installed(marks=Marks())
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_PC3_the_findings_are_the_base_s_findings_of_a_state_read_through_the_named_field(path):
+    s = started_bare(path, marked())
+    got = call(path, s, "surface.findings", {})
+    assert got["outcome"] == "result", got
+    assert sorted(f["finding"]["id"] for f in got["value"]["findings"]) == ["hive-swarmed"], got
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_PC3_the_outstanding_findings_are_those_of_a_state_read_through_the_named_field(path):
+    s = started_bare(path, marked())
+    got = call(path, s, "surface.outstanding", {})
+    assert got["outcome"] == "result", got
+    open_ids = sorted(f["finding"]["id"] for f in got["value"]["findings"])
+    assert open_ids == ["hive-swarmed"], got
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_PC3_a_claim_is_judged_on_a_state_read_through_the_named_field(path):
+    s = started_bare(path, marked())
+    got = call(path, s, "surface.stale", {})
+    assert got["outcome"] == "result", got
+    assert got["value"]["unsupported"] == [], got
+
+
+@pytest.mark.parametrize("path", PATHS)
+def test_PC3_the_deliverable_presents_an_interpretation_whose_claim_holds_as_current(path):
+    s = started_bare(path, marked())
+    got = call(path, s, "surface.deliverable", {})
+    assert got["outcome"] == "result", got
+    by_name = {r["name"]: r for r in got["value"]["records"]}
+    assert by_name["r1"]["current"] is True, got
+
+
+def test_PC3_the_export_reading_keeps_the_findings_and_the_currency_of_a_state_read_through_the_named_field():
+    from byoo_surface.export.reading import take
+    from byoo_surface.layer import promote
+
+    s = started_bare("mcp", marked())
+    reading = take(s.session(claim("ana"), INSTANCE), promote.deliverable)
+    assert sorted(r.finding.id for r in reading.findings) == ["hive-swarmed"]
+    assert reading.not_current == {}
