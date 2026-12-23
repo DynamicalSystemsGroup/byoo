@@ -517,28 +517,36 @@ def _holds_more_than(value: Any, most: int) -> bool:
     """Whether `value` holds more than `most` values: each scalar where it stands and each list, tuple or dict
     once (a container met again is not walked again, so a value that holds itself, or shares its parts, is
     counted by its distinct parts; nesting is followed to `ARGUMENT_DEPTH` levels, the refusal of what is
-    deeper being the nesting check's). Counted without recursion, stopping at the first value over `most`: the
-    cost is at most `most`, whatever `value` is. No method of a subclass of a container runs."""
-    stack: list[tuple[Any, int]] = [(value, 0)]
+    deeper being the nesting check's). Counted as each value is met, without recursion, stopping at the first
+    value over `most`: what it holds is the ids of the containers counted (at most `most`) and one iterator a
+    level of nesting, whatever the width of a level; the steps it takes are those of the entries met, a part
+    met again included, never more than the entries `value` holds. No method of a subclass of a container runs."""
     met: set[int] = set()
     counted = 0
-    while stack:
-        item, depth = stack.pop()
-        kind = type(item)
-        plain = issubclass(kind, dict | list | tuple)
-        if plain:
-            if id(item) in met:
-                continue
-            met.add(id(item))
-        counted += 1
-        if counted > most:
-            return True
-        if plain and depth <= ARGUMENT_DEPTH + 1:
-            if issubclass(kind, dict):
-                children = dict.values(item)
-            else:
-                children = list.__iter__(item) if issubclass(kind, list) else tuple.__iter__(item)
-            stack.extend((v, depth + 1) for v in children)
+    levels: list[tuple[Any, int]] = [(iter((value,)), -1)]
+    while levels:
+        children, depth = levels[-1]
+        for item in children:
+            kind = type(item)
+            plain = issubclass(kind, dict | list | tuple)
+            if plain:
+                if id(item) in met:
+                    continue
+                met.add(id(item))
+            counted += 1
+            if counted > most:
+                return True
+            if plain and depth + 1 <= ARGUMENT_DEPTH + 1:
+                if issubclass(kind, dict):
+                    below = iter(dict.values(item))
+                elif issubclass(kind, list):
+                    below = list.__iter__(item)
+                else:
+                    below = tuple.__iter__(item)
+                levels.append((below, depth + 1))
+                break
+        else:
+            levels.pop()
     return False
 
 
