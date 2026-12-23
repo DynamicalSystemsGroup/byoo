@@ -41,3 +41,8 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 | Container smoke test (D7) | build approved by the chief engineer (18:45 row) | at U11b's gate: one `docker compose --file deploy/compose.yaml build` when load is low, then D7 under `BYOO_FULL=1`; keep the logs |
 
 Untouched: A9, A10, WP6b-2, WP6e, WP7, W-B2, W-C1 to W-C3, W-D, W-E (see `board.md`).
+
+## Update 22 Dec 19:50 (PM4)
+- Briefs on file here: TI-1 (`ti1-brief.txt`, test worker cap, ACE cap 4), U12c, U15, A6c (covers the 2a..2g slices and A6c-3), A8, U13 stack. Not yet written: U16 (surface passes status fields at its four TrialCopy sites; after U12) and A8b (shared scope values; after A8): write them from the board rows when the unit starts and copy them here.
+- Standing: while a `--full` gate runs, writers run single test files only (ACE, driver log). A gate may set `BYOO_TEST_WORKERS=8` once TI-1 lands and nothing else runs. The fan-out cause: fork pools of up to 8 workers in tests/domain/test_locality.py, tests/ant/test_locality_ant.py, tests/domain/scat_differential.py, tests/coupling/capture_findings.py.
+- State: A6c-1 gate7 running (dev 05dcf16b + 0ad8d0bb); A6c-2a-v2 `e1e542e4` in review; A8 `0ee56632` delta review running (merge dev after A6c-1; PC-3 note cites WP6b-1-decisions.md 18:32 (977de44d)); U13-1 `af54f926` review FAILED (F1 IPv6 fetch port, F2-F4 untested clauses, F5 RuntimeError, F6 docstring), fix round running, then delta review and a full --full; U12 round 7, U12c, U15 writers running.
