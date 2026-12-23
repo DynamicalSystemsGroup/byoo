@@ -23,7 +23,7 @@ from byoo.records.kinds import (
     Value,
     normalise_instant,
 )
-from byoo.shown import shown_name, shown_repr
+from byoo.shown import shown_name, shown_repr, type_name
 
 B = Namespace("urn:byoo:")
 R = Namespace("urn:byoo:rec/")
@@ -42,6 +42,15 @@ def to_turtle(record: Record, kinds: KindRegistry | None = None) -> str:
         types = registry.field_types(record.kind)
     except KeyError:
         raise StoreError(f"kind {shown_repr(record.kind)} is not in the registry") from None
+    for (
+        name,
+        value,
+    ) in record.fields.items():  # a record made by hand may hold what a record never holds
+        for item in value if type(value) is tuple else (value,):
+            if type(item) is not str:
+                raise StoreError(
+                    f"field {shown_repr(name)} of {shown_name(record.kind)} holds {type_name(item)}, not a text"
+                )
     g = Graph()
     g.bind("b", B)
     g.bind("r", R)
@@ -54,7 +63,7 @@ def to_turtle(record: Record, kinds: KindRegistry | None = None) -> str:
                 f"field {shown_repr(name)} is not a field of {shown_name(record.kind)}"
             )
         kind = types[name].type
-        for item in value if isinstance(value, tuple) else (value,):
+        for item in value if type(value) is tuple else (value,):
             if kind in (FieldType.ID, FieldType.IDS):
                 obj = R[item]
             elif kind is FieldType.INSTANT:

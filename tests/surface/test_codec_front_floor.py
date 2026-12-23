@@ -27,6 +27,10 @@ PAGES = forms.resolve(SCAT_FORM)
 DEFAULT = 16 * 1024 * 1024
 BIG = 10**18
 
+BOUNDS = {"items5M": 5.5, "none5M": 3.0, "none10M": 3.6, "shared1M": 6.0, "pairs5M": 19.0}
+"""The seconds a child may take for each case before the test fails: a backstop, the larger of 3 times the bound
+it had and 4 times the slowest run measured (see test_codec_front_floor_bounds.py); the visits are counted there."""
+
 
 def refused_for(limit: int, name: str = "a.md") -> str:
     return (
@@ -84,7 +88,7 @@ CHILD = textwrap.dedent(
 )
 
 
-def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 20.0) -> dict:
+def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 30.0) -> dict:
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size, "limit": limit})
     try:
@@ -102,7 +106,7 @@ def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 20.0) ->
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def _refused_at_once(got: dict, limit: int = DEFAULT, seconds: float = 1.0) -> None:
+def _refused_at_once(got: dict, seconds: float, limit: int = DEFAULT) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(limit)
     assert got["took"] < seconds, got["took"]
@@ -113,15 +117,15 @@ def _refused_at_once(got: dict, limit: int = DEFAULT, seconds: float = 1.0) -> N
 def test_a_record_of_five_million_small_values_is_refused_at_once_at_the_default_limit(kind):
     # an item that is a mapping opens a level of its own: the floor passes the limit after 1.7 million of them;
     # the count of expanded values, whose setting the child raises, walks all 10 million values first (2 s)
-    _refused_at_once(_child(kind, 5_000_000), seconds=5.0 if kind == "pairs" else 1.0)
+    _refused_at_once(_child(kind, 5_000_000), BOUNDS[f"{kind}5M"])
 
 
 def test_a_record_of_a_million_shared_rows_is_refused_at_once_as_each_place_is_written():
-    _refused_at_once(_child("shared", 1_000_000), seconds=2.0)
+    _refused_at_once(_child("shared", 1_000_000), BOUNDS["shared1M"])
 
 
 def test_a_record_of_ten_million_values_costs_about_the_limit_not_the_record():
-    _refused_at_once(_child("none", 10_000_000))
+    _refused_at_once(_child("none", 10_000_000), BOUNDS["none10M"])
 
 
 # ---- the floor is under the page, and near it ----------------------------------------------------------------
