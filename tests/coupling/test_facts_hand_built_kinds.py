@@ -11,6 +11,9 @@ a position here fails the test of the inventory.
 from __future__ import annotations
 
 import dataclasses
+import os
+import subprocess
+import sys
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, replace
@@ -462,3 +465,52 @@ def test_a_legitimate_kind_stays_accepted_with_the_result_of_the_plain_kind(make
     assert verify_couplings(WRONG, facts) == verify_couplings(WRONG, replace(FACTS)) != ()
     check(COUPLINGS, facts)
     Evaluator(COUPLINGS, facts)
+
+
+# ---- one reason for each bad member of a set, in an order that does not depend on the hash seed
+
+
+def bad_members(n: int) -> list:
+    """`n` bad members of mixed kinds, no two equal: ints, none, bytes, a subclass of str, plain objects."""
+    mixed = [None, b"x", Text("x"), *(object() for _ in range(3))]
+    return [*mixed, *range(n)][:n]
+
+
+@pytest.mark.parametrize("n", [10, 100])
+@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+def test_each_bad_member_of_a_set_is_one_reason(make, n):
+    members = bad_members(n)
+    got = reasons_of(replace(FACTS, derived=make({"d1", "d2", *members})))
+    judged(got)
+    assert len(got) == n, [str(r) for r in got][:4]
+    assert {r.id for r in got} == {"RR-57"}
+    assert all("member of derived" in r.found for r in got)
+
+
+SEED_CHILD = """
+import sys
+from dataclasses import replace
+from byoo.coupling import Facts, OwnConstraint, StatusSet, TierSet, verify_couplings
+facts = Facts({"plant": StatusSet(("seed",))}, TierSet(("block",)), {})
+members = {"d1", None, b"x", 1.5, *range(40)}
+for make in (set, frozenset):
+    got = verify_couplings((), replace(facts, derived=make(members)))
+    print(len(got), "|".join(r.found for r in got))
+"""
+
+
+def test_the_reasons_of_a_set_are_the_same_under_two_hash_seeds():
+    outputs = []
+    for seed in ("1", "2"):
+        run = subprocess.run(
+            [sys.executable, "-c", SEED_CHILD],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+        assert run.returncode == 0, run.stderr[-300:]
+        outputs.append(run.stdout)
+    assert outputs[0] == outputs[1]
+    assert outputs[0].splitlines()[0].startswith("43 ")
