@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import functools
 import threading
 from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
@@ -63,6 +64,28 @@ CURRENT = "current"
 
 def _now() -> datetime:
     return datetime.now(UTC).replace(microsecond=0)
+
+
+class MissingParameter(KeyError):
+    """A member of a request's `params` that an operation of the pairing read and the request did not hold:
+    the client's omission, answered by `operations.call` as a bad-arguments refusal, not as the pairing's
+    code raising."""
+
+
+class _Params(dict):
+    """The `params` an operation of the pairing is handed: the request's, with a member read and not held
+    raising `MissingParameter` (a `KeyError`, so an operation that catches the one catches this)."""
+
+    def __missing__(self, key: Any) -> Any:
+        raise MissingParameter(key)
+
+
+def _watching(operation: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(operation)
+    def run(copy: Any, params: Mapping[str, Any]) -> Any:
+        return operation(copy, _Params(params))
+
+    return run
 
 
 TERM_FORMS = (
@@ -229,7 +252,7 @@ class Session:
         assert entry.tool is not None
         return entry.tool.step(
             view,
-            inst.operations,
+            {name: _watching(op) for name, op in inst.operations.items()},
             guards=inst.guards,
             enforce_deciders=inst.enforce_deciders,
             judge=inst.judge,
