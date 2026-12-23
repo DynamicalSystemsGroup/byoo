@@ -8,10 +8,12 @@ the base needs) whose found part shows the value as the formatter shows any valu
 runs, one printable bounded line) and says it is not exactly a `str`. None stays the status of a record that has
 none, and a text of any characters (the empty one included) stays a status.
 
-The entries: `Admissibility.check(status=...)`, `Permissions.check(status=..., from_status=...)`,
-`StatusGate.decide(current, to)`, and the step: the status a named record holds in the state (`trial` and `land`),
+The entries: `Admissibility.check(status=...)`, `Permissions.check(status=...)`, `StatusGate.decide(to)`, and the
+step: the status a named record holds in the state (`trial` and `land`),
 and the status a status-change request asks to move to. The step asks once, before any judging, and names the
-record. An object whose own `__hash__`, `__eq__` or `__repr__` raises is the author's own hostile code and stays out.
+record. A status left (`from_status` of a permission, `current` of the gate) is not refused: it is read by its kind
+alone, names no status, and only what is declared for any status left applies to it, as at the first version of
+the base (`test_gate_status_kinds.py`). An object whose own `__hash__`, `__eq__` or `__repr__` raises is the author's own hostile code and stays out.
 """
 
 from __future__ import annotations
@@ -243,10 +245,11 @@ def test_permissions_refuse_a_status_that_is_not_exactly_a_str(make):
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_permissions_refuse_a_status_left_that_is_not_exactly_a_str(make):
+def test_permissions_read_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(Permissions(ontology()).check, "keeper", "edit", from_status=value)
-    refused_status(got, value, "the status left")
+    assert isinstance(got, Permitted), repr(got)[:200]
+    assert CALLS == [], CALLS
 
 
 @pytest.mark.parametrize("text", TEXTS.values(), ids=TEXTS)
@@ -266,10 +269,12 @@ def test_permissions_judge_a_text_and_none_as_before(text):
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_the_gate_refuses_a_status_left_that_is_not_exactly_a_str(make):
+def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", value, "locked", role="keeper")
-    refused_status(got, value, "the status left")
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.UNDECLARED_MOVE, repr(got)[:200]
+    lines_ok(got)
+    assert CALLS == [], CALLS
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)

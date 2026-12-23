@@ -1,15 +1,25 @@
-"""`set_status` on a page whose frontmatter `status` is not a text returns a refusal and never raises.
+"""`set_status` on a page whose frontmatter `status` is not a text is what it always was (the malformed-status probe).
 
-SCAT passes the page's status as the frontmatter gave it, so it can be a number, a list, a truth value or a mapping.
-The base refuses such a status by its kind (`StatusGate.guard` as `decide` does), and SCAT words that refusal as it
-words the refusal of a failing guard, from the refusal's `detail` (a tuple, as the guard of SCAT gives it). So the
-refusal of a status of the wrong kind carries a tuple as its detail, and `set_status` answers with a `Result`
-that says the page is refused, writes nothing, and can be written as text and as data.
+SCAT passes the page's status as the frontmatter gave it, so it can be a number, a list, a truth value or a mapping,
+and the way to repair such a page is `set_status(name, "draft")`, which writes the status. The base reads a status
+left that is not a text by its kind only: it names no status, so only a change declared from any status applies to
+it, and no method of it runs; it is no refusal. A status to that is not a text is refused. So on each such page:
+
+- `set_status(name, "draft")` writes `status: draft`, and `set_status(name, "done")` is refused for the page's own
+  errors, with what a user sees (the text, the data, the bytes of the page) the same as at the first version of the
+  base (`set_status_malformed_at_base.json`, measured there);
+- `record_statement` and `record_edge` on the page say what they said there.
+
+The probe stays on the list of the checks of every change that touches the status the operations read.
 """
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
+import scat_tools
 from scat_tools.ops import set_status
 
 from byoo.process import (
@@ -29,6 +39,7 @@ from byoo.process import (
 )
 from byoo.process.stage import ANY
 
+BASE = json.loads((Path(__file__).parent / "set_status_malformed_at_base.json").read_text())
 STATUSES = ["3", "[a, b]", "true", "1.5", "{a: b}"]
 DESC = 'description: "d"\n'
 PAGES = {
@@ -50,24 +61,54 @@ def vault(tmp_path, status: str):
     return tmp_path
 
 
-def attempt(fn):
+def attempt(fn, *args):
     """What `fn` returns, or the exception it raised (the test says what was raised)."""
     try:
-        return fn()
+        return fn(*args)
     except Exception as err:  # noqa: BLE001
         return err
 
 
+def do(op: str, root):
+    if op == "statement":
+        return scat_tools.record_statement("n", ["g", "c"], ["holds"], "x", root=root)
+    return scat_tools.ops.record_edge("holds", "g", "c", "n", "x", root=root)
+
+
+def shown(r) -> dict:
+    return {"text": str(r), "data": r.to_dict()}
+
+
+def user_sees(root, r) -> dict:
+    return {**shown(r), "page": (root / "narrative/n.md").read_text(encoding="utf-8")}
+
+
 @pytest.mark.parametrize("to", ["draft", "done"])
 @pytest.mark.parametrize("status", STATUSES)
-def test_a_page_whose_status_is_not_a_text_is_refused_not_raised(tmp_path, status, to):
+def test_set_status_on_a_page_whose_status_is_not_a_text_is_what_it_was(tmp_path, status, to):
     root = vault(tmp_path, status)
-    before = (root / "narrative/n.md").read_bytes()
     r = attempt(lambda: set_status("n", to, root=root))
     assert not isinstance(r, Exception), f"set_status raised {type(r).__name__}: {r}"
-    assert not r.ok and r.refused and not r.changed
-    assert (root / "narrative/n.md").read_bytes() == before
-    assert str(r) and r.to_dict()  # written as text and as data
+    assert user_sees(root, r) == BASE[f"{status}|{to}"]
+    assert r.ok is (to == "draft")
+
+
+@pytest.mark.parametrize("status", STATUSES)
+def test_a_draft_is_written_over_a_status_that_is_not_a_text(tmp_path, status):
+    root = vault(tmp_path, status)
+    r = attempt(lambda: set_status("n", "draft", root=root))
+    assert not isinstance(r, Exception), f"set_status raised {type(r).__name__}: {r}"
+    assert r.ok and r.changed == ("narrative/n.md",)
+    assert "\nstatus: draft\n" in (root / "narrative/n.md").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("status", STATUSES)
+def test_a_statement_and_an_edge_on_such_a_page_say_what_they_said(tmp_path, status):
+    for op in ("statement", "edge"):
+        root = vault(tmp_path / op, status)
+        r = attempt(do, op, root)
+        assert not isinstance(r, Exception), f"{op} raised {type(r).__name__}: {r}"
+        assert user_sees(root, r) == BASE[f"{status}|{op}"]
 
 
 def one_gate(account) -> StatusGate:
@@ -83,15 +124,17 @@ def one_gate(account) -> StatusGate:
 
 
 @pytest.mark.parametrize("status", [3, [1], True, 1.5, {"a": "b"}, b"x", None])
-def test_the_refusal_of_a_guard_for_a_status_of_the_wrong_kind_carries_a_tuple_as_a_failing_guard_does(
-    status,
-):
+def test_a_status_to_of_the_wrong_kind_is_refused_with_a_tuple_as_a_failing_guard_gives(status):
     ordinary = one_gate(("reason",)).guard("open", "locked", None)
     assert isinstance(ordinary, Refusal) and type(ordinary.detail) is tuple
-    got = one_gate(("reason",)).guard(status, "locked", None)
-    if status is None:  # none is no wrong kind for the status left: the guard runs as it always did
-        assert got.kind is RefusalKind.GUARD_FAILED
-        return
+    got = one_gate(("reason",)).guard("open", status, None)
     assert got.kind is RefusalKind.DECLARATION_UNMET
     assert type(got.detail) is type(ordinary.detail), type(got.detail)
-    assert list(got.detail) == [] or all(isinstance(x, str) for x in got.detail)
+    assert not got.detail
+
+
+@pytest.mark.parametrize("status", [3, [1], True, 1.5, {"a": "b"}, b"x"])
+def test_a_status_left_of_the_wrong_kind_meets_the_guard_of_a_change_from_any_status(status):
+    got = one_gate(("reason",)).guard(status, "locked", None)
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED
+    assert got.detail == ("reason",)

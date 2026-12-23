@@ -1,9 +1,12 @@
-"""`StatusGate.guard` and `StatusGate.change` read a status by its kind first, as `StatusGate.decide` does.
+"""`StatusGate.guard`, `.change` and `.decide` read a status left by its kind and refuse a status to that is no text.
 
-`decide` refuses a status that is not exactly a `str` (or none, for the status left) with the refusal of a
-declaration that cannot be met. `guard` is a public entry of the gate too, and `change` compares the statuses it is
-given with `==`, which runs a method of a text of a subclass that has its own. So `guard` refuses by the same
-refusal and `change` declares no change for such a status; neither runs a method of the value.
+A status left that is not exactly a `str` (a number, a list, a truth value, a mapping, a value of the author's own
+kind, a text of a subclass) is read by its kind alone: it names no status, so it is never hashed, compared or shown
+by a method of its own, and only a change declared from any status applies to it: the same as none, and what the
+first version of the base gave for a number or a list. It is no refusal: SCAT repairs a page whose status is
+malformed by setting it to `draft`. A status to that is not exactly a `str` (nor none) is refused by the refusal of
+a declaration that cannot be met (`DECLARATION_UNMET`), whose detail is an empty tuple, as a failing guard's detail
+is a tuple, and no method of it runs. Permissions read `from_status` the same way.
 """
 
 from __future__ import annotations
@@ -18,6 +21,9 @@ from byoo.process import (
     Effect,
     GuardRegistry,
     GuardVerdict,
+    PermissionRule,
+    Permissions,
+    Permitted,
     ProcessOntology,
     Refusal,
     RefusalKind,
@@ -28,7 +34,6 @@ from byoo.process import (
     StatusScheme,
 )
 from byoo.process.stage import ANY
-from byoo.shown import shown_repr
 
 CALLS: list[str] = []
 
@@ -67,6 +72,46 @@ class Probe:
         return "probe"
 
 
+def _boom(name):
+    def method(self, *args):
+        CALLS.append(name)
+        raise RuntimeError(f"{name} of a status ran")
+
+    return method
+
+
+class Hostile:
+    """An object every method of which raises (and records that it ran), the class included."""
+
+    __eq__ = _boom("__eq__")
+    __ne__ = _boom("__ne__")
+    __hash__ = _boom("__hash__")
+    __repr__ = _boom("__repr__")
+    __str__ = _boom("__str__")
+    __bool__ = _boom("__bool__")
+    __len__ = _boom("__len__")
+    __iter__ = _boom("__iter__")
+
+    @property
+    def __class__(self):
+        CALLS.append("__class__")
+        raise RuntimeError("__class__ of a status ran")
+
+
+class HostileText(str):
+    """A text of a subclass every method of which raises."""
+
+    __eq__ = _boom("__eq__")
+    __ne__ = _boom("__ne__")
+    __hash__ = _boom("__hash__")
+    __repr__ = _boom("__repr__")
+    __str__ = _boom("__str__")
+    __bool__ = _boom("__bool__")
+    __len__ = _boom("__len__")
+    __iter__ = _boom("__iter__")
+    __contains__ = _boom("__contains__")
+
+
 class Colour(enum.Enum):
     OPEN = "open"
 
@@ -79,6 +124,8 @@ NOT_TEXT = {
     "a subclass of str with its own equality": lambda: EqText("open"),
     "a probe": lambda: Probe(),
     "bytes": lambda: b"open",
+    "an object whose every method raises": lambda: Hostile(),
+    "a text whose every method raises": lambda: HostileText("open"),
 }
 
 
@@ -109,16 +156,14 @@ def caught(fn, *args):
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_guard_refuses_a_status_left_that_is_not_exactly_a_str(make):
-    value = make()
-    got = caught(gate().guard, value, "locked", None)
-    assert isinstance(got, Refusal), repr(got)[:200]
-    assert got.kind is RefusalKind.DECLARATION_UNMET
-    assert "the status left" in got.where and "not exactly a str" in got.found
-    assert len(got.found) <= 4000
+def test_guard_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind_and_refuses_nothing(make):
+    got = caught(gate().guard, make(), "locked", None)
+    assert got is None, repr(got)[:200]  # no change is declared from it
     assert CALLS == [], CALLS
-    if type(value) is not EqText:
-        assert shown_repr(value) in got.found
+    got = caught(any_gate().guard, make(), "locked", None)  # a change from any status applies
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED, repr(got)[:200]
+    assert got.detail == ("why",) and len(got.found) <= 4000
+    assert CALLS == [], CALLS
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
@@ -136,10 +181,65 @@ def test_guard_refuses_none_as_the_status_to():
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_change_declares_no_change_from_or_to_a_status_that_is_not_exactly_a_str(make):
-    assert caught(gate().change, make(), "locked") is None
-    assert caught(gate().change, "open", make()) is None
+def test_change_declares_no_change_to_a_status_that_is_not_exactly_a_str(make):
+    for g in (gate(), any_gate()):
+        got = caught(g.change, "open", make())
+        assert got is None, repr(got)[:200]
     assert CALLS == [], CALLS
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_change_matches_a_status_left_that_is_not_exactly_a_str_only_to_a_change_from_any_status(
+    make,
+):
+    got = caught(gate().change, make(), "locked")
+    assert got is None, repr(got)[:200]
+    got = caught(any_gate().change, make(), "locked")
+    assert getattr(got, "id", got) == "lock", got
+    assert CALLS == [], CALLS
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_decide_reads_a_status_left_that_is_not_exactly_a_str_as_guard_and_change_do(make):
+    got = caught(lambda: gate().decide("lock", make(), "locked", role="keeper"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.UNDECLARED_MOVE, repr(got)[:200]
+    assert len(got.found) <= 4000 and got.found.isprintable()
+    assert CALLS == [], CALLS
+    got = caught(lambda: any_gate().decide("lock", make(), "locked", role="keeper"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED, repr(got)[:200]
+    assert CALLS == [], CALLS
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_decide_refuses_a_status_to_that_is_not_exactly_a_str(make):
+    got = caught(lambda: any_gate().decide("lock", "open", make(), role="keeper"))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, repr(got)[:200]
+    assert "the status to" in got.where and CALLS == [], CALLS
+
+
+def permissions() -> Permissions:
+    ontology = ProcessOntology(
+        roles=(Role("keeper", RoleKind.PERSON),),
+        status_schemes=(StatusScheme(("doc",), ("open", "locked"), "open"),),
+        actions=(Action("lock", Effect.STATUS, writes=("doc",), supports_trial=True),),
+        admissibility=(AdmissibilityEntry("lock"),),
+        permissions=(PermissionRule("keeper", "lock", from_status="open"),),
+    )
+    return Permissions(ontology)
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_permissions_match_a_status_left_that_is_not_exactly_a_str_to_no_named_status(make):
+    """As for a number at the first version: the rule for a status left `open` is in scope and does not match."""
+    got = caught(lambda: permissions().check("keeper", "lock", status="locked", from_status=make()))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_PERMITTED, repr(got)[:200]
+    assert CALLS == [], CALLS
+    assert isinstance(
+        permissions().check("keeper", "lock", status="locked", from_status=None), Permitted
+    )
+    assert isinstance(
+        permissions().check("keeper", "lock", status="locked", from_status="open"), Permitted
+    )
 
 
 def test_change_judges_texts_and_none_as_before():
@@ -170,3 +270,21 @@ def test_a_record_with_no_status_is_asked_as_it_always_was():
     got = g.guard(None, "locked", None)
     assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED
     assert got.detail == ("why",)
+
+
+@pytest.mark.parametrize("right", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("left", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_every_pair_of_statuses_of_the_wrong_kind_is_judged_without_a_raise_or_a_method_run(
+    left, right
+):
+    for g in (gate(), any_gate()):
+        for got in (
+            caught(g.change, left(), right()),
+            caught(g.guard, left(), right(), None),
+            caught(lambda g=g: g.decide("lock", left(), right(), role="keeper")),
+        ):
+            assert not isinstance(got, Exception), repr(got)[:200]
+            if isinstance(got, Refusal):
+                assert got.found.isprintable() and len(got.found) <= 4000
+                assert got.kind is RefusalKind.DECLARATION_UNMET  # the status to is the wrong kind
+    assert CALLS == [], CALLS
