@@ -723,3 +723,35 @@ def test_the_name_an_instance_was_started_under_is_shown_quoted_and_bounded(tmp_
         Service(s, INSTANCE, "other")
     one_bounded_line(str(raised.value), "an entry an instance runs under")
     assert f"runs under {forms.shown(h, forms.NAME_SHOWN)}, not " in str(raised.value)
+
+
+# ---- a version a snapshot is taken at; an optional argument given as none -------------------------------
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_a_version_given_to_take_a_snapshot_at_is_shown_as_one_bounded_line(kind):
+    from byoo_surface.layer import snapshot as snap
+    from byoo_surface.layer.refusals import Stop
+
+    h = HOSTILE[kind]
+    s = _revised()
+    session = s.session(ANA, INSTANCE)
+    with pytest.raises(Stop) as stopped:
+        snap.take(session, session.entry(), "keep", "j", at_version=h)
+    got = encode(stopped.value.error)
+    assert got["kind"] == "surface:version-moved", got
+    one_bounded_line(got, "a version a snapshot is taken at")
+    assert total(got) <= TOTAL
+
+
+@pytest.mark.parametrize(
+    "name, arguments",
+    [
+        ("surface.return", {"name": "nosuch", "justification": "j", "looked_at": None}),
+        ("surface.start", {"entry": "nosuch", "justification": "j", "seed": None}),
+        ("act.pack", {"mode": "trial", "params": None, "trial": None}),
+    ],
+)
+def test_an_optional_argument_given_as_none_is_taken_as_not_given(rig, name, arguments):
+    got = rig.library(name, arguments)
+    assert got["kind"] != "surface:bad-arguments", got  # (the pairing's own code may still raise)
