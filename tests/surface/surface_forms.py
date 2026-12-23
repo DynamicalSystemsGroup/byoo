@@ -1,7 +1,4 @@
-"""The drivers of the forms' text producers (the codecs and the helpers the surface shows a value with).
-
-Not a test module: see `surface_layer.py`.
-"""
+"""The drivers of the forms' text producers (the codecs and the helpers the surface shows a value with); not a test module."""
 
 from __future__ import annotations
 

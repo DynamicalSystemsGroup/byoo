@@ -2,8 +2,7 @@
 
 A driver of the surface's producers (`surface_producers.py`) returns what came out of an entry point: refusals
 and surface errors (objects with `found`, `where`, `required`), the base's refusals, the exceptions caught and the
-tool results as serialised. `problems(items)` says what is wrong with
-them, as plain sentences, so that a test asserts the list is empty and a failure reads as a finding:
+tool results as serialised. `problems(items)` says what is wrong with them, as plain sentences:
 
 - each text of a refusal (found, where, required, cause) is a plain `str` of at most `TEXT_BOUND` characters;
   an exception's message is at most `BOUND_BYTES['exception']` bytes with no raw control character;

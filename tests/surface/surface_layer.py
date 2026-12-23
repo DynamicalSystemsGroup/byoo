@@ -1,9 +1,6 @@
-"""The drivers of the layer's text producers (the dispatcher, identity, registry, bundles, memory store).
-
-Not a test module. A driver is one per ENTRY POINT family: it calls a real entry point of the surface with a
-hostile value placed where a producer echoes it, and returns every text that came out, the errors it caught
-among them (`surface_checks.problems` judges them). `shown_drivers.driver` registers each one.
-"""
+"""The drivers of the layer's text producers (the dispatcher, identity, registry, bundles, memory store); not a
+test module. A driver calls a real entry point with a hostile value placed where a producer echoes it, and
+returns every text that came out, the errors caught among them (`surface_checks.problems` judges them)."""
 
 from __future__ import annotations
 

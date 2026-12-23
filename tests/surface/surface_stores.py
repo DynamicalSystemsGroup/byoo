@@ -1,7 +1,4 @@
-"""The drivers of the git store's, the outside-change check's and the exporter's text producers.
-
-Not a test module: see `surface_layer.py`.
-"""
+"""The drivers of the git store's, the outside-change check's and the exporter's text producers; not a test module."""
 
 from __future__ import annotations
 

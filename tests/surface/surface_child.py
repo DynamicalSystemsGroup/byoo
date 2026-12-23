@@ -1,8 +1,7 @@
 """One driver run on one hostile value, and what came out of it; not a test module.
 
-`run_case` is what the property test runs in its own process for the quick values. As a script it is the child
-process of a full run: it stops itself above a gigabyte, so a value that makes a producer blow up fails one
-test, not the run.
+`run_case` is run by the property test for the quick values. As a script it is the child of a full run: it stops
+itself above a gigabyte, so a value that blows a producer up fails one test, not the run.
 """
 
 from __future__ import annotations

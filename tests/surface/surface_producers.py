@@ -1,13 +1,10 @@
-"""The surface's text producers in the registry of the bounded-text property test.
+"""The surface's text producers in the registry of the bounded-text property test; not a test module.
 
-Not a test module. `byoo.shown_registry` holds every place that builds a text a person reads; this module
-adds those of `byoo_surface` (`register_rows`), each with the driver (`surface_layer`, `surface_forms`,
-`surface_stores`) that reaches it, and finds the producers in the source (`discover_surface`).
-
-`discover` of the base finds the constructors of refusals and raises with a computed message; the surface also
-builds a text with `stop(...)`, `SurfaceError(...)`, `one_line(...)` and its own exceptions, so the finder here
-names those callees as well.
-"""
+`byoo.shown_registry` holds every place that builds a text a person reads; this module adds those of
+`byoo_surface` (`register_rows`), each with the driver (`surface_layer`, `surface_forms`, `surface_stores`)
+that reaches it, and finds the producers in the source (`discover_surface`). The base `discover` finds the
+constructors of refusals and raises; the surface also builds texts with `stop(...)`, `SurfaceError(...)`,
+`one_line(...)` and its own exceptions, so the finder here names those callees as well."""
 
 from __future__ import annotations
 
