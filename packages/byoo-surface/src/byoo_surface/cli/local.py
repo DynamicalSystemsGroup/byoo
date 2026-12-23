@@ -12,8 +12,16 @@ line never names a role and never binds a claim itself: the layer does, and refu
 or one with no binding. Locally nothing stops one user typing another's name, so this form is a single
 user's (design 8.4).
 
+With no binding file, the local form holds a default binding (`OPERATOR`): the actor (`--actor`, `BYOO_ACTOR`,
+else the operating-system user) is bound on any instance in a person role of the pairing the instance runs under,
+so a first user needs no file. A binding file given replaces it entirely. The hosted form never defaults an identity.
+
 The binding file is JSON: `{"bindings": [{"instance", "subject", "actor", "role", "capabilities", "test"}]}`,
 the last two optional (`capabilities` absent means the layer's defaults).
+
+The product folder: `--export DIR` (`BYOO_SURFACE_EXPORT`); with none and a store root, the folder next to it
+(`export.attach`); with neither, no product is built and `export` says so. The exporter is attached to the
+surface built here, by the function the hosted form calls too.
 
 The store: with no root, a store held in memory for this one process. With a root (`--store`), the store is
 opened by a store opener, `open_store(root) -> Store`, given to `main`; a store adapter that opens a root (the
@@ -22,6 +30,7 @@ git store) is handed in there, and with none the git store opens it (`git_store_
 
 from __future__ import annotations
 
+import getpass
 import json
 import os
 from collections.abc import Callable, Mapping
@@ -30,14 +39,24 @@ from pathlib import Path
 from typing import Any
 
 from byoo_surface import forms
+from byoo_surface.export import attach
 from byoo_surface.layer import store as store_module
-from byoo_surface.layer.identity import LOCAL, Binding, Bindings, Claim
+from byoo_surface.layer.identity import (
+    ANY_BOUND,
+    LOCAL,
+    PERSON_BOUND,
+    Binding,
+    Bindings,
+    Claim,
+    LocalDefault,
+)
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_INSTALLED, RAISED, Stop, stop
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from byoo_surface.layer.store import Store
 from byoo_surface.stores import git as git_store
+from byoo_surface.stores import outside as outside_store
 from byoo_surface.stores.git import GitStore
 
 ACTOR_VARIABLE = "BYOO_ACTOR"
@@ -45,8 +64,14 @@ INSTANCE_VARIABLE = "BYOO_SURFACE_INSTANCE"
 INSTALLED_VARIABLE = "BYOO_SURFACE_INSTALLED"
 BINDINGS_VARIABLE = "BYOO_SURFACE_BINDINGS"
 STORE_VARIABLE = "BYOO_SURFACE_STORE"
+EXPORT_VARIABLE = attach.EXPORT_VARIABLE
 
 StoreOpener = Callable[[str], Store]
+
+OPERATOR = LocalDefault(ANY_BOUND | PERSON_BOUND | {outside_store.ADMIT_OUTSIDE})
+"""The grant of the local default binding: the defaults of every bound identity and of a person role, and the
+admission of an outside change, which no default grants (`layer.identity`): the one who runs the command
+line is the operator (design 8.4)."""
 
 
 @dataclass(frozen=True)
@@ -62,6 +87,8 @@ class Settings:
     service: str | None
     limits: tuple[tuple[str, str], ...] = ()
     """The store-setting variables set (`layer.store.SETTING_VARIABLES`), as given: checked when the store opens."""
+    export: str | None = None
+    """The product folder (`--export`, else `BYOO_SURFACE_EXPORT`); none: next to the store root, if any."""
 
 
 def settings(given: Any, environ: Mapping[str, str]) -> Settings:
@@ -77,6 +104,7 @@ def settings(given: Any, environ: Mapping[str, str]) -> Settings:
         bindings=given.bindings or environ.get(BINDINGS_VARIABLE),
         store=given.store or environ.get(STORE_VARIABLE),
         service=given.service,
+        export=getattr(given, "export", None) or environ.get(EXPORT_VARIABLE),
         limits=tuple(
             (v, environ[v]) for v in store_module.SETTING_VARIABLES.values() if v in environ
         ),
@@ -86,6 +114,21 @@ def settings(given: Any, environ: Mapping[str, str]) -> Settings:
 def claim(config: Settings) -> Claim | None:
     """The local claim of the actor given; None when no actor is given (the layer refuses it)."""
     return Claim(LOCAL, config.actor) if config.actor else None
+
+
+def os_user() -> str | None:
+    """The operating-system user's name, or None when the system gives none."""
+    try:
+        return getpass.getuser() or None
+    except (OSError, KeyError, ImportError):
+        return None
+
+
+def default_claim(surface: Surface) -> Claim | None:
+    """The claim of a call that names no actor, when the surface holds the local default binding: the
+    operating-system user's. None otherwise (the layer refuses a call with no identity)."""
+    user = os_user() if getattr(surface.bindings, "local_default", None) is not None else None
+    return Claim(LOCAL, user) if user else None
 
 
 def git_store_adapter(root: str) -> Store:
@@ -210,4 +253,16 @@ def build(config: Settings, open_store: StoreOpener) -> Surface:
         store_module.apply_limits(
             store, limits, f"the store opened at root {forms.shown(root, forms.NAME_SHOWN)}"
         )
-    return Surface(registry, store, read_bindings(config.bindings))
+    bindings = (
+        read_bindings(config.bindings)
+        if config.bindings is not None
+        else Bindings((), local_default=OPERATOR)
+    )
+    surface = Surface(registry, store, bindings)
+    attach.attach(
+        surface,
+        store=config.store,
+        export=config.export,
+        claim=claim(config) or default_claim(surface),
+    )
+    return surface

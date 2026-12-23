@@ -104,6 +104,15 @@ NAME = "byoo-surface"
 REQUEST_BYTES = 4 * 1024 * 1024
 """The most bytes a request body to the hosted entry holds (the SDK's own default, named here so that an upgrade
 cannot change it unseen): a larger body is refused with 413 before it is read."""
+
+HANDSHAKE_SECONDS = 30
+"""How long a client waits for a service's answer to its opening request before it gives up."""
+
+
+class NotMcp(Exception):
+    """A service answered over HTTP but did not complete the MCP handshake within `HANDSHAKE_SECONDS`."""
+
+
 PATH = "/mcp"
 READY_PATH = "/healthz"
 """The readiness route: no token, an empty body, 200 or 503."""
@@ -713,12 +722,29 @@ async def stdio_client(
 async def http_client(url: str, token: str | None) -> AsyncIterator[Client]:
     """A client of a hosted service at `url`, presenting `token` as its bearer token."""
     headers = {"Authorization": f"Bearer {token}"} if token else None
+    answered: list[int] = []
+
+    async def note(response: httpx.Response) -> None:
+        answered.append(response.status_code)
+
     async with (
-        httpx.AsyncClient(headers=headers, timeout=httpx.Timeout(30, read=300)) as http,
+        httpx.AsyncClient(
+            headers=headers,
+            timeout=httpx.Timeout(30, read=300),
+            event_hooks={"response": [note]},
+        ) as http,
         streamable_http_client(url, http_client=http) as (read, write, _),
         ClientSession(read, write) as session,
     ):
-        await session.initialize()
+        try:
+            with anyio.fail_after(
+                HANDSHAKE_SECONDS
+            ):  # a service that answers no MCP never answers this
+                await session.initialize()
+        except TimeoutError:
+            if answered:
+                raise NotMcp(f"answered {answered[0]}, not as an MCP service") from None
+            raise
         yield Client(session)
 
 

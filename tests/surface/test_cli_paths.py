@@ -575,7 +575,15 @@ def test_R5_the_store_option_hands_its_root_to_the_store_opener_across_invocatio
         return stores.setdefault(root, MemoryStore())
 
     head = ["--installed", "surface_kit:CRATES", "--bindings", str(bindings), "--store", "R1"]
-    head += ["--instance", "crates-9", "--actor", "ana", "--json"]
+    head += [
+        "--export",
+        str(tmp_path / "products"),
+        "--instance",
+        "crates-9",
+        "--actor",
+        "ana",
+        "--json",
+    ]
 
     def go(*argv):
         out = io.StringIO()

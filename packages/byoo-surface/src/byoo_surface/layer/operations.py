@@ -94,14 +94,16 @@ class Listed:
     reasons: tuple[Rejection, ...]
     note: str
     problems: tuple[SurfaceError, ...]
+    seeds: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
 class Stated:
-    """An entry's when-and-why attributes, as the entry states them."""
+    """An entry's when-and-why attributes, as the entry states them, and the names of its seeds."""
 
     entry: str
     attributes: Any
+    seeds: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -221,6 +223,7 @@ def entries(surface: Surface) -> tuple[Listed, ...]:
             e.outcome.reasons,
             e.outcome.note,
             e.problems,
+            tuple(e.installed.seeds) if e.installed is not None else (),
         )
         for e in surface.registry.entries()
     )
@@ -232,7 +235,7 @@ def attributes(surface: Surface, entry: str) -> Stated:
     found = surface.registry.lookup(entry)
     if found.installed is None:  # a bundle the adapter refused: every reason, as `accepted` gives
         found = surface.registry.accepted(entry)
-    return Stated(entry, found.installed.attributes)
+    return Stated(entry, found.installed.attributes, tuple(found.installed.seeds))
 
 
 @answers
@@ -240,7 +243,9 @@ def describe(surface: Surface, entry: str) -> Described:
     """Every operation offered for the entry, from its declarations, and its attributes."""
     found = surface.registry.accepted(entry)
     return Described(
-        entry, catalogue.catalogue(found.installed.pairing), found.installed.attributes
+        entry,
+        catalogue.catalogue(found.installed.pairing, found.installed.params),
+        found.installed.attributes,
     )
 
 
@@ -254,6 +259,7 @@ def start(
     its settings are checked, and the admission lands only at that version, so of two starts that race, the
     second meets a moved version, finds the instance started, and writes nothing."""
     found = session.surface.registry.accepted(entry)
+    session.bound = session.surface.place(session.bound, entry)
     unstarted = session.view().version()
     exists = stop(
         INSTANCE_EXISTS,

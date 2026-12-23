@@ -19,6 +19,7 @@ object with these attributes is one; the entry imports nothing from here):
 | `attributes` | the when-and-why attributes, as the entry states them | no |
 | `marks` | an object with `flag`, `working`, `deliverable`, `grounds` (`registry.Marks`) or None | no |
 | `form` | a named form: a mapping with `key` naming one of the surface's codecs (`byoo_surface.forms`) and the settings it takes, or None | no |
+| `params` | mapping of action name to a mapping of a member of `params` to `{"required": bool, "description": text}`: the members the action's operation reads, shown by `describe` | no |
 | `migrations` | a function from a `TrialCopy` to the revised state (`migrate.Carried`), or None | no |
 
 A bundle has no waiver part: the surface reads the waivers landed through the pairing's waiver route, as the
@@ -68,6 +69,7 @@ DEFAULTS: dict[str, Any] = {
     "attributes": None,
     "marks": None,
     "form": None,
+    "params": {},
     "migrations": None,
 }
 """The optional parts, and what a bundle without one has."""
@@ -76,6 +78,22 @@ DEFAULTS: dict[str, Any] = {
 def _functions(value: Any) -> bool:
     return isinstance(value, Mapping) and all(
         isinstance(k, str) and callable(v) for k, v in value.items()
+    )
+
+
+def _params(value: Any) -> bool:
+    """A table of the members each action's operation reads: action -> member -> required and described."""
+    return isinstance(value, Mapping) and all(
+        isinstance(action, str)
+        and isinstance(members, Mapping)
+        and all(
+            isinstance(member, str)
+            and isinstance(row, Mapping)
+            and isinstance(row.get("required"), bool)
+            and isinstance(row.get("description"), str)
+            for member, row in members.items()
+        )
+        for action, members in value.items()
     )
 
 
@@ -107,6 +125,10 @@ CHECKS: dict[str, tuple[Callable[[Any], bool], str]] = {
     "form": (
         lambda v: v is None or is_spec(v),
         "a named form (a mapping with `key` naming a codec of `byoo_surface.forms`), or none",
+    ),
+    "params": (
+        _params,
+        'a mapping of action names to mappings of member names to `{"required": true or false, "description": text}`',
     ),
     "migrations": (lambda v: v is None or callable(v), "a function of a state, or none"),
 }

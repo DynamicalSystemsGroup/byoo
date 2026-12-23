@@ -54,10 +54,11 @@ from urllib.parse import quote
 from byoo.bounded import bound_fields
 from byoo_surface import forms
 from byoo_surface.export import manifest, markdown, turtle
+from byoo_surface.export import product as shown
 from byoo_surface.export.reading import Deliverable, ExportFault, Reading, take, whole_state
 from byoo_surface.layer import refusals
 from byoo_surface.layer.identity import Claim
-from byoo_surface.layer.refusals import Stop
+from byoo_surface.layer.refusals import BUSY, RAISED, Stop, stop
 from byoo_surface.layer.session import Session, Surface
 
 OBSERVER = "export"
@@ -183,7 +184,7 @@ class Exporter:
     def __init__(
         self,
         surface: Surface,
-        claim: Claim,
+        claim: Claim | None,
         root: Path | str,
         *,
         deliverable: Deliverable = whole_state,
@@ -240,8 +241,34 @@ class Exporter:
         return self._build(session, version)
 
     def attach(self, surface: Surface) -> Callable[[Session, str], refusals.NotCurrent | None]:
-        """Register this exporter with `surface`'s after-write hook; the observer registered."""
+        """Register this exporter with `surface`'s after-write hook, and offer it to the layer's `export` and
+        `product` operations (`surface.products`); the observer registered."""
+        surface.products = self
         return surface.observe(self.observer)
+
+    def export(self, session: Session) -> shown.Product:
+        """Build the session's instance now, reading as the session's own identity (the layer's `export`),
+        and say what the product is. A build that did not finish is a surface error naming why: the previous
+        product stands. A reading older than the product already held leaves that product, which is stated."""
+        got = self._build(session, None)
+        if isinstance(got, Busy):
+            raise stop(BUSY, got.reason, self._where(session), self._required())
+        if isinstance(got, NotCurrent):
+            raise stop(RAISED, got.reason, self._where(session), self._required())
+        return self.product(session, rebuilt=isinstance(got, Built))
+
+    def product(self, session: Session, *, rebuilt: bool = False) -> shown.Product:
+        """The instance's current product: the folder, the files and the manifest (the layer's `product`)."""
+        return shown.read(session.instance, self.root, self.home(session.instance), rebuilt=rebuilt)
+
+    @staticmethod
+    def _where(session: Session) -> str:
+        return f"the product of instance {forms.shown(session.instance, forms.NAME_SHOWN)}"
+
+    def _required(self) -> str:
+        return (
+            f"a product folder this user can write: {forms.shown(str(self.root), forms.NAME_SHOWN)}"
+        )
 
     def observer(self, session: Session, version: str) -> refusals.NotCurrent | None:
         """After a write of `version` in `session`: build, and answer None when the product is current, or

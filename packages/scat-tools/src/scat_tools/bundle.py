@@ -19,6 +19,7 @@ The seed `small` is the public example vault's two smallest pages (`contracts/ex
 from __future__ import annotations
 
 import tempfile
+import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
@@ -68,6 +69,7 @@ class Bundle:
     seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
     attributes: Any = None
     form: Any = None
+    params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
 
 
 def _plain(value: Any) -> Any:
@@ -87,15 +89,34 @@ def _page(record: Mapping[str, Any]) -> bytes:
     return text.encode()
 
 
+def _shown(name: Any) -> str:
+    return ascii(str(name)[:60])
+
+
+def _refuse_unlayable(names: Iterable[str]) -> None:
+    """Refuse, before anything is written, a name that is no page's place in a vault (SCAT's own rule, and no
+    way out of the folder) and two names a file system may take for one file (the same text after Unicode
+    normalisation and case folding), so every platform lays the same vault."""
+    held: dict[str, str] = {}
+    for name in names:
+        path = PurePosixPath(name)
+        if path.is_absolute() or ".." in path.parts or not pairing.page_file(name, None):
+            raise ValueError(f"the record name {_shown(name)} is not a page place inside a vault")
+        key = unicodedata.normalize("NFC", name).casefold()
+        if key in held:
+            raise ValueError(
+                f"the record names {_shown(held[key])} and {_shown(name)} are one file to a file system"
+            )
+        held[key] = name
+
+
 def _lay(records: Mapping[str, Mapping[str, Any]], root: Path) -> dict[str, bytes]:
     """The records as page files under `root` (and the configuration), each by its own name; the files."""
+    _refuse_unlayable(records)
     files = {name: _page(rec) for name, rec in records.items()}
     (root / "scat.toml").write_text(CONFIG, encoding="utf-8")
     for name, blob in files.items():
-        path = PurePosixPath(name)
-        if path.is_absolute() or ".." in path.parts:
-            raise ValueError("a record's name is not a page place inside a vault")
-        held = root.joinpath(*path.parts)
+        held = root.joinpath(*PurePosixPath(name).parts)
         held.parent.mkdir(parents=True, exist_ok=True)
         held.write_bytes(blob)
     return files
@@ -169,6 +190,26 @@ def _offered(whole: Pairing) -> Pairing:
     pair = replace(whole.pair, operations=whole.pair.operations - NOT_OFFERED)
     return replace(whole, process=process, pair=pair)
 
+
+PARAMS: dict[str, dict[str, dict[str, Any]]] = {
+    "stub": {
+        "name": {
+            "required": True,
+            "description": "the name of the new page: a-z, 0-9 and single hyphens (its file name without `.md`)",
+        },
+        "type": {
+            "required": True,
+            "description": "the page's type, such as `concern`; SCAT refuses a stub with none",
+        },
+    },
+    "set_status": {
+        "record": {"required": True, "description": "the page, by its record name (its path)"},
+        "to": {"required": True, "description": "the status to set the page to, such as `draft` or `done`"},
+    },
+}
+"""The members of a request's `params` each offered action reads (`_stub`, `_set_status`): each required (the
+operation indexes it, or SCAT refuses the call without it: `stub` reads `type` with `get` and SCAT refuses a
+stub with none) or optional, with one plain description."""
 
 PAIRING = _offered(pairing.PAIRING)
 """SCAT's pairing as the bundle offers it."""
@@ -260,6 +301,7 @@ BUNDLE = Bundle(
     seeds={"small": _seed},
     attributes=_attributes(),
     form=pairing.FORM,
+    params=PARAMS,
 )
 """SCAT, installable: the pairing as it is, SCAT's own operations, guard and judge over the records of a state,
 the public example's seed, SCAT's attributes, and its form (pages with front matter)."""

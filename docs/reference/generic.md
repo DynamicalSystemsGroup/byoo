@@ -178,6 +178,28 @@ No parameters.
 
 No parameters.
 
+### surface.export
+
+| Field | Value |
+|---|---|
+| Description | Build the product of this instance now, from its state at this moment, into the product folder: the records and provenance as Turtle (product.ttl), the same for a reader (product.md) and the manifest (manifest.json). Every landing already does this before it returns; this one is for after a change made outside the surface, or to make sure. The state is unchanged. |
+| Returns | the product: its folder, its files and its manifest |
+| Changes state | no |
+| Source | generic: export |
+
+No parameters.
+
+### surface.product
+
+| Field | Value |
+|---|---|
+| Description | The current product of this instance: the folder it is kept in, each file with its path, form, sha256 and size, the version it states and its manifest. States where the product is, and that none is built yet when that is so. |
+| Returns | the product: its folder, its files and its manifest |
+| Changes state | no |
+| Source | generic: product |
+
+No parameters.
+
 ### surface.stale
 
 | Field | Value |

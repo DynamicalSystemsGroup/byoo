@@ -5,6 +5,8 @@ to operate one, the surface also needs what the pairing supplies as code beside 
 arguments of its step. `Installed` is that one plain form: the pairing, its operations and judge (and guards,
 and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
 versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
+`params` table (per action, the members of the request's `params` its operation reads, each required or
+optional with one plain description: shown by `describe`, never checked before the call), the
 when-and-why attributes as the entry states them, the marks part (which records are flags, working material, the deliverable or
 interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
@@ -72,6 +74,7 @@ class Installed:
     attributes: Any = None
     marks: Marks | None = None
     form: Form | None = None
+    params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
 
     def read_as_declared(self, copy: TrialCopy) -> TrialCopy:
         """`copy` as the pairing reads a state: each status-bearing type's status is read from the field
