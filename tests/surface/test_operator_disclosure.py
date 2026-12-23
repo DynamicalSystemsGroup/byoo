@@ -198,6 +198,8 @@ REFUSAL = {
     "a single dash": NOT_UNDERSTOOD,
     "a lone dash and a value": NOT_UNDERSTOOD,
     "after the end of options": NOT_UNDERSTOOD,
+    "an ambiguous prefix with a value": NOT_UNDERSTOOD,
+    "an ambiguous prefix": NOT_UNDERSTOOD,
 }
 """The exact line of each refusal: the option it names (only an option of the service, never a value) or none."""
 
