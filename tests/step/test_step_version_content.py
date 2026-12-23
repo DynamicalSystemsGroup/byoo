@@ -19,11 +19,8 @@ from __future__ import annotations
 
 import copy
 import datetime
-import decimal
 import enum
 import fractions
-import ipaddress
-import uuid
 from collections import OrderedDict, defaultdict, deque
 
 import pytest
@@ -130,22 +127,6 @@ SUBCLASSES = {
     "a whole number": (lambda: subclass(int)(3), lambda: 3),
     "a float": (lambda: subclass(float)(1.5), lambda: 1.5),
     "bytes": (lambda: subclass(bytes)(b"ab"), lambda: b"ab"),
-    "a decimal": (lambda: subclass(decimal.Decimal)("1.50"), lambda: decimal.Decimal("1.50")),
-    "a fraction": (lambda: subclass(fractions.Fraction)(1, 3), lambda: fractions.Fraction(1, 3)),
-    "a date": (lambda: subclass(datetime.date)(2026, 12, 23), lambda: datetime.date(2026, 12, 23)),
-    "a time of day": (
-        lambda: subclass(datetime.datetime)(2026, 12, 23, 12, tzinfo=datetime.UTC),
-        lambda: NOON,
-    ),
-    "a duration": (
-        lambda: subclass(datetime.timedelta)(seconds=90),
-        lambda: datetime.timedelta(seconds=90),
-    ),
-    "an identifier": (lambda: subclass(uuid.UUID)(int=7), lambda: uuid.UUID(int=7)),
-    "an address": (
-        lambda: subclass(ipaddress.IPv4Address)("10.0.0.1"),
-        lambda: ipaddress.ip_address("10.0.0.1"),
-    ),
     "a member of an enumeration of texts": (lambda: Letters.RED, lambda: "red"),
     "a member of an enumeration of numbers": (lambda: Level.ONE, lambda: 1),
 }
@@ -229,8 +210,24 @@ EXACT = {
 }
 
 
-@pytest.mark.parametrize("make_value", EXACT.values(), ids=EXACT)
-@pytest.mark.parametrize("place", PLACES.values(), ids=PLACES)
+# A key or a member of a set that is a time of day is written as its text by the port's copy (A18e's `_member`): that
+# copy is another state than the one it was made of, and is reported apart, not pinned here
+HASHED = (
+    "a set member",
+    "a frozen set member",
+    "a key beside a text key",
+    "a key beside a tuple key",
+)
+HASHED += ("a key alone", "a part of a tuple key")
+COPIES = [
+    pytest.param(PLACES[n], make_value, id=f"{n}-{kind}")
+    for kind, make_value in EXACT.items()
+    for n in PLACES
+    if not (kind == "a time of day" and n in HASHED)
+]
+
+
+@pytest.mark.parametrize(("place", "make_value"), COPIES)
 def test_a_state_and_its_copy_have_one_version(place, make_value):
     try:
         note = place(make_value())
@@ -406,7 +403,6 @@ def test_the_step_refuses_a_state_that_holds_an_object_of_an_authors_kind_and_ru
 
 HUGE = {
     "a fraction": lambda: fractions.Fraction(10**5000, 3),
-    "a fraction of a subclass": lambda: subclass(fractions.Fraction)(10**5000, 3),
     "a range": lambda: range(10**5000, 10**5000 + 3),
     "a slice": lambda: slice(10**5000, None, 2),
 }

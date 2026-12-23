@@ -28,6 +28,7 @@ import hashlib
 import ipaddress
 import json
 import pathlib
+import re
 import uuid
 from collections import Counter, OrderedDict, defaultdict, deque
 from collections.abc import Mapping, Sequence
@@ -196,6 +197,17 @@ _BOX_IDS = frozenset(
     id(k) for k in (dict, OrderedDict, defaultdict, Counter, list, tuple, set, frozenset, deque)
 )
 _STR = json.encoder.encode_basestring_ascii
+_MARK = re.compile(
+    r"<+(?:shared|pairs|a cycle|int -?0x[0-9a-f]+|deque .*|(?:Fraction|range|slice) .*|.* at 0x[0-9a-f]+)>",
+    re.DOTALL,
+)
+
+
+def _esc(text: str) -> str:
+    """A key or a text of an author's that has the shape of one of the texts the version writes for itself (a shared
+    part, the pairs of a mapping, a cycle, a whole number past the limit, a deque, a value by its kind and identity) gets
+    one more `<` in front, so that no data can have the version of another by looking like it. Other text is as it was."""
+    return "<" + text if text[:1] == "<" and _MARK.fullmatch(text) else text
 
 
 def _ordered(items: list[tuple[Any, Any]]) -> list[tuple[Any, Any]] | None:
@@ -229,8 +241,8 @@ class _Text:
         which the port refuses) by its kind and identity. No method of the value runs."""
         t = type(value)
         if t is deque:
-            bound = "" if value.maxlen is None else f", maxlen={value.maxlen}"
-            return f"deque([{', '.join([self.text(m) for m in value])}]{bound})"
+            bound = "" if value.maxlen is None else f" maxlen={value.maxlen}"
+            return f"<deque [{', '.join([self.text(m) for m in value])}]{bound}>"
         if t is set or t is frozenset:
             body = ", ".join(sorted([self.member(m) for m in value]))
             if not body:
@@ -271,7 +283,7 @@ class _Text:
             return json.dumps(value)
         i = id(value)
         if id(t) not in _BOX_IDS:
-            out = _STR(value) if t is str else _STR(self.opaque(value))
+            out = _STR(_esc(value)) if t is str else _STR(self.opaque(value))
             return _hashed(out) if len(out) > _SHARED and i in self.shared else out
         if i in self.path:
             return '"<a cycle>"'
@@ -289,7 +301,9 @@ class _Text:
                 keys = [k if type(k) is str else json.dumps(k) for k, _ in items]
                 out = (
                     "{"
-                    + ", ".join([f"{_STR(k)}: {self.text(m)}" for k, (_, m) in zip(keys, items)])
+                    + ", ".join(
+                        [f"{_STR(_esc(k))}: {self.text(m)}" for k, (_, m) in zip(keys, items)]
+                    )
                     + "}"
                 )
         else:
@@ -357,6 +371,10 @@ def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int]]:
         if kind is _LEAF:
             continue
         if kind is _LONG:
+            if t is str and v[:1] == "<":
+                simple = (
+                    False  # a text that may have the shape of a marker is written apart (`_esc`)
+                )
             if len(v) > _SHARED:
                 (shared if id(v) in seen else seen).add(id(v))
         elif kind is None:
