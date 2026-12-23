@@ -86,6 +86,7 @@ import hashlib
 import json
 import math
 import re
+import secrets
 import unicodedata
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
@@ -132,7 +133,7 @@ _MEMBER_LINE = re.compile(rb"- \[\[(.+)\]\]")
 _LONG_KEY = 1000
 """A YAML reader takes a plain key of at most 1024 characters; a longer one is written as an explicit key."""
 _NO_BASE = "http://x-byoo-surface-relative.invalid/"
-"""The base a Turtle file is read against: an IRI that comes out under it was relative."""
+"""The base the form's own graphs are read again against, after a file has passed the check for relative IRIs."""
 _READ_ERRORS = (
     ValueError,
     TypeError,
@@ -164,6 +165,12 @@ def _escaped(c: str, quoted: bool) -> str:
     if o < 0x10000:
         return f"\\u{o:04x}"
     return f"\\U{o:08x}"
+
+
+def _rest(iri: str, base: str, scheme: str) -> str:
+    """The relative reference an IRI read against `base` stands for: what follows the base, or (of a
+    scheme-relative reference, which keeps its own host) what follows the scheme."""
+    return iri[len(base) :] if iri.startswith(base) else iri[len(scheme) :]
 
 
 def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
@@ -1121,17 +1128,22 @@ class RdfTurtle:
             text = blob.decode("utf-8")
         except UnicodeDecodeError:
             raise ValueError(f"file {shown(path)}: not UTF-8 text") from None
+        # The file is read against a base no file can name: a scheme and a host made up for this read. An IRI
+        # that comes out under that scheme was relative (a scheme-relative `//host/path` too); one the file
+        # writes in full never does.
+        token = secrets.token_hex(8)
+        scheme, base = f"x-byoo-{token}", f"x-byoo-{token}://{token}.invalid/"
         try:
-            graph = Graph().parse(data=text, format="turtle", publicID=_NO_BASE)
+            graph = Graph().parse(data=text, format="turtle", publicID=base)
         except _READ_ERRORS as exc:
             raise ValueError(
                 f"file {shown(path)}: not Turtle the form reads ({type(exc).__name__})"
             ) from None
         relative = sorted(
-            str.__str__(iri)[len(_NO_BASE) :]
+            _rest(str.__str__(iri), base, scheme + ":")
             for triple in graph
             for iri in (t.datatype if isinstance(t, Literal) else t for t in triple)
-            if isinstance(iri, URIRef) and str.__str__(iri).startswith(_NO_BASE)
+            if isinstance(iri, URIRef) and str.__str__(iri).startswith(scheme + ":")
         )
         if relative:
             raise ValueError(
