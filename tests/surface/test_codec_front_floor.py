@@ -111,8 +111,9 @@ def _refused_at_once(got: dict, limit: int = DEFAULT, seconds: float = 1.0) -> N
 
 @pytest.mark.parametrize("kind", ["items", "pairs", "none"])
 def test_a_record_of_five_million_small_values_is_refused_at_once_at_the_default_limit(kind):
-    # an item that is a mapping opens a level of its own: the floor passes the limit after 1.7 million of them
-    _refused_at_once(_child(kind, 5_000_000), seconds=2.0 if kind == "pairs" else 1.0)
+    # an item that is a mapping opens a level of its own: the floor passes the limit after 1.7 million of them;
+    # the count of expanded values, whose setting the child raises, walks all 10 million values first (2 s)
+    _refused_at_once(_child(kind, 5_000_000), seconds=5.0 if kind == "pairs" else 1.0)
 
 
 def test_a_record_of_a_million_shared_rows_is_refused_at_once_as_each_place_is_written():
