@@ -171,3 +171,11 @@ def refused_at(limit, records, before):
     with pytest.raises(ValueError) as got:
         TURTLE.write(records, before, limits=forms.Limits(file_bytes=limit))
     return str(got.value)
+
+
+def test_the_size_and_the_kept_text_are_told_apart_at_the_exact_length_of_the_file_with_the_kept_text():
+    zz = BASE + "actant/zz"
+    records = {NAME: actant("one"), zz: actant("x")}
+    # the file the two records and the kept text make is 651 bytes
+    assert refused_at(650, records, _standing()) == _words_at(650, NAME, PATH)
+    assert refused_at(651, records, _standing()) == f"file `{PATH}`: {KEPT}"
