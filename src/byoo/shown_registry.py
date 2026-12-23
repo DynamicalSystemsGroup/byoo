@@ -1,7 +1,9 @@
 """The registry of the places that build a text a person reads: a refusal, a finding, a reason, an exception's
 message, a serialised reply. Each is a **producer**, and the repo-wide test of bounded texts
 (`tests/test_bounded_everywhere.py`) drives every registered producer with hostile values and fails when a producer
-exists in the source that nobody registered, so that a new unbounded echo cannot be added silently.
+exists in the source that nobody registered, so that a new producer of the shapes `discover` finds cannot be added
+silently (a function that calls a constructor of a text, or raises an exception whose message is not a literal; its
+docstring lists exactly what it finds and what it does not: a text built by a helper in another module, say, it does not).
 
 It imports only `byoo.shown` and `byoo.bounded` (themselves standard-library only), so any package, the operating
 surface among them, imports it without a cycle (a package imports `byoo`, never the reverse), and it is readable
@@ -14,10 +16,11 @@ calls the producer's real entry point with a hostile value, and which many produ
 its text must respect (a key of `BOUND_BYTES`: the most UTF-8 bytes of the text as JSON writes it without ASCII
 escapes; and, in every kind, no one string over `TEXT_BOUND` characters).
 
-**How a package registers.** Call `register(Producer(...))` (or `register_rows`) when a module of the package is
-imported, and name that module in the test side's list of modules to import before the registry is read; a
-duplicate (the same module and name twice) is refused. The base registers its own below. A package adds its hostile
-values with `register_hostile` of `tests/shown/shown_hostile.py` and its drivers with `driver` of
+**How a package registers.** The registrations are test-side data: a module of the package's tests calls
+`register(Producer(...))` (or `register_rows`) and is imported by `tests/test_bounded_everywhere.py` before the
+registry is read (the base's is `tests/shown/shown_producers.py`; the operating surface adds its own beside its
+tests); a duplicate (the same module and name twice) is refused. A package adds its hostile values with
+`register_hostile` of `tests/shown/shown_hostile.py` and its drivers with `driver` of
 `tests/shown/shown_drivers.py`.
 """
 
@@ -27,7 +30,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from byoo.bounded import REFUSAL_BYTES
-from byoo.shown import TEXT_BOUND
+from byoo.shown import TEXT_BOUND, shown_name
 
 REFUSAL = "refusal"
 FINDING = "finding"
@@ -36,11 +39,13 @@ EXCEPTION = "exception"
 REPLY = "reply"
 KINDS = (REFUSAL, FINDING, REASON, EXCEPTION, REPLY)
 
+_TEXT_BYTES = 4 * TEXT_BOUND + 2
+"""One text of `TEXT_BOUND` characters of up to four bytes each, and its two quotes as JSON writes it."""
 BOUND_BYTES = {
     REFUSAL: 64 * 1024,  # the whole refusal as JSON, its parts within REFUSAL_BYTES and the frame
-    FINDING: 8 * TEXT_BOUND,
-    REASON: 8 * TEXT_BOUND,
-    EXCEPTION: 8 * TEXT_BOUND,
+    FINDING: 6 * _TEXT_BYTES,  # at most six texts
+    REASON: 4 * _TEXT_BYTES,  # its code and three parts
+    EXCEPTION: _TEXT_BYTES,  # one message
     REPLY: 64 * 1024,
 }
 """The most UTF-8 bytes, as JSON writes them without ASCII escapes, of one text of each kind (a name of a bound)."""
@@ -88,7 +93,9 @@ class Registry:
         if type(producer) is not Producer:
             raise RegistryError("only a Producer is registered")
         if producer.key in self._by_key:
-            raise RegistryError(f"{producer.module}:{producer.name} is already registered")
+            raise RegistryError(
+                f"{shown_name(producer.module)}:{shown_name(producer.name)} is already registered"
+            )
         self._by_key[producer.key] = producer
         return producer
 

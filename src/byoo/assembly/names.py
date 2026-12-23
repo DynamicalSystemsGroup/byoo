@@ -14,11 +14,15 @@ from collections import Counter
 from byoo.assembly.reason import Rejection, reason
 from byoo.process import ProcessOntology
 from byoo.process.assembly import WHERE  # part of check 1
+from byoo.process.kinds import process_kinds
 from byoo.shown import quoted, shown_name
 
 
 def check_names(ontology: ProcessOntology) -> tuple[Rejection, ...]:
     """Every reason `ontology` is refused for a repeated name, in the order roles, stages, actions."""
+    wrong = process_kinds(ontology, (), WHERE, reason)
+    if wrong:
+        return wrong
     out: list[Rejection] = []
     for what, names in (
         ("role", [r.name for r in ontology.roles]),

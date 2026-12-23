@@ -13,10 +13,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from byoo.assembly.kinds import tier_kinds
 from byoo.assembly.reason import Rejection, reason
 from byoo.assembly.tiers import TierDeclaration
 from byoo.process import ACTOR_ATTACHMENT, REQUIRED_KEYS, Attribution, CitationKind, ProcessOntology
-from byoo.process.assembly import WHERE  # the attribute half is part of check 1
+from byoo.process.assembly import WHERE, member_of  # the attribute half is part of check 1
+from byoo.process.kinds import process_kinds
 from byoo.shown import joined, shown_name
 from byoo.shown import quoted as _q
 
@@ -66,6 +68,9 @@ def check_attributes(
 ) -> tuple[Rejection, ...]:
     """Every reason the attributes of `ontology` are refused, given the tiers its entry carries."""
     tiers = tiers if tiers is not None else TierDeclaration()
+    wrong = (*process_kinds(ontology, (), WHERE, reason), *tier_kinds(tiers))
+    if wrong:
+        return wrong
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
@@ -106,9 +111,8 @@ def check_attributes(
                 f"{joined(names, ' ')}"
             )
             required = "a citation of a kind of the set that names a declaration"
-            try:
-                kind = CitationKind(c.kind)
-            except ValueError:
+            kind = member_of(CitationKind, c.kind)
+            if kind is None:
                 reject(
                     "RR-81",
                     f"a citation of the kind {_q(c.kind)}, outside the set "

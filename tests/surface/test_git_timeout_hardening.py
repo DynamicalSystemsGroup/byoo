@@ -11,7 +11,7 @@
   (git runs in a session of its own and the store signals that group only);
 - the entry point's note names the variable.
 
-Every stand-in `git` hangs for two seconds at most (three where the limit is 1.5 s); a flood runs in a subprocess killed on a time limit.
+Every stand-in `git` hangs for five seconds at most (three where it ignores the request); a flood runs in a subprocess killed on a time limit.
 """
 
 from __future__ import annotations
@@ -64,6 +64,29 @@ def _stand(folder: Path, real: str, pattern: str, body: str) -> Path:
     return script
 
 
+PATIENCE = 30
+"""The limit, in seconds, of a stand-in that tells the store when to stop it (`_on_ready`): the store's own clock
+never reaches it; it is the bound after which a stand-in that never became ready is refused."""
+
+
+def _on_ready(monkeypatch, ready: Path) -> None:
+    """Make the store's limit fire when the stand-in is ready, not after a time. The stand-in creates `ready`
+    once it has done its part (written its pids, set its trap); from then on the store's clock reads an hour
+    ahead, so its next look at the process finds the limit passed. The stand-in is then stopped after its setup
+    and before it ends, however late a loaded machine ran the setup: the test judges the stop, never a duration."""
+    real = time.monotonic
+
+    class Clock:
+        def __getattr__(self, name):
+            return getattr(time, name)
+
+        @staticmethod
+        def monotonic() -> float:
+            return real() + (3600.0 if ready.exists() else 0.0)
+
+    monkeypatch.setattr(gitstore, "time", Clock())
+
+
 def _recording(monkeypatch) -> list:
     """Every process started through the store's module is noted here."""
     started_by = subprocess.Popen
@@ -99,19 +122,27 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     tmp_path, monkeypatch, real
 ):
     monkeypatch.setattr(gitstore, "STOP_GRACE", 0.3)
-    script = _stand(tmp_path / "fake", real, "for-each-ref", "    trap '' TERM\n    exec sleep 3")
+    ready = tmp_path / "ready"
+    script = _stand(
+        tmp_path / "fake",
+        real,
+        "for-each-ref",
+        f"    trap '' TERM\n    : > {ready}\n    exec sleep 3",
+    )
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
     seen = _recording(monkeypatch)
-    # the stand-in sets its trap first (about 0.2 s, 0.27 s at the slowest under load): the limit is several
-    # times that, and the hang (sleep 3) outlasts it by over a second
-    repo = gitstore.Repository(_bare(tmp_path, real), timeout=1.5)
-    began = time.monotonic()
+    # the stand-in sets its trap, then creates `ready`; the limit fires on `ready` (however late that is), and
+    # the hang (sleep 3) outlasts the grace, so a request that was enough would not be what ended it
+    _on_ready(monkeypatch, ready)
+    repo = gitstore.Repository(_bare(tmp_path, real), timeout=PATIENCE)
     got = _try(lambda: repo.refs("refs/"))
-    took = time.monotonic() - began
+    took = time.time() - ready.stat().st_mtime
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
     assert hung and hung[-1].returncode == -signal.SIGKILL, [p.returncode for p in hung]
-    assert took < 2.7, took  # the limit 1.5 + the grace 0.3 + the same 0.9 s of margin as before
+    assert took < 2.3, (
+        took
+    )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3
 
 
 # ---- what a git forked goes with it ---------------------------------------------------------------------------------
@@ -121,16 +152,16 @@ def test_the_children_a_hung_git_forked_are_stopped_with_it_one_that_ignores_the
     tmp_path, monkeypatch, real
 ):
     monkeypatch.setattr(gitstore, "STOP_GRACE", 0.5)
-    pids = tmp_path / "pids"
+    pids, ready = tmp_path / "pids", tmp_path / "ready"
     body = (
         f"    sleep 60 &\n    echo $! >> {pids}\n    (trap '' TERM; exec sleep 60) &\n"
-        f"    echo $! >> {pids}\n    exec sleep {HANG}"
+        f"    echo $! >> {pids}\n    : > {ready}\n    exec sleep {HANG}"
     )
     script = _stand(tmp_path / "fake", real, "for-each-ref", body)
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
-    # the stand-in writes its pids first (about 0.2 s, 0.24 s at the slowest under load): the limit is
-    # several times that, and still under the HANG, so it stops a git that is hanging
-    repo = gitstore.Repository(_bare(tmp_path, real), timeout=1.5)
+    # the stand-in writes its pids, then `ready`; the limit fires on `ready` (however late that is), not on a time
+    _on_ready(monkeypatch, ready)
+    repo = gitstore.Repository(_bare(tmp_path, real), timeout=PATIENCE)
     try:
         _refused(_try(lambda: repo.refs("refs/")), "for-each-ref")
         sleepers = [int(x) for x in pids.read_text().split()]
@@ -220,7 +251,7 @@ def test_a_move_stopped_after_git_moved_the_ref_says_the_landing_is_made(tmp_pat
     version = s.store.head(INSTANCE)
     hook = Path(repo.path) / "hooks" / "reference-transaction"
     hook.parent.mkdir(exist_ok=True)
-    hook.write_text('#!/bin/sh\nif [ "$1" = committed ]; then exec sleep 1.5; fi\n')
+    hook.write_text(f'#!/bin/sh\nif [ "$1" = committed ]; then exec sleep {HANG}; fi\n')
     hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
     got = _try(lambda: _land(s, "concerns/b.md"))
     head = GitStore(root).head(INSTANCE)

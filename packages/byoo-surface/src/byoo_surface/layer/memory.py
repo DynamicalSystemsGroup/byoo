@@ -7,22 +7,25 @@ read; `replace()` checks under a lock that the instance is still at the pinned v
 state, appends the records and the entry, and moves the version, all at once, or raises `VersionMoved` and
 changes nothing. It keeps the state made at each version (`state_at`), and a view's `replace_whole` lands a
 whole set at one version, with one act per landing, all at that version.
+The state it holds is plain data, as the base's own port holds it (`byoo.step.state.plain_copy`): a landing that would put
+any other value in it is refused (`Refused`), whole, before anything is changed.
 """
 
 from __future__ import annotations
 
-import copy as _copy
 import hashlib
-import json
 import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy
+from byoo.step.state import plain_copy, plain_records, version_text
 from byoo_surface import forms
 from byoo_surface.layer.refusals import data
 from byoo_surface.layer.store import Act, Intent, VersionMoved
+
+WHERE = "the records the store holds"
 
 
 def _first(instance: str) -> str:
@@ -31,11 +34,7 @@ def _first(instance: str) -> str:
 
 
 def _next(version: str, copy: TrialCopy, records: Sequence[Any], entry: TrajectoryEntry) -> str:
-    blob = json.dumps(
-        [version, data(entry), data(tuple(records)), copy.stage, copy.records],
-        sort_keys=True,
-        default=repr,
-    )
+    blob = version_text([version, data(entry), data(tuple(records)), copy.stage, copy.records])
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
@@ -78,7 +77,7 @@ class MemoryView:
 
     def copy(self) -> TrialCopy:
         held = self._pin()
-        return TrialCopy(held.stage, _copy.deepcopy(held.records))
+        return TrialCopy(held.stage, plain_copy(held.records, None, WHERE))
 
     def trajectory(self) -> tuple[TrajectoryEntry, ...]:
         return self._pin().trajectory
@@ -123,7 +122,7 @@ class MemoryStore:
             return _Held(
                 held.version,
                 held.stage,
-                _copy.deepcopy(held.records),
+                plain_copy(held.records, None, WHERE),
                 held.process,
                 held.trajectory,
                 held.settings,
@@ -177,8 +176,11 @@ class MemoryStore:
         intent: Intent,
     ) -> None:
         """Make `copy` the state at `version`, appending the records and entries (under the lock)."""
+        kept = plain_records(
+            copy.records, copy.status_fields, WHERE
+        )  # refused before anything is changed
         held.stage = copy.stage
-        held.records = _copy.deepcopy(copy.records)
+        held.records = kept
         held.process = (*held.process, *records)
         held.trajectory = (*held.trajectory, *entries)
         if intent.settings is not None:
@@ -186,7 +188,7 @@ class MemoryStore:
         acts = tuple(Act(version, e.action, e.actor, e.role, e.at) for e in entries)
         held.history = (*held.history, *acts)
         held.version = version
-        self._states[(instance, version)] = TrialCopy(copy.stage, _copy.deepcopy(copy.records))
+        self._states[(instance, version)] = TrialCopy(copy.stage, plain_copy(kept, None, WHERE))
 
     def open(self, instance: str) -> MemoryView:
         return MemoryView(self, instance)
@@ -204,21 +206,24 @@ class MemoryStore:
     def state_at(self, instance: str, version: str) -> TrialCopy | None:
         with self._lock:
             got = self._states.get((instance, version))
-            return None if got is None else TrialCopy(got.stage, _copy.deepcopy(got.records))
+            return (
+                None if got is None else TrialCopy(got.stage, plain_copy(got.records, None, WHERE))
+            )
 
     def keep_trial(self, instance: str, handle: str, kept: Mapping[str, Any]) -> None:
+        # a kept trial is plain data (`data`): copied by kind, a value of no plain kind (a rarity) is left as it is
         with self._lock:
-            self._get(instance).trials[handle] = _copy.deepcopy(dict(kept))
+            self._get(instance).trials[handle] = plain_copy(dict(kept), None, WHERE, True)
 
     def kept_trial(self, instance: str, handle: str) -> Mapping[str, Any] | None:
         with self._lock:
             held = self._held.get(instance)
             got = None if held is None else held.trials.get(handle)
-            return None if got is None else _copy.deepcopy(got)
+            return None if got is None else plain_copy(got, None, WHERE, True)
 
     def kept_trials(self, instance: str) -> tuple[tuple[str, Mapping[str, Any]], ...]:
         with self._lock:
             held = self._held.get(instance)
             if held is None:
                 return ()
-            return tuple((h, _copy.deepcopy(t)) for h, t in held.trials.items())
+            return tuple((h, plain_copy(t, None, WHERE, True)) for h, t in held.trials.items())

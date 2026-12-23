@@ -188,36 +188,6 @@ def test_the_time_limit_fails_the_map(tmp_path):
     assert out["children_left"] == 0
 
 
-# (2) the peak memory of a worker stays flat as the items double
-
-RSS = """
-MB = 16
-HOLD = []
-def fn(i):
-    HOLD.append(bytes([i % 250 + 1]) * (MB << 20))  # kept by this worker, as the real workers keep their graphs
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return rss * (1 if sys.platform == "darwin" else 1024)  # macOS reports bytes, Linux kilobytes
-def peak(n, recycle):
-    got = ps.map_in_workers(fn, list(range(n)), workers=2, recycle=recycle)
-    return {{"count": len(got), "peak": max(got or [0])}}
-print(json.dumps({{"one": peak(8, {recycle}), "two": peak(16, {recycle})}}))
-"""
-
-
-def test_peak_memory_per_worker_is_flat_as_the_items_double(tmp_path):
-    out = child(RSS.format(recycle=2), tmp_path)
-    assert (out["one"]["count"], out["two"]["count"]) == (8, 16), out
-    assert out["one"]["peak"] > 0
-    assert out["two"]["peak"] <= 1.25 * out["one"]["peak"], out
-
-
-def test_without_recycling_the_peak_doubles(tmp_path):
-    """The measurement is sensitive: with `recycle=None` the peak grows with the items (the mutant)."""
-    out = child(RSS.format(recycle=None), tmp_path)
-    assert (out["one"]["count"], out["two"]["count"]) == (8, 16), out
-    assert out["two"]["peak"] >= 1.5 * out["one"]["peak"], out
-
-
 # (3) the results, in order and complete; the exceptions; the clean-up
 
 

@@ -42,7 +42,6 @@ moves to is `params["to"]`; every parameter is handed to the operation. The base
 
 from __future__ import annotations
 
-import copy as _copy
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -66,6 +65,7 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.process.refusal import status_kind_refusal
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -88,6 +88,7 @@ from byoo.step.state import (
     TrialPort,
     differs,
     params_text,
+    plain_copy,
 )
 from byoo.tiers import WaiverRoute
 
@@ -279,6 +280,8 @@ class Step:
         request = copied
         version = self.port.version()
         before = self._state()
+        if isinstance(before, Refusal):
+            return before
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -329,6 +332,8 @@ class Step:
             trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self._state()
+        if isinstance(before, Refusal):
+            return before
         admitted = self._admit(request, before)
         if isinstance(admitted, Refusal):
             return admitted
@@ -394,17 +399,7 @@ class Step:
             self.port.replace(run.copy, landed, entry)
         # every store refusal is a refusal, with a kind of PC-25 or without one
         except Refused as err:
-            refusal = err.refusal
-            if refusal is not None:
-                return refusal
-            return Refusal(
-                RefusalKind.DECLARATION_UNMET,
-                err.found,
-                err.where,
-                err.required,
-                err.cause,
-                err.detail,
-            )
+            return _refusal_of(err)
         except Exception as err:
             refusal = getattr(err, "refusal", None)
             if isinstance(refusal, Refusal):
@@ -429,6 +424,9 @@ class Step:
         params = request.params
         record = params.get("record")
         stage = state.stage if self.ontology.stages else None
+        refusal = _status_refusal(params, state)
+        if refusal is not None:
+            return refusal
         status = state.status_of(record) if isinstance(record, str) else None
         statuses = _named_statuses(params, state)
         for asked in statuses:
@@ -556,10 +554,13 @@ class Step:
             detail=kind,
         )
 
-    def _state(self) -> TrialCopy:
+    def _state(self) -> TrialCopy | Refusal:
         """The port's copy of the state, reading each status-bearing type's status from the field the process
-        ontology declares for it (PC-3), where it declares any."""
-        copy = self.port.copy()
+        ontology declares for it (PC-3), where it declares any; the port's refusal of a state it cannot copy."""
+        try:
+            copy = self.port.copy()
+        except Refused as err:
+            return _refusal_of(err)
         if self._status_fields:
             copy.status_fields = self._status_fields
         return copy
@@ -620,9 +621,19 @@ class Step:
         )
 
 
+def _refusal_of(err: Refused) -> Refusal:
+    """A store's refusal as the step returns it: with its kind of PC-25, or without one as `DECLARATION_UNMET`."""
+    refusal = err.refusal
+    if refusal is not None:
+        return refusal
+    return Refusal(
+        RefusalKind.DECLARATION_UNMET, err.found, err.where, err.required, err.cause, err.detail
+    )
+
+
 def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:
     """A deep copy of the records (they are plain data)."""
-    return _copy.deepcopy(dict(records))
+    return plain_copy(dict(records), None, "the records of the state")
 
 
 def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -644,52 +655,29 @@ def _named(params: Mapping[str, Any]) -> list[str]:
     return out
 
 
-_LIST, _TUPLE, _MAP, _SET, _NO_KEY = (object() for _ in range(5))
+def _status_refusal(params: Mapping[str, Any], state: TrialCopy) -> Refusal | None:
+    """The refusal of the first named record whose status is not exactly a text (or none), else None: asked once,
+    before any status is judged (a status is a declared name, AX-4)."""
+    for name in _named(params):
+        refusal = status_kind_refusal(
+            state.status_of(name), f"the status of record `{shown_name(name)}`"
+        )
+        if refusal is not None:
+            return refusal
+    return None
 
 
-def _equal_key(value: Any) -> Any:
-    """A value that can be hashed and is equal for two statuses exactly when the statuses are equal: the
-    status itself when it can be hashed, a stand-in for a list, tuple, mapping, set or frozenset (those
-    that hold such values in turn, too), and `_NO_KEY` for what it cannot say (another kind that cannot be
-    hashed, a cycle, a nesting too deep)."""
-    kind = type(value)
-    try:
-        if kind is set or kind is frozenset:
-            return (_SET, frozenset(value))
-        if kind is list or kind is tuple:
-            parts: Any = tuple(_equal_key(v) for v in value)
-            tag = _LIST if kind is list else _TUPLE
-        elif kind is dict:
-            parts = [_equal_key(v) for v in value.values()]
-            tag = _MAP
-        else:
-            hash(value)
-            return value
-    except (TypeError, RecursionError):
-        return _NO_KEY
-    if any(p is _NO_KEY for p in parts):
-        return _NO_KEY
-    return (tag, frozenset(zip(value, parts, strict=True)) if tag is _MAP else parts)
-
-
-def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
+def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[str | None]:
     """The statuses admissibility and permissions are asked at: each named record's own status (MX-3), in
     order, once each; a record with no status, or one the state does not hold, has the status None and is
-    asked at None. A request that names no record is asked at None once."""
-    out: list[Any] = []
-    # a status is told from the earlier ones by its `_equal_key`; `loose` holds those with none, which are
-    # compared one by one
-    seen: set[Any] = set()
-    loose: list[Any] = []
+    asked at None. A request that names no record is asked at None once. Each status is a text or none: a
+    record that holds another kind was refused before (`_status_refusal`)."""
+    out: list[str | None] = []
+    seen: set[str | None] = set()
     for name in _named(params):
         status = state.status_of(name)
-        key = _equal_key(status)
-        if key is _NO_KEY:
-            if status not in out:
-                out.append(status)
-                loose.append(status)
-        elif key not in seen and status not in loose:
-            seen.add(key)
+        if status not in seen:
+            seen.add(status)
             out.append(status)
     return out or [None]
 

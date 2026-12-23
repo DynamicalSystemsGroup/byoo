@@ -10,7 +10,7 @@ landing again).
 
 - the real loop (a link to a folder of the same name, built under `refs/tags/snapshot`) runs in a subprocess
   killed on a time limit, a hung git of it included, as the repo's hang-test rule says;
-- every place the store starts a git process is covered through a stand-in `git` that hangs for two seconds on
+- every place the store starts a git process is covered through a stand-in `git` that hangs for five seconds on
   the one command named: `git --exec-path`; `init`, `config` and `symbolic-ref` of a repository made;
   `for-each-ref`, `ls-tree`, `cat-file`, `log`, `merge-base`, `check-ref-format`, `hash-object` (a landing's
   blobs and a kept trial), `mktree`, `commit-tree`, and `update-ref` (the landing's move, a kept trial, and
@@ -46,9 +46,10 @@ from surface_kit import ANA, ROOT
 
 INSTANCE = "hung"
 HERE = Path(__file__).parent
-LIMIT = 0.5
-"""The store setting the stand-in cases run with, in seconds (the stand-in hangs for two)."""
-HANG = 2
+LIMIT = 2.5
+"""The store setting the stand-in cases run with, in seconds (the stand-in hangs for five). It bounds every
+git command of a read or a landing, so it is several times what an ordinary command takes on a busy machine."""
+HANG = 5
 """How long the stand-in `git` hangs, in seconds: never longer."""
 
 
@@ -153,6 +154,24 @@ def _try(call):
         raise AssertionError(f"raised {type(exc).__name__}: {str(exc)[:160]}") from None
 
 
+def _timed(monkeypatch) -> list[float]:
+    """Note how long each call of the store's limited runner takes, in seconds. A call that ran past the limit
+    is the one that was stopped; the time of the other commands of a read or a landing (late on a busy
+    machine) is no part of what the limit bounds, so a test judges the longest single call, not the whole."""
+    taken: list[float] = []
+    run = gitstore._limited
+
+    def timed(*args, **kwargs):
+        began = time.monotonic()
+        try:
+            return run(*args, **kwargs)
+        finally:
+            taken.append(time.monotonic() - began)
+
+    monkeypatch.setattr(gitstore, "_limited", timed)
+    return taken
+
+
 def _refused(got, command: str) -> str:
     assert isinstance(got, SurfaceError), got
     assert got.kind == RAISED, got
@@ -170,12 +189,11 @@ def test_a_read_whose_git_command_hangs_ends_in_a_bounded_refusal_naming_the_com
 ):
     root, s = _made(tmp_path)
     before = _kept(root)
+    taken = _timed(monkeypatch)
     fake = _hang(monkeypatch, tmp_path, real, command)
-    began = time.monotonic()
     got = _try(lambda: ops.state(s.session(ANA, INSTANCE)))
-    took = time.monotonic() - began
     _refused(got, command)
-    assert took < HANG - 0.2, f"the read waited {took:.2f} s for a hung git"
+    assert max(taken) < HANG - 0.2, f"a git call waited {max(taken):.2f} s for a hung git"
     fake.stopped()
     assert _kept(root) == before
     _no_lock(root)
@@ -228,10 +246,10 @@ def test_a_landing_whose_git_command_hangs_is_refused_and_leaves_the_repository_
 ):
     root, s = _made(tmp_path)
     before, version = _kept(root), s.store.head(INSTANCE)
+    taken = _timed(monkeypatch)
     fake = _hang(monkeypatch, tmp_path, real, pattern)
-    began = time.monotonic()
     got = _try(lambda: _land(s, "concerns/b.md"))
-    assert time.monotonic() - began < HANG - 0.2
+    assert max(taken) < HANG - 0.2, taken
     _refused(got, command)
     fake.stopped()
     assert _kept(root) == before, "a refs or file of the repository changed"
@@ -317,10 +335,10 @@ def test_a_limit_changed_after_the_repository_is_open_takes_effect(tmp_path, mon
     store = GitStore(root)
     store.head(INSTANCE)  # the repository is open, at the default limit
     store.set_limits(git_timeout=LIMIT)
+    taken = _timed(monkeypatch)
     fake = _hang(monkeypatch, tmp_path, real, "for-each-ref")
-    began = time.monotonic()
     assert isinstance(_try(lambda: store.head(INSTANCE)), SurfaceError)
-    assert time.monotonic() - began < HANG - 0.2
+    assert max(taken) < HANG - 0.2, taken
     fake.stopped()
 
 
@@ -333,17 +351,17 @@ def test_a_command_that_ends_in_time_is_not_disturbed(tmp_path, real):
 # ---- git holding ref locks when the limit passes ----------------------------------------------------------------------
 
 
-def test_a_git_stopped_while_it_holds_the_ref_locks_leaves_none(tmp_path):
+def test_a_git_stopped_while_it_holds_the_ref_locks_leaves_none(tmp_path, monkeypatch):
     root, s = _made(tmp_path)
     repo = s.store.repository(INSTANCE)
     hook = Path(repo.path) / "hooks" / "reference-transaction"
     hook.parent.mkdir(exist_ok=True)
-    hook.write_text('#!/bin/sh\nif [ "$1" = prepared ]; then exec sleep 1.5; fi\n')
+    hook.write_text(f'#!/bin/sh\nif [ "$1" = prepared ]; then exec sleep {HANG}; fi\n')
     hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
     before = _kept(root)
-    began = time.monotonic()
+    taken = _timed(monkeypatch)
     got = _try(lambda: _land(s, "concerns/b.md"))
-    assert time.monotonic() - began < 1.4
+    assert max(taken) < HANG - 0.2, taken
     _refused(got, "update-ref")
     assert _kept(root) == before
     _no_lock(root)

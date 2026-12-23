@@ -256,3 +256,49 @@ def test_the_registry_is_readable_without_the_test_machinery_or_the_surface():
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=False
     )
     assert done.returncode == 0 and done.stdout.strip() == "ok", done.stderr
+
+
+PRIVATE = {
+    "__init__.py": "",
+    "m.py": """
+        def builds(v):
+            return Oops("fixed words")
+
+        def stops():
+            raise bail("fixed words")
+
+        def plain(v):
+            return v
+
+        def raises(v):
+            raise ValueError(f"bad {v}")
+
+        def refuses(v):
+            return Refusal("k", v, "w", "r")
+    """,
+}
+
+
+@pytest.fixture
+def private(tmp_path: Path) -> Path:
+    root = tmp_path / "own"
+    for rel, body in PRIVATE.items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(textwrap.dedent(body))
+    return root
+
+
+def test_a_package_names_its_own_constructors_and_only_then_are_their_callers_found(private):
+    default = {("own.m", "raises"), ("own.m", "refuses")}
+    assert discover(private, "own") == default
+    assert discover(private, "own", constructors={"Oops"}) == default | {("own.m", "builds")}
+    both = discover(private, "own", constructors=frozenset({"Oops", "bail"}))
+    assert both == default | {("own.m", "builds"), ("own.m", "stops")}
+
+
+def test_the_rule_for_an_exception_with_a_message_that_is_not_a_literal_can_be_turned_off(private):
+    assert discover(private, "own", raising=False) == {("own.m", "refuses")}
+    assert discover(private, "own", constructors={"Oops"}, raising=False) == {
+        ("own.m", "refuses"),
+        ("own.m", "builds"),
+    }

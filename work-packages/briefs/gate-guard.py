@@ -1,0 +1,247 @@
+"""A load guard for a gate (ACE, 23 Dec, after two load events in 30 minutes: instructions were not enough).
+
+While a gate is running (a process whose command line holds `gate-shards.sh`, or a pytest running inside a gate tree
+`.../byoo-wt/gate-trees/gate<N>/`), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
+list) that is OUR OWN (its command line or its working directory holds the worktrees folder or the scratchpad) and
+that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
+
+- runs a directory, or no path at all (a whole-tree run);
+- uses `-n` / `--numprocesses` (xdist) or `-p xdist`;
+- runs a file of the never-outside-a-gate list (test_locality, test_real_loader, test_differential, scat_differential,
+  test_locality_ant, the probe3d tests);
+- runs, under `BYOO_FULL=1`, a file of the HEAVY list (the files whose full tier takes many minutes).
+
+A run the PM has scheduled between gates is not stopped: the guard acts only while a gate runs, and a process whose
+environment holds `BYOO_GUARD_ALLOW=1` is skipped. Only PIDs are signalled, never names or groups, and only after
+their command line has been read and matched; the PID, the working directory and the command line of each stop are
+appended to LOG.
+
+Usage: python3 gate-guard.py [interval_s=2]   (nohup, one copy)   |   --selftest: prints what it would stop
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import signal
+import subprocess
+import sys
+import time
+
+OURS = (
+    "/Users/z/Documents/GitHub/byoo-wt/",
+    "/private/tmp/claude-501/s/028331487638/scratchpad",
+)
+GATE_TREE = re.compile(r"/byoo-wt/gate-trees/gate\d+")
+NEVER = (
+    "test_locality.py",
+    "test_real_loader.py",
+    "test_differential.py",
+    "scat_differential.py",
+    "test_locality_ant.py",
+    "probe3d",
+)
+HEAVY_FULL = ("test_bounded_everywhere.py", "test_surface_bounded.py")
+WITH_VALUE = {
+    "-k", "-m", "-p", "-n", "-c", "-o", "-W", "--tb", "--ignore", "--ignore-glob", "--deselect", "--rootdir",
+    "--maxfail", "--durations", "--durations-min", "--numprocesses", "--confcutdir", "--import-mode",
+    "--junitxml", "--basetemp", "--capture", "--color", "--log-level", "--timeout", "--cov",
+}  # fmt: skip
+LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/gate-guard.log"
+GRACE = 2
+
+
+def _ps(extra: str = "") -> list[tuple[int, str]]:
+    out = subprocess.run(
+        ["ps", "-axo", "pid=,command=" + extra], capture_output=True, text=True, check=False
+    ).stdout
+    found = []
+    for line in out.splitlines():
+        parts = line.strip().split(None, 1)
+        if len(parts) == 2 and parts[0].isdigit():
+            found.append((int(parts[0]), parts[1]))
+    return found
+
+
+def _cwd(pid: int) -> str:
+    out = subprocess.run(
+        ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
+        capture_output=True,
+        text=True,
+        check=False,
+    ).stdout
+    for line in out.splitlines():
+        if line.startswith("n"):
+            return line[1:]
+    return ""
+
+
+def _env(pid: int) -> str:
+    out = subprocess.run(
+        ["ps", "eww", "-p", str(pid), "-o", "command="], capture_output=True, text=True, check=False
+    ).stdout
+    return out
+
+
+def _log(text: str) -> None:
+    with open(LOG, "a") as handle:
+        handle.write(f"{time.strftime('%H:%M:%S')} {text}\n")
+
+
+SHELLS = (
+    "sh",
+    "bash",
+    "zsh",
+    "dash",
+    "fish",
+    "perl",
+    "nohup",
+    "timeout",
+    "env",
+    "time",
+    "caffeinate",
+)
+
+
+def _is_pytest(command: str) -> bool:
+    """True only for a process that IS pytest: `.../pytest ...`, `python -m pytest ...` or `uv run ... pytest ...`.
+    A shell wrapper, a probe child whose path merely contains the word (pytest-of-z), a `-c` program: not."""
+    words = command.split()
+    if not words or os.path.basename(words[0]) in SHELLS:
+        return False
+    first = os.path.basename(words[0])
+    if not (first.startswith("python") or first in ("uv", "pytest", "py.test")):
+        return False
+    for i, word in enumerate(words[1:], 1):
+        if os.path.basename(word) in ("pytest", "py.test") or (
+            word == "-m" and i + 1 < len(words) and words[i + 1] == "pytest"
+        ):
+            return True
+        if word == "-c":
+            return False
+    return first in ("pytest", "py.test")
+
+
+def _is_never(command: str) -> bool:
+    """True for a python/uv/pytest process whose argument is a never-outside-a-gate file or script."""
+    words = command.split()
+    if not words or os.path.basename(words[0]) in SHELLS:
+        return False
+    first = os.path.basename(words[0])
+    if not (first.startswith("python") or first in ("uv", "pytest")):
+        return False
+    skip = False
+    for word in words[1:]:
+        if word == "-c":
+            return False
+        if skip:
+            skip = False
+            continue
+        if word.startswith("-"):
+            skip = word in WITH_VALUE  # the value of -k / -m / -p ... is not a path
+            continue
+        base = os.path.basename(word.split("::")[0])
+        if base.endswith(".py") and any(
+            ("probe3d" in base) if n == "probe3d" else base.startswith(n.removesuffix(".py"))
+            for n in NEVER
+        ):
+            return True
+    return False
+
+
+def _tokens(command: str) -> list[str]:
+    """The arguments after the `pytest` word, for the path judgement."""
+    words = command.split()
+    for i, word in enumerate(words):
+        if os.path.basename(word) in ("pytest", "py.test") or (
+            word == "-m" and i + 1 < len(words) and words[i + 1] == "pytest"
+        ):
+            return words[i + 1 + (word == "-m") :]
+    return []
+
+
+def _paths(tokens: list[str], cwd: str) -> list[str]:
+    """The positional (path) arguments of a pytest command line."""
+    found, skip = [], False
+    for token in tokens:
+        if skip:
+            skip = False
+            continue
+        if token.startswith("-"):
+            if token in WITH_VALUE:
+                skip = True
+            continue
+        found.append(token.split("::")[0])
+    return found
+
+
+def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
+    """Why this process is to be stopped, or None."""
+    in_gate = GATE_TREE.search(command) or GATE_TREE.search(cwd)
+    ours = any(o in command or o in cwd for o in OURS)
+    if in_gate or not ours or "BYOO_GUARD_ALLOW=1" in env:
+        return None
+    if _is_never(command):
+        return "a file of the never-outside-a-gate list"
+    if not _is_pytest(command):
+        return None
+    if re.search(r"(^|\s)(-n\s*\S+|--numprocesses[= ]\S+|-p\s+xdist)", command):
+        return "xdist (-n)"
+    paths = _paths(_tokens(command), cwd)
+    if not paths:
+        return "a whole-tree run (no path)"
+    for path in paths:
+        full = path if os.path.isabs(path) else os.path.join(cwd, path)
+        if os.path.isdir(full):
+            return f"a directory ({path})"
+    if "BYOO_FULL=1" in env and any(h in p for p in paths for h in HEAVY_FULL):
+        return "a heavy file under BYOO_FULL=1"
+    return None
+
+
+def _gate_running(force: bool) -> bool:
+    if force:
+        return True
+    return any(
+        ("gate-shards.sh" in c or (GATE_TREE.search(c) and "pytest" in c)) and "gate-guard" not in c
+        for _, c in _ps()
+    )
+
+
+def main() -> None:
+    selftest = "--selftest" in sys.argv
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    interval = float(args[0]) if args else 2.0
+    me = os.getpid()
+    _log(f"gate-guard started: every {interval} s, pid {me}{' (selftest)' if selftest else ''}")
+    seen: set[int] = set()
+    while True:
+        if _gate_running(selftest):
+            for pid, command in _ps():
+                if pid == me or pid in seen or "gate-guard" in command:
+                    continue
+                if not _is_pytest(command) and not _is_never(command):
+                    continue
+                cwd = _cwd(pid)
+                why = verdict(pid, command, cwd, _env(pid))
+                seen.add(pid)
+                if why is None:
+                    continue
+                _log(
+                    f"{'WOULD STOP' if selftest else 'STOP'} pid {pid} ({why}) cwd {cwd}: {command[:400]}"
+                )
+                if selftest:
+                    continue
+                for sig in (signal.SIGTERM, signal.SIGKILL):
+                    try:
+                        os.kill(pid, sig)
+                    except ProcessLookupError:
+                        break
+                    time.sleep(GRACE)
+                    if not any(p == pid for p, _ in _ps()):
+                        break
+        time.sleep(interval)
+
+
+if __name__ == "__main__":
+    main()
