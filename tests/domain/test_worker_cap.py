@@ -255,6 +255,7 @@ def test_the_four_functions_are_the_same_text():
 # to size such a fan-out). A file that matches one must be registered below, with the reason it is fine.
 FAN_OUT = re.compile(
     r"\bPool\(|ProcessPoolExecutor|ThreadPool|\bprocesses\s*=|cpu_count|\bos\.fork\b|\bos\.forkpty\b"
+    r"|\bmap_in_workers\b|\bWorkerMap\b"  # TI-3: a call of the one helper is a fan-out too
 )
 SCAN_GLOBS = [
     "tests/**/*.py",
@@ -278,6 +279,7 @@ CAPPED = {
 POOL_SITE = {"tests/support/pool_support.py"}
 NOT_A_FAN_OUT = {
     "tests/domain/test_worker_cap.py": "this file: it stubs `get_context` and `cpu_count`, forks nothing, and names the patterns",
+    "tests/support/test_pool_support.py": "tests the helper: its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
     "tests/surface/test_review_probes_store.py": "ThreadPoolExecutor(max_workers=6): six threads of one process, each lands one small record in a temporary store (about 10 ms of work); no fork, no extra memory",
     "tests/surface/test_operator.py": "ThreadPoolExecutor(100): 100 threads of one process posting to a local server that is made to wait; they hold sockets, not memory",
     "tests/surface/test_operator_hostile.py": "ThreadPoolExecutor(1): one helper thread, to time a call that is expected to hang",
@@ -307,6 +309,8 @@ def test_the_scan_finds_each_way_to_fan_out(tmp_path):
         "kw.py": "run(processes=4)",
         "cpus.py": "n = os.cpu_count()",
         "fork.py": "pid = os.fork()",
+        "helper.py": "out = map_in_workers(fn, items)",
+        "helper2.py": "with WorkerMap(fn, items) as m: pass",
         "quiet.py": "x = 1  # no pool here",
     }
     (tmp_path / "tests").mkdir()
@@ -351,7 +355,7 @@ def test_a_capped_file_sizes_its_pool_by_the_cap(path):
 # (e) the five sites call the one helper (TI-3)
 
 HELPER = ROOT / "tests" / "support" / "pool_support.py"
-BUILDS_A_POOL = re.compile(r"\bPool\(|ProcessPoolExecutor|ThreadPool|get_context\(")
+BUILDS_A_POOL = re.compile(r"\bPool\(|ProcessPoolExecutor|\bThreadPool\(|get_context\(")
 
 
 def calls_of(path: Path) -> set[str]:
@@ -371,8 +375,8 @@ def test_the_helper_is_the_only_file_that_builds_a_process_pool():
         if p.startswith("tests/") and BUILDS_A_POOL.search((ROOT / p).read_text())
     )
     allowed = sorted(
-        POOL_SITE | {"tests/domain/test_worker_cap.py", "tests/support/test_pool_support.py"}
-    )
+        POOL_SITE | {"tests/domain/test_worker_cap.py"}
+    )  # this file names the patterns
     assert builders == allowed, builders
 
 
