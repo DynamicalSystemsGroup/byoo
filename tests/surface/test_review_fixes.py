@@ -70,6 +70,31 @@ TABLE = {
     "hidden-file-page": {".hidden.md": PAGE, "concerns/.h.md": PAGE, "c.md": PAGE},
     "hidden-folder": {".obsidian/x.md": PAGE, "a/.git/y.md": PAGE, "a/z.md": PAGE},
     "not-markdown": {"c.txt": PAGE, "c.md.bak": PAGE, "c.md": PAGE},
+    "templates-folder-dot": {
+        "scat.toml": b'templates_folder = "."\n',
+        "x.md": PAGE,
+        "a/y.md": PAGE,
+    },
+    "templates-folder-dot-slash": {
+        "scat.toml": b'templates_folder = "./"\n',
+        "x.md": PAGE,
+        "a/y.md": PAGE,
+    },
+    "templates-folder-dot-x": {
+        "scat.toml": b'templates_folder = "./x"\n',
+        "x/t.md": PAGE,
+        "y.md": PAGE,
+    },
+    "templates-folder-dot-dot": {
+        "scat.toml": b'templates_folder = ".."\n',
+        "x.md": PAGE,
+        "a/y.md": PAGE,
+    },
+    "templates-folder-dot-dot-x": {
+        "scat.toml": b'templates_folder = "../x"\n',
+        "x/t.md": PAGE,
+        "y.md": PAGE,
+    },
     "no-front-matter": {"notes.md": b"just notes\n", "c.md": PAGE},
 }
 
@@ -301,3 +326,139 @@ def test_a_landing_under_a_stale_lock_with_the_refs_in_line_names_the_lock_and_h
     one_line(got.found)
     assert REMOVE + forms.shown(str(lock)) in got.found, got.found
     assert repo.run("for-each-ref").stdout == refs and lock.exists()
+
+
+# ---- the page predicate crossed with scat.toml's variants, on disk -------------------------------------------
+
+NFC, NFD = unicodedata.normalize("NFC", "caf\u00e9"), unicodedata.normalize("NFD", "caf\u00e9")
+NAMES = [
+    "a.md", "templates/a.md", "templates/sub/a.md", "tpl/a.md", "tpl/s/a.md", "Templates/a.md", "a/b/c.md",
+    "a/b/c/d.md", "a/c.md", "x/a/b.md", ".x/a.md", ".hidden.md", ".md", "a/.md", "concerns/.dot.md",
+    "concerns/c.md", ".dot/a.md", "a/.dot/b.md", "A.MD", "a.Md", "a.md.txt", NFC + ".md", NFD + "-d.md",
+    NFC + "/x.md", "x.md", "x/tpl/a.md", "tpl.md", "t\u00e9/a.md", "a b/c d.md", "a\\b.md", "x/t.md", "y.md",
+    "a/y.md", "b/t.md",
+]  # fmt: skip
+TOMLS = {
+    "absent": None, "nested": b'"a/b"', "case": b'"Templates"', "trail": b'"tpl/"', "lead": b'"/tpl"',
+    "dot": b'"."', "dot-slash": b'"./"', "dot-slash-x": b'"./x"', "dot-dot": b'".."', "dot-dot-x": b'"../x"',
+    "dot-x": b'".x"', "empty": b'""', "space": b'"  "', "int": b"3", "root": b'"/"', "double-slash": b'"a//b"',
+    "a-file": b'"x.md"', "invalid": b"= =",
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("toml", sorted(TOMLS))
+def test_the_page_predicate_and_reader_agree_with_the_vault_reader_on_disk_for_every_name(
+    tmp_path, toml
+):
+    root = tmp_path / "vault"
+    for name in NAMES:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(PAGE)
+    if TOMLS[toml] is not None:
+        (root / "scat.toml").write_bytes(b"templates_folder = " + TOMLS[toml] + b"\n")
+    files = {  # as the file system holds them (one that ignores case holds fewer)
+        Path(here, name).relative_to(root).as_posix(): Path(here, name).read_bytes()
+        for here, _, names in os.walk(root)
+        for name in names
+    }
+    read = vault.read_vault(root)
+    pages = sorted(p.path for p in read.pages)
+    folder = vault._read_config(root).templates_folder
+    assert sorted(n for n in files if pairing.page_file(n, folder)) == sorted(
+        pages + list(read.non_pages)
+    )
+    assert sorted(read_pages(files)) == pages
+
+
+# ---- what the review's mutants showed untested ---------------------------------------------------------------
+
+
+def test_the_walk_for_ref_locks_does_not_follow_a_link_to_a_folder(tmp_path):
+    _, git_dir = _store(tmp_path)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "x.lock").write_text("x")
+    (git_dir / "refs/tags/snapshot").mkdir(parents=True, exist_ok=True)
+    (git_dir / "refs/tags/snapshot/link").symlink_to(elsewhere, target_is_directory=True)
+    assert _walked(git_dir) is None
+
+
+def test_a_folder_replaced_by_a_file_under_the_walk_is_passed_over(tmp_path, monkeypatch):
+    _, git_dir = _store(tmp_path)
+    (git_dir / "refs/tags/snapshot/d1").mkdir(parents=True)
+    real = os.scandir
+
+    def scandir(path="."):
+        if str(path).endswith("snapshot/d1"):
+            raise NotADirectoryError(20, "Not a directory", str(path))
+        return real(path)
+
+    monkeypatch.setattr(os, "scandir", scandir)
+    assert _walked(git_dir) is None
+
+
+def test_a_landing_whose_version_moved_names_no_lock_even_with_one_held(tmp_path):
+    from byoo_surface.layer.store import VersionMoved
+
+    from byoo.step import TrajectoryEntry
+
+    s, git_dir = _store(tmp_path)
+    view = s.store.open("w")
+    copy = view.copy()
+    got = ops.act(
+        s.session(ANA, "w"), "stub", "land", params={"name": "concerns/m.md", "type": "concern"}
+    )
+    assert isinstance(got, ops.Landed), got  # the version moved under the view
+    (git_dir / "refs/tags/snapshot").mkdir(parents=True, exist_ok=True)
+    (git_dir / "refs/tags/snapshot/x.lock").write_text("x")
+    try:
+        view.replace(
+            copy, (), TrajectoryEntry("stub", "Ana", "coder", None, "2026-12-21T12:00:00+00:00")
+        )
+        moved = None
+    except VersionMoved as raised:
+        moved = raised
+    assert moved is not None and moved.held is None, moved
+
+
+def test_a_reading_placed_in_other_files_is_not_offered_as_the_form_to_write(tmp_path):
+    from forms_kit import ANT_FORM
+
+    def read(parsed):
+        out = ANT_FORM["read"](parsed)
+        for rec in out.values():
+            if rec.get("scope") == {"case": "hotel-keys"}:
+                rec["scope"] = {
+                    "case": "elsewhere"
+                }  # same keys, but placed in another case's files
+        return out
+
+    codec = forms.resolve({**ANT_FORM, "read": read})
+    name = "https://w3id.org/ant/cases/hotel-keys/actant/p"
+    try:
+        codec.write(
+            {name: {"type": "Actant", "fields": {"label": ["p"]}, "scope": {"case": "hotel-keys"}}}
+        )
+        text = None
+    except ValueError as refused:
+        text = str(refused)
+    assert text is not None and "cannot be kept" in text, text
+    assert "instead" not in text, text
+
+
+def test_the_page_form_itself_refuses_a_folder_beginning_with_a_dot():
+    bare = forms.resolve({"key": "markdown-front-matter", "read": read_pages})  # no entry check
+    got = _written(bare, {".h/x.md": {"type": "concern"}})
+    assert isinstance(got, ValueError) and "folder beginning with a dot" in str(got), got
+
+
+def test_an_optional_setting_given_as_none_is_unset():
+    from forms_kit import ANT_FORM
+
+    try:
+        codec = forms.resolve({**ANT_FORM, "placed": None})
+    except ValueError as refused:
+        codec = refused
+    assert not isinstance(codec, ValueError), codec
+    assert codec.placed is None
