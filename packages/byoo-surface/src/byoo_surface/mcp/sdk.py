@@ -149,9 +149,34 @@ def bearer_of(app: Server) -> Bearer | None:
     )
 
 
+NOT_RUN = "the call was not run: its client had gone before its turn"
+"""The text of the result of a call that waited its turn and whose client was gone when it came (a call that
+has started always runs to its end)."""
+
+
+def _request_of(app: Server) -> Any:
+    """The HTTP request being answered, or None (no request, or a transport with none)."""
+    try:
+        return app.request_context.request
+    except LookupError:
+        return None
+
+
+async def _gone(request: Any) -> bool:
+    """Whether the request's client has disconnected (False when that cannot be told)."""
+    looking = getattr(request, "is_disconnected", None)
+    if looking is None:
+        return False
+    try:
+        return bool(await looking())
+    except Exception:  # noqa: BLE001 (not knowing is not a reason to refuse the call)
+        return False
+
+
 def server(offered: Offered, answer: Answer, name: str = NAME) -> Server:
     """The low-level server: one handler for `tools/list`, one for `tools/call`."""
     app: Server = Server(name)
+    turns = anyio.Semaphore(CALL_LIMIT)
     calls = anyio.CapacityLimiter(CALL_LIMIT)
 
     async def list_tools() -> list[types.Tool]:
@@ -159,9 +184,17 @@ def server(offered: Offered, answer: Answer, name: str = NAME) -> Server:
 
     async def call_tool(tool: str, arguments: dict[str, Any]) -> types.CallToolResult:
         bearer = bearer_of(app)  # read where the request is, before the call goes to its own thread
-        got = await anyio.to_thread.run_sync(
-            lambda: answer(tool, dict(arguments or {}), bearer), limiter=calls
-        )
+        request = _request_of(app)
+        async with turns:  # one call at a time, in the order the calls came
+            if await _gone(
+                request
+            ):  # its client left while it waited: nothing would read the answer
+                return types.CallToolResult(
+                    content=[types.TextContent(type="text", text=NOT_RUN)], isError=True
+                )
+            got = await anyio.to_thread.run_sync(
+                lambda: answer(tool, dict(arguments or {}), bearer), limiter=calls
+            )
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=got.text)],
             structuredContent=got.structured,
