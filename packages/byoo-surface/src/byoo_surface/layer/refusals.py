@@ -27,6 +27,7 @@ from typing import Any
 from byoo.assembly import Outcome, Rejection
 from byoo.bounded import bound_fields, bound_refusal
 from byoo.process import Refusal
+from byoo.shown import plain_text
 from byoo.step import StateSpaceRefusal
 
 UNBOUND = "surface:unbound"
@@ -151,6 +152,18 @@ class Refused:
     since: tuple[Any, ...] = ()
 
 
+def _key(key: Any) -> str:
+    """A mapping's key as text: a text as it is (no method of a subclass runs), any other by `str`, a number or a
+    name the layer holds (a key that is no such value is shown by its kind)."""
+    if issubclass(type(key), str):
+        return str.__str__(key)
+    return (
+        str(key)
+        if type(key) in (int, float, bool, type(None)) or isinstance(key, Enum)
+        else plain_text(key)
+    )
+
+
 def data(value: Any) -> Any:
     """`value` as plain data: dataclasses and named tuples as mappings of their fields, enumerations as
     their values, sets in a fixed order; a value of no such form as its text."""
@@ -163,7 +176,7 @@ def data(value: Any) -> Any:
     if isinstance(value, tuple) and hasattr(value, "_asdict"):
         return {k: data(v) for k, v in value._asdict().items()}
     if isinstance(value, Mapping):
-        return {str(k): data(v) for k, v in value.items()}
+        return {_key(k): data(v) for k, v in value.items()}
     if isinstance(value, set | frozenset):
         return sorted((data(v) for v in value), key=repr)
     if isinstance(value, list | tuple):
