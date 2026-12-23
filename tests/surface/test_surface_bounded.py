@@ -15,13 +15,20 @@ import os
 import time
 
 import pytest
-import surface_layer  # noqa: F401 (puts tests/shown on the path)
+import surface_layer
 
 # isort: split
 
+from byoo_surface import forms
+from byoo_surface.layer import operations as ops
+from byoo_surface.layer.refusals import NotCurrent, SurfaceError
+from forms_kit import ANT_FORM, SCAT_FORM
+from probes_kit import CASE
 from shown_drivers import DRIVERS, code_of
-from shown_hostile import TRIPWIRE
+from shown_hostile import HOSTILE, TRIPWIRE
 from surface_checks import problems, reached, texts
+from surface_forms import ACTANT, LABEL, _actant
+from surface_kit import ANA
 from surface_producers import (
     PACKAGE,
     covered_by_next,
@@ -175,3 +182,51 @@ def test_each_driver_reaches_the_producers_registered_for_it(name):
         value = DRIVERS[name].hostile()[label]()
         seen |= reached(lambda v=value: list(DRIVERS[name].run(v)), watch)[1]
     assert sorted(k for k, code in mine.items() if code not in seen) == []
+
+
+# ---- the choke points, the arguments of a call and the texts that must not change ----------------------------
+
+
+def test_a_surface_error_and_a_not_current_report_hold_bounded_plain_texts():
+    error = SurfaceError("surface:x", "a" * 10**6, "w\n" * 10**4, "r\x00", {"k": 1})
+    report = NotCurrent("v", "obs\x1b", "\ud800" * 10**6)
+    for item in (error, report):
+        assert problems([item]) == []
+    assert "\n" not in error.where and error.required == "r\\x00"
+
+
+@pytest.mark.parametrize(
+    "label", ["a dict subclass whose items raise", "a dataclass whose __getattribute__ raises"]
+)
+def test_a_call_whose_arguments_are_of_a_subclass_or_another_kind_runs_no_method_of_them(label):
+    s = surface_layer.started_crates()
+    value = HOSTILE[label]()
+    TRIPWIRE.reset()
+    got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", value)
+    assert isinstance(got, SurfaceError) and TRIPWIRE.count == 0
+    assert problems([got]) == []
+
+
+def test_ordinary_texts_are_byte_identical_on_the_real_forms_and_the_dispatcher():
+    page = b'---\ntype: "c"\n---\n\n## Links\n\n- [[a]]\n\nSee [[b]] by hand.\n'
+    with pytest.raises(ValueError) as scat:
+        forms.resolve(SCAT_FORM).write({"a.md": {"type": "c", "links": ["a"]}}, {"a.md": page})
+    assert (
+        str(scat.value)
+        == "file `a.md`: the write changes what the file's own text kept as found also states"
+    )
+    turtle = forms.resolve(ANT_FORM)
+    standing = turtle.write({ACTANT: _actant("one")})
+    hand = f'\n# by hand\n<{CASE}actant/zz> <{LABEL}> "hand" .\n'.encode()
+    before = {path: blob + hand for path, blob in standing.items()}
+    with pytest.raises(ValueError) as ant:
+        turtle.write({ACTANT: _actant("two"), CASE + "actant/zz": _actant("x")}, before)
+    assert (
+        str(ant.value)
+        == f"file `{next(iter(standing))}`: the write changes what the file's own text kept as found also states"
+    )
+    got = ops.call(surface_layer.started_crates(), ANA, surface_layer.INSTANCE, "nope", {})
+    assert (got.found, got.where) == (
+        "no operation called `nope` is offered",
+        "instance `crates-1`",
+    )
