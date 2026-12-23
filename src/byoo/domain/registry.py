@@ -693,7 +693,7 @@ def run(
     plan = []
     for rule in rules:
         try:
-            rule_id, rule_kind = rule.id, rule.kind
+            rule_id = rule.id
         except AttributeError as e:  # an entry of the rules that is no rule
             if not raised_by(e):
                 raise
@@ -704,7 +704,16 @@ def run(
             if not raised_by(e):
                 raise
             raise _wrong(e, "checks", checks, "a mapping of functions") from None
-        fn = supplied or CHECKERS.get(rule_kind)
+        if supplied:
+            fn = supplied
+        else:
+            try:
+                rule_kind = rule.kind  # read only where no check is supplied
+            except AttributeError as e:  # an entry of the rules that is no rule
+                if not raised_by(e):
+                    raise
+                raise _wrong(e, "the rules of the registry", rule, "a rule") from None
+            fn = CHECKERS.get(rule_kind)
         if fn is None:
             raise LookupError(
                 f"rule {shown_name(rule.id)} of kind `{shown_name(rule.kind)}` has no checker: "
