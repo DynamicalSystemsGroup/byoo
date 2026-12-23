@@ -18,6 +18,8 @@ from pathlib import Path
 
 import pytest
 
+from byoo.shown import NAME_SHOWN
+
 BIN = Path(sys.executable).parent
 INSTANCE = "visit"
 MISSING = "no-such-record"
@@ -96,8 +98,12 @@ def test_a_missing_record_is_refused_in_plain_text_naming_it(user, operation, pa
 def test_a_long_name_is_shown_bounded_in_the_refusal(user):
     status, got = _act(user, "remove_record", {"name": "n" * 5000})
     assert status == EXIT_ERROR and got["kind"] == BAD, (status, got)
-    assert got["found"].startswith("no record `") and "KeyError" not in got["found"]
-    assert len(got["found"]) < 1000, len(got["found"])
+    found = got["found"]
+    assert found.startswith("no record `n") and "KeyError" not in found, found
+    cut = "... (5000 characters)"  # a name over NAME_SHOWN is shown as its first characters and its length
+    assert found.endswith(f"{cut}` in this state"), found
+    assert "n" * (NAME_SHOWN + 1) not in found, "the name is not shown whole"
+    assert len(found) <= len("no record `") + NAME_SHOWN + len(cut) + len("` in this state")
 
 
 def test_a_name_that_is_no_name_is_refused_in_plain_text_too(user):
@@ -106,9 +112,21 @@ def test_a_name_that_is_no_name_is_refused_in_plain_text_too(user):
     assert got["found"].startswith("no record `"), got
 
 
+def _unreferenced(records):
+    """A record of the state that no other record's field points at (ANT refuses removing one that is)."""
+    pointed = {
+        v["@id"]
+        for name, rec in records.items()
+        for values in rec.get("fields", {}).values()
+        for v in values
+        if isinstance(v, dict) and "@id" in v and v["@id"] != name
+    }
+    return sorted(n for n in records if n not in pointed)
+
+
 def test_a_present_record_is_still_edited_and_removed(user):
-    held = sorted(_records(user))
-    name = held[0]
+    records = _records(user)
+    (name, *_) = _unreferenced(records)
     status, got = _act(user, "edit_record", {"name": name, "fields": {"label": ["A new label"]}})
     assert status == 0, (status, got)
     assert _records(user)[name]["fields"]["label"] == ["A new label"]
