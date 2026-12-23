@@ -39,7 +39,7 @@ from byoo.records import (
 )
 from byoo.records import command as cmd
 from byoo.records.history import Fork, current_status
-from byoo.records.kinds import TEXT, Field, FieldType, build
+from byoo.records.kinds import TEXT, AlteredRecord, Field, FieldType, build
 from byoo.records.reconcile import Finding, reconcile_records
 from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
@@ -534,3 +534,20 @@ def test_a_since_that_names_no_copy_is_shown_as_one_bounded_printable_line(tmp_p
     assert code == cmd.EXIT_SINCE, (code, out[:200], err[:200])
     lines_hold(err, name, shown=False)
     assert err.count("\n") == 1
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_finding_built_by_anyone_holds_its_three_texts_bounded_and_on_one_line(name):
+    """The finding is a choke point of its own: a pairing that builds one with a hostile text holds it bounded."""
+    finding = Finding("fork", "s", (), name, name, name, ())
+    hold([finding.found, finding.where, finding.required, finding.message], "", shown=False)
+    clean = Finding("fork", "s", (), "f", "w", "r", ())
+    assert (clean.found, clean.where, clean.required) == ("f", "w", "r")
+    assert clean.message == "fork: s: found: f; where: w; required: r"
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_store_error_built_by_anyone_holds_its_message_bounded_and_on_one_line(name):
+    for error in (StoreError, AlteredRecord):
+        hold([str(error(name))], "", shown=False)
+    assert str(StoreError("a short message")) == "a short message" and str(StoreError()) == ""
