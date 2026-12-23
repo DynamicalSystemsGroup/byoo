@@ -1721,8 +1721,8 @@ LOG_DETAIL_SAID = (
         "naming the variable."
     ),
     (
-        "`full` is refused at start unless the resource is on the local machine (loopback), and is announced "
-        "by a `WARNING:` line at start."
+        "`full` is refused at start unless both the resource and the bind address (`BYOO_SURFACE_HOST`) are "
+        "on the local machine (loopback), and is announced by a `WARNING:` line at start."
     ),
     (
         "With `fixed` the service's own loggers write fixed messages and every other logger is written as its "
@@ -1746,6 +1746,12 @@ def test_D7_the_docs_state_the_log_detail_setting_as_the_code_has_it():
         config.HOST_VARIABLE: "127.0.0.1",
         config.LOG_DETAIL_VARIABLE: "full",
     }
+    for off_machine in (
+        {config.HOST_VARIABLE: "0.0.0.0"},  # the resource on the machine, the bind address not
+        {config.RESOURCE_VARIABLE: "https://svc.hosted.net/mcp"},  # the bind address on the machine, the resource not
+    ):
+        with pytest.raises(config.SettingsError, match=config.LOG_DETAIL_VARIABLE):
+            config.settings([], {**local, **off_machine})
     warned = [
         w
         for w in operator.startup_lines(config.settings([], local), ["h"])
