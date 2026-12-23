@@ -906,6 +906,78 @@ def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(
         subprocess.run(["bash", str(reset)], check=False, capture_output=True, timeout=300)
 
 
+def _call_through_the_proxy(
+    port: int, host: str, root: Path, token: str, name: str, arguments: dict
+):
+    """One MCP tool call over the proxy on 127.0.0.1:`port` as `host`, the certificate checked against
+    `root` (the service is stateless: a call needs no handshake). Returns the call's structured result."""
+    context = ssl.create_default_context(cafile=str(root))
+    body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call"}
+    body["params"] = {"name": name, "arguments": arguments}
+    headers = {
+        "Host": f"{host}:{port}",
+        "Accept": "application/json, text/event-stream",
+        "Authorization": f"Bearer {token}",
+    }
+    got = httpx.post(
+        f"https://127.0.0.1:{port}/mcp",
+        json=body,
+        headers=headers,
+        extensions={"sni_hostname": host},
+        verify=context,
+        timeout=30,
+    )
+    assert got.status_code == 200, (got.status_code, got.text)
+    return got.json()["result"]["structuredContent"]
+
+
+@pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
+def test_D7_the_disposable_entries_form_serves_ant_and_scat_by_name_through_the_proxy(tmp_path):
+    # As the smoke test above: an existing environment of the project fails this test, never skips it. It
+    # needs the image built after the Containerfile installs the two entries (deploy/README.md).
+    existing = _existing_environment()
+    assert existing is None, existing
+    resource = urlparse(setting(config.RESOURCE_VARIABLE))
+    up, reset = SCRIPTS[0], SCRIPTS[2]
+    root = tmp_path / "root.crt"
+    local_root = f"{PROXY_SERVICE}:/data/caddy/pki/authorities/local/root.crt"
+    try:
+        done = subprocess.run(
+            ["bash", str(up), "--entries", "ant,scat"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
+        bearers = dict(re.findall(r"^(ana|bo|bot): (\S+)$", done.stdout, re.MULTILINE))
+        assert set(bearers) == {"ana", "bo", "bot"}, done.stdout
+        subprocess.run(
+            ["docker", "compose", "--project-name", compose()["name"], "-f", str(COMPOSE)]
+            + ["cp", local_root, str(root)],
+            check=True,
+            capture_output=True,
+            timeout=60,
+        )
+        call = _call_through_the_proxy
+        for name in ("ant", "scat"):
+            got = call(
+                resource.port,
+                resource.hostname,
+                root,
+                bearers["ana"],
+                "surface.describe",
+                {"entry": entry},
+            )
+            assert got["outcome"] == "result" and got["value"]["entry"] == name, got
+        roles = {}
+        for who in ("ana", "bo", "bot"):
+            got = call(resource.port, resource.hostname, root, bearers[who], "surface.whoami", {})
+            roles[who] = got["value"]["role"]
+        assert roles == {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}, roles
+    finally:
+        subprocess.run(["bash", str(reset)], check=False, capture_output=True, timeout=300)
+
+
 def test_D7_the_image_holds_no_operator_module_and_no_tests():
     copied = " ".join(r for k, r in instructions() if k in ("COPY", "ADD"))
     assert copied and "deploy" not in copied and "tests" not in copied, copied
@@ -2208,6 +2280,17 @@ def _synced_packages() -> tuple[str, list[str]]:
     return line, re.findall(r"--package[ =](\S+)", line)
 
 
+def _entry_packages() -> set[str]:
+    """The workspace distributions that declare entries in the group `byoo_surface.entries`: the packages the
+    surface installs by name (`--installed ant`) and never imports."""
+    found = set()
+    for project in [ROOT / "pyproject.toml", *(ROOT / "packages").glob("*/pyproject.toml")]:
+        data = tomllib.loads(project.read_text())["project"]
+        if "byoo_surface.entries" in data.get("entry-points", {}):
+            found.add(data["name"])
+    return found
+
+
 def test_D7_the_image_installs_the_packages_the_disposable_service_imports_and_not_the_whole_workspace():
     line, packages = _synced_packages()
     assert "--all-packages" not in line, line
@@ -2215,7 +2298,10 @@ def test_D7_the_image_installs_the_packages_the_disposable_service_imports_and_n
     assert packages, line
     assert len(packages) == len(set(packages)), packages
     assert set(packages) <= {name for name, _ in _workspace().values()}, packages
-    assert set(packages) == imported_distributions(), (packages, imported_distributions())
+    wanted = (
+        imported_distributions() | _entry_packages()
+    )  # the entries' packages are installed by name
+    assert set(packages) == wanted, (packages, wanted)
 
 
 def test_D7_the_imports_the_service_needs_reach_the_surface_and_the_base_and_no_other_entry():
@@ -2489,3 +2575,167 @@ def test_D7_up_defaults_to_the_published_address_and_a_bound_of_30_seconds_and_t
     text = _flat(README.read_text())
     assert "`up.sh` returns only when the published address accepts a connection" in text
     assert "no later than 30 seconds" in text
+
+
+# ---- the entries form: the image installs ANT and SCAT by name, up.sh --entries serves them ----------------
+
+ENTRIES_COMPOSE = DEPLOY / "disposable" / "compose.entries.yaml"
+ENTRIES_BINDINGS = DEPLOY / "disposable" / "operator" / "bindings-entries.json"
+ENTRIES_FORM = {
+    config.INSTALLED_VARIABLE: "ant,scat",
+    config.ENTRY_VARIABLE: "ant",
+    config.INSTANCE_VARIABLE: "ant-1",
+}
+"""What `up.sh --entries ant,scat` gives the override file's three interpolated variables."""
+
+
+def test_D7_the_image_syncs_the_two_entries_packages_by_name_with_no_extra_and_no_matplotlib():
+    line, packages = _synced_packages()
+    assert {"byoo-ant", "scat-tools"} <= set(packages), packages
+    assert _entry_packages() == {"byoo-ant", "scat-tools"}
+    assert "--no-editable" in line, line
+    assert not re.search(r"--(all-)?extras?\b|--group|--all-groups", line), line
+    assert "matplotlib" not in CONTAINERFILE.read_text()
+    assert "--package byoo-ant" in line and "--package scat-tools" in line, line
+
+
+def test_D7_the_entries_binding_file_binds_the_people_of_the_ant_and_scat_roles():
+    from ant_entry.bundle import BUNDLE as ANT
+    from scat_tools.bundle import BUNDLE as SCAT
+
+    bound = operator.read_bindings(str(ENTRIES_BINDINGS), setting(config.ISSUER_VARIABLE))
+    rows = json.loads(ENTRIES_BINDINGS.read_text())["bindings"]
+    assert len(rows) == 6 and all(r.get("test") is True for r in rows)
+    expected = {
+        "ant-1": (ANT, {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}),
+        "scat-1": (SCAT, {"ana": "coder", "bo": "organiser", "bot": "assistant"}),
+    }
+    for instance, (bundle, roles) in expected.items():
+        kinds = {r.name: r.kind.name for r in bundle.pairing.process.roles}
+        for claim in (ANA, BO, BOT):
+            got = bound.bind(claim, instance)
+            assert got.role == roles[claim.subject] and got.test is True, (instance, claim)
+            assert got.actor == f"{SYNTHETIC}{claim.subject.capitalize()}", got.actor
+            assert got.role in kinds, (instance, got.role, kinds)
+        assert kinds[roles["ana"]] == kinds[roles["bo"]] == "PERSON", kinds
+        assert kinds[roles["bot"]] == "MACHINE", kinds
+
+
+def test_D7_the_entries_override_sets_only_the_surface_s_variables_over_the_one_service():
+    over = yaml.safe_load(ENTRIES_COMPOSE.read_text())
+    assert set(over) == {"services"} and set(over["services"]) == {SERVICE}, over
+    env = over["services"][SERVICE]["environment"]
+    assert set(env) <= OPTION_VARIABLES, set(env) - OPTION_VARIABLES
+    assert set(ENTRIES_FORM) <= set(env), env
+    for variable in ENTRIES_FORM:  # taken from the script's environment, refused when it is not set
+        assert env[variable].startswith("${" + variable + ":?"), (variable, env[variable])
+    path = env[config.BINDINGS_VARIABLE]
+    assert host_path(path) == ENTRIES_BINDINGS.resolve(), path
+
+
+def test_D7_up_documents_the_entries_switch_and_the_readme_and_header_say_so():
+    up = SCRIPTS[0].read_text()
+    header = up.split("set -euo pipefail", 1)[0]
+    assert "--entries" in header and "--help" in header
+    readme = _flat(README.read_text())
+    assert "`deploy/disposable/up.sh --entries ant,scat`" in readme
+    assert "The default run is unchanged" in readme
+    for row in ("disposable/compose.entries.yaml", "disposable/operator/bindings-entries.json"):
+        assert f"| `{row}` |" in README.read_text(), row
+
+
+def _up_run(tmp_path, *argv, listening=False):
+    """up.sh (the copy beside a stand-in `docker`) run with `argv`: (the result, the stand-in's calls)."""
+    script, env = _up_in(tmp_path)
+    port = _free_local_port()
+    stop = threading.Event()
+    thread = _listen_after(0.0, port, stop) if listening else None
+    try:
+        done = subprocess.run(
+            ["bash", str(script), *argv],
+            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: "10"},
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
+        )
+    finally:
+        stop.set()
+        if thread is not None:
+            thread.join(timeout=5)
+    log = tmp_path / "calls.log"
+    return done, log.read_text() if log.exists() else ""
+
+
+def test_D7_up_help_names_the_switch_and_touches_no_docker(tmp_path):
+    done, calls = _up_run(tmp_path, "--help")
+    assert done.returncode == 0 and "--entries" in done.stdout and "ant" in done.stdout, done
+    assert calls == "" and not (tmp_path / "deploy" / "disposable" / "run").exists()
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ("--bogus",),
+        ("--entries",),
+        ("--entries", "crates"),
+        ("--entries", "ant,,scat"),
+    ],
+)
+def test_D7_up_refuses_an_unknown_switch_or_entry_in_one_line_before_it_runs_anything(
+    tmp_path, argv
+):
+    done, calls = _up_run(tmp_path, *argv)
+    assert done.returncode == 2 and done.stdout == "", done
+    assert done.stderr.startswith("up.sh: ") and "usage: up.sh" in done.stderr, done.stderr
+    assert calls == "" and not (tmp_path / "deploy" / "disposable" / "run").exists()
+
+
+def test_D7_up_entries_puts_the_override_over_compose_and_names_the_first_entry_s_instance(
+    tmp_path,
+):
+    done, calls = _up_run(tmp_path, "--entries", "scat,ant", listening=True)
+    assert done.returncode == 0, done
+    (call,) = [c for c in calls.splitlines() if "compose" in c]
+    files = re.findall(r"--file (\S+)", call)
+    assert [Path(f).name for f in files] == ["compose.yaml", "compose.entries.yaml"], files
+    assert "--project-name byoo-surface-disposable" in call and "--no-build" in call, call
+    assert "instance scat-1 runs scat" in done.stdout, done.stdout
+    assert done.stdout.strip().splitlines()[-1].startswith("up: https://surface.test"), done.stdout
+    default, calls = _up_run(tmp_path / "again", listening=True)
+    assert default.returncode == 0 and "compose.entries.yaml" not in calls, (default, calls)
+
+
+def test_D7_the_entries_form_serves_ant_and_scat_by_name_from_its_own_environment(
+    tmp_path, monkeypatch
+):
+    port = sdk.free_port()
+    resource = f"http://127.0.0.1:{port}/mcp"
+    changed = {
+        **ENTRIES_FORM,
+        config.BINDINGS_VARIABLE: str(ENTRIES_BINDINGS),
+    }
+    s = disposable_settings(monkeypatch, tmp_path / "store", resource, **changed)
+    assert tuple(s.installed) == ("ant", "scat") and s.instance == "ant-1" and s.entry == "ant"
+    values = tmp_path / "bearers.json"
+    bearers = {"b-1": "ana", "b-2": "bo", "b-3": "bot"}
+    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
+    monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
+    hook = operator.token_hook(s)
+    service = Service(operator.surface(s), s.instance, s.entry)
+    app = hosted_app(service, hook, resource, s.issuer)
+    with sdk.background_http(app, port):
+        listed = sdk.client(resource, "b-1").call("surface.entries", {})
+        described = {
+            e: sdk.client(resource, "b-1").call("surface.describe", {"entry": e})
+            for e in ("ant", "scat")
+        }
+        roles = [
+            sdk.client(resource, t).call("surface.whoami", {})["value"]["role"] for t in bearers
+        ]
+    assert [e["name"] for e in listed["value"]] == ["ant", "scat"], listed
+    assert all(e["accepted"] for e in listed["value"]), listed
+    for name, got in described.items():
+        assert got["outcome"] == "result" and got["value"]["entry"] == name, got
+    assert roles == ["ethnographer", "ethnographer", "scribe"], roles
