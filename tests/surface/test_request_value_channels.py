@@ -31,14 +31,18 @@ import warnings
 import httpx
 import jwt
 import pytest
+import uvicorn
 from byoo_surface.layer.identity import Claim
 from byoo_surface.mcp import __main__ as entry
-from byoo_surface.mcp import oidc, sdk, settings
+from byoo_surface.mcp import lines, oidc, sdk, settings
 from byoo_surface.mcp.identity import Verified
 from test_oidc import RSA_KEY, public_jwk
 from test_operator_probes import HERE, REAL_ISSUER, _send, every_record, probe_env
 
 __all__ = ["every_record"]  # the fixture, imported for the tests here
+
+REAL_RUN_HTTP = sdk.run_http
+"""The service's own `run_http`, kept before any fixture replaces it."""
 
 FORMAT = logging.Formatter("%(levelname)s %(name)s %(threadName)s %(taskName)s: %(message)s")
 
@@ -112,6 +116,10 @@ def channel_hook(token: str) -> Verified | None:
             await asyncio.create_task(inner(), name=canary)
 
         asyncio.run(go())
+    if kind == "ownname":
+        logging.getLogger("byoo_surface.mcp.operator_hook").warning("hook says %s", canary)
+    if kind == "rootlog":
+        logging.getLogger().warning("hook says %s", canary)
     if kind == "late":
         threading.Thread(
             target=lambda: (time.sleep(0.4), log.warning("late %s", canary)), daemon=True
@@ -152,14 +160,16 @@ class Started:
     """A hosted service of the table, as the entry point left the process: the record factory and the way
     warnings are shown are what its start put in, and nothing the tests put in."""
 
-    def __init__(self, port: int, resource: str, factory, showwarning):
+    def __init__(self, port: int, resource: str, factory, showwarning, app=None, run_http=None):
+        self.app = app
+        self.run_http = run_http
         self.port = port
         self.resource = resource
         self.factory = factory
         self.showwarning = showwarning
 
 
-def _start(tmp_path_factory, detail: str):
+def _start(tmp_path_factory, detail: str, serve: bool = True):
     """One hosted service for the table, started by the entry point from its settings (with `detail` as its
     log detail); the process state its start made is kept, and the tests are run in it."""
     tmp_path = tmp_path_factory.mktemp("channels-" + detail)
@@ -184,10 +194,20 @@ def _start(tmp_path_factory, detail: str):
             },
         )
         assert entry.main([], env) == 0
-        started = Started(port, resource, logging.getLogRecordFactory(), warnings.showwarning)
+        started = Started(
+            port,
+            resource,
+            logging.getLogRecordFactory(),
+            warnings.showwarning,
+            caught["app"],
+            REAL_RUN_HTTP,
+        )
         assert getattr(started.factory, "detail", None) == detail, (
             "the start did not install the factory"
         )
+        if not serve:
+            yield started
+            return
         with sdk.background_http(caught["app"], port):
             yield started
 
@@ -330,7 +350,10 @@ ROWS = {
     "key-set-fetch-body-and-status": lambda c, p: request(p, auth="fetchbody-" + c),
     "httpx-exception": lambda c, p: request(p, auth="httpx-" + c),
     "pyjwt-exception": lambda c, p: request(p, auth="pyjwt-" + c),
+    "hook-logger-under-the-service-name": lambda c, p: request(p, auth="ownname-" + c),
+    "hook-logger-root": lambda c, p: request(p, auth="rootlog-" + c),
     # failures before the application, and the readiness route
+    "readiness-query-valid-host": lambda c, p: request(p, method="GET", path=f"/healthz?{c}={c}", auth="ok-" + c, body=b""),
     "readiness": lambda c, p: request(p, method="GET", path=f"/healthz?{c}={c}", host=c, auth=c, body=b""),
     "readiness-path-prefix": lambda c, p: request(p, method="GET", path="/healthz" + c, host=c, body=b""),
     "malformed-request-line": lambda c, p: f"GET /mcp?{c} HTTP/9.9\r\nHost: x\r\n\r\n".encode(),
@@ -348,9 +371,77 @@ def _canary(row: str) -> str:
     return "CNRY" + secrets.token_hex(8) + str(len(row))
 
 
+def _needles(canary: str) -> list[str]:
+    """What to look for: the canary, and the raw text of it as a request carries it percent-encoded once and
+    twice (a service that logs the query, a path or a header as sent writes that, not the decoded value);
+    each compared without case."""
+    return [n.lower() for n in (canary, _pct(canary, 1), _pct(canary, 2))]
+
+
 def _shown(record: logging.LogRecord, canary: str) -> bool:
-    text = FORMAT.format(record)
-    return canary in text or canary.lower() in text.lower() or canary in repr(vars(record))
+    text = (FORMAT.format(record) + " " + repr(vars(record))).lower()
+    return any(n in text for n in _needles(canary))
+
+
+def _written(out, canary: str) -> bool:
+    text = (out.out + out.err).lower()
+    return any(n in text for n in _needles(canary))
+
+
+def _status(got: bytes) -> int:
+    assert got.startswith(b"HTTP/1."), got[:100]
+    return int(got.split(b" ", 2)[1])
+
+
+def _sent(port: int, row: str, canary: str, seen) -> tuple[int, int]:
+    """One row's request: the status it was answered with, and how many records it made."""
+    seen.clear()
+    got = _send(port, ROWS[row](canary, port))
+    time.sleep(LATE.get(row, 0.3))
+    return _status(got), len(seen)
+
+
+ANSWERS = {
+    "accept": 406, "authorization": 200, "authorization-basic": 401,
+    "authorization-odd-casing-and-spacing": 200, "authorization-repeated": 200,
+    "authorization-scheme-repeated": 200, "batch": 400, "client-name-and-version": 200,
+    "content-length-not-a-number": 400, "content-type": 400, "content-type-parameter": 200, "cookie": 200,
+    "form-body": 400, "fragment": 404, "header-name": 200, "header-value": 200, "hook-anyio-exception": 401,
+    "hook-late-thread": 200, "hook-lets-out-a-base-exception": 500, "hook-logger-root": 200,
+    "hook-logger-under-the-service-name": 200, "hook-raises-chained": 401, "hook-stops-the-process": 500,
+    "hook-task-name": 200, "hook-thread-name": 200, "host": 421, "host-with-port": 421,
+    "httpx-exception": 200, "json-body-field": 200, "json-body-malformed": 400, "jsonrpc-id": 200,
+    "jsonrpc-method": 200, "jsonrpc-params": 200, "jsonrpc-params-wrong-type": 200,
+    "jwt-audience-issuer-custom": 401, "jwt-garbage": 401, "jwt-header-alg": 401, "jwt-header-kid-typ": 401,
+    "jwt-subject": 200, "key-set-fetch-body-and-status": 200, "key-set-fetch-error": 200,
+    "malformed-header-line": 400, "malformed-request-line": 421, "mcp-protocol-version": 400,
+    "mcp-session-id": 200, "method": 405, "multipart-body": 400, "no-token": 401, "notification": 202,
+    "origin": 403, "origin-unreadable": 403, "path-metadata": 404, "path-segment": 404, "path-unknown": 404,
+    "prompt-name": 200, "pyjwt-exception": 200, "query-key": 200, "query-token": 401, "query-value": 200,
+    "query-value-percent-encoded-once": 200, "query-value-percent-encoded-twice": 200, "readiness": 421,
+    "readiness-path-prefix": 421, "readiness-query-valid-host": 200, "referer": 200, "resource-uri": 200,
+    "tool-arguments": 200, "tool-instance-and-record-names": 200, "tool-name": 200, "wrong-method": 405,
+    "x-forwarded": 200,
+}  # fmt: skip
+"""The status each row's request is answered with (so that a request the service did not take as sent, or did
+not answer, fails the row instead of passing it for want of anything to find)."""
+
+QUIET = frozenset({
+    "authorization-basic", "no-token", "query-token",
+})  # fmt: skip
+"""The rows whose request makes no record at all (a refusal before any token is read, no hook called)."""
+
+LOGGED_IN_FULL = frozenset({
+    "authorization", "authorization-odd-casing-and-spacing", "authorization-scheme-repeated", "content-type",
+    "hook-anyio-exception", "hook-late-thread", "hook-lets-out-a-base-exception", "hook-logger-root",
+    "hook-logger-under-the-service-name", "hook-raises-chained", "hook-stops-the-process", "hook-task-name",
+    "hook-thread-name", "host", "httpx-exception", "jsonrpc-method", "jsonrpc-params-wrong-type",
+    "key-set-fetch-body-and-status", "key-set-fetch-error", "notification", "origin", "pyjwt-exception",
+    "readiness", "readiness-path-prefix", "readiness-query-valid-host", "tool-name",
+})  # fmt: skip
+"""The rows whose canary shows in a record with the full log detail: the positive control that the record
+that would carry it is made, seen and searched (every other row's value is read by the service and written by
+no logger, even with the full detail)."""
 
 
 @pytest.mark.parametrize("row", sorted(ROWS))
@@ -359,12 +450,13 @@ def test_U13_no_request_value_shows_in_any_record_with_the_fixed_log_detail(
 ):
     port = _in_start_state(served)
     canary = _canary(row)
-    _send(port, ROWS[row](canary, port))
-    time.sleep(LATE.get(row, 0.3))
+    status, made = _sent(port, row, canary, every_record.seen)
     out = capsys.readouterr()
-    assert canary not in out.out and canary not in out.err, (out.out + out.err)[-400:]
+    assert not _written(out, canary), (out.out + out.err)[-400:]
     shown = [FORMAT.format(r)[:300] for r in every_record.seen if _shown(r, canary)]
     assert not shown, shown
+    assert status == ANSWERS[row], (row, status)
+    assert made > 0 or row in QUIET, (row, "the request made no record")
     got = _send(port, f"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
     assert got.startswith(b"HTTP/1.1 200"), got[:100]
 
@@ -375,14 +467,45 @@ def test_U13_with_the_full_log_detail_a_request_value_shows_only_bounded(
 ):
     port = _in_start_state(served_full)
     canary = _canary(row)
-    _send(port, ROWS[row](canary, port))
-    time.sleep(LATE.get(row, 0.3))
+    status, made = _sent(port, row, canary, every_record.seen)
     out = capsys.readouterr()
-    assert canary not in out.out and canary not in out.err, (out.out + out.err)[-400:]
+    assert not _written(out, canary), (out.out + out.err)[-400:]
     for record in every_record.seen:
         text = logging.Formatter("%(levelname)s %(name)s: %(message)s").format(record)
         assert "\n" not in text and text.isprintable(), text[:300]
         assert len(text.encode("utf-8")) < 1024, len(text.encode("utf-8"))
+    assert status == ANSWERS[row], (row, status)
+    assert made > 0 or row in QUIET, (row, "the request made no record")
+    shows = any(_shown(r, canary) for r in every_record.seen)
+    if row in LOGGED_IN_FULL:
+        assert shows, (row, "the full detail did not show the value its record carries")
+
+
+def test_U13_every_row_has_its_answer_and_the_controls_name_only_rows():
+    assert set(ANSWERS) == set(ROWS), sorted(set(ANSWERS) ^ set(ROWS))
+    assert QUIET <= set(ROWS) and LOGGED_IN_FULL <= set(ROWS)
+    assert not QUIET & LOGGED_IN_FULL
+    assert set(RUN_HTTP_ROWS) <= set(ROWS)
+
+
+@pytest.mark.parametrize("detail", ["fixed", "full"])
+def test_U13_the_search_finds_a_canary_in_a_record_it_must_find(
+    detail, served, served_full, every_record
+):
+    """The control of every row above: a record of the service's own logger keeps its message, so a canary
+    put in one shows with either log detail, and the search over the records seen finds it (as it finds it
+    percent-encoded, as a request would carry it)."""
+    _in_start_state(served if detail == "fixed" else served_full)
+    canary = _canary("control")
+    every_record.seen.clear()
+    logging.getLogger("byoo_surface.mcp").warning("control %s", canary)
+    assert [r for r in every_record.seen if _shown(r, canary)]
+    every_record.seen.clear()
+    logging.getLogger("byoo_surface.mcp").warning("control %s", _pct(canary, 1))
+    assert [r for r in every_record.seen if _shown(r, canary)]
+    every_record.seen.clear()
+    logging.getLogger("byoo_surface.mcp").warning("control %s", _pct(canary, 2))
+    assert [r for r in every_record.seen if _shown(r, canary)]
 
 
 def test_U13_the_table_names_every_channel_of_the_ruling():
@@ -401,6 +524,93 @@ def test_U13_the_table_names_every_channel_of_the_ruling():
     }  # fmt: skip
     named.discard("hook-warns")  # every hook row warns with the token (channel_hook)
     assert named <= set(ROWS), sorted(named - set(ROWS))
+
+
+# ---- the handler `run_http` puts on the root logger -------------------------------------------------------
+
+
+@pytest.fixture(scope="module", params=["fixed", "full"])
+def started_unserved(request, tmp_path_factory):
+    """The service as the entry point left it, its app kept for the real `sdk.run_http`."""
+    yield from _start(tmp_path_factory, request.param, serve=False)
+
+
+RUN_HTTP_ROWS = [
+    "authorization", "hook-raises-chained", "hook-logger-root", "hook-logger-under-the-service-name",
+    "tool-name", "origin", "host", "pyjwt-exception", "query-value-percent-encoded-once",
+    "query-value-percent-encoded-twice", "readiness-query-valid-host", "jsonrpc-method",
+]  # fmt: skip
+
+
+def test_U13_the_real_run_http_writes_every_record_through_the_handler_it_installs(
+    started_unserved, capsys, monkeypatch
+):
+    """`sdk.run_http` itself, serving in a thread (its server stopped by its own flag): its one handler on the
+    root logger, no logging configuration of the HTTP server's own, each record written by the log detail's
+    rule on the stream, a record made without the factory too."""
+    detail = started_unserved.factory.detail
+    port = _in_start_state(started_unserved)
+    ran: dict = {}
+
+    def run(app, **kwargs):
+        ran["kwargs"] = kwargs
+        ran["server"] = uvicorn.Server(uvicorn.Config(app, **kwargs))
+        ran["server"].run()
+
+    monkeypatch.setattr(sdk.uvicorn, "run", run)
+    names = ["uvicorn", "uvicorn.error", "uvicorn.access", "uvicorn.asgi"]
+    state = {
+        n: (list(logging.getLogger(n).handlers), logging.getLogger(n).propagate) for n in names
+    }
+    root = logging.getLogger()
+    kept = (root.handlers[:], root.level)
+    thread = threading.Thread(
+        target=started_unserved.run_http,
+        args=(started_unserved.app, "127.0.0.1", port),
+        daemon=True,
+    )
+    thread.start()
+    canaries = {}
+    try:
+        deadline = time.monotonic() + 10
+        while "server" not in ran or not ran["server"].started:
+            assert time.monotonic() < deadline and thread.is_alive(), "the service did not start"
+            time.sleep(0.02)
+        installed = root.handlers[:]
+        for row in RUN_HTTP_ROWS:
+            canaries[row] = _canary(row)
+            _send(port, ROWS[row](canaries[row], port))
+            time.sleep(LATE.get(row, 0.3))
+        raw = canaries["raw"] = _canary("raw")
+        logging.getLogger("some.other.logger").handle(
+            logging.LogRecord(
+                "some.other.logger", logging.WARNING, __file__, 1, "raw %s", (raw,), None
+            )
+        )
+        own = _canary("own")
+        logging.getLogger("byoo_surface.mcp").warning("control %s", own)
+    finally:
+        ran["server"].should_exit = True
+        thread.join(15)
+        root.handlers[:] = kept[0]
+        root.setLevel(kept[1])
+    err = capsys.readouterr().err
+    assert not thread.is_alive()
+    assert len(installed) == 1 and type(installed[0]).__module__ == lines.__name__, installed
+    assert ran["kwargs"]["log_config"] is None and ran["kwargs"]["server_header"] is False
+    assert {
+        n: (list(logging.getLogger(n).handlers), logging.getLogger(n).propagate) for n in names
+    } == state
+    assert own in err, "the stream did not receive the records made while serving"
+    for line in err.splitlines():
+        assert line.isprintable() and len(line.encode("utf-8")) < 1024, line[:200]
+    if detail == "fixed":
+        assert "event=" in err, "the records of the requests were not written by the rule"
+        for row, canary in canaries.items():
+            assert not any(n in err.lower() for n in _needles(canary)), (row, err[-400:])
+    else:
+        assert "event=" not in err and canaries["authorization"] in err, err[-400:]
+        assert raw in err, "a record made without the factory is shown by the full detail too"
 
 
 # ---- the process state the start path leaves, seen from outside the process ------------------------------
