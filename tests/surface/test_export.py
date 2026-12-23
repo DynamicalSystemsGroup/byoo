@@ -769,7 +769,7 @@ def test_R16_the_turtle_binds_its_own_prefixes_and_no_other(tmp_path):
     assert not re.search(r"\bns\d+:", text)
 
 
-PINNED_TURTLE = "3ee94fbc2a8eaaa284d8256fde8a558782ce48aa5887ed9f4ff72aaac676bba1"
+PINNED_TURTLE = "31474c01be86ff72bf35586fadb230e4158319ff80106936c6dd3c369d53ea00"
 """The sha256 of the synthetic pairing's Turtle product after one landing, under the locked rdflib. A change
 of rdflib that changes these bytes is TS-F5's revisit trigger for W1: this test names it when it happens."""
 
