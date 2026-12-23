@@ -814,3 +814,18 @@ def test_a_bad_read_limit_is_refused_on_the_command_line_as_one_bounded_line(var
     got = json.loads(out.getvalue())
     refused(got, "the command line's limit refusal")
     assert variable in got["found"]
+
+
+# ---- a ref lock the store finds held, with the path of the store's root in it ---------------------------
+
+
+@pytest.mark.parametrize("kind", ["escape", "bidi", "million", "newline"])
+def test_a_ref_lock_a_store_finds_held_is_shown_as_one_bounded_line(kind):
+    from pathlib import Path
+
+    from byoo_surface.stores import git as gitstore
+
+    lock = Path("/") / (HOSTILE[kind][:900] * (900 // len(HOSTILE[kind][:900]) or 1)) / "state.lock"
+    got = encode(gitstore._locked(lock, 1.5).error)
+    one_bounded_line(got, "a held ref lock")
+    assert got["found"].count(forms.shown(str(lock), forms.NAME_SHOWN)) == 2, got["found"][:120]
