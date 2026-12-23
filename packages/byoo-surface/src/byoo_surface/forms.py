@@ -769,6 +769,9 @@ class MarkdownFrontMatter:
             raise ValueError(missing.found) from None
         return lines
 
+    def _floor(self, rec: Mapping[Any, Any], limit: int) -> int:
+        return 0
+
     def _file(self, name: Any, rec: Any) -> bytes:
         if not _path_ok(name, ".md", dotted_file=True):
             raise ValueError(
