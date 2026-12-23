@@ -35,7 +35,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from byoo.process import Refusal, RefusalKind
-from byoo.process.refusal import NAME_SHOWN
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import kind_name
 
@@ -74,12 +73,7 @@ def _text(value: Any) -> bool:
 def _shown(value: Any) -> str:
     """What a refusal shows of a value: a text as one line (what is not printable written as an escape), whole up
     to `NAME_SHOWN` characters, else its first ones and its length; any other value by the name of its kind."""
-    if type(value) is not str:
-        return _kind(value).strip("`")
-    n = str.__len__(value)
-    head = str.__getitem__(value, slice(0, NAME_SHOWN))
-    shown = "".join(c if str.isprintable(c) else ascii(c)[1:-1] for c in head)
-    return shown if n <= NAME_SHOWN else f"{shown}... ({n} characters)"
+    return shown_name(value) if type(value) is str else _kind(value).strip("`")
 
 
 def _kind(value: Any) -> str:

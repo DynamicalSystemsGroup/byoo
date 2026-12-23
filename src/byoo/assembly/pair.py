@@ -99,6 +99,12 @@ class PairDeclaration:
     names: NameMap = field(default_factory=NameMap)
 
 
+def _named(tier: object) -> bool:
+    """Whether a tier a rule carries names one: not none, and not blank where it is a text. `str.strip` is the
+    text's own, so that a subclass of `str` runs no method of its own."""
+    return tier is not None and (bool(str.strip(tier)) if issubclass(type(tier), str) else True)
+
+
 def _unresolved(name: str) -> str:
     return f"unresolved name {shown_name(name)} (no mapping)"
 
@@ -167,7 +173,7 @@ def check_pair(
     given = pair.names
     names = NameMap(*(_usable(m) for m in (given.record_types, given.checks, given.tiers)))
     rule_tiers = {c.tier for c in domain.constraints} | {k.tier for k in domain.completeness}
-    rule_tiers = {t for t in rule_tiers if t is not None and str(t).strip()}
+    rule_tiers = {t for t in rule_tiers if _named(t)}
 
     def found_type(t: str, what: str) -> str:
         """The found part for a process type name that does not resolve through the map."""
@@ -344,7 +350,7 @@ def check_pair(
     judged = [(c.id, c.tier, c.sense, "constraint") for c in domain.constraints]
     judged += [(k.id, k.tier, None, "completeness rule") for k in domain.completeness]
     for id_, tier, sense, what in judged:
-        if tier is None or not str(tier).strip():
+        if not _named(tier):
             continue  # no tier is RR-42 of check 2
         sources = reached.get(tier, [])
         declared = tier_by_name.get(sources[0]) if sources else None

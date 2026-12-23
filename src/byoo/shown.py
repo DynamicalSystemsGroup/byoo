@@ -16,10 +16,11 @@ only ever compared by identity and read through `type`'s own descriptors). It ne
   `tuple` or `dict` of these as ``repr`` writes it (200 nodes, 2000 characters, 12 levels); an enumeration member
   whose enumeration keeps the standard text, as that text; for anything else, a subclass of a built-in kind and a
   set or frozenset included, the name of its type (a set's text would depend on the hash seed).
-- Every text is **escaped for display**: the C0 controls (``\\n``, ``\\t`` and ``\\r`` by those names, the rest as
-  ``\\x1b``), DEL and the C1 controls (``\\x7f``, ``\\x85``), U+2028 and U+2029, the bidirectional controls
-  (U+200E, U+200F, U+202A to U+202E, U+2066 to U+2069) and lone surrogates (``\\ud800``) are written as Python
-  writes them; ordinary text, letters of any script, emoji and the backslash itself are left as they are. The
+- Every text is **escaped for display**: every character `str.isprintable` rejects is written as Python's `ascii`
+  writes it (``\\n``, ``\\t`` and ``\\r`` by those names, the C0 and C1 controls and DEL as ``\\x1b``, a space other
+  than the ASCII one, the soft hyphen, the zero-width, bidirectional and other format controls, U+2028 and U+2029,
+  lone surrogates, private-use, unassigned and tag code points as ``\\xa0``, ``\\u200b``, ``\\ud800``,
+  ``\\U000e0001``); ordinary text, letters of any script, emoji and the backslash itself are left as they are. The
   backslash is not doubled, so the escaping is for display and is not a reversible encoding (``\\n`` the two
   characters and the newline are shown alike); it is idempotent, escaping an escaped text changes nothing.
 - A bound counts the escaped text, and a cut never falls inside an escape sequence. A text of more than
@@ -36,6 +37,7 @@ only ever compared by identity and read through `type`'s own descriptors). It ne
 from __future__ import annotations
 
 import enum
+import functools
 import heapq
 import itertools
 import math
@@ -66,28 +68,114 @@ _FALLBACK = "a value"
 
 # ---- escaping ---------------------------------------------------------------------------------------------
 
-_ESCAPED = re.compile(
-    "[\x00-\x1f\x7f-\x9f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]"
-)
-_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4})")
+_SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4}|U[0-9a-f]{8})")
 _SHORT = {9: "\\t", 10: "\\n", 13: "\\r"}
+# the characters met most, written by table; every other one `str.isprintable` rejects is found by `_exotic`
+_UNSAFE = (
+    *range(0x20),
+    *range(0x7F, 0xA1),
+    0xAD,
+    0x200E,
+    0x200F,
+    0x2028,
+    0x2029,
+    *range(0x202A, 0x202F),
+    *range(0x2066, 0x206A),
+    *range(0xD800, 0xE000),
+)
 
 
-def _escape_one(match: re.Match[str]) -> str:
-    code = ord(match.group())
-    return _SHORT.get(code) or (f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+def _written(c: int) -> str:
+    """The escape of the code point `c`, as `ascii` writes it."""
+    if c < 0x100:
+        return _SHORT.get(c) or f"\\x{c:02x}"
+    return f"\\u{c:04x}" if c < 0x10000 else f"\\U{c:08x}"
+
+
+_TABLE = {c: _written(c) for c in _UNSAFE}
+_LATIN_UNSAFE = bytes(c for c in _UNSAFE if c < 0x100)
+# the input a name reads: whole to its limit, the check of a name already shown, a cut
+_NAME_KEEP = NAME_SHOWN + 40
+
+
+@functools.cache
+def _exotic() -> re.Pattern[str]:
+    """A pattern for the characters not printable that the table does not hold (built once, from this
+    interpreter's own idea of what is printable)."""
+    runs: list[list[int]] = []
+    for c in range(0x110000):
+        if c not in _TABLE and not chr(c).isprintable():
+            if runs and runs[-1][1] == c - 1:
+                runs[-1][1] = c
+            else:
+                runs.append([c, c])
+    return re.compile("[" + "".join(f"\\U{a:08x}-\\U{z:08x}" for a, z in runs) + "]")
 
 
 def _escape(text: str) -> str:
-    """`text` (an exact `str`) with the characters that are unsafe to display written as Python writes them."""
-    if str.isascii(text) and str.isprintable(text):
+    """`text` (an exact `str`) with every character `str.isprintable` rejects written as `ascii` writes it."""
+    if str.isprintable(text):
         return text
-    return _ESCAPED.sub(_escape_one, text)
+    text = str.translate(text, _TABLE)
+    if str.isprintable(text):
+        return text
+    return _exotic().sub(lambda m: _written(ord(m.group())), text)
+
+
+def _astral(text: str) -> int:
+    """How many characters of `text` are from U+10000 (two UTF-16 units each)."""
+    return len(str.encode(text, "utf-16-le")) // 2 - len(text)
+
+
+def _grown(text: str) -> int:
+    """How many characters `_escape` adds to `text` (an exact `str`), counted in C and never written: a text up to
+    Latin-1 by its bytes, any other in pieces so that no written piece is long."""
+    try:
+        raw = str.encode(text, "latin-1")
+    except UnicodeEncodeError:
+        step, grown = 1 << 16, 0
+        for i in range(0, len(text), step):
+            piece = str.__getitem__(text, slice(i, i + step))
+            if not str.isprintable(piece):
+                written = str.translate(piece, _TABLE)
+                grown += len(written) - len(piece)
+                if not str.isprintable(written):
+                    kept = "".join(filter(str.isprintable, written))
+                    high = _astral(written) - _astral(
+                        kept
+                    )  # not printable, from U+10000: ten characters
+                    grown += 5 * (len(written) - len(kept) - high) + 9 * high
+        return grown
+    n = len(raw)
+    other = n - len(bytes.translate(raw, None, _LATIN_UNSAFE))
+    return 3 * other - 2 * (n - len(bytes.translate(raw, None, b"\t\n\r")))
+
+
+def _head(value: object, keep: int) -> tuple[str, int]:
+    """`plain_text(value)` and its length; of an exact `str` of more than `keep` characters only its first `keep`
+    are escaped (so the cost is the bound's, not the input's) and the length is counted: the escaped head is the
+    first characters of the whole text, at least `keep` of them, which is all a bound reads."""
+    if type(value) is not str:
+        text = plain_text(value)
+        return text, str.__len__(text)
+    try:
+        n = str.__len__(value)
+        if n <= keep:
+            text = _escape(value)
+            return text, str.__len__(text)
+        return _escape(str.__getitem__(value, slice(0, keep))), n + _grown(value)
+    except Exception:  # noqa: BLE001 (the formatter never raises)
+        return _FALLBACK, len(_FALLBACK)
+
+
+def _named(text: str) -> str:
+    """`text` (an exact `str`) as a name: escaped, and whole up to `NAME_SHOWN` characters, else its first ones."""
+    return _name_text(*_head(text, _NAME_KEEP))
 
 
 def _cut(text: str, k: int) -> int:
     """The least `k` at most the given one at which `text` may be cut: not inside an escape sequence."""
-    for j in range(max(0, k - 5), k):
+    for j in range(max(0, k - 9), k):
         if str.__getitem__(text, j) == "\\":
             found = _SEQUENCE.match(text, j)
             if found is not None and found.end() > k:
@@ -100,7 +188,7 @@ def _cut(text: str, k: int) -> int:
 
 def _name_text(text: str, n: int) -> str:
     """An (escaped) name of `n` characters: whole up to `NAME_SHOWN`, else its first ones and its length."""
-    if n <= NAME_SHOWN or _is_shown_name(text, n):
+    if n <= NAME_SHOWN or (n <= NAME_SHOWN + 37 and _is_shown_name(text, n)):
         return text
     return f"{str.__getitem__(text, slice(0, _cut(text, NAME_SHOWN)))}... ({n} characters)"
 
@@ -108,8 +196,7 @@ def _name_text(text: str, n: int) -> str:
 def type_name(value: object) -> str:
     """The name of `value`'s type, escaped and bounded as a name (never raises, runs nothing of the type)."""
     try:
-        text = _escape(str.__getitem__(_TYPE_NAME.__get__(type(value)), _ALL))
-        return _name_text(text, str.__len__(text))
+        return _named(str.__getitem__(_TYPE_NAME.__get__(type(value)), _ALL))
     except Exception:  # noqa: BLE001 (a type whose name cannot be read)
         return _FALLBACK
 
@@ -272,8 +359,7 @@ def plain_text(value: object) -> str:
             n = bytes.__len__(value)  # type: ignore[arg-type]
             return f"{n} bytes" if n > NAME_SHOWN else bytes.__repr__(value)  # type: ignore[arg-type]
         if issubclass(t, enum.Enum):
-            text = _escape(_enum_text(value, t))
-            return _name_text(text, str.__len__(text))
+            return _named(_enum_text(value, t))
         if t is list or t is tuple or t is dict:
             try:
                 return _escape(_plain_repr(value, 0, [_PLAIN_CHARS, _PLAIN_NODES]))
@@ -289,8 +375,11 @@ def plain_text(value: object) -> str:
 def bounded_text(value: object) -> str:
     """The text of `value` (`plain_text`), itself when at most `TEXT_BOUND` characters, else its first ones (at
     most `TEXT_SHOWN`, never cut inside an escape) and its length."""
-    text = plain_text(value)
-    n = str.__len__(text)
+    if type(value) is str and len(value) <= TEXT_BOUND:  # the common text: no cut, no count
+        text = _escape(value)
+        if len(text) <= TEXT_BOUND:
+            return text
+    text, n = _head(value, TEXT_BOUND)
     if n <= TEXT_BOUND:
         return text
     keep = _cut(text, TEXT_SHOWN)
@@ -299,8 +388,11 @@ def bounded_text(value: object) -> str:
 
 def shown_name(value: object) -> str:
     """A name as a text shows it: whole up to `NAME_SHOWN` characters, else its first ones and its length."""
-    text = plain_text(value)
-    return _name_text(text, str.__len__(text))
+    if type(value) is str and len(value) <= NAME_SHOWN:  # the common name: no cut, no count
+        text = _escape(value)
+        if len(text) <= NAME_SHOWN:
+            return text
+    return _name_text(*_head(value, _NAME_KEEP))
 
 
 def _is_shown_name(text: str, n: int) -> bool:
@@ -309,8 +401,8 @@ def _is_shown_name(text: str, n: int) -> bool:
     nothing."""
     if not str.endswith(text, " characters)"):
         return False
-    head = str.rfind(text, "... (", NAME_SHOWN - 5)
-    if head < NAME_SHOWN - 5 or head > NAME_SHOWN:
+    head = str.rfind(text, "... (", NAME_SHOWN - 9)
+    if head < NAME_SHOWN - 9 or head > NAME_SHOWN:
         return False
     count = str.__getitem__(text, slice(head + 5, n - 12))
     return (
@@ -343,8 +435,7 @@ def shown_repr(value: object) -> str:
         if t is str:
             return _quote(shown_name(value))
         if issubclass(t, enum.Enum):
-            text = _escape(_enum_repr(value, t))
-            return _name_text(text, str.__len__(text))
+            return _named(_enum_repr(value, t))
         return plain_text(value)
     except Exception:  # noqa: BLE001 (the formatter never raises)
         return _FALLBACK
