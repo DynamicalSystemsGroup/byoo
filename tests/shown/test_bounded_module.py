@@ -713,6 +713,8 @@ detail = [big, frozenset(big), {"k": big}, {"k": frozenset(mixed)}, mixed, {Opaq
 print(canon(bound(detail)))
 print(canon(bound(detail, size=3000)))
 print(canon(bound({frozenset(big): 1})))
+print(canon(bound({("t", frozenset(big)): 1, (frozenset(mixed), 2): 3})))
+print(canon(bound({"k": ({1, 2, 3}, frozenset(big))})))
 print(canon(bound_refusal("f", "w", "r", None, detail)[4]))
 small = {"c", "a", "b"}
 print(canon(bound([small, frozenset(small)])))
