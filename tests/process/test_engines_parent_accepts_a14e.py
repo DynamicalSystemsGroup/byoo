@@ -351,3 +351,80 @@ def test_the_step_is_landed_as_before_with_a_duck_ontology_and_a_mock_port():
     )
     got, exc = outcome(lambda: step.land(Request("act", "p", "R", {"n": 1}, {})))
     assert exc is None and isinstance(got, Landing), kit.brief(got, exc)
+
+
+def test_a_declaration_of_the_right_kind_is_read_itself_and_not_through_a_proxy():
+    # the speed of the parent: a process ontology (or a subclass) is read directly, a duck only is read by proxy
+    for engine in (
+        Permissions(ONTOLOGY),
+        StatusGate(ONTOLOGY, None),
+        StageEngine(ONTOLOGY, port()),
+        Admissibility(ONTOLOGY),
+        Step(ONTOLOGY, InMemoryTrialPort("A", {})),
+    ):
+        assert getattr(engine, "_onto", None) is ONTOLOGY, type(engine).__name__
+    assert getattr(Permissions(DUCKS["a namespace"]), "_onto", None) is not DUCKS["a namespace"]
+
+
+class AsksItsClass:
+    """A value whose `__class__` raises: the kind of a value is judged by its type, never by what it says it is."""
+
+    @property
+    def __class__(self):
+        raise RuntimeError("the class of the value was asked")
+
+
+def test_the_kind_of_an_ontology_is_judged_by_its_type_and_never_asks_the_value_for_its_class():
+    engine = accepted(lambda: Permissions(AsksItsClass()))
+    got, exc = outcome(lambda: engine.check("R", "act", stage="A"))
+    assert isinstance(exc, ValueError | AttributeError), kit.brief(got, exc)
+    assert not isinstance(exc, RuntimeError)
+    assert str(exc) == "the process ontology: AsksItsClass, which is not a ProcessOntology"
+
+
+def test_what_cannot_be_read_names_the_kind_and_what_was_required_in_one_line():
+    got, exc = outcome(lambda: Permissions(5).check("R", "act", stage="A"))
+    assert str(exc) == "the process ontology: 5, which is not a ProcessOntology", kit.brief(
+        got, exc
+    )
+    got, exc = outcome(lambda: pending_attachments(ONTOLOGY.action("act"), 5))
+    assert str(exc) == "the attachments supplied: 5, which is not a mapping", kit.brief(got, exc)
+    got, exc = outcome(lambda: StageEngine(ONTOLOGY, port()).advise(5, None))
+    assert str(exc) == "the transition: 5, which is not a Transition", kit.brief(got, exc)
+
+
+def test_a_check_handed_what_it_cannot_read_refuses_with_where_and_what_was_required():
+    for call, where, required in (
+        (
+            lambda: check_attachments(ONTOLOGY, "act", 5, "R"),
+            "the attachments supplied",
+            "a mapping",
+        ),
+        (lambda: check_attachments(5, "act", {}, "R"), "the process ontology", "a ProcessOntology"),
+        (lambda: check_trial_supported(5, "act"), "the process ontology", "a ProcessOntology"),
+        (lambda: check_writes(5, "act", ["T"]), "the process ontology", "a ProcessOntology"),
+        (lambda: check_writes(ONTOLOGY, "act", ["T"], 5), "the record-type map", "a mapping"),
+        (
+            lambda: StageEngine(ONTOLOGY, port()).check_decider(5, "R"),
+            "the transition",
+            "a Transition",
+        ),
+    ):
+        got = accepted(call)
+        assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET
+        assert (got.where, got.required) == (where, required), kit.brief(got, None)
+
+
+class CountsIterations:
+    def __init__(self):
+        self.iterated = 0
+
+    def __iter__(self):
+        self.iterated += 1
+        return iter(["T"])
+
+
+def test_what_is_written_is_iterated_once():
+    written = CountsIterations()
+    assert accepted(lambda: check_writes(ONTOLOGY, "act", written)) is None
+    assert written.iterated == 1

@@ -87,7 +87,7 @@ _BASE = {
         ("StageEngine.check_decider", REFUSAL, "process-sites"),
         ("StageEngine.resolve_move", REFUSAL, "process-sites"),
         ("kind_refusal", REFUSAL, "engine-kinds"),
-        ("Reads.__getattr__", EXCEPTION, "engine-kinds"),
+        ("read_attr", EXCEPTION, "engine-kinds"),
         ("refuses_unreadable", REFUSAL, "engine-kinds"),
     ),
     "byoo.process.status": (
