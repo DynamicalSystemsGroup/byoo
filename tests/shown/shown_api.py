@@ -65,3 +65,24 @@ def shown_names(*args: Any, **kwargs: Any) -> Any:
 
 def shown_repr(*args: Any, **kwargs: Any) -> Any:
     return helper().shown_repr(*args, **kwargs)
+
+
+class Raised:
+    """What `attempt` returns in place of a result when the call raised: a test compares it, so a call that raises
+    fails the assertion on its result and not with the error."""
+
+    def __init__(self, error: BaseException) -> None:
+        self.error = f"{type(error).__name__}: {error}"
+
+    def __repr__(self) -> str:
+        return f"Raised({self.error})"
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+
+def attempt(fn: Any, *args: Any, **kwargs: Any) -> Any:
+    try:
+        return fn(*args, **kwargs)
+    except Exception as error:  # noqa: BLE001 (the test compares the result)
+        return Raised(error)
