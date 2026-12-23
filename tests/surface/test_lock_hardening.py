@@ -499,3 +499,90 @@ def test_an_absolute_iri_is_never_taken_for_a_relative_one(text):
     except ValueError as refused:
         raise AssertionError(f"an absolute IRI was refused: {str(refused)[:150]}") from None
     assert isinstance(got, dict)
+
+
+# ---- the wait's refusal says what it is, at the first look and for any number the clock gives ---------------------
+
+
+def _wait_text(tmp_path, clock, lock_wait: float, cap: int = 3000):
+    got, reads, lock = _held(tmp_path, clock, lock_wait=lock_wait, cap=cap)
+    assert isinstance(got, SurfaceError) and got.kind == BUSY, got
+    one_line(got.found)
+    assert forms.shown(str(lock)) in got.found
+    return got.found, reads
+
+
+def test_a_lock_wait_of_0_refuses_at_the_first_look_as_a_lock_still_held_after_0_seconds(tmp_path):
+    found, reads = _wait_text(tmp_path, lambda: 5.0, lock_wait=0)  # a clock that stands still
+    assert reads == 0, f"{reads} reads again before the refusal"
+    assert "is still held after 0 seconds" in found and "does not measure" not in found, found
+
+
+@pytest.mark.parametrize("lock_wait", [0, 3])
+def test_a_clock_that_gives_whole_numbers_measures_the_wait(tmp_path, lock_wait):
+    counter = iter(range(1000, 10**6))
+    found, reads = _wait_text(tmp_path, lambda: next(counter), lock_wait=lock_wait)
+    assert f"is still held after {lock_wait} seconds" in found, found
+    assert "does not measure" not in found and reads == lock_wait, (found, reads)
+
+
+class _BadFloat(float):
+    def _no(self, other):
+        raise ArithmeticError("a clock reading that cannot be compared")
+
+    __sub__ = __rsub__ = __lt__ = __le__ = __gt__ = __ge__ = _no
+
+
+class _BadInt(int):
+    def _no(self, other):
+        raise ArithmeticError("a clock reading that cannot be compared")
+
+    __sub__ = __rsub__ = __lt__ = __le__ = __gt__ = __ge__ = _no
+
+
+@pytest.mark.parametrize("reading", [_BadFloat(5.0), _BadInt(5)], ids=["float", "int"])
+def test_a_clock_whose_numbers_raise_when_compared_is_a_bounded_refusal_naming_lock_wait(
+    tmp_path, reading
+):
+    found, reads = _wait_text(tmp_path, lambda: reading, lock_wait=10)
+    assert "`lock_wait`" in found, found
+    assert reads <= 1000
+
+
+@pytest.mark.parametrize(
+    "setting,value",
+    [
+        ("lock_wait", -1),
+        ("lock_wait", -0.5),
+        ("lock_wait", 3601),
+        ("lock_wait", 10**30),
+        ("file_bytes", 0),
+        ("file_bytes", -5),
+        ("expanded_values", 10**30),
+    ],
+    ids=repr,
+)
+def test_a_refused_number_is_shown_by_its_value(tmp_path, setting, value):
+    error = _refusal(lambda: GitStore(tmp_path / "s", **{setting: value}))
+    assert f"is {value}," in error.found, error.found
+
+
+def test_the_base_a_file_is_read_against_comes_from_the_file_s_own_digest(monkeypatch):
+    import hashlib
+
+    import rdflib
+
+    seen = []
+    real = rdflib.Graph.parse
+
+    def parse(self, *args, **kwargs):
+        seen.append(kwargs.get("publicID"))
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(rdflib.Graph, "parse", parse)
+    blobs = (b"# one\n", b"# two\n")
+    for blob in blobs:
+        forms.resolve(ANT_FORM).read({AC: blob})
+    for blob, base in zip(blobs, seen[:2], strict=True):
+        assert hashlib.sha256(blob).hexdigest()[:16] in base, base
+    assert seen[0] != seen[1]
