@@ -620,7 +620,7 @@ def _copy_of(arguments: Mapping[str, Any] | None) -> dict[str, Any]:
     subclass runs (any other mapping is read through its own methods)."""
     if arguments is None:
         return {}
-    return dict.copy(arguments) if issubclass(type(arguments), dict) else dict(arguments)
+    return dict(dict.items(arguments)) if issubclass(type(arguments), dict) else dict(arguments)
 
 
 def call(

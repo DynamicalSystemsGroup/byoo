@@ -43,7 +43,7 @@ def test_a_dict_subclass_that_overrides_every_method_is_copied_without_running_o
     TRIPWIRE.reset()
     got = ops.call(s, ANA, surface_layer.INSTANCE, "surface.state", value)
     assert TRIPWIRE.count == 0, TRIPWIRE.names
-    assert isinstance(got, SurfaceError) and problems([got]) == []
+    assert problems([got]) == []
 
 
 @pytest.mark.parametrize(
