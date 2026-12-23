@@ -198,7 +198,7 @@ _BOX_IDS = frozenset(
 )
 _STR = json.encoder.encode_basestring_ascii
 _MARK = re.compile(
-    r"<+(?:shared|pairs|a cycle|int -?0x[0-9a-f]+|deque .*|(?:Fraction|range|slice) .*|.* at 0x[0-9a-f]+)>",
+    r"(?:shared|pairs|a cycle|int -?0x[0-9a-f]+|deque .*|(?:Fraction|range|slice) .*|.* at 0x[0-9a-f]+)>",
     re.DOTALL,
 )
 
@@ -206,8 +206,10 @@ _MARK = re.compile(
 def _esc(text: str) -> str:
     """A key or a text of an author's that has the shape of one of the texts the version writes for itself (a shared
     part, the pairs of a mapping, a cycle, a whole number past the limit, a deque, a value by its kind and identity) gets
-    one more `<` in front, so that no data can have the version of another by looking like it. Other text is as it was."""
-    return "<" + text if text[:1] == "<" and _MARK.fullmatch(text) else text
+    one more `<` in front, so that no data can have the version of another by looking like it. Other text is as it was.
+    The run of `<` is taken off first (one pass), so that the shape is matched once and not at every length of the run."""
+    body = text.lstrip("<")
+    return "<" + text if len(body) < len(text) and _MARK.fullmatch(body) else text
 
 
 def _ordered(items: list[tuple[Any, Any]]) -> list[tuple[Any, Any]] | None:
