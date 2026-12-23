@@ -2078,9 +2078,11 @@ def test_D7_the_smoke_test_checks_before_it_brings_anything_up_and_removes_only_
     body = body.split("\ndef test_", 1)[0]
     assert "_existing_environment()" in body, "the test body checks the environment first"
     assert body.index("_existing_environment()") < body.index("try:") < body.index("str(reset)")
+    ready = source.split("def _runtime_ready", 1)[1].split("\ndef ", 1)[0]
     assert (
-        "_existing_environment()" in source.split("def _runtime_ready", 1)[1].split("\ndef ", 1)[0]
-    )
+        "_existing_environment" not in ready
+    )  # an existing environment fails the test, never skips it
+    assert "pytest.skip" not in body
 
 
 def test_D7_the_health_check_route_is_served_and_an_unserved_path_is_not_with_the_resource_host():
@@ -2247,3 +2249,36 @@ def test_D7_the_readme_says_the_checkout_must_be_where_the_container_runtime_can
     ):
         assert said in text, said
     assert text.index("the checkout must be under") < text.index("`deploy/disposable/up.sh`")
+
+
+REMOVAL = "docker compose --project-name byoo-surface-disposable --file deploy/compose.yaml down --volumes"
+
+
+@pytest.mark.parametrize(
+    ("containers", "volumes", "named"),
+    [
+        ("0123456789ab\n", "", "containers"),
+        ("", "byoo-surface-disposable_store\n", "volumes"),
+    ],
+)
+def test_D7_the_smoke_test_fails_over_an_existing_environment_and_says_how_to_remove_it(
+    tmp_path, monkeypatch, containers, volumes, named
+):
+    env, log = _stand_in(tmp_path, containers, volumes)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    smoke = globals()["test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away"]
+    failure = None
+    try:
+        smoke(tmp_path)
+    except BaseException as exc:  # a failure is an AssertionError; a skip is not
+        failure = exc
+    assert isinstance(failure, AssertionError), repr(failure)
+    assert named in str(failure) and compose()["name"] in str(failure), str(failure)
+    assert REMOVAL in str(failure), str(failure)
+    calls = log.read_text().splitlines()
+    assert not any(c.split()[0] in ("rm", "stop", "kill", "compose", "down") for c in calls), calls
+    assert REMOVAL.split()[0:2] == ["docker", "compose"] and "down" in REMOVAL
+    assert (
+        "--volumes" in REMOVAL and "--volumes" in (SCRIPTS[2]).read_text()
+    )  # `reset.sh` does the same
