@@ -4,11 +4,12 @@ reaches a producer with another value, or none, proves nothing about that produc
 
 from __future__ import annotations
 
+import ast
 import dataclasses
 import sys
 import threading
 import types
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from typing import Any
 
 import pytest
@@ -16,6 +17,7 @@ import surface_layer  # noqa: F401 (puts tests/shown on the path)
 
 # isort: split
 
+from byoo_surface.stores import git
 from shown_drivers import DRIVERS, code_of
 from shown_hostile import ODD, register_hostile
 from surface_producers import rows
@@ -101,3 +103,20 @@ def test_each_driver_puts_its_value_where_each_of_its_producers_shows_it(driver)
     unshown = {k for k in mine if f"{k[0][13:]}:{k[1]}" in UNSHOWN}
     assert sorted(set(mine) - shown - unshown) == []
     assert sorted(unshown & shown) == [], "shown by the driver now: take it out of UNSHOWN"
+
+
+def test_the_git_command_a_refusal_names_is_a_literal_subcommand_of_the_store():
+    """`_flooded` and `_hung` name the first word of the command that is no option: every call of the store's
+    `run` and `raw` gives it as a literal, but the two that pass the arguments on (`commit-tree`'s among them)."""
+    tree = ast.parse(Path(git.__file__).read_text(encoding="utf-8"))
+    calls = [
+        n for n in ast.walk(tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+    ]
+    named = [n for n in calls if n.func.attr in ("run", "raw")]
+    other = [n for n in named if not (n.args and isinstance(n.args[0], ast.Constant))]
+    assert sorted(ast.unparse(n) for n in other) == [
+        "repo.run(*args, env=env)",
+        "self.raw(*args, input=data, env=env)",
+    ]
+    assert len(named) > 10
+    assert "'commit-tree'" in ast.unparse(tree)
