@@ -65,7 +65,10 @@ def _ps(extra: str = "") -> list[tuple[int, str]]:
 
 def _cwd(pid: int) -> str:
     out = subprocess.run(
-        ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"], capture_output=True, text=True, check=False
+        ["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"],
+        capture_output=True,
+        text=True,
+        check=False,
     ).stdout
     for line in out.splitlines():
         if line.startswith("n"):
@@ -85,7 +88,19 @@ def _log(text: str) -> None:
         handle.write(f"{time.strftime('%H:%M:%S')} {text}\n")
 
 
-SHELLS = ("sh", "bash", "zsh", "dash", "fish", "perl", "nohup", "timeout", "env", "time", "caffeinate")
+SHELLS = (
+    "sh",
+    "bash",
+    "zsh",
+    "dash",
+    "fish",
+    "perl",
+    "nohup",
+    "timeout",
+    "env",
+    "time",
+    "caffeinate",
+)
 
 
 def _is_pytest(command: str) -> bool:
@@ -204,7 +219,9 @@ def main() -> None:
                 seen.add(pid)
                 if why is None:
                     continue
-                _log(f"{'WOULD STOP' if selftest else 'STOP'} pid {pid} ({why}) cwd {cwd}: {command[:400]}")
+                _log(
+                    f"{'WOULD STOP' if selftest else 'STOP'} pid {pid} ({why}) cwd {cwd}: {command[:400]}"
+                )
                 if selftest:
                     continue
                 for sig in (signal.SIGTERM, signal.SIGKILL):
