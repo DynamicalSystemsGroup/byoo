@@ -220,6 +220,9 @@ def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(one
     for point in one.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
+        if kind == "none" and point in one.absent:  # none is how those entry points say "not given"
+            assert not [r for r in reasons if ", which is not " in r[1]], (point, shows(reasons))
+            continue
         assert len(reasons) == 1, (point, shows(reasons))
         ((_, found, where, required),) = reasons
         assert found.startswith(f"{one.what}: "), (point, found[:200])

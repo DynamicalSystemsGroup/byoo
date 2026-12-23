@@ -315,6 +315,9 @@ class Single:
     phrase: str
     group: str
     points: tuple[str, ...]
+    absent: tuple[
+        str, ...
+    ] = ()  # entry points that take none for a part not given: no reason is asked of none
 
 
 SINGLES: tuple[Single, ...] = (
@@ -326,8 +329,18 @@ SINGLES: tuple[Single, ...] = (
         "a process ontology",
         "process",
         _PROCESS,
+        ("check_tiers",),
     ),
-    Single("tiers", TierDeclaration, "tier set", "tier set", "a tier declaration", "tiers", _TIERS),
+    Single(
+        "tiers",
+        TierDeclaration,
+        "tier set",
+        "tier set",
+        "a tier declaration",
+        "tiers",
+        _TIERS,
+        ("check_attributes",),
+    ),
     Single(
         "domain",
         DomainDeclaration,
