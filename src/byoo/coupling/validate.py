@@ -8,8 +8,48 @@ from collections.abc import Sequence
 from byoo.coupling.declaration import DIRECTION, KINDS, Coupling, CouplingError, Facts, Reason
 from byoo.shown import shown_list, shown_name, shown_repr
 
+_NAME = "a name that is exactly a str"
+
+
+def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
+    """The names of the declarations that are not exactly a `str` (nor none, where none is the declaration's own
+    answer): a reason for each, naming the coupling and the place. No method of a value runs (its kind is read by
+    `type` alone), and no reason is built from the declarations' own comparisons."""
+    out: list[Reason] = []
+
+    def sequence(value: object, what: str, where: str) -> list:
+        if type(value) in (tuple, list):
+            return list(value)
+        problem = f"{what}: {shown_repr(value)}, which is not a tuple or a list"
+        out.append(Reason("RR-56", problem, where, "a collection of declarations"))
+        return []
+
+    def name(rr: str, where: str, what: str, value: object, none_ok: bool = False) -> None:
+        if type(value) is str or (none_ok and value is None):
+            return
+        found = f"{what}: {shown_repr(value)}, which is not exactly a str"
+        out.append(Reason(rr, found, f"{where}, {what}", _NAME + (", or none" if none_ok else "")))
+
+    for c in sequence(couplings, "couplings", "couplings"):
+        where = f"coupling {shown_name(c.id)}"
+        name("RR-56", where, "id", c.id)
+        name("RR-61", where, "kind", c.kind)
+        name("RR-57", where, "constraint", c.constraint)
+        name("RR-58", where, "status type", c.status_type)
+        name("RR-63", where, "reason", c.reason, True)
+        name("RR-62", where, "direction", c.direction)
+        name("RR-59", where, "threshold", c.threshold, True)
+        name("RR-60", where, "tier", c.tier, True)
+        for j, rung in enumerate(sequence(c.ladder, "ladder", f"{where}, ladder")):
+            name("RR-59", where, f"rung {j}, status", rung.status)
+            name("RR-60", where, f"rung {j}, tier", rung.tier, True)
+    return tuple(out)
+
 
 def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reason, ...]:
+    wrong = coupling_kinds(couplings)
+    if wrong:
+        return wrong
     out: list[Reason] = []
     seen: set[str] = set()
     for c in couplings:

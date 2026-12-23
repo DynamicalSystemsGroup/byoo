@@ -24,6 +24,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
+from byoo.assembly.kinds import domain_kinds
 from byoo.assembly.reason import Rejection, reason
 from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
 from byoo.domain.registry import KINDS
@@ -59,7 +60,7 @@ class FieldDecl:
     @property
     def targets(self) -> tuple:
         """The members of the target, in order: one for a single name, none for no target."""
-        if isinstance(self.target, str):
+        if type(self.target) is str:
             return (self.target,)
         if isinstance(self.target, (tuple, list)):
             return tuple(self.target)
@@ -161,6 +162,9 @@ def _target(target: object) -> str:
 
 def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the requirements; empty when it is accepted."""
+    wrong = domain_kinds(decl)
+    if wrong:  # a name that is not exactly a text is the reason: no other is asked of it
+        return wrong
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
@@ -218,7 +222,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         refs = [f for f in t.fields if f.kind == REFERENCE]
         for f in refs:
             where = f"type {shown_name(t.key)}, reference {shown_name(f.key)}"
-            if isinstance(f.target, str):
+            if type(f.target) is str:
                 members: tuple = (f.target,)  # one name, judged as it always was
             elif isinstance(f.target, (tuple, list)):
                 members = f.targets
@@ -239,7 +243,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 )
             named: set[str] = set()
             for m in members:
-                if not isinstance(m, str):
+                if type(m) is not str:
                     reject(
                         "RR-33",
                         f"reference {_q(f.key)} naming {_q(m)}, which is not a type name",

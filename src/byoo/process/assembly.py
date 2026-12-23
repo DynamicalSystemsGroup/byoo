@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from byoo.bounded import bound_fields
+from byoo.process.kinds import process_kinds
 from byoo.process.ontology import (
     ACTOR_ATTACHMENT,
     RESERVED_RECORD_KEYS,
@@ -168,6 +169,9 @@ def check_process(
 
     `readers` are the names of the reader functions the pairing supplies (PC-11).
     """
+    wrong = process_kinds(ontology, readers, WHERE, Rejection)
+    if wrong:  # a name that is not exactly a text is the reason: no other is asked of it
+        return wrong
     o = ontology
     out: list[Rejection] = []
 

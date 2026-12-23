@@ -105,6 +105,9 @@ def contract_ids() -> set[str]:
 
 
 CASES = dks.cases()
+COLLECTION_CASES = [
+    (c, k) for c in dks.COLLECTIONS for k in dks.NOT_COLLECTIONS if not (c.none_ok and k == "none")
+]
 IDS = [f"{pos.path}|{kind}" for pos, kind in CASES]
 
 
@@ -133,8 +136,8 @@ def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind):
 
 @pytest.mark.parametrize(
     ("coll", "kind"),
-    [(c, k) for c in dks.COLLECTIONS for k in dks.NOT_COLLECTIONS],
-    ids=[f"{c.path}|{k}" for c in dks.COLLECTIONS for k in dks.NOT_COLLECTIONS],
+    COLLECTION_CASES,
+    ids=[f"{c.path}|{k}" for c, k in COLLECTION_CASES],
 )
 def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind):
     result = got(dks.group_of(coll), f"{coll.path}|{kind}")

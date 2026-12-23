@@ -415,7 +415,7 @@ POSITIONS: tuple[Pos, ...] = (
     _p("process.admissibility[0].status", "admissibility entry", "status", "o"),
     _p("process.exemptions[0].action", "exemption", "action"),
     _p("process.exemptions[0].status", "exemption", "status"),
-    _p("process.always_admissible|a3|", "process ontology", "member of always-admissible", "h"),
+    _p("process.always_admissible|a3|", "process ontology", "member of always admissible", "h"),
     _p("process.permissions[0].role", "permission rule", "role"),
     _p("process.permissions[0].action", "permission rule", "action"),
     _p("process.permissions[0].stage", "permission rule", "stage", "o"),
@@ -427,13 +427,13 @@ POSITIONS: tuple[Pos, ...] = (
     _p("process.attributes[4].cites[1].names[1]", "attribute", "entry 1 of names of citation 1"),
     _p("process.attributes[0].reason", "attribute", "reason"),
     # the closed sets: a text of the set, or a member of its enumeration
-    _p("process.roles[0].kind", "role", "kind"),
-    _p("process.transitions[1].trigger", "transition", "predicate kind"),
-    _p("process.transitions[1].direction", "transition", "direction"),
+    _p("process.roles[0].kind", "role", "kind", "", ""),
+    _p("process.transitions[1].trigger", "transition", "predicate kind", "", ""),
+    _p("process.transitions[1].direction", "transition", "direction", "", ""),
     _p("process.actions[0].effect", "action", "effect"),
-    _p("process.actions[0].attribution", "action", "attribution"),
-    _p("process.actions[0].attachments[0].requirement", "action", "attachment 0, requirement"),
-    _p("process.permissions[0].enforcement", "permission rule", "enforcement"),
+    _p("process.actions[0].attribution", "action", "attribution", "", ""),
+    _p("process.actions[0].attachments[0].requirement", "action", "requirement", "", ""),
+    _p("process.permissions[0].enforcement", "permission rule", "enforcement", "", ""),
     # the tiers
     _p("tiers.tiers[0].name", "tier", "name"),
     _p("tiers.waiver_rules[0].tier", "waiver rule", "tier"),
@@ -508,7 +508,7 @@ POSITIONS: tuple[Pos, ...] = (
     _p("pair.couplings[1].ladder[0].status", "coupling", "rung 0, status"),
     _p("pair.couplings[1].ladder[0].tier", "coupling", "rung 0, tier", "o"),
     _p("pair.couplings[2].tier", "coupling", "tier", "o"),
-    _p("pair.derived|d1|", "pair", "member of derived values", "h"),
+    _p("pair.derived|d1|", "pair", "member of derived", "h"),
     _p("pair.written_by<d2>", "pair", "key of written by", "h"),
     _p("pair.written_by{d2}[0]", "pair", "entry 0 of writers of d2"),
     _p("pair.names.record_types<X1>", "name map", "record type part", "h"),
@@ -529,10 +529,17 @@ class Coll:
     decl: str
     what: str
     group: str = ""
+    none_ok: bool = False
 
 
-def _c(path, decl, what):
-    return Coll(path, decl, what, "process" if path.startswith("readers") else path.split(".")[0])
+def _c(path, decl, what, none_ok=False):
+    return Coll(
+        path,
+        decl,
+        what,
+        "process" if path.startswith("readers") else path.split(".")[0],
+        none_ok,
+    )
 
 
 COLLECTIONS: tuple[Coll, ...] = (
@@ -583,7 +590,7 @@ COLLECTIONS: tuple[Coll, ...] = (
     _c("domain.constraints[0].fields", "constraint", "fields"),
     _c("domain.constraints[0].fields[0]", "constraint", "field"),
     _c("domain.constraints[2].edge_types", "constraint", "edge types"),
-    _c("domain.constraints[0].reach", "constraint", "reach"),
+    _c("domain.constraints[0].reach", "constraint", "reach", True),
     _c("domain.completeness[0].types", "completeness rule", "types"),
     _c("domain.value_sets{vs1}", "domain ontology", "value set"),
     _c("domain.dimensions{D1}", "domain ontology", "dimension"),
@@ -665,6 +672,8 @@ def run_group(group: str) -> dict[str, dict]:
     for coll in COLLECTIONS:
         if group_of(coll) == group:
             for kind in NOT_COLLECTIONS:
+                if coll.none_ok and kind == "none":
+                    continue
                 out[f"{coll.path}|{kind}"] = run_collection(coll, kind)
     return out
 

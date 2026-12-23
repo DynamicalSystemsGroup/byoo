@@ -23,9 +23,11 @@ from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 
 from byoo.assembly.domain import DomainDeclaration
+from byoo.assembly.kinds import tier_kinds
 from byoo.assembly.reason import Rejection, reason
 from byoo.process import Attribution, ProcessOntology
 from byoo.process.assembly import WHERE  # the tier half is part of check 1
+from byoo.process.kinds import process_kinds
 from byoo.shown import quoted as _q
 from byoo.shown import shown_name
 from byoo.tiers import Tier, TierSet, WaiverRoute, WaiverRule
@@ -61,6 +63,12 @@ def check_tiers(
 ) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the reasons; empty when it is accepted. RR-85 is
     judged against `process`, when it is given."""
+    wrong = (
+        *tier_kinds(decl),
+        *(process_kinds(process, (), WHERE, reason) if process is not None else ()),
+    )
+    if wrong:
+        return wrong
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:

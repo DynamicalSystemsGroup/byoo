@@ -31,6 +31,7 @@ from byoo.assembly.domain import (
     check_domain,
     recorded_exceptions,
 )
+from byoo.assembly.kinds import domain_kinds
 from byoo.assembly.names import check_names
 from byoo.assembly.pair import PairDeclaration, check_pair, facts_of
 from byoo.assembly.reason import AssemblyError, Rejection
@@ -150,15 +151,21 @@ class Outcome:
 def check(pairing: Pairing) -> Outcome:
     """Run assembly on `pairing` and report; the instance is not changed and nothing is raised."""
     p = pairing
-    check1 = (
-        *check_process(p.process, p.readers),
-        *check_names(p.process),
-        *check_tiers(p.tiers, p.process),
-        *check_attributes(p.process, p.tiers),
+    # each check reads the same names, so a name that is not exactly a text is reported once, not once per check
+    check1 = tuple(
+        dict.fromkeys(
+            (
+                *check_process(p.process, p.readers),
+                *check_names(p.process),
+                *check_tiers(p.tiers, p.process),
+                *check_attributes(p.process, p.tiers),
+            )
+        )
     )
     check2 = check_domain(p.domain)
     check3 = None if check1 or check2 else check_pair(p.process, p.domain, p.tiers, p.pair)
-    return Outcome(tuple(check1), tuple(check2), check3, recorded_exceptions(p.domain))
+    kept = () if domain_kinds(p.domain) else recorded_exceptions(p.domain)
+    return Outcome(check1, tuple(check2), check3, kept)
 
 
 @dataclass(frozen=True)
