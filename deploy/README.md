@@ -29,10 +29,14 @@ service publicly or spends money; the steps that do are the operator's who goes 
 It needs a container runtime with `docker compose` on the developer's machine, and `python3` for the bearer
 values. No account and no charge.
 
-1. Build the image once, from the repository root. This is the one step that reaches the internet (it fetches the
-   base images, the `git` package and the locked Python packages), so the person who builds runs it knowingly:
+1. Build the image once, from the repository root, and pull the proxy image once. These are the steps that reach
+   the internet (the build fetches the base images, the `git` package and the locked Python packages; the pull
+   fetches the pinned proxy image), so the person who runs them does so knowingly. `up.sh` never pulls or
+   builds (`--pull never`), and the build covers the service only, so the proxy image must already be on the
+   machine before the first `up.sh`:
 
        docker compose --file deploy/compose.yaml build
+       docker pull caddy:2.8.4-alpine
 
 2. `deploy/disposable/up.sh`: prints one bearer value per identity and waits until the service is healthy.
 3. Call it as an MCP client at `https://surface.test:8443/mcp`, with the name `surface.test` resolving to
