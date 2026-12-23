@@ -23,8 +23,10 @@ import re
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
 
+from byoo.bounded import bound_fields
 from byoo.domain import completeness
 from byoo.domain.loader import Domain
+from byoo.shown import joined, shown_name, shown_names, sorted_names
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
 KINDS = (
@@ -76,6 +78,9 @@ class Refusal:
     place: str  # where: the rule and the key
     reason: str  # what is wrong
     required: str  # what was required
+
+    def __post_init__(self) -> None:
+        bound_fields(self, "place", "reason", "required")
 
     def __str__(self) -> str:
         return f"{self.place}: {self.reason}; required: {self.required}"
@@ -161,7 +166,7 @@ def read_locality(
     if word == "record":
         if rest:
             return None, (
-                f"a record rule is given a reach (`{rest}`)",
+                f"a record rule is given a reach (`{shown_name(rest)}`)",
                 "record alone: a record rule looks at the record only and has no reach",
             )
         return ("record", None, None), None
@@ -174,10 +179,10 @@ def read_locality(
         if rest.isascii() and rest.isdigit() and int(rest) >= 1:
             return ("neighbourhood", int(rest), None), None
         return None, (
-            f"the reach `{rest}` is not a whole number of hops",
+            f"the reach `{shown_name(rest)}` is not a whole number of hops",
             "neighbourhood <n>, n the whole number of hops, 1 or more",
         )
-    return None, (f"locality `{word}` is none of the three", _LOCALITY_FORMS)
+    return None, (f"locality `{shown_name(word)}` is none of the three", _LOCALITY_FORMS)
 
 
 def load_registry(
@@ -195,7 +200,9 @@ def load_registry(
         if _text(reason) is None:
             bad.append(
                 Refusal(
-                    f"exceptions, key `{name}`", "an exception with no reason", "a reason in words"
+                    f"exceptions, key `{shown_name(name)}`",
+                    "an exception with no reason",
+                    "a reason in words",
                 )
             )
             reason = ""
@@ -205,20 +212,21 @@ def load_registry(
         bad.append(
             Refusal("declaration", "it declares no rules", "at least one rule under `rules`")
         )
-    tier_list = ", ".join(sorted(tiers)) if tiers is not None else None
+    tier_list = joined(sorted_names(tiers)) if tiers is not None else None
     tier_need = f"one of the declared tiers: {tier_list}" if tiers is not None else "a tier name"
     rules: dict[str, Rule] = {}
     for rid, raw in raw_rules.items():
 
         def refuse(key: str, reason: str, required: str, rid=rid):
-            bad.append(Refusal(f"rule {rid}, key `{key}`", reason, required))
+            place = f"rule {shown_name(rid)}, key `{shown_name(key)}`"
+            bad.append(Refusal(place, reason, required))
 
         def tier_ok(key: str, value, rid=rid) -> str | None:
             t = _text(value)
             if t is None:
                 refuse(key, "no tier", tier_need)
             elif tiers is not None and t not in tiers:
-                refuse(key, f"tier `{t}` is not declared", tier_need)
+                refuse(key, f"tier `{shown_name(t)}` is not declared", tier_need)
             else:
                 return t
             return None
@@ -228,14 +236,16 @@ def load_registry(
             if s is None:
                 refuse(key, "no sense", "hard or soft")
             elif s not in SENSES:
-                refuse(key, f"sense `{s}` is neither hard nor soft", "hard or soft")
+                refuse(key, f"sense `{shown_name(s)}` is neither hard nor soft", "hard or soft")
             else:
                 return s
             return None
 
         for k in sorted(set(raw) - _RULE_KEYS):
             refuse(
-                k, f"`{k}` is not a key of a rule declaration", f"keys among {sorted(_RULE_KEYS)}"
+                k,
+                f"`{shown_name(k)}` is not a key of a rule declaration",
+                f"keys among {sorted(_RULE_KEYS)}",
             )
         kind = _text(raw.get("kind"))
         if kind is None:
@@ -243,9 +253,10 @@ def load_registry(
         elif kind not in KINDS and kind not in exceptions:
             refuse(
                 "kind",
-                f"kind `{kind}` is outside DC-10 and DC-11 and no exception is recorded for it",
+                f"kind `{shown_name(kind)}` is outside DC-10 and DC-11 and no exception is "
+                "recorded for it",
                 "a kind of DC-10 or DC-11, or a recorded exception with its reason "
-                f"(recorded: {', '.join(sorted(exceptions))})",
+                f"(recorded: {joined(sorted_names(exceptions))})",
             )
         tier = tier_ok("tier", raw.get("tier"))
         sense = sense_ok("sense", raw.get("sense"))
@@ -257,7 +268,9 @@ def load_registry(
         for t in types:
             if domain.record_type(t) is None:
                 refuse(
-                    "types", f"type `{t}` is not declared by the domain", "a declared record type"
+                    "types",
+                    f"type `{shown_name(t)}` is not declared by the domain",
+                    "a declared record type",
                 )
         fields = _names(raw.get("fields", []))
         if fields is None:
@@ -270,8 +283,8 @@ def load_registry(
                 if domain.record_type(t).field(f) is None:
                     refuse(
                         "fields",
-                        f"field `{f}` is not declared by type `{t}`",
-                        f"a field declared by every type the rule names ({', '.join(types)})",
+                        f"field `{shown_name(f)}` is not declared by type `{shown_name(t)}`",
+                        f"a field declared by every type the rule names ({joined(types)})",
                     )
         edges = _names(raw.get("edge_types", []))
         if edges is None:
@@ -281,7 +294,7 @@ def load_registry(
             if domain.edge_type(e) is None:
                 refuse(
                     "edge_types",
-                    f"edge type `{e}` is not declared by the domain",
+                    f"edge type `{shown_name(e)}` is not declared by the domain",
                     "a declared edge type",
                 )
 
@@ -304,13 +317,13 @@ def load_registry(
             if kind is not None and kind != _EXISTENCE_KIND:
                 refuse(
                     "existence",
-                    f"a rule of kind `{kind}` takes no `existence`",
+                    f"a rule of kind `{shown_name(kind)}` takes no `existence`",
                     f"the key on a `{_EXISTENCE_KIND}` rule only",
                 )  # RR-87
             elif _text(value) != EXISTENCE_ELSEWHERE:
                 refuse(
                     "existence",
-                    f"existence `{value}` is not `{EXISTENCE_ELSEWHERE}`",
+                    f"existence `{shown_name(value)}` is not `{EXISTENCE_ELSEWHERE}`",
                     f"{EXISTENCE_ELSEWHERE}, or the key left out",
                 )  # RR-86
             elif kind is not None:
@@ -340,9 +353,9 @@ def _existence_left_to_no_rule(rules: Mapping[str, Rule]) -> list[Refusal]:
                 if not any(t in c.types and (not c.fields or f in c.fields) for c in resolving):
                     out.append(
                         Refusal(
-                            f"rule {r.id}, key `existence`",
+                            f"rule {shown_name(r.id)}, key `existence`",
                             "existence is left elsewhere, and no completeness rule of reference "
-                            f"resolution covers type `{t}`, field `{f}`",
+                            f"resolution covers type `{shown_name(t)}`, field `{shown_name(f)}`",
                             f"a `{completeness.REFERENCE_RESOLUTION}` rule over each of the rule's "
                             "types and fields, or the key left out",
                         )
@@ -374,8 +387,9 @@ def parse_declarations(text: str) -> dict:
     if twice:  # a rule id used twice: a refusal or a finding would not name one rule
         raise DeclarationError(
             Refusal(
-                "exceptions" if name == "exceptions" else f"rule {name}",
-                f"an id used more than once: the section `{name}` is written {count} times",
+                "exceptions" if name == "exceptions" else f"rule {shown_name(name)}",
+                f"an id used more than once: the section `{shown_name(name)}` is written {count} "
+                "times",
                 "rule ids unique, so that a refusal or a finding names one rule",
             )
             for name, count in twice.items()
@@ -420,6 +434,10 @@ class Finding:
     message: str
     place: str | None = None  # the field the finding is about
 
+    def __post_init__(self) -> None:
+        # the message is text and is bounded; the rest names a rule, a record and a field and is kept as given
+        bound_fields(self, "message")
+
 
 def _blank(v) -> bool:
     return (
@@ -438,7 +456,7 @@ def _field_presence(rule, domain, records):
         if r.type in rule.types:
             for f in rule.fields:
                 if _blank(r.values.get(f)):
-                    yield r.id, f"field `{f}` is missing or blank", f
+                    yield r.id, f"field `{shown_name(f)}` is missing or blank", f
 
 
 def _value_in_set(rule, domain, records):
@@ -448,7 +466,11 @@ def _value_in_set(rule, domain, records):
                 allowed = domain.value_set(r.type, f)
                 for v in _values(r.values.get(f)) if allowed is not None else ():
                     if v not in allowed:
-                        yield r.id, f"`{v}` is not in the value set of `{f}`", f
+                        yield (
+                            r.id,
+                            f"`{shown_name(v)}` is not in the value set of `{shown_name(f)}`",
+                            f,
+                        )
 
 
 def _reached(by_id: dict, v) -> str | None:
@@ -466,18 +488,23 @@ def _read_as_absent(v) -> bool:
 
 def _reference_resolves(rule, domain, records):
     by_id = {r.id: r.type for r in records}
+    words: dict[
+        tuple, tuple[tuple, str]
+    ] = {}  # (type, field) -> its targets and their words, built once
     for r in records:
         if r.type in rule.types:
             for f in rule.fields:
-                decl = domain.record_type(r.type).field(f)
-                targets = decl.target_types if decl and decl.target_type else ()
-                reach = " or ".join(f"`{t}`" for t in targets)
+                if (r.type, f) not in words:
+                    decl = domain.record_type(r.type).field(f)
+                    targets = decl.target_types if decl and decl.target_type else ()
+                    words[r.type, f] = (targets, shown_names(targets))
+                targets, reach = words[r.type, f]
                 for v in _values(r.values.get(f)) if targets else ():
                     reached = _reached(by_id, v)
                     if reached is None and rule.existence_elsewhere and not _read_as_absent(v):
                         continue  # existence is another rule's (DC-9, `existence = elsewhere`)
                     if reached not in targets:
-                        yield r.id, f"`{v}` does not reach a {reach} record", f
+                        yield r.id, f"`{shown_name(v)}` does not reach a {reach} record", f
 
 
 def _identity_unique(rule, domain, records):
@@ -489,8 +516,9 @@ def _identity_unique(rule, domain, records):
                 seen.setdefault(key, []).append(r.id)
     for ids in seen.values():
         if len(ids) > 1:
+            shared = f"identity ({joined(rule.fields)}) is shared by {joined(ids)}"  # one text for the group
             for i in ids:
-                yield i, f"identity ({', '.join(rule.fields)}) is shared by {', '.join(ids)}", None
+                yield i, shared, None
 
 
 CHECKERS: dict[str, Callable] = {
@@ -524,7 +552,8 @@ def run(
         fn = checks.get(rule.id) or CHECKERS.get(rule.kind)
         if fn is None:
             raise LookupError(
-                f"rule {rule.id} of kind `{rule.kind}` has no checker: none in the base, none supplied"
+                f"rule {shown_name(rule.id)} of kind `{shown_name(rule.kind)}` has no checker: "
+                "none in the base, none supplied"
             )
         plan.append((rule, fn))
     by_id = {r.id: r for r in records}

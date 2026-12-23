@@ -28,6 +28,9 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from byoo.shown import joined as joined_names
+from byoo.shown import shown_name, sorted_names
+
 REFERENCE_RESOLUTION = "completeness-reference-resolution"
 CONNECTIVITY = "completeness-connectivity"
 COVERAGE = "completeness-coverage"
@@ -63,7 +66,7 @@ def check_reference_resolution(rule, domain, records):
                     except TypeError:  # a mapping or a nested list is no name: it reaches no record
                         missing = True
                     if missing:
-                        yield r.id, f"`{v}` in `{f}` reaches no record", f
+                        yield r.id, f"`{shown_name(v)}` in `{shown_name(f)}` reaches no record", f
 
 
 def _edges_at(rule, records) -> dict[str, list]:
@@ -117,7 +120,7 @@ def check_coverage(rule, domain, records):
             and (_refers(domain, q, s) or _refers(domain, s, q) or q.id in joined)
         }
         if len(related) < need:
-            kinds = "/".join(sorted(covering))
+            kinds = joined_names(sorted_names(covering), "/")
             yield s.id, f"it has {len(related)} related {kinds} records and needs {need}", None
 
 
@@ -147,7 +150,7 @@ def refusals(kind, types, fields, raw_count, domain) -> list[tuple[str, str, str
     count, ok = read_count(raw_count)
     if not ok:
         need = "an integer of 1 or more"
-        out.append(("count", f"count `{raw_count}` is not a positive integer", need))
+        out.append(("count", f"count `{shown_name(raw_count)}` is not a positive integer", need))
     elif raw_count is not None and kind not in FAMILIES:
         out.append(("count", "only a completeness rule takes a count", "a completeness kind"))
     if kind not in FAMILIES:
@@ -165,6 +168,10 @@ def refusals(kind, types, fields, raw_count, domain) -> list[tuple[str, str, str
             decl = rt.field(f)
             if decl is not None and decl.target_type is None:
                 out.append(
-                    ("fields", f"field `{f}` of `{t}` is not a reference", "a reference field")
+                    (
+                        "fields",
+                        f"field `{shown_name(f)}` of `{shown_name(t)}` is not a reference",
+                        "a reference field",
+                    )
                 )
     return out

@@ -26,6 +26,8 @@ from rdflib import RDFS, BNode, Graph, Literal, Namespace
 from rdflib.collection import Collection
 from rdflib.namespace import RDF, SKOS, XSD
 
+from byoo.shown import bounded_text, quoted
+
 TEXT = "text"
 VALUE_SET = "value-set"
 REFERENCE = "reference"
@@ -149,24 +151,15 @@ def _value_set(g: Graph, vs) -> tuple[str, ...]:
     return tuple(str(v) for v in Collection(g, vs))
 
 
-SHOWN = 200  # a name in a refusal is shown whole up to this many characters, else by its head and length
-REFUSAL_MAX = 999  # no refusal of the loader is longer
-
-
 def _q(v: object) -> str:
-    """A value as a refusal shows it: whole when short, else its head and its length (the one choke point)."""
-    text = str(v)
-    if len(text) > SHOWN:
-        text = f"{text[:SHOWN]}... ({len(text)} characters)"
-    return f"`{text}`"
+    """A term of the graph (a name, a node, a literal) as a refusal shows it: its text in backticks, as a name."""
+    return quoted(str(v))
 
 
 def _refusal(where: str, body: str) -> ValueError:
-    """A refusal of the loader: the place (the field and the key), then what was found and what is required."""
-    message = f"{where}: {body}"
-    return ValueError(
-        message if len(message) <= REFUSAL_MAX else message[: REFUSAL_MAX - 3] + "..."
-    )
+    """A refusal of the loader: the place (the field and the key), then what was found and what is required, at
+    most the bound of a text and on one printable line."""
+    return ValueError(bounded_text(f"{where}: {body}"))
 
 
 def _list(g: Graph, head, where: str) -> list:
