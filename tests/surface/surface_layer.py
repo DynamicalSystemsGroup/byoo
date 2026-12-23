@@ -1,0 +1,312 @@
+"""The drivers of the layer's text producers (the dispatcher, identity, registry, bundles, memory store).
+
+Not a test module. A driver is one per ENTRY POINT family: it calls a real entry point of the surface with a
+hostile value placed where a producer echoes it, and returns every text that came out, the errors it caught
+among them (`surface_checks.problems` judges them). `shown_drivers.driver` registers each one.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import sys
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import Any
+
+HERE = Path(__file__).resolve().parent
+for folder in (HERE, HERE.parent / "shown"):
+    if str(folder) not in sys.path:
+        sys.path.insert(0, str(folder))
+
+from byoo_surface.cli import local
+from byoo_surface.export.reading import ExportFault
+from byoo_surface.layer import catalogue, staleness, wiring
+from byoo_surface.layer import operations as ops
+from byoo_surface.layer import store as store_module
+from byoo_surface.layer.bundle import as_installed, installed_of
+from byoo_surface.layer.identity import Binding, Bindings, Claim
+from byoo_surface.layer.memory import MemoryStore
+from byoo_surface.layer.refusals import Stop
+from byoo_surface.layer.registry import Registry
+from byoo_surface.layer.store import VersionMoved
+from byoo_surface.mcp import sdk, tools
+from byoo_surface.stores.git import GitFailure
+from entries_kit import crates_bundle
+from probes_kit import GRANTS
+from shown_drivers import driver
+from surface_kit import ANA, ISSUER, bindings_for, kind_installed, surface
+
+from byoo.process import Attachment, Attribution
+
+INSTANCE = "crates-1"
+REFUSALS = (ValueError, Stop, sdk.Unbindable, GitFailure, ExportFault, VersionMoved)
+"""The ways the surface refuses besides the dispatcher's own outcomes: a `ValueError` (a codec's, a setting's),
+a `Stop`, a bind that cannot be had, a git store's failure, the exporter's fault, a write the instance moved
+under. Any other raise out of an entry point is a finding."""
+
+
+def refused(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> list[Any]:
+    """What `fn(*args, **kwargs)` refuses with (its error as an object) or, when it returns a list, that list
+    (the problems a check found); an undocumented raise propagates."""
+    try:
+        result = fn(*args, **kwargs)
+    except REFUSALS as error:
+        return [error.error if isinstance(error, Stop) else error]
+    return list(result) if isinstance(result, list) else []
+
+
+def started_crates():
+    """A surface over the synthetic pairing with one instance started by `ana` (a store in memory)."""
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE, ana=GRANTS))
+    seed = {"entry": "crates", "justification": "j", "seed": "two"}
+    assert type(ops.call(s, ANA, INSTANCE, "surface.start", seed)).__name__ == "Admitted"
+    return s
+
+
+def call(s, name: Any, arguments: Any = None, *, instance: Any = INSTANCE, claim: Any = ANA):
+    """An outcome of the dispatcher and the tool result the MCP adapter serialises from it."""
+    outcome = ops.call(s, claim, instance, name, arguments)
+    return [outcome, tools.result(outcome)]
+
+
+def named_in(value: Any) -> list[Any]:
+    """The value where a record's name or a key stands: only a text can (a key is hashable)."""
+    return [value] if issubclass(type(value), str) else []
+
+
+# ---- the dispatcher: the value as a name ----------------------------------------------------------------------
+
+TEXT_SLOTS = (
+    ("surface.attributes", "entry"),
+    ("surface.describe", "entry"),
+    ("surface.start", "entry"),
+    ("surface.start", "seed"),
+    ("act.weigh", "mode"),
+    ("act.weigh", "trial"),
+    ("surface.snapshot", "name"),
+    ("surface.snapshot-read", "name"),
+    ("surface.return", "name"),
+    ("surface.migrate-look", "revision"),
+    ("surface.migrate", "revision"),
+    ("surface.signoff", "action"),
+    ("surface.promote-trial", "action"),
+    ("surface.promote", "handle"),
+)
+"""Each operation's text parameter that a refusal names."""
+DATA_SLOTS = (
+    ("act.weigh", "params"),
+    ("act.weigh", "mode"),
+    ("act.weigh", "trial"),
+    ("act.load_all", "stamp"),
+    ("act.excuse", "words"),
+    ("surface.bulk-trial", "candidates"),
+    ("surface.bulk-land", "handles"),
+    ("surface.bulk-land", "attachments"),
+    ("surface.promote-trial", "records"),
+    ("surface.promote-trial", "attachments"),
+    ("surface.signoff", "attachments"),
+    ("surface.signoff", "batch"),
+    ("surface.start", "entry"),
+    ("surface.start", "justification"),
+    ("surface.snapshot", "name"),
+    ("surface.migrate", "revision"),
+)
+"""Each operation's parameter that takes data (an object, a list, an attachment) or a text given wrongly."""
+FILLED = {
+    "entry": "crates",
+    "justification": "a justification",
+    "name": "a-name",
+    "revision": "r",
+    "mode": "trial",
+    "action": "weigh",
+    "handle": "h",
+    "records": ["r"],
+}
+PACK = {"crate": {"type": "crate", "status": "open", "weight": 3, "colour": "red"}}
+
+
+def _slot_calls(s, slots: Iterable[tuple[str, str]], value: Any) -> list[Any]:
+    """Each operation of `slots` called with `value` in its slot and the other parameters filled in."""
+    by_name = {
+        c.name: c for c in (*wiring.specs(), *catalogue.catalogue(kind_installed("crates").pairing))
+    }
+    out: list[Any] = []
+    for operation, slot in slots:
+        accepted = {p.name for p in by_name[operation].parameters}
+        arguments = {k: v for k, v in FILLED.items() if k != slot and k in accepted}
+        out += call(s, operation, {**arguments, slot: value})
+    return out
+
+
+@driver("layer-call-names", values="names")
+def layer_call_names(value: Any) -> Iterable[Any]:
+    s = started_crates()
+    out: list[Any] = []
+    out += call(s, value, {})
+    out += call(s, "surface.state", {value: 1})
+    out += call(s, "act.weigh", {"mode": "trial", value: 1, "params": {}})
+    out += call(s, "act.weigh", {"mode": "land", "params": {value: 1}})
+    out += call(s, "surface.state", {}, instance=value)
+    for claim in (Claim(value, "ana", "ana-client"), Claim(ISSUER, value, "ana-client")):
+        out += call(s, "surface.state", {}, claim=claim)
+    out += call(s, "surface.state", {}, claim=Claim(ISSUER, "ana", value))
+    out += _slot_calls(s, TEXT_SLOTS, value)
+    out += call(s, "surface.bulk-land", {"handles": [value]})
+    out += call(s, "surface.bulk-trial", {"candidates": [{"action": value}]})
+    return out + _ordinary_flow(s, value)
+
+
+def _ordinary_flow(s, value: Any) -> list[Any]:
+    """A trial kept and landed, a set trialled and landed, a snapshot taken, read and returned to, and the reads
+    that follow, with the value as a record's name and as the name of the snapshot."""
+    pack = {"name": value, **PACK}
+    tried = ops.call(s, ANA, INSTANCE, "act.pack", {"mode": "trial", "params": pack})
+    out = [tried, tools.result(tried)]
+    if getattr(tried, "handle", None) is not None:
+        for _ in range(2):
+            out += call(s, "act.pack", {"mode": "land", "trial": tried.handle})
+    candidates = {"candidates": [{"action": "pack", "params": pack}]}
+    trial = ops.call(s, ANA, INSTANCE, "surface.bulk-trial", candidates)
+    out += [trial, tools.result(trial)]
+    kept = [c.handle for c in getattr(trial, "candidates", ()) if c.handle]
+    out += call(s, "surface.bulk-land", {"handles": kept})
+    out += call(s, "surface.bulk-land", {"handles": [*kept, value]})
+    for justification in (value, "j"):
+        out += call(s, "surface.snapshot", {"name": value, "justification": justification})
+    out += call(s, "surface.snapshots")
+    out += call(s, "surface.snapshot-read", {"name": value})
+    out += call(s, "act.pack", {"mode": "land", "params": {**pack, "name": "another"}})
+    out += call(s, "surface.return", {"name": value, "justification": "j"})
+    for name in ("surface.stale", "surface.deliverable", "surface.flags", "surface.outstanding"):
+        out += call(s, name)
+    for name in ("surface.findings", "surface.trajectory", "surface.state", "read.tally"):
+        out += call(s, name)
+    return out
+
+
+@driver("layer-call-data", values="data")
+def layer_call_data(value: Any) -> Iterable[Any]:
+    s = started_crates()
+    out: list[Any] = []
+    out += call(
+        s, "surface.state", value
+    )  # the arguments themselves: a container subclass among them
+    out += call(s, value, {})
+    out += _slot_calls(s, DATA_SLOTS, value)
+    for mode in ("trial", "land"):
+        out += call(s, "act.pack", {"mode": mode, "params": {"crate": value}})
+        for field in ("weight", "colour", "status", "type"):
+            crate = {**PACK["crate"], field: value}
+            out += call(s, "act.pack", {"mode": mode, "params": {"name": "c", "crate": crate}})
+    for candidate in (
+        {"action": "pack", "params": value},
+        {"action": "pack", "attachments": value},
+        value,
+    ):
+        out += call(s, "surface.bulk-trial", {"candidates": [candidate]})
+    out += call(s, "surface.bulk-trial", {"candidates": value})
+    return out
+
+
+# ---- the layer's identity, registry, bundles and settings ----------------------------------------------------
+
+
+class _Bundle:
+    """A bundle (the parts an entry exports) with parts given by name."""
+
+    def __init__(self, **parts: Any) -> None:
+        self.__dict__.update(parts)
+
+
+def _pairing_with(**declared: Any):
+    """The synthetic pairing with its first action replaced by one holding the declaration `declared`."""
+    installed = kind_installed("crates")
+    pairing = installed.pairing
+    first = dataclasses.replace(pairing.process.actions[0], **declared)
+    process = dataclasses.replace(pairing.process, actions=(first, *pairing.process.actions[1:]))
+    return dataclasses.replace(installed, pairing=dataclasses.replace(pairing, process=process))
+
+
+@driver("layer-declared", values="declaration")
+def layer_declared(value: Any) -> Iterable[Any]:
+    """A pairing's declarations (its name, an action's name, an attachment's name, a part of its bundle)."""
+    out: list[Any] = []
+    parts = ("readers", "seeds", "form", "enforce_deciders", "attributes")
+    for bundle in (
+        dataclasses.replace(crates_bundle(), name=value),
+        _Bundle(name=value),
+        *(dataclasses.replace(crates_bundle(), **{part: value}) for part in parts),
+    ):
+        out.append(installed_of(bundle))
+        out += refused(Registry, [bundle, bundle])
+        out += refused(as_installed, bundle)
+    for declared in ({"name": value}, {"attachments": (Attachment(value, Attribution.OPTIONAL),)}):
+        installed = _pairing_with(**declared)
+        out += refused(catalogue.problems, installed.pairing)
+        out += refused(Registry, [installed])
+    registry = Registry([dataclasses.replace(kind_installed("crates"), name=value)])
+    out += call(
+        surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE)),
+        "surface.entries",
+    )
+    for entry in registry.entries():
+        out += [entry.outcome, *entry.problems]
+    return out + refused(registry.lookup, value) + refused(registry.accepted, value)
+
+
+@driver("layer-named", values="names")
+def layer_named(value: Any) -> Iterable[Any]:
+    """A name where the layer's identity, registry references and settings take one."""
+    out: list[Any] = []
+    entry = Binding(value, "i", "s", "a", "r")
+    out += refused(Bindings, [entry, entry])
+    bindings = Bindings([Binding(INSTANCE, "i", "s", "a", "r", clients=frozenset({"c"}))])
+    for claim in (Claim("i", "s", value), Claim(value, "s", "c"), Claim("i", value, "c"), None):
+        out += refused(bindings.bind, claim, value)
+        out += refused(bindings.bind, claim, INSTANCE)
+    out += refused(bindings.bind, Claim("i", "s", "c", marked=True), INSTANCE)
+    for reference in (value, "surface_kit:" + value):
+        out += refused(local.read_registry, (reference,))
+    out += refused(Registry.load, [value])
+    for variable in ("BYOO_SURFACE_FILE_BYTES", "BYOO_SURFACE_GIT_TIMEOUT"):
+        out += refused(store_module.limits_from, {variable: value})
+    out += refused(store_module.apply_limits, MemoryStore(), {"file_bytes": 1}, "the store")
+    return out + refused(
+        wiring.joined, (catalogue.Spec(value, "d", (), "r", False, ("generic", value)),), {}
+    )
+
+
+class _NoPast:
+    """A store that holds a state's history but not the state at each version."""
+
+    def __init__(self, store: Any) -> None:
+        self._store = store
+
+    def __getattr__(self, name: str) -> Any:
+        if name == "state_at":
+            raise AttributeError(name)
+        return getattr(self._store, name)
+
+
+@driver("layer-memory", values="names")
+def layer_memory(value: Any) -> Iterable[Any]:
+    """A write on a view the instance moved under, and a store asked about an instance it does not hold."""
+    out: list[Any] = []
+    s = surface(kind_installed("crates"), bindings=bindings_for("crates", value, ana=GRANTS))
+    out += call(s, "surface.start", {"entry": "crates", "justification": "j"}, instance=value)
+    view = s.store.open(value)
+    other = s.store.open(value)
+    for _ in range(2):
+        other.copy()
+        out += refused(lambda: s.store.open(value + "!").copy())
+    for name in ("surface.snapshot", "surface.stale", "surface.snapshots"):
+        out += call(
+            s,
+            name,
+            {"name": "n", "justification": "j"} if name.endswith("shot") else {},
+            instance=value,
+        )
+    out += refused(staleness._last_changes, s.session(ANA, value), "v")
+    s.store = _NoPast(s.store)
+    out += refused(staleness._last_changes, s.session(ANA, value), "v")
+    return out + refused(view.copy)

@@ -6,6 +6,7 @@ tool results as serialised, and the lines written to a stream (`Line`). `problem
 them, as plain sentences, so that a test asserts the list is empty and a failure reads as a finding:
 
 - each text of a refusal (found, where, required, cause) is a plain `str` of at most `TEXT_BOUND` characters;
+  an exception's message is at most `BOUND_BYTES['exception']` bytes with no raw control character;
 - an object that stands for a refusal is, as JSON written without ASCII escapes in UTF-8, within the bound of
   its kind (`byoo.shown_registry.BOUND_BYTES`); so is an exception's message; so is a tool result, as the
   surface serialises it (`tools.result`: its text and its structured content);
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import enum
 import json
+import re
 import sys
 import threading
 import types
@@ -27,6 +29,8 @@ from typing import Any
 from byoo.shown import TEXT_BOUND
 from byoo.shown_registry import BOUND_BYTES
 
+BIG = 40_000
+"""How much of an exception's message is looked at for a raw character (its size is judged whole)."""
 LINE_BYTES = 1024
 """A line the service writes is under 1 KiB of UTF-8, in any script."""
 TEXT_FIELDS = ("found", "where", "required", "cause", "reason")
@@ -160,7 +164,9 @@ def problems(items: Any) -> list[str]:
     for item in items:
         if isinstance(item, BaseException):
             message = str(item)
-            out += _text_problems(f"{type(item).__name__} message", message[: TEXT_BOUND * 8])
+            raw = raw_character(message[:BIG])
+            if raw is not None:
+                out.append(f"{type(item).__name__} message: a raw {raw}")
             if len(message.encode("utf-8", "surrogatepass")) > BOUND_BYTES["exception"]:
                 out.append(
                     f"{type(item).__name__}: a message over {BOUND_BYTES['exception']} bytes"
@@ -188,10 +194,27 @@ def problems(items: Any) -> list[str]:
     return out
 
 
+def texts(items: Any) -> list[str]:
+    """The texts of `items` that a repeat must give again: an exception's message, a line, a refusal's fields,
+    an error's tool result (not a result's: it holds a handle that is new each time). A version (a run of
+    hexadecimal digits) is not compared: a commit's depends on the time."""
+    out: list[Any] = []
+    for item in items:
+        if isinstance(item, BaseException):
+            out.append((type(item).__name__, str(item)))
+        elif isinstance(item, Line | Reply):
+            out.append(item.text)
+        elif hasattr(item, "is_error"):
+            out.append(item.text if item.is_error else "")
+        else:
+            refusal = getattr(item, "refusal", item)
+            out.append(tuple(getattr(refusal, n, None) for n in ("kind", *TEXT_FIELDS, "detail")))
+    return [re.sub(r"[0-9a-f]{12,}", "#", repr(x)) for x in out]
+
+
 def reached(fn: Any, watch: set[types.CodeType]) -> tuple[Any, set[types.CodeType]]:
     """Run `fn()` and return its result and which of the `watch` code objects were entered meanwhile, in any
-    thread it starts (`shown_drivers.called_codes` sees only the calling thread; the fetch of a key set runs in
-    a worker)."""
+    thread it starts (`shown_drivers.called_codes` sees only the calling thread); a raise is not this check's."""
     seen: set[types.CodeType] = set()
 
     def profile(frame: types.FrameType, event: str, arg: Any) -> None:
@@ -203,6 +226,8 @@ def reached(fn: Any, watch: set[types.CodeType]) -> tuple[Any, set[types.CodeTyp
     sys.setprofile(profile)
     try:
         result = fn()
+    except Exception:  # noqa: BLE001 (what raised is the property test's finding; here only what was entered)
+        result = None
     finally:
         sys.setprofile(old)
         threading.setprofile(old_threads)
