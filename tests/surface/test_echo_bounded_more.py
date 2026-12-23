@@ -915,3 +915,33 @@ def test_a_host_the_bind_check_refuses_is_shown_by_the_name_rule(kind):
     assert got["text"].startswith(forms.shown(OPERATOR_TEXTS[kind], forms.NAME_SHOWN)), got["text"][
         :200
     ]
+
+
+@pytest.mark.parametrize("kind", ["million", "newline", "escape", "bidi", "word"])
+def test_the_empty_folder_refusal_shows_a_hostile_module_name_as_one_bounded_line(kind, tmp_path):
+    """A reference whose module cannot be found while the working directory is empty: its name is still one line."""
+    code = (
+        "import json, sys\n"
+        "from byoo_surface.mcp import operator\n"
+        "text = json.loads(sys.stdin.read())\n"
+        "try:\n"
+        "    operator.named(text + ':a')\n"
+        "except Exception as exc:\n"
+        "    print(json.dumps({'type': type(exc).__name__, 'text': str(exc)}))\n"
+    )
+    folder = tmp_path / "mounted"
+    folder.mkdir()
+    got = subprocess.run(
+        [sys.executable, "-c", code],
+        input=json.dumps(OPERATOR_TEXTS[kind]),
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+        cwd=folder,
+    )
+    assert got.returncode == 0, got.stderr[-500:]
+    said = json.loads(got.stdout)
+    assert said["type"] == "SettingsError", said
+    one_bounded_line(said["text"], "the empty-folder refusal")
+    assert "is empty" in said["text"] or "MODULE:ATTRIBUTE" in said["text"], said["text"][:200]
