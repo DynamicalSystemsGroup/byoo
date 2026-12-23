@@ -99,10 +99,8 @@ CASES = [
      lambda h: ["migrate-look", "--revision", h], None),
     ("an unknown revision to migrate to", lambda h: "surface.migrate",
      lambda h: {"revision": h, "justification": "j"}, lambda h: ["migrate", "--revision", h, "--justification", "j"], None),
-    ("a set of handles no trial is kept under", lambda h: "surface.bulk-land", lambda h: {"handles": [h]},
-     lambda h: ["bulk-land", "--handles", json.dumps([h])], None),
-    ("a promotion kept under no handle", lambda h: "surface.promote", lambda h: {"handle": h},
-     lambda h: ["promote", "--handle", h], None),
+    # (a handle no trial is kept under is not echoed at all: `test_echo_bounded_more` asserts that, and
+    # these two requests, which echo no request text, are not in this table: they could not fail here)
     ("an attachment key an action does not declare", lambda h: "act.load_all",
      lambda h: {"mode": "land", h: 1}, lambda h: ["act", "load_all", "--mode", "land", "--argument", f"{h}=1"], None),
 ]  # fmt: skip
@@ -155,12 +153,7 @@ class Rig:
             "crates" if instance else None,
             identity=lambda _b: claim,
         )
-        try:
-            return sdk.memory_remote(service.server()).call(name, arguments)
-        except BaseException as exc:
-            if "surrogates not allowed" in repr(exc):
-                pytest.skip("the client cannot send a lone surrogate in a nested key")
-            raise
+        return sdk.memory_remote(service.server()).call(name, arguments)
 
     def cli(self, argv, instance=None):
         out, err = io.StringIO(), io.StringIO()
@@ -191,6 +184,23 @@ def strings(value):
     elif isinstance(value, list | tuple):
         for v in value:
             yield from strings(v)
+
+
+def nested_keys(value, depth=0):
+    """The keys of the mappings that lie inside another value (not the argument object's own)."""
+    if isinstance(value, dict):
+        for k, v in value.items():
+            if depth:
+                yield k
+            yield from nested_keys(v, depth + 1)
+    elif isinstance(value, list | tuple):
+        for v in value:
+            yield from nested_keys(v, depth + 1)
+
+
+def refused_on_the_wire(arguments) -> bool:
+    """The SDK's client cannot encode a lone surrogate in a key inside a value: it raises, and nothing is sent."""
+    return any(isinstance(k, str) and "\ud800" in k for k in nested_keys(arguments))
 
 
 def one_bounded_line(encoded, what):
@@ -231,6 +241,12 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_p
 ):
     h = HOSTILE[kind]
     before = rig.hash()
+    if refused_on_the_wire(arguments(h)):
+        with pytest.raises(BaseExceptionGroup) as raised:
+            rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
+        assert "surrogates not allowed" in repr(raised.value)
+        assert rig.hash() == before
+        return
     got = rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
     assert got.get("kind") != RAISED, got
@@ -492,7 +508,8 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
 
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("file_kind", ["newline", "escape", "bidi", "word"])
-def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, file_kind):
+@pytest.mark.parametrize("folder", ["form", "records"])
+def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, file_kind, folder):
     from probes_kit import outsider, write_file
 
     h = HOSTILE[kind]
@@ -506,7 +523,7 @@ def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, f
         type(ops.start(s.session(ANA, h), "crates", "the first state", SEED["crates"])).__name__
         == "Admitted"
     )
-    outsider(s, h, tmp_path / "work", write_file("form/" + name, "{}"))
+    outsider(s, h, tmp_path / "work", write_file(folder + "/" + name, "{}"))
     before = tree_hash(tmp_path / "repos")
     got = ops.trajectory(s.session(ANA, h))
     assert isinstance(got, SurfaceError) and got.kind == "surface:outside-change", got
@@ -768,6 +785,13 @@ def _every(rel, expr, func):
             yield from _every(rel, value, func)
     elif not isinstance(expr, ast.Constant):
         yield f"{rel}::{ast.unparse(expr)}"
+
+
+def test_the_register_holds_no_blanket_entry():
+    """A bare name or a call whose value is not shown would let any edit of that expression pass: the
+    outside change's detail is shown by its own method (tested), and the command line bounds `where` itself."""
+    for key in ("cli/main.py::where", "stores/outside.py::found.plain()"):
+        assert key not in REGISTER, key
 
 
 def test_the_helper_clamps_what_the_table_relies_on():
