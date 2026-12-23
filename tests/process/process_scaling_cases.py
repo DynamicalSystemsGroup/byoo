@@ -132,8 +132,12 @@ def _attachments(n: int) -> Callable[[], object]:
 
 
 def _decider_any(n: int) -> Callable[[], object]:
+    """Moves decided by any role, among n roles of which only the last is a person's."""
     o = ProcessOntology(
-        roles=tuple(Role(f"r{i}", RoleKind.PERSON) for i in range(n)),
+        roles=(
+            *(Role(f"r{i}", RoleKind.MACHINE) for i in range(n - 1)),
+            Role("last", RoleKind.PERSON),
+        ),
         unrecorded="a",
         stages=("b",),
         transitions=tuple(_move(i, decider=ANY) for i in range(n)),
