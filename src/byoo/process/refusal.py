@@ -68,11 +68,12 @@ class Refusal:
     detail: Any = None
 
     def __post_init__(self) -> None:
-        """The one choke point: its found, where and required are plain texts and its cause a text (or a member of a text enumeration, or none), each bounded here (`REFUSAL_TEXT_BOUND`), and
-        its whole within one budget shared by the texts and the detail (`byoo.bounded.bound_refusal`: 1000 entries
-        per container, 10000 nodes, `REFUSAL_BYTES` UTF-8 bytes as JSON writes it), so a refusal written as JSON in
-        UTF-8 is under 64 KiB whatever it was built from; no method of any value in it runs. Bounding what is
-        already bounded changes nothing, so a refusal rebuilt from its own fields is equal to it."""
+        """The one choke point: its found, where and required are plain texts and its cause a text (or a member
+        of a text enumeration, or none), each bounded here (`REFUSAL_TEXT_BOUND`), and its whole within one
+        budget shared by the texts and the detail (`byoo.bounded.bound_refusal`: 1000 entries per container,
+        10000 nodes, `REFUSAL_BYTES` UTF-8 bytes as JSON writes it), so a refusal written as JSON in UTF-8 is
+        under 64 KiB whatever it was built from; no method of any value in it runs. Bounding what is already
+        bounded changes nothing, so a refusal rebuilt from its own fields is equal to it."""
         parts = (self.found, self.where, self.required, self.cause, self.detail)
         bounded = bound_refusal(*parts)
         for name, before, after in zip(
