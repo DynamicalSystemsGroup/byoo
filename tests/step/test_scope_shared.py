@@ -542,3 +542,64 @@ def test_the_contract_row_of_scopes_states_the_list_form_and_the_read():
     row = _row("DC-7")
     for phrase in ("non-empty list of distinct", "shared", "its list holds"):
         assert phrase in row, phrase
+
+
+# ---- a malformed list is in no restricted scope, through each read -----------------------------------------
+
+MALFORMED_LISTS = {
+    "an empty list": [],
+    "a repeat": ["v1", "v1"],
+    "a repeat, apart": ["v1", "v2", "v1"],
+    "an empty entry": ["v1", ""],
+    "a blank entry": ["v1", " "],
+    "an entry with a line break": ["v1", "a\nb"],
+    "an entry with a tab": ["v1", "a\tb"],
+    "an entry with an escape": ["v1", "a\x1bb"],
+    "an entry with a null": ["v1", "a\x00b"],
+    "an entry with a bidirectional control": ["v1", "a\u202eb"],
+    "an entry with a line separator": ["v1", "a\u2028b"],
+    "an entry with a lone surrogate": ["v1", "a\ud800b"],
+    "an entry of 1001 characters": ["v1", "x" * 1001],
+    "a bad entry first": ["", "v1"],
+}
+
+
+def _in_scope_reads(record):
+    """The names a read of the view `v1` returns, through each of the three reads (the function, the trial copy
+    and the step over a port), for one record beside a legitimate one."""
+    from byoo.step.scopes import in_scope
+
+    seed = {"x": record, "s": sheet("c1", ["v1"])}
+    asked = {"view": "v1"}
+    copy_ = TrialCopy("", json.loads(json.dumps(seed)))
+    step = step_of(InMemoryTrialPort("", json.loads(json.dumps(seed))))
+    return {
+        "in_scope": {n for n, r in seed.items() if in_scope(r, asked)},
+        "TrialCopy.scoped": set(copy_.scoped(asked)),
+        "Step.records_in": set(step.records_in(asked)),
+    }
+
+
+@pytest.mark.parametrize("label", sorted(MALFORMED_LISTS))
+def test_a_malformed_list_is_in_no_restricted_scope_through_every_read(label):
+    reads = _in_scope_reads(sheet("c1", MALFORMED_LISTS[label]))
+    assert reads == {
+        "in_scope": {"s"},
+        "TrialCopy.scoped": {"s"},
+        "Step.records_in": {"s"},
+    }
+
+
+@pytest.mark.parametrize("label", sorted(MALFORMED_LISTS))
+def test_a_malformed_list_for_the_case_is_in_no_restricted_scope_either(label):
+    entries = [e if e != "v1" else "c1" for e in MALFORMED_LISTS[label]]
+    seed = {"x": note(entries), "n": note(["c1"])}
+    assert set(TrialCopy("", seed).scoped({"case": "c1"})) == {"n"}
+    step = step_of(InMemoryTrialPort("", json.loads(json.dumps(seed))))
+    assert set(step.records_in({"case": "c1"})) == {"n"}
+
+
+@pytest.mark.parametrize("entries", [["v1"], ["v1", "v2"], ["v2", "v1"], ["v2", "v3", "v1", "v4"]])
+def test_a_legitimate_list_matches_by_member_at_any_position(entries):
+    reads = _in_scope_reads(sheet("c1", entries))
+    assert all(names == {"x", "s"} for names in reads.values()), reads
