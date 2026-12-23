@@ -1,6 +1,7 @@
 """The refusal of a `put` whose content is not text names the type of the content as the formatter shows a type
 name: bounded and escaped, so a class named with a million characters, a newline or an escape gives a message
-that is at most the bound and one printable line."""
+that is at most the bound and one printable line. (A class cannot be named with a lone surrogate: Python
+refuses the name, so that case does not arise.)"""
 
 from __future__ import annotations
 
@@ -18,7 +19,6 @@ NAMES = {
     "newline": "a\nb",
     "esc": "a\x1bb",
     "bidi": "a\u202eb\u2066c\u200fd",
-    "surrogate": "a\ud800b",
     "c1": "a\x85b",
     "astral": "a\U0001f600b",
 }
