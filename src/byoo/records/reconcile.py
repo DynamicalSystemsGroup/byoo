@@ -34,8 +34,10 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Protocol
 
+from byoo.bounded import bound_fields
 from byoo.records.history import Fork
-from byoo.records.kinds import RETIRES, Record
+from byoo.records.kinds import LISTED, RETIRES, Record
+from byoo.shown import bounded_text, shown_list, shown_name
 
 if TYPE_CHECKING:
     from byoo.records.store import RecordStore
@@ -87,9 +89,16 @@ class Finding:
     required: str
     fix: tuple[Fix, ...]
 
+    def __post_init__(self) -> None:
+        # the three texts are at most the bound of a text, on one printable line, whoever builds the finding
+        bound_fields(self, "found", "where", "required")
+
     @property
     def message(self) -> str:
-        return f"{self.kind}: {self.subject}: found: {self.found}; where: {self.where}; required: {self.required}"
+        return bounded_text(
+            f"{self.kind}: {shown_name(self.subject)}: found: {self.found}; where: {self.where}; "
+            f"required: {self.required}"
+        )
 
     def as_data(self) -> dict[str, Any]:
         return {
@@ -171,8 +180,8 @@ def fork_finding(subject: str, heads: Iterable[Record]) -> Finding:
         FORK,
         subject,
         tuple(r.id for r in hs),
-        f"{len(hs)} heads, to {tos}",
-        f"history of {subject}",
+        f"{len(hs)} heads, to {shown_list(tos, limit=LISTED)}",
+        f"history of {shown_name(subject)}",
         "one head",
         (Fix(APPEND_STATUS_CHANGE_AFTER_HEADS, subject),),
     )
@@ -205,9 +214,10 @@ def reconcile_records(
                     ORPHAN_RECORD,
                     name,
                     tuple(sorted(r.id for r in history)),
-                    f"status changes of {name}, which is no page of the vault",
-                    f"records of {name}",
-                    f"a page named {name}, or a Renaming of {name} to the page's name",
+                    f"status changes of {shown_name(name)}, which is no page of the vault",
+                    f"records of {shown_name(name)}",
+                    f"a page named {shown_name(name)}, or a Renaming of {shown_name(name)} to the "
+                    "page's name",
                     (Fix(APPEND_RENAMING, name), Fix(RESTORE_PAGE, name)),
                 )
             )
@@ -221,20 +231,20 @@ def reconcile_records(
             required, ids = str(heads[0]["to"]), (heads[0].id,)
             if status == required:
                 continue
-            said = f"the `to` of the head status change, {required}"
+            said = f"the `to` of the head status change, {shown_name(required)}"
         else:
             required, ids = _initial_of(initial, name), ()
             if required is None or status == required:
                 continue
-            said = f"{required}, the initial status (no status change is held)"
+            said = f"{shown_name(required)}, the initial status (no status change is held)"
         out.append(
             Finding(
                 UNRECORDED_STATUS,
                 name,
                 ids,
-                f"page status {status}, which matches no record",
-                f"page {name}, field `status`",
-                f"{said}, or a status change to {status}",
+                f"page status {shown_name(status)}, which matches no record",
+                f"page {shown_name(name)}, field `status`",
+                f"{said}, or a status change to {shown_name(status)}",
                 (Fix(RECORD_STATUS, name, status), Fix(RESTORE_PAGE_STATUS, name, required)),
             )
         )

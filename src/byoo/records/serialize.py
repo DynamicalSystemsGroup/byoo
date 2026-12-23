@@ -23,6 +23,7 @@ from byoo.records.kinds import (
     Value,
     normalise_instant,
 )
+from byoo.shown import shown_name, shown_repr
 
 B = Namespace("urn:byoo:")
 R = Namespace("urn:byoo:rec/")
@@ -40,7 +41,7 @@ def to_turtle(record: Record, kinds: KindRegistry | None = None) -> str:
     try:
         types = registry.field_types(record.kind)
     except KeyError:
-        raise StoreError(f"kind {record.kind!r} is not in the registry") from None
+        raise StoreError(f"kind {shown_repr(record.kind)} is not in the registry") from None
     g = Graph()
     g.bind("b", B)
     g.bind("r", R)
@@ -49,7 +50,9 @@ def to_turtle(record: Record, kinds: KindRegistry | None = None) -> str:
     g.add((s, RDF.type, B[record.kind]))
     for name, value in record.fields.items():
         if name not in types:
-            raise StoreError(f"field {name!r} is not a field of {record.kind}")
+            raise StoreError(
+                f"field {shown_repr(name)} is not a field of {shown_name(record.kind)}"
+            )
         kind = types[name].type
         for item in value if isinstance(value, tuple) else (value,):
             if kind in (FieldType.ID, FieldType.IDS):
@@ -69,7 +72,7 @@ def from_turtle(text: str, kinds: KindRegistry | None = None) -> Record:
     try:
         g.parse(data=text, format="turtle")
     except Exception as err:  # noqa: BLE001 (rdflib raises several parser error types)
-        raise StoreError(f"not Turtle: {err}") from None
+        raise StoreError(f"not Turtle: {shown_name(str(err))}") from None
     subjects = set(g.subjects())
     if len(subjects) != 1 or any(isinstance(n, BNode) for t in g for n in t):
         raise StoreError(f"expected one record and no blank node, found {len(subjects)} subjects")
@@ -79,7 +82,7 @@ def from_turtle(text: str, kinds: KindRegistry | None = None) -> Record:
         raise StoreError("a record has exactly one kind")
     kind = str(kind_nodes[0])[len(str(B)) :]
     if kind not in registry:
-        raise StoreError(f"kind {kind!r} is not in the registry")
+        raise StoreError(f"kind {shown_repr(kind)} is not in the registry")
     types = registry.field_types(kind)
     fields: dict[str, Value] = {}
     for p, o in g.predicate_objects(s):
@@ -87,35 +90,41 @@ def from_turtle(text: str, kinds: KindRegistry | None = None) -> Record:
             continue
         name = str(p)[len(str(B)) :]
         if not str(p).startswith(str(B)) or name not in types:
-            raise StoreError(f"{kind} has no field {p}")
+            raise StoreError(f"{shown_name(kind)} has no field {shown_name(str(p))}")
         spec = types[name]
         if spec.type in (FieldType.ID, FieldType.IDS):
             if not isinstance(o, URIRef) or not str(o).startswith(str(R)):
-                raise StoreError(f"field {name!r} is not a record reference")
+                raise StoreError(f"field {shown_repr(name)} is not a record reference")
             value = str(o)[len(str(R)) :]
             if not ID_PATTERN.fullmatch(value):
-                raise StoreError(f"field {name!r} names {value!r}, not a record id")
+                raise StoreError(
+                    f"field {shown_repr(name)} names {shown_repr(value)}, not a record id"
+                )
         elif spec.type is FieldType.INSTANT:
             if not isinstance(o, Literal) or o.datatype != XSD.dateTime:
-                raise StoreError(f"field {name!r} is not a typed xsd:dateTime")
+                raise StoreError(f"field {shown_repr(name)} is not a typed xsd:dateTime")
             value = str(o)
             try:
                 canonical = normalise_instant(value)
             except Refused:
                 canonical = None
             if canonical != value:
-                raise StoreError(f"field {name!r} {value!r} is not in the +00:00 UTC form")
+                raise StoreError(
+                    f"field {shown_repr(name)} {shown_repr(value)} is not in the +00:00 UTC form"
+                )
         else:
             if not isinstance(o, Literal) or o.datatype is not None:
-                raise StoreError(f"field {name!r} is not a plain text")
+                raise StoreError(f"field {shown_repr(name)} is not a plain text")
             value = str(o)
         if spec.type is FieldType.IDS:
             fields[name] = tuple(sorted((*fields.get(name, ()), value)))
         elif name in fields:
-            raise StoreError(f"field {name!r} is given twice")
+            raise StoreError(f"field {shown_repr(name)} is given twice")
         else:
             fields[name] = value
     record = Record(kind, fields)
     if str(s) != str(R[record.id]):
-        raise AlteredRecord(f"the record named {s} holds content that makes it {record.id}")
+        raise AlteredRecord(
+            f"the record named {shown_name(str(s))} holds content that makes it {record.id}"
+        )
     return record

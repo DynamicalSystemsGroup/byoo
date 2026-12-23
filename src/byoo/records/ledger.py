@@ -26,6 +26,7 @@ from typing import Any
 
 from byoo.records.kinds import Record, Refused, normalise_instant
 from byoo.records.store import RecordStore
+from byoo.shown import shown_repr
 
 
 class RecordLedger:
@@ -46,7 +47,7 @@ class RecordLedger:
             value = fields[name]
             if value is not None and normalise_instant(value) != value:
                 raise Refused(
-                    f"{value!r}",
+                    shown_repr(value),
                     f"Waiver field `{name}`",
                     "an instant in the UTC +00:00 form, to the second",
                 )

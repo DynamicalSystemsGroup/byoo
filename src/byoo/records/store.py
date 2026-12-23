@@ -21,6 +21,7 @@ from byoo.process import Attribution, Refusal, RefusalKind
 from byoo.records.hooks import Actor, ActorSource, AppendHook, Clock, system_clock
 from byoo.records.kinds import (
     ID_PATTERN,
+    LISTED,
     AlteredRecord,
     Declaration,
     Record,
@@ -30,6 +31,7 @@ from byoo.records.kinds import (
 )
 from byoo.records.reconcile import Names, heads_of
 from byoo.records.serialize import from_turtle, to_turtle
+from byoo.shown import bounded_text, joined, shown_name, shown_repr, sorted_names
 
 SUFFIX = ".ttl"
 
@@ -113,7 +115,7 @@ class RecordStore:
         except StoreError:
             raise Refused(
                 "a value that does not survive the Turtle round trip",
-                f"{record.kind} record",
+                f"{shown_name(record.kind)} record",
                 "values that read back equal to what was written",
             ) from None
         self._check_against_store(record, held)
@@ -121,7 +123,11 @@ class RecordStore:
             refusal = hook(record, self)
             if refusal is not None:
                 if not isinstance(refusal, Refusal):
-                    raise TypeError(f"an append hook returns a Refusal or None, not {refusal!r}")
+                    raise TypeError(
+                        bounded_text(
+                            f"an append hook returns a Refusal or None, not {shown_repr(refusal)}"
+                        )
+                    )
                 raise Refused.of(refusal)
         self._write(path, text)
         return record
@@ -186,7 +192,7 @@ class RecordStore:
     def _actor_missing(kind: str) -> Refused:
         return Refused(
             "no actor",
-            f"{kind} record",
+            f"{shown_name(kind)} record",
             "an actor (`by`) that resolves, as the pairing declares this kind attributed",
             RefusalKind.ACTOR_MISSING,
         )
@@ -203,29 +209,31 @@ class RecordStore:
                 target = held.get(ref)
                 if target is None or target.kind != spec.refers:
                     raise Refused(
-                        f"{ref} is not a held {spec.refers} record",
-                        f"{record.kind} field `{name}`",
-                        f"the id of a {spec.refers} record held in this store",
+                        f"{ref} is not a held {shown_name(spec.refers)} record",
+                        f"{shown_name(record.kind)} field `{shown_name(name)}`",
+                        f"the id of a {shown_name(spec.refers)} record held in this store",
                     )
         if record.kind == "StatusChange":
             self._check_status_change(record, records)
 
     def _check_status_change(self, record: Record, records: tuple[Record, ...]) -> None:
         subject, to = str(record["subject"]), str(record["to"])
+        named = shown_name(subject)
         allowed = self.declaration.statuses(subject) if self.declaration.statuses else None
         if allowed is not None and to not in allowed:
             raise Refused(
-                f"status {to!r}",
-                f"StatusChange field `to` of {subject}",
-                f"one of {', '.join(sorted(allowed))}",
+                f"status {shown_repr(to)}",
+                f"StatusChange field `to` of {named}",
+                f"one of {joined(sorted_names(allowed), limit=LISTED)}",
             )
         names = Names(records)
         carried_to = names.resolve(subject)
         if carried_to != subject:
             raise Refused(
-                f"a status change under {subject}, a name the renaming to {carried_to} carried away",
-                f"StatusChange field `subject` of {subject}",
-                f"the name that carries the history, {carried_to}",
+                f"a status change under {named}, a name the renaming to {shown_name(carried_to)} "
+                "carried away",
+                f"StatusChange field `subject` of {named}",
+                f"the name that carries the history, {shown_name(carried_to)}",
                 RefusalKind.NOT_ADMISSIBLE,
                 cause=SUBJECT_CARRIED_AWAY,
                 detail={"subject": subject, "carried_to": carried_to},
@@ -242,14 +250,14 @@ class RecordStore:
         ]
         if wrong:
             raise Refused(
-                f"`after` names {wrong[0]}, which is no status change of {subject}",
+                f"`after` names {wrong[0]}, which is no status change of {named}",
                 "StatusChange field `after`",
-                f"ids of status changes of {subject}",
+                f"ids of status changes of {named}",
             )
         missing = [h.id for h in current if h.id not in after]
         if missing:
             raise Refused(
-                f"`after` does not list the head {missing[0]} of {subject}",
+                f"`after` does not list the head {missing[0]} of {named}",
                 "StatusChange field `after`",
                 "every current head of the subject's history (a fork stays until one change follows all heads)",
             )
@@ -259,25 +267,26 @@ class RecordStore:
     def _check_from(record: Record, subject: str, current: tuple[Record, ...]) -> None:
         """`from` is absent only for a subject's first record; given, it is the `to` of one of the heads."""
         heads = sorted({str(h["to"]) for h in current})
+        named = shown_name(subject)
         given = record.get("from")
         if given is None:
             if current:
                 raise Refused(
-                    f"a status change of {subject} with no `from`, and the subject has a head",
-                    f"StatusChange field `from` of {subject}",
-                    f"the `to` of a current head of {subject}: one of {', '.join(heads)} (`from` is absent only "
-                    "for the first record of a subject)",
+                    f"a status change of {named} with no `from`, and the subject has a head",
+                    f"StatusChange field `from` of {named}",
+                    f"the `to` of a current head of {named}: one of {joined(heads, limit=LISTED)} "
+                    "(`from` is absent only for the first record of a subject)",
                     RefusalKind.NOT_ADMISSIBLE,
                     cause=FROM_MISSING,
                     detail={"subject": subject, "heads": heads},
                 )
         elif str(given) not in heads:
             raise Refused(
-                f"`from` {given!r}, which is the `to` of no current head of {subject}",
-                f"StatusChange field `from` of {subject}",
-                f"the `to` of a current head of {subject}: "
+                f"`from` {shown_repr(given)}, which is the `to` of no current head of {named}",
+                f"StatusChange field `from` of {named}",
+                f"the `to` of a current head of {named}: "
                 + (
-                    ", ".join(heads)
+                    joined(heads, limit=LISTED)
                     if heads
                     else "none, the subject has no head (a first record has no `from`)"
                 ),
@@ -294,8 +303,9 @@ class RecordStore:
         if problems:
             first = problems[0]
             raise StoreError(
-                f"{len(problems)} problem(s) in {self.directory}; first: "
-                f"{first.kind} {first.record_id} {first.detail}".strip()
+                f"{len(problems)} problem(s) in {shown_name(str(self.directory))}; first: "
+                f"{shown_name(first.kind)} {shown_name(first.record_id)} "
+                f"{shown_name(first.detail)}".strip()
             )
         return tuple(sorted(found.values(), key=lambda r: (r["at"], r.id)))
 
