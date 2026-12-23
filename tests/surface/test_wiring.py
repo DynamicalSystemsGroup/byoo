@@ -52,6 +52,8 @@ GENERIC = {
     "surface.promote",
     "surface.deliverable",
     "surface.stale",
+    "surface.export",
+    "surface.product",
 }
 """Every generic operation, spelled out here so that a change of the set is seen."""
 
@@ -74,7 +76,7 @@ def test_R5_the_offered_set_is_the_declarations_plus_every_generic_operation(kin
 
 def test_R5_the_generic_list_is_joined_from_each_module_s_own():
     parts = (snap.SPECS, wiring.migrate.SPECS, bulk.SPECS, flags.SPECS, promote.SPECS)
-    parts += (staleness.SPECS, catalogue.GENERIC_SPECS)
+    parts += (wiring.product.SPECS, staleness.SPECS, catalogue.GENERIC_SPECS)
     assert wiring.SPECS == tuple(s for part in parts for s in part)
     assert wiring.specs() == wiring.SPECS  # read at call time, the same list while nothing is added
     assert {s.name for s in wiring.SPECS} == GENERIC

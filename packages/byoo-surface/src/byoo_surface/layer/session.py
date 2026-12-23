@@ -98,6 +98,8 @@ class Surface:
         self.bindings = bindings
         self.clock = clock or _now
         self.observers: list[AfterWrite] = []
+        # The exporter attached (`Exporter.attach`), for `export` and `product`; None when no folder is set.
+        self.products: Any = None
         self._calling = threading.local()
         use_forms = getattr(store, "use_forms", None)
         if callable(use_forms):

@@ -35,7 +35,7 @@ reference can be generated from it; with an instance named it goes through the b
 Identity: in local mode the actor comes from `--actor`, then `BYOO_ACTOR`, as a claim the layer binds through
 the binding file; the role comes only from that binding, never from an option or the environment. In remote
 mode the service binds the identity its client signed in with, and the settings of local mode (`--actor`,
-`--instance`, `--installed`, `--bindings`, `--store`, `--pairing`) are refused.
+`--instance`, `--installed`, `--bindings`, `--store`, `--export`, `--pairing`) are refused.
 
 Output: the layer's encoded outcome. A refusal or a surface error is printed whole, as JSON, always; a result
 is printed as JSON with `--json`, else as indented text. An exception raised outside the layer's dispatcher
@@ -187,6 +187,12 @@ def global_options() -> argparse.ArgumentParser:
         "--store",
         help="local mode: the folder of a git store, made when first written, so state persists across commands "
         f"(else ${local.STORE_VARIABLE}; none: a store in memory, for this process only)",
+    )
+    p.add_argument(
+        "--export",
+        help="local mode: the folder the data product is kept in, rebuilt after every landing "
+        f"(else ${local.EXPORT_VARIABLE}; none, with a store: the folder next to the store, named after it "
+        "with `-products` added; none, with no store: no product is built)",
     )
     p.add_argument("--service", help="remote mode: the URL of a hosted service")
     p.add_argument("--json", action="store_true", dest="as_json", help="print a result as JSON")
@@ -416,7 +422,7 @@ def _loose(parser: argparse.ArgumentParser, tokens: list[str]) -> dict[str, str]
     return out
 
 
-LOCAL_SETTINGS = ("actor", "instance", "installed", "bindings", "store", "pairing")
+LOCAL_SETTINGS = ("actor", "instance", "installed", "bindings", "store", "pairing", "export")
 
 
 def _unoffered(rest: list[str], offered: Offer) -> tuple[str, list[str]] | None:
