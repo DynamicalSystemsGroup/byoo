@@ -117,3 +117,29 @@ def test_the_documented_list_of_what_discover_does_not_find_is_true(tmp_path):
         """,
     )
     assert discover(root, "own", shapes=SHAPES) == set()
+
+
+def test_a_lambda_is_found_by_the_name_it_is_assigned_to_or_by_its_enclosing_function(tmp_path):
+    root = package(
+        tmp_path,
+        """
+        top = lambda v: f"bad {v}"
+
+        class C:
+            attribute = lambda self, v: "bad %s" % v
+
+        def inside(items):
+            return sorted(items, key=lambda v: "bad {}".format(v))
+        """,
+    )
+    assert discover(root, "own", shapes={"lambda_text"}) == {
+        ("own.m", "top"),
+        ("own.m", "C.attribute"),
+        ("own.m", "inside"),
+    }
+
+
+def test_an_unknown_shape_is_refused_by_name(tmp_path):
+    root = package(tmp_path, "def f(v):\n    return v\n")
+    with pytest.raises(ValueError, match="unknown shapes .*nonsense"):
+        discover(root, "own", shapes={"nonsense"})
