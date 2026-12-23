@@ -823,11 +823,30 @@ def _runtime_ready() -> str | None:
     probe = ["docker", "image", "inspect", image]
     if subprocess.run(probe, capture_output=True, check=False).returncode != 0:
         return f"the image {image} is not built locally (build it once: see deploy/README.md)"
-    return None
+    return _existing_environment()
 
 
 def _existing_environment(env: dict[str, str] | None = None) -> str | None:
-    """Why the smoke test must not start: containers or volumes of the disposable project already exist."""
+    """Why the smoke test must not start: containers or volumes of the disposable project already exist.
+
+    The smoke test throws its environment away when it ends (`reset.sh` deletes the project's volumes), so it
+    must never start over one it did not create, such as a developer's own store volume."""
+    project = compose()["name"]
+    label = f"label=com.docker.compose.project={project}"
+    listings = (
+        ("containers", ["docker", "ps", "-a", "-q", "--filter", label]),
+        ("volumes", ["docker", "volume", "ls", "-q", "--filter", label]),
+    )
+    found = []
+    for kind, command in listings:
+        done = subprocess.run(command, capture_output=True, text=True, check=False, env=env)
+        if done.returncode != 0 or done.stdout.strip():
+            found.append(kind)
+    if found:
+        return (
+            f"{' and '.join(found)} of the project {project} exist already (or cannot be listed): the "
+            "smoke test never starts over, or removes, an environment it did not create"
+        )
     return None
 
 
@@ -851,6 +870,8 @@ def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, s
 
 @pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
 def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(tmp_path):
+    if (existing := _existing_environment()) is not None:
+        pytest.skip(existing)  # before anything is brought up or can be removed
     resource = urlparse(setting(config.RESOURCE_VARIABLE))
     _, path = health_url()
     up, reset = SCRIPTS[0], SCRIPTS[2]
@@ -2054,7 +2075,7 @@ def test_D7_the_smoke_test_checks_before_it_brings_anything_up_and_removes_only_
     body = source.split("def test_D7_the_disposable_environment_comes_up_on_the_local_host", 1)[1]
     body = body.split("\ndef test_", 1)[0]
     assert "_existing_environment()" in body, "the test body checks the environment first"
-    assert body.index("_existing_environment()") < body.index("try:") < body.index("reset")
+    assert body.index("_existing_environment()") < body.index("try:") < body.index("str(reset)")
     assert (
         "_existing_environment()" in source.split("def _runtime_ready", 1)[1].split("\ndef ", 1)[0]
     )
