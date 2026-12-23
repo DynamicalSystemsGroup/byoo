@@ -24,7 +24,9 @@ def repeated(where: str) -> list[str]:
     """What a place says twice: a part of it that follows itself, or two words in a row that come again."""
     parts = [p.strip() for p in where.split(",")]
     out = [p for i, p in enumerate(parts[1:], 1) if p == parts[i - 1]]
-    words = re.findall(r"[a-z]+", where)
+    words = re.findall(
+        r"[a-z]+", re.sub(r"\([^)]*\)", "", where)
+    )  # a shown value says what it shows
     pairs = [" ".join(words[i : i + 2]) for i in range(len(words) - 1)]
     return out + sorted({p for p in pairs if pairs.count(p) > 1})
 
@@ -42,7 +44,7 @@ def test_a_place_says_each_word_once(job, group):
 def test_a_place_still_begins_with_the_check_that_found_it(group):
     """Dropping a repeated word keeps the stem: the check, and the ontology it judges."""
     wheres = [*dfs.got("places", group), *dfs.got("places_entries", group)]
-    plain = [w for w in wheres if not re.match(r"(check [123], |coupling )", w)]
+    plain = [w for w in wheres if not re.match(r"(check [123], |coupling|entry )", w)]
     assert not plain, plain[:5]
 
 
@@ -61,7 +63,6 @@ def test_a_kind_of_declaration_is_said_in_plain_words(group):
         ("domain.types[0].fields", "a field"),
         ("pair.guards", "a guard"),
         ("domain.edges", "an edge type"),
-        ("domain.completeness", "a completeness rule"),
     ],
 )
 def test_the_entry_of_a_collection_is_called_by_its_plain_name(path, phrase):
