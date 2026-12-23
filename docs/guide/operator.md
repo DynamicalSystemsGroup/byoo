@@ -10,8 +10,8 @@ needs an account, a provider or a payment, it is yours and is marked **your step
   account and costs nothing.
 - For the real service: a host that runs one long-running container with a persistent volume, a DNS name, an
   OpenID Connect identity provider, and a pairing to serve. The service image carries the `git` program it needs.
-- The files named below are in the repository's `deploy/` folder. The [readiness record](../surface/readiness.md)
-  says what is ready and lists your steps in full; [deploy/README.md](../../deploy/README.md) describes each file.
+- The files named below are in the repository's `deploy/` folder. The readiness record (`docs/surface/readiness.md` in the repository)
+  says what is ready and lists your steps in full; `deploy/README.md` describes each file.
 
 ## Trying it for yourself
 
@@ -207,7 +207,7 @@ Each of these is **your step, not run here**: the provider and its account, the 
 the resource URL; one client for each person's MCP client and one client-credentials identity for each agent; the
 provider never sets the test marker), the installed pairings, the binding file, the image build and push, opening
 ports 80 and 443, the first deploy, the backup schedule and a restore drill, monitoring, and the cost. The
-[readiness record](../surface/readiness.md) numbers them and says how to check each.
+readiness record (`docs/surface/readiness.md` in the repository) numbers them and says how to check each.
 
 ## How an author's entry reaches a hosted service
 
