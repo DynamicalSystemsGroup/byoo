@@ -1160,7 +1160,7 @@ print(json.dumps({"added": peak - before, "length": len(message), "lines": messa
                   "all": len(err.rejections), "same": err.rejections is rejections}))
 """
 MEMORY_LIMIT = (
-    1_000_000  # bytes added while the message is built (the unfixed code adds about 300 MB)
+    100_000  # bytes added while the message is built: 14 KB measured, 611 MB before the fix
 )
 
 
