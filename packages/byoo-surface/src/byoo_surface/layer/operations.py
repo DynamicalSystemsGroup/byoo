@@ -71,7 +71,7 @@ from byoo_surface.layer.session import (
     Surface,
     refuse_kinds,
 )
-from byoo_surface.layer.store import Act, Intent, VersionMoved, digest
+from byoo_surface.layer.store import CALL_VALUES, Act, Intent, VersionMoved, digest
 
 TRIAL = "trial"
 LAND = "land"
@@ -513,6 +513,27 @@ def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
     return False
 
 
+def _holds_more_than(value: Any, most: int) -> bool:
+    """Whether `value` holds more than `most` values (a container or a scalar, `value` itself among them, a
+    value met again counted again), counted by walking its lists and mappings without recursion and stopping at
+    the first one over: the cost is at most `most`, whatever `value` is."""
+    stack: list[Any] = [value]
+    counted = 0
+    while stack:
+        item = stack.pop()
+        counted += 1
+        if counted > most:
+            return True
+        kind = type(item)  # read as a plain container is read: no method of a subclass runs
+        if issubclass(kind, dict):
+            stack.extend(dict.values(item))
+        elif issubclass(kind, list):
+            stack.extend(list.__iter__(item))
+        elif issubclass(kind, tuple):
+            stack.extend(tuple.__iter__(item))
+    return False
+
+
 def _parameters(spec: catalogue.Spec) -> str:
     return f"the parameters of `{spec.name}`: " + ", ".join(
         f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters
@@ -623,6 +644,19 @@ def _copy_of(arguments: Mapping[str, Any] | None) -> dict[str, Any]:
     return dict(dict.items(arguments)) if issubclass(type(arguments), dict) else dict(arguments)
 
 
+def _refuse_many(surface: Surface, given: Mapping[str, Any], name: Any) -> None:
+    """Refuse arguments that hold more values than the store setting `call_values` allows (the default
+    `CALL_VALUES`), before any of them is read: the count names the limit and the setting, never a value."""
+    most = getattr(surface.store, "call_values", CALL_VALUES)
+    if _holds_more_than(given, most):
+        raise stop(
+            BAD_ARGUMENTS,
+            f"the arguments hold more than {most} values, the most one call takes (the store setting `call_values` raises it)",
+            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+            f"arguments of at most {most} values in all",
+        )
+
+
 def call(
     surface: Surface,
     claim: Claim | None,
@@ -640,6 +674,7 @@ def call(
         )
     try:
         given = _copy_of(arguments)
+        _refuse_many(surface, given, name)
         refuse_kinds(given, "argument", f"operation {forms.shown(name, forms.NAME_SHOWN)}")
         session = surface.session(claim, instance)
         spec = _spec(session, name)
