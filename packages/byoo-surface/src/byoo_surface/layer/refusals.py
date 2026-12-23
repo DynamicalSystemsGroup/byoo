@@ -25,7 +25,7 @@ from enum import Enum
 from typing import Any
 
 from byoo.assembly import Outcome, Rejection
-from byoo.bounded import bound_fields
+from byoo.bounded import bound_fields, bound_refusal
 from byoo.process import Refusal
 from byoo.step import StateSpaceRefusal
 
@@ -61,9 +61,19 @@ class SurfaceError:
     detail: Any = None
 
     def __post_init__(self) -> None:
-        """Its found, where and required are plain texts of at most `TEXT_BOUND` characters (together within
-        the refusal's budget), however they were built; a text already within the bound stays as it is."""
-        bound_fields(self, "found", "where", "required")
+        """Its found, where and required are plain texts of at most `TEXT_BOUND` characters, and the whole, with
+        its detail, is within the refusal's budget, however they were built."""
+        found, where, required, _, detail = bound_refusal(
+            self.found, self.where, self.required, None, self.detail
+        )
+        for name, value in (
+            ("found", found),
+            ("where", where),
+            ("required", required),
+            ("detail", detail),
+        ):
+            if value is not object.__getattribute__(self, name):
+                object.__setattr__(self, name, value)
 
 
 class Stop(Exception):
