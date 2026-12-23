@@ -176,7 +176,7 @@ def global_options() -> argparse.ArgumentParser:
     p.add_argument(
         "--installed",
         action="append",
-        help="local mode: an installed pairing as `module:attribute`, repeatable "
+        help="local mode: an installed pairing, by the name of an installed entry or as `module:attribute`, repeatable "
         f"(else ${local.INSTALLED_VARIABLE}, comma-separated)",
     )
     p.add_argument(

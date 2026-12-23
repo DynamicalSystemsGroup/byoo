@@ -34,6 +34,7 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from byoo_surface import forms
+from byoo_surface.layer.discover import EntryNotFound
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
@@ -120,6 +121,8 @@ def installed(references: Sequence[str]) -> Registry:
                 f"the installed pairings cannot be loaded: {type(exc).__name__}"
             ) from exc
         raise refusal from None
+    except EntryNotFound as exc:
+        raise SettingsError(str(exc)) from None
     except Exception as exc:
         raise SettingsError(
             f"the installed pairings cannot be loaded: {type(exc).__name__}"
