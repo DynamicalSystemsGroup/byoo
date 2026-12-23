@@ -4,7 +4,8 @@ written record, and the read restricted to a scope.
 A pairing may declare scope dimensions (`DomainDeclaration.dimensions`: a dimension and the members it lists,
 none listed meaning any one printable line) and, for each record type, the dimensions it uses (`TypeDecl.scopes`). A record of
 a type that uses dimensions holds one value for each, in its one reserved key `SCOPES` (`scopes`): a dict of
-dimension to value, each value one printable line of at most 1000 characters (a member, where the dimension lists any). A record of a type that uses
+dimension to value, each value one printable line of at most 1000 characters (a member, where the dimension lists any), or, for a
+record shared between members (DC-8), a non-empty list of distinct such texts. A record of a type that uses
 none holds no such key, and a pairing declaring no dimension has no such key on any record: there is one
 implicit scope and nothing here is asked.
 
@@ -16,9 +17,10 @@ unchanged by them).
 `ScopeDeclaration.refuse` is the step's check of a record it would write: it is exact about what it reads (only
 a `dict`, only a `str` of its own kind: no method of a value is called) and says what it found as a refusal
 (`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
-is in a scope when it holds exactly those values for those dimensions (the scope is given as a `dict`, `OrderedDict`,
-`defaultdict` or `MappingProxyType`, or none for every record: `scope_pairs`); a record that holds none, or malformed
-ones, is in no restricted scope and never breaks a read. Judging a rule per scope is not here.
+is in a scope when, for each dimension asked, its value is the member asked or its list holds it (the scope is
+given as a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`, one text for each dimension, or none for
+every record: `scope_pairs`); a record that holds none, or malformed ones, is in no restricted scope and never
+breaks a read. Judging a rule per scope is not here.
 """
 
 from __future__ import annotations
@@ -31,6 +33,7 @@ from typing import TYPE_CHECKING, Any
 
 from byoo.process import Refusal, RefusalKind
 from byoo.process.refusal import NAME_SHOWN
+from byoo.shown import shown_name
 from byoo.step.canonical import kind_name
 
 if TYPE_CHECKING:
@@ -48,7 +51,8 @@ _UNHELD = f"not one printable line of at most {LINE_LENGTH} characters"
 _REQUIRED = (
     "a dict under the field `scopes` holding, for each scope dimension the record's type uses, one value that is "
     f"one printable line of at most {LINE_LENGTH} characters (one of the dimension's members, where it lists "
-    "any), and no such field for a type that uses none"
+    "any) or, for a record shared between members, a non-empty list of distinct such values, and no such field "
+    "for a type that uses none"
 )
 _PLAIN = (dict, collections.OrderedDict, collections.defaultdict)
 
@@ -193,15 +197,42 @@ class ScopeDeclaration:
         return out
 
     def _value_problem(
-        self, dimension: str, value: Any, holds: str = "`scopes` holds, for"
+        self, dimension: str, value: Any, holds: str = "`scopes` holds, for", shared: bool = True
     ) -> str | None:
+        if shared and type(value) is list:
+            return self._list_problem(dimension, value, holds)
         if type(value) is not str:
-            return f"{holds} `{dimension}`, {_kind(value)}, not a text"
+            of = "a text or a list of texts" if shared else "a text"
+            return f"{holds} `{dimension}`, {_kind(value)}, not {of}"
         if not _text(value):
             return f"{holds} `{dimension}`, {_UNHELD}"
         members = self.dimensions[dimension]
         if members and value not in members:
             return f"{holds} `{dimension}`, `{_shown(value)}`, not one of its members"
+        return None
+
+    def _list_problem(self, dimension: str, value: list[Any], holds: str) -> str | None:
+        """Why a list is not a shared value: it is empty, or an entry is no text, not one printable line, not a
+        member, or repeats an earlier one. The first problem only, so that a refusal is the same size whatever the
+        list's length; no method of an entry is called."""
+        if not value:
+            return f"{holds} `{dimension}`, an empty list, not a text or a non-empty list of distinct texts"
+        members = self.dimensions[dimension]
+        first: dict[str, int] = {}
+        for at, entry in enumerate(value, 1):
+            of = f"{holds} `{dimension}`, a list whose entry {at}"
+            if type(entry) is not str:
+                return f"{of} is {_kind(entry)}, not a text"
+            if not _text(entry):
+                return f"{of} is {_UNHELD}"
+            if members and entry not in members:
+                return f"{of}, `{shown_name(entry)}`, is not one of its members"
+            if entry in first:
+                return (
+                    f"{holds} `{dimension}`, a list that holds `{shown_name(entry)}` twice "
+                    f"(entry {at} repeats entry {first[entry]})"
+                )
+            first[entry] = at
         return None
 
     def _refusal(self, name: Any, record: Any, problems: list[str]) -> Refusal:
@@ -228,7 +259,7 @@ class ScopeDeclaration:
                 raise ValueError(
                     f"scope dimension {_shown(dimension)} is not one the pairing declares"
                 )
-            problem = self._value_problem(dimension, value, "the scope value for")
+            problem = self._value_problem(dimension, value, "the scope value for", shared=False)
             if problem:
                 raise ValueError(problem)
             out[dimension] = value
@@ -254,9 +285,25 @@ def scope_pairs(scope: Any) -> dict[Any, Any]:
     )
 
 
+def _holds(got: Any, member: str) -> bool:
+    """Whether a record's value for a dimension is `member` (a text) or holds it (a list of texts). A value of
+    any other kind, or a list with an entry that is no text, holds nothing."""
+    if type(got) is str:
+        return str.__eq__(got, member)
+    if type(got) is not list:
+        return False
+    found = False
+    for entry in got:
+        if type(entry) is not str:
+            return False
+        found = found or str.__eq__(entry, member)
+    return found
+
+
 def in_scope(record: Any, scope: Mapping[str, str]) -> bool:
-    """Whether `record` holds exactly `scope`'s value for each of its dimensions. A record with no values, or
-    with malformed ones, is in no restricted scope; no method of a value is called and nothing is raised."""
+    """Whether `record` is in `scope`: for each of its dimensions the record's value is the member asked, or a
+    list that holds it (a record shared between members). A record with no values, or with malformed ones, is in
+    no restricted scope; no method of a value is called and nothing is raised."""
     try:
         if not scope:
             return True  # no restriction: every record, the one implicit scope
@@ -266,8 +313,7 @@ def in_scope(record: Any, scope: Mapping[str, str]) -> bool:
         if type(held) is not dict:
             return False
         for dimension, value in scope.items():
-            got = dict.get(held, dimension)
-            if type(got) is not str or type(value) is not str or not str.__eq__(got, value):
+            if type(value) is not str or not _holds(dict.get(held, dimension), value):
                 return False
         return True
     except Exception:  # noqa: BLE001 (a record that cannot be read is in no scope)

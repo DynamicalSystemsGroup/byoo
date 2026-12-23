@@ -475,20 +475,28 @@ def test_a_refusal_shows_an_entry_that_is_a_control_character_as_an_escape():
     assert "\x1b" not in refusal.found and one_line(refusal.found)
 
 
-def _held_entries(record):
-    values = [v for v in record["scopes"].values() if type(v) is not str]
-    return all(type(v) is list and all(type(m) is str for m in v) for v in values)
+def _malformed_dimension(record):
+    """The dimension whose value is neither a text nor a list of texts, or None."""
+    for dimension, value in record["scopes"].items():
+        if type(value) is str:
+            continue
+        if not (type(value) is list and all(type(m) is str for m in value)):
+            return dimension
+    return None
 
 
-UNREADABLE = sorted(label for label, (record, _, _) in REFUSED.items() if not _held_entries(record))
+UNREADABLE = sorted(
+    label for label, (record, _, _) in REFUSED.items() if _malformed_dimension(record)
+)
 
 
 @pytest.mark.parametrize("label", UNREADABLE)
 def test_a_record_whose_value_is_not_a_list_of_texts_is_in_no_restricted_scope(label):
     record = REFUSED[label][0]
+    dimension = _malformed_dimension(record)
+    member = "v1" if dimension == "view" else "c1"
     copy_ = TrialCopy("", {"x": record, "s": sheet("c1", ["v1"])})
-    assert set(copy_.scoped({"view": "v1"})) == {"s"}
-    assert set(copy_.scoped({"case": "c1"})) == {"s"}
+    assert set(copy_.scoped({dimension: member})) == {"s"}
 
 
 def test_a_scope_to_read_holds_one_member_not_a_list():
