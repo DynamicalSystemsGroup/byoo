@@ -50,7 +50,7 @@ class Ticking:
 FACTORIES = {
     "a partial": lambda: functools.partial(list),
     "an instance of an author's class": Ticking,
-    "a lambda": lambda: (lambda: [1]),
+    "a lambda": lambda: lambda: [1],
     "an author's type": lambda: type("Made", (), {}),
 }
 
@@ -197,3 +197,16 @@ def test_the_version_of_20000_records_each_holding_a_text_with_such_a_tail_costs
     version = best(lambda: state_version("", state))
     as_json = best(lambda: json.dumps(["", state], sort_keys=True, default=repr))
     assert version < 6 * as_json + 0.02, (version, as_json)
+
+
+def test_a_default_mapping_of_a_stdlib_factory_is_written_by_the_name_of_the_factory():
+    assert version_text([defaultdict(list)]) == '[{"<defaultdict>": ["list", {}]}]'
+    assert version_text([defaultdict(None)]) == '[{"<defaultdict>": [null, {}]}]'
+
+
+@pytest.mark.parametrize("bits", [14001, 14284])
+def test_a_whole_number_near_the_limit_is_written_in_digits_by_the_writer_of_other_states_too(bits):
+    n = 2 ** (bits - 1)
+    for state in ({(1,): 1, "n": n}, {"a": "Decimal('1')", "n": n}, {"n": n, "m": [n]}):
+        text = version_text(["s", state])
+        assert str(n) in text and "<int" not in text
