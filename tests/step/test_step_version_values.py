@@ -139,6 +139,31 @@ def test_a_landing_that_writes_such_a_value_is_followed_by_a_trial_and_a_landing
     assert CALLS == []
 
 
+class Meta(type):
+    """A kind whose own methods record that they ran: the version tells kinds by identity and asks none of them."""
+
+    def __eq__(cls, other):
+        CALLS.append("metaclass eq")
+        return False
+
+    def __hash__(cls):
+        CALLS.append("metaclass hash")
+        return 1
+
+    def __repr__(cls):
+        CALLS.append("metaclass repr")
+        return "meta"
+
+
+def test_the_version_of_a_value_of_a_kind_with_methods_of_its_own_runs_none_of_them():
+    class Kind(metaclass=Meta):
+        pass
+
+    got = caught(state_version, "", {"a": {"v": Kind(), "w": {Kind()}, "x": [Kind(), 1]}})
+    assert isinstance(got, str) and len(got) == 64, repr(got)[:100]
+    assert CALLS == []
+
+
 # ---- the version of ordinary records is the text it always was
 
 
