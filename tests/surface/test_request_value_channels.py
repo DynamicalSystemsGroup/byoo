@@ -354,6 +354,13 @@ ROWS = {
     "pyjwt-exception": lambda c, p: request(p, auth="pyjwt-" + c),
     "hook-logger-under-the-service-name": lambda c, p: request(p, auth="ownname-" + c),
     "hook-logger-root": lambda c, p: request(p, auth="rootlog-" + c),
+    # a request that carries a value while the hook lets out an error nothing catches: the outermost layer
+    # writes its own record of the failure, with the value on the wire
+    "unhandled-with-a-query-value": lambda c, p: request(p, auth="halt-x", path=f"/mcp?a={c}"),
+    "unhandled-with-a-percent-encoded-query-value": lambda c, p: request(p, auth="halt-x", path=f"/mcp?a={_pct(c, 1)}"),
+    "unhandled-with-a-header-value": lambda c, p: request(p, auth="halt-x", headers=[("X-Anything", c)]),
+    "unhandled-with-a-path": lambda c, p: request(p, auth="halt-x", path="/mcp/" + c),
+    "unhandled-with-a-body": lambda c, p: request(p, auth="halt-x", body=_call("whoami", {c: c})),
     # failures before the application, and the readiness route
     "readiness-query-valid-host": lambda c, p: request(p, method="GET", path=f"/healthz?{c}={c}", auth="ok-" + c, body=b""),
     "readiness": lambda c, p: request(p, method="GET", path=f"/healthz?{c}={c}", host=c, auth=c, body=b""),
@@ -425,9 +432,22 @@ ANSWERS = {
     "readiness-path-prefix": 421, "readiness-query-valid-host": 200, "referer": 200, "resource-uri": 200,
     "tool-arguments": 200, "tool-instance-and-record-names": 200, "tool-name": 200, "wrong-method": 405,
     "x-forwarded": 200,
+    "unhandled-with-a-query-value": 500,
+    "unhandled-with-a-percent-encoded-query-value": 500,
+    "unhandled-with-a-header-value": 500,
+    "unhandled-with-a-path": 500,
+    "unhandled-with-a-body": 500,
 }  # fmt: skip
 """The status each row's request is answered with (so that a request the service did not take as sent, or did
 not answer, fails the row instead of passing it for want of anything to find)."""
+
+UNHANDLED = frozenset({
+    "unhandled-with-a-query-value", "unhandled-with-a-percent-encoded-query-value",
+    "unhandled-with-a-header-value", "unhandled-with-a-path", "unhandled-with-a-body",
+    "hook-lets-out-a-base-exception",
+})  # fmt: skip
+"""The rows whose request ends in a failure nothing catches but the outermost layer, which writes its own
+record of it (`event=unhandled`): the request is answered 500 and that record is made."""
 
 QUIET = frozenset({
     "authorization-basic", "no-token", "query-token",
@@ -460,6 +480,11 @@ def test_U13_no_request_value_shows_in_any_record_with_the_fixed_log_detail(
     assert not shown, shown
     assert status == ANSWERS[row], (row, status)
     assert made > 0 or row in QUIET, (row, "the request made no record")
+    if row in UNHANDLED:
+        assert any("event=unhandled" in FORMAT.format(r) for r in every_record.seen), (
+            row,
+            "the failure's own record was not made",
+        )
     got = _send(port, f"GET /healthz HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\r\n".encode())
     assert got.startswith(b"HTTP/1.1 200"), got[:100]
 
@@ -488,7 +513,7 @@ def test_U13_every_row_has_its_answer_and_the_controls_name_only_rows():
     assert set(ANSWERS) == set(ROWS), sorted(set(ANSWERS) ^ set(ROWS))
     assert QUIET <= set(ROWS) and LOGGED_IN_FULL <= set(ROWS)
     assert not QUIET & LOGGED_IN_FULL
-    assert set(RUN_HTTP_ROWS) <= set(ROWS)
+    assert set(RUN_HTTP_ROWS) <= set(ROWS) and UNHANDLED <= set(ROWS)
 
 
 @pytest.mark.parametrize("detail", ["fixed", "full"])
@@ -552,6 +577,11 @@ GROUP_OF = {
     "hook-late-thread": "the token hook", "hook-logger-under-the-service-name": "the token hook",
     "hook-logger-root": "the token hook", "httpx-exception": "the token hook",
     "pyjwt-exception": "the token hook",
+    "unhandled-with-a-query-value": "the token hook",
+    "unhandled-with-a-percent-encoded-query-value": "the token hook",
+    "unhandled-with-a-header-value": "the token hook",
+    "unhandled-with-a-path": "the token hook",
+    "unhandled-with-a-body": "the token hook",
     # readiness
     "readiness": "readiness", "readiness-path-prefix": "readiness", "readiness-query-valid-host": "readiness",
 }  # fmt: skip
