@@ -77,7 +77,12 @@ A request's RDF terms are checked by `terms_problem` before the step runs: a map
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
 value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
-character outside the printable set escaped, so a refusal is one line.
+character outside the printable set escaped, so a refusal is one line. A refusal shows a name a request gave as
+one printable line: its text with control and direction characters written as escapes, whole to 1000
+characters of that written text and then its head and its length, and never more than 4000 characters in all
+(a name is an operation, an argument, an entry, an instance or a snapshot, shown with the limit `NAME_SHOWN`;
+the limit counts the written text, so a newline counts two and a direction control six; a text of several
+names is bounded as a whole).
 """
 
 from __future__ import annotations
@@ -108,6 +113,10 @@ KEPT = "# kept as found"
 
 SHOWN = 3900
 """The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
+NAME_SHOWN = 1000
+"""The most characters of the written text of a name a request gives (an operation, an argument, an entry, an
+instance, a snapshot) a refusal shows whole: the base's own limit for a name, so several names fit one line of
+4000."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
 READ_DEPTH = 250
@@ -189,15 +198,20 @@ def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     return body
 
 
-def bounded(text: str) -> str:
-    """`text` as one printable line of at most 4000 characters: each character outside the printable set
-    escaped, and past the first `SHOWN` characters only how many there are."""
-    return _bounded(str.__str__(text), quoted=False)
+def bounded(text: str, room: int = SHOWN) -> str:
+    """`text` as one printable line of at most 4000 characters: its text with control and direction characters
+    written as escapes, whole to `room` characters (`SHOWN` unless given) of that written text and then its
+    head and its length. The head is the whole characters whose written text fits `room`; the length is
+    that of `text` itself."""
+    return _bounded(str.__str__(text), quoted=False, room=room)
 
 
 def shown(value: Any, room: int = SHOWN) -> str:
-    """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too) to at most `room` characters; any other value by its kind."""
+    """`value` as a refusal shows it: a text in backquotes, written as one printable line as `bounded` does (a
+    backquote and a backslash written as escapes too) to at most `room` characters; any other value by its
+    kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
+    characters written as escapes, whole to 1000 characters of that written text and then its head and its
+    length."""
     if isinstance(value, str):
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__

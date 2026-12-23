@@ -245,8 +245,8 @@ def start(
     unstarted = session.view().version()
     exists = stop(
         INSTANCE_EXISTS,
-        f"instance `{session.instance}` is already started",
-        f"`{entry}` on instance `{session.instance}`",
+        f"instance {forms.shown(session.instance, forms.NAME_SHOWN)} is already started",
+        f"{forms.shown(entry, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "a start of an instance that holds no state yet",
     )
     if session.surface.store.settings(session.instance) is not None:
@@ -259,9 +259,10 @@ def start(
     else:
         raise stop(
             BAD_ARGUMENTS,
-            f"installed pairing `{entry}` supplies no seed `{seed}`",
-            f"`{entry}`",
-            f"one of: {', '.join(inst.seeds) or 'no seed'}, or none",
+            f"installed pairing {forms.shown(entry, forms.NAME_SHOWN)} supplies no seed "
+            f"{forms.shown(seed, forms.NAME_SHOWN)}",
+            forms.shown(entry, forms.NAME_SHOWN),
+            f"one of: {forms.bounded(', '.join(inst.seeds) or 'no seed')}, or none",
         )
     versions = dict(inst.versions)
     settings = {ENTRY: entry, MADE_UNDER: versions, CURRENT: versions}
@@ -366,8 +367,8 @@ def read(session: Session, reader: str) -> Answer:
     if reader not in entry.installed.readers:
         raise stop(
             NO_OPERATION,
-            f"no reader called `{reader}` is declared",
-            f"instance `{session.instance}`",
+            f"no reader called {forms.shown(reader, forms.NAME_SHOWN)} is declared",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "a reader the pairing declares",
         )
     view = session.view()
@@ -399,8 +400,8 @@ def _land(session: Session, entry: Entry, request, trial: Trial | None):
         BUSY,
         f"the instance moved under the landing {RETRIES} times"
         if held is None
-        else f"{held} (the landing was tried {RETRIES} times)",
-        f"action `{request.action}` on instance `{session.instance}`",
+        else f"{forms.bounded(held, 3800)} (the landing was tried {RETRIES} times)",
+        f"action {forms.shown(request.action, forms.NAME_SHOWN)} on instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
         "the landing again, when the instance is quieter",
     )
 
@@ -425,7 +426,7 @@ def act(
             raise stop(
                 BAD_ARGUMENTS,
                 f"{what} {problem}",
-                f"action {forms.shown(action)}",
+                f"action {forms.shown(action, forms.NAME_SHOWN)}",
                 'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
                 '{"@value": text, "@type": IRI} or {"@id": IRI}',
             )
@@ -443,8 +444,8 @@ def act(
     if mode != LAND:
         raise stop(
             BAD_ARGUMENTS,
-            f"mode `{mode}`",
-            f"action `{action}`",
+            f"mode {forms.shown(mode, forms.NAME_SHOWN)}",
+            f"action {forms.shown(action, forms.NAME_SHOWN)}",
             f"mode `{TRIAL}` or `{LAND}`",
         )
     earlier = None if trial is None else trials.kept(store, session.instance, trial)
@@ -463,29 +464,93 @@ def act(
 # ---- the dispatcher
 
 
+ARGUMENT_DEPTH = 500
+"""How deeply an argument may nest before the call refuses it (the base's own check, at 200 levels of a
+parameter, comes first for one that nests less)."""
+KINDS: dict[str, tuple[Any, str]] = {
+    catalogue.TEXT: (str, "a text"),
+    catalogue.HANDLE: (str, "a handle"),
+    catalogue.OBJECT: (Mapping, "an object"),
+    catalogue.LIST: ((list, tuple), "a list"),
+}
+"""The kinds of an argument the call checks: what each is a value of, and how a refusal names it."""
+ITEMS = {
+    ("surface.bulk-trial", "candidates"): catalogue.OBJECT,
+    ("surface.bulk-land", "handles"): catalogue.TEXT,
+    ("surface.bulk-land", "attachments"): catalogue.OBJECT,
+    ("surface.promote-trial", "records"): catalogue.TEXT,
+    ("surface.signoff", "batch"): catalogue.TEXT,
+}
+"""The kind of each member of the lists an operation takes, by the operation and the parameter."""
+
+
+def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
+    """Whether `value` nests more than `limit` levels of lists and mappings (a value that holds itself does,
+    at the `limit`th turn), by walking it without recursion; a value met again at a depth it was met at, or
+    a greater one, is not walked again."""
+    stack: list[tuple[Any, int]] = [(value, 0)]
+    met: dict[int, int] = {}
+    while stack:
+        item, depth = stack.pop()
+        if not isinstance(item, Mapping | list | tuple):
+            continue
+        if depth > limit:
+            return True
+        if met.get(id(item), -1) >= depth:
+            continue
+        met[id(item)] = depth
+        stack.extend((v, depth + 1) for v in (item.values() if isinstance(item, Mapping) else item))
+    return False
+
+
+def _parameters(spec: catalogue.Spec) -> str:
+    return f"the parameters of `{spec.name}`: " + ", ".join(
+        f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters
+    )
+
+
+def _kinds(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
+    """Refuse an argument that nests without end, or is not of the kind its parameter is declared as (and a
+    list one of whose items is not of its kind), naming the argument and the kind: the layer's functions
+    take a text, an object or a list, and raise something else on a value of another kind."""
+    for p in spec.parameters:
+        if p.name not in arguments or (arguments[p.name] is None and not p.required):
+            continue
+        value = arguments[p.name]
+        refusal = None
+        if _nested(value):
+            refusal = f"argument `{p.name}` is nested more than {ARGUMENT_DEPTH} levels"
+        elif p.kind in KINDS and not isinstance(value, KINDS[p.kind][0]):
+            refusal = f"argument `{p.name}` is {type(value).__name__}, not {KINDS[p.kind][1]}"
+        elif (spec.name, p.name) in ITEMS:
+            of = KINDS[ITEMS[spec.name, p.name]]
+            for i, item in enumerate(value):
+                if not isinstance(item, of[0]):
+                    refusal = (
+                        f"argument `{p.name}` at position {i} is {type(item).__name__}, not {of[1]}"
+                    )
+                    break
+        if refusal is not None:
+            raise stop(BAD_ARGUMENTS, refusal, f"operation `{spec.name}`", _parameters(spec))
+
+
 def _need(arguments: Mapping[str, Any], spec: catalogue.Spec) -> None:
     allowed = {p.name for p in spec.parameters}
-    extra = sorted(set(arguments) - allowed)
+    named = {k if isinstance(k, str) else repr(k) for k in arguments}
+    extra = sorted(named - allowed)
     missing = [
         p.name
         for p in spec.parameters
         if p.required and p.kind != catalogue.ATTACHMENT and p.name not in arguments
     ]
     if extra or missing:
-        raise stop(
-            BAD_ARGUMENTS,
-            "; ".join(
-                part
-                for part in (
-                    f"arguments not declared: {', '.join(extra)}" if extra else "",
-                    f"required arguments missing: {', '.join(missing)}" if missing else "",
-                )
-                if part
-            ),
-            f"operation `{spec.name}`",
-            f"the parameters of `{spec.name}`: "
-            + ", ".join(f"{p.name}{'' if p.required else ' (optional)'}" for p in spec.parameters),
-        )
+        parts = []
+        if extra:
+            parts.append("arguments not declared: " + forms.bounded(", ".join(extra)))
+        if missing:
+            parts.append(f"required arguments missing: {', '.join(missing)}")
+        raise stop(BAD_ARGUMENTS, "; ".join(parts), f"operation `{spec.name}`", _parameters(spec))
+    _kinds(arguments, spec)
 
 
 GENERIC: dict[str, Callable[..., Any]] = {
@@ -513,8 +578,8 @@ def _spec(session: Session, name: str) -> catalogue.Spec:
     if name not in by_name:
         raise stop(
             NO_OPERATION,
-            f"no operation called `{name}` is offered",
-            f"instance `{session.instance}`",
+            f"no operation called {forms.shown(name, forms.NAME_SHOWN)} is offered",
+            f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
             "an operation of the catalogue",
         )
     return by_name[name]
@@ -547,8 +612,15 @@ def call(
     arguments: Mapping[str, Any] | None = None,
 ) -> Any:
     """Bind `claim` on `instance` and run the operation called `name` with `arguments`."""
-    given = dict(arguments or {})
+    if arguments is not None and not isinstance(arguments, Mapping):
+        return SurfaceError(
+            BAD_ARGUMENTS,
+            f"the arguments are {type(arguments).__name__}, not an object",
+            f"operation {forms.shown(name, forms.NAME_SHOWN)}",
+            "an object of the operation's arguments by name",
+        )
     try:
+        given = dict(arguments or {})
         session = surface.session(claim, instance)
         spec = _spec(session, name)
         _need(given, spec)
@@ -558,8 +630,8 @@ def call(
     except Exception as exc:  # noqa: BLE001 (the pairing's code raised: reported, never a refusal or a pass)
         return SurfaceError(
             RAISED,
-            f"{type(exc).__name__}: {exc}",
-            f"operation `{name}` on instance `{instance}`",
+            f"{type(exc).__name__}: {forms.bounded(str(exc))}",
+            f"operation {forms.shown(name, forms.NAME_SHOWN)} on instance {forms.shown(instance, forms.NAME_SHOWN)}",
             "a request the pairing's functions can run",
             detail=type(exc).__name__,
         )

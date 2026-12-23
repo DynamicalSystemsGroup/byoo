@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
+from byoo_surface import forms
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
@@ -101,7 +102,9 @@ def named(reference: str) -> Any:
     """The attribute a `module:attribute` reference names (importing the module runs its code)."""
     module, _, attribute = reference.partition(":")
     if not module or not attribute:
-        raise SettingsError(f"a reference is MODULE:ATTRIBUTE, not {reference!r}")
+        raise SettingsError(
+            f"a reference is MODULE:ATTRIBUTE, not {forms.shown(reference, forms.NAME_SHOWN)}"
+        )
     return getattr(_imported(module), attribute)
 
 

@@ -79,7 +79,9 @@ def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
     try:
         apply_limits(surface.store, limits_from(environ), "the surface's store")
     except Stop as stopped:
-        raise SystemExit(f"{stopped.error.found} ({stopped.error.where})") from None
+        raise SystemExit(
+            f"{stopped.error.found} ({stopped.error.where})"
+        ) from None  # shown by its producer
 
 
 def main(
