@@ -52,6 +52,7 @@ import copy as _copy
 import dataclasses
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -105,6 +106,9 @@ STAGE = "stage"
 RECORDS = "records"
 SETTINGS = "instance"
 SUFFIX = ".ttl"
+
+LOCK_POLL = 0.025
+"""Seconds a reader waits between two looks at a ref lock that is held."""
 
 OUTSIDE = "outside"
 """The action of an act in the history that the surface did not make."""
@@ -521,6 +525,8 @@ class GitStore:
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.clock: Callable[[], float] = time.monotonic
         """The clock a reader's wait on a ref lock is measured by (a test seam)."""
+        self.sleep: Callable[[float], None] = time.sleep
+        """What a reader waits with between two looks at the refs (a test seam)."""
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
         self.set_limits(file_bytes=file_bytes, expanded_values=expanded_values, lock_wait=lock_wait)
@@ -698,17 +704,27 @@ class GitStore:
         has moved a ref since. So a change made outside is never reported while a lock is held. Refs that
         changed under the read, with no lock held, are read again with no limit on the reads: the writer's
         last move ends the tear. A lock still held `lock_wait` seconds after it was first met (on `clock`;
-        at once for 0) is refused (`BUSY`) on one line naming the lock file, which the store never removes.
+        at once for 0) is refused (`BUSY`) on one line naming the lock file, which the store never removes. A
+        reader under a held lock looks again every `LOCK_POLL` seconds (on `sleep`). The clock is not trusted:
+        a clock that steps back starts the wait again from where it stands, and one that gives no number, raises,
+        or never reaches the end of the wait (stands still or runs backward) ends in the same refusal, after at
+        most the reads the wait takes at that interval, naming `lock_wait`.
         A git failure in a read again is raised as itself, never read as an empty instance.
 
-        `on_unsettled`, when set, is called with the refs each time they are read again (a test seam)."""
+        `on_unsettled`, when set, is called with the refs each time they are read again, in place of the wait
+        (a test seam)."""
         refs = self._refs(repo)
         first_held: float | None = None
+        looks = 0
         while not _in_line(refs):
             held = _ref_lock(Path(repo.path))
             if held is not None:
-                now = self.clock()
-                first_held = now if first_held is None else first_held
+                now = self._now()
+                looks += 1
+                if now is None or looks > _looks_in(self.lock_wait):
+                    raise _locked(held, self.lock_wait, measured=False)
+                if first_held is None or now < first_held:
+                    first_held = now
                 if now - first_held >= self.lock_wait:
                     raise _locked(held, self.lock_wait)
             again = self._refs(repo)
@@ -717,9 +733,20 @@ class GitStore:
             if self.on_unsettled is not None:
                 self.on_unsettled(refs)
             else:
-                time.sleep(0.001)  # yields to the writer; correctness does not rest on its length
+                self.sleep(LOCK_POLL if held is not None else 0.001)  # the writer's time to finish
             refs = again
         return refs
+
+    def _now(self) -> float | None:
+        """The clock's time, or None when it raises or gives no finite number."""
+        try:
+            now = self.clock()
+            usable = (
+                isinstance(now, int | float) and not isinstance(now, bool) and math.isfinite(now)
+            )
+        except Exception:  # noqa: BLE001 (a clock is a seam: whatever it does, the wait must end)
+            return None
+        return now if usable else None
 
     def _pin(self, instance: str, intent: Intent) -> Pinned:
         from byoo_surface.stores import outside
@@ -1097,11 +1124,12 @@ def _same_form(one: Form, other: Form) -> bool:
 
 
 def _ref_lock(git_dir: Path) -> Path | None:
-    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None."""
+    """A lock a ref transaction holds on a ref the store reads (or on the packed refs), or None. Whatever is
+    at the lock's name is a lock (a link too, followed or not: git does not take its ref past it)."""
     ends = [git_dir / "packed-refs.lock"]
     ends += [git_dir / (ref + ".lock") for ref in (STATE_REF, WRITTEN_REF, CHECKOUT_REF)]
     for lock in ends:
-        if lock.exists():
+        if os.path.lexists(lock):
             return lock
     for folder in (SNAPSHOT_REF, TAKEN_REF):
         lock = next((git_dir / folder.rstrip("/")).rglob("*.lock"), None)
@@ -1110,15 +1138,27 @@ def _ref_lock(git_dir: Path) -> Path | None:
     return None
 
 
-def _locked(lock: Path, waited: float) -> Exception:
+def _looks_in(lock_wait: float) -> int:
+    """The most looks at a held lock a wait of `lock_wait` seconds takes at the poll interval, with a margin."""
+    return int(lock_wait / LOCK_POLL) + 40
+
+
+def _locked(lock: Path, waited: float, measured: bool = True) -> Exception:
+    """The refusal of a lock still held: one line of at most 4000 characters, the lock file named once."""
+    if measured:
+        head = f"the ref lock is still held after {waited} seconds: "
+    else:
+        head = (
+            f"the ref lock is held and the store's clock does not measure the store setting `lock_wait` "
+            f"of {waited} seconds: "
+        )
+    head += "a landing is in progress or a git process stopped mid-move; if no git process runs, remove "
     return stop(
         BUSY,
-        f"the ref lock {forms.shown(str(lock))} is still held after {waited} seconds: a landing is in "
-        "progress or a git process stopped mid-move; if no git process runs, remove "
-        f"{forms.shown(str(lock))}",
+        forms.fitted(head, str(lock)),
         "the refs of the instance's repository",
         "no ref lock held longer than the store setting `lock_wait`",
-        detail={"lock": str(lock)},
+        detail={"lock": forms.bounded(str(lock))},
     )
 
 
