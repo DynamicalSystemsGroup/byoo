@@ -607,8 +607,12 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (a declared parameter)",
     'layer/operations.py::i':
         'a count or an index, not a text',
-    'layer/operations.py::forms.terms_problem(given)':
+    'layer/operations.py::forms.terms_problem(given, forms.NODES if shared else None)':
         'a text the function that builds it has already shown through the helper',
+    'layer/session.py::forms.sharing_problem(given)':
+        'a text of fixed words and two numbers, built by the function that judges the sharing',
+    'layer/session.py::what':
+        "a name or text the pairing, the operator or the layer declares, never a request's (the word attachment or parameter)",
     'layer/operations.py::spec.name': "the catalogue's operation name, from the pairing's declarations",
     "layer/operations.py::'; '.join(parts)": 'the two texts built above: the extra names bounded, the missing ones declared',
     'layer/operations.py::what':
