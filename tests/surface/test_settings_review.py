@@ -333,3 +333,49 @@ WITH_PORT = {
 @pytest.mark.parametrize("variable", sorted(WITH_PORT))
 def test_a_url_with_a_port_is_still_taken(tmp_path, variable):
     _taken(probe_env(tmp_path, **{variable: WITH_PORT[variable]}))
+
+
+# ---- the number text's limit, in literals ---------------------------------------------------------------
+
+
+def test_the_number_text_limit_is_sixteen():
+    assert settings.NUMBER_TEXT_LIMIT == 16
+
+
+LITERAL = {
+    "port": (settings.PORT_VARIABLE, lambda s: s.port),
+    "grace": (settings.KEY_GRACE_VARIABLE, lambda s: s.key_grace),
+}
+
+
+@pytest.mark.parametrize("kind", sorted(LITERAL))
+@pytest.mark.parametrize("text, value", [("0" * 15 + "1", 1), ("0" * 16, 0)])
+def test_a_sixteen_character_number_text_is_judged_by_its_value(tmp_path, kind, text, value):
+    variable, read = LITERAL[kind]
+    assert len(text) == 16
+    assert read(_taken(_env(tmp_path, **{variable: text}))) == value
+
+
+@pytest.mark.parametrize("kind", sorted(LITERAL))
+@pytest.mark.parametrize("text", ["0" * 16 + "1", "0" * 17, "1" * 17])
+def test_a_seventeen_character_number_text_is_refused_by_name_as_too_long(tmp_path, kind, text):
+    variable, _read = LITERAL[kind]
+    assert len(text) == 17
+    shown = _refused(_env(tmp_path, **{variable: text}))
+    assert variable in shown, shown
+    if kind == "grace":
+        assert "at most 16 characters" in shown, shown
+
+
+@pytest.mark.parametrize("kind", sorted(LITERAL))
+def test_sixteen_nines_are_refused_by_value_and_seventeen_by_length(tmp_path, kind):
+    variable, _read = LITERAL[kind]
+    for text in ("9" * 16, "1" * 16):
+        shown = _refused(_env(tmp_path, **{variable: text}))
+        assert variable in shown, shown
+
+
+@pytest.mark.parametrize("flag", ["--port", "--key-grace-seconds"])
+def test_the_limit_is_the_same_on_the_command_line(tmp_path, flag):
+    assert _taken(_env(tmp_path), [flag, "0" * 15 + "1"])
+    _refused(_env(tmp_path), [flag, "0" * 16 + "1"])
