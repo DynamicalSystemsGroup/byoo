@@ -380,6 +380,13 @@ def _refuse(value: Any, where: str, lenient: bool, zoned: bool = False) -> Any:
     raise _unheld(value, where)
 
 
+def _member(value: Any, memo: dict[int, Any], where: str, lenient: bool) -> Any:
+    """`plain_copy` of a key or a member of a set: when `lenient`, one that holds a value of no
+    plain kind is written as that kind's text, as the version writes it, rather than asked for its hash."""
+    got = plain_copy(value, memo, where, lenient)
+    return got if id(type(got)) in _LEAF_IDS or _exact(got, True) else _written(got)
+
+
 def plain_copy(
     value: Any, memo: dict[int, Any] | None = None, where: str = "the state", lenient: bool = False
 ) -> Any:
@@ -415,7 +422,8 @@ def plain_copy(
     if (held := memo.get(id(value))) is not None:
         return held
     if _one_of(k, (tuple, frozenset)):
-        out: Any = k(plain_copy(m, memo, where, lenient) for m in k.__iter__(value))
+        member = _member if k is frozenset else plain_copy
+        out: Any = k(member(m, memo, where, lenient) for m in k.__iter__(value))
     elif k is bytearray:
         out = bytearray(bytearray.__getitem__(value, slice(None)))
     else:
@@ -428,9 +436,9 @@ def plain_copy(
         )
         if issubclass(k, dict):
             for key, m in (OrderedDict if k is OrderedDict else dict).items(value):
-                out[plain_copy(key, memo, where, lenient)] = plain_copy(m, memo, where, lenient)
+                out[_member(key, memo, where, lenient)] = plain_copy(m, memo, where, lenient)
         elif k is set:
-            out.update(plain_copy(m, memo, where, lenient) for m in set.__iter__(value))
+            out.update(_member(m, memo, where, lenient) for m in set.__iter__(value))
         else:
             out.extend(plain_copy(m, memo, where, lenient) for m in k.__iter__(value))
     memo[id(value)] = out
