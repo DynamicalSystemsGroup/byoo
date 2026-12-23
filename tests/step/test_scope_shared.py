@@ -603,3 +603,46 @@ def test_a_malformed_list_for_the_case_is_in_no_restricted_scope_either(label):
 def test_a_legitimate_list_matches_by_member_at_any_position(entries):
     reads = _in_scope_reads(sheet("c1", entries))
     assert all(names == {"x", "s"} for names in reads.values()), reads
+
+
+# ---- a single text that is no printable line is in no restricted scope, through each read -------------------
+
+MALFORMED_TEXTS = {
+    "an empty text": "",
+    "a blank text": " ",
+    "a text with a line break": "a\nb",
+    "a text with a tab": "a\tb",
+    "a text with an escape": "a\x1bb",
+    "a text with a null": "a\x00b",
+    "a text with a bidirectional control": "a\u202eb",
+    "a text with a line separator": "a\u2028b",
+    "a text with a lone surrogate": "a\ud800b",
+    "a text of 1001 characters": "x" * 1001,
+}
+
+
+@pytest.mark.parametrize("label", sorted(MALFORMED_TEXTS))
+def test_a_single_text_that_is_no_printable_line_is_in_no_restricted_scope(label):
+    from byoo.step.scopes import in_scope
+
+    text = MALFORMED_TEXTS[label]
+    record = sheet("c1", text)
+    asked = {"view": text}  # even when the scope asked is the very text held
+    assert not in_scope(record, asked)
+    assert set(TrialCopy("", {"x": record}).scoped(asked)) == set()
+    assert not in_scope(sheet(text, "v1"), {"case": text})
+
+
+@pytest.mark.parametrize("label", sorted(MALFORMED_TEXTS))
+def test_a_record_holding_such_a_text_is_not_read_for_another_member(label):
+    reads = _in_scope_reads(sheet("c1", MALFORMED_TEXTS[label]))
+    assert reads == {"in_scope": {"s"}, "TrialCopy.scoped": {"s"}, "Step.records_in": {"s"}}
+
+
+@pytest.mark.parametrize("text", ["v1", "x" * 1000, "a b", "é", "a\\nb"])
+def test_a_legitimate_single_text_still_matches(text):
+    from byoo.step.scopes import in_scope
+
+    record = sheet("c1", text)
+    assert in_scope(record, {"view": text})
+    assert set(TrialCopy("", {"x": record}).scoped({"view": text})) == {"x"}
