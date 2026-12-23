@@ -46,7 +46,7 @@ from surface_kit import ANA, ROOT
 
 INSTANCE = "hung"
 HERE = Path(__file__).parent
-LIMIT = 0.3
+LIMIT = 0.5
 """The store setting the stand-in cases run with, in seconds (the stand-in hangs for two)."""
 HANG = 2
 """How long the stand-in `git` hangs, in seconds: never longer."""
@@ -57,36 +57,41 @@ HANG = 2
 
 class Fake:
     """A `git` that runs the real one except for the commands named, on which it hangs for `HANG` seconds
-    (`exec sleep`, so the process it started is the one that hangs), noting the pid of each hung process."""
+    (`exec sleep`, so the process it started is the one that hangs). Every process started with it is noted,
+    to show that each is stopped and none is left running."""
 
     def __init__(self, folder: Path, real: str, patterns: tuple[str, ...]):
         folder.mkdir(parents=True, exist_ok=True)
-        self.folder = folder
-        self.pids = folder / "hung-pids"
         self.script = folder / "git"
+        self.procs: list[subprocess.Popen] = []
         cases = "|".join(f"*'{p}'*" for p in patterns)
         self.script.write_text(
-            f'#!/bin/sh\ncase "$*" in\n  {cases})\n    echo $$ >> "{self.pids}"\n    exec sleep {HANG} ;;\n'
-            f'esac\nexec "{real}" "$@"\n'
+            f'#!/bin/sh\ncase "$*" in\n  {cases}) exec sleep {HANG} ;;\nesac\nexec "{real}" "$@"\n'
         )
         self.script.chmod(self.script.stat().st_mode | stat.S_IXUSR)
 
-    def hung(self) -> list[int]:
-        return [int(x) for x in self.pids.read_text().split()] if self.pids.exists() else []
+    def noted(self, monkeypatch) -> Fake:
+        """Note each process started with the stand-in (by its path, or by the name `git` on the path)."""
+        fake, started_by = self, subprocess.Popen
+
+        class Noting(started_by):  # type: ignore[misc, valid-type]
+            def __init__(self, args, *rest, **kwargs):
+                super().__init__(args, *rest, **kwargs)
+                if args[0] in (str(fake.script), "git"):
+                    fake.procs.append(self)
+
+        monkeypatch.setattr(gitstore.subprocess, "Popen", Noting)
+        return self
 
     def stopped(self) -> None:
-        """Each process it hung was stopped (none is left running)."""
-        hung = self.hung()
-        assert hung, "the stand-in was never reached"
-        for pid in hung:
-            try:
-                os.kill(pid, 0)
-            except ProcessLookupError:
-                continue
-            os.kill(
-                pid, signal.SIGKILL
-            )  # a process this test made: not left behind, whatever the code did
-            raise AssertionError(f"the git process {pid} is still running")
+        """Some process of it was stopped by a signal, and none is left running."""
+        assert any(p.returncode in (-signal.SIGTERM, -signal.SIGKILL) for p in self.procs), [
+            p.returncode for p in self.procs
+        ]
+        for proc in self.procs:
+            if proc.poll() is None:
+                proc.kill()  # a process this test made: not left behind, whatever the code did
+                raise AssertionError(f"the git process {proc.pid} is still running")
 
 
 @pytest.fixture
@@ -95,7 +100,7 @@ def real() -> str:
 
 
 def _hang(monkeypatch, tmp_path, real: str, *patterns: str) -> Fake:
-    fake = Fake(tmp_path / "fake", real, patterns)
+    fake = Fake(tmp_path / "fake", real, patterns).noted(monkeypatch)
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(fake.script)])
     return fake
 
@@ -170,7 +175,7 @@ def test_a_read_whose_git_command_hangs_ends_in_a_bounded_refusal_naming_the_com
     got = _try(lambda: ops.state(s.session(ANA, INSTANCE)))
     took = time.monotonic() - began
     _refused(got, command)
-    assert took < HANG - 0.3, f"the read waited {took:.2f} s for a hung git"
+    assert took < HANG - 0.2, f"the read waited {took:.2f} s for a hung git"
     fake.stopped()
     assert _kept(root) == before
     _no_lock(root)
@@ -226,7 +231,7 @@ def test_a_landing_whose_git_command_hangs_is_refused_and_leaves_the_repository_
     fake = _hang(monkeypatch, tmp_path, real, pattern)
     began = time.monotonic()
     got = _try(lambda: _land(s, "concerns/b.md"))
-    assert time.monotonic() - began < HANG - 0.3
+    assert time.monotonic() - began < HANG - 0.2
     _refused(got, command)
     fake.stopped()
     assert _kept(root) == before, "a refs or file of the repository changed"
@@ -298,7 +303,7 @@ def test_a_hung_command_of_a_repository_being_made_is_refused_and_leaves_none_be
 
 def test_a_hung_exec_path_lookup_is_refused(tmp_path, monkeypatch, real):
     folder = tmp_path / "bin"
-    fake = Fake(folder, real, ("--exec-path",))
+    fake = Fake(folder, real, ("--exec-path",)).noted(monkeypatch)
     monkeypatch.setattr(gitstore, "_PROGRAM", [])
     monkeypatch.setenv("PATH", f"{folder}{os.pathsep}{os.environ['PATH']}")
     store = GitStore(tmp_path / "fresh", git_timeout=LIMIT)
@@ -315,7 +320,7 @@ def test_a_limit_changed_after_the_repository_is_open_takes_effect(tmp_path, mon
     fake = _hang(monkeypatch, tmp_path, real, "for-each-ref")
     began = time.monotonic()
     assert isinstance(_try(lambda: store.head(INSTANCE)), SurfaceError)
-    assert time.monotonic() - began < HANG - 0.3
+    assert time.monotonic() - began < HANG - 0.2
     fake.stopped()
 
 

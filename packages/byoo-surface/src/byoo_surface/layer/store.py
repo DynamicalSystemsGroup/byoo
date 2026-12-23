@@ -54,11 +54,6 @@ GIT_TIMEOUT_MAX = 3600
 """The longest limit the setting `git_timeout` takes."""
 
 
-def git_timeout_problem(value: Any) -> str | None:
-    """Why `value` cannot be the setting `git_timeout`, or None."""
-    return None
-
-
 def lock_wait_problem(value: Any) -> str | None:
     """Why `value` cannot be the setting `lock_wait`, or None: a number of seconds from 0 (do not wait) to
     `LOCK_WAIT_MAX`."""
@@ -73,12 +68,34 @@ def lock_wait_problem(value: Any) -> str | None:
     )
 
 
+def git_timeout_problem(value: Any) -> str | None:
+    """Why `value` cannot be the setting `git_timeout`, or None: a number of seconds above 0 up to
+    `GIT_TIMEOUT_MAX`."""
+    ok = type(value) in (int, float) and 0 < value <= GIT_TIMEOUT_MAX  # NaN fails the comparison
+    if ok:
+        return None
+    return forms.fitted(
+        "the store setting `git_timeout` is ",
+        value,
+        f", not a number of seconds above 0 up to {GIT_TIMEOUT_MAX}",
+        setting=True,
+    )
+
+
+SETTING_VARIABLES = {**LIMIT_VARIABLES, "git_timeout": GIT_TIMEOUT_VARIABLE}
+"""Every environment variable that gives a store a setting, by setting: the read limits and `git_timeout`."""
+_SECONDS = {
+    "lock_wait": (lock_wait_problem, f"a number of seconds from 0 to {LOCK_WAIT_MAX}"),
+    "git_timeout": (git_timeout_problem, f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}"),
+}
+
+
 def _parsed(setting: str, text: str) -> int | float | None:
-    if setting == "lock_wait":
+    if setting in _SECONDS:
         if not re.fullmatch(r"[0-9]{1,4}(\.[0-9]{1,6})?", text):
             return None
         value: int | float = float(text) if "." in text else int(text)
-        return None if lock_wait_problem(value) is not None else value
+        return None if _SECONDS[setting][0](value) is not None else value
     if not re.fullmatch(r"[0-9]{1,20}", text):
         return None
     return None if forms.limit_problem(setting, int(text)) is not None else int(text)
@@ -87,16 +104,17 @@ def _parsed(setting: str, text: str) -> int | float | None:
 def limits_from(environ: Mapping[str, str]) -> dict[str, int | float]:
     """The read-limit settings the environment gives, by setting (none set: none). A variable that is not a
     whole number in decimal digits from 1 to its setting's largest (for `lock_wait`, a number of seconds from 0
-    to `LOCK_WAIT_MAX`, with at most six decimals) is refused naming the variable."""
+    to `LOCK_WAIT_MAX`, with at most six decimals; for `git_timeout`, above 0 up to `GIT_TIMEOUT_MAX`) is
+    refused naming the variable."""
     out: dict[str, int | float] = {}
-    for setting, variable in LIMIT_VARIABLES.items():
+    for setting, variable in SETTING_VARIABLES.items():
         text = environ.get(variable)
         if text is None:
             continue
         value = _parsed(setting, text)
         if value is None:
-            if setting == "lock_wait":
-                wanted = f"a number of seconds from 0 to {LOCK_WAIT_MAX}"
+            if setting in _SECONDS:
+                wanted = _SECONDS[setting][1]
             else:
                 wanted = f"a whole number from 1 to {forms.LIMIT_MAX[setting]}"
             raise stop(
@@ -116,7 +134,7 @@ def apply_limits(store: Any, limits: Mapping[str, int | float], where: str) -> N
         return
     setter = getattr(store, "set_limits", None)
     if setter is None:
-        named = ", ".join(f"`{LIMIT_VARIABLES.get(k, k)}`" for k in sorted(limits))
+        named = ", ".join(f"`{SETTING_VARIABLES[k]}`" for k in sorted(limits))
         raise stop(
             BAD_ARGUMENTS,
             f"{named} set, and the store takes no read limits",

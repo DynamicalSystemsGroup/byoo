@@ -57,7 +57,7 @@ class Settings:
     store: str | None
     service: str | None
     limits: tuple[tuple[str, str], ...] = ()
-    """The read-limit variables set (`layer.store.LIMIT_VARIABLES`), as given: checked when the store opens."""
+    """The store-setting variables set (`layer.store.SETTING_VARIABLES`), as given: checked when the store opens."""
 
 
 def settings(given: Any, environ: Mapping[str, str]) -> Settings:
@@ -74,7 +74,7 @@ def settings(given: Any, environ: Mapping[str, str]) -> Settings:
         store=given.store or environ.get(STORE_VARIABLE),
         service=given.service,
         limits=tuple(
-            (v, environ[v]) for v in store_module.LIMIT_VARIABLES.values() if v in environ
+            (v, environ[v]) for v in store_module.SETTING_VARIABLES.values() if v in environ
         ),
     )
 
