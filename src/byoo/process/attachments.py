@@ -21,7 +21,8 @@ from collections.abc import Collection, Mapping
 from typing import Any
 
 from byoo.process.ontology import Action, Attribution, ProcessOntology, RoleKind
-from byoo.process.refusal import Refusal, RefusalKind, shown_name
+from byoo.process.refusal import Refusal, RefusalKind
+from byoo.shown import LISTED, shown_name, shown_names, sorted_names
 
 
 def _present(supplied: Mapping[str, Any]) -> list[str]:
@@ -58,7 +59,7 @@ def check_attachments(
 
     for name in given:
         if name not in declared:
-            listed = ", ".join(f"`{n}`" for n in sorted(declared)) or "none"
+            listed = shown_names(sorted_names(declared), ", ", LISTED) or "none"
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
                 found=f"attachment `{shown_name(name)}`, which `{shown_name(action)}` does not declare",
@@ -74,16 +75,16 @@ def check_attachments(
         if a.requirement is Attribution.NONE:
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
-                found=f"attachment `{a.name}`, which `{action}` declares as none",
+                found=f"attachment `{shown_name(a.name)}`, which `{shown_name(action)}` declares as none",
                 where=where,
-                required=f"no `{a.name}` attachment",
+                required=f"no `{shown_name(a.name)}` attachment",
                 cause="attachment-not-allowed",
                 detail=a.name,
             )
         if a.attests and kind is RoleKind.MACHINE:
             return Refusal(
                 RefusalKind.MACHINE_DECIDES_PERSON,
-                found=f"attestation `{a.name}` supplied by machine {who}",
+                found=f"attestation `{shown_name(a.name)}` supplied by machine {who}",
                 where=where,
                 required="a person role to supply the attestation",
                 cause="attestation",
@@ -92,18 +93,18 @@ def check_attachments(
         if (a.person_only or a.attests) and kind is not RoleKind.PERSON:
             return Refusal(
                 RefusalKind.DECLARATION_UNMET,
-                found=f"attachment `{a.name}` supplied by {who}, which is not a person role",
+                found=f"attachment `{shown_name(a.name)}` supplied by {who}, which is not a person role",
                 where=where,
-                required=f"a person role to supply `{a.name}`",
+                required=f"a person role to supply `{shown_name(a.name)}`",
                 cause="attachment-person-only",
                 detail=a.name,
             )
     for name in pending_attachments(act, supplied):
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
-            found=f"required attachment `{name}` missing",
+            found=f"required attachment `{shown_name(name)}` missing",
             where=where,
-            required=f"the `{name}` attachment",
+            required=f"the `{shown_name(name)}` attachment",
             cause="attachment-missing",
             detail=name,
         )
@@ -135,11 +136,14 @@ def check_writes(
     for kind in sorted(
         unlisted, key=lambda k: (not isinstance(k, str), k if isinstance(k, str) else "")
     ):
-        listed = ", ".join(f"`{t}`" for t in act.writes) or "none"
+        listed = shown_names(act.writes, ", ", LISTED) or "none"
         return Refusal(
             RefusalKind.DECLARATION_UNMET,
-            found=f"a record of type `{kind}` written by `{action}`, which does not list it",
-            where=f"action `{action}`",
+            found=(
+                f"a record of type `{shown_name(kind)}` written by `{shown_name(action)}`, "
+                "which does not list it"
+            ),
+            where=f"action `{shown_name(action)}`",
             required=f"only the record types the action declares it may write ({listed})",
             cause="write-undeclared",
             detail=kind,
@@ -153,8 +157,8 @@ def check_trial_supported(ontology: ProcessOntology, action: str) -> Refusal | N
         return None
     return Refusal(
         RefusalKind.DECLARATION_UNMET,
-        found=f"a trial of `{action}`, which is not declared to support trials",
-        where=f"action `{action}`",
+        found=f"a trial of `{shown_name(action)}`, which is not declared to support trials",
+        where=f"action `{shown_name(action)}`",
         required="an action declared to support trials",
         cause="trial-unsupported",
     )

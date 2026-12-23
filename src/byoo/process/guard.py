@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
+from byoo.shown import shown_name, shown_repr
+
 
 class GuardVerdict(NamedTuple):
     """What a guard answers: whether the change may go on, and, when not, what was found and what is
@@ -32,7 +34,7 @@ class GuardRegistry:
 
     def register(self, name: str, guard: Guard) -> None:
         if name in self.guards:
-            raise ValueError(f"a guard named {name!r} is already registered")
+            raise ValueError(f"a guard named {shown_repr(name)} is already registered")
         self.guards[name] = guard
 
     def names(self) -> tuple[str, ...]:
@@ -43,4 +45,7 @@ class GuardRegistry:
 
     def run(self, name: str, subject: Any) -> GuardVerdict:
         """Run the guard `name` on `subject`; an unregistered name is a KeyError."""
+        if name not in self.guards:
+            # not the key as it came (it may be of any length), but as a name is shown
+            raise KeyError(shown_name(name))
         return self.guards[name](subject)

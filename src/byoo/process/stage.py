@@ -17,6 +17,7 @@ from byoo.process.detect import Advice, DetectRegistry
 from byoo.process.ontology import PredicateKind, ProcessOntology, RoleKind, Transition
 from byoo.process.port import StatePort
 from byoo.process.refusal import Refusal, RefusalKind
+from byoo.shown import LISTED, joined, shown_name, shown_repr
 
 ANY = "*"
 """A transition's target that stands for every declared stage (PC-8: a start from the unrecorded stage)."""
@@ -82,7 +83,9 @@ class StageEngine:
         if transition.trigger is not PredicateKind.DETECT:
             return None
         if self.registry is None:
-            raise KeyError(f"no reader registry: cannot evaluate {transition.predicate!r}")
+            raise KeyError(
+                f"no reader registry: cannot evaluate {shown_repr(transition.predicate)}"
+            )
         return self.registry.evaluate(transition.predicate, subject)
 
     def resolve_move(self, to: str) -> ResolvedMove | Refusal:
@@ -91,16 +94,16 @@ class StageEngine:
         if to not in self.ontology.stages:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
-                f"{to!r} is not a declared stage",
-                f"move {frm} to {to}",
-                f"one of {', '.join(self.ontology.stages) or 'no stage'}",
+                f"{shown_repr(to)} is not a declared stage",
+                f"move {shown_name(frm)} to {shown_name(to)}",
+                f"one of {joined(self.ontology.stages, limit=LISTED) or 'no stage'}",
                 MoveCause.NOT_A_STAGE,
             )
         if to == frm:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
-                f"already in {to}",
-                f"move {frm} to {to}",
+                f"already in {shown_name(to)}",
+                f"move {shown_name(frm)} to {shown_name(to)}",
                 "a different stage",
                 MoveCause.ALREADY_THERE,
             )
@@ -109,8 +112,8 @@ class StageEngine:
                 return ResolvedMove(t, frm, to)
         return Refusal(
             RefusalKind.UNDECLARED_MOVE,
-            f"no transition from {frm} to {to} is listed",
-            f"move {frm} to {to}",
+            f"no transition from {shown_name(frm)} to {shown_name(to)} is listed",
+            f"move {shown_name(frm)} to {shown_name(to)}",
             "a listed transition",
             MoveCause.NO_TRANSITION,
         )
@@ -119,20 +122,20 @@ class StageEngine:
         """PC-12, PC-21: refuse a move by a role that may not make it, else None."""
         acting = self.port.acting_role() if role is None else role
         kinds = {r.name: r.kind for r in self.ontology.roles}
-        where = f"move {t.from_} to {t.to} ({t.id})"
+        where = f"move {shown_name(t.from_)} to {shown_name(t.to)} ({shown_name(t.id)})"
         if t.trigger is PredicateKind.PERSON and kinds.get(acting) is RoleKind.MACHINE:
             return Refusal(
                 RefusalKind.MACHINE_DECIDES_PERSON,
-                f"role {acting!r} is a machine role",
+                f"role {shown_repr(acting)} is a machine role",
                 where,
-                f"a person to say: {t.predicate}",
+                f"a person to say: {shown_name(t.predicate)}",
             )
         if self.enforce_deciders and acting != t.decider:
             return Refusal(
                 RefusalKind.DECIDER_NOT_ALLOWED,
-                f"role {acting!r} tried the move",
+                f"role {shown_repr(acting)} tried the move",
                 where,
-                f"the decider, role {t.decider!r}",
+                f"the decider, role {shown_repr(t.decider)}",
             )
         return None
 
