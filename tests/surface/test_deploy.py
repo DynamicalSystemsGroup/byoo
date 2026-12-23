@@ -2079,3 +2079,27 @@ def test_D7_the_smoke_test_checks_before_it_brings_anything_up_and_removes_only_
     assert (
         "_existing_environment()" in source.split("def _runtime_ready", 1)[1].split("\ndef ", 1)[0]
     )
+
+
+def test_D7_the_health_check_route_is_served_and_an_unserved_path_is_not_with_the_resource_host():
+    # What the earlier form of the health check test asserted, with the Host a client of the resource URL
+    # sends (the allowed-hosts check answers 421 to any other Host before it routes).
+    _, path = health_url()
+    s, instance = started("crates")
+    port = sdk.free_port()
+    resource = setting(config.RESOURCE_VARIABLE)
+    host = {"Host": urlparse(resource).netloc}
+    app = hosted_app(Service(s, instance), hook_for(resource), resource, ISSUER)
+    with sdk.background_http(app, port) as base:
+        got = httpx.get(f"{base}{path}", headers=host, timeout=10)
+        missing = httpx.get(f"{base}{path}-not-served", headers=host, timeout=10)
+        metadata = httpx.get(
+            f"{base}/.well-known/oauth-protected-resource{urlparse(resource).path}",
+            headers=host,
+            timeout=10,
+        )
+        elsewhere = httpx.get(f"{base}{path}-not-served", timeout=10)  # the health check's own Host
+    assert got.status_code == 200 and got.content == b""
+    assert missing.status_code == 404
+    assert metadata.status_code == 200 and metadata.json()["resource"] == resource
+    assert elsewhere.status_code == 421
