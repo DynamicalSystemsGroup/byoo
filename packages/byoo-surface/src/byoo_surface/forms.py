@@ -668,9 +668,52 @@ def _read_bounded(path: str, blob: bytes) -> None:
     limit = _LIMITS.get(_DEFAULTS).file_bytes
     if len(blob) > limit:
         raise ValueError(
-            f"file {shown(path)}: {len(blob)} bytes, past the limit of {limit} bytes a file may hold "
-            "(the store setting `file_bytes` raises it)"
+            _bytes_past(path, f"more than {limit}" if isinstance(blob, _Cut) else len(blob))
         )
+
+
+def _bytes_past(path: str, size: Any) -> str:
+    return (
+        f"file {shown(path)}: {size} bytes, past the limit of {_LIMITS.get(_DEFAULTS).file_bytes} bytes "
+        "a file may hold (the store setting `file_bytes` raises it)"
+    )
+
+
+class _Cut(bytes):
+    """The first bytes of a file whose output went on past `file_bytes`: it was not written further, so its
+    size is not known."""
+
+    def __add__(self, other: Any) -> _Cut:
+        return _Cut(bytes.__add__(self, other))
+
+
+class _Past(Exception):
+    """Raised in a writer given its first byte past what a file may hold."""
+
+
+class _Held:
+    """The stream a serialiser writes to: it keeps what it is given and stops the writer with `_Past` at the
+    first byte past `limit`."""
+
+    def __init__(self, limit: int):
+        self.limit, self.size, self.parts = limit, 0, []
+
+    def write(self, data: bytes) -> int:
+        self.size += len(data)
+        self.parts.append(data)
+        if self.size > self.limit:
+            raise _Past
+        return len(data)
+
+
+def _serialized(graph: Any, limit: int) -> bytes:
+    """`graph` as Turtle in UTF-8, or (as a `_Cut`) its first `limit` + 1 bytes when it holds more."""
+    stream = _Held(limit)
+    try:
+        graph.serialize(destination=stream, format="turtle", encoding="utf-8")
+    except _Past:
+        return _Cut(b"".join(stream.parts)[: limit + 1])
+    return b"".join(stream.parts)
 
 
 # ---- markdown with front matter ---------------------------------------------------------------------------
@@ -724,6 +767,18 @@ class _NotHeld(Exception):
     def __init__(self, found: str):
         super().__init__(found)
         self.found = found
+
+
+def _atom(value: Any) -> int:
+    """Fewest bytes `_yaml` writes for a value that is no list, mapping or set (see `_floor`)."""
+    kind = type(value)
+    if value is None or kind is bool:
+        return 4
+    if kind is str:
+        return len(value) + 2
+    if kind is bytes:
+        return 11 + 4 * ((len(value) + 2) // 3)
+    return 1 if kind is int or kind is float else 0
 
 
 def _yaml(value: Any) -> str:
@@ -863,7 +918,61 @@ class MarkdownFrontMatter:
             raise ValueError(missing.found) from None
         return lines
 
-    def _file(self, name: Any, rec: Any) -> bytes:
+    def _floor(self, rec: dict, limit: int) -> int:
+        """A number of bytes the page of `rec` holds at least, or more than `limit` once it passes it. The page
+        is 8 bytes of fences and lines: each pair of the record is a line of its key, `: `, its value and a
+        line end. A text is its characters and 2 quotes at least (a character is written as itself or an
+        escape, never as nothing), `null` and a bool 4, a number 1, bytes `!!binary "` the base64 `"`, a
+        list or mapping 2 and a set 8 with `, ` between items and `: ` between a key and its value (a set's
+        item `: null` after it), a shared part at every place it stands (the page does not use aliases).
+        What the entry lists in the body counts as its texts' characters only, in either place. Walked
+        once by exact kinds, without recursion; a part within itself is counted, not entered."""
+        total, walk, kind, seen, saved, here = 8, iter(dict.items(rec)), 0, 0, [], id(rec)
+        on_path = {here}
+        while True:
+            for entry in walk:
+                cost = 2 if seen else 0
+                seen = 1
+                if kind == 1:
+                    item = entry
+                elif kind == 3:
+                    item, cost = entry, cost + 6
+                else:
+                    key, item = entry
+                    if kind == 0:
+                        cost = 1
+                        if type(key) is str and key == self.listed and type(item) is list:
+                            for member in item:
+                                total += len(member) if type(member) is str else 0
+                                if total > limit:
+                                    return total
+                            continue
+                    cost += (len(key) + 4) if type(key) is str else _atom(key) + 2
+                inner = type(item)
+                if inner is list or inner is dict or inner is set:
+                    total += cost + (8 if inner is set else 2)
+                    if total > limit:
+                        return total
+                    if id(item) not in on_path:
+                        saved.append((walk, kind, here))
+                        walk = iter(dict.items(item)) if inner is dict else iter(item)
+                        kind = 2 if inner is dict else 1 if inner is list else 3
+                        seen = 0
+                        here = id(item)
+                        on_path.add(here)
+                        break
+                else:
+                    total += cost + (len(item) + 2 if inner is str else _atom(item))
+                    if total > limit:
+                        return total
+            else:
+                if not saved:
+                    return total
+                on_path.discard(here)
+                walk, kind, here = saved.pop()
+                seen = 1
+
+    def _file(self, name: Any, rec: Any, floor: bool = False) -> bytes:
         if not _path_ok(name, ".md", dotted_file=True):
             raise ValueError(
                 f"record {shown(name)}: its name is not a relative path to a `.md` file in no folder "
@@ -876,6 +985,9 @@ class MarkdownFrontMatter:
         limit = _LIMITS.get(_DEFAULTS).expanded_values
         if _expanded(rec, limit) > limit:
             raise _past(limit)
+        limit = _LIMITS.get(_DEFAULTS).file_bytes
+        if floor and self._floor(rec, limit) > limit:
+            raise _Past
         problem = _shape_problem(rec, READ_DEPTH)
         if problem is not None:
             raise ValueError(bounded(f"record {shown(name)}: {problem}"))
@@ -1025,13 +1137,19 @@ class MarkdownFrontMatter:
                 "utf-8"
             ),
         ]
+        limit, fits = _LIMITS.get(_DEFAULTS).file_bytes, False
         for front in fronts:
             if front is None:
                 continue
             blob = page.joined(front, body)
+            if len(blob) > limit:
+                continue
+            fits = True
             got = self._one(name, blob)
             if got is not None and same(got, rec):
                 return blob
+        if not fits and any(front is not None for front in fronts):
+            raise _Past
         raise ValueError(
             f"file {shown(name)}: the write changes what the file's own text kept as found also states"
         )
@@ -1066,8 +1184,12 @@ class MarkdownFrontMatter:
         before = dict(before or {})
         files = {}
         for name, rec in records.items():
+            old = before.get(name)
             try:
-                fresh = self._file(name, rec)
+                fresh = self._file(name, rec, old is None)
+                files[name] = (
+                    fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
+                )
             except _TooLarge as big:
                 first = next(iter(records))
                 raise ValueError(
@@ -1076,10 +1198,12 @@ class MarkdownFrontMatter:
                         f"file {shown(name)}: {big}"
                     )
                 ) from None
-            old = before.get(name)
-            files[name] = (
-                fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
-            )
+            except _Past:
+                text = _bytes_past(name, f"more than {_LIMITS.get(_DEFAULTS).file_bytes}")
+                first = shown(next(iter(records)))
+                raise ValueError(
+                    bounded(f"record {first}: the files written do not read back: {text}")
+                ) from None
         owners = {name: f"record {shown(name)}" for name in files}
         for path in sorted(set(before) - set(records)):
             if self._one_or_raise(path, before[path]) is None:
@@ -1373,7 +1497,7 @@ class RdfTurtle:
                             Literal(exact[name], datatype=URIRef(RDF_JSON)),
                         )
                     )
-            out[path] = graph.serialize(format="turtle").encode("utf-8")
+            out[path] = _serialized(graph, _LIMITS.get(_DEFAULTS).file_bytes)
         return out
 
     @staticmethod
@@ -1590,7 +1714,18 @@ class RdfTurtle:
     def _conflict(
         self, records: Mapping[str, Any], generated: Mapping[str, bytes], files: Mapping[str, bytes]
     ) -> None:
-        """Refuse naming the first file whose text kept as found states what the write changes."""
+        """Refuse naming the first file whose text kept as found states what the write changes (not when the
+        files the codec generated are refused without it, as for their size)."""
+        try:
+            _guard(records, dict(generated), self.read)
+        except ValueError:
+            return
+        limit = _LIMITS.get(_DEFAULTS).file_bytes
+        big = sorted(p for p in files if len(files[p]) > limit)
+        if big:
+            text = _bytes_past(big[0], f"more than {limit}")
+            first = shown(next(iter(records), ""))
+            raise ValueError(bounded(f"record {first}: the files written do not read back: {text}"))
         for path in sorted(p for p in files if files[p] != generated.get(p)):
             try:
                 _guard(records, {**generated, path: files[path]}, self.read)
