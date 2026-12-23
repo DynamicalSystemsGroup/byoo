@@ -27,6 +27,9 @@ PAGES = forms.resolve(SCAT_FORM)
 DEFAULT = 16 * 1024 * 1024
 BIG = 10**18
 
+BOUNDS = {"items5M": 1.0, "none5M": 1.0, "none10M": 1.0, "shared1M": 2.0, "pairs5M": 5.0}
+"""The seconds a child may take for each case before the test fails (a backstop; see the bounds test)."""
+
 
 def refused_for(limit: int, name: str = "a.md") -> str:
     return (
