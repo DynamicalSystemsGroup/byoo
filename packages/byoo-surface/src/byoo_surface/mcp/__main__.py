@@ -50,8 +50,8 @@ def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
         apply_limits(surface.store, limits_from(environ), "the surface's store")
     except Stop as stopped:
         raise SystemExit(
-            f"{forms.bounded(stopped.error.found)} ({forms.bounded(stopped.error.where)})"
-        ) from None
+            f"{stopped.error.found} ({stopped.error.where})"
+        ) from None  # shown by its producer
 
 
 def parser() -> argparse.ArgumentParser:

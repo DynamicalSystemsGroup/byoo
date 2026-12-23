@@ -26,7 +26,7 @@ from byoo_surface.layer.store import Act, Intent, VersionMoved
 
 
 def _first(instance: str) -> str:
-    return hashlib.sha256(f"instance:{instance}".encode()).hexdigest()
+    return hashlib.sha256(f"instance:{instance}".encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _next(version: str, copy: TrialCopy, records: Sequence[Any], entry: TrajectoryEntry) -> str:
@@ -48,6 +48,13 @@ class _Held:
     settings: Mapping[str, Any] | None = None
     history: tuple[Act, ...] = ()
     trials: dict[str, Mapping[str, Any]] = field(default_factory=dict)
+
+
+def _moved(instance: str, held: str, pinned: str) -> VersionMoved:
+    """The error of a write pinned at a version the instance has left (both versions the store made)."""
+    return VersionMoved(
+        f"instance {forms.shown(instance, forms.NAME_SHOWN)} is at {held[:12]}, not {pinned[:12]}"
+    )
 
 
 class MemoryView:
@@ -134,10 +141,7 @@ class MemoryStore:
         with self._lock:
             held = self._get(instance)
             if held.version != pinned:
-                raise VersionMoved(
-                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} is at {held.version[:12]}, "
-                    f"not {forms.bounded(pinned[:12])}"
-                )
+                raise _moved(instance, held.version, pinned)
             version = _next(pinned, copy, records, entry)
             self._apply(instance, held, version, copy, records, (entry,), intent)
             return version
@@ -154,10 +158,7 @@ class MemoryStore:
         with self._lock:
             held = self._get(instance)
             if held.version != pinned:
-                raise VersionMoved(
-                    f"instance {forms.shown(instance, forms.NAME_SHOWN)} is at {held.version[:12]}, "
-                    f"not {forms.bounded(pinned[:12])}"
-                )
+                raise _moved(instance, held.version, pinned)
             version = pinned
             for entry in entries:
                 version = _next(version, copy, records, entry)

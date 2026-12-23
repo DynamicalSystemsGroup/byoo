@@ -69,8 +69,8 @@ class Service:
             return self.surface.registry.accepted(self.entry)
         except Stop as stopped:
             raise ValueError(
-                f"{stopped.error.kind}: {forms.bounded(stopped.error.found)}"
-            ) from None
+                f"{stopped.error.kind}: {stopped.error.found}"
+            ) from None  # shown by its producer
 
     def offered(self) -> list[dict[str, Any]]:
         """The tools: the catalogue of the instance's installed pairing, rendered."""
