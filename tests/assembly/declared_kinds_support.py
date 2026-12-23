@@ -291,6 +291,34 @@ class Probe:
         return False
 
 
+class HostileText(str):
+    """A text of a subclass whose own methods raise: judged by its type, before any method of it runs."""
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        raise RuntimeError("the equality of a name ran")
+
+    def __ne__(self, other):
+        CALLS.append("__ne__")
+        raise RuntimeError("the equality of a name ran")
+
+    def __repr__(self):
+        CALLS.append("__repr__")
+        raise RuntimeError("the repr of a name ran")
+
+    def __str__(self):
+        CALLS.append("__str__")
+        raise RuntimeError("the str of a name ran")
+
+    __hash__ = str.__hash__
+
+
+class HostileHashText(HostileText):
+    def __hash__(self):
+        CALLS.append("__hash__")
+        raise RuntimeError("the hash of a name ran")
+
+
 class Colour(enum.Enum):
     RED = "red"
 
@@ -320,6 +348,8 @@ KINDS = {
     "a subclass of str": (lambda s: Text(s), True),
     "a member of a str enum": (lambda s: enum.StrEnum("Named", {"X": s}).X, True),
     "a probe": (lambda s: Probe(), True),
+    "a subclass of str whose equality and repr raise": (lambda s: HostileText(s), True),
+    "a subclass of str whose hash raises": (lambda s: HostileHashText(s), False),
     "a long list": (lambda s: [0] * 100_000, False),
     "a deep list": (lambda s: _deep(), False),
     "long bytes": (lambda s: b"y" * 1_000_000, True),
@@ -393,8 +423,17 @@ POSITIONS: tuple[Pos, ...] = (
     _p("process.permissions[0].from_status", "permission rule", "status left", "o"),
     _p("process.attributes[0].key", "attribute", "key"),
     _p("process.attributes[0].cites[0].kind", "attribute", "citation 0, kind"),
-    _p("process.attributes[0].cites[0].names[0]", "attribute", "citation 0, entry 0 of names"),
-    _p("process.attributes[4].cites[1].names[1]", "attribute", "citation 1, entry 1 of names"),
+    _p("process.attributes[0].cites[0].names[0]", "attribute", "entry 0 of names of citation 0"),
+    _p("process.attributes[4].cites[1].names[1]", "attribute", "entry 1 of names of citation 1"),
+    _p("process.attributes[0].reason", "attribute", "reason"),
+    # the closed sets: a text of the set, or a member of its enumeration
+    _p("process.roles[0].kind", "role", "kind"),
+    _p("process.transitions[1].trigger", "transition", "predicate kind"),
+    _p("process.transitions[1].direction", "transition", "direction"),
+    _p("process.actions[0].effect", "action", "effect"),
+    _p("process.actions[0].attribution", "action", "attribution"),
+    _p("process.actions[0].attachments[0].requirement", "action", "attachment 0, requirement"),
+    _p("process.permissions[0].enforcement", "permission rule", "enforcement"),
     # the tiers
     _p("tiers.tiers[0].name", "tier", "name"),
     _p("tiers.waiver_rules[0].tier", "waiver rule", "tier"),
@@ -411,7 +450,14 @@ POSITIONS: tuple[Pos, ...] = (
     _p("domain.types[0].fields[1].value_set", "type", "field 1, value set", "o"),
     _p("domain.types[0].fields[2].role", "type", "field 2, role", "o"),
     _p("domain.types[0].fields[2].cardinality", "type", "field 2, cardinality", "o"),
-    _p("domain.types[0].fields[2].target", "type", "reference", "", "not a type name"),
+    _p(
+        "domain.types[0].fields[2].target",
+        "type",
+        "reference",
+        "",
+        "not a type name",
+        ("a list", "a tuple"),
+    ),
     _p("domain.types[0].fields[3].target[0]", "type", "reference", "", "not a type name"),
     _p("domain.types[0].scopes[0]", "type", "entry 0 of scopes"),
     _p("domain.types[0].identity_fields[0]", "type", "entry 0 of identity fields"),
@@ -435,9 +481,9 @@ POSITIONS: tuple[Pos, ...] = (
     _p("domain.completeness[0].types[0]", "completeness rule", "entry 0 of types"),
     _p("domain.completeness[0].tier", "completeness rule", "tier", "o"),
     _p("domain.value_sets<vs1>", "domain ontology", "key of value sets", "h"),
-    _p("domain.value_sets{vs1}[0]", "domain ontology", "value set vs1, entry 0"),
+    _p("domain.value_sets{vs1}[0]", "domain ontology", "entry 0 of value set vs1"),
     _p("domain.dimensions<D1>", "domain ontology", "key of dimensions", "h"),
-    _p("domain.dimensions{D1}[0]", "domain ontology", "dimension D1, entry 0"),
+    _p("domain.dimensions{D1}[0]", "domain ontology", "entry 0 of dimension D1"),
     _p("domain.templates<T1>", "domain ontology", "key of templates", "h"),
     _p("domain.guidance<T2>", "domain ontology", "key of guidance texts", "h"),
     _p("domain.exceptions<written-form>", "domain ontology", "key of exceptions", "h"),
@@ -464,7 +510,7 @@ POSITIONS: tuple[Pos, ...] = (
     _p("pair.couplings[2].tier", "coupling", "tier", "o"),
     _p("pair.derived|d1|", "pair", "member of derived values", "h"),
     _p("pair.written_by<d2>", "pair", "key of written by", "h"),
-    _p("pair.written_by{d2}[0]", "pair", "derived d2, entry 0 of writers"),
+    _p("pair.written_by{d2}[0]", "pair", "entry 0 of writers of d2"),
     _p("pair.names.record_types<X1>", "name map", "record type part", "h"),
     _p("pair.names.record_types{X1}", "name map", "record type part", ""),
     _p("pair.names.checks<x1>", "name map", "check part", "h"),
