@@ -188,7 +188,7 @@ def take(
             )
         candidate = view.copy()
         settings = session.settings()
-        found = entry.installed.judge(TrialCopy(stage="", records={}), candidate).after
+        found = entry.installed.judged(candidate).after
         facts = {
             "name": name,
             "version": version,

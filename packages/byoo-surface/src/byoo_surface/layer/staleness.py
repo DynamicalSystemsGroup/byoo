@@ -105,7 +105,7 @@ def _last_changes(session: Session, version: str) -> dict[str, int]:
 def stale_of(session: Session, marks: Marks | None, view: View) -> StaleRead:
     """The stale interpretations of the state `view` holds."""
     version = view.version()
-    copy: TrialCopy = view.copy()
+    copy: TrialCopy = session.entry().installed.read_as_declared(view.copy())
     claim = getattr(marks, "claim", None)
     claims = CLAIMS_STATED if callable(claim) else NO_CLAIMS
     if marks is None:

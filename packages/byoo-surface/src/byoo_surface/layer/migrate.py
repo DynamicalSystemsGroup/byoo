@@ -216,10 +216,14 @@ def _look(session: Session, revision: str):
     version = view.version()
     state = view.copy()
     part = getattr(revised.installed, "migrations", None)
-    carried = Carried(TrialCopy(state.stage, dict(state.records))) if part is None else part(state)
+    carried = (
+        Carried(TrialCopy(state.stage, dict(state.records)))
+        if part is None
+        else part(now.installed.read_as_declared(state))
+    )
     candidate = carried.state
     changed, held, same = _changes(state.records, candidate.records, carried.held)
-    judgement = revised.installed.judge(TrialCopy(stage="", records={}), candidate)
+    judgement = revised.installed.judged(candidate)
     refusal: Refusal | SurfaceError | None = refuse_outside(MARK + MIGRATE, judgement)
     standing = present(judgement)
     if refusal is None and standing:

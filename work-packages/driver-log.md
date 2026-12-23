@@ -33,6 +33,9 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | A delta review blocks only on its own lines and only for a raise, hang, state change, data loss, wrong result on legitimate input, fail-open security result or contract/code disagreement; other findings are follow-up items before the package's acceptance; nits never block | `WP6f-decisions.md` (22 Dec, 20:0x) |
 | One gate at a time (a `--full` or a sized gate), until the test worker cap TI-1 lands; then two at a time with `BYOO_TEST_WORKERS=4` while load is under 15. TI-1's own checks run beside gate #9 (its branch honours the cap) | this file (22 Dec, 21:45; load 40 with two gates) |
 | A full gate may run as parallel sharded real logs (fast stages; root suite in path shards, `test_locality.py` alone; SCAT judged alone), with a coverage check that the shards' test IDs equal the whole tree's collection; quick and sized gates shard the same way, without BYOO_FULL and SCAT (23 Dec, 00:05: a quick check took 52 minutes) | WP6b-1-decisions (22 Dec, 23:25) |
+| A test of a hang or a blow-up runs the case in a subprocess with a time limit that kills it (`subprocess.run(timeout=…)`), never in-process or in a thread, sized so that unfixed code passes the limit long before it uses about 1 GB. On macOS, `RLIMIT_AS` and `RLIMIT_DATA` are not enforced | this file (23 Dec, 00:35; a runaway U17 test reached 13 GB and load 125) |
+| Memory: a locality pool worker holds about 800 MB. While a full gate runs, its locality shard uses `BYOO_TEST_WORKERS=2`; reviewers run no differential or locality files; writers run single files only. The gate script holds each shard until the 1-minute load is under 15 | this file (23 Dec, 01:00; load 93 and 4.3 of 5 GB swap with a gate, two reviewers' differential runs and writers' directory runs) |
+| Memory watchdog: the PM runs one watchdog for the run. Every 5 s it stops by PID any python process whose command line holds a byoo worktree or the PM's scratch path and whose resident memory is over 2 GB, and logs each stop. A differential against the old tree walk uses only inputs the old walk finishes in under a second | this file (23 Dec, 01:05; a reviewer's DAG differential reached 5.5 GB and swap 23 GB, the third memory incident tonight) |
 | Full gates are batched: the next `--full` takes every unit review-passed by the time the first is ready plus 20 minutes; on a failure the owner is found per unit, and the clean units merge | this file (22 Dec, 20:00; the gate is the critical path) |
 | Mutants: one per hold of a lock slot (`mutant.lock`, and `mutant.lock2` while load is under 15; the PM alone uses `mutant.lock.pm` for mutants that decide a merge; take, apply, run with a time limit, restore, release); release only a lock you took; a stuck holder is stopped by its own agent, by its PID | `work-packages/briefs/` common rules (22 Dec, 20:2x and 21:1x) |
 | Every record commit runs the attribution scan (`scripts/check.sh`'s pattern, files and messages) before it is pushed | `WP6b-1-decisions.md` (gate #7, 22 Dec 20:2x) |
@@ -69,18 +72,17 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Tue 22 Dec 2026, 23:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 01:25 (step-back). The board holds the rows (true state as of 217d7b57). Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| WP6b-A8 + WP6f-U12 | gate #9 failed on U12's wall-clock test, now fixed (46565cb5); partial re-gate: fixed file 3 of 3 and SCAT 5757/26/5783 passed; the fast check on gate12 is running | merge together; then SN-12 is met; U12c merges forward |
-| TI-1 (worker cap) | reviewed, fix round done (e439d02a); real-fork files 2 of 4 passed | merge; then two gates at a time |
-| WP6b-A6c-2a to 2b-ii | reviewed and verified; sorted_names fix in | quick-check gate; then 2c to 2g (SN-22 in 2e and 2f) |
-| WP6f-U13-2 to U13-6 | verified (U13-2) and one round verified (U13-3 to 6) | sized gates in order; the last slice takes the combined `--full` |
-| WP6f-U13-7 | written; the PM's extra test for failures with a value on the wire | the PM verifies; merges after U13-6 |
-| WP6f-U12c, U12d | U12c verified; waits on U12's merge | merge forward; then U12d |
-| WP6f-U15 | in review | its gate |
-| Later | WP6b-A8b; WP6f-U13-8, U11b, U14, U16; WP6b-A10; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
+| WP6f-U13-3 to U13-7 + U16 | in the sharded `--full` g18g (2 workers) | merge the stack head once, then U16; then U15 re-merges dev; U11b re-cut onto the merged stack (it sits on the old WP6f-U13 branch); U13-8 starts |
+| Next full gate | A6c-2c (ed933952), U12d, A8b (after their reviews), U17 (review restarts with bounded differentials) | sharded `--full`; after it, N-2 is met (A8b) |
+| WP6b-A13 (base copier) | writer; two runs stopped by the watchdog at 13 GB on an existing test | find the loop, red first in a subprocess |
+| WP6b-A14 (declared name kinds) | on the board | after A6c-2d and 2f |
+| WP6b-A6c-2d to 2g, A6c-3, A10 | not started | after 2c |
+| PM rotation | due: the PM has run since 22 Dec with a large history; small slips tonight (a gate on a half-merged tree, a load line of 18) | after g18g's merges, by draining from `briefs/pm-handover.md` |
+| Later | WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
 
 **PM rotation** (step-back 19:25): not due by its symptoms (relays take minutes, rulings are applied as sent), and it
 cannot be quiet while seven agents run. When it is due, it is done by **draining**: the old PM starts nothing new and
