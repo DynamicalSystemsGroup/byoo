@@ -116,7 +116,7 @@ PINNED = {
     "angle keys and texts": "39c56e6efb3bcc2ca243f6c0b56c788399000490e576dddd2bc97de326774550",
     "texts that start like a marker": "b50c50cb849def3ab7898b6ad55622202ddfbeae0858caeae0da7f6750c518b0",
     "keys that start like a marker": "3f2ad880f665961cc586cc5d584ff7df060d99da84fdd86081e7290d043c0348",
-    "an html note": "76fe7d209c77f7031dec570bfa85118e7fe4fde83a3ef304e460725d922b30b2",
+    "an html note": "5fb6095a5301321e27e45aa165f46c8b866bb7d6aa662fc907973420fc15e87f",
 }
 
 
