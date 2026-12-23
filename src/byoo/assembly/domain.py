@@ -24,9 +24,11 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
-from byoo.assembly.reason import Rejection
+from byoo.assembly.reason import Rejection, reason
 from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
 from byoo.domain.registry import KINDS
+from byoo.shown import joined, shown_list, shown_name, sorted_names
+from byoo.shown import quoted as _q
 
 WHERE = "check 2, domain ontology, "
 VALUE_KINDS = (TEXT, VALUE_SET, REFERENCE)  # DC-2
@@ -144,8 +146,17 @@ def _blank(v: str | None) -> bool:
     return v is None or not v.strip()
 
 
-def _q(v: object) -> str:
-    return f"`{v}`"
+def _target(target: object) -> str:
+    """A target that is no name, in backticks: a set's names in sorted order (its own order depends on the hash
+    seed), anything else as `quoted` shows it."""
+    t = type(target)
+    if t is set or t is frozenset:
+        body = shown_list(sorted_names(target), "{}") if target else ""
+        text = (
+            body if t is set and target else (f"frozenset({body})" if t is frozenset else "set()")
+        )
+        return f"`{text}`"
+    return _q(target)
 
 
 def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
@@ -153,7 +164,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     out: list[Rejection] = []
 
     def reject(rr: str, found: str, where: str, required: str) -> None:
-        out.append(Rejection(rr, found, WHERE + where, required))
+        out.append(reason(rr, found, WHERE + where, required))
 
     declared = {t.key for t in decl.types}
     edge_keys = {e.key for e in decl.edges}
@@ -165,7 +176,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-29",
                 f"a second type with the key {_q(t.key)}",
-                f"type {t.key}",
+                f"type {shown_name(t.key)}",
                 "type keys unique",
             )
         seen.add(t.key)
@@ -173,11 +184,11 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-30",
                 f"type {_q(t.key)} with no statement of how a record is identified",
-                f"type {t.key}",
+                f"type {shown_name(t.key)}",
                 "an identity statement",
             )
         for f in t.fields:
-            where = f"type {t.key}, field {f.key}"
+            where = f"type {shown_name(t.key)}, field {shown_name(f.key)}"
             if f.kind not in VALUE_KINDS:
                 reject(
                     "RR-31",
@@ -195,13 +206,18 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     for what, texts in (("template", decl.templates), ("guidance text", decl.guidance)):
         for key in texts:
             if key not in declared:
-                reject("RR-32", f"a {what} for type {_q(key)}", f"type {key}", "a declared type")
+                reject(
+                    "RR-32",
+                    f"a {what} for type {_q(key)}",
+                    f"type {shown_name(key)}",
+                    "a declared type",
+                )
 
     # AX-9: references (RR-33 to RR-35)
     for t in decl.types:
         refs = [f for f in t.fields if f.kind == REFERENCE]
         for f in refs:
-            where = f"type {t.key}, reference {f.key}"
+            where = f"type {shown_name(t.key)}, reference {shown_name(f.key)}"
             if isinstance(f.target, str):
                 members: tuple = (f.target,)  # one name, judged as it always was
             elif isinstance(f.target, (tuple, list)):
@@ -217,7 +233,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 members = ()
                 reject(
                     "RR-33",
-                    f"reference {_q(f.key)} naming {_q(f.target)}, which is not a type name",
+                    f"reference {_q(f.key)} naming {_target(f.target)}, which is not a type name",
                     where,
                     "declared types only, named by their keys",
                 )
@@ -257,8 +273,8 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         if unnamed:
             reject(
                 "RR-34",
-                f"references with no role name: {', '.join(unnamed)}",
-                f"type {t.key}",
+                f"references with no role name: {joined(unnamed)}",
+                f"type {shown_name(t.key)}",
                 "one distinct role name per reference",
             )
         roles = [f.role for f in refs if not _blank(f.role)]
@@ -266,13 +282,13 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-34",
                 f"{roles.count(role)} references with the role name {_q(role)}",
-                f"type {t.key}",
+                f"type {shown_name(t.key)}",
                 "one distinct role name per reference",
             )
 
     # AX-10: edge types (RR-36 to RR-38)
     for e in decl.edges:
-        where = f"edge type {e.key}"
+        where = f"edge type {shown_name(e.key)}"
         if not e.ends:
             reject(
                 "RR-37", f"edge type {_q(e.key)} with no end pair", where, "at least one end pair"
@@ -282,7 +298,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 if end not in declared:
                     reject(
                         "RR-36",
-                        f"end pair ({a}, {b}) naming type {_q(end)}",
+                        f"end pair ({shown_name(a)}, {shown_name(b)}) naming type {_q(end)}",
                         where,
                         "declared types at both ends",
                     )
@@ -306,7 +322,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 reject(
                     "RR-39",
                     f"type {_q(t.key)} using scope dimension {_q(d)}",
-                    f"type {t.key}",
+                    f"type {shown_name(t.key)}",
                     "declared dimensions and members; with none declared, one implicit scope",
                 )
     for c in decl.constraints:
@@ -315,7 +331,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-39",
                 f"reach {_q(dim)}/{_q(member)}",
-                f"constraint {c.id}",
+                f"constraint {shown_name(c.id)}",
                 "declared dimensions and members; with none declared, one implicit scope",
             )
     for t in decl.types:
@@ -328,10 +344,10 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         if missing or not dims:
             reject(
                 "RR-40",
-                f"shareable type {_q(t.key)} with identity fields {list(t.identity_fields)}"
-                + (f", not fields of the type: {missing}" if missing else "")
+                f"shareable type {_q(t.key)} with identity fields {shown_list(t.identity_fields)}"
+                + (f", not fields of the type: {shown_list(missing)}" if missing else "")
                 + ("" if dims else ", and no scope dimension declared"),
-                f"type {t.key}",
+                f"type {shown_name(t.key)}",
                 "identity fields that the type has, and a declared dimension",
             )
 
@@ -341,21 +357,21 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-41",
                 f"an exception recorded for kind {_q(kind)}",
-                f"exception {kind}",
+                f"exception {shown_name(kind)}",
                 f"exceptions only for the kinds of the declared exceptions ({', '.join(DECLARED_EXCEPTIONS)})",
             )
         elif _blank(why):
             reject(
                 "RR-41",
                 f"an exception recorded for kind {_q(kind)} with no reason",
-                f"exception {kind}",
+                f"exception {shown_name(kind)}",
                 "a reason in words",
             )
     fields_of: dict[str, set[str]] = {}
     for t in decl.types:
         fields_of.setdefault(t.key, set()).update(f.key for f in t.fields)
     for c in decl.constraints:
-        where = f"constraint {c.id}"
+        where = f"constraint {shown_name(c.id)}"
         accepted_exception = c.kind in DECLARED_EXCEPTIONS and not _blank(
             decl.exceptions.get(c.kind)
         )
@@ -394,7 +410,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
 
     # AX-13: completeness rules (RR-42, RR-45, RR-46)
     for k in decl.completeness:
-        where = f"completeness rule {k.id}"
+        where = f"completeness rule {shown_name(k.id)}"
         if _blank(k.tier):
             reject("RR-42", f"completeness rule {_q(k.id)} with no tier", where, "a tier")
         for tk in k.types:
@@ -418,7 +434,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
             reject(
                 "RR-79",
                 f"{what} {_q(rule_id)}, an id already used by another rule",
-                f"{what} {rule_id}",
+                f"{what} {shown_name(rule_id)}",
                 "rule ids unique, so that a refusal or a finding names one rule",
             )
         declared_rules.add(rule_id)
@@ -427,11 +443,26 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     none_of = "none of these in the domain ontology"
     for t in decl.types:
         if t.status_values:
-            reject("RR-47", f"a status set {list(t.status_values)}", f"type {t.key}", none_of)
+            reject(
+                "RR-47",
+                f"a status set {shown_list(t.status_values)}",
+                f"type {shown_name(t.key)}",
+                none_of,
+            )
         if t.initial_status is not None:
-            reject("RR-47", f"an initial status {_q(t.initial_status)}", f"type {t.key}", none_of)
+            reject(
+                "RR-47",
+                f"an initial status {_q(t.initial_status)}",
+                f"type {shown_name(t.key)}",
+                none_of,
+            )
         if t.status_bearing:
-            reject("RR-47", f"type {_q(t.key)} declared status-bearing", f"type {t.key}", none_of)
+            reject(
+                "RR-47",
+                f"type {_q(t.key)} declared status-bearing",
+                f"type {shown_name(t.key)}",
+                none_of,
+            )
     for what, items in (
         ("stage", decl.stages),
         ("signature", decl.signatures),
@@ -440,7 +471,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
         ("decider", decl.deciders),
     ):
         for item in items:
-            reject("RR-47", f"a {what} {_q(item)}", f"{what} {item}", none_of)
+            reject("RR-47", f"a {what} {_q(item)}", f"{what} {shown_name(item)}", none_of)
     return tuple(out)
 
 
