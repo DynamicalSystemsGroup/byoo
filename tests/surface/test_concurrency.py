@@ -34,7 +34,7 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, Refused, SurfaceError, da
 from byoo_surface.layer.store import Intent, VersionMoved, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StepRefusalKind, TrialCopy
@@ -83,7 +83,7 @@ def _earlier(a):
     assert isinstance(tried, ops.Tried), tried
     signed = ops.act(session, "load_all", "land", tried.handle, {"stamp": "Ana stamps c3"}, None)
     assert isinstance(signed, ops.Landed), signed
-    words = words_of("crate-colour", "c2", "the paint is coming")
+    words = "the paint is coming"
     params = waiver_params("crate-colour", "c2")
     waived = ops.act(session, "excuse", "land", None, {"words": words}, params)
     assert isinstance(waived, ops.Landed), waived
@@ -842,8 +842,8 @@ def test_R10_an_attachment_s_content_reads_back_unchanged(content, tmp_path):
     assert back.content == content and type(back.content) is type(content)
 
 
-def test_R10_a_tuple_in_an_attachment_s_content_reads_back_as_a_list(tmp_path):
-    """The codec is JSON: a tuple is written as a JSON array and read back as a list."""
+def test_R10_a_tuple_in_an_attachment_s_content_reads_back_as_a_tuple(tmp_path):
+    """The records port keeps a content typed: a tuple reads back as the tuple it was."""
     from byoo.step import ProcessRecord
 
     a, _ = _pair("git", tmp_path)
@@ -853,7 +853,7 @@ def test_R10_a_tuple_in_an_attachment_s_content_reads_back_as_a_list(tmp_path):
         (ProcessRecord("words", (1, 2), "excuse", "Bo", "keeper", AT),),
         _entry("excuse", "Bo", ("words",)),
     )
-    assert a.store.open(INSTANCE).process_records()[-1].content == [1, 2]
+    assert a.store.open(INSTANCE).process_records()[-1].content == (1, 2)
 
 
 def test_R10_the_user_s_own_git_configuration_is_never_read(tmp_path, monkeypatch):

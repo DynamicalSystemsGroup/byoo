@@ -22,8 +22,18 @@ from byoo_surface.layer.migrate import Revised
 from byoo_surface.layer.refusals import NOT_INSTALLED, SurfaceError
 from byoo_surface.layer.registry import Installed, Registry
 from entries_kit import ant_bundle, crates_bundle, scat_bundle
-from forms_kit import PageForm
+from forms_kit import SCAT_FORM
 from sets_kit import SetMarks
+
+
+def codec(spec):
+    """The surface's codec a form part names, resolved as the registry resolves it."""
+    try:
+        from byoo_surface import forms
+    except ImportError as exc:  # pragma: no cover (before the surface has its named codecs)
+        raise AssertionError(f"the surface has no named codecs: {exc}") from None
+    return forms.resolve(spec)
+
 
 HERE = Path(__file__).resolve().parent
 BUNDLES = {"crates": crates_bundle, "scat": scat_bundle, "ant": ant_bundle}
@@ -48,11 +58,11 @@ def test_marks_form_and_a_migration_part_pass_through():
         return copy
 
     given = dataclasses.replace(
-        crates_bundle(), marks=SetMarks(), form=PageForm(), migrations=carried
+        crates_bundle(), marks=SetMarks(), form=SCAT_FORM, migrations=carried
     )
     got = bundle.installed_of(given)
     assert isinstance(got, Revised) and got.migrations is carried
-    assert isinstance(got.marks, SetMarks) and isinstance(got.form, PageForm)
+    assert isinstance(got.marks, SetMarks) and got.form is SCAT_FORM
 
 
 def _without(part):

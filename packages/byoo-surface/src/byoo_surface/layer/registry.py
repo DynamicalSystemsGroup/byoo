@@ -5,8 +5,7 @@ to operate one, the surface also needs what the pairing supplies as code beside 
 arguments of its step. `Installed` is that one plain form: the pairing, its operations and judge (and guards,
 and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
 versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
-when-and-why attributes as the entry states them, and the waiver part that reads the waivers in force from
-the landed process records, the marks part (which records are flags, working material, the deliverable or
+when-and-why attributes as the entry states them, the marks part (which records are flags, working material, the deliverable or
 interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
 
@@ -22,6 +21,7 @@ readers have no function, is listed the same way with the surface's own reasons.
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
@@ -29,21 +29,10 @@ from typing import Any, Protocol
 
 from byoo.assembly import ConcreteTool, Outcome, Pairing, check
 from byoo.process import GuardRegistry
-from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy
-from byoo.tiers import Finding as WaivableFinding
-from byoo.tiers import WaiverLedger
+from byoo.step import Judge, Operation, TrialCopy
 from byoo_surface.layer import catalogue
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
-
-
-class Waivers(Protocol):
-    """The part of an installed pairing that says which landed process records are waivers, and how the
-    step's findings are named for the base's waiver filter."""
-
-    def ledger(self, records: tuple[ProcessRecord, ...]) -> WaiverLedger: ...
-
-    def finding(self, finding: Finding) -> WaivableFinding: ...
 
 
 class Marks(Protocol):
@@ -80,7 +69,6 @@ class Installed:
     readers: Mapping[str, Callable[[TrialCopy], Any]] = field(default_factory=dict)
     seeds: Mapping[str, Callable[[], TrialCopy]] = field(default_factory=dict)
     attributes: Any = None
-    waivers: Waivers | None = None
     marks: Marks | None = None
     form: Form | None = None
 
@@ -120,9 +108,30 @@ def _problems(installed: Installed) -> tuple[SurfaceError, ...]:
     return (*catalogue.problems(installed.pairing), *missing)
 
 
+def _formed(installed: Installed) -> tuple[Installed, tuple[SurfaceError, ...]]:
+    """The installed pairing with its named form resolved to the surface's codec, or the one-line refusal of
+    a form it cannot resolve (a key no codec has, a missing setting)."""
+    from byoo_surface import forms
+
+    if not forms.is_spec(installed.form):
+        return installed, ()
+    try:
+        return dataclasses.replace(installed, form=forms.resolve(installed.form)), ()
+    except ValueError as exc:
+        return installed, (
+            SurfaceError(
+                NOT_INSTALLED,
+                str(exc),
+                f"the form part of installed pairing `{installed.name}`",
+                f"a form key the surface offers: {', '.join(sorted(forms.CODECS))}",
+            ),
+        )
+
+
 def _entry(installed: Installed) -> Entry:
+    installed, unformed = _formed(installed)
     outcome = check(installed.pairing)
-    found = _problems(installed)
+    found = (*unformed, *_problems(installed))
     tool = ConcreteTool(installed.pairing) if outcome.accepted and not found else None
     return Entry(installed, outcome, found, tool)
 

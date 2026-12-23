@@ -551,11 +551,38 @@ def test_R18_the_hosted_form_runs_on_the_memory_store_in_a_disposable_local_serv
     assert st.structured["value"]["version"] == ops.state(s.session(ANA, instance)).version
 
 
-def test_R18_the_hosted_form_runs_on_the_git_store():
-    """The same hosted calls over the git store: written when the git store is on dev."""
-    pytest.skip(
-        "the hosted git-store case is written with the deployment and worked-instance tests"
+def test_R18_the_hosted_form_runs_on_the_git_store(tmp_path):
+    """The same hosted calls over the git store: each outcome equals the library call on a twin surface over
+    the memory store, and the service's state is the twin's."""
+    from byoo_surface.stores.git import GitStore
+    from surface_kit import bindings_for
+
+    instance = "crates-1"
+    s = surface(
+        kind_installed("crates"),
+        bindings=bindings_for("crates", instance),
+        store=GitStore(tmp_path / "service"),
     )
+    begun = ops.start(s.session(ANA, instance), "crates", "the first state", SEED["crates"])
+    assert type(begun).__name__ == "Admitted", begun
+    twin, _ = started("crates", instance)
+    params = {"name": "c3", "crate": crate()}
+    with Hosted(s, instance) as h:
+        (landed, st) = h.calls(
+            "t-bo", [("act.pack", {"mode": "land", "params": params}), ("surface.state", {})]
+        )
+        remote = sdk.client(h.url, "t-ana")
+        assert remote.call("surface.state", {}) == st.structured
+    expected = tools.result(ops.act(twin.session(BO, instance), "pack", "land", params=params))
+    assert not landed.is_error, landed.structured
+    assert _versionless(landed.structured) == _versionless(expected.structured)
+    assert st.structured["value"]["records"] == ops.state(twin.session(ANA, instance)).records
+    assert st.structured["value"]["version"] == ops.state(s.session(ANA, instance)).version
+
+
+def _versionless(structured: dict) -> dict:
+    """A result's value with its version id left out: two stores give the same state other version ids."""
+    return {k: v for k, v in structured["value"].items() if k != "version"}
 
 
 # ---- local: stdio, the actor from the environment ---------------------------------------------------

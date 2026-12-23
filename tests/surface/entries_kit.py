@@ -9,19 +9,18 @@ then it lives here): its fields are base types and functions the entry supplies,
   agentic list. A stage set (`yard`, `dock`), a status scheme on the one record type `crate` (`open`,
   `shut`, `shipped`) with a guarded change, a person role (`keeper`) and a machine role (`robot`), deciders
   enforced, a trial-by-default action carrying an attestation, a waiver action (`excuse`) whose attachment
-  carries the finding it names, and one reader (`tally`). Its judge finds a crate with no weight (hard, tier
+  whose parameters name the finding it excuses, and one reader (`tally`). Its judge finds a crate with no weight (hard, tier
   `stop`) and a crate with no colour (soft, tier `nudge`, waivable).
 - `scat`: SCAT's pairing as it is, with operations written here over plain records for the actions the
   tests use, a guard standing in for its done check, a judge standing in for its page checks (a narrative
   with no rows is a soft finding) and a function for its one declared reader.
 - `ant`: ANT's pairing as it is, with its own operations, judge, attributes and worked case `hotel-keys` as
-  a seed; the waiver part reads a waiver from the landed justification, whose text names the rule and
-  the record as the landing's parameters do (`words_of`).
+  a seed. Its waivers are read as the step reads them, through the pairing's waiver route: the landing's
+  parameters name the finding and the justification is plain text.
 """
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -50,9 +49,8 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
-from byoo.step import Finding, Judge, Operation, ProcessRecord, TrialCopy, WholeJudge
-from byoo.tiers import Finding as WaivableFinding
-from byoo.tiers import InMemoryLedger, Waiver, WaiverRule
+from byoo.step import Finding, Judge, Operation, TrialCopy, WholeJudge
+from byoo.tiers import WaiverRule
 
 
 @dataclass(frozen=True)
@@ -262,55 +260,9 @@ def _weighed(subject) -> GuardVerdict:
     )
 
 
-def words_of(rule: str, record: str, words: str) -> str:
-    """A waiver's justification as these tests land it: text naming the rule and the record beside the words.
-
-    Since WP6b-A6b a waiver lands through the step as a landing of its rule's action, whose parameters `rule`
-    and `record` name the finding (PC-29) and whose justification is text. The surface's waiver part
-    (`registry.Waivers.ledger`) is handed the process records alone, not the trajectory that keeps the
-    parameters, so it cannot read the waivers through the base's `WaiverRoute.ledger`; until it can (a need of
-    the surface, reported by WP6b-A6b), the words carry the same names as JSON text, and the parts below read
-    them from there. The step checks the parameters; the text must name the same finding."""
-    return json.dumps({"rule": rule, "record": record, "words": words}, sort_keys=True)
-
-
 def waiver_params(rule: str, record: str) -> dict[str, str]:
     """The parameters of a waive landing that name the finding (the kits' waiver rules: `rule`, `record`)."""
     return {"rule": rule, "record": record}
-
-
-def _named(content: Any) -> Mapping[str, Any] | None:
-    """The rule, record and words a justification names (`words_of`), or None when it names none."""
-    if isinstance(content, str):
-        try:
-            content = json.loads(content)
-        except ValueError:
-            return None
-    if isinstance(content, Mapping) and {"rule", "record", "words"} <= set(content):
-        return content
-    return None
-
-
-def _waivers(records: tuple[ProcessRecord, ...], action: str, name: str) -> InMemoryLedger:
-    out = InMemoryLedger()
-    for r in records:
-        named = _named(r.content) if r.action == action and r.name == name else None
-        if named is not None:
-            out.append(Waiver(named["rule"], named["record"], named["words"], r.actor, r.at))
-    return out
-
-
-class ExcuseWaivers:
-    """The crates' waiver part: a landed `words` attachment of `excuse` names the rule and the record
-    (`words_of`); the landing's parameters name the same finding, checked by the step (PC-29)."""
-
-    action = "excuse"
-
-    def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
-        return _waivers(records, self.action, "words")
-
-    def finding(self, finding: Finding) -> WaivableFinding:
-        return WaivableFinding(finding.id, finding.record, finding.tier)
 
 
 def crates_seeds() -> dict[str, Any]:
@@ -335,7 +287,6 @@ def crates_bundle() -> EntryBundle:
         readers={"tally": lambda copy: len(copy.records)},
         seeds=crates_seeds(),
         attributes={"who acts": {"answer": "keepers and robots", "cites": (("role", "keeper"),)}},
-        waivers=ExcuseWaivers(),
     )
 
 
@@ -414,17 +365,6 @@ def scat_bundle() -> EntryBundle:
 # ---- ANT --------------------------------------------------------------------------------------------
 
 
-class JustificationWaivers:
-    """ANT's waiver part, as these tests install it: a landed `justification` of `waive` names the rule and
-    the record (`words_of`); the landing's parameters name the same finding, checked by the step (PC-29)."""
-
-    def ledger(self, records: tuple[ProcessRecord, ...]) -> InMemoryLedger:
-        return _waivers(records, "waive", "justification")
-
-    def finding(self, finding: Finding) -> WaivableFinding:
-        return WaivableFinding(finding.id, finding.record, finding.tier)
-
-
 def ant_bundle() -> EntryBundle:
     from ant_entry import attributes, cases, domain, pairing
 
@@ -436,7 +376,6 @@ def ant_bundle() -> EntryBundle:
         versions={"process": "ant light process", "domain": f"{domain.NAME} {domain.VERSION}"},
         seeds={"hotel-keys": lambda: TrialCopy("", cases.read_case("hotel-keys"))},
         attributes=attributes.ATTRIBUTES,
-        waivers=JustificationWaivers(),
     )
 
 

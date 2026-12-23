@@ -300,3 +300,47 @@ alignment: >-
   For each term of a source ontology, one of: carried (the same IRI and sense in the conformed ontology), mapped
   (carried in a changed form, with the change stated), or not carried (with the reason); docs/ant/alignment.md and
   its table for ant-rdf.
+
+# WP6f: terms of the operating surface (packages/byoo-surface/, docs/surface/; WP6f scope, "Terms"; mission amendment 3). Each is the sense those records give it.
+operating surface: >-
+  The operations layer and its adapters, through which a person or an agent sets a process, operates it and
+  produces data products (amendment 3).
+operations layer: >-
+  The one layer of surface operations over the base's public API. The adapters call it and nothing else.
+surface operation: >-
+  One thing the layer does for a caller (for example, trial an action, take a snapshot). It is not the domain
+  operation a pairing supplies for an action (IF-2).
+adapter: >-
+  A thin front-end over the layer (the MCP server, the command line). An adapter gates nothing (IF-4): what it
+  offers is derived from the pairing's declarations.
+installed pairing: >-
+  A pairing as the surface holds it: its declarations with the functions its entries supply (operations, judge,
+  guards, readers, seeds) and its optional parts (attributes, waivers, marks, form, migrations), made from the
+  bundle an entry exports.
+form: >-
+  The installed pairing's part that writes X_D as the files a store keeps and reads them back: SCAT's pages,
+  ANT's Turtle. A pairing that declares none is kept in the store's generic JSON codec.
+instance: >-
+  One pairing at one pairing version, with its store, its state and its trajectory, wherever it is held. Refines
+  "model instance".
+admission: >-
+  A change of state that no process declares (a start, a snapshot, a return, a migration), admitted through the
+  state-space membership check of MX-8 and recorded in the trajectory.
+snapshot: >-
+  A kept, readable copy of an instance at a state version.
+return: >-
+  Going back to a snapshot, with the return itself recorded and the trajectory append-only.
+migration: >-
+  Moving an instance's data to a revised pairing version, with a snapshot first and a report of what changed (UC-29).
+staleness: >-
+  That an item tied to the records it reads has drifted from them, or lost them (UC-23).
+build manifest: >-
+  The record of one export: the state version, a digest per output and the form, so the same state gives the same
+  bytes.
+hosted form: >-
+  An instance served over a remote transport to clients that do not share its store (criteria E-1).
+local form: >-
+  An instance run on the user's own machine, its state files kept where the user can read them.
+worked instance: >-
+  A pairing set, operated and exported end to end through both adapters, with a record of the run
+  (docs/surface/worked.md; mission D-11).

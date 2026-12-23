@@ -301,6 +301,19 @@ def _conform_chunk(args):
     return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
+
+
 def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
@@ -352,7 +365,7 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
                 FACT_SEEDS[name][1](records)
             texts[graphs[gkey]] = records.serialize(format="nt")
         prepared.append((n, call, gkey, pages))
-    workers = max(1, min(8, os.cpu_count() or 1))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1))
     chunks = [[] for _ in range(workers)]
     for i, ns in enumerate(sorted(texts, key=lambda k: -len(texts[k]))):
         chunks[i % workers].append(texts[ns])  # the largest first, dealt round the workers

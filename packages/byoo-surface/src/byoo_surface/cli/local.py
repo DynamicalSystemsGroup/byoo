@@ -2,7 +2,8 @@
 
 Each setting comes from its option, then from the environment: the instance, the actor (`BYOO_ACTOR`, as the
 records command reads it), the installed pairings (`module:attribute` references, comma-separated in the
-environment), the binding file and the store root.
+environment), the binding file and the store root, and the store's read limits (`BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES`, given
+to a store opened at a root; see `layer.store.limits_from`).
 
 The actor is a claim of the issuer `local` whose subject is the name given; the binding file binds that
 subject on an instance to the actor recorded and the role. In local mode the caller is the operator: whoever
@@ -27,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from byoo_surface.layer import store as store_module
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings, Claim
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, NOT_INSTALLED, RAISED, Stop, stop
@@ -54,6 +56,8 @@ class Settings:
     bindings: str | None
     store: str | None
     service: str | None
+    limits: tuple[tuple[str, str], ...] = ()
+    """The read-limit variables set (`layer.store.LIMIT_VARIABLES`), as given: checked when the store opens."""
 
 
 def settings(given: Any, environ: Mapping[str, str]) -> Settings:
@@ -69,6 +73,9 @@ def settings(given: Any, environ: Mapping[str, str]) -> Settings:
         bindings=given.bindings or environ.get(BINDINGS_VARIABLE),
         store=given.store or environ.get(STORE_VARIABLE),
         service=given.service,
+        limits=tuple(
+            (v, environ[v]) for v in store_module.LIMIT_VARIABLES.values() if v in environ
+        ),
     )
 
 
@@ -133,6 +140,7 @@ def read_registry(references: tuple[str, ...]) -> Registry:
 def build(config: Settings, open_store: StoreOpener) -> Surface:
     """The surface of a local invocation: its registry, its store and the operator's binding."""
     registry = read_registry(config.installed)
+    limits = store_module.limits_from(dict(config.limits))
     if config.store is None:
         store: Store = MemoryStore()
     else:
@@ -149,4 +157,5 @@ def build(config: Settings, open_store: StoreOpener) -> Surface:
                 "a store root the store opener can open",
                 detail=type(exc).__name__,
             ) from None
+        store_module.apply_limits(store, limits, f"the store opened at root `{root}`")
     return Surface(registry, store, read_bindings(config.bindings))

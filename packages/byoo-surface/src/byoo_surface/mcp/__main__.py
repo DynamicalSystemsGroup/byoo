@@ -10,7 +10,9 @@ the variable, the variable over the default. The hosted form (`--http`, `BYOO_SU
 configured by environment alone: the store root, the installed pairings, the binding file, the resource URL
 (the audience a token must name), the issuer; each call's identity comes from its bearer token, verified
 against the issuer's published keys (`oidc.Verifier`) or by an operator's own `--token-hook`. Over stdio (the
-local form, the default) the actor is `--actor`, then `BYOO_SURFACE_ACTOR`.
+local form, the default) the actor is `--actor`, then `BYOO_SURFACE_ACTOR`. In both forms the store's read
+limits come from the variables `BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES` and
+`BYOO_SURFACE_LOCK_WAIT` when set (`store_limits`).
 
 A setting the service cannot start with stops it before it serves, with one line naming the setting and exit
 status 2. The line written at start names what is served and never a token or credential (`operator`).
@@ -18,11 +20,14 @@ status 2. The line written at start names what is served and never a token or cr
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import contextmanager
 
+from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.session import Surface
+from byoo_surface.layer.store import apply_limits, limits_from
 from byoo_surface.mcp import lines, operator, sdk, server
 from byoo_surface.mcp.lines import one_line
 from byoo_surface.mcp.settings import (
@@ -64,6 +69,15 @@ def _refused(message: str) -> int:
     return REFUSED
 
 
+def store_limits(surface: Surface, environ: Mapping[str, str]) -> None:
+    """Give the surface's store the read limits the environment sets; an invalid variable, or one set for a
+    store that takes no limits, stops the entry point with one line naming the variable."""
+    try:
+        apply_limits(surface.store, limits_from(environ), "the surface's store")
+    except Stop as stopped:
+        raise SystemExit(f"{stopped.error.found} ({stopped.error.where})") from None
+
+
 def main(
     argv: Sequence[str] | None = None,
     environ: Mapping[str, str] | None = None,
@@ -83,6 +97,13 @@ def main(
                 with naming(TOKEN_HOOK_VARIABLE if s.token_hook else ISSUER_VARIABLE):
                     hook = operator.token_hook(s)
             surface = operator.surface(s)
+            try:
+                if environ is None:
+                    store_limits(surface, os.environ)
+                else:
+                    store_limits(surface, environ)
+            except SystemExit as stopped:  # one line naming the variable, like every other refusal
+                raise SettingsError(str(stopped.code)) from None
             service = _service(s, surface)
             if s.http:
                 if s.resource is None or s.issuer is None or hook is None:

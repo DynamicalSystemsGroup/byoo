@@ -177,9 +177,13 @@ def _declared(entry: Entry) -> set[str]:
     return {c.id for c in domain.constraints} | {c.id for c in domain.completeness}
 
 
-def _not_applying(now: Entry, revised: Entry, records) -> tuple[NotApplying, ...]:
-    waivers = now.installed.waivers
-    if waivers is None:
+def _not_applying(now: Entry, revised: Entry, view) -> tuple[NotApplying, ...]:
+    from byoo_surface.layer.operations import (
+        waivers_landed,  # the one reading of the waivers landed
+    )
+
+    ledger = waivers_landed(now, view)
+    if ledger is None:
         return ()
     rules = _declared(revised)
     return tuple(
@@ -190,7 +194,7 @@ def _not_applying(now: Entry, revised: Entry, records) -> tuple[NotApplying, ...
             w.at,
             f"`{revised.name}` declares no rule `{w.constraint}`; the waiver is kept as it was",
         )
-        for w in waivers.ledger(records)
+        for w in ledger
         if w.constraint not in rules
     )
 
@@ -239,7 +243,7 @@ def _look(session: Session, revision: str):
         held=held,
         unchanged=same,
         process_records=len(records),
-        not_applying=_not_applying(now, revised, records),
+        not_applying=_not_applying(now, revised, view),
         findings=judgement.after,
         refused_by=tuple(f for f in judgement.after if f.hard),
     )

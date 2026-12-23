@@ -34,7 +34,7 @@ from byoo_surface.layer.session import OBSERVER_DEPTH
 from byoo_surface.layer.store import View
 from byoo_surface.stores import outside
 from byoo_surface.stores.git import GitStore, GitView
-from entries_kit import waiver_params, words_of
+from entries_kit import waiver_params
 from sets_kit import started as sets_started
 from surface_kit import ANA, BO, BOT, SEED, bindings_for, crate, crates_installed, surface
 
@@ -90,7 +90,7 @@ def _land_a_trial(kind, tmp):
 
 def _waive(kind, tmp):
     s, instance = _crates(kind, tmp)
-    words = {"words": words_of("crate-colour", "c2", "paint ordered")}
+    words = {"words": "paint ordered"}
     params = waiver_params("crate-colour", "c2")
     return (
         s,

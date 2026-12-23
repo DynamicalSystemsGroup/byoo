@@ -29,6 +29,7 @@ from __future__ import annotations
 import functools
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -93,6 +94,8 @@ def _value(term) -> Any:
 def _term(value: Any):
     if isinstance(value, Mapping) and "@id" in value:
         return URIRef(value["@id"])
+    if isinstance(value, Mapping) and "@value" not in value:
+        return _written(value)
     if isinstance(value, Mapping):
         dt = value.get("@type")
         return Literal(
@@ -219,3 +222,121 @@ def report(findings: Iterable[Finding], ledger: WaiverLedger, *, at: str) -> tup
     found = tuple(findings)
     reported = _route().marked(found, ledger, at=at)
     return tuple(f for f, r in zip(found, reported, strict=True) if not r.waived)
+
+
+# ---- the entry's form: its records as Turtle files, placed as the worked cases are -------------------
+
+
+_FOLDER = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_-]*")
+_RDF_JSON = URIRef(str(RDF) + "JSON")
+
+
+def _members(value: Any) -> list[str] | None:
+    out = list(value) if isinstance(value, list | tuple) else [value]
+    if all(isinstance(m, str) and _FOLDER.fullmatch(m) for m in out):
+        return out
+    return None
+
+
+def _folders(scope: Any) -> list[str]:
+    if not isinstance(scope, Mapping):
+        return ["shared"]
+    in_cases = _members(scope["case"]) if "case" in scope else []
+    perspectives = _members(scope["perspective"]) if "perspective" in scope else []
+    if in_cases is None or perspectives is None or (perspectives and len(in_cases) != 1):
+        return [
+            "shared"
+        ]  # a scope no folder of the snapshot gives: the record is read with no scope
+    if not in_cases:
+        return ["shared"]
+    if perspectives:
+        return [f"cases/{in_cases[0]}/perspectives/{p}" for p in perspectives]
+    return [f"cases/{c}" for c in in_cases]
+
+
+def places(name: str, record: Mapping[str, Any]) -> list[str]:
+    """The files that hold a record, placed as the snapshot places them so that each file's place gives its
+    scope (`scope_of`): `cases/<case>/perspectives/<perspective>/`, `cases/<case>/`, or `shared/`; one file
+    per record type in each place. A scope that names no folder (a member that is not a folder's name, a
+    perspective without exactly one case) is placed in `shared/`."""
+    kind = record.get("type")
+    stem = kind.lower() if isinstance(kind, str) and _FOLDER.fullmatch(kind) else "records"
+    return [f"{f}/{stem}.ttl" for f in _folders(record.get("scope", {}))]
+
+
+class _AsWritten(Literal):
+    """A typed literal written in its long form, `"TRUE"^^xsd:boolean`, so its lexical form is the one given
+    (Turtle's short forms, `true` and `42`, would write the value's canonical form instead)."""
+
+    def _literal_n3(self, use_plain: bool = False, qname_callback=None) -> str:
+        return super()._literal_n3(False, qname_callback)
+
+
+def _written(value: Any):
+    """A field's value as the term written for it: a text as a plain literal, a value object as its term (a
+    typed literal with its lexical form as written), any other value as an `rdf:JSON` literal of its JSON."""
+    if isinstance(value, str) and _encodes(value):
+        return Literal(value)
+    if isinstance(value, Mapping) and set(value) == {"@id"} and isinstance(value["@id"], str):
+        return URIRef(value["@id"])
+    if (
+        isinstance(value, Mapping)
+        and "@value" in value
+        and isinstance(value["@value"], str)
+        and _encodes(value["@value"])
+        and set(value) in ({"@value"}, {"@value", "@language"}, {"@value", "@type"})
+    ):
+        kind = value.get("@type")
+        if kind:
+            return _AsWritten(value["@value"], datatype=URIRef(kind), normalize=False)
+        return Literal(value["@value"], lang=value.get("@language"))
+    text = json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=True)
+    return Literal(text, datatype=_RDF_JSON)
+
+
+def _encodes(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def written_graph(records: Mapping[str, Mapping[str, Any]]) -> Graph:
+    """The graph of some records as the entry writes it to a file: the graph its checks read (`graph_of`) for
+    the types and fields it declares, each value written as `_written` writes it, with ANT's prefix bound. A
+    type or field it does not declare has no triple."""
+    g = Graph()
+    g.bind("ant", domain.ANT)
+    for name, rec in records.items():
+        s = URIRef(name)
+        local = LOCAL.get(rec.get("type")) if isinstance(rec.get("type"), str) else None
+        if local is not None:
+            g.add((s, RDF.type, domain.CLASS_OF[local]))
+        fields = rec.get("fields", {})
+        for key, values in fields.items() if isinstance(fields, Mapping) else ():
+            predicate = domain.FIELD_PREDICATES.get(key)
+            if predicate is not None and isinstance(values, list):
+                for v in values:
+                    g.add((s, predicate, _written(v)))
+    return g
+
+
+def read_files(parsed: Mapping[str, Graph]) -> dict[str, dict[str, Any]]:
+    """The records of files laid out as `places` lays them out, each path relative to the snapshot's
+    instances folder and its graph already parsed: read as the worked cases are read (`read`)."""
+    return read(
+        Scoped(INSTANCES / path, scope_of(INSTANCES / path), g)
+        for path, g in sorted(parsed.items())
+    )
+
+
+FORM = {
+    "key": "rdf-turtle",
+    "graph": written_graph,
+    "places": places,
+    "read": read_files,
+    "placed": "scope",
+}
+"""The entry's form, named by key for an operating surface to resolve: RDF Turtle, with the entry's own
+graph, placement and reader as the codec's settings, and the field a file's place gives (the scope)."""
