@@ -126,7 +126,9 @@ def test_the_children_a_hung_git_forked_are_stopped_with_it_one_that_ignores_the
     )
     script = _stand(tmp_path / "fake", real, "for-each-ref", body)
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
-    repo = gitstore.Repository(_bare(tmp_path, real), timeout=0.3)
+    # the stand-in writes its pids first (about 0.2 s, 0.24 s at the slowest under load): the limit is
+    # several times that, and still under the HANG, so it stops a git that is hanging
+    repo = gitstore.Repository(_bare(tmp_path, real), timeout=1.5)
     try:
         _refused(_try(lambda: repo.refs("refs/")), "for-each-ref")
         sleepers = [int(x) for x in pids.read_text().split()]
