@@ -374,8 +374,9 @@ def _canary(row: str) -> str:
 def _needles(canary: str) -> list[str]:
     """What to look for: the canary, and the raw text of it as a request carries it percent-encoded once and
     twice (a service that logs the query, a path or a header as sent writes that, not the decoded value);
-    each compared without case."""
-    return [n.lower() for n in (canary, _pct(canary, 1), _pct(canary, 2))]
+    each compared without case. A long word is cut by its head in a record, so the encoded texts are looked
+    for by their first 60 characters."""
+    return [n.lower() for n in (canary, _pct(canary, 1)[:60], _pct(canary, 2)[:60])]
 
 
 def _shown(record: logging.LogRecord, canary: str) -> bool:
