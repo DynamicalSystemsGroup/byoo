@@ -51,6 +51,8 @@ from pathlib import Path
 from typing import Self
 from urllib.parse import quote
 
+from byoo.bounded import bound_fields
+from byoo_surface import forms
 from byoo_surface.export import manifest, markdown, turtle
 from byoo_surface.export.reading import Deliverable, ExportFault, Reading, take, whole_state
 from byoo_surface.layer import refusals
@@ -92,6 +94,10 @@ class NotCurrent:
     instance: str
     version: str | None
     reason: str
+
+    def __post_init__(self) -> None:
+        """Its texts are plain texts of at most `TEXT_BOUND` characters (one printable line each)."""
+        bound_fields(self, "instance", "version", "reason")
 
 
 @dataclass(frozen=True)
@@ -226,7 +232,9 @@ class Exporter:
         try:
             session = self.surface.session(self.claim, instance)
         except Stop as stopped:
-            got = NotCurrent(instance, version, f"{stopped.error.kind}: {stopped.error.found}")
+            got = NotCurrent(
+                instance, version, forms.bounded(f"{stopped.error.kind}: {stopped.error.found}")
+            )
             self._outcomes[instance] = got
             return got
         return self._build(session, version)
@@ -244,13 +252,16 @@ class Exporter:
                 got: Built | NotCurrent | Superseded = NotCurrent(
                     session.instance,
                     version,
-                    f"version {version} is not in the history of instance {session.instance!r}",
+                    f"version {forms.shown(version, forms.NAME_SHOWN)} is not in the history of "
+                    f"instance {forms.shown(session.instance, forms.NAME_SHOWN)}",
                 )
                 self._outcomes[session.instance] = got
             else:
                 got = self._build(session, version)
         except Exception as exc:  # noqa: BLE001 (Reentered, or anything else: reported, never raised)
-            return refusals.NotCurrent(version, OBSERVER, f"{type(exc).__name__}: {exc}", exc)
+            return refusals.NotCurrent(
+                version, OBSERVER, forms.bounded(f"{type(exc).__name__}: {exc}"), exc
+            )
         if isinstance(got, Built):
             return None
         if isinstance(got, Superseded):
@@ -264,7 +275,8 @@ class Exporter:
         me = threading.get_ident()
         if self._building == me:
             raise Reentered(
-                f"a build of {instance!r} was asked for during a build in the same thread"
+                f"a build of {forms.shown(instance, forms.NAME_SHOWN)} was asked for during a build in "
+                "the same thread"
             )
         if not self._lock.acquire(timeout=-1 if self.wait is None else self.wait):
             got = Busy(instance, version, f"this exporter stayed busy for over {self.wait} s")
@@ -277,10 +289,14 @@ class Exporter:
                     reading = take(session, self.deliverable)
                 except Stop as stopped:
                     got = NotCurrent(
-                        instance, version, f"{stopped.error.kind}: {stopped.error.found}"
+                        instance,
+                        version,
+                        forms.bounded(f"{stopped.error.kind}: {stopped.error.found}"),
                     )
                 except Exception as exc:  # noqa: BLE001 (a fault leaves the previous product)
-                    got = NotCurrent(instance, version, f"{type(exc).__name__}: {exc}")
+                    got = NotCurrent(
+                        instance, version, forms.bounded(f"{type(exc).__name__}: {exc}")
+                    )
                 else:
                     got = self._put(reading)
             finally:
