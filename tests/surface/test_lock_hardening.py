@@ -119,11 +119,21 @@ PLACES = {
 }
 
 
-@pytest.mark.parametrize("kind", KINDS)
+_KIND_CASES = [
+    pytest.param(
+        kind,
+        marks=pytest.mark.skipif(
+            kind == "unreadable" and os.geteuid() == 0,
+            reason="the superuser reads a file whatever its mode",
+        ),
+    )
+    for kind in KINDS
+]
+
+
+@pytest.mark.parametrize("kind", _KIND_CASES)
 @pytest.mark.parametrize("place", PLACES)
 def test_a_lock_of_any_kind_at_any_place_is_met_and_refused_naming_it(tmp_path, place, kind):
-    if kind == "unreadable" and os.geteuid() == 0:
-        pytest.skip("the superuser reads a file whatever its mode")
     s, _ = _half(tmp_path, lock_wait=0)
     lock = Path(_git(s).path) / PLACES[place]
     lock.parent.mkdir(parents=True, exist_ok=True)
