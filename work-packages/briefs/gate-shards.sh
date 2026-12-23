@@ -47,7 +47,9 @@ if [ "$quick" != 1 ]; then
   ( cd packages/scat-tools && uv run --frozen --package scat-tools ruff check . && uv run --frozen --package scat-tools ruff format --check . ) > "$S/$label-scat-lint.log" 2>&1; echo "rc=$?" >> "$S/$label-scat-lint.log"
 fi
 py pytest --collect-only -q -p no:cacheprovider tests > "$S/$label-collect-all.log" 2>&1; echo "rc=$?" >> "$S/$label-collect-all.log"
-py pytest --collect-only -q -p no:cacheprovider tests/domain/test_locality.py $SHARD2 $SHARD3 $SHARD4 > "$S/$label-collect-union.log" 2>&1; echo "rc=$?" >> "$S/$label-collect-union.log"
+{ py pytest --collect-only -q -p no:cacheprovider tests/domain/test_locality.py;   # one collection per shard: an --ignore applies to all paths of a run
+  py pytest --collect-only -q -p no:cacheprovider $SHARD2; py pytest --collect-only -q -p no:cacheprovider $SHARD3
+  py pytest --collect-only -q -p no:cacheprovider $SHARD4; } > "$S/$label-collect-union.log" 2>&1; echo "rc=$?" >> "$S/$label-collect-union.log"
 {
   for n in fast s1-locality s2-domain s3-surface s4-rest scat scat-lint collect-all collect-union; do
     [ -f "$S/$label-$n.log" ] || continue
