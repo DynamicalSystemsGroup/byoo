@@ -919,14 +919,13 @@ def _call_through_the_proxy(
         "Accept": "application/json, text/event-stream",
         "Authorization": f"Bearer {token}",
     }
-    got = httpx.post(
-        f"https://127.0.0.1:{port}/mcp",
-        json=body,
-        headers=headers,
-        extensions={"sni_hostname": host},
-        verify=context,
-        timeout=30,
-    )
+    with httpx.Client(verify=context, timeout=30) as client:
+        got = client.post(
+            f"https://127.0.0.1:{port}/mcp",
+            json=body,
+            headers=headers,
+            extensions={"sni_hostname": host},
+        )
     assert got.status_code == 200, (got.status_code, got.text)
     return got.json()["result"]["structuredContent"]
 
@@ -966,7 +965,7 @@ def test_D7_the_disposable_entries_form_serves_ant_and_scat_by_name_through_the_
                 root,
                 bearers["ana"],
                 "surface.describe",
-                {"entry": entry},
+                {"entry": name},
             )
             assert got["outcome"] == "result" and got["value"]["entry"] == name, got
         roles = {}
