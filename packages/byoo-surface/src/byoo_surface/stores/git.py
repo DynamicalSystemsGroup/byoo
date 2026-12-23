@@ -83,6 +83,8 @@ from byoo_surface.layer.refusals import (
 )
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import (
+    CALL_VALUES,
+    CALL_VALUES_MAX,
     GIT_TIMEOUT,
     GIT_TIMEOUT_MAX,
     LOCK_WAIT,
@@ -91,6 +93,7 @@ from byoo_surface.layer.store import (
     Form,
     Intent,
     VersionMoved,
+    call_values_problem,
     git_timeout_problem,
     lock_wait_problem,
 )
@@ -685,6 +688,7 @@ class GitStore:
         expanded_values: int | None = None,
         lock_wait: float | None = None,
         git_timeout: float | None = None,
+        call_values: int | None = None,
     ):
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.clock: Callable[[], float] = time.monotonic
@@ -695,12 +699,14 @@ class GitStore:
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
         self.git_timeout: float = GIT_TIMEOUT
+        self.call_values: int = CALL_VALUES
         self._repos: dict[str, Repository] = {}
         self.set_limits(
             file_bytes=file_bytes,
             expanded_values=expanded_values,
             lock_wait=lock_wait,
             git_timeout=git_timeout,
+            call_values=call_values,
         )
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
@@ -721,11 +727,13 @@ class GitStore:
         expanded_values: int | None = None,
         lock_wait: float | None = None,
         git_timeout: float | None = None,
+        call_values: int | None = None,
     ) -> None:
         """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
         one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
         `lock_wait`, how many seconds a reader waits on a ref lock; and `git_timeout`, how many seconds each git
-        process the store starts may run before it is stopped (None keeps a limit as it is). A value out of
+        process the store starts may run before it is stopped; and `call_values`, the most values one call's arguments
+        hold (None keeps a limit as it is). A value out of
         range is refused naming the setting, and nothing is set."""
         problem = None if lock_wait is None else lock_wait_problem(lock_wait)
         if problem is not None:
@@ -742,6 +750,14 @@ class GitStore:
                 problem,
                 "store setting `git_timeout`",
                 f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}",
+            )
+        problem = None if call_values is None else call_values_problem(call_values)
+        if problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                problem,
+                "store setting `call_values`",
+                f"a whole number from 1 to {CALL_VALUES_MAX}",
             )
         given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
         for setting, value in given.items():
@@ -760,6 +776,8 @@ class GitStore:
             self.lock_wait = lock_wait
         if git_timeout is not None:
             self.git_timeout = git_timeout
+        if call_values is not None:
+            self.call_values = call_values
         for repo in list(self._repos.values()):
             repo.timeout, repo.cap = self.git_timeout, self._cap()
 
