@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from byoo.assembly.reason import Rejection, reason
 from byoo.domain.loader import REFERENCE, TEXT, VALUE_SET, Domain
 from byoo.domain.registry import KINDS
-from byoo.shown import joined, shown_list, shown_name
+from byoo.shown import joined, shown_list, shown_name, sorted_names
 from byoo.shown import quoted as _q
 
 WHERE = "check 2, domain ontology, "
@@ -146,6 +146,19 @@ def _blank(v: str | None) -> bool:
     return v is None or not v.strip()
 
 
+def _target(target: object) -> str:
+    """A target that is no name, in backticks: a set's names in sorted order (its own order depends on the hash
+    seed), anything else as `quoted` shows it."""
+    t = type(target)
+    if t is set or t is frozenset:
+        body = shown_list(sorted_names(target), "{}") if target else ""
+        text = (
+            body if t is set and target else (f"frozenset({body})" if t is frozenset else "set()")
+        )
+        return f"`{text}`"
+    return _q(target)
+
+
 def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
     """Every reason `decl` is refused, in the order of the requirements; empty when it is accepted."""
     out: list[Rejection] = []
@@ -220,7 +233,7 @@ def check_domain(decl: DomainDeclaration) -> tuple[Rejection, ...]:
                 members = ()
                 reject(
                     "RR-33",
-                    f"reference {_q(f.key)} naming {_q(f.target)}, which is not a type name",
+                    f"reference {_q(f.key)} naming {_target(f.target)}, which is not a type name",
                     where,
                     "declared types only, named by their keys",
                 )

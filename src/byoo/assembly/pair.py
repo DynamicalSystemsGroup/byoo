@@ -102,18 +102,31 @@ def _unresolved(name: str) -> str:
     return f"unresolved name {shown_name(name)} (no mapping)"
 
 
-def _readable(source: object, target: object) -> bool:
-    """Whether an entry of the name map can be judged: both its ends hash and compare, so that each is usable as a
-    name. An end that does not (a list, a text whose hash or equality raises) is no name, and the entry is refused
-    (RR-83) and read no further."""
+_PLAIN = (str, int, float, bytes, type(None))
+_STANDARD = {
+    name: frozenset(getattr(t, name) for t in _PLAIN) | {getattr(object, name)}
+    for name in ("__eq__", "__ne__", "__hash__")
+}
+
+
+def _plain_end(end: object) -> bool:
+    """Whether an end of a name-map entry is a name that can be judged: a text or a plain scalar (a subclass of one
+    included) whose hash and comparisons are the built-in ones, so that no method of its own runs when the check
+    compares it, looks it up or puts it in a set. Anything else (a list, a tuple, a text whose hash or equality is
+    its own) is no name of its kind."""
     try:
-        hash(source)
-        hash(target)
-        source == source  # noqa: B015, PLR0124 (a raising comparison is the thing asked)
-        target == target  # noqa: B015, PLR0124
-    except Exception:  # noqa: BLE001 (any raise of a name's own method makes it unusable)
+        t = type(end)
+        return issubclass(t, _PLAIN) and all(
+            getattr(t, name) in kept for name, kept in _STANDARD.items()
+        )
+    except Exception:  # noqa: BLE001 (a type that cannot be read is no name)
         return False
-    return True
+
+
+def _readable(source: object, target: object) -> bool:
+    """Whether an entry of the name map can be judged: both its ends are plain names (`_plain_end`). An entry with
+    an end that is not is refused (RR-83) and read no further."""
+    return _plain_end(source) and _plain_end(target)
 
 
 def _usable(mapping: Mapping) -> dict:
