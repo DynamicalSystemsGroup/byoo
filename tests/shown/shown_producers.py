@@ -20,6 +20,7 @@ _BASE = {
     "byoo.assembly.reason": (("reason", REASON, "assembly-sites"),),
     "byoo.assembly.tiers": (("check_tiers", REASON, "assembly-sites"),),
     "byoo.coupling.aggregate": (("derive_status", EXCEPTION, "coupling-sites"),),
+    "byoo.coupling.declaration": (("_position", EXCEPTION, "kinds-coupling"),),
     "byoo.coupling.evaluate": (
         ("Evaluator.__init__", EXCEPTION, "coupling-sites"),
         ("Evaluator._admit", EXCEPTION, "coupling-sites"),
@@ -27,7 +28,16 @@ _BASE = {
         ("Evaluator._refusal", REASON, "coupling-sites"),
     ),
     "byoo.coupling.facts": (("facts_kinds", REASON, "coupling-facts"),),
-    "byoo.coupling.hypothetical": (("overlay", EXCEPTION, "coupling-sites"),),
+    "byoo.coupling.hypothetical": (
+        ("evaluate_as_if", EXCEPTION, "kinds-coupling"),
+        ("overlay", EXCEPTION, "coupling-sites"),
+    ),
+    "byoo.coupling.kinds": (
+        ("attrs", EXCEPTION, "kinds-coupling"),
+        ("pairs", EXCEPTION, "kinds-tiers"),
+        ("read", EXCEPTION, "kinds-coupling"),
+        ("want", EXCEPTION, "kinds-coupling"),
+    ),
     "byoo.coupling.validate": (
         ("_ladder", REASON, "coupling-sites"),
         ("check", EXCEPTION, "coupling-sites"),
@@ -44,10 +54,17 @@ _BASE = {
     ),
     "byoo.domain.loader": (
         ("_list", EXCEPTION, "domain-registry"),
+        ("load_domain", EXCEPTION, "kinds-domain"),
         ("_target", EXCEPTION, "domain-registry"),
     ),
     "byoo.domain.registry": (
+        ("Registry.__post_init__", EXCEPTION, "kinds-domain"),
         ("_existence_left_to_no_rule", REFUSAL, "domain-registry"),
+        ("_items", EXCEPTION, "kinds-domain"),
+        ("_mapping", REFUSAL, "kinds-domain"),
+        ("_refuse", REFUSAL, "kinds-domain"),
+        ("_supplied", EXCEPTION, "kinds-domain"),
+        ("_want", EXCEPTION, "kinds-domain"),
         ("load_registry", REFUSAL, "domain-registry"),
         ("parse_declarations", REFUSAL, "domain-registry"),
         ("run", FINDING, "domain-registry"),
@@ -172,6 +189,7 @@ _BASE = {
     ),
     "byoo.tiers.route": (
         ("WaiverRoute.check", REFUSAL, "tiers-sites"),
+        ("WaiverRoute.ledger", EXCEPTION, "kinds-tiers"),
         ("WaiverRoute.match", REFUSAL, "tiers-sites"),
     ),
     "byoo.tiers.tierset": (
@@ -181,8 +199,10 @@ _BASE = {
     ),
     "byoo.tiers.waiver": (
         ("Waiver.__post_init__", EXCEPTION, "tiers-sites"),
+        ("WaiverDesk.__init__", EXCEPTION, "kinds-tiers"),
         ("WaiverDesk.waive", REFUSAL, "tiers-sites"),
         ("_moment", EXCEPTION, "tiers-sites"),
+        ("apply_waivers", EXCEPTION, "kinds-tiers"),
         ("not_waivable", REFUSAL, "tiers-sites"),
         ("waiver_finding", FINDING, "tiers-sites"),
     ),

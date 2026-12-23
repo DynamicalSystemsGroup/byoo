@@ -726,6 +726,63 @@ def records_sites(value: Any) -> list[Any]:
     return each(_record_sites(), value)
 
 
+# ---- what a call is handed by hand (WP6b-A14f): a value of the wrong kind at the places the three parts judge ------
+
+
+@driver("kinds-coupling", values="names")
+def kinds_coupling(value: Any) -> list[Any]:
+    """A name where a status set, an evaluator, a reason, an iterable or a finding is read."""
+    from byoo.coupling import CouplingError, Evaluator, StatusSet, derive_status, evaluate_as_if
+
+    facts = slice_module("coupling", "coupling.test_bounded_texts").FACTS
+    return [
+        caught(StatusSet(("seed", "bud")).rank, value),
+        caught(evaluate_as_if, value, [], None, "r", "s"),
+        caught(CouplingError, [value]),
+        caught(derive_status, StatusSet(("seed",)), value),
+        caught(Evaluator([], facts).evaluate, [value], None),
+    ]
+
+
+@driver("kinds-tiers", values="names")
+def kinds_tiers(value: Any) -> list[Any]:
+    """A name where a ledger, a map of names or the parameters of a landing are read."""
+    from types import SimpleNamespace
+
+    from byoo.tiers import Tier, TierSet, WaiverDesk, WaiverRoute, apply_waivers
+
+    at = "2026-12-21T12:00:00+00:00"
+    tiers = TierSet((Tier("a", blocks=True, waivable=True, advisory=False),))
+    route = WaiverRoute(tiers, [], {})
+    entry = SimpleNamespace(action="a", parameters=value, attachments=(), actor="p", at=at)
+    return [
+        caught(WaiverDesk, value, tiers, SimpleNamespace(check=lambda *a: None)),
+        caught(apply_waivers, [], value, tiers, at=at),
+        caught(route.ledger, [entry], []),
+        caught(WaiverRoute, tiers, [], [[value]]),
+    ]
+
+
+@driver("kinds-domain", values="names")
+def kinds_domain(value: Any) -> list[Any]:
+    """A name where a registry, its records, its rules, its checks, a declaration or a source is read."""
+    from rdflib import Namespace
+
+    from byoo.domain import Registry, Rule, load_domain, load_registry, run
+
+    ns = Namespace("https://example.org/shelf#")
+    dom = load_domain(TESTS / "domain" / "data" / "shelf.ttl", ns)
+    rule = Rule("R-1", "field-presence", "strict", "hard", ("book",), ("title",), ())
+    return [
+        caught(load_domain, value, ns),
+        caught(Registry, value, {}),
+        caught(run, Registry({}, {}), dom, value),
+        caught(load_registry, {"rules": value, "exceptions": value}, dom),
+        caught(run, value, dom, []),
+        caught(run, Registry({"R-1": rule}, {}), dom, [], {"R-1": value}),
+    ]
+
+
 # ---- the root of the package ------------------------------------------------------------------------------
 
 
