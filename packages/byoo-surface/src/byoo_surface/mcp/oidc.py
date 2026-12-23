@@ -169,9 +169,8 @@ def _fetch_once(url: str, deadline: float, end: float) -> Mapping[str, Any]:
         raise ValueError("the URL's host is not read alike by the URL parsers")
     host = host.strip("[]")  # the host the URL parser read is the one connected to, and no other
     secure = parts.scheme.lower() == "https"
-    port = parts.port or (
-        443 if secure else 80
-    )  # given with the host: a bare IPv6 text is not split again
+    # the port is given with the host: a bare IPv6 text would be split again at its last colon
+    port = parts.port or (443 if secure else 80)
     if secure:
         connection: http.client.HTTPConnection = http.client.HTTPSConnection(
             host, port, timeout=deadline, context=ssl.create_default_context()
