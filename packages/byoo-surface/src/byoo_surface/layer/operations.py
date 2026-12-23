@@ -27,6 +27,7 @@ actor and role of every request.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -655,12 +656,16 @@ def _run(session: Session, spec: catalogue.Spec, arguments: Mapping[str, Any]) -
 def _copy_of(arguments: Mapping[str, Any] | None, name: Any) -> dict[str, Any]:
     """The arguments as a plain dict. A `dict` or a subclass of it is copied as stored (`dict.copy` on the base
     type: no key is hashed again, no method of a subclass runs); a subclass that iterates itself its own way
-    cannot be, so it is refused unless it is empty. Any other mapping is read through its own methods."""
+    cannot be, so it is refused unless it is empty; the standard ordered dict itself (the result of a JSON or
+    YAML reader) is taken from its stored entries, each key hashed once, as no copy of it avoids. Any other
+    mapping is read through its own methods."""
     if arguments is None:
         return {}
     kind = type(arguments)
     if not issubclass(kind, dict):
         return dict(arguments)
+    if kind is OrderedDict:
+        return dict(dict.items(arguments))
     if type.__getattribute__(kind, "__iter__") is not dict.__iter__:
         if not dict.__len__(arguments):
             return {}
