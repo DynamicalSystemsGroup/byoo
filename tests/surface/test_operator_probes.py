@@ -121,6 +121,8 @@ NOHOST = "names no host"
 SPACE = "a space or a character that cannot be printed"
 UNUSABLE = "holds a character that cannot be printed or used"
 PUBLISHED = "published to every client"
+KEYSET_USERINFO = "holds a user name or password"
+EMPTYPORT = "names a port that is not a number"
 
 
 VERDICT = {
@@ -150,8 +152,8 @@ VERDICT = {
     'example%2Ecom': PERCENT,
     'ex%00.com': PERCENT,
     'a%2fb.com': PERCENT,
-    'user@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': ACCEPTED },
-    'user:pw@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': ACCEPTED },
+    'user@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': KEYSET_USERINFO },
+    'user:pw@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': KEYSET_USERINFO },
     'real.operator-domain.net.': ACCEPTED,
     'REAL.Operator-Domain.NET': ACCEPTED,
     'bücher.operator-domain.net': ACCEPTED,
@@ -185,7 +187,7 @@ VERDICT = {
     '*.operator-domain.net': NOTNAME,
     'real.operator-domain.net:99999': NOURL,
     'real.operator-domain.net:abc': NOURL,
-    'real.operator-domain.net:': ACCEPTED,
+    'real.operator-domain.net:': EMPTYPORT,
     'real.operator-domain.net:8443': ACCEPTED,
     '1.2.3.4': ACCEPTED,
     '[2001:db8::1]': ACCEPTED,
@@ -195,8 +197,8 @@ VERDICT = {
     'a.net..': NOTNAME,
 }  # fmt: skip
 """The verdict on every host of `HOSTS`, from the design's rules: `ACCEPTED`, or the text of the refusal that
-must be in the line (the rule that refuses it). A host with a user name or password is refused where the URL
-is published (the resource and the issuer) and taken where it is not (the key set URL). A different verdict
+must be in the line (the rule that refuses it). A host with a user name or password is refused in
+every URL setting, and an empty port (`host:`) in every one: a port that is not a number. A different verdict
 (a host taken where it was refused, or refused by another rule) fails."""
 
 
