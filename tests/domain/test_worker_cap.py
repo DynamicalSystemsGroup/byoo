@@ -6,6 +6,11 @@ integer, default 4, clamped to 64. An unset, empty, non-integer, zero or negativ
 exception. The text is read by `int()`, so ' 3 ' is 3 and '2.5' is not an integer (4). A gate that runs
 alone may set BYOO_TEST_WORKERS=8.
 
+TI-2 (ACE, 23 Dec 2026): gate g20 found a fifth site TI-1 had missed, `conform_all` in
+`tests/domain/test_real_loader.py` (a pool of up to 8 workers of 2 to 3 GB each, whatever the variable said).
+It is now the fifth entry of SITES, so every test below covers it too, and a static scan (section (d)) fails
+on any file that forks processes and is not registered, so that a sixth cannot be missed the same way.
+
 Where the rule lives. The four places do not share a directory or an environment: two are test modules in
 `tests/domain` and `tests/ant`, two are scripts that run in SCAT's environment (`scat_differential.py`,
 `capture_findings.py`) and `tests/` is not a package, so a shared module would not import from all four. Each
@@ -32,6 +37,7 @@ SITES = {
     "locality_ant": ROOT / "tests" / "ant" / "test_locality_ant.py",
     "differential": ROOT / "tests" / "domain" / "scat_differential.py",
     "capture": ROOT / "tests" / "coupling" / "capture_findings.py",
+    "real_loader": ROOT / "tests" / "domain" / "test_real_loader.py",
 }
 SHAPES_FILE = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 VAR = "BYOO_TEST_WORKERS"
@@ -98,6 +104,9 @@ def ask(key, mod, tmp_path, monkeypatch) -> None:
     elif key == "differential":
         with pytest.raises(Stop):
             mod.main(tiny_corpus(tmp_path), SHAPES_FILE, tmp_path / "out.json")
+    elif key == "real_loader":
+        with pytest.raises(Stop):
+            mod.conform_all({}, None)  # no graphs, so no jobs: it still asks for its pool
     else:
         monkeypatch.setattr(mod, "CORPUS", tiny_corpus(tmp_path))
         with pytest.raises(Stop):
@@ -176,7 +185,7 @@ def test_a_site_ignores_a_bad_value(modules, pools, tmp_path, monkeypatch, key):
     assert pools == [4]
 
 
-@pytest.mark.parametrize("key", ["locality", "locality_ant", "differential"])
+@pytest.mark.parametrize("key", ["locality", "locality_ant", "differential", "real_loader"])
 def test_the_cpu_count_still_limits_the_pool(modules, pools, tmp_path, monkeypatch, key):
     monkeypatch.setenv(VAR, "8")
     monkeypatch.setattr(os, "cpu_count", lambda: 3)
@@ -190,6 +199,20 @@ def test_the_number_of_items_still_limits_the_pool(modules, pools, key):
     with pytest.raises(Stop):
         modules[key].pmap(lambda x: x, items)
     assert pools == [3]  # default cap 4, 16 CPUs, three items
+
+
+def test_the_fifth_site_no_longer_forks_eight(modules, pools, tmp_path, monkeypatch):
+    """TI-2: `conform_all` took `min(8, cpu_count)` whatever the variable said (16 CPUs here)."""
+    mod = modules["real_loader"]
+    monkeypatch.setenv(VAR, "2")
+    ask("real_loader", mod, tmp_path, monkeypatch)
+    monkeypatch.delenv(VAR)
+    ask("real_loader", mod, tmp_path, monkeypatch)
+    monkeypatch.setenv(VAR, "0")
+    ask("real_loader", mod, tmp_path, monkeypatch)
+    monkeypatch.setenv(VAR, "-7")
+    ask("real_loader", mod, tmp_path, monkeypatch)
+    assert pools == [2, 4, 4, 4]
 
 
 # (c) the source
@@ -218,3 +241,100 @@ def test_the_four_functions_are_the_same_text():
         texts[key] = ast.get_source_segment(text, node)
     assert len(set(texts.values())) == 1, texts
     assert "os.environ" in next(iter(texts.values()))
+
+
+# (d) the guard against a sixth site (TI-2)
+
+# What the scan looks for: the ways a test or a script fans work out to other processes (or reads the CPU count
+# to size such a fan-out). A file that matches one must be registered below, with the reason it is fine.
+FAN_OUT = re.compile(
+    r"\bPool\(|ProcessPoolExecutor|ThreadPool|\bprocesses\s*=|cpu_count|\bos\.fork\b|\bos\.forkpty\b"
+)
+SCAN_GLOBS = [
+    "tests/**/*.py",
+    "src/**/*.py",
+    "scripts/**/*.py",
+    "packages/*/src/**/*.py",
+    "packages/*/tests/**/*.py",
+]
+SKIP_DIRS = {".venv", "__pycache__", "node_modules", ".git"}
+
+# A process pool, sized by `worker_cap()` (BYOO_TEST_WORKERS): each of these is also a SITES entry above.
+CAPPED = {
+    "tests/domain/test_locality.py",
+    "tests/ant/test_locality_ant.py",
+    "tests/domain/scat_differential.py",
+    "tests/coupling/capture_findings.py",
+    "tests/domain/test_real_loader.py",
+}
+# Not a process fan-out, and why it is fine.
+NOT_A_FAN_OUT = {
+    "tests/domain/test_worker_cap.py": "this file: it stubs `get_context` and `cpu_count`, forks nothing, and names the patterns",
+    "tests/surface/test_review_probes_store.py": "ThreadPoolExecutor(max_workers=6): six threads of one process, each lands one small record in a temporary store (about 10 ms of work); no fork, no extra memory",
+    "tests/surface/test_operator.py": "ThreadPoolExecutor(100): 100 threads of one process posting to a local server that is made to wait; they hold sockets, not memory",
+    "tests/surface/test_operator_hostile.py": "ThreadPoolExecutor(1): one helper thread, to time a call that is expected to hang",
+    "packages/byoo-surface/src/byoo_surface/mcp/oidc.py": "ThreadPoolExecutor(max_workers=1): the one fetch thread of the verifier (product code, not a test pool)",
+    "packages/scat-tools/tests/deploy/conftest.py": "ThreadPoolExecutor(1): one helper thread of the deploy fixtures",
+}
+
+
+def scan(root: Path) -> dict[str, set[str]]:
+    """The files (as POSIX paths from `root`) that match FAN_OUT, with what they match."""
+    found: dict[str, set[str]] = {}
+    for glob in SCAN_GLOBS:
+        for path in root.glob(glob):
+            if SKIP_DIRS & set(path.relative_to(root).parts) or not path.is_file():
+                continue
+            hits = set(FAN_OUT.findall(path.read_text(errors="replace")))
+            if hits:
+                found[path.relative_to(root).as_posix()] = hits
+    return found
+
+
+def test_the_scan_finds_each_way_to_fan_out(tmp_path):
+    ways = {
+        "pool.py": "ctx.Pool(3)",
+        "executor.py": "from concurrent.futures import ProcessPoolExecutor",
+        "threads.py": "ThreadPoolExecutor(2)",
+        "kw.py": "run(processes=4)",
+        "cpus.py": "n = os.cpu_count()",
+        "fork.py": "pid = os.fork()",
+        "quiet.py": "x = 1  # no pool here",
+    }
+    (tmp_path / "tests").mkdir()
+    for name, text in ways.items():
+        (tmp_path / "tests" / name).write_text(text)
+    (tmp_path / "tests" / ".venv").mkdir()
+    (tmp_path / "tests" / ".venv" / "skipped.py").write_text("ctx.Pool(3)")
+    found = scan(tmp_path)
+    assert sorted(found) == sorted(f"tests/{n}" for n in ways if n != "quiet.py")
+
+
+def test_every_fan_out_in_the_repository_is_registered():
+    found = scan(ROOT)
+    registered = CAPPED | set(NOT_A_FAN_OUT)
+    assert sorted(set(found) - registered) == [], (
+        "a file fans out to processes (or reads the CPU count) and is not registered in test_worker_cap.py: "
+        "read the cap through `worker_cap()` and add it to SITES and CAPPED, or say in NOT_A_FAN_OUT why it is fine"
+    )
+
+
+def test_no_registration_is_stale():
+    found = scan(ROOT)
+    assert sorted((CAPPED | set(NOT_A_FAN_OUT)) - set(found)) == []
+
+
+def test_the_registered_sites_agree_with_the_site_table():
+    on_disk = {p.relative_to(ROOT).as_posix() for p in SITES.values()}
+    assert on_disk == CAPPED
+
+
+@pytest.mark.parametrize("path", sorted(CAPPED))
+def test_a_capped_file_sizes_its_pool_by_the_cap(path):
+    tree = ast.parse((ROOT / path).read_text())
+    calls = [
+        n
+        for n in ast.walk(tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "worker_cap"
+    ]
+    assert calls, f"{path} forks a pool and never calls worker_cap()"
