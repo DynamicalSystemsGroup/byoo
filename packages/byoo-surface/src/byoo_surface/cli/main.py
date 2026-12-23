@@ -40,7 +40,8 @@ mode the service binds the identity its client signed in with, and the settings 
 Output: the layer's encoded outcome. A refusal or a surface error is printed whole, as JSON, always; a result
 is printed as JSON with `--json`, else as indented text. An exception raised outside the layer's dispatcher
 (an installed module, a store opener, a remote client) becomes the surface's own error, never a traceback.
-Exit statuses: `EXIT_RESULT` 0 for a result (landed, tried, read), `EXIT_REFUSED` 3 for a refusal,
+Exit statuses: `EXIT_RESULT` 0 for a result (landed, tried, read), `EXIT_REFUSED` 3 for a refusal (also for
+a `bulk-land` that refused the set, which landed nothing; its printed body is the same either way),
 `EXIT_ERROR` 4 for a surface error, `EXIT_USAGE` 2 for a usage error of the parser.
 """
 
@@ -344,6 +345,23 @@ def emit(out: TextIO, encoded: Mapping[str, Any], as_json: bool) -> int:
         out.write(json.dumps(encoded, indent=2, ensure_ascii=False, default=str) + "\n")
     else:
         out.write("\n".join(_lines(_plain(encoded.get("value")))) + "\n")
+    return exit_status(encoded)
+
+
+def exit_status(encoded: Mapping[str, Any]) -> int:
+    """The exit status of an encoded outcome: its kind's, except that a set refused whole at landing (a
+    result whose value is the candidate's place and the refusal under `refused`) landed nothing, so it
+    is a refusal's status; the body printed is the same."""
+    outcome = encoded.get("outcome")
+    value = encoded.get("value")
+    if (
+        outcome == RESULT
+        and isinstance(value, Mapping)
+        and set(value) == {"place", "refused"}
+        and isinstance(value["refused"], Mapping)
+        and "refusal" in value["refused"]
+    ):
+        return EXIT_REFUSED
     return EXIT.get(outcome, EXIT_ERROR)
 
 
