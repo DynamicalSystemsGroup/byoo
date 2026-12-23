@@ -1819,6 +1819,14 @@ def _kind_ok(value: Any, kind: str) -> bool:
     return callable(value) if kind == _FUNCTION else isinstance(value, str) and bool(value)
 
 
+def _key_shown(value: Any) -> str:
+    """A name as a refusal quotes it: a text by `shown`, another value (a number, none) by its setting text
+    between backquotes."""
+    if issubclass(type(value), str):
+        return shown(value, NAME_SHOWN)
+    return "`" + setting_shown(value, NAME_SHOWN) + "`"
+
+
 def resolve(spec: Mapping[str, Any]) -> Any:
     """The form a form part names: the codec of its key made with its settings. Raises `ValueError` with one
     line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind. An optional
@@ -1827,7 +1835,7 @@ def resolve(spec: Mapping[str, Any]) -> Any:
     codec = CODECS.get(key) if isinstance(key, str) else None
     if codec is None:
         raise ValueError(
-            f"no form has the key {shown(key, NAME_SHOWN)}; the keys are: {', '.join(sorted(CODECS))}"
+            f"no form has the key {_key_shown(key)}; the keys are: {', '.join(sorted(CODECS))}"
         )
     given = {  # an optional setting given as None is unset
         k: v
