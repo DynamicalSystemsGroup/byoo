@@ -48,7 +48,7 @@ class CouplingError(ValueError):
         super().__init__("\n".join(str(r) for r in self.reasons) or "declaration refused")
 
 
-def _index(names: object, value: object, what: str) -> int | None:
+def _place(names: object, value: object, what: str) -> int | None:
     """The position of `value` among `names`, or None. A value or an entry that is no str matches nothing and no
     method of it runs; a name of a str kind is read as its plain characters."""
     want(names, (tuple, list), f"names of the {what} set", "a tuple or a list of names")
@@ -61,7 +61,7 @@ def _index(names: object, value: object, what: str) -> int | None:
 
 
 def _position(names: object, value: object, what: str) -> int:
-    i = _index(names, value, what)
+    i = _place(names, value, what)
     if i is None:
         raise ValueError(bounded_text(f"{what} {shown_repr(value)} is not in {shown_list(names)}"))
     return i
@@ -74,7 +74,7 @@ class StatusSet:
     names: tuple[str, ...]
 
     def __contains__(self, status: object) -> bool:
-        return _index(self.names, status, "status") is not None
+        return _place(self.names, status, "status") is not None
 
     def rank(self, status: str) -> int:
         return _position(self.names, status, "status")
@@ -87,7 +87,7 @@ class TierSet:
     names: tuple[str, ...]
 
     def __contains__(self, tier: object) -> bool:
-        return _index(self.names, tier, "tier") is not None
+        return _place(self.names, tier, "tier") is not None
 
     def stricter(self, a: str, b: str) -> bool:
         """Whether tier `a` is strictly stricter than tier `b`."""
