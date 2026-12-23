@@ -7,7 +7,7 @@ Run from the repository root:
     ... generate.py --installed MODULE:ATTRIBUTE [...] --out DIR               another set of pairings
 
 What it reads: for each installed pairing, the outcome of `describe` (`byoo_surface.layer.operations.describe`,
-the function behind `byoo-surface describe --entry <pairing> --json` and the MCP adapter's `tools/list`), as
+the function behind `byoo-surface --installed <pairing> describe --entry <pairing> --json` and the MCP adapter's `tools/list`), as
 plain data (`refusals.encode`). It renders that and nothing else: each operation's name, description,
 returns, whether it may change state and its source, each parameter's name, kind, required flag and
 description, and the pairing's attributes as stated. It opens no instance, binds no identity and never touches
@@ -356,7 +356,7 @@ def render(surface: Surface) -> dict[str, str]:
         (
             "The operations the surface offers for each installed pairing, with their parameters and "
             "returns, and each pairing's attributes. Every page is rendered from the surface's `describe` "
-            "(the list `byoo-surface describe --entry <pairing> --json` prints and the MCP adapter's "
+            "(the list `byoo-surface --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's "
             "`tools/list` gives), over the installed pairing alone: no instance, no binding. Do not edit "
             "these pages by hand; regenerate them from the repository root with"
         ),
@@ -383,6 +383,7 @@ def render(surface: Surface) -> dict[str, str]:
         "",
         f"The [generic operations]({GENERIC}) ({len(generic)}) are offered for every pairing.",
         "",
+        *_commands(found),
         "## Reading these pages",
         "",
         (
@@ -433,6 +434,33 @@ def stale(files: Mapping[str, str], out: Path) -> list[str]:
         if not target.is_file() or target.read_bytes() != text.encode():
             differ.append(path)
     return sorted(differ)
+
+
+SHELL_SAFE = re.compile(r"[A-Za-z0-9_.-]+")
+"""The names the command-line examples are written for (anything else could not be typed as it stands)."""
+
+
+def _commands(found: Mapping[str, Any]) -> list[str]:
+    """The index's command-line examples: the installed command run by name, with no instance, no binding file
+    and no store (`entries`, `attributes` and `describe` read the installed pairings alone). Each runs as shown."""
+    names = [n for n in found if SHELL_SAFE.fullmatch(n)]
+    if not names:
+        return []
+    flags = " ".join(f"--installed {n}" for n in names)
+    lines = [
+        "## On the command line",
+        "",
+        "Each of these runs as shown, with no instance and no identity:",
+        "",
+        "```bash",
+        f"byoo-surface {flags} entries",
+    ]
+    for n in names:
+        lines += [
+            f"byoo-surface --installed {n} attributes --entry {n}",
+            f"byoo-surface --installed {n} describe --entry {n} --json",
+        ]
+    return [*lines, "```", ""]
 
 
 def main(argv: list[str] | None = None) -> int:

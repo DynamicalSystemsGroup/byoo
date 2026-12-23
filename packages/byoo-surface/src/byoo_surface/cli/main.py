@@ -485,7 +485,7 @@ def _session(
 
     else:
         surface = (build or local.build)(config, open_store or local.git_store_adapter)
-        claim = local.claim(config)
+        claim = local.claim(config) or local.default_claim(surface)
         instance = config.instance or ""
         try:
             with contextlib.redirect_stdout(out):
@@ -500,10 +500,27 @@ def _session(
             )
         offered = offer(surface, claim, instance, config.pairing)
 
+        alone = {  # read from the installed pairings alone: no instance, no state, no identity
+            _generic("entries"): (set(), lambda a: ops.entries(surface)),
+            _generic("attributes"): (
+                {"entry"},
+                lambda a: (
+                    ops.attributes(surface, a["entry"]) if isinstance(a["entry"], str) else None
+                ),
+            ),
+            describe: (
+                {"entry"},
+                lambda a: (
+                    ops.describe(surface, a["entry"]) if isinstance(a["entry"], str) else None
+                ),
+            ),
+        }
+
         def runner(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
-            alone = not config.instance and set(arguments) == {"entry"}
-            if name == describe and alone and isinstance(arguments["entry"], str):
-                return encode(ops.describe(surface, arguments["entry"]))
+            if not config.instance and name in alone and set(arguments) == alone[name][0]:
+                got = alone[name][1](arguments)
+                if got is not None:
+                    return encode(got)
             got = _guard(
                 "the operations layer", lambda: ops.call(surface, claim, instance, name, arguments)
             )

@@ -257,6 +257,7 @@ def start(
     its settings are checked, and the admission lands only at that version, so of two starts that race, the
     second meets a moved version, finds the instance started, and writes nothing."""
     found = session.surface.registry.accepted(entry)
+    session.bound = session.surface.place(session.bound, entry)
     unstarted = session.view().version()
     exists = stop(
         INSTANCE_EXISTS,
