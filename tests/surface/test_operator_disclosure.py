@@ -18,8 +18,8 @@ import re
 from pathlib import Path
 
 import pytest
+from byoo_surface.mcp import __main__ as entry
 from byoo_surface.mcp import lines, settings
-from entry_standin import entry
 from test_operator import hosted_env
 
 C = "CANARYSECRET0042"
@@ -104,6 +104,33 @@ def test_U13_the_refusal_of_a_published_url_is_one_line_with_no_value(tmp_path, 
     )
     code, err = _main([], env)
     assert code == entry.REFUSED and len(err.splitlines()) == 1 and variable in err, err
+    assert C not in err, err
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        f"https://user:{C}@keys.operator-domain.net/jwks",
+        f"https://keys.operator-domain.net/jwks?token={C}",
+        f"https://keys.operator-domain.net/jwks#{C}",
+    ],
+)
+def test_U13_a_key_set_url_with_a_credential_is_never_written(tmp_path, url):
+    """The key set URL is fetched, never published; whether taken or refused, no line shows its value."""
+    env = hosted_env(
+        tmp_path,
+        8000,
+        **{
+            settings.ALLOWED_HOSTS_VARIABLE: None,
+            settings.TOKEN_HOOK_VARIABLE: None,
+            settings.JWKS_VARIABLE: url,
+        },
+    )
+    caught = []
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(entry.sdk, "run_http", lambda app, host, port: caught.append(port))
+        code, err = _main([], env)
+    assert code in (0, entry.REFUSED), err
     assert C not in err, err
 
 

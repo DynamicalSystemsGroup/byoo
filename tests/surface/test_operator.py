@@ -15,14 +15,23 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import re
 
+import anyio
+import httpx
 import pytest
-from byoo_surface.mcp import settings
+from byoo_surface.layer.identity import LOCAL, Claim
+from byoo_surface.layer.refusals import Stop
+from byoo_surface.mcp import __main__ as entry
+from byoo_surface.mcp import operator, sdk, settings
+from byoo_surface.mcp.identity import Verified
 from byoo_surface.mcp.settings import SettingsError
-from entry_standin import entry
-from surface_kit import ISSUER, ROOT
+from surface_kit import ANA, BOT_MARKED, ISSUER, ROOT
+
+TOKENS = {"t-ana": ANA, "t-marked": BOT_MARKED}
+
 
 OPERATOR_ISSUER = "https://id.surface-operator.net"
 
@@ -31,6 +40,19 @@ OPERATOR_ISSUER = "https://id.surface-operator.net"
 
 
 CURRENT_ISSUER = [ISSUER]
+
+
+def fixed_hook(token: str) -> Verified | None:
+    """A test token hook over fixed values; the audience is stamped by `Hosted` below."""
+    claim = TOKENS.get(token)
+    if claim is None:
+        return None
+    return Verified(
+        Claim(CURRENT_ISSUER[0], claim.subject, claim.client, claim.marked), AUDIENCE[0]
+    )
+
+
+AUDIENCE = [""]
 
 
 def binding_file(tmp_path, **extra) -> str:
@@ -61,9 +83,11 @@ def hosted_env(tmp_path, port: int, **changes) -> dict[str, str]:
 
 
 def started_from(env: dict[str, str], monkeypatch, capsys):
-    """The settings alone, as the entry point reads them: no app is built."""
+    """Run the entry point over `env` alone; the app it would serve, its status and what it wrote."""
+    caught = {}
+    monkeypatch.setattr(sdk, "run_http", lambda app, host, port: caught.update(app=app))
     code = entry.main([], env)
-    return (object() if code == 0 else None), code, capsys.readouterr().err
+    return caught.get("app"), code, capsys.readouterr().err
 
 
 # ---- every option has its variable ------------------------------------------------------------------
@@ -118,6 +142,49 @@ def test_F14_the_design_s_environment_reference_names_every_variable_and_its_def
 # ---- the hosted form from the environment alone -----------------------------------------------------
 
 
+class Hosted:
+    """The app the entry point built, served on its port for a `with` block."""
+
+    def __init__(self, app, port):
+        self.base = f"http://127.0.0.1:{port}"
+        self.url = self.base + sdk.PATH
+        AUDIENCE[0] = self.url
+        self._served = sdk.background_http(app, port)
+
+    def __enter__(self):
+        self._served.__enter__()
+        return self
+
+    def __exit__(self, *exc):
+        return self._served.__exit__(*exc)
+
+    def whoami(self, token):
+        async def go():
+            async with sdk.http_client(self.url, token) as c:
+                return await c.call_tool("surface.whoami", {})
+
+        return anyio.run(go)
+
+    def post(self, token=None, headers=None, path=sdk.PATH):
+        body = {"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}
+        h = {"Accept": "application/json, text/event-stream", **(headers or {})}
+        if token:
+            h["Authorization"] = f"Bearer {token}"
+        return httpx.post(self.base + path, json=body, headers=h, timeout=10).status_code
+
+
+def test_F14_the_hosted_form_starts_from_the_environment_alone(tmp_path, monkeypatch, capsys):
+    port = sdk.free_port()
+    app, code, err = started_from(hosted_env(tmp_path, port), monkeypatch, capsys)
+    assert code == 0 and app is not None, err
+    assert len(err.strip().splitlines()) == 1 and "crates-1" in err
+    with Hosted(app, port) as h:
+        who = h.whoami("t-ana")
+        assert who.structured["value"]["actor"] == "Ana"  # bound under the configured issuer
+        assert h.post() == 401
+    assert (tmp_path / "store").is_dir()
+
+
 @pytest.mark.parametrize(
     "missing",
     [
@@ -160,6 +227,44 @@ def test_F14_an_unsafe_setting_stops_the_hosted_form(
     assert variable in err
 
 
+def test_F14_a_bad_binding_file_stops_the_service_without_echoing_it(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"bindings": [{"instance": "crates-1", "subject": "s3cr3t-value"}]}')
+    env = hosted_env(tmp_path, 8000, **{settings.BINDINGS_VARIABLE: str(bad)})
+    app, code, err = started_from(env, monkeypatch, capsys)
+    assert app is None and code == 2 and "binding file" in err
+    assert "s3cr3t-value" not in err
+
+
+def test_F14_the_built_in_verifier_is_the_default_token_hook(tmp_path, monkeypatch):
+    made = []
+
+    class Recorded:
+        def __init__(self, issuer, audience, jwks_url, *, grace):
+            made.append((issuer, audience, jwks_url, grace))
+
+        def __call__(self, token):
+            return Verified(ANA, "x")
+
+    monkeypatch.setattr(operator, "Verifier", Recorded)
+    env = hosted_env(
+        tmp_path,
+        8000,
+        **{
+            settings.TOKEN_HOOK_VARIABLE: None,
+            settings.JWKS_VARIABLE: "https://id.surface-operator.net/jwks",
+        },
+    )
+    hook = operator.token_hook(settings.settings([], env))
+    assert made == [
+        (OPERATOR_ISSUER, "http://127.0.0.1:8000/mcp", "https://id.surface-operator.net/jwks", 900)
+    ]
+    assert hook("anything").claim == ANA
+    operator.token_hook(settings.settings([], {**env, settings.KEY_GRACE_VARIABLE: "0"}))
+    operator.token_hook(settings.settings(["--key-grace-seconds", "120"], env))
+    assert [m[3] for m in made] == [900, 0, 120]
+
+
 @pytest.mark.parametrize(
     "value", ["-1", "abc", "1.5", " ", "9e9", "86401", "1000000000", "9" * 5000]
 )
@@ -178,6 +283,27 @@ def test_F14_the_key_grace_defaults_to_900_seconds():
     assert settings.KEY_GRACE_CAP == 86400 and settings.KEY_GRACE_WARNING == 3600
 
 
+def test_F14_a_key_grace_up_to_the_cap_is_taken_and_over_an_hour_is_warned(
+    tmp_path, monkeypatch, capsys
+):
+    for value, warned in (("3600", False), ("3601", True), ("86400", True), ("0", False)):
+        env = hosted_env(
+            tmp_path,
+            8000,
+            **{
+                settings.KEY_GRACE_VARIABLE: value,
+                settings.TOKEN_HOOK_VARIABLE: None,  # the grace is the built-in verifier's
+                settings.JWKS_VARIABLE: "https://id.surface-operator.net/jwks",
+            },
+        )
+        app, code, err = started_from(env, monkeypatch, capsys)
+        assert code == 0 and app is not None, (value, err)
+        has = "WARNING: a revoked key stays acceptable for" in err
+        assert has is warned, (value, err)
+        if warned:
+            assert f"{600 + int(value)} s" in err
+
+
 @pytest.mark.parametrize(
     "variable, value",
     [
@@ -194,6 +320,117 @@ def test_F14_a_wildcard_host_or_origin_stops_the_service(
     app, code, err = started_from(env, monkeypatch, capsys)
     assert app is None and code == 2 and len(err.strip().splitlines()) == 1, err
     assert variable in err and "wildcard" in err
+
+
+def test_F14_a_failed_start_leaves_no_store_directory(tmp_path, monkeypatch, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text("{}")
+    for change in (
+        {settings.BINDINGS_VARIABLE: str(bad)},
+        {settings.ENTRY_VARIABLE: None},  # the instance is not started and no pairing is named
+        {settings.TOKEN_HOOK_VARIABLE: "no_such_module_here:hook"},
+    ):
+        app, code, err = started_from(hosted_env(tmp_path, 8000, **change), monkeypatch, capsys)
+        assert app is None and code == 2, (change, err)
+        assert not (tmp_path / "store").exists(), change
+
+
+def test_F14_the_binding_file_s_issuer_is_the_service_s_hosted_and_local_over_stdio(tmp_path):
+    path = binding_file(tmp_path, clients=["ana-client"])
+    hosted = operator.read_bindings(path, ISSUER)
+    assert hosted.bind(ANA, "crates-1").role == "keeper"
+    with pytest.raises(Stop):
+        hosted.bind(Claim(ISSUER, "ana", "bot-client"), "crates-1")
+    local = settings.settings(
+        ["--installed", "surface_kit:CRATES", "--bindings", binding_file(tmp_path)],
+        {settings.INSTANCE_VARIABLE: "crates-1"},
+    )
+    s = operator.surface(local)
+    assert s.bindings.bind(Claim(LOCAL, "ana"), "crates-1").actor == "Ana"
+
+
+# ---- test identities --------------------------------------------------------------------------------
+
+
+def test_F14_a_marked_claim_is_refused_unless_test_identities_are_allowed(
+    tmp_path, monkeypatch, capsys
+):
+    port = sdk.free_port()
+    app, code, err = started_from(hosted_env(tmp_path, port), monkeypatch, capsys)
+    assert code == 0 and "WARNING" not in err
+    with Hosted(app, port) as h:
+        assert h.post("t-marked") == 401
+        assert h.post("t-ana") == 200
+    assert operator.guarded(fixed_hook, False)("t-marked") is None
+    assert operator.guarded(fixed_hook, True)("t-marked").claim.marked
+
+
+def test_F14_test_identities_need_the_setting_and_a_resource_reserved_for_tests(
+    tmp_path, monkeypatch, capsys
+):
+    assert entry.parser({}).parse_args([]).test_identities is False
+    port = sdk.free_port()
+    on = {settings.TEST_IDENTITIES_VARIABLE: "1"}
+    app, code, err = started_from(hosted_env(tmp_path, port, **on), monkeypatch, capsys)
+    assert code == 0 and err.startswith("WARNING: test identities are accepted")
+    with Hosted(app, port) as h:
+        who = h.whoami("t-marked")
+        assert who.structured["value"]["actor"] == "synthetic:Bot"
+    hosted = {**on, settings.RESOURCE_VARIABLE: "https://surface.example.com/mcp"}
+    app, code, err = started_from(hosted_env(tmp_path, port, **hosted), monkeypatch, capsys)
+    assert app is None and code == 2 and settings.TEST_IDENTITIES_VARIABLE in err
+    for name, reserved in (
+        ("surface.test", True),
+        ("a.localhost", True),
+        ("127.0.0.1", True),
+        ("::1", True),
+        ("surface.example.com", False),
+        ("test.example.com", False),
+        ("surface.testing", False),
+        ("10.0.0.1", False),
+    ):
+        assert settings.reserved_for_tests(name) is reserved, name
+
+
+# ---- nothing secret is written ----------------------------------------------------------------------
+
+
+def test_F14_the_line_written_at_start_holds_no_token_or_credential(tmp_path, monkeypatch, capsys):
+    port = sdk.free_port()
+    env = hosted_env(tmp_path, port, BYOO_SURFACE_TOKEN="tok-s3cret-value")
+    app, code, err = started_from(env, monkeypatch, capsys)
+    assert code == 0 and app is not None, err
+    assert "tok-s3cret-value" not in err
+    assert f"127.0.0.1:{port}/mcp" in err
+
+
+def test_F14_a_url_handed_to_the_start_line_is_shown_without_its_user_password_query_or_fragment(
+    tmp_path,
+):
+    """The settings refuse such a URL for the resource and the issuer; the line still never shows one."""
+    got = settings.settings([], hosted_env(tmp_path, 8000))
+    url = "http://user:pa55word@127.0.0.1:8000/mcp?k=qs3cret#frag3"
+    for changed in (dataclasses.replace(got, resource=url), dataclasses.replace(got, issuer=url)):
+        text = "\n".join(operator.startup_lines(changed, ["127.0.0.1:8000"]))
+        for secret in ("pa55word", "user:", "qs3cret", "frag3"):
+            assert secret not in text, secret
+        assert "127.0.0.1:8000/mcp" in text
+
+
+def test_F14_a_resource_with_a_user_password_or_query_is_refused_without_showing_them(
+    tmp_path, monkeypatch, capsys
+):
+    port = sdk.free_port()
+    env = hosted_env(
+        tmp_path,
+        port,
+        **{settings.RESOURCE_VARIABLE: f"http://user:pa55word@127.0.0.1:{port}/mcp?k=qs3cret"},
+    )
+    app, code, err = started_from(env, monkeypatch, capsys)
+    assert app is None and code == 2 and len(err.splitlines()) == 1, err
+    assert settings.RESOURCE_VARIABLE in err
+    for secret in ("pa55word", "user:", "qs3cret"):
+        assert secret not in err
 
 
 # ---- the hosted-form marker -------------------------------------------------------------------------
@@ -326,6 +563,12 @@ def test_F14_the_placeholder_predicate_reads_any_spelling_of_a_reserved_name():
 # ---- every message at start is one bounded line; every unusable URL is refused ----------------------
 
 
+HUGE = 10**6
+
+
+LONG_URL = "https://" + "a" * HUGE + ".invalid"
+
+
 def one_bounded_line(err: str) -> bool:
     return len(err) < 1024 and len(err.strip().splitlines()) == 1
 
@@ -338,6 +581,57 @@ def started_or_raised(env, monkeypatch, capsys):
         SystemExit
     ) as exc:  # the entry point returns its status; any other raise fails the test itself
         return None, f"raised {type(exc).__name__}", capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "variable, value, refused",
+    [
+        (settings.RESOURCE_VARIABLE, LONG_URL + "/mcp", True),
+        (settings.ISSUER_VARIABLE, LONG_URL, True),
+        (settings.JWKS_VARIABLE, LONG_URL + "/jwks", True),
+        (settings.RESOURCE_VARIABLE, "https://" + "a" * HUGE + ".operator-domain.net/mcp", None),
+        (settings.ISSUER_VARIABLE, "https://login.operator-domain.net/" + "p" * HUGE, None),
+        (settings.INSTALLED_VARIABLE, "x" * HUGE, True),
+        (settings.TOKEN_HOOK_VARIABLE, "x" * HUGE, True),
+        (settings.SURFACE_VARIABLE, "x" * HUGE, True),
+        (settings.STORE_VARIABLE, "/" + "s" * HUGE, True),
+        (settings.BINDINGS_VARIABLE, "/" + "b" * HUGE, True),
+        (settings.KEY_GRACE_VARIABLE, "9" * HUGE, True),
+        (settings.PORT_VARIABLE, "9" * HUGE, True),
+        (settings.HOST_VARIABLE, "h" * HUGE, None),
+        (settings.INSTANCE_VARIABLE, "i" * HUGE, None),
+        (settings.ENTRY_VARIABLE, "e" * HUGE, None),
+        (settings.ALLOWED_HOSTS_VARIABLE, "h" * HUGE, None),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://" + "o" * HUGE, None),
+        (settings.ACTOR_VARIABLE, "a" * HUGE, True),
+        (settings.TEST_IDENTITIES_VARIABLE, "y" * HUGE, True),
+        (settings.HTTP_VARIABLE, "y" * HUGE, True),
+    ],
+)
+def test_F14_a_huge_setting_is_shown_clamped_in_one_line(
+    variable, value, refused, tmp_path, monkeypatch, capsys
+):
+    changes = {variable: value}
+    if variable == settings.JWKS_VARIABLE:
+        changes[settings.TOKEN_HOOK_VARIABLE] = None
+    if variable == settings.SURFACE_VARIABLE:
+        changes[settings.STORE_VARIABLE] = None
+    app, code, err = started_or_raised(hosted_env(tmp_path, 8000, **changes), monkeypatch, capsys)
+    assert len(err) < 1024, (variable, len(err))
+    if refused:
+        assert app is None and code == 2 and one_bounded_line(err), (variable, err[:300])
+    elif code == 2:
+        assert one_bounded_line(err), (variable, err[:300])
+
+
+def test_F14_an_unexpected_failure_at_start_is_one_bounded_line(tmp_path, monkeypatch, capsys):
+    def broken(s):
+        raise RuntimeError("first\r\nsecond\u2028third\x85fourth " + "z" * HUGE)
+
+    monkeypatch.setattr(operator, "surface", broken)
+    app, code, err = started_from(hosted_env(tmp_path, 8000), monkeypatch, capsys)
+    assert app is None and code == 2 and one_bounded_line(err), err[:300]
+    assert err.startswith("byoo_surface.mcp: ")
 
 
 @pytest.mark.parametrize(
@@ -425,6 +719,41 @@ def test_F14_the_example_domains_are_placeholders():
 REAL_RESOURCE = "https://surface.operator-domain.net/mcp"
 
 
+def loopback_case(variable: str) -> dict:
+    changes: dict = {
+        settings.RESOURCE_VARIABLE: REAL_RESOURCE,
+        settings.ALLOWED_HOSTS_VARIABLE: "surface.operator-domain.net",
+    }
+    if variable == settings.RESOURCE_VARIABLE:
+        changes[variable] = "http://127.0.0.1:8000/mcp"
+        changes[settings.ALLOWED_HOSTS_VARIABLE] = None
+    elif variable == settings.ISSUER_VARIABLE:
+        changes[variable] = "http://localhost:9000"
+    else:
+        changes[variable] = "http://[::1]:9000/jwks"
+        changes[settings.TOKEN_HOOK_VARIABLE] = None
+    return changes
+
+
+@pytest.mark.parametrize(
+    "variable",
+    [settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE, settings.JWKS_VARIABLE],
+)
+def test_F14_a_loopback_url_with_a_wider_bind_starts_with_a_warning_naming_it(
+    variable, tmp_path, monkeypatch, capsys
+):
+    wide = {**loopback_case(variable), settings.HOST_VARIABLE: "0.0.0.0"}
+    app, code, err = started_from(hosted_env(tmp_path, 8000, **wide), monkeypatch, capsys)
+    assert code == 0 and app is not None, err
+    warned = [
+        line for line in err.splitlines() if line.startswith("WARNING:") and "container" in line
+    ]
+    assert len(warned) == 1 and variable in warned[0] and len(warned[0]) < 1024, err
+    narrow = {**loopback_case(variable), settings.HOST_VARIABLE: "127.0.0.1"}
+    app, code, err = started_from(hosted_env(tmp_path, 8000, **narrow), monkeypatch, capsys)
+    assert code == 0 and app is not None and "container" not in err, err
+
+
 def test_F14_real_urls_with_a_wider_bind_start_without_the_loopback_warning(
     tmp_path, monkeypatch, capsys
 ):
@@ -448,6 +777,35 @@ def lines_fit(err: str) -> bool:
     return all(len(line.encode("utf-8")) < 1024 for line in err.splitlines())
 
 
+@pytest.mark.parametrize(
+    "variable",
+    [
+        settings.TOKEN_HOOK_VARIABLE,
+        settings.SURFACE_VARIABLE,
+        settings.STORE_VARIABLE,
+        settings.ENTRY_VARIABLE,
+        settings.INSTANCE_VARIABLE,
+        settings.ALLOWED_HOSTS_VARIABLE,
+    ],
+)
+def test_F14_a_line_at_start_is_under_1_kib_in_bytes_for_any_script(
+    variable, tmp_path, monkeypatch, capsys
+):
+    wide = " ".join(["\u6f22\u5b57\u6f22\u5b57"] * 3000)
+    value = ("/" + wide) if variable == settings.STORE_VARIABLE else wide
+    changes = {variable: value}
+    if variable == settings.SURFACE_VARIABLE:
+        changes[settings.STORE_VARIABLE] = None
+    _app, _code, err = started_or_raised(hosted_env(tmp_path, 8000, **changes), monkeypatch, capsys)
+    assert lines_fit(err), [len(line.encode()) for line in err.splitlines()]
+
+
+def test_F14_an_unknown_option_is_one_line_under_1_kib(capsys):
+    code = entry.main(["--" + "\u6f22" * 5000], {})
+    err = capsys.readouterr().err
+    assert code == 2 and one_bounded_line(err) and lines_fit(err), len(err.encode())
+
+
 def test_F14_many_short_words_are_still_cut(tmp_path, monkeypatch, capsys):
     _app, _code, err = started_or_raised(
         hosted_env(tmp_path, 8000, **{settings.INSTANCE_VARIABLE: "i " * 10**5}),
@@ -455,6 +813,22 @@ def test_F14_many_short_words_are_still_cut(tmp_path, monkeypatch, capsys):
         capsys,
     )
     assert lines_fit(err), max(len(line.encode()) for line in err.splitlines())
+
+
+def test_F14_the_unexpected_failure_line_keeps_its_message(tmp_path, monkeypatch, capsys):
+    def broken(s):
+        raise RuntimeError(f"names {settings.STORE_VARIABLE}")
+
+    monkeypatch.setattr(operator, "surface", broken)
+    _app, code, err = started_from(hosted_env(tmp_path, 8000), monkeypatch, capsys)
+    assert code == 2 and settings.STORE_VARIABLE in err, err
+
+
+@pytest.mark.parametrize("bind", ["::", "192.168.1.5", "surface-host"])
+def test_F14_any_wider_bind_warns_of_a_loopback_url(bind, tmp_path, monkeypatch, capsys):
+    changes = {**loopback_case(settings.ISSUER_VARIABLE), settings.HOST_VARIABLE: bind}
+    _app, code, err = started_from(hosted_env(tmp_path, 8000, **changes), monkeypatch, capsys)
+    assert code == 0 and sum("container" in line for line in err.splitlines()) == 1, err
 
 
 @pytest.mark.parametrize(

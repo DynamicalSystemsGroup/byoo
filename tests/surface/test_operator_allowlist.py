@@ -20,11 +20,12 @@ import threading
 import time
 
 import pytest
-from byoo_surface.mcp import lines, oidc, settings
+from byoo_surface.mcp import __main__ as entry
+from byoo_surface.mcp import lines, oidc, sdk, settings
 from test_oidc import OTHER_RSA, RSA_KEY, Provider, public_jwk, verifier
 from test_oidc import token as signed_token
 from test_operator import started_from
-from test_operator_probes import every_record, judged, probe_env
+from test_operator_probes import _send, _started_app, every_record, judged, probe_env, run_entry
 
 __all__ = ["every_record"]  # the fixture, imported for the tests here
 
@@ -206,7 +207,67 @@ def test_U13_the_full_log_detail_is_refused_beyond_the_local_machine(tmp_path, m
     assert judged(code, err, "BYOO_SURFACE_LOG_DETAIL") == "refuse"
 
 
+def test_U13_the_full_log_detail_on_loopback_is_announced_at_start(tmp_path, monkeypatch, capsys):
+    env = probe_env(
+        tmp_path,
+        **{
+            "BYOO_SURFACE_LOG_DETAIL": "full",
+            settings.RESOURCE_VARIABLE: "http://127.0.0.1:8000/mcp",
+            settings.ALLOWED_HOSTS_VARIABLE: None,
+        },
+    )
+    monkeypatch.setattr(sdk, "run_http", lambda *a, **k: None)
+    code = entry.main([], env)
+    err = capsys.readouterr().err
+    assert code == 0, err
+    assert any("BYOO_SURFACE_LOG_DETAIL=full" in line for line in err.splitlines()), err
+    assert getattr(logging.getLogRecordFactory(), "detail", None) == "full"
+
+
+def test_U13_the_fixed_log_detail_is_the_default(tmp_path, monkeypatch, capsys):
+    env = probe_env(tmp_path)
+    _app, code, err = started_from(env, monkeypatch, capsys)
+    assert code == 0 and "LOG_DETAIL" not in err, err
+    assert getattr(logging.getLogRecordFactory(), "detail", None) == "fixed"
+
+
+# ---- (e) no state kept per request (E1); a stop carries nothing (E9) ----------------------------------
+
+
+def _lines_state() -> dict[str, str]:
+    return {
+        k: repr(v)
+        for k, v in vars(lines).items()
+        if not k.startswith("__") and not callable(v) and not inspect.ismodule(v)
+    }
+
+
+def test_U13_no_state_is_left_after_requests(tmp_path, monkeypatch, capsys):
+    port = sdk.free_port()
+    app = _started_app(tmp_path, monkeypatch, capsys, lambda t: None, port)
+    before = _lines_state()
+    with sdk.background_http(app, port):
+        for i in range(50):
+            _send(
+                port,
+                f"POST /mcp?q=value{i:06d}x HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+                f"Authorization: Bearer tok{i:08d}abcdef\r\nContent-Length: 0\r\n\r\n".encode(),
+            )
+    assert _lines_state() == before
+    assert not hasattr(lines, "holding") and not hasattr(lines, "held")
+
+
 # ---- (6) an internationalised resource; the fetch connects where the parser points -------------------
+
+
+IDN = "https://b\u00fccher.operator-domain.net/mcp"
+
+
+def test_U13_the_own_hosts_of_a_resource_are_read_by_the_url_parser():
+    assert sdk.own_hosts(IDN) == ["xn--bcher-kva.operator-domain.net"]
+    assert sdk.own_hosts("https://user@Surface.Operator-Domain.NET:8443/mcp") == [
+        "surface.operator-domain.net:8443"
+    ]
 
 
 def test_U13_the_fetch_connects_to_the_host_the_url_parser_read(monkeypatch):
@@ -230,6 +291,14 @@ def test_U13_the_fetch_connects_to_the_host_the_url_parser_read(monkeypatch):
 
 
 # ---- (7) a bind address the server cannot bind is refused before the start line (E5) ---------------
+
+
+@pytest.mark.parametrize("host", ["::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:0.0.0.0"])
+def test_U13_an_ipv4_mapped_bind_address_is_refused_before_the_start_line(host, tmp_path):
+    status, err = run_entry(tmp_path, {settings.HOST_VARIABLE: host})
+    out = err.splitlines()
+    assert status == 2 and len(out) == 1 and settings.HOST_VARIABLE in out[0], (status, out)
+    assert not any(line.startswith("byoo-surface: instance") for line in out)
 
 
 @pytest.mark.parametrize("host", ["::ffff:127.0.0.1", "[::ffff:127.0.0.1]", "::ffff:7f00:1"])

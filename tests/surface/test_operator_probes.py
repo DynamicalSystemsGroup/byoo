@@ -15,13 +15,26 @@ next review starts from them. The rules they hold:
 
 from __future__ import annotations
 
+import json
 import logging
+import os
+import socket
+import subprocess
+import sys
 import time
+import types
+from pathlib import Path
 
 import pytest
-from byoo_surface.mcp import lines, settings
+from byoo_surface.layer.identity import Claim
+from byoo_surface.mcp import __main__ as entry
+from byoo_surface.mcp import lines, sdk, settings
+from byoo_surface.mcp.identity import Verified
 from test_oidc import token, verifier
 from test_operator import hosted_env, started_or_raised
+
+HERE = Path(__file__).resolve().parent
+
 
 REAL_RESOURCE = "https://surface.operator-domain.net/mcp"
 
@@ -131,6 +144,85 @@ def test_F14_probe_fz_a_url_host_is_refused_by_name_or_taken_cleanly(
         assert "cannot start" not in err, err
 
 
+# ---- probes fz2, fz3: every setting with hostile values --------------------------------------------
+
+
+HOSTILE = [
+    ("1e6", "x" * 10**6), ("cjk", "\u4e2d" * 400), ("cjk+x", "x" + "\u4e2d" * 400),
+    ("bidi", "a\u202eb\u2028c\x85d\x00e\r\nf\x1bg"), ("surrogate", "a\ud800b"),
+    ("emoji", "\U0001f600" * 500), ("modattr", "nomod:attr"), ("modattr2", "surface_kit:nope"),
+    ("colon-only", ":"), ("a:b:c", "a:b:c"), ("nul", "a\x00b"), ("space", " "),
+    ("numeric", "99999999999999999999"), ("neg", "-1"), ("pct", "%2e%00%2f"),
+    ("bad-ref-1e6", "x" * 10**6 + ":" + "x" * 10**6),
+]  # fmt: skip
+
+
+SETTINGS = [
+    settings.TOKEN_HOOK_VARIABLE, settings.SURFACE_VARIABLE, settings.INSTALLED_VARIABLE,
+    settings.ENTRY_VARIABLE, settings.INSTANCE_VARIABLE, settings.STORE_VARIABLE,
+    settings.BINDINGS_VARIABLE, settings.HOST_VARIABLE, settings.PORT_VARIABLE,
+    settings.ALLOWED_HOSTS_VARIABLE, settings.ALLOWED_ORIGINS_VARIABLE, settings.KEY_GRACE_VARIABLE,
+    settings.HTTP_VARIABLE, settings.TEST_IDENTITIES_VARIABLE, settings.ACTOR_VARIABLE,
+    settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE, settings.JWKS_VARIABLE,
+]  # fmt: skip
+
+
+MUST_REFUSE_SETTING = {
+    settings.TOKEN_HOOK_VARIABLE, settings.SURFACE_VARIABLE, settings.INSTALLED_VARIABLE,
+    settings.HOST_VARIABLE, settings.PORT_VARIABLE, settings.KEY_GRACE_VARIABLE,
+    settings.HTTP_VARIABLE, settings.TEST_IDENTITIES_VARIABLE, settings.ACTOR_VARIABLE,
+    settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE, settings.JWKS_VARIABLE,
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("variable", SETTINGS)
+@pytest.mark.parametrize("label, value", HOSTILE, ids=[h[0] for h in HOSTILE])
+def test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly(
+    variable, label, value, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)  # a relative store path is made under the test's own directory
+    changes = {variable: value}
+    if variable == settings.HOST_VARIABLE and label == "numeric":
+        changes[variable] = (
+            value  # a name of digits: the bind check, not the settings, has the last word
+        )
+    _app, code, err = started_or_raised(probe_env(tmp_path, **changes), monkeypatch, capsys)
+    verdict = judged(code, err, variable)
+    if variable in MUST_REFUSE_SETTING and label not in ("numeric",):
+        assert verdict == "refuse", (variable, label, err[:300])
+    if label in ("nul", "surrogate", "bidi"):
+        assert verdict == "refuse", (variable, label, err[:300])
+    if verdict == "refuse":
+        assert "cannot start" not in err, err[:300]
+
+
+@pytest.mark.parametrize(
+    "variable, value",
+    [
+        (settings.TOKEN_HOOK_VARIABLE, "nomod:attr"),
+        (settings.SURFACE_VARIABLE, "nomod:attr"),
+        (settings.TOKEN_HOOK_VARIABLE, "surface_kit:nope"),
+        (settings.SURFACE_VARIABLE, ":"),
+        (settings.TOKEN_HOOK_VARIABLE, ":"),
+        (settings.INSTALLED_VARIABLE, "nomod:attr"),
+        (settings.BINDINGS_VARIABLE, "/nonexistent/bindings.json"),
+        (settings.ENTRY_VARIABLE, "not-installed"),
+        (settings.STORE_VARIABLE, "/" + "s" * 5000),
+        (settings.STORE_VARIABLE, "/tmp/a\x00b"),
+        (settings.INSTANCE_VARIABLE, "a\ud800b"),
+    ],
+)
+def test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable(
+    variable, value, tmp_path, monkeypatch, capsys
+):
+    changes = {variable: value}
+    if variable == settings.SURFACE_VARIABLE:
+        changes[settings.STORE_VARIABLE] = None
+    _app, code, err = started_or_raised(probe_env(tmp_path, **changes), monkeypatch, capsys)
+    assert judged(code, err, variable) == "refuse", err
+    assert "cannot start" not in err, err
+
+
 # ---- probe lo and warn: one loopback predicate ------------------------------------------------------
 
 
@@ -188,6 +280,35 @@ def test_F14_probe_lo_one_loopback_predicate_answers_every_check():
         assert not loopback(host) and not settings.on_local_machine(host), host
 
 
+WIDE = ["0.0.0.0", "::", "192.168.1.5", "surface.operator-domain.net"]
+
+
+NARROW = ["127.0.0.1", "localhost", "::1", "127.0.0.2", "LOCALHOST."]
+
+
+@pytest.mark.parametrize("bind", WIDE + NARROW)
+@pytest.mark.parametrize(
+    "variable, value",
+    [
+        (settings.RESOURCE_VARIABLE, "http://127.0.0.1:8000/mcp"),
+        (settings.ISSUER_VARIABLE, "http://localhost:9000"),
+        (settings.JWKS_VARIABLE, "http://[::1]:9/jwks"),
+    ],
+)
+def test_F14_probe_warn_a_loopback_url_with_a_wider_bind_is_warned_and_only_then(
+    bind, variable, value, tmp_path, monkeypatch, capsys
+):
+    changes = {variable: value, settings.HOST_VARIABLE: bind}
+    if variable == settings.RESOURCE_VARIABLE:
+        changes[settings.ALLOWED_HOSTS_VARIABLE] = None
+    _app, code, err = started_or_raised(probe_env(tmp_path, **changes), monkeypatch, capsys)
+    assert judged(code, err, variable) == "accept", err
+    warned = [
+        line for line in err.splitlines() if line.startswith("WARNING") and "container" in line
+    ]
+    assert len(warned) == (1 if bind in WIDE else 0), (bind, err)
+
+
 def test_F14_probe_warn_a_bracketed_bind_host_is_refused_naming_it(tmp_path, monkeypatch, capsys):
     env = probe_env(tmp_path, **{settings.HOST_VARIABLE: "[::]"})
     _app, code, err = started_or_raised(env, monkeypatch, capsys)
@@ -220,6 +341,147 @@ def test_F14_a_character_that_cannot_be_printed_in_a_url_is_refused_naming_it(
     assert judged(code, err, variable) == "refuse" and "printed" in err, err
 
 
+# ---- probe real: the real entry point, in its own process -------------------------------------------
+
+
+def run_entry(tmp_path, changes: dict[str, str], serve_seconds: float = 0) -> tuple[object, str]:
+    """`python -m byoo_surface.mcp` over an environment; its status and what it wrote to stderr. A service
+    that starts is stopped (its own process only) once it has written its start line."""
+    bindings = tmp_path / "b.json"
+    bindings.write_text(json.dumps({"bindings": []}))
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "PYTHONPATH": str(HERE),
+        settings.HTTP_VARIABLE: "1",
+        settings.INSTALLED_VARIABLE: "surface_kit:CRATES",
+        settings.STORE_VARIABLE: str(tmp_path / "store"),
+        settings.BINDINGS_VARIABLE: str(bindings),
+        settings.INSTANCE_VARIABLE: "crates-1",
+        settings.ENTRY_VARIABLE: "crates",
+        settings.RESOURCE_VARIABLE: REAL_RESOURCE,
+        settings.ISSUER_VARIABLE: REAL_ISSUER,
+        settings.HOST_VARIABLE: "127.0.0.1",
+    }
+    env.update(changes)
+    p = subprocess.Popen(
+        [sys.executable, "-m", "byoo_surface.mcp"],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=tmp_path,
+    )
+    try:
+        _out, err = p.communicate(timeout=20 if not serve_seconds else serve_seconds)
+        status: object = p.returncode
+    except subprocess.TimeoutExpired:
+        p.terminate()
+        _out, err = p.communicate(timeout=10)
+        status = "served"
+    return status, err.decode("utf-8", "replace")
+
+
+@pytest.mark.parametrize(
+    "host",
+    ["a b", "x" * 100000, "\u4e2d" * 2000, "a..b", "-bad", "bad-", "[::]", "host:80", "a_b c"],
+    ids=[
+        "space",
+        "1e5",
+        "cjk",
+        "empty-label",
+        "lead-hyphen",
+        "trail-hyphen",
+        "bracket",
+        "port",
+        "us",
+    ],
+)
+def test_F14_probe_real_a_bad_bind_host_is_one_line_naming_it_from_the_real_entry_point(
+    host, tmp_path
+):
+    status, err = run_entry(tmp_path, {settings.HOST_VARIABLE: host})
+    assert status == 2 and "Traceback" not in err, (status, err[-500:])
+    out = err.splitlines()
+    assert len(out) == 1 and settings.HOST_VARIABLE in out[0] and len(out[0].encode()) < 1024, out
+
+
+def test_F14_probe_real_a_busy_port_is_one_line_naming_it_from_the_real_entry_point(tmp_path):
+    with socket.socket() as busy:
+        busy.bind(("127.0.0.1", 0))
+        busy.listen()
+        port = busy.getsockname()[1]
+        status, err = run_entry(tmp_path, {settings.PORT_VARIABLE: str(port)})
+    assert status == 2 and "Traceback" not in err, (status, err[-500:])
+    out = err.splitlines()
+    assert len(out) == 1 and settings.PORT_VARIABLE in out[0], out
+
+
+def test_F14_probe_real_an_ephemeral_port_serves_from_the_real_entry_point(tmp_path):
+    status, err = run_entry(tmp_path, {settings.PORT_VARIABLE: "0"}, serve_seconds=6)
+    assert status == "served" and "Traceback" not in err, (status, err[-500:])
+    assert any(line.startswith("byoo-surface: instance crates-1") for line in err.splitlines()), err
+    assert all(len(line.encode()) < 1024 and line.isprintable() for line in err.splitlines())
+
+
+def test_F14_probe_real_an_unresolvable_bind_host_is_one_line_naming_it(
+    tmp_path, monkeypatch, capsys
+):
+    def unresolvable(*_args, **_kwargs):
+        raise socket.gaierror(8, "nodename nor servname provided, or not known")
+
+    monkeypatch.setattr(socket, "getaddrinfo", unresolvable)
+    monkeypatch.setattr(sdk.uvicorn, "run", lambda *a, **k: pytest.fail("served"))
+    env = probe_env(tmp_path, **{settings.HOST_VARIABLE: "no-such-host.operator-domain.net"})
+    try:
+        code = entry.main([], env, preflight=True)
+    except (
+        SystemExit
+    ) as exc:  # the entry point returns its status; any other raise fails the test itself
+        code = f"raised {type(exc).__name__}"
+    err = capsys.readouterr().err
+    assert judged(code, err, settings.HOST_VARIABLE) == "refuse", err
+
+
+# ---- probe rdy: the readiness route on a started service --------------------------------------------
+
+
+def _send(port: int, raw: bytes) -> bytes:
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+        s.sendall(raw)
+        s.settimeout(3)
+        got = b""
+        while True:
+            try:
+                part = s.recv(65536)
+            except TimeoutError:
+                break
+            if not part:
+                break
+            got += part
+            if b"\r\n\r\n" in got and (b"content-length: 0" in got.lower() or len(got) > 64):
+                break
+        return got
+
+
+def _started_app(tmp_path, monkeypatch, capsys, hook, port):
+    module = types.ModuleType("probe_hook_module")
+    module.hook = hook
+    monkeypatch.setitem(sys.modules, "probe_hook_module", module)
+    caught = {}
+    monkeypatch.setattr(sdk, "run_http", lambda app, host, p: caught.update(app=app))
+    env = probe_env(
+        tmp_path,
+        **{
+            settings.RESOURCE_VARIABLE: f"http://127.0.0.1:{port}/mcp",
+            settings.ALLOWED_HOSTS_VARIABLE: None,
+            settings.TOKEN_HOOK_VARIABLE: "probe_hook_module:hook",
+        },
+    )
+    assert entry.main([], env) == 0, capsys.readouterr().err
+    capsys.readouterr()
+    return caught["app"]
+
+
 # ---- probe idp: the built-in verifier ----------------------------------------------------------------
 
 
@@ -249,6 +511,12 @@ def test_F14_probe_idp_the_built_in_verifier_takes_only_good_tokens():
 
 
 # ---- probes lg3, lg5: the records of a running service ---------------------------------------------
+
+
+GOOD = "good" + "t" * 40
+
+
+SECRETS = [GOOD, "bad" + "s" * 40, "\u4e2d" * 1000, "good" + "A" * 60000]
 
 
 class Records(logging.Handler):
@@ -306,6 +574,102 @@ def every_record():
         root.setLevel(level)
         for name, propagate in kept.items():
             logging.getLogger(name).propagate = propagate
+
+
+@pytest.mark.parametrize("mode", ["raise", "answer", "log"])
+def test_F14_probe_lg_the_records_of_a_running_service_fit_and_hold_no_token(
+    mode, tmp_path, monkeypatch, capsys, every_record
+):
+    port = sdk.free_port()
+    resource = f"http://127.0.0.1:{port}/mcp"
+
+    def hook(t):
+        if mode == "raise":
+            try:
+                raise KeyError("inner " + t)
+            except KeyError as inner:
+                raise ValueError("bad token " + t) from inner
+        if mode == "log":
+            logging.getLogger("probe.hook").warning("the hook saw %s", t)
+            logging.getLogger("probe.hook").warning("the hook saw " + t + "\nsecond line")
+        if t.startswith("good"):
+            return Verified(Claim(REAL_ISSUER, "ana", "c"), resource, int(time.time()) + 600)
+        return None
+
+    app = _started_app(tmp_path, monkeypatch, capsys, hook, port)
+    host = b"Host: 127.0.0.1:%d\r\n" % port
+    big = b"A" * 20000
+    cjk = "\u4e2d".encode() * 3000
+    accept = b"Accept: application/json, text/event-stream\r\n"
+    json_type = b"Content-Type: application/json\r\n" + accept
+    init = json.dumps(
+        {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": "2025-03-26",
+                "capabilities": {},
+                "clientInfo": {"name": "x", "version": "1"},
+            },
+        }
+    ).encode()
+
+    def post(extra: bytes, body: bytes = b"{}", tok: bytes = GOOD.encode(), path: bytes = b"/mcp"):
+        return (
+            b"POST " + path + b" HTTP/1.1\r\n" + host + b"Authorization: Bearer " + tok + b"\r\n" + extra
+            + b"Content-Length: %d\r\n\r\n" % len(body) + body
+        )  # fmt: skip
+
+    cases = [
+        post(json_type, init),
+        post(b"Content-Type: " + big + b"\r\n" + accept, init),
+        post(b"Content-Type: " + cjk + b"\r\n" + accept, init),
+        post(b"Content-Type: application/json\r\nAccept: " + big + b"\r\n", init),
+        post(json_type, b"{" + big),
+        post(json_type, json.dumps({"jsonrpc": "2.0", "id": 2, "method": "m" * 5000}).encode()),
+        post(
+            json_type,
+            json.dumps(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {"name": "n" * 5000, "arguments": {"a": "b" * 5000}},
+                }
+            ).encode(),
+        ),
+        post(json_type + b"mcp-protocol-version: " + big + b"\r\n", init),
+        post(json_type + b"mcp-session-id: " + big + b"\r\n", init),
+        b"GET /mcp HTTP/1.1\r\n"
+        + host
+        + b"Authorization: Bearer "
+        + GOOD.encode()
+        + b"\r\n"
+        + accept
+        + b"\r\n",
+        b"DELETE /mcp HTTP/1.1\r\n"
+        + host
+        + b"Authorization: Bearer "
+        + GOOD.encode()
+        + b"\r\n\r\n",
+        post(json_type, init, tok=SECRETS[3].encode()),
+        post(json_type, init, tok=SECRETS[2].encode()),
+        post(json_type, init, tok=SECRETS[1].encode()),
+        post(json_type, init, path=b"/mcp?access_token=" + SECRETS[1].encode()),
+        b"GET /mcp?token=" + SECRETS[1].encode() + b" HTTP/1.1\r\n" + host + b"\r\n",
+        b"GET /" + b"p" * 5000 + b" HTTP/1.1\r\n" + host + b"\r\n",
+    ]
+    logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+    try:
+        with sdk.background_http(app, port):
+            for raw in cases:
+                _send(port, raw)
+            time.sleep(0.3)
+    finally:
+        logging.getLogger("uvicorn.access").setLevel(logging.NOTSET)
+    assert every_record.seen, "no record at all: the probe saw nothing"
+    records_hold_no_secret_and_fit(every_record, SECRETS)
 
 
 # ---- every logger, existing or created later, under the record factory -----------------------------
@@ -376,7 +740,30 @@ def test_F14_with_the_fixed_log_detail_another_logger_s_record_shows_only_its_ev
     assert record.args is None and record.getMessage() == "event=unclassified"
 
 
+def test_F14_the_entry_point_puts_the_factory_in_first(tmp_path, monkeypatch, capsys):
+    plain = logging.getLogRecordFactory()
+    logging.setLogRecordFactory(logging.LogRecord)
+    try:
+        started_or_raised(probe_env(tmp_path), monkeypatch, capsys)
+        assert logging.getLogRecordFactory() is not logging.LogRecord
+    finally:
+        logging.setLogRecordFactory(plain)
+
+
 # ---- the U11b review: the start line's URL, the allowed hosts and origins, and the Host comparison ---
+
+
+def test_F14_an_ipv6_resource_is_shown_as_a_valid_url(tmp_path, monkeypatch, capsys):
+    env = probe_env(
+        tmp_path,
+        **{
+            settings.RESOURCE_VARIABLE: "http://[::1]:8000/mcp",
+            settings.ALLOWED_HOSTS_VARIABLE: None,
+        },
+    )
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    assert code == 0, err
+    assert "http://[::1]:8000/mcp" in err and "http://::1:8000" not in err, err
 
 
 @pytest.mark.parametrize(
@@ -437,6 +824,20 @@ def test_F14_a_well_formed_allowed_host_or_origin_is_taken(
         probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
     )
     assert judged(code, err, variable) == "accept", err
+
+
+def test_F14_the_entry_point_puts_the_factory_in_before_any_setting_is_read(
+    tmp_path, monkeypatch, capsys
+):
+    plain = logging.getLogRecordFactory()
+    logging.setLogRecordFactory(logging.LogRecord)
+    try:
+        env = probe_env(tmp_path, **{settings.KEY_GRACE_VARIABLE: "not a number"})
+        _app, code, err = started_or_raised(env, monkeypatch, capsys)
+        assert judged(code, err, settings.KEY_GRACE_VARIABLE) == "refuse", err
+        assert logging.getLogRecordFactory() is not logging.LogRecord
+    finally:
+        logging.setLogRecordFactory(plain)
 
 
 # ---- an unexpected failure while a request is served: no token or query value in any record ------------

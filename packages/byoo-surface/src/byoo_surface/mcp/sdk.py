@@ -296,3 +296,15 @@ def client(url: str, token: str | None = None) -> Remote:
 def memory_remote(app: Server) -> Remote:
     """The same blocking client, over the SDK's in-process streams to `app`."""
     return Remote(lambda: memory_client(app))
+
+
+def own_hosts(resource: str) -> list[str]:
+    return []
+
+
+class Unbindable(OSError):
+    pass
+
+
+def bindable(host: str, port: int) -> None:
+    return None

@@ -13,27 +13,35 @@ from __future__ import annotations
 import asyncio
 import base64
 import concurrent.futures
+import contextlib
 import hashlib
 import hmac
 import io
 import json
 import logging
+import random
 import threading
 import time
 import warnings
 from urllib.parse import urlsplit
 
+import httpx
 import jwt
 import pytest
-from byoo_surface.mcp import lines, oidc, settings
+from byoo_surface.layer.identity import Claim
+from byoo_surface.mcp import __main__ as entry
+from byoo_surface.mcp import lines, oidc, operator, sdk, settings
+from byoo_surface.mcp.identity import Verified
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
-from entry_standin import entry
 from pydantic import AnyHttpUrl
 from test_oidc import token as signed_token
 from test_operator_probes import (
+    REAL_ISSUER,
     URL_VARIABLES,
+    _send,
+    _started_app,
     every_record,
     install_factory,
     judged,
@@ -73,7 +81,100 @@ def leaks(handler, secret: str) -> list[tuple[str, str]]:
     return found
 
 
+def started(tmp_path, monkeypatch, capsys, port, hook=None):
+    resource = f"http://127.0.0.1:{port}/mcp"
+
+    def accepting(t):
+        return Verified(Claim(REAL_ISSUER, "ana", "c"), resource, int(time.time()) + 600)
+
+    return _started_app(tmp_path, monkeypatch, capsys, hook or accepting, port)
+
+
+def post(
+    port: int,
+    extra: bytes = b"",
+    body: bytes = b"{}",
+    tok: bytes | None = None,
+    path=b"/mcp",
+    host=None,
+):
+    h = host if host is not None else b"127.0.0.1:%d" % port
+    a = (b"Authorization: Bearer " + tok + b"\r\n") if tok else b""
+    return (
+        b"POST " + path + b" HTTP/1.1\r\nHost: " + h + b"\r\n" + a
+        + b"Content-Type: application/json\r\nAccept: application/json, text/event-stream\r\n" + extra
+        + b"Content-Length: %d\r\n\r\n" % len(body) + body
+    )  # fmt: skip
+
+
 # ---- probe l1 (F1): a token where nothing holds it ---------------------------------------------------
+
+
+def l1_cases(port: int, t: bytes) -> dict[str, bytes]:
+    h = b"127.0.0.1:%d" % port
+    return {
+        "origin=T": post(port, b"Origin: " + t + b"\r\n"),
+        "origin=http://T": post(port, b"Origin: http://" + t + b"\r\n"),
+        "host=T": post(port, host=t),
+        "host=T, auth": post(port, host=t, tok=t),
+        "referer=T": post(port, b"Referer: https://a.operator-domain.net/" + t + b"\r\n"),
+        "cookie=T": post(port, b"Cookie: s=" + t + b"\r\n"),
+        "content-type=T": post(port).replace(b"application/json", t, 1),
+        "path=/T": post(port, path=b"/" + t),
+        "path=/mcp/T": post(port, path=b"/mcp/" + t),
+        "query ?T": post(port, path=b"/mcp?" + t),
+        "query ?T=1": post(port, path=b"/mcp?" + t + b"=1"),
+        "query ?a=T;b": post(port, path=b"/mcp?a=" + t + b";b=2"),
+        "query double-encoded": post(port, path=b"/mcp?a=" + t.replace(b".", b"%252e")),
+        "query encoded": post(port, path=b"/mcp?a=" + t.replace(b".", b"%2e")),
+        "path encoded": post(port, path=b"/mcp/" + t.replace(b".", b"%2E")),
+        "form body": post(port, body=b"access_token=" + t).replace(
+            b"application/json", b"application/x-www-form-urlencoded", 1
+        ),
+        "json body": post(port, body=b'{"jsonrpc":"2.0","id":1,"method":"x","params":{"t":"' + t + b'"}}'),
+        "junk body": post(port, body=b"{" + t),
+        "method=T": t + b" /mcp HTTP/1.1\r\nHost: " + h + b"\r\n\r\n",
+        "request line junk": b"GET /mcp " + t + b"\r\nHost: " + h + b"\r\n\r\n",
+        "bad header line": b"GET /mcp HTTP/1.1\r\nHost: " + h + b"\r\n" + t + b"\r\n\r\n",
+        "auth + control": post(port, tok=t + b"\x01"),
+        "auth + NUL": post(port, tok=t + b"\x00"),
+        "auth + non-ASCII": post(port, tok=t + b"\xff"),
+        "auth name with space": b"GET /mcp HTTP/1.1\r\nHost: " + h + b"\r\nAuthorization : Bearer " + t + b"\r\n\r\n",
+        "auth folded": b"GET /mcp HTTP/1.1\r\nHost: " + h + b"\r\nAuthorization: Bearer\r\n " + t + b"\r\n\r\n",
+        "two auth headers": post(port, b"Authorization: Bearer " + t + b"\r\n", tok=b"z" * 12),
+        "Bearer Bearer T": post(port, tok=b"Bearer " + t),
+        "Basic T": post(port, tok=t).replace(b"Bearer", b"Basic"),
+        "Proxy-Authorization": post(port, b"Proxy-Authorization: Bearer " + t + b"\r\n", host=t),
+        "HTTP/0.9": b"GET /" + t + b"\r\n",
+        "HTTP/9.9": b"GET /mcp HTTP/9.9\r\nHost: " + h + b"\r\nAuthorization: Bearer " + t + b"\r\n\r\n",
+        "bad chunk": b"POST /mcp HTTP/1.1\r\nHost: " + h + b"\r\nAuthorization: Bearer " + t
+        + b"\r\nTransfer-Encoding: chunked\r\nContent-Type: application/json\r\n\r\nZZ" + t + b"\r\n",
+        "Content-Length=T": b"POST /mcp HTTP/1.1\r\nHost: " + h + b"\r\nAuthorization: Bearer " + t
+        + b"\r\nContent-Length: " + t + b"\r\n\r\n",
+        "upgrade key=T": b"GET /mcp HTTP/1.1\r\nHost: " + h + b"\r\nAuthorization: Bearer " + t
+        + b"\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Key: "
+        + t + b"\r\n\r\n",
+    }  # fmt: skip
+
+
+def test_F14_a_jwt_shaped_token_is_in_no_record_wherever_the_request_carries_it(
+    tmp_path, monkeypatch, capsys, every_record
+):
+    port = sdk.free_port()
+    app = started(tmp_path, monkeypatch, capsys, port)
+    t = JWT_TOKEN.encode()
+    logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+    try:
+        with sdk.background_http(app, port):
+            logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+            for raw in l1_cases(port, t).values():
+                _send(port, raw)
+            time.sleep(0.3)
+    finally:
+        logging.getLogger("uvicorn.access").setLevel(logging.NOTSET)
+    assert every_record.seen, "nothing was logged: the probe saw nothing"
+    assert not leaks(every_record, JWT_TOKEN), leaks(every_record, JWT_TOKEN)[:3]
+    records_hold_no_secret_and_fit(every_record, [])
 
 
 @pytest.mark.parametrize(
@@ -149,6 +250,27 @@ def test_F14_a_token_in_an_exception_note_or_args_shows_in_no_record(every_recor
     assert not leaks(every_record, PLAIN_TOKEN)
 
 
+def test_F14_a_request_s_worker_thread_shows_no_token(tmp_path, monkeypatch, capsys, every_record):
+    port = sdk.free_port()
+    app = started(tmp_path, monkeypatch, capsys, port)
+
+    async def handle(self, scope, receive, send):
+        t = threading.Thread(
+            target=lambda: logging.getLogger("mcp.server").warning("worker saw %s", PLAIN_TOKEN)
+        )
+        t.start()
+        t.join()
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    monkeypatch.setattr(sdk.StreamableHTTPSessionManager, "handle_request", handle)
+    with sdk.background_http(app, port):
+        _send(port, post(port, tok=PLAIN_TOKEN.encode()))
+        time.sleep(0.2)
+    assert every_record.seen
+    assert not leaks(every_record, PLAIN_TOKEN)
+
+
 # ---- probes u1, u2 (F3): a URL two parsers read differently ------------------------------------------
 
 
@@ -210,6 +332,26 @@ def test_F14_probe_u1_a_url_taken_is_local_by_the_service_s_url_parser_too(
         assert getattr(oidc, "url_host", lambda _v: None)(value) == host, (value, host)
 
 
+def test_F14_probe_u2_the_published_issuer_is_the_one_checked(tmp_path, monkeypatch, capsys):
+    from test_operator import started_or_raised
+
+    issuer = "http://127.0.0.1:9"
+    env = probe_env(tmp_path, **{settings.ISSUER_VARIABLE: issuer})
+    app, code, err = started_or_raised(env, monkeypatch, capsys)
+    assert code == 0, err
+    port = sdk.free_port()
+    with sdk.background_http(app, port) as base:
+        got = httpx.get(
+            base + "/.well-known/oauth-protected-resource/mcp",
+            headers={"Host": "surface.operator-domain.net"},
+            timeout=10,
+        )
+    body = got.json()
+    assert [urlsplit(s).hostname for s in body.get("authorization_servers", [])] == ["127.0.0.1"], (
+        body
+    )
+
+
 # ---- probes lo1, lo2 (F4): one spelling of the local machine is every spelling ------------------------
 
 
@@ -240,6 +382,50 @@ def test_F14_probe_lo1_every_check_reads_a_spelling_of_the_local_machine_alike(s
     assert oidc.secure_url(_url_of(spelling)) is local, spelling
     if settings.reserved_for_tests(spelling) and not settings.placeholder_host(spelling):
         assert settings.on_local_machine(spelling), spelling
+
+
+def _warned(tmp_path, resource: str, host: str, test_identities: bool = False) -> str:
+    bindings = tmp_path / "b.json"
+    bindings.write_text('{"bindings":[]}')
+    env = {
+        settings.HTTP_VARIABLE: "1",
+        settings.INSTALLED_VARIABLE: "surface_kit:CRATES",
+        settings.STORE_VARIABLE: str(tmp_path / "s"),
+        settings.BINDINGS_VARIABLE: str(bindings),
+        settings.INSTANCE_VARIABLE: "i",
+        settings.ENTRY_VARIABLE: "crates",
+        settings.RESOURCE_VARIABLE: resource,
+        settings.ISSUER_VARIABLE: REAL_ISSUER,
+        settings.HOST_VARIABLE: host,
+        settings.TOKEN_HOOK_VARIABLE: "json:loads",
+    }
+    if test_identities:
+        env[settings.TEST_IDENTITIES_VARIABLE] = "1"
+    try:
+        s = settings.settings([], env)
+    except settings.SettingsError:
+        return "refused"
+    said = operator.startup_lines(s, ["h"])
+    return (
+        "warn" if any(x.startswith("WARNING") and "local machine" in x for x in said) else "quiet"
+    )
+
+
+@pytest.mark.parametrize(
+    "spelling",
+    ["127.0.0.1.", "localhost.", "localhost\u3002", "\uff4c\uff4f\uff43\uff41\uff4c\uff48\uff4f\uff53\uff54",
+     "127.1", "0x7f.1", "2130706433", "\uff11\uff12\uff17.0.0.1"],
+)  # fmt: skip
+def test_F14_probe_lo2_a_spelling_of_the_local_machine_warns_as_the_plain_one(spelling, tmp_path):
+    plain = _warned(tmp_path, "https://127.0.0.1/mcp", "0.0.0.0")
+    assert _warned(tmp_path, f"https://{spelling}/mcp", "0.0.0.0") == plain == "warn", spelling
+    assert _warned(tmp_path, f"https://{spelling}/mcp", "0.0.0.0", True) != "refused", spelling
+    assert _warned(tmp_path, f"https://{spelling}/mcp", "127.1") == "quiet", spelling
+
+
+def test_F14_a_bind_on_127_1_is_the_local_machine_and_warns_of_nothing(tmp_path):
+    assert _warned(tmp_path, "http://127.0.0.1:8000/mcp", "127.1") == "quiet"
+    assert _warned(tmp_path, "http://127.0.0.1:8000/mcp", "LOCALHOST.") == "quiet"
 
 
 # ---- probe l4 (F7, F8): the factory never raises and never lets a record print more than one line ---
@@ -402,6 +588,28 @@ def test_F14_a_url_host_that_is_no_host_name_is_refused_naming_the_variable(
 # ---- probe r1 (F10): a bind address the machine does not have names the host -------------------------
 
 
+@pytest.mark.parametrize("host", ["192.0.2.1", "8.8.8.8", "203.0.113.9"])
+def test_F14_probe_r1_a_bind_address_not_on_this_machine_names_the_host(
+    host, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(sdk.uvicorn, "run", lambda *a, **k: pytest.fail("served"))
+    env = probe_env(tmp_path, **{settings.HOST_VARIABLE: host, settings.PORT_VARIABLE: "8765"})
+    code = entry.main([], env, preflight=True)
+    err = capsys.readouterr().err
+    assert judged(code, err, settings.HOST_VARIABLE) == "refuse", err
+    assert settings.PORT_VARIABLE not in err, err
+
+
+def test_F14_probe_r1_a_bind_on_127_1_starts(tmp_path, monkeypatch, capsys):
+    served = {}
+    monkeypatch.setattr(sdk, "run_http", lambda app, host, port: served.update(host=host))
+    env = probe_env(tmp_path, **{settings.HOST_VARIABLE: "127.1", settings.PORT_VARIABLE: "0"})
+    code = entry.main([], env, preflight=True)
+    err = capsys.readouterr().err
+    assert code == 0 and served == {"host": "127.1"}, err
+    assert "WARNING" not in err, err
+
+
 @pytest.mark.parametrize("host", ["[::1]", "a..b", "-a", "a b"])
 def test_F14_probe_r1_a_malformed_bind_host_names_the_host(host, tmp_path, monkeypatch, capsys):
     env = probe_env(tmp_path, **{settings.HOST_VARIABLE: host})
@@ -418,6 +626,107 @@ def test_F14_one_line_is_cut_under_1_kib_of_utf8_whatever_the_script(word):
     data = line.encode("utf-8")
     assert len(data) < 1024, len(data)
     assert data.decode("utf-8") == line
+
+
+# ---- probes f1, f2: random hostile settings and options at the real entry point ----------------------
+
+
+POOL = ["", " ", "\t", "\u00a0", "\u3000", "\u200b", "\u200d", "\ufeff", "\u2028", "\u2029", "\x85", "\x00",
+        "\r\n", "\x1b[31m", "\u202e", "\u2066", "\ud800", "\udfff", "%2e", "%00", "%2f", "%25", "%", "\\", "'",
+        '"', "`", "$(id)", "{}", "{0}", "%s", "%(x)s", "{{", "\U0001f600", "\U0010ffff", "\ufffe", "\u0301",
+        "\u0627\u0644", "\u200f", "xn--", "xn--a", "xn--zca", "xn--ls8h", "-", "_", ".", "..", ":", "::", "[",
+        "]", "[::1]", "[::1", "@", "user@", ":pw@", "#", "?", "/", "//", "a" * 64, "a" * 300, "\u4e2d" * 400,
+        "\u4e2d" * 301, "\U0001f600" * 226, "\U0001f600" * 225 + "x", "a " * 600, "x" * 10**5]  # fmt: skip
+
+
+FUZZED = [
+    settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE, settings.JWKS_VARIABLE, settings.HOST_VARIABLE,
+    settings.PORT_VARIABLE, settings.ALLOWED_HOSTS_VARIABLE, settings.ALLOWED_ORIGINS_VARIABLE,
+    settings.KEY_GRACE_VARIABLE, settings.HTTP_VARIABLE, settings.TEST_IDENTITIES_VARIABLE,
+    settings.INSTANCE_VARIABLE, settings.ENTRY_VARIABLE, settings.STORE_VARIABLE, settings.BINDINGS_VARIABLE,
+    settings.INSTALLED_VARIABLE, settings.TOKEN_HOOK_VARIABLE, settings.ACTOR_VARIABLE,
+]  # fmt: skip
+
+
+def _prefixes(variable: str) -> list[str]:
+    if variable in URL_VARIABLES:
+        return ["https://", "https://a.", "https://x.operator-domain.net/", "http://", "https://[", "https://h:",
+                "https://u:p@", "HTTPS://", "ftp://", "https:/", "//", "https://real.operator-domain.net"]  # fmt: skip
+    if variable == settings.ALLOWED_ORIGINS_VARIABLE:
+        return ["https://", "http://", "https://a.operator-domain.net,", ""]
+    if variable == settings.ALLOWED_HOSTS_VARIABLE:
+        return ["a.operator-domain.net,", "a:", "[", ""]
+    if variable == settings.PORT_VARIABLE:
+        return ["", "80", "-", "+", "0x", "1e3", "\u0663"]
+    if variable == settings.HOST_VARIABLE:
+        return ["", "a.", "[", "1.2.3.", "::"]
+    return [""]
+
+
+def _fuzzed_values():
+    rng = random.Random(7)
+    for variable in FUZZED:
+        for _ in range(30):
+            value = rng.choice(_prefixes(variable)) + rng.choice(POOL)
+            if rng.random() < 0.5:
+                value += rng.choice([*POOL[:50], ""])
+            yield variable, value
+
+
+@pytest.mark.parametrize("variable", FUZZED)
+def test_F14_probe_f1_random_hostile_settings_are_one_line_naming_the_variable_or_taken(
+    variable, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sdk, "run_http", lambda *a, **k: None)
+    monkeypatch.setattr(sdk, "run_stdio", lambda *a, **k: None)
+    for var, value in _fuzzed_values():
+        if var != variable:
+            continue
+        env = probe_env(tmp_path, **{settings.TOKEN_HOOK_VARIABLE: "json:loads", var: value})
+        code = entry.main([], env)
+        err = capsys.readouterr().err
+        assert code in (0, 2) and "Traceback" not in err, (value[:60], err[:200])
+        said = err.splitlines()
+        assert all(
+            len(x.encode("utf-8", "surrogatepass")) < 1024 and x.isprintable() for x in said
+        ), said
+        if code == 2:
+            assert len(said) == 1 and "BYOO_SURFACE_" in said[0], (value[:60], said)
+
+
+BIG = "x" * 10**5
+
+
+ARGV = [
+    ["--bogus"], ["--bogus=" + BIG], ["--"], ["--po", "8000"], ["--port"], ["--port="], ["--port=-1"],
+    ["--port", "\u0663"], ["--port", " 80 "], ["--host"], ["--http=1"], ["--http", "x"], ["--resource"],
+    ["--resource", BIG], ["--instance", "\u4e2d" * 3000], ["--instance", ""], ["--installed", "a:b," * 5000],
+    ["--installed", ",,,"], ["--entry", "\x00"], ["-" + "v" * 50], ["\u4e2d" * 2000], ["--allowed-hosts", "a," * 5000],
+    ["--surface", "os:system"], ["--token-hook", "os:getcwd"], ["--token-hook", "nomodule.sub:x"],
+    ["--token-hook", ":"], ["--token-hook", "a:b:c"], ["--token-hook", "\u4e2d:\u4e2d"], ["--store", "/dev/null/x"],
+    ["--store", "a" * 5000], ["--bindings", "/dev/null"], ["--bindings", "/"], ["--bindings", "\x00x"],
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("argv", ARGV, ids=[repr(a)[:40] for a in ARGV])
+def test_F14_probe_f2_a_hostile_option_is_one_bounded_line_or_taken(
+    argv, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sdk, "run_http", lambda *a, **k: None)
+    monkeypatch.setattr(sdk, "run_stdio", lambda *a, **k: None)
+    env = probe_env(tmp_path, **{settings.TOKEN_HOOK_VARIABLE: "json:loads"})
+    with contextlib.redirect_stdout(io.StringIO()):
+        code = entry.main(argv, env)
+    err = capsys.readouterr().err
+    assert code in (0, 2) and "Traceback" not in err, (argv, err[:200])
+    said = err.splitlines()
+    assert all(len(x.encode("utf-8", "surrogatepass")) < 1024 and x.isprintable() for x in said), (
+        said
+    )
+    if code == 2:
+        assert len(said) == 1, said
 
 
 # ---- probe v1: forged tokens against the built-in verifier --------------------------------------------
@@ -544,7 +853,7 @@ def _forged() -> list[tuple[str, object, bool]]:
             False,
         ),
         ("exp -1", _forge(hd(), good(exp=-1), RK), False),
-        ("nbf future 31s", _forge(hd(), good(nbf=now + 31), RK), False),
+        ("nbf future 120s", _forge(hd(), good(nbf=now + 120), RK), False),
         ("nbf str", _forge(hd(), good(nbf="0"), RK), False),
         ("iat str", _forge(hd(), good(iat="x"), RK), False),
         ("sub missing", _forge(hd(), without("sub"), RK), False),
