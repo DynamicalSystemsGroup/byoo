@@ -36,6 +36,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Protocol, runtime_checkable
+from zoneinfo import ZoneInfo
 
 from byoo.process import STATUS_FIELD
 from byoo.process.refusal import status_kind_refusal
@@ -305,6 +306,12 @@ PLAIN_REQUIRED = (
 )
 
 
+def _held_zone(value: Any) -> bool:
+    """Whether the zone of `value`, a date and time or a time of exactly its kind, is none, exactly `timezone` or exactly
+    `ZoneInfo` (the zone's kind is read from its type: nothing of a zone of another kind runs)."""
+    return _one_of(type(value.tzinfo), (type(None), timezone, ZoneInfo))
+
+
 def _immutable(value: Any) -> bool:
     """Whether `value` is of exactly an immutable standard kind (the exact type is read, no method of the value runs):
     held as it is, by the port and by the version."""
@@ -312,7 +319,7 @@ def _immutable(value: Any) -> bool:
     return (
         _one_of(t, _IMMUTABLE)
         or _from_ipaddress(value)
-        or (_one_of(t, (datetime, time)) and _one_of(type(value.tzinfo), (type(None), timezone)))
+        or (_one_of(t, (datetime, time)) and _held_zone(value))
         or (
             t is slice
             and all(
@@ -322,9 +329,9 @@ def _immutable(value: Any) -> bool:
     )
 
 
-def _unheld(value: Any, where: str) -> Refused:
+def _unheld(value: Any, where: str, noun: str = "a value") -> Refused:
     return Refused(
-        f"a value of kind `{type_name(value)}`, which is not plain data", where, PLAIN_REQUIRED
+        f"{noun} of kind `{type_name(value)}`, which is not plain data", where, PLAIN_REQUIRED
     )
 
 
@@ -354,9 +361,13 @@ def _leaf(value: Any, base: type) -> Any:
     return bytes.__getitem__(value, slice(None))
 
 
-def _refuse(value: Any, where: str, lenient: bool) -> Any:
+def _refuse(value: Any, where: str, lenient: bool, zoned: bool = False) -> Any:
+    """`value` as it is when `lenient`, else `Refused`: for a date and time or a time of day that is held but for its
+    zone (`zoned`) it is the zone that is refused."""
     if lenient:
         return value
+    if zoned:
+        raise _unheld(value.tzinfo, where, "a time zone")
     raise _unheld(value, where)
 
 
@@ -386,7 +397,7 @@ def plain_copy(
             return value
         k = _plain_base(t)  # type: ignore[assignment]
         if k is None or k is t:
-            return _refuse(value, where, lenient)
+            return _refuse(value, where, lenient, _one_of(t, (datetime, time)))
         if id(k) not in _COPIED_IDS:
             return _leaf(value, k)
     factory = defaultdict.default_factory.__get__(value) if k is defaultdict else None
