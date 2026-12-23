@@ -11,7 +11,7 @@
   (git runs in a session of its own and the store signals that group only);
 - the entry point's note names the variable.
 
-Every stand-in `git` hangs for two seconds at most (three where the limit is 1.5 s); a flood runs in a subprocess killed on a time limit.
+Every stand-in `git` hangs for five seconds at most (three where it ignores the request); a flood runs in a subprocess killed on a time limit.
 """
 
 from __future__ import annotations
@@ -122,19 +122,27 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     tmp_path, monkeypatch, real
 ):
     monkeypatch.setattr(gitstore, "STOP_GRACE", 0.3)
-    script = _stand(tmp_path / "fake", real, "for-each-ref", "    trap '' TERM\n    exec sleep 3")
+    ready = tmp_path / "ready"
+    script = _stand(
+        tmp_path / "fake",
+        real,
+        "for-each-ref",
+        f"    trap '' TERM\n    : > {ready}\n    exec sleep 3",
+    )
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
     seen = _recording(monkeypatch)
-    # the stand-in sets its trap first (about 0.2 s, 0.27 s at the slowest under load): the limit is several
-    # times that, and the hang (sleep 3) outlasts it by over a second
-    repo = gitstore.Repository(_bare(tmp_path, real), timeout=1.5)
-    began = time.monotonic()
+    # the stand-in sets its trap, then creates `ready`; the limit fires on `ready` (however late that is), and
+    # the hang (sleep 3) outlasts the grace, so a request that was enough would not be what ended it
+    _on_ready(monkeypatch, ready)
+    repo = gitstore.Repository(_bare(tmp_path, real), timeout=PATIENCE)
     got = _try(lambda: repo.refs("refs/"))
-    took = time.monotonic() - began
+    took = time.time() - ready.stat().st_mtime
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
     assert hung and hung[-1].returncode == -signal.SIGKILL, [p.returncode for p in hung]
-    assert took < 2.7, took  # the limit 1.5 + the grace 0.3 + the same 0.9 s of margin as before
+    assert took < 2.3, (
+        took
+    )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3
 
 
 # ---- what a git forked goes with it ---------------------------------------------------------------------------------
