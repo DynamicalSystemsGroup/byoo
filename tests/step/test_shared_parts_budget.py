@@ -56,7 +56,32 @@ def table(rows):
     return [{"id": i, "tags": tags} for i in range(rows)]
 
 
+class HK(tuple):  # a key the caller holds cheaply: its copy is a plain tuple
+    __hash__ = lambda self: 7  # noqa: E731
+
+
+class Tw(tuple):  # two of them are distinct in memory and equal once copied
+    __hash__ = lambda self: 7  # noqa: E731
+    __eq__ = lambda self, other: False  # noqa: E731
+
+
+def holding(holder, element, two=False):
+    elements = [element, type(element)(element)] if two else [element]
+    if holder == "dict":
+        return {e: i for i, e in enumerate(elements)}
+    return (set if holder == "set" else frozenset)(elements)
+
+
 def one(kind, arg):
+    if kind == "widekey":
+        part = (0,)
+        return {(part,) * arg: 1}
+    if kind == "unhash":
+        return holding(arg, HK((["x"],)))
+    if kind == "twins":
+        return holding(arg, Tw((1, 2)), two=True)
+    if kind == "list":
+        return [one(*x) for x in arg]
     if kind == "twice":
         return twice(arg)
     if kind == "dag":
@@ -105,6 +130,10 @@ with tempfile.TemporaryDirectory() as directory:
         first = step.trial(req("put", books={"b3": book("Three")}))
         trial = replace(first, params={k: one(*v) for k, v in request_spec["trial_params"].items()})
         got = step.land(request, trial)
+    elif spec.get("act") == "twoact":
+        first = step.trial(request)
+        out["first"] = type(first).__name__
+        got = step.land(request, first)
     elif spec.get("act", "trial") == "trial":
         got = step.trial(request)
     else:
@@ -184,6 +213,17 @@ def test_the_refusal_names_the_value_at_which_the_running_total_passed_the_bound
     assert "`c`" in got["where"]
 
 
+def test_the_refusal_names_the_first_value_to_pass_the_bound_not_the_last_after_it():
+    params = {
+        "a": ["twice", 600_000],
+        "b": ["twice", 300_000],
+        "c": ["twice", 300_000],
+        "d": ["twice", 10],
+    }
+    got = request({"request": {"params": params}, "act": "trial"})
+    assert "`c`" in got["where"] and "`d`" not in got["where"]
+
+
 def test_an_exponential_dag_is_refused_well_under_a_second():
     got = child({"value": ["dag", [30, 2]]})
     assert got["found"] == SHARING_TOO_WIDE and got["seconds"] < 1
@@ -210,17 +250,34 @@ def test_the_total_counts_the_attachment_and_the_parameters_together():
     assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
 
 
-def test_the_trials_parameters_count_with_the_requests():
-    parts = {
+def test_the_trials_parameters_are_counted_on_their_own_against_the_same_bound():
+    """What a landing is given as the trial's parameters are the values the request carries (a landing refuses
+    a trial with other parameters), so they are not added to the request's total; a trial whose parameters
+    are over the bound by themselves is refused."""
+    over = {
+        "request": {"params": {"a": ["twice", 10]}, "trial_params": {"b": ["twice", 1_000_001]}}
+    }
+    got = request(over | {"act": "land"}, seconds=20)
+    assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
+    assert "`b`" in got["where"]
+    both = {
         "request": {"params": {"a": ["twice", 500_001]}, "trial_params": {"b": ["twice", 500_001]}}
     }
-    got = request(parts | {"act": "land"}, seconds=20)
-    assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
-    parts = {
-        "request": {"params": {"a": ["twice", 500_000]}, "trial_params": {"b": ["twice", 500_000]}}
-    }
-    got = request(parts | {"act": "land"}, seconds=20)
+    got = request(both | {"act": "land"}, seconds=20)
     assert got["type"] != "Refusal" or got["found"] != SHARING_TOO_WIDE
+
+
+@pytest.mark.parametrize("extra", [600_000, 1_000_000])
+def test_the_two_act_flow_lands_at_the_ceiling_a_single_act_has(extra):
+    got = request({"request": {"params": {"a": ["twice", extra]}}, "act": "twoact"}, seconds=30)
+    assert got["first"] == "Trial", got.get("found")
+    assert got["type"] == "Landing", got.get("found")
+
+
+def test_the_two_act_flow_refuses_one_value_over_the_bound_at_the_trial():
+    got = request({"request": {"params": {"a": ["twice", 1_000_001]}}, "act": "twoact"}, seconds=30)
+    assert got["first"] == "Refusal" and got["type"] == "Refusal"
+    assert got["found"] == SHARING_TOO_WIDE
 
 
 # ---- the order of the checks: another problem anywhere in the request is the first problem -------------------
