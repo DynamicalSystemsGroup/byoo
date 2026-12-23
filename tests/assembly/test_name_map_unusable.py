@@ -17,7 +17,7 @@ from test_attributes_check import proc
 from test_check3 import TIERS, domain, pair
 from test_written_types import base_process
 
-from byoo.assembly import AssemblyError, Pairing, assemble
+from byoo.assembly import AssemblyError, Pairing, assemble, check
 from byoo.assembly.pair import NameMap, check_pair
 from byoo.shown import quoted
 
@@ -142,3 +142,61 @@ def test_assembly_raises_a_clear_error_for_a_raising_hash(part, armed):
     assert isinstance(error, AssemblyError), f"assembly raised {error!r}"
     assert [r.id for r in error.rejections] == ["RR-83"]
     assert "Hostile" in error.rejections[0].found
+
+
+class Elsewhere(str):
+    """A text whose equality raises against any other object but itself: comparing it with itself shows nothing."""
+
+    def __eq__(self, other: object) -> bool:
+        if other is self:
+            return True
+        raise RuntimeError("the equality of a name against another was run")
+
+    def __ne__(self, other: object) -> bool:
+        return not self.__eq__(other)
+
+    __hash__ = str.__hash__
+
+
+E = Elsewhere
+ENDS = {
+    "record_types": lambda: {"x": E("T1"), E("T1"): "T2"},
+    "checks": lambda: {"x": E("c1"), E("c1"): "c2"},
+    "tiers": lambda: {"x": E("t2"), E("t2"): "t3"},
+    "a chain of such ends": lambda: {E("a"): E("b"), E("b"): E("c")},
+}
+
+
+def part_of(label: str) -> str:
+    return label if label in PARTS else "record_types"
+
+
+def checked(p: Pairing):
+    try:
+        return check(p), None
+    except Exception as e:  # noqa: BLE001 (the test says what was raised)
+        return None, e
+
+
+@pytest.mark.parametrize("label", ENDS)
+def test_an_end_whose_equality_raises_against_others_is_refused_not_raised(label):
+    """The self-comparison passes, so it is no test of an end: what check 3 does with it (a lookup, the idempotence
+    comparison) is what must not raise."""
+    part = part_of(label)
+    got, raised = as_check3(part, ENDS[label]())
+    assert raised is None, f"check 3 raised {type(raised).__name__}: {raised}"
+    reasons = rr83(got)
+    assert reasons, [str(r) for r in got]
+    for r in reasons:
+        assert str(r).isprintable() and len(r.found) <= 4000 and "Elsewhere" in r.found
+
+
+@pytest.mark.parametrize("label", ENDS)
+def test_assembly_refuses_an_end_whose_equality_raises_against_others(label):
+    p = with_map(part_of(label), ENDS[label]())
+    outcome, raised = checked(p)
+    assert raised is None, f"check raised {type(raised).__name__}: {raised}"
+    assert "RR-83" in {r.id for r in outcome.reasons}
+    error = assembled(p)
+    assert isinstance(error, AssemblyError), f"assembly raised {error!r}"
+    assert "RR-83" in {r.id for r in error.rejections}

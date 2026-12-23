@@ -20,7 +20,7 @@ import pytest
 from test_attributes_check import answered
 from test_attributes_check import proc as attributed
 from test_check2 import base as domain2
-from test_check3 import TIERS, domain, pair, process, threshold
+from test_check3 import TIERS, domain, ladder, pair, process, threshold
 from test_written_types import base_process
 
 from byoo.assembly import Outcome
@@ -785,3 +785,68 @@ def test_a_reason_of_the_coupling_check_is_held_to_the_same_form(hostile):
     fake = SimpleNamespace(id="RR-56", found=f"a {name}", where=f"coupling {name}", required=name)
     reason = _reason_of(fake)
     hold_the_form([reason])
+
+
+# ---- every part holds to the bound when several 10^6-character names stand in it together
+
+DISTINCT = [chr(ord("a") + i) * 10**6 for i in range(8)]  # eight names that share no prefix
+
+
+def several_rr89():
+    a, b, c = DISTINCT[:3]
+    return run3(pr_=names3(record_types={a: b, b: c}))
+
+
+def several_rr71():
+    a, b, k1, t1, t2 = DISTINCT[:5]
+    d = with_constraint(domain(), "c1", id=k1)
+    laws = (threshold(a, k1, "s1", type_=t1), ladder(b, k1, [("s0", None)], type_=t2))
+    return run3(dom=d, pr_=pr(guards=(), couplings=laws))
+
+
+def several_rr40():
+    names = tuple(DISTINCT[:5])
+    return check_domain(with_type(domain2(), "T2", shareable=True, identity_fields=names))
+
+
+def several_rr81():
+    key, kind, x, y, z = DISTINCT[:5]
+    cite = Citation(kind, (x, y, z))
+    return check_attributes(attributed(*answered(), Attribute(key, "y", (cite,))), TIERS)
+
+
+@pytest.mark.parametrize(
+    ("rr", "make"),
+    [
+        ("RR-89", several_rr89),
+        ("RR-71", several_rr71),
+        ("RR-40", several_rr40),
+        ("RR-81", several_rr81),
+    ],
+)
+def test_a_part_with_several_long_names_is_cut_to_the_bound(rr, make):
+    """Each name is shown as a name (1000 characters and its length), five names are over 4000 characters together,
+    and every part of every reason is held to the bound all the same."""
+    got = [r for r in make() if r.id == rr]
+    assert got, rr
+    longest = max(len(part) for r in got for part in (r.found, r.where, r.required))
+    assert longest <= TEXT_BOUND and longest > 3000, (rr, longest)  # the cut was needed, and made
+    assert all(str(r).isprintable() for r in got)
+
+
+# ---- a set as the target of a reference: its names, in sorted order
+
+SET_TARGETS = [
+    ({"T2", "T1"}, "`{'T1', 'T2'}`"),
+    (frozenset({"b", "a", "c"}), "`frozenset({'a', 'b', 'c'})`"),
+    (set(), "`set()`"),
+    ({"x\ny"}, "`{'x\\ny'}`"),
+]
+
+
+@pytest.mark.parametrize(("target", "shown"), SET_TARGETS)
+def test_a_set_as_the_target_of_a_reference_shows_its_names_in_sorted_order(target, shown):
+    """RR-33: the text of an unordered target no longer depends on the hash seed (the old text was the set's own
+    ``repr``, whose order does)."""
+    got = [r for r in check_domain(add_field(domain2(), ref("r9", target))) if r.id == "RR-33"]
+    assert [r.found for r in got] == [f"reference `r9` naming {shown}, which is not a type name"]
