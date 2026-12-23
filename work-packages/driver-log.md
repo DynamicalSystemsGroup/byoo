@@ -46,6 +46,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 - Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
+- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -76,18 +77,17 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 09:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 11:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| A14 (14bfb05d) | rounds 2 and 3 in delta re-review; 2 failed reviews so far; then a small commit: a str-subclass status left read as plain characters (WP6b-1 315e62ba) | on pass: g29 with A18; **a third failure re-cuts A14** into the status-kind part (process/status.py, permission.py, refusal.py) and the declared-kinds part, each its own unit |
-| A14b (c1436fdf) | review passed | merges A14 forward, re-runs its files |
-| A14c | started early, stacked on A14b (09:25 call) | merges forward after A14 lands; then A14d, then A17 |
-| A18b (copy) and A18d (version text) | re-cut 334d6013; A18b's round running, A18d after it | gated together |
-| U14a | told to stop near 600 lines and report | review; U14a2 or U14b takes what is left |
-| A6c-3 (41b180d0 + dev) | final round (mutants, escape audit, collect) | merges after A14 |
-| TI-3b | writing (tests only) | sized gate |
-| Later | A18c, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| g30 (dev + A14c alone) | fast, SCAT, rest passed; domain, surface, locality running | merge A14c; then U12f's burner loops and A6c-3's full run, each only while no gate runs |
+| g31 (A18b c4980274 + A18d + A18e) | A18b stands after its third failed review (re-cut 9237e132); A18e built (ba5c4707), regression resuming; A18d writing | A18e's fresh review; A18d's report; gated together |
+| U14a round 2 | the 100,000-node argument bound (87d32b06) and block 2 | re-review; U14b after |
+| A14d | writing, from dev | review; then A17 |
+| A6c-3 (d24dded3) | no known red; light checks clean | its full `BYOO_FULL=1` run when no gate runs; merges after |
+| U12f (c4b4a948) | fixes done; load loops 21/21 before the shed | iterations 6 to 10 when no gate runs; sized gate |
+| Later | A18c, A17, U14b, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
 | PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click | by draining when it starts (WP6f-decisions 96ba450c) |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
