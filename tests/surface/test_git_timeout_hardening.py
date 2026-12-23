@@ -64,6 +64,29 @@ def _stand(folder: Path, real: str, pattern: str, body: str) -> Path:
     return script
 
 
+PATIENCE = 30
+"""The limit, in seconds, of a stand-in that tells the store when to stop it (`_on_ready`): the store's own clock
+never reaches it; it is the bound after which a stand-in that never became ready is refused."""
+
+
+def _on_ready(monkeypatch, ready: Path) -> None:
+    """Make the store's limit fire when the stand-in is ready, not after a time. The stand-in creates `ready`
+    once it has done its part (written its pids, set its trap); from then on the store's clock reads an hour
+    ahead, so its next look at the process finds the limit passed. The stand-in is then stopped after its setup
+    and before it ends, however late a loaded machine ran the setup: the test judges the stop, never a duration."""
+    real = time.monotonic
+
+    class Clock:
+        def __getattr__(self, name):
+            return getattr(time, name)
+
+        @staticmethod
+        def monotonic() -> float:
+            return real() + (3600.0 if ready.exists() else 0.0)
+
+    monkeypatch.setattr(gitstore, "time", Clock())
+
+
 def _recording(monkeypatch) -> list:
     """Every process started through the store's module is noted here."""
     started_by = subprocess.Popen
@@ -121,16 +144,16 @@ def test_the_children_a_hung_git_forked_are_stopped_with_it_one_that_ignores_the
     tmp_path, monkeypatch, real
 ):
     monkeypatch.setattr(gitstore, "STOP_GRACE", 0.5)
-    pids = tmp_path / "pids"
+    pids, ready = tmp_path / "pids", tmp_path / "ready"
     body = (
         f"    sleep 60 &\n    echo $! >> {pids}\n    (trap '' TERM; exec sleep 60) &\n"
-        f"    echo $! >> {pids}\n    exec sleep {HANG}"
+        f"    echo $! >> {pids}\n    : > {ready}\n    exec sleep {HANG}"
     )
     script = _stand(tmp_path / "fake", real, "for-each-ref", body)
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
-    # the stand-in writes its pids first (about 0.2 s, 0.24 s at the slowest under load): the limit is
-    # several times that, and still under the HANG, so it stops a git that is hanging
-    repo = gitstore.Repository(_bare(tmp_path, real), timeout=1.5)
+    # the stand-in writes its pids, then `ready`; the limit fires on `ready` (however late that is), not on a time
+    _on_ready(monkeypatch, ready)
+    repo = gitstore.Repository(_bare(tmp_path, real), timeout=PATIENCE)
     try:
         _refused(_try(lambda: repo.refs("refs/")), "for-each-ref")
         sleepers = [int(x) for x in pids.read_text().split()]
