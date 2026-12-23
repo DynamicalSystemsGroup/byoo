@@ -19,8 +19,11 @@ a `dict`, only a `str` of its own kind: no method of a value is called) and says
 (`DECLARATION_UNMET`, cause `scope-value`) naming the record and the field. `in_scope` is the read: a record
 is in a scope when, for each dimension asked, its value is the member asked or its list holds it (the scope is
 given as a `dict`, `OrderedDict`, `defaultdict` or `MappingProxyType`, one text for each dimension, or none for
-every record: `scope_pairs`); a record that holds none, or malformed ones (a list that is empty, repeats an entry or holds an
-entry that is no printable line), is in no restricted scope and never breaks a read. Judging a rule per scope is not here.
+every record: `scope_pairs`); a record that holds none, or malformed ones, is in no restricted scope and never
+breaks a read: a value that is neither a text nor a list, an empty list, a list with a repeat, or a text or list
+entry that is not one printable line of at most 1000 characters. Whether an entry is a member of the dimension is
+judged only when a record is written, so a stored record holding an entry that was once a member stays readable
+and in scope. Judging a rule per scope is not here.
 """
 
 from __future__ import annotations
@@ -287,10 +290,10 @@ def scope_pairs(scope: Any) -> dict[Any, Any]:
 
 def _holds(got: Any, member: str) -> bool:
     """Whether a record's value for a dimension is `member` (a text) or holds it (a list). A value of any other
-    kind is in no scope, and so is a list that is no shared value: empty, or with an entry that is no text, not
-    one printable line (`_text`, the check of a write), or a repeat of an earlier one."""
+    kind is in no scope, and so is a text that is not one printable line (`_text`, the check of a write) and a
+    list that is no shared value: empty, or with an entry that is no such text, or a repeat of an earlier one."""
     if type(got) is str:
-        return str.__eq__(got, member)
+        return _text(got) and str.__eq__(got, member)
     if type(got) is not list or not got:
         return False
     found = False
