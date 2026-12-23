@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
+from byoo.shown import shown_repr
+
 
 class GuardVerdict(NamedTuple):
     """What a guard answers: whether the change may go on, and, when not, what was found and what is
@@ -32,7 +34,7 @@ class GuardRegistry:
 
     def register(self, name: str, guard: Guard) -> None:
         if name in self.guards:
-            raise ValueError(f"a guard named {name!r} is already registered")
+            raise ValueError(f"a guard named {shown_repr(name)} is already registered")
         self.guards[name] = guard
 
     def names(self) -> tuple[str, ...]:

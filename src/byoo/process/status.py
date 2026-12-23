@@ -20,6 +20,7 @@ from byoo.process.ontology import ProcessOntology, StatusChange
 from byoo.process.permission import Permissions, Permitted
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.process.stage import ANY
+from byoo.shown import shown_name, shown_repr
 
 
 @dataclass(frozen=True)
@@ -62,14 +63,14 @@ class StatusGate:
         if c is None or c.guard is None:
             return None
         if self.guards is None:
-            raise KeyError(f"no guard registry: cannot run {c.guard!r}")
+            raise KeyError(f"no guard registry: cannot run {shown_repr(c.guard)}")
         verdict = self.guards.run(c.guard, subject)
         if verdict.passes:
             return None
         return Refusal(
             RefusalKind.GUARD_FAILED,
             found=verdict.found,
-            where=f"status change {c.id}: {current} to {to}",
+            where=f"status change {shown_name(c.id)}: {shown_name(current)} to {shown_name(to)}",
             required=verdict.required,
             cause=c.guard,
             detail=verdict.account,
@@ -90,8 +91,8 @@ class StatusGate:
         if c is None:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
-                found=f"no status change from {current} to {to} is declared",
-                where=f"change {current} to {to}",
+                found=f"no status change from {shown_name(current)} to {shown_name(to)} is declared",
+                where=f"change {shown_name(current)} to {shown_name(to)}",
                 required="a declared status change",
             )
         got = self.permissions.check(role, action, stage=stage, status=to, from_status=current)
@@ -100,9 +101,9 @@ class StatusGate:
         if self.enforce_deciders and c.decider not in (role, ANY):
             return Refusal(
                 RefusalKind.DECIDER_NOT_ALLOWED,
-                found=f"role {role!r} tried the change",
-                where=f"change {current} to {to} ({c.id})",
-                required=f"the decider, role {c.decider!r}",
+                found=f"role {shown_repr(role)} tried the change",
+                where=f"change {shown_name(current)} to {shown_name(to)} ({shown_name(c.id)})",
+                required=f"the decider, role {shown_repr(c.decider)}",
             )
         refusal = self.guard(current, to, subject)
         if refusal is not None:

@@ -15,6 +15,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from byoo.shown import shown_repr
+
 
 class RoleKind(StrEnum):
     """PC-20: who a role stands for."""
@@ -108,7 +110,9 @@ class StatusScheme:
         try:
             return self.values.index(value)
         except ValueError:
-            raise ValueError(f"status {value!r} is not in the set {self.values!r}") from None
+            raise ValueError(
+                f"status {shown_repr(value)} is not in the set {shown_repr(self.values)}"
+            ) from None
 
     def at_or_above(self, value: str, threshold: str) -> bool:
         """PC-4: `value` is at or above `threshold` in the order."""
@@ -193,7 +197,7 @@ class Action:
         for a in self.attachments:
             if a.name == name:
                 return a
-        raise KeyError(f"action {self.name!r} declares no attachment {name!r}")
+        raise KeyError(f"action {shown_repr(self.name)} declares no attachment {shown_repr(name)}")
 
 
 @dataclass(frozen=True)
@@ -319,4 +323,4 @@ class ProcessOntology:
         for a in self.actions:
             if a.name == name:
                 return a
-        raise KeyError(f"action {name!r} is not declared")
+        raise KeyError(f"action {shown_repr(name)} is not declared")

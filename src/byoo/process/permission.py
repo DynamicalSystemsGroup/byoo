@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from byoo.process.ontology import Attribution, Enforcement, PermissionRule, ProcessOntology
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.process.stage import ANY
+from byoo.shown import LISTED, joined, shown_name, shown_repr, sorted_names
 
 
 @dataclass(frozen=True)
@@ -59,7 +60,7 @@ class Permissions:
                 continue
             return Refusal(
                 RefusalKind.NOT_PERMITTED,
-                found=f"role {role!r} may not `{action}` {where}",
+                found=f"role {shown_repr(role)} may not `{shown_name(action)}` {where}",
                 where=where,
                 required=r.remedy or r.reason or "a role the rules permit",
                 cause="deny",
@@ -68,10 +69,13 @@ class Permissions:
         allows = [r for r in rules if r.allow and r.enforcement is Enforcement.BASE]
         scoped = [r for r in allows if _in_scope(r, query)]
         if scoped and not any(_matches(r, role, query) for r in scoped):
-            roles = ", ".join(sorted({r.role for r in scoped}))
+            roles = joined(sorted_names({r.role for r in scoped}), limit=LISTED)
             return Refusal(
                 RefusalKind.NOT_PERMITTED,
-                found=f"role {role!r} is not named by a rule that allows `{action}` {where}",
+                found=(
+                    f"role {shown_repr(role)} is not named by a rule that allows "
+                    f"`{shown_name(action)}` {where}"
+                ),
                 where=where,
                 required=f"one of the roles the rules allow: {roles}",
                 cause="no-allow",
@@ -83,8 +87,8 @@ class Permissions:
         if self._onto.action(action).attribution is Attribution.REQUIRED and not actor:
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
-                found=f"action `{action}` has no actor",
-                where=f"action `{action}`",
+                found=f"action `{shown_name(action)}` has no actor",
+                where=f"action `{shown_name(action)}`",
                 required="the actor, named",
             )
         return None
@@ -93,11 +97,11 @@ class Permissions:
 def _where(stage: str | None, status: str | None, from_status: str | None) -> str:
     parts = []
     if stage is not None:
-        parts.append(f"at stage `{stage}`")
+        parts.append(f"at stage `{shown_name(stage)}`")
     if from_status is not None:
-        parts.append(f"from status `{from_status}`")
+        parts.append(f"from status `{shown_name(from_status)}`")
     if status is not None:
-        parts.append(f"to status `{status}`")
+        parts.append(f"to status `{shown_name(status)}`")
     return " ".join(parts) if parts else "anywhere"
 
 

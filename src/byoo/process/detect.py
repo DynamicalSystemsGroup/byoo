@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from typing import Any, NamedTuple
 
+from byoo.shown import shown_repr
+
 
 class Advice(NamedTuple):
     """What a reader answers: whether the condition holds, and a detail that says why."""
@@ -28,7 +30,7 @@ class DetectRegistry:
 
     def register(self, name: str, reader: Reader) -> None:
         if name in self.readers:
-            raise ValueError(f"a reader named {name!r} is already registered")
+            raise ValueError(f"a reader named {shown_repr(name)} is already registered")
         self.readers[name] = reader
 
     def names(self) -> tuple[str, ...]:
