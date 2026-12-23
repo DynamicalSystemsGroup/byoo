@@ -192,38 +192,44 @@ _BITS = 14000
 """Whole numbers of at most this many bits (about 4200 digits) are written by JSON; a larger one is written in hex."""
 _SHARED = 1024
 """A part held in more than one place whose text is longer than this is written once, as the hash of its text."""
-_KEY_IDS = frozenset(id(k) for k in (str, int, float, bool, type(None)))
+_STR_ID = frozenset({id(str)})
 _BOX_IDS = frozenset(
     id(k) for k in (dict, OrderedDict, defaultdict, Counter, list, tuple, set, frozenset, deque)
 )
 _STR = json.encoder.encode_basestring_ascii
 _MARK = re.compile(
-    r"(?:shared|pairs|a cycle|int -?0x[0-9a-f]+|deque .*|(?:Fraction|range|slice) .*|.* at 0x[0-9a-f]+)>",
+    r"(?:shared|pairs|tuple|Counter|OrderedDict|defaultdict|a cycle(?: \d+)?|int -?0x[0-9a-f]+|deque .*"
+    r"|(?:Fraction|range|slice) .*|.* at 0x[0-9a-f]+)>",
     re.DOTALL,
 )
+_REPR = re.compile(
+    r"(?:datetime\.(?:date|datetime|time|timedelta|timezone)|zoneinfo\.ZoneInfo|Decimal|Fraction|UUID"
+    r"|(?:Pure)?(?:Posix|Windows)Path|IPv[46](?:Address|Interface|Network)|range|slice|bytearray|frozenset)\(.*\)"
+    r"|set\(\)|datetime\.timezone\.utc|Ellipsis|NotImplemented|\(.*j\)|-?(?:\d[\d.e+-]*|nan|inf)j|b['\"].*['\"]"
+    r"|\{(?:['\"\[\d-]|b['\"]|True|False|None|inf|nan).*\}",
+    re.DOTALL,
+)
+_TAILS = frozenset(")}'\"j")
+_WORDS = frozenset({"Ellipsis", "NotImplemented", "datetime.timezone.utc"})
 
 
 def _esc(text: str) -> str:
     """A key or a text of an author's that has the shape of one of the texts the version writes for itself (a shared
-    part, the pairs of a mapping, a cycle, a whole number past the limit, a deque, a value by its kind and identity) gets
-    one more `<` in front, so that no data can have the version of another by looking like it. Other text is as it was.
-    The run of `<` is taken off first (one pass), so that the shape is matched once and not at every length of the run."""
+    part, the pairs of a mapping, a tag of a kind, a cycle, a whole number past the limit, a deque, a value by its kind and
+    identity) or the `repr` of a kind it writes by its `repr` (a set, a byte string, a decimal, a date ...) gets one more
+    `<` in front, so that no data can have the version of another by looking like it. Other text is as it was. The run
+    of `<` is taken off first (one pass), so that the shape is matched once and not at every length of the run."""
     body = text.lstrip("<")
-    return "<" + text if len(body) < len(text) and _MARK.fullmatch(body) else text
+    if len(body) < len(text) and _MARK.fullmatch(body):
+        return "<" + text
+    return "<" + text if (body[-1:] in _TAILS or body in _WORDS) and _REPR.fullmatch(body) else text
 
 
 def _ordered(items: list[tuple[Any, Any]]) -> list[tuple[Any, Any]] | None:
-    """`items` of a mapping in the order of their keys when the keys are all texts, numbers, truth values or none of
-    exactly those kinds that `<` can put in one order (the order JSON writes them in), else None: the order of a key of
-    any other kind is never asked of the key."""
-    if all(
-        id(type(k)) in _KEY_IDS and (type(k) is not int or k.bit_length() <= _BITS)
-        for k, _ in items
-    ):
-        try:
-            return sorted(items, key=lambda item: item[0])
-        except TypeError:
-            pass
+    """`items` of a mapping in the order of their keys when the keys are all texts (the order JSON writes them in), else
+    None: a key of any other kind is written in the pairs of the mapping, and the order of a key is never asked of it."""
+    if all(type(k) is str for k, _ in items):
+        return sorted(items, key=lambda item: item[0])
     return None
 
 
@@ -235,7 +241,7 @@ class _Text:
     def __init__(self, shared: set[int] | frozenset[int] = frozenset()):
         self.shared = shared  # ids of the parts held in more than one place
         self.memo: dict[int, str] = {}  # id -> the text of a shared part
-        self.path: set[int] = set()  # ids of the parts being written
+        self.path: dict[int, int] = {}  # id -> its depth, of the parts being written
 
     def opaque(self, value: Any) -> str:
         """The text of a value JSON cannot hold: a deque or a set by its members (those of a set in the order of their
@@ -263,19 +269,22 @@ class _Text:
         return f"<{type_name(value)} at {id(value):#x}>"
 
     def member(self, value: Any) -> str:
-        """The text of a member of a set: its `repr` when it is of exactly a kind whose `repr` is its value's."""
+        """The text of a member of a set: its `repr` when it is of exactly a kind whose `repr` is its value's (a text
+        that has the shape of another kind's `repr` is escaped first)."""
         if _one_of(type(value), _MEMBERS):
             try:
-                return repr(value)
+                return repr(_esc(value) if type(value) is str else value)
             except ValueError:
                 pass
-        return self.text(value)
+        return self.text(value, True)
 
-    def text(self, value: Any) -> str:
-        """The JSON text of `value` (keys in order, `", "` and `": "` as `json.dumps` writes them). A mapping whose keys
-        JSON cannot write or put in one order is written as its pairs in the order of their texts; a list that holds
-        itself is written as a cycle where it recurs; a part held in more than one place is written once (its text is
-        kept; a long one is written as the hash of its text)."""
+    def text(self, value: Any, key: bool = False) -> str:
+        """The JSON text of `value` (keys in order, `", "` and `": "` as `json.dumps` writes them). A mapping with a key
+        that is not a text is written as its pairs in the order of their texts; a tuple, and an exact `Counter`,
+        `OrderedDict` or `defaultdict`, as a mapping with the one key `<tag>` (a tuple that is a key or a member of a
+        set, which holds no list, as the list it would be); a part that holds an ancestor is written as `<a cycle n>`,
+        `n` the number of parts between them; a part held in more than one place is written once (its text is kept; a
+        long one is written as the hash of its text)."""
         t = type(value)
         if t is int:
             return (
@@ -287,32 +296,37 @@ class _Text:
         if id(t) not in _BOX_IDS:
             out = _STR(_esc(value)) if t is str else _STR(self.opaque(value))
             return _hashed(out) if len(out) > _SHARED and i in self.shared else out
-        if i in self.path:
-            return '"<a cycle>"'
-        if (done := self.memo.get(i)) is not None:
+        if (depth := self.path.get(i)) is not None:
+            return f'"<a cycle {len(self.path) - 1 - depth}>"'
+        if (done := self.memo.get(2 * i + key)) is not None:
             return done
-        self.path.add(i)
+        self.path[i] = len(self.path)
         if t is list or t is tuple:
-            out = "[" + ", ".join([self.text(m) for m in value]) + "]"
+            out = "[" + ", ".join([self.text(m, key) for m in value]) + "]"
+            out = '{"<tuple>": ' + out + "}" if t is tuple and not key else out
+        elif t is OrderedDict:
+            pairs = [f"[{self.text(k, True)}, {self.text(m)}]" for k, m in dict.items(value)]
+            out = '{"<OrderedDict>": [' + ", ".join(pairs) + "]}"
         elif issubclass(t, dict):
             items = _ordered(list(dict.items(value)))
             if items is None:
-                pairs = sorted([f"[{self.text(k)}, {self.text(m)}]" for k, m in dict.items(value)])
+                pairs = sorted(
+                    [f"[{self.text(k, True)}, {self.text(m)}]" for k, m in dict.items(value)]
+                )
                 out = '{"<pairs>": [' + ", ".join(map(_STR, pairs)) + "]}"
             else:
-                keys = [k if type(k) is str else json.dumps(k) for k, _ in items]
-                out = (
-                    "{"
-                    + ", ".join(
-                        [f"{_STR(_esc(k))}: {self.text(m)}" for k, (_, m) in zip(keys, items)]
-                    )
-                    + "}"
-                )
+                out = "{" + ", ".join([f"{_STR(_esc(k))}: {self.text(m)}" for k, m in items]) + "}"
+            if t is defaultdict:
+                factory = defaultdict.default_factory.__get__(value)
+                name = "null" if factory is None else _STR(factory.__name__)
+                out = f'{{"<defaultdict>": [{name}, {out}]}}'
+            elif t is Counter:
+                out = '{"<Counter>": ' + out + "}"
         else:
             out = _STR(self.opaque(value))
-        self.path.discard(i)
+        del self.path[i]
         if i in self.shared:
-            self.memo[i] = out = _hashed(out) if len(out) > _SHARED else out
+            self.memo[2 * i + key] = out = _hashed(out) if len(out) > _SHARED else out
         return out
 
 
@@ -355,33 +369,38 @@ def _exact(value: Any, strict: bool = False) -> bool:
     return True
 
 
-def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int]]:
+def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int], bool]:
     """One pass over `value`, no method of any value run: whether no part of it is of a subclass of a plain kind (a
     mapping, a list, a tuple, a set, a text, a number ...: `json` would ask a mapping or a tuple of them for its items, and
     comparing two states would ask their members for their equality); whether `json.dumps` can write it as it is, in
-    time linear in its size (the keys of each mapping are texts or numbers, and no part is held in two places); and the
-    ids of the parts held in more than one place that have members or are long. `copied` says `value` is a plain copy:
+    time linear in its size once its tuples are written as mappings (`_tagged`: the keys of each mapping are texts, no text
+    has the shape of what is written for a kind, and no part is held in two places); the ids of the parts held in more than
+    one place that have members or are long; and whether it holds a tuple. `copied` says `value` is a plain copy:
     what is left of a subclass in it (a time with a zone of the author's) is written by identity."""
     seen: set[int] = set()
     shared: set[int] = set()
     todo = [value]
-    simple = True
+    simple, tuples = True, False
     while todo:
         v = todo.pop()
         t = type(v)
         kind = _KINDS.get(id(t))
         if kind is _LEAF:
             continue
+        if t is tuple:
+            tuples = True
+        elif simple and kind is _MAPPING and t is not dict:
+            simple = (
+                False  # an exact `Counter`, `OrderedDict` or `defaultdict` is written by its kind
+            )
         if kind is _LONG:
-            if t is str and v[:1] == "<":
-                simple = (
-                    False  # a text that may have the shape of a marker is written apart (`_esc`)
-                )
+            if t is str and (v[:1] == "<" or v[-1:] in _TAILS or v in _WORDS):
+                simple = False  # a text that may have the shape of what is written for a kind is written apart (`_esc`)
             if len(v) > _SHARED:
                 (shared if id(v) in seen else seen).add(id(v))
         elif kind is None:
             if (base := _plain_base(t)) is not None and base is not t and not copied:
-                return False, False, shared
+                return False, False, shared, tuples
         elif v:  # a part with members, and no other
             if id(v) in seen:
                 shared.add(id(v))
@@ -391,24 +410,38 @@ def _survey(value: Any, copied: bool = False) -> tuple[bool, bool, set[int]]:
             if kind is _MAPPING:
                 todo.extend(v.values())
                 if simple:
-                    simple = _KEY_IDS.issuperset(map(id, map(type, v)))
-    return True, simple and not shared, shared
+                    simple = _STR_ID.issuperset(map(id, map(type, v)))
+    return True, simple and not shared, shared, tuples
+
+
+def _tagged(value: Any) -> Any:
+    """`value`, of mappings, lists and tuples (and parts that JSON writes by `default`), with each tuple as the mapping
+    `{"<tuple>": [...]}` that `_Text` writes for it."""
+    t = type(value)
+    if t is dict:
+        return {k: m if id(type(m)) in _LEAF_IDS else _tagged(m) for k, m in value.items()}
+    if t is list:
+        return [m if id(type(m)) in _LEAF_IDS else _tagged(m) for m in value]
+    return {"<tuple>": _tagged(list(value))} if t is tuple else value
 
 
 def version_text(value: Any) -> str:
     """`value` as the canonical text a version is the hash of: the JSON text of a state JSON can write (keys in order, a
-    value JSON cannot hold written by `_written`), else `_Text`'s. A state that holds a subclass of a plain kind is written
-    from its plain copy (`plain_copy`, which reads it by the base type's own operations, so that no method of the subclass
-    runs): a state and its copy have one version. A state JSON cannot write as it is (a key that is not a text, keys that
-    cannot be put in one order, a whole number past the limit on digits, a list that holds itself) or that holds a part in
-    more than one place (its text would be as long as the parts are many) is written by `_Text`."""
-    exact, simple, shared = _survey(value)
+    tuple as `{"<tuple>": [...]}`, a value JSON cannot hold written by `_written`), else `_Text`'s. A state that holds a
+    subclass of a plain kind is written from its plain copy (`plain_copy`, which reads it by the base type's own
+    operations, so that no method of the subclass runs): a state and its copy have one version. A state JSON cannot write as it is
+    (a key that is not a text, an exact `Counter`, `OrderedDict` or `defaultdict`, a text of the shape of what is written
+    for a kind, a whole number past the limit on digits, a list that holds itself) or that holds a part in more than one
+    place (its text would be as long as the parts are many) is written by `_Text`. What the text leaves apart: a tuple and
+    a list, a key that is a text and one that is a number, a truth value or none, a text and the `repr` a kind is written
+    by, a `Counter`, an `OrderedDict` or a `defaultdict` and a mapping, and the cycles that hold different ancestors."""
+    exact, simple, shared, tuples = _survey(value)
     if not exact:
         value = plain_copy(value, None, "the state", True)
-        _, simple, shared = _survey(value, True)
+        _, simple, shared, tuples = _survey(value, True)
     if simple:
         try:
-            return json.dumps(value, sort_keys=True, default=_written)
+            return json.dumps(_tagged(value) if tuples else value, sort_keys=True, default=_written)
         except (TypeError, ValueError):
             pass
     return _Text(shared).text(value)
