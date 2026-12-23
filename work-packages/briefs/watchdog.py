@@ -26,7 +26,7 @@ LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/watchdog.log"
 GRACE = 1
 HARD_MB = 4096
 GATE = "/private/tmp/claude-501/s/028331487638/scratchpad/gate"
-GATE_MB = 14336
+GATE_MB = 4096
 """A gate's own test shards (a scratch tree named gate*) legitimately hold more than 2 GB (one existing test builds
 a million wide texts, about 13 GB): they get this higher limit, still a bound."""
 

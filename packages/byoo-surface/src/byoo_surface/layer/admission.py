@@ -107,7 +107,7 @@ def admit(
             where,
             f"the operator's grant of `{act}` to this identity on this instance",
         )
-    judgement = entry.installed.judge(TrialCopy(stage="", records={}), candidate)
+    judgement = entry.installed.judged(candidate)
     tolerated = tuple(f for f in tolerate if f.hard)
     judged = Judgement(tolerated, judgement.after) if tolerated else judgement
     refusal = refuse_outside(action, judged)

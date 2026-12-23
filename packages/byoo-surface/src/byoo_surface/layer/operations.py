@@ -307,7 +307,7 @@ def waivers_landed(entry: Entry, view) -> WaiverLedger | None:
 
 
 def _reported(session: Session, entry: Entry, view, at: str) -> tuple[Reported, ...]:
-    copy = view.copy()
+    copy = entry.installed.read_as_declared(view.copy())
     found = entry.installed.judge(copy, copy).after
     route = entry.tool.waiver_route() if entry.tool is not None else None
     if route is None:
@@ -372,7 +372,7 @@ def read(session: Session, reader: str) -> Answer:
         )
     view = session.view()
     function = entry.installed.readers[reader]
-    return Answer(reader, view.version(), function(view.copy()))
+    return Answer(reader, view.version(), function(entry.installed.read_as_declared(view.copy())))
 
 
 # ---- trial and land
