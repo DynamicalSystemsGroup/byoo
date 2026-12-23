@@ -156,9 +156,7 @@ class Service:
         lock = look(self.instance)
         while lock is not None and time.monotonic() < deadline:
             time.sleep(LOCK_LOOK)
-            if not os.path.lexists(
-                lock
-            ):  # the file it found is the one looked at; asked again once it is gone
+            if not os.path.lexists(lock):
                 lock = look(self.instance)
         return lock
 
