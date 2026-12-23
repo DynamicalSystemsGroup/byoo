@@ -204,7 +204,10 @@ PARAMS: dict[str, dict[str, dict[str, Any]]] = {
     },
     "set_status": {
         "record": {"required": True, "description": "the page, by its record name (its path)"},
-        "to": {"required": True, "description": "the status to set the page to, such as `draft` or `done`"},
+        "to": {
+            "required": True,
+            "description": "the status to set the page to, such as `draft` or `done`",
+        },
     },
 }
 """The members of a request's `params` each offered action reads (`_stub`, `_set_status`): each required (the
