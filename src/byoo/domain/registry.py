@@ -26,7 +26,14 @@ from dataclasses import dataclass
 from byoo.bounded import bound_fields
 from byoo.domain import completeness
 from byoo.domain.loader import Domain
-from byoo.shown import bounded_text, joined, shown_name, shown_names, sorted_names
+from byoo.shown import (
+    bounded_text,
+    joined,
+    shown_name,
+    shown_names,
+    shown_repr,
+    sorted_names,
+)
 
 # DC-10: the kinds of constraint the base provides a checker for; DC-11: the completeness families.
 KINDS = (
@@ -90,11 +97,48 @@ class DeclarationError(ValueError):
     """A declaration was refused when the registry was loaded; `refusals` holds every reason."""
 
     def __init__(self, refusals: Iterable[Refusal]):
-        self.refusals = tuple(refusals)
+        self.refusals = tuple(
+            _want(r, Refusal, f"entry {k} of refusals", "a refusal")
+            for k, r in enumerate(_items(refusals, "refusals", "an iterable of refusals"))
+        )
         super().__init__("; ".join(str(r) for r in self.refusals) or "declaration refused")
 
     def __str__(self) -> str:
         return "\n".join(str(r) for r in self.refusals)
+
+
+def _refuse(place: str, value: object, required: str) -> DeclarationError:
+    return DeclarationError([Refusal(place, f"{shown_repr(value)}, which is not it", required)])
+
+
+def _want(value: object, kind: type | tuple, place: str, required: str) -> object:
+    """`value` when it is of `kind` (read by `type` alone: no method of it runs), else a refusal at `place`."""
+    if not issubclass(type(value), kind):
+        raise _refuse(place, value, required)
+    return value
+
+
+def _items(value: object, place: str, required: str) -> Iterable:
+    """An iterable, read as Python reads it; a text or bytes is one value and not its characters."""
+    if issubclass(type(value), (str, bytes, bytearray)) or not issubclass(type(value), Iterable):
+        raise _refuse(place, value, required)
+    return value  # type: ignore[return-value]
+
+
+def _mapping(declarations: Mapping, key: str, bad: list) -> Mapping:
+    """The mapping a declaration holds under `key` (none is empty); another kind is refused at its place."""
+    got = declarations.get(key)
+    if got is not None and not issubclass(type(got), Mapping):
+        bad.append(Refusal(f"declaration, key `{key}`", shown_repr(got), "a mapping"))
+        return {}
+    return {} if got is None else got
+
+
+def _each(value: object, place: str) -> None:
+    """A tuple or a list of names."""
+    _want(value, (tuple, list), place, "a tuple or a list of names")
+    for k, v in enumerate(value):  # type: ignore[call-overload]
+        _want(v, str, f"entry {k} of {place}", "a name that is a str")
 
 
 @dataclass(frozen=True)
@@ -121,11 +165,24 @@ class Rule:
     # reaches no record too.
     existence_elsewhere: bool = False
 
+    def __post_init__(self) -> None:
+        # a rule made by hand is judged by the kinds the runner reads: names, and tuples or lists of names
+        for f in ("id", "kind", "tier", "sense"):
+            _want(getattr(self, f), str, f"rule, {f}", "a name that is a str")
+        for f in ("types", "fields", "edge_types"):
+            _each(getattr(self, f), f"rule, {f}")
+
 
 @dataclass(frozen=True)
 class Registry:
     rules: dict[str, Rule]  # by id, in the order declared
     exceptions: dict[str, str]  # exception kind -> reason, the base's and the declaration's
+
+    def __post_init__(self) -> None:
+        _want(self.rules, Mapping, "registry, rules", "a mapping of rules")
+        _want(self.exceptions, Mapping, "registry, exceptions", "a mapping of reasons")
+        for k, r in enumerate(self.rules.values()):
+            _want(r, Rule, f"entry {k} of rules", "a rule")
 
     def tier_table(self) -> dict[str, str]:
         """id -> tier, in declared order."""
@@ -194,9 +251,22 @@ def load_registry(
     `tier`, `sense`, `types`, `fields`, `edge_types`, `note`, `count`, `locality` and `existence`. `tiers` is the tier set the pairing declares (DC-9: the process side owns it); None accepts any
     tier named. Raises DeclarationError, holding every refusal, when any declaration is malformed.
     """
+    _want(declarations, Mapping, "declarations", "a mapping with `rules` and `exceptions`")
+    _want(domain, Domain, "the domain", "a domain")
     bad: list[Refusal] = []
+    if tiers is not None:
+        # any collection of names (a text is one value, not its characters), each read as its plain characters
+        if issubclass(type(tiers), (str, bytes, bytearray)) or not issubclass(
+            type(tiers), Collection
+        ):
+            raise _refuse("tiers", tiers, "a collection of tier names")
+        held = list(tiers)
+        for k, t in enumerate(held):
+            if not issubclass(type(t), str):
+                bad.append(Refusal(f"tiers, entry {k}", shown_repr(t), "a tier name that is a str"))
+        tiers = frozenset(str.__str__(t) for t in held if issubclass(type(t), str))
     exceptions = dict(BASE_EXCEPTIONS)
-    for name, reason in (declarations.get("exceptions") or {}).items():
+    for name, reason in _mapping(declarations, "exceptions", bad).items():
         if _text(reason) is None:
             bad.append(
                 Refusal(
@@ -207,7 +277,7 @@ def load_registry(
             )
             reason = ""
         exceptions[name] = reason
-    raw_rules = declarations.get("rules") or {}
+    raw_rules = _mapping(declarations, "rules", bad)
     if not raw_rules:
         bad.append(
             Refusal("declaration", "it declares no rules", "at least one rule under `rules`")
@@ -216,6 +286,13 @@ def load_registry(
     tier_need = f"one of the declared tiers: {tier_list}" if tiers is not None else "a tier name"
     rules: dict[str, Rule] = {}
     for rid, raw in raw_rules.items():
+        if not issubclass(type(rid), str) or not issubclass(type(raw), Mapping):
+            what = (
+                "a rule id that is a str" if not issubclass(type(rid), str) else "a mapping of keys"
+            )
+            bad.append(Refusal("rules", f"{shown_repr(rid)}: {shown_repr(raw)}", what))
+            continue
+        rid = str.__str__(rid)
 
         def refuse(key: str, reason: str, required: str, rid=rid):
             place = f"rule {shown_name(rid)}, key `{shown_name(key)}`"
@@ -241,7 +318,7 @@ def load_registry(
                 return s
             return None
 
-        for k in sorted(set(raw) - _RULE_KEYS):
+        for k in sorted_names(set(raw) - _RULE_KEYS):
             refuse(
                 k,
                 f"`{shown_name(k)}` is not a key of a rule declaration",
@@ -383,6 +460,7 @@ def parse_declarations(text: str) -> dict:
     `fields` and `edge_types` are comma-separated lists. An option the form does not know is passed on as it
     is, to be refused by the loader.
     """
+    text = str.__str__(_want(text, str, "declarations text", "text in INI form"))  # type: ignore[arg-type]
     twice = _sections_written_twice(text)
     if twice:  # a rule id used twice: a refusal or a finding would not name one rule
         raise DeclarationError(
@@ -398,7 +476,13 @@ def parse_declarations(text: str) -> dict:
         interpolation=None, delimiters=("=",), comment_prefixes=("#",), inline_comment_prefixes=None
     )
     cp.optionxform = str
-    cp.read_string(text)
+    try:
+        cp.read_string(text)
+    except configparser.Error as e:
+        found = f"the text is not INI ({type(e).__name__}, line {getattr(e, 'lineno', None)})"
+        raise DeclarationError(
+            [Refusal("declarations text", found, "sections of `key = value` lines")]
+        ) from None
     out: dict = {"rules": {}, "exceptions": {}}
     for section in cp.sections():
         items = dict(cp.items(section))
@@ -423,6 +507,15 @@ class Record:
     id: str
     type: str
     values: Mapping[str, object]
+
+    def __post_init__(self) -> None:
+        for f in ("id", "type"):  # a name of a str kind is kept as its plain characters
+            object.__setattr__(
+                self,
+                f,
+                str.__str__(_want(getattr(self, f), str, f"record, {f}", "a name that is a str")),
+            )  # type: ignore[arg-type]
+        _want(self.values, Mapping, "record, values", "a mapping of field values")
 
 
 @dataclass(frozen=True)
@@ -546,25 +639,47 @@ def run(
     default reports the declared tier. A rule with neither a checker of its kind nor a supplied function raises
     LookupError before anything is checked.
     """
-    records = list(records)
-    checks = checks or {}
+    _want(registry, Registry, "the registry", "a registry")
+    _want(domain, Domain, "the domain", "a domain")
+    records = [
+        _want(r, Record, f"entry {k} of records", "a record")
+        for k, r in enumerate(_items(records, "records", "an iterable of records"))
+    ]
+    checks = {} if checks is None else _want(checks, Mapping, "checks", "a mapping of functions")
+    if tier_of is not None and not callable(tier_of):
+        raise _refuse("tier_of", tier_of, "a function or none")
     plan = []
     for rule in registry.rules.values():
-        fn = checks.get(rule.id) or CHECKERS.get(rule.kind)
+        fn = checks.get(rule.id)  # type: ignore[attr-defined]
+        if fn is None:
+            fn = CHECKERS.get(rule.kind)
         if fn is None:
             raise LookupError(
                 f"rule {shown_name(rule.id)} of kind `{shown_name(rule.kind)}` has no checker: "
                 "none in the base, none supplied"
             )
+        if not callable(fn):
+            raise _refuse(f"check of rule {shown_name(rule.id)}", fn, "a function")
         plan.append((rule, fn))
     by_id = {r.id: r for r in records}
     out: list[Finding] = []
     for rule, fn in plan:
-        for item in fn(rule, domain, records):
+        answer = _items(
+            fn(rule, domain, records),
+            f"the answer of the check of rule {shown_name(rule.id)}",
+            "an iterable of pairs",
+        )
+        for item in answer:
+            if not issubclass(type(item), (tuple, list)) or len(item) < 2:
+                raise _refuse(
+                    f"an answer of the check of rule {shown_name(rule.id)}", item, "a pair"
+                )
             rid, message, place = (*item, None)[:3]
-            rec = by_id[rid]
+            if not issubclass(type(rid), str) or str.__str__(rid) not in by_id:
+                raise KeyError(shown_name(rid))
+            rec = by_id[str.__str__(rid)]
             tier = rule.tier if tier_of is None else tier_of(rule, rec)
             if tier is None:
                 continue
-            out.append(Finding(rule.id, tier, rule.sense, rid, message, place))
+            out.append(Finding(rule.id, tier, rule.sense, rec.id, message, place))
     return tuple(out)

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
 
+from byoo.coupling.kinds import plain, read, want
 from byoo.tiers.waiver import Waiver
 
 
@@ -18,11 +19,11 @@ class InMemoryLedger:
     def __init__(self, records: Iterable[Waiver] = ()):
         self._records: list[Waiver] = []
         self._ids: set[str] = set()
-        for w in records:
+        for w in read(records, "records"):
             self.append(w)
 
     def append(self, waiver: Waiver) -> str:
-        wid = waiver.id
+        wid = want(waiver, Waiver, "the waiver", "a waiver").id
         if wid not in self._ids:
             self._ids.add(wid)
             self._records.append(waiver)
@@ -32,6 +33,8 @@ class InMemoryLedger:
     def query(
         self, constraint: str | None = None, subject: str | None = None
     ) -> tuple[Waiver, ...]:
+        constraint = None if constraint is None else plain(constraint, "the constraint")
+        subject = None if subject is None else plain(subject, "the subject")
         return tuple(
             w
             for w in self._records

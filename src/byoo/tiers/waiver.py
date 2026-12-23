@@ -12,9 +12,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from byoo.coupling.kinds import has, plain, read, want
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.shown import LISTED, quoted, shown_name, shown_names
+from byoo.shown import LISTED, bounded_text, quoted, shown_name, shown_names, shown_repr
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.tierset import Tier, TierSet
 
@@ -123,7 +124,12 @@ class Finding:
 def waiver_finding(finding: Any) -> Finding:
     """The finding a waiver names, for a finding the step's judge reports (SN-14): the rule id is the
     constraint, the record is the record or scope, and the finding's tier is kept as reported."""
-    return Finding(finding.id, finding.record, finding.tier)
+    try:
+        return Finding(finding.id, finding.record, finding.tier)
+    except AttributeError:
+        raise ValueError(
+            bounded_text(f"the finding: {shown_repr(finding)}, which has no id, record and tier")
+        ) from None
 
 
 @dataclass(frozen=True)
@@ -145,6 +151,8 @@ class WaiverRule:
 
 def not_waivable(finding: Finding, tier: Tier) -> Refusal:
     """PC-29's refusal of a waiver against a tier that is not waivable: one form for the desk and the step."""
+    want(finding, Finding, "the finding", "a finding")
+    want(tier, Tier, "the tier", "a tier")
     return Refusal(
         RefusalKind.NOT_WAIVABLE,
         found=f"tier {quoted(tier.name)} of the finding is not waivable",
@@ -191,10 +199,20 @@ class WaiverDesk:
         route: Any = None,
         admissibility: Any = None,
     ):
+        for value, method, what, none_ok in (
+            (ledger, "append", "the ledger", False),
+            (permissions, "check", "the permissions", False),
+            (route, "match", "the route", True),
+            (admissibility, "check", "the admissibility", True),
+        ):
+            if not (has(value, method) or (none_ok and value is None)):
+                raise ValueError(
+                    bounded_text(f"{what}: {shown_repr(value)}, which has no `{method}`")
+                )
         self._ledger = ledger
-        self._tiers = tiers
+        self._tiers = want(tiers, TierSet, "the tiers", "a tier set")
         self._permissions = permissions
-        self._action = action
+        self._action = plain(action, "the action")
         self._route = route
         self._admissibility = admissibility
 
@@ -207,6 +225,8 @@ class WaiverDesk:
         at: str,
         expires: str | None = None,
     ) -> Waiver | Refusal:
+        want(finding, Finding, "the finding", "a finding")
+        role = plain(role, "the role")
         if self._admissibility is not None:
             admitted = self._admissibility.check(self._action)
             if isinstance(admitted, Refusal):
@@ -249,7 +269,11 @@ def apply_waivers(
     A filter on the report: findings are returned as given, in order, none dropped or edited.
     """
     out = []
-    for f in findings:
+    if not has(ledger, "query"):
+        raise ValueError(bounded_text(f"the ledger: {shown_repr(ledger)}, which has no `query`"))
+    want(tiers, TierSet, "the tiers", "a tier set")
+    for k, f in enumerate(read(findings, "findings")):
+        want(f, Finding, f"entry {k} of findings", "a finding")
         waiver_id = None
         if tiers.tier(f.tier).waivable:
             live = [w for w in ledger.query(f.constraint, f.subject) if w.in_force(at)]

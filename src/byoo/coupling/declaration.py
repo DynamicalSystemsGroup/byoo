@@ -13,6 +13,8 @@ from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 
 from byoo.bounded import bound_fields
+from byoo.coupling.kinds import read, want
+from byoo.shown import bounded_text, shown_list, shown_repr
 
 KINDS = ("threshold", "ladder", "aggregate")  # CC-11: the closed set of laws
 DIRECTION = "process-to-domain"  # CC-2: the only direction (X_P to X_D)
@@ -29,7 +31,7 @@ class Reason:
 
     def __post_init__(self) -> None:
         # a part is at most one bounded printable line, whoever builds the reason
-        bound_fields(self, "found", "where", "required")
+        bound_fields(self, "id", "found", "where", "required")
 
     def __str__(self) -> str:
         return f"{self.id}: found {self.found}; where {self.where}; required {self.required}"
@@ -39,8 +41,30 @@ class CouplingError(ValueError):
     """A declaration was refused; `reasons` holds every reason."""
 
     def __init__(self, reasons: Iterable[Reason]):
-        self.reasons = tuple(reasons)
+        self.reasons = tuple(
+            want(r, Reason, f"entry {k} of reasons", "a reason")
+            for k, r in enumerate(read(reasons, "reasons"))
+        )
         super().__init__("\n".join(str(r) for r in self.reasons) or "declaration refused")
+
+
+def _index(names: object, value: object, what: str) -> int | None:
+    """The position of `value` among `names`, or None. A value or an entry that is no str matches nothing and no
+    method of it runs; a name of a str kind is read as its plain characters."""
+    want(names, (tuple, list), f"names of the {what} set", "a tuple or a list of names")
+    if issubclass(type(value), str):
+        plain = str.__str__(value)  # type: ignore[arg-type]
+        for i, n in enumerate(names):  # type: ignore[call-overload]
+            if issubclass(type(n), str) and str.__eq__(n, plain) is True:
+                return i
+    return None
+
+
+def _position(names: object, value: object, what: str) -> int:
+    i = _index(names, value, what)
+    if i is None:
+        raise ValueError(bounded_text(f"{what} {shown_repr(value)} is not in {shown_list(names)}"))
+    return i
 
 
 @dataclass(frozen=True)
@@ -50,10 +74,10 @@ class StatusSet:
     names: tuple[str, ...]
 
     def __contains__(self, status: object) -> bool:
-        return status in self.names
+        return _index(self.names, status, "status") is not None
 
     def rank(self, status: str) -> int:
-        return self.names.index(status)
+        return _position(self.names, status, "status")
 
 
 @dataclass(frozen=True)
@@ -63,11 +87,11 @@ class TierSet:
     names: tuple[str, ...]
 
     def __contains__(self, tier: object) -> bool:
-        return tier in self.names
+        return _index(self.names, tier, "tier") is not None
 
     def stricter(self, a: str, b: str) -> bool:
         """Whether tier `a` is strictly stricter than tier `b`."""
-        return self.names.index(a) < self.names.index(b)
+        return _position(self.names, a, "tier") < _position(self.names, b, "tier")
 
 
 @dataclass(frozen=True)

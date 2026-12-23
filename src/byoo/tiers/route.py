@@ -34,10 +34,12 @@ number of waive actions (WP6b-A6b). A desk given no route knows no rules, as bef
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import replace
 from typing import Any
 
+from byoo.coupling.kinds import plain, read, want
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.shown import LISTED, quoted, shown_name, shown_names
+from byoo.shown import LISTED, bounded_text, joined, quoted, shown_name, shown_names, shown_repr
 from byoo.tiers.ledger import WaiverLedger
 from byoo.tiers.memory import InMemoryLedger
 from byoo.tiers.tierset import Tier, TierSet
@@ -58,6 +60,44 @@ def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+_PARTS = ("tier", "action", "justification", "expiry", "constraint", "record")
+
+
+def _rule(rule: object, what: str) -> WaiverRule:
+    """A rule whose parts are of a str kind (the tier) or none or of a str kind (the rest), read as plain characters."""
+    want(rule, WaiverRule, what, "a waiver rule")
+    got = {p: getattr(rule, p) for p in _PARTS}
+    read_ = {
+        p: v if v is None and p != "tier" else plain(v, f"{what}, {p}") for p, v in got.items()
+    }
+    return rule if all(read_[p] is got[p] for p in _PARTS) else replace(rule, **read_)  # type: ignore[type-var]
+
+
+def _names(value: object, what: str, none_ok: bool = False) -> dict[str, str]:
+    """A mapping of names to names (or none), read as plain characters."""
+    if none_ok and value is None:
+        return {}
+    want(value, Mapping, what, "a mapping of names to names")
+    return {
+        plain(k, f"key of {what}"): plain(v, f"{shown_repr(k)} of {what}") for k, v in value.items()
+    }  # type: ignore[attr-defined]
+
+
+def _attrs(value: object, what: str, *names: str) -> tuple:
+    """The attributes `names` of a value that is read by what it has (a finding, an entry of a trajectory)."""
+    try:
+        return tuple(getattr(value, n) for n in names)
+    except AttributeError:
+        raise ValueError(
+            bounded_text(f"{what}: {shown_repr(value)}, which has not {joined(names)}")
+        ) from None
+
+
+def _same(a: object, b: object) -> bool:
+    """Whether two names of a str kind are equal; a value of another kind equals none."""
+    return issubclass(type(a), str) and issubclass(type(b), str) and str.__eq__(a, b) is True  # type: ignore[arg-type]
+
+
 class WaiverRoute:
     """The waiver rules of a pairing, with the tiers and the domain rules' tiers they are read against.
 
@@ -73,11 +113,13 @@ class WaiverRoute:
         rule_tiers: Mapping[str, str],
         tier_map: Mapping[str, str] | None = None,
     ):
-        names = dict(tier_map or {})
+        names = _names(tier_map, "the tier map", none_ok=True)
         self._names = names
-        self.tiers = tiers
-        self.rules = tuple(rules)
-        self.rule_tiers = dict(rule_tiers)
+        self.tiers = want(tiers, TierSet, "the tiers", "a tier set")
+        self.rules = tuple(
+            _rule(r, f"entry {k} of rules") for k, r in enumerate(read(rules, "rules"))
+        )
+        self.rule_tiers = _names(rule_tiers, "the rule tiers")
         self.domain_tiers = TierSet(
             tuple(
                 Tier(names.get(t.name, t.name), t.blocks, t.waivable, t.advisory)
@@ -87,11 +129,13 @@ class WaiverRoute:
 
     def rules_for(self, action: str) -> tuple[WaiverRule, ...]:
         """The waiver rules whose waive action is `action`."""
+        action = plain(action, "the action")
         return tuple(r for r in self.rules if r.action == action)
 
     def tier_of(self, rule: WaiverRule) -> str:
         """The tier a rule is for, in the domain's names (through the name map's tier part)."""
-        return self._names.get(rule.tier, rule.tier)
+        tier = _rule(rule, "the rule").tier
+        return self._names.get(tier, tier)
 
     def _all_named(
         self, rules: Sequence[WaiverRule], params: Mapping[str, Any]
@@ -125,9 +169,13 @@ class WaiverRoute:
         rule of `action` is a candidate (the desk's). An assembled pairing has one rule per tier (a second
         is refused by RR-85), so the rule found is that one; the first is taken only on a route built from a
         declaration assembly refuses."""
-        mine = self.rules_for(action) if rules is None else tuple(rules)
+        mine = (
+            self.rules_for(action)
+            if rules is None
+            else tuple(_rule(r, f"entry {k} of rules") for k, r in enumerate(read(rules, "rules")))
+        )
         chosen: list[WaiverRule] = []
-        for name in dict.fromkeys(tiers):
+        for name in dict.fromkeys(plain(t, "a tier read") for t in read(tiers, "tiers")):
             found = [r for r in mine if self.tier_of(r) == name]
             if not found:
                 others = sorted(
@@ -160,6 +208,8 @@ class WaiverRoute:
         rules = self.rules_for(action)
         if not rules:
             return None
+        want(params, Mapping, "the parameters", "a mapping")
+        want(attachments, Mapping, "the attachments", "a mapping")
         where = f"action {quoted(action)}"
         named = self._named(rules, params)
         if named is None:
@@ -176,7 +226,11 @@ class WaiverRoute:
             )
         _, constraint, subject = named
         where = f"{where}: rule `{shown_name(constraint)}` on `{shown_name(subject)}`"
-        found = [f.tier for f in findings if f.id == constraint and f.record == subject]
+        found = []
+        for k, f in enumerate(read(findings, "findings")):
+            fid, rec, tier = _attrs(f, f"entry {k} of findings", "id", "record", "tier")
+            if _same(fid, constraint) and _same(rec, subject):
+                found.append(tier)
         if not found:
             own = self.rule_tiers.get(constraint)
             if own is None:
@@ -202,6 +256,8 @@ class WaiverRoute:
         if isinstance(chosen, Refusal):
             return chosen
         rule = chosen[0]
+        if actor is not None:
+            actor = plain(actor, "the actor")
         if not actor:
             return Refusal(
                 RefusalKind.ACTOR_MISSING,
@@ -253,13 +309,24 @@ class WaiverRoute:
         (the tier read at landing is not kept: see the limits above). Records that do not make a well-formed
         waiver are not one."""
         out = InMemoryLedger()
-        held = list(process_records)
+        held = []
+        for k, r in enumerate(read(process_records, "process records")):
+            held.append(_attrs(r, f"entry {k} of the process records", "action", "name", "content"))
         i = 0
-        for entry in trajectory:
-            mine = held[i : i + len(entry.attachments)]
-            i += len(entry.attachments)
-            contents = {r.name: r.content for r in mine if r.action == entry.action}
-            named = self._all_named(self.rules_for(entry.action), entry.parameters)
+        for k, entry in enumerate(read(trajectory, "trajectory")):
+            what = f"entry {k} of the trajectory"
+            action, parameters, attachments, actor, at = _attrs(
+                entry, what, "action", "parameters", "attachments", "actor", "at"
+            )
+            action = plain(action, f"the action of {what}")
+            want(parameters, Mapping, f"the parameters of {what}", "a mapping")
+            want(attachments, (tuple, list), f"the attachments of {what}", "a tuple or a list")
+            mine = held[i : i + len(attachments)]
+            i += len(attachments)
+            contents = {
+                plain(n, "the name of a process record"): c for a, n, c in mine if _same(a, action)
+            }
+            named = self._all_named(self.rules_for(action), parameters)
             # the rule whose justification landed; among several, the one for the rule's own tier
             named = [n for n in named if n[0].justification in contents] or named
             if not named:
@@ -269,7 +336,7 @@ class WaiverRoute:
             justification = contents.get(rule.justification) if rule.justification else None
             expiry = contents.get(rule.expiry) if rule.expiry else None
             try:
-                w = Waiver(constraint, subject, justification, entry.actor, entry.at, expiry)
+                w = Waiver(constraint, subject, justification, actor, at, expiry)
             except (TypeError, ValueError):
                 continue
             out.append(w)
@@ -281,5 +348,8 @@ class WaiverRoute:
         """The judge's findings as reported at `at`, each marked waived where a waiver in force names it (by
         rule id and record), its tier kept and read through the name map."""
         return apply_waivers(
-            [waiver_finding(f) for f in findings], ledger, self.domain_tiers, at=at
+            [waiver_finding(f) for f in read(findings, "findings")],
+            ledger,
+            self.domain_tiers,
+            at=at,
         )

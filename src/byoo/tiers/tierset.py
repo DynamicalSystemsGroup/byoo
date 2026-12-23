@@ -70,8 +70,10 @@ class TierSet:
             seen.add(t.name)
 
     def tier(self, name: str) -> Tier:
+        # a name of a str kind is read as its plain characters; a value of any other kind names no tier
+        text = str.__str__(name) if issubclass(type(name), str) else None  # type: ignore[arg-type]
         for t in self.tiers:
-            if t.name == name:
+            if text is not None and t.name == text:
                 return t
         declared = shown_list([t.name for t in self.tiers], limit=LISTED)
         raise KeyError(
@@ -80,8 +82,8 @@ class TierSet:
 
     def rank(self, name: str) -> int:
         """Position in the order; a lower rank is more severe."""
-        self.tier(name)
-        return [t.name for t in self.tiers].index(name)
+        found = self.tier(name)
+        return next(i for i, t in enumerate(self.tiers) if t is found)
 
     def more_severe(self, a: str, b: str) -> bool:
         return self.rank(a) < self.rank(b)

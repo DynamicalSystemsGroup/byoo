@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from byoo.coupling.declaration import Coupling, Facts, Reason
 from byoo.coupling.hypothetical import HypotheticalRefused
+from byoo.coupling.kinds import plain, read, want
 from byoo.coupling.validate import check
 from byoo.shown import bounded_text, shown_list, shown_name, shown_repr
 
@@ -65,24 +66,34 @@ class Evaluator:
         """Grade `findings`. `status_of` reads a record's recorded status and is called only for a finding
         whose constraint has a declared law. `as_if` is (record, status): that record is judged as if it
         had that status, for this call only."""
+        if status_of is not None and not callable(status_of):
+            raise ValueError(
+                bounded_text(f"the status source: {shown_repr(status_of)}, which is no callable")
+            )
         if as_if is not None:
-            self._admit(as_if)
+            as_if = self._admit(as_if)
         out = []
-        for f in findings:
+        for k, f in enumerate(read(findings, "findings")):
+            want(f, Finding, f"entry {k} of findings", "a finding")
             g = self._grade(f, status_of, as_if)
             if g is not None:
                 out.append(g)
         return tuple(out)
 
-    def _admit(self, as_if: tuple[str, str]) -> None:
-        record, status = as_if
+    def _admit(self, as_if: tuple[str, str]) -> tuple[str, str]:
+        want(as_if, (tuple, list), "as_if", "a pair of a record and a status")
+        if len(as_if) != 2:
+            raise ValueError(bounded_text(f"as_if: {shown_repr(as_if)}, which is not a pair"))
+        record = plain(as_if[0], "the record of as_if")
+        status = as_if[1]
         laws = [*self._threshold, *(k for k in self._ladder if k not in self._threshold)]
         # the status sets of the laws, each once: the threshold laws' first, then those of the ladders on
         # constraints with no threshold law
         sets = list(dict.fromkeys(self._type_sets(k) for k in laws))
-        names = {n for s in sets for n in s}
-        if sets and status not in names:
+        text = str.__str__(status) if issubclass(type(status), str) else None  # type: ignore[arg-type]
+        if sets and (text is None or not any(text in s for s in sets)):
             raise HypotheticalRefused(self._refusal(record, status, sets))
+        return record, status if text is None else text
 
     def _type_sets(self, constraint: str) -> tuple[str, ...]:
         c = self._threshold.get(constraint) or self._ladder[constraint]
@@ -103,6 +114,11 @@ class Evaluator:
         )
 
     def _grade(self, f: Finding, status_of, as_if) -> Graded | None:
+        f = Finding(
+            plain(f.constraint, "the constraint of a finding"), f.record
+        )  # as plain characters
+        if f.constraint not in self.facts.constraints:
+            raise KeyError(shown_name(f.constraint))
         own = self.facts.constraints[f.constraint].tier
         th = self._threshold.get(f.constraint)
         ld = self._ladder.get(f.constraint)
@@ -110,7 +126,10 @@ class Evaluator:
             return Graded(f.constraint, f.record, own)  # CC-8(d), CC-1: no status read
         c = ld or th
         sset = self.facts.statuses[c.status_type]
-        if as_if is not None and as_if[0] == f.record:
+        same = (
+            as_if is not None and issubclass(type(f.record), str) and str.__eq__(as_if[0], f.record)
+        )
+        if same:
             status = as_if[1]
             if status not in sset:
                 raise HypotheticalRefused(self._refusal(f.record, status, [sset.names]))
@@ -130,6 +149,7 @@ class Evaluator:
                         f"is not in {shown_list(sset.names)}"
                     )
                 )
+            status = str.__str__(status)
         rank = sset.rank(status)
         if ld is not None:
             covering = [r for r in ld.ladder if sset.rank(r.status) <= rank]
