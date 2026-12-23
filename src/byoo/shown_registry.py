@@ -37,12 +37,13 @@ EXCEPTION = "exception"
 REPLY = "reply"
 KINDS = (REFUSAL, FINDING, REASON, EXCEPTION, REPLY)
 
+_TEXT_BYTES = 4 * TEXT_BOUND + 2
+"""One text of `TEXT_BOUND` characters of up to four bytes each, and its two quotes as JSON writes it."""
 BOUND_BYTES = {
     REFUSAL: 64 * 1024,  # the whole refusal as JSON, its parts within REFUSAL_BYTES and the frame
-    FINDING: 24
-    * TEXT_BOUND,  # at most six texts of TEXT_BOUND characters, each of up to four bytes
-    REASON: 16 * TEXT_BOUND,  # its code and three parts
-    EXCEPTION: 4 * TEXT_BOUND,  # one message of TEXT_BOUND characters
+    FINDING: 6 * _TEXT_BYTES,  # at most six texts
+    REASON: 4 * _TEXT_BYTES,  # its code and three parts
+    EXCEPTION: _TEXT_BYTES,  # one message
     REPLY: 64 * 1024,
 }
 """The most UTF-8 bytes, as JSON writes them without ASCII escapes, of one text of each kind (a name of a bound)."""

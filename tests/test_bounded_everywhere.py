@@ -42,9 +42,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "shown"))
 
 import shown_producers  # noqa: F401 (registers the base's producers)
 import shown_sites  # noqa: F401 (registers the base's drivers)
-from shown_drivers import DRIVERS, called_codes, code_of, discover
+from shown_drivers import DRIVERS, Driver, called_codes, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
+from shown_sites import caught
 
 import byoo
 from byoo.process import Refusal
@@ -364,3 +365,104 @@ def test_the_findings_of_a_worked_case_are_the_same_texts_as_before(case):
 def test_the_refusals_the_first_pairing_gave_are_the_same_bytes_as_before(golden):
     data = (GOLDEN / golden).read_bytes()
     assert (len(data), hashlib.sha256(data).hexdigest()) == REAL_SCAT[golden]
+
+
+# ---- the checks find what they are for (a check that cannot fail is no check) ----------------------------------
+
+
+def problems_of(thing: Any) -> list[str]:
+    found: list[str] = []
+    check_object(thing, "x", found)
+    return found
+
+
+def test_the_checks_find_a_raw_control_character_a_bidi_mark_a_long_line_and_a_long_message():
+    assert problems_of("a fine text\nof two lines") == []
+    assert problems_of(ValueError("a fine message")) == []
+    for bad in ("a\x00b", "a\x07b", "a\u202eb", "a\ud800b", "a\u2028b", "x" * (TEXT_BOUND + 1)):
+        assert problems_of(bad), bad
+        assert problems_of(ValueError(bad)), bad
+    assert problems_of("x" * TEXT_BOUND) == []
+    assert problems_of(KeyError("x" * (TEXT_BOUND + 1)))
+    assert problems_of("\U0001f600" * TEXT_BOUND) == []
+    assert problems_of(ValueError("\U0001f600" * TEXT_BOUND)) == []
+    assert problems_of(ValueError("\u00e9" * (BOUND_BYTES["exception"] // 2 + 1)))
+
+
+def test_a_case_over_the_time_bound_or_with_a_problem_fails_and_the_bounds_are_the_measured_ones():
+    verdict({"problems": [], "seconds": TIME_BOUND - 0.1}, TIME_BOUND)
+    for result in (
+        {"problems": [], "seconds": TIME_BOUND + 0.1},
+        {"problems": ["x"], "seconds": 0.0},
+    ):
+        with pytest.raises(AssertionError):
+            verdict(result, TIME_BOUND)
+    assert 8.2 * 5 <= TIME_BOUND <= 60 and 80 * 5 <= HEAVY_TIME_BOUND <= 400
+
+
+def test_a_method_of_a_hostile_object_that_the_base_runs_is_found_and_one_the_test_runs_is_not(
+    monkeypatch,
+):
+    # `Registry.lookup` hashes its key in the base: a hostile hash is then run by the base
+    monkeypatch.setitem(
+        DRIVERS,
+        "base-runs",
+        Driver("base-runs", lambda v: [caught(REGISTRY.lookup, v, "x")], "data"),
+    )
+    monkeypatch.setitem(
+        DRIVERS, "test-runs", Driver("test-runs", lambda v: [caught(hash, v)], "data")
+    )
+    ran = run_case("base-runs", "an int subclass")["problems"]
+    assert ran and "a method of a hostile object ran" in ran[0] and "HostileInt.__hash__" in ran[0]
+    assert run_case("test-runs", "an int subclass")["problems"] == []
+
+
+def test_a_driver_that_raises_is_a_failing_case(monkeypatch):
+    def run(value):
+        raise RuntimeError("out")
+
+    monkeypatch.setitem(DRIVERS, "raises", Driver("raises", run, "data"))
+    result = run_case("raises", "empty")
+    assert result["problems"] and "raised out of the driver" in result["problems"][0]
+
+
+def test_the_slow_cases_are_the_measured_ones_and_each_names_a_value_its_driver_has():
+    assert slow("assembly-sites", "a million NULs") and slow("step-data", "a million-entry list")
+    assert not slow("tiers-sites", "a million NULs") and not slow(
+        "assembly-sites", "4001 characters"
+    )
+    assert all(any(label in d.hostile() for d in DRIVERS.values()) for label in HEAVY)
+    for name in SLOW_DRIVERS:
+        assert name in DRIVERS and SLOW_NAMES <= set(DRIVERS[name].hostile()), name
+
+
+def test_a_case_run_in_a_child_reports_the_way_the_parent_reads_it():
+    child = subprocess.run(
+        [sys.executable, "-c", CHILD, "tiers-sites", "empty"],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert child.returncode == 0, child.stderr[-400:]
+    result = json.loads(child.stdout.splitlines()[-1])
+    assert result["problems"] == [] and 0 <= result["seconds"] < TIME_BOUND
+    assert run_case("tiers-sites", "empty")["problems"] == []
+
+
+def test_every_driver_is_given_the_hostile_values_that_matter_and_a_case_is_skipped_only_when_slow():
+    from shown_hostile import HOSTILE, NAMES
+
+    must = {"a million characters", "a million control characters", "odd mixed", "4001 characters"}
+    must |= {"1001 characters", "a str subclass", "a long str subclass"}
+    assert must <= set(NAMES) and len(HOSTILE) >= 60 and set(NAMES) <= set(HOSTILE)
+    for name, driver in DRIVERS.items():
+        given = set(driver.hostile())
+        assert given >= (set(NAMES) if driver.values == "names" else set(HOSTILE)) - driver.unfit, (
+            name
+        )
+        assert driver.unfit <= {"empty"}, f"{name}: a value is left out of a driver"
+    assert len(CASES) >= 260
+    for case in CASES:
+        name, label = case.values
+        assert [bool(m.args[0]) for m in case.marks] == [slow(name, label) and not FULL], case.id
