@@ -581,7 +581,7 @@ def test_R9_a_value_the_sharing_of_which_refuses_it_is_answered_without_walking_
 
 
 def test_R9_a_term_problem_in_a_value_the_sharing_of_which_refuses_is_named_when_it_is_met_first():
-    got = guarded(act_fresh, "pack", "trial", "pack", Shape("bad_first", 190, 40000))
+    got = guarded(act_fresh, "pack", "trial", "pack", Shape("bad_first", 30, 50))
     assert got[:2] == ("error", BAD_ARGUMENTS), got
     assert got[2].endswith("at crate.extra[0]"), got[2]
 

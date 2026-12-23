@@ -227,7 +227,7 @@ class Session:
                 raise stop(
                     BAD_ARGUMENTS,
                     f"{what} {problem}",
-                    f"action `{action}`",
+                    f"action {forms.shown(action)}",
                     "a value that holds no part in so many places",
                 )
         return Request(action, self.bound.actor, self.bound.role, dict(attachments), dict(params))

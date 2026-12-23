@@ -394,17 +394,22 @@ _END = object()
 """On the walk's stack, the mark that the walk of one value has ended."""
 
 
-def terms_problem(value: Any) -> str | None:
+def terms_problem(value: Any, budget: int | None = None) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
     is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
     value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
     which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
     repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
-    again, since the bound may now hide less."""
+    again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
+    (a caller that has refused `value` for its sharing asks only for a problem met near the start)."""
     stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
     done: dict[int, tuple[int, Any]] = {}
     while stack:
         item, at, depth = stack.pop()
+        if budget is not None:
+            budget -= 1
+            if budget < 0:
+                return None
         if item is _END:
             held = done.get(id(at))
             done[id(at)] = (depth if held is None else min(held[0], depth), at)
@@ -429,26 +434,43 @@ def terms_problem(value: Any) -> str | None:
     return None
 
 
+def _held(item: Any) -> list[Any] | None:
+    """What a container holds as the step's copy reads it, through the base kind's own operations (no code of
+    a subclass runs), or None for a value that is no container the copy follows (a mapping that is no dict
+    is refused by the copy)."""
+    t = type(item)
+    if issubclass(t, dict):
+        return [x for pair in dict.items(item) for x in pair]
+    if issubclass(t, list):
+        return list(list.__iter__(item))
+    if issubclass(t, tuple):
+        return list(tuple.__iter__(item))
+    if issubclass(t, frozenset):
+        return list(frozenset.__iter__(item))
+    if issubclass(t, set):
+        return list(set.__iter__(item))
+    return None
+
+
 def sharing_problem(value: Any) -> str | None:
     """Why the copy of `value` would hold too many values, or None. A copy is a tree: a container held in
-    several places is copied once for each place. The copy holds `1` and the places of each container in it,
-    counted for each place of the container, where `value` holds them once; the problem is a difference of more
-    than `NODES` between the two, so a value that holds no container twice has none, whatever its size. The
-    walk meets each container once. A container that holds itself is left to the step, which refuses it."""
-    kinds = (Mapping, list, tuple, set, frozenset)
-    if not isinstance(value, kinds):
+    several places is copied once for each place. The copy holds one value for each place of each container
+    and for each place it holds a value in, where `value` holds each container's once; the problem is a
+    difference of more than `NODES` between the two, so a value that holds no container twice has none,
+    whatever its size. The walk meets each container once, and reads it as the copy does (`_held`). A
+    container that holds itself is left to the copy, which refuses it."""
+    if _held(value) is None:
         return None
     places: dict[
         int, tuple[int, Any]
-    ] = {}  # a container: the places in its copy (and itself, to hold its `id`)
+    ] = {}  # a walked container: its places in the copy, and itself
     open_: set[int] = set()
     once = 1
     stack: list[tuple[Any, bool]] = [(value, False)]
     while stack:
         item, ended = stack.pop()
-        held = (
-            [x for pair in item.items() for x in pair] if isinstance(item, Mapping) else list(item)
-        )
+        held = _held(item)
+        assert held is not None
         if ended:
             places[id(item)] = (
                 1 + sum(places[id(x)][0] if id(x) in places else 1 for x in held),
@@ -456,12 +478,10 @@ def sharing_problem(value: Any) -> str | None:
             )
             open_.discard(id(item))
             once += len(held)
-            continue
-        if id(item) in places or id(item) in open_:
-            continue
-        open_.add(id(item))
-        stack.append((item, True))
-        stack.extend((x, False) for x in held if isinstance(x, kinds))
+        elif id(item) not in places and id(item) not in open_:
+            open_.add(id(item))
+            stack.append((item, True))
+            stack.extend((x, False) for x in held if _held(x) is not None)
     extra = places[id(value)][0] - once
     if extra > NODES:
         return (
@@ -1063,17 +1083,25 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
     """Why `value` cannot be written, by its shape, or None: a list or mapping that contains itself, or (when
     `deepest` is given) one nested more than `deepest` levels. Walked without recursion."""
     on_path: set[int] = set()
+    done: dict[
+        int, tuple[int, Any]
+    ] = {}  # a value walked to its end with no problem: how deep it lay
     stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
     while stack:
         item, at, depth, leaving = stack.pop()
         if leaving:
             on_path.discard(id(item))
+            held = done.get(id(item))
+            done[id(item)] = (depth if held is None else max(held[0], depth), item)
             continue
         if not isinstance(item, list | tuple | dict):
             continue
         where = at or "the record"
         if id(item) in on_path:
             return bounded(f"a value that contains itself, at {where}")
+        held = done.get(id(item))
+        if held is not None and (deepest is None or depth <= held[0]):
+            continue  # walked before from as deep or deeper: nothing in it is new
         if deepest is not None and depth > deepest:
             return bounded(f"a value nested more than {deepest} levels, at {where}")
         on_path.add(id(item))
