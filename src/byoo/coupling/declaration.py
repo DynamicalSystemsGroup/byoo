@@ -28,9 +28,8 @@ class Reason:
     required: str
 
     def __post_init__(self) -> None:
-        bound_fields(
-            self, "found", "where", "required"
-        )  # a part is at most one bounded printable line
+        # a part is at most one bounded printable line, whoever builds the reason
+        bound_fields(self, "found", "where", "required")
 
     def __str__(self) -> str:
         return f"{self.id}: found {self.found}; where {self.where}; required {self.required}"
