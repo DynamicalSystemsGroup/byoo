@@ -89,3 +89,18 @@ def test_a_kept_trial_is_read_back_as_plain_data_that_shares_nothing_with_the_st
     first["trial"]["v"].append("moved")
     again = store.kept_trial("i", "h")
     assert again == {"trial": {"v": [plain]}} and CALLS == []
+
+
+@pytest.mark.parametrize("kind", VALUES)
+def test_a_trial_held_with_a_subclass_in_it_is_read_by_kind(kind):
+    value, plain = VALUES[kind][0](), VALUES[kind][1]
+    store = MemoryStore()
+    store._get("i").trials["h"] = {"trial": {"v": [value]}}
+    del CALLS[:]
+    try:
+        one = store.kept_trial("i", "h")
+        many = store.kept_trials("i")
+    except Exception as err:  # noqa: BLE001 (the test says what was raised)
+        raise AssertionError(f"{type(err).__name__}: {err}") from None
+    assert one == {"trial": {"v": [plain]}} and many == (("h", one),)
+    assert type(one["trial"]["v"][0]) is type(plain) and CALLS == []
