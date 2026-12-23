@@ -4,10 +4,11 @@ An abstract base for ontology-governed models. Give it a **process ontology** (h
 
 It is derived from SCAT and tested against two pairings: SCAT and ANT (ant-rdf).
 
-**Status:** seed. Nothing is built yet. The mission-level scope of work (`MISSION.md`) was approved on 2026-12-20. See `AGENTS.md` for how work proceeds here.
+**Status:** the base, the SCAT and ANT entries and a hosted operating surface exist and are tested; version 0.1.0 is not yet published. To use it, start at `docs/guide/README.md`. See `AGENTS.md` for how work proceeds here.
 
 | Where | What |
 |---|---|
+| `docs/guide/` | The user's documents: getting started, by process kind (start at `docs/guide/README.md`) |
 | `MISSION.md` | The mission: scope of work (draft) |
 | `ORG.md` | How the team runs: chief engineer, ACE, PM, activity-specific agents |
 | `work-packages/` | The build's record: index, decisions, scopes, reviews |
