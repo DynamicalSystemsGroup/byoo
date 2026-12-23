@@ -85,7 +85,7 @@ VALUES = [
     ("wrong-type", "b0", resolver_only("b0")),
     ("empty", "", resolver_only("")),
     ("spaces", "  ", resolver_only("  ")),
-    ("tab", "\t", resolver_only("\t")),
+    ("tab", "\t", resolver_only("\\t")),
     ("nbsp", "\u00a0", resolver_only("\u00a0")),
     ("blank-in-list", ["s1", " "], resolver_only(" ")),
     ("int", 5, both("5")),
@@ -99,8 +99,8 @@ VALUES = [
     ("leading-space", " s1", both(" s1")),
     ("trailing-space", "s1 ", both("s1 ")),
     ("unicode", "\u00e9", both("\u00e9")),
-    ("frozenset", frozenset({"s1"}), both("frozenset({'s1'})")),
-    ("set", {"s1"}, both("{'s1'}")),
+    ("frozenset", frozenset({"s1"}), both("frozenset")),
+    ("set", {"s1"}, both("set")),
 ]
 
 

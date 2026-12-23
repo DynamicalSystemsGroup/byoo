@@ -303,7 +303,7 @@ def test_a_blank_value_is_worded_as_a_value_that_reaches_no_record():
 
 NOT_NAMES = [  # (the value of `place`, the one member of it that is not a name)
     ({"a": 1}, {"a": 1}),
-    ({"s1"}, {"s1"}),
+    ({"s1"}, "set"),
     ([["s1"]], ["s1"]),
     (("s1", {"a": 1}), {"a": 1}),
     (("s1", ["c1"]), ["c1"]),
