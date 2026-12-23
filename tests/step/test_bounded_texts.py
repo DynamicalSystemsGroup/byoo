@@ -531,3 +531,41 @@ def test_an_object_that_is_no_tag_lists_at_most_as_many_keys_as_a_text_lists():
     hold(parts(err), "k000")
     assert "'k049'" in str(err) and "'k050'" not in str(err), str(err)[:300]
     assert f"and {200 - LISTED} more" in str(err), str(err)[-120:]
+
+
+# ---- an exception message that lists names is cut at the bound of a text ------------------------------------
+
+
+def test_an_object_that_is_no_tag_stays_within_the_bound_of_a_text_whatever_the_keys():
+    err = caught(_untag, {f"k{i:02d}" + "x" * 2000: 1 for i in range(60)})
+    assert isinstance(err, ValueError), repr(err)[:200]
+    assert len(str(err)) <= TEXT_BOUND, len(str(err))
+    assert printable_line(str(err))
+    assert "'k00" in str(err)
+
+
+def test_the_message_of_an_object_that_is_no_tag_is_unchanged_for_short_keys():
+    err = caught(_untag, {"b": 1, "a": 2})
+    assert str(err) == "an object that is not a tagged value: ['a', 'b']"
+
+
+def test_a_stored_object_that_is_no_tag_is_a_store_error_within_the_bound_of_a_text(tmp_path):
+    import json
+
+    from byoo.records import Declaration, RecordStore, StoreError
+    from byoo.step import STEP_KINDS, RecordsTrialPort
+
+    store = RecordStore(tmp_path / "r", Declaration(kinds=STEP_KINDS))
+    content = json.dumps({f"k{i:02d}" + "x" * 2000: 1 for i in range(60)})
+    store.append(
+        "Attached",
+        at="2026-01-01T00:00:00+00:00",
+        action="put",
+        name="note",
+        content=content,
+        seq="00000001.001",
+        typed="content",
+    )
+    err = caught(RecordsTrialPort(store, stage="").process_records)
+    assert isinstance(err, StoreError), repr(err)[:200]
+    assert len(str(err)) <= TEXT_BOUND and printable_line(str(err)), len(str(err))

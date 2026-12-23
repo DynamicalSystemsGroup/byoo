@@ -390,3 +390,62 @@ def test_the_kind_of_an_expiry_that_is_no_time_is_one_bounded_printable_escaped_
     assert isinstance(got, Refusal), repr(got)[:200]
     shown = CLASS_NAMES[label]
     hold(parts(got), shown if len(shown) <= 80 else shown[:80])
+
+
+# ---- an exception message that lists names is cut at the bound of a text -----------------------------------
+
+
+def test_the_tiers_a_message_lists_stay_within_the_bound_of_a_text_whatever_the_names():
+    tiers = TierSet(tuple(tier(f"t{i:02d}" + "x" * 2000) for i in range(60)))
+    err = caught(tiers.tier, "x")
+    assert isinstance(err, KeyError), repr(err)[:200]
+    assert len(str(err)) <= TEXT_BOUND, len(str(err))
+    assert printable_line(str(err))
+    assert "'t00" in str(err)
+
+
+def test_the_message_of_a_tier_not_declared_is_unchanged_for_short_names():
+    err = caught(TierSet((tier("a"), tier("b"))).tier, "x")
+    assert err.args == ("tier 'x' is not declared (declared: ['a', 'b'])",)
+
+
+# ---- the landing's time in a refusal, and the order of the actions it lists ---------------------------------
+
+
+def expired_check(at):
+    rule = WaiverRule("T", "waive", "j", "ex", "rule", "record")
+    route = WaiverRoute(TierSet((tier("T"),)), (rule,), {"r1": "T"})
+    return route.check(
+        "waive",
+        {"rule": "r1", "record": "rec"},
+        {"j": "because", "ex": "2000-01-01T00:00:00+00:00"},
+        "Kim",
+        [],
+        at,
+    )
+
+
+def test_the_time_of_a_landing_is_shown_as_one_bounded_printable_line():
+    at = "2026-12-21T12:00:00." + "0" * 10**5 + "+00:00"
+    got = expired_check(at)
+    assert isinstance(got, Refusal) and got.cause == "waiver-expired", repr(got)[:200]
+    hold(parts(got), at)
+
+
+def test_the_time_of_a_landing_is_unchanged_for_an_ordinary_time():
+    got = expired_check(AT)
+    assert isinstance(got, Refusal) and got.cause == "waiver-expired", repr(got)[:200]
+    assert got.found.endswith(f"at or before the landing's time {AT}"), got.found
+
+
+def test_the_actions_of_a_tier_are_listed_in_the_order_of_their_texts_as_before():
+    tiers = [tier("a"), tier("b")]
+    rules = [
+        rule_for("waive", "a"),
+        rule_for("zeta", "b"),
+        rule_for(None, "b"),
+        rule_for("Alpha", "b"),
+    ]
+    got = route_of(tiers, rules).match("waive", ["b"], "c", "s", rules[:1])
+    assert isinstance(got, Refusal) and got.cause == "waiver-other-tier", repr(got)[:200]
+    assert got.required.endswith("(`Alpha`, `None`, `zeta`)"), got.required
