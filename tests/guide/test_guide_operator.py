@@ -21,6 +21,7 @@ skips otherwise.
 from __future__ import annotations
 
 import http.client
+import importlib.util
 import os
 import re
 import shlex
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "guide" / "operator.md"
 sys.path.insert(0, str(ROOT / "tests" / "surface"))
 
+from byoo_surface.cli import local as cli_local
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import identity, refusals, snapshot, wiring
 from byoo_surface.layer import operations as ops
@@ -228,6 +230,14 @@ def test_the_binding_examples_are_read_by_the_service_and_bind_as_the_guide_says
             identity.Claim(issuer, "me", "my-client"), "instance-1"
         )
     assert err.value.error.kind == refusals.UNBOUND
+    # the capabilities line is read, by the hosted reader and by the command line's local one
+    assert got.capabilities == {"start", "snapshot", "return", "migrate", "admit-outside"}
+    assert got.may("admit-outside", None) and got.may("return", None)
+    local = cli_local.read_bindings(str(tmp_path / "one.json")).bind(
+        identity.Claim(identity.LOCAL, "me"), "instance-1"
+    )
+    assert (local.actor, local.role) == ("Me", "keeper")
+    assert "admit-outside" in local.capabilities and "return" in local.capabilities
     path = tmp_path / "bindings.json"
     path.write_text(several)
     bindings = operator.read_bindings(str(path), issuer)
@@ -452,3 +462,38 @@ def test_the_image_build_is_said_the_same_way_in_the_guide_and_the_deploy_record
     ):
         assert build in text
         assert "docker build" not in text
+
+
+def _outside_commands() -> list[list[str]]:
+    return [
+        shlex.split(ln)
+        for ln in _indented()
+        if ln.startswith("byoo-surface ") and ("admit-outside" in ln or "--outside" in ln)
+    ]
+
+
+def test_the_outside_commands_name_only_options_the_command_line_declares():
+    commands = _outside_commands()
+    assert len(commands) == 2
+    globals_ = {o for a in cli_main.global_options()._actions for o in a.option_strings}
+    for words in commands:
+        at = next(i for i, w in enumerate(words) if w in ("admit-outside", "return"))
+        before = [w for w in words[1:at] if w.startswith("--")]
+        assert before and set(before) <= globals_, before
+        assert {"--installed", "--store", "--instance", "--bindings", "--actor"} <= set(before)
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("byoo_surface.cli.outside") is None,
+    reason="the local outside commands (unit U26) are not in this tree yet",
+)
+def test_the_outside_commands_are_accepted_by_the_commands_own_parser():
+    import argparse
+
+    from byoo_surface.cli import outside as cli_outside
+
+    for words in _outside_commands():
+        at = next(i for i, w in enumerate(words) if w in ("admit-outside", "return"))
+        got = cli_outside.asked(words[at:], argparse.ArgumentParser)
+        assert got is not None and got.justification
+    assert cli_outside.ADMIT == "admit-outside"

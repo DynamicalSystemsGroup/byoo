@@ -10,8 +10,8 @@ needs an account, a provider or a payment, it is yours and is marked **your step
   account and costs nothing.
 - For the real service: a host that runs one long-running container with a persistent volume, a DNS name, an
   OpenID Connect identity provider, and a pairing to serve. The service image carries the `git` program it needs.
-- The files named below are in the repository's `deploy/` folder. The [readiness record](../surface/readiness.md)
-  says what is ready and lists your steps in full; [deploy/README.md](../../deploy/README.md) describes each file.
+- The files named below are in the repository's `deploy/` folder. The readiness record (`docs/surface/readiness.md` in the repository)
+  says what is ready and lists your steps in full; `deploy/README.md` describes each file.
 
 ## Trying it for yourself
 
@@ -88,11 +88,14 @@ takes `--bindings`). For one operator, the whole file is:
 
     {"bindings": [
       {"instance": "instance-1", "subject": "me", "actor": "Me", "role": "keeper",
-       "clients": ["my-client"]}
+       "clients": ["my-client"],
+       "capabilities": ["start", "snapshot", "return", "migrate", "admit-outside"]}
     ]}
 
-Each entry has `instance`, `subject`, `actor` and `role`; `capabilities`, `test`, `clients` and `issuer` are
-optional (`issuer` defaults to the service's own). With several people and an agent:
+The `capabilities` line is your grant for the acts that belong to no process (explained below), and it must list
+`admit-outside` for the command in "When the store was changed outside the surface" to work. Each entry has
+`instance`, `subject`, `actor` and `role`; `capabilities`, `test`, `clients` and `issuer` are optional (`issuer`
+defaults to the service's own). With several people and an agent:
 
     {"bindings": [
       {"instance": "instance-1", "subject": "ana", "actor": "Ana", "role": "keeper",
@@ -131,14 +134,9 @@ Two other answers are not refusals of the base:
 - `surface:version-moved`: a start, snapshot, return or migration found the state moved from the version its caller
   looked at. Look again, then repeat the act on the current state.
 
-**Changes made to the store from outside.** Do not edit the repository on the volume. If anyone does, the service
-sees it at the next read: it compares the version with the last version it wrote itself, the record files with
-their names, and the snapshot tags with the snapshots taken. Any difference ends every read and write on the
-instance with `surface:outside-change`, naming the commits and their claimed authors, and nothing is written on top
-of it. The change enters the history only by an act that records who did it: the state is judged and admitted (the
-grant is `admit-outside`, held by no identity by default), or the state is returned to the last version the service
-wrote. Both are library calls of the surface, not operations the hosted service or the command line offers. The
-other way out is to restore a backup made before the change (next section).
+**Changes made to the store from outside.** Do not edit the repository on the volume. If anyone does, every read
+and write on the instance is answered `surface:outside-change` (see the section "When the store was changed outside
+the surface" below).
 
 **Snapshots.** `surface.snapshot` names a version; `surface.snapshots` lists them; `surface.snapshot-read` shows
 one; `surface.return` makes a new version with the snapshot's state and keeps every record and trajectory entry.
@@ -147,6 +145,33 @@ one; `surface.return` makes a new version with the snapshot's state and keeps ev
 among `BYOO_SURFACE_INSTALLED`, and the service must be restarted with `BYOO_SURFACE_ENTRY` unset or set to the new
 name: restarting with the old one stops the service with `instance X runs under Y, not Z`. The local command line
 then needs the revision among its `--installed` too.
+
+## When the store was changed outside the surface
+
+The service compares the version with the last version it wrote itself, the record files with their names, and the
+snapshot tags with the snapshots taken. If anything differs, because someone committed to the repository or moved
+a tag, every read and write on the instance is answered `surface:outside-change`, naming the commits and their
+claimed authors, and nothing is written on top of it. Users see that answer from every operation until you resolve
+it. There are two ways out, each recorded as one act with your actor, role and justification, and the outside
+commits stay in git's history:
+
+- admit the state as it now is, when it is admissible (it is judged as a model entering the base);
+- return to the last version the surface wrote.
+
+The hosted service offers no operation for either yet (it is listed as future work), so you run the local command
+on the machine that holds the store, against the same store folder the service uses, with the service stopped or
+idle. `--installed` takes the same `module:attribute` references as `BYOO_SURFACE_INSTALLED`, `--bindings` the same
+binding file, and `--actor` the `subject` of your entry in it:
+
+    byoo-surface --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me admit-outside --justification "the scales were read again"
+    byoo-surface --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me return --outside --justification "back to what was landed"
+
+Both need a grant. `admit-outside` has no default grant, and `return` is a person's by default, but a
+`capabilities` list in an entry replaces the defaults: so your entry in the binding file must list both, as the
+example above does (`"capabilities": ["admit-outside", "return"]` at least). Without them the answer is
+`surface:not-granted` and nothing is written. The local form's default binding (when no `--bindings` is given) is
+meant to grant them, but a binding file you write, and so a hosted service's, never grants what it does not list.
+The other way out is to restore a backup made before the change (next section).
 
 ## Back up and restore the store
 
@@ -182,7 +207,7 @@ Each of these is **your step, not run here**: the provider and its account, the 
 the resource URL; one client for each person's MCP client and one client-credentials identity for each agent; the
 provider never sets the test marker), the installed pairings, the binding file, the image build and push, opening
 ports 80 and 443, the first deploy, the backup schedule and a restore drill, monitoring, and the cost. The
-[readiness record](../surface/readiness.md) numbers them and says how to check each.
+readiness record (`docs/surface/readiness.md` in the repository) numbers them and says how to check each.
 
 ## How an author's entry reaches a hosted service
 
