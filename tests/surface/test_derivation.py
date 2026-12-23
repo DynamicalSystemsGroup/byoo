@@ -47,6 +47,8 @@ GENERIC = {
     "surface.promote",
     "surface.deliverable",
     "surface.stale",
+    "surface.export",
+    "surface.product",
 }
 """The generic operations, spelled out here so that a change of the set is seen."""
 

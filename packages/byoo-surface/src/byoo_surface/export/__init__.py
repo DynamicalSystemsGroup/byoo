@@ -16,4 +16,8 @@ Which records are in the product is the `Deliverable`'s answer (`reading.Deliver
 of X_D; an installed pairing's marks plug in there, to keep flags and working material out of the product
 without taking them out of the data. A further form plugs in as a `build.Further`: a function from the
 reading to bytes, written in the same folder and listed in the same manifest.
+
+`attach.attach` is the one call both forms make to give a surface its exporter, with the product folder the
+settings name (`--export`, else next to the store root); the layer's `export` and `product` operations answer
+through it (`product.Product` states the folder, the files and the manifest).
 """

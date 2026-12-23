@@ -1,0 +1,113 @@
+@prefix by: <urn:byoo:surface:> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<urn:byoo:surface:x:crates-9> a by:Product ;
+    by:current "{\"domain\":\"crates-domain 1\",\"process\":\"crates-process 1\"}"^^rdf:JSON ;
+    by:digest "fbb6e310db0bdce47e8b83a4bde77dd503395d2108a47697cec83ce50c3e5efc" ;
+    by:entry "crates" ;
+    by:instance "crates-9" ;
+    by:madeUnder "{\"domain\":\"crates-domain 1\",\"process\":\"crates-process 1\"}"^^rdf:JSON ;
+    by:recordsInProduct 3 ;
+    by:recordsInState 3 ;
+    by:stage "yard" ;
+    by:stateVersion "b7401db966c13e71b215266470723338a690ce30d00d62c697fbac2430404874" .
+
+<urn:byoo:surface:x:crates-9:finding:000001> a by:Finding ;
+    by:findingId "crate-colour" ;
+    by:kind "constraint" ;
+    by:message "no colour" ;
+    by:place "colour" ;
+    by:position 1 ;
+    by:record "c2" ;
+    by:sense "soft" ;
+    by:tier "nudge" ;
+    by:waived false .
+
+<urn:byoo:surface:x:crates-9:landing:000001> a by:Landing ;
+    by:action "@start" ;
+    by:actor "Ana" ;
+    by:at "2026-12-23T21:28:33+00:00" ;
+    by:attached <urn:byoo:surface:x:crates-9:landing:000001:attached:001>,
+        <urn:byoo:surface:x:crates-9:landing:000001:attached:002> ;
+    by:attachmentNames "[\"justification\",\"admission\"]"^^rdf:JSON ;
+    by:findingCount 1 ;
+    by:position 1 ;
+    by:role "keeper" .
+
+<urn:byoo:surface:x:crates-9:landing:000002> a by:Landing ;
+    by:action "pack" ;
+    by:actor "Ana" ;
+    by:at "2026-12-23T21:28:33+00:00" ;
+    by:attachmentNames "[]"^^rdf:JSON ;
+    by:findingCount 1 ;
+    by:position 2 ;
+    by:role "keeper" .
+
+<urn:byoo:surface:x:crates-9:record:c1> a by:Record ;
+    by:field <urn:byoo:surface:x:crates-9:record:c1:field:colour>,
+        <urn:byoo:surface:x:crates-9:record:c1:field:status>,
+        <urn:byoo:surface:x:crates-9:record:c1:field:type>,
+        <urn:byoo:surface:x:crates-9:record:c1:field:weight> ;
+    by:id "c1" ;
+    by:isCurrent true .
+
+<urn:byoo:surface:x:crates-9:record:c2> a by:Record ;
+    by:field <urn:byoo:surface:x:crates-9:record:c2:field:status>,
+        <urn:byoo:surface:x:crates-9:record:c2:field:type>,
+        <urn:byoo:surface:x:crates-9:record:c2:field:weight> ;
+    by:id "c2" ;
+    by:isCurrent true .
+
+<urn:byoo:surface:x:crates-9:record:c3> a by:Record ;
+    by:id "c3" ;
+    by:isCurrent true .
+
+<urn:byoo:surface:x:crates-9:landing:000001:attached:001> a by:Attached ;
+    by:action "@start" ;
+    by:actor "Ana" ;
+    by:at "2026-12-23T21:28:33+00:00" ;
+    by:attests false ;
+    by:content "first" ;
+    by:name "justification" ;
+    by:position 1 ;
+    by:role "keeper" .
+
+<urn:byoo:surface:x:crates-9:landing:000001:attached:002> a by:Attached ;
+    by:action "@start" ;
+    by:actor "Ana" ;
+    by:at "2026-12-23T21:28:33+00:00" ;
+    by:attests false ;
+    by:content "{\"digest\":\"b0e411d625f38c77b1ef9bee6760a68e158c96b115619f4ffcfed631d5aea6f8\",\"entry\":\"crates\",\"made under\":{\"domain\":\"crates-domain 1\",\"process\":\"crates-process 1\"},\"parameters\":{\"entry\":\"crates\",\"justification\":\"first\",\"seed\":\"two\"},\"seed\":\"two\"}" ;
+    by:name "admission" ;
+    by:position 2 ;
+    by:role "keeper" .
+
+<urn:byoo:surface:x:crates-9:record:c1:field:colour> a by:Field ;
+    by:name "colour" ;
+    by:value "red" .
+
+<urn:byoo:surface:x:crates-9:record:c1:field:status> a by:Field ;
+    by:name "status" ;
+    by:value "open" .
+
+<urn:byoo:surface:x:crates-9:record:c1:field:type> a by:Field ;
+    by:name "type" ;
+    by:value "crate" .
+
+<urn:byoo:surface:x:crates-9:record:c1:field:weight> a by:Field ;
+    by:name "weight" ;
+    by:value 3 .
+
+<urn:byoo:surface:x:crates-9:record:c2:field:status> a by:Field ;
+    by:name "status" ;
+    by:value "open" .
+
+<urn:byoo:surface:x:crates-9:record:c2:field:type> a by:Field ;
+    by:name "type" ;
+    by:value "crate" .
+
+<urn:byoo:surface:x:crates-9:record:c2:field:weight> a by:Field ;
+    by:name "weight" ;
+    by:value 3 .
+

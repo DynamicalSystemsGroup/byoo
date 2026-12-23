@@ -6,6 +6,8 @@ From the checked `settings.Settings`:
   (`installed`), the git store at the store root, and the binding file. Locally, with no store root, the store
   is held in memory for the one process. It writes nothing: `prepare(s)` makes the store's root, and the
   entry point calls it only once every setting is checked and the service is built.
+- The product: the same `export.attach.attach` the local form calls attaches the exporter, with the product
+  folder `BYOO_SURFACE_EXPORT`, else the folder next to the store root; none with no store root in memory.
 - `installed(references)`: the registry. Today the installed pairings are `module:attribute` references; this
   is the one place where the registry's own descriptors of installed pairings will be read once the registry
   offers them.
@@ -34,8 +36,10 @@ from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
 from byoo_surface import forms
+from byoo_surface.export import attach
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings
 from byoo_surface.layer.memory import MemoryStore
+from byoo_surface.layer.refusals import Stop
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from byoo_surface.layer.store import Store
@@ -44,6 +48,7 @@ from byoo_surface.mcp.identity import TokenHook, Verified
 from byoo_surface.mcp.oidc import KEY_SET_TTL, Verifier, url_host
 from byoo_surface.mcp.settings import (
     BINDINGS_VARIABLE,
+    EXPORT_VARIABLE,
     INSTALLED_VARIABLE,
     ISSUER_VARIABLE,
     JWKS_VARIABLE,
@@ -159,7 +164,12 @@ def surface(s: Settings) -> Surface:
     if s.surface is not None:
         with naming(SURFACE_VARIABLE):
             got = named(s.surface)
-            return got if isinstance(got, Surface) else got()
+            made = got if isinstance(got, Surface) else got()
+        if (
+            s.export is not None
+        ):  # the operator's own surface has no store root to put a folder next to
+            _attached(made, None, s.export)
+        return made
     issuer = s.issuer if s.http and s.issuer else LOCAL
     with naming(INSTALLED_VARIABLE):
         registry = installed(s.installed)
@@ -169,7 +179,20 @@ def surface(s: Settings) -> Surface:
         if s.store is not None:
             Path(s.store).exists()  # raises on a path the system cannot take (too long, say)
         store: Store = MemoryStore() if s.store is None else GitStore(s.store)
-    return Surface(registry, store, bindings)
+    made = Surface(registry, store, bindings)
+    _attached(made, s.store, s.export)
+    return made
+
+
+def _attached(made: Surface, store: str | None, export: str | None) -> None:
+    """Attach the exporter, by the function the local form calls (`export.attach`): the product folder is
+    `--export`, else next to the store root. It reads each instance through the session of the write that
+    asked for a build, so it needs no identity of its own."""
+    with naming(EXPORT_VARIABLE):
+        try:
+            attach.attach(made, store=store, export=export)
+        except Stop as stopped:
+            raise SettingsError(forms.bounded(stopped.error.found)) from None
 
 
 def prepare(s: Settings) -> None:

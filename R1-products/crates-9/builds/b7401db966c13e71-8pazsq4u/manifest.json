@@ -1,0 +1,30 @@
+{
+  "builder": "byoo-surface 0.1.0 layout 1",
+  "digest": "fbb6e310db0bdce47e8b83a4bde77dd503395d2108a47697cec83ce50c3e5efc",
+  "instance": "crates-9",
+  "landings": 2,
+  "outputs": [
+    {
+      "form": "text/markdown",
+      "name": "product.md",
+      "sha256": "0a12729900de39cd72c706f3c6db1f59bf2bc01843eea7b1b4b997f34d71de7a"
+    },
+    {
+      "form": "text/turtle",
+      "name": "product.ttl",
+      "sha256": "501182efb1851811633e2f8eef623163ad7384c1c90cc912780185006404ad86"
+    }
+  ],
+  "pairing": {
+    "current": {
+      "domain": "crates-domain 1",
+      "process": "crates-process 1"
+    },
+    "entry": "crates",
+    "made under": {
+      "domain": "crates-domain 1",
+      "process": "crates-process 1"
+    }
+  },
+  "version": "b7401db966c13e71b215266470723338a690ce30d00d62c697fbac2430404874"
+}

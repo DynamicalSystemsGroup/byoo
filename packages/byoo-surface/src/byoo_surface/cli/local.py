@@ -15,6 +15,10 @@ user's (design 8.4).
 The binding file is JSON: `{"bindings": [{"instance", "subject", "actor", "role", "capabilities", "test"}]}`,
 the last two optional (`capabilities` absent means the layer's defaults).
 
+The product folder: `--export DIR` (`BYOO_SURFACE_EXPORT`); with none and a store root, the folder next to it
+(`export.attach`); with neither, no product is built and `export` says so. The exporter is attached to the
+surface built here, by the function the hosted form calls too.
+
 The store: with no root, a store held in memory for this one process. With a root (`--store`), the store is
 opened by a store opener, `open_store(root) -> Store`, given to `main`; a store adapter that opens a root (the
 git store) is handed in there, and with none the git store opens it (`git_store_adapter`).
@@ -30,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from byoo_surface import forms
+from byoo_surface.export import attach
 from byoo_surface.layer import store as store_module
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings, Claim
 from byoo_surface.layer.memory import MemoryStore
@@ -45,6 +50,7 @@ INSTANCE_VARIABLE = "BYOO_SURFACE_INSTANCE"
 INSTALLED_VARIABLE = "BYOO_SURFACE_INSTALLED"
 BINDINGS_VARIABLE = "BYOO_SURFACE_BINDINGS"
 STORE_VARIABLE = "BYOO_SURFACE_STORE"
+EXPORT_VARIABLE = attach.EXPORT_VARIABLE
 
 StoreOpener = Callable[[str], Store]
 
@@ -62,6 +68,8 @@ class Settings:
     service: str | None
     limits: tuple[tuple[str, str], ...] = ()
     """The store-setting variables set (`layer.store.SETTING_VARIABLES`), as given: checked when the store opens."""
+    export: str | None = None
+    """The product folder (`--export`, else `BYOO_SURFACE_EXPORT`); none: next to the store root, if any."""
 
 
 def settings(given: Any, environ: Mapping[str, str]) -> Settings:
@@ -77,6 +85,7 @@ def settings(given: Any, environ: Mapping[str, str]) -> Settings:
         bindings=given.bindings or environ.get(BINDINGS_VARIABLE),
         store=given.store or environ.get(STORE_VARIABLE),
         service=given.service,
+        export=getattr(given, "export", None) or environ.get(EXPORT_VARIABLE),
         limits=tuple(
             (v, environ[v]) for v in store_module.SETTING_VARIABLES.values() if v in environ
         ),
@@ -210,4 +219,6 @@ def build(config: Settings, open_store: StoreOpener) -> Surface:
         store_module.apply_limits(
             store, limits, f"the store opened at root {forms.shown(root, forms.NAME_SHOWN)}"
         )
-    return Surface(registry, store, read_bindings(config.bindings))
+    surface = Surface(registry, store, read_bindings(config.bindings))
+    attach.attach(surface, store=config.store, export=config.export, claim=claim(config))
+    return surface

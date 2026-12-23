@@ -36,6 +36,7 @@ from byoo_surface.mcp.oidc import KEY_GRACE, loopback, secure_url, url_host
 SURFACE_VARIABLE = "BYOO_SURFACE_OPERATOR"
 INSTALLED_VARIABLE = "BYOO_SURFACE_INSTALLED"
 STORE_VARIABLE = "BYOO_SURFACE_STORE"
+EXPORT_VARIABLE = "BYOO_SURFACE_EXPORT"
 BINDINGS_VARIABLE = "BYOO_SURFACE_BINDINGS"
 INSTANCE_VARIABLE = "BYOO_SURFACE_INSTANCE"
 ENTRY_VARIABLE = "BYOO_SURFACE_ENTRY"
@@ -102,6 +103,13 @@ OPTIONS: tuple[Option, ...] = (
         "the installed pairings, `module:attribute` references, comma-separated",
     ),
     Option("--store", STORE_VARIABLE, None, "the git store's root directory (hosted: required)"),
+    Option(
+        "--export",
+        EXPORT_VARIABLE,
+        None,
+        "the folder the data product is kept in, rebuilt after every landing; none: the folder next to "
+        "the store root, named after it with `-products` added",
+    ),
     Option(
         "--bindings",
         BINDINGS_VARIABLE,
@@ -298,6 +306,7 @@ class Settings:
     test_identities: bool
     key_grace: int
     log_detail: str = lines.FIXED
+    export: str | None = None
 
 
 def _listed(value: str | None) -> tuple[str, ...] | None:
@@ -526,6 +535,7 @@ def resolve(given: argparse.Namespace) -> Settings:
         test_identities=bool(given.test_identities),
         key_grace=_grace(given.key_grace_seconds),
         log_detail=_log_detail(given.log_detail),
+        export=given.export or None,
     )
     if not s.instance:
         raise SettingsError(f"the instance is required: --instance or {INSTANCE_VARIABLE}")

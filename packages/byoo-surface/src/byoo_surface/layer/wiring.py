@@ -2,7 +2,7 @@
 (`CALLS`), as one list the catalogue offers and the dispatcher runs (R-5, R-6).
 
 The parts are snapshot and return (`snapshot`), versioned pairings and migrate (`migrate`), the work on
-sets (`bulk`, `flags`, `promote`, `staleness`), and the core's (`catalogue.GENERIC_SPECS` and
+sets (`bulk`, `flags`, `promote`, `staleness`), the data product (`product`), and the core's (`catalogue.GENERIC_SPECS` and
 `operations.GENERIC`). Each is read where its module states it, at call time, so an operation a module
 gains on a running service is offered at once. `joined` refuses a list in which an operation has no call, a call has no operation, or two
 operations share a name, so no operation is offered that the dispatcher cannot run and none is dropped.
@@ -25,6 +25,7 @@ from byoo_surface.layer import (
     flags,
     migrate,
     operations,
+    product,
     promote,
     snapshot,
     staleness,
@@ -37,6 +38,7 @@ _SOURCES = (
     (bulk, "SPECS", bulk, "CALLS"),
     (flags, "SPECS", flags, "CALLS"),
     (promote, "SPECS", promote, "CALLS"),
+    (product, "SPECS", product, "CALLS"),
     (staleness, "SPECS", staleness, "CALLS"),
     (catalogue, "GENERIC_SPECS", operations, "GENERIC"),
 )

@@ -11,7 +11,7 @@ The operations the surface offers for each installed pairing, with their paramet
 | [ant](ant.md) | 9 | 4 keys |
 | [scat](scat.md) | 33 | none stated |
 
-The [generic operations](generic.md) (24) are offered for every pairing.
+The [generic operations](generic.md) (26) are offered for every pairing.
 
 ## Reading these pages
 

@@ -416,6 +416,7 @@ Every setting of the MCP entry point, `python -m byoo_surface.mcp` (`mcp/setting
 | `BYOO_SURFACE_OPERATOR` | `--surface` | the operator's surface as `module:attribute` (a `Surface`, or a callable returning one); when given, the store, installed pairings and binding file are not read | none | one of the two |
 | `BYOO_SURFACE_INSTALLED` | `--installed` | the installed pairings, `module:attribute` references, comma-separated | none | one of the two |
 | `BYOO_SURFACE_STORE` | `--store` | the git store's root directory (hosted: required) | none | hosted, unless `--surface` |
+| `BYOO_SURFACE_EXPORT` | `--export` | the folder the data product is kept in, rebuilt after every landing; none: the folder next to the store root, named after it with `-products` added (never inside the store root); with no store root either, no product is built and `export` says so | none | no |
 | `BYOO_SURFACE_BINDINGS` | `--bindings` | the operator's binding file, JSON (hosted: required) | none | hosted, unless `--surface` |
 | `BYOO_SURFACE_INSTANCE` | `--instance` | the instance served (required) | none | yes |
 | `BYOO_SURFACE_ENTRY` | `--entry` | the installed pairing of an instance not yet started | none | no |
