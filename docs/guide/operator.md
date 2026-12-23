@@ -13,6 +13,15 @@ needs an account, a provider or a payment, it is yours and is marked **your step
 - The files named below are in the repository's `deploy/` folder. The [readiness record](../surface/readiness.md)
   says what is ready and lists your steps in full; [deploy/README.md](../../deploy/README.md) describes each file.
 
+## Trying it for yourself
+
+There is no mode of the hosted service without an identity provider. Every call is checked against a token: the
+built-in verifier reads the tokens of an OpenID Connect provider, and the only other check is a token hook, a
+module of your own named by `BYOO_SURFACE_TOKEN_HOOK`. The hook that ships is the disposable form's, which makes
+test identities and is for that form only. So to try the service on your own machine, use the disposable form below:
+it is the docker compose path of `deploy/README.md`, with its own throwaway identities. No token is made up for a
+hosted service.
+
 ## Start the disposable form
 
 Build the image once and pull the proxy image once (these two steps reach the internet), then bring it up:
@@ -73,7 +82,17 @@ proxy's site name on the default port. Otherwise set the two allowed lists (`dep
 ## Identities and roles
 
 Every call carries a token. The service verifies it (signature, issuer, audience equal to the resource URL,
-expiry) and then looks the identity up in the binding file, which you write and mount read-only:
+expiry) and then looks the identity up in the binding file, which you write and mount read-only. It is JSON,
+`{"bindings": [...]}`, and it is given to the service by `BYOO_SURFACE_BINDINGS` (the command line's local mode
+takes `--bindings`). For one operator, the whole file is:
+
+    {"bindings": [
+      {"instance": "instance-1", "subject": "me", "actor": "Me", "role": "keeper",
+       "clients": ["my-client"]}
+    ]}
+
+Each entry has `instance`, `subject`, `actor` and `role`; `capabilities`, `test`, `clients` and `issuer` are
+optional (`issuer` defaults to the service's own). With several people and an agent:
 
     {"bindings": [
       {"instance": "instance-1", "subject": "ana", "actor": "Ana", "role": "keeper",
@@ -84,9 +103,9 @@ expiry) and then looks the identity up in the binding file, which you write and 
 
 An entry says which subject of the issuer is which actor, in which role of the pairing's process, and through
 which clients. `role` is a role the pairing declares; what the role may do is the pairing's to decide, and the
-service never softens a refusal. An identity with no entry, or one coming through a client its entry does not
-list, is refused as `surface:unbound`. A call with no token, or a token for another resource, gets the transport's
-401.
+service never softens a refusal. With no entry for the identity, or with a client the entry does not list, the call
+is refused as `surface:unbound`; so is every call when the file has no entries. A call with no token, or a token
+for another resource, gets the transport's 401.
 
 Four acts belong to no process: starting an instance, `surface.snapshot`, `surface.return` and `surface.migrate`.
 By default any bound identity may take a snapshot, and only an identity in a person role may start, return or
@@ -123,6 +142,11 @@ other way out is to restore a backup made before the change (next section).
 
 **Snapshots.** `surface.snapshot` names a version; `surface.snapshots` lists them; `surface.snapshot-read` shows
 one; `surface.return` makes a new version with the snapshot's state and keeps every record and trajectory entry.
+
+**Migrating.** After a hosted `surface.migrate` the instance runs under the revision's name. The revision must be
+among `BYOO_SURFACE_INSTALLED`, and the service must be restarted with `BYOO_SURFACE_ENTRY` unset or set to the new
+name: restarting with the old one stops the service with `instance X runs under Y, not Z`. The local command line
+then needs the revision among its `--installed` too.
 
 ## Back up and restore the store
 

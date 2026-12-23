@@ -193,32 +193,55 @@ def test_every_relative_link_resolves_and_the_guide_has_no_anchor_links():
 # ---- identities --------------------------------------------------------------------------------------
 
 
-def test_the_binding_example_is_read_by_the_service_and_binds_as_the_guide_says(tmp_path):
-    block = [ln for ln in TEXT.splitlines() if ln.startswith("    ") or ln.strip() == ""]
-    start = next(i for i, ln in enumerate(TEXT.splitlines()) if ln.startswith('    {"bindings"'))
-    lines = []
-    for ln in TEXT.splitlines()[start:]:
-        if not ln.startswith("    "):
-            break
-        lines.append(ln)
-    assert block and lines
+def _binding_examples() -> list[str]:
+    """Each indented block of the guide that begins `{"bindings"`."""
+    blocks, current = [], None
+    for ln in TEXT.splitlines():
+        if ln.startswith('    {"bindings"'):
+            current = [ln]
+        elif current is not None and ln.startswith("    "):
+            current.append(ln)
+        elif current is not None:
+            blocks.append("\n".join(current))
+            current = None
+    return blocks
+
+
+def test_the_binding_examples_are_read_by_the_service_and_bind_as_the_guide_says(tmp_path):
+    one, several = _binding_examples()
+    assert one.count("\n") <= 4  # the operator's own file is a few lines
+    issuer = "https://issuer.example.test"
+    path = tmp_path / "one.json"
+    path.write_text(one)
+    mine = operator.read_bindings(str(path), issuer)
+    got = mine.bind(identity.Claim(issuer, "me", "my-client"), "instance-1")
+    assert (got.actor, got.role, got.test) == ("Me", "keeper", False)
+    for claim in (
+        identity.Claim(issuer, "me", "other-client"),
+        identity.Claim(issuer, "you", "my-client"),
+    ):
+        with pytest.raises(Exception) as err:
+            mine.bind(claim, "instance-1")
+        assert err.value.error.kind == refusals.UNBOUND
+    with pytest.raises(Exception) as err:  # no binding file at all, and an empty one: unbound
+        operator.read_bindings(None, issuer).bind(
+            identity.Claim(issuer, "me", "my-client"), "instance-1"
+        )
+    assert err.value.error.kind == refusals.UNBOUND
     path = tmp_path / "bindings.json"
-    path.write_text("\n".join(lines))
-    bindings = operator.read_bindings(str(path), "https://issuer.example.test")
-    got = bindings.bind(
-        identity.Claim("https://issuer.example.test", "ana", "ana-client"), "instance-1"
-    )
+    path.write_text(several)
+    bindings = operator.read_bindings(str(path), issuer)
+    got = bindings.bind(identity.Claim(issuer, "ana", "ana-client"), "instance-1")
     assert (got.actor, got.role, got.test) == ("Ana", "keeper", False)
     with pytest.raises(Exception) as err:
-        bindings.bind(
-            identity.Claim("https://issuer.example.test", "ana", "bot-client"), "instance-1"
-        )
-    assert refusals.UNBOUND in str(err.value.error.kind)
+        bindings.bind(identity.Claim(issuer, "ana", "bot-client"), "instance-1")
+    assert err.value.error.kind == refusals.UNBOUND
     with pytest.raises(Exception) as err:
-        bindings.bind(
-            identity.Claim("https://issuer.example.test", "bo", "ana-client"), "instance-1"
-        )
-    assert refusals.UNBOUND in str(err.value.error.kind)
+        bindings.bind(identity.Claim(issuer, "bo", "ana-client"), "instance-1")
+    assert err.value.error.kind == refusals.UNBOUND
+    for name in ("BYOO_SURFACE_BINDINGS", "--bindings"):  # where it is given
+        assert name in TEXT
+    assert "--bindings" in cli_main.global_options().format_help()
     # a capabilities list replaces the defaults, as the guide says
     row = identity.Binding(
         "i",
@@ -398,3 +421,34 @@ def test_the_running_disposable_form_answers_as_the_guide_says():
     assert (status, body) == (200, b"")
     status, _, challenge = get("/mcp")
     assert status == 401 and challenge
+
+
+def test_a_started_instance_refuses_another_entry_name_as_the_guide_says(tmp_path):
+    from byoo_surface.mcp.server import Service
+
+    s = _started(GitStore(tmp_path / "store"))
+    assert Service(s, INSTANCE, None).entry == "crates"  # unset: the instance's own
+    assert Service(s, INSTANCE, "crates").entry == "crates"
+    with pytest.raises(ValueError, match="runs under .*crates.*, not .*ant"):
+        Service(s, INSTANCE, "ant")
+    assert "runs under Y, not Z" in TEXT and "surface.migrate" in TEXT
+
+
+def test_the_hosted_try_out_says_there_is_no_mode_without_a_provider():
+    assert "no mode of the hosted service without an identity provider" in TEXT
+    assert "BYOO_SURFACE_TOKEN_HOOK" in TEXT
+    hook = (ROOT / "deploy" / "disposable" / "operator" / "byoo_disposable.py").read_text()
+    assert "def hook" in hook  # the shipped hook is the disposable form's
+    for env in ("hosted.env", "Containerfile"):
+        assert "TOKEN_HOOK=" not in (ROOT / "deploy" / env).read_text().replace(" ", "")
+
+
+def test_the_image_build_is_said_the_same_way_in_the_guide_and_the_deploy_records():
+    build = "docker compose --file deploy/compose.yaml build"
+    for text in (
+        TEXT,
+        (ROOT / "deploy" / "README.md").read_text(),
+        (ROOT / "docs" / "surface" / "readiness.md").read_text(),
+    ):
+        assert build in text
+        assert "docker build" not in text

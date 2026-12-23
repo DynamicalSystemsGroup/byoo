@@ -91,7 +91,8 @@ Each step is his act: he holds the accounts and pays. None was done in WP6f.
 7. **His act.** Create the secrets (the agents' client credentials, any signing keys of a self-hosted provider) in the provider's secret store; none goes into the image, an environment variable of the service, a deploy file or git. The service itself needs no secret.
 8. **His act.** Build and push the image. A runbook, **not run**; `registry.example.invalid` and the version are placeholders:
 
-       docker build -f deploy/Containerfile -t registry.example.invalid/byoo-surface:<version> .
+       docker compose --file deploy/compose.yaml build
+       docker tag byoo-surface:disposable registry.example.invalid/byoo-surface:<version>
        docker image inspect --format '{{index .RepoDigests 0}}' python:3.12.8-slim-bookworm
        docker push registry.example.invalid/byoo-surface:<version>
 
