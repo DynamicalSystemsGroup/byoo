@@ -30,6 +30,7 @@ from byoo.process import (
     Refusal,
     Role,
     RoleKind,
+    StatusScheme,
 )
 from byoo.records import Declaration, RecordStore
 from byoo.step import (
@@ -373,3 +374,90 @@ def test_a_record_whose_scopes_cannot_be_read_is_in_no_scope_and_nothing_is_rais
     record = {"type": "tag", "scopes": {Key("region"): "r1"}}
     assert in_scope(record, {"region": "r1"}) is False
     assert set(TrialCopy("", {"x": record, "y": tag("r1")}).scoped({"region": "r1"})) == {"y"}
+
+
+# ---- three bounds the review asked of a read, a proxy and a refusal ---------------------------------------
+
+
+@pytest.mark.parametrize(
+    "bad", ["x" * 10**6, "x\ny" * 5000], ids=["a million characters", "many lines"]
+)
+def test_an_undeclared_dimension_in_a_read_is_a_value_error_of_bounded_one_line_text(bad):
+    with pytest.raises(ValueError) as error:
+        decl().restriction({bad: "v"})
+    assert len(str(error.value)) <= 4000 and "\n" not in str(error.value)
+
+
+def test_a_proxy_over_a_mapping_that_cannot_be_iterated_is_a_value_error_not_a_raw_error():
+    class Broken(collections.abc.Mapping):
+        def __getitem__(self, key):
+            raise KeyError(key)
+
+        def __iter__(self):
+            raise RuntimeError("cannot be iterated")
+
+        def __len__(self):
+            return 1
+
+    with pytest.raises(ValueError):
+        decl().restriction(types.MappingProxyType(Broken()))
+
+
+def test_a_long_record_name_in_a_refusal_shows_its_length():
+    name = "a" * 5000
+    refusal = decl().refuse([name], {name: {"type": "doc"}})
+    assert refusal is not None and "5000 characters" in refusal.found
+
+
+# ---- a record type that is a text subclass with a hostile hash or equality is no type to the status read ---
+
+
+class HostileHash(str):
+    def __hash__(self):
+        raise RuntimeError("the hash of a type was asked")
+
+
+class HostileEq(str):
+    __hash__ = str.__hash__
+
+    def __eq__(self, other):
+        raise RuntimeError("the equality of a type was asked")
+
+
+STATUS_ONT = ProcessOntology(
+    roles=(Role("op", RoleKind.PERSON),),
+    status_schemes=(StatusScheme(("a",), ("x", "y"), "x", status_field="state"),),
+    actions=(Action("put", Effect.RECORD, writes=("a",), supports_trial=True),),
+    admissibility=(AdmissibilityEntry("put"),),
+    always_admissible=frozenset(),
+)
+
+
+def _what_happened(call):
+    try:
+        return call()
+    except Exception as error:  # noqa: BLE001 (the test reads what happened; it asserts after)
+        return f"raised {type(error).__name__}"
+
+
+@pytest.mark.parametrize("kind", [HostileHash, HostileEq], ids=["hash", "eq"])
+@pytest.mark.parametrize("fields", [None, {"a": "state"}], ids=["default map", "renamed map"])
+def test_the_status_of_a_record_of_a_hostile_type_is_read_from_the_default_field(kind, fields):
+    records = {"r": {"type": kind("a"), "state": "x", "status": "s"}}
+    copy_ = TrialCopy("", records) if fields is None else TrialCopy("", records, fields)
+    assert _what_happened(lambda: copy_.status_of("r")) == "s"
+
+
+@pytest.mark.parametrize("kind", [HostileHash, HostileEq], ids=["hash", "eq"])
+@pytest.mark.parametrize("planted", [False, True], ids=["seeded", "planted by the action"])
+def test_a_trial_over_a_record_of_a_hostile_type_does_not_raise(kind, planted):
+    def op(copy_, params):
+        if planted:
+            copy_.records["z"] = {"type": kind("a"), "state": "x"}
+
+    seeded = {"q": {"type": "a", "state": "y"}}
+    if not planted:
+        seeded["r"] = {"type": kind("a"), "state": "x"}
+    step = Step(STATUS_ONT, InMemoryTrialPort("", seeded), {"put": op}, judge=None)
+    got = _what_happened(lambda: step.trial(Request("put", "Kim", "op", {}, {"record": "q"})))
+    assert not isinstance(got, str), got

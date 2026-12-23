@@ -464,6 +464,47 @@ def test_every_malformed_name_is_reported_not_only_the_first():
     assert len(got) == 2 and "sheet" in got[0].where and "note" in got[1].where
 
 
+def _rr90(*names):
+    """The RR-90 findings of one type `sheet` whose status sets carry `names` (a name each, in order)."""
+    schemes = tuple(
+        StatusScheme(("sheet",), (f"a{i}", f"b{i}"), f"a{i}", status_field=n)
+        for i, n in enumerate(names)
+    )
+    o = replace(onto("default"), status_schemes=(*schemes, onto("default").status_schemes[1]))
+    return [r for r in check_process(o) if r.id == "RR-90"]
+
+
+@pytest.mark.parametrize(
+    ("names", "faults"),
+    [
+        (
+            ("state", "bad\nname"),
+            1,
+        ),  # one is malformed, the other well formed: the malformed one only
+        (("state", ""), 1),
+        (("x" * 129, "state"), 1),
+        (("type", "state"), 1),  # reserved, and so unusable: one fault
+        (
+            ("x" * 129, "y" * 130),
+            2,
+        ),  # two sets, each malformed: one finding each, none for the difference
+        (("", "type"), 2),
+        (("state", "phase"), 1),  # both well formed, and different: the difference is the one fault
+        (
+            ("state", "phase", "bad\nname"),
+            2,
+        ),  # the difference of the well formed, and the malformed
+    ],
+)
+def test_one_rr_90_finding_per_fault_of_a_types_status_sets(names, faults):
+    assert len(_rr90(*names)) == faults
+
+
+def test_a_malformed_name_is_not_compared_with_the_names_of_the_other_sets():
+    got = _rr90("state", "bad\nname")
+    assert len(got) == 1 and "not printable" in got[0].found and "for one type" not in got[0].found
+
+
 def test_the_reserved_keys_are_the_ones_the_base_reads_of_a_record():
     from byoo.process import RESERVED_RECORD_KEYS
     from byoo.step import SCOPES
