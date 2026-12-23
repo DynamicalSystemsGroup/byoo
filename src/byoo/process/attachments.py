@@ -17,41 +17,29 @@ one named attachment) is carried apart from the others and refused when missing 
 
 from __future__ import annotations
 
-from collections.abc import Collection, ItemsView, Iterable, KeysView, Mapping, ValuesView
-from types import GeneratorType
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from byoo.process.ontology import Action, Attribution, ProcessOntology, RoleKind
 from byoo.process.refusal import Refusal, RefusalKind
-from byoo.process.stage import NAME_KIND, kind_refusal, not_of_kind, plain_name
+from byoo.process.stage import (
+    NAME_KIND,
+    holds_names,
+    kind_refusal,
+    not_of_kind,
+    plain_name,
+    reads_as,
+)
 from byoo.shown import LISTED, shown_name, shown_names, sorted_names
 
 MAPPING = "a mapping"
-NAMES = "a collection of names (a list, a tuple, a set, a frozenset, a dict, a generator) that is no text"
-_HOLDERS = (
-    list,
-    tuple,
-    set,
-    frozenset,
-    dict,
-    range,
-    GeneratorType,
-    KeysView,
-    ValuesView,
-    ItemsView,
-)
+NAMES = "a collection of names (any iterable but a text)"
 
 
 def _mapping(value: object) -> bool:
-    """Whether `value` is a mapping, read by its type alone (no method of the value runs)."""
-    return issubclass(type(value), Mapping)
-
-
-def _holds_names(value: object) -> bool:
-    """Whether `value` is a collection of names the base reads (a text is not one: it is never read by its
-    characters), by its type alone: a built-in collection, or a subclass of `Iterable` (one that says so)."""
-    t = type(value)
-    return issubclass(t, _HOLDERS) or Iterable in t.__mro__
+    """Whether `value` is a mapping of attachments: a `Mapping`, or an object whose type has `items` (what is read of
+    it), judged by the type alone (no method of the value runs)."""
+    return issubclass(type(value), Mapping) or reads_as(value, "items")
 
 
 def _present(supplied: Mapping[str, Any]) -> list[Any]:
@@ -220,9 +208,9 @@ def _unwritable(ontology: object, action: object, written: object, names: object
         return kind_refusal(ontology, "the process ontology", "a process ontology")
     if plain_name(action) is None:
         return kind_refusal(action, "the action", NAME_KIND)
-    if not _holds_names(written):
+    if not holds_names(written):
         return kind_refusal(written, "the record types written", NAMES)
-    if names is not None and not _mapping(names):
+    if names is not None and not reads_as(names, "get"):
         return kind_refusal(names, "the record-type map", MAPPING)
     return None
 

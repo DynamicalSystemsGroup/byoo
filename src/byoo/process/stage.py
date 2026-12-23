@@ -50,6 +50,23 @@ def read_declaration(value: object, kind: type, what: str) -> None:
         raise not_of_kind(value, what, f"a {kind.__name__}")
 
 
+def reads_as(value: object, *methods: str) -> bool:
+    """Whether the type of `value` has each of the named methods (looked up on the type: nothing of the value runs):
+    the shape an object of the author's own kind is accepted by, as the declaration's own class is."""
+    t = type(value)
+    return all(callable(getattr(t, m, None)) for m in methods)
+
+
+def holds_names(value: object) -> bool:
+    """Whether `value` is something read as a sequence of its items (its type iterates: `__iter__`, or the sequence
+    protocol `__getitem__`) and no text (`str`, `bytes`, `bytearray`, whose characters are never read as names); judged
+    by the type alone, so that nothing of the value runs."""
+    t = type(value)
+    if issubclass(t, (str, bytes, bytearray)):
+        return False
+    return reads_as(value, "__iter__") or reads_as(value, "__getitem__")
+
+
 def plain_name(value: object) -> str | None:
     """The characters of a name of a str kind, as `read_status` reads a status left (no method of the value runs),
     else None."""

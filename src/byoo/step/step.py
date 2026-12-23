@@ -66,7 +66,13 @@ from byoo.process import (
     pending_attachments,
 )
 from byoo.process.refusal import status_kind_refusal
-from byoo.process.stage import kind_refusal, read_declaration, read_ontology
+from byoo.process.stage import (
+    holds_names,
+    kind_refusal,
+    not_of_kind,
+    read_ontology,
+    reads_as,
+)
 from byoo.records import takes_text
 from byoo.records.kinds import Refused
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
@@ -240,17 +246,21 @@ class Step:
         record_names: Mapping[str, str] | None = None,
     ):
         self.ontology = read_ontology(ontology)
-        # the declarations handed by hand are judged by kind, once, where the step is made
-        for given, kind, what in (
-            (operations, Mapping, "the operations"),
-            (record_names, Mapping, "the record names"),
-            (scopes, ScopeDeclaration, "the scope declaration"),
-            (waivers, WaiverRoute, "the waiver route"),
+        # what is handed by hand is judged by kind, once, where the step is made: a declaration's class (or a subclass),
+        # or an object whose type has the methods read of it; a mapping given as a mapping, as an object with `keys`, or
+        # as pairs (what `dict` takes), none of them a text
+        for given, shape, what in (
+            (scopes, (ScopeDeclaration, ("restriction", "refuse")), "the scope declaration"),
+            (waivers, (WaiverRoute, ("rules_for", "check")), "the waiver route"),
         ):
-            if given is not None:
-                read_declaration(given, kind, what)
+            if given is not None and not (
+                issubclass(type(given), shape[0]) or reads_as(given, *shape[1])
+            ):
+                raise not_of_kind(given, what, f"a {shape[0].__name__}")
+        operations = _mapped(operations, "the operations")
+        record_names = _mapped(record_names, "the record names")
         self.port = port
-        self.operations = dict(operations or {})
+        self.operations = operations
         self.guards = guards
         self.enforce_deciders = enforce_deciders
         self.judge = judge
@@ -258,7 +268,7 @@ class Step:
         self.waivers = waivers
         self.scopes = scopes
         self._status_fields = ontology.status_fields()
-        self.record_names: Mapping[str, str] = dict(record_names or {})
+        self.record_names: Mapping[str, str] = record_names
         self._admissibility = Admissibility(ontology)
         self._permissions = Permissions(ontology)
         self._gate = StatusGate(ontology, guards, enforce_deciders=enforce_deciders)
@@ -641,6 +651,28 @@ def _refusal_of(err: Refused) -> Refusal:
     return Refusal(
         RefusalKind.DECLARATION_UNMET, err.found, err.where, err.required, err.cause, err.detail
     )
+
+
+def _mapped(given: Any, what: str) -> dict[str, Any]:
+    """`dict(given)` for what `dict` takes (a mapping, an object with `keys` and `__getitem__`, pairs), none given
+    being empty; a value of no such shape, a text, or pairs that are no pairs (of a built-in collection) is a
+    `ValueError` of one bounded line, judged by type before anything of the value runs."""
+    if given is None:
+        return {}
+    # a mapping, an object with `keys` and `__getitem__`, and pairs all read as items
+    if not holds_names(given):
+        raise not_of_kind(given, what, "a mapping, or pairs of a name and its value")
+    try:
+        return dict(given)
+    except (TypeError, ValueError):
+        if type(given) in (
+            list,
+            tuple,
+            set,
+            frozenset,
+        ):  # the author's own kinds raise their own errors
+            raise not_of_kind(given, what, "a mapping, or pairs of a name and its value") from None
+        raise
 
 
 def json_copy(records: Mapping[str, Any]) -> dict[str, Any]:

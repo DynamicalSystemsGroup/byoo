@@ -214,3 +214,15 @@ def test_an_actor_of_a_str_kind_is_read_as_its_characters_and_its_truth_value_ne
     got, exc = outcome(lambda: permissions.require_actor("sign", LoudActor("")))
     assert exc is None and not CALLS, kit.brief(got, exc)
     assert isinstance(got, Refusal) and got.kind is RefusalKind.ACTOR_MISSING
+
+
+@pytest.mark.parametrize(
+    "text", ["ab", "T" * 1000, b"T", bytearray(b"T")], ids=["str", "long", "bytes", "bytearray"]
+)
+@pytest.mark.parametrize("part", ["operations", "record_names"])
+def test_a_text_is_no_map_of_a_step_and_the_reason_is_the_standard_one(part, text):
+    got, exc = outcome(lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: text}))
+    assert type(exc) is ValueError and "which is not a mapping, or pairs" in str(exc), kit.brief(
+        got, exc
+    )
+    assert len(str(exc)) < kit.BOUND
