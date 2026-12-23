@@ -16,6 +16,7 @@ finishes or ends the transaction. No sleep, no thread: the interleaving is fixed
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 
 from byoo_surface import forms
@@ -110,12 +111,21 @@ def test_a_reader_between_the_moves_of_a_landing_whose_version_ref_moves_last_se
 
 
 def test_a_reader_waits_through_many_reads_while_the_transaction_stays_half_applied(tmp_path):
-    s = started(tmp_path / "store", kind="scat", instance=INSTANCE)
+    s = started(tmp_path / "store", kind="scat", instance=INSTANCE, lock_wait=1)
     old = _land(s, "concerns/a.md")
     new = _land(s, "concerns/b.md")
     _set_ref(s, gitstore.WRITTEN_REF, old)
     lock = _lock(s, gitstore.WRITTEN_REF, new)
     calls = []
+    real = s.store._refs
+
+    def slow(
+        repo,
+    ):  # each read is slow, as on a loaded machine: fifty of them outlast the wait in real time
+        time.sleep(0.05)
+        return real(repo)
+
+    s.store._refs = slow
 
     def unsettled(refs):  # the writer is slow: fifty reads see the pair torn before it finishes
         calls.append(1)
