@@ -1,0 +1,35 @@
+# The merge gate (PM)
+
+A unit merges into `dev` only through a scratch merged tree gated there. The PM never fixes the work.
+
+## Steps
+
+1. `git fetch`; make the scratch tree: `git worktree add $S/gateN -b gateN origin/dev`, then `git merge --no-ff <unit branch> -m "<message>"` there. `S` is the scratchpad.
+2. Re-gate rule: run `git diff --name-only <dev commit the gate tree is based on>..origin/dev`. The gate stands (with a fast check on the merged tree) only if the diff lists only `*-decisions.md`, `driver-log.md`, `board.md`, `INDEX.md`, `notes/**`, `MISSION.md`, `MISSION-amendment-*.md`, `*-scope-of-work.md`, `breakdown.md`. `docs/surface/**` needs a re-gate unless the ACE says otherwise. Anything else means a re-gate. `docs/contracts/**` and `docs/registry/**` are not on the list.
+3. Combination rule: units gated on different bases need one `--full` on the combined tree.
+4. Run `scripts/check.sh --full` in the scratch tree in the background, output to `$S/gateN-full.log`, then append `echo "rc=$?"`. Arm a waiter: `until grep -q '^rc=' log; do sleep 30; done`. A waiter does not catch a hang: check that the log and CPU keep progressing.
+5. Judge it: `scripts/gate-ok.sh <gate log> <baselines/scat-tools.md of the gated tree>` must print `OK` (the log's last line is exactly `rc=0`, and its `scat-tools: N passed, M skipped, total T` line equals the baseline, now 5757 / 26 / 5783).
+6. Merge `--no-ff` into local `dev` only on OK; run the fast `scripts/check.sh` on the merged `dev`; push `dev`; remove the scratch worktree and branch and the unit's worktree and branch; update `work-packages/board.md`. Do not merge into the main tree while a check runs in it.
+
+## Sized gates (ACE, 18:37 on 22 Dec 2026)
+
+- A slice that touches nothing under `src/`, `packages/scat-tools/`, `packages/*-entry/`, `baselines/` or `uv.lock` gates on the fast check plus `tests/surface` under `BYOO_FULL=1`. Keep its `git diff --stat` with the logs as proof. SCAT's suite cannot change without those paths.
+- A slice that adds only new modules nothing imports yet, plus tests, gates on the fast check.
+- A slice that changes `src/` call sites, or `uv.lock`, takes `--full`. Slices that pass review in the same window may share one combined `--full`. The last slice of a stack takes a `--full` as the combined check.
+
+## Partial re-gate (the ACE approves each one)
+
+When a fix stays inside one test file after a full gate has failed on it: keep three real logs with the exit code each command printed (the whole test file under `BYOO_FULL=1`; SCAT's suite inside `packages/scat-tools`; the fast check). Do not build a log shaped like `check.sh`'s output and do not append `rc=0` yourself. Judge SCAT's counts with `SCAT_JUDGE_ONLY=1 scripts/check.sh --full <scat log>`. The merge message and the board say "partial re-gate (ACE, <hash>)". Any source change means a full re-gate.
+
+## Sharded full gate (ACE, 22 Dec 23:25; PM4)
+
+A full gate may run as parallel real logs on one tree instead of one `check.sh --full` process: `work-packages/briefs/gate-shards.sh <tree> <label> [workers]` (workers = `BYOO_TEST_WORKERS`: 2 until TI-1 is in dev, then 4). It runs at once: (1) the fast stages (lint, format, lock, contracts, vocabulary, attribution); (2) the root suite under `BYOO_FULL=1` in four path shards (`test_locality.py` alone; the rest of `tests/domain`, `tests/ant`, `tests/factors`, `tests/coupling`; `tests/surface`; everything else under `tests/`); (3) SCAT's suite alone, then SCAT's lint and format. Every log ends with its own `rc=`. The verdict file lists each rc, each shard's counts, the SCAT judgement (`SCAT_JUDGE_ONLY=1 scripts/check.sh --full <scat log>`, must equal the baseline) and the COVERAGE CHECK: the union of the shards' collected test ids (`pytest --collect-only -q`, logs saved) must equal `pytest --collect-only -q tests` on the whole tree (`<label>-coverage.diff` empty). OK means: every rc 0, SCAT equals the baseline, coverage equal. Failures are judged as usual (find the owner; a pass alone does not excuse a failure; the partial re-gate rule above applies). Keep the load under 15 (about three shards plus SCAT; the script starts all at once, so start it only when nothing else runs). The re-gate rule, the combination rule and the merge steps are unchanged.
+
+## Never
+
+- Narrow or loosen: no existing test is edited to make it pass. Count-only, data-source and expectation edits need the ACE's recorded OK and go in the merge note. A surviving mutant gets a killing test.
+- Touch `pyproject.toml`, `uv.lock` or a LICENSE or NOTICE file of a member without the ACE's OK before merge; show it the diff.
+- Merge to `main`, tag, release, or change GitHub settings. Only `dev` is pushed.
+
+## Before every record push (PM4, 22 Dec)
+The fast check's attribution step scans every tracked file (and the commit messages of origin/main..HEAD) for the AI-attribution patterns. A brief or handover that quotes the rule's own words can trip it: dev went red that way from 43647a32 to 0f7a48ae. Before pushing any record commit (briefs, handover, board, notes), scan with the check's own pattern: `git ls-files | while read f; do [ -f "$f" ] && grep -IniE "generated (by|with).*(claude|anthropic|chatgpt|openai|copilot|gemini|an? ai\b)" -- "$f"; done` (the three WP0 files are excluded by the check) and write briefs without the phrases "generated by" or "generated with" (say "produced by").

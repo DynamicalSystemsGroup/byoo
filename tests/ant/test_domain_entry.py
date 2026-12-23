@@ -191,6 +191,41 @@ RULES = {
         "neighbourhood",
         None,
     ),
+    "ANT-REF-ACTANT": (  # WP6b-1 A11 (DC-4): the reference types of the ANT-XREF rule's fields
+        "reference-resolves",
+        "tier-1",
+        "hard",
+        "neighbourhood",
+        None,
+    ),
+    "ANT-REF-TRANSLATION": (  # WP6b-1 A11 (DC-4): the reference types of the ANT-XREF rule's fields
+        "reference-resolves",
+        "tier-1",
+        "hard",
+        "neighbourhood",
+        None,
+    ),
+    "ANT-REF-CHARACTERIZATION": (  # WP6b-1 A11 (DC-4): the reference types of the ANT-XREF rule's fields
+        "reference-resolves",
+        "tier-1",
+        "hard",
+        "neighbourhood",
+        None,
+    ),
+    "ANT-REF-BLACKBOX": (  # WP6b-1 A11 (DC-4): the reference types of the ANT-XREF rule's fields
+        "reference-resolves",
+        "tier-1",
+        "hard",
+        "neighbourhood",
+        None,
+    ),
+    "ANT-REF-PROGRAM": (  # WP6b-1 A11 (DC-4): the reference types of the ANT-XREF rule's fields
+        "reference-resolves",
+        "tier-1",
+        "hard",
+        "neighbourhood",
+        None,
+    ),
 }
 
 NOT_CARRIED_SHAPES = {
@@ -280,7 +315,8 @@ def test_the_characterization_is_a_record_of_typed_references_with_roles_and_car
         k: (f.target, f.role, f.cardinality) for k, f in fields.items() if f.kind == "reference"
     }
     assert refs == {
-        "characterizes": ("actant", "characterizes", "exactly-one"),
+        # WP6b-1 A11 (N-5): ant:characterizes reaches an actant or a translation
+        "characterizes": (("actant", "translation"), "characterizes", "exactly-one"),
         "withinNetwork": ("network", "withinNetwork", "at-least-one"),
         "perPractice": ("practice", "perPractice", "any"),
     }
@@ -354,9 +390,24 @@ def test_the_shapes_state_their_rules_and_the_base_runs_the_rest():
 
 
 def test_cross_reference_rules_cover_ant_rdfs_list_less_the_waiver_properties():
-    fields = [f for rid in entry.RUN_RULES for f in entry.REGISTRY.rules[rid].fields]
+    # WP6b-1 A11: the run rules are the five ANT-XREF rules and the five ANT-REF rules over the same fields
+    xref = [rid for rid in entry.RUN_RULES if rid.startswith("ANT-XREF-")]
+    fields = [f for rid in xref for f in entry.REGISTRY.rules[rid].fields]
     assert len(fields) == len(set(fields))
     assert set(fields) == set(CROSSREF_PROPERTIES) - WAIVER_PROPERTIES
+    for rid in xref:
+        twin = entry.REGISTRY.rules.get(rid.replace("ANT-XREF-", "ANT-REF-"))
+        r = entry.REGISTRY.rules[rid]
+        assert twin is not None, rid
+        assert (twin.types, twin.fields, twin.tier, twin.sense, twin.locality, twin.reach) == (
+            r.types,
+            r.fields,
+            r.tier,
+            r.sense,
+            r.locality,
+            r.reach,
+        ), rid
+    assert len(entry.RUN_RULES) == 2 * len(xref) == 10
 
 
 def _ant_shapes_less_not_carried() -> Graph:

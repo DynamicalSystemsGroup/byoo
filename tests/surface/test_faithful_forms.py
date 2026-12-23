@@ -226,14 +226,61 @@ def test_R19_order_duplicates_and_scope_shapes_read_back_as_written():
         CASE + "actant/c": {
             "type": "Actant",
             "fields": {"label": ["c"], "description": []},
-            "scope": {"case": ["hotel-keys"], "perspective": ["_default", "other"], "extra": 1},
+            "scope": {"case": "hotel-keys", "perspective": ["_default", "other"]},
             "note": "a key ANT's reader does not read",
         },
         CASE + "actant/d": {"type": "Actant", "fields": {"label": ["d"]}, "scope": {}},
         CASE + "actant/e": {"type": "Unknown", "fields": {"label": ["e"], "nope": ["x"]}},
-        CASE + "actant/f": {"type": "Actant", "scope": {"case": "a/b"}},
     }
     assert same(turtle().read(turtle().write(records)), records)
+
+
+SCOPES = [
+    ({}, "kept"),
+    ({"case": "hotel-keys"}, "kept"),
+    ({"case": "hotel-keys", "perspective": ["_default"]}, "kept"),
+    ({"case": "hotel-keys", "perspective": ["_default", "other"]}, "kept"),
+    ({"case": ["hotel-keys"]}, "refused"),
+    ({"case": "a/b"}, "refused"),
+    ({"perspective": ["_default"]}, "refused"),
+    ({"case": "hotel-keys", "perspective": "_default"}, "refused"),
+    ({"case": "hotel-keys", "perspective": ["other", "_default"]}, "refused"),
+    ({"case": "hotel-keys", "perspective": ["_default", "_default"]}, "refused"),
+    ({"case": "hotel-keys", "perspective": []}, "refused"),
+    ({"extra": 1}, "refused"),
+    ({"case": ["hotel-keys"], "perspective": ["_default", "other"], "extra": 1}, "refused"),
+]
+"""Scope shapes, each read back as written by ANT's own reader from its files' place (kept) or not (refused)."""
+
+
+def _oracle_scope(name: str, record: dict) -> tuple[list[str], object]:
+    """The files the entry places a record in, and the scope ANT's own reader gives back from them alone."""
+    from ant_entry.cases import places
+
+    paths = sorted(set(places(name, record)))
+    graph = Graph().parse(data=f"<{name}> a <https://w3id.org/ant#Actant> .", format="turtle")
+    got = ANT_FORM["read"]({p: graph for p in paths})
+    return paths, got[name].get("scope", {})
+
+
+@pytest.mark.parametrize(("scope", "outcome"), SCOPES, ids=[repr(s) for s, _ in SCOPES])
+def test_R19_a_scope_is_read_back_as_written_or_refused_naming_the_file(scope, outcome):
+    name = CASE + "actant/s"
+    records = {name: {"type": "Actant", "fields": {"label": ["s"]}, "scope": scope}}
+    paths, oracle = _oracle_scope(name, records[name])
+    assert (outcome == "kept") == (oracle == scope and type(oracle) is type(scope))
+    try:
+        files = turtle().write(records)
+    except ValueError as refused:
+        files = refused
+    if outcome == "kept":
+        assert isinstance(files, dict), files
+        assert same(turtle().read(files), records)
+    else:
+        assert isinstance(files, ValueError), "a scope the entry does not read back was written"
+        text = str(files)
+        assert "\n" not in text and len(text) <= 4000 and text.isprintable()
+        assert any(f"`{p}`" in text for p in paths) and "scope" in text, text
 
 
 def test_R19_ant_s_worked_case_is_written_as_plain_turtle_with_no_exact_copy():
@@ -435,3 +482,80 @@ def test_R19_a_typed_literal_is_written_to_the_turtle_with_its_lexical_form():
     assert '"TRUE"' in graph.serialize(format="turtle") or "TRUE" in graph.serialize(
         format="turtle"
     )
+
+
+SUGGESTED = [
+    ({"case": ["hotel-keys"]}, {"case": "hotel-keys"}),
+    (
+        {"case": "hotel-keys", "perspective": "_default"},
+        {"case": "hotel-keys", "perspective": ["_default"]},
+    ),
+    (
+        {"case": "hotel-keys", "perspective": ["other", "_default"]},
+        {"case": "hotel-keys", "perspective": ["_default", "other"]},
+    ),
+    (
+        {"case": "hotel-keys", "perspective": ["_default", "_default"]},
+        {"case": "hotel-keys", "perspective": ["_default"]},
+    ),
+    (
+        {"case": ["hotel-keys"], "perspective": "_default"},
+        {"case": "hotel-keys", "perspective": ["_default"]},
+    ),
+    ({"perspective": ["_default"]}, None),
+    ({"case": "hotel-keys", "perspective": []}, None),
+    ({"extra": 1}, None),
+    ({"case": "hotel-keys", "extra": 1}, None),
+    ({"case": "a/b"}, None),
+    ("a text", None),
+    (None, None),
+]
+"""Refused scope shapes, each with the form ANT's reader reads back that the refusal names (None: none)."""
+
+
+@pytest.mark.parametrize(("scope", "instead"), SUGGESTED, ids=[repr(s) for s, _ in SUGGESTED])
+def test_R19_a_refused_scope_names_the_form_to_write_instead_when_there_is_one(scope, instead):
+    import json
+
+    name = CASE + "actant/s"
+    record = {"type": "Actant", "fields": {"label": ["s"]}, "scope": scope}
+    paths, _ = _oracle_scope(name, record)
+    try:
+        turtle().write({name: record})
+        text = None
+    except ValueError as refused:
+        text = str(refused)
+    assert text is not None, "a scope the entry does not read back was written"
+    assert "\n" not in text and len(text) <= 4000 and text.isprintable()
+    assert any(f"`{p}`" in text for p in paths), text
+    if instead is None:
+        assert "instead" not in text, text
+        return
+    assert f"write {forms().shown(json.dumps(instead, ensure_ascii=True))} instead" in text, text
+    fixed = {name: {**record, "scope": instead}}
+    assert (
+        _oracle_scope(name, fixed[name])[1] == instead
+    )  # the suggested form is read back as written
+    assert same(turtle().read(turtle().write(fixed)), fixed)
+
+
+HOSTILE = [
+    {"case": 10**5000},
+    {"case": "x" * 10**6},
+    {"case": "c", "perspective": ["x" * 10**6]},
+    {"case": object()},
+    {"case": float("nan")},
+    {"case": {"a": [10**5000]}},
+]
+
+
+@pytest.mark.parametrize("scope", HOSTILE, ids=range(len(HOSTILE)))
+def test_R19_a_hostile_scope_is_a_bounded_one_line_refusal(scope):
+    record = {"type": "Actant", "fields": {"label": ["s"]}, "scope": scope}
+    try:
+        turtle().write({CASE + "actant/s": record})
+        text = None
+    except ValueError as refused:
+        text = str(refused)
+    assert text is not None and "\n" not in text and len(text) <= 4000 and text.isprintable()
+    assert "actant/s" in text, text
