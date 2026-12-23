@@ -199,19 +199,69 @@ def clean():
 # ---- admissibility
 
 
+def is_str_kind(value) -> bool:
+    return issubclass(type(value), str)
+
+
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_admissibility_refuses_a_status_that_is_not_exactly_a_str(make):
+def test_admissibility_reads_the_status_it_is_asked_at_by_its_kind(make):
+    """The status of the record admissibility is asked at is read as a status left: a str kind as the characters it
+    holds (`open` is admitted), any other kind names no status (no entry names it), and no method of it runs."""
     value = make()
     got = caught(Admissibility(ontology()).check, "edit", status=value)
-    refused_status(got, value, "the status asked")
+    if is_str_kind(value):
+        assert isinstance(got, Admission), repr(got)[:200]
+    else:
+        assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_ADMISSIBLE, repr(got)[:200]
+        lines_ok(got)
+    assert CALLS == [], CALLS
 
 
 @pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
-def test_admissibility_refuses_it_with_a_stage_asked_and_for_an_action_with_no_entry(make):
+def test_admissibility_reads_it_so_with_a_stage_asked_and_for_an_action_with_no_entry(make):
     value = make()
     adm = Admissibility(ontology())
-    refused_status(caught(adm.check, "edit", stage="s", status=value), value, "the status asked")
-    refused_status(caught(adm.check, "lock", status=value), value, "the status asked")
+    for got in (
+        caught(adm.check, "edit", stage="s", status=value),
+        caught(adm.check, "lock", status=value),
+    ):
+        if is_str_kind(value):
+            assert isinstance(got, Admission), repr(got)[:200]
+        else:
+            assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_ADMISSIBLE
+    assert CALLS == [], CALLS
+
+
+class DoneText(str):
+    """A text of a subclass whose equality is its own (it says it ran)."""
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        raise RuntimeError("the equality of a status ran")
+
+    __hash__ = str.__hash__
+
+
+DoneNamed = enum.StrEnum("DoneNamed", {"DONE": "done"})
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_an_entry_that_refuses_at_done_does_not_refuse_a_status_that_names_none(make):
+    value = make()
+    refusing = ontology(admissibility=(AdmissibilityEntry("edit", status="done", admit=False),))
+    got = caught(Admissibility(refusing).check, "edit", status=value)
+    assert isinstance(got, Admission), repr(got)[:200]  # none of them is `done`
+    assert CALLS == [], CALLS
+
+
+@pytest.mark.parametrize(
+    "make", [lambda: DoneText("done"), lambda: DoneNamed.DONE], ids=["subclass", "str enum"]
+)
+def test_an_entry_that_refuses_at_done_refuses_a_status_of_a_str_kind_holding_done(make):
+    refusing = ontology(admissibility=(AdmissibilityEntry("edit", status="done", admit=False),))
+    got = caught(Admissibility(refusing).check, "edit", status=make())
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.NOT_ADMISSIBLE, repr(got)[:200]
+    assert CALLS == [], CALLS
 
 
 @pytest.mark.parametrize("text", TEXTS.values(), ids=TEXTS)

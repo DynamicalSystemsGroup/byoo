@@ -140,35 +140,62 @@
  },
  "1.5|edge": {
   "data": {
-   "changed": [],
+   "changed": [
+    "narrative/n.md"
+   ],
    "created": [],
    "edge": {
     "from": "g",
     "narratives": [
      "n"
     ],
-    "to": "c",
+    "to": "c2",
     "type": "holds"
    },
    "kind": "operation",
    "mode": "disallowed",
    "notes": [
-    "narrative/n.md already has this row, so nothing was written"
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
    ],
    "ok": true,
    "operation": "record-edge",
    "refused": [],
-   "rows_added": [],
+   "rows_added": [
+    {
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
+    }
+   ],
    "rows_removed": [],
    "schema_version": 3,
-   "unchanged": [
-    "narrative/n.md"
-   ]
+   "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: 1.5\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "unchanged narrative/n.md\nnote: narrative/n.md already has this row, so nothing was written"
+  "page": "---\ntype: narrative\nstatus: 1.5\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
  },
  "1.5|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: 1.5\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
+ },
+ "2026-12-23|done": {
   "data": {
    "changed": [],
    "created": [],
@@ -176,28 +203,193 @@
    "mode": "disallowed",
    "notes": [],
    "ok": false,
-   "operation": "record-statement",
+   "operation": "set-status",
    "refused": [
     {
      "fix": {
-      "kind": "manual",
+      "kind": "options",
       "notes": [],
       "options": [
        {
-        "kind": "manual",
-        "text": "the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+        "kind": "advisory",
+        "text": "fix the problems above, then run `scat set-status n done` again"
+       },
+       {
+        "command": {
+         "argv": [
+          "set-status",
+          "n",
+          "draft"
+         ],
+         "repl": "scat_tools.set_status(\"n\", \"draft\")"
+        },
+        "kind": "exact",
+        "text": "leave the page at `draft`: run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`)"
        }
       ]
      },
+     "problems": [
+      {
+       "column": null,
+       "field": "description",
+       "file": "narrative/n.md",
+       "fix": {
+        "kind": "slot",
+        "notes": [],
+        "options": [
+         {
+          "edits": [
+           {
+            "action": "set-field",
+            "author_slot": "<one sentence you write>",
+            "field": "description",
+            "file": "narrative/n.md",
+            "value": "<one sentence you write>"
+           }
+          ],
+          "kind": "slot",
+          "text": "add the line `description: \"<one sentence you write>\"` (author)"
+         },
+         {
+          "command": {
+           "argv": [
+            "set-status",
+            "n",
+            "draft"
+           ],
+           "repl": "scat_tools.set_status(\"n\", \"draft\")"
+          },
+          "kind": "exact",
+          "text": "run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished"
+         }
+        ]
+       },
+       "line": null,
+       "repeat": 1,
+       "rule": "SCAT-FIELD",
+       "severity": "error",
+       "text": "error [SCAT-FIELD] narrative/n.md field `description`: missing on a page with status: done\n  Fix (the coder chooses one):\n    1. add the line `description: \"<one sentence you write>\"` (author)\n    2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished",
+       "what": "missing on a page with status: done",
+       "where": "field `description`"
+      },
+      {
+       "column": null,
+       "field": "status",
+       "file": "narrative/n.md",
+       "fix": {
+        "kind": "exact",
+        "notes": [],
+        "options": [
+         {
+          "edits": [
+           {
+            "action": "set-field",
+            "field": "status",
+            "file": "narrative/n.md",
+            "value": "2026-12-23"
+           }
+          ],
+          "kind": "exact",
+          "text": "replace the field with the line `status: \"2026-12-23\"`"
+         }
+        ]
+       },
+       "line": null,
+       "repeat": 1,
+       "rule": "SCAT-FM-SHAPE",
+       "severity": "error",
+       "text": "error [SCAT-FM-SHAPE] narrative/n.md field `status`: expected one line of text, found a date\n  Fix (conformance, apply as written): replace the field with the line `status: \"2026-12-23\"`",
+       "what": "expected one line of text, found a date",
+       "where": "field `status`"
+      }
+     ],
+     "rule": "SCAT-DONE-REFUSED",
      "subject": "narrative/n.md",
-     "why": "the narrative is `done`, so `record-statement` did not change it"
+     "why": "2 error(s) would stand at status done; status unchanged"
     }
    ],
    "schema_version": 3,
    "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: 1.5\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "refused narrative/n.md: the narrative is `done`, so `record-statement` did not change it\n  Fix: the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+  "page": "---\ntype: narrative\nstatus: 2026-12-23\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
+  "text": "refused [SCAT-DONE-REFUSED] narrative/n.md: 2 error(s) would stand at status done; status unchanged\n  error [SCAT-FIELD] narrative/n.md field `description`: missing on a page with status: done\n    Fix (the coder chooses one):\n      1. add the line `description: \"<one sentence you write>\"` (author)\n      2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished\n  error [SCAT-FM-SHAPE] narrative/n.md field `status`: expected one line of text, found a date\n    Fix (conformance, apply as written): replace the field with the line `status: \"2026-12-23\"`\n  Fix (the coder chooses one):\n    1. fix the problems above, then run `scat set-status n done` again\n    2. leave the page at `draft`: run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`)"
+ },
+ "2026-12-23|draft": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "`status` set to draft (was empty)"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: draft\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
+  "text": "changed narrative/n.md\nnote: `status` set to draft (was empty)"
+ },
+ "2026-12-23|edge": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "edge": {
+    "from": "g",
+    "narratives": [
+     "n"
+    ],
+    "to": "c2",
+    "type": "holds"
+   },
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+   ],
+   "ok": true,
+   "operation": "record-edge",
+   "refused": [],
+   "rows_added": [
+    {
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
+    }
+   ],
+   "rows_removed": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: 2026-12-23\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+ },
+ "2026-12-23|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: 2026-12-23\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
  },
  "3|done": {
   "data": {
@@ -340,64 +532,60 @@
  },
  "3|edge": {
   "data": {
-   "changed": [],
+   "changed": [
+    "narrative/n.md"
+   ],
    "created": [],
    "edge": {
     "from": "g",
     "narratives": [
      "n"
     ],
-    "to": "c",
+    "to": "c2",
     "type": "holds"
    },
    "kind": "operation",
    "mode": "disallowed",
    "notes": [
-    "narrative/n.md already has this row, so nothing was written"
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
    ],
    "ok": true,
    "operation": "record-edge",
    "refused": [],
-   "rows_added": [],
-   "rows_removed": [],
-   "schema_version": 3,
-   "unchanged": [
-    "narrative/n.md"
-   ]
-  },
-  "page": "---\ntype: narrative\nstatus: 3\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "unchanged narrative/n.md\nnote: narrative/n.md already has this row, so nothing was written"
- },
- "3|statement": {
-  "data": {
-   "changed": [],
-   "created": [],
-   "kind": "operation",
-   "mode": "disallowed",
-   "notes": [],
-   "ok": false,
-   "operation": "record-statement",
-   "refused": [
+   "rows_added": [
     {
-     "fix": {
-      "kind": "manual",
-      "notes": [],
-      "options": [
-       {
-        "kind": "manual",
-        "text": "the coder sets it to `draft` first and to `done` again after: that is the coder's step"
-       }
-      ]
-     },
-     "subject": "narrative/n.md",
-     "why": "the narrative is `done`, so `record-statement` did not change it"
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
     }
    ],
+   "rows_removed": [],
    "schema_version": 3,
    "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: 3\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "refused narrative/n.md: the narrative is `done`, so `record-statement` did not change it\n  Fix: the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+  "page": "---\ntype: narrative\nstatus: 3\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+ },
+ "3|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: 3\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
  },
  "[a, b]|done": {
   "data": {
@@ -532,35 +720,62 @@
  },
  "[a, b]|edge": {
   "data": {
-   "changed": [],
+   "changed": [
+    "narrative/n.md"
+   ],
    "created": [],
    "edge": {
     "from": "g",
     "narratives": [
      "n"
     ],
-    "to": "c",
+    "to": "c2",
     "type": "holds"
    },
    "kind": "operation",
    "mode": "disallowed",
    "notes": [
-    "narrative/n.md already has this row, so nothing was written"
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
    ],
    "ok": true,
    "operation": "record-edge",
    "refused": [],
-   "rows_added": [],
+   "rows_added": [
+    {
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
+    }
+   ],
    "rows_removed": [],
    "schema_version": 3,
-   "unchanged": [
-    "narrative/n.md"
-   ]
+   "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: [a, b]\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "unchanged narrative/n.md\nnote: narrative/n.md already has this row, so nothing was written"
+  "page": "---\ntype: narrative\nstatus: [a, b]\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
  },
  "[a, b]|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: [a, b]\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
+ },
+ "null|done": {
   "data": {
    "changed": [],
    "created": [],
@@ -568,28 +783,217 @@
    "mode": "disallowed",
    "notes": [],
    "ok": false,
-   "operation": "record-statement",
+   "operation": "set-status",
    "refused": [
     {
      "fix": {
-      "kind": "manual",
+      "kind": "options",
       "notes": [],
       "options": [
        {
-        "kind": "manual",
-        "text": "the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+        "kind": "advisory",
+        "text": "fix the problems above, then run `scat set-status n done` again"
+       },
+       {
+        "command": {
+         "argv": [
+          "set-status",
+          "n",
+          "draft"
+         ],
+         "repl": "scat_tools.set_status(\"n\", \"draft\")"
+        },
+        "kind": "exact",
+        "text": "leave the page at `draft`: run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`)"
        }
       ]
      },
+     "problems": [
+      {
+       "column": null,
+       "field": "description",
+       "file": "narrative/n.md",
+       "fix": {
+        "kind": "slot",
+        "notes": [],
+        "options": [
+         {
+          "edits": [
+           {
+            "action": "set-field",
+            "author_slot": "<one sentence you write>",
+            "field": "description",
+            "file": "narrative/n.md",
+            "value": "<one sentence you write>"
+           }
+          ],
+          "kind": "slot",
+          "text": "add the line `description: \"<one sentence you write>\"` (author)"
+         },
+         {
+          "command": {
+           "argv": [
+            "set-status",
+            "n",
+            "draft"
+           ],
+           "repl": "scat_tools.set_status(\"n\", \"draft\")"
+          },
+          "kind": "exact",
+          "text": "run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished"
+         }
+        ]
+       },
+       "line": null,
+       "repeat": 1,
+       "rule": "SCAT-FIELD",
+       "severity": "error",
+       "text": "error [SCAT-FIELD] narrative/n.md field `description`: missing on a page with status: done\n  Fix (the coder chooses one):\n    1. add the line `description: \"<one sentence you write>\"` (author)\n    2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished",
+       "what": "missing on a page with status: done",
+       "where": "field `description`"
+      },
+      {
+       "column": null,
+       "field": "status",
+       "file": "narrative/n.md",
+       "fix": {
+        "kind": "options",
+        "notes": [],
+        "options": [
+         {
+          "command": {
+           "argv": [
+            "set-status",
+            "n",
+            "stub"
+           ],
+           "repl": "scat_tools.set_status(\"n\", \"stub\")"
+          },
+          "kind": "exact",
+          "text": "run `scat set-status n stub` (REPL: `scat_tools.set_status(\"n\", \"stub\")`) (just started)"
+         },
+         {
+          "command": {
+           "argv": [
+            "set-status",
+            "n",
+            "draft"
+           ],
+           "repl": "scat_tools.set_status(\"n\", \"draft\")"
+          },
+          "kind": "exact",
+          "text": "run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) (being written)"
+         },
+         {
+          "command": {
+           "argv": [
+            "set-status",
+            "n",
+            "done"
+           ],
+           "repl": "scat_tools.set_status(\"n\", \"done\")"
+          },
+          "kind": "exact",
+          "text": "run `scat set-status n done` (REPL: `scat_tools.set_status(\"n\", \"done\")`) (finished; the tool judges the page as done first and refuses while it would fail)"
+         }
+        ]
+       },
+       "line": null,
+       "repeat": 1,
+       "rule": "SCAT-FM-REQUIRED",
+       "severity": "error",
+       "text": "error [SCAT-FM-REQUIRED] narrative/n.md field `status`: missing\n  Fix (the coder chooses one):\n    1. run `scat set-status n stub` (REPL: `scat_tools.set_status(\"n\", \"stub\")`) (just started)\n    2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) (being written)\n    3. run `scat set-status n done` (REPL: `scat_tools.set_status(\"n\", \"done\")`) (finished; the tool judges the page as done first and refuses while it would fail)",
+       "what": "missing",
+       "where": "field `status`"
+      }
+     ],
+     "rule": "SCAT-DONE-REFUSED",
      "subject": "narrative/n.md",
-     "why": "the narrative is `done`, so `record-statement` did not change it"
+     "why": "2 error(s) would stand at status done; status unchanged"
     }
    ],
    "schema_version": 3,
    "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: [a, b]\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "refused narrative/n.md: the narrative is `done`, so `record-statement` did not change it\n  Fix: the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+  "page": "---\ntype: narrative\nstatus: null\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
+  "text": "refused [SCAT-DONE-REFUSED] narrative/n.md: 2 error(s) would stand at status done; status unchanged\n  error [SCAT-FIELD] narrative/n.md field `description`: missing on a page with status: done\n    Fix (the coder chooses one):\n      1. add the line `description: \"<one sentence you write>\"` (author)\n      2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) if the page is not finished\n  error [SCAT-FM-REQUIRED] narrative/n.md field `status`: missing\n    Fix (the coder chooses one):\n      1. run `scat set-status n stub` (REPL: `scat_tools.set_status(\"n\", \"stub\")`) (just started)\n      2. run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`) (being written)\n      3. run `scat set-status n done` (REPL: `scat_tools.set_status(\"n\", \"done\")`) (finished; the tool judges the page as done first and refuses while it would fail)\n  Fix (the coder chooses one):\n    1. fix the problems above, then run `scat set-status n done` again\n    2. leave the page at `draft`: run `scat set-status n draft` (REPL: `scat_tools.set_status(\"n\", \"draft\")`)"
+ },
+ "null|draft": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "`status` set to draft (was empty)"
+   ],
+   "ok": true,
+   "operation": "set-status",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: draft\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
+  "text": "changed narrative/n.md\nnote: `status` set to draft (was empty)"
+ },
+ "null|edge": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "edge": {
+    "from": "g",
+    "narratives": [
+     "n"
+    ],
+    "to": "c2",
+    "type": "holds"
+   },
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+   ],
+   "ok": true,
+   "operation": "record-edge",
+   "refused": [],
+   "rows_added": [
+    {
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
+    }
+   ],
+   "rows_removed": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: null\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+ },
+ "null|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: null\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
  },
  "true|done": {
   "data": {
@@ -732,64 +1136,60 @@
  },
  "true|edge": {
   "data": {
-   "changed": [],
+   "changed": [
+    "narrative/n.md"
+   ],
    "created": [],
    "edge": {
     "from": "g",
     "narratives": [
      "n"
     ],
-    "to": "c",
+    "to": "c2",
     "type": "holds"
    },
    "kind": "operation",
    "mode": "disallowed",
    "notes": [
-    "narrative/n.md already has this row, so nothing was written"
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
    ],
    "ok": true,
    "operation": "record-edge",
    "refused": [],
-   "rows_added": [],
-   "rows_removed": [],
-   "schema_version": 3,
-   "unchanged": [
-    "narrative/n.md"
-   ]
-  },
-  "page": "---\ntype: narrative\nstatus: true\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "unchanged narrative/n.md\nnote: narrative/n.md already has this row, so nothing was written"
- },
- "true|statement": {
-  "data": {
-   "changed": [],
-   "created": [],
-   "kind": "operation",
-   "mode": "disallowed",
-   "notes": [],
-   "ok": false,
-   "operation": "record-statement",
-   "refused": [
+   "rows_added": [
     {
-     "fix": {
-      "kind": "manual",
-      "notes": [],
-      "options": [
-       {
-        "kind": "manual",
-        "text": "the coder sets it to `draft` first and to `done` again after: that is the coder's step"
-       }
-      ]
-     },
-     "subject": "narrative/n.md",
-     "why": "the narrative is `done`, so `record-statement` did not change it"
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
     }
    ],
+   "rows_removed": [],
    "schema_version": 3,
    "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: true\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "refused narrative/n.md: the narrative is `done`, so `record-statement` did not change it\n  Fix: the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+  "page": "---\ntype: narrative\nstatus: true\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+ },
+ "true|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: true\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
  },
  "{a: b}|done": {
   "data": {
@@ -924,63 +1324,59 @@
  },
  "{a: b}|edge": {
   "data": {
-   "changed": [],
+   "changed": [
+    "narrative/n.md"
+   ],
    "created": [],
    "edge": {
     "from": "g",
     "narratives": [
      "n"
     ],
-    "to": "c",
+    "to": "c2",
     "type": "holds"
    },
    "kind": "operation",
    "mode": "disallowed",
    "notes": [
-    "narrative/n.md already has this row, so nothing was written"
+    "added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
    ],
    "ok": true,
    "operation": "record-edge",
    "refused": [],
-   "rows_added": [],
-   "rows_removed": [],
-   "schema_version": 3,
-   "unchanged": [
-    "narrative/n.md"
-   ]
-  },
-  "page": "---\ntype: narrative\nstatus: {a: b}\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "unchanged narrative/n.md\nnote: narrative/n.md already has this row, so nothing was written"
- },
- "{a: b}|statement": {
-  "data": {
-   "changed": [],
-   "created": [],
-   "kind": "operation",
-   "mode": "disallowed",
-   "notes": [],
-   "ok": false,
-   "operation": "record-statement",
-   "refused": [
+   "rows_added": [
     {
-     "fix": {
-      "kind": "manual",
-      "notes": [],
-      "options": [
-       {
-        "kind": "manual",
-        "text": "the coder sets it to `draft` first and to `done` again after: that is the coder's step"
-       }
-      ]
-     },
-     "subject": "narrative/n.md",
-     "why": "the narrative is `done`, so `record-statement` did not change it"
+     "file": "narrative/n.md",
+     "line": 13,
+     "narrative": "n",
+     "note": "x"
     }
    ],
+   "rows_removed": [],
    "schema_version": 3,
    "unchanged": []
   },
-  "page": "---\ntype: narrative\nstatus: {a: b}\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n",
-  "text": "refused narrative/n.md: the narrative is `done`, so `record-statement` did not change it\n  Fix: the coder sets it to `draft` first and to `done` again after: that is the coder's step"
+  "page": "---\ntype: narrative\nstatus: {a: b}\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n| [[g]] | holds | [[c2]] | x |\n",
+  "text": "changed narrative/n.md\nnote: added `| [[g]] | holds | [[c2]] | x |` to narrative/n.md at line 13"
+ },
+ "{a: b}|statement": {
+  "data": {
+   "changed": [
+    "narrative/n.md"
+   ],
+   "created": [],
+   "kind": "operation",
+   "mode": "disallowed",
+   "notes": [
+    "added `- [[g]] holds [[c2]]` to narrative/n.md"
+   ],
+   "ok": true,
+   "operation": "record-statement",
+   "refused": [],
+   "schema_version": 3,
+   "unchanged": []
+  },
+  "page": "---\ntype: narrative\nstatus: {a: b}\ntitle: \"N\"\n---\nThe account.\n\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n\n## Statements\n\n- [[g]] holds [[c2]]\n  x\n",
+  "text": "changed narrative/n.md\nnote: added `- [[g]] holds [[c2]]` to narrative/n.md"
  }
 }

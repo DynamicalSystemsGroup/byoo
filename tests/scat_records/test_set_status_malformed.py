@@ -8,7 +8,8 @@ it, and no method of it runs; it is no refusal. A status to that is not a text i
 - `set_status(name, "draft")` writes `status: draft`, and `set_status(name, "done")` is refused for the page's own
   errors, with what a user sees (the text, the data, the bytes of the page) the same as at the first version of the
   base (`set_status_malformed_at_base.json`, measured there);
-- `record_statement` and `record_edge` on the page say what they said there.
+- `record_statement` and `record_edge` on the page write the statement and the row, with the same text, data and
+  bytes as at the commit that is the base of this unit's measurement (the page is not read as `done`).
 
 The probe stays on the list of the checks of every change that touches the status the operations read.
 """
@@ -40,12 +41,13 @@ from byoo.process import (
 from byoo.process.stage import ANY
 
 BASE = json.loads((Path(__file__).parent / "set_status_malformed_at_base.json").read_text())
-STATUSES = ["3", "[a, b]", "true", "1.5", "{a: b}"]
+STATUSES = ["3", "[a, b]", "true", "1.5", "{a: b}", "2026-12-23", "null"]
 DESC = 'description: "d"\n'
 PAGES = {
     "scat.toml": "attribution = 'disallowed'\n\n[caps]\nstakeholder = 3\n",
     "stakeholder/g.md": f'---\ntype: stakeholder\nstatus: done\ntitle: "G"\n{DESC}---\n',
     "concern/c.md": f'---\ntype: concern\nstatus: done\ntitle: "C"\n{DESC}---\n',
+    "concern/c2.md": f'---\ntype: concern\nstatus: done\ntitle: "C2"\n{DESC}---\n',
     "narrative/n.md": (
         '---\ntype: narrative\nstatus: STATUS\ntitle: "N"\n---\nThe account.\n'
         "\n## Edges told\n\n| from | type | to | note |\n|---|---|---|---|\n| [[g]] | holds | [[c]] | |\n"
@@ -71,8 +73,8 @@ def attempt(fn, *args):
 
 def do(op: str, root):
     if op == "statement":
-        return scat_tools.record_statement("n", ["g", "c"], ["holds"], "x", root=root)
-    return scat_tools.ops.record_edge("holds", "g", "c", "n", "x", root=root)
+        return scat_tools.record_statement("n", ["g", "c2"], ["holds"], "x", root=root)
+    return scat_tools.ops.record_edge("holds", "g", "c2", "n", "x", root=root)
 
 
 def shown(r) -> dict:
