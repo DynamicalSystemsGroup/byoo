@@ -456,19 +456,15 @@ def test_the_digits_of_an_int_are_decided_at_4300_and_not_by_the_interpreter():
 
 # ---- escaping ----------------------------------------------------------------------------------------------
 
-ESCAPED = (
-    set(range(0x20))
-    | set(range(0x7F, 0xA0))
-    | {0x2028, 0x2029, 0x200E, 0x200F}
-    | set(range(0x202A, 0x202F))
-    | set(range(0x2066, 0x206A))
-    | set(range(0xD800, 0xE000))
-)
+# the A6c-3 review widened the set to every character `str.isprintable` rejects (it was the control, bidirectional
+# and surrogate classes only: a no-break space, a soft hyphen, a zero-width space, a byte-order mark, a private-use
+# or an unassigned code point were shown raw)
+ESCAPED = {c for c in range(0x110000) if not chr(c).isprintable()}
 
 
 def _expected(code: int) -> str:
     ch = chr(code)
-    return ch.encode("unicode_escape").decode("ascii") if code in ESCAPED else ch
+    return ascii(ch)[1:-1] if code in ESCAPED else ch
 
 
 def test_every_class_of_unsafe_character_is_written_as_python_writes_it_and_no_other_changes():
@@ -516,7 +512,6 @@ def test_ordinary_text_letters_emoji_and_the_backslash_are_unchanged():
         "a\\b",
         "\\n",
         "\\x1b",
-        "\u00ad\u200b\ufeff",
         " ~",
     ):
         assert shown.plain_text(text) == text and shown.shown_name(text) == text, text
