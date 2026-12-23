@@ -264,6 +264,16 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
     declared += [(READ, r) for r in pairing.readers]
     for prefix, name in declared:
         where = f"declared name {forms.shown(name, forms.NAME_SHOWN)}"
+        if not issubclass(type(name), str):
+            out.append(
+                SurfaceError(
+                    NOT_INSTALLED,
+                    f"a declared name that is {type(name).__name__}, not a text",
+                    where,
+                    "a declared name that is a text",
+                )
+            )
+            continue
         if prefix == ACT and name.startswith(ADMISSION_MARK):
             out.append(
                 SurfaceError(
@@ -301,6 +311,16 @@ def problems(pairing: Pairing) -> tuple[SurfaceError, ...]:
     reserved = {_spelt(r): r for r in RESERVED}
     for a in pairing.process.actions:
         for at in a.attachments:
+            if not issubclass(type(at.name), str):
+                out.append(
+                    SurfaceError(
+                        NOT_INSTALLED,
+                        f"an attachment name that is {type(at.name).__name__}, not a text",
+                        f"declared attachment of action {forms.shown(a.name, forms.NAME_SHOWN)}",
+                        "an attachment name that is a text",
+                    )
+                )
+                continue
             if _spelt(at.name) in reserved:
                 out.append(
                     SurfaceError(
