@@ -26,8 +26,16 @@ from datetime import UTC, datetime
 from typing import Any
 
 from byoo.step import Request, Step
+from byoo_surface import forms
 from byoo_surface.layer.identity import Bindings, Bound, Claim
-from byoo_surface.layer.refusals import NO_INSTANCE, NOT_INSTALLED, Answered, NotCurrent, stop
+from byoo_surface.layer.refusals import (
+    BAD_ARGUMENTS,
+    NO_INSTANCE,
+    NOT_INSTALLED,
+    Answered,
+    NotCurrent,
+    stop,
+)
 from byoo_surface.layer.registry import Entry, Registry
 from byoo_surface.layer.store import Store, View
 
@@ -211,5 +219,15 @@ class Session:
     def request(
         self, action: str, attachments: Mapping[str, Any], params: Mapping[str, Any]
     ) -> Request:
-        """The base's request for `action`, as the bound identity in its bound role."""
+        """The base's request for `action`, as the bound identity in its bound role. A request whose attachments
+        or parameters share parts so that their copy would hold too many values is refused."""
+        for given, what in ((attachments, "attachment"), (params, "parameter")):
+            problem = forms.sharing_problem(given)
+            if problem is not None:
+                raise stop(
+                    BAD_ARGUMENTS,
+                    f"{what} {problem}",
+                    f"action `{action}`",
+                    "a value that holds no part in so many places",
+                )
         return Request(action, self.bound.actor, self.bound.role, dict(attachments), dict(params))

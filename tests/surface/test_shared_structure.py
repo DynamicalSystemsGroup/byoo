@@ -396,10 +396,13 @@ def test_R9_a_record_that_holds_one_part_fifty_times_over_thirty_levels_is_check
 
 
 def test_R9_a_part_JSON_has_no_form_for_at_the_bottom_of_shared_parts_is_named_at_its_first_place():
+    """The walk takes the last place of a list first, so the first place it meets is the last of each."""
+    assert tree_json_problem(dag(3, 2, {1, 2})).endswith("at [1][1][1][0]")
     got = guarded(forms._json_problem, Shape("list", 30, 50, {1, 2}))
-    assert got is not None and got.endswith("at " + "[0]" * 31)
+    assert got == "a set, which JSON has no form for, at " + "[49]" * 30 + "[0]"
     got = guarded(forms._json_problem, Shape("dict", 100, 50, {1: 2}))
-    assert got is not None and "key that is a int" in got
+    path = ".".join(["49"] * 100 + ["bottom"])
+    assert got == f"a mapping key that is a int, not a text, at {path}"
 
 
 @pytest.mark.parametrize("seed", SEEDS)

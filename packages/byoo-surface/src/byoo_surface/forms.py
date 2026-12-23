@@ -243,6 +243,9 @@ def _restore(token: contextvars.Token[Limits] | None) -> None:
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
+    problem = sharing_problem(value)
+    if problem is not None:
+        raise ValueError(f"a value that {problem}")
     try:
         return _plain(value, [None], 0)
     except _TooLarge as big:
@@ -349,24 +352,84 @@ def _segment(key: Any) -> str:
     return _key_text(key)[:SHOWN]
 
 
+_END = object()
+"""On the walk's stack, the mark that the walk of one value has ended."""
+
+
 def terms_problem(value: Any) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
-    is, as one bounded line (`bounded`), or None."""
-    stack: list[tuple[Any, str, int]] = [(value, "", 0)]
+    is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
+    value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
+    which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
+    repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
+    again, since the bound may now hide less."""
+    stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
+    done: dict[int, tuple[int, Any]] = {}
     while stack:
         item, at, depth = stack.pop()
+        if item is _END:
+            held = done.get(id(at))
+            done[id(at)] = (depth if held is None else min(held[0], depth), at)
+            continue
         if depth > DEPTH:
             continue  # the step refuses a value nested too deeply, with its own refusal
         if isinstance(item, Mapping):
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
             problem = term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
         elif isinstance(item, list | tuple):
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
         else:
             continue
+        stack.append((_END, item, depth))
         stack.extend((v, where, depth + 1) for v, where in reversed(children))
+    return None
+
+
+def sharing_problem(value: Any) -> str | None:
+    """Why the copy of `value` would hold too many values, or None. A copy is a tree: a container held in
+    several places is copied once for each place. The copy holds `1` and the places of each container in it,
+    counted for each place of the container, where `value` holds them once; the problem is a difference of more
+    than `NODES` between the two, so a value that holds no container twice has none, whatever its size. The
+    walk meets each container once. A container that holds itself is left to the step, which refuses it."""
+    kinds = (Mapping, list, tuple, set, frozenset)
+    if not isinstance(value, kinds):
+        return None
+    places: dict[
+        int, tuple[int, Any]
+    ] = {}  # a container: the places in its copy (and itself, to hold its `id`)
+    open_: set[int] = set()
+    once = 1
+    stack: list[tuple[Any, bool]] = [(value, False)]
+    while stack:
+        item, ended = stack.pop()
+        held = (
+            [x for pair in item.items() for x in pair] if isinstance(item, Mapping) else list(item)
+        )
+        if ended:
+            places[id(item)] = (
+                1 + sum(places[id(x)][0] if id(x) in places else 1 for x in held),
+                item,
+            )
+            open_.discard(id(item))
+            once += len(held)
+            continue
+        if id(item) in places or id(item) in open_:
+            continue
+        open_.add(id(item))
+        stack.append((item, True))
+        stack.extend((x, False) for x in held if isinstance(x, kinds))
+    extra = places[id(value)][0] - once
+    if extra > NODES:
+        return (
+            f"holds parts in several places, so that its copy would hold more than {NODES} values "
+            f"beyond the {once} it holds"
+        )
     return None
 
 
@@ -374,8 +437,10 @@ def terms_problem(value: Any) -> str | None:
 
 
 def same(a: Any, b: Any) -> bool:
-    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0)."""
+    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0). A pair
+    of values met again (the same two objects, however they are shared) is compared once."""
     stack = [(a, b)]
+    met: set[tuple[int, int]] = set()
     while stack:
         x, y = stack.pop()
         if type(x) is not type(y):
@@ -384,6 +449,9 @@ def same(a: Any, b: Any) -> bool:
             if repr(x) != repr(y):
                 return False
         elif type(x) is dict:
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             kinds = {(type(k), k) for k in y}
@@ -392,6 +460,9 @@ def same(a: Any, b: Any) -> bool:
                     return False
                 stack.append((v, y[k]))
         elif type(x) in (list, tuple):
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             stack.extend(zip(x, y, strict=True))
@@ -950,11 +1021,16 @@ def _unread(files: Mapping[str, Any], exc: Exception, reader: Callable) -> str:
 def _json_problem(value: Any) -> str | None:
     """The first value JSON has no form for, or None."""
     stack: list[tuple[Any, str]] = [(value, "")]
+    met: set[int] = set()  # a list or mapping met again holds nothing it did not at its first place
     while stack:
         item, at = stack.pop()
         kind = type(item)
         if item is None or kind in (bool, int, float, str):
             continue
+        if kind in (list, dict):
+            if id(item) in met:
+                continue
+            met.add(id(item))
         if kind is list:
             stack.extend((v, f"{at}[{i}]") for i, v in enumerate(item))
         elif kind is dict:
