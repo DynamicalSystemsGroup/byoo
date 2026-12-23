@@ -21,7 +21,11 @@ What it offers the rest of the surface, in plain data:
   is answered. A failure a request lets out is caught by the outermost layer, logged as one fixed record and
   answered with a bare 500. The readiness route `READY_PATH` (that path exactly, with no query) reads no
   token (the token hook is never called for it, whatever `Authorization` header is sent), answers
-  GET and HEAD with an empty body, 200 when `ready()` holds and 503 when not, and says nothing else.
+  GET and HEAD with an empty body, 200 when `ready()` holds and 503 when not, and says nothing else. The
+  probe's read of the store runs in a thread of a limiter of its own (`READY_LIMIT` reads at most) and is
+  held to `READY_BOUND` seconds, so a hung hook, a slow call or a store that does not answer never makes
+  the route late or hang; the tool calls run in a worker thread too, one at a time (`CALL_LIMIT`), so the
+  event loop is never held by one.
   `run_http` serves it, and `background_http` serves it on a local port for the length of a `with` block;
   neither sends a `Server` header.
 - `bearer_of(server)`: inside a call, the verified token of the request that carries it, as a
@@ -100,6 +104,20 @@ PATH = "/mcp"
 READY_PATH = "/healthz"
 """The readiness route: no token, an empty body, 200 or 503."""
 
+READY_BOUND = 15.0
+"""Seconds the readiness route waits for the store to answer, whatever the store's own settings: a fixed
+constant, longer than the store's default wait on a ref lock (so a lock another process holds is answered by
+the store, which names it, before this bound is reached). A read that has not answered by then is not ready."""
+
+READY_LIMIT = 4
+"""The most readiness reads of the store under way at once, in threads of their own (a limiter that nothing
+else uses). A read that hangs holds its thread until it returns, so while this many are under way a probe is
+answered not ready at once, and a store that stays hung never grows the process."""
+
+CALL_LIMIT = 1
+"""The most tool calls run at once: one, as when they ran on the event loop. They run in a worker thread of a
+limiter of their own, so a call that takes long never holds the event loop (and the readiness route)."""
+
 logger = logging.getLogger("byoo_surface.mcp")
 MARKER = "byoo-surface/test-identity"
 """The claim under which a verified token carries the test marker to the server."""
@@ -131,15 +149,52 @@ def bearer_of(app: Server) -> Bearer | None:
     )
 
 
+NOT_RUN = "the call was not run: its client had gone before its turn"
+"""The text of the result of a call that waited its turn and whose client was gone when it came (a call that
+has started always runs to its end)."""
+
+
+def _request_of(app: Server) -> Any:
+    """The HTTP request being answered, or None (no request, or a transport with none)."""
+    try:
+        return app.request_context.request
+    except LookupError:
+        return None
+
+
+async def _gone(request: Any) -> bool:
+    """Whether the request's client has disconnected (False when that cannot be told)."""
+    looking = getattr(request, "is_disconnected", None)
+    if looking is None:
+        return False
+    try:
+        return bool(await looking())
+    except Exception:  # noqa: BLE001 (not knowing is not a reason to refuse the call)
+        return False
+
+
 def server(offered: Offered, answer: Answer, name: str = NAME) -> Server:
     """The low-level server: one handler for `tools/list`, one for `tools/call`."""
     app: Server = Server(name)
+    turns = anyio.Semaphore(CALL_LIMIT)
+    calls = anyio.CapacityLimiter(CALL_LIMIT)
 
     async def list_tools() -> list[types.Tool]:
         return [types.Tool.model_validate(t) for t in offered()]
 
     async def call_tool(tool: str, arguments: dict[str, Any]) -> types.CallToolResult:
-        got = answer(tool, dict(arguments or {}), bearer_of(app))
+        bearer = bearer_of(app)  # read where the request is, before the call goes to its own thread
+        request = _request_of(app)
+        async with turns:  # one call at a time, in the order the calls came
+            if await _gone(
+                request
+            ):  # its client left while it waited: nothing would read the answer
+                return types.CallToolResult(
+                    content=[types.TextContent(type="text", text=NOT_RUN)], isError=True
+                )
+            got = await anyio.to_thread.run_sync(
+                lambda: answer(tool, dict(arguments or {}), bearer), limiter=calls
+            )
         return types.CallToolResult(
             content=[types.TextContent(type="text", text=got.text)],
             structuredContent=got.structured,
@@ -372,6 +427,73 @@ class _Caught:
                 await Response("Internal Server Error", status_code=500)(scope, receive, send)
 
 
+class _Reads:
+    """The readiness reads under way: at most `READY_LIMIT`, counted from the moment a probe takes a place
+    until its read returns (a read the probe stopped waiting for still counts), in threads of a limiter that
+    nothing else uses."""
+
+    def __init__(self) -> None:
+        self.limiter = anyio.CapacityLimiter(READY_LIMIT)
+        self._lock = threading.Lock()
+        self._under_way = 0
+
+    def take(self) -> Callable[[], None] | None:
+        """A place for one read, as the function that gives it back (once, however often it is called), or
+        None when `READY_LIMIT` reads are under way."""
+        with self._lock:
+            if self._under_way >= READY_LIMIT:
+                return None
+            self._under_way += 1
+        given = False
+
+        def give_back() -> None:
+            nonlocal given
+            with self._lock:
+                if not given:
+                    given = True
+                    self._under_way -= 1
+
+        return give_back
+
+
+async def _ready(ready: Callable[[], bool], reads: _Reads) -> bool:
+    """One readiness read, held to `READY_BOUND` seconds. A read that does not answer in time is left to
+    finish in its thread (it cannot be stopped) and the probe is not ready; while `READY_LIMIT` reads are so
+    under way, a probe is not ready at once."""
+    give_back = reads.take()
+    if give_back is None:
+        logger.warning(
+            "the readiness probe: reads of the store still under way fill the limit: not ready"
+        )
+        return False
+    begun = False
+
+    def read() -> bool:
+        nonlocal begun
+        begun = True
+        try:
+            return bool(ready())
+        finally:
+            give_back()
+
+    try:
+        with anyio.fail_after(READY_BOUND):
+            return await anyio.to_thread.run_sync(
+                read, abandon_on_cancel=True, limiter=reads.limiter
+            )
+    except TimeoutError:
+        logger.warning(
+            "the readiness probe: the store did not answer within %s seconds: not ready",
+            READY_BOUND,
+        )
+    except Exception:
+        logger.debug("the readiness probe failed", exc_info=True)
+    finally:
+        if not begun:
+            give_back()  # the read never started: its place is free
+    return False
+
+
 class _Backend(BearerAuthBackend):
     """The SDK's bearer backend, except on the readiness route, where no token is read at all."""
 
@@ -405,12 +527,10 @@ def http_app(
     async def handle(scope, receive, send) -> None:
         await manager.handle_request(scope, receive, send)
 
+    reads = _Reads()
+
     async def readiness(_request: Request) -> Response:
-        try:
-            up = True if ready is None else bool(await anyio.to_thread.run_sync(ready))
-        except Exception:
-            logger.debug("the readiness probe failed", exc_info=True)
-            up = False
+        up = True if ready is None else await _ready(ready, reads)
         return Response(status_code=200 if up else 503)
 
     routes = [
@@ -430,7 +550,25 @@ def http_app(
         ),
         Middleware(AuthContextMiddleware),
     ]
-    return Starlette(routes=routes, middleware=middleware, lifespan=lambda _: manager.run())
+
+    @asynccontextmanager
+    async def lifespan(started: Starlette) -> AsyncIterator[None]:
+        up = False
+        try:
+            async with manager.run():
+                up = True
+                yield
+        except BaseException:
+            if not up:
+                started.state.startup_failed = True
+            raise
+
+    return Starlette(routes=routes, middleware=middleware, lifespan=lifespan)
+
+
+class StartupFailed(Exception):
+    """The application's own startup raised, so the HTTP server stopped before it served: not a failure to
+    take its address. Carries nothing of what raised."""
 
 
 class Unbindable(OSError):
@@ -474,14 +612,21 @@ def bindable(host: str, port: int) -> None:
 
 def run_http(asgi: Starlette, host: str, port: int) -> None:
     """Serve the hosted form until stopped, its records written by one handler on the root logger (uvicorn
-    adds none of its own), each record as the log detail writes it (`lines`)."""
+    adds none of its own), each record as the log detail writes it (`lines`). The HTTP server's exit is
+    raised as the `SystemExit` it ends with, except a start the application itself failed (its lifespan
+    raised), which is raised as `StartupFailed`."""
     lines.install()
     root = logging.getLogger()
     root.handlers[:] = [lines.handler(sys.stderr)]
     root.setLevel(logging.WARNING)
-    uvicorn.run(
-        asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
-    )
+    try:
+        uvicorn.run(
+            asgi, host=host, port=port, log_level="warning", log_config=None, server_header=False
+        )
+    except SystemExit:
+        if getattr(getattr(asgi, "state", None), "startup_failed", False):
+            raise StartupFailed from None
+        raise
 
 
 def free_port(host: str = "127.0.0.1") -> int:
