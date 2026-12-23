@@ -147,6 +147,8 @@ ARGV = {
     "an unknown option with a value": [f"--{C}={C}"],
     "a positional value": [C],
     "a value given to a switch": [f"--http={C}"],
+    "an ambiguous prefix with a value": [f"--ho={C}"],
+    "an ambiguous prefix": ["--ho", C],
     "a port that is not a number": ["--port", C],
     "a port with =": [f"--port={C}"],
     "an option missing its value": ["--issuer"],
@@ -226,3 +228,38 @@ def test_U13_a_record_of_a_logger_under_the_service_s_name_is_written_as_an_even
     shown = lines.bounded(record, lines.FIXED)
     assert C not in str(shown.getMessage()), shown.getMessage()
     assert "event=" in shown.getMessage()
+
+
+# ---- (5) an empty entry is reported against the entry --------------------------------------------------
+
+
+def test_U13_an_empty_entry_for_an_instance_not_started_names_the_entry(tmp_path):
+    code, err = _main([], hosted_env(tmp_path, 8000, **{settings.ENTRY_VARIABLE: ""}))
+    assert code == entry.REFUSED and len(err.splitlines()) == 1, err
+    assert settings.ENTRY_VARIABLE in err and settings.INSTANCE_VARIABLE not in err, err
+
+
+def test_U13_a_missing_entry_for_an_instance_not_started_names_the_entry(tmp_path):
+    code, err = _main([], hosted_env(tmp_path, 8000, **{settings.ENTRY_VARIABLE: None}))
+    assert code == entry.REFUSED and settings.ENTRY_VARIABLE in err, err
+
+
+# ---- (6) an abbreviation of an option is not that option ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["--ho", "127.0.0.1"],
+        ["--por", "8123"],
+        ["--res", "https://surface.operator-domain.net/mcp"],
+        ["--iss", "https://id.operator-domain.net"],
+        ["--htt"],
+        ["--surf", "surface_kit:surface"],
+    ],
+)
+def test_U13_an_abbreviation_of_an_option_is_not_that_option(argv):
+    """A prefix of an option, given a value that option would take, must not be read as that option: it is
+    refused like any other option the service does not have."""
+    with pytest.raises(settings.SettingsError):
+        entry.parser({}).parse_args(argv)
