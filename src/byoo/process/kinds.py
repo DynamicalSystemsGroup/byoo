@@ -87,7 +87,10 @@ class Names:
         self, rr: str, decl: str, what: str, value: object, problem: str, required: str
     ) -> None:
         found = f"{what}: {shown_repr(value)}, {problem}"
-        self.out.append(self.make(rr, found, f"{self.where}{decl}, {what}", required))
+        place = (
+            what if self.where.rstrip(", ").endswith(decl) else f"{decl}, {what}"
+        )  # the words of the place once
+        self.out.append(self.make(rr, found, f"{self.where}{place}", required))
 
     def name(self, rr: str, decl: str, what: str, value: object, none_ok: bool = False) -> bool:
         """Whether `value` is a name (exactly a `str`, or none where `none_ok`); else a reason is added."""
@@ -179,14 +182,25 @@ class Names:
         self._add(rr, decl, what, values, "which is not a mapping", "a mapping")
         return []
 
-    def pair(self, rr: str, decl: str, what: str, values: object, labels: tuple[str, str]) -> None:
-        """A pair of names: a tuple or a list of two, each judged as a name."""
+    def pair(
+        self,
+        rr: str,
+        decl: str,
+        what: str,
+        values: object,
+        labels: tuple[str, str],
+        last_none_ok: bool = False,
+    ) -> None:
+        """A pair of names: a tuple or a list of two, each judged as a name (the last may be none where
+        `last_none_ok`); one of another length, or none at all, is a reason."""
         got = self.items(rr, decl, what, values)
-        if type(values) in SEQUENCE and len(got) != 2:
+        if not got and type(values) not in SEQUENCE:
+            return  # `items` has said what it is
+        if len(got) != 2:
             self._add(rr, decl, what, values, "which is not a pair", "a pair of names")
             return
-        for label, v in zip(labels, got, strict=False):
-            self.name(rr, decl, f"{what}, {label}", v)
+        for k, (label, v) in enumerate(zip(labels, got, strict=True)):
+            self.name(rr, decl, f"{what}, {label}", v, last_none_ok and k == 1)
 
 
 def process_kinds(

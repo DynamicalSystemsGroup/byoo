@@ -86,12 +86,32 @@ class Refusal:
 STATUS_REQUIRED = "a status that is exactly a str (or none, where the record has none)"
 
 
-def status_kind_refusal(value: object, what: str, none_ok: bool = True) -> Refusal | None:
+NO_STATUS = object()
+"""What a status of no str kind stands for when it is read: some status, no one a declaration names."""
+
+
+def read_status(value: object) -> object:
+    """A status the base is asked at or leaves (a record's own status, the status left of a change) as it is read: a
+    text as it is, none as none, a value of a str kind (a subclass of `str`, a member of a str enumeration) as the
+    plain characters it holds (`str.__str__`: no method of it runs), and any other value by its kind alone, as
+    `NO_STATUS`: never hashed, compared or shown by a method of its own, and matching no status a declaration names,
+    only a declaration for any status."""
+    if value is None or type(value) is str:
+        return value
+    if issubclass(type(value), str):
+        return str.__str__(value)  # type: ignore[arg-type]
+    return NO_STATUS
+
+
+def status_kind_refusal(
+    value: object, what: str, none_ok: bool = True, detail: object = None
+) -> Refusal | None:
     """The refusal of a status that is not exactly a `str` (nor none, where `none_ok`), else None: a status is a
     declared name (AX-4), so a value of any other kind (a number, a list, a mapping, a subclass of `str`, a value of
     the author's own kind) is refused for its kind and not judged by a comparison. `what` says which status it is
     (`the status asked`, `the status left`, `the status of record `r``). The value is shown as `byoo.shown` shows any
-    value, so no method of it runs."""
+    value, so no method of it runs. `detail` is what rides on the refusal, for a caller that reads it as it reads
+    the detail of another refusal (a tuple, for the refusal of a guard)."""
     if type(value) is str or (none_ok and value is None):
         return None
     return Refusal(
@@ -99,4 +119,5 @@ def status_kind_refusal(value: object, what: str, none_ok: bool = True) -> Refus
         found=f"{what}: {shown_repr(value)}, which is not exactly a str",
         where=what,
         required=STATUS_REQUIRED,
+        detail=detail,
     )

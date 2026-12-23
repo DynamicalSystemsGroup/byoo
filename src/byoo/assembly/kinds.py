@@ -77,7 +77,8 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     dom = "domain ontology"
     if not w.single("RR-29", dom, decl, DomainDeclaration):
         return tuple(w.out)
-    for _, t in w.entries("RR-29", dom, "types", decl.types, TypeDecl):
+    types = [t for _, t in w.entries("RR-29", dom, "types", decl.types, TypeDecl)]
+    for t in types:
         d = f"type {shown_name(t.key)}"
         w.name("RR-29", d, "key", t.key)
         w.name("RR-30", d, "identity statement", t.identity, True)
@@ -106,10 +107,7 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
             w.pair("RR-44", d, f"field {j}", pair, ("type", "field"))
         w.each("RR-44", d, "edge types", c.edge_types)
         if c.reach is not None:
-            got = w.items("RR-39", d, "reach", c.reach)
-            if got:
-                w.name("RR-39", d, "reach, dimension", got[0])
-                w.name("RR-39", d, "reach, member", got[1] if len(got) > 1 else None, True)
+            w.pair("RR-39", d, "reach", c.reach, ("dimension", "member"), last_none_ok=True)
         w.name("RR-41", d, "reason", c.reason, True)
     for _, k in w.entries("RR-45", dom, "completeness", decl.completeness, Completeness):
         d = f"completeness rule {shown_name(k.id)}"
@@ -130,6 +128,19 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     for key, why in w.mapping("RR-41", dom, "exceptions", decl.exceptions):
         if w.name("RR-41", dom, "key of exceptions", key):
             w.name("RR-41", dom, f"exception {shown_name(key)}, reason", why)
+    # DC-13: what a domain ontology leaves empty is read as a collection, so that it can be refused by what it holds
+    for t in types:
+        d = f"type {shown_name(t.key)}"
+        w.each("RR-47", d, "status values", t.status_values, EITHER)
+        w.name("RR-47", d, "initial status", t.initial_status, True)
+    for what, held in (
+        ("stages", decl.stages),
+        ("signatures", decl.signatures),
+        ("roles", decl.roles),
+        ("deciders", decl.deciders),
+    ):
+        w.each("RR-47", dom, what, held, EITHER)
+    w.items("RR-47", dom, "permissions", decl.permissions, EITHER)
     return tuple(w.out)
 
 
