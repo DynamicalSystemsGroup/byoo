@@ -691,6 +691,26 @@ def test_a_huge_range_or_a_dict_view_is_counted_and_not_walked():
     )
 
 
+def _endless():
+    i = 0
+    while True:
+        yield i
+        i += 1
+
+
+def test_an_endless_generator_is_read_to_a_cap_and_the_rest_is_named_without_a_count():
+    assert _within(5, shown.shown_names, _endless(), limit=3) == "`0` or `1` or `2` and more"
+    assert _within(5, shown.joined, _endless(), limit=2) == "0, 1 and more"
+    assert _within(5, shown.shown_list, _endless(), limit=2) == "[0, 1, and more]"
+    got = _within(10, shown.sorted_names, _endless())
+    assert not isinstance(got, Raised) and 1000 <= len(got) <= 2_000_000
+
+
+def test_a_generator_within_the_cap_is_counted_as_before():
+    assert shown.shown_names((i for i in range(10)), limit=3) == "`0` or `1` or `2` and 7 more"
+    assert shown.joined((str(i) for i in range(1005)), limit=1000).endswith("and 5 more")
+
+
 # ---- the module itself -------------------------------------------------------------------------------------
 
 
